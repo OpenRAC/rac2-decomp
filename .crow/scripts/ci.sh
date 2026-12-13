@@ -80,6 +80,10 @@ job_progress() {
 
 # --- build ---
 
+# The build step's Debian packages and Python requirements (lib.sh, setup_debian).
+debian_packages=(ca-certificates curl git make patch xz-utils gcc g++ python3 python3-venv python3-dev wine libc6-dev flex m4 texinfo)
+debian_requirements=requirements.txt
+
 # SN ProDG's assembler and linker (docs/build/building.md): public mirrors, each file checked.
 sn_as_url=https://github.com/AngheloAlf/SN-Systems-ProDG_for_PS2_2.0/releases/download/1/eegcc_sn_v2.73a.tar.gz
 sn_as_sha256=c839dd63facabe7b76573c114056be61eaa7b3aa2329dd546930ab8f98898c76
@@ -186,7 +190,7 @@ case $job in
         setup_pixi
         ;;
     checks | progress) setup_pixi ;;
-    build) ;;
+    build) setup_debian "$debian_requirements" "${debian_packages[@]}" ;;
     *)
         echo "unknown job: $job" >&2
         exit 2

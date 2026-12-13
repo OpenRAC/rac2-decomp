@@ -35,9 +35,12 @@ command, the line, and the free disk and memory.
 pixi itself and objdiff's command-line tool are downloaded at fixed versions and checked by
 SHA-256. To change a version, edit `pixi.toml`, run `pixi lock` and commit both files.
 
-`build` runs in `ghcr.io/openrac/rac2-build`, which `docker-publish.yml` makes from
-`tools/docker/Dockerfile`. It has the 32-bit Wine and `gcc -m32` the build needs; conda-forge has
-neither.
+`build` runs in 32-bit Debian (`i386/debian`, a fixed digest) with Wine and a 32-bit `gcc`, as
+`tools/docker/Dockerfile` has them; conda-forge has neither.
+
+The Debian packages (`ci.sh`, `debian_packages`) come from snapshot.debian.org at the date in
+`lib.sh` (`debian_snapshot`), so every run gets the same ones. The .deb files and the Python
+environment stay in the cache. pixi has nothing 32-bit, so this step does not use it.
 
 ## Discs
 
@@ -76,7 +79,7 @@ from nothing. Every download is checked again at each use. Pull requests only re
 
 `publish` puts the reports on the `progress` branch, one commit per change, as Lombyte does.
 ByteMatch reads them there. Only master's newest commit publishes. A pull request's log shows
-its change against that branch.
+its change against its target branch.
 
 `reports.json` on that branch lists every version: its ByteMatch id, its objdiff report and, if
 there is one, its functional C list. ByteMatch reads it the same way in every decomp repository.

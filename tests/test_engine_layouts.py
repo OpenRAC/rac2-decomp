@@ -11,6 +11,11 @@ class EngineLayouts(unittest.TestCase):
         if compiler is None:
             self.skipTest("a host C compiler is required for the layout checks")
         root = Path(__file__).resolve().parent.parent
-        result = subprocess.run([compiler, "-std=c89", "-fsyntax-only", "-I", str(root / "include"),
+        target = []
+        version = subprocess.run([compiler, "--version"], capture_output=True, text=True).stdout
+        if "clang" in version:
+            # Clang checks the headers' EE asm register names for the target: a 64-bit MIPS one.
+            target = ["--target=mips64el-linux-gnu"]
+        result = subprocess.run([compiler, *target, "-std=c89", "-fsyntax-only", "-I", str(root / "include"),
                                  str(root / "tests/engine_layouts.c")], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
