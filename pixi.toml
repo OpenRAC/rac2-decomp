@@ -1,0 +1,18 @@
+# The tools CI needs, at fixed versions, from conda-forge: `pixi install --locked` puts them in
+# one folder, the same on every agent (pixi.lock pins each package). Crow CI uses it (.crow/).
+# Building the game is not here: it needs SN ProDG and the retail programs (docs/build/).
+[workspace]
+name = "rac2-decomp"
+channels = ["conda-forge"]
+platforms = [{ name = "linux-x64", subdir = "linux-64", glibc = "2.35" }]
+
+[dependencies]
+python = "3.12.*"
+# tests/check_return_types.py parses src/ with Clang's MIPS front end.
+clang = "19.*"
+git = "*"
+curl = "*"
+
+[pypi-dependencies]
+# The instruction decoder the tests use, at requirements.txt's version.
+rabbitizer = "==1.16.2"

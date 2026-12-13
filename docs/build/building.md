@@ -160,12 +160,12 @@ directory they run in). On x86-64 Linux with Wine and `gcc -m32`, neither is nee
 
 ## CI
 
-`.github/workflows/checks.yml` runs the tool tests and the repository check;
-`progress.yml` checks that `progress/report.json` is current (`tools/progress.py --check`),
-validates it with objdiff and uploads it as `SCUS_972.68_report` for ByteMatch
-([bytematch.dev](https://bytematch.dev/OpenRAC/rac2-decomp));
-`docker-publish.yml` publishes the build image. None of them builds the game: CI has no disc and
-no SN tools, so the build is run locally and its result committed.
+CI runs on [Crow CI](https://ci.openrac.dev) ([.crow/](../../.crow/README.md)). `checks` runs
+the tool tests and the repository check. `progress` checks that the reports in `progress/` are
+current (`tools/progress.py --check`) and pass objdiff. `build` builds the game from the discs of
+agents that have them. A push to `master` puts the reports on the `progress` branch, which
+ByteMatch ([bytematch.dev](https://bytematch.dev/OpenRAC/rac2-decomp)) reads.
+`.github/workflows/docker-publish.yml` publishes the build image on GitHub.
 
 ## The compilers
 
