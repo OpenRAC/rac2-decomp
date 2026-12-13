@@ -1,0 +1,20 @@
+{
+  "default": "SCUS_972.68",
+  "versions": {
+    "SCUS_972.68": {
+      "report": "report.json"
+    },
+    "SCES_516.07": {
+      "report": "pal/report.json"
+    },
+    "SCUS_972.68_v2": {
+      "report": "us2/report.json"
+    },
+    "SCPS_150.56": {
+      "report": "jp/report.json"
+    },
+    "SCKA_200.11": {
+      "report": "kr/report.json"
+    }
+  }
+}
