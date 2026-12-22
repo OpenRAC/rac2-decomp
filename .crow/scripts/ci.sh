@@ -4,7 +4,7 @@
 #   .crow/scripts/ci.sh checks     tests, catalogues and sources, return types, tools compile
 #   .crow/scripts/ci.sh progress   the committed progress reports are current and valid
 #   .crow/scripts/ci.sh publish    progress, then the reports go to the progress branch
-#   .crow/scripts/ci.sh build      the game built from the agent's discs (none: nothing to do)
+#   .crow/scripts/ci.sh build      the game built from the agent's discs (none: it fails)
 #
 # A pull request is checked as it will land: merged into its target. checks, progress and
 # publish take their tools from pixi (lib.sh); build has them in its image.
@@ -164,14 +164,17 @@ job_build() {
         ln -sfn "$image" "$iso"
         quiet "dump-$version" python3 tools/levels.py dump --version "$version"
         echo "programs dumped"
-        python3 tools/build.py all --strict --version "$version"
+        # Without the run's WINEPREFIX, build.py gives each program it builds at once a Wine prefix,
+        # so a wineserver, of its own (its docstring): on the one prefix, eight programs' assemblers
+        # queued behind one single-threaded wineserver for over its 900 s limit.
+        env -u WINEPREFIX python3 tools/build.py all --strict --version "$version"
         quiet "report-$version" python3 tools/progress.py --version "$version"
         echo "report made"
         built=$((built + 1))
     done
     if [ "$built" = 0 ]; then
-        echo "no disc on this agent: nothing was built"
-        return 0
+        echo "no disc on this agent: nothing was built (.crow/README.md, Discs)" >&2
+        exit 1
     fi
     say "The programs' table and the reports equal the committed ones"
     if ! git diff --quiet -- config progress; then
