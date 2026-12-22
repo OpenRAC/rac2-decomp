@@ -325,6 +325,7 @@ class InterleavedCompilerData(unittest.TestCase):
                 return {}
 
             stack.enter_context(patch.object(build, "BUILD", root))
+            stack.enter_context(patch.object(build.data_in_c, "SOURCES", root / "data"))     # no data in C
             stack.enter_context(patch.object(build, "splat_config", side_effect=configure))
             stack.enter_context(patch.object(build, "Placement", return_value=placement))
             stack.enter_context(patch.object(build.elf, "read", return_value={"entry": 0}))

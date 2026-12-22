@@ -10,7 +10,7 @@ as a whole is then undefined C, and a tool that links all the C together (OpenRA
 reads the value from the wrong register: `float snd_compute_voice_volume_from_distance` was
 declared `int` by its callers and every 3D sound went silent in the port.
 
-Every .c file under src/ is parsed by clang (`-fsyntax-only -Xclang -ast-dump=json`, MIPS target,
+Every .c file under src/ but src/data/ is parsed by clang (`-fsyntax-only -Xclang -ast-dump=json`, MIPS target,
 the build's include paths). Every function declaration (file scope, block scope, prototypes in
 headers, and C89 implicit declarations at a call) and every definition is reduced to its return
 type class, as the EE ABI returns it:
@@ -227,7 +227,9 @@ def excepted(decls: list, tolerated: set) -> bool:
 
 
 def sources() -> list:
-    return sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*.c"))
+    # src/data/ holds data only: tools/data_in_c.py refuses a function there.
+    return sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*.c")
+                  if not p.is_relative_to(ROOT / "src/data"))
 
 
 def collect(paths: list, jobs: int) -> list:

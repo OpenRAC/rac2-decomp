@@ -19,6 +19,7 @@ equals the retail programs.
 | Path | What it is | Who writes it |
 | --- | --- | --- |
 | `src/` | every function once, as C or as an `INCLUDE_ASM` marker | you (C replacing markers) |
+| `src/data/` | the data's names, types and extents, without values ([building.md](docs/build/building.md), "Data in C") | you |
 | `config/boot/functions.tsv`, `config/levels/functions.tsv` | the function catalogues: names, sizes, places | `tools/levels.py catalogue` only |
 | `config/levels/boot_pairs.tsv` | two measured pairings the catalogue cannot infer | by hand, rarely |
 | `config/cflags.txt` | compiler flags per file | by hand, when a whole file needs other flags |

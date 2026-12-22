@@ -91,6 +91,29 @@ them exactly. Ambiguous escapes, labels before that padding, nonzero padding,
 partial records and unexplained gaps are rejected. Surrounding data and labels
 remain at their measured addresses; branch tables retain their stricter rules.
 
+### Data in C
+
+A file in `src/data/` gives the game's data its name, its type and its extent, once for every
+program and release. It holds no value: the build writes each one's values to
+`build/data_in_c/`, from the dump in `baserom/`, and the definition includes them.
+
+```c
+f32 D_L02_001619B0[4] DATA_SECTION(D_L02_001619B0) = {
+#include "data_inc/D_L02_001619B0.inc"
+};
+```
+
+Where a program keeps an object is read from the code that uses it, like any symbol's value, so
+no address is written down. The compiled object then replaces that span of the program's
+assembly and the C code links to it. An object whose bytes, alignment or pointers differ from
+the program's is not placed: the build lists it with the reason, and `--strict` fails. Data that
+is zero wherever it is placed is written out as `{0}`. An open extent (`[]`) is for a table whose
+length differs from level to level: it runs to the next object the program's code names.
+
+Equal bytes prove the values, the size and the alignment, not the type's meaning: take the type
+from the functions that read the object. `python3 tools/data_in_c.py check`, which the repository
+check runs too, refuses any value in `src/data/`.
+
 ### Build in parallel
 
 The 28 programs do not depend on each other, so `all` and `levels` build several at once

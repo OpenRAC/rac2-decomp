@@ -1,0 +1,34 @@
+/* Level 22: objects of its data section, by address (tools/data_in_c.py). */
+#include "data.h"
+
+u8 g_hero_l22_timer_records[336] DATA_SECTION(D_L22_0025DCE0) = {
+#include "data_inc/D_L22_0025DCE0.inc"
+};
+
+f32 g_hero_l22_action_float_table[4][25] DATA_SECTION(D_L22_0025FBA0) = {
+#include "data_inc/D_L22_0025FBA0.inc"
+};
+
+u8 g_hero_l22_action_data[96] DATA_SECTION(D_L22_0025FD30) = {
+#include "data_inc/D_L22_0025FD30.inc"
+};
+
+f32 g_hero_speed_blend_table[32] DATA_SECTION(D_L22_0025FD90) = {
+#include "data_inc/D_L22_0025FD90.inc"
+};
+
+f32 g_ring_glint_params[292][2] DATA_SECTION(D_L22_002A2480) = {
+#include "data_inc/D_L22_002A2480.inc"
+};
+
+s16 g_ring_index_table[32][4] DATA_SECTION(D_L22_002A33A0) = {
+#include "data_inc/D_L22_002A33A0.inc"
+};
+
+s16 **g_map_trigger_links[26] DATA_SECTION(D_L22_002A3E20) = {
+#include "data_inc/D_L22_002A3E20.inc"
+};
+
+char g_str_l22_trigger_debug[80] DATA_SECTION(D_L22_002A6DB0) = {
+#include "data_inc/D_L22_002A6DB0.inc"
+};

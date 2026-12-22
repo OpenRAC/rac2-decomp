@@ -44,6 +44,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import data_in_c  # noqa: E402
 import elf  # noqa: E402
 import levels  # noqa: E402
 
@@ -845,6 +846,49 @@ def split_table_data(text: str, tables: dict[int, tuple[int, str]], *, scalar: b
     return pieces, aliases
 
 
+def data_from_c(directory: Path, sources: list[Path], script: str, blocks: dict, placement: Placement,
+                image: dict) -> tuple[list[Path], list[Path], str, dict[str, str]]:
+    """Put BLOCKS, the program's data that src/data/ defines, in place of its assembly.
+
+    Returns the assembly left for SN's assembler, that for the project's own (what surrounds
+    the C in a file that held some), the linker script and the labels the C data took over."""
+    texts = {s: s.read_text() for s in sources}
+    data = {s: data_in_c.first_address(t) for s, t in texts.items()
+            if (m := re.search(r"\.section\s+(\.\w+)", t)) and m[1] != ".text"}
+    bounds = sorted({*(a for a in data.values() if a is not None), *(a for a, _ in placement.tables.values()),
+                     *(end for _, end in data_in_c.spans(image))})
+    places = sorted((a, a + n, o, section) for a, n, o, section in blocks.values())
+    kept, native, inside, done = [], [], {}, 0
+    for source in sources:
+        start = data.get(source)
+        end = next((b for b in bounds if start is not None and b > start), None)
+        mine = [p for p in places if end is not None and start <= p[0] < end]
+        if not mine:
+            kept.append(source)
+            continue
+        section = re.search(r"\.section\s+(\.\w+)", texts[source])[1]
+        old = f"build/asm/{source.relative_to(directory / 'asm_pp').as_posix()}.o({section});"
+        if script.count(old) != 1:
+            sys.exit(f"cannot find data input {old}")
+        rest, text, labels = data_in_c.around(texts[source], end, [p[:2] for p in mine], placement.retail, "rest")
+        piece = directory / "asm_pp/pieces" / f"{source.stem}_rest.s"
+        piece.parent.mkdir(exist_ok=True)
+        piece.write_text(text)
+        native.append(piece)
+        out = "build/asm/" + piece.relative_to(directory / "asm_pp").as_posix() + ".o"
+        inputs = sorted([(a, f"{out}({s});") for a, _, s in rest]
+                        + [(a, f"{Path(os.path.relpath(o, directory)).as_posix()}({s});") for a, _, o, s in mine])
+        # A section's last bytes that make no whole word are in the script (data_tails): here they
+        # are in the inputs, like the rest up to END.
+        script = re.sub(re.escape(old) + r"(?:\s*BYTE\(0x[0-9A-F]{2}\);)*",
+                        lambda _: "\n        ".join(text for _, text in inputs), script)
+        inside.update({label: f"{address:#x}" for label, address in labels.items()})
+        done += len(mine)
+    if done != len(places):
+        sys.exit("data that is C is missing from the assembly")
+    return kept, native, script, inside
+
+
 def build_program(name: str, reference: Path, strict: bool = False) -> tuple[int, int]:
     """Build program NAME; returns (C functions placed, their bytes)."""
     directory = out_dir() / name
@@ -871,7 +915,7 @@ def build_program(name: str, reference: Path, strict: bool = False) -> tuple[int
 
     placement.place()
     extra, script = dict(placement.values), (directory / "config/rac2.ld").read_text()
-    aliases = {}
+    aliases, native, blocks, unfit = {}, [], {}, []     # blocks: the data src/data/ defines
     if placement.placed:
         bodies = {a: (sym, n, f"{Path(os.path.relpath(o, directory)).as_posix()}({sec})")
                   for sym, (a, n, o, sec) in placement.placed.items()}
@@ -944,7 +988,16 @@ def build_program(name: str, reference: Path, strict: bool = False) -> tuple[int
             if tables:
                 sys.exit(f"{name}: compiler data missing from assembly data")
             sources = kept
-        discard = "".join(f"        {Path(os.path.relpath(o, directory)).as_posix()}(*)\n" for o in placement.objects)
+        blocks, unfit, unnamed = data_in_c.place(placement, image, COMPILER, BUILD / "data_in_c",
+                                                 out_dir() / "data_in_c" / name)
+        if blocks:
+            sources, native, script, inside = data_from_c(directory, sources, script, blocks, placement, image)
+            aliases.update(inside)
+            extra.update(unnamed)
+            for label in blocks:
+                del extra[label]         # the object defines it
+        discarded = placement.objects + sorted({o for _, _, o, _ in blocks.values()})
+        discard = "".join(f"        {Path(os.path.relpath(o, directory)).as_posix()}(*)\n" for o in discarded)
         end = script.rindex("}")
         script = script[:end] + "    /DISCARD/ :\n    {\n" + discard + "    }\n" + script[end:]
         (directory / "config/rac2.ld").write_text(script)
@@ -959,6 +1012,9 @@ def build_program(name: str, reference: Path, strict: bool = False) -> tuple[int
         return out
     with ThreadPoolExecutor(JOBS) as pool:
         objects = list(pool.map(assemble, sources))
+    for source in native:            # sections of their own, which SN's assembler does not take
+        run([str(COMPILER / "as"), "-o", str(directory / "build/asm" / f"{source.relative_to(directory / 'asm_pp').as_posix()}.o"),
+             str(source)], directory, directory / "build/asm" / f"{source.name}.log")
     undefined_symbols(directory, extra, aliases)
     out = directory / "build/program.elf"
     # No object goes on the command line: the script names every one it places, which loads
@@ -970,8 +1026,10 @@ def build_program(name: str, reference: Path, strict: bool = False) -> tuple[int
     c_bytes = sum(v[1] for v in placement.placed.values())
     label = name if levels.VERSION == "us" else f"{levels.VERSION} {name}"
     print(f"{label}: {'OK' if same else 'DIFFERS'}: {why}; {len(placement.placed)} C functions ({c_bytes} bytes)"
-          + (f", {len(placement.differ)} do not match" if placement.differ else ""))
-    for sym, why_not in placement.differ:
+          + (f", {len(placement.differ)} do not match" if placement.differ else "")
+          + (f"; {len(blocks)} data objects ({sum(n for _, n, _, _ in blocks.values())} bytes)" if blocks else "")
+          + (f", {len(unfit)} do not fit" if unfit else ""))
+    for sym, why_not in [*placement.differ, *unfit]:
         print(f"  {sym}: {why_not}")
     if not same:
         sys.exit(1)
@@ -981,6 +1039,8 @@ def build_program(name: str, reference: Path, strict: bool = False) -> tuple[int
          "values": {k: f"{v:#010x}" for k, v in sorted(placement.values.items())}}, indent=1) + "\n")
     if strict and placement.differ:
         sys.exit(f"{name}: strict check failed: {len(placement.differ)} C functions fell back to assembly")
+    if strict and unfit:
+        sys.exit(f"{name}: strict check failed: {len(unfit)} definitions of src/data/ do not fit")
     return len(placement.placed), c_bytes
 
 

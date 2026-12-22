@@ -23,6 +23,9 @@
 6. config/fakematch.tsv lists every `/* FAKEMATCH: ... */` site, and sites sit only in the
    functions tools/fakematch.py allows (owner ruling, 13 November 2026).
 
+7. src/data/ gives the game's data its names, types and extents, and never a value but zero
+   (tools/data_in_c.py, LEGAL.md); no generated data_inc/ file is in the repository.
+
 Exits nonzero, listing every problem, on failure.
 """
 import re
@@ -31,6 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import data_in_c  # noqa: E402
 import levels  # noqa: E402
 import srcnames  # noqa: E402
 
@@ -204,6 +208,11 @@ def check_hygiene(errors: list) -> None:
             errors.append(f"{f}: progress/ holds only the releases' report.json, written by tools/progress.py")
         if path.is_file() and path.stat().st_size > MAX_BYTES:
             errors.append(f"{f}: {path.stat().st_size} bytes; generated data stays out of git")
+        if "data_inc" in Path(f).parts:
+            errors.append(f"{f}: the game's values are generated in build/, never committed (LEGAL.md)")
+        if f.startswith("src/data/"):
+            check = data_in_c.problems if f.endswith(".c") else data_in_c.header_problems
+            errors.extend(f"{f}: {problem}" for problem in check(path.read_text(errors="replace")))
         if f.startswith("src/") and f.endswith((".c", ".h")):
             text = path.read_text(errors="replace")
             if f.endswith(".c"):

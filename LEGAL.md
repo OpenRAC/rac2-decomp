@@ -9,6 +9,11 @@ supplies their own disc. Proprietary tools (SN ProDG's assembler and linker) sta
 `toolchain/`, which is never committed either; the compilers are rebuilt from public source
 (`tools/compiler/`).
 
+The files in `src/data/` give the game's data its names, types and extents, and hold none of its
+values: the build generates those from the contributor's own disc into `build/`. A block that is
+only zeros is written out, because it holds none of the game's numbers. The repository check
+refuses anything else there.
+
 The [GPL-3.0 licence](LICENSE) covers the project's own work; code released earlier under MIT
 keeps its notice in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). `tools/compiler/` carries
 patches to GCC under GCC's licence. [CREDITS.md](CREDITS.md)
