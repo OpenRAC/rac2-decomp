@@ -84,8 +84,8 @@ def float_literal(raw: bytes) -> str:
     """A literal the compiler reads back as RAW, or ValueError: not every word is a float."""
     code = "<f" if len(raw) == 4 else "<d"
     value = struct.unpack(code, raw)[0]
-    if value == 0 and not any(raw):
-        return "0"
+    if value == 0:
+        return "-0.0f" if any(raw) else "0"     # one of the two zeros has a sign bit
     if not math.isfinite(value) or abs(value) < 1.2e-38:
         raise ValueError("not a float the compiler can read")
     return f"{value:.9e}f" if len(raw) == 4 else f"{value:.17e}"

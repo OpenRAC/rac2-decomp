@@ -1,6 +1,10 @@
 /* Level 11: objects of its data section, by address (tools/data_in_c.py). */
 #include "data.h"
 
+f32 g_hero_speed_by_step[28] DATA_SECTION(D_L11_002A4BB0) = {
+#include "data_inc/D_L11_002A4BB0.inc"
+};
+
 f32 g_walk_dust_scale_curve[24] DATA_SECTION(D_L11_002B6B60) = {
 #include "data_inc/D_L11_002B6B60.inc"
 };

@@ -1707,4 +1707,133 @@ typedef struct {
     char b[0xC];
 } Cfg12;
 
+/* One of the 40 items attached to the hero: its rotation and its position, each with its speed
+ * and its target. */
+typedef struct {
+    u8 pad00;
+    u8 attached;
+    u8 pad02[0x1E];
+    f32 saved_pose[4];
+    u8 pad30[0x10];
+    f32 rot[4];
+    f32 rot_vel[4];
+    f32 rot_target[4];
+    f32 pos[4];
+    f32 pos_vel[4];
+    f32 pos_target[4];
+    s32 fA0;
+    f32 fA4;
+    f32 fA8;
+    f32 fAC;
+} HeroItemAttach;
+
+typedef struct {
+    u8 pad00[0x10];
+    s32 mul;
+    s32 far_int;
+    s32 near_int;
+    u8 pad1C[0x44];
+    f32 constants[3][4];
+    u8 pad90[0x10];
+    s32 x;
+    s32 y;
+    u8 padA8[8];
+} FogPacket;
+
+/* A menu page: the rectangle of each panel, the page the back button opens, the panel taking
+ * input and the panels. */
+typedef struct {
+    s32 bounds[14][4];
+    void *back;
+    s32 fE4;
+    void *focus;
+    void *panels[14];
+    s32 f124;
+    s32 pending_focus;
+    s32 f12C;
+} MenuPageData;
+
+/* A panel of a menu page. The words from 0x34 are each kind's own: a text or the rows of a
+ * list, the selected row, a timer. Four lengths are used. */
+typedef struct {
+    void *handlers[4];
+    s32 flags;
+    s32 pad14;
+    s32 x, y, width, height;
+    s32 pad28[2];
+    s32 mode;
+} MenuPanelHead;
+
+typedef struct {
+    MenuPanelHead head;
+    s32 own[7];
+} MenuPanel50;
+
+typedef struct {
+    MenuPanelHead head;
+    s32 own[8];
+} MenuPanel54;
+
+typedef struct {
+    MenuPanelHead head;
+    s32 own[9];
+} MenuPanel58;
+
+typedef struct {
+    MenuPanelHead head;
+    s32 own[13];
+} MenuPanel68;
+
+typedef struct {
+    s16 text_id;
+    s16 enabled;
+    s32 action;
+    s16 secondary_text_id;
+    s16 fade_timer;
+} MenuRow;
+
+/* The save page, the page after it and their panels: own[3] of the first panel is the cursor
+ * D_0025E9E0. */
+typedef struct {
+    MenuPageData page;
+    MenuPanel50 slots;
+    MenuPanel58 list;
+    MenuPageData page_2;
+    MenuPanel58 list_2;
+} SaveScreens;
+
+/* The rows of the unlock menu, their panels, and the five pages the rows open, each before its
+ * panels and their lists. own[0] of panels_120[1] is the text D_0025ED8C. */
+typedef struct {
+    MenuRow rows[10];
+    MenuPanel58 panel_078;
+    MenuPanel50 panel_0D0;
+    MenuPanel68 panels_120[2];
+    MenuPageData page_1F0;
+    MenuPanel58 panels_320[2];
+    MenuPanel68 panel_3D0;
+    MenuRow rows_438[31];
+    s32 pad5AC;
+    s32 texts_5B0[60];
+    MenuPanel58 panels_6A0[2];
+    MenuPageData page_750;
+    MenuPanel58 panel_880;
+    MenuPanel54 panel_8D8;
+    s32 rows_92C;
+    MenuPanel68 panel_930;
+    MenuPageData page_998;
+    MenuPanel68 panel_AC8;
+    MenuPanel58 panel_B30;
+    MenuPanel50 panel_B88;
+    s32 texts_BD8[30];
+    MenuPanel58 panel_C50;
+    MenuPageData page_CA8;
+    MenuPanel58 panel_DD8;
+    MenuPanel50 panel_E30;
+    MenuPanel68 panel_E80;
+    MenuPanel50 panel_EE8;
+    MenuPageData page_F38;
+    MenuPanel58 panel_1068;
+} UnlockMenu;
+
 #endif /* DATA_TYPES_H */

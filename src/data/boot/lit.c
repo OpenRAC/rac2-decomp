@@ -737,6 +737,10 @@ f32 g_ground_impact_height_offset DATA_SECTION(D_001A9FCC) = {
 #include "data_inc/D_001A9FCC.inc"
 };
 
+f32 g_billboard_quad_corners[4][4] DATA_SECTION(D_001A9FD0) = {
+#include "data_inc/D_001A9FD0.inc"
+};
+
 f32 g_debris_param DATA_SECTION(D_001AA030) = {
 #include "data_inc/D_001AA030.inc"
 };
@@ -829,10 +833,6 @@ s32 g_dialogue_hud_key DATA_SECTION(D_001AA2B8) = {
 
 s32 g_particle_fade_lifetime DATA_SECTION(D_001AA304) = {
 #include "data_inc/D_001AA304.inc"
-};
-
-f32 g_billboard_quad_table[16] DATA_SECTION(D_001AA310) = {
-#include "data_inc/D_001AA310.inc"
 };
 
 f32 g_drift_scale_end_a DATA_SECTION(D_001AA318) = {
@@ -1575,6 +1575,10 @@ f32 g_exhaust_puff_offset[4] DATA_SECTION(D_001AC1A0) = {
 
 f32 g_hero_attach_offset[4] DATA_SECTION(D_001AC1B0) = {
 #include "data_inc/D_001AC1B0.inc"
+};
+
+f32 g_companion_attach_offset[4] DATA_SECTION(D_001AC1C0) = {
+#include "data_inc/D_001AC1C0.inc"
 };
 
 char g_str_transition_handle[32] DATA_SECTION(D_001AC1E0) = {

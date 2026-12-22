@@ -1,10 +1,6 @@
 /* Level 09: objects of its data section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-f32 g_hero_state_float_sequences[4][25] DATA_SECTION(D_L09_002607A0) = {
-#include "data_inc/D_L09_002607A0.inc"
-};
-
 u8 g_hero_state_data_block[96] DATA_SECTION(D_L09_00260930) = {
 #include "data_inc/D_L09_00260930.inc"
 };
@@ -27,6 +23,10 @@ s32 g_dobbo_currency_limit_low DATA_SECTION(D_L09_0028E360) = {
 
 s32 g_dobbo_currency_limit_high DATA_SECTION(D_L09_0028E364) = {
 #include "data_inc/D_L09_0028E364.inc"
+};
+
+f32 g_light_ring_points[82][3] DATA_SECTION(D_L09_002A1FF0) = {
+#include "data_inc/D_L09_002A1FF0.inc"
 };
 
 char g_light_ring_uvs[656] DATA_SECTION(D_L09_002A23C8) = {

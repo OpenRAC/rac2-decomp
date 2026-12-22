@@ -70,13 +70,13 @@ class Values(unittest.TestCase):
         self.assertEqual(text, "1.500000000e+00f, (int)p_00300020, 0xfffe, 0x3, 0x9,\n")
 
     def test_a_word_that_is_no_float_is_refused(self):
-        for word in (0x7F800000, 0x7FC00000, 0x00000001, 0x80000000):
+        for word in (0x7F800000, 0x7FC00000, 0x00000001, 0x80000001):
             with self.subTest(word=hex(word)), self.assertRaises(ValueError):
                 data_in_c.float_literal(struct.pack("<I", word))
         self.assertEqual(data_in_c.float_literal(bytes(4)), "0")
 
     def test_every_literal_reads_back(self):
-        for word in (0x3DCCCCCD, 0x40490FDB, 0xC47A0000, 0x7F7FFFFF, 0x00800000 + 0x800000):
+        for word in (0x3DCCCCCD, 0x40490FDB, 0xC47A0000, 0x7F7FFFFF, 0x00800000 + 0x800000, 0x80000000):
             raw = struct.pack("<I", word)
             self.assertEqual(struct.pack("<f", float(data_in_c.float_literal(raw)[:-1])), raw)
 

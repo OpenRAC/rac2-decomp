@@ -33,6 +33,10 @@ s32 g_bouncing_projectile_model DATA_SECTION(D_L22_001AC790) = {
 #include "data_inc/D_L22_001AC790.inc"
 };
 
+f32 g_hero_l22_speed_scale_table[16] DATA_SECTION(D_L22_001ACE68) = {
+#include "data_inc/D_L22_001ACE68.inc"
+};
+
 f32 g_lock_on_max_angle_a DATA_SECTION(D_L22_001AEFC8) = {
 #include "data_inc/D_L22_001AEFC8.inc"
 };

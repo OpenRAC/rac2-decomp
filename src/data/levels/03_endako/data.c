@@ -1,10 +1,12 @@
 /* Level 03: objects of its data section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-u8 g_hero_l03_speed_value[4] DATA_SECTION(D_L03_00260770) = {0};
-
 char g_str_sky_scroll_data[128] DATA_SECTION(D_L03_00282D40) = {
 #include "data_inc/D_L03_00282D40.inc"
+};
+
+f32 g_hero_scale_table[28] DATA_SECTION(D_L03_00291DB0) = {
+#include "data_inc/D_L03_00291DB0.inc"
 };
 
 Words128 g_attachment_point_offsets[5] DATA_SECTION(D_L03_0029A880) = {
@@ -13,6 +15,10 @@ Words128 g_attachment_point_offsets[5] DATA_SECTION(D_L03_0029A880) = {
 
 QuadPoint g_effect_track_vectors[5] DATA_SECTION(D_L03_0029A8D0) = {
 #include "data_inc/D_L03_0029A8D0.inc"
+};
+
+f32 g_reflect_source_vertices[57][4] DATA_SECTION(D_L03_0029A920) = {
+#include "data_inc/D_L03_0029A920.inc"
 };
 
 s16 g_reflect_index_table[42][4][2] DATA_SECTION(D_L03_0029ACB0) = {
@@ -25,6 +31,10 @@ f32 g_reflect_uv_table[58][2] DATA_SECTION(D_L03_0029AF50) = {
 
 f32 g_reflect_centers[42][4] DATA_SECTION(D_L03_0029B120) = {
 #include "data_inc/D_L03_0029B120.inc"
+};
+
+f32 g_reflect_normals[57][4] DATA_SECTION(D_L03_0029B3C0) = {
+#include "data_inc/D_L03_0029B3C0.inc"
 };
 
 f32 g_reflect_points[42][4] DATA_SECTION(D_L03_0029B750) = {

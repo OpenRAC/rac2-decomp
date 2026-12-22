@@ -505,6 +505,10 @@ s32 g_chainblade_burst_particle_count DATA_SECTION(D_L02_001B02B0) = {
 #include "data_inc/D_L02_001B02B0.inc"
 };
 
+f32 g_chainblade_debris_offset_a[4] DATA_SECTION(D_L02_001B02C0) = {
+#include "data_inc/D_L02_001B02C0.inc"
+};
+
 f32 g_chainblade_debris_delta_length DATA_SECTION(D_L02_001B02D0) = {
 #include "data_inc/D_L02_001B02D0.inc"
 };

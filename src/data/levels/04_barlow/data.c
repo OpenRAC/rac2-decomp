@@ -1,10 +1,6 @@
 /* Level 04: objects of its data section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-f32 g_hero_state_float_rows[4][25] DATA_SECTION(D_L04_00276A20) = {
-#include "data_inc/D_L04_00276A20.inc"
-};
-
 u8 g_hero_l04_state_data_table[96] DATA_SECTION(D_L04_00276BB0) = {
 #include "data_inc/D_L04_00276BB0.inc"
 };
@@ -61,6 +57,10 @@ u8 g_exhaust_effect_params_b[96] DATA_SECTION(D_L04_002BDB20) = {
 
 CameraPreset g_camera_presets_a[16] DATA_SECTION(D_L04_002C6F00) = {
 #include "data_inc/D_L04_002C6F00.inc"
+};
+
+CameraPreset g_camera_presets_b[16] DATA_SECTION(D_L04_002C7100) = {
+#include "data_inc/D_L04_002C7100.inc"
 };
 
 char g_str_water_header_register[80] DATA_SECTION(D_L04_002C9880) = {

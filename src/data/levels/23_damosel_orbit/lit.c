@@ -5,6 +5,10 @@ s32 g_shell_model_pointer DATA_SECTION(D_L23_001AC790) = {
 #include "data_inc/D_L23_001AC790.inc"
 };
 
+f32 g_hero_l23_speed_scale_table[16] DATA_SECTION(D_L23_001ACE68) = {
+#include "data_inc/D_L23_001ACE68.inc"
+};
+
 f32 g_tether_aim_limit DATA_SECTION(D_L23_001AEFC8) = {
 #include "data_inc/D_L23_001AEFC8.inc"
 };
@@ -1191,6 +1195,10 @@ f32 g_flying_shot_hit_distance DATA_SECTION(D_L23_001B1ADC) = {
 #include "data_inc/D_L23_001B1ADC.inc"
 };
 
+f32 g_beam_base_length_c DATA_SECTION(D_L23_001B1AE0) = {
+#include "data_inc/D_L23_001B1AE0.inc"
+};
+
 f32 g_fast_shot_spin_degrees DATA_SECTION(D_L23_001B1AE4) = {
 #include "data_inc/D_L23_001B1AE4.inc"
 };
@@ -1343,6 +1351,10 @@ f32 g_beam_length_far DATA_SECTION(D_L23_001B1B88) = 0;
 
 f32 g_fast_shot_child_param DATA_SECTION(D_L23_001B1B8C) = {
 #include "data_inc/D_L23_001B1B8C.inc"
+};
+
+f32 g_beam_length_extra DATA_SECTION(D_L23_001B1B90) = {
+#include "data_inc/D_L23_001B1B90.inc"
 };
 
 s16 g_effect_sound_handle_a DATA_SECTION(D_L23_001B1B94) = {

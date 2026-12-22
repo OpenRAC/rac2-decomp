@@ -1,10 +1,6 @@
 /* Level 13: objects of its data section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-f32 g_hero_l13_action_float_table[4][25] DATA_SECTION(D_L13_00268820) = {
-#include "data_inc/D_L13_00268820.inc"
-};
-
 u8 g_hero_l13_action_data[96] DATA_SECTION(D_L13_002689B0) = {
 #include "data_inc/D_L13_002689B0.inc"
 };

@@ -55,8 +55,16 @@ UiMapEndpoints g_map_endpoint_table[21] DATA_SECTION(D_00255C30) = {
 #include "data_inc/D_00255C30.inc"
 };
 
+UiMapCoefficients g_map_coefficient_table_2[21] DATA_SECTION(D_00255ED0) = {
+#include "data_inc/D_00255ED0.inc"
+};
+
 s32 g_map_overlay_pairs[21][2] DATA_SECTION(D_00256028) = {
 #include "data_inc/D_00256028.inc"
+};
+
+void *g_map_state_handlers[26] DATA_SECTION(D_002560D0) = {
+#include "data_inc/D_002560D0.inc"
 };
 
 s32 g_save_record_layout_main[140] DATA_SECTION(D_00256138) = {
@@ -259,10 +267,6 @@ char g_extras_unlock_entry_b[240] DATA_SECTION(D_0025C5E8) = {
 #include "data_inc/D_0025C5E8.inc"
 };
 
-f32 g_beam_damping_factor DATA_SECTION(D_0025C64C) = {
-#include "data_inc/D_0025C64C.inc"
-};
-
 void *g_extras_list_flag_targets[16] DATA_SECTION(D_0025C6D8) = {
 #include "data_inc/D_0025C6D8.inc"
 };
@@ -339,11 +343,11 @@ char g_level_page_root[496] DATA_SECTION(D_0025E680) = {
 #include "data_inc/D_0025E680.inc"
 };
 
-s32 g_save_menu_cursor[124] DATA_SECTION(D_0025E9E0) = {
-#include "data_inc/D_0025E9E0.inc"
+SaveScreens g_save_screen DATA_SECTION(D_0025E870) = {
+#include "data_inc/D_0025E870.inc"
 };
 
-Slot g_unlock_entry_slots[37] DATA_SECTION(D_0025EBD0) = {
+UnlockMenu g_unlock_entry_slots DATA_SECTION(D_0025EBD0) = {
 #include "data_inc/D_0025EBD0.inc"
 };
 
@@ -393,6 +397,10 @@ char g_extras_tab_table_b[] DATA_SECTION(D_00261698) = {
 
 Menu g_extras_tab_table_c DATA_SECTION(D_00261750) = {
 #include "data_inc/D_00261750.inc"
+};
+
+s16 g_movie_entries[33][3] DATA_SECTION(D_00261858) = {
+#include "data_inc/D_00261858.inc"
 };
 
 s32 g_effect_slot_flags[30] DATA_SECTION(D_00261920) = {
@@ -477,6 +485,10 @@ s32 g_vendor_price_table[72][5] DATA_SECTION(D_00262E40) = {
 
 Vec4 g_projection_view_vectors[3] DATA_SECTION(D_002633E0) = {0};
 
+FogPacket g_fog_packet DATA_SECTION(D_00263440) = {
+#include "data_inc/D_00263440.inc"
+};
+
 FogRegs2P g_fog_regs_a DATA_SECTION(D_00263640) = {
 #include "data_inc/D_00263640.inc"
 };
@@ -543,10 +555,6 @@ char g_nanotech_ball_uvs[2336] DATA_SECTION(D_00267AF0) = {
 #include "data_inc/D_00267AF0.inc"
 };
 
-f32 g_hero_frame_time DATA_SECTION(D_002683EC) = {
-#include "data_inc/D_002683EC.inc"
-};
-
 char g_nanotech_ball_scales[1536] DATA_SECTION(D_00268410) = {
 #include "data_inc/D_00268410.inc"
 };
@@ -571,12 +579,24 @@ char g_pause_page_third[312] DATA_SECTION(D_0026A058) = {
 #include "data_inc/D_0026A058.inc"
 };
 
+f32 g_distortion_ring_vertices[96][4] DATA_SECTION(D_0026A0A0) = {
+#include "data_inc/D_0026A0A0.inc"
+};
+
 s16 g_distortion_ring_faces[54][4][2] DATA_SECTION(D_0026A6A0) = {
 #include "data_inc/D_0026A6A0.inc"
 };
 
+f32 g_distortion_quad_vertices[129][4] DATA_SECTION(D_0026AA00) = {
+#include "data_inc/D_0026AA00.inc"
+};
+
 QuadFace g_distortion_quad_faces[129] DATA_SECTION(D_0026B210) = {
 #include "data_inc/D_0026B210.inc"
+};
+
+f32 g_shockwave_ring_vertices[96][4] DATA_SECTION(D_0026BA20) = {
+#include "data_inc/D_0026BA20.inc"
 };
 
 s16 g_shockwave_ring_faces[48][4][2] DATA_SECTION(D_0026C020) = {
@@ -665,6 +685,10 @@ s32 g_bolt_amount_by_level[28] DATA_SECTION(D_002A0D50) = {
 
 f32 g_water_texture_coords[96] DATA_SECTION(D_002A7A40) = {
 #include "data_inc/D_002A7A40.inc"
+};
+
+f32 g_water_base_texture_coords[92] DATA_SECTION(D_002A7BC0) = {
+#include "data_inc/D_002A7BC0.inc"
 };
 
 s32 g_water_scroll_flags[68] DATA_SECTION(D_002A7D90) = {

@@ -1333,10 +1333,6 @@ f32 g_moby_hit_radius_scale DATA_SECTION(D_L03_001B1FC4) = {
 #include "data_inc/D_L03_001B1FC4.inc"
 };
 
-f32 g_aim_candidate_level_step DATA_SECTION(D_L03_001B21B8) = {
-#include "data_inc/D_L03_001B21B8.inc"
-};
-
 s32 ref_L03_003C4578_01 DATA_SECTION(ref_L03_003C4578_01) = {
 #include "data_inc/ref_L03_003C4578_01.inc"
 };

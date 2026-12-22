@@ -5,10 +5,6 @@ u8 g_hero_l22_timer_records[336] DATA_SECTION(D_L22_0025DCE0) = {
 #include "data_inc/D_L22_0025DCE0.inc"
 };
 
-f32 g_hero_l22_action_float_table[4][25] DATA_SECTION(D_L22_0025FBA0) = {
-#include "data_inc/D_L22_0025FBA0.inc"
-};
-
 u8 g_hero_l22_action_data[96] DATA_SECTION(D_L22_0025FD30) = {
 #include "data_inc/D_L22_0025FD30.inc"
 };
@@ -17,8 +13,20 @@ f32 g_hero_speed_blend_table[32] DATA_SECTION(D_L22_0025FD90) = {
 #include "data_inc/D_L22_0025FD90.inc"
 };
 
+f32 g_hero_shared_table[28] DATA_SECTION(D_L22_0028F5F0) = {
+#include "data_inc/D_L22_0028F5F0.inc"
+};
+
+f32 g_ring_vertex_offsets[290][4] DATA_SECTION(D_L22_002A1260) = {
+#include "data_inc/D_L22_002A1260.inc"
+};
+
 f32 g_ring_glint_params[292][2] DATA_SECTION(D_L22_002A2480) = {
 #include "data_inc/D_L22_002A2480.inc"
+};
+
+f32 g_ring_packet_vertices[96][4] DATA_SECTION(D_L22_002A2DA0) = {
+#include "data_inc/D_L22_002A2DA0.inc"
 };
 
 s16 g_ring_index_table[32][4] DATA_SECTION(D_L22_002A33A0) = {

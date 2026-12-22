@@ -759,6 +759,10 @@ f32 g_quad_packet_value_second DATA_SECTION(D_L16_001B1C2C) = {
 #include "data_inc/D_L16_001B1C2C.inc"
 };
 
+f32 g_quad_packet_value_third DATA_SECTION(D_L16_001B1C30) = {
+#include "data_inc/D_L16_001B1C30.inc"
+};
+
 f32 g_quad_packet_value_fourth DATA_SECTION(D_L16_001B1C34) = {
 #include "data_inc/D_L16_001B1C34.inc"
 };

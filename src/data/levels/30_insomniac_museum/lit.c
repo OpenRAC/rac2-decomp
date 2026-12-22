@@ -1211,6 +1211,10 @@ f32 g_projectile_spawn_scale DATA_SECTION(D_L30_001B1FAC) = {
 #include "data_inc/D_L30_001B1FAC.inc"
 };
 
+f32 g_beam_length_params[4] DATA_SECTION(D_L30_001B1FB0) = {
+#include "data_inc/D_L30_001B1FB0.inc"
+};
+
 char g_str_unused_label_a[16] DATA_SECTION(D_L30_001B1FC0) = {
 #include "data_inc/D_L30_001B1FC0.inc"
 };

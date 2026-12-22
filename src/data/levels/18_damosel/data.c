@@ -5,12 +5,6 @@ u8 g_item_timer_records[336] DATA_SECTION(D_L18_002653E0) = {
 #include "data_inc/D_L18_002653E0.inc"
 };
 
-u8 g_hero_l18_speed_value[4] DATA_SECTION(D_L18_002655F0) = {0};
-
-f32 g_hero_l18_float_sequences[4][25] DATA_SECTION(D_L18_002672A0) = {
-#include "data_inc/D_L18_002672A0.inc"
-};
-
 u8 g_hero_anim_data[96] DATA_SECTION(D_L18_00267430) = {
 #include "data_inc/D_L18_00267430.inc"
 };

@@ -1,10 +1,6 @@
 /* Level 08: objects of its data section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-f32 g_hero_anim_float_table[4][25] DATA_SECTION(D_L08_002682A0) = {
-#include "data_inc/D_L08_002682A0.inc"
-};
-
 u8 g_hero_state_data_ptr[96] DATA_SECTION(D_L08_00268430) = {
 #include "data_inc/D_L08_00268430.inc"
 };

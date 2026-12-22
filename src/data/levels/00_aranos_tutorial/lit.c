@@ -179,6 +179,10 @@ f32 g_turn_rate_scale DATA_SECTION(D_L00_001A7FE0) = {
 #include "data_inc/D_L00_001A7FE0.inc"
 };
 
+f32 g_turn_rate_table DATA_SECTION(D_L00_001A7FE4) = {
+#include "data_inc/D_L00_001A7FE4.inc"
+};
+
 f32 g_cam_rotation_param DATA_SECTION(D_L00_001A8904) = {
 #include "data_inc/D_L00_001A8904.inc"
 };
@@ -1156,6 +1160,10 @@ s32 g_other_weapon_state_int DATA_SECTION(D_L00_001AF6CC) = {
 };
 
 u32 g_beam_spawn_slot_counter DATA_SECTION(D_L00_001AF6D4) = 0;
+
+s16 g_beam_quad_shape_table[4][4][2] DATA_SECTION(D_L00_001AF6D8) = {
+#include "data_inc/D_L00_001AF6D8.inc"
+};
 
 f32 g_beam_particle_spin_min DATA_SECTION(D_L00_001AF718) = {
 #include "data_inc/D_L00_001AF718.inc"
@@ -4465,6 +4473,10 @@ f32 g_cam_step_scale_b DATA_SECTION(D_L00_001B1628) = {
 
 f32 g_cam_step_rotation_degrees DATA_SECTION(D_L00_001B162C) = {
 #include "data_inc/D_L00_001B162C.inc"
+};
+
+f32 g_cam_target_offset[3] DATA_SECTION(D_L00_001B1630) = {
+#include "data_inc/D_L00_001B1630.inc"
 };
 
 f32 g_cam_trigger_model_param_a DATA_SECTION(D_L00_001B163C) = {

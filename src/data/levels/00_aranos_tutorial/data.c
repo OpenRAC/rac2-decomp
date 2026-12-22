@@ -15,20 +15,16 @@ u8 g_hero_item_pose_buffer[80] DATA_SECTION(D_L00_0025BDC0) = {
 #include "data_inc/D_L00_0025BDC0.inc"
 };
 
-char g_hero_item_attach_records[] DATA_SECTION(D_L00_0025BE10) = {
+HeroItemAttach g_hero_item_attach_records[40] DATA_SECTION(D_L00_0025BE10) = {
 #include "data_inc/D_L00_0025BE10.inc"
-};
-
-u8 g_hero_item_saved_pose[1372] DATA_SECTION(D_L00_0025C0F0) = {
-#include "data_inc/D_L00_0025C0F0.inc"
-};
-
-f32 g_hero_frame_float DATA_SECTION(D_L00_0025CFEC) = {
-#include "data_inc/D_L00_0025CFEC.inc"
 };
 
 Rec2C g_hero_l00_action_table[9] DATA_SECTION(D_L00_0025D990) = {
 #include "data_inc/D_L00_0025D990.inc"
+};
+
+f32 g_hero_action_curve_table[4][25] DATA_SECTION(D_L00_0025DB20) = {
+#include "data_inc/D_L00_0025DB20.inc"
 };
 
 u8 g_hero_l00_action_data_2[96] DATA_SECTION(D_L00_0025DCB0) = {
@@ -137,6 +133,10 @@ f32 g_quad_beam_corner_uvs[10][2] DATA_SECTION(D_L00_00294B10) = {
 #include "data_inc/D_L00_00294B10.inc"
 };
 
+f32 g_beam_ring_vertices[20][4] DATA_SECTION(D_L00_00294B60) = {
+#include "data_inc/D_L00_00294B60.inc"
+};
+
 f32 g_effect_mesh_vertices_a[148][3] DATA_SECTION(D_L00_00294CA0) = {
 #include "data_inc/D_L00_00294CA0.inc"
 };
@@ -173,12 +173,20 @@ u8 g_spread_weapon_rumble_waves[] DATA_SECTION(D_L00_00296120) = {
 #include "data_inc/D_L00_00296120.inc"
 };
 
+f32 g_wobbling_ball_vertices[96][4] DATA_SECTION(D_L00_002961A0) = {
+#include "data_inc/D_L00_002961A0.inc"
+};
+
 s16 g_wobbling_ball_face_indices[48][4][2] DATA_SECTION(D_L00_002967A0) = {
 #include "data_inc/D_L00_002967A0.inc"
 };
 
 char g_vaporizer_rumble_waves[128] DATA_SECTION(D_L00_00296AA0) = {
 #include "data_inc/D_L00_00296AA0.inc"
+};
+
+f32 g_blast_ring_vertices[80][4] DATA_SECTION(D_L00_00296B20) = {
+#include "data_inc/D_L00_00296B20.inc"
 };
 
 s16 g_blast_ring_quad_indices[64][4][2] DATA_SECTION(D_L00_00297020) = {
@@ -199,6 +207,10 @@ s16 g_blast_shell_quad_indices[216][4][2] DATA_SECTION(D_L00_002983B0) = {
 
 f32 g_blast_shell_uvs[224][2] DATA_SECTION(D_L00_00299130) = {
 #include "data_inc/D_L00_00299130.inc"
+};
+
+f32 g_blast_ripple_vertices[134][4] DATA_SECTION(D_L00_00299830) = {
+#include "data_inc/D_L00_00299830.inc"
 };
 
 s16 g_blast_ripple_quad_indices[144][4][2] DATA_SECTION(D_L00_0029A090) = {
@@ -271,6 +283,14 @@ Vector_3 g_shape_b_face_normals[50] DATA_SECTION(D_L00_0029EA90) = {
 
 Vector_3 g_shape_b_face_vectors[50] DATA_SECTION(D_L00_0029EDB0) = {
 #include "data_inc/D_L00_0029EDB0.inc"
+};
+
+f32 g_vaporizer_beam_ring_vertices[20][4] DATA_SECTION(D_L00_0029F0D0) = {
+#include "data_inc/D_L00_0029F0D0.inc"
+};
+
+f32 g_ring_effect_vertices[96][4] DATA_SECTION(D_L00_0029F2E0) = {
+#include "data_inc/D_L00_0029F2E0.inc"
 };
 
 s16 g_ring_effect_face_indices[48][4][2] DATA_SECTION(D_L00_0029F8E0) = {
