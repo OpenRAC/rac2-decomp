@@ -139,7 +139,7 @@ build_compilers() {
 
 # The game built from each release's disc the agent has, byte for byte, and the reports made
 # again from it must equal the committed ones. Nothing from a disc leaves the agent: the build
-# stays in the workspace, nothing is uploaded or cached.
+# stays in the workspace, what it keeps for the next runs in the agent's cache, nothing is uploaded.
 job_build() {
     local version image built=0 iso
     for version in "${versions[@]}"; do
@@ -156,6 +156,12 @@ job_build() {
             build_compilers
             # One Wine server for the run, so the SN tools do not start one each.
             wineserver -p
+            # What build.py reuses from run to run, kept on the agent (lib.sh, kept), each under a
+            # key of everything that makes it: SN's objects (RAC2_ASM_CACHE) and the C objects.
+            export RAC2_ASM_CACHE
+            RAC2_ASM_CACHE=$(kept sn-objects)
+            mkdir -p build
+            ln -sfn "$(kept c-objects)" build/obj
         fi
         say "$version: $image"
         # Where tools/levels.py reads this release's disc.

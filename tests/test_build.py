@@ -260,6 +260,68 @@ class ObjectCache(unittest.TestCase):
         self.assertEqual(stamp.read_text(), previous)
 
 
+class AssemblerCache(unittest.TestCase):
+    """RAC2_ASM_CACHE: SN's objects reused only from the same assembler, command and .s bytes."""
+
+    def setUp(self):
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        self.root = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+        sn = self.root / "sn"
+        sn.mkdir()
+        (sn / "Ps2EeAs.exe").write_bytes(b"assembler 1")
+        stack.enter_context(patch.object(build, "SN", sn))
+        stack.enter_context(patch.object(build, "ASM_CACHE", self.root / "cache"))
+        build.assembler_digest.cache_clear()
+        self.addCleanup(build.assembler_digest.cache_clear)
+        self.runs = []
+
+        def fake_run(arguments, cwd, log):
+            self.runs.append(arguments)
+            out, source = Path(arguments[2]), Path(arguments[3])
+            out.write_bytes(b"object of " + source.read_bytes())
+        stack.enter_context(patch.object(build, "run", fake_run))
+        self.directory = self.root / "program"
+        (self.directory / "asm_pp").mkdir(parents=True)
+        self.source = self.directory / "asm_pp" / "a.s"
+        self.out = self.directory / "a.s.o"
+
+    def assemble(self, text):
+        self.source.write_bytes(text.encode())
+        self.out.unlink(missing_ok=True)
+        build.assemble_sn(self.source, self.out, self.directory)
+        return self.out.read_bytes()
+
+    def test_the_same_inputs_reuse_the_object(self):
+        self.assertEqual(self.assemble("nop\n"), b"object of nop\n")
+        self.assertEqual(self.assemble("nop\n"), b"object of nop\n")
+        self.assertEqual(len(self.runs), 1)
+
+    def test_a_changed_source_assembler_or_command_assembles_again(self):
+        self.assemble("nop\n")
+        self.assertEqual(self.assemble("addiu $2, $2, 1\n"), b"object of addiu $2, $2, 1\n")
+        (build.SN / "Ps2EeAs.exe").write_bytes(b"assembler 2")
+        build.assembler_digest.cache_clear()
+        self.assemble("nop\n")
+        self.out = self.directory / "b.s.o"
+        self.assemble("nop\n")
+        self.assertEqual(len(self.runs), 4)
+
+    def test_an_include_or_incbin_is_never_reused(self):
+        for text in ('.include "other.inc"\n', '  .incbin "data.bin"\n'):
+            self.assemble(text)
+            self.assemble(text)
+        self.assertEqual(len(self.runs), 4)
+        self.assertFalse((self.root / "cache").exists())
+
+    def test_without_the_variable_nothing_is_kept(self):
+        with patch.object(build, "ASM_CACHE", None):
+            self.assemble("nop\n")
+            self.assemble("nop\n")
+        self.assertEqual(len(self.runs), 2)
+        self.assertFalse((self.root / "cache").exists())
+
+
 class StrictBuild(unittest.TestCase):
     def exercise(self, strict, differs, same=True):
         with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:

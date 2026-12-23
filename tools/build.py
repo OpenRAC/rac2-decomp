@@ -26,6 +26,14 @@ One wineserver serves a whole Wine prefix and runs single-threaded, so `all` and
 give each program running at once a prefix of its own, build/wine/<slot> (made once by
 wineboot, then reused): a 32-job build runs 32 wineservers instead of queueing behind one.
 A WINEPREFIX already set, or RAC2_ONE_PREFIX=1, keeps every program on that one prefix.
+
+With RAC2_ASM_CACHE set to a folder, the objects SN's assembler makes are kept there and reused
+by the next builds: each under a key of everything that makes it (the assembler's bytes, its
+command and the .s file's bytes; tools/expand_asm.py has put macro.inc into the file, and a file
+that still includes or incbins another is assembled every time). An entry is written whole (a
+temporary name renamed into place, so builds at once share the folder) and a reused one gets the
+time of now: delete what has not been used for a while to empty it (CI: .crow/scripts/lib.sh,
+kept). The C objects are reused from build/obj/ the same way (compile_c).
 """
 import ast
 import hashlib
@@ -38,6 +46,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -56,6 +65,7 @@ def out_dir() -> Path:
     return BUILD if levels.VERSION == "us" else BUILD / levels.VERSION
 SN = ROOT / "toolchain/sn-prodg-2.0/ee/bin"
 JOBS = os.cpu_count() or 4
+ASM_CACHE = Path(os.environ["RAC2_ASM_CACHE"]) if os.environ.get("RAC2_ASM_CACHE") else None
 
 
 def run(arguments: list[str], cwd: Path, log: Path) -> None:
@@ -288,6 +298,8 @@ def compile_c(source: Path) -> Path:
     stamp = out.with_suffix(".inputs")
     key = compile_key(source, flags)
     if out.is_file() and stamp.is_file() and stamp.read_text() == key:
+        os.utime(out)       # used: kept (module docstring)
+        os.utime(stamp)
         return out
     out.parent.mkdir(parents=True, exist_ok=True)
     runner = shlex.split(os.environ.get("RAC2_LINUX", ""))
@@ -308,6 +320,37 @@ def compile_c(source: Path) -> Path:
     fresh.write_text(key)
     os.replace(fresh, stamp)
     return out
+
+
+@lru_cache(maxsize=1)
+def assembler_digest() -> str:
+    return hashlib.sha256((SN / "Ps2EeAs.exe").read_bytes()).hexdigest()
+
+
+def assemble_sn(source: Path, out: Path, directory: Path) -> None:
+    """SN's assembler on SOURCE, or its object from ASM_CACHE (module docstring)."""
+    command = [str(SN / "Ps2EeAs.exe"), "-o", str(out), str(source)]
+    data = source.read_bytes() if ASM_CACHE else b""
+    if ASM_CACHE is None or re.search(rb"^\s*\.(include|incbin)\b", data, re.MULTILINE):
+        run(command, directory, out.with_suffix(".log"))
+        return
+    key = hashlib.sha256(json.dumps(["Ps2EeAs 1", assembler_digest(), command, str(directory)]).encode()
+                         + b"\0" + data).hexdigest()
+    kept = ASM_CACHE / key[:2] / key
+    if kept.is_file():
+        shutil.copyfile(kept, out)
+        os.utime(kept)
+        return
+    run(command, directory, out.with_suffix(".log"))
+    if source.read_bytes() != data:      # changed while it was assembled: not kept
+        return
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    fresh = kept.with_name(f"{key}.{os.getpid()}.{threading.get_ident()}.tmp")
+    try:
+        shutil.copyfile(out, fresh)
+        os.replace(fresh, kept)
+    except OSError:
+        fresh.unlink(missing_ok=True)
 
 
 def program_functions(name: str) -> dict[str, list[tuple[int, int]]]:
@@ -1008,7 +1051,7 @@ def build_program(name: str, reference: Path, strict: bool = False) -> tuple[int
     def assemble(source: Path) -> Path:
         out = directory / "build/asm" / (source.relative_to(directory / "asm_pp").as_posix() + ".o")
         out.parent.mkdir(parents=True, exist_ok=True)
-        run([str(SN / "Ps2EeAs.exe"), "-o", str(out), str(source)], directory, out.with_suffix(".log"))
+        assemble_sn(source, out, directory)
         return out
     with ThreadPoolExecutor(JOBS) as pool:
         objects = list(pool.map(assemble, sources))

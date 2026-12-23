@@ -66,9 +66,10 @@ For each disc it dumps the programs, builds them with `tools/build.py all --stri
 report again, and fails when `config/` or `progress/` then differ from what is committed. SN
 ProDG's tools come from the public mirrors in docs/build/building.md, checked by SHA-256.
 
-Nothing from a disc leaves the agent: the build stays in the workspace and nothing is uploaded
-or cached. Pull request code runs on the agent and can read its disc folder, so keep Crow's
-approval for fork pull requests on.
+Nothing from a disc leaves the agent: the build stays in the workspace, what it keeps for the
+next runs stays in the agent's cache folder (Caches), and nothing is uploaded. Pull request code
+runs on the agent and can read its disc folder, so keep Crow's approval for fork pull requests
+on.
 
 ## Caches
 
@@ -76,6 +77,11 @@ pixi's environment, objdiff and the build's tools stay on the agent, in the fold
 `/ci-cache` in containers (the owner mounts a host folder there), `/var/cache/openrac-ci` or
 `~/.cache/openrac-ci` on a local agent, in a `rac2-decomp` folder. Without one, each run starts
 from nothing. Every download is checked again at each use. Pull requests only read the built compilers; other runs save them.
+
+The build keeps what the next run can reuse in the same folder, under `kept/` (lib.sh, `kept`):
+the objects of SN's assembler (`RAC2_ASM_CACHE`, tools/build.py) and the C objects
+(`build/obj/`), each under a key of everything that makes it, so a run assembles and compiles
+again only what its changes reach. What no run has used for three days goes.
 
 ## Progress branch
 
