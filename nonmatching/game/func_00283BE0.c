@@ -1,7 +1,7 @@
 /* func_00283BE0 -- the difference of two angles, wrapped to [-pi, pi],
    72 bytes in retail.  It is func_00283B98 with a subtraction.
 
-   Measured with tools/check.py in src/game/0027F128.c (the -O2 -G0 profile):
+   Measured with tools/check.py in src/game/text/measure_text_width.c (the -O2 -G0 profile):
    "func_00283BE0: 0 of 28 places match", 92 bytes against retail's 72.
 
    A semantics-preserving early-subtract form, using `if (!(r < p))` before

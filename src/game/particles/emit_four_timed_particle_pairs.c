@@ -1,0 +1,130 @@
+#include "common.h"
+
+/* The particle pairs' instance data. */
+typedef struct {
+    char pad00[0x57];
+    unsigned char altColors;    /* 0x57: use the second pair of colours */
+    short timer[4];             /* 0x58: frames left for each pair */
+    float angle[4];             /* 0x60: rotation of each pair, 0 to 255 */
+} PairVars;
+
+/* The moby fields this unit reads. */
+typedef struct {
+    char pad00[0x10];
+    float position[4];          /* 0x10 */
+    char pad20[0x68 - 0x20];
+    PairVars *vars;             /* 0x68 */
+} Moby;
+
+extern void FastVecSub(float *out, float *a, float *b);
+extern void FastVecAdd(float *out, float *a, float *b);
+extern void vec_scale_to_length(float *out, float *vector, float scale);
+extern int FastDecTimer(short *timer);
+extern float IntToFloat(int value);
+extern float math_fabs(float value);
+extern int FloatToInt(float value);
+extern int FastTweenColor(unsigned int from, unsigned int to, float amount);
+extern unsigned char *part_spawn_fading(float *position, int color, int angle, int, int, int, int,
+                                    float size);
+extern float g_camera_eye_state[];                              /* the camera position */
+extern int g_nanotech_duration __attribute__((sda));             /* the pairs' lifetime */
+extern unsigned int g_spark_color_a_from __attribute__((sda));    /* the colour pairs */
+extern unsigned int g_spark_color_a_to __attribute__((sda));
+extern unsigned int g_spark_color_b_from __attribute__((sda));
+extern unsigned int g_spark_color_b_to __attribute__((sda));
+extern int g_spark_param_a __attribute__((sda));
+extern int g_spark_param_b __attribute__((sda));
+extern float g_spark_spin_table[4] __attribute__((sda));       /* spin per frame */
+extern float g_spark_size_table[4] __attribute__((sda));       /* size */
+extern float g_spark_height_table[4] __attribute__((sda));       /* height */
+extern unsigned char *g_particle_texture_table[];                     /* the texture table */
+
+/* The loop reaches each pair's entries by byte offset (4 per float, 2 per timer), from a
+ * fresh base pointer at every access: indexing them by pair, or sharing one base pointer,
+ * changes the code. */
+static __inline__ float *PairAngle(PairVars *vars, int offset)
+{
+    float *angles = vars->angle;
+
+    return (float *)((char *)angles + offset);
+}
+
+static __inline__ short *PairTimer(PairVars *vars, int offset)
+{
+    short *timers = vars->timer;
+
+    return (short *)((char *)timers + offset);
+}
+
+#define ANGLE(offset)        (*PairAngle(vars, (offset)))
+#define TIMER(offset)        (*PairTimer(vars, (offset)))
+#define ENTRY(table, offset) (*(float *)((offset) + (char *)(table)))
+
+/* Draws the moby's four particle pairs, in a row behind it as seen from the camera, while
+ * their timers run: each spins and fades with its timer. Returns 1 while one is above 48. */
+int EmitFourTimedParticlePairs(Moby *moby)
+{
+    float position[4] __attribute__((aligned(16)));
+    float step[4] __attribute__((aligned(16)));
+    int count;
+    int active = 0;
+    PairVars *vars = moby->vars;
+    short *timer = vars->timer;
+    int floatOffset = 0;
+    int timerOffset = 0;
+    float baseZ;
+    float remaining;
+    float mix;
+    float duration;
+    int oldAlpha;
+    int color;
+    int alpha;
+    unsigned char *particle;
+
+    FastVecSub(position, g_camera_eye_state, moby->position);
+    vec_scale_to_length(position, position, -0.3f);
+    vec_scale_to_length(step, position, 0.1f);
+    count = 3;
+    FastVecAdd(position, position, moby->position);
+    baseZ = position[2];
+    do {
+        if (FastDecTimer(timer) == 0) {
+            if (TIMER(timerOffset) >= 49)
+                active = 1;
+            ANGLE(floatOffset) += ENTRY(g_spark_spin_table, floatOffset);
+            if (ANGLE(floatOffset) >= 255.0f)
+                ANGLE(floatOffset) -= 255.0f;
+            else if (ANGLE(floatOffset) <= 0.0f)
+                ANGLE(floatOffset) += 255.0f;
+
+            mix = math_fabs(0.5f - IntToFloat(255 - TIMER(timerOffset)) * 0.003921569f);
+            if (vars->altColors)
+                color = FastTweenColor(g_spark_color_b_from, g_spark_color_b_to, mix);
+            else
+                color = FastTweenColor(g_spark_color_a_from, g_spark_color_a_to, mix);
+            oldAlpha = color >> 24;
+            duration = IntToFloat(g_nanotech_duration);
+            remaining = 1.0f - (float)TIMER(timerOffset) / duration;
+            alpha = FloatToInt(IntToFloat(oldAlpha) * (1.0f - remaining)) << 24;
+            color = alpha | (color & 0xFFFFFF);
+
+            position[2] = baseZ + ENTRY(g_spark_height_table, floatOffset);
+            particle = part_spawn_fading(position, color, FloatToInt(ANGLE(floatOffset)) & 255,
+                                     g_spark_param_b, 0, 2, 1,
+                                     ENTRY(g_spark_size_table, floatOffset) * remaining);
+            if (particle != 0)
+                particle[2] = g_particle_texture_table[62][0];
+            particle = part_spawn_fading(position, alpha | 0xFFFFFF,
+                                     FloatToInt(ANGLE(floatOffset)) & 255, g_spark_param_b,
+                                     g_spark_param_a, 2, 1,
+                                     ENTRY(g_spark_size_table, floatOffset) * 0.7f * remaining);
+            if (particle != 0)
+                particle[2] = g_particle_texture_table[62][0];
+            FastVecAdd(position, position, step);
+        }
+        floatOffset += 4;
+        timerOffset += 2;
+        timer++;
+    } while (--count >= 0);
+    return active;
+}

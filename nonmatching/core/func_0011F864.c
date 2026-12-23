@@ -3,7 +3,7 @@
  * `pref 0x0D,-0x3233($t6)`). It is the gap between func_0011F828 (whose tail
  * `j func_11F058` and its `addiu $sp,$sp,0x10` delay slot end at 0x0011F860)
  * and func_0011F868 at 0x0011F868 - the two are in different source objects
- * (src/core/0011F828.c and src/core/0011F868.c), and the fill is what the
+ * (src/core/kernel/kernel_init_system.c and src/core/kernel/asm_0011f868.c), and the fill is what the
  * catalogue's object boundary is made of (docs/build/levels.md). Nothing in the boot
  * jumps to 0x0011F864.
  *

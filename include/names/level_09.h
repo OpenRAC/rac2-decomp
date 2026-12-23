@@ -471,3 +471,11 @@
 #define breakable_l09_object_update          func_L09_0041D650
 #define three_state_effect_update            func_L09_00421B80
 #define part_update_periodic_emitter         func_L09_00421D60
+#define g_path_point_lists                   ref_L09_0033E658_00
+#define g_scrolling_l09_texture_entries      ref_L09_003F65E0_00
+#define g_scrolling_l09_texture_entries_gp   ref_L09_003F65E0_01
+#define g_trooper_far_aim_distance           ref_L09_003F8960_00
+#define g_moby_tint_rgb_map8                 ref_L09_003F9040_01
+#define g_moby_tint_colour_word_map8         ref_L09_003F9040_02
+#define g_moby_tint_rgb_map20                ref_L09_003F9040_03
+#define g_moby_tint_colour_word_map20        ref_L09_003F9040_04

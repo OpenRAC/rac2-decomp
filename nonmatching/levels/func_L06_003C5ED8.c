@@ -1,6 +1,6 @@
 /* func_L06_003C5ED8
 
-   Current C source: src/levels/06_notak/L06_003C5ED8.c
+   Current C source: src/levels/06_notak/particle_burst_update.c
    Current C source; see linked PR/build validation.
    No final linked-build result or merge is asserted by this historical note.
 

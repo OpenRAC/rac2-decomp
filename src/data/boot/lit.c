@@ -745,27 +745,27 @@ f32 g_debris_param DATA_SECTION(D_001AA030) = {
 #include "data_inc/D_001AA030.inc"
 };
 
-Vec3_2B41A8 g_controller_param_vec_a DATA_SECTION(D_001AA060) = {
+ControllerParamVector g_controller_param_vec_a DATA_SECTION(D_001AA060) = {
 #include "data_inc/D_001AA060.inc"
 };
 
-Vec3_2B41A8 g_controller_param_vec_b DATA_SECTION(D_001AA070) = {
+ControllerParamVector g_controller_param_vec_b DATA_SECTION(D_001AA070) = {
 #include "data_inc/D_001AA070.inc"
 };
 
-Vec3_2B41A8 g_controller_param_vec_c DATA_SECTION(D_001AA080) = {
+ControllerParamVector g_controller_param_vec_c DATA_SECTION(D_001AA080) = {
 #include "data_inc/D_001AA080.inc"
 };
 
-Vec3_2B41A8 g_controller_param_vec_d DATA_SECTION(D_001AA090) = {
+ControllerParamVector g_controller_param_vec_d DATA_SECTION(D_001AA090) = {
 #include "data_inc/D_001AA090.inc"
 };
 
-Vec3_2B41A8 g_controller_param_vec_e DATA_SECTION(D_001AA0A0) = {
+ControllerParamVector g_controller_param_vec_e DATA_SECTION(D_001AA0A0) = {
 #include "data_inc/D_001AA0A0.inc"
 };
 
-Vec3_2B41A8 g_controller_param_vec_f DATA_SECTION(D_001AA0B0) = {
+ControllerParamVector g_controller_param_vec_f DATA_SECTION(D_001AA0B0) = {
 #include "data_inc/D_001AA0B0.inc"
 };
 
@@ -815,7 +815,7 @@ char g_str_request_result_message[] DATA_SECTION(D_001AA220) = {
 #include "data_inc/D_001AA220.inc"
 };
 
-Separators_002B8108 g_price_separators DATA_SECTION(D_001AA250) = {
+PriceSeparators g_price_separators DATA_SECTION(D_001AA250) = {
 #include "data_inc/D_001AA250.inc"
 };
 
@@ -1089,11 +1089,11 @@ s32 g_pause_second_pass_flag DATA_SECTION(D_001AB930) = {
 #include "data_inc/D_001AB930.inc"
 };
 
-IdTable_1AB938 g_cheat_id_table DATA_SECTION(D_001AB938) = {
+CheatIdTable g_cheat_id_table DATA_SECTION(D_001AB938) = {
 #include "data_inc/D_001AB938.inc"
 };
 
-StringTable_1AB958 g_cheat_string_table DATA_SECTION(D_001AB958) = {
+CheatStringTable g_cheat_string_table DATA_SECTION(D_001AB958) = {
 #include "data_inc/D_001AB958.inc"
 };
 
@@ -1691,7 +1691,7 @@ s32 g_shop_armor_text_ids[6] DATA_SECTION(D_001AD250) = {
 #include "data_inc/D_001AD250.inc"
 };
 
-Func002F71B8Table g_shop_slot_value_table DATA_SECTION(D_001AD268) = {
+ShopSlotValueTable g_shop_slot_value_table DATA_SECTION(D_001AD268) = {
 #include "data_inc/D_001AD268.inc"
 };
 
@@ -1699,7 +1699,7 @@ char g_str_shop_message_format[80] DATA_SECTION(D_001AD2B8) = {
 #include "data_inc/D_001AD2B8.inc"
 };
 
-Five_002F9198 g_shop_close_table DATA_SECTION(D_001AD308) = {
+ShopCloseTable g_shop_close_table DATA_SECTION(D_001AD308) = {
 #include "data_inc/D_001AD308.inc"
 };
 
@@ -2075,23 +2075,23 @@ char g_list_screen_hud_desc_e[16] DATA_SECTION(D_001ADCD0) = {
 #include "data_inc/D_001ADCD0.inc"
 };
 
-Point2_00339F28 g_list_screen_title_pos DATA_SECTION(D_001ADCE0) = {
+ScreenPoint g_list_screen_title_pos DATA_SECTION(D_001ADCE0) = {
 #include "data_inc/D_001ADCE0.inc"
 };
 
-Point2_00339F28 g_list_screen_list_pos DATA_SECTION(D_001ADCE8) = {
+ScreenPoint g_list_screen_list_pos DATA_SECTION(D_001ADCE8) = {
 #include "data_inc/D_001ADCE8.inc"
 };
 
-Point2_00339F28 g_list_screen_prev_pos DATA_SECTION(D_001ADCF0) = {
+ScreenPoint g_list_screen_prev_pos DATA_SECTION(D_001ADCF0) = {
 #include "data_inc/D_001ADCF0.inc"
 };
 
-Point2_00339F28 g_list_screen_next_pos DATA_SECTION(D_001ADCF8) = {
+ScreenPoint g_list_screen_next_pos DATA_SECTION(D_001ADCF8) = {
 #include "data_inc/D_001ADCF8.inc"
 };
 
-Point2_00339F28 g_list_screen_scale DATA_SECTION(D_001ADD00) = {
+ScreenPoint g_list_screen_scale DATA_SECTION(D_001ADD00) = {
 #include "data_inc/D_001ADD00.inc"
 };
 
@@ -2401,59 +2401,59 @@ char g_menu_bar_desc[8] DATA_SECTION(D_001AE040) = {
 #include "data_inc/D_001AE040.inc"
 };
 
-Point2_00339F28 g_radial_menu_pos_first[1] DATA_SECTION(D_001AE048) = {
+ScreenPoint g_radial_menu_pos_first[1] DATA_SECTION(D_001AE048) = {
 #include "data_inc/D_001AE048.inc"
 };
 
-Point2_00339F28 g_radial_menu_pos_second[1] DATA_SECTION(D_001AE050) = {
+ScreenPoint g_radial_menu_pos_second[1] DATA_SECTION(D_001AE050) = {
 #include "data_inc/D_001AE050.inc"
 };
 
-Point2_00339F28 g_radial_menu_pos_third[1] DATA_SECTION(D_001AE058) = {
+ScreenPoint g_radial_menu_pos_third[1] DATA_SECTION(D_001AE058) = {
 #include "data_inc/D_001AE058.inc"
 };
 
-Point2_00339F28 g_radial_menu_pos_fourth[1] DATA_SECTION(D_001AE060) = {
+ScreenPoint g_radial_menu_pos_fourth[1] DATA_SECTION(D_001AE060) = {
 #include "data_inc/D_001AE060.inc"
 };
 
-Point2_00339F28 g_radial_menu_pos_fifth[1] DATA_SECTION(D_001AE068) = {
+ScreenPoint g_radial_menu_pos_fifth[1] DATA_SECTION(D_001AE068) = {
 #include "data_inc/D_001AE068.inc"
 };
 
-Point2_00339F28 g_radial_menu_cursor_pos[1] DATA_SECTION(D_001AE070) = {
+ScreenPoint g_radial_menu_cursor_pos[1] DATA_SECTION(D_001AE070) = {
 #include "data_inc/D_001AE070.inc"
 };
 
-Word2_340498 g_radial_info_left_word_pair_a DATA_SECTION(D_001AE078) = {
+RadialWordPair g_radial_info_left_word_pair_a DATA_SECTION(D_001AE078) = {
 #include "data_inc/D_001AE078.inc"
 };
 
-Word2_340498 g_radial_info_left_word_pair_b DATA_SECTION(D_001AE080) = {
+RadialWordPair g_radial_info_left_word_pair_b DATA_SECTION(D_001AE080) = {
 #include "data_inc/D_001AE080.inc"
 };
 
-Word2_340498 g_radial_info_left_word_pair_c DATA_SECTION(D_001AE088) = {
+RadialWordPair g_radial_info_left_word_pair_c DATA_SECTION(D_001AE088) = {
 #include "data_inc/D_001AE088.inc"
 };
 
-Word2_340498 g_radial_info_shared_word_pair DATA_SECTION(D_001AE090) = {
+RadialWordPair g_radial_info_shared_word_pair DATA_SECTION(D_001AE090) = {
 #include "data_inc/D_001AE090.inc"
 };
 
-Word2_340498 g_radial_info_second_word_pair_a DATA_SECTION(D_001AE098) = {
+RadialWordPair g_radial_info_second_word_pair_a DATA_SECTION(D_001AE098) = {
 #include "data_inc/D_001AE098.inc"
 };
 
-Word2_340498 g_radial_info_second_word_pair_b DATA_SECTION(D_001AE0A0) = {
+RadialWordPair g_radial_info_second_word_pair_b DATA_SECTION(D_001AE0A0) = {
 #include "data_inc/D_001AE0A0.inc"
 };
 
-Word2_340498 g_radial_info_second_word_pair_c DATA_SECTION(D_001AE0A8) = {
+RadialWordPair g_radial_info_second_word_pair_c DATA_SECTION(D_001AE0A8) = {
 #include "data_inc/D_001AE0A8.inc"
 };
 
-Word2_340498 g_info_word_pair_page DATA_SECTION(D_001AE0B0) = {
+RadialWordPair g_info_word_pair_page DATA_SECTION(D_001AE0B0) = {
 #include "data_inc/D_001AE0B0.inc"
 };
 
@@ -2587,11 +2587,11 @@ char g_grid_menu_widget_defaults[16] DATA_SECTION(D_001AE250) = {
 #include "data_inc/D_001AE250.inc"
 };
 
-Ids_00344378 g_grid_menu_text_ids DATA_SECTION(D_001AE260) = {
+GridMenuValues g_grid_menu_text_ids DATA_SECTION(D_001AE260) = {
 #include "data_inc/D_001AE260.inc"
 };
 
-Ids_00344378 g_grid_menu_quad_template DATA_SECTION(D_001AE270) = {
+GridMenuValues g_grid_menu_quad_template DATA_SECTION(D_001AE270) = {
 #include "data_inc/D_001AE270.inc"
 };
 
@@ -3069,7 +3069,7 @@ char g_str_mpeg_buf_add_dma[24] DATA_SECTION(D_001AE848) = {
 #include "data_inc/D_001AE848.inc"
 };
 
-Header_351960 g_mpeg_packet_header DATA_SECTION(D_001AE860) = {
+MpegPacketHeader g_mpeg_packet_header DATA_SECTION(D_001AE860) = {
 #include "data_inc/D_001AE860.inc"
 };
 
@@ -3827,7 +3827,7 @@ u32 g_quad_packet_color DATA_SECTION(D_001B05B0) = {
 #include "data_inc/D_001B05B0.inc"
 };
 
-Axes4045E0 g_hoverbike_axes DATA_SECTION(D_001B0630) = {
+HoverbikeAxes g_hoverbike_axes DATA_SECTION(D_001B0630) = {
 #include "data_inc/D_001B0630.inc"
 };
 
@@ -4209,15 +4209,15 @@ f32 ref_00306680_07 DATA_SECTION(ref_00306680_07) = {
 #include "data_inc/ref_00306680_07.inc"
 };
 
-Point2_00339F28 ref_00338AD8_00 DATA_SECTION(ref_00338AD8_00) = {
+ScreenPoint ref_00338AD8_00 DATA_SECTION(ref_00338AD8_00) = {
 #include "data_inc/ref_00338AD8_00.inc"
 };
 
-Point2_00339F28 ref_00338AD8_01 DATA_SECTION(ref_00338AD8_01) = {
+ScreenPoint ref_00338AD8_01 DATA_SECTION(ref_00338AD8_01) = {
 #include "data_inc/ref_00338AD8_01.inc"
 };
 
-TextOffset_00338AD8 ref_00338AD8_02[] DATA_SECTION(ref_00338AD8_02) = {
+TextOffset ref_00338AD8_02[] DATA_SECTION(ref_00338AD8_02) = {
 #include "data_inc/ref_00338AD8_02.inc"
 };
 

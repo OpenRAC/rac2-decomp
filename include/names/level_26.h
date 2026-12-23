@@ -132,3 +132,5 @@
 #define UpdateJammingArraySubtitleTriggers  func_L26_004070F8
 #define looping_effect_update               func_L26_0040C8A8
 #define cam_update_hero_zone                func_L26_0041C598
+#define g_moby_l26_alert_group_lists        ref_L26_003DC128_00
+#define g_moby_l26_alert_moby_base          ref_L26_003DC128_01

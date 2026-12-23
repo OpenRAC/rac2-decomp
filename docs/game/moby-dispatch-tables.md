@@ -104,7 +104,7 @@ The original labels come from Wrench commit `1b48f4d1ed02de9e05b57802ab518f9ec39
 Those labels annotate **12 existing Moby rows**. Each class/handler pair was checked directly
 in `lvl.vtbl` from the contributor's matching USA v1.01 ISO. For example, class **2425**
 is labelled **Fan** and points at `0x003ca938` in Endako. The existing function catalogue
-maps that exact entry to `func_L03_003CA938` in `src/levels/03_endako/L03_00399230-g8.c`.
+maps that exact entry to `func_L03_003CA938` in `src/levels/03_endako/fan_update.c`.
 To find it, search the TSV for `Fan`, then look up the row's level/address in
 `config/levels/functions.tsv`; shared code can have a canonical name from another level.
 

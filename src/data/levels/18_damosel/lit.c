@@ -1129,19 +1129,19 @@ f32 g_ribbon_step DATA_SECTION(D_L18_001B1C64) = {
 #include "data_inc/D_L18_001B1C64.inc"
 };
 
-f32_Fd368add8 g_ribbon_emitter_angle_a_deg DATA_SECTION(D_L18_001B1C68) = {
+f32 g_ribbon_emitter_angle_a_deg DATA_SECTION(D_L18_001B1C68) = {
 #include "data_inc/D_L18_001B1C68.inc"
 };
 
-f32_Fd368add8 g_ribbon_emitter_angle_b_deg DATA_SECTION(D_L18_001B1C6C) = {
+f32 g_ribbon_emitter_angle_b_deg DATA_SECTION(D_L18_001B1C6C) = {
 #include "data_inc/D_L18_001B1C6C.inc"
 };
 
-f32_Fd368add8 g_ribbon_emitter_spread_a DATA_SECTION(D_L18_001B1C70) = {
+f32 g_ribbon_emitter_spread_a DATA_SECTION(D_L18_001B1C70) = {
 #include "data_inc/D_L18_001B1C70.inc"
 };
 
-f32_Fd368add8 g_ribbon_emitter_spread_b DATA_SECTION(D_L18_001B1C74) = {
+f32 g_ribbon_emitter_spread_b DATA_SECTION(D_L18_001B1C74) = {
 #include "data_inc/D_L18_001B1C74.inc"
 };
 

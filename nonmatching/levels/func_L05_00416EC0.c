@@ -1,8 +1,8 @@
-/* Near miss from src/levels/05_feltzin_system/L05_00314E28.c: the build refuses this body at its
+/* Near miss from src/levels/05_feltzin_system/feltzin_init_scene_objects.c: the build refuses this body at its
    place — 188 bytes, expected 192. Kept as a starting point;
    not linked, not counted. */
 
-/* Standalone declarations recovered from src/levels/05_feltzin_system/L05_00314E28.c. */
+/* Standalone declarations recovered from src/levels/05_feltzin_system/feltzin_init_scene_objects.c. */
 extern void func_306630(char *dst, char *src, char *src2);
 
 extern void func_306660(char *dst, char *src, char *src2);

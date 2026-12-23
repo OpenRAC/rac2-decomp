@@ -1,6 +1,6 @@
 """The opt-in -frac2-sched-call-addr-float: transformer drift and EE compiler-output controls.
 
-The positive control is a matched unit the switch is known to change (a function in src/levels/shared/L02_00410450-qcopy.c); it is
+The positive control is a matched unit the switch is known to change (a function in src/levels/shared/moby/teleporter_bind_captured_object.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTION = "-frac2-sched-call-addr-float"
-UNIT = ROOT / "src/levels/shared/L02_00410450-qcopy.c"
+UNIT = ROOT / "src/levels/shared/moby/teleporter_bind_captured_object.c"
 FLAGS = shlex.split("-O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier")
 PROFILES = {"default": [], "enabled": [OPTION], "disabled": [OPTION, "-fno-rac2-sched-call-addr-float"]}
 

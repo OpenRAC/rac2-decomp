@@ -1,6 +1,6 @@
 """The opt-in switches for func_0034CEA0: transformer drift and EE output controls.
 
-The positive control is a matched unit the switch is known to change (src/levels/shared/L04_00402D90-results-g8.c); it is
+The positive control is a matched unit the switch is known to change (src/levels/shared/vehicles/race_draw_results_panel.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ['-frac2-gcse-hash-415', '-frac2-gcse-hash-parm-85', '-frac2-gcse-hash-fp-54', '-frac2-sched2-pair-units', '-frac2-equiv-const-keep-length', '-frac2-reload-const-in-out-reg', '-frac2-sched2-pair-after-higher', '-frac2-reload-reuse-until-label', '-frac2-output-dep-no-alias-sets', '-frac2-unsized-sda-no-cond-slot', '-frac2-regmove-cmove-copy']
-UNIT = ROOT / "src/game/0034CEA0-menu-g8.c"
+UNIT = ROOT / "src/game/gameplay/update_item_status_hud.c"
 FLAGS = shlex.split('-O2 -G8 -ffunction-sections -ffast-math -fstrict-aliasing -frac2-reload-reuse-pseudo-reg')
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

@@ -16,8 +16,8 @@ Per `AGENTS.md` and `docs/policy/SOURCING.md`:
   a match. A function is only matched when `tools/build.py all --strict` produces byte-identical
   retail output for USA v1.01 (`SCUS_972.68`).
 - **What is permitted to be included:**
-  1. **Source filenames & modularity:** Mapping unnamed address-based files (`src/game/00288D88.c`,
-     `src/game/002D5E98.c`) to their original module names (`hud.cpp`, `menu.cpp`, `vendor.cpp`).
+  1. **Source filenames & modularity:** Mapping unnamed address-based files (`src/game/gameplay/subtitle_empty_a.c`,
+     `src/game/ui/menus/menu_start_action.c`) to their original module names (`hud.cpp`, `menu.cpp`, `vendor.cpp`).
   2. **Readable symbol aliases:** Adding recovered function, variable, and struct aliases to
      `include/names.h` and shared headers.
   3. **Accurate types and enums:** Replacing generic integers or magic hex numbers with the
@@ -292,6 +292,6 @@ a tool named `RC2_LateDebug_Patcher.exe`:
    - Rename functions corresponding to known assertion boundaries (e.g., `MobyUpdate`, `SaveGame`,
      `InitMusic`, `ParsePermGsRam`).
 3. **Module Splitting Guidance:**
-   - Units currently labeled by address (e.g. `src/game/002D5E98.c`) correspond to distinct
+   - Units currently labeled by address (e.g. `src/game/ui/menus/menu_start_action.c`) correspond to distinct
      original modules (`menu.cpp`, `vendor.cpp`, `pause.cpp`). Splitting them into `-g8.c` or
      semantic sub-units aligned with these original names will improve readability and maintainability.

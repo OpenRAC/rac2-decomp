@@ -75,3 +75,5 @@
 #define hero_l24_update_lock_on_tether    func_L24_00389210
 #define hero_l24_select_aim_target        func_L24_003B3C38
 #define thermanator_l24_update            func_L24_003EFA38
+#define g_thermanator_game_time           ref_L24_003EFA38_00
+#define g_thermanator_level_beam_colors   ref_L24_003EFA38_01

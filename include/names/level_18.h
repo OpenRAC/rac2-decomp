@@ -458,7 +458,7 @@
 #define gfx_draw_lens_flare_quad              func_L18_00307C60
 #define UpdateDamoselTimedExplosions          func_L18_003170F8
 #define moby_set_table_entry_byte             func_L18_0032B768
-#define moby_run_slot_handler                 func_L18_0033B628
+#define point_in_path_xy_by_id                func_L18_0033B628
 #define part_create_orbiting_effect           func_L18_0035B6B8
 #define part_update_orbiting_effect           func_L18_0035B838
 #define FindSegmentSpherePoint                func_L18_0035D238
@@ -532,10 +532,10 @@
 #define shooter_is_enemy_alive                func_L18_00426E00
 #define moby_is_target_in_sight               func_L18_00426E48
 #define moby_start_or_forward_anim            func_L18_00426F28
-#define moby_rebuild_scale_matrix             func_L18_00426F78
+#define moby_apply_pending_speed_limits       func_L18_00426F78
 #define moby_release_shared_resource          func_L18_00427010
 #define moby_acquire_shared_resource          func_L18_00427058
-#define moby_set_anim                         func_L18_00427130
+#define moby_set_path                         func_L18_00427130
 #define moby_toggle_anim_helper               func_L18_004271C0
 #define moby_wake_linked_enemy                func_L18_00427208
 #define spawner_activate_nearest_enemy        func_L18_004273F0
@@ -632,3 +632,14 @@
 #define destructible_object_update            func_L18_00441438
 #define lava_l18_gun_update                   func_L18_00447128
 #define object_store_word                     func_L18_0046B1E0
+#define g_ground_query_height                 ref_L18_002E42F8_01
+#define g_timed_sequence_intro_frames         ref_L18_003F9EF0_02
+#define g_timed_sequence_hold_frames          ref_L18_003F9EF0_03
+#define g_shooter_group_moby_table            ref_L18_00427B48_00
+#define g_shooter_group_target_lists          ref_L18_00427B48_01
+#define g_shooter_explosion_table             ref_L18_00428428_00
+#define g_moby_l18_table_base                 ref_L18_00428AE8_00
+#define g_ring_spark_outward_speed_min        ref_L18_00437BA8_08
+#define g_ring_spark_outward_speed_max        ref_L18_00437BA8_09
+#define g_ring_spark_up_speed_min             ref_L18_00437BA8_10
+#define g_ring_spark_up_speed_max             ref_L18_00437BA8_11

@@ -18,7 +18,7 @@ extern void func_L09_003F77D0(char *);
 
 extern void func_0029F338(int);
 
-/* Near miss from src/levels/20_yeedil/L20_0039C448.c: 336 bytes; 332-byte candidate; 0/1.
+/* Near miss from src/levels/20_yeedil/trooper_update_body.c: 336 bytes; 332-byte candidate; 0/1.
     The walk, the three calls, the frame (0x50) and the globals are all right; two
     instructions are missing and the register allocation differs:
       - retail keeps `index & 0xFF` in a temporary for the first test and copies it to $s4

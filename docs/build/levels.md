@@ -150,7 +150,7 @@ and four direct calls to the second entry in each release. Duplicate, incomplete
 overlapping or changed entries are rejected before writing the catalogues.
 Primary `catalogue` and secondary `carry.py --entries` preserve every unrelated
 row and the original end; replay leaves the split unchanged. Both C bodies are
-in `src/core/00115200.c`. This adds one catalogue identity, without adding bytes
+in `src/core/libc/libc_get_state_record.c`. This adds one catalogue identity, without adding bytes
 or treating the lack of a return in `abort` as evidence of a bad boundary.
 
 Release-specific rows have their own named corrections. `tools/carry.py --entries`
@@ -360,11 +360,10 @@ The layout is rac1-decomp's: every function of both catalogues appears once in `
 address order, as its C or as an `INCLUDE_ASM("...", name);` marker (`include/include_asm.h`;
 here the marker is empty, since the build takes a function without C from the disassembly).
 
-- `src/core/<ADDR>.c`: the boot's `core.text` (SDK, libc), one file per original object, as the
-  linker's `0xCDCDCDCD` fill between objects shows.
-- `src/game/<ADDR>.c`: the boot's `.text`.
-- `src/levels/shared/LNN_<ADDR>.c` and `src/levels/NN_name/LNN_<ADDR>.c`: level functions in
-  several levels and in one, in their canonical level's order.
+The [source layout](../contributing/layout.md) groups boot objects in
+`src/core/<library>/` and `src/game/<system>/`. Shared units live in
+`src/levels/shared/<system>/`. A single planet keeps its units together in
+`src/levels/NN_name/`. The original object boundaries still apply.
 
 A file is compiled one way (`config/cflags.txt`), so a file ends where the next C needs another
 compiler profile. Names carried from rac1-decomp with no rac2 counterpart yet keep an `r1_`

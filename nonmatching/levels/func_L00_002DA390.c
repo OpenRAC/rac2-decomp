@@ -1,4 +1,4 @@
-/* from src/levels/shared/L00_002D7940.c: not a function. The 4-byte row at
+/* from src/levels/shared/moby/moby_zero_five_words.c: not a function. The 4-byte row at
  * L00:0x002DA390 holds one word, `sw $zero,0x4($v0)`, and nothing else: no
  * prologue, no `jr $ra`, and it reads $v0, which it never sets. The body
  * before it (func_L00_002DA1E0, 420 bytes) ends at 0x002DA380 with

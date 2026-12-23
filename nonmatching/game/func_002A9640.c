@@ -30,7 +30,7 @@
    after the store in a block of its own, while this cc1 cross-jumps it into the
    shared exit and needs one word more (92 against 88 bytes).
 
-   tools/check.py func_002A9640: 0 of 28 places match (src/game/002A7750.c). */
+   tools/check.py func_002A9640: 0 of 28 places match (src/game/moby/moby_set_state.c). */
 
 typedef unsigned char u8;
 

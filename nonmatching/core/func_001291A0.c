@@ -1,4 +1,4 @@
-/* from src/core/00128D58.c: not a C candidate - VU0 macro-mode body.
+/* from src/core/pad/sce_pad2_link_driver.c: not a C candidate - VU0 macro-mode body.
  *
  * 116 bytes, of which 19 of 29 instructions are COP2 (opcode 0x12) macro ops
  * with rs in 0x11..0x1F, plus one `ldc2 $5,0x0($t0)` at +8 whose address is

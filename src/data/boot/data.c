@@ -25,7 +25,7 @@ char g_effect_record_table_2[84520] DATA_SECTION(D_00240450) = {
 #include "data_inc/D_00240450.inc"
 };
 
-Subtitle_002900B8 g_subtitle_state DATA_SECTION(D_00254E78) = {
+SubtitleStateRecord g_subtitle_state DATA_SECTION(D_00254E78) = {
 #include "data_inc/D_00254E78.inc"
 };
 
@@ -35,7 +35,7 @@ s16 g_text_pair_table[170][2] DATA_SECTION(D_00254EC8) = {
 #include "data_inc/D_00254EC8.inc"
 };
 
-Entry_0028BCE8 g_weapon_menu_slots_2[16] DATA_SECTION(D_00255170) = {
+WeaponMenuSlot g_weapon_menu_slots_2[16] DATA_SECTION(D_00255170) = {
 #include "data_inc/D_00255170.inc"
 };
 
@@ -43,11 +43,11 @@ HudSlot g_hud_elements[13] DATA_SECTION(D_00255330) = {
 #include "data_inc/D_00255330.inc"
 };
 
-Vec3_00291158 g_sky_shell_heights_2[10] DATA_SECTION(D_00255B40) = {
+SkyShellHeights g_sky_shell_heights_2[10] DATA_SECTION(D_00255B40) = {
 #include "data_inc/D_00255B40.inc"
 };
 
-Vec3_00291158 g_sky_shell_scaled_heights[10] DATA_SECTION(D_00255BB8) = {
+SkyShellHeights g_sky_shell_scaled_heights[10] DATA_SECTION(D_00255BB8) = {
 #include "data_inc/D_00255BB8.inc"
 };
 
@@ -159,7 +159,7 @@ void *g_menu_flag_target DATA_SECTION(D_00259C44) = {
 #include "data_inc/D_00259C44.inc"
 };
 
-MenuObject_2CD4E0 g_menu_cursor_object DATA_SECTION(D_00259C78) = {
+MenuCursorObject g_menu_cursor_object DATA_SECTION(D_00259C78) = {
 #include "data_inc/D_00259C78.inc"
 };
 
@@ -191,7 +191,7 @@ s32 g_level_page_entry_value[48] DATA_SECTION(D_0025A620) = {
 #include "data_inc/D_0025A620.inc"
 };
 
-Base2D75E8 g_page_preview DATA_SECTION(D_0025A6E0) = {
+PagePreview g_page_preview DATA_SECTION(D_0025A6E0) = {
 #include "data_inc/D_0025A6E0.inc"
 };
 
@@ -211,7 +211,7 @@ MenuSelection g_menu_selection DATA_SECTION(D_0025AC28) = {
 #include "data_inc/D_0025AC28.inc"
 };
 
-Func002D8120Slot g_menu_slot_list[176] DATA_SECTION(D_0025ADB0) = {
+MenuSlot g_menu_slot_list[176] DATA_SECTION(D_0025ADB0) = {
 #include "data_inc/D_0025ADB0.inc"
 };
 
@@ -307,7 +307,7 @@ char g_preview_extra_value_second[496] DATA_SECTION(D_0025D288) = {
 #include "data_inc/D_0025D288.inc"
 };
 
-Layout_002D4948 g_preview_display DATA_SECTION(D_0025D478) = {
+PreviewDisplay g_preview_display DATA_SECTION(D_0025D478) = {
 #include "data_inc/D_0025D478.inc"
 };
 
@@ -325,7 +325,7 @@ char *g_menu_highlight_base DATA_SECTION(D_0025E284) = {
 #include "data_inc/D_0025E284.inc"
 };
 
-State_0025E2B8_002CD720 g_menu_highlight_state DATA_SECTION(D_0025E2B8) = {
+MenuHighlightState g_menu_highlight_state DATA_SECTION(D_0025E2B8) = {
 #include "data_inc/D_0025E2B8.inc"
 };
 
@@ -351,7 +351,7 @@ UnlockMenu g_unlock_entry_slots DATA_SECTION(D_0025EBD0) = {
 #include "data_inc/D_0025EBD0.inc"
 };
 
-CheatEntry_25FC90 g_cheat_list[115] DATA_SECTION(D_0025FC90) = {
+CheatListEntry g_cheat_list[115] DATA_SECTION(D_0025FC90) = {
 #include "data_inc/D_0025FC90.inc"
 };
 
@@ -503,7 +503,7 @@ u8 g_font_glyphs_small[928] DATA_SECTION(D_00263B50) = {
 #include "data_inc/D_00263B50.inc"
 };
 
-Glyph_002F97A0 g_font_glyphs_medium[232] DATA_SECTION(D_00263EF0) = {
+FontGlyph g_font_glyphs_medium[232] DATA_SECTION(D_00263EF0) = {
 #include "data_inc/D_00263EF0.inc"
 };
 
@@ -517,13 +517,13 @@ s16 g_item_menu_table[64][12] DATA_SECTION(D_00264630) = {
 
 f32 g_fog_multiplier_a DATA_SECTION(D_00264DB0) = 0;
 
-Func002FBFB8Entry g_lookup_key_table[] DATA_SECTION(D_00264F70) = {
+LookupTableEntry g_lookup_key_table[] DATA_SECTION(D_00264F70) = {
 #include "data_inc/D_00264F70.inc"
 };
 
 f32 g_fog_multiplier_b DATA_SECTION(D_002650B0) = 0;
 
-Entry_0033B540 g_map_spot_table[21] DATA_SECTION(D_00265140) = {
+MapSpot g_map_spot_table[21] DATA_SECTION(D_00265140) = {
 #include "data_inc/D_00265140.inc"
 };
 
@@ -615,7 +615,7 @@ void *D_0026CA90[] DATA_SECTION(D_0026CA90) = {
 #include "data_inc/D_0026CA90.inc"
 };
 
-Table_002AF0A8 g_snd_indexed_table DATA_SECTION(D_0026CB30) = {
+SoundIndexTable g_snd_indexed_table DATA_SECTION(D_0026CB30) = {
 #include "data_inc/D_0026CB30.inc"
 };
 

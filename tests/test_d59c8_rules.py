@@ -1,6 +1,6 @@
 """The opt-in switches for func_002859C8: transformer drift and EE output controls.
 
-The positive control is a matched unit the switch is known to change (src/game/002859C8-panel-g8.c); it is
+The positive control is a matched unit the switch is known to change (src/game/ui/display/menu_draw_message_panel.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ['-frac2-sched2-fp-load-holds-store', '-frac2-sched2-stack-store-first']
-UNIT = ROOT / "src/game/002859C8-panel-g8.c"
+UNIT = ROOT / "src/game/ui/display/menu_draw_message_panel.c"
 FLAGS = shlex.split("-O2 -G8 -ffunction-sections")
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

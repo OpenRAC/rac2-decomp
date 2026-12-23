@@ -21,7 +21,7 @@
    2. The retail's `addi $v1,$zero,0x400` and `add $a1,$a1,$t0` /
       `add $a0,$a0,$t0` are the trapping variants; this cc1 emits `addiu` and
       `addu`.  The matched witness of the same DMA pattern,
-      src/core/0012D808.c (func_0012D808), has `addiu $v1,$zero,0x101` and
+      src/core/mpeg/mpeg_copy_picture_to_screen.c (func_0012D808), has `addiu $v1,$zero,0x101` and
       `addu $s2,$s1,$fp` - the retail's own compiler writes the same
       constants the same way there.
    3. The retail's poll loop puts its three nops *before* the `andi`
@@ -50,7 +50,7 @@
    The candidate below is the DMA sequence the retail's words describe: the
    MMIO blocks at 0x1000D400 and 0x1000D000, the count
    clamped to 0x400 blocks of 16 bytes, and the two poll loops, written the
-   way the matched helper src/core/0012D808.c writes the same blocks.  It
+   way the matched helper src/core/mpeg/mpeg_copy_picture_to_screen.c writes the same blocks.  It
    compiles to 204 bytes against the retail's 160 (152 bytes without the tail
    call, which then costs the two pointer advances and the count
    subtraction).  What would unblock it: the MMI unit's own instructions and

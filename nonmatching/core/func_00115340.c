@@ -1,4 +1,4 @@
-/* from src/core/00115200.c: not a C candidate at all - the retail body is the
+/* from src/core/libc/libc_get_state_record.c: not a C candidate at all - the retail body is the
  * SDK's handwritten memcmp, and symbol_addrs/usa/symbol_addrs.txt already
  * names it: `memcmp = 0x00115340; // type:func size:0x80 - name (v2.00
  * Promises or SDK library match), digest match`.

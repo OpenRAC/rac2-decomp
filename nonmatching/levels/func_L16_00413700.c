@@ -1,6 +1,6 @@
 /* func_L16_00413700
 
-   Current C source: src/levels/16_snivelak/L16_00413700-qcopy.c
+   Current C source: src/levels/16_snivelak/snivelak_launch_projectile.c
    Current C source; see linked PR/build validation.
    No final linked-build result or merge is asserted by this historical note.
 

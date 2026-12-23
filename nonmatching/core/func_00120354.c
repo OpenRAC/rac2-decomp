@@ -1,4 +1,4 @@
-/* from src/core/0011FA70.c: the row starts four bytes early, in the linker's
+/* from src/core/startup/mem_copy_words_block.c: the row starts four bytes early, in the linker's
  * fill, and the body behind it is plain C.
  *
  *   0x120354  0xCDCDCDCD          the linker's fill word between two objects
@@ -12,7 +12,7 @@
  *   0x120364  nop                 the call's delay slot.
  *
  * The C below reproduces those 16 bytes exactly. Measured with the SDK
- * compiler (config/cflags.txt gives src/core/0011FA70.c the
+ * compiler (config/cflags.txt gives src/core/startup/mem_copy_words_block.c the
  * `sdk -O2 -G2 -ffunction-sections` profile):
  *
  *   tools/check.py func_00120354 --diff

@@ -1,4 +1,4 @@
-/* from src/core/001232F0.c: handwritten assembly, no C candidate (evidence only) */
+/* from src/core/libgcc/fp_pack_float.c: handwritten assembly, no C candidate (evidence only) */
 /*
  * Not a C target, and the row is not even a whole function. Two independent
  * signs:

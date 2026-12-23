@@ -1,4 +1,4 @@
-/* from src/core/0011B1E8.c: not a C candidate - the retail body is a cache
+/* from src/core/kernel/tty_write_via_deci2.c: not a C candidate - the retail body is a cache
  * routine, and symbol_addrs/usa/symbol_addrs.txt already names it:
  * `_sceIDC = 0x0011B458; // type:func size:0xA4 - name (v2.00 Promises or SDK
  * library match), digest match`.

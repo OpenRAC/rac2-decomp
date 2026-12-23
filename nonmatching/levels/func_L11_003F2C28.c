@@ -1,8 +1,8 @@
-/* Near miss from src/levels/11_joba/L11_003D6270-g8.c: the build refuses this body at its
+/* Near miss from src/levels/11_joba/joba_enemy_apply_damage.c: the build refuses this body at its
    place — 252 bytes, expected 240. Kept as a starting point;
    not linked, not counted. */
 
-/* Standalone declarations recovered from src/levels/11_joba/L11_003D6270-g8.c. */
+/* Standalone declarations recovered from src/levels/11_joba/joba_enemy_apply_damage.c. */
 typedef unsigned char      u8;
 
 typedef unsigned short     u16;

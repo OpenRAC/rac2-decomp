@@ -286,3 +286,6 @@
 #define cam_hook_noop                           func_L13_0043E8C0
 #define cam_hook_noop_alt                       func_L13_0043E8C8
 #define cam_hook_noop_extra                     func_L13_0043E8D0
+#define g_recorded_moby_classes                 ref_L13_00232450_00
+#define g_beam_l13_body_texture                 ref_L13_0040DFC0_01
+#define g_beam_l13_core_texture                 ref_L13_0040DFC0_02

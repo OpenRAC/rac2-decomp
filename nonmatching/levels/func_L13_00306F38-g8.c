@@ -33,7 +33,7 @@
  * retail's blezl as a blez.
  *
  * Measured with `tools/check.py func_L13_00306F38 --diff` in
- * src/levels/13_boldan/L13_00306F38-g8.c (the file must be built with -G8 for
+ * src/levels/13_boldan/flag_nodes_effect_update.c (the file must be built with -G8 for
  * the $gp-relative access; the other function of that unit,
  * func_L13_0038C328, still passes 1 of 1 with this function in the unit):
  *

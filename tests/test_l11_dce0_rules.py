@@ -1,6 +1,6 @@
 """The opt-in -frac2-sched-fp-const-temp-first and -frac2-ga-addr-equiv-no-new-save: transformer drift and EE output controls.
 
-The positive control is a matched unit the switches are known to change (src/pal/levels/11_joba/L11_0045DCE0-fighter-g8.c); it is
+The positive control is a matched unit the switches are known to change (src/pal/levels/11_joba/joba_shot_update.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ['-frac2-sched-fp-const-temp-first', '-frac2-ga-addr-equiv-no-new-save']
-UNIT = ROOT / "src/pal/levels/11_joba/L11_0045DCE0-fighter-g8.c"
+UNIT = ROOT / "src/pal/levels/11_joba/joba_shot_update.c"
 FLAGS = shlex.split("-O2 -G8 -ffunction-sections -g -frac2-sched-call-addr-float -frac2-la-float-vars-last -fno-rerun-loop-opt")
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

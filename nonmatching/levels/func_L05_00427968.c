@@ -1,4 +1,4 @@
-/* from src/levels/shared/L05_003D33E8.c: not written this wave. Retail 28 bytes, 4 place(s), first word at L05:00427968.
+/* from src/levels/shared/particles/part_reset_emitter_slot_effect.c: not written this wave. Retail 28 bytes, 4 place(s), first word at L05:00427968.
  * Rule: starts with addiu $sp,$sp,+0x40 (catalogue entry early).
  * No C attempt was made (wave-5 tour-2 discard rule).
  * Retail opens with:

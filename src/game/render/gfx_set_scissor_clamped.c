@@ -1,0 +1,42 @@
+#include "include_asm.h"
+#include "names.h"
+
+/* A -G0 unit of its own, as 002FC468.c: retail reads D_001B22A8, D_001A7340 and D_001A7344
+   absolutely (lui/lw) and only the last store, in the return's delay slot, through $gp. */
+extern unsigned char *g_dma_packet_cursor __attribute__((sda));
+extern int g_screen_width __attribute__((sda));
+extern int g_screen_height __attribute__((sda));
+
+/* Clamps a rectangle to the D_001A7340 x D_001A7344 screen and appends the packet that writes
+   it to GS register 0x40 (the packet func_002FC560 builds for any register). The value is
+   built one field at a time: a single four-way | expression is regrouped by the compiler and
+   computes the halves in another order. */
+/* Limits a drawing rectangle to the screen size and queues it for the graphics chip. */
+void gfx_set_scissor_clamped(int x0, int x1, int y0, int y1)
+{
+    int max_x = g_screen_width - 1;
+    int max_y = g_screen_height - 1;
+    unsigned long scissor;
+
+    if (x0 < 0) x0 = 0;
+    if (x1 > max_x) x1 = max_x;
+    if (y0 < 0) y0 = 0;
+    if (y1 > max_y) y1 = max_y;
+    scissor = x0;
+    scissor |= (unsigned long)x1 << 16;
+    scissor |= (unsigned long)y0 << 32;
+    scissor |= (unsigned long)y1 << 48;
+
+    *(unsigned int *)(g_dma_packet_cursor + 0) = 0x10000002;
+    *(unsigned int *)(g_dma_packet_cursor + 4) = 0;
+    *(unsigned int *)(g_dma_packet_cursor + 8) = 0;
+    *(unsigned int *)(g_dma_packet_cursor + 12) = 0x50000002;
+    *(unsigned int *)(g_dma_packet_cursor + 16) = 0x8001;
+    *(unsigned int *)(g_dma_packet_cursor + 20) = 0x10000000;
+    *(unsigned int *)(g_dma_packet_cursor + 24) = 0xE;
+    *(unsigned int *)(g_dma_packet_cursor + 28) = 0;
+    *(unsigned long *)(g_dma_packet_cursor + 32) = scissor;
+    *(unsigned int *)(g_dma_packet_cursor + 40) = 0x40;
+    *(unsigned int *)(g_dma_packet_cursor + 44) = 0;
+    g_dma_packet_cursor += 0x30;
+}

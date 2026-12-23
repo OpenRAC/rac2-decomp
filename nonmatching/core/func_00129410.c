@@ -1,4 +1,4 @@
-/* from src/core/00128D58.c: not a C candidate - a dead VU0 remnant, not a function.
+/* from src/core/pad/sce_pad2_link_driver.c: not a C candidate - a dead VU0 remnant, not a function.
  *
  * The row is 64 bytes at 0x00129410, the last twelve of them the
  * linker's 0xCDCDCDCD fill:

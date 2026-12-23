@@ -113,15 +113,15 @@ TargetRecord g_scoped_weapon_rumble_waves[8] DATA_SECTION(D_L00_00294800) = {
 #include "data_inc/D_L00_00294800.inc"
 };
 
-Rac2Native_5f824a0e369ccf7b_src_record g_blitz_gun_rumble_waves[8] DATA_SECTION(D_L00_00294900) = {
+RumbleWave g_blitz_gun_rumble_waves[8] DATA_SECTION(D_L00_00294900) = {
 #include "data_inc/D_L00_00294900.inc"
 };
 
-Rac2Native_5f824a0e369ccf7b_src_record g_lancer_shot_rumble_waves[8] DATA_SECTION(D_L00_00294980) = {
+RumbleWave g_lancer_shot_rumble_waves[8] DATA_SECTION(D_L00_00294980) = {
 #include "data_inc/D_L00_00294980.inc"
 };
 
-Rac2Native_5f824a0e369ccf7b_src_record g_lancer_held_rumble_waves[8] DATA_SECTION(D_L00_00294A00) = {
+RumbleWave g_lancer_held_rumble_waves[8] DATA_SECTION(D_L00_00294A00) = {
 #include "data_inc/D_L00_00294A00.inc"
 };
 
@@ -161,7 +161,7 @@ u32 g_effect_mesh_colors_b[] DATA_SECTION(D_L00_00295F30) = {
 #include "data_inc/D_L00_00295F30.inc"
 };
 
-Rac2Native_5f824a0e369ccf7b_src_record g_mini_nuke_rumble_waves[8] DATA_SECTION(D_L00_00296020) = {
+RumbleWave g_mini_nuke_rumble_waves[8] DATA_SECTION(D_L00_00296020) = {
 #include "data_inc/D_L00_00296020.inc"
 };
 
@@ -225,7 +225,7 @@ f32 g_plasma_coil_beam_points[5][4] DATA_SECTION(D_L00_0029AE20) = {
 #include "data_inc/D_L00_0029AE20.inc"
 };
 
-Rac2Native_5f824a0e369ccf7b_src_record g_gravity_bomb_rumble_waves[8] DATA_SECTION(D_L00_0029AE70) = {
+RumbleWave g_gravity_bomb_rumble_waves[8] DATA_SECTION(D_L00_0029AE70) = {
 #include "data_inc/D_L00_0029AE70.inc"
 };
 
@@ -329,11 +329,11 @@ s32 D_L00_002A27F0[8] DATA_SECTION(D_L00_002A27F0) = {
 #include "data_inc/D_L00_002A27F0.inc"
 };
 
-TemplateAE900 g_small_effect_template DATA_SECTION(D_L00_002A2870) = {
+EffectTemplate g_small_effect_template DATA_SECTION(D_L00_002A2870) = {
 #include "data_inc/D_L00_002A2870.inc"
 };
 
-TemplateAE900 g_big_effect_template DATA_SECTION(D_L00_002A28C0) = {
+EffectTemplate g_big_effect_template DATA_SECTION(D_L00_002A28C0) = {
 #include "data_inc/D_L00_002A28C0.inc"
 };
 

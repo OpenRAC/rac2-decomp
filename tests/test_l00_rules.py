@@ -1,6 +1,6 @@
 """The opt-in switches for the L00 ring twins: transformer drift and EE output controls.
 
-The positive control is a matched unit the switch is known to change (src/levels/shared/L00_003F6308-rings-g8.c); it is
+The positive control is a matched unit the switch is known to change (src/levels/shared/weapons/vaporizer_bolt_draw_beam_rings.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ["-frac2-gcse-hash-fp-117", "-frac2-giv-pair-init", "-frac2-cse2-skip-temp-sum"]
-UNIT = ROOT / "src/levels/shared/L00_003F6308-rings-g8.c"
+UNIT = ROOT / "src/levels/shared/weapons/vaporizer_bolt_draw_beam_rings.c"
 FLAGS = shlex.split("-O2 -G8 -ffunction-sections")
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

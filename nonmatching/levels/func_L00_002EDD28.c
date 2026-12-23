@@ -1,4 +1,4 @@
-/* from src/levels/shared/L00_002E5918.c: retail, 16 bytes, 27 places:
+/* from src/levels/shared/render/gfx_call_engine_routine.c: retail, 16 bytes, 27 places:
    lwc1 $f0,-0x76D8($gp) ; nop ; jr $ra ; mul.s $f0,$f0,$f12.
    Twin of func_L00_002EDCB8, two floats later in .sdata (0x001A7918).
    The candidate is 12 bytes with the same load and the same `mul.s` operand

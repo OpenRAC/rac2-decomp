@@ -1,4 +1,4 @@
-/* from src/game/00288BB8.c: C that compiles but does not link at its places yet */
+/* from src/game/gameplay/req_flush_queue.c: C that compiles but does not link at its places yet */
 /* launches one queued request using mode-dependent word arguments and resets the queue after a negative submission status */
 s32 func_00288BE8(BarlowUtilityQueueView *queue) {
     if (queue->field38 != 0) {

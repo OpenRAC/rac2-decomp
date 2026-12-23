@@ -3,7 +3,7 @@
 
 /* func_002B9390: measured plain-C near miss, not linked.
  *
- * Compiled in src/game/002B7E28-g8.c with -O2 -G8 -ffunction-sections.
+ * Compiled in src/game/particles/part_update_fading_effect.c with -O2 -G8 -ffunction-sections.
  * Current-master USA v1.01 recheck: 140 bytes and 0/28. The 0x40-byte record
  * walk, negative-flag skip, indexed handler call and prefetch are represented,
  * but the candidate starts with a stack-frame save while retail stores $ra at

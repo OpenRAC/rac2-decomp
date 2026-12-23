@@ -1,8 +1,8 @@
-/* Near miss from src/levels/07_siberius/L07_003F4578-g8.c: the build refuses this body at its
+/* Near miss from src/levels/07_siberius/beam_update.c: the build refuses this body at its
    place — 128 bytes, expected 108. Kept as a starting point;
    not linked, not counted. */
 
-/* Standalone declarations recovered from src/levels/07_siberius/L07_003F4578-g8.c. */
+/* Standalone declarations recovered from src/levels/07_siberius/beam_update.c. */
 typedef unsigned char      u8;
 
 typedef float              f32;

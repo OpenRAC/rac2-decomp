@@ -1,4 +1,4 @@
-/* from src/core/0012C508.c: C that compiles but does not link at its places yet */
+/* from src/core/mpeg/mpeg_read_ipu_vlc_code.c: C that compiles but does not link at its places yet */
 /* rac1-decomp src/core/00125630.c: func_00128A58 */
 /* _nextBit (libmpeg.a:mpc.o), Get_Bits: waits for the IPU, refills the
  * bit cache when it is empty or short, returns the top n bits and tells

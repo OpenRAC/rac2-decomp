@@ -1,4 +1,4 @@
-/* From src/game/002D5E98.c: links at 26 of 28 places (instruction at +0x38 differs). */
+/* From src/game/ui/menus/menu_start_action.c: links at 26 of 28 places (instruction at +0x38 differs). */
 /* Initialises an object: runs setup helpers, clears word +0x4C, stores one helper result at +0x48, then calls a final helper with (small-data global + 0x3CAA8) only when two globals are non-zero, and returns 0. */
 int func_002DCAB8(char *a0)
 {

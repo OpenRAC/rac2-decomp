@@ -1,8 +1,8 @@
-/* Near miss from src/levels/shared/L14_003DE908.c: the build refuses this body at its
+/* Near miss from src/levels/shared/gameplay/movement/path_advance.c: the build refuses this body at its
    place — 132 bytes, expected 136. Kept as a starting point;
    not linked, not counted. */
 
-/* Standalone declarations recovered from src/levels/shared/L14_003DE908.c. */
+/* Standalone declarations recovered from src/levels/shared/gameplay/movement/path_advance.c. */
 typedef int TI128 __attribute__((mode(TI)));
 
 extern int func_L00_00324120(char *object);

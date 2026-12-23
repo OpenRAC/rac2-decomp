@@ -1,4 +1,4 @@
-/* from src/core/0011E938.c: C that compiles but does not link at its places yet */
+/* from src/core/sif/iop_loadfile_bind_server.c: C that compiles but does not link at its places yet */
 /* rac1-decomp src/core/00119D88.c: func_0011BEB8 */
 /* Three-way compare-and-confirm: the slot r1_D_001580A8 has to agree with
    the scratch buffer r1_D_0012FCEC, then with the handle r1_D_0012FDA8, and

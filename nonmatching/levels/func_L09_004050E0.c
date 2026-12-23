@@ -1,6 +1,6 @@
 /* func_L09_004050E0
 
-   Current C source: src/levels/09_dobbo/L09_004050E0.c
+   Current C source: src/levels/09_dobbo/dobbo_destroy_with_debris.c
    Current C source; see linked PR/build validation.
    No final linked-build result or merge is asserted by this historical note.
 

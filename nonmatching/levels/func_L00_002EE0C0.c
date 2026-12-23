@@ -1,4 +1,4 @@
-/* from src/levels/shared/L00_002E5918.c: retail, 16 bytes, 27 places:
+/* from src/levels/shared/render/gfx_call_engine_routine.c: retail, 16 bytes, 27 places:
    sd $zero,0($a0) ; nop ; jr $ra ; sw $zero,8($a0) - a twelve-byte clear of
    the object at $a0.  The candidate gives the two stores in the retail's order
    (the 8-byte store first) but is 12 bytes: sd $zero,0($a0) ; jr $ra ;

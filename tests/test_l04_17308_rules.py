@@ -1,6 +1,6 @@
 """The opt-in switches for func_L04_00417308: transformer drift and EE output controls.
 
-The positive control is a matched unit the switch is known to change (src/levels/shared/L04_00402D90-results-g8.c); it is
+The positive control is a matched unit the switch is known to change (src/levels/shared/vehicles/race_draw_results_panel.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ['-frac2-loop-align-in-loop-only', '-frac2-la-const-longer-first', '-frac2-sched-hoisted-first', '-frac2-cse-path-11', '-frac2-loop-move-temps', '-frac2-sched-arg-sum-first', '-frac2-ga-hoisted-var-first', '-frac2-sched-call-last', '-frac2-sched-argreg-wait', '-frac2-sched-frame-temp-first', '-frac2-sched-call-with-arg-copy']
-UNIT = ROOT / "src/levels/shared/L04_00417308-hud-g8.c"
+UNIT = ROOT / "src/levels/shared/ui/display/hud_draw_race_ruler.c"
 FLAGS = shlex.split("-O2 -G8 -ffunction-sections -frac2-reload-cse-branch-to-next")
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

@@ -1,4 +1,4 @@
-/* from src/core/00124568.c: the row is not a function body - it is 12 bytes of linker
+/* from src/core/cdvd/cd_sleep_with_alarm.c: the row is not a function body - it is 12 bytes of linker
    remnant, and the catalogue gives it a name all the same.
 
      0x124970  addiu $sp,$sp,0xC0   the surviving delay slot of the `jr $ra` of a
@@ -12,7 +12,7 @@
 
    The row therefore holds the first three words of a 16-byte remnant run; the real
    function starts at 0x124980, where func_00124980 (`_sceCd_scmd_prechk`) already sits
-   as C in src/core/00124568.c. rac1-decomp keeps the same remnant with LINKER_REMNANT as
+   as C in src/core/cdvd/cd_sleep_with_alarm.c. rac1-decomp keeps the same remnant with LINKER_REMNANT as
    func_00120D18, in front of its func_00120D28.
 
    Nothing reaches these words: the row has no `jr $ra` and no branch at all, and no

@@ -1,6 +1,6 @@
 """The opt-in switches for func_002B44C0: transformer drift and EE output controls.
 
-The positive control is a matched unit the switch is known to change (src/game/002B44C0-sway-g0.c); it is
+The positive control is a matched unit the switch is known to change (src/game/moby/moby_update_sway.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ['-frac2-gcse-hash-pseudo-spread', '-frac2-reorg-reverse-filled-branch']
-UNIT = ROOT / "src/game/002B44C0-sway-g0.c"
+UNIT = ROOT / "src/game/moby/moby_update_sway.c"
 FLAGS = shlex.split("-O2 -G0 -ffunction-sections -frac2-gcse-hash-111")
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

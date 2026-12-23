@@ -1,6 +1,6 @@
 """The opt-in switches for func_L17_003E8A58: transformer drift and EE output controls.
 
-The positive control is a matched unit the switch is known to change (src/levels/shared/L04_00402D90-results-g8.c); it is
+The positive control is a matched unit the switch is known to change (src/levels/shared/vehicles/race_draw_results_panel.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ['-frac2-register-scope', '-frac2-sched-flush-30', '-frac2-sched1-priority-only', '-frac2-sched-uservar-const-no-boost', '-frac2-sched2-fp-symbol-load-latency-3', '-frac2-keep-user-copies-strict', '-frac2-sched-uservar-copy-priority', '-frac2-sched2-fp-const-first-consumer', '-frac2-sched2-qi-store-offset']
-UNIT = ROOT / "src/levels/17_smolg/L17_003E8A58-fighter-g8.c"
+UNIT = ROOT / "src/levels/17_smolg/snapper_init_state_check_hits.c"
 FLAGS = shlex.split('-O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier -frac2-keep-user-copies')
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

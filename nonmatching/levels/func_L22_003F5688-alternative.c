@@ -8,7 +8,7 @@
  * extra s-register) while retail rebuilds `addiu $a0,$sp,0x10` at each use; the register
  * numbering then shifts (a0 in s7 instead of s6). Tried: v10 as f32[4], as TI128 scalar (changes
  * the stack layout) and as TI128[1]; k=2.7f hoisted into a local (needed for $f26). Place in
- * src/levels/shared/L22_003A5018-g8.c. */
+ * src/levels/shared/hero/player_slot_has_object.c. */
 #include "common.h"
 
 typedef int TI128 __attribute__((mode(TI)));

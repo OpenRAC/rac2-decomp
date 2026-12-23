@@ -8,9 +8,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
-    ROOT / "src/game/0029B658-rc2.c",
-    ROOT / "src/us2/game/0029C448-rc2.c",
-    ROOT / "src/pal/game/0029BFF0-rc2.c",
+    ROOT / "src/game/ui/display/hud_draw_box_frame.c",
+    ROOT / "src/us2/game/ui/display/hud_draw_box_frame.c",
+    ROOT / "src/pal/game/ui/display/hud_draw_box_frame.c",
 )
 # The sources use readable names (include/names.h, as the real common.h does).
 HEADER = "#include <stdint.h>\ntypedef int32_t s32;\n#include \"names.h\"\n"

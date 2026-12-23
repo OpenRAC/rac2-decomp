@@ -5,6 +5,7 @@ them while the linker symbol stays func_<ADDR> / func_LNN_<ADDR> / D_<ADDR>
 (docs/contributing/names.md). Carried from rac1-decomp's tools/names.py,
 without its RaC1-only import sources.
 
+  python3 tools/names.py layout      # replay file, link and type decisions
   python3 tools/names.py local       # config/names_local.tsv -> config/names.tsv
   python3 tools/names.py header      # config/names.tsv -> include/names.h, include/names/*.h
   python3 tools/names.py apply-defs  # definitions use the readable names
@@ -36,7 +37,7 @@ TABLE = ROOT / "config/names.tsv"
 LOCAL = ROOT / "config/names_local.tsv"
 HEADER = ROOT / "include/names.h"
 TIERS = ("recovered", "descriptive", "candidate")
-SYMBOL = re.compile(r"^((?:func|D)_(?:(?:PAL|US2)_)?(?:L\d{2}_)?[0-9A-F]{8})$")
+SYMBOL = re.compile(r"^((?:func|D|ref)_(?:(?:PAL|US2|JP|KR)_)?(?:L\d{2}_)?[0-9A-F]{8}(?:_\d+)?)$")
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 COLUMNS = ("symbol", "name", "tier", "source", "evidence", "alts")
 LOCAL_SOURCE = "config/names_local.tsv"
@@ -156,8 +157,9 @@ def header_rows(rows=None):
     # A name names.h already maps to the same symbol is in src/ because
     # `apply` put it there; only new names can clash with an identifier.
     current = dict(re.findall(r"(?m)^#define (\w+)\s+(\w+)$", names_header.read(HEADER)))
+    planned = {(r["name"], r["symbol"]) for r in rows}
     in_use = identifiers_in_use() - {n for n, s in current.items()
-                                     if any(r["name"] == n and r["symbol"] == s for r in rows)}
+                                     if (n, s) in planned}
     keep, clash = [], []
     for r in rows:
         if r["tier"] == "candidate":
@@ -168,10 +170,10 @@ def header_rows(rows=None):
 
 def part_of(symbol: str) -> str:
     """Which file of include/names/ a symbol's name goes in."""
-    rel = re.match(r"(?:func|D)_(PAL|US2)_", symbol)
+    rel = re.match(r"(?:func|D|ref)_(PAL|US2|JP|KR)_", symbol)
     if rel:
         return rel.group(1).lower()
-    m = re.match(r"(?:func|D)_L(\d\d)_", symbol)
+    m = re.match(r"(?:func|D|ref)_L(\d\d)_", symbol)
     if not m:
         return "executable"
     return "shared_levels" if m.group(1) == "00" else f"level_{m.group(1)}"
@@ -349,7 +351,7 @@ def rewrite_bodies(text: str, token, name_of) -> tuple[str, int]:
             depth += 1
         elif c == "}" and not in_pp:
             depth -= 1
-        m = token.match(text, i) if (c == "f" or c == "D") else None
+        m = token.match(text, i) if c in "fDr" else None
         if m and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")):
             if not in_pp and "__asm__" not in line and not text.endswith("SDATA(", 0, i) and (
                     (depth >= 1 and not DECL_LINE.match(line)) or EXTERN_LINE.match(line) or PROTO_LINE.match(line)):
@@ -370,7 +372,7 @@ def logical_line_is_preprocessor(text: str, line_start: int) -> bool:
     return text[start:start + 200].lstrip(" \t").startswith("#")
 
 
-DEF_LINE = re.compile(r"^(?!extern\b)([A-Za-z_][^;\n]*?\b)(func_(?:(?:PAL|US2)_)?(?:L\d\d_)?[0-9A-Fa-f]{8})(\s*\()")
+DEF_LINE = re.compile(r"^(?!extern\b)([A-Za-z_][^;\n]*?\b)(func_(?:(?:PAL|US2|JP|KR)_)?(?:L\d\d_)?[0-9A-Fa-f]{8})(\s*\()")
 
 
 def apply_defs() -> None:
@@ -476,6 +478,12 @@ def main() -> None:
     args = sys.argv[1:]
     if not args:
         sys.exit(__doc__)
+    if args == ["layout"]:
+        import subprocess
+        import layout_names
+        subprocess.run([sys.executable, str(ROOT / "tools/move_src.py")], check=True)
+        layout_names.main()
+        return
     cmd = {"header": header, "apply": apply, "apply-defs": apply_defs, "local": local,
            "check": check, "rename": rename}.get(args[0])
     if cmd:

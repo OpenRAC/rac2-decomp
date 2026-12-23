@@ -1,5 +1,5 @@
 /* functional: high. Near-miss draft within a few instructions of retail: differences are register allocation, scheduling and instruction shape. */
-/* Near miss from src/levels/22_dobbo_orbit/L22_00358778.c — 1 word (4 bytes) differ.
+/* Near miss from src/levels/22_dobbo_orbit/projectile_update_bouncing.c — 1 word (4 bytes) differ.
  *
  * Kept as a starting point; not linked, not counted.
  *
@@ -30,7 +30,7 @@
  * through a wider type, or the parameter being read once before it is copied).
  */
 
-/* Standalone declarations recovered from src/levels/22_dobbo_orbit/L22_00358778.c. */
+/* Standalone declarations recovered from src/levels/22_dobbo_orbit/projectile_update_bouncing.c. */
 typedef unsigned char u8;
 
 typedef unsigned short u16;

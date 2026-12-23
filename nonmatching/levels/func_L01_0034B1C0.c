@@ -1,5 +1,5 @@
 /* 3 November 2026: entry defect resolved in FUNCTION_ENTRY_OFFSETS.
- * Matching C now lives in src/levels/shared/L01_0034B1C0-g8.c.
+ * Matching C now lives in src/levels/shared/ui/menus/menu_build_item_list.c.
  * The earlier diagnosis below is retained as history. */
 /* No attempt: the extent is not a function - a catalogue split error.
 

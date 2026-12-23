@@ -1,4 +1,4 @@
-/* from src/game/0029BCC8.c: 32-byte near miss; the candidate is 36 bytes and
+/* from src/game/ui/menus/menu_resident_panels.c: 32-byte near miss; the candidate is 36 bytes and
    two instructions differ.  Retail materialises the register block in $at
    (lui $at,0x1000 ; ori $at,$at,0xD400) and keeps the constant 0x100 in $v0
    (ori $v0,$zero,0x100) until the last store, which sits in the jr $ra delay

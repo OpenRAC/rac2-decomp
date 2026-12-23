@@ -1,5 +1,5 @@
 /* Correct 64-byte matrix buffer changes the entry; original unit 0 of 4 places.
- * Requires declarations/types from src/levels/shared/L01_00397110-g8.c. */
+ * Requires declarations/types from src/levels/shared/gameplay/objects/megacorp_vendor_logo_update.c. */
 void func_L01_00417090(char *a0)
 {
     TI128 v0[4], v1, v2;

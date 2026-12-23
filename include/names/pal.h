@@ -179,6 +179,7 @@
 #define menu_draw_message_panel_pal                    func_PAL_00286288
 #define UpdateModalState_pal                           func_PAL_00287018
 #define cam_update_follow_rotation_pal                 func_PAL_002884F0
+#define cam_apply_stick_roll_pal                       func_PAL_00288638
 #define help_show_message_for_id_pal                   func_PAL_00288E20
 #define subtitle_request_voice_line_pal                func_PAL_00289730
 #define subtitle_update_state_machine_pal              func_PAL_00289AA8
@@ -216,9 +217,10 @@
 #define DrawMapOverlay_pal                             func_PAL_00296870
 #define menu_get_pending_value_pal                     func_PAL_00299518
 #define menu_take_pending_value_pal                    func_PAL_00299520
+#define mode_is_two_pal                                func_PAL_00299538
 #define save_load_game_data_reset_menu_pal             func_PAL_002997A0
 #define mc_update_state_pal                            func_PAL_00299898
-#define level_set_rect_pal                             func_PAL_0029BFF0
+#define hud_draw_box_frame_pal                         func_PAL_0029BFF0
 #define level_forward_value_b_pal                      func_PAL_0029C0B8
 #define level_store_value_pair_pal                     func_PAL_0029C0F0
 #define level_has_value_pair_pal                       func_PAL_0029C118
@@ -285,6 +287,7 @@
 #define resident_bolt_counter_deltas_draw              func_PAL_0029D518
 #define resident_radial_menu_update                    func_PAL_0029D578
 #define resident_radial_menu_draw                      func_PAL_0029D5B8
+#define resident_msg_box_init_localized_pal            func_PAL_0029D5E8
 #define resident_msg_box_init_short                    func_PAL_0029D630
 #define level_init_callbacks_pal                       func_PAL_0029D6E0
 #define resident_notice_timers_update                  func_PAL_0029D7D0
@@ -754,6 +757,7 @@
 #define cam_update_pivot_state_pal                     func_PAL_00336710
 #define hud_init_widget_defaults_pal                   func_PAL_00338688
 #define text_label_draw_pal                            func_PAL_00338770
+#define menu_set_word_40_pal                           func_PAL_003388E8
 #define text_panel_init_pal                            func_PAL_00339968
 #define msg_box_init_state_pal                         func_PAL_00339B88
 #define text_box_layout_lines_pal                      func_PAL_00339BF8
@@ -882,6 +886,7 @@
 #define tab_menu_draw_pal                              func_PAL_00343C88
 #define small_list_menu_construct_pal                  func_PAL_00343CF8
 #define small_list_menu_init_pal                       func_PAL_00343D48
+#define list_menu_selected_row_address_pal             func_PAL_00343EC0
 #define list_menu_get_selection_pal                    func_PAL_00343EF8
 #define list_menu_set_records_pal                      func_PAL_00343F18
 #define list_menu_set_selection_pal                    func_PAL_00343F50
@@ -898,6 +903,8 @@
 #define item_menu_fill_list_pal                        func_PAL_003455B0
 #define item_menu_get_selected_id_pal                  func_PAL_003455D8
 #define item_menu_clear_selection_state_pal            func_PAL_003455F8
+#define menu_set_word_360_pal                          func_PAL_00345618
+#define menu_get_word_360_pal                          func_PAL_00345620
 #define item_menu_set_title_mode_pal                   func_PAL_00345628
 #define menu_update_empty_label_pal                    func_PAL_00345640
 #define menu_update_title_text_pal                     func_PAL_003456B0
@@ -963,6 +970,7 @@
 #define menu_set_screen_value_restart_six_fades_pal    func_PAL_0034ED50
 #define menu_show_colored_label_pal                    func_PAL_0034EF38
 #define menu_set_screen_value_restart_four_fades_pal   func_PAL_0034EFF0
+#define menu_set_word_2dc_pal                          func_PAL_0034F060
 #define update_item_status_hud_pal                     func_PAL_0034F068
 #define draw_bolt_counter_panel_pal                    func_PAL_0034FD60
 #define menu_init_level_parts_pal                      func_PAL_003501C8
@@ -2574,7 +2582,7 @@
 #define cam_update_aim_values_pal                      func_PAL_L08_003D12C0
 #define vehicle_update_steering_pal                    func_PAL_L08_003D1540
 #define vehicle_handle_collision_pal                   func_PAL_L08_003D1A30
-#define hero_npc_update_pal                            func_PAL_L08_003D1E50
+#define glider_flight_update_pal                       func_PAL_L08_003D1E50
 #define water_update_pal                               func_PAL_L08_003D3E18
 #define UpdateLinkedObjectTilt_pal                     func_PAL_L08_003D4078
 #define crystal_shell_update_damage_pal                func_PAL_L08_003D6F88
@@ -3305,7 +3313,7 @@
 #define sliding_l18_door_update_pal                    func_PAL_L18_00401AE0
 #define hud_l18_draw_timer_bar_pal                     func_PAL_L18_0042B5F8
 #define moby_start_or_forward_anim_pal                 func_PAL_L18_0042BA90
-#define moby_rebuild_scale_matrix_pal                  func_PAL_L18_0042BAE0
+#define moby_apply_pending_speed_limits_pal            func_PAL_L18_0042BAE0
 #define moby_wake_linked_enemy_pal                     func_PAL_L18_0042BD70
 #define spawner_activate_nearest_enemy_pal             func_PAL_L18_0042BF58
 #define shooter_init_pal                               func_PAL_L18_0042C210

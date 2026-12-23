@@ -160,9 +160,10 @@
 #define map_draw_class_markers_us2                     func_US2_00298AA8
 #define pending_request_get_us2                        func_US2_00299960
 #define pending_request_take_us2                       func_US2_00299968
+#define mode_is_two_us2                                func_US2_00299980
 #define save_build_file_names_us2                      func_US2_00299998
 #define mc_update_state_us2                            func_US2_00299CF0
-#define level_set_rect_us2                             func_US2_0029C448
+#define hud_draw_box_frame_us2                         func_US2_0029C448
 #define level_forward_value_b_us2                      func_US2_0029C510
 #define level_store_value_pair_us2                     func_US2_0029C548
 #define level_has_value_pair_us2                       func_US2_0029C570
@@ -230,6 +231,7 @@
 #define bolt_counter_update_if_menu_us2                func_US2_0029D990
 #define radial_menu_panel_update_us2                   func_US2_0029DA18
 #define radial_menu_panel_draw_us2                     func_US2_0029DA58
+#define resident_msg_box_init_localized_us2            func_US2_0029DA88
 #define msg_box_panel_init_short_us2                   func_US2_0029DAD0
 #define level_init_callbacks_us2                       func_US2_0029DB80
 #define prompt_menu_panel_draw_us2                     func_US2_0029DD10
@@ -432,6 +434,7 @@
 #define thermanator_update_us2                         func_US2_003348F0
 #define hud_init_widget_defaults_us2                   func_US2_003377B0
 #define text_label_draw_us2                            func_US2_003378A0
+#define menu_set_word_40_us2                           func_US2_00337A38
 #define text_panel_init_us2                            func_US2_00338AB8
 #define msg_box_init_state_us2                         func_US2_00338CD8
 #define layout_text_box_lines_us2                      func_US2_00338D48
@@ -560,6 +563,7 @@
 #define tab_menu_draw_us2                              func_US2_00342B30
 #define small_list_menu_construct_us2                  func_US2_00342BA0
 #define small_list_menu_init_us2                       func_US2_00342BF0
+#define list_menu_selected_row_address_us2             func_US2_00342D68
 #define list_menu_set_records_us2                      func_US2_00342DC0
 #define small_list_menu_draw_rows_us2                  func_US2_00342E48
 #define list_menu_set_record_table_us2                 func_US2_00343290
@@ -569,6 +573,8 @@
 #define item_menu_fill_list_us2                        func_US2_00344458
 #define item_menu_get_selected_id_us2                  func_US2_00344480
 #define item_menu_clear_selection_state_us2            func_US2_003444A0
+#define menu_set_word_360_us2                          func_US2_003444C0
+#define menu_get_word_360_us2                          func_US2_003444C8
 #define item_menu_set_title_mode_us2                   func_US2_003444D0
 #define menu_update_empty_label_us2                    func_US2_003444E8
 #define menu_update_title_text_us2                     func_US2_00344558
@@ -607,10 +613,18 @@
 #define list_menu_reset_attach_items_us2               func_US2_00348BF8
 #define list_menu_update_selection_us2                 func_US2_00348CB8
 #define list_menu_set_entry_records_us2                func_US2_00348DA0
+#define menu_set_words_b8_bc_us2                       func_US2_00348E10
 #define option_list_set_highlight_us2                  func_US2_00348E20
 #define list_menu_set_position_us2                     func_US2_00348E28
+#define menu_set_word_60_us2                           func_US2_00348E50
+#define menu_set_word_cc_us2                           func_US2_00348E58
+#define menu_get_word_60_us2                           func_US2_00348E60
+#define menu_get_word_c0_us2                           func_US2_00348E68
 #define option_list_draw_rows_us2                      func_US2_00348E70
 #define menu_page_destruct_us2                         func_US2_00349200
+#define menu_set_word_4b8_us2                          func_US2_003492A8
+#define menu_set_word_4bc_us2                          func_US2_003492B0
+#define menu_set_indexed_word_488_us2                  func_US2_00349368
 #define menu_page_set_labels_us2                       func_US2_00349378
 #define menu_page_construct_with_rows_us2              func_US2_003493E0
 #define menu_choice_list_update_widgets_us2            func_US2_00349728
@@ -624,6 +638,7 @@
 #define menu_set_screen_value_restart_six_fades_us2    func_US2_0034D8C8
 #define menu_show_colored_label_us2                    func_US2_0034DAB0
 #define menu_set_screen_value_restart_four_fades_us2   func_US2_0034DB68
+#define menu_set_word_2dc_us2                          func_US2_0034DBD8
 #define hud_update_item_status_us2                     func_US2_0034DBE0
 #define hud_bolt_counter_panel_draw_us2                func_US2_0034E8D8
 #define hud_item_panel_construct_us2                   func_US2_0034ED28
@@ -984,7 +999,7 @@
 #define hud_draw_health_gauge_us2                      func_US2_L08_003C6D90
 #define RideableMobyUpdate_us2                         func_US2_L08_003C7F00
 #define orb_update_us2                                 func_US2_L08_003CDBA0
-#define UpdateHeroNpc_us2                              func_US2_L08_003CF3E8
+#define glider_flight_update_us2                       func_US2_L08_003CF3E8
 #define tabora_chase_enemy_update_us2                  func_US2_L08_003DB3BC
 #define spawner_l08_update_us2                         func_US2_L08_003F7AB0
 #define tabora_progress_update_us2                     func_US2_L08_003F82AC

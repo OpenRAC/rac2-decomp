@@ -13,6 +13,7 @@ Readable names sit on top, as macros:
 | File | What it is |
 |---|---|
 | `config/names.tsv` | the table: one row per named symbol, its name, tier, source, evidence and alternatives |
+| [Source layout](layout.md) | Replay file, type, member and external names with `python3 tools/names.py layout` |
 | `config/names_local.tsv` | names this project gives from reading the code (`symbol`, `name`, `evidence`, optional `override`) |
 | `include/names.h`, `include/names/*.h` | generated from the table, one part per level plus `executable.h` and `shared_levels.h`: `#define yeti_update func_L19_0041B078`; included by `common.h` |
 | `tools/names.py` | `local` (names_local.tsv into the table), `header` (table to names.h), `apply-defs` (definitions use the names), `apply` (bodies, `extern` lines and prototypes use them), `check`, `rename`, and lookup: `python3 tools/names.py func_L19_0041B078` or `... yeti_update` |

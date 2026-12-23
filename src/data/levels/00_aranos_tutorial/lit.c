@@ -135,7 +135,7 @@ f32 g_aim_turn_table[4] DATA_SECTION(D_L00_001A7F58) = {
 #include "data_inc/D_L00_001A7F58.inc"
 };
 
-S36_F39e097fb g_effect_l00_record_buffer DATA_SECTION(D_L00_001A7F68) = {
+EffectBufferRecord g_effect_l00_record_buffer DATA_SECTION(D_L00_001A7F68) = {
 #include "data_inc/D_L00_001A7F68.inc"
 };
 
@@ -217,7 +217,7 @@ NativeTable20 g_level_native_table DATA_SECTION(D_L00_001A8EB0) = {
 
 s32 g_pad_press_window DATA_SECTION(D_L00_001A8FB8) = 0;
 
-s32_Fee27d7bc g_call_counter[] DATA_SECTION(D_L00_001A8FE0) = {
+s32 g_call_counter[] DATA_SECTION(D_L00_001A8FE0) = {
 #include "data_inc/D_L00_001A8FE0.inc"
 };
 
@@ -1913,11 +1913,11 @@ s32 g_follower_scatter_params[2] DATA_SECTION(D_L00_001AFE98) = {
 #include "data_inc/D_L00_001AFE98.inc"
 };
 
-Vec_L00_003C27A0 g_follower_color_vec DATA_SECTION(D_L00_001AFEA0) = {
+FollowerColorVector g_follower_color_vec DATA_SECTION(D_L00_001AFEA0) = {
 #include "data_inc/D_L00_001AFEA0.inc"
 };
 
-Vec_L00_003C27A0 g_follower_color_table[1] DATA_SECTION(D_L00_001AFEB0) = {
+FollowerColorVector g_follower_color_table[1] DATA_SECTION(D_L00_001AFEB0) = {
 #include "data_inc/D_L00_001AFEB0.inc"
 };
 
@@ -2297,7 +2297,7 @@ f32 g_muzzle_burst_size DATA_SECTION(D_L00_001B0124) = {
 #include "data_inc/D_L00_001B0124.inc"
 };
 
-Pair_003C9978 g_seeker_info_pair DATA_SECTION(D_L00_001B0128) = {
+SeekerInfoPair g_seeker_info_pair DATA_SECTION(D_L00_001B0128) = {
 #include "data_inc/D_L00_001B0128.inc"
 };
 
@@ -4559,7 +4559,7 @@ s32 ref_L00_002D6FD8_00 DATA_SECTION(ref_L00_002D6FD8_00) = 0;
 
 s32 ref_L00_002DF190_00 DATA_SECTION(ref_L00_002DF190_00) = 0;
 
-Rac2Native_967caba148c0b35c_u32 ref_L00_002E56B0_13 DATA_SECTION(ref_L00_002E56B0_13) = {0};
+u32 ref_L00_002E56B0_13 DATA_SECTION(ref_L00_002E56B0_13) = {0};
 
 s32 ref_L00_002F3488_00 DATA_SECTION(ref_L00_002F3488_00) = 0;
 
@@ -4787,15 +4787,15 @@ u32 ref_L00_00361F20_01 DATA_SECTION(ref_L00_00361F20_01) = {
 #include "data_inc/ref_L00_00361F20_01.inc"
 };
 
-Rac2Native_ff971bf89acc2217_u8 ref_L00_0037B6F0_01[272] DATA_SECTION(ref_L00_0037B6F0_01) = {
+u8 ref_L00_0037B6F0_01[272] DATA_SECTION(ref_L00_0037B6F0_01) = {
 #include "data_inc/ref_L00_0037B6F0_01.inc"
 };
 
-Rac2Native_ff971bf89acc2217_u8 ref_L00_0037B750_01[48] DATA_SECTION(ref_L00_0037B750_01) = {
+u8 ref_L00_0037B750_01[48] DATA_SECTION(ref_L00_0037B750_01) = {
 #include "data_inc/ref_L00_0037B750_01.inc"
 };
 
-Rac2Native_ff971bf89acc2217_u8 ref_L00_0037B7B0_01[48] DATA_SECTION(ref_L00_0037B7B0_01) = {
+u8 ref_L00_0037B7B0_01[48] DATA_SECTION(ref_L00_0037B7B0_01) = {
 #include "data_inc/ref_L00_0037B7B0_01.inc"
 };
 
@@ -4893,14 +4893,14 @@ char ref_L00_0042E9A8_09[15] DATA_SECTION(ref_L00_0042E9A8_09) = {
 #include "data_inc/ref_L00_0042E9A8_09.inc"
 };
 
-Point2_00339F28 ref_L00_0042EC50_00 DATA_SECTION(ref_L00_0042EC50_00) = {
+ScreenPoint ref_L00_0042EC50_00 DATA_SECTION(ref_L00_0042EC50_00) = {
 #include "data_inc/ref_L00_0042EC50_00.inc"
 };
 
-Point2_00339F28 ref_L00_0042EC50_01 DATA_SECTION(ref_L00_0042EC50_01) = {
+ScreenPoint ref_L00_0042EC50_01 DATA_SECTION(ref_L00_0042EC50_01) = {
 #include "data_inc/ref_L00_0042EC50_01.inc"
 };
 
-Point2_00339F28 ref_L00_0042EC50_02 DATA_SECTION(ref_L00_0042EC50_02) = {
+ScreenPoint ref_L00_0042EC50_02 DATA_SECTION(ref_L00_0042EC50_02) = {
 #include "data_inc/ref_L00_0042EC50_02.inc"
 };

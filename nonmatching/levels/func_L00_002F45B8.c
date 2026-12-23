@@ -1,4 +1,4 @@
-/* from src/levels/shared/L00_002F4400.c: clears bit 31 of 161 words spaced 0xC apart,
+/* from src/levels/shared/gameplay/level/level_no_op_hook.c: clears bit 31 of 161 words spaced 0xC apart,
  * starting at the resident table D_0018C958 + 8. Best of 3 compiles: exact 60 bytes
  * and every instruction shape (lui 0x19 base, lui 0x7FFF/ori mask, 0xA0 countdown with
  * `bgez` and `addiu v1,v1,0xC` in the delay slot), but 8 of 15 words differ:

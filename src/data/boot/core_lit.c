@@ -251,7 +251,7 @@ u8 g_language DATA_SECTION(D_001A7BB4) = 0;
 
 s32 g_widescreen_flag DATA_SECTION(D_001A7BB8) = 0;
 
-s32_Fee27d7bc g_frame_counter_2[2] DATA_SECTION(D_001A7BC0) = {0};
+s32 g_frame_counter_2[2] DATA_SECTION(D_001A7BC0) = {0};
 
 u8 g_map_visited_flags[1] DATA_SECTION(D_001A7BC8) = {0};
 

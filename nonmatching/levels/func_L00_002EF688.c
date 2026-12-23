@@ -1,4 +1,4 @@
-/* from src/levels/shared/L00_002E5918.c: not a function. The 20-byte row at
+/* from src/levels/shared/render/gfx_call_engine_routine.c: not a function. The 20-byte row at
  * L00:0x002EF688 is four `addiu $sp,$sp,0x10; nop` pairs of the linker's padding
  * after the function whose epilogue ends at 0x002EF684 (`jr $ra` at 0x002EF67C,
  * `addiu $sp,$sp,0x10` in the slot); the row itself has no prologue and no

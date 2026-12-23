@@ -1,7 +1,7 @@
 """The opt-in -frac2-sched2-order (an instruction-order hint): transformer drift and EE output controls.
 
 Without a `#pragma rac2_sched2_order` list the switch must change nothing: the enabled and disabled forms of
-a matched unit (src/levels/shared/L05_0042B2C0-strip-g8.c, which lists sched1 UIDs only) give its default bytes.
+a matched unit (src/levels/shared/render/gfx_build_textured_ring_strip.c, which lists sched1 UIDs only) give its default bytes.
 """
 import importlib.util
 import os
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ['-frac2-sched2-order']
-UNIT = ROOT / "src/levels/shared/L05_0042B2C0-strip-g8.c"
+UNIT = ROOT / "src/levels/shared/render/gfx_build_textured_ring_strip.c"
 FLAGS = shlex.split("-O2 -G8 -ffunction-sections -frac2-sched1-order")
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

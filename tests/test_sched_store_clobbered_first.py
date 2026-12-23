@@ -1,6 +1,6 @@
 """The opt-in -frac2-sched-store-clobbered-first: transformer drift and EE compiler-output controls.
 
-The positive control is a matched unit the switch is known to change (func_L03_003D18F8 in src/levels/03_endako/L03_003D18F8-g8.c); it is
+The positive control is a matched unit the switch is known to change (func_L03_003D18F8 in src/levels/03_endako/trail_projectile_spawn.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTION = "-frac2-sched-store-clobbered-first"
-UNIT = ROOT / "src/levels/03_endako/L03_003D18F8-g8.c"
+UNIT = ROOT / "src/levels/03_endako/trail_projectile_spawn.c"
 FLAGS = shlex.split("-O2 -G8 -ffunction-sections -g")
 PROFILES = {"default": [], "enabled": [OPTION], "disabled": [OPTION, "-fno-rac2-sched-store-clobbered-first"]}
 

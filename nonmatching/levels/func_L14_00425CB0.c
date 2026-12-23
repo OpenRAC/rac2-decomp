@@ -1,4 +1,4 @@
-/* Near miss for func_L14_00425CB0 (src/levels/14_aranos_prison/L14_003F4F98.c), checked in a
+/* Near miss for func_L14_00425CB0 (src/levels/14_aranos_prison/help_prompt_update.c), checked in a
    unit of its own with -O2 -G8 -ffunction-sections -funroll-loops -malign-loops=2 (2320 bytes
    without the extra flags; it would need an L14_00425CB0-g8.c unit with that cflags row).
    2312/2312 bytes, one region differs: retail reads the price selector byte D_L14_001A7C8F

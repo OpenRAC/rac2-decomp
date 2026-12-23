@@ -1,6 +1,6 @@
 """The opt-in -frac2-sched2-barrier-hold: transformer drift and EE compiler-output controls.
 
-The positive control is a matched unit the switch is known to change (func_L03_003C7018 in src/levels/03_endako/L03_003C7018-menu.c (no other USA function changes)); it is
+The positive control is a matched unit the switch is known to change (func_L03_003C7018 in src/levels/03_endako/menu_draw_two_line_panel.c (no other USA function changes)); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTION = "-frac2-sched2-barrier-hold"
-UNIT = ROOT / "src/levels/03_endako/L03_003C7018-menu.c"
+UNIT = ROOT / "src/levels/03_endako/menu_draw_two_line_panel.c"
 FLAGS = shlex.split("-O2 -G0 -ffunction-sections")
 PROFILES = {"default": [], "enabled": [OPTION], "disabled": [OPTION, "-fno-rac2-sched2-barrier-hold"]}
 

@@ -1,8 +1,8 @@
-/* Near miss from src/levels/15_gorn/L15_00315428-g8.c: the build refuses this body at its
+/* Near miss from src/levels/15_gorn/moby_apply_hit_damage.c: the build refuses this body at its
    place — 176 bytes, expected 164. Kept as a starting point;
    not linked, not counted. */
 
-/* Standalone declarations recovered from src/levels/15_gorn/L15_00315428-g8.c. */
+/* Standalone declarations recovered from src/levels/15_gorn/moby_apply_hit_damage.c. */
 typedef unsigned char      u8;
 
 extern int D_L15_001B1520 __attribute__((sda));

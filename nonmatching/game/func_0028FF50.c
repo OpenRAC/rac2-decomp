@@ -6,7 +6,7 @@
  * uninitialised $v0, exactly the pattern BOOT_RESIDUES records for
  * 0x00289018).  The callable body is 176 bytes at 0x0028FF58.
  *
- * Verified with `python scratch/cmpat.py src/game/0028F948.c func_0028FF50 8`:
+ * Verified with `python scratch/cmpat.py src/game/render/gfx_upload_image_to_vram.c func_0028FF50 8`:
  *   28 of 28 places match (skip 8)
  * With the catalogue extent as it stands, wslcmp reports
  *   func_0028FF50: 0 of 28 places match  [boot: 176 bytes, expected 184]

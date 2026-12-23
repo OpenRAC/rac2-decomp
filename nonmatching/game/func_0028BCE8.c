@@ -60,8 +60,8 @@
    qualifier (adding __attribute__((nosda)) to them changes the register allocation of the
    loop and costs the match).
 
-   tools/check.py func_0028BCE8: 0 of 28 places match (src/game/00288D88.c, default
-   profile; the candidate belongs in src/game/00288D88-g8.c). */
+   tools/check.py func_0028BCE8: 0 of 28 places match (src/game/gameplay/subtitle_empty_a.c, default
+   profile; the candidate belongs in src/game/system/subtitle_init_state.c). */
 
 #include "include_asm.h"
 

@@ -62,11 +62,11 @@ typedef union {
 
 typedef struct {
     f32 x, y, z;
-} Vec3_2B41A8;
+} ControllerParamVector;
 
 typedef struct {
     char *s[6];
-} Separators_002B8108;
+} PriceSeparators;
 
 typedef struct {
     f32 v[4];
@@ -98,11 +98,11 @@ typedef struct {
 
 typedef struct {
     s32 v[8];
-} IdTable_1AB938;
+} CheatIdTable;
 
 typedef struct {
     s32 v[7];
-} StringTable_1AB958;
+} CheatStringTable;
 
 typedef struct {
     u8 bytes[16];
@@ -138,11 +138,11 @@ typedef struct {
 
 typedef struct {
     s32 value[5];
-} Func002F71B8Table;
+} ShopSlotValueTable;
 
 typedef struct {
     s32 words[5];
-} Five_002F9198;
+} ShopCloseTable;
 
 typedef struct {
     s32 ids[5];
@@ -155,7 +155,7 @@ typedef struct {
 
 typedef struct {
     f32 x, y;
-} Point2_00339F28;
+} ScreenPoint;
 
 typedef struct {
     s32 ids[2];
@@ -168,7 +168,7 @@ typedef struct {
 typedef struct {
     u32 lo;
     u32 hi;
-} Word2_340498;
+} RadialWordPair;
 
 typedef struct {
     u32 values[4];
@@ -176,7 +176,7 @@ typedef struct {
 
 typedef struct {
     s32 v[4];
-} Ids_00344378;
+} GridMenuValues;
 
 typedef struct {
     f32 x;
@@ -193,7 +193,7 @@ typedef struct {
 
 typedef struct {
     char tag[4];
-} Header_351960;
+} MpegPacketHeader;
 
 typedef struct {
     s32 f0, f1, f2, f3, f4;
@@ -302,13 +302,13 @@ typedef struct {
     char pad08[0x18];
     s32 entryIndex;
     s32 unk24;
-} Subtitle_002900B8;
+} SubtitleStateRecord;
 
 typedef struct {
     u32 value;
     u8 pad[0x14];
     u32 id;
-} Entry_0028BCE8;
+} WeaponMenuSlot;
 
 typedef struct {
     s32 unk00;
@@ -374,7 +374,7 @@ typedef struct {
     s32 handle;
     s32 last;
     s32 current;
-} MenuObject_2CD4E0;
+} MenuCursorObject;
 
 typedef struct {
     char reserved00[0x44];
@@ -395,7 +395,7 @@ typedef struct {
     s32 f34;
     s32 f38;
     s32 f3C;
-} Base2D75E8;
+} PagePreview;
 
 typedef struct {
     char reserved00[0x58];
@@ -413,7 +413,7 @@ typedef struct {
     s16 id;
     s16 active;
     char pad[8];
-} Func002D8120Slot;
+} MenuSlot;
 
 typedef struct {
     char reserved00[0x34];
@@ -425,7 +425,7 @@ typedef struct {
 typedef struct {
     char pad0[0x3C];
     s32 w3C;
-} Layout_002D4948;
+} PreviewDisplay;
 
 typedef struct {
     char pad0[0x44];
@@ -434,7 +434,7 @@ typedef struct {
     s32 f50;
     s32 f54;
     s32 f58;
-} State_0025E2B8_002CD720;
+} MenuHighlightState;
 
 typedef struct {
     s16 id;
@@ -463,7 +463,7 @@ typedef struct {
     s32 a;
     s32 b;
     s32 c;
-} CheatEntry_25FC90;
+} CheatListEntry;
 
 typedef struct {
     char p00[0x12C];
@@ -520,17 +520,17 @@ typedef struct {
 typedef struct {
     u8 u, v;
     s8 top, adv;
-} Glyph_002F97A0;
+} FontGlyph;
 
 typedef struct {
     s32 key;
     s32 value;
-} Func002FBFB8Entry;
+} LookupTableEntry;
 
 typedef struct {
     s32 first, second, third;
     f32 scale;
-} Entry_0033B540;
+} MapSpot;
 
 typedef struct {
     s16 vertex, uv;
@@ -572,13 +572,11 @@ typedef struct {
     s32 v[12];
 } Blob;
 
-typedef f32 f32_Fd368add8;
 
-typedef s32 s32_Fee27d7bc;
 
 typedef struct {
     s32 x, y;
-} TextOffset_00338AD8;
+} TextOffset;
 
 typedef struct {
     s32 x,y;
@@ -589,7 +587,6 @@ typedef struct {
     s32 flag;
 } SlotTable;
 
-typedef u32 Rac2Native_967caba148c0b35c_u32;
 
 typedef struct {
     s32 key;
@@ -632,7 +629,7 @@ typedef struct {
 
 typedef struct {
     s32 w[9];
-} S36_F39e097fb;
+} EffectBufferRecord;
 
 typedef struct {
     u32 items[5];
@@ -696,7 +693,7 @@ typedef struct {
 
 typedef struct {
     void *p[2];
-} Pair_003C9978;
+} SeekerInfoPair;
 
 typedef struct {
     s32 index[8];
@@ -902,7 +899,7 @@ typedef struct {
     u8 b0,b1,b2,b3;
     u16 s4,s6,s8,s10,s12;
     u8 e,f;
-} Rac2Native_5f824a0e369ccf7b_src_record;
+} RumbleWave;
 
 typedef f32 RenderVec5BD8[4]__attribute__((aligned(16)));
 
@@ -932,13 +929,12 @@ typedef struct {
 typedef struct {
     Vec4 v;
     char rest[0x40];
-} TemplateAE900;
+} EffectTemplate;
 
-typedef u8 Rac2Native_ff971bf89acc2217_u8;
 
 typedef struct {
     s32 items[21];
-} Table_002AF0A8;
+} SoundIndexTable;
 
 typedef struct {
     s32 x;
@@ -1003,7 +999,7 @@ typedef struct {
 
 typedef struct {
     Words128 v;
-} Vec_L00_003C27A0;
+} FollowerColorVector;
 
 typedef struct {
     s32 a,b,c,d,alpha;
@@ -1109,13 +1105,13 @@ typedef union {
 
 typedef struct {
     Words128 v[3];
-} Axes4045E0;
+} HoverbikeAxes;
 
 typedef struct {
     f32 x;
     f32 y;
     f32 z;
-} Vec3_00291158;
+} SkyShellHeights;
 
 typedef struct {
     void *colours;
@@ -1275,7 +1271,7 @@ typedef struct {
     u8 pad000[0x100];
     f32 f100;
     f32 f104;
-} Pad_004402D8;
+} PadStateRecord;
 
 typedef struct {
     char pad[0x10C];
@@ -1382,10 +1378,10 @@ typedef struct {
 
 typedef struct {
     u8 unknown_00[0x90];
-    Rac2Native_967caba148c0b35c_u32 flags_90;
-    Rac2Native_967caba148c0b35c_u32 unknown_94;
-    Rac2Native_967caba148c0b35c_u32 flags_98;
-} Rac2Native_abf21065e887d7a9_FallbackPredicate112Layout;
+    u32 flags_90;
+    u32 unknown_94;
+    u32 flags_98;
+} FallbackPredicateLayout;
 
 typedef struct {
     char pad[0xb4];
@@ -1549,7 +1545,7 @@ typedef struct {
 } L03_Pair;
 
 typedef struct {
-    Point2_00339F28 p[2];
+    ScreenPoint p[2];
 } WaveRates;
 
 typedef f32 Vector_4[4];

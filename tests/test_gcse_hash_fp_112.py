@@ -1,6 +1,6 @@
 """The opt-in switches for func_L20_0039BEC8: transformer drift and EE output controls.
 
-The positive control is a matched unit the switch is known to change (src/levels/20_yeedil/L20_002DEBE0-g8.c); it is
+The positive control is a matched unit the switch is known to change (src/levels/20_yeedil/update_yeedil_particle_emitter.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ['-frac2-gcse-hash-fp-112']
-UNIT = ROOT / "src/levels/20_yeedil/L20_002DEBE0-g8.c"
+UNIT = ROOT / "src/levels/20_yeedil/update_yeedil_particle_emitter.c"
 FLAGS = shlex.split("-O2 -G8 -ffunction-sections")
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

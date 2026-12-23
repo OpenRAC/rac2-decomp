@@ -1,7 +1,7 @@
 /* Alternative reconstruction retained from PR #361. Not integrated or qualified;
  * compare with the primary near miss before reuse. */
 /* func_L05_00420788 (L05, 592 bytes): NOT matched. Compiles to 584 bytes in the default -G0 profile of
- * src/levels/05_feltzin_system/L05_00420360.c (needs common.h for SDATA). The control flow, the
+ * src/levels/05_feltzin_system/feltzin_target_spawner_update.c (needs common.h for SDATA). The control flow, the
  * absolute-read / $gp-write split (incomplete sda arrays for reads, SDATA() aliases for stores) and
  * the delay-slot $gp loads reproduce retail. Remaining differences: retail keeps the second
  * argument in s2 and the entity state in s1 (mine swaps them, which renumbers the saved registers
@@ -9,7 +9,7 @@
  * chain is branches in retail but a movn in mine. Tried: reading the selector's first word
  * through the scalar D_001B1350 (the second test then reloads it as retail does), moving the
  * count/table computations after the two calls (needed for the 0x30 frame).
- * Place in src/levels/05_feltzin_system/L05_00420360.c at the function's marker. */
+ * Place in src/levels/05_feltzin_system/feltzin_target_spawner_update.c at the function's marker. */
 #include "common.h"
 
 extern s32 func_003062A0(u8 *a0);

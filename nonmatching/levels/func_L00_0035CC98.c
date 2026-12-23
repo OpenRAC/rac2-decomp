@@ -1,6 +1,6 @@
 /* Not C, and not a function row: not attempted.
  *
- * src/levels/shared/L00_00358D98.c. The 12-byte extent is three words of
+ * src/levels/shared/gameplay/level/level_copy_data_blocks_to_objects.c. The 12-byte extent is three words of
  * orphaned epilogue residue: `addiu $sp,$sp,0x70` / `nop` / `addiu $sp,$sp,0x50`
  * (level 00 at 0x0035CC98, level 01 at 0x00353070, level 02 at 0x00363C10).
  * There is no `jr`, no `jal` and no branch in the row, so no return path exists

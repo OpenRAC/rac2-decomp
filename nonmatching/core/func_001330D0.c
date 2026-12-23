@@ -1,4 +1,4 @@
-/* from src/core/00131780.c: table base reached gp-relative in retail.
+/* from src/core/startup/clock_bcd_to_decimal.c: table base reached gp-relative in retail.
  *
  * The slot table at gp - 0x7B50 (0x001A74A0) indexed by the counter at
  * gp - 0x7B30 (0x001A74C0). Retail's base is `addiu $v0,$gp,-0x7B50`; the

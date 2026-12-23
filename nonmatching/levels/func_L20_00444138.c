@@ -1,5 +1,5 @@
 /* MATCHED (wave 4, worker 03): the function now lives in
-   src/levels/20_yeedil/L20_00444138-g8.c and tools/check.py says
+   src/levels/20_yeedil/yeedil_boss_disable_hazards.c and tools/check.py says
    "20_yeedil: OK / 1 of 1 places match".  The notes below are kept as the record of the
    three earlier waves.  What finally closed it:
    - the bound needs TWO names and TWO attributes - D_L20_001B2FA0 (sda, the $gp read in
@@ -238,7 +238,7 @@ void func_L20_00444138(void) {
  * tools/check.py on it (in a -G8 unit of its own, with the flags above):
  *
  *     20_yeedil: instruction at +0x4c differs
- *     func_L20_00444138: 0 of 1 places match (src/levels/20_yeedil/L20_00444138-g8.c)
+ *     func_L20_00444138: 0 of 1 places match (src/levels/20_yeedil/yeedil_boss_disable_hazards.c)
  *
  * The candidate is the retail's exact 156 bytes; the first difference is the
  * `sra` at +0x4c (the retail keeps the sign extension in $v0, this cc1 in

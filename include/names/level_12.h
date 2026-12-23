@@ -555,3 +555,11 @@
 #define UpdateSpinningBlastProjectile           func_L12_00429A50
 #define part_spawn_two_flare_effects            func_L12_00429D60
 #define gfx_draw_laser_beam                     func_L12_00429ED8
+#define g_todano_reset_chain_head               ref_L12_00388038_02
+#define g_homing_follower_check_moby_base       ref_L12_00389F80_00
+#define g_homing_follower_parent_moby_base      ref_L12_00389F80_01
+#define g_homing_follower_free_speed            ref_L12_00389F80_02
+#define g_homing_follower_free_side_speed       ref_L12_00389F80_03
+#define g_todano_frame_counter                  ref_L12_003A6EF8_00
+#define g_todano_moby_group_lists               ref_L12_00413EA8_00
+#define g_todano_moby_pool_base                 ref_L12_00413EA8_01

@@ -56,6 +56,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import data_in_c  # noqa: E402
 import elf  # noqa: E402
 import levels  # noqa: E402
+from units import origins  # noqa: E402
 
 BUILD = ROOT / "build"
 
@@ -225,6 +226,19 @@ SDK_COMPILER = ROOT / "build/compiler/sdk"
 SDATA_ALIASES = Path(__file__).with_name("sdata_aliases.py")
 
 
+@lru_cache(maxsize=2)
+def flag_rules(text):
+    exact, patterns = {}, []
+    for line in text.splitlines():
+        if line.strip() and not line.startswith("#"):
+            pattern, flags = line.split("\t", 1)
+            if patterns or any(c in pattern for c in "*?["):
+                patterns.append((pattern, flags))
+            else:
+                exact.setdefault(pattern, flags)
+    return exact, patterns
+
+
 def flags_for(source: Path) -> str:
     """config/cflags.txt: `glob<TAB>flags` lines, the first that matches; else the default,
     with -G8 for a file named *-g8.c. Flags starting with "sdk" select the SDK compiler."""
@@ -232,11 +246,12 @@ def flags_for(source: Path) -> str:
     relative = source.relative_to(ROOT).as_posix()
     path = ROOT / "config/cflags.txt"
     if path.is_file():
-        for line in path.read_text().splitlines():
-            if line.strip() and not line.startswith("#"):
-                pattern, flags = line.split("\t", 1)
-                if fnmatch.fnmatch(relative, pattern):
-                    return flags
+        exact, patterns = flag_rules(path.read_text())
+        if relative in exact:
+            return exact[relative]
+        for pattern, flags in patterns:
+            if fnmatch.fnmatch(relative, pattern):
+                return flags
     return DEFAULT_FLAGS.replace("-G0", "-G8") if source.stem.endswith("-g8") else DEFAULT_FLAGS
 
 
@@ -372,13 +387,17 @@ def sources_for(name: str) -> list[Path]:
     """The C a program links: the boot's (src/core/, src/game/) and the levels' shared C, since
     each program holds copies of functions of the others, and a level's own. Another release
     links the same C (the functions its catalogue names), and its own from src/<version>/."""
+    def original(path):
+        rel = path.relative_to(ROOT).as_posix()
+        return Path(origins().get(rel, rel))
+
     found = []
     roots = [ROOT / "src"] + ([ROOT / "src" / levels.VERSION] if levels.VERSION != "us" else [])
     for root in roots:
         for d in ("core", "game", "levels/shared"):
-            found += sorted((root / d).rglob("*.c"))
+            found += sorted((root / d).rglob("*.c"), key=original)
         if name != "boot":
-            found += sorted((root / "levels" / name).rglob("*.c"))
+            found += sorted((root / "levels" / name).rglob("*.c"), key=original)
     return found
 
 

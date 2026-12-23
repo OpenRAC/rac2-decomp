@@ -1,4 +1,4 @@
-/* from src/levels/shared/L03_003C5B28.c: C that compiles but does not link at its places yet */
+/* from src/levels/shared/moby/moby_place_held_object.c: C that compiles but does not link at its places yet */
 /* updates the registered countdown state and clears its original completion flags */
 void func_L03_0043ACD8(void) {
     NativeCallbackTimer *state = &D_L04_001B98E0;

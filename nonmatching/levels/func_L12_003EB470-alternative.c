@@ -8,7 +8,7 @@
        own register v0 in retail, which also changes one delay slot (beql + lw a1 in retail);
    (3) the record-0x5C levels update computes 1 << D_001A79F0 before loading levels in retail.
    -g made no difference. Needs -G8 (D_001A7390 and D_L12_001B2E9C through $gp): its home is
-   src/levels/12_todano/L12_00398E50-g8.c, which declares SubtitleHistory, D_L12_001B2E9C,
+   src/levels/12_todano/space_tourist_all_idle.c, which declares SubtitleHistory, D_L12_001B2E9C,
    func_00288E18 and func_002A7750. */
 #include "common.h"
 typedef struct {

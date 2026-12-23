@@ -7,6 +7,6 @@
  * `ppach`). These are the renderer's vector transform and packed colour
  * calculations; the game's C compiler does not emit the COP2 instruction
  * sequence. This is evidence for maintainer review as handwritten assembly,
- * not a C match. The INCLUDE_ASM marker remains in src/game/0029BCC8.c until
+ * not a C match. The INCLUDE_ASM marker remains in src/game/ui/menus/menu_resident_panels.c until
  * that review accepts an ASM_FUNC classification.
  */

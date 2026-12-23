@@ -3,7 +3,7 @@ func_L00_003FEAC8 (w2). Flags -O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qc
 */
 
 /* 26 October 2026 (M24): -O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier, 212/212 bytes, 9 lines off, registers only: base and index swap s0/s1 (and one mult/move order). Entry through a pointer local, the last callee with its floats before the count, the slot store through a struct view. In the permuter farm. */
-/* from src/levels/shared/L00_003F8E08-g8.c: C that compiles close to the retail's bytes
+/* from src/levels/shared/moby/moby_compute_offset_point.c: C that compiles close to the retail's bytes
    but does not match; needs a -G8 unit (the body reads level data through $gp).
 
    Measured in wave 8: with the opt-in quadword-copy profile

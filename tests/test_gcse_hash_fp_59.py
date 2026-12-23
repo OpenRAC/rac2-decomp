@@ -1,6 +1,6 @@
 """The opt-in -frac2-gcse-hash-fp-59 and -frac2-gcse-hash-parm-91: transformer drift and EE output controls.
 
-The positive control is a matched unit the switches are known to change (src/game/0034CEA0-menu-g8.c); it is
+The positive control is a matched unit the switches are known to change (src/game/gameplay/update_item_status_hud.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ['-frac2-gcse-hash-fp-59', '-frac2-gcse-hash-parm-91']
-UNIT = ROOT / "src/game/0034CEA0-menu-g8.c"
+UNIT = ROOT / "src/game/gameplay/update_item_status_hud.c"
 FLAGS = shlex.split("-O2 -G8 -ffunction-sections -frac2-gcse-hash-415")
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

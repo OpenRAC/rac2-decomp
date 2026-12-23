@@ -19,7 +19,7 @@
  *         nop
  *
  * The three nops after the load come from the volatile read: the matched
- * func_00130DB8 (src/core/00130DB8.c, "while (*(volatile s32 *)0x10002010 < 0) {}")
+ * func_00130DB8 (src/core/mpeg/sce_ipu_sync.c, "while (*(volatile s32 *)0x10002010 < 0) {}")
  * has the same shape, four nops between the load and the branch that reads it.
  * A volatile read is therefore the right spelling, and this attempt uses it.
  *

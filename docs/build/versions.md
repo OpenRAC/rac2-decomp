@@ -84,7 +84,7 @@ time, and cuts the release's code where v1.01's catalogue cuts it:
    joined, unless both are v1.01's same code and v1.01 branches the same way.
 4. **What the build disproves.** Some functions equal v1.01's with every address masked and
    still differ, because an offset inside an address moved (a field of a large global, the
-   accessors of `src/game/0029BCC8.c`, `func_L00_0030D*`). `tools/carry.py --demote` reads the
+   accessors of `src/game/ui/menus/menu_resident_panels.c`, `func_L00_0030D*`). `tools/carry.py --demote` reads the
    release's last build and lists them in `config/<version>/not_carried.tsv`: they and
    their callers are the release's own functions. The demotion does not realign the release
    again: the measured functions and the carried callers of them take the release's names

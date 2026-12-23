@@ -20,8 +20,8 @@
    (`lui $a1,0x26` in the `blez` delay slot) - i.e. 140 bytes with that flag.  A `for` loop with
    `count - i - 1` under the flag reaches the retail size (136) but folds the -1 into the byte
    load (`lbu $v0,-0x1($v1)`) and updates the counter in place.  So the function needs a unit
-   profiled `-fno-strength-reduce` (there is precedent: src/game/003169D0-rc2.c,
-   src/game/0032AF50-rc2.c, src/levels/shared/L00_00384C20.c), which is a config/cflags.txt
+   profiled `-fno-strength-reduce` (there is precedent: src/game/render/gfx_draw_owner_effect_slots.c,
+   src/game/particles/part_update_trail_nodes.c, src/levels/shared/gameplay/objects/sheep_board_destroy_objects.c), which is a config/cflags.txt
    change outside this task; once it exists the preheader allocation above is the only residue
    measured here. */
 

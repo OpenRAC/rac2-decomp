@@ -39,7 +39,7 @@ f32 g_object_scale DATA_SECTION(D_L03_001A9420) = {
 
 s32 g_object_timer DATA_SECTION(D_L03_001A9424) = 0;
 
-Point2_00339F28 g_effect_burst_range DATA_SECTION(D_L03_001AA2E8) = {
+ScreenPoint g_effect_burst_range DATA_SECTION(D_L03_001AA2E8) = {
 #include "data_inc/D_L03_001AA2E8.inc"
 };
 
@@ -375,7 +375,7 @@ f32 g_panel_param_d DATA_SECTION(D_L03_001B0158) = {
 #include "data_inc/D_L03_001B0158.inc"
 };
 
-Point2_00339F28 g_panel_line_coords[4] DATA_SECTION(D_L03_001B0160) = {
+ScreenPoint g_panel_line_coords[4] DATA_SECTION(D_L03_001B0160) = {
 #include "data_inc/D_L03_001B0160.inc"
 };
 

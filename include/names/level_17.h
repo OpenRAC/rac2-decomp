@@ -303,3 +303,5 @@
 #define coll_hit_mobys_inside_box_copy      func_L17_00420758
 #define linked_moby_group_update            func_L17_00420A50
 #define switch_l17_update                   func_L17_00420E08
+#define g_moby_l17_alert_group_lists        ref_L17_003E4860_00
+#define g_moby_l17_alert_moby_base          ref_L17_003E4860_01

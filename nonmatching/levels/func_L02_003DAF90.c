@@ -1,6 +1,6 @@
 /* func_L02_003DAF90
 
-   Current C source: src/levels/02_maktar_nebula/L02_003DAF90-g16.c
+   Current C source: src/levels/02_maktar_nebula/boss_draw_joint_four_glow.c
    Current C source; see linked PR/build validation.
    No final linked-build result or merge is asserted by this historical note.
 

@@ -10,7 +10,7 @@
  * (only the nested "!= 0xFE then != 0xFD continue" form gives retail's beq/bnel shape),
  * separate counters per loop, f32[4] locals (needed for frame layout), qcopy for the vec copy,
  * SDATA incomplete arrays for gp access, sized/nosda variants of the 0x1B10E4 symbol.
- * Place in src/levels/03_endako/L03_003F09C0-g8.c. */
+ * Place in src/levels/03_endako/boss_choose_next_behaviour.c. */
 #include "common.h"
 
 typedef int L03_6948Quad __attribute__((mode(TI)));

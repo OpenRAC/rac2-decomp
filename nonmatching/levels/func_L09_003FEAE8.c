@@ -1,4 +1,4 @@
-/* Superseded by src/levels/09_dobbo/L09_003FEAE8-g8.c, 30 October 2026.
+/* Superseded by src/levels/09_dobbo/dobbo_fire_shots_at_hero.c, 30 October 2026.
  * Current local checks: US 1/1 and US2 1/1; canonical name absent in PAL.
  * The historical draft below split a 64-byte joint matrix into an undersized
  * buffer and a detached position. The C source uses the complete matrix and

@@ -157,7 +157,7 @@ follow init, 0x18, upd, page, c. No sched1 rank-key order (6,331 variants), no r
 order (30,000) and no source order reaches that from the natural source; one more reference on
 each callback quantity does. It is not retail's global behaviour: forced on for every USA
 v1.01 C unit it changes 13 functions. Use it only in a unit of its own (owner ruling,
-12 November 2026), as `src/game/002CA070-pause.c` does. Controls:
+12 November 2026), as `src/game/ui/menus/menu_enter_pause_state.c` does. Controls:
 [test_la_funcref_weight.py](../../tests/test_la_funcref_weight.py) (a positive fixture whose
 callback address moves ahead of two data addresses, and a data-only twin that must stay
 byte-identical).
@@ -177,7 +177,7 @@ retail's order is the one with `$6`, 676's scratch. Forced on for every USA v1.0
 switch changes no function's bytes. It renames the unemitted scratch of 5 insns in 4 functions.
 Only the immediately preceding reloaded insn counts: skipping insns that took no register would
 change `func_0028F410`. Any integer scratch changes 17 functions, any GPR reload 39. A per-unit
-model (owner ruling, 12 November 2026), used by `src/game/002FA270-ammo-g8.c`. Controls:
+model (owner ruling, 12 November 2026), used by `src/game/render/draw_ammo_select_list.c`. Controls:
 [test_fix_scratch_reuse.py](../../tests/test_fix_scratch_reuse.py) reads the scratch from the
 post-reload RTL dump (`-dg`).
 
@@ -246,7 +246,7 @@ and does not move the round robin. In `func_0028A670` draw 1's truncation FP scr
 one-register class) no longer moves the pointer and draw 2's 0x8710 reload returns to `$a2`;
 the later scratch and loop-counter reloads then land as retail. Forced on together they change
 266 functions (142 and 185 alone). Per-unit models under the owner's standard of
-12 November 2026; `src/game/00288D88.c` uses them (none of its other 45 C functions change).
+12 November 2026; `src/game/gameplay/subtitle_empty_a.c` uses them (none of its other 45 C functions change).
 Controls: [test_reload_rotation.py](../../tests/test_reload_rotation.py).
 
 ### cse canonical registers, hard-register argument loads and reload_cse at branch targets (opt-in)
@@ -822,7 +822,7 @@ stack-argument function a 48-byte frame (32 without the switch) but still reads 
 32 and 40 (`$sp`), in the save area; `tests/test_wide_saves_below.py` fails on it.
 `mips_reg_mode` stays widened for the rest of a unit, with or without the switch: a later
 function that saves `$s2` saves it with `sq` too. So the witness has a unit of its own,
-`src/levels/02_maktar_nebula/L02_00411D18.c`, which all three releases link. With
+`src/levels/02_maktar_nebula/energy_gate_draw_effect.c`, which all three releases link. With
 `-mastra-quad-saves` every slot is already 16 bytes and the switch does nothing, so it leaves
 that switch and `-frac2-narrow-saves-below` unchanged. Without the switch, all 8,629
 game-compiler units of `src/` (the three releases' C) compile to the same assembly as before.
@@ -847,7 +847,7 @@ changes only func_L20_0039F968 and two others (func_L00_00395428, func_L00_003C4
 further from retail (253 -> 271 and 138 -> 141 differing rows, lengths unchanged). Skipping
 the flattening in every fold instead changes one matched unit (func_L30_00382FB8), so the
 switch is limited to expand_mult_add. The witness has a unit of its own,
-`src/levels/20_yeedil/L20_0039F968-g8.c`.
+`src/levels/20_yeedil/electric_orb_update_trails.c`.
 
 func_002F7320 (132 bytes, 28 places) starts `daddu $t1,$zero,$zero ... daddu $a3,$t1,$zero`
 for `int result = 0; int i = result;`. Stock cse folds that copy to `move $a3,$0`: CONST_INT
@@ -962,7 +962,7 @@ match, the same sweep also changed both func_002BA0E0 drafts: the port-only one,
 order, then matched with `-frac2-frame-pointer-liveness` and is now the unit; the older hill-climb
 order of the near-miss draft stayed 0 of 28. Only `$v0` loses its seed, so outside nested
 functions the switch matters only where the first set of `$v0` gives it a base and the stores
-through it compete with stack accesses. The witness has a unit of its own, `src/game/002BA0E0.c`,
+through it compete with stack accesses. The witness has a unit of its own, `src/game/particles/part_init_update_table.c`,
 with both switches. With either alone it is 0 of 28 places in each release (1,476 bytes without
 `-frac2-frame-pointer-liveness`, which deletes a dead `lui $fp`). Round 9 (below) describes
 Lombyte's sce-991111b candidate 0060 the same way; it was swept enabled by default, before the
@@ -1082,7 +1082,7 @@ The recipe installs its public `gcc/ginclude/*.h`. Here `va_start` uses
 `__builtin_next_arg(last)`, the **stack arguments**, while some retail shims pass
 the **register save area**: `sp+0x50` in a 0x80 frame with two named arguments, or
 `sp+0x58` in a 0x90 frame with one. The area above named arguments is
-`(8 - named_count) * 8` bytes. Witnesses: `src/core/0011E0D8.c`, `func_00115CF0`,
+`(8 - named_count) * 8` bytes. Witnesses: `src/core/sif/sce_open.c`, `func_00115CF0`,
 `func_00115D48`, `func_00115DA8`. Do not use this to explain an ordinary -O0 shim.
 
 ### Habits of large bodies
@@ -1173,7 +1173,7 @@ matter; neither `sda` nor `nosda` is a universal opcode selector:
   `func_L05_00397F48` and `func_L01_00416A50`.
 - A body using both GP and absolute forms needs measured declarations/bindings,
   not a guessed global rule. Split-address uses can keep `%hi` in a saved register
-  and add `%lo` at each use (`src/levels/shared/L00_002C2DE8.c`).
+  and add `%lo` at each use (`src/levels/shared/hero/movement/hero_update_landing_slide.c`).
   In retained `func_L01_003B5878` at `-G8`, one `MACRO_ADDR` declaration emits
   an ordinary absolute load and a GP delay-slot load of the same frame counter.
   Both retail addresses independently resolve to `0x001B2088` in both USA
@@ -1665,8 +1665,8 @@ bytes, 808 to 722 words). The four words left in the retained draft are a `$v0`/
 fake lifetimes. Its true type is `void`: it has no return statement, and none of its callers
 reads `$v0` after the call, in C or in assembly, in any release (one call per program; in each
 the call's slot is a nop and the next instructions write `$v0` or call another function).
-With both, func_L00_002A3B88 is 27 of 27. The two functions are `src/core/00131DE8.c` (a game
-unit; 00131780.c is an SDK unit) and `src/levels/shared/L00_002A3B88-g8.c`, with no switch.
+With both, func_L00_002A3B88 is 27 of 27. The two functions are `src/core/sound/snd_start_sound_system.c` (a game
+unit; 00131780.c is an SDK unit) and `src/levels/shared/gameplay/level/run_level_loop.c`, with no switch.
 00131DE8.c's comment gives the RAC2 evidence that the IOP writes 0x001A7100..0x001A713F.
 
 The signature: retail's `jal` slot is a nop while the insns just before the call are a plain
@@ -1837,7 +1837,7 @@ seven loops: 2,988 bytes and 28 of 28 places in each release. Without the switch
 is 3,036 bytes (0 of 28); without `-fno-rerun-loop-opt` 2,980 (0 of 28). The two D_001A6860 loops
 need the index form `store(&q[n], X); n++`, a reduced giv of n whose init comes last in the
 pre-header; a plain `*p++` cursor there is a biv equal to its own giv and keeps its init first.
-The function has a unit of its own, `src/game/00284268.c`, with both flags. The retained volatile
+The function has a unit of its own, `src/game/render/setup_fs_aa_buffer.c`, with both flags. The retained volatile
 draft, compiled without the switch, is bit-equivalent: it also matched 28 of 28 places in each release. The switch is chosen over
 that volatile reading on policy grounds, because AGENTS.md does not allow `volatile` on ordinary
 data, not because the bytes tell them apart.

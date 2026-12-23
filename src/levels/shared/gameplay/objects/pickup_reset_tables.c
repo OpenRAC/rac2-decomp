@@ -1,0 +1,37 @@
+#include "include_asm.h"
+#include "common.h"
+
+extern s32 g_pickup_spawn_budget __attribute__((sda));
+extern s32 g_pickup_counts[3] __attribute__((sda));
+extern s32 g_pickup_slot_table[3][60];
+extern s32 g_pickup_entry_table[4];
+extern s32 *g_space_ship_pickup_slots __attribute__((sda));
+
+/* Clears the counts and rows of spawned pickups and sets the starting limits from the ship. */
+void pickup_reset_tables(char *moby) {
+    char *pvars = *(char **)(moby + 0x68);
+    s32 i, j;
+    s32 *ship_entries;
+    s32 start_entry_2, start_entry_3;
+
+    g_pickup_spawn_budget = 0;
+    for (i = 0; i < 3; i++) {
+        s32 *slots;
+
+        g_pickup_counts[i] = 0;
+        slots = g_pickup_slot_table[i];
+        for (j = 0x31; j >= 0; j--)
+            slots[j] = 0;
+    }
+    ship_entries = g_space_ship_pickup_slots;
+    start_entry_3 = *(s16 *)(pvars + 0x32E);
+    g_pickup_entry_table[3] = start_entry_3;
+    ship_entries[3] = start_entry_3;
+    start_entry_2 = *(s16 *)(pvars + 0x32A);
+    g_pickup_entry_table[2] = start_entry_2;
+    ship_entries[2] = start_entry_2;
+    g_pickup_entry_table[0] = 0;
+    ship_entries[0] = 0;
+    g_pickup_entry_table[1] = 0;
+    ship_entries[1] = 0;
+}

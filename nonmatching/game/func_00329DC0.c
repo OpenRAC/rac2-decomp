@@ -15,7 +15,7 @@
    Three facts pinned here: func_002761F8 takes five arguments (the fifth is the `0` in
    `$t0`, so the prototype has to declare it); `D_001BAF98` is an array of pointers whose first
    element is the current collision object; and the two 16-byte copies come out as `lq`/`sq` only
-   under the `-frac2-qcopy` profile that src/game/00327038.c needs in general. */
+   under the `-frac2-qcopy` profile that src/game/hero/hero_check_hit_by_object.c needs in general. */
 typedef int V4_qcopy_00329DC0 __attribute__((mode(TI)));
 
 extern unsigned char *D_001BAF98[];

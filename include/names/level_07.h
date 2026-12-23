@@ -435,3 +435,13 @@
 #define effect_l07_spawner_update               func_L07_00410B48
 #define siberius_debris_update                  func_L07_00410C50
 #define UpdateHeldBeamWeapon                    func_L07_00416510
+#define g_swing_yaw_amplitude                   ref_L07_003F68F0_00
+#define g_boss_l07_joint_attack_delay_frames    ref_L07_003F8908_04
+#define g_boss_l07_beam_attack_delay_frames     ref_L07_003F8908_05
+#define g_boss_l07_bomb_attack_delay_frames     ref_L07_003F8908_06
+#define g_boss_l07_joint_attack_timer_frames    ref_L07_003F8908_07
+#define g_boss_l07_beam_attack_timer_frames     ref_L07_003F8908_08
+#define g_boss_l07_bomb_attack_timer_frames     ref_L07_003F8908_09
+#define g_l07_spawner_piece_lifetime_range      ref_L07_00410B48_00
+#define g_l07_spawner_piece_size_range          ref_L07_00410B48_01
+#define g_l07_spawner_piece_velocity_range      ref_L07_00410B48_02

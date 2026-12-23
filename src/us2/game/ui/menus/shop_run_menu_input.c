@@ -1,0 +1,80 @@
+#include "include_asm.h"
+#include "names.h"
+extern void UpdateShopMenuInput(void);
+
+/* Runs the shop menu input handler (USA v2.00). */
+void shop_run_menu_input_us2(void)
+{
+    UpdateShopMenuInput();
+}
+
+#include "common.h"
+#include "common.h"
+typedef unsigned int Quadword __attribute__((mode(TI), aligned(16)));
+typedef struct { Quadword a, b, c; } Three;
+typedef struct { int words[5]; } Five;
+typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; Quadword saved; } Shop;
+typedef struct { char *moby; char pad4[0x14]; int a; char pad1C[0x14]; int b; } HeroMenu;
+extern Shop g_vendor_menu_state;
+extern char g_shop_saved_state[];
+extern Three g_shop_preview_data MACRO_ADDR;
+extern float g_shop_zoom_a __attribute__((sda));
+extern float g_shop_zoom_b __attribute__((sda));
+extern int g_shop_color_r, g_shop_color_g, g_shop_color_b, g_shop_alt_color_r, g_shop_alt_color_g, g_shop_alt_color_b;
+extern int g_shop_sub_menu_flag __attribute__((sda));
+extern int g_shop_bolts_level_override __attribute__((sda));
+extern unsigned short g_shop_bolts_level_alt __attribute__((sda)), g_shop_saved_bolts_level __attribute__((sda));
+typedef struct { char pad0[0x20]; short level; char pad22[0x1E]; } Settings;
+extern Settings g_player_bolts MACRO_ADDR;
+extern Five g_shop_close_table;
+extern HeroMenu g_hero_moby_default;
+extern int g_equipment_bits;
+extern unsigned short g_hero_texture_bits;
+extern void gfx_select_packet_buffer_setup(void);
+extern int PlayMobySound(int, int, void *);
+extern void tex_load_level_pack_us2(int);
+extern char *GetLocalizedString(int);
+extern void msg_box_panel_init_short_us2(int, int);
+extern void load_disc_table_entry_for_draw(int);
+extern void LoadDiscTableTexture(int);
+extern void SpawnEquipmentPieces(int);
+
+/* Closes the current shop screen: plays a sound, restores the saved camera and resets the preview (USA v2.00). */
+void shop_close_sub_menu_us2(void)
+{
+    Shop *s = &g_vendor_menu_state;
+    Five table;
+    gfx_select_packet_buffer_setup();
+    PlayMobySound(5, 17, s->moby);
+    if (s->restore) {
+        qcopy(g_shop_saved_state, &s->saved);
+        { Quadword *dst = (Quadword *)(g_shop_saved_state + 0x220);
+          Three *src = &g_shop_preview_data;
+          dst[0] = src->a; dst[1] = src->b; dst[2] = src->c; }
+    }
+    *(unsigned short *)(s->moby + 0x34) |= 0x100;
+    g_vendor_menu_state.state = 2;
+    g_shop_zoom_a = 1.0f;
+    g_shop_zoom_b = 1.1f;
+    g_shop_sub_menu_flag = 0;
+    g_shop_alt_color_r = 0; g_shop_alt_color_g = 0; g_shop_alt_color_b = 0;
+    g_shop_color_r = 96;
+    g_shop_color_g = 96;
+    g_shop_color_b = 85;
+    if (g_vendor_menu_state.mode == 3) {
+        if (g_shop_bolts_level_override) g_player_bolts.level = g_shop_bolts_level_alt; else g_player_bolts.level = g_shop_saved_bolts_level;
+        tex_load_level_pack_us2(g_player_bolts.level);
+        table = g_shop_close_table;
+        if (g_shop_bolts_level_override) msg_box_panel_init_short_us2(GetLocalizedString(table.words[g_player_bolts.level]), -1);
+    }
+    if (g_vendor_menu_state.mode == 2) {
+        if (g_hero_moby_default.a != g_equipment_bits) {
+            char *m;
+            load_disc_table_entry_for_draw(g_equipment_bits & 3);
+            m = g_hero_moby_default.moby;
+            if (m && *(int *)(m + 0x98)) *(int *)(m + 0x98) = *(int *)(*(char **)(m + 0x24) + 0x10);
+        }
+        if (g_hero_moby_default.b != (g_hero_texture_bits & 31)) LoadDiscTableTexture(g_hero_texture_bits & 31);
+        SpawnEquipmentPieces(0);
+    }
+}

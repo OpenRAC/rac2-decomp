@@ -1,4 +1,4 @@
-/* from src/core/00115200.c: C that compiles to the same length but permutes two registers */
+/* from src/core/libc/libc_get_state_record.c: C that compiles to the same length but permutes two registers */
 /*
  * Handler-list walk: for every node of the list at obj+0x148, call the node's
  * callbacks from the last down to the first with arg0; then the object's own

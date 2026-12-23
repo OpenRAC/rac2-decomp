@@ -1,6 +1,6 @@
 """The opt-in -frac2-sched-defer-const: transformer drift and EE compiler-output controls.
 
-The positive control is a matched unit the switch is known to change (func_L10_004190F0 in src/levels/shared/L10_004190F0.c); it is
+The positive control is a matched unit the switch is known to change (func_L10_004190F0 in src/levels/shared/moby/flying_object_restore_state.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTION = "-frac2-sched-defer-const"
-UNIT = ROOT / "src/levels/shared/L10_004190F0.c"
+UNIT = ROOT / "src/levels/shared/moby/flying_object_restore_state.c"
 FLAGS = shlex.split("-O2 -G0 -ffunction-sections")
 PROFILES = {"default": [], "enabled": [OPTION], "disabled": [OPTION, "-fno-rac2-sched-defer-const"]}
 

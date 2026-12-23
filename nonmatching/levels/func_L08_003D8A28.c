@@ -11,7 +11,7 @@
  * best reproduces the retail (beq + addiu in the delay slot); the if/else swap
  * was tried and does not change the position of the sb.
  *
- * Context: place 1 (08_tabora), to be defined in src/levels/08_tabora/L08_003D8348.c.
+ * Context: place 1 (08_tabora), to be defined in src/levels/08_tabora/crawler_release_sounds.c.
  */
 typedef unsigned char u8;
 typedef unsigned short u16;

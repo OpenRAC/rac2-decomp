@@ -1,4 +1,4 @@
-/* Near miss from src/levels/20_yeedil/L20_0039C448-g8.c (the -G8 unit).
+/* Near miss from src/levels/20_yeedil/moby_set_scaled_speed_capped.c (the -G8 unit).
 
    The body is five instructions short of the retail's 360 bytes and the
    structure is right: the walk over the record list, the per-record

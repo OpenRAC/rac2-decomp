@@ -1,4 +1,4 @@
-/* func_L07_003F9028 -- best attempt (wave 3, worker w05, file src/levels/07_siberius/L07_003F4578.c)
+/* func_L07_003F9028 -- best attempt (wave 3, worker w05, file src/levels/07_siberius/flag_block_clear.c)
  * Residual: 92 bytes, 3 instructions out of 23. The byte at 0x43($a0) is loaded into $a1 instead of $v1
  * (the retail reuses the flag register, dead after the bnez). Branch and layout OK.
  * Tried: u8 c, s32 c, declaration before the pointer -- always $a1.

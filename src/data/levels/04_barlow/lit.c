@@ -107,7 +107,7 @@ s32 g_hud_quad_color DATA_SECTION(D_L04_001ADC70) = {
 #include "data_inc/D_L04_001ADC70.inc"
 };
 
-s32_Fee27d7bc g_popup_layout_data DATA_SECTION(D_L04_001ADEF8) = {
+s32 g_popup_layout_data DATA_SECTION(D_L04_001ADEF8) = {
 #include "data_inc/D_L04_001ADEF8.inc"
 };
 
@@ -119,7 +119,7 @@ s32 g_popup_row_spacing DATA_SECTION(D_L04_001ADF18) = {
 #include "data_inc/D_L04_001ADF18.inc"
 };
 
-s32_Fee27d7bc g_screen_adjust_prompt_data DATA_SECTION(D_L04_001AE040) = {
+s32 g_screen_adjust_prompt_data DATA_SECTION(D_L04_001AE040) = {
 #include "data_inc/D_L04_001AE040.inc"
 };
 
@@ -191,31 +191,31 @@ s32 g_menu_panel_frame_margin_y DATA_SECTION(D_L04_001AE48C) = {
 #include "data_inc/D_L04_001AE48C.inc"
 };
 
-f32_Fd368add8 g_item_menu_first_offset_x DATA_SECTION(D_L04_001AE4A8) = {0};
+f32 g_item_menu_first_offset_x DATA_SECTION(D_L04_001AE4A8) = {0};
 
-f32_Fd368add8 g_item_menu_first_offset_y DATA_SECTION(D_L04_001AE4AC) = {0};
+f32 g_item_menu_first_offset_y DATA_SECTION(D_L04_001AE4AC) = {0};
 
-f32_Fd368add8 g_item_menu_second_offset_x DATA_SECTION(D_L04_001AE4B0) = {0};
+f32 g_item_menu_second_offset_x DATA_SECTION(D_L04_001AE4B0) = {0};
 
-f32_Fd368add8 g_item_menu_second_offset_y DATA_SECTION(D_L04_001AE4B4) = {0};
+f32 g_item_menu_second_offset_y DATA_SECTION(D_L04_001AE4B4) = {0};
 
-f32_Fd368add8 g_item_menu_third_offset_x DATA_SECTION(D_L04_001AE4B8) = {0};
+f32 g_item_menu_third_offset_x DATA_SECTION(D_L04_001AE4B8) = {0};
 
-f32_Fd368add8 g_item_menu_third_offset_y DATA_SECTION(D_L04_001AE4BC) = {0};
+f32 g_item_menu_third_offset_y DATA_SECTION(D_L04_001AE4BC) = {0};
 
-f32_Fd368add8 g_item_menu_fourth_offset_x DATA_SECTION(D_L04_001AE4C0) = {
+f32 g_item_menu_fourth_offset_x DATA_SECTION(D_L04_001AE4C0) = {
 #include "data_inc/D_L04_001AE4C0.inc"
 };
 
-f32_Fd368add8 g_item_menu_fourth_offset_y DATA_SECTION(D_L04_001AE4C4) = {
+f32 g_item_menu_fourth_offset_y DATA_SECTION(D_L04_001AE4C4) = {
 #include "data_inc/D_L04_001AE4C4.inc"
 };
 
-f32_Fd368add8 g_item_menu_list_offset_x DATA_SECTION(D_L04_001AE4C8) = {
+f32 g_item_menu_list_offset_x DATA_SECTION(D_L04_001AE4C8) = {
 #include "data_inc/D_L04_001AE4C8.inc"
 };
 
-f32_Fd368add8 g_item_menu_list_offset_y DATA_SECTION(D_L04_001AE4CC) = {
+f32 g_item_menu_list_offset_y DATA_SECTION(D_L04_001AE4CC) = {
 #include "data_inc/D_L04_001AE4CC.inc"
 };
 
@@ -719,7 +719,7 @@ char g_str_race_time_label_format_alt[24] DATA_SECTION(D_L04_001B0B38) = {
 #include "data_inc/D_L04_001B0B38.inc"
 };
 
-Ids_00344378 g_race_ruler_quad_a DATA_SECTION(D_L04_001B0B50) = {
+GridMenuValues g_race_ruler_quad_a DATA_SECTION(D_L04_001B0B50) = {
 #include "data_inc/D_L04_001B0B50.inc"
 };
 

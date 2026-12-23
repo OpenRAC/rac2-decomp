@@ -8,7 +8,7 @@
    An inline wrapper for the last call and `((Q128 *)self)[1]` did not break the CSE.
    The zero store still comes out `por ; sq $v0,0x50($s1)` against retail's
    `addiu $s0,$s0,0x50 ; sq $zero,0($s0)`. */
-/* flags: -O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier -frac2-zero-ti-barrier; file src/levels/02_maktar_nebula/L02_003D0238-g8.c (honest: Q128 copies, no inline-asm qcopy) */
+/* flags: -O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier -frac2-zero-ti-barrier; file src/levels/02_maktar_nebula/platform_respawn_timed.c (honest: Q128 copies, no inline-asm qcopy) */
 #include "common.h"
 
 typedef int Q128 __attribute__((mode(TI)));

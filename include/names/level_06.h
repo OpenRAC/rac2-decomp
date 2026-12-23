@@ -407,3 +407,13 @@
 #define cam_activate_noop                      func_L06_0047C1D0
 #define cam_update_noop                        func_L06_0047C1D8
 #define cam_exit_noop                          func_L06_0047C1E0
+#define g_route_moby_bob_height                ref_L06_003E4F08_00
+#define g_route_moby_bob_speed                 ref_L06_003E4F08_01
+#define g_route_moby_wobble_angle              ref_L06_003E4F08_02
+#define g_route_moby_tilt_wobble_speed         ref_L06_003E4F08_03
+#define g_route_moby_turn_wobble_speed         ref_L06_003E4F08_04
+#define g_radial_emitter_angles                ref_L06_004576C8_00
+#define g_swing_camera_def_table               ref_L06_0047A408_00
+#define g_swing_follow_camera_ptr              ref_L06_0047A408_01
+#define g_swing_camera_state_block             ref_L06_0047A408_02
+#define g_swing_camera_yaw                     ref_L06_0047A408_03

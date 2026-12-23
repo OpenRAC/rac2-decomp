@@ -4,7 +4,7 @@
    0x1000D020, the command 0x100 goes to 0x1000D000, a `sync` follows, then
    the word at 0x20100000 is read back with its low bit set.
 
-   Measured with tools/check.py in src/game/0027F128.c (the -O2 -G0 profile):
+   Measured with tools/check.py in src/game/text/measure_text_width.c (the -O2 -G0 profile):
    "func_00282BA8: 0 of 28 places match", 44 bytes against retail's 56.
 
    What differs: the `sync` (0x0000000F) in the middle of the body.  This cc1

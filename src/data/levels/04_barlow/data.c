@@ -43,7 +43,7 @@ char g_grouped_object_call_arg_d[96] DATA_SECTION(D_L04_002BA660) = {
 #include "data_inc/D_L04_002BA660.inc"
 };
 
-Rac2Native_5f824a0e369ccf7b_src_record g_mini_nuke_l04_rumble_waves[8] DATA_SECTION(D_L04_002BA6C0) = {
+RumbleWave g_mini_nuke_l04_rumble_waves[8] DATA_SECTION(D_L04_002BA6C0) = {
 #include "data_inc/D_L04_002BA6C0.inc"
 };
 

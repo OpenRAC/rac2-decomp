@@ -1,4 +1,4 @@
-/* from src/core/00131780.c: C that compiles but does not link at its places yet */
+/* from src/core/startup/clock_bcd_to_decimal.c: C that compiles but does not link at its places yet */
 /* rac1-decomp src/core/0012CC90.c: func_0012D500 */
 /* Convert the sceCdCLOCK fields (second..year) in place with the helper
    above. Exact under 2.9-ee, which saves $16 before $31 as retail does;

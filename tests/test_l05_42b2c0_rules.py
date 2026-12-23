@@ -1,6 +1,6 @@
 """The opt-in switches for func_L05_0042B2C0: transformer drift and EE output controls.
 
-The positive control is the unit the switches were written for (src/levels/shared/L05_0042B2C0-strip-g8.c); it is
+The positive control is the unit the switches were written for (src/levels/shared/render/gfx_build_textured_ring_strip.c); it is
 compiled in place, never copied. The disabled form must give the default bytes, and the order pragma alone
 (without -frac2-sched1-order) must change nothing.
 """
@@ -19,7 +19,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ['-frac2-loop-no-equal-copy-subst', '-frac2-loop-move-high-copy', '-frac2-rerun-loop-move-consts', '-frac2-rerun-loop-no-reverse', '-frac2-loop-ivs-in-order', '-frac2-cse2-loop-end-forgets-arith', '-frac2-sched-phony-loop-notes', '-frac2-sched1-order']
-UNIT = ROOT / "src/levels/shared/L05_0042B2C0-strip-g8.c"
+UNIT = ROOT / "src/levels/shared/render/gfx_build_textured_ring_strip.c"
 FLAGS = shlex.split('-O2 -G8 -ffunction-sections -frac2-zero-ti-por -frac2-no-extra-increment-givs')
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

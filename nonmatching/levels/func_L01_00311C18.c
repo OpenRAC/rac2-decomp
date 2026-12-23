@@ -1,6 +1,6 @@
 /* func_L01_00311C18
 
-   Current C source: src/levels/shared/L01_00311C18.c
+   Current C source: src/levels/shared/math/math_closest_point_on_segment.c
    Current C source; see linked PR/build validation.
    No final linked-build result or merge is asserted by this historical note.
 

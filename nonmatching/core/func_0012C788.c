@@ -1,4 +1,4 @@
-/* from src/core/0012C508.c: C that compiles but does not link at its places yet */
+/* from src/core/mpeg/mpeg_read_ipu_vlc_code.c: C that compiles but does not link at its places yet */
 /* rac1-decomp src/core/00125630.c: func_00128968 */
 /*
  * IPU command send: func_0012C3B0's wait (IPU_CTRL & 0x80004000 ==

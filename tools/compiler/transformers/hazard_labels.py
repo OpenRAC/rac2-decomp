@@ -19,7 +19,7 @@ The option is inferred from retail placements, so it is opt-in per unit: cc1
 -frac2-hazard-labels writes `.set rac2_hazard_labels' at the top of its output, and gas then
 leaves the labels where they were defined. Without the option neither program's output
 changes. The witnesses are func_L18_004308F0 and func_L02_00411530, each in a unit of its own
-(src/levels/18_damosel/L18_004308F0.c, src/levels/shared/L02_00411530.c). Regression tests:
+(src/levels/18_damosel/extermibot_update_hits.c, src/levels/shared/math/math_store_clamped_complement.c). Regression tests:
 tests/test_hazard_labels.py.
 
 Usage: hazard_labels.py <source tree containing gcc/ and gas/>

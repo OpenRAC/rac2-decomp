@@ -1,4 +1,4 @@
-/* From src/levels/shared/L00_002D3798.c: links at 26 of 27 places (instruction at +0x2c differs). */
+/* From src/levels/shared/camera/cam_offset_point_by_side_direction.c: links at 26 of 27 places (instruction at +0x2c differs). */
 /* Advances three mode-selected resident scalars through a rate helper and writes a 0..1 fold of the first two into offset 120 of the objects those scalars point at. */
 void func_L00_002D4A38(void)
 {

@@ -1,8 +1,8 @@
-/* Near miss from src/levels/18_damosel/L18_003F80A0-g8.c: the build refuses this body at its
+/* Near miss from src/levels/18_damosel/part_spawn_spark_first_bone.c: the build refuses this body at its
    place — 60 bytes, expected 56. Kept as a starting point;
    not linked, not counted. */
 
-/* Standalone declarations recovered from src/levels/18_damosel/L18_003F80A0-g8.c. */
+/* Standalone declarations recovered from src/levels/18_damosel/part_spawn_spark_first_bone.c. */
 typedef unsigned char u8;
 
 extern char D_L18_001B1480[] __attribute__((sda));

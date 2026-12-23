@@ -113,17 +113,17 @@ Patch `0057` adds the opt-in `-mastra-split-trunc-slot` switch. It splits the
 two-word `truncdisi2` pattern after reload, before delay-slot scheduling, so
 the sign-extension can occupy a return slot. The default compiler output is
 unchanged. Use the switch only on a dedicated C file in `config/cflags.txt`;
-`src/core/0012E8C8.c` is the measured witness.
+`src/core/mpeg/mpeg_peek_top_bits64.c` is the measured witness.
 
 Patch `0058` adds the opt-in `-mastra-quad-saves` switch. It widens every GPR save slot to
 TImode, so the prologue and the epilogue emit `sq`/`lq` as the two measured `src/core` units
 are saved, and it keeps the released descending save order for those units (the default profile
 keeps the ascending order measured for the 8-byte slots). Without the switch the output is
-unchanged. Use it only on a dedicated C file in `config/cflags.txt`; `src/core/00119BC8.c`,
-`src/core/00115F28.c` and `src/core/00115C90.c` are the measured witnesses.
+unchanged. Use it only on a dedicated C file in `config/cflags.txt`; `src/core/libc/vfprintf_stream.c`,
+`src/core/libc/malloc.c` and `src/core/libc/sbrk_reentrant.c` are the measured witnesses.
 
 The clear model is enabled per file in `config/cflags.txt`, currently for
-`src/levels/shared/L00_003B9CB8.c`. It is a measured heuristic, including for
+`src/levels/shared/gameplay/objects/hypnomatic_update.c`. It is a measured heuristic, including for
 nonzero-displacement stores, not proof of a recovered original macro. Qualify
 every function in a unit before enabling it there. `-fno-rac2-zero-ti-barrier`
 disables it again. `build.sh` runs `tests/test_zero_ti_store.py` against the newly
@@ -146,9 +146,9 @@ does not split, and its PRE inserts at the end of a block. `-frac2-keep-block-or
 its predecessor after the early jump passes; GCC 2.95 has no such pass. A switch whose
 default is its last case keeps its `b default` and the default body last with it. Both are
 inferred from retail's code, so both are off by default and enabled per file in
-`config/cflags.txt`: the gcse switch for `src/levels/02_maktar_nebula/L02_003DB310-g8.c`
-and `src/game/002CD620.c`, the block-order switch for `src/levels/shared/L18_00427BE0.c`,
-and both for `src/levels/02_maktar_nebula/L02_003F5430-g8.c`. `build.sh` runs
+`config/cflags.txt`: the gcse switch for `src/levels/02_maktar_nebula/widget_submit_effects.c`
+and `src/game/ui/menus/menu_draw_page_style_a.c`, the block-order switch for `src/levels/shared/enemies/receiver_bot_start_sequence.c`,
+and both for `src/levels/02_maktar_nebula/actor_advance_cycle_timer.c`. `build.sh` runs
 `tests/test_gcse_unsplit_edges.py` and `tests/test_keep_block_order.py` against the newly
 built tools: each transformer's insertion points, the case each switch changes, controls
 that keep ordinary output, and the default/disabled equality.
@@ -201,7 +201,7 @@ gas keeps a code label in front of the coprocessor hazard `nop` it inserts after
 GNU `as` moves the label behind the nop. Retail has the label on the nop at all 198 such
 branch targets, and SN ProDG 2.0's `Ps2EeAs` keeps it there for forward, backward, `j` and
 `.word` references alike (docs/build/compiler-notes.md). Without the switch neither program's
-output changes. `src/levels/18_damosel/L18_004308F0.c` and `src/levels/shared/L02_00411530.c`
+output changes. `src/levels/18_damosel/extermibot_update_hits.c` and `src/levels/shared/math/math_store_clamped_complement.c`
 are the measured witnesses; forcing the switch on every unit changes only the `.mdebug` of
 one `-g` unit. `tests/test_hazard_labels.py` covers the fixed cases and the controls.
 
@@ -213,8 +213,8 @@ the search of that thread stops at it. `optimize_skip`, which annuls the one ins
 skips, is unchanged. In retail's compiled code the annulled slots hold 2,895 stores and none is
 wider than 32 bits, while the other slots hold 547 `sq` and 497 `sd` (docs/build/compiler-notes.md).
 Without the switch the output is unchanged, and forcing it on every other game-compiler unit
-of `src/` changes no object. `src/levels/23_damosel_orbit/L23_00422668.c` (with
-`-frac2-qcopy`) and `src/levels/shared/L02_0042EDD0-g8.c` (with `-frac2-zero-ti-barrier`)
+of `src/` changes no object. `src/levels/23_damosel_orbit/shot_update_hit_check.c` (with
+`-frac2-qcopy`) and `src/levels/shared/moby/groups/spinning_parts_group_update.c` (with `-frac2-zero-ti-barrier`)
 are the measured witnesses. `tests/test_no_annulled_wide_stores.py` covers both paths and the
 controls.
 
@@ -261,7 +261,7 @@ Pass assembler options per file through standard `-Wa,` syntax in
 `config/cflags.txt`, for example:
 
 ```text
-src/core/00122B00.c	sdk -O2 -G2 -ffunction-sections -Wa,--r5900-sign-bit=unsigned
+src/core/libgcc/muldf3.c	sdk -O2 -G2 -ffunction-sections -Wa,--r5900-sign-bit=unsigned
 ```
 
 Both compiler profiles stop at assembly, so `tools/build.py` separates these

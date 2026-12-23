@@ -1,4 +1,4 @@
-/* from src/core/00133490.c: the two address forms of one -g8 unit do not mix here */
+/* from src/core/sound/snd_send_cmd36.c: the two address forms of one -g8 unit do not mix here */
 /*
  * Same switch as func_00133640 (the flag at gp - 0x7B64): with it clear the
  * handler at func_00125588 runs and its value is returned, otherwise the

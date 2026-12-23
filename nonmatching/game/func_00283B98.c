@@ -4,7 +4,7 @@
    Retail: a0 + a1, then -2*pi when it is not below pi, and +2*pi when it is
    below -pi.
 
-   Measured with tools/check.py in src/game/0027F128.c (the -O2 -G0 profile):
+   Measured with tools/check.py in src/game/text/measure_text_width.c (the -O2 -G0 profile):
    "func_00283B98: 0 of 28 places match", 92 bytes against retail's 72.
 
    What differs, after this wave's measurements:

@@ -3,7 +3,7 @@
    Retail: the fraction of a turn is taken out of the angle and what is left
    is scaled back to radians.
 
-   Measured with tools/check.py in src/game/0027F128.c (the -O2 -G0 profile):
+   Measured with tools/check.py in src/game/text/measure_text_width.c (the -O2 -G0 profile):
    "func_00283C28: 0 of 28 places match", 92 bytes against retail's 88.
 
    What differs, after this wave's measurements:

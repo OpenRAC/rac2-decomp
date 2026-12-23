@@ -1,4 +1,4 @@
-/* from src/core/0011FA20.c: the row holds no code at all.
+/* from src/core/startup/exit_program.c: the row holds no code at all.
  *
  *   0x11FA48  addiu $sp,$sp,0x20  the dead word the retail leaves behind a
  *                                function's return: byte for byte the same

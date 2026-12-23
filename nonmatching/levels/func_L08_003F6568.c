@@ -1,5 +1,5 @@
 /* DRAFT (non matching) - func_L08_003F6568, 168 bytes, 2 places
-   from src/levels/shared/L08_003D3928.c
+   from src/levels/shared/gameplay/movement/update_nearest_target.c
 
    last check.py line:
      08_tabora: 152 bytes, expected 168

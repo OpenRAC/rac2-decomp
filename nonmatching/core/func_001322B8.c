@@ -1,4 +1,4 @@
-/* from src/core/00131780.c: the two saved registers are the other way round */
+/* from src/core/startup/clock_bcd_to_decimal.c: the two saved registers are the other way round */
 /*
  * Two $gp stores (the second argument at gp - 0x7B6C and the first at
  * gp - 0x7B70), the two counters cleared at the head and the tail of a run of

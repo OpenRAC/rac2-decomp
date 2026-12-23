@@ -85,7 +85,7 @@ s32 g_mc_sema DATA_SECTION(D_00137E6C) = {
 
 u8 g_console_region DATA_SECTION(D_00138152) = 0;
 
-Pad_004402D8 g_pad_state DATA_SECTION(D_00138180) = {0};
+PadStateRecord g_pad_state DATA_SECTION(D_00138180) = {0};
 
 s32 g_pad_pressed_flags DATA_SECTION(D_00138320) = 0;
 

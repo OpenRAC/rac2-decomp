@@ -1,4 +1,4 @@
-/* from src/core/00115200.c: not a C candidate - the retail body is the SDK's
+/* from src/core/libc/libc_get_state_record.c: not a C candidate - the retail body is the SDK's
  * hand-written strcmp, and symbol_addrs/usa-v2/symbol_addrs.txt already names
  * it: `strcmp = 0x00115544; // CONFIRMED - SDK strcmp(a,b), hand-written
  * r5900 strcmp.S ... SOURCE is newlib's hand-written

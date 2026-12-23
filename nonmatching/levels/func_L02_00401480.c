@@ -1,4 +1,4 @@
-/* from src/levels/shared/L02_003C43F0.c: not written this wave - no C can place it.
+/* from src/levels/shared/moby/moby_flip_element_turn_directions.c: not written this wave - no C can place it.
  * 176 bytes, 3 places. Rule: the word after the prologue is 0x700014A9 (opcode 0x1C), which
  * the disassembler prints as `.word # INVALID $zero,$zero,0x14A9`; the next word is
  * `sq $v0,0x0($sp)`, so the pair is a 16-byte load/store whose load half is not an `lq`

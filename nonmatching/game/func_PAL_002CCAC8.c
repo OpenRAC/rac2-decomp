@@ -2,7 +2,7 @@
  * match", compiled as src/pal/game/002CCAC8-g8.c with the default `-O2 -G8 -ffunction-sections`), but only
  * with the qualifier `volatile` on D_001AB910, which C that links may not carry: no code is known
  * to write D_001AB910 (AGENTS.md, "`volatile` describes the memory"). The v1.01 original
- * func_002CBC58 (src/game/002C7748-panels-g8.c) has the same qualifier; the same question holds
+ * func_002CBC58 (src/game/ui/menus/menu_draw_pause_panels.c) has the same qualifier; the same question holds
  * func_PAL_002CC950. This is that C with the release's callees:
  * func_00280600 is func_PAL_00280EC8, func_0028E458 is func_PAL_0028ECD8, func_0029BF08 is func_PAL_0029C8A0, func_0029C2D0 is func_PAL_0029CC68,
  * func_0029C340 is func_PAL_0029CCD8, func_002D84B0 is func_PAL_002D9108, func_002DA9A8 is func_PAL_002DB6C8.

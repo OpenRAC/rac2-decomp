@@ -1,6 +1,6 @@
 /* func_L01_002F14E8
 
-   Current C source: src/levels/shared/L01_002F14E8-g8.c
+   Current C source: src/levels/shared/ui/display/hud_start_overlay.c
    Current C source; see linked PR/build validation.
    No final linked-build result or merge is asserted by this historical note.
 

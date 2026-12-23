@@ -12,7 +12,7 @@
  * instructions.
  *
  * The nearest C spellings, measured with the SDK compiler of this object
- * (src/core/0011C8B0.c is `sdk -O2 -G2 -ffunction-sections`):
+ * (src/core/sif/sif_cmd_get_slot_value.c is `sdk -O2 -G2 -ffunction-sections`):
  *
  *     int f(int *a0, int a1) { *a0 = a1; return (int)a0 + 0xD8; }
  *         sw $a1,0($a0) ; j $31 ; addu $v0,$a0,0xD8

@@ -1,5 +1,5 @@
 /* 3 November 2026: entry defect resolved in FUNCTION_ENTRY_OFFSETS.
- * Matching C now lives in src/levels/shared/L23_0035CE90-g8.c.
+ * Matching C now lives in src/levels/shared/ui/menus/menu_init_entry_table.c.
  * The earlier diagnosis below is retained as history. */
 /* func_L23_0035CE90 -- NEAR MISS, not integrated. THE CATALOGUE ROW IS WRONG.
    The row starts at 0x0035CE90 with 288 bytes, but its first 16 bytes are padding after
@@ -10,7 +10,7 @@
    The two missing instructions are retail's `nop` at +0x44 (after the table loop's
    addiu) and its alignment `nop` at +0xDC (before the search loop's head, which is
    8-byte aligned in retail). The rest is instruction order and register numbering.
-   Belongs in src/levels/23_damosel_orbit/L23_0035CE90-g8.c: it reads $gp
+   Belongs in src/levels/23_damosel_orbit/tether_update_glow.c: it reads $gp
    (`D_L23_001AA770` is a gp-relative pointer), so the game compiler builds it with -G8.
 */
 

@@ -1,7 +1,7 @@
 /* Alternative reconstruction retained from PR #361. Not integrated or qualified;
  * compare with the primary near miss before reuse. */
 /* func_L03_002FDE30 (L03, 608 bytes): NOT matched. This compiles to 612 bytes in the default -G0
- * profile of src/levels/03_endako/L03_002CCB70.c; the first half (entity loop, E29/D54/FA0 tests,
+ * profile of src/levels/03_endako/hero_solve_motion_collision_time.c; the first half (entity loop, E29/D54/FA0 tests,
  * the mode-3 branch, $gp/absolute mix for D_001A79F0 and the SDATA store) is instruction-identical
  * except register numbers. Remaining differences: in the entity loop retail keeps the index in s1
  * and the element pointer in s2 (mine swaps them, which shifts the prologue save order); in the

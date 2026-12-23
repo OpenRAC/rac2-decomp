@@ -1,5 +1,5 @@
 /* func_L00_00400F30 - NOT MATCHED, and not a function: 4 bytes expected, 26 places.
- * last check.py line: "func_L00_00400F30: 0 of 26 places match (src/levels/shared/L00_003FFA70.c)"
+ * last check.py line: "func_L00_00400F30: 0 of 26 places match (src/levels/shared/gameplay/objects/charge_boots_pickup_update.c)"
  * with "00_aranos_tutorial: 8 bytes, expected 4" - the plain C is the retail's word
  * plus the `jr $ra` the retail does not have.
  *

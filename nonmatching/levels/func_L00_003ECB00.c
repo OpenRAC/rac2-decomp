@@ -5,7 +5,7 @@
    retail  : addiu $v1,$zero,0x3 / lui $v0,0x1B / addiu $v0,$v0,0x7A4
    produced: lui $v0,0x1B / addiu $v1,$zero,0x3 / ori $v0,$v0,0x7A4
 
-   The TWIN of src/levels/shared/L00_003F8E08.c (func_L00_003FF7B8, 0x003FF7B8,
+   The TWIN of src/levels/shared/weapons/thief_weapon_update.c (func_L00_003FF7B8, 0x003FF7B8,
    matched) has exactly the same descending loop `*w = c; w--; c -= 64;` and
    does emit the counter FIRST (addiu $a0,$zero,0x3 then the pointer): that is
    the source form copied here. The difference comes from the absolute address:

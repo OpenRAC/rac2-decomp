@@ -1,6 +1,6 @@
 /* func_L03_00409C38 (near miss, level 03 endako, 240 bytes at 3 places).
  *
- * Checked in a dedicated G8 unit (src/levels/shared/L03_00409C38-g8.c) built
+ * Checked in a dedicated G8 unit (src/levels/shared/moby/moby_start_drop.c) built
  * with
  *   -O2 -G8 -ffunction-sections -frac2-qcopy
  * (the file needs its own flags: -frac2-qcopy is what lowers the quadword copy

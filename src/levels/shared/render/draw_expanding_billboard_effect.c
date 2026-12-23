@@ -1,0 +1,94 @@
+#include "common.h"
+typedef unsigned int QW __attribute__((mode(TI)));
+extern int FloatToInt(float);
+extern float IntToFloat(int);
+extern void VU1_addGSregister(unsigned int, unsigned long);
+extern void gfx_draw_colored_rectangle(int, int,int, int, unsigned long);
+extern void gfx_init_quad_packet_state(void *, int, int,int);
+extern void FastVecSub(void *, void *, void *);
+extern void FastVecAdd(void *, void *, void *);
+extern void FastVecCross(void *, void *, void *);
+extern void vec_scale_to_length(void *, void *, float);
+extern void FastVecScale(void *, void *, float);
+extern void transform_vector(void *, void *, void *);
+extern void euler_rotation_basis(void *, void *);
+extern void multiply_matrix3x3(void *, void *, void *);
+extern void draw_world_quad(void *, int, int);
+extern void gfx_draw_billboard_quad(void *, int, unsigned int, int, float, float,float);
+typedef struct { char pad[0x150]; short width, height; } Screen;
+extern Screen g_screen_adjust_offsets;
+extern char g_origin_vec[];
+extern char g_hero_state_block[];
+extern float g_expanding_effect_scales[] __attribute__((sda));
+extern int g_expanding_effect_alphas[] __attribute__((sda));
+extern char g_ground_quad_vertices[];
+extern float g_pickup_vertex_scale __attribute__((sda));
+/* Draws the slot effect, with an optional screen fade and flash quad, then
+   expands its billboards while reducing the slot alpha. */
+void DrawExpandingBillboardEffect(char *moby)
+{
+    struct { float vertex[4][4]; unsigned int color[4]; float uv[4][2]; long tail[4]; } quad;
+    struct { float a[4], b[4], c[4], d[4], e[4], f[4], g[4], matrix[12]; } work __attribute__((aligned(16)));
+    char *vars=*(char **)(moby+0x68);
+    int i;
+    if (*(short *)(vars+4)) {
+        if (*(int *)(vars+0x1c)) {
+            int intensity=128-FloatToInt((float)*(short *)(vars+4));
+            int color=(intensity<<24)|(intensity<<16);
+            color |= intensity << 8;
+            color |= intensity;
+            VU1_addGSregister(0x42,0x48);
+            gfx_draw_colored_rectangle(0,g_screen_adjust_offsets.height,0,g_screen_adjust_offsets.width,color);
+        }
+        if (*(short *)(vars+4) && *(int *)(vars+0x38)) {
+            float alpha;
+            unsigned int color;
+            qcopy_nc(work.a,moby+0xe0);
+            alpha=IntToFloat(*(short *)(vars+4)) * *(float *)(vars+0x10);
+            gfx_init_quad_packet_state(&quad,11,4,128);
+            color=(FloatToInt(alpha*255.0f)<<24)|0xffffff;
+            quad.color[0]=quad.color[1]=quad.color[2]=quad.color[3]=color;
+            quad.uv[0][0]=0; quad.uv[0][1]=0; quad.uv[1][0]=0; quad.uv[1][1]=1;
+            quad.uv[2][0]=1; quad.uv[2][1]=0; quad.uv[3][0]=1; quad.uv[3][1]=1;
+            FastVecSub(work.b,moby+0x10,g_origin_vec);
+            vec_scale_to_length(work.c,work.b,0.1f);
+            FastVecAdd(work.d,g_origin_vec,work.c);
+            FastVecCross(work.e,work.b,work.a); vec_scale_to_length(work.e,work.e,0.075f);
+            FastVecCross(work.f,work.e,work.b); vec_scale_to_length(work.f,work.f,0.075f);
+            FastVecAdd(work.g,work.d,work.f);
+            FastVecAdd(quad.vertex[0],work.g,work.e); FastVecSub(quad.vertex[1],work.g,work.e);
+            FastVecSub(work.g,work.d,work.f);
+            FastVecAdd(quad.vertex[2],work.g,work.e); FastVecSub(quad.vertex[3],work.g,work.e);
+            draw_world_quad(&quad,0,0);
+        }
+    }
+    {
+        /* Two camera-facing glows, then a flat quad turned by the angle at vars+0x44. */
+        float size = *(float *)(vars + 0x40) * 4.0f;
+
+        gfx_draw_billboard_quad(moby+0x10,*(int *)(vars+0x48),(g_expanding_effect_alphas[*(int *)(vars+0x3c)]<<24)|0x804040,1,g_expanding_effect_scales[*(int *)(vars+0x3c)]*size,0.08f,0);
+    }
+    gfx_draw_billboard_quad(moby+0x10,*(int *)(vars+0x48),(g_expanding_effect_alphas[*(int *)(vars+0x3c)]<<24)|0xc84064,1,g_expanding_effect_scales[*(int *)(vars+0x3c)]*(*(float *)(vars+0x40)*8.0f),0.08f,0);
+    gfx_init_quad_packet_state(&quad,*(int *)(vars+0x48),1,128);
+    quad.color[0]=quad.color[1]=quad.color[2]=quad.color[3]=0x7f0000ff;
+    quad.uv[0][0]=0; quad.uv[0][1]=0; quad.uv[1][0]=0; quad.uv[1][1]=1;
+    quad.uv[2][0]=1; quad.uv[2][1]=0; quad.uv[3][0]=1; quad.uv[3][1]=1;
+    qcopy(work.d,moby+0x10);
+    FastVecSub(work.a,g_origin_vec,work.d); vec_scale_to_length(work.a,work.a,1);
+    FastVecCross(work.b,work.a,g_hero_state_block); vec_scale_to_length(work.b,work.b,1);
+    FastVecCross(work.c,work.b,work.a);
+    *(QW *)work.f = 0;
+    work.f[2] = *(float *)(vars + 0x44) * 0.017453294f;
+    *(QW *)work.e = *(QW *)work.f;
+    euler_rotation_basis(work.matrix,work.e); multiply_matrix3x3(work.a,work.a,work.matrix);
+    for(i=0;i<4;i++) {
+        FastVecScale(quad.vertex[i],g_ground_quad_vertices+i*16,(g_pickup_vertex_scale*g_expanding_effect_scales[*(int *)(vars+0x3c)])**(float *)(vars+0x40));
+        transform_vector(quad.vertex[i],quad.vertex[i],work.a);
+        quad.color[i]=i<=1?0x70804040:0x50204090;
+    }
+    quad.tail[3]=((unsigned long long)g_expanding_effect_alphas[*(int *)(vars+0x3c)]<<32)|0x68;
+    draw_world_quad(&quad,0,0);
+    g_expanding_effect_scales[*(int *)(vars+0x3c)]+=0.3f;
+    g_expanding_effect_alphas[*(int *)(vars+0x3c)]-=4;
+    if(g_expanding_effect_alphas[*(int *)(vars+0x3c)]<0) g_expanding_effect_alphas[*(int *)(vars+0x3c)]=0;
+}

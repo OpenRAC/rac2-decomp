@@ -214,6 +214,7 @@
 #define moby_add_scaled_vec_to_offset      func_L14_00391B58
 #define debris_l14_update                  func_L14_00399E28
 #define projectile_l14_update              func_L14_0039A240
+#define hero_l14_tether_beam_update        func_L14_0039F820
 #define entity_is_flag_set                 func_L14_003C9548
 #define entity_apply_corrected_pos         func_L14_003C9658
 #define entity_start_launch_to_target      func_L14_003C96E0
@@ -317,3 +318,5 @@
 #define level_noop_handler_b               func_L14_004321C8
 #define ambient_sound_surface_update       func_L14_004321D0
 #define gfx_draw_scrolling_surface_quad    func_L14_00432450
+#define g_l14_mob_list                     ref_L14_00304588_00
+#define g_coll_line_hit_moby_l14           ref_L14_003DE908_00

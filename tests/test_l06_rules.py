@@ -1,6 +1,6 @@
 """The opt-in switches for func_L06_004587E8: transformer drift and EE output controls.
 
-The positive control is a matched unit the switch is known to change (src/levels/06_notak/L06_004587E8-axis-g8.c); it is
+The positive control is a matched unit the switch is known to change (src/levels/06_notak/trail_projectile_update.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ["-frac2-pre-call-test", "-frac2-cse-noskip-store", "-frac2-sched-retstore", "-frac2-sched-stackaddr"]
-UNIT = ROOT / "src/levels/06_notak/L06_004587E8-axis-g8.c"
+UNIT = ROOT / "src/levels/06_notak/trail_projectile_update.c"
 FLAGS = shlex.split("-O2 -G8 -ffunction-sections -frac2-mult-add-no-flatten")
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

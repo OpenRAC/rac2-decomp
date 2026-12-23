@@ -1,4 +1,4 @@
-/* from src/levels/03_endako/L03_003F09C0.c: C that compiles but does not match */
+/* from src/levels/03_endako/endako_boss_start_area_objects.c: C that compiles but does not match */
 /* The level's two floats are read through $gp (0x20A0 and 0x20A4), so the
  * candidate needs a `-g8.c` unit; the constants it subtracts are the boot's
  * D_0012EA0 and D_0012EA4, and the pointer chain is D_001B59D0 and its word at

@@ -1,4 +1,4 @@
-/* wave 6 worker w38 - src/levels/04_barlow/L04_00422A00.c
+/* wave 6 worker w38 - src/levels/04_barlow/gfx_draw_lens_flare.c
    Best attempts for the four functions left as INCLUDE_ASM.
    Each entry names the last check.py line observed. */
 

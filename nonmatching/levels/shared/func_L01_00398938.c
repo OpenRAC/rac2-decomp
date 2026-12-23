@@ -1,10 +1,10 @@
-/* from src/levels/shared/L01_00397110-g8.c: C that compiles but does not link at its places yet */
+/* from src/levels/shared/gameplay/objects/megacorp_vendor_logo_update.c: C that compiles but does not link at its places yet */
 /* Turns each of the three carried objects with a swinging pitch: it copies the carrier's
    orientation into the object, adds the level's per-frame turn and pitch to the object's own
    heading, and lets the object's tilt routine see the carrier's position.
 
    Measured with tools/check.py func_L01_00398938 --diff in the -G8 unit
-   src/levels/shared/L01_00397110-g8.c: 352 bytes against retail's 340, at 0 of 5 places.
+   src/levels/shared/gameplay/objects/megacorp_vendor_logo_update.c: 352 bytes against retail's 340, at 0 of 5 places.
 
    What differs: this cc1 hoists five loop-invariant float constants into the loop header
    (the frame saves $f20..$f25), while retail hoists three ($f20..$f23) and re-materialises

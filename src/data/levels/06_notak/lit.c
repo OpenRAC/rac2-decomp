@@ -17,7 +17,7 @@ s32 g_model_compare_value DATA_SECTION(D_L06_001AC790) = {
 #include "data_inc/D_L06_001AC790.inc"
 };
 
-s32_Fee27d7bc g_idle_frame_counter DATA_SECTION(D_L06_001AD3A0) = {0};
+s32 g_idle_frame_counter DATA_SECTION(D_L06_001AD3A0) = {0};
 
 f32 g_tether_l06_side_limit DATA_SECTION(D_L06_001AF018) = {
 #include "data_inc/D_L06_001AF018.inc"

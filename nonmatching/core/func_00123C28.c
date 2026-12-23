@@ -1,4 +1,4 @@
-/* from src/core/001232F0.c: extract_cie_info, exact at check.py but not linkable as C */
+/* from src/core/libgcc/fp_pack_float.c: extract_cie_info, exact at check.py but not linkable as C */
 /*
  * The body below matches tools/check.py at 1 of 1, but tools/build.py refuses it with
  * `func_00123C28: needs .sdata at its place, which is not C` - the same wall as the switch

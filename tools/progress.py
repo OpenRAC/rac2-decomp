@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import levels  # noqa: E402
 import srcnames  # noqa: E402
+from units import report_unit  # noqa: E402
 
 REPORT = ROOT / "progress/report.json"
 TAG_PATTERN = "|".join(re.escape(v["tag"]) for v in levels.VERSIONS.values() if v["tag"])
@@ -167,7 +168,7 @@ def release_report(version: str) -> dict:
     for name, (address, size, kind, level) in where.items():
         if kind == "boot":
             path = file_of.get(name, f"src/{version}/unplaced.c")
-            unit = path.removeprefix("src/").removesuffix(".c")
+            unit = report_unit(path)
             cats = ["executable", "game"]
             source = path
         elif kind == "shared":
@@ -518,13 +519,13 @@ def main() -> None:
             rows.append({"name": name, "size": size, "address": address,
                          "matched": has_c and name in placed or name in by_hand})
         if path.startswith(("src/core/", "src/game/")):
-            unit, source, cats_of = path.removeprefix("src/").removesuffix(".c"), path, ["executable", "game"]
+            unit, source, cats_of = report_unit(path), path, ["executable", "game"]
         elif path.startswith("src/levels/shared/"):
             unit, source = "Shared level code", "src/levels/shared"
             cats_of = ["level_code", "common"]
         else:
-            number = int(Path(path).parent.name[:2])
-            unit, source = title(number), Path(path).parent.as_posix()
+            number = int(Path(path).parts[2][:2])
+            unit, source = title(number), "/".join(Path(path).parts[:3])
             cats_of = ["level_code", "levels", f"level_{number:02d}"]
         g = groups.setdefault(unit, {"rows": [], "source_path": source, "categories": cats_of})
         g["rows"] += rows

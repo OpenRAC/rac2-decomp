@@ -1,6 +1,6 @@
 """The opt-in -frac2-sched-global-yield: transformer drift and EE compiler-output controls.
 
-The positive control is a matched unit the switch is known to change (func_002ED948 in src/game/002ED948-qcopy.c); it is
+The positive control is a matched unit the switch is known to change (func_002ED948 in src/game/moby/follower_try_place_at_saved_spot.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTION = "-frac2-sched-global-yield"
-UNIT = ROOT / "src/game/002ED948-qcopy.c"
+UNIT = ROOT / "src/game/moby/follower_try_place_at_saved_spot.c"
 FLAGS = shlex.split("-O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier")
 PROFILES = {"default": [], "enabled": [OPTION], "disabled": [OPTION, "-fno-rac2-sched-global-yield"]}
 

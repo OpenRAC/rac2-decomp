@@ -1,0 +1,60 @@
+#include "names.h"
+/* func_PAL_0030CE20, the PAL copy of func_0030BA38: the same C, where wrap ref_L00_0030BA38_01 (({e}) * 1.2f). */
+
+extern void DrawBeamAndArcTwoPassQuads(void *, int, int, int, float, float, float);
+extern void beam_draw_anchor_glow(void *);
+
+/* The globals below are read through $gp (small data) or absolutely, and each of
+   them sits at another address in every program, so the names carry no level. */
+extern float g_beam_ribbons_uv_scroll __attribute__((sda));
+extern float g_beam_ribbons_scroll_step __attribute__((sda));
+extern int g_beam_main_core_alpha __attribute__((sda));
+extern int g_beam_main_halo_alpha __attribute__((sda));
+extern float g_beam_main_normal_scale __attribute__((sda));
+extern float g_beam_main_halo_width __attribute__((sda));
+extern float g_beam_main_halo_extend __attribute__((sda));
+extern int g_beam_outer_core_alpha __attribute__((sda));
+extern int g_beam_outer_halo_alpha __attribute__((sda));
+extern float g_beam_outer_normal_scale __attribute__((sda));
+extern float g_beam_outer_halo_width __attribute__((sda));
+extern float g_beam_outer_halo_extend __attribute__((sda));
+extern char g_beam_main_ribbon_points[];
+extern char g_beam_branch_points[];
+extern short g_beam_branch_alpha_0;
+extern short g_beam_branch_alpha_1;
+extern short g_beam_branch_alpha_2;
+extern short g_beam_branch_alpha_3;
+
+/* Draws the beam: scrolls its texture, draws its two main ribbons and four small ones, then the glow at its end (PAL copy). */
+void beam_draw_ribbons_pal(void *object) {
+    void *unit = *(void **)((char *)object + 0x68);
+    float value = g_beam_ribbons_uv_scroll - ((g_beam_ribbons_scroll_step) * 1.2f);
+
+    g_beam_ribbons_uv_scroll = value;
+    if (value <= -8.0f) {
+        g_beam_ribbons_uv_scroll = value + 8.0f;
+    }
+    {
+        char *first = g_beam_main_ribbon_points;
+
+        DrawBeamAndArcTwoPassQuads(first, g_beam_main_core_alpha, g_beam_main_halo_alpha,
+            *(short *)((char *)unit + 0x3E), g_beam_main_normal_scale,
+            g_beam_main_halo_width, g_beam_main_halo_extend);
+        DrawBeamAndArcTwoPassQuads(first + 0x140, g_beam_outer_core_alpha, g_beam_outer_halo_alpha,
+            *(short *)((char *)unit + 0x3E), g_beam_outer_normal_scale,
+            g_beam_outer_halo_width, g_beam_outer_halo_extend);
+    }
+    {
+        char *second = g_beam_branch_points;
+
+        DrawBeamAndArcTwoPassQuads(second, g_beam_branch_alpha_0, g_beam_branch_alpha_0, 5,
+            g_beam_outer_normal_scale, g_beam_outer_halo_width, 0.2f);
+        DrawBeamAndArcTwoPassQuads(second + 0x50, g_beam_branch_alpha_1, g_beam_branch_alpha_1, 5,
+            g_beam_outer_normal_scale, g_beam_outer_halo_width, 0.2f);
+        DrawBeamAndArcTwoPassQuads(second + 0xA0, g_beam_branch_alpha_2, g_beam_branch_alpha_2, 5,
+            g_beam_outer_normal_scale, g_beam_outer_halo_width, 0.2f);
+        DrawBeamAndArcTwoPassQuads(second + 0xF0, g_beam_branch_alpha_3, g_beam_branch_alpha_3, 5,
+            g_beam_outer_normal_scale, g_beam_outer_halo_width, 0.2f);
+    }
+    beam_draw_anchor_glow(object);
+}

@@ -1,4 +1,4 @@
-/* from src/game/00298780.c: C that compiles but does not link at its places yet */
+/* from src/game/save/save_menu_select_entry_b_unit.c: C that compiles but does not link at its places yet */
 /* When mode at data offset 0x15C equals 2 and the signed selection at offset 0x164 is negative, write selection 9, clear the word at offset 0x168 and write absolute state value 15. */
 void func_00298780(void)
 {

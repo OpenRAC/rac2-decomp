@@ -1095,6 +1095,7 @@ func_0028CC98	weapon_wheel_init	8 slots, page 0, size (was InitRadialWeaponMenu)
 func_0028DDD8	menu_draw_progress_bar_panel	fill width from value over max (was DrawProgressBarPanel)	
 func_0028DF38	menu_init_small_panel	sets panel size and timer (was InitSmallMenuPanel)	
 func_0028DF68	hud_return_zero	returns 0 (was ReturnZero_0028DF68)	
+func_0028DF80	hud_pick_anim_frame	Picks the current frame of a HUD element's animation; its PAL copy is already named hud_pick_anim_frame_pal.	
 func_0028E138	hud_update_record_timers	counts down 13 record timers (was UpdateHudRecordTimers)	
 func_0028E260	weapon_get_usable_selected	selected weapon or 0 (was GetUsableSelectedWeapon)	
 func_0028E2A8	weapon_menu_update_entry	opens or closes weapon entry (was UpdateWeaponMenuEntry)	
@@ -1135,6 +1136,7 @@ func_00291450	gfx_free_point_light	clears light slot (was FreePointLight)
 func_00291758	gfx_refresh_light_parts	calls part table then light split (was RefreshLightParts)	
 func_00291788	gfx_flush_light_part_indices	hands index pairs to consumers and clears (was FlushLightPartIndices)	
 func_00291CA8	tex_rebase_pack_fill_ranges	rebases offsets and fills range table (was RebasePackAndFillTextureRanges)	
+func_00291DE0	gfx_load_texture_upload_params	Fills g_texture_upload_params from packed four-word records and sets the entry count.	
 func_00292078	tex_load_pack_to_vram	uploads clut and image of each record (was LoadTexturePackToVram)	
 func_00292328	tex_build_draw_packets	fills packet table then submits (was BuildTextureDrawPackets)	
 func_002923C0	tex_load_level_pack	calls pack load and packet build (was LoadLevelTexturePack)	
@@ -1222,7 +1224,7 @@ func_0029AEB0	save_compute_checksum	CRC loop over save data (was ComputeSaveChec
 func_0029AF58	save_verify_block_checksum	compares stored checksum (was VerifySaveBlockChecksum)	
 func_0029AF98	save_pack_records	builds save buffer with checksum (was PackSaveRecords)	
 func_0029B628	save_reset_slot_ids	sets ids to -1 (was ResetSaveSlotIds)	
-func_0029B658	level_set_rect	forwards four float bounds (was SetLevelObjectRect)	
+func_0029B658	hud_draw_box_frame	Passes alpha, color and four edges to text_box_draw_frame with the level HUD object.	override
 func_0029B698	level_forward_value	forwards one value (was ForwardValueToLevelObject)	
 func_0029B6D0	level_forward_pair	forwards two values (was ForwardPairToLevelObject)	
 func_0029B720	level_forward_value_b	forwards one value other offset (was ForwardValueToLevelObjectB)	
@@ -1238,12 +1240,14 @@ func_0029BF08	level_run_callbacks_and_draw	callbacks plus camera scale draw (was
 func_0029CD48	level_init_callbacks	clears block, picks callback pair (was InitLevelObjectCallbacks)	
 func_0029CE80	level_set_dependent_value	switch on level id then call (was SetLevelDependentValue)	
 func_0029D830	menu_update_entry_states	updates entry state list (was UpdateEntryStates)	
+func_0029D9D0	progress_condition_met	Tests one kind of progress flag; menu_update_entry_states uses it to set each entry's state.	
 func_0029DB28	menu_list_active_entries	collects live entries ids/mask/values (was ListActiveMenuEntries)	
 func_0029DC58	menu_is_status_bit_set_flag_clear	bit test plus flag byte (was IsStatusBitSetAndFlagClear)	
 func_0029DC90	menu_are_all_status_bytes_set	three byte checks (was AreAllStatusBytesSet)	
 func_0029DD30	menu_select_status_id_from_values	sets id and returns 0-2 (was SelectStatusIdFromTwoValues)	
 func_0029DDC0	menu_select_status_id_from_bytes	sets id and returns 0-2 (was SelectStatusIdFromTwoBytes)	
 func_0029DE38	menu_are_both_status_flags_set	two flag bit test (was IsBothStatusFlagsSet)	
+func_0029DEA8	map_layout_markers	Sets the map position and visibility of every marker entry of one map.	
 func_0029F0C8	moby_init_instance	clears slot sets defaults, class data (was InitMobyInstance)	
 func_0029F338	moby_mark_spawned	sets state byte and spawn frame (was MarkMobySpawned)	
 func_0029F450	moby_update_sound	starts/stops attached sound (was UpdateMobySound)	
@@ -2515,6 +2519,7 @@ func_00341C20	tab_menu_draw	draws all parts (was DrawTabbedMenu)
 func_00341C90	small_list_menu_construct	inits three parts (was ConstructSmallListMenuParts)	
 func_00341CD8	menu_set_value	stores one word (was SetMenuFlagAtOffset8)	
 func_00341CE0	small_list_menu_init	sets up panels (was InitSmallListMenu)	
+func_00341E58	small_list_menu_get_selected_record	Adds the selected index times 20 to the record table that list_menu_set_records stores at +0xD8.	
 func_00341E90	list_menu_get_selection	reads selection (was GetListMenuSelection)	
 func_00341EB0	list_menu_set_records	stores table (was SetListMenuRecords_00341EB0)	
 func_00341EE8	list_menu_set_selection	sets selection (was SetListMenuSelection)	
@@ -2950,8 +2955,8 @@ func_L00_002D9D98	cam_reset_default	selects default camera and copies position (
 func_L00_002DA0B8	vec_spherical_to_vector	radius/elevation/azimuth to xyz (was SphericalToVector)	
 func_L00_002DC3D0	math_return_one	constant 1 (was ReturnOne_L00)	
 func_L00_002DC3D8	math_return_one_alt	constant 1 (was ReturnOneAlt)	
-func_L00_002DC3E0	moby_follow_parent_transform	vector helper chain (was FollowParentTransform)	
-func_L00_002DC4C0	moby_follow_parent_transform_alt	duplicate of previous (was FollowParentTransformAlt)	
+func_L00_002DC3E0	moby_apply_gravity_spin	Offsets the pvars velocity along gravity, adds it to the position and rotates the matrix by a stored quaternion; no parent object is involved.	override
+func_L00_002DC4C0	moby_apply_gravity_spin_alt	Offsets the pvars velocity along gravity, adds it to the position and rotates the matrix by a stored quaternion; no parent object is involved.	override
 func_L00_002E2958	text_draw_screen_wipe	draws strips (was DrawTextScreenWipe)	
 func_L00_002E2C30	text_draw_fading_line	fade in and out with outline (was DrawFadingTextLine)	
 func_L00_002E3340	text_draw_caption_line	text with bar and shadow (was DrawCaptionLine)	
@@ -3849,7 +3854,7 @@ func_L00_00409558	tumbling_debris_create	spawns class 3790 object (was CreateTum
 func_L00_0040A4A8	homing_l00_shot_update_3	homing projectile update (was UpdateHomingShotMoby_L00)	
 func_L00_0040AFB8	shot_draw_impact_beam	beam effect at hit (was DrawShotImpactBeam)	
 func_L00_0040B2C0	moby_get_offset_point	rotates offset adds position (was GetOffsetPointInMobySpace)	
-func_L00_0040B330	moby_start_animation_from_table	picks animation by index (was StartMobyAnimationFromTable)	
+func_L00_0040B330	moby_draw_glow_beam	draws the moby's glow beam: part_draw_glow_quad at its position, then DrawTaperedBeam along the path its private data picks (was StartMobyAnimationFromTable)
 func_L00_0040B398	lightning_strands_update	four jagged strands (was UpdateLightningStrands)	
 func_L00_0040B838	clank_zapper_spawn	creates class 3800 (was SpawnClankZapperMoby)	
 func_L00_0040CCA0	part_spawn_smoke_and_sparks	smoke puffs and sparks (was SpawnSmokeAndSparks)	
@@ -5655,6 +5660,7 @@ func_L08_003CD6C8	hero_save_transform_snap_object	saves hero transform then move
 func_L08_003CD708	vehicle_update_steering	smooths steer pitch bank (was UpdateVehicleSteering)	
 func_L08_003CDB38	moby_place_at_stored_transform	uses stored pos/rot (was PlaceObjectAtStoredTransform)	
 func_L08_003CDB78	vehicle_handle_collision	bounce sound sparks respawn (was HandleVehicleCollision)	
+func_L08_003CDF98	glider_flight_update	Update routine of moby class 2309: the hero mounts it, launches, steers and lands it.	override
 func_L08_003CFE68	water_update	handler for Water class 2312 (was UpdateWaterMoby_L08)	
 func_L08_003CFFE8	water_start_effect	calls shared effect start (was StartSharedWaterEffect)	
 func_L08_003D0010	water_stop_effect	calls shared effect stop (was StopSharedWaterEffect)	
@@ -6467,6 +6473,7 @@ func_L14_00390FE8	part_setup_effect_entry_pairs	loops four times over two tables
 func_L14_00391B58	moby_add_scaled_vec_to_offset	scales vec and adds at +0x30 (was AddScaledVectorToOffset)	
 func_L14_00399E28	debris_l14_update	moves, collides, spawns particles (was UpdateFallingDebrisMoby_L14)	
 func_L14_0039A240	projectile_l14_update	moves and collides, hit response (was UpdateFlyingProjectileMoby_L14)	
+func_L14_0039F820	hero_l14_tether_beam_update	Same code and tuning layout as hero_tether_beam_update on level 0.	
 func_L14_003C9548	entity_is_flag_set	byte +0x95 equals 1 (was IsEntityFlagSet)	
 func_L14_003C9658	entity_apply_corrected_pos	sets state 7 and copies position (was ApplyCorrectedPositionToEntity)	
 func_L14_003C96E0	entity_start_launch_to_target	computes aim and speeds then state 0x16 (was StartLaunchTowardTarget)	
@@ -6787,7 +6794,7 @@ func_L18_002F1098	level_is_stage_flag_or_four	flag word or stage byte 4 (was IsS
 func_L18_00303A58	text_draw_fixed	calls text draw with fixed string (was DrawFixedText)	
 func_L18_00307C60	gfx_draw_lens_flare_quad	plain then textured quad (was DrawLensFlareQuad)	
 func_L18_0032B768	moby_set_table_entry_byte	sets byte of indexed entry (was SetTableEntryByte)	
-func_L18_0033B628	moby_run_slot_handler	slot payload to handler (was RunSlotHandler)	
+func_L18_0033B628	point_in_path_xy_by_id	Looks the path up by id and passes its points and count to point_in_path_xy.	override
 func_L18_0035B6B8	part_create_orbiting_effect	record circles a point (was CreateOrbitingEffect)	
 func_L18_0035B838	part_update_orbiting_effect	turns and removes effect (was UpdateOrbitingEffect)	
 func_L18_0035D5A8	path_find_best_point_by_id	lookup then path search (was FindBestPointOnPathById)	
@@ -6856,10 +6863,10 @@ func_L18_00426D98	moby_reset_color_grey	sets 0x80 colors (was ResetObjectColorGr
 func_L18_00426E00	shooter_is_enemy_alive	checks class and state (was IsShooterEnemyAlive)	
 func_L18_00426E48	moby_is_target_in_sight	range and angle test (was IsTargetInSight)	
 func_L18_00426F28	moby_start_or_forward_anim	branch on mode (was StartOrForwardAnimation)	
-func_L18_00426F78	moby_rebuild_scale_matrix	degrees conversion, matrix (was RebuildScaleMatrix)	
+func_L18_00426F78	moby_apply_pending_speed_limits	Passes four converted values to moby_set_controller_speed_limits when a flag is set, then clears it.	override
 func_L18_00427010	moby_release_shared_resource	clears hold flag (was ReleaseSharedResource)	
 func_L18_00427058	moby_acquire_shared_resource	increments refcount (was AcquireSharedResource)	
-func_L18_00427130	moby_set_anim	reseats on animation (was SetObjectAnimation)	
+func_L18_00427130	moby_set_path	Stores the id and hands it to path_measure_moby_against_entry and path_apply_entry_to_moby.	override
 func_L18_004271C0	moby_toggle_anim_helper	toggle state (was ToggleAnimationHelper)	
 func_L18_00427208	moby_wake_linked_enemy	moves to partner and starts (was WakeLinkedEnemy)	
 func_L18_004273F0	spawner_activate_nearest_enemy	picks closest enemy (was ActivateNearestSpawnedEnemy)	
@@ -22004,7 +22011,7 @@ func_PAL_L00_002AB830	UpdateHeroIdleRandomRotationTargets_pal	PAL version of Upd
 func_PAL_L00_002B3608	UpdateHeroInputAndHistory_pal	PAL version of UpdateHeroInputAndHistory (func_L00_002B36E0; carry: changed)	
 func_PAL_L00_002A5B40	UpdateHeroJointEffect_pal	PAL version of UpdateHeroJointEffect (func_L00_002A5CB0; carry: changed)	
 func_PAL_L00_002B88A0	UpdateHeroMotionResponseParameters_pal	PAL version of UpdateHeroMotionResponseParameters (func_L00_002B8930; carry: changed)	
-func_US2_L08_003CF3E8	UpdateHeroNpc_us2	US2 version of UpdateHeroNpc (func_L08_003CDF98; carry: changed)	
+func_US2_L08_003CF3E8	glider_flight_update_us2	US2 version of glider_flight_update (func_L08_003CDF98).	override
 func_PAL_L00_002AB308	UpdateHeroPitchAndYawEasingTargets_pal	PAL version of UpdateHeroPitchAndYawEasingTargets (func_L00_002AB420; carry: changed)	
 func_PAL_L00_002B1E88	UpdateHeroSlotCallbacks_pal	PAL version of UpdateHeroSlotCallbacks (func_L00_002B1F90; carry: changed)	
 func_PAL_L00_002B7688	UpdateHeroTiltPoseTargets_pal	PAL version of UpdateHeroTiltPoseTargets (func_L00_002B7718; carry: changed)	
@@ -22787,8 +22794,8 @@ func_PAL_0029C1F0	level_run_update_pal	PAL version of level_run_update (func_002
 func_US2_0029C648	level_run_update_us2	US2 version of level_run_update (func_0029B858; carry: changed)	
 func_PAL_L08_0031ACF8	level_set_game_state_pair_pal	PAL version of level_set_game_state_pair (func_L08_00318F90; carry: changed)	
 func_US2_L08_0031A090	level_set_game_state_pair_us2	US2 version of level_set_game_state_pair (func_L08_00318F90; carry: changed)	
-func_PAL_0029BFF0	level_set_rect_pal	PAL version of level_set_rect (func_0029B658; carry: changed)	
-func_US2_0029C448	level_set_rect_us2	US2 version of level_set_rect (func_0029B658; carry: changed)	
+func_PAL_0029BFF0	hud_draw_box_frame_pal	PAL version of hud_draw_box_frame (func_0029B658).	override
+func_US2_0029C448	hud_draw_box_frame_us2	US2 version of hud_draw_box_frame (func_0029B658).	override
 func_PAL_0029C158	level_set_table_entry_pal	PAL version of level_set_table_entry (func_0029B7C0; carry: changed)	
 func_US2_0029C5B0	level_set_table_entry_us2	US2 version of level_set_table_entry (func_0029B7C0; carry: changed)	
 func_PAL_L00_002D5380	level_setup_glow_effects_pal	PAL version of level_setup_glow_effects (func_L00_002D4E58; carry: changed)	
@@ -23105,7 +23112,7 @@ func_US2_L00_004027F8	moby_probe_surface_and_move_us2	US2 version of moby_probe_
 func_PAL_L03_003C8588	moby_pulse_tint_pal	PAL version of moby_pulse_tint (func_L03_003C4578; carry: changed)	
 func_PAL_00332720	moby_push_nearby_away_pal	PAL version of moby_push_nearby_away (func_00330BC0; carry: changed)	
 func_PAL_L03_003C8378	moby_push_toward_target_pal	PAL version of moby_push_toward_target (func_L03_003C4368; carry: changed)	
-func_PAL_L18_0042BAE0	moby_rebuild_scale_matrix_pal	PAL version of moby_rebuild_scale_matrix (func_L18_00426F78; carry: changed)	
+func_PAL_L18_0042BAE0	moby_apply_pending_speed_limits_pal	PAL version of moby_apply_pending_speed_limits (func_L18_00426F78).	override
 func_PAL_L02_003D6A50	moby_reset_and_run_dispatch_pal	PAL version of moby_reset_and_run_dispatch (func_L02_003D29D0; carry: changed)	
 func_PAL_L02_003D28F0	moby_reset_turn_place_pal	PAL version of moby_reset_turn_place (func_L02_003CE908; carry: changed)	
 func_PAL_L02_003D2898	moby_run_entry_hook_by_mode_pal	PAL version of moby_run_entry_hook_by_mode (func_L02_003CE8B0; carry: changed)	
@@ -24721,7 +24728,7 @@ func_PAL_L30_00397300	hero_l30_update_lock_on_tether_pal	same code as v1.01 hero
 func_PAL_L06_00407488	hero_l06_lift_update_pal	PAL copy of func_L06_00403710	
 func_PAL_L09_003C4454	hero_l09_lift_update_pal	v1.01 hero_lift_update	
 func_PAL_L00_003F5068	hero_lightning_burst_update_pal	PAL copy of hero_lightning_burst_update	
-func_PAL_L08_003D1E50	hero_npc_update_pal	PAL copy of UpdateHeroNpc	
+func_PAL_L08_003D1E50	glider_flight_update_pal	PAL version of glider_flight_update (func_L08_003CDF98).	override
 func_US2_L00_002B22D0	hero_play_collection_voice_line_us2	voice lines at collection counts (medium)	
 func_PAL_L00_002B20F8	hero_play_voice_line_for_progress_pal	PAL copy of func_L00_002B2200	
 func_US2_L01_002C1D90	hero_process_item_action_input_us2	copy of ProcessHeroItemActionInput	

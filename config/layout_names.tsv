@@ -1,0 +1,1261 @@
+# Link symbol	readable name	evidence
+D_001393E0_1	g_memcard_state_entry_select	alias of 0x1393E0 (g_memcard_state): mode 0x15C and selection 0x164 are tested and written
+D_0014B540_1	g_copy_setup_data_bytes	Same address as g_copy_setup_data, byte-array form searched as 48 records of 20 bytes for an id
+D_00188660_1	g_sound_voice_records	indexed with a 112-byte stride as sound voices in snd_find_free_voice and as result slots in request_store_result_and_advance
+D_00188660_2	g_sound_state_params	record at g_sound_state with values at +0x60..0x6A and a dirty bit byte at +0x6B
+D_00188660_3	g_sound_slots	112-byte records indexed by the slot returned by AllocateSoundVoice
+D_00189E20_1	g_hero_state_byte_view	byte view of the hero state at 00189E20: item slots at +0x1220, mode at +0x22B4, hero moby at +0x2290
+D_00189E20_10	g_hero_state_vectors	16-byte vector view of the hero state; entries 15..27 are saved vectors scaled together
+D_00189E20_11	g_hero_state_record	hero state at 0x189E20 viewed as a record: view mode byte 8899, glow pointers 0x1360-0x1368 and phases 0x250C-0x2514, timer 0x24FC
+D_00189E20_12	g_hero_state_slot_chars	char view of the hero state used to index the 80-byte item slots at +0x1220
+D_00189E20_13	g_hero_state_shot_view	alias of D_00189E20 (g_hero_state) from which moby_fire_shot reads the state, facing vector and aim target
+D_00189E20_14	g_hero_state_vector_view	hero state at 0x189E20: cam_project_vector_onto_view_plane reads view mode and the basis vectors at +672 and +704
+D_00189E20_15	g_hero_mode_transform_fields	hero state view whose byte 0x22C3, state and field 0x34E select the transform in hero_apply_mode_transform
+D_00189E20_16	g_hero_state_fields	names.tsv: D_00189E20 is g_hero_state; this alias is declared ResidentState and read by field (kind 0x2294, moby pointer 0x2290)
+D_00189E20_17	g_hero_state_object_flags_base	char view of g_hero_state (D_00189E20) from which hero_clear_objects_flag_bit reaches the attached objects
+D_00189E20_18	g_hero_state_basis_view	hero state at 0x189E20: matrices at +0 and +64 transform vectors to view space and back, chosen by byte 8899
+D_00189E20_19	g_hero_state_object_view	hero state at 0x189E20: reads view mode byte 8899 and the object pointer at 8848
+D_00189E20_2	g_hero_state_base	char view of g_hero_state (D_00189E20) used as base for offset reads such as moby at +0x2290
+D_00189E20_20	g_hero_state_spawn_base	char view of g_hero_state used by part_spawn_jittered_after_delay for position and counter at +2628
+D_00189E20_21	g_hero_slope_probe_state	hero_probe_ground_slope_ahead writes the yaw and pitch of its ray hit into this hero block at 0xC04/0xC08
+D_00189E20_24	g_hero_state_clock_base	char view of g_hero_state used by math_blend_table_entries_by_clock, reading the clock at +3128 and flags at +3112
+D_00189E20_26	g_hero_state_target_view	alias of 0x189E20 (g_hero_state): hero position, mode and height read for target scoring
+D_00189E20_3	g_hero_state_view_a	alias of D_00189E20 (g_hero_state); cam_pick_state_from_hero_turn reads +8848 and passes +128 (position) to fast_vec_dist
+D_00189E20_31	g_hero_state_height_scale_view	hero state at 0x189E20 as read by cam_scale_view_space_height: matrices at +0/+64 and mode byte 8899
+D_00189E20_32	g_hero_state_sideways_scale_view	hero state at 0x189E20 as read by cam_scale_view_space_sideways: matrices at +0/+64 and mode byte 8899
+D_00189E20_33	g_hero_state_height_offset_view	hero state at 0x189E20 as read by cam_offset_point_in_view_space: mode byte 8899, object pointer 8848
+D_00189E20_4	g_hero_state_transition_view	byte view of the hero state at 0x189E20: state word 0x2294, view mode byte 8899; used by transition, landing slide and view-length code
+D_00189E20_4140	g_hero_state_platform_view	hero state at 0x189E20 as Hero4140: UpdateHeroAttachment reads platform, platform_delta, ledge offset and state
+D_00189E20_5	g_hero_lean_state	typed view of the hero block read by hero_update_lean_reference: up vector at 0x2A0, lean mode byte at 0x22C3
+D_00189E20_6	g_hero_state_aim_view	view of g_hero_state (D_00189E20) whose position and axis the volume aim camera uses to place the eye and focus
+D_00189E20_8	g_hero_movement_mode_fields	hero state view read by hero_get_movement_mode to choose 0, 1 or 2
+D_00189E20_9	g_hero_state_scene_view	view of g_hero_state at 0x189E20; scene reset sets +0x24CC, cutscene files set its focus
+D_00189E20_9598	g_hero_steer_state	typed view of the hero block that hero_steer_reference_point reads and writes (stick heading, velocity vector at 0x140)
+D_00189EA0_1	g_hero_position_vectors	vector array starting at g_hero_position; element 1 is the rotation used to build and store the hero matrix
+D_00189EA0_2	g_charge_boots_hero_position	alias of D_00189EA0 (g_hero_position); distance and height to the pickup are tested against it
+D_0018A0E0_1	g_hero_up_vector	Vector at g_hero_state_block that is scaled by a particle factor and added to its position; cam_advance_orbit_transition and the billboard builders cross the same vector with a view axis to build a basis, i.e. as the up reference
+D_0018C0B0_1	g_hero_moby_as_id	names.tsv: D_0018C0B0 is g_hero_moby; int alias used as the default id in part_spawn_effect_from_record
+D_0018C0B4_1	g_game_mode_absolute	absolute-addressed alias of D_0018C0B4 (g_game_mode), compared with mode 49
+D_001A63A8_3	g_scene_music_state	view of g_music_state at 0x1A63A8; scene reset forces state at +114, cutscene start waits on its state and progress
+D_001A63A8_4	g_music_stream_state	its +0x48..+0x84 fields are passed to snd_play_stream_by_id and snd_start_music_stream; same address as g_music_state
+D_001A72E0_1	g_vram_zbuffer_restore_address	Shifted by 13 into GS register 0x4E (ZBUF) to restore the z-buffer after the flash is drawn
+D_001A7390_1	g_frame_counter_absolute	absolute-addressed form of the word at 0x1A7390 (names.tsv g_frame_counter), compared with the voice line time
+D_001A7420_1	g_save_menu_screen_alias_1	alias of D_001A7420 (g_save_menu_screen), gets state 3
+D_001A7420_2	g_save_menu_screen_alias_2	alias of D_001A7420 (g_save_menu_screen), gets state 3
+D_001A7420_3	g_save_menu_screen_alias_3	alias of D_001A7420 (g_save_menu_screen), gets state 3
+D_001A7420_4	g_save_menu_screen_alias_4	alias of D_001A7420 (g_save_menu_screen), gets state 3
+D_001A7420_5	g_save_menu_screen_entry_select	alias of 0x1A7420 (g_save_menu_screen): receives screen numbers 15, 18 and 22
+D_001A7424_1	g_save_menu_flags_word	alias of 0x1A7424: read, or-ed with 0x40 into g_save_menu_flags; level files test bit 0x40
+D_001A7424_2	g_save_menu_flags_alias_2	alias of D_001A7424 (g_save_menu_flags), bit 0x40 tested
+D_001A7424_3	g_save_menu_flags_alias_3	alias of D_001A7424 (g_save_menu_flags), bit 0x40 tested
+D_001A74D0_1	g_snd_cd_read_record	Doubleword view of the CD read callback record at 0x001A74D0: element 1 receives the callback_data argument of snd_start_bank_read, element 0 overlaps the callback word g_snd_cd_read_callback
+D_001A79F0_1	g_current_map_index_word	Same address as g_current_map_index (D_001A79F0); InitializeHero tests it for maps 1 and 8, level_is_mode_twenty_five compares it to 0x19
+D_001A79F0_2	g_current_map_index_signed	Same address as g_current_map_index, declared s32 and compared with levels 25, 5, 10 and 15
+D_001A79F0_3	g_current_map_index_small	Same address as g_current_map_index, small-data int that selects the map colour band and vetoes slot 0
+D_001A79F0_4	g_current_map_index_elements	Same address as g_current_map_index, array form; element 0 indexes g_map_fill_max_counts
+D_001A7B90_1	g_pal_video_flag	same address as g_is_pal_video; when set, the frame counter gains 10 every 50 counts (50 Hz to 60 per second)
+D_001A8C60_1	g_hero_style_state_gp	gp-relative view of g_hero_style_state (D_001A8C60, sda); written 2 or style
+D_001A8C64_1	g_notice_owner_store	write alias of g_notice_owner: assigned owner when the slot is claimed
+D_001AA4F0_1	g_map_select_list_entries	Same address as g_map_select_list, indexed by offset to pick the next available map id
+D_001B1680_1	g_pending_level_id	data_set_small_value_and_refresh stores the new level in the word at 0x1B1680 and passes this same word to MemcardSave; callers pass level numbers
+D_001B19C8_1	g_fallback_render_packet_alt	long table used instead of g_fallback_render_packet when mode is -3
+D_001B1D48_1	g_notice_text_id_store	write alias of g_notice_text_id: assigned text_id on claim
+D_001B22B4_1	g_packet_buffer_index_gp	gp+12996 load of 0x1B22B4, the g_packet_buffer_index word, tested against 0
+D_001B2850_1	g_vehicle_steer_active_flag_sda	$gp-relative declaration of g_vehicle_steer_active_flag (D_001B2850), cleared before the aim test
+D_001B2854_1	g_vehicle_steer_damping_sda	$gp-relative declaration of g_vehicle_steer_damping (D_001B2854), set to 1 - cos of the aim angle
+D_0026CA90	g_progress_condition_jumps	progress_condition_met does goto *table[kind]; twelve code addresses, one per condition
+D_0026CBB0	g_mode_leave_jump_table	mode_apply_pending_change does goto *table[g_current_game_mode] to run the handler of the mode being left
+D_0026CBE0	g_mode_enter_jump_table	mode_apply_pending_change does goto *table[g_requested_game_mode] to run the handler of the mode being entered
+D_0026CCC0	g_menu_action_jump_table	label addresses indexed by the action number and jumped to with goto
+D_0026CCE0	g_menu_command_jump_table	indexed by the command selector 0..4 as goto *table[sel] to reach the five command cases
+D_0026CD20	g_eight_entry_jump_table	menu_handle_eight_entry_input does goto *table[cursor] after checking cursor < 8
+D_0026CD60	g_menu_request_jump_table	menu_process_request does goto *table[type] over fourteen code addresses
+D_0026DBE0	g_shop_message_state_labels	indexed by g_vendor_menu_state.st 0..6 and jumped to with goto
+D_0026E810	g_cam_offset_mode_targets	seven-entry label table that cam_add_offset_by_mode jumps through with goto, indexed by mode - 1
+func_0029BCC8	menu_clear_level_choice	ref_L00_0030CDA0_00 = -1;
+func_0029BE88	resident_hud_update_subobject_alt	if (g_resident_data_base != 0) hud_update_subobject_alt(g_resident_data_base + 0x36F28);
+func_0029BEB8	resident_circle_menu_draw	Calls circle_menu_draw when mission selection is enabled and no notice owns the screen
+func_0029C0D0	menu_no_op_a	Empty body
+func_0029C0D8	resident_hud_update_subsystems	if (g_resident_data_base != 0) hud_update_subsystems(g_resident_data_base + 0x36F28);
+func_0029C108	resident_hud_item_bolt_draw	if (g_resident_data_base != 0) hud_item_bolt_draw(g_resident_data_base + 0x36F28);
+func_0029C138	resident_list_menu_draw_centered_rows	if (g_resident_data_base != 0) list_menu_draw_centered_rows(g_resident_data_base + 0x39140);
+func_0029C168	resident_update_menu_choice_list_widgets	if (g_resident_data_base != 0) return UpdateMenuChoiceListWidgets(g_resident_data_base + 0x39140, value); return 0;
+func_0029C1A8	resident_item_grid_menu_draw	if (g_resident_data_base != 0) item_grid_menu_draw(g_resident_data_base + 0x39590);
+func_0029C1D8	resident_menu_screen_large_draw_parts	if (g_resident_data_base != 0) menu_screen_large_draw_parts(g_resident_data_base + 0x39A98);
+func_0029C208	resident_update_item_grid_menu	if (g_resident_data_base != 0) return UpdateItemGridMenu(g_resident_data_base + 0x39590, value); return 0;
+func_0029C248	resident_selection_menu_update_layout	if (g_resident_data_base != 0) return selection_menu_update_layout(g_resident_data_base + 0x39A98, first, second); return 0;
+func_0029C290	resident_mission_screen_place_parts	if (g_resident_data_base != 0) return mission_screen_place_parts(g_resident_data_base + 0x3B1F0, value); return 0;
+func_0029C2D0	resident_mission_screen_draw_parts	if (g_resident_data_base != 0) mission_screen_draw_parts(g_resident_data_base + 0x3B1F0);
+func_0029C300	resident_list_screen_layout	if (g_resident_data_base != 0) return list_screen_layout(g_resident_data_base + 0x3ADE8, value); return 0;
+func_0029C340	resident_list_screen_draw	if (g_resident_data_base != 0) list_screen_draw(g_resident_data_base + 0x3ADE8);
+func_0029C370	resident_map_screen_draw	if (g_resident_data_base != 0) map_screen_draw(g_resident_data_base + 0x3B490);
+func_0029C3A0	resident_map_screen_update_layout	if (g_resident_data_base != 0) return map_screen_update_layout(g_resident_data_base + 0x3B490, value); return 0;
+func_0029C3E0	resident_radial_menu_destroy	if (g_resident_data_base != 0) radial_menu_destroy(g_resident_data_base + 0x3B7C0);
+func_0029C410	resident_info_panel_update	if (g_resident_data_base != 0) return info_panel_update(g_resident_data_base + 0x3B7C0, value); return 0;
+func_0029C450	resident_menu_screen_draw_parts	if (g_resident_data_base != 0) menu_screen_draw_parts(g_resident_data_base + 0x39F38);
+func_0029C480	resident_grid_menu_update	if (g_resident_data_base != 0) return grid_menu_update(g_resident_data_base + 0x39F38, value); return 0;
+func_0029C4C0	resident_tab_menu_draw	if (g_resident_data_base != 0) tab_menu_draw(g_resident_data_base + 0x3BE08);
+func_0029C4F0	resident_tab_menu_update	if (g_resident_data_base != 0) return tab_menu_update(g_resident_data_base + 0x3BE08, value); return 0;
+func_0029C530	resident_tab_menu_draw_alt	if (g_resident_data_base != 0) tab_menu_draw(g_resident_data_base + 0x3BE08);
+func_0029C560	resident_tab_menu_update_alt	if (g_resident_data_base != 0) return tab_menu_update(g_resident_data_base + 0x3BE08, value); return 0;
+func_0029C5A0	resident_item_menu_draw	if (g_resident_data_base != 0) item_menu_draw(g_resident_data_base + 0x3C108);
+func_0029C5D0	resident_item_menu_update	if (g_resident_data_base != 0) return item_menu_update(g_resident_data_base + 0x3C108, value); return 0;
+func_0029C610	resident_menu_draw_frame	if (g_resident_data_base != 0) menu_draw_frame(g_resident_data_base + 0x3C440);
+func_0029C640	resident_simple_page_update	if (g_resident_data_base != 0) return simple_page_update(g_resident_data_base + 0x3C440, value); return 0;
+func_0029C680	resident_two_toggle_b_draw	if (g_resident_data_base != 0) two_toggle_b_draw(g_resident_data_base + 0x3CDB0);
+func_0029C6B0	resident_two_toggle_b_update	if (g_resident_data_base != 0) return two_toggle_b_update(g_resident_data_base + 0x3CDB0, value); return 0;
+func_0029C6F0	resident_update_four_option_menu_input	if (g_resident_data_base != 0) return UpdateFourOptionMenuInput(g_resident_data_base + 0x3D060, value); return 0;
+func_0029C730	resident_four_option_menu_draw	if (g_resident_data_base != 0) four_option_menu_draw(g_resident_data_base + 0x3D060);
+func_0029C760	resident_two_toggle_a_update	if (g_resident_data_base != 0) return two_toggle_a_update(g_resident_data_base + 0x3D310, value); return 0;
+func_0029C7A0	resident_two_toggle_a_draw	if (g_resident_data_base != 0) two_toggle_a_draw(g_resident_data_base + 0x3D310);
+func_0029C7D0	resident_single_toggle_a_update	if (g_resident_data_base != 0) return single_toggle_a_update(g_resident_data_base + 0x3D900, value); return 0;
+func_0029C810	resident_single_toggle_a_draw	if (g_resident_data_base != 0) single_toggle_a_draw(g_resident_data_base + 0x3D900);
+func_0029C840	resident_screen_adjust_menu_update	if (g_resident_data_base != 0) return screen_adjust_menu_update(g_resident_data_base + 0x3DBB0, value); return 0;
+func_0029C880	resident_onoff_menu_draw_with_help	if (g_resident_data_base != 0) onoff_menu_draw_with_help(g_resident_data_base + 0x3DBB0);
+func_0029C8B0	resident_onoff_menu_update	if (g_resident_data_base != 0) return onoff_menu_update(g_resident_data_base + 0x3DE60, value); return 0;
+func_0029C8F0	resident_onoff_menu_draw	if (g_resident_data_base != 0) onoff_menu_draw(g_resident_data_base + 0x3DE60);
+func_0029C920	resident_list_page_update	if (g_resident_data_base != 0) return list_page_update(g_resident_data_base + 0x3EDB8, value); return 0;
+func_0029C960	resident_list_page_draw	if (g_resident_data_base != 0) list_page_draw(g_resident_data_base + 0x3EDB8);
+func_0029C990	resident_audio_menu_update	if (g_resident_data_base != 0) return audio_menu_update(g_resident_data_base + 0x3D5C0, value); return 0;
+func_0029C9D0	resident_audio_menu_draw	if (g_resident_data_base != 0) audio_menu_draw(g_resident_data_base + 0x3D5C0);
+func_0029CA00	resident_single_toggle_c_update	if (g_resident_data_base != 0) return single_toggle_c_update(g_resident_data_base + 0x3E5A8, value); return 0;
+func_0029CA40	resident_single_toggle_c_draw	if (g_resident_data_base != 0) single_toggle_c_draw(g_resident_data_base + 0x3E5A8);
+func_0029CA70	resident_list_menu_update_alt	if (g_resident_data_base != 0) return list_menu_update(g_resident_data_base + 0x3E1D8, value); return 0;
+func_0029CAB0	resident_menu_draw_if_active_alt	if (g_resident_data_base != 0) menu_draw_if_active(g_resident_data_base + 0x3E1D8);
+func_0029CAE0	resident_list_menu_set_selection_alt	if (g_resident_data_base != 0) return list_menu_set_selection(g_resident_data_base + 0x3E430, value); return 0;
+func_0029CB20	resident_small_list_menu_draw_rows_alt	if (g_resident_data_base != 0) small_list_menu_draw_rows(g_resident_data_base + 0x3E430);
+func_0029CB58	resident_update_bolt_counter	if (g_resident_data_base != 0) UpdateBoltCounter();
+func_0029CB80	resident_draw_bolt_counter_deltas	if (g_resident_data_base != 0) DrawBoltCounterDeltas();
+func_0029CBA8	resident_menu_set_screen_field_2bc	if (g_resident_data_base != 0) menu_set_screen_field_2bc(g_resident_data_base + 0x376C8, value);
+func_0029CBE0	resident_menu_update_eight_item_rows	if (g_resident_data_base != 0) return func_0033FB98(g_resident_data_base + 0x3A388, value); return 0;
+func_0029CC20	resident_radial_menu_draw_alt	if (g_resident_data_base != 0) radial_menu_draw(g_resident_data_base + 0x3A388);
+func_0029CC50	resident_msg_box_init_localized	if (g_resident_data_base != 0) msg_box_init_localized(g_resident_data_base + 0x36F28, first, second, third);
+func_0029CC98	resident_msg_box_init_short_alt	if (g_resident_data_base != 0) msg_box_init_short(g_resident_data_base + 0x36F28, first, second);
+func_0029CCD8	resident_msg_box_init_long	if (g_resident_data_base != 0) msg_box_init_long(g_resident_data_base + 0x36F28, first, second);
+func_0029CD18	menu_no_op_b	Empty body
+func_0029CD20	menu_apply_pal_scale_mode	gfx_set_scale_mode_values(g_is_pal_video[0] != 0);
+func_0029CE38	menu_start_notice_if_unpaused	Checks the resident base and pause state before running callbacks
+func_0029CED8	resident_menu_draw_with_prompts_alt	if (g_resident_data_base != 0) menu_draw_with_prompts(g_resident_data_base + 0x3CAA8);
+func_0029CF08	resident_popup_update_position_alt	if (g_resident_data_base != 0) return popup_update_position(g_resident_data_base + 0x3CAA8, value); return 0;
+func_0029DCD0	menu_test_negative_subtitle_pending	if (g_subtitle_pending_word[0] < 0) { if (g_menu_status_flag[0] != 0) return 1;
+func_0029DD00	menu_test_both_status_flags	if (g_menu_status_flag_2) { if (g_status_flag_b) return 1;
+func_00300618	data_relocate_header_and_pack_rows	Converts offsets to pointers and scales the header float at 0x0C
+func_00301F18	bolt_pickup_update_anchor	Keeps a bolt pickup attached to what it sits on, spins it and works out its drawn position and angle.
+func_00309718	weapon_update_dual_beam_targets	Maintains two beam targets, their acquisition delays, ammunition and the light/sound state.
+func_0033FB98	menu_update_eight_item_rows	Updates the eight item rows, their colors and the current menu selection.
+func_00351A38	mpeg_is_decoder_drained	Returns 1 when the video decoder has no queued bytes left and reports no decoded pictures, otherwise 0; probably the test that playback has drained.
+func_L00_0030C710	module_call_table_handler	Calls the handler with the module base plus 36808 and the incoming argument
+func_L00_0030D1B0	module_call_with_offset	Reads a word from a shared global; when it is non-zero, calls a one-argument helper with that word plus a fixed byte offset.
+func_L00_0030DFE0	menu_draw_module_prompts	Calls a handler in the currently loaded module, if a module is loaded.
+func_L03_0038B408	moby_recenter_group_vertices	Adjusts each vertex of the object's groups relative to a computed centre, then offsets it by the state vector.
+func_L05_0037CEE0	moby_scatter_group_on_radius	Places every moby in this moby's group at a random point `radius` units from `center`
+func_L05_0037D608	moby_set_group_random_push	Gives every moby in this moby's group that has motion data a new push vector: a random point `radius` units from `center`.
+func_L05_0037D7D8	gfx_draw_glowing_strip	Draws a flat glowing strip from a start point to an end point with a given color, texture and width.
+func_L05_003979B0	space_shot_spawn	Creates class 0x1173 or 0x12D8 with velocity and lifetime
+func_L05_00398378	space_debris_init_spin	Takes a free debris slot and fills it with random spin and size values so a piece of debris tumbles away from the owner.
+func_L05_00398F18	space_explosion_emit_burst	Creates an explosion effect moby (class 0x12E8) at `position`, facing the hero, with the given size and particle counts, and emits its particle burst
+func_L05_003CD1A8	space_pickup_spawn	Spawns a pickup object at the caller's position with a random turn, ready to fly toward the player.
+func_L05_003CD280	space_pickup_home_and_heal	Flies the pickup toward the player, shrinking as it nears, and heals the player when it is collected.
+func_L05_003CD598	space_pickup_draw_red_glow	Draws four pulsing red glow sprites trailing behind the pickup.
+func_L05_003CEFA0	space_debris_spawn_piece	Spawns one flying piece of a given kind at a position, sized to match its owner.
+func_L05_003CF040	space_debris_update_piece	Moves a flying debris piece, slows it down, and removes it when it hits something or leaves the world.
+func_L05_003CF350	space_debris_emit_on_hit	Spawns flying pieces and sparks when the object is hit, and tells if a hit happened.
+func_L05_003CFB90	space_apply_hit_record	Builds a small hit record pointing from a source to an object and delivers it as damage.
+func_L05_003CFC48	space_drop_available_reward	Drops a reward, choosing a different kind if the first kind is already full, and counts it.
+func_L05_003CFCF0	space_drop_random_reward	Randomly picks and drops a reward when something is destroyed, with an extra chance of a bonus drop.
+func_L05_003CFF90	space_enemy_move_and_fire	Update of a space enemy
+func_L05_003D02C8	moby_activate_link_list	Sets the active flag on every object listed in the object's link list.
+func_L05_003D0538	space_draw_tail_trails	Leaves three small trail marks behind the object's tail unless the game is in a paused mode.
+func_L05_003D0728	space_spawn_enemy_wave	On its first frame, spawns a wave of small enemies of three kinds around the spawner.
+func_L05_003D0960	space_shot_spawn_by_kind	Creates a shot at a position flying in a direction with a speed and lifetime based on its kind.
+func_L05_003D0B20	space_shot_home_and_trail	Steers the shot toward its target, checks hits and lifetime, and leaves a glowing trail.
+func_L05_003D1368	space_shot_apply_hit	Applies damage to the thing a shot hit and makes a small spray of sparks when the target is a special one.
+func_L05_003D15E8	space_enemy_aim_and_fire	Runs the object each frame, aiming at its target, firing and keeping its looping sound alive.
+func_L05_003D1AB8	space_draw_exhaust_trails	Leaves exhaust trail marks at two points on either side of the object.
+func_L05_003D1E20	space_explosion_clear_slots	Clears the explosion counter and both explosion slot tables.
+func_L05_003D1E60	space_explosion_allocate_slot	Spawns an explosion in the first free of five slots and frees the oldest one if all are used and asked to.
+func_L05_003D2048	space_explosion_draw_slot	On its first frame picks a particle speed scale from its distance to g_origin_vec and plays a sound
+func_L05_004170C8	moby_follow_point_route	Moves the object along a route of points each frame and restarts it from the route start when it is new.
+func_L05_00417730	moby_reset_counters_and_flag	Resets the object's counters and a global flag to zero.
+func_L05_00418200	moby_start_forward_light	Starts a light effect a few units in front of the object.
+func_L05_0041D570	space_pickup_home_and_reward_b	Flies the pickup toward the player and gives a reward when it arrives.
+func_L05_00421908	space_drop_random_bonus	Drops a random reward where the object was, with a possible bonus drop.
+func_L05_004260B8	space_pickup_home_and_reward_a	Flies the pickup toward the player and gives a reward when it arrives.
+func_L05_00426658	space_pickup_home_and_reward_c	Flies the pickup toward the player and gives a reward when it arrives.
+func_L05_00426BE0	space_pickup_home_and_reward_d	Flies the pickup toward the player and gives a reward when it arrives.
+func_L08_0042EF00	door_update_vertical	Updates a door: sets up the drawing data at the start, opens it when triggered, moves it up and down, and registers it for drawing.
+func_L30_00417988	museum_exhibit_update	Walks the hero into place and plays the exhibit effect track
+func_PAL_00288638	cam_apply_stick_roll_pal	Scales stick roll by 0.0003490659f and the camera roll scale
+func_PAL_00299538	mode_is_two_pal	return g_pal_mode_state[0] == 0x2;
+func_PAL_0029D5E8	resident_msg_box_init_localized_pal	if (g_resident_data_base != 0) msg_box_init_localized(g_resident_data_base + 0x36F28, first, second, third);
+func_PAL_003388E8	menu_set_word_40_pal	*(s32 *)(a0 + 0x40) = a1;
+func_PAL_00343EC0	list_menu_selected_row_address_pal	int index = list_menu_get_selection(object); return *(int *)(object + 0xE8) + index * 20;
+func_PAL_00345618	menu_set_word_360_pal	*(s32 *)(a0 + 0x360) = a1;
+func_PAL_00345620	menu_get_word_360_pal	return *(s32 *)(a0 + 0x360);
+func_PAL_0034F060	menu_set_word_2dc_pal	*(s32 *)(a0 + 0x2dc) = a1;
+func_US2_00299980	mode_is_two_us2	return g_game_mode_words[0] == 0x2;
+func_US2_0029DA88	resident_msg_box_init_localized_us2	if (g_resident_data_base != 0) msg_box_init_localized(g_resident_data_base + 0x36F28, first, second, third);
+func_US2_00337A38	menu_set_word_40_us2	*(s32 *)(a0 + 0x40) = a1;
+func_US2_00342D68	list_menu_selected_row_address_us2	int index = list_menu_get_selection(object); return *(int *)(object + 0xE8) + index * 20;
+func_US2_003444C0	menu_set_word_360_us2	*(s32 *)(a0 + 0x360) = a1;
+func_US2_003444C8	menu_get_word_360_us2	return *(s32 *)(a0 + 0x360);
+func_US2_00348E10	menu_set_words_b8_bc_us2	*(s32 *)(a0 + 0xB8) = a1; *(s32 *)(a0 + 0xBC) = a2;
+func_US2_00348E50	menu_set_word_60_us2	*(s32 *)(a0 + 0x60) = a1;
+func_US2_00348E58	menu_set_word_cc_us2	*(s32 *)(a0 + 0xcc) = a1;
+func_US2_00348E60	menu_get_word_60_us2	return *(s32 *)(a0 + 0x60);
+func_US2_00348E68	menu_get_word_c0_us2	return *(s32 *)(a0 + 0xc0);
+func_US2_003492A8	menu_set_word_4b8_us2	*(s32 *)(a0 + 0x4b8) = a1;
+func_US2_003492B0	menu_set_word_4bc_us2	*(s32 *)(a0 + 0x4bc) = a1;
+func_US2_00349368	menu_set_indexed_word_488_us2	a0 += a1 * 4; *(s32 *)(a0 + 0x488) = a2;
+func_US2_0034DBD8	menu_set_word_2dc_us2	*(s32 *)(a0 + 0x2dc) = a1;
+ref_0027BD70_00	g_sky_shell_pointer	loads 0x1B20C0 (g_sky_shell_definition); RenderFrame tests it non-null and reads the halfword at +4
+ref_0027BD70_01	g_debug_position_overlay_enabled	RenderFrame prints the position text lines only when this word is non-zero
+ref_0027BD70_02	g_debug_overlay_pad_buttons	doubleword at 0x138320 (pad flags) that must have bits 5 set to show the position text
+ref_0027BD70_04	g_debug_hero_position_format	sprintf format used with the three position floats of g_hero_state
+ref_0027BD70_06	g_underwater_tint_enabled	loads 0x1B5600 (g_underwater_flag); gates drawing the clear colour rectangle over the screen
+ref_0027BD70_07	g_tfrag_patch_input	passed to func_002F0468 after the DMA wait for bit 2, just before PatchTfragGifs
+ref_0027BD70_08	g_shrub_render_data	passed to shrub_process_render_data before patch_shrub_gifs
+ref_0027C878_00	g_screen_copy_256_tex0	cached and returned for ids -1/-2: allocates 0x20000 VRAM and draws the display buffer into a 256x256 16-bit copy with g_gfx_clear_packet_c
+ref_0027C878_01	g_screen_copy_64_tex0	cached and returned for ids -3/-4: 0x2000 VRAM, 64x64 copy of the display buffer drawn with g_gfx_clear_packet_d
+ref_0027C878_02	g_display_t8h_clut_address	shifted into the CLUT base field (bit 37) of the PSMT8H view of the display buffer returned for id -8
+ref_0027C878_03	g_dma_tag_write_cursor	Writes DMA tags followed by packet data
+ref_0027C878_04	g_effect_texture_entries	TextureEntry array indexed by non-negative id; holds the cached descriptor bits and data offsets
+ref_0027C878_05	g_effect_texture_upload_count	counts records written to the 64-slot upload queue
+ref_0027C878_06	g_effect_texture_data_base	base pointer to which each entry's two data offsets are added to form upload source addresses
+ref_0027C878_07	g_effect_texture_upload_queue	array of 16-byte upload records (two source addresses, two VRAM destinations, size shifts)
+ref_0027D900_01	g_dma_packet_cursor_union	address D_001B22A8 (g_dma_packet_cursor), viewed as a words/bytes union that the bar packet is written through and advanced
+ref_0027D900_02	g_rect_header_giftag	address D_001AC7E0 (g_rect_header_packet); quadword copied into the packet, then NLOOP/EOP set to 0x8001 before the primitive and colour data
+ref_0027D900_03	g_rect_vertex_giftag	address D_001AC7F0 (g_rect_vertex_header_packet); quadword copied into the packet, set to 0x8008 before the eight vertices of the bars
+ref_0027DB68_00	g_screen_stripe_settings	pointer to the ScreenEffectSettingsView that gfx_draw_screen_stripe_effect reads background, stripe colours, alphas and steps from
+ref_0027DDC0_00	g_clear_color_dma_cursor	loads 0x1B22A8 (g_dma_packet_cursor); gfx_set_clear_color_packet appends the clear packet reference and advances by 16
+ref_0027E920_00	g_quad_packet_cursor	DMA stream write cursor: the quad builder writes a DMA tag and packet through it and advances it
+ref_0027E920_01	g_quad_gif_tag	16-byte template copied right after the DMA/VIF tag, ahead of the quad register data
+ref_00286738_00	g_weapon_wheel_min_frames	UpdateModalState mode 7 (weapon quick select) phase 0 copies it into g_modal_counter, which counts down once a frame and must reach 0 before phase 2 advances to close the wheel
+ref_00288F48_00	g_subtitle_find_header	retail reference is 0x254E78 (the subtitle state block); Help_FindIndex reads its word at +0x2C as the number of subtitle entries to search
+ref_00288F48_01	g_subtitle_find_entries	retail reference is 0x1B1840 (the subtitle entry table pointer); Help_FindIndex compares each 16-byte entry's word at +4 with the key and returns the index
+ref_002934F8_00	g_str_tex_block_compact	format string passed to STUB_printf with the index when a block with byte 0xB set is compacted
+ref_002934F8_01	g_tex_block_slot_lookup	byte table read by the index argument (the class id passed by load_register_class_cache_object) to pick the slot for sizes and saved maps
+ref_002934F8_02	g_tex_block_slot_sizes	int table by slot that receives the block data size clamped to 0x3FC00 when compacting
+ref_002934F8_03	g_tex_block_saved_maps	16-byte entries by slot that receive a qcopy of the texture selector map
+ref_00294070_00	g_scene_playback_part_table	load_select_segment_update_world copies entry[index] into the current pointer at 0x70 before load_relocate_world_object_parts, same layout as the parts state rec/parts
+ref_0029EFD0_00	g_moby_spawn_pool_end	upper bound of the slot loop in CreateMoby
+ref_0029EFD0_01	g_moby_spawn_pool_start	first 256-byte slot scanned by CreateMoby and base for the vars index
+ref_0029EFD0_02	g_moby_spawn_time	compared against slot spawn_frame before reuse and printed as Time in the failure message
+ref_0029EFD0_03	g_moby_spawn_vars_base	CreateMoby sets slot vars to this plus slot index times 128
+ref_0029EFD0_04	g_moby_spawn_free_count	decremented when nonzero each time CreateMoby takes a slot
+ref_0029EFD0_05	g_moby_create_failed_message	format string 'Tried to create moby and couldn't' passed to printf
+ref_0029FDF0_00	g_moby_tex_dma_cursor	0x1B22A8 (g_dma_packet_cursor); tags are written and it advances by 16
+ref_0029FDF0_01	g_moby_tex_reserved_tag	0x1B1B50, the tag slot saved by DrawMobysSetup, patched with a NEXT tag
+ref_0029FDF0_02	g_moby_tex_vram_cursor	gp load of 0x1A72D0 (g_vram_cursor) passed to upload_used_moby_textures
+ref_002A0048_00	g_shadow_splice_enabled	when zero only an empty CNT tag is written; when nonzero the shadow list is drawn and spliced into the DMA chain
+ref_002A0048_01	g_shadow_splice_tag	holds the address of the DMA tag slot that gets the NEXT tag into the shadow commands and is returned to at slot+16
+ref_002A0048_02	g_shadow_splice_dma_cursor	DMA write cursor: a tag slot is reserved at it, advanced by 16, and NEXT tags are written at it after the shadow draw
+ref_002A0048_03	g_shadow_group_list	passed to gfx_shadow_list_draw, which walks it as groups of shadows until a zero count
+ref_002A0250_00	g_moby_setup_pass_mode	0x1B169C (g_gfx_pass_mode) set to 6
+ref_002A0250_01	g_moby_setup_dma_cursor	0x1B22A8 (g_dma_packet_cursor); reserves a 16 byte tag
+ref_002A0250_02	g_moby_setup_packet_area_end	0x1B16B4 minus 0x10000 gives the packet cursor limit
+ref_002A0250_03	g_moby_setup_upload_base	0x1B16B0 (g_scratch_upload_ptr) copied into the upload cursor
+ref_002A0250_04	g_moby_setup_reserved_tag	stores the packet cursor to 0x1B1B50 before skipping 16 bytes
+ref_002A0250_05	g_moby_setup_upload_cursor	0x1B1B58, the texture upload pointer, set from the upload base
+ref_002A0250_06	g_moby_setup_packet_limit	0x1B22AC receives area end minus 0x10000, checked for chain overflow
+ref_002A0250_07	g_moby_setup_upload_result	0x1B1B80 (g_tex_upload_result) cleared
+ref_002AF460_00	g_target_moby_list	null-terminated list of mobys walked as target candidates
+ref_002B6658_00	g_visible_moby_list_head	stores the node list returned by func_002A08A0 and walks it through next in moby_update_visible_objects
+ref_002BA8A0_00	g_part_tex_glow	pointer to a byte stored at particle offset 2, the slot part_spawn_bubble fills from g_part_tex_bubble
+ref_002D08C8_01	g_extras_second_entry_earned	when nonzero the function sets g_extras_entries_unlocked[1]
+ref_002D08C8_02	g_extras_third_entry_earned	when nonzero the function sets g_extras_entries_unlocked[2]
+ref_002D2188_01	g_page_viewer_frame_y	passed as the y position of the three frame sprites drawn centred on screen
+ref_002D2188_02	g_page_viewer_page	index into g_page_viewer_text_table; nav arrows enabled when != 0 and != 5 (six pages)
+ref_002F0FA0_00	g_record_list_start	first 32-byte Record the reset loop clears (address 0x1B21B4 in the retail boot code)
+ref_002F0FA0_01	g_record_list_end	pointer the reset loop stops at; loop advances one Record at a time from the start pointer
+ref_00300AA8_00	g_native_tex_upload_count	index of next free upload entry, capped at 64 and incremented per queued texture in DrawNativeQuads
+ref_00300AA8_01	g_native_tex_uploads	array of 64 TextureUpload records (source, second source, size, pages) filled per texture
+ref_00300AA8_02	g_native_projection_matrix	float[16] given view scale/size terms then multiplied with the object transform
+ref_00300AA8_03	g_native_draw_view	record whose scale[] and size[] give the projection terms for native quad drawing
+ref_00300AA8_06	g_native_quad_gif_tag	quadword copied into each quad packet right after the VIF direct code 0x50000008
+ref_00302470_01	g_bolt_pickup_light_color	passed to moby_set_light_color for every spawned bolt
+ref_00302470_02	g_bolt_spawn_cull_origin	position measured against; at 64 or more the bolts are credited and nothing spawns
+ref_00302470_03	g_bolt_pickup_scale_1	class scale multiplier chosen in the case for value 1
+ref_00302470_04	g_bolt_pickup_scale_5	class scale multiplier chosen in the case for value 5
+ref_00302470_05	g_bolt_pickup_scale_20	class scale multiplier chosen in the case for value 20
+ref_00302470_06	g_bolt_pickup_scale_50	class scale multiplier chosen in the case for value 50
+ref_00302470_07	g_bolt_pickup_scale_100	class scale multiplier chosen in the case for value 100
+ref_00302470_08	g_bolt_pickup_scale_500	class scale multiplier chosen in the case for value 500
+ref_00302470_09	g_bolt_pickup_scale_1000	class scale multiplier chosen in the case for value 1000
+ref_00302DA0_04	g_surface_grid_height_points	surface_grid_update indexes it by surface*64+row*8+column and blends the hero height toward its z
+ref_00303210_00	g_surface_grid_built_points	surface_grid_build_control writes x, y, z of an 8 by 8 point grid per surface, indexed surface*64+row*8+column
+ref_00303738_00	g_surface_grid_positions	x, y, z of each grid corner, 64 per set chosen by the surface moby; copied into the packet vertex position
+ref_00303738_01	g_surface_grid_samples	one record per 8x8 grid cell; height shades the vertex colour and noise offsets the texture coordinates
+ref_00304210_00	g_miniturret_slot_counter	taken as the new miniturret slot number and incremented modulo 100
+ref_00304210_01	g_miniturret_speed	scales the up-direction acceleration added to the flying miniturret each frame
+ref_00304210_02	g_miniturret_bounce	stored in the sweep query response field, which CollideSweptSphere uses as bounce
+ref_00304210_03	g_miniturret_surface_height_tiles	first argument of RippleDisturb when the miniturret lands in the surface
+ref_00304210_04	g_miniturret_surface_box_count	second argument of RippleDisturb when the miniturret lands in the surface
+ref_00304210_05	g_miniturret_ground_moby	moby read after landing; the miniturret stores it as the moby it rides
+ref_00304210_06	g_miniturret_list	passed to slot_list_add/remove with the miniturret moby; row1 flags gate its states
+ref_00304210_07	g_miniturret_ride_mobys	per miniturret slot, the moby it rides, whose transform carries it each frame
+ref_00304210_08	g_miniturret_ride_offsets	per slot position relative to the ridden moby, added back through its transform
+ref_00305438_00	g_part_trail_entry_table	part_add_trail_entry takes the first of its 100 entries with no owner and stores owner, two quadwords and a 120.0 timer
+ref_00305798_00	g_owned_particle_trails	UpdateOwnedParticleTrails walks its 100 records of 0x30 bytes as position, velocity, timer and owner; projectile_move_owner_entries moves those of one owner
+ref_00305910_00	g_facing_glow_camera	gfx_draw_facing_glow reads the position at 0x140 to aim its quads at the camera
+ref_00306040_00	g_small_glow_camera	gfx_draw_facing_glow_small reads the position at 0x140 to aim its quads at the camera
+ref_00306318_00	g_ribbon_beam_camera_view	record whose position at +0x140 minus the beam start gives the facing vector for the ribbons
+ref_00306680_01	g_impact_burst_speed_min	lower bound of random planar speed, scaled by 1/60
+ref_00306680_02	g_impact_burst_speed_max	upper bound of random planar speed, scaled by 1/60
+ref_00306680_03	g_impact_burst_rise_speed_min	lower bound of random velocity z, scaled by 1/60
+ref_00306680_04	g_impact_burst_rise_speed_max	upper bound of random velocity z, scaled by 1/60
+ref_00306680_06	g_impact_burst_size_min	lower bound of random particle size
+ref_00306680_07	g_impact_burst_size_max	upper bound of random particle size
+ref_00306A40_00	g_megaturret_list	passed to slot_list_add/remove with the megaturret moby; active flags gate its states
+ref_00306A40_01	g_megaturret_ride_mobys	per megaturret slot, the moby it rides, whose transform carries it each frame
+ref_00306A40_02	g_megaturret_ride_offsets	per slot position relative to the ridden moby, added back through its transform
+ref_00307CC0_00	g_facing_glow_2_camera	gfx_draw_facing_glow_2 reads the position at 0x140 to aim its quads at the camera
+ref_0030F408_00	g_wavy_link_strip_view_position	FastVecSub(view, this, current point), view crossed with the strip direction gives the width
+ref_0031A158_01	g_beam_between_points_view_position	FastVecSub(v, this, start point), then crossed with the beam direction and normalised to give the width axis facing the viewer
+ref_0031C970_01	g_beam_quad_view_position	FastVecSub(v, this, start point), then crossed with the beam direction and normalised to give the width axis facing the viewer
+ref_00322138_01	g_beam_quad_b_view_position	FastVecSub(v, this, start point), then crossed with the beam direction and normalised to give the width axis facing the viewer
+ref_00325430_01	g_beam_quad_2_view_position	FastVecSub(v, this, start point), then crossed with the beam direction and normalised to give the width axis facing the viewer
+ref_00327848_00	g_camera_basis_matrix	retail loads 0x1B5570 (g_camera_basis_vectors) as the matrix that matrix_mul_vec3 applies to the heading
+ref_00338AD8_00	g_text_panel_corner_offset	x,y offset from the panel box applied to both placements of the corner piece at panel+0x10
+ref_00338AD8_01	g_text_panel_edge_offset	x,y offset from the panel box applied to the four placements of the edge piece at panel+0x5C
+ref_00338AD8_02	g_text_panel_text_offsets	three int x,y pairs copied locally; the b pair offsets each line of panel text
+ref_00346C60_00	g_str_shop_no_ammo_format	retail string is %s; used to print localized text 0x2DB9 on the detail line of an owned item that does not use ammo
+ref_003472B8_00	g_menu_grid_movie_label_offset	x and y added to both movie-seen label positions in UpdateMenuGridLabels
+ref_00347468_00	g_item_detail_icon_position	x,y where the detail icon widget at menu+0x378 is placed
+ref_00347468_01	g_item_detail_second_sprite_x	x offset of the sprite at menu+0x44c
+ref_00347468_02	g_item_detail_first_sprite_x	x offset of the sprite at menu+0x400 from the menu origin
+ref_00347468_03	g_item_detail_lower_row_offset_y	Added to both sprites' y for the second panel row (flag 0x10)
+ref_00347468_04	g_item_detail_label_x	x offset of the text drawn for flags 1 and 4
+ref_00347468_05	g_item_detail_lower_label_x	x offset of the text drawn for flag 0x10
+ref_00347468_06	g_item_detail_second_sprite_y	y offset of the sprite at menu+0x44c
+ref_00347468_07	g_item_detail_first_sprite_y	y offset of the sprite at menu+0x400
+ref_00347468_08	g_item_detail_label_y	y offset of the text drawn for flags 1 and 4
+ref_00347468_09	g_item_detail_lower_label_y	y offset of the text drawn for flag 0x10
+ref_00347468_10	g_item_grid_entries	Grid of 5-short records whose id field is the item in each cell, indexed column + row*4
+ref_003478F0_00	g_item_grid_cell_x	x base of the cell backdrop widget at menu+0x3b4
+ref_003478F0_01	g_item_grid_cell_y	y base of the cell backdrop widget at menu+0x3b4
+ref_003478F0_02	g_item_grid_icon_x	x base of the item icon widget at menu+0x378
+ref_003478F0_03	g_item_grid_icon_y	y base of the item icon widget at menu+0x378
+ref_003478F0_04	g_item_grid_weapon_records	0xE0-byte records indexed by g_item_slot_to_record, giving icon, max and ammo
+ref_003478F0_06	g_item_grid_cell_column_spacing	Multiplied by the column for the cell backdrop x
+ref_003478F0_07	g_item_grid_cell_row_spacing	Multiplied by the row for the cell backdrop y
+ref_003478F0_08	g_item_grid_meter_origin	x,y base of the meter widget at menu+0x1c8
+ref_003478F0_09	g_item_grid_meter_spacing	x,y step per column and row of the meter widget
+ref_003478F0_10	g_item_grid_frame_spacing	x,y step per cell of the element at menu+0x98 that is coloured for the highlight
+ref_003478F0_11	g_item_grid_frame_origin	x,y base of the element at menu+0x98
+ref_003486A8_00	g_choice_list_backdrop_desc	descriptor for the widget at menu+0, dark backdrop colour 0x60442D00, shown in mode 0
+ref_003486A8_04	g_choice_list_highlight_desc	descriptor for the widget at menu+0xE4, which UpdateMenuChoiceListWidgets sets to the selected row index
+ref_003486A8_05	g_choice_list_alt_backdrop_desc	descriptor for the widget at menu+0x17C, backdrop colour 0x60442D00, shown only in mode 1
+ref_003486A8_07	g_choice_list_row_desc	descriptor passed to hud_init_widget_defaults for each of the seven list rows
+ref_L00_001A8F00_00	g_level_game_mode	at 0x1A8F00 (g_game_l00_mode): tested ==0 before the save request is started in moby_update_level_objects; elsewhere compared with mode values 2 and 6
+ref_L00_001AC0C0_00	g_level_update_object	object whose function at +0x64 is called each frame
+ref_L00_001AEAC8_00	g_meter_first_label_offset_x	added to the meter screen x to place the element at meter+0x5C in meter_screen_update
+ref_L00_001AEACC_00	g_meter_first_label_offset_y	added to the meter screen y to place the element at meter+0x5C in meter_screen_update
+ref_L00_001AEAD0_00	g_meter_second_label_offset_x	added to the meter screen x to place the element at meter+0xA8 in meter_screen_update
+ref_L00_001AEAD4_00	g_meter_second_label_offset_y	added to the meter screen y to place the element at meter+0xA8 in meter_screen_update
+ref_L00_001B18E0_00	g_screen_black_fade_level	times 128 is the alpha of the black full-screen packet gfx_set_clear_color_packet(0,0,0,a); cinematic camera ramps the same word between 0 and 1
+ref_L00_001B1BBC_01	g_hud_sprite_depth	shifted to bits 32+ of each GS vertex word, the Z coordinate
+ref_L00_001B2608_00	g_dma_five_quadword_cursor	Advances by one tag and 0x50 bytes
+ref_L00_001B267C_00	g_level_update_enable_flags	two bytes: [0] gates hero_l00_update_frame_2, [1] gates cam_update_state in the frame update
+ref_L00_001BC200_00	g_level_caption_block	text_find_level_by_key reads word 3 as the key/text record list and word 4 as its count
+ref_L00_001BC228_00	g_fading_text_timer	address 0x1BC228 is the +0x28 timer word of g_fading_text_style; passed to func_2EDD48, which counts a word down to zero
+ref_L00_0027B858_00	g_clear_color_packet_cursor	Advances by 16 between draw environment packets
+ref_L00_00286D68_00	g_grid_menu_cursor_cells	SelectionRow table indexed column + row * 4; its id becomes the cursor index after a direction move
+ref_L00_00288508_00	g_help_message_id_tables	help_show_message_for_id copies it, picks a slot by class byte below 6, and searches that list of help id and message id pairs
+ref_L00_00288E18_00	g_voice_line_request	subtitle_request_voice_line stores key and selection here only when its active is 0, key is -1 and no line is playing
+ref_L00_0028B338_00	g_moby_pool_start_current	Retail bytes of select_moby_context read 0x1B1B5C (g_moby_pool_start) here and save it into g_moby_context_first before swapping
+ref_L00_0028E260_00	g_weapon_usable_record_table	0xE0-byte records indexed by g_item_slot_to_record of the selected item; 0x88 field decides whether the weapon is usable
+ref_L00_00290B48_00	g_free_memory_start	InitMemSlots rounds it up to 0x4000 as the first carved memory area; InitOnce loads the module image at that base plus 0x2C0000
+ref_L00_00290B48_01	g_memory_areas_top	InitMemSlots puts an area 0x8000 below it and carves the further areas downward from there
+ref_L00_00291640_01	g_light_part_records	CreatePointLight reads a 0x30-byte record per light index: data pointer at 0xC and the section starts and counts it writes as shorts
+ref_L00_002A0300_00	g_object_tex_upload_cursor	char pointer at 0x1B1B58 passed to the upload and stepped back 0x10 afterwards
+ref_L00_002A0300_01	g_object_tex_upload_next	gp store to 0x1B1B58 of the func_002A4E68 upload result
+ref_L00_002A03C0_00	g_main_tex_upload_mobys	loads 0x1B1B5C (g_moby_pool_start), first argument of the upload
+ref_L00_002A03C0_01	g_main_tex_upload_cursor	loads 0x1B1B58, the upload pointer passed as second argument
+ref_L00_002A03C0_02	g_main_tex_upload_next	gp store to 0x1B1B58 of the upload result
+ref_L00_002A03C0_03	g_main_tex_packet_cursor	loads 0x1B22A8 (g_dma_packet_cursor) for the overflow comparison
+ref_L00_002A03C0_04	g_main_tex_packet_limit	loads 0x1B22AC, the limit the packet cursor is compared with
+ref_L00_002A03C0_05	g_str_vu_chain_overflow	string at 0x1A9E40 is "vu chain overflow - mobys dropped"
+ref_L00_002A5480_00	g_frame_l00_counter_absolute	links to 0x1b2348, the address of g_frame_l00_counter; added to delays to form the stamp later compared with that counter
+ref_L00_002A7958_00	g_fade_effect_value_rise	one float in [0,1] that gfx_fade_screen_effect steps with func_0031D8A0 toward 1.0: the step destination
+ref_L00_002A7958_01	g_fade_effect_value_rise_check	one float in [0,1] that gfx_fade_screen_effect steps with func_0031D8A0 toward 1.0: the read that ends the rise
+ref_L00_002A7958_02	g_fade_effect_value_fall	one float in [0,1] that gfx_fade_screen_effect steps with func_0031D8A0 toward 0.0: the step destination
+ref_L00_002A7958_03	g_fade_effect_value_fall_check	one float in [0,1] that gfx_fade_screen_effect steps with func_0031D8A0 toward 0.0: the read that ends the fall
+ref_L00_002AC728_00	g_explosion_spark_colors	six packed colours at 0x1AA260; part_spawn_explosion_with_sparks picks one at random as each firework spark's first colour
+ref_L00_002AC728_01	g_explosion_spark_end_colors	six packed colours at 0x1AA278; picked at random as each firework spark's second (end) colour
+ref_L00_002AC728_02	g_explosion_flash_template	record at 0x281760 passed to moby_spawn_template_effect by the explosion after writing the effect size to floats 8 to 10
+ref_L00_002ACD38_00	g_zone_selection	record at 0x1C9340; moby_is_in_selected_zone loops down from its count (+0xC) and compares the found zone number with its selected field (+0)
+ref_L00_002ACD38_01	g_zone_test_vectors	16-byte vectors at 0x1C9360; entries i and i+2 are passed to the containment test for zone i in moby_is_in_selected_zone
+ref_L00_002B0528_0	g_transform_history_filter_target	set to 5 when hero moveState is 2, else 11; hero filter_count steps by one toward it and sets how many history matrices are averaged
+ref_L00_002B62A0_00	g_timer_sample_count	incremented by one on every call of thread_accumulate_timer_ticks, alongside the T0_COUNT sum
+ref_L00_002B62A0_01	g_timer_sample_sum	float accumulator that T0_COUNT is added to on every call of thread_accumulate_timer_ticks
+ref_L00_002B7718_0	g_hero_tilt_spot_check_enabled	nonzero enables the distance test against the point (330, 245, 138), like f22c3 == 1
+ref_L00_002D1CB0_01	g_extras_entry3_enabled	resolves to 0x1ABA4C (extras menu flags at 0x1ABA40, unlock words at 0x1AA430); set to 1 when g_extras_unlocked_flag is set
+ref_L00_002D1CB0_02	g_extras_entry2_enabled	resolves to 0x1ABA48 (extras menu flags at 0x1ABA40, unlock words at 0x1AA430); set to 1 when g_extras_unlocked_flag is set
+ref_L00_002D1CB0_03	g_extras_entry1_earned	resolves to 0x1AA430 (extras menu flags at 0x1ABA40, unlock words at 0x1AA430); tested before setting extras enabled flag 1
+ref_L00_002D1CB0_04	g_extras_entry1_enabled	resolves to 0x1ABA44 (extras menu flags at 0x1ABA40, unlock words at 0x1AA430); set to 1 when the word at 0x1AA430 is nonzero
+ref_L00_002D1CB0_05	g_extras_entry4_earned	resolves to 0x1AA434 (extras menu flags at 0x1ABA40, unlock words at 0x1AA430); tested before setting extras enabled flag 4
+ref_L00_002D1CB0_06	g_extras_entry4_enabled	resolves to 0x1ABA50 (extras menu flags at 0x1ABA40, unlock words at 0x1AA430); set to 1 when the word at 0x1AA434 is nonzero
+ref_L00_002D1CB0_07	g_extras_entry0_earned	resolves to 0x1AA438 (extras menu flags at 0x1ABA40, unlock words at 0x1AA430); tested before setting extras enabled flag 0
+ref_L00_002D1CB0_08	g_extras_entry0_enabled	resolves to 0x1ABA40 (extras menu flags at 0x1ABA40, unlock words at 0x1AA430); set to 1 when the word at 0x1AA438 is nonzero
+ref_L00_002D33C0_00	g_resident_list_page_records	float table passed with the resident list page (g_resident_data_base + 0x3EDB8, the object list_page_draw and list_page_update use) to its setup routine
+ref_L00_002D4A38_00	g_glow_fade_mode	level_fade_glow_colors compares it with 2 to pick the slower pulse step of the first glow node
+ref_L00_002D5000_00	g_record_pose_template	retail 0x1A7D08; first PackPose argument, same pair as in update_hero_item_mobys
+ref_L00_002D5000_01	g_record_pose_buffer	retail 0x1B3000; PackPose destination, stored as the record pose pointers
+ref_L00_002D5570_00	g_popup_hidden_menu_key	address compared with the key argument; a match runs popup_init_texts_hidden on the resident pop-up
+ref_L00_002D5570_01	g_popup_shown_menu_key	address compared with the key argument; a match runs popup_init_texts_shown on the resident pop-up
+ref_L00_002D5EB8_00	g_frame_l00_counter_sda	Aranos retail code at 0x2D5F6C loads it from 0x1B19C8, the word of D_L00_001B19C8 (g_frame_l00_counter), here through $gp; tested >= 11 before the stat-increase hint and reward
+ref_L00_002D68D8_00	g_menu_highlight_fade_frames	menu_blend_highlight_color divides by it as the length of the fade between the two highlight colours
+ref_L00_002D6FD8_00	g_actuator_small_motor_sum	Running sum the small motor value is added to; the motor turns on each time it reaches 256
+ref_L00_002D6FD8_01	g_actuator_vibration_options	Byte [2] must be non-zero for the pad motors to be set, the vibration setting by its use
+ref_L00_002D6FD8_03	g_actuator_pad_motors	First pad state, of which the small and large motor bytes at 0x188 are written here
+ref_L00_002D7938_00	g_cam_override_extra	cam_set_override_extra stores the override record's extra field here (cam_update_overrides, when not negative)
+ref_L00_002DBB78_00	g_lock_update_pause_menu_state	menu_lock_flag_update copies owner page +0xE0 into offset 0x18 and writes owner +0x12C, the pause menu state layout
+ref_L00_002DF190_00	g_menu_sounds_enabled	snd_play_menu_sound_if_enabled plays the sound only when this is nonzero
+ref_L00_002DF380_00	g_moby_show_background_params	moby_show_all passes words 0x8F..0x91 as red, green, blue to SetBackgroundColor; load_level_data passes the same offsets of the level parameter block
+ref_L00_002DF380_01	g_moby_show_pool_end	upper bound of the 0x100-byte moby walk that clears the hidden bit, as g_moby_context_aux is in moby_hide_all
+ref_L00_002DF380_02	g_moby_show_pool_start	start of the 0x100-byte moby walk that clears the hidden bit, as g_moby_pool_start is in moby_hide_all
+ref_L00_002E3548_00	g_sky_update_definition	its short at +6 is the shell count the update loop runs over before drawing each sky shell
+ref_L00_002E3548_01	g_sky_spare_shell_matrix	4x4 matrix set to identity for shells 10 and up, which get no rotation update
+ref_L00_002E35E0_00	g_sky_definition_bytes	address D_001B20C0 (g_sky_shell_definition); count at +6 bounds the loop over sky shells handed to gfx_process_view_entry
+ref_L00_002E35E0_01	g_sky_shell_matrix	address D_001B20F0 (g_view_matrix); set to identity, then rotated by vec before each sky shell is processed
+ref_L00_002E35E0_02	g_sky_shell_position	address D_001B20D0; quadword copied into the translation row of the shell matrix for every shell
+ref_L00_002E35E0_03	g_sky_shell_matrix_translation	address D_001B2120, the fourth row of the matrix at D_001B20F0; receives the position quadword
+ref_L00_002E35E0_04	g_sky_shell_base_yaw	float at D_001ABDD4 used as the base z rotation of each sky shell, with per-shell offsets added
+ref_L00_002E38F0_00	g_level_sequence_state	Disc player sets 1 and the sequence code advances to 2
+ref_L00_002E3BA0_00	g_map_difficulty_scales	float[3] per map index: [0] scales object health and glow size, [2] scales glow colour
+ref_L00_002E54E0_00	g_view_distance_inset_scaled	written as (clamped view distance - 64) * 1024 beside g_view_distance = value * 1024
+ref_L00_002E56B0_00	g_counter_group_word_00	counter_clear_group clears this word
+ref_L00_002E56B0_01	g_counter_group_word_01	counter_clear_group clears this word
+ref_L00_002E56B0_02	g_counter_group_word_02	counter_clear_group clears this word
+ref_L00_002E56B0_03	g_counter_group_word_03	counter_clear_group clears this word
+ref_L00_002E56B0_04	g_counter_group_word_04	counter_clear_group clears this word
+ref_L00_002E56B0_05	g_counter_group_word_05	counter_clear_group clears this word
+ref_L00_002E56B0_06	g_counter_group_word_06	counter_clear_group clears this word
+ref_L00_002E56B0_07	g_counter_group_word_07	counter_clear_group clears this word
+ref_L00_002E56B0_08	g_counter_group_word_08	counter_clear_group clears this word
+ref_L00_002E56B0_09	g_counter_group_word_09	counter_clear_group clears this word
+ref_L00_002E56B0_10	g_counter_group_word_10	counter_clear_group clears this word
+ref_L00_002E56B0_11	g_counter_group_word_11	counter_clear_group clears this word
+ref_L00_002E56B0_12	g_counter_group_word_12	counter_clear_group clears this word
+ref_L00_002E56B0_13	g_counter_group_word_13	counter_clear_group clears this word
+ref_L00_002E56B0_14	g_counter_group_word_14	counter_clear_group clears this word
+ref_L00_002E56B0_15	g_counter_group_word_15	counter_clear_group clears this word
+ref_L00_002E6A60_00	g_camera_record_table	index at +0x38 selects a 32-byte record of position, angles and a byte at +12 that sets the camera position and basis
+ref_L00_002E6A60_02	g_record_camera_pose	position at +0x140 receives the record position and the three basis vectors at +0x370 are built from the record Euler angles
+ref_L00_002EA630_00	g_font_queue_buffer	0x600 byte buffer cleared by text_clear_font_queue_buffer
+ref_L00_002EA630_01	g_font_queue_count	reset to 0 together with the clearing of the font queue buffer
+ref_L00_002EB598_00	g_scene_class_zero_moby	moby_spawn_model_parts uses this moby, reinitialised, for a model part of class 0 instead of creating one
+ref_L00_002F05B8_00	g_draw_buffer_packet_base	The DMA tag address is this word plus 0xc0, masked to a physical address
+ref_L00_002F05B8_01	g_small_draw_packet_cursor	PutDrawBufferSmall writes a 16-byte DMA tag (0x30000009, address, 0, 0x50000009) through it and advances it by 16
+ref_L00_002F08D0_00	g_tag_a_dma_packet_cursor	gfx_append_gs_packet_tag_a writes a 16-byte DMA/VIF tag at this address and advances it by 16
+ref_L00_002F08D0_01	g_tag_a_gs_packet_data	address stored in the 0x30000026 reference tag: 0x26 quadwords sent by VIF DIRECT
+ref_L00_002F0930_00	g_tag_b_dma_packet_cursor	gfx_append_gs_packet_tag_b writes a 16-byte DMA/VIF tag at this address and advances it by 16
+ref_L00_002F0930_01	g_tag_b_gs_packet_data	address stored in the 0x30000029 reference tag: 0x29 quadwords sent by VIF DIRECT
+ref_L00_002F0E20_00	g_popup_text_first	argument 1 of settings_store_four; callers pass GetLocalizedString results (or 0) here before menu_set_size_limits and request_begin_slot
+ref_L00_002F0E20_01	g_popup_text_second	argument 2 of settings_store_four; callers pass GetLocalizedString results (or 0) here before menu_set_size_limits and request_begin_slot
+ref_L00_002F0E20_02	g_popup_text_third	argument 3 of settings_store_four; callers pass GetLocalizedString results (or 0) here before menu_set_size_limits and request_begin_slot
+ref_L00_002F3458_00	g_modal_timer_start	boot func_00287E60 stores 3 to 0x1A8A60 (g_modal_timer), which update_modal_state counts down to advance the phase
+ref_L00_002F43E0_00	g_flag_word_clear_view	all three accesses are gp-29796 = 0x1A7B8C, the resident g_flag_word
+ref_L00_002F43E8_00	g_flag_word_set_view	all three accesses are gp-29796 = 0x1A7B8C, the resident g_flag_word
+ref_L00_002F43F8_00	g_flag_word_get_view	all three accesses are gp-29796 = 0x1A7B8C, the resident g_flag_word
+ref_L00_002F46C8_00	g_level_subtitle_state	0x27D848 record passed to the level copy of subtitle_begin_close (0x2F4408), then its state word set to 8 if zero; tutorial code tests the same address as the active prompt
+ref_L00_002F5EF8_00	g_movie_end_callback	function pointer called with g_cutscene_end_callback_arg after a movie, then cleared
+ref_L00_002F5FB8_00	g_movie_play_size	zero means no movie set up; passed as second argument of mpeg_play_movie_2
+ref_L00_002F5FB8_01	g_movie_play_sector	stream source of mpeg_play_movie_2, reloaded with TOC sector plus base
+ref_L00_002F5FB8_04	g_str_no_movie_message	text shown in a message box when no movie is set up
+ref_L00_002F5FB8_05	g_movie_request_queue	flushed and popped for the next movie id; word 0 indexes its scripted frame list
+ref_L00_002F5FB8_06	g_movie_work_buffers	words 3 and 5 are the addresses of the two decode buffers
+ref_L00_002F5FB8_07	g_movie_display_slots	records of GS packet, two texture offsets, width and height; slot 2 used for the movie
+ref_L00_002F5FB8_08	g_movie_texture_base	base that the slot texture offsets times 16 are added to for image upload
+ref_L00_002F5FB8_10	g_movie_play_file_entry	pointer to a sector/size pair read from disc into the chunk buffer
+ref_L00_002F5FB8_12	g_movie_play_flag	passed nonzero-test as last argument of mpeg_play_movie_2
+ref_L00_002F5FB8_13	g_movie_play_mode	passed as mode argument of mpeg_play_movie_2
+ref_L00_002F5FB8_14	g_movie_next_size	set to the TOC size of the next movie beside its sector
+ref_L00_002F5FB8_16	g_movie_chunk_state	word at +0x4C holds the loaded chunk buffer pointer, +0x34 is zeroed
+ref_L00_002F6FB8_00	g_hud_slide_curve_visible	hud_offset_element_for_slide reads the 24-step offset scale from it while element->visibleTimer is nonzero
+ref_L00_002F6FB8_01	g_hud_slide_curve_expired	hud_offset_element_for_slide reads the 24-step offset scale from it when element->visibleTimer is zero
+ref_L00_002F7320_00	g_upgrade_unlock_map_table	rows keyed by item with one value per upgrade channel; BuildShopChannelList compares the value with the current map index
+ref_L00_002F7738_00	g_vendor_entry_text_ids	passed to GetLocalizedString to give each list entry its text
+ref_L00_002F7738_01	g_vendor_entry_ids	stored in the id field of the first thirteen listable entries
+ref_L00_002F7738_02	g_vendor_entry_flag_masks	each word masks g_equipment_bits to test the entry and is stored as its mask
+ref_L00_002F7738_03	g_vendor_entry_owned_values	an entry from 13 up is listed only when the masked equipment bits differ from this word
+ref_L00_002F7738_05	g_vendor_entry_required_skill_points	an entry from 13 up is listed only when save_count_nonzero_flags reaches this count
+ref_L00_002F7738_08	g_localized_entry_list	Count and entries populated with GetLocalizedString
+ref_L00_002F88D8_00	g_shop_message_box	shop_set_message_text prints into its text pointer and clears a field
+ref_L00_002F9D30_00	g_hud_countdown_timer	counted down to zero by hud_tick_countdown
+ref_L00_002FA150_00	g_hud_gradient_packet_body	set to the body of the gradient GS packet being written
+ref_L00_002FB170_00	g_shop_preview_vendor_state	shop_clear_preview zeroes words at +0x88/+0x8C of 0x21F240 (g_vendor_menu_state), the preview flags
+ref_L00_002FC008_00	g_triangle_double_press_flag	word 0x1A936C set to 1 by level_set_flag_d_true, which hero_update_button_hold_timers calls on a second press of pad bit 0x10 (triangle) within 20 frames
+ref_L00_002FC018_00	g_triangle_double_press_flag_query	same word 0x1A936C, returned by level_get_flag_d and tested by the triangle hold state machine
+ref_L00_002FC020_00	g_triangle_double_press_flag_clear	same word 0x1A936C, zeroed by level_clear_flag_e when the hold state machine sees the double press
+ref_L00_002FC028_00	g_triangle_hold_state_clear	word 0x1A9370, the state of level_update_countdown_state_machine, zeroed by level_clear_flag_f
+ref_L00_002FC030_00	g_hud_open_request	hud_request_open sets it to 1 when it is 0
+ref_L00_002FC048_00	g_hud_open_state	hud_is_open_done reports true when it equals 3
+ref_L00_002FC058_00	g_triangle_hold_state	word 0x1A9370 switched on: 1 arms, 2 counts down while pad bit 0x10 (triangle) is held, 3 when still held at zero, 0 idle
+ref_L00_002FC058_01	g_triangle_hold_duration	word 0x1A9374, copied into the countdown when the state goes from 1 to 2
+ref_L00_002FC058_02	g_triangle_hold_countdown	loaded from the duration and decremented each tick in state 2 until zero
+ref_L00_002FC138_00	g_level_packet_buffer_ref	gfx_select_packet_buffer_setup stores the current map's entry of g_packet_buffer_ref_table in it
+ref_L00_002FC190_00	g_scratch_upload_lowered_ptr	set to g_scratch_upload_ptr minus 0x2000 whenever the packet buffer pointers are rebuilt
+ref_L00_002FD338_00	g_light_part_slots	gfx_flush_light_part_indices takes one 0x30-byte entry per light index holding six shorts into the index array it points at
+ref_L00_002FD828_00	g_surface_height_grid	origin and cell size used to turn x,y into column and row of the surface height tile samples
+ref_L00_002FD828_01	g_surface_height_layer	index into tile->layers selecting which sample bank is read
+ref_L00_002FDBD8_01	g_billboard_pair_spin_ticks	element 0 modulo 180 times two degrees gives the spin angle of the two quads
+ref_L00_002FDBD8_02	g_billboard_pair_default_colors	two colours, one per quad, used when the caller passes no colour table
+ref_L00_002FE5A0_00	g_trace_current_game_mode	links to 0x001A8BB0 (g_current_game_mode); nonzero makes the trace return 0
+ref_L00_002FE5A0_01	g_trace_collision_hit	links to 0x001BAF80 (g_collision_hit); count, hit point, object and normal read after CollLine
+ref_L00_002FE5A0_02	g_trace_surface_height_ptr	float pointer read on map 1 for hit material 3; the pointed value replaces the hit height
+ref_L00_002FE5A0_03	g_trace_camera_eye_state	links to 0x001B5340 (g_camera_eye_state); the hit point is pulled 6 percent toward this vector
+ref_L00_002FE8D8_00	g_facing_hero_state	moby_get_facing_direction reads +0x348 and the up row of the moby at +0x2290, the hero state fields
+ref_L00_002FE8D8_01	g_facing_use_axis_point	when set, the up direction is aimed from the object at a point and flattened in z
+ref_L00_002FE8D8_02	g_facing_axis_point	point the up direction is aimed at: FastVecSub(dest, point, object) then z=0 and normalize
+ref_L00_002FE8D8_03	g_facing_use_hero_anchor	when set, the up direction runs along the line to the hero state vector at +0xB0, sign from +0xBC
+ref_L00_002FE9D0_00	g_sweep_collision_output	CollideSweptSphere reads the hit moby, contact point, sphere centre and normal from it after the queries
+ref_L00_002FF290_00	g_private_data_moby_base	moby_init_with_private_data turns (object - this) >> 8 into the moby index
+ref_L00_002FF290_01	g_private_data_pool	moby_init_with_private_data takes 128 bytes per moby index from it and stores the pointer at object+0x68
+ref_L00_002FFFE0_00	g_preview_dim_alpha	shop_draw_preview_dim_overlay uses it as the alpha of the dark screen rectangle
+ref_L00_00300048_00	g_light_burst_direction	vector scaled by 9 and by 3 to place the start and end of the six light streaks, offset from an origin 140 floats before it
+ref_L00_00300248_00	g_vector_parent_moby	when non-zero it is the parent object argument of moby_get_parent_transformed_point, which passes the vector through that object transform
+ref_L00_003095C8_00	g_memcard_state_selection_step	retail level 0 code addresses fields of 0x1393E0 (g_memcard_state) through it
+ref_L00_003095C8_01	g_save_menu_flags_selection_step	retail level 0 code loads it from 0x1A7424 (g_save_menu_flags) and the function tests or clears its bits
+ref_L00_003095C8_02	g_save_menu_screen_selection_step	retail level 0 code stores the next screen number to 0x1A7420 (g_save_menu_screen) through it
+ref_L00_00309638_00	g_save_menu_flags_flag_step	retail level 0 code loads it from 0x1A7424 (g_save_menu_flags) and the function tests or clears its bits
+ref_L00_00309638_02	g_memcard_state_flag_step	retail level 0 code addresses fields of 0x1393E0 (g_memcard_state) through it
+ref_L00_00309638_03	g_save_menu_screen_flag_step	retail level 0 code stores the next screen number to 0x1A7420 (g_save_menu_screen) through it
+ref_L00_00309688_00	g_save_menu_flags_button_step	retail level 0 code loads it from 0x1A7424 (g_save_menu_flags) and the function tests or clears its bits
+ref_L00_00309688_02	g_memcard_state_button_step	retail level 0 code addresses fields of 0x1393E0 (g_memcard_state) through it
+ref_L00_00309688_03	g_save_menu_screen_button_step	retail level 0 code stores the next screen number to 0x1A7420 (g_save_menu_screen) through it
+ref_L00_00309708_00	g_memcard_state_reset_step	retail level 0 code addresses fields of 0x1393E0 (g_memcard_state) through it
+ref_L00_00309708_01	g_save_menu_screen_reset_step	retail level 0 code stores the next screen number to 0x1A7420 (g_save_menu_screen) through it
+ref_L00_00309738_00	g_memcard_state_card_error_step	retail level 0 code addresses fields of 0x1393E0 (g_memcard_state) through it
+ref_L00_00309738_01	g_save_menu_flags_card_error_step	retail level 0 code loads it from 0x1A7424 (g_save_menu_flags) and the function tests or clears its bits
+ref_L00_00309738_02	g_save_menu_screen_card_error_step	retail level 0 code stores the next screen number to 0x1A7420 (g_save_menu_screen) through it
+ref_L00_00309798_00	g_save_menu_flags_selection_button_step	retail level 0 code loads it from 0x1A7424 (g_save_menu_flags) and the function tests or clears its bits
+ref_L00_00309798_01	g_memcard_state_selection_button_step	retail level 0 code addresses fields of 0x1393E0 (g_memcard_state) through it
+ref_L00_00309798_02	g_save_menu_screen_selection_button_step	retail level 0 code stores the next screen number to 0x1A7420 (g_save_menu_screen) through it
+ref_L00_00309828_00	g_memcard_state_size_step	retail level 0 code addresses fields of 0x1393E0 (g_memcard_state) through it
+ref_L00_00309828_01	g_save_menu_screen_size_step	retail level 0 code stores the next screen number to 0x1A7420 (g_save_menu_screen) through it
+ref_L00_003098C8_00	g_save_menu_flags_confirm_step	retail level 0 code loads it from 0x1A7424 (g_save_menu_flags) and the function tests or clears its bits
+ref_L00_003098C8_01	g_memcard_state_confirm_step	retail level 0 code addresses fields of 0x1393E0 (g_memcard_state) through it
+ref_L00_003098C8_02	g_save_menu_screen_confirm_step	retail level 0 code stores the next screen number to 0x1A7420 (g_save_menu_screen) through it
+ref_L00_00309900_00	g_save_menu_flags_confirm_flag_step	retail level 0 code loads it from 0x1A7424 (g_save_menu_flags) and the function tests or clears its bits
+ref_L00_00309900_02	g_memcard_state_confirm_flag_step	retail level 0 code addresses fields of 0x1393E0 (g_memcard_state) through it
+ref_L00_00309900_03	g_save_menu_screen_confirm_flag_step	retail level 0 code stores the next screen number to 0x1A7420 (g_save_menu_screen) through it
+ref_L00_00309A30_00	g_memcard_state_on_clear_flags	boot func_00298838 addresses 0x1393E0 here; fields 0x10 and 0x17C are tested
+ref_L00_00309A30_01	g_save_menu_flags_on_clear_flags	boot func_00298838 addresses 0x1A7424 here; flag bits are tested and cleared
+ref_L00_00309A30_02	g_save_menu_screen_on_clear_flags	boot func_00298838 addresses 0x1A7420 here; receives screen 21, 20, 3 or 1
+ref_L00_00309BA8_00	g_memcard_state_after_check	boot func_002989B0 addresses 0x1393E0 here; card state fields 0x15C to 0x17C are read and written
+ref_L00_00309BA8_01	g_save_menu_flags_after_check	boot func_002989B0 addresses 0x1A7424 here; 0x440 is ORed in
+ref_L00_00309BA8_02	g_save_menu_screen_after_check	boot func_002989B0 addresses 0x1A7420 here; receives screen 21 or 1
+ref_L00_00309C18_00	g_current_game_mode_card_idle	boot func_00298A20 addresses 0x1A8BB0 here; compared with 6 after request_begin_slot
+ref_L00_00309D20_00	g_save_menu_flags_on_button_a	boot func_00298B28 addresses 0x1A7424 here; bit 0x20 is tested and cleared
+ref_L00_00309D20_01	g_memcard_state_on_button_a	boot func_00298B28 addresses 0x1393E0 here; selection field 0x10 is tested
+ref_L00_00309D20_02	g_save_menu_screen_on_button_a	boot func_00298B28 addresses 0x1A7420 here; receives screen 3 or 5
+ref_L00_00309D68_00	g_save_menu_flags_on_button_b	boot func_00298B70 addresses 0x1A7424 here; bit 0x20 is tested and cleared
+ref_L00_00309D68_01	g_memcard_state_on_button_b	boot func_00298B70 addresses 0x1393E0 here; selection field 0x10 is tested
+ref_L00_00309D68_02	g_save_menu_screen_on_button_b	boot func_00298B70 addresses 0x1A7420 here; receives screen 3 or 12
+ref_L00_0030BA38_00	g_beam_ribbons_uv_scroll	decremented each frame by _01 and wrapped by 8, same as g_ribbon_uv_scroll in beam_draw_ribbons_level
+ref_L00_0030BA38_01	g_beam_ribbons_scroll_step	subtracted from the scroll offset each frame
+ref_L00_0030BA38_02	g_beam_main_core_alpha	alpha_a of the first ribbon, shifted <<24 into the core colour by DrawBeamAndArcTwoPassQuads
+ref_L00_0030BA38_03	g_beam_main_halo_alpha	alpha_b of the first ribbon, shifted <<24 into the halo colour
+ref_L00_0030BA38_04	g_beam_main_normal_scale	first float of the first ribbon draw, same slot as g_ribbon_normal_scale in beam_draw_ribbons_level
+ref_L00_0030BA38_05	g_beam_main_halo_width	second float, the halo half width in DrawBeamAndArcTwoPassQuads
+ref_L00_0030BA38_06	g_beam_main_halo_extend	third float, how far halo segment ends are extended
+ref_L00_0030BA38_07	g_beam_outer_core_alpha	alpha_a of the second ribbon at points+0x140
+ref_L00_0030BA38_08	g_beam_outer_halo_alpha	alpha_b of the second ribbon at points+0x140
+ref_L00_0030BA38_09	g_beam_outer_normal_scale	first float of the second ribbon and branch ribbon draws
+ref_L00_0030BA38_10	g_beam_outer_halo_width	halo half width of the second ribbon and branch ribbons
+ref_L00_0030BA38_11	g_beam_outer_halo_extend	end extension of the second ribbon
+ref_L00_0030BA38_12	g_beam_main_ribbon_points	two 20-point polylines 0x140 apart drawn as the main beam ribbons
+ref_L00_0030BA38_13	g_beam_branch_points	four 5-point polylines 0x50 apart drawn with count 5
+ref_L00_0030BA38_14	g_beam_branch_alpha_0	both alphas of branch ribbon 0 at points+0x0
+ref_L00_0030BA38_15	g_beam_branch_alpha_1	both alphas of branch ribbon 1 at points+0x50
+ref_L00_0030BA38_16	g_beam_branch_alpha_2	both alphas of branch ribbon 2 at points+0xA0
+ref_L00_0030BA38_17	g_beam_branch_alpha_3	both alphas of branch ribbon 3 at points+0xF0
+ref_L00_0030CAA0_00	g_beam_glow_game_mode	compared with 2 together with map 20, like the game mode test in beam_update_chain_points
+ref_L00_0030CAA0_01	g_beam_glow_color_yeedil	returned as glow colour only on map 20 in mode 2; OR-ed with alpha as particle colour by callers
+ref_L00_0030CAA0_02	g_beam_glow_color_default	returned as glow colour in every other case
+ref_L00_0030CDA0_00	g_menu_level_choice	menu_clear_level_choice writes -1
+ref_L00_0030CDB0_00	g_skip_frame_updates	boot 0x1B18A8: level_run_callbacks and _and_draw return at once while set; hud_update_record_handlers returns and clears it; menu_update_pause clears it
+ref_L00_00312EB0_00	g_ground_snap_collision_hit	retail addresses 0x1BAF80 (g_collision_hit) after CollLine: +0x18 hit object, +0x28 ground height
+ref_L00_0031D308_00	g_flyer_trail_start_color	passed as first_color (arg 7) of part_draw_trail_ribbon for the trail recorded by gfx_record_trail_point (flyer, +0x3A0/+0x4A0)
+ref_L00_0031D308_01	g_flyer_trail_vertices	passed as the vertices array (arg 1, count 4) of part_draw_trail_ribbon for the flyer trail
+ref_L00_0031D308_02	g_flyer_trail_end_color	passed as last_color (arg 8) of part_draw_trail_ribbon for the same flyer trail
+ref_L00_00321878_00	g_overlay_bolt_limit_flags	byte table indexed by moby byte 0xb0, top bit enables the bolt limit
+ref_L00_00321878_01	g_overlay_bolt_target_rate	its address is the rate the earned bolts-per-minute is compared against
+ref_L00_00321878_02	g_overlay_bolt_limit_enabled	holds the flag bit and gates the earning-rate scaling
+ref_L00_00321878_03	g_overlay_path_table	indexed by path index, passed alongside SegmentCrossPolyline
+ref_L00_00321878_04	g_overlay_str_bolt_rate_very_low	printed when rate <= 3/10 of target and value is multiplied by 5
+ref_L00_00321878_05	g_overlay_str_bolt_rate_low	printed with the multiplier when rate is below half of target
+ref_L00_00321878_06	g_overlay_str_bolt_rate_high	printed with the multiplier when rate exceeds target
+ref_L00_00321878_07	g_overlay_str_bolt_count_negative	printed when a denomination count is negative
+ref_L00_00325B28_00	g_robot_trail_first_color	passed as first_color of part_draw_trail_ribbon in robot_draw_trails
+ref_L00_00325B28_01	g_robot_trail_vertices	passed by address as the vertices argument, with count 4, to part_draw_trail_ribbon in robot_draw_trails
+ref_L00_00325B28_02	g_robot_trail_last_color	passed as last_color of part_draw_trail_ribbon in robot_draw_trails
+ref_L00_003266D8_00	g_pad_press_window_sda	links to 0x1a8fb8, the address of g_pad_press_window; receives that value plus one, capped at 10
+ref_L00_003266D8_01	g_hit_streak_state_sda	links to 0x1a8fb0, the address of g_hit_streak_state; receives that value minus one as a countdown
+ref_L00_00327A60_00	g_pickup_notify_radius	moby_notify_nearby_of_kind: a moby of class 0x13 closer than this to the object gets pickup_start_fly_if_idle
+ref_L00_00327D08_00	g_distortion_ring_draw_limit	gfx_draw_distortion_ring runs only while the float at sub-record +0x24 is below this
+ref_L00_003286D0_00	g_coll_hit_moby_view	address D_001BAF98 read after a CollLine hit; dereferenced as a moby (class at +0xAA) and compared with g_hero_moby
+ref_L00_003286D0_01	g_coll_hit_position_view	address D_001BAFA0 (g_coll_hit_position); copied to the moby position after a CollLine hit
+ref_L00_003296C0_00	g_indexed_object_lists	table of pointers indexed by list number; AppendIndexedObjectRecord appends object and value to 8-byte records and bumps the count at +4
+ref_L00_00329DC0_00	g_coll_line_hit_position	16-byte vector written to the moby position (and its state) after CollLine reports a hit
+ref_L00_00329DC0_01	g_coll_line_hit_moby	moby pointer read after CollLine hits; its class id at 0xAA is tested for Thermanator and compared with g_hero_moby
+ref_L00_0032E4F0_04	g_cam_zoom_effect_distance	cam_set_zoom_effect stores its argument here; its caller part_emit_blast_and_shake passes the blast-to-camera distance
+ref_L00_0032FEA8_00	g_stick_length_sda	Comment: same 0x1B284C as g_stick_length, reached through gp
+ref_L00_00330BC0_00	g_pickup_attract_radius	Objects closer than this to the object are started flying to it by pickup_start_fly_if_idle
+ref_L00_00330E48_00	g_ring_effect_draw_limit	The shockwave ring is drawn only while data+0x64 is below it
+ref_L00_00331718_00	g_threshold_sound_moby	Passed to moby_get_anim_value and as the moby of PlayMobySound
+ref_L00_00331718_01	g_threshold_sound_ids	Eight ids passed as the sound to PlayMobySound per threshold
+ref_L00_00331718_02	g_threshold_sound_levels	Eight levels the animation value is compared against
+ref_L00_00331718_03	g_threshold_sound_previous_value_sda	Same address as the _04 symbol, gp form; earlier animation value compared to each threshold
+ref_L00_00331718_04	g_threshold_sound_previous_value	Stores the animation value at the end and compares it with each threshold next time
+ref_L00_00334100_00	g_health_drain_slot_table	30 entries of 0x30 bytes searched for a target moby at +0x18; weapon_start_health_drain calls the search before filling a drain slot of the same layout
+ref_L00_00335DC0_00	g_screen_element_pal_mode	Stores the argument of gfx_set_scale_mode_values, which is g_is_pal_video != 0
+ref_L00_00335DC0_01	g_screen_element_scale_x	Set to 1.076923 in PAL mode else 1.0, next to the screen element y scale at 0x1B2708
+ref_L00_00335DC0_02	g_screen_element_scale_y_sda	gp+0x3718 is 0x1B2708, level 0 g_screen_element_scale_y; set to 0.9 or 1.0
+ref_L00_00337058_00	g_source_shimmer_particle_size	float stored each frame at particle+0xC, the size field other particle updates tween
+ref_L00_00337058_01	g_source_shimmer_particle_color	word stored each frame at particle+4, the alpha<<24|rgb colour word of particles
+ref_L00_00337058_02	g_source_shimmer_offset_length	length the camera-to-source vector is scaled to before being added to the source position
+ref_L00_00337058_03	g_source_shimmer_spin_step	byte added each frame to particle+8, the rotation byte other particle updates spin
+ref_L00_00337058_04	g_source_shimmer_camera_position	vector subtracted from the source position; level 00 retail code forms 0x1B8DC0, g_camera_position_vec
+ref_L00_00337058_05	g_source_shimmer_texture_table	pointer to a byte table indexed by frame/2, result stored at particle+2, the texture byte spawners set
+ref_L00_00338810_02	g_text_panel_edge_scale_override	when positive it replaces the computed scale set on the edge piece at panel+0x5C
+ref_L00_00338810_03	g_text_panel_corner_scale_override	when not negative it replaces the computed scale set on the corner piece at panel+0x10
+ref_L00_00338AE0_00	g_part_tex_random_tinted_effect	byte read through this pointer is stored in particle b2, the texture byte other spawners fill from g_part_tex_ pointers
+ref_L00_0033A688_00	g_circle_menu_label_offset_x	small-data float added to the menu position x beside g_circle_menu_label_offset_y for y
+ref_L00_0033AA40_00	g_distance_faded_particle_bytes	SpawnDistanceFadedParticle copies byte 1 of the first pointed-to byte list into the new particle's byte 2
+ref_L00_0033BA68_00	g_part_tex_glow_effect_table	byte at the pointer plus index is stored in particle b2, the texture byte other spawners fill from g_part_tex_ pointers
+ref_L00_0033DC48_00	g_gravity_fade_particle_texture	first byte of its first entry is stored as the new particle's byte 2, which homing shots otherwise override with an effect parameter byte
+ref_L00_00345F70_01	g_selection_menu_title_offset	x/y pair added to the anchor to place the text widget at +0x1C8, which selection_menu_init gives the title descriptor
+ref_L00_00345F70_02	g_selection_menu_first_widget_x	x offset added to the menu anchor to place the part at +0x0 (widget_desc_first)
+ref_L00_00345F70_03	g_selection_menu_second_widget_x	x offset added to the menu anchor to place the part at +0x4C (widget_desc_second)
+ref_L00_00345F70_04	g_selection_menu_third_widget_x	x offset added to the menu anchor to place the part at +0x98 (widget_desc_third)
+ref_L00_00345F70_05	g_selection_menu_fourth_widget_x	x offset added to the menu anchor to place the part at +0xE4 (widget_desc_fourth)
+ref_L00_00345F70_06	g_selection_menu_frame_widget_x	x offset added to the menu anchor to place the part at +0x130 (g_menu_frame_desc)
+ref_L00_00345F70_07	g_selection_menu_body_text_x	x offset added to the menu anchor to place the part at +0x2E0 (g_menu_hud_desc_body)
+ref_L00_00345F70_08	g_selection_menu_label_text_x	x offset added to the menu anchor to place the part at +0x298 (g_menu_hud_desc_label)
+ref_L00_00345F70_09	g_selection_menu_text_a_x	x offset added to the menu anchor to place the part at +0x328 (widget_defaults_a)
+ref_L00_00345F70_10	g_selection_menu_text_b_x	x offset added to the menu anchor to place the part at +0x370 (widget_defaults_b)
+ref_L00_00345F70_11	g_selection_menu_text_c_x	x offset added to the menu anchor to place the part at +0x3B8 (widget_defaults_c)
+ref_L00_00345F70_12	g_selection_menu_first_widget_y	y offset added to the menu anchor to place the part at +0x0 (widget_desc_first)
+ref_L00_00345F70_13	g_selection_menu_second_widget_y	y offset added to the menu anchor to place the part at +0x4C (widget_desc_second)
+ref_L00_00345F70_14	g_selection_menu_third_widget_y	y offset added to the menu anchor to place the part at +0x98 (widget_desc_third)
+ref_L00_00345F70_15	g_selection_menu_fourth_widget_y	y offset added to the menu anchor to place the part at +0xE4 (widget_desc_fourth)
+ref_L00_00345F70_16	g_selection_menu_frame_widget_y	y offset added to the menu anchor to place the part at +0x130 (g_menu_frame_desc)
+ref_L00_00345F70_17	g_selection_menu_body_text_y	y offset added to the menu anchor to place the part at +0x2E0 (g_menu_hud_desc_body)
+ref_L00_00345F70_18	g_selection_menu_label_text_y	y offset added to the menu anchor to place the part at +0x298 (g_menu_hud_desc_label)
+ref_L00_00345F70_19	g_selection_menu_text_a_y	y offset added to the menu anchor to place the part at +0x328 (widget_defaults_a)
+ref_L00_00345F70_20	g_selection_menu_text_b_y	y offset added to the menu anchor to place the part at +0x370 (widget_defaults_b)
+ref_L00_00345F70_21	g_selection_menu_text_c_y	y offset added to the menu anchor to place the part at +0x3B8 (widget_defaults_c)
+ref_L00_0034EF58_00	g_movie_play_message	Format string given to STUB_printf when a movie starts
+ref_L00_0034EF58_01	g_movie_buffer_pool	Receives the pool argument of mpeg_play_movie_2 and is cleared when it ends
+ref_L00_0034F408_00	g_movie_read_buffer	passed to readBufCreate, which sets up a 0x50000-byte ring buffer with its counters at +0x50000
+ref_L00_0034F408_01	g_str_movie_open_failed	the string "Can't Open movie\n" printed when mpeg_set_read_buffer_range fails
+ref_L00_0034F408_02	g_global_pointer	its address is stored in the gp field of the CreateThread parameter block for the decoder thread
+ref_L00_0034F690_00	g_movie_player_thread_id	Passed to TerminateThread and DeleteThread on movie player shutdown
+ref_L00_00360ED0_00	g_scene_start_screen_fade	set to 1.0f when the scene starts, the same step where scene_init_list sets g_screen_fade
+ref_L00_00360ED0_01	g_scene_start_buffer_size	read and lowered by 0x60000 to form the scene memory base, as scene_init_list does with g_packet_buffer_size
+ref_L00_00360ED0_02	g_scene_start_buffer_base	receives the lowered value (size - 0x60000) that the scene windows are offset by
+ref_L00_00360ED0_03	g_scene_start_loader_ranges	its words at 0x0C and 0x10 are the range start and end rebased into the scene windows, as g_loader_memory in scene_init_list
+ref_L00_00360ED0_04	g_scene_start_playback_record	gets start and destination windows at 0x6C/0x70 and frame 1 at 0x34, the layout scene_init_list writes in g_scene_playback_state
+ref_L00_00361F20_00	g_overlay_quad_packet_header	gfx_draw_overlay_quads copies 0x20 bytes of it to the start of the quad packet buffer
+ref_L00_00361F20_01	g_overlay_quad_corner_vectors	Four 16-byte vectors, each scaled by the per-map overlay scale to make a quad vertex
+ref_L00_00361F20_02	g_overlay_quad_origin	Vector added to each of the four scaled corner vectors before draw_world_quad
+ref_L00_00365F50_00	g_scene_sequence_id	Compared with 0xA9, 0x17, 0xAB, 0xAD and others to choose the reels and movies to play
+ref_L00_00365F50_01	g_scene_sequence_end_state	Set to 6 after the chosen reel and movie sequence finishes
+ref_L00_0037B368_01	g_dma_status_bits	gp word read in gfx_wait_for_dma_status_bits and tested against the caller mask until clear
+ref_L00_0037B3B8_00	g_data_ref_dma_cursor	loads 0x1B22A8 (g_dma_packet_cursor); VU1_addDataRef writes a data reference tag and advances by 16
+ref_L00_0037B4C0_00	g_vif_code_dma_cursor	loads 0x1B22A8 (g_dma_packet_cursor); vu1_add_vif_code writes one tag with a command word and advances by 16
+ref_L00_0037B508_00	g_gs_register_dma_cursor	loads 0x1B22A8 (g_dma_packet_cursor); VU1_addGSregister writes a 48 byte entry and advances
+ref_L00_0037B6F0_01	g_draw_list_packet_a	3-quadword data referenced by the DMA tag appended in gfx_append_draw_list_packet_a
+ref_L00_0037B750_01	g_draw_list_packet_b	3-quadword data referenced by the DMA tag appended in gfx_append_draw_list_packet_b
+ref_L00_0037B7B0_01	g_draw_list_packet_c	3-quadword data referenced by the DMA tag appended in gfx_append_draw_list_packet_c
+ref_L00_0037B818_00	g_fixed_block_dma_cursor	loads 0x1B22A8 (g_dma_packet_cursor); gfx_append_fixed_dma_block_tags writes a reference tag and advances by 16
+ref_L00_0037B818_01	g_fixed_dma_block	address 0x139120 stored as the data of an 11 quadword DMA reference tag
+ref_L00_00382BF0_04	g_lens_flare_screen_visibility	out float of the screen visibility test, set to -1 when off screen or hidden, and returned by lens_flare_get_visibility
+ref_L00_00382BF0_05	g_lens_flare_camera	address is the level camera position block; subtracted from the flare point, with the direction at +0x230 used for depth
+ref_L00_00388790_00	g_twin_beam_camera_view	EffectCameraView whose position at +0x140 minus the beam start gives the view vector for the camera-facing ribbons
+ref_L00_00389E18_00	g_hit_check_projectile_speed	scaled by 1/36000 and added along the projectile's direction each step before CollLine
+ref_L00_003AB388_1	g_collision_result_moby	the directly hit moby that receives QueueMobyImpact; callers clear g_collision_result.moby to hit nothing
+ref_L00_003ADA30_0	g_moby_link_lists	per-row null-terminated lists of linked mobys, filled by UpdateMobyLinks and walked to draw link quads
+ref_L00_003ADA30_2	g_moby_link_quad_uvs	four (u,v) pairs copied into the link quad
+ref_L00_003ADCD8_0	g_moby_link_spark_count	bound of the loop that spawns one spark per iteration between the two mobys
+ref_L00_003ADCD8_1	g_moby_link_spark_max_life	random value from half of it to it is passed as the life argument of part_spawn_hero_relative
+ref_L00_003ADCD8_2	g_moby_link_spark_scale	passed as the scale argument of part_spawn_hero_relative
+ref_L00_003ADEA0_0	g_moby_link_index_list	UpdateMobyLinks: entry 0 is a count, entries 1..count are indices of the mobys it links
+ref_L00_003ADEA0_1	g_moby_link_moby_array	UpdateMobyLinks: base of the 256-byte moby records that the listed indices select
+ref_L00_003ADEA0_2	g_moby_link_frame	UpdateMobyLinks: frame value compared with and written to each moby vars +0x7C so a moby is handled once per frame
+ref_L00_003ADEA0_3	g_moby_link_table	UpdateMobyLinks writes each moby row of up to eight linked mobys and a null; DrawMobyLinkQuads draws them
+ref_L00_003ADEA0_4	g_moby_link_line_hit	UpdateMobyLinks reads hit, the moby blocking the CollLine test just made, from it
+ref_L00_003B7190_00	g_pair_game_wrap_half_width	pair_game_wrap_coordinates wraps its first value (camera-local axis 1, sideways) to the opposite side past +/- this
+ref_L00_003B7190_01	g_pair_game_wrap_half_height	pair_game_wrap_coordinates wraps its second value (camera-local axis 2, up) to the opposite side past +/- this
+ref_L00_003B9310_02	g_target_lock_aim_acceleration	passed as the acceleration argument of moby_update_eased_node when easing the tool's aim angles
+ref_L00_003B9310_03	g_target_lock_aim_damping	passed as the damping argument of moby_update_eased_node when easing the tool's aim angles
+ref_L00_003BCDC0_00	g_orbit_spark_l00_records	retail address is 0023F060 (names.tsv D_L00_0023F060 g_orbit_spark_records); walked here as 0xB0-byte records with the owner moby at +0xA0
+ref_L00_003C3D90_00	g_tesla_ribbon_spread	passed as both range arguments of part_spawn_random_direction_effect when a tesla barrier ribbon is spawned; file comment calls it the ribbon spread
+ref_L00_003C5310_00	g_ribbon_strip_view_position	subtracted from each ribbon point to get the view ray that is crossed with the tangent to give the ribbon side direction
+ref_L00_003D1B50_00	g_pickup_sound_last_frame	pickup_check_stock_increase stores g_frame_l00_counter here when it plays the pickup sound and only replays after 11 frames
+ref_L00_003DBF50_03	g_projectile_buffers_ready	zero-checked flag in projectile_spawn_small: the three effect buffers are set up and cleared once, then it is set to 1
+ref_L00_003DBF50_04	g_projectile_effect_buffer_a	receives the parent data buffer pointer (0x100 bytes); part_clear_effect_buffers then clears it (same address as level 0 effect buffer a)
+ref_L00_003DBF50_05	g_projectile_effect_buffer_b	receives the next 16-byte-rounded block (0x4b00 bytes) of the buffer; cleared by part_clear_effect_buffers
+ref_L00_003DBF50_06	g_projectile_effect_buffer_c	receives the block after buffer b (0xa0 bytes); cleared by part_clear_effect_buffers
+ref_L00_003DBF50_13	g_projectile_speed_min	first argument of the random range, times 1/60, whose half scales the spread velocity (retail value 10.0)
+ref_L00_003DBF50_14	g_projectile_speed_max	second argument of the same random speed range, times 1/60 (retail value 15.0)
+ref_L00_003DC1C0_00	g_weapon_arc_throw_speed	passed to the arc call times 1/60 (PAL 1/50), a per-second speed made per frame
+ref_L00_003DC1C0_01	g_weapon_arc_throw_max_distance	range given to the target query along the camera, and upper bound of the two-float pick with the other distance
+ref_L00_003DC1C0_02	g_weapon_arc_throw_min_distance	lower bound of the two-float pick up to the query range, also passed to the arc call
+ref_L00_003DC1C0_03	g_weapon_arc_throw_gravity	passed to the arc call times 1/3600 (PAL 1/2500), a per-second-squared acceleration made per frame
+ref_L00_003DC2D0_00	g_owner_effect_slots	table of ten 16-byte entries; entry with b == owner key and finished timer in c has a and b cleared; key passed is a projectile moby
+ref_L00_003DC3E0_05	g_ring_burst_particle_colors	EmitRingAndDirectionalParticles copies this pair of ints to a local and picks one at random as the color of every ring and directional particle
+ref_L00_003DD2B8_13	g_bounce_surface_normal	UpdateRotatingBouncingEffect normalizes it after the collision probe hits, dots the velocity with it and reflects the velocity off it
+ref_L00_003E2180_01	g_moving_effect_hero_state	player block: mode at 0x24ec, flag at 0x1500 and aim vector at 0x760 steer the new effect
+ref_L00_003E2180_02	g_moving_effect_weapon_id	byte that indexes the 224-byte weapon records to pick the effect speed
+ref_L00_003E2180_03	g_moving_effect_weapon_table	array of 224-byte records; float at 0x50 divided by the frame rate is the effect speed
+ref_L00_003E2180_17	g_moving_effect_next_slot	counter wrapping at 16, copied to each new effect state as its slot
+ref_L00_003E6F48_00	g_blast_owned_piece_pool	Base of 320 records of 128 bytes each, scanned for owner at +0x7C to spawn an effect per owned piece
+ref_L00_003EC078_00	g_synthenoid_exhaust_particle_desc_a	particle spawn descriptor number 1 passed to part_spawn_object_relative_particle by synthenoid_emit_exhaust; retail level 0 addresses gp offset to 001B07D0
+ref_L00_003EC078_01	g_synthenoid_exhaust_particle_desc_b	particle spawn descriptor number 2 passed to part_spawn_object_relative_particle by synthenoid_emit_exhaust; retail level 0 addresses gp offset to 001B07E0
+ref_L00_003EC078_02	g_synthenoid_exhaust_particle_desc_c	particle spawn descriptor number 3 passed to part_spawn_object_relative_particle by synthenoid_emit_exhaust; retail level 0 addresses gp offset to 001B07F0
+ref_L00_003F5870_00	g_vaporizer_joint_use_local_up	when nonzero the joint up axis (0,0,1) is replaced through cam_compute_view_direction with flag 1 at the joint position
+ref_L00_003F5870_01	g_vaporizer_joint_offset_w	float 0.1 stored into the w component of each joint offset
+ref_L00_003FE310_00	g_muzzle_spark_burst_template	0x50 byte level data record: part_spawn_muzzle_spark_burst writes the scaled direction into it and passes it to moby_spawn_template_effect
+ref_L00_003FE8D0_00	g_tetrabomb_bomb_slot_count	number of pointer slots at vars+0x10 cleared on setup; only tetrabomb_gun_update calls this and fills those slots with spawned bombs
+ref_L00_003FF890_00	g_glow_ring_effect_away_point	vector from which the object position is subtracted; the four-sprite line is offset -0.3 along that direction, away from this point
+ref_L00_0040B2C0_00	g_moby_point_offset_x	x of the local offset vector that is turned by the moby matrix at +0xC0 and added to its position
+ref_L00_0040B330_03	g_moby_glow_beam_color	second argument of part_draw_glow_quad (tint) and the colour argument of DrawTaperedBeam
+ref_L00_0040B330_04	g_moby_glow_beam_paths	table of 0x40-byte entries (four vectors) indexed by vars+0x2C and passed as the point path of DrawTaperedBeam
+ref_L00_00410D20_01	g_target_spark_slots	30-slot ParticleEffectSlot array; each live target is spun, colour tweened and sparked, then cleared when dead
+ref_L00_00410D20_02	g_target_spark_hit_mobys	indexed by the count returned by coll_process_hit; read as the list of mobys hit around a target
+ref_L00_004117B8_00	g_tracked_target_records	tracked_target_offsets_update walks 30 records of 0x30 bytes, each with a target moby at +0x18, and offsets a vector from that target
+ref_L00_00411F48_00	g_lightning_arc_records	48 records of 0xD0 bytes; those whose owner is this moby get lightning_bolt_build_jittered and glow sprites
+ref_L00_00424F98_00	g_ship_steer_hold_frames	incremented while the steer output is nonzero, reset when it is zero, compared with 0x3C
+ref_L00_00424F98_01	g_ship_steer_hold_counted	set to 1 once a hold over 60 frames has been counted, cleared when steering returns to zero
+ref_L00_00424F98_03	g_ship_throttle_divisor	input throttle is divided by it to give the throttle output when the stick gives none
+ref_L00_00426C78_00	g_cam_trigger_skip_once	cam_check_trigger_hit returns 0 and clears it when set, so one frame of the check is skipped
+ref_L00_00428CE0_00	g_cam_aim_up_axis	second operand of FastVecCross with the new aim direction, giving the side axis at camera+0x10
+ref_L00_0042E9A8_00	g_mission_screen_resource_table	word at 0x1A904C loaded before each object_set_helper_result call; +0x8710 is the table the four widgets search by id 0x6B to 0x6E
+ref_L00_0042E9A8_01	g_mission_screen_widget_name_0	retail level 0 data holds the string "0", passed when constructing the first widget at +0x8
+ref_L00_0042E9A8_02	g_mission_screen_widget_name_1	retail level 0 data holds the string "1", passed when constructing the second widget at +0x54
+ref_L00_0042E9A8_03	g_mission_screen_widget_name_2	retail level 0 data holds the string "2", passed when constructing the third widget at +0xA0
+ref_L00_0042E9A8_04	g_mission_screen_widget_name_3	retail level 0 data holds the string "3", passed when constructing the fourth widget at +0xEC
+ref_L00_0042E9A8_05	g_mission_screen_title_widget_name	retail level 0 data holds the string "title", passed when constructing the widget at +0x138
+ref_L00_0042E9A8_06	g_mission_screen_help_widget_name	retail level 0 data holds the string "help", passed when constructing the widget at +0x180
+ref_L00_0042E9A8_07	g_mission_screen_planet_name_widget_name	retail level 0 data holds the string "planet name", passed when constructing the widget at +0x1C8
+ref_L00_0042E9A8_08	g_mission_screen_city_name_widget_name	retail level 0 data holds the string "city name", passed when constructing the fourth text widget
+ref_L00_0042E9A8_09	g_mission_screen_title_text	gp string "Mission Screen" set as the text of the widget named "title"
+ref_L00_0042EC50_00	g_mission_screen_first_text_offset	x,y added to the screen position to place the mission screen text part at +0x138, which mission_screen_draw_parts draws
+ref_L00_0042EC50_01	g_mission_screen_second_text_offset	x,y added to the screen position to place the mission screen text part at +0x180, which mission_screen_draw_parts draws
+ref_L00_0042EC50_02	g_mission_screen_third_text_offset	x,y added to the screen position to place the mission screen text part at +0x1C8, which mission_screen_draw_parts draws
+ref_L01_002F1F70_00	g_sky_heights_active	$gp pointer set to the table before gfx_update_all_view_transforms, as level_init_rendering sets g_sky_shell_heights
+ref_L01_002F1F70_01	g_sky_heights_source	table whose address is stored as the sky shell heights pointer, the role g_sky_shell_heights_2 has in level_init_rendering
+ref_L01_00320AE8_00	g_pause_block_counter	level_is_counter_positive tests it above zero and the frame input skips the pause request while so
+ref_L01_00367F78_00	g_shop_slot_level_ids	4 words compared with g_current_map_index for slots 1..4; a match sets that bit of g_game_flag_table[0x8D], which shop_rebuild_unlocked_slot_list reads as the unlocked vendor slots
+ref_L01_00397A28_00	g_bolt_glow_ring_color_a	First colour passed to FastTweenColor for each bolt glow ring
+ref_L01_00397A28_01	g_bolt_glow_ring_color_b	Second colour passed to FastTweenColor for each bolt glow ring
+ref_L01_00397A28_02	g_bolt_glow_ring_blend_flag	Passed as part_spawn_fading flag, which picks particle byte 3 as 0x44 or 0x48
+ref_L01_00397A28_03	g_bolt_glow_ring_sprite_index	Passed as part_spawn_fading color_index, which indexes the sprite table D_L00_001B2400 for particle byte 2
+ref_L01_00397EB0_00	g_ground_sparkle_drift_a_min	part_spawn_sparkle_trail_above_ground: scaled by 1/60, min argument of vec_random_direction for drift_a
+ref_L01_00397EB0_01	g_ground_sparkle_drift_a_max	part_spawn_sparkle_trail_above_ground: scaled by 1/60, max argument of vec_random_direction for drift_a
+ref_L01_00397EB0_02	g_ground_sparkle_alpha	part_spawn_sparkle_trail_above_ground: alpha argument of all part_spawn_hero_relative calls
+ref_L01_00397EB0_03	g_ground_sparkle_particle_type_a	part_spawn_sparkle_trail_above_ground: type argument of the first part_spawn_hero_relative call
+ref_L01_00397EB0_04	g_ground_sparkle_scale_a	part_spawn_sparkle_trail_above_ground: float size argument of the first part_spawn_hero_relative call
+ref_L01_00397EB0_05	g_ground_sparkle_drift_b_min	part_spawn_sparkle_trail_above_ground: scaled by 1/60, min argument of vec_random_direction for drift_b
+ref_L01_00397EB0_06	g_ground_sparkle_drift_b_max	part_spawn_sparkle_trail_above_ground: scaled by 1/60, max argument of vec_random_direction for drift_b
+ref_L01_00397EB0_07	g_ground_sparkle_particle_type_b	part_spawn_sparkle_trail_above_ground: type argument of the looped part_spawn_hero_relative call
+ref_L01_00397EB0_08	g_ground_sparkle_scale_b	part_spawn_sparkle_trail_above_ground: float size argument of the looped part_spawn_hero_relative call
+ref_L01_00398938_00	g_carried_object_lift_height	moby_position_carried_objects adds it to each carried object pos.z
+ref_L01_00398938_01	g_carried_object_rot_y_degrees	moby_position_carried_objects multiplies it by pi/180 into each carried object rot.y
+ref_L01_003D9830_02	g_oozla_platform_sink_duration	stored in platform vars+0xC4 when sinking starts; update_floating_platform counts that timer down before setting state 3
+ref_L01_003E9CF8_00	g_glow_manager_moby	part_queue_moby_for_glow holds the class 0xC41 moby it creates when missing or deleted
+ref_L01_003E9CF8_01	g_glow_queue_count	part_queue_moby_for_glow checks it against 0x40 and increments it per queued entry
+ref_L01_003E9CF8_02	g_glow_queue	part_queue_moby_for_glow array of moby, colour, argument, scale and callback entries
+ref_L01_003FFFE8_00	g_activation_trigger_scene_flags	activation_trigger_update state 3 sets element 1 while game_is_either_mode_two and clears it after
+ref_L01_003FFFE8_01	g_str_activation_trigger_no_region	activation_trigger_update prints it with the moby id when the region index vars+0 is -1
+ref_L01_003FFFE8_03	g_str_activation_trigger_no_scene_chunk	activation_trigger_update prints it when vars+8, passed to load_scene_chunk, is -1
+ref_L01_003FFFE8_04	g_str_activation_trigger_no_group	activation_trigger_update prints it when the moby group byte 0xB0 is 255
+ref_L01_003FFFE8_05	g_activation_trigger_cuboid_table	activation_trigger_update indexes 0x80-byte records by vars+0xC and moves the hero to +0x30 position and +0x70 rotation
+ref_L01_003FFFE8_06	g_activation_trigger_request_queue	activation_trigger_update passes it to req_push_queue and req_launch_queued
+ref_L01_003FFFE8_07	g_activation_trigger_scene_launched	activation_trigger_update sets it to 1 after launching the queued requests
+ref_L01_00416C08_00	g_oozla_glow_ring_color_from	first colour argument of FastTweenColor, the end of the tween at weight 0
+ref_L01_00416C08_01	g_oozla_glow_ring_color_to	second colour argument of FastTweenColor, the end of the tween at weight 1
+ref_L01_00416C08_02	g_oozla_glow_ring_blend_flag	passed as part_spawn_fading flag, which picks particle blend byte 0x44 when nonzero, else 0x48
+ref_L01_00416C08_03	g_oozla_glow_ring_texture_index	passed as part_spawn_fading colour_index, which indexes the particle texture pointer table
+ref_L01_0042A568_00	g_docking_ship_moby	element 0 is the ship whose variables hold velocity, spin and dock pad
+ref_L02_00329410_00	g_curved_gravity_active	word at 0x1A8FF0: zero uses the world z axis, else the direction at the object or a matrix; gravity_offset_position tests the same address for flat gravity
+ref_L02_00332900_01	g_timer_sample_frame	compared with the frame counter at 0x1B30C8 and set to it when the samples are averaged and cleared
+ref_L02_00332900_02	g_timer_read_count	incremented by one per timer read in the routine after this one, used as the divisor and reset
+ref_L02_00332900_03	g_timer_sample_total	the routine after this one adds each T0 count to it; divided by the sample count and reset
+ref_L02_00332900_04	g_timer_sample_average	stores total divided by sample count, or zero with no samples
+ref_L02_00332900_05	g_timer_frame_counter	volatile word at 0x1B30C8, the level frame counter, read to detect a new frame
+ref_L02_00385E18_00	g_fade_level_sda	float returned by fade_get_value and set to 40 by fade_set_level, whose other branch stores 100 in g_fade_level; the file comment calls it the same state word reached through $gp
+ref_L02_003C0890_00	g_str_rotating_piece_spawn_failed	STUB_printf format used when CreateMoby of the linked helper returns NULL, with moby halfword 0xB2
+ref_L02_003CC7B0_00	g_linked_child_frame_counter	int read via gp and compared as (x&15)==((obj>>8)&15) to stagger a per-moby check every 16 frames, the frame-counter idiom used elsewhere
+ref_L02_003CE9A8_00	g_chickenbot_l02_group_lists	chickenbot_alert_group indexes it by the object group byte at +0x21 and gets the u16 list of member ids, ended by the high bit
+ref_L02_003CE9A8_01	g_chickenbot_l02_moby_base	chickenbot_alert_group adds (list id & 0x7FFF) << 8 to it to reach each 0x100-byte moby record
+ref_L02_003E2150_00	g_pulsing_ring_colors	the two colors passed to PulseColor for the first pair of quads
+ref_L02_003E2150_01	g_pulsing_ring_base_uvs	uv pairs given to FillQuadPacket for the first two quads, drawn 32 times round
+ref_L02_003E2150_02	g_pulsing_ring_base_vertices	vertices of the first two quads (second at +0x40), filled by FillQuadPacket
+ref_L02_003E2150_03	g_pulsing_ring_bob_height	multiplies the sine of the object phase added to the ring height
+ref_L02_003E2150_04	g_pulsing_ring_bob_base_height	constant added with the sine bob to the ring matrix height
+ref_L02_003E2150_05	g_pulsing_ring_band_segment_count	2*pi divided by it is the turn angle; passed as repeat count for the bobbing band
+ref_L02_003E2150_06	g_pulsing_ring_band_texture	texture argument of FillQuadPacket for the bobbing band quad
+ref_L02_003E2150_07	g_pulsing_ring_band_uvs	uv pairs of the bobbing band quad in FillQuadPacket
+ref_L02_003E2150_08	g_pulsing_ring_band_vertices	vertices of the bobbing band quad in FillQuadPacket
+ref_L02_003E2150_09	g_pulsing_ring_glow_texture	texture argument of FillQuadPacket for the two glow quads drawn in three passes
+ref_L02_003E2150_10	g_pulsing_ring_glow_uvs	uv pairs of the two glow quads in FillQuadPacket
+ref_L02_003E2150_11	g_pulsing_ring_glow_vertices	vertices of the two glow quads in FillQuadPacket
+ref_L02_003EB8F8_00	g_elevator_stop_cuboids	pointer to 0x80-byte records indexed by the lift waypoint; z at +0x38 gives the stop height
+ref_L02_003EB8F8_01	g_elevator_stop_cuboids_abs	same 0x80-byte stop records read with absolute addressing: far stop height, matrices at +0x30 and +0x40
+ref_L02_00401480_00	g_owner_trail_tint_class_2906	tint passed to part_draw_glow_quad and DrawTaperedBeam when the owner moby class is 2906
+ref_L02_00401480_01	g_owner_trail_tint_other	tint passed to part_draw_glow_quad and DrawTaperedBeam for any other owner class
+ref_L02_00410F68_0	g_teleporter_effect_texture_id	passed to GetEffectTextureDescriptor for the four quads teleporter_update_2 draws through DrawAnimatedEffectQuads
+ref_L02_00410F68_1	g_teleporter_effect_blend_a	first GS ALPHA input selector of the quad packet state
+ref_L02_00410F68_10	g_teleporter_effect_uv_v	read per corner into uv[j][1]
+ref_L02_00410F68_2	g_teleporter_effect_blend_b	second GS ALPHA input selector of the quad packet state
+ref_L02_00410F68_3	g_teleporter_effect_blend_c	third GS ALPHA input selector of the quad packet state
+ref_L02_00410F68_4	g_teleporter_effect_blend_d	fourth GS ALPHA input selector of the quad packet state
+ref_L02_00410F68_5	g_teleporter_effect_fade_level	written with the (0.2-time)*5 ramp when the teleporter word at +0x38 is negative
+ref_L02_00410F68_6	g_teleporter_effect_strip_colors	two colors: entry 0 for strip 0, entry 1 for the other strips
+ref_L02_00410F68_7	g_teleporter_effect_uv_u	read per corner into uv[j][0]
+ref_L02_00410F68_8	g_teleporter_effect_z_offset	base added to z of every strip corner
+ref_L02_00410F68_9	g_teleporter_effect_strip_half_width	added and subtracted in z for the two edges of strips 1 to 3
+ref_L02_00422270_00	g_spark_burst_start_colors	six-entry table passed as the start colour of part_spawn_firework_spark
+ref_L02_00422270_01	g_spark_burst_end_colors	six-entry table passed as the end colour of part_spawn_firework_spark
+ref_L02_00422270_02	g_spark_burst_first_ring_red	byte 0 of the first shockwave ring colour, passed as red
+ref_L02_00422270_03	g_spark_burst_second_ring_red	byte 0 of the second shockwave ring colour, passed as red
+ref_L02_00422270_04	g_spark_burst_third_ring_red	byte 0 of the third shockwave ring colour, passed as red
+ref_L02_00422270_05	g_spark_burst_first_ring_color	four-byte first ring colour; bytes 1-3 passed as green, blue, alpha
+ref_L02_00422270_06	g_spark_burst_second_ring_color	four-byte second ring colour; bytes 1-3 passed as green, blue, alpha
+ref_L02_00422270_07	g_spark_burst_third_ring_color	four-byte third ring colour; bytes 1-3 passed as green, blue, alpha
+ref_L02_00422720_0	g_beam_strips_l02_middle_color	stored into all four vertex colors of middle_strip
+ref_L02_00422720_1	g_beam_strips_l02_outer_color	stored into all four vertex colors of outer_strip
+ref_L02_00422720_2	g_beam_strips_l02_core_color	stored into all four vertex colors of core_strip
+ref_L02_0042E988_00	g_wandering_creature_state_2_score	Maktar lit value 4.0 at 0x1B2428; in state 1, controller score (+0x6C) above it moves the moby to state 2
+ref_L02_0042E988_01	g_wandering_creature_state_3_score	Maktar lit value 2.0 at 0x1B2420; in state 1, score below it moves the moby to state 3
+ref_L02_0042E988_02	g_wandering_creature_state_1_score	Maktar lit value 3.0 at 0x1B2424; state 2 returns to state 1 when the score is below it, state 3 when above it
+ref_L02_0042E988_03	g_wandering_creature_wave_period	Maktar lit value 600 at 0x1B242C; frame counter modulo it, scaled to a full turn, gives the wave angle
+ref_L02_0042E988_04	g_wandering_creature_wave_angle_window	Maktar lit value 0.0698 rad at 0x1B2430; animation 4 plays when the angle difference to the wave is under it
+ref_L02_0043F4C8_1	g_hovering_object_spin_range_a	hovering_object_update: (low, high) pair passed to math_random_signed_float_range for the step of the first sway angle at vars+0x18
+ref_L02_0043F4C8_2	g_hovering_object_spin_range_b	hovering_object_update: (low, high) pair passed to math_random_signed_float_range for the step of the second sway angle at vars+0x1C
+ref_L02_0043F4C8_3	g_hovering_object_tilt_x_amplitude	hovering_object_update: multiplies the sine of the first sway angle into object+0xF0
+ref_L02_0043F4C8_4	g_hovering_object_tilt_y_amplitude	hovering_object_update: multiplies the sine of the second sway angle into object+0xF4
+ref_L02_0043F4C8_5	g_hovering_object_sway_radius	hovering_object_update: length the basis vector is scaled to before adding the home position to get the object position
+ref_L03_00384340_04	g_linked_effect_frame_counter	retail address 0x1B2548 (frame counter); low 4 bits compared with the moby address to stagger the camera check
+ref_L03_00384340_05	g_linked_effect_record_table	retail address 0x1B2B0C (g_linked_effect_records); base of 128-byte records indexed by the ids in the moby data
+ref_L03_00384340_06	g_linked_effect_camera_position	retail address 0x1B9980 (g_camera_pose_buffer); passed as the point tested against the record id
+ref_L03_0038AA20_01	g_beam_strand_points	retail address 0x238040; 256-byte point strands, indexed by the moby strand number, each passed to the glow ribbon draw
+ref_L03_003C4240_04	g_turn_move_accel	times 1/3600 passed as the per-frame acceleration to the level mover in moby_turn_toward_move_direction
+ref_L03_003C4240_05	g_turn_move_speed	times 1/60 passed as the per-frame speed with the yaw to the level mover in moby_turn_toward_move_direction
+ref_L03_003C4578_00	g_pulse_tint_kind_jump_table	moby_pulse_tint jumps through it indexed by the kind byte at moby+0x95
+ref_L03_003C4578_01	g_pulse_tint_kind_1_7_color_a	moby_pulse_tint: first endpoint of the FastTweenColor pair for kinds 1 and 7
+ref_L03_003C4578_02	g_pulse_tint_kind_1_7_color_b	moby_pulse_tint: second endpoint of the FastTweenColor pair for kinds 1 and 7
+ref_L03_003C4578_03	g_pulse_tint_kind_1_7_speed	moby_pulse_tint: times pi/10800 added each frame to the pulse phase for kinds 1 and 7
+ref_L03_003C4578_04	g_pulse_tint_kind_2_8_color_a	moby_pulse_tint: first endpoint of the FastTweenColor pair for kinds 8 and 2
+ref_L03_003C4578_05	g_pulse_tint_kind_2_8_color_b	moby_pulse_tint: second endpoint of the FastTweenColor pair for kinds 8 and 2
+ref_L03_003C4578_06	g_pulse_tint_kind_8_speed	moby_pulse_tint: times pi/10800 added each frame to the pulse phase for kind 8
+ref_L03_003C4578_07	g_pulse_tint_kind_2_6_speed	moby_pulse_tint: times pi/10800 added each frame to the pulse phase for kinds 2 to 6
+ref_L03_003C4578_08	g_pulse_tint_kind_3_color_a	moby_pulse_tint: first endpoint of the FastTweenColor pair for kind 3
+ref_L03_003C4578_09	g_pulse_tint_kind_3_color_b	moby_pulse_tint: second endpoint of the FastTweenColor pair for kind 3
+ref_L03_003C4578_10	g_pulse_tint_kind_4_color_a	moby_pulse_tint: first endpoint of the FastTweenColor pair for kind 4
+ref_L03_003C4578_11	g_pulse_tint_kind_4_color_b	moby_pulse_tint: second endpoint of the FastTweenColor pair for kind 4
+ref_L03_003C4578_12	g_pulse_tint_kind_5_color_a	moby_pulse_tint: first endpoint of the FastTweenColor pair for kind 5
+ref_L03_003C4578_13	g_pulse_tint_kind_5_color_b	moby_pulse_tint: second endpoint of the FastTweenColor pair for kind 5
+ref_L03_003C4578_14	g_pulse_tint_kind_6_color_a	moby_pulse_tint: first endpoint of the FastTweenColor pair for kind 6
+ref_L03_003C4578_15	g_pulse_tint_kind_6_color_b	moby_pulse_tint: second endpoint of the FastTweenColor pair for kind 6
+ref_L03_003C4578_16	g_pulse_tint_default_color_a	moby_pulse_tint: first endpoint of the FastTweenColor pair for kind 0 and out of range
+ref_L03_003C4578_17	g_pulse_tint_default_color_b	moby_pulse_tint: second endpoint of the FastTweenColor pair for kind 0 and out of range
+ref_L03_003C4578_18	g_pulse_tint_default_speed	moby_pulse_tint: times pi/10800 added each frame to the pulse phase for kind 0 and out of range
+ref_L03_003C4578_19	g_pulse_tint_frame_counter	compared with and stored into the state's stamp so the group is done once per frame
+ref_L03_003C4578_20	g_pulse_tint_group_id_lists	indexed by moby group, walked as a list of entity ids
+ref_L03_003C4578_21	g_pulse_tint_group_count	upper bound on the moby group index in the group walk
+ref_L03_003C4578_22	g_pulse_tint_moby_base	base added to (id & 0x7FFF) << 8 to get each group member's moby
+ref_L04_0031D630_00	g_level_update_mob_list	count and mobs[] walked by level_update_mob_list_by_type
+ref_L04_0033C420_00	g_ground_probe_hit	Retail bytes read 0x1BFAC0 (g_probe_hit in level 4), the CollLine result record read right after the CollLine call
+ref_L04_0034E130_00	g_frame_countdown_value	level_decrement_counter_clamped takes one off it each frame of run_level_loop, floor 0
+ref_L04_00358868_00	g_part_tex_joint_follow	pointed byte stored to byte 2 of the kind-0x1A record in SpawnJointFollowParticle, as other g_part_tex_ bytes
+ref_L04_00362768_00	g_part_tex_sparkle	byte stored to byte 2 of the kind-0x5E record in part_spawn_sparkle
+ref_L04_00362940_00	g_part_tex_streak	byte stored to byte 2 of the kind-0x5F record in part_spawn_streak
+ref_L04_00363CA0_00	g_part_tex_l04_effect_record	a pointer word (level 4 001FF39C) whose first byte goes into byte +2 of the allocated particle, as the g_part_tex_ pointers do in other part spawns
+ref_L04_0039FC28_01	g_fixed_position_size	scaled by 1024 into the two size halfwords at +0xC and +0xE
+ref_L04_0039FEF0_00	g_water_ripple_damp_small_waves	int at L04 0x1AD81C; water_submit_patches_range applies damping to small heights only when it is > 0
+ref_L04_0039FEF0_01	g_water_ripple_damping	float at L04 0x1AD818; water_submit_patches_range multiplies each new height by it and subtracts
+ref_L04_0039FEF0_02	g_water_ripple_current_row	L04 0x1AD824: row copied to the scratchpad as wave-step input; newest row after the swap
+ref_L04_0039FEF0_03	g_water_ripple_previous_row	L04 0x1AD828: row the wave step subtracts and overwrites, then swapped with the current row
+ref_L04_003A0008_02	g_water_ripple_blend_current_row	L04 0x1AD824: row copied to the scratchpad as wave-step input; newest row after the swap
+ref_L04_003A0008_03	g_water_ripple_blend_previous_row	L04 0x1AD828: row the wave step subtracts and overwrites, then swapped with the current row
+ref_L04_003A0008_04	g_water_ripple_display_row	same address as D_L04_001AD82C g_water_grid_index: the row written by the blend or taken after a step
+ref_L04_003A0008_05	g_water_ripple_blend_phase	advances by the step each call, is the blend factor between the two rows, wraps at 1 with a new wave step
+ref_L04_003A0C40_00	g_water_grid_start_x_offset	added to origin x for the first point of each row
+ref_L04_003A0C40_01	g_water_grid_start_y_offset	added to origin y for the first row
+ref_L04_003A0C40_02	g_water_grid_step_x	added to x after each point
+ref_L04_003A0C40_03	g_water_grid_step_y	added to y after each row
+ref_L04_003A1868_00	g_water_light_heading_source	only its floats at +0x10/+0x14 are read, through the atan2 helper, giving the heading of the light direction
+ref_L04_003A1868_01	g_water_lighting_values	filled with constants and a unit light direction (heading cos/sin times 0.57735, z -0.57735) during water setup
+ref_L04_003A1868_07	g_water_lighting_setup_args	three words stored from the arguments; water_init_object passes the patch array, setup+0xC and the patch count
+ref_L04_003A21F8_00	g_water_first_blend_state	a,b,c,d and alpha are packed into GS register 0x42 (ALPHA_1); its alpha is the fade target
+ref_L04_003A21F8_01	g_water_second_blend_state	packed into GS register 0x43 (ALPHA_2); b and alpha are set from the fade each draw
+ref_L04_003B3168_00	g_bouncing_shot_model_ptr	compared with hit moby +0x64, same test as g_bounce_model_ptr in projectile_bounce_update.c
+ref_L04_003B3168_01	g_bouncing_shot_ripple_x	first argument of RippleDisturb on a water hit, like g_ripple_l15_x in projectile_bounce_update.c
+ref_L04_003B3168_02	g_bouncing_shot_ripple_y	second argument of RippleDisturb on a water hit, like g_ripple_l15_y in projectile_bounce_update.c
+ref_L04_003B3168_03	g_bouncing_shot_coll_result	read after CollLine: hit moby +0x18, count +0x1C, point, normal; z of point places the splash
+ref_L04_003B3168_04	g_bouncing_shot_weapon_table	0xE0-stride records indexed by g_item_slot_to_record[12], +0x70 goes into the hit packet
+ref_L04_003C6FE8_00	g_water_timer_fade_in_frames	0x1B2E74 is D_L04_001B2E74 g_particle_life_reload; set to 60 frames here
+ref_L04_003C6FE8_01	g_water_timer_fade_in_scale	0x1B2E78 is D_L04_001B2E78 g_particle_l04_opacity_scale_2; set to 1/60 frames
+ref_L04_003C6FE8_02	g_water_texture_scroll	float decreased by 0.0025 each frame and wrapped by 8, a texture coordinate scroll
+ref_L04_003E5298_00	g_moby_l04_alert_group_lists	moby_l04_set_group_alert_flag indexes it by the object group byte at +0x21 and gets the u16 list of member ids, ended by the high bit
+ref_L04_003E5298_01	g_moby_l04_alert_moby_base	moby_l04_set_group_alert_flag adds (list id & 0x7FFF) << 8 to it to reach each 0x100-byte moby record
+ref_L04_003EDD40_07	g_spawn_child_failed_format	SpawnChildMoby passes it to ref_L04_003EDD40_06 (resolves to func_0026FEB8, STUB_printf) with parent->uid when no moby in the group can be taken
+ref_L04_003F6008_00	g_glow_ring_pulse_away_point	vector from which the raised moby position is subtracted; the pulsing sprite line is directed away from this point
+ref_L04_003F9078_00	g_glow_ring_view_origin	Level 4 address 0x1B9680, the point the four sprites are lined up against: FastVecSub from the moby origin, scaled -0.3, i.e. away from the view vector the billboard drawers face
+ref_L04_00400D48_01	g_hoverbike_race_index	indexes g_race_challenge_table to test flags & 4 before picking the route at +0x6C
+ref_L04_00407F80_00	g_barlow_trigger_camera_position	address 0x1B9680, first argument of IsPointInCuboid (0x342228 in level 4) with the trigger cuboid id
+ref_L04_00407F80_02	g_barlow_trigger_color_r	second argument (red) of set_moby_color (0x333460 in level 4)
+ref_L04_00407F80_03	g_barlow_trigger_color_g	third argument (green) of set_moby_color
+ref_L04_00407F80_04	g_barlow_trigger_color_b	fourth argument (blue) of set_moby_color
+ref_L04_0040A5C0_00	g_linked_racer_moby_pool	indexed by linked racer index<<8 to reach each racer moby
+ref_L04_0040ACC8_00	g_racer_streak_moby	racer moby whose variables are read and cleared by racer_update_event_streak
+ref_L04_0040ACC8_01	g_racer_streak_event_seen	set to 1 on each counted streak event
+ref_L04_0040ACC8_02	g_racer_streak_reached	set to 1 when the streak count reaches 3
+ref_L04_0040ACC8_03	g_racer_streak_count	incremented per event in a row, reset to 0 on a gap
+ref_L04_00412EC0_00	g_racer_route_moby_base	indexed by objectIndex << 8 to reach a 0x100-byte object whose state at +0x68 is read; the file calls it the object table
+ref_L04_00412EC0_01	g_racer_route_bike_mode	selects a 20.0 or 5.0 lead along the route, as g_race_bike_mode does in hoverbike_update_route_steering
+ref_L04_00412EC0_02	g_racer_route_race_index	indexes g_race_challenge_table to test flags & 4 before taking the alternate links
+ref_L04_00415EA8_00	g_owned_racer_trail_pool	140 records of 0x150 bytes; active flag at 0x144 cleared when owner at 0x148 matches; hoverbike race calls it per racer
+ref_L04_00418A58_11	g_hoverbike_linked_moby_pool	u8 pointer indexed by slot<<8 (moby stride); each entry has its vars at +0x68; slots come from the 21 linked indices at aux+0x1E4
+ref_L04_00419918_01	g_race_end_request	flag consumed by UpdateHoverbikeRace: releases the rider and moves the controller to state 4, where a finished race goes
+ref_L04_00422A00_04	g_barlow_lens_flare_sample	output pointer of the 16x8 screen query, set to -1 when off screen, returned as g_lens_flare.intensity
+ref_L04_00422A00_05	g_barlow_camera_position	address 0x1B9680 (from retail code): FastVecSub from the moby position, FastVecDot with +0x230 tested > 0 before projecting to screen; snd_update_ambient_volume subtracts the same address as the listener
+ref_L04_00432258_03	g_pulsing_glow_view_origin	Level 4 address 0x1B9680, subtracted from the moby position and the result dotted with obj+0xC0 for the glow alpha; billboard drawers subtract positions from the same vector to face the view
+ref_L04_00459408_00	g_jitter_billboard_quad_corners	Vector[4] each scaled by size and transformed by the facing frame to make the four packet vertices
+ref_L05_0037AA88_00	g_chain_slot_next_links	walked in 0x28 strides: the word here is the next slot index and the word 4 bytes before is the active flag
+ref_L05_0037AC00_00	g_chain_slot_records	0x28-byte records indexed by slot_find_active_in_chain; the value at +0x14 of the active kind-6 slot is the shield value
+ref_L05_0037CE08_02	g_listed_moby_table_base	added to (list entry & 0x7FFF) << 8 to form the address of each listed object
+ref_L05_0037CE08_03	g_listed_moby_group_lists	table of u16 lists indexed by object+0x21; entries are moby indices, negative entry ends the list
+ref_L05_003CD598_00	g_pickup_glow_away_point	position the pickup's four red glow sprites trail away from (ref minus pickup, scaled negative)
+ref_L05_0041C4E8_00	g_glow_blue_ring_away_point	vector from which the raised object position is subtracted; the blue glow sprite line runs away from this point
+ref_L05_0041D800_00	g_glow_green_ring_away_point	vector from which the raised object position is subtracted; the green glow sprite line runs away from this point
+ref_L05_00426568_0	g_feltzin_pickup_target_moby	caches the class-0xFBF moby found in the moby list when a glow-ring pickup (class 0x117D) is spawned; update_homing_pickup flies pickups at the class-0xFBF moby
+ref_L05_00426E70_00	g_glow_ring_camera_eye_position	retail address 001B96C0 is level 5 copy of boot D_001B5340 (g_camera_eye_state); the ring centre is offset from the moby along the line to this vector
+ref_L05_0042F4E8_00	g_stream_billboard_camera_block	block whose vector at +0x140 is the eye point: facing axis is it minus the quad position, same role as camera in sibling billboard code
+ref_L05_0042F4E8_01	g_stream_billboard_quad_corners	Vector[4] declared with the billboard quad code; scaled by size into the four packet vertices
+ref_L06_003E4F08_00	g_route_moby_bob_height	amplitude argument of math_update_wrapped_angle_offset (callee at level 06 00363F00): sine bob of the route moby height
+ref_L06_003E4F08_01	g_route_moby_bob_speed	times pi/10800, the phase_step argument of math_update_wrapped_angle_offset
+ref_L06_003E4F08_02	g_route_moby_wobble_angle	amplitude argument of moby_scale_owner_words_by_angles (callee 00363FB8): x and y rotation wobble
+ref_L06_003E4F08_03	g_route_moby_tilt_wobble_speed	times pi/10800, the tilt_step argument of moby_scale_owner_words_by_angles
+ref_L06_003E4F08_04	g_route_moby_turn_wobble_speed	times pi/10800, the turn_step argument of moby_scale_owner_words_by_angles
+ref_L06_004576C8_00	g_radial_emitter_angles	walked as eight degree pairs, each converted to radians to build the direction of one of the eight emitters
+ref_L06_0047A408_00	g_swing_camera_def_table	array of 0x20 byte camera descriptors (yaw, params) indexed by the camera descriptor_index; level 6 address 001B21C4
+ref_L06_0047A408_01	g_swing_follow_camera_ptr	camera record whose saved_state holds the follow camera state the swing edits (distance, flags, mode); 001B9890
+ref_L06_0047A408_02	g_swing_camera_state_block	camera state block at 001B9700 (g_camera_state); offset 0x190 holds the follow camera pointer read for start stiffness and damping
+ref_L06_0047A408_03	g_swing_camera_yaw	float at 001B9858 in the camera state block, compared by FastDiffRots with the descriptor yaw to stop the swing; lock_on_tether_update also uses camera state +0x158 as a yaw with FastDiffRots
+ref_L07_003F68F0_00	g_swing_yaw_amplitude	multiplies the periodic value of the swing angle (vars+0x54), in degrees to radians, to form the yaw written at moby+0xF8 around the rest yaw
+ref_L07_003F8908_04	g_boss_l07_joint_attack_delay_frames	action 6: stored to vars+0x444; boss_update state 5 moves to the chosen attack once the anim frame passes it; PAL scales it 5/6
+ref_L07_003F8908_05	g_boss_l07_beam_attack_delay_frames	action 7: stored to vars+0x444; boss_update state 5 moves to the chosen attack once the anim frame passes it; PAL scales it 5/6
+ref_L07_003F8908_06	g_boss_l07_bomb_attack_delay_frames	action 9: stored to vars+0x444; boss_update state 5 moves to the chosen attack once the anim frame passes it; PAL scales it 5/6
+ref_L07_003F8908_07	g_boss_l07_joint_attack_timer_frames	action 6: stored to vars+0x448; boss_update calls moby_start_timer_state with it as the length, that many frames before the delay ends
+ref_L07_003F8908_08	g_boss_l07_beam_attack_timer_frames	action 7: stored to vars+0x448; boss_update calls moby_start_timer_state with it as the length, that many frames before the delay ends
+ref_L07_003F8908_09	g_boss_l07_bomb_attack_timer_frames	action 9: stored to vars+0x448; boss_update calls moby_start_timer_state with it as the length, that many frames before the delay ends
+ref_L07_00410B48_00	g_l07_spawner_piece_lifetime_range	fourth argument of part_explode_object_into_pieces, read as min and max of each piece lifetime
+ref_L07_00410B48_01	g_l07_spawner_piece_size_range	third argument of part_explode_object_into_pieces, read as min and max of each piece size
+ref_L07_00410B48_02	g_l07_spawner_piece_velocity_range	second argument of part_explode_object_into_pieces, read as the piece velocity bounds
+ref_L08_00389B68_00	g_vif_packet_cursor	Write pointer that receives the DMA cnt tag, VIF DIRECT code and GIF tag words, then advances by count quadwords
+ref_L08_00389B68_01	g_vif_packet_cursor_address	Same symbol as the packet cursor under an absolute declaration; set to cursor plus 8 words and used as the copy destination
+ref_L08_00398A90_00	g_teleporter_notice_ids_map1	case for map 1: indexed by the teleporter's vars+0x10 and passed as (4, id, 1) like the TryClaimNotice calls; level_apply_table_entry is called by teleporter_update while the hero stands on it
+ref_L08_00398A90_01	g_teleporter_notice_ids_map8	case for map 8: indexed by the teleporter's vars+0x10 and passed as (4, id, 1) like the TryClaimNotice calls; level_apply_table_entry is called by teleporter_update while the hero stands on it
+ref_L08_00398A90_02	g_teleporter_notice_ids_map9	case for map 9: indexed by the teleporter's vars+0x10 and passed as (4, id, 1) like the TryClaimNotice calls; level_apply_table_entry is called by teleporter_update while the hero stands on it
+ref_L08_00398A90_03	g_teleporter_notice_ids_map12	case for map 12: indexed by the teleporter's vars+0x10 and passed as (4, id, 1) like the TryClaimNotice calls; level_apply_table_entry is called by teleporter_update while the hero stands on it
+ref_L08_00398A90_04	g_teleporter_notice_ids_map17	case for map 17: indexed by the teleporter's vars+0x10 and passed as (4, id, 1) like the TryClaimNotice calls; level_apply_table_entry is called by teleporter_update while the hero stands on it
+ref_L08_00398A90_05	g_teleporter_notice_ids_map20	case for map 20: indexed by the teleporter's vars+0x10 and passed as (4, id, 1) like the TryClaimNotice calls; level_apply_table_entry is called by teleporter_update while the hero stands on it
+ref_L08_0039DBE8_00	g_thrown_l08_ignored_update_func	compared with the hit moby's update function at +0x64; a match (other than class 822) does not stop the thrown projectile
+ref_L08_0039DBE8_01	g_thrown_l08_ripple_patches	first argument of RippleDisturb, which takes the surface patch array
+ref_L08_0039DBE8_02	g_thrown_l08_ripple_patch_count	second argument of RippleDisturb, which takes the patch count
+ref_L08_0039DBE8_03	g_thrown_l08_coll_result	record read after CollLine for hit moby, count, point and normal
+ref_L08_0039DBE8_04	g_thrown_l08_weapon_table	indexed by g_item_slot_to_record[12]; its material value goes into the CollLine packet (PAL copies use the weapon table)
+ref_L08_0039E000_00	g_bouncing_l08_weapon_table	indexed by g_bouncing_weapon_index; its material value goes into the CollLine packet
+ref_L08_0039E000_01	g_bouncing_l08_coll_result	record read after CollLine for hit moby, count, point and normal
+ref_L08_0039E000_02	g_bouncing_l08_ignored_update_func	compared with the hit moby's update function at +0x64; a match (other than class 822) does not stop the bouncing projectile
+ref_L08_003B2F70_00	g_bolt_effect_bounds_center	the bolt is destroyed when its XY distance from this point exceeds 255
+ref_L08_003B2F70_01	g_bolt_effect_hit_point	copied into the bolt's position right after CollLine reports a hit
+ref_L08_003B2F70_02	g_bolt_effect_hit_normal	passed as the surface normal to vec_fast_normalize with the bolt velocity when making sparks after a hit
+ref_L08_003F76C0_04	g_height_map_ground_height	$gp float passed as the output of the height-map lookup call, set to -1 on a miss or off-map spot, and returned by level_get_height_map_ground
+ref_L08_003F76C0_05	g_height_query_hero_position	address D_L08_001B9B00 (g_hero_position_vec); passed with the moby position to build the query, and +0x230 (g_hero_l08_matrix) is passed to the height call
+ref_L08_0041E4F8_00	g_moby_mark_range_distance	distance limit: mobys of four classes closer than it get flag 2 at +0xBC and larger range bytes
+ref_L09_0033E658_00	g_path_point_lists	indexed by path index, returns first word - 1; enemy_walk_to_next_path_point compares it with the path point step and reads 16-byte points from the same kind of entry
+ref_L09_003F65E0_00	g_scrolling_l09_texture_entries	pointer to the PhaseEntry table indexed by the moby state word; f30/f34 offsets are advanced and wrapped
+ref_L09_003F65E0_01	g_scrolling_l09_texture_entries_gp	same PhaseEntry table reached through $gp (sda) for the second offset
+ref_L09_003F8960_00	g_trooper_far_aim_distance	compared with the xy distance to the hero: above it the aim target is the hero block +0xD0, otherwise +0xE0
+ref_L09_003F9040_01	g_moby_tint_rgb_map8	read when g_current_map_index == 8; if the top byte is set, its low three bytes are passed as r,g,b with the moby to the colour call
+ref_L09_003F9040_02	g_moby_tint_colour_word_map8	read when g_current_map_index == 8; if the top byte is set, stored whole in moby+0x78 and flag 0x10 set in moby+0x34
+ref_L09_003F9040_03	g_moby_tint_rgb_map20	read when g_current_map_index == 20; if the top byte is set, its low three bytes are passed as r,g,b with the moby to the colour call
+ref_L09_003F9040_04	g_moby_tint_colour_word_map20	read when g_current_map_index == 20; if the top byte is set, stored whole in moby+0x78 and flag 0x10 set in moby+0x34
+ref_L11_0043A810_00	g_drone_head_sway_limit	Limit for the head sway angle at vars+0x2DC, clamped to +/- this value, flipping sway direction
+ref_L11_0043A810_01	g_drone_head_pitch_max	Upper clamp of the head pitch angle in drone_aim_head_at_hero
+ref_L11_0043A810_02	g_drone_head_pitch_min	Lower clamp of the head pitch angle in drone_aim_head_at_hero
+ref_L11_0043A810_03	g_drone_head_blend_rate	Float passed with the target head orientation to the call that updates the joint at vars+0x270
+ref_L11_0043A810_04	g_drone_head_pitch_offset	Added to the elevation angle toward the hero (minus pi/2) before clamping
+ref_L11_00445990_00	g_joba_menu_challenge_table	indexed by challenge number, entry+8 id passed to arena_get_challenge_flag_index, same as joba_menu_draw_help_prompts
+ref_L11_00445DF8_00	g_joba_boss_group_damage_trigger	accumulated group health lost (passed by arena_update_loss_history) above this adds actions 0x14-0x17
+ref_L11_00445DF8_01	g_joba_boss_group_losses_trigger	accumulated count of group members lost above this adds actions 0x14-0x17
+ref_L11_00445DF8_02	g_joba_boss_hero_damage_trigger	hero health lost (start minus hero+0x24CC) above this adds actions 0x12-0x13
+ref_L11_00445DF8_03	g_joba_boss_low_health_fraction	hero health below max health times this adds action 0x18
+ref_L11_00445DF8_04	g_joba_boss_action_cooldown	after starting an action the timer at state+0x190 is set to this plus random below this
+ref_L11_00447360_00	g_joba_moby_list_head	head of the moby list walked via moby+0x28 next pointer
+ref_L11_00459F30_0	g_beam_strips_l11_middle_color	stored into all four vertex colors of middle_strip
+ref_L11_00459F30_1	g_beam_strips_l11_outer_color	stored into all four vertex colors of outer_strip
+ref_L11_00459F30_2	g_beam_strips_l11_inner_color	stored into all four vertex colors of inner_strip
+ref_L11_00459F30_4	g_camera_l11_position	minus the beam start gives the view vector crossed with the beam axis, as g_camera_l02_position does in the level 02 copy
+ref_L12_00388038_02	g_todano_reset_chain_head	Head of a chain linked at +0x28; linked_chain_reset walks it, clearing +0x98 and changing the flags at +0x34
+ref_L12_00389F80_00	g_homing_follower_check_moby_base	homing_follower_update indexes it by state+0xE0 << 8 (moby stride) and passes the result to moby_is_state_two
+ref_L12_00389F80_01	g_homing_follower_parent_moby_base	indexed by state+0xE0 << 8 and passed as the parent to moby_transform_point_and_rotation_by_parent
+ref_L12_00389F80_02	g_homing_follower_free_speed	with no followed moby, times 1/60 and negated is the length of the velocity set along object+0xD0
+ref_L12_00389F80_03	g_homing_follower_free_side_speed	stored in object+0x48 with no followed moby; the following branch stores sideSpeed*60 there
+ref_L12_003A6EF8_00	g_todano_frame_counter	gp+0x39d8 is 0x1B29C8 (D_L12_001B29C8 frame counter); saved per moby so the draw callback is added once per new value
+ref_L12_00413EA8_00	g_todano_moby_group_lists	Indexed by group number; each entry is a u16 list of moby indices (low 15 bits, sign bit ends it)
+ref_L12_00413EA8_01	g_todano_moby_pool_base	Base address added to index<<8 to get each 0x100-byte moby record (class at +0xAA, vars at +0x68)
+ref_L13_00232450_00	g_recorded_moby_classes	level_list_add_key appends object moby class (+0xAA) once; count at +0x100
+ref_L13_0040DFC0_01	g_beam_l13_body_texture	texture argument of gfx_init_quad_packet_state for the first two quads with outer and inner colors
+ref_L13_0040DFC0_02	g_beam_l13_core_texture	texture argument of gfx_init_quad_packet_state for the quads colored by g_beam_core_*
+ref_L14_00304588_00	g_l14_mob_list	has count and mobs[] walked as in level_update_moby_list_effects, where the same record is g_mob_list
+ref_L14_003DE908_00	g_coll_line_hit_moby_l14	word compared with the moby pointer after CollLine from the hero downward reports a hit
+ref_L16_003D6D00_00	g_snivelak_cuboid_table	retail loads it from 0x1B2C0C, the pointer IsPointInCuboid indexes by 0x80; here entry *vars +0x30 is the point the hero is pulled toward
+ref_L16_003D6D00_01	g_snivelak_coll_line_hit_moby	retail loads it from 0x1BFF58 right after the CollLine call from the hero; the hero is only damaged when it is zero (no moby hit)
+ref_L16_00405818_05	g_beam_l16_quad_texture_a	same position in the code as g_beam_l23_quad_texture_a in the twin gfx_l23_draw_glowing_beam
+ref_L16_00405818_10	g_beam_l16_side_length_a	same position in the code as g_beam_l23_side_length_a in the twin gfx_l23_draw_glowing_beam; scales the side vector
+ref_L16_00405818_11	g_beam_l16_side_length_b	same position in the code as g_beam_l23_side_length_b in the twin gfx_l23_draw_glowing_beam; scales the side vector
+ref_L16_00405818_12	g_beam_l16_side_length_c	same position in the code as g_beam_l23_side_length_c in the twin gfx_l23_draw_glowing_beam; scales the side vector
+ref_L16_00405818_13	g_beam_l16_glow_texture	same position in the code as g_beam_glow_texture in the twin gfx_l23_draw_glowing_beam
+ref_L16_00405818_14	g_beam_l16_glow_color	same position in the code as g_beam_l23_glow_color in the twin gfx_l23_draw_glowing_beam
+ref_L16_00405818_15	g_beam_l16_rgba_a_alpha	same position in the code as g_beam_rgba_a_alpha in the twin gfx_l23_draw_glowing_beam; top byte of q.rgba[1]
+ref_L16_00405818_16	g_beam_l16_rgba_b_alpha	same position in the code as g_beam_rgba_b_alpha in the twin gfx_l23_draw_glowing_beam; top byte of q.rgba[1]
+ref_L16_00405818_17	g_beam_l16_rgba_c_alpha	same position in the code as g_beam_rgba_c_alpha in the twin gfx_l23_draw_glowing_beam; top byte of q.rgba[1]
+ref_L16_00405818_18	g_beam_l16_spin_degrees	same position in the code as g_beam_l23_spin_degrees in the twin gfx_l23_draw_glowing_beam; times pi/180 added to the spin
+ref_L16_00405818_19	g_beam_l16_quad_texture_b	same position in the code as g_beam_l23_quad_texture_b in the twin gfx_l23_draw_glowing_beam
+ref_L16_00405818_20	g_beam_l16_rgba_d_red	same position in the code as g_beam_rgba_d_red in the twin gfx_l23_draw_glowing_beam; byte of q.rgba[1]
+ref_L16_00405818_21	g_beam_l16_rgba_d_green	same position in the code as g_beam_rgba_d_green in the twin gfx_l23_draw_glowing_beam; byte of q.rgba[1]
+ref_L16_00405818_22	g_beam_l16_rgba_d_blue	same position in the code as g_beam_rgba_d_blue in the twin gfx_l23_draw_glowing_beam; byte of q.rgba[1]
+ref_L16_00405818_23	g_beam_l16_rgba_d_alpha	same position in the code as g_beam_rgba_d_alpha in the twin gfx_l23_draw_glowing_beam; byte of q.rgba[1]
+ref_L16_00405818_24	g_beam_l16_rgba_e_red	same position in the code as g_beam_rgba_e_red in the twin gfx_l23_draw_glowing_beam; byte of q.rgba[3]
+ref_L16_00405818_25	g_beam_l16_rgba_e_green	same position in the code as g_beam_rgba_e_green in the twin gfx_l23_draw_glowing_beam; byte of q.rgba[3]
+ref_L16_00405818_26	g_beam_l16_rgba_e_blue	same position in the code as g_beam_rgba_e_blue in the twin gfx_l23_draw_glowing_beam; byte of q.rgba[3]
+ref_L16_00405818_27	g_beam_l16_rgba_e_alpha	same position in the code as g_beam_rgba_e_alpha in the twin gfx_l23_draw_glowing_beam; byte of q.rgba[3]
+ref_L16_00405818_28	g_beam_l16_rgba_f_red	same position in the code as g_beam_rgba_f_red in the twin gfx_l23_draw_glowing_beam; colour byte of q.rgba
+ref_L16_00405818_29	g_beam_l16_rgba_f_green	same position in the code as g_beam_rgba_f_green in the twin gfx_l23_draw_glowing_beam; colour byte of q.rgba
+ref_L16_00405818_30	g_beam_l16_rgba_f_blue	same position in the code as g_beam_rgba_f_blue in the twin gfx_l23_draw_glowing_beam; colour byte of q.rgba
+ref_L16_00405818_31	g_beam_l16_rgba_g_red	same position in the code as g_beam_rgba_g_red in the twin gfx_l23_draw_glowing_beam; colour byte of q.rgba
+ref_L16_00405818_32	g_beam_l16_rgba_g_green	same position in the code as g_beam_rgba_g_green in the twin gfx_l23_draw_glowing_beam; colour byte of q.rgba
+ref_L16_00405818_33	g_beam_l16_rgba_g_blue	same position in the code as g_beam_rgba_g_blue in the twin gfx_l23_draw_glowing_beam; colour byte of q.rgba
+ref_L16_00405818_34	g_beam_l16_rgba_h_red	same position in the code as g_beam_rgba_h_red in the twin gfx_l23_draw_glowing_beam; colour byte of q.rgba
+ref_L16_00405818_35	g_beam_l16_rgba_h_green	same position in the code as g_beam_rgba_h_green in the twin gfx_l23_draw_glowing_beam; colour byte of q.rgba
+ref_L16_00405818_36	g_beam_l16_rgba_h_blue	same position in the code as g_beam_rgba_h_blue in the twin gfx_l23_draw_glowing_beam; colour byte of q.rgba
+ref_L16_00405818_37	g_beam_l16_base_length_a	same position in the code as g_beam_l23_base_length_a in the twin gfx_l23_draw_glowing_beam; offsets the quad base along the beam direction
+ref_L16_00405818_38	g_beam_l16_base_length_b	same position in the code as g_beam_l23_base_length_b in the twin gfx_l23_draw_glowing_beam; offsets the quad base along the beam direction
+ref_L16_00405818_39	g_beam_l16_base_length_c	same position in the code as g_beam_base_length_c in the twin gfx_l23_draw_glowing_beam; offsets the quad base along the beam direction
+ref_L16_00405818_40	g_camera_l16_position	same position in the code as g_camera_l23_position in the twin gfx_l23_draw_glowing_beam; subtracted from the object position to get the view vector
+ref_L16_00405818_41	g_beam_l16_length	negated and used to scale the beam direction to the tip, where the L23 twin uses vars->len
+ref_L16_00405818_42	g_beam_l16_width	length of the side vector of the shaft quad, where the L23 twin uses vars->width
+ref_L16_00405818_43	g_beam_l16_glow_size	size argument of the two billboard glows, where the L23 twin uses vars->glow
+ref_L16_00414038_141	g_beam_quads_main_length	axis along vars->dir is scaled to minus this and added to object position to give the first quad tip
+ref_L16_00414038_142	g_beam_quads_main_half_width	first quad side vector length; corners are base plus and minus side
+ref_L16_00414038_143	g_beam_quads_glow_size	size passed to gfx_draw_billboard_quad for both endpoint glows
+ref_L16_00414038_60	g_beam_quads_layer1_half_width	side vector length for the first spinning layer and reused by the white layer
+ref_L16_00414038_61	g_beam_quads_layer2_half_width	side vector length for the second spinning layer
+ref_L16_00414038_62	g_beam_quads_layer3_half_width	side vector length for the third spinning layer
+ref_L16_00414038_63	g_beam_quads_glow_texture	second (texture) argument of gfx_draw_billboard_quad for the glows
+ref_L16_00414038_64	g_beam_quads_glow_color	color argument of the first gfx_draw_billboard_quad glow
+ref_L16_00414038_65	g_beam_quads_layer12_alpha	shifted into byte 3 of the start color of the first two spinning layers
+ref_L16_00414038_66	g_beam_quads_white_layer_alpha	alpha byte over 0xFFFFFF start color of the last layer
+ref_L16_00414038_67	g_beam_quads_layer3_alpha	shifted into byte 3 of the start color of the third spinning layer
+ref_L16_00414038_68	g_beam_quads_spin_degrees	times 0.017453294 and added to vars->spin each draw
+ref_L16_00414038_69	g_beam_quads_main_texture	texture argument of gfx_init_quad_packet_state for the first two quads
+ref_L16_00414038_70	g_beam_quads_layer_texture	texture argument of gfx_init_quad_packet_state for the spinning layers
+ref_L16_00414038_71	g_beam_quads_main_start_red	byte 0 of the base vertex color of the first quad
+ref_L16_00414038_72	g_beam_quads_main_start_green	byte 1 of the base vertex color of the first quad
+ref_L16_00414038_73	g_beam_quads_main_start_blue	byte 2 of the base vertex color of the first quad
+ref_L16_00414038_74	g_beam_quads_main_start_alpha	byte 3 of the base vertex color of the first quad
+ref_L16_00414038_75	g_beam_quads_main_end_red	byte 0 of the tip vertex color of the first quad
+ref_L16_00414038_76	g_beam_quads_main_end_green	byte 1 of the tip vertex color of the first quad
+ref_L16_00414038_77	g_beam_quads_main_end_blue	byte 2 of the tip vertex color of the first quad
+ref_L16_00414038_78	g_beam_quads_main_end_alpha	byte 3 of the tip vertex color of the first quad
+ref_L16_00414038_79	g_beam_quads_layer_start_red	byte 0 of the base vertex color of the spinning layers
+ref_L16_00414038_80	g_beam_quads_layer_start_green	byte 1 of the base vertex color of the spinning layers
+ref_L16_00414038_81	g_beam_quads_layer_start_blue	byte 2 of the base vertex color of the spinning layers
+ref_L16_00414038_82	g_beam_quads_layer_end_red	byte 0 of the tip vertex color of the spinning layers
+ref_L16_00414038_83	g_beam_quads_layer_end_green	byte 1 of the tip vertex color of the spinning layers
+ref_L16_00414038_84	g_beam_quads_layer_end_blue	byte 2 of the tip vertex color of the spinning layers
+ref_L16_00414038_88	g_beam_quads_layer23_start_offset	length along vars->dir from object position to the base of layers two and three
+ref_L16_00414038_89	g_beam_quads_white_layer_start_offset	length along vars->dir from object position to the base of the white layer
+ref_L16_00414038_90	g_beam_quads_start_offset	length along vars->dir from object position to the base of the first quad and layer one
+ref_L16_00414038_91	g_beam_quads_camera_position	subtracted from object position then crossed with the beam axis to get the camera-facing side vector
+ref_L16_0041EBE8_04	g_snivelak_swing_angle	reset to 0, advanced by the speed, clamped at the target and passed to the object each tick
+ref_L16_0041EBE8_05	g_snivelak_swing_target_degrees	multiplied by pi/180 to give the angle where the swing stops
+ref_L16_0041EBE8_06	g_snivelak_swing_accel_arcsec	multiplied by the arcsecond-to-radian factor and added to the speed every tick
+ref_L16_0041EBE8_07	g_snivelak_swing_bounce_factor	multiplies the speed when the angle reaches the target; the swing ends when that result is tiny
+ref_L16_0041EBE8_08	g_snivelak_swing_speed	angular speed: zeroed at start, accumulates the acceleration and is added to the angle
+ref_L17_003E4860_00	g_moby_l17_alert_group_lists	moby_l17_set_group_alert_flag indexes it by the object group byte at +0x21 and gets the u16 list of member ids, ended by the high bit
+ref_L17_003E4860_01	g_moby_l17_alert_moby_base	moby_l17_set_group_alert_flag adds (list id & 0x7FFF) << 8 to it to reach each 0x100-byte moby record
+ref_L18_002E42F8_01	g_ground_query_height	retail 0x1BFC28 = g_ground_query_position (0x1BFC20) +8; read after CollLine hits, minus 0.01, as the z for a second CollLine probe
+ref_L18_003F9EF0_02	g_timed_sequence_intro_frames	4-byte per-entry value indexed by vars+0xAE; once the frame counter passes it, ref_07(1,0) is called each frame
+ref_L18_003F9EF0_03	g_timed_sequence_hold_frames	4-byte per-entry value added to the intro count; the sequence resets (entry -1, frame 0) once the frame counter exceeds the sum
+ref_L18_00427B48_00	g_shooter_group_moby_table	retail at 0x427B88 loads 0x1B281C (g_moby_l18_table); used as moby base + index<<8
+ref_L18_00427B48_01	g_shooter_group_target_lists	retail at 0x427B58 takes 0x1FB320 (g_condition_target_lists); u16 moby index lists by group
+ref_L18_00428428_00	g_shooter_explosion_table	passed as second argument of the explosion spawner func_0033A400 when the shot hits at the muzzle; the unit calls it the explosion table
+ref_L18_00428AE8_00	g_moby_l18_table_base	a moby is formed as (index << 8) + this, its class at +0xAA and state at +0x20 checked, as g_moby_l18_table is indexed in the same function
+ref_L18_00437BA8_08	g_ring_spark_outward_speed_min	lower bound of random speed multiplied into cos/sin of the ring angle for x/y
+ref_L18_00437BA8_09	g_ring_spark_outward_speed_max	upper bound of random speed multiplied into cos/sin of the ring angle for x/y
+ref_L18_00437BA8_10	g_ring_spark_up_speed_min	lower bound of random range that sets velocity.z of each ring spark
+ref_L18_00437BA8_11	g_ring_spark_up_speed_max	upper bound of random range that sets velocity.z of each ring spark
+ref_L22_0039CDC0_12	g_homing_fallback_target	homing_projectile_spawn reads element 0 as the target to use when the caller passes none
+ref_L22_0039D198_22	g_homing_projectile_quat_scale	halved and scales the alignment quaternion vector as in the twin homing_shot_update.c of level 22
+ref_L22_0039D198_23	g_homing_projectile_aim_offset_scale	scales target basis[2] to offset the aim point from the target position as in the twin homing_shot_update.c of level 22
+ref_L22_0039D198_24	g_homing_projectile_turn_param_a	first turn parameter passed to the turn-toward-target call as in the twin homing_shot_update.c of level 22
+ref_L22_0039D198_25	g_homing_projectile_turn_param_b	second turn parameter passed to the turn-toward-target call as in the twin homing_shot_update.c of level 22
+ref_L22_0039D198_26	g_homing_projectile_target_close_range	close_range argument of the turn call when homing on the offset target moby point
+ref_L22_0039D198_27	g_homing_projectile_player_close_range	close_range argument of the turn call in the player-target branch
+ref_L22_0039D198_28	g_homing_projectile_damage	float stored at +0x1C of the collision/damage record (flags 0x8b0003)
+ref_L22_0039D198_29	g_homing_projectile_effect_params	passed to the gravity-fade particle spawn and the explosion spawn
+ref_L22_0039D198_30	g_homing_projectile_coll_result	read after CollLine hits: hit object +0x18, count +0x1C, point +0x20
+ref_L22_003A15D0_00	g_player_ship_moby	set to the moby of class 3595 (the player ship, per space_ship_update); comment says D_L22_001AF314 in level 22, which names.tsv calls g_space_ship_owner_moby
+ref_L22_003A2988_00	g_round_arena_radius	arena_push_point_out adds extra to it and uses the sum as the point's distance from the arena center; comment: round arena
+ref_L22_003A3368_00	g_lane_path_table	pointer table indexed by the lane ids in the object vars; each entry has a point count and 16-byte points whose ends are compared
+ref_L22_003A3550_00	g_ship_lane_controller_moby	its variables +0x2A0 hold the ship path indices of the lanes picked from
+ref_L22_003A39C8_03	g_pickup_linked_object_scale	float passed as the scale argument of SpawnLinkedScaledObject for pickup kind 0
+ref_L22_003A39C8_04	g_pickup_spin_shrink_scale	float passed as the scale argument of linked_scaled_object_spawn_spin_shrink for pickup kinds 1 and 3
+ref_L22_003A39C8_05	g_pickup_spinning_effect_scale	float passed as the scale argument of linked_scaled_object_spawn_spinning_effect for pickup kinds 2 and 4
+ref_L22_003A3B50_00	g_pickup_spawn_source_moby	SpawnRandomKindAt passes it as the obj argument of pickup_spawn_in_free_slot, which spawns linked objects from it, and reads its state (== 4) to limit the kind
+ref_L22_003A4490_04	g_space_ship_third_part_local_offset	vector transformed by the matrix at +0xC0 of the part at vars+0x448 (class 3983) and then added to that part position
+ref_L22_003A5018_00	g_space_hud_ship_moby	its pvars hold ship health and counts; state byte +0x95 checked
+ref_L22_003A5018_01	g_space_hud_frame_x	x of the six scaled frame sprites
+ref_L22_003A5018_02	g_space_hud_frame_y	y of the six scaled frame sprites before HUD scaling
+ref_L22_003A5018_03	g_space_hud_progress_bar_color	first colour pair of the bar filled by g_ship_progress_count
+ref_L22_003A5018_04	g_space_hud_health_bar_color	first colour pair of the bar filled by ship health over max health
+ref_L22_003A5018_06	g_space_hud_hint_y_scale	scale applied to 320 for the hint text window
+ref_L22_003A5018_07	g_space_hud_bar_anchor_width	added to anchor x to place both bars from each screen edge
+ref_L22_003A5018_08	g_space_hud_bar_anchor_height	halved to centre the bars vertically on the anchor
+ref_L22_003A5018_09	g_space_hud_bar_anchor_x	margin from the screen edge for both bars
+ref_L22_003A5018_10	g_space_hud_bar_anchor_y	top that the bars are centred from
+ref_L22_003A5018_11	g_space_hud_bar_height	height of both bar rectangles
+ref_L22_003A5018_12	g_space_hud_bar_width	full width that the bar ratio multiplies
+ref_L22_003A5018_13	g_space_hud_bar_inset	extra x offset of the left bar past the anchor
+ref_L22_003A5018_14	g_space_hud_gauge_icon_a_x	x argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_15	g_space_hud_gauge_icon_a_y	y argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_16	g_space_hud_gauge_icon_a_width	width argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_17	g_space_hud_gauge_icon_a_height	height argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_18	g_space_hud_gauge_icon_b_x	x argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_19	g_space_hud_gauge_icon_b_y	y argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_20	g_space_hud_gauge_icon_b_width	width argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_21	g_space_hud_gauge_icon_b_height	height argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_22	g_space_hud_counter_icon_a_x	x argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_23	g_space_hud_counter_icon_a_y	y argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_24	g_space_hud_counter_icon_a_width	width argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_25	g_space_hud_counter_icon_a_height	height argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_26	g_space_hud_counter_icon_b_x	x argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_27	g_space_hud_counter_icon_b_y	y argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_28	g_space_hud_counter_icon_b_width	width argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_29	g_space_hud_counter_icon_b_height	height argument of an icon drawn with hud_draw_sprite_gradient
+ref_L22_003A5018_30	g_space_hud_count_color	colour of both counter texts
+ref_L22_003A5018_31	g_space_hud_show_hint	nonzero draws the hint text window
+ref_L22_003A5018_32	g_space_hud_left_count_x	x of the leftCount text
+ref_L22_003A5018_33	g_space_hud_left_count_y	y of the leftCount text
+ref_L22_003A5018_34	g_space_hud_right_count_x	x of the rightCount text
+ref_L22_003A5018_35	g_space_hud_right_count_y	y of the rightCount text
+ref_L22_003A5018_36	g_space_hud_left_pickup_icon_x	x of the icons shown for leftIcons
+ref_L22_003A5018_37	g_space_hud_left_pickup_icon_y	y of the icons shown for leftIcons
+ref_L22_003A5018_38	g_space_hud_right_pickup_icon_x	x of the icons shown for rightIcons
+ref_L22_003A5018_39	g_space_hud_right_pickup_icon_y	y of the icons shown for rightIcons
+ref_L22_003A5018_40	g_space_hud_pickup_icon_width	width of all pickup icons
+ref_L22_003A5018_41	g_space_hud_pickup_icon_height	height of all pickup icons
+ref_L22_003A5018_42	g_hud_sprite_gradient	16 bytes passed to hud_draw_sprite_gradient
+ref_L22_003A5018_43	g_space_hud_draw_counter	incremented once each time the HUD is drawn
+ref_L22_003A5018_44	g_space_hud_pickup_icon_spacing	x offset of the second pickup icon on each side
+ref_L22_003A5BD8_00	g_ship_thruster_spray_first_offset	local offset copied to offset_a, transformed by the object axes to place the first spray
+ref_L22_003A5BD8_01	g_ship_thruster_spray_second_offset	local offset copied to offset_b, transformed to place the second spray
+ref_L22_003A5BD8_02	g_ship_thruster_first_spray_tether_pull	length the vector toward g_tether_origin is scaled to before adding to the first spray position
+ref_L22_003A5BD8_03	g_ship_thruster_first_spray_count	loop bound of the first spray spawn loop
+ref_L22_003A5BD8_04	g_ship_thruster_first_spray_speed_jitter	times strength, upper bound of the random speed added in the first spray
+ref_L22_003A5BD8_05	g_ship_thruster_first_spray_speed	base speed of first spray velocity, per-frame scaled by 1/60
+ref_L22_003A5BD8_06	g_ship_thruster_first_spray_position_jitter	vec_add_random_offset amount for first spray position
+ref_L22_003A5BD8_07	g_ship_thruster_second_spray_speed_jitter	times strength, upper bound of the random speed added in the second spray
+ref_L22_003A5BD8_08	g_ship_thruster_second_spray_speed	base speed of second spray velocity, scaled by 1/60
+ref_L22_003A5BD8_09	g_ship_thruster_second_spray_position_jitter	vec_add_random_offset amount for second spray position
+ref_L22_003A5BD8_10	g_ship_thruster_second_spray_count_scale	second loop runs while i < strength * this + 2
+ref_L22_003A5BD8_11	g_ship_thruster_first_spray_settings	ParticleSettings passed to enemy_spawn_record in the first spray loop
+ref_L22_003A5BD8_12	g_ship_thruster_second_spray_settings_a	ParticleSettings of the first spawn in each second-loop iteration
+ref_L22_003A5BD8_13	g_ship_thruster_second_spray_settings_b	ParticleSettings of the second spawn in each second-loop iteration
+ref_L22_003A6230_00	g_anim_choose_next_disabled	anim_choose_next returns at once when it is nonzero, before starting any slot
+ref_L22_003B8FE8_00	g_charged_shot_moby_other	slot for the class 1523 moby when the owner is not the hero; its launch sound goes to g_charge_voice_other
+ref_L22_003B8FE8_01	g_charged_shot_moby_player	slot for the class 1523 moby when the owner is the hero; its launch sound goes to g_charge_voice_player
+ref_L22_003B9128_00	g_charged_shot_target_moby	moby the hero shot aims at, stored in the shot vars when inside the dot and distance limits
+ref_L22_003B9358_00	g_player_slot_object_hero	0x1AFA08: moby pointer held in the hero player slot; player_slot_clear_object releases that object and zeroes it
+ref_L22_003B9358_01	g_player_slot_voice_hero	0x1AFA00: sound handle of the hero slot, passed to snd_stop_voice then set to -1
+ref_L22_003B9358_02	g_player_slot_object_other	0x1AFA0C: moby pointer held in the slot used when the owner is not the hero moby
+ref_L22_003B9358_03	g_player_slot_voice_other	0x1AFA04: sound handle of the non-hero slot, passed to snd_stop_voice then set to -1
+ref_L22_003F45D8_00	g_barrier_tie_group_count	bounds the walk over the tie group lists; core 1a9018, named g_tie_group_count
+ref_L22_003F45D8_01	g_barrier_tie_group_table	group index to list of tie ids used with tie matrices and tie records; passed group is tie_group of BuildObjectAttachmentTransforms
+ref_L22_003F45D8_02	g_barrier_shrub_group_count	group index at or above it gives shrub group -1; core 1a9020
+ref_L22_003F45D8_03	g_barrier_shrub_group_table	group lists passed as shrub_group, ids index 32-byte shrub records
+ref_L22_003F45D8_04	g_barrier_tie_matrix_table	64 bytes per tie id, position at +0x30
+ref_L22_003F45D8_05	g_barrier_tie_table	32-byte record per tie id, +0x1e |= 4 on every tie of the group
+ref_L22_003F45D8_06	g_barrier_shrub_table	32-byte record per shrub id from the shrub group, +0x16 |= 1
+ref_L22_003F45D8_07	g_barrier_tie_class_ids	indexed by the tie record class slot byte at +0x1d, gives the class id
+ref_L22_003F45D8_08	g_barrier_tie_records	32-byte record per tie id, class slot at +0x1d, flags at +0x1e
+ref_L22_003F45D8_09	g_barrier_seen_class_count	count of distinct nearest-piece class ids collected by the barrier
+ref_L22_003F45D8_10	g_barrier_seen_classes	array of distinct nearest-piece class ids, appended if missing
+ref_L22_003F45D8_12	g_barrier_moby_array_base	(created - base)>>8 gives moby index, 256-byte mobys
+ref_L22_003F54B8_00	g_sway_heading_target_pos	0x1B9C80: sway_start subtracts the object position from it and heads the sway at 90 degrees either side of that direction
+ref_L22_003F54B8_01	g_sway_speed_degrees	sway_start multiplies it by 0.000290888 (pi/180/60) to get the per-frame phase step
+ref_L22_003F54B8_02	g_sway_start_amplitude	sway_start copies it into the sway amplitude field (+0xBC)
+ref_L22_003F5580_00	g_sway_amplitude_decay_rate	sway_update_decaying approaches the amplitude to 0 by this times 1/60 each frame
+ref_L22_003FB310_00	g_spinning_effect_spark_start_distance	scales an object axis to place the spark burst start point
+ref_L22_003FB310_01	g_spinning_effect_spark_direction_scale	scales the perpendicular axis to form the spark burst direction
+ref_L22_003FB310_02	g_spinning_effect_spark_count	count argument passed to part_l22_emit_spark_burst
+ref_L22_003FB310_03	g_spinning_effect_shrink_scale	factor of the matrix scale that falls with the frame counter
+ref_L22_003FB310_04	g_spinning_effect_followed_moby	object whose position +0x10 the effect is moved to when state is not 0x10
+ref_L22_003FB310_05	g_spinning_effect_hop_distance_forward	positive distance along a random axis for the periodic position hop
+ref_L22_003FB310_06	g_spinning_effect_hop_distance_back	negated distance used for the other branch of the random hop
+ref_L22_003FB310_07	g_spinning_effect_far_hero_distance	when hero distance reaches this, byte +0x23 is set to 255
+ref_L22_003FB310_08	g_spinning_effect_fallback_position	copied to object position when the hop leaves CollLine hitting
+ref_L22_003FB310_09	g_spinning_effect_reusable_moby	on expiry this object gets state 0x62 instead of moby_mark_spawned
+ref_L22_003FB9B8_00	g_spinning_spark_min_life	lower bound of the random life per spark
+ref_L22_003FB9B8_01	g_spinning_spark_max_life	upper bound of the random life per spark
+ref_L22_003FB9B8_02	g_spinning_spark_min_speed	lower bound of random speed, scaled by 1/60
+ref_L22_003FB9B8_03	g_spinning_spark_max_speed	upper bound of random speed, scaled by 1/60
+ref_L22_003FB9B8_04	g_spinning_spark_primary_color	colour argument of the first part_spawn_ground_effect call
+ref_L22_003FB9B8_05	g_spinning_spark_secondary_color	colour argument of the second part_spawn_ground_effect call
+ref_L22_003FBBF0_01	g_effect_anchor_init_length	length every entry of g_effect_anchor_table is scaled to by vec_scale_to_length when the table is built
+ref_L22_003FBF00_00	g_anchor_position_offsets	indexed by slot * 0x10 to get the 16-byte offset entry for an anchor
+ref_L22_003FBF00_01	g_anchor_position_up_offset	scales object +0xE0 axis, added to object position before the anchor offset
+ref_L22_003FC048_00	g_anchor_particle_phase_steps	8 per-slot values added with FastAddRotations to each held particle angle
+ref_L22_003FC048_01	g_anchor_particle_radius_amplitude	multiplies sin of particle angle to give the radius at vars+8
+ref_L22_003FC048_02	g_anchor_particle_radius_base	added to the sine term; also initial radius of a new held particle
+ref_L22_003FC048_03	g_anchor_ring_center_up_offset	scales moby +0xE0 axis to offset the visibility test centre
+ref_L22_003FC048_04	g_anchor_trail_particle_size	size set on the short-lived particle spawned at each anchor
+ref_L22_003FC048_05	g_anchor_held_particle_size	size set on the persistent particle stored in the slot
+ref_L22_003FC048_07	g_anchor_particle_colour	written to the colour field of both anchor particles
+ref_L22_003FC870_00	g_spin_shrink_spray_offset	distance along the moby axes (+0xC0/+0xD0) from the moby to the spray start point
+ref_L22_003FC870_01	g_spin_shrink_spray_speed	scale of the other axis, passed as the velocity of part_emit_spray_burst
+ref_L22_003FC870_02	g_spin_shrink_spray_count	passed as the count of part_emit_spray_burst
+ref_L22_003FC870_03	g_spin_shrink_scale_rate	factor of the per-frame shrinking scale matrix, like g_spin_effect_rate in the twin update
+ref_L22_003FC870_04	g_spin_shrink_target_moby	the moby follows its position at +0x10 when not following the hero
+ref_L22_003FC870_05	g_spin_shrink_side_offset_positive	length of the random sideways jump when the random bit is set
+ref_L22_003FC870_06	g_spin_shrink_side_offset_negative	negated length of the random sideways jump when the random bit is clear
+ref_L22_003FC870_07	g_spin_shrink_far_distance	hero distance at or above this sets moby byte +0x23 to 127
+ref_L22_003FD2D8_00	g_spin_effect_target_moby	the effect moves to its position at +0x10 when not following the hero
+ref_L22_003FD958_00	g_spark_burst_alt_life_min	low bound of the random particle life
+ref_L22_003FD958_01	g_spark_burst_alt_life_max	high bound of the random particle life
+ref_L22_003FD958_02	g_spark_burst_alt_speed_min	low bound of the random speed, times 1/60
+ref_L22_003FD958_03	g_spark_burst_alt_speed_max	high bound of the random speed, times 1/60
+ref_L22_003FD958_04	g_spark_burst_alt_long_color	colour argument of the full-life part_spawn_ground_effect call
+ref_L22_003FD958_05	g_spark_burst_alt_short_color	colour argument of the half-life part_spawn_ground_effect call
+ref_L22_003FD958_06	g_spark_burst_alt_effect_arg	last argument of both part_spawn_ground_effect calls
+ref_L22_003FD958_07	g_spark_burst_alt_effect_type	type argument of both part_spawn_ground_effect calls
+ref_L24_003EFA38_00	g_thermanator_game_time	element 0 is the cycle counter for gfx_blend_colors_by_cycle, where the boot thermanator passes g_game_time[0]
+ref_L24_003EFA38_01	g_thermanator_level_beam_colors	four colours blended in pairs into the two gauge_popup_show colours, as g_thermanator_beam_colors in the boot unit
+ref_L26_003DC128_00	g_moby_l26_alert_group_lists	moby_l26_set_group_alert_flag indexes it by the object group byte at +0x21 and gets the u16 list of member ids, ended by the high bit
+ref_L26_003DC128_01	g_moby_l26_alert_moby_base	moby_l26_set_group_alert_flag adds (list id & 0x7FFF) << 8 to it to reach each 0x100-byte moby record
+ref_L30_003848B8_00	g_museum_played_exhibit_kinds	bit 1<<kind is set when a kind is first picked; a set bit selects the repeat entry (vars+0x10C) instead of the first (vars+0xE0)
+ref_L30_003848B8_01	g_museum_exhibit_slot_kinds	indexed by the exhibit slot (vars+0x144), yields the kind 0..6 that selects the entry to play
+ref_L30_004185E0_00	g_museum_effect_camera_distance	gp float passed as the length that scales the camera forward row into the effect position offset (0x2F5130 then 0x2F4E68 adds camera position)
+ref_L30_004185E0_01	g_museum_effect_camera_basis	retail lui/addiu gives 0x1B9FF0, named g_camera_rotation_rows; scaled into the effect position, and 0x230 below it is g_camera_l30_position
+ref_L30_0041B848_01	g_museum_screen_quad_corners	Vector[4] each scaled by size and transformed by the facing frame to make the four packet vertices
+ref_L30_0041B848_02	g_museum_screen_quad_camera_position	vector minus quad position, normalised, is the facing axis the quad is offset along

@@ -1,4 +1,4 @@
-/* from src/levels/shared/L00_002E5918.c: no C attempt; VU0 macro mode. Retail, 72
+/* from src/levels/shared/render/gfx_call_engine_routine.c: no C attempt; VU0 macro mode. Retail, 72
  * bytes: ldc2 $1,0($a0); ldc2 $2,0($a1); then seven COP2 macro-mode words
  * (0x4BC000C3, 0x4BC2086C, 0x4A2210AA, 0x4BC1086A, 0x4B01083D, 0x4B01184A,
  * 0x4B020847 - vmul/vopm/vadd-family over the two loaded quads), 0x48240800

@@ -87,25 +87,25 @@ u8 g_hero_l01_state_machine_table[1096] DATA_SECTION(D_L01_001ACEE8) = {
 #include "data_inc/D_L01_001ACEE8.inc"
 };
 
-f32_Fd368add8 g_tab_menu_first_x DATA_SECTION(D_L01_001AE3F8) = {0};
+f32 g_tab_menu_first_x DATA_SECTION(D_L01_001AE3F8) = {0};
 
-f32_Fd368add8 g_tab_menu_first_y DATA_SECTION(D_L01_001AE3FC) = {0};
+f32 g_tab_menu_first_y DATA_SECTION(D_L01_001AE3FC) = {0};
 
-f32_Fd368add8 g_tab_menu_second_x DATA_SECTION(D_L01_001AE400) = {0};
+f32 g_tab_menu_second_x DATA_SECTION(D_L01_001AE400) = {0};
 
-f32_Fd368add8 g_tab_menu_second_y DATA_SECTION(D_L01_001AE404) = {0};
+f32 g_tab_menu_second_y DATA_SECTION(D_L01_001AE404) = {0};
 
-f32_Fd368add8 g_tab_menu_third_x DATA_SECTION(D_L01_001AE408) = {0};
+f32 g_tab_menu_third_x DATA_SECTION(D_L01_001AE408) = {0};
 
-f32_Fd368add8 g_tab_menu_third_y DATA_SECTION(D_L01_001AE40C) = {0};
+f32 g_tab_menu_third_y DATA_SECTION(D_L01_001AE40C) = {0};
 
-f32_Fd368add8 g_tab_menu_fourth_x DATA_SECTION(D_L01_001AE410) = {0};
+f32 g_tab_menu_fourth_x DATA_SECTION(D_L01_001AE410) = {0};
 
-f32_Fd368add8 g_tab_menu_fourth_y DATA_SECTION(D_L01_001AE414) = {0};
+f32 g_tab_menu_fourth_y DATA_SECTION(D_L01_001AE414) = {0};
 
-f32_Fd368add8 g_tab_menu_fifth_x DATA_SECTION(D_L01_001AE418) = {0};
+f32 g_tab_menu_fifth_x DATA_SECTION(D_L01_001AE418) = {0};
 
-f32_Fd368add8 g_tab_menu_fifth_y DATA_SECTION(D_L01_001AE41C) = {
+f32 g_tab_menu_fifth_y DATA_SECTION(D_L01_001AE41C) = {
 #include "data_inc/D_L01_001AE41C.inc"
 };
 

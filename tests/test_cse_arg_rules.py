@@ -1,6 +1,6 @@
 """The opt-in cse/reload_cse switches for func_002900B8: transformer drift and EE output controls.
 
-The positive control is a matched unit the switch is known to change (src/core/00131CB8.c); it is
+The positive control is a matched unit the switch is known to change (src/core/startup/load_boot_bin_chunks.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ["-frac2-cse2-keep-multi-set-reg", "-frac2-cse-arg-hard-reg", "-frac2-reload-cse-branch-to-next"]
-UNIT = ROOT / "src/core/00131CB8.c"
+UNIT = ROOT / "src/core/startup/load_boot_bin_chunks.c"
 FLAGS = shlex.split("-O2 -G0 -ffunction-sections")
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}
