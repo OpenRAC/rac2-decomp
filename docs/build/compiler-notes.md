@@ -82,7 +82,7 @@ The rectangle setup forwarders (`func_0029B658`, `func_US2_0029C448`,
 `func_PAL_0029BFF0`) also preserve four FP inputs. Retail leaves `f12` through
 `f15` unchanged in the wrapper, and `func_003384C0` consumes all four before
 its first call. Declare and forward those bounds explicitly, using the typed
-renderer interface already used in `00336A78.c`. The three complete objects
+renderer interface already used in `src/game/text/text_label_draw.c`. The three complete objects
 remain identical. A native 32-bit C regression tests the context, flags, four
 bounds and null-context path; its prior-source control fails on the lost FP
 arguments. Ambient register contents are not a C argument-forwarding contract.
@@ -339,7 +339,7 @@ Per-unit model under the owner's standard of 12 November 2026. Controls:
 `-frac2-gcse-hash-fp-112` (tools/compiler/transformers/gcse_hash_fp_112.py), a sibling of
 `-frac2-gcse-hash-fp-117`: gcse hashes the frame pointer 112 buckets further on, which gives
 `func_L20_0039BEC8` retail's PRE reaching-register and spill-slot order at sp+0x148..0x168
-(111..113 fit). 102 functions change when forced on; none in `L20_002DEBE0-g8.c`, which builds with
+(111..113 fit). 102 functions change when forced on; none in `src/levels/20_yeedil/update_yeedil_particle_emitter.c`, which builds with
 it. Per-unit model under the owner's standard of 12 November 2026. Controls:
 [test_gcse_hash_fp_112.py](../../tests/test_gcse_hash_fp_112.py).
 
@@ -1272,7 +1272,7 @@ The original twelve witnesses total 3,616 bytes at 59 places: `func_002B5E48`,
 copy's address is taken remain source requirements in two cases.
 
 `func_L20_0039C448` (248 bytes) and `func_L20_0043D470` (100 bytes), one place each
-in level 20, are exact together in `L20_0039C448-qcopy.c` with qcopy and the barrier
+in level 20, are exact together in `src/levels/20_yeedil/projectile_update.c` with qcopy and the barrier
 ([#291](https://github.com/OpenRAC/rac2-decomp/pull/291)). Qcopy alone fixed the
 first body's load but left its saves in this cc1's ascending order where retail has
 `sd $s0; sd $s2; sd $s1`; the barrier fixed both. In the second body, qcopy also
@@ -2351,7 +2351,7 @@ matched units, so only the `la` half is modelled.
 
 Patch 0062 exposes it as `-Wa,--r5900-la-addend=sn`; the default and `gnu`
 keep the old output. Forced on over all 8905 units of the three releases it
-changes one matched unit, `L00_003F9570-g8.c`, whose `$gp` `la` was written as
+changes one matched unit, `src/levels/shared/particles/spawn/part_emit_colored_burst.c`, whose `$gp` `la` was written as
 table+16. That address is past the 4-float table, so it is a separate retail
 object; the unit now names it `D_L00_001B0A80` (owner ruling 8 November 2026)
 and the forced-on sweep changes nothing. With every access through the SDATA

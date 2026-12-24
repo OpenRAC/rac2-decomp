@@ -29,7 +29,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Lombyte (tools/compiler/patches/, tools/compiler/sdk/build.py, src/boot/sdk/ from it)
+## Lombyte (tools/compiler/patches/, tools/compiler/sdk/build.py, the SDK units of src/core/ from it)
 
 MIT License, Copyright (c) 2026 Mateusz Kłysz. Same terms as the MIT text above.
 

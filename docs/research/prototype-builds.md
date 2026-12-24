@@ -1,7 +1,7 @@
 # Prototype builds — which one to use, and for what
 
 **Measured November 2026 against the pinned retail boot** (`SCUS_972.68`, USA v1.01,
-2 618 684 bytes, sha256 `36d5814d…`, `config/target.json`).
+2 618 684 bytes, sha256 `36d5814d…`).
 
 All six known 2003 prototype builds were obtained and measured. This document records what
 each one is good for, and how the builds relate to the retail program.

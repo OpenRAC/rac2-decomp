@@ -1,8 +1,8 @@
-# The three releases
+# The five releases
 
-One repository, one C source, three discs. USA v1.01 stays the primary target: the C in `src/`
+One repository, one C source, five discs. USA v1.01 stays the primary target: the C in `src/`
 was matched against it, and its paths, build and report are the ones this repository always
-had. The other two are built and counted the same way from the same C.
+had. The other four are built and counted the same way from the same C.
 
 | Version (`--version`) | Release | Serial (boot) | Disc image SHA-256 | ByteMatch version |
 | --- | --- | --- | --- | --- |
@@ -12,12 +12,12 @@ had. The other two are built and counted the same way from the same C.
 | `jp` | Japan v1.00 | `SCPS_150.56` | `cd27f7445fbbc64f8d04f1e92a88c687b7ee84cdfd78d096c600616cb1aa78f5` | `SCPS_150.56` |
 | `kr` | Korea v1.00 | `SCKA_200.11` | `aa2234cb4b5d989c334ddccc65be1c712ca48e48d6d804ed1925bbd7db671f78` | `SCKA_200.11` |
 
-Put the discs in `baserom/` as `SCUS_972.68.iso`, `SCES_516.07.iso` and
-`SCUS_972.68_v2.00.iso`. Both US releases carry the serial `SCUS_972.68`, so v2.00's version
+Put the discs in `baserom/` as `SCUS_972.68.iso`, `SCES_516.07.iso`,
+`SCUS_972.68_v2.00.iso`, `SCPS_150.56.iso` and `SCKA_200.11.iso`. Both US releases carry the serial `SCUS_972.68`, so v2.00's version
 id is `SCUS_972.68_v2`: ByteMatch's artifact pattern `^(?<version>.+)_report$` reads
 `SCUS_972.68_v2_report` as that version and `SCUS_972.68_report` as v1.01.
 
-Every tool takes `--version us|pal|us2` (or `$RAC2_VERSION`):
+Every tool takes `--version us|pal|us2|jp|kr` (or `$RAC2_VERSION`):
 
 | | v1.01 | PAL, v2.00 |
 | --- | --- | --- |

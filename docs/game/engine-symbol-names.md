@@ -1,7 +1,7 @@
 # Engine symbol names from the 8 August prototype — one transfers, ten do not
 
 **Measured 2026-10-02 against the pinned retail boot** (`SCUS_972.68`, USA v1.01,
-2 618 684 bytes, sha256 `36d5814d…`, `config/target.json`).
+2 618 684 bytes, sha256 `36d5814d…`).
 
 The CreepNT prototype-research repository carries a linker script,
 `patches/cust_main_menu_src/frontend.ld`, that binds eleven engine symbols to fixed
@@ -150,5 +150,5 @@ release, and its section table matches the repository's `elf_secthdr.csv` for
   `patches/cust_main_menu_src/frontend.ld`, `patches/_iso_patch.toml` (their comments are
   the source of the "Alpha/Preview Disk" and `movie()` patch sites).
 - Prototype section table: same repository, `extracted/sections_info/elf_secthdr.csv`.
-- Retail boot addresses: `config/target.json` pin, read by address. No bytes of either
+- Retail boot addresses: the pinned boot, read by address. No bytes of either
   game image are reproduced here — only addresses, symbol names and structure.

@@ -20,6 +20,12 @@
 
 Close but not matching: put it in `nonmatching/` with a line in its README.
 
+## Making matched code readable
+
+Most of the C matches; much of it still needs names, types and comments. The rules are in
+[docs/contributing/refactor.md](docs/contributing/refactor.md): the build stays byte for byte equal,
+and each pull request covers one system.
+
 ## Tracking
 
 - **Reservations.** Before you start, reserve the functions, files or levels you will work on
@@ -66,7 +72,7 @@ issue #157 is retired and kept only as historical provenance. Reservations stay 
 
 Branch from `master`, commit, push the branch and open a pull request to `master`. In the pull
 request, give the commands you ran and what they printed (`tools/build.py all --strict`,
-`tools/progress.py`, the tests). CI runs the tests and the repository check; a maintainer merges.
+`tools/progress.py`, the tests). The merge queue runs the tests, the repository check and the build; a maintainer merges.
 Never push to `master` and never force-push a shared branch. AGENTS.md has the full rules and docs/agents/agent-workflow.md says which model takes which functions, for
 people as much as for agents.
 
@@ -98,5 +104,5 @@ invalidate the affected cached C objects.
 - Conventional commit subjects (`feat(src):`, `fix(tools):`, `docs:` ...), with a body that
   says what changed and how it was checked.
 - `python -m unittest discover -s tests`, `python tests/check_repository.py` and
-  `python tools/progress.py --check` pass (CI runs
-  them; it cannot build, having no game data).
+  `python tools/progress.py --check` pass. CI runs
+  them again in the merge queue, and builds the game there from the discs.

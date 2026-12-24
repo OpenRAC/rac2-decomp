@@ -1,6 +1,6 @@
 # Level dispatch tables — the prototype's class identifiers reach the retail
 
-**Measured 2026-10-02 against the pinned retail overlays** (`config/overlays.json`,
+**Measured 2026-10-02 against the pinned retail overlays** (`config/programs.tsv`,
 27 levels). This document reports one transfer that had not been tested before: the
 class identifier axis. The positional axis — same index in the prototype's table and in
 the retail's — stays refuted, as measured on 2026-10-01.
@@ -248,11 +248,10 @@ does not verify it. Keep the complete set in the one TSV, with its basis intact.
   their handlers. Assert-message evidence is a separate source of semantic information
   (see [`assert-message-names.md`](assert-message-names.md)).
 - **Not boot code.** Crossing all 5,788 handlers with the boot bodies this project has
-  mapped into the levels (82 per level in `config/level-catalog.json`, 288 in the wider
+  mapped into the levels (82 per level, 288 in the wider
   prefix survey) gives **zero overlap**. The dispatch tables point at level-local code —
   which is also why the earlier "0 of 698" measurement looked like a dead end.
-- **Not a placement.** Naming a level function does not put reviewed C into a level, and
-  this table is not part of `config/level-catalog.json`.
+- **Not a placement.** Naming a level function does not put reviewed C into a level.
 
 ## Applying the names
 

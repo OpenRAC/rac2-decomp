@@ -53,8 +53,13 @@ Keep matching notes and provenance notes (carried code, licence credit) unchange
 | Marker | Meaning |
 |---|---|
 | `/* FAKEMATCH: <reason> */` | The code matches, but it is not what the authors wrote. Tracked in `config/fakematch.tsv`. |
+| `/* KEPT: <reason> */` | A clearer form changes the bytes, so the odd one stays. Allowed only for forms AGENTS.md permits. |
 | `INCLUDE_ASM` | Not matched in C yet. |
 | `ASM_FUNC` | Original assembly. It stays assembly. |
+
+## Clean-up
+
+[refactor.md](refactor.md) has the rules for making matched code easier to read.
 
 ## Format
 

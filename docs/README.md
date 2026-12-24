@@ -17,6 +17,10 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | Doc | What it covers |
 |---|---|
 | [matching-blockers.md](contributing/matching-blockers.md) | Shared matching blockers: what was tried and what is open |
+| [style.md](contributing/style.md) | Names, comments, markers and format |
+| [refactor.md](contributing/refactor.md) | How to make matched C easier to read without changing a byte |
+| [names.md](contributing/names.md) | Readable names on top of the address names |
+| [layout.md](contributing/layout.md) | Which folder a file belongs in, and how files move |
 | [permuter.md](contributing/permuter.md) | decomp-permuter for near misses |
 
 ## game/: how the game works
@@ -37,6 +41,7 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | [prototype-engine-symbols.md](research/prototype-engine-symbols.md) | Recovered prototype engine symbols and subsystem hierarchy |
 | [aug6-retail-anchors.md](research/aug6-retail-anchors.md) | Code shared by the August preview and retail |
 | [rac1-decomp-findings.md](research/rac1-decomp-findings.md) | Findings from rac1-decomp |
+| [shared-with-rac1.md](research/shared-with-rac1.md) | What the two games share, what moved, and how to use rac1-decomp for names |
 | [rac1-to-rac2.md](research/rac1-to-rac2.md) | What carries over from the first game |
 
 ## port/: the native port
@@ -56,7 +61,7 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 - `tools/levels.py dump` reads the boot executable and the 27 level programs from the disc.
 - `config/boot/functions.tsv` and `config/levels/functions.tsv` list every function once,
   with its places ([docs/build/levels.md](build/levels.md)).
-- `src/` lists every function once, in address order, as its C or as an `INCLUDE_ASM` marker,
+- `src/` lists every function once, grouped by system, as its C or as an `INCLUDE_ASM` marker,
   as rac1-decomp does.
 - `tools/build.py all` disassembles each program, links the C in place of its assembly, and
   compares every loaded byte with the retail program ([docs/build/building.md](build/building.md)).

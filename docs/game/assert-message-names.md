@@ -1,8 +1,7 @@
 # Assert-message carriers: 597 recorded annotations
 
-Measured on 3 October 2026 against the USA v1.01 retail programs identified by
-`config/target.json` and
-`config/overlays.json`.
+Measured on 3 October 2026 against the USA v1.01 retail programs identified in
+`config/programs.tsv`.
 
 The second naming pass adds **495 function annotations, using 33 distinct labels,
 across 25 level overlays**. Combined with the previous 102 entries, the public table

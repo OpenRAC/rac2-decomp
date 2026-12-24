@@ -1,6 +1,6 @@
 # Ratchet & Clank: Going Commando (RaC2) Reverse-Engineering Intelligence
 
-Synthesized from community research, Aug 8 2002 prototype datamining, and cross-game engine analysis.
+Synthesized from community research, Aug 8 2003 prototype datamining, and cross-game engine analysis.
 
 > **How to read this document — and what it is not.**
 >
@@ -10,22 +10,19 @@ Synthesized from community research, Aug 8 2002 prototype datamining, and cross-
 > named so every claim can be traced to whoever measured it — credit where it is due, and a
 > lead to follow if you want to check it yourself.
 >
-> **The target of this repository is the USA v1.01 release** (`SCUS_972.68`, pinned in
-> `config/target.json` against Redump disc 13103). The table below opens on the **v2.00
+> **The target of this repository is the USA v1.01 release** (`SCUS_972.68`, Redump
+> disc 13103; [versions.md](../build/versions.md) has its hash). The table below opens on the **v2.00
 > Greatest Hits** build, which is a *different target* — do not point a build at it. Where a
 > claim here is build-specific, the build is part of the claim.
 >
-> **Confirmed against our own measurement of v1.01** (`config/boot-sections.json`): entry point
+> **Confirmed against our own measurement of v1.01**: entry point
 > `0x00131AE8` (= 1252072), `$gp` `0x001AEFF0`, first PT_LOAD at `0x00100080`, second at
 > `0x01800000`, the `.DVP.ovly*` overlay tables inside the boot, and the level-overlay layout
 > (`.lit`, `.bss`, `.data`, `lvl.vtbl`, `lvl.camvtbl`, `lvl.sndvtbl`, `.text`). Those are the
 > parts of this document this project has reproduced from the retail disc it owns. Everything
 > else is a **lead to verify**, not a fact to build on.
 >
-> **`include/` is reference scaffolding.** Nothing in the repository includes these headers
-> yet, and `include/common.h` re-declares `u8/u16/u32/u64/s8…s64/f32/f64` — the very aliases
-> `candidates/boot.c` declares for itself. Decide which declaration wins before including one
-> into the other: at best it is a compile error, at worst a silent type difference.
+> The types the matched code uses are in `include/`; where this page differs from them, they win.
 
 ---
 
@@ -36,7 +33,7 @@ Synthesized from community research, Aug 8 2002 prototype datamining, and cross-
 | **NTSC-U v1.01 (Black Label)** | `SCUS_972.68` | Primary target executable. First retail press; entry point `0x00131AE8`, GP base `0x001AEFF0`. |
 | NTSC-U v2.00 (Greatest Hits) | `SCUS_972.68` (`4124a79c1...`) | Greatest Hits re-release; entry point `0x00131AE8`, GP base `0x001AEFF0`. |
 | JP / KR / Greatest Hits | Various | According to @foas (2020), **UYA's multiplayer engine was branched from the RaC2 JP/KR/GH codebase**. Symbols and shared structures in UYA (`ratchet-uya-decomp`) map closely to this target. |
-| Aug 8 2002 Prototype | Debug build | Core ELF is larger (`.lit` at `0x001af780` vs retail `0x001a8300`). Certain level overlays were compiled against a different internal build, causing broken overlay links. Rich in assert strings, symbols, and author initials. |
+| Aug 8 2003 Prototype | Debug build | Core ELF is larger (`.lit` at `0x001af780` vs retail `0x001a8300`). Certain level overlays were compiled against a different internal build, causing broken overlay links. Rich in assert strings, symbols, and author initials. |
 | PS3 HD Port (Idol Minds) | EBOOT.BIN | Contains level-stacking artifacts; EBOOT retains ~8 never-called duplicates of the hero movement code. |
 
 ---

@@ -79,8 +79,8 @@ program's `placed.json`, not merely that the complete image prints `OK`.
   `extern`). `tools/check.py` tells you when you need one: the function is `OK` in some levels
   and `<name> would be at 0x...` in others.
 - **Small data reached through `$gp`** (`lw v0,0xBD0($gp)`, `addiu v0,$gp,-0x1388`) only comes
-  out of a file built with `-G8`. Put such a function in a sibling file named `<file>-g8.c`
-  (it gets `-G8` by its name; see `config/cflags.txt`) and take its marker out of the original.
+  out of a file built with `-G8`. Put such a function in its own file, named after the function,
+  give that file a `-G8` line in `config/cflags.txt`, and take its marker out of the original.
   If its size is one or two instructions over retail and the difference is a `lui`, this is why.
 - `r1_...` names were carried from rac1-decomp and have no rac2 name yet: rename them to the
   `D_`/`func_` name of their address when you know it.
@@ -150,7 +150,7 @@ When you find a blocker, useful evidence or a solution, update the existing entr
 - Keep useful C in `nonmatching/`; game data, trial objects, assembly and logs stay private.
 
 Discuss findings in the relevant code or documentation PR and incorporate the result in
-the shared file. [Issue #157](https://github.com/OpenRAC/rac2-gc-decomp/issues/157) is retired
+the shared file. [Issue #157](https://github.com/OpenRAC/rac2-decomp/issues/157) is retired
 and retained only as historical provenance, not an active discussion hub or knowledge store.
 A personal persistent comment is not required for blocker knowledge. Preserve existing comments as historical sources; do not edit
 another person's comment. Do not create a parallel register, wiki knowledge copy or
@@ -324,8 +324,9 @@ with every other one. So pull requests do not touch it:
    - `python3 -m unittest discover -s tests`, `python3 tests/check_repository.py` and `python3 tools/progress.py --check`.
 3. Push your branch and open a pull request to `master` with the template filled in: what you
    matched or changed, the commands you ran and what they printed, and what you did not run.
-4. CI runs the tests and the repository check; it cannot build (it has no game data), so the
-   build result in the PR is yours to report truthfully. A maintainer reviews and merges.
+4. On the pull request CI checks only the progress reports. The tests, the repository check and the
+   build from the discs run in the merge queue ([.crow/README.md](.crow/README.md)), so the results
+   in the PR are yours to report truthfully. A maintainer reviews and merges.
 5. Never force-push a shared branch, never rewrite `master`, never merge your own PR unless you
    are a maintainer and the checks pass.
 
@@ -349,7 +350,7 @@ A worker stops at its bound and hands its attempt up a tier; it never keeps grin
 
 All contributors actively matching functions must coordinate through the shared GitHub issue:
 
-https://github.com/OpenRAC/rac2-gc-decomp/issues/152
+https://github.com/OpenRAC/rac2-decomp/issues/152
 
 The purpose of this issue is to prevent contributors and their AI agents from duplicating work.
 

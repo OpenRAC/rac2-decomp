@@ -81,7 +81,7 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Reserv
 [issue #152](https://github.com/OpenRAC/rac2-decomp/issues/152) first. All docs are listed in [docs/README.md](docs/README.md):
 
 - [docs/build/](docs/build) - building, versions, levels and the compiler
-- [docs/contributing/](docs/contributing) - matching blockers and the permuter
+- [docs/contributing/](docs/contributing) - code style, clean-up, names, layout, matching blockers and the permuter
 - [docs/game/](docs/game) - how the game works: symbols, moby dispatch, VU microprograms
 - [docs/research/](docs/research) - prototype builds and what carries over from the first game
 - [docs/port/](docs/port) - where this repository meets the native port

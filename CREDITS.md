@@ -15,7 +15,7 @@ with the source commit and the repository file it informed.
 - Reviewed revision: `855deaff0eed040190198f83ed5fa7b871f52efb`
 - Target of that project: Going Commando USA v2.00 and EU v1.00, not this
   repository's USA v1.01 target. Its addresses, sources and proofs are leads
-  here until re-measured against `config/target.json`.
+  here until re-measured against this repository's own disc.
 - Licence: the repository carries no `LICENSE` file at the reviewed revision.
   The initial gap-report PR copied no source. Subsequent tooling contributions
   import the reference helpers below under their upstream GPL-2.0 licence.
@@ -30,7 +30,7 @@ with the source commit and the repository file it informed.
 | --- | --- | --- |
 | Reference shell/AWK/sed helpers, once in `tools/ee/` | Experimental reference only; removed when the build was rewritten (2026-10-11) | contributor import history in PR #135; upstream licence revision `f134130e8e979843da090f89109a480b773bc2e3` |
 | v2.00/EU symbol maps and derived name hints | Exploratory naming with region-specific addresses | `symbol_addrs/` and `config/datamine/`; naming adds no match credit |
-| Gap comparison of their public tree against this repository | Listing leads we do not yet have | docs/PROMISES-GAP-REPORT.md |
+| Gap comparison of their public tree against this repository | Listing leads we do not yet have | a gap report, since removed |
 
 Anything adopted later from this project is added to the table above, with the
 source file and commit, in the same change that adopts it.

@@ -356,8 +356,8 @@ it does not decompile additional code.
 
 ## The C
 
-The layout is rac1-decomp's: every function of both catalogues appears once in `src/`, in
-address order, as its C or as an `INCLUDE_ASM("...", name);` marker (`include/include_asm.h`;
+The layout is rac1-decomp's: every function of both catalogues appears once in `src/`,
+as its C or as an `INCLUDE_ASM("...", name);` marker (`include/include_asm.h`;
 here the marker is empty, since the build takes a function without C from the disassembly).
 
 The [source layout](../contributing/layout.md) groups boot objects in

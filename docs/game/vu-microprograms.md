@@ -11,8 +11,7 @@ attributions are a **lead to verify**, never evidence — the same rule as
 community-engine-reference.md. Section 4 separates what is measured here from what is
 not.
 
-The `.DVP.ovly*` tables are already pinned in `config/boot-sections.json`; this page
-adds the payload layer they describe.
+The `.DVP.ovly*` tables are in the boot's section table; this page adds the payload layer they describe.
 
 ## 1. What the boot carries
 

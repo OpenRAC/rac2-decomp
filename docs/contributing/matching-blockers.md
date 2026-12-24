@@ -7,8 +7,8 @@ Maintainers review and merge contributions; they are not the only people who can
 A coding AI can edit this Markdown file with ordinary file and Git commands.
 
 Discuss proposed changes in the relevant code or documentation PR.
-[Issue #157](https://github.com/OpenRAC/rac2-gc-decomp/issues/157) is retired and preserved
-only as historical provenance. [Issue #152](https://github.com/OpenRAC/rac2-gc-decomp/issues/152)
+[Issue #157](https://github.com/OpenRAC/rac2-decomp/issues/157) is retired and preserved
+only as historical provenance. [Issue #152](https://github.com/OpenRAC/rac2-decomp/issues/152)
 remains the reservation noticeboard. Neither a personal comment nor the wiki is a second knowledge
 register. The code and qualified linked builds remain the authority for matching status.
 
@@ -178,7 +178,7 @@ eight real instructions. The unchanged best source was rechecked with
 No linked build was run. These results do not establish a new remedy.
 
 The spawn routine `func_L18_0043FFF8` (488 B) matches 3 of 3 places across all
-releases (USA v1.01, PAL, USA v2.00; levels 18, 19, 20) in `L18_0043FFF8-g8.c`
+releases (USA v1.01, PAL, USA v2.00; levels 18, 19, 20) in `src/levels/shared/enemies/receiver_bot_spawn_streak_projectile.c`
 under `-O2 -G0 -ffunction-sections -g` by establishing independent scalar constant
 lifetimes for the byte and halfword 255 header values.
 
@@ -610,11 +610,11 @@ older claims that the following mechanisms are universally impossible are supers
 | Topic | Verified update |
 | --- | --- |
 | Complete compiler constant pools and RAC1 source methods | [#318](https://github.com/OpenRAC/rac2-decomp/pull/318) records the 25 October qualification: six functions (4,420 distinct C bytes), 240/240 placements and all 84 strict programs passing. `__divdi3`, `__moddi3` and the decimal formatter retain their original compiler sections (560 constant bytes per boot release). Reviewed transfer helpers close two copy/clear bodies; accurate scalar stores close a sixth. All 225 runtime tests pass. Reports are unchanged; constants receive no new Data credit. |
-| Vector-copy address formation and scheduling | [#262](https://github.com/OpenRAC/rac2-gc-decomp/pull/262) and [#275](https://github.com/OpenRAC/rac2-gc-decomp/pull/275) provide opt-in copy profiles. They solve qualified witnesses, not every copy/allocation case. |
-| Wide-store annulled slots | [#279](https://github.com/OpenRAC/rac2-gc-decomp/pull/279) restricts two search paths with an opt-in profile; it is not a hardware prohibition. |
-| A register-fed clear of `0($sp)` | [#281](https://github.com/OpenRAC/rac2-gc-decomp/pull/281) is merged; older source notes calling it proposed are historical. |
-| `_fpadd_parts` and `dpmul` | [#265](https://github.com/OpenRAC/rac2-gc-decomp/pull/265) and [#267](https://github.com/OpenRAC/rac2-gc-decomp/pull/267) are merged SDK-profile matches. |
-| `game/00308600` follow-up | [#287](https://github.com/OpenRAC/rac2-gc-decomp/pull/287) adds `func_0030E700`, 424 bytes at 28/28 places in each USA release, with 28 strict programs per release and 139 tests passing. `func_00308600` remains retained at 356/360 bytes, 0/28 USA v1.01 places. |
+| Vector-copy address formation and scheduling | [#262](https://github.com/OpenRAC/rac2-decomp/pull/262) and [#275](https://github.com/OpenRAC/rac2-decomp/pull/275) provide opt-in copy profiles. They solve qualified witnesses, not every copy/allocation case. |
+| Wide-store annulled slots | [#279](https://github.com/OpenRAC/rac2-decomp/pull/279) restricts two search paths with an opt-in profile; it is not a hardware prohibition. |
+| A register-fed clear of `0($sp)` | [#281](https://github.com/OpenRAC/rac2-decomp/pull/281) is merged; older source notes calling it proposed are historical. |
+| `_fpadd_parts` and `dpmul` | [#265](https://github.com/OpenRAC/rac2-decomp/pull/265) and [#267](https://github.com/OpenRAC/rac2-decomp/pull/267) are merged SDK-profile matches. |
+| `game/00308600` follow-up | [#287](https://github.com/OpenRAC/rac2-decomp/pull/287) adds `func_0030E700`, 424 bytes at 28/28 places in each USA release, with 28 strict programs per release and 139 tests passing. `func_00308600` remains retained at 356/360 bytes, 0/28 USA v1.01 places. |
 | Existing compiler profiles, argument ABIs and shared-data identities | Qualification on 23 October 2026 adds 39 primary shared functions (9,208 distinct bytes): ten in [#300](https://github.com/OpenRAC/rac2-decomp/pull/300), then 29 and a separate 148-byte PAL timer in [#301](https://github.com/OpenRAC/rac2-decomp/pull/301). The combined source tree passes 28 strict programs in each release (84 total), 143 tests and all 2,781 new-function placements. Three existing ABI controls add 171 placement checks. No report was regenerated. |
 | Truthful external sizes and shared update helpers | [Source qualification](https://github.com/OpenRAC/rac2-decomp/commit/609753de4e58218805f4ff0983f36bdb15648d9e) adds 18 primary C functions (9,236 distinct bytes): 168 USA v1.01, 140 USA v2.00 and 77 PAL placements. All 84 strict programs, 385 placement checks and 143 tests pass. Three dedicated units use measured 16-byte vectors or a 15-byte label with standard compiler/assembler `-G16 -Wa,-G16`, preserving every instruction and relocation. See [the small-data notes](../build/compiler-notes.md#symbols-addresses-and-small-data). Four obsolete no-C screens are retired; the remaining reconstructions stay unlinked. No report was regenerated. |
 | GP addresses of objects whose full extent is unknown | The existing `SDATA(symbol)` macro now has the explicit alias-metadata support used by current RAC1. Four callers (`func_L08_003CFE68`, `func_L12_00421110`, `func_L12_00429868`, `func_L09_003B6550`) retain their local matches with incomplete arrays, replacing false 4-/8-byte declarations. The alias names the same canonical storage; its assembler metadata does not define a C object size. Independent compiled/link controls cover full 14-/28-byte reads, ordinary-code identity, signed GP limits and same-prefix decoys. The separate `func_L18_003FB620` repair uses its measured 24-byte settings type with `-G32 -Wa,-G32`. These are source-contract repairs with no additional matching credit; see [the address-view method](../build/compiler-notes.md#symbols-addresses-and-small-data). |
@@ -708,13 +708,13 @@ The numbered history below is retained, with obsolete conclusions and incorrect 
 
 | Topic | Current status |
 |---|---|
-| Extra nop after mfc1 | Resolved by the qualified **gas** interlock correction in [PR #222](https://github.com/OpenRAC/rac2-gc-decomp/pull/222). [Issue #247](https://github.com/OpenRAC/rac2-gc-decomp/issues/247) is closed as completed following strict validation. The named witness func_L22_003A2DF8 passes 2/2. |
-| Cache invalidation and assembly fallback | [PR #252](https://github.com/OpenRAC/rac2-gc-decomp/pull/252) is merged. Toolchain changes invalidate objects; `tools/build.py all --strict` rejects C fallback to assembly. |
-| Catalogue filler/residues | Earlier measured rules landed through [#239](https://github.com/OpenRAC/rac2-gc-decomp/pull/239)/[#241](https://github.com/OpenRAC/rac2-gc-decomp/pull/241). [PR #253](https://github.com/OpenRAC/rac2-gc-decomp/pull/253) is now merged for the five specific extents in section 50 and matching level placements. Other mixed boundaries remain separate. |
-| Clear scheduling | [PR #251](https://github.com/OpenRAC/rac2-gc-decomp/pull/251) is merged: `-frac2-zero-ti-barrier` is qualified, default-off and per file. It does not solve every single-zero/nonzero-offset case. |
-| Displaced zero stores | [PR #258](https://github.com/OpenRAC/rac2-gc-decomp/pull/258) corrects the fold from [issue #248](https://github.com/OpenRAC/rac2-gc-decomp/issues/248): only a register-only store address can fold to architectural zero. A/B over 775 preceding units found zero non-debug section changes and 11 `.mdebug` differences. Three clean witnesses match 204/204 bytes at 1/1, 264/264 at 1/1, and 112/112 at 27/27. The final tree passes all 28 programs with --strict and all 57 tests. Vector-copy address materialization remains open. |
-| Reviewed source additions | [PR #246](https://github.com/OpenRAC/rac2-gc-decomp/pull/246) is merged at 5f4ced8; [PR #249](https://github.com/OpenRAC/rac2-gc-decomp/pull/249) at 8444cb6. [PR #244](https://github.com/OpenRAC/rac2-gc-decomp/pull/244) is merged at fc02388 with 38 additions across 307/307 placements. The combined strict build passes all 28 programs with no rejected C placements. |
-| Diagnostics and source-policy checks | [PR #257](https://github.com/OpenRAC/rac2-gc-decomp/pull/257) is merged. The differ explicitly decodes R5900 instructions, tests cover EE operands and relocated instruction bits, and the repository check rejects empty source barriers. AGENTS.md now distinguishes missing returns and live three-operand multiplies from evidence of fragments or handwritten code. |
+| Extra nop after mfc1 | Resolved by the qualified **gas** interlock correction in [PR #222](https://github.com/OpenRAC/rac2-decomp/pull/222). [Issue #247](https://github.com/OpenRAC/rac2-decomp/issues/247) is closed as completed following strict validation. The named witness func_L22_003A2DF8 passes 2/2. |
+| Cache invalidation and assembly fallback | [PR #252](https://github.com/OpenRAC/rac2-decomp/pull/252) is merged. Toolchain changes invalidate objects; `tools/build.py all --strict` rejects C fallback to assembly. |
+| Catalogue filler/residues | Earlier measured rules landed through [#239](https://github.com/OpenRAC/rac2-decomp/pull/239)/[#241](https://github.com/OpenRAC/rac2-decomp/pull/241). [PR #253](https://github.com/OpenRAC/rac2-decomp/pull/253) is now merged for the five specific extents in section 50 and matching level placements. Other mixed boundaries remain separate. |
+| Clear scheduling | [PR #251](https://github.com/OpenRAC/rac2-decomp/pull/251) is merged: `-frac2-zero-ti-barrier` is qualified, default-off and per file. It does not solve every single-zero/nonzero-offset case. |
+| Displaced zero stores | [PR #258](https://github.com/OpenRAC/rac2-decomp/pull/258) corrects the fold from [issue #248](https://github.com/OpenRAC/rac2-decomp/issues/248): only a register-only store address can fold to architectural zero. A/B over 775 preceding units found zero non-debug section changes and 11 `.mdebug` differences. Three clean witnesses match 204/204 bytes at 1/1, 264/264 at 1/1, and 112/112 at 27/27. The final tree passes all 28 programs with --strict and all 57 tests. Vector-copy address materialization remains open. |
+| Reviewed source additions | [PR #246](https://github.com/OpenRAC/rac2-decomp/pull/246) is merged at 5f4ced8; [PR #249](https://github.com/OpenRAC/rac2-decomp/pull/249) at 8444cb6. [PR #244](https://github.com/OpenRAC/rac2-decomp/pull/244) is merged at fc02388 with 38 additions across 307/307 placements. The combined strict build passes all 28 programs with no rejected C placements. |
+| Diagnostics and source-policy checks | [PR #257](https://github.com/OpenRAC/rac2-decomp/pull/257) is merged. The differ explicitly decodes R5900 instructions, tests cover EE operands and relocated instruction bits, and the repository check rejects empty source barriers. AGENTS.md now distinguishes missing returns and live three-operand multiplies from evidence of fragments or handwritten code. |
 | Old examples rechecked | 27 already-C witnesses cited below pass 192/192 placements under the qualified compiler. Other named cases were covered by the PR #244/#246 touched-unit reviews. These results resolve those examples, not every similar historical near miss. |
 
 **Acceptance is the full linked build with every expected C placement accepted.** Use `tools/build.py all --strict`; an image rebuilt with assembly fallback is not a new C match. Inline assembly, fake barriers, register pins, fabricated symbol identities and knowingly false prototypes are not remedies. Missing jr, mult without mflo, or por/lq/sq/ldl/ldr alone does not establish handwritten assembly or a catalogue fragment.
@@ -975,7 +975,7 @@ repeated idiom is a count lever: F4's "inline helpers returning a value do nothi
 extend to these. On the forced-bucket check, an `emit()` helper around the `func_002A8C28`
 calls is code-neutral too (S 541). For `func_L11_00451178` the same helpers bring the natural
 wording into its window (`turn` alone gives S 581), but its case-7 hoist order still differs.
-**Resolved later the same day:** `func_L11_00451178` matches too (`L11_00451178-gu-g8.c`). Three
+**Resolved later the same day:** `func_L11_00451178` matches too (`src/levels/11_joba/flamethrower_robot_update.c`). Three
 steps, each read from a dump:
 - **Slot order.** Retail's 0xCC slot for `tmpl` sits between gcse registers (0xC4/0xC8 for
   `&work[1]`/`&work[4]`, 0xD0+ for case 12's addresses), which a user variable can only get if
@@ -1123,7 +1123,7 @@ The wave 8 allocator investigation remains useful: global.c prioritizes approxim
 **28 October 2026 requalification:** the retained 364-byte `-O2 -G8 -ffunction-sections -frac2-qcopy` candidate still matches 0/28 USA v1.01 placements; the first difference is at +0x20 in head register allocation. Its later copy and table-byte observations remain as recorded.
 
 **Large state dispatchers (23 October 2026).** The retained
-[`func_L22_002BF1B0`](../../nonmatching/levels/func_L22_002BF1B0.c) now contains the
+`func_L22_002BF1B0` now contains the
 complete Dobbo Orbit state body: 147 selector values, 63 retail destinations and
 all 135 distinct direct callees. Its 37,268-byte extent has one normal epilogue
 and no external non-call branches; its size does not justify splitting the
@@ -1586,7 +1586,7 @@ or a reason to rewrite the output instructions.
 
 ## 9. Folded addresses where retail materialises the base
 
-**Qualified route:** [PR #262](https://github.com/OpenRAC/rac2-gc-decomp/pull/262) adds the default-off per-file `-frac2-qcopy`
+**Qualified route:** [PR #262](https://github.com/OpenRAC/rac2-decomp/pull/262) adds the default-off per-file `-frac2-qcopy`
 profile for aligned TImode C assignments. It keeps addresses in registers and
 groups `lq`/`sq` with a declared temporary; memory flags/alias sets are retained,
 unaligned accesses take the ordinary path, and no source asm or memory barrier
@@ -1623,7 +1623,7 @@ still different. The allocator diagnostic reproduces the ordinary compiled
 objects; it measures interference and priorities, not semantic correctness.
 
 **Update, 28 October 2026 (pending review):** both ribbon functions are C, each in
-its own unit (`src/levels/shared/render/gfx_draw_ribbon_with_halo_simple.c` and `L00_00395A88-g8.c`, flags
+its own unit (`src/levels/shared/render/gfx_draw_ribbon_with_halo_simple.c` and `src/levels/shared/render/gfx_draw_ribbon_with_halo.c`, flags
 `-O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier -frac2-hazard-labels`),
 at their full 1488 and 1516 bytes, placed 27/27 in each of US, PAL and US2
 ([PR #348](https://github.com/OpenRAC/rac2-decomp/pull/348)).
@@ -2061,7 +2061,7 @@ Historically rac2_fold_zero_ti_store removed por when its store was the final us
 
 Merged PR #251 provides the qualified, default-off per-file `-frac2-zero-ti-barrier` clear-scheduling profile. It is a heuristic, not proof of an original macro. Qualify every function in an opted-in unit and the full build. It does not resolve every single por plus nonzero-displacement store.
 
-[PR #258](https://github.com/OpenRAC/rac2-gc-decomp/pull/258) restricts the existing fold to a register-only memory address, retaining materialized zero registers for offset stores. Its 775-unit A/B run found no non-debug section changes and 11 mdebug differences. The integrated clean witnesses are func_L20_0044AB68 (204 bytes, 1/1 placement), func_L20_00443908 (264 bytes, 1/1) and func_L00_003ACC88 (112 bytes, 27/27 in its G8 unit). All 28 programs pass --strict and all 57 tests pass. This corrects the zero-store rule; it does not resolve all TI-copy address families or all historically screened near misses.
+[PR #258](https://github.com/OpenRAC/rac2-decomp/pull/258) restricts the existing fold to a register-only memory address, retaining materialized zero registers for offset stores. Its 775-unit A/B run found no non-debug section changes and 11 mdebug differences. The integrated clean witnesses are func_L20_0044AB68 (204 bytes, 1/1 placement), func_L20_00443908 (264 bytes, 1/1) and func_L00_003ACC88 (112 bytes, 27/27 in its G8 unit). All 28 programs pass --strict and all 57 tests pass. This corrects the zero-store rule; it does not resolve all TI-copy address families or all historically screened near misses.
 
 **Copy-epilogue qualification, 25 October 2026:** `func_00335370` is now
 C in `src/game/moby/object_copy_vector_to_selected.c`, 88 bytes at 28/28 placements in each release.
@@ -2299,7 +2299,7 @@ if-chain is 44/16. No match is established.
 the `if` so the scheduler can fill the slot itself. Otherwise retain the exact near miss/profile and a bounded stopping reason; a few unchanged forms do not prove that no meaningful source/profile lever exists.
 
 A remaining setup-order control is
-[func_L00_003A8238](../../nonmatching/levels/func_L00_003A8238.c): 720/720 bytes,
+func_L00_003A8238: 720/720 bytes,
 0/27 placements in each USA release, with no carried PAL name. Only the two
 non-relocation instructions materializing `-1` and `7` exchange positions.
 Typed effect records and the measured floating/integer call interface resolve
@@ -3245,7 +3245,7 @@ Historical examples, to requalify in the final unit:
 - **UI lifetime constraints, 6 November 2026 (USA v1.01, check.py only): matched.** `func_L08_003DB518` matched 2/2 (src/levels/shared/ui/display/counter_meter_draw.c). The 0x80 frame came from the dead-test helper (as func_L11_004456A0) on the height rounding, which makes `one2` global (s5) and needs `half2` for f20. Reusing `fade` for the 1.0 constant, and `t` for the product and a scale, makes them global: no local tie, so the temporaries take f1 like retail. A one-pass group ends the rounding block. `-malign-loops=2` stops the pad of the label after it.
 - **Museum vehicle initialization, 6 November 2026 (USA v1.01, check.py only):** `func_L30_0040B9D8` now compiles to 2200/2200 bytes, 1/1 placements, in its own `-O2 -G8 -ffunction-sections` unit. The owner explicitly allowed the dead-test helper under the accepted `label_y` precedent. Extracting the retained diagnostic test into `initial_health` preserves the block through reload, retaining case 0's second `addiu v1,zero,1`; flow2 removes the dead test. This supersedes the retained note's 2196-byte result and its former admissibility restriction for this owner-approved case. No rounding conversion is present at this site: the helper returns the initial health unchanged. PAL and US2 report this identity in neither catalogue. Linked build and placement verification remain for the lead; no linked match is claimed.
 - **Menu label rounding, 11 November 2026 (USA v1.01): matched.** `func_L02_003C43F0` (752 B, 8 placements: 02, 03, 04, 09, 12, 17, 20, 30, Shared) matched across all 8 carrying level programs in `src/levels/shared/ui/menus/menu_draw_challenge.c`. Built with `-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin -fno-gcse -frac2-sched-arg-copy`. The 3-word difference (+0x198..+0x1A4) in the fourth sprite draw where the color `ori` took the `jal` delay slot over `mov.s $f15, $f14` was resolved by the opt-in compiler transformer `-frac2-sched-arg-copy`, which deprioritizes register copies between call argument registers during Haifa sched2 tie-breaking. All 8 carrying programs pass strict verification byte-for-byte.
-- **Timer rounding lifetime, 6 November 2026 (USA v1.01, retained near miss):** `func_L04_00417028` improves from 732/736 bytes to 736/736 with seven instruction words off in both Barlow and Joba. The shared HUD rounding helper works when its active local starts after formatting and each second-box result is immediately converted to float; a plain final cast in a nonempty group and reuse of the scale local for 118.0f preserve the remaining FP order. Own `-O2 -G0 -ffunction-sections -fno-gcse` unit, check.py only; alternate-release identities are absent. Remaining: second-box x uses v1 rather than v0 (two words), and the final width numerator ties to s0 rather than v1 (five words). A float-returning helper fixes the first register but moves its conversion ahead of y's multiply (nine words). Reusing necessary integer roles and grouping/reordering the actual divide did not improve seven; see the [retained source](../../nonmatching/levels/func_L04_00417028.c). No linked match or build is claimed.
+- **Timer rounding lifetime, 6 November 2026 (USA v1.01, retained near miss):** `func_L04_00417028` improves from 732/736 bytes to 736/736 with seven instruction words off in both Barlow and Joba. The shared HUD rounding helper works when its active local starts after formatting and each second-box result is immediately converted to float; a plain final cast in a nonempty group and reuse of the scale local for 118.0f preserve the remaining FP order. Own `-O2 -G0 -ffunction-sections -fno-gcse` unit, check.py only; alternate-release identities are absent. Remaining: second-box x uses v1 rather than v0 (two words), and the final width numerator ties to s0 rather than v1 (five words). A float-returning helper fixes the first register but moves its conversion ahead of y's multiply (nine words). Reusing necessary integer roles and grouping/reordering the actual divide did not improve seven; see the retained source. No linked match or build is claimed.
 
 - A float kept off a free register: a pseudo set by local-alloc in a hard register gives its operands a preference that keeps other pseudos off that register (global.c regs_someone_prefers). In func_L12_0041BF88 a scratch float shared with a later loop made the pseudo global and freed $f1.
 - **A variable reused across blocks is a global pseudo (1 November 2026).** Local-alloc only takes pseudos of one block. A function-scope `f`, `n`, `id` or `history` reused for an unrelated later job goes to global-alloc after the block-local temporaries, which swaps whole register groups around it. A fresh block-local closed func_L22_003FC870 (f0/f1 group), func_L18_00428AE8 (a0/a2), and the history pointers of func_L08_003D4190. Check this before reading allocator dumps.
@@ -3331,15 +3331,15 @@ lifetime and reset buffer strength reduction.
 
 **The named witnesses are resolved**, with bounded rules rather than a universal mask heuristic:
 
-- [PR #262](https://github.com/OpenRAC/rac2-gc-decomp/pull/262): `func_00117278` (`_strtol_r`, 884 bytes) and `func_00122630` (`__pack_d`, 300 bytes), one placement each. The isolated sign bit uses the sign-extending seed; a sign bit plus a contiguous low run of at least 32 ones retains the existing sign-extending `lui` path. `_strtol_r`'s wrapper forwards its actual long return; an explicit 32-bit truncation adds two instructions absent from retail.
-- [PR #265](https://github.com/OpenRAC/rac2-gc-decomp/pull/265): `func_00122800` (`_fpadd_parts`, 576 bytes), one placement. Two shifted masks take three instructions instead of seven, reducing the SDK-profile body from 608 to 576 bytes. Positive shifted runs wider than 32 bits use the existing mask path; shorter runs, holes and other sign-bit cases retain their prior paths. The width bound preserves a 20-bit mask used by already-matched game code.
-- [PR #267](https://github.com/OpenRAC/rac2-gc-decomp/pull/267): `func_00122B00` (`dpmul`, 680 bytes), one placement. Two separate causes were resolved: the fraction union's alias dependence and the assembler's isolated-sign-bit seed.
+- [PR #262](https://github.com/OpenRAC/rac2-decomp/pull/262): `func_00117278` (`_strtol_r`, 884 bytes) and `func_00122630` (`__pack_d`, 300 bytes), one placement each. The isolated sign bit uses the sign-extending seed; a sign bit plus a contiguous low run of at least 32 ones retains the existing sign-extending `lui` path. `_strtol_r`'s wrapper forwards its actual long return; an explicit 32-bit truncation adds two instructions absent from retail.
+- [PR #265](https://github.com/OpenRAC/rac2-decomp/pull/265): `func_00122800` (`_fpadd_parts`, 576 bytes), one placement. Two shifted masks take three instructions instead of seven, reducing the SDK-profile body from 608 to 576 bytes. Positive shifted runs wider than 32 bits use the existing mask path; shorter runs, holes and other sign-bit cases retain their prior paths. The width bound preserves a 20-bit mask used by already-matched game code.
+- [PR #267](https://github.com/OpenRAC/rac2-decomp/pull/267): `func_00122B00` (`dpmul`, 680 bytes), one placement. Two separate causes were resolved: the fraction union's alias dependence and the assembler's isolated-sign-bit seed.
 
 **The union was essential.** Public `fp-bit.c` uses a fraction union. Simplifying it to a scalar removed a real store dependence: restoring the union makes the access alias-set zero, keeps the fraction store before the class constant during the first scheduling pass, and lets `reorg` emit the retail `bnel`/annulled-store pair. No scheduler patch is needed. Disabling pre-reload scheduling repaired only the tail and produced a 688-byte body. All four existing units use the shared record; their complete object sections remain identical after the union correction.
 
 **Both sign-bit encodings occur.** The multiplier needs `ori 0x8000; dsll32 16` at two sites, while the default `addiu -1; dsll32 31` remains required by existing game code. Per-file `-Wa,--r5900-sign-bit=unsigned` selects this bounded assembler option; explicit `signed` restores the default. No output rewriting or function/address special case is involved.
 
-Fresh recipe, 80 container tests and all 28 strict programs pass with zero C fallback. Same-source A/B across 781 units changes code only in the new multiplier; eleven units differ only in `.mdebug`. The 1,980 authored assembler cases are checked in each of three profiles. Details and source references are in [COMPILER-NOTES.md](https://github.com/OpenRAC/rac2-gc-decomp/blob/master/docs/COMPILER-NOTES.md). Progress regeneration remains deferred.
+Fresh recipe, 80 container tests and all 28 strict programs pass with zero C fallback. Same-source A/B across 781 units changes code only in the new multiplier; eleven units differ only in `.mdebug`. The 1,980 authored assembler cases are checked in each of three profiles. Details and source references are in [COMPILER-NOTES.md](https://github.com/OpenRAC/rac2-decomp/blob/master/docs/COMPILER-NOTES.md). Progress regeneration remains deferred.
 
 **Public runtime modules, 25 October 2026:** `__divdi3` and `__moddi3`
 qualify with the original public GCC MIPS multiplication primitive and the
@@ -3417,7 +3417,7 @@ The sample covered twelve game/shared files, 470 unfinished functions and 9,638 
 
 The historical screen selected 145 proposed functions in fifteen files. Other files with many unfinished rows were dropped using broad opcode classes. Those are selection counts, not verified current reachability; a file of 81 functions was not proved to contain zero reachable functions.
 
-- **The six alleged unused multiplies are live.** No mflo was the wrong criterion: R5900 mult/mult1 can write a GPR destination. The [maintainer follow-up](https://github.com/OpenRAC/rac2-gc-decomp/issues/157#issuecomment-6305695078) decodes rd and follows its uses in all six bodies. Withdraw the unused-result/compiler-origin hypothesis and any ASM_FUNC inference for those cases.
+- **The six alleged unused multiplies are live.** No mflo was the wrong criterion: R5900 mult/mult1 can write a GPR destination. The [maintainer follow-up](https://github.com/OpenRAC/rac2-decomp/issues/157#issuecomment-6305695078) decodes rd and follows its uses in all six bodies. Withdraw the unused-result/compiler-origin hypothesis and any ASM_FUNC inference for those cases.
 - **Decode exact operations.** 0x1A/0x1B are ldl/ldr, not COP2/VU0. 0x1C covers multiple EE operations, including compiler-emitted ones; it is not universally unreachable MMI0. lq/sq use 0x1E/0x1F. Inspect operands/control flow and never reject unrelated bodies by association.
 - **TI folding remains a bounded problem.** Roughly thirty historical forms folded a fixed offset. This does not prove all computed addresses unreachable; distinguish documented pointer/loop/join shapes from unresolved fixed-offset copies and issue #248's narrower zero-store experiment.
 - **Allocation can cascade.** One stack-local-address difference changed saves, scratch FPRs and branch-likely choice in a sample. That does not establish that allocation is never source-sensitive.
@@ -3542,7 +3542,7 @@ measurements, not the three matches.
 
 ### A call inside one object fixes the distance between the two
 
-`func_L00_003E70B8` calls two bodies that `L00_003E3258.c` holds, and it was written
+`func_L00_003E70B8` calls two bodies that `src/levels/shared/particles/spawn/part_spawn_spark_burst_3.c` holds, and it was written
 in that file. The assembler resolves a call to a body of the same object to an
 offset, so the two are placed together — and the retail does not keep them
 together in every level. The body was placed in **18 of the 27 levels** and dropped
@@ -3633,7 +3633,7 @@ were left on the table for nothing. The over-broad classes are:
   *Update, 28 October 2026 (pending review):* both are C and placed 27/27 in each of
   US, PAL and US2: `func_L00_003E9540` in place in `src/levels/shared/particles/spawn/part_spawn_spark_burst_3.c`
   ([PR #348](https://github.com/OpenRAC/rac2-decomp/pull/348)),
-  `func_L00_003BC108` in its own unit `L00_003BC108-qcopy.c`
+  `func_L00_003BC108` in its own unit `src/levels/shared/math/vec_interpolate_cubic_2.c`
   (`-O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier`;
   [PR #348](https://github.com/OpenRAC/rac2-decomp/pull/348)).
 * **The frame's register set follows from the address form.** `func_L05_004268E8`
@@ -4027,7 +4027,7 @@ above replace them. The technical measurements are retained.
 
 ### Findings contributed by llesieur99
 
-Source: [original contributor comment](https://github.com/OpenRAC/rac2-gc-decomp/issues/157#issuecomment-6305695078). The measurements below are
+Source: [original contributor comment](https://github.com/OpenRAC/rac2-decomp/issues/157#issuecomment-6305695078). The measurements below are
 attributed for provenance, not exclusive ownership.
 
 ### Current findings
@@ -4084,7 +4084,7 @@ For #267, a same-source comparison of 781 configured units changed code only in 
   including when paired with a second tint-update group (at least 75).
   Two-component UV aggregate assignments grow to 884-932 bytes. The retained C
   is unchanged; reopen on this store lifetime/dependency.
-- [`func_L03_003C5668`](../../nonmatching/levels/func_L03_003C5668.c):
+- `func_L03_003C5668`:
   644/644 bytes, 0/2 places with default game flags. Current reproduction corrects
   the older one-displaced-instruction claim: 12 prologue positions and 10 loop
   spill offsets differ. Tail alias, concrete output view and height local tie;
@@ -4257,11 +4257,11 @@ Every checked placement follows a preceding `jr $ra` and its delay slot. A scan 
 ### game/00308600 follow-up — PR #287 merged; original near miss retained
 
 - `func_00308600` remains a near miss. The old draft incorrectly used the return of `func_002A0488` for the +0x30 byte, and wrote +0xBC after `func_002A0F48`; retail writes both before their calls. The corrected draft remains in `nonmatching`. With current master compiler sources, `-frac2-qcopy -frac2-qcopy-barrier -fno-gcse` produces 356/360 bytes, 0/28 USA v1.01 places. The copy pairs, saved f20/f21 and 0x50 frame agree, but the initial stores merge two retail 255 materializations and GPR allocation differs. Typed fields, a short argument and scheduling/CSE controls did not resolve it; the short argument's 360-byte result contains unwanted sign extension. Reopen with independent field-type or constant-lifetime evidence, rather than repeating those variants.
-- `func_0030E700`, in the same source unit, is now a merged 424-byte plain-C implementation: 28/28 USA v1.01 places pass `tools/check.py` with default flags. The first candidate differed only around `func_002ABBB8` argument setup. Its integer/float interleaving already used in `src/levels/04_barlow/gadgetron_hound_flag_group.c` resolves those differences without a compiler change. USA v1.01 `tools/build.py all --strict --jobs 8`: all 28 programs OK, no C fallback; 139 unit tests, repository checks under Ubuntu, progress --check and diff checks pass. Merged in [PR #287](https://github.com/OpenRAC/rac2-gc-decomp/pull/287), commit `76254265`. The qualified USA v2.00 input also passes all 28 target places and all 28 full strict builds, with zero C fallback. Both PR CI checks passed. This adds one distinct 424-byte C function, with 28 placements per applicable USA release; no report was regenerated. No PAL implementation or new matching credit is claimed.
+- `func_0030E700`, in the same source unit, is now a merged 424-byte plain-C implementation: 28/28 USA v1.01 places pass `tools/check.py` with default flags. The first candidate differed only around `func_002ABBB8` argument setup. Its integer/float interleaving already used in `src/levels/04_barlow/gadgetron_hound_flag_group.c` resolves those differences without a compiler change. USA v1.01 `tools/build.py all --strict --jobs 8`: all 28 programs OK, no C fallback; 139 unit tests, repository checks under Ubuntu, progress --check and diff checks pass. Merged in [PR #287](https://github.com/OpenRAC/rac2-decomp/pull/287), commit `76254265`. The qualified USA v2.00 input also passes all 28 target places and all 28 full strict builds, with zero C fallback. Both PR CI checks passed. This adds one distinct 424-byte C function, with 28 placements per applicable USA release; no report was regenerated. No PAL implementation or new matching credit is claimed.
 
 ### Findings contributed by bigmak94
 
-Source: [original contributor comment](https://github.com/OpenRAC/rac2-gc-decomp/issues/157#issuecomment-6321947233). The measurements below are
+Source: [original contributor comment](https://github.com/OpenRAC/rac2-decomp/issues/157#issuecomment-6321947233). The measurements below are
 attributed for provenance, not exclusive ownership.
 
 | Function / family | Status | Evidence and next action |
@@ -4269,7 +4269,7 @@ attributed for provenance, not exclusive ownership.
 | **Vector copy as a scheduling barrier:** `func_002B5E48`, `func_002EE988`, `func_L23_00418650`, `func_L23_003C01F8`, `func_L23_00418DC0`, `func_L23_004256F0`, `func_L02_003DB158`, `func_L02_003D47B0`, `func_L26_003D4930`, `func_L12_00413CE0` (close: `func_002B50E0`, `func_L23_0041D0A0`); from today's first attempts at level 2, also `func_L02_00401BF8`, `func_L02_003F1A88`, `func_L02_003EE938`, `func_L02_003E8CE8` | Merged, #275 | Each is retail's size with `-frac2-qcopy` in a unit of its own. Each is exact when the copy is the volatile asm `lq $2,0(%1) ; sq $2,0(%0)`, in scratch copies only. The profile's grouped pair lets independent instructions cross it. About 50 single flags and many source orders, including `-frac2-zero-ti-barrier`, do not. #275 (merged) adds the opt-in `-frac2-qcopy-barrier`, the clear's block in `sched_analyze_insn` applied to the qcopy insn. Twelve witnesses landed with it. Twenty-three more near misses are exact with it as their records stand, in #283; two more follow. `func_002B50E0` is still 3 words off, a sched1 tie on argument moves. A 29 October aligned 48-byte character-buffer probe under `-O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier` preserves the same `+0x124` three-move difference, so byte-buffer storage does not change the soft-frame-pointer tie. |
 | **The barrier copy's link costs:** `func_L02_003F1A88` | Qualified with reviewed helper | The TI/barrier profile was five words off because its producer-link latency differed from the real macro dependency graph. The approved `qcopy` helper closes the 228-byte function under default G0, 1/1 in each release. No compiler link-cost patch is needed. Preserve the original distinction: modeling only part of an inline helper's optimizer effects need not reproduce the actual helper. |
 | **A TImode zero reloaded as a register pair:** `func_L02_004388A0` | Open, measured | 5 words off with the barrier: its 16-byte zero clear is reloaded as a group of two general registers, though the R5900 holds it in one. That makes `$v1` a spill register, so a hoisted sentinel -1 left unassigned gets `$v1` where retail has `$v0`. Without the clear (diagnostic only), every -1 is in `$v0`. |
-| **A register saved and never used:** `func_L02_003FF6E8` | Open, measured | Retail saves `$s2` and never uses it; 21 retail game functions do so, and none of them is C. A plain C spelling reproduces the frame and register roles but keeps the value in `$s2`, 700 bytes against 696. Also `func_00326A10` (28 October 2026): retail saves `$s0` unused beside `$s1` = 0x8710; the C reaches 444/444 bytes with frame 0x90 and the constant in `$s0` ([record](../../nonmatching/game/func_00326A10.c)). |
+| **A register saved and never used:** `func_L02_003FF6E8` | Open, measured | Retail saves `$s2` and never uses it; 21 retail game functions do so, and none of them is C. A plain C spelling reproduces the frame and register roles but keeps the value in `$s2`, 700 bytes against 696. Also `func_00326A10` (28 October 2026): retail saves `$s0` unused beside `$s1` = 0x8710; the C reaches 444/444 bytes with frame 0x90 and the constant in `$s0` (record). |
 | **Clear through a register address at a nonzero offset:** `func_002B5678` | Open | Retail has `addiu $v0,$s1,0x60 ; sq $zero,0($v0)`, the clear macro's register operand. After #258, C gives `por` + `sq $v0,0x60($s1)`. **Next:** a profile that materializes the address of a displaced const-0 TImode store. |
 | **A `por` clear at a zero displacement:** `func_L02_003DB200`, `func_L02_00423520`, `func_L23_00422798`, and with the copy barrier `func_L02_003DBA70`, `func_L23_00429DC8` | Proposed: PR #281 | These functions clear a stack vector with `por $v0,$zero,$zero` + `sq $v0,0($sp)`. Since #258, the fold still makes that `sq $zero,0($sp)`, because the address is register-only.<br><br>A finer retail count (one place per catalogue row, boot game code from 0x26EA00, a store counted when every path into it starts from the `por`) finds 183 `por`-fed stores at a zero displacement, in 153 functions. Every one of them is to `0($sp)`; none goes through another register. Against that, 396 `sq $zero,0(reg)` stores in 263 functions, of which 82 (58 functions) are also to `0($sp)`.<br><br>PR #281 adds the opt-in `-frac2-zero-ti-por`: with it, the fold leaves a store to `0($sp)` alone, and stores through any other register still fold. It is neutral by default (806 of 806 units). Forced on everywhere, it changes exactly the 4 units whose matched functions clear `0($sp)` with `sq $zero`. The five functions above are exact with it. `func_L23_003C16D8` stays out: three of its clears go through a computed stack address. |
 | **A cse block boundary that leaves no instruction:** `func_L02_003D26B0`; the five 632-byte twins `func_L11_00436D08`, `func_L11_00449C70`, `func_L11_0044C850`, `func_L11_004530E0`, `func_L11_004566C0`; `func_L02_003F1BA8`, `func_L02_0040BBD8`; `func_L07_00378898` | Open | Retail keeps a gcse (PRE) copy, for example `daddu $s5,$s4,$zero` of `e + 0x10`, that this cc1 makes only when cse1 and cse2 both see a label at that spot. Adding `\|\| x == 7 \|\| y == 9` to the test reproduces it, with extra code. An empty `do { } while (0)` reproduces it exactly but is rejected (#257, fc4a6c6). For `func_L07_00378898`, `-fno-cse-follow-jumps -fno-cse-skip-blocks` reproduces the block, as a probe only. **Next:** the original's construct at that spot, or a measured cse rule. |
@@ -4511,7 +4511,7 @@ Three retained near misses from this wave (`func_L09_003FE0C0`, `func_L10_004237
   0x1390/0x13A0 -> D_L17_001B0380/001B0390, 0x3758 -> D_L17_001B2748,
   0xAB0 -> D_L05_001AFAA0, 0x2250/0x227C/0x2290/0x2294 -> D_L18_001B1240/..6C/..80/..84,
   0x1B20 -> D_L12_001B1B10, -0x3FEC -> D_L17_001AB004, -0x66F0 -> D_L00_001A8900.
-  The `L12_003E1CB0-g8.c` header records the sda-size and second-name tricks needed to
+  The `src/levels/shared/moby/groups/moby_init_state_byte.c` header records the sda-size and second-name tricks needed to
   keep a nearby `lui`/`lw` bare while the scalar takes the `$gp` form.
 - `func_L17_003A4740` starts with `sw $a0,-0x3FEC($gp); nop` **before** `addiu $sp,-0xB0`.
   This cc1 never schedules a store ahead of the frame adjustment, so plain C cannot
@@ -4519,7 +4519,7 @@ Three retained near misses from this wave (`func_L09_003FE0C0`, `func_L10_004237
   `func_L04_003C6FE8` ends exactly at 0x3A4740. Do not call it handwritten on this
   alone; the entry needs an indirect-reference audit first.
   **Update, 1 November 2026 (local match):** v1.01's and v2.00's catalogues start the function
-  after those two words, and its C is in `L17_0032C070-grid.c`. PAL's row
+  after those two words, and its C is in `src/levels/17_smolg/gfx_draw_fading_tile_grid.c`. PAL's row
   (`func_PAL_L17_003A7DB0`, 528 bytes) still includes them, as `func_PAL_L01_0039A174` (524
   bytes, 12 places) includes a leading `nop`; those two PAL rows stay assembly until the
   catalogue cuts them the same way.
@@ -4753,7 +4753,7 @@ not proof that current helpers or address aliases cannot express the bodies.
 Its scalar SDATA views, unsigned timer snapshot and actual float return of
 `func_002AA2E8` reproduce the remainder/FP paths. The query `func_002A9640`
 returns a hit pointer, and `func_L00_0030DD70` returns an integer, as shown by
-its implementation in `L00_002FC7A0.c`. With those contracts the final object
+its implementation in `src/levels/shared/gameplay/level/level_do_nothing_stub.c`. With those contracts the final object
 flag update uses v1 instead of retail's v0 (+0x248 through +0x268). Unsigned
 16-/32-bit snapshots tie; a 64-bit snapshot grows to 752 bytes. A void message
 prototype produced a local byte match but was rejected, and its source marker
@@ -4798,7 +4798,7 @@ compiler rejects `-mno-branch-likely`; no compiler change was made.
 - `if (i == 9 || i == 0x13)` is byte-identical to two identical arms, so the repeated arm was never needed. `if (sm == 0.0f) continue;` replaces a `goto` with the same bytes.
 - `sa2 = 0.0f` is dead on every path, but retail keeps it, because its zero register is reused by the `sm` test (`mtc1 $zero, $f21`, then `c.eq.s $f0, $f21`). Removing it costs 68 rows.
 - A block-local `cm` keeps the `&v80` copy's life at 9, so `55 * 9 >= 451` and it moves in loop pass 1, which is retail's preheader order at 0x7AC. Up to 44 more real loop insns stay safe.
-- `func_002C2210` takes `(pos, ticks, a, b, colour, 0, spin, dir, 1, 0.0f)`, as RAC1's spawn call and the matched `L06_00458138.c`.
+- `func_002C2210` takes `(pos, ticks, a, b, colour, 0, spin, dir, 1, 0.0f)`, as RAC1's spawn call and the matched `src/levels/06_notak/part_emit_spark_burst_remove.c`.
 
 The steering locals are live, and are commented in the source. They are spellings that reach the right count, not proof of what the original said.
 ## Families F4 and F7, and what the beam chain loop showed
@@ -5218,8 +5218,8 @@ copied user variables (544), keeping a user-variable source for argument registe
 
 ### func_002B44C0, func_002859C8 and func_003478F0: matched with opt-in switches (13 November 2026)
 
-All 28 of 28 USA v1.01 places, in `src/game/moby/moby_update_sway.c`, `002859C8-panel-g8.c` and
-`003478F0-grid-g8.c`; switches in compiler-notes.
+All 28 of 28 USA v1.01 places, in `src/game/moby/moby_update_sway.c`, `src/game/ui/display/menu_draw_message_panel.c` and
+`src/game/gameplay/item_grid_menu_draw.c`; switches in compiler-notes.
 - `func_002B44C0`: `qcopy_nc` for the offset copy although work[2] is read after it (owner
   ruling, 13 November 2026).
 - `func_002859C8`: the retained draft unchanged.
@@ -5232,7 +5232,7 @@ Other releases were not built.
 ### func_L00_003F6308 and func_L00_003A91A0: matched with three opt-in switches (13 November 2026)
 
 27 of 27 USA v1.01 places each, `src/levels/shared/weapons/vaporizer_bolt_draw_beam_rings.c` and
-`L00_003A91A0-rings-g8.c`. Source: `int ring;` declared first (pseudo 85 instead of 96), which
+`src/levels/shared/effects/beam_draw_rings.c`. Source: `int ring;` declared first (pseudo 85 instead of 96), which
 puts ring+1 between fp+0x490 and fp+0x4A0 in PRE's bucket walk. Switches: see compiler-notes.
 Failed on the way: no movable look-through in simplify_giv_expr (310 words), appending the
 constant in sge_plus_constant (341), find_split_point for two-insn combinations (7), a pointer
@@ -5397,10 +5397,10 @@ September 2003 prototype module hierarchy and symbol tables establishes:
 - **Verified near-miss candidates:**
   - `func_00342BE8`: 900/900 B, 2 words swapped (+0x230/+0x234). Sched1 load latency on
     `screenWidthGP` vs immediate 340 store priority in `Hud.header` clip rectangle setup.
-  - `func_L22_003D0840`: 60/60 B, matched across US/PAL/US2 in `L22_003D0840.c` using `-frac2-caller-reg-order`.
+  - `func_L22_003D0840`: 60/60 B, matched across US/PAL/US2 in `src/levels/22_dobbo_orbit/moby_init_flags_advance_state.c` using `-frac2-caller-reg-order`.
   - `func_0028A670`: 1192/1192 B, 2 words off. Reload register round robin after clobbering
     `$a1` wraps draw-2 `0x8710` reload to `$v0` instead of retail `$a2`.
-  - `func_L18_0043FFF8`: 488/488 B, matched in 3/3 programs across US/PAL/US2 in `L18_0043FFF8-g8.c`.
+  - `func_L18_0043FFF8`: 488/488 B, matched in 3/3 programs across US/PAL/US2 in `src/levels/shared/enemies/receiver_bot_spawn_streak_projectile.c`.
   - `func_002D3FA0`: 1 row off at 2476/2468 B. Local allocator 3-quantity sort in block 125
     swaps `$f0/$f1` rounding registers. Profile `-O2 -G8 -ffunction-sections -fno-gcse -frac2-frame-pointer-liveness`.
   - `func_0034B2C8`: 6048/6048 B, 12 words off with `-frac2-keep-float-pun-source`. All 16

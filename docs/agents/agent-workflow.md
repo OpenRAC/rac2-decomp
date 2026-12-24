@@ -104,7 +104,7 @@ functions) lost a third of its misses to them:
 
 - `tools/check.py` only finds a function that has a C definition, so put a stub in place of the
   marker first; `--diff` then shows retail's instructions.
-- `$gp`-relative access needs a `-g8.c` sibling file, and a call whose target differs per level
+- `$gp`-relative access needs its own file with `-G8` in `config/cflags.txt`, and a call whose target differs per level
   needs a `ref_LNN_XXXXXXXX_kk` name (AGENTS.md, "Naming in C").
 - A catalogue row can be wrong: bytes with no `jr ra`, or a body that starts mid-function, are
   not a function. Report it and move on; that is a fix in `tools/levels.py`, not in C.
