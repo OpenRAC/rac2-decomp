@@ -1,38 +1,33 @@
-#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
+/* The type's own data, at Particle.data. */
 typedef struct {
-    unsigned char b0, b1, b2, b3;
-    int color;
-    unsigned char seed, alpha;
-    short size;
-    float life;
-    float position[4];
-    float payload[8];
-} Particle;
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern int FastDecTimer(void *);
-extern void part_kill(void *);
-extern int FloatToInt(float);
+    f32 velocity[4];
+    f32 growth; /* added to the size each frame */
+    f32 alpha; /* 0 to 1 */
+} FadingDrift;
 
-/* Particle tick: age, fade the alpha by 0.01 a frame and drift; dead at zero. */
 /* Updates a particle that drifts, slows down and fades out until it is invisible. */
-void part_update_fading_drift(Particle *p)
+void part_update_fading_drift(Particle *particle)
 {
-    float *payload = p->payload;
+    FadingDrift *drift = (FadingDrift *)particle->data;
     float alpha;
-    if (FastDecTimer(&p->size) != 0) goto kill;
-    p->life += payload[4];
-    p->seed++;
-    alpha = payload[5] - 0.01f;
-    payload[5] = alpha > 0.0f ? alpha : 0.0f;
-    p->color &= 0xFFFFFF;
-    p->color |= FloatToInt(payload[5] * 255.0f) << 24;
-    if (payload[5] <= 0.0f) {
+
+    if (FastDecTimer(&particle->timer)) {
+        goto kill;
+    }
+    particle->size += drift->growth;
+    particle->spin++;
+    alpha = drift->alpha - 0.01f;
+    drift->alpha = alpha > 0.0f ? alpha : 0.0f;
+    particle->color &= PARTICLE_RGB;
+    particle->color |= FloatToInt(drift->alpha * 255.0f) << 24;
+    if (drift->alpha <= 0.0f) {
 kill:
-        part_kill(p);
+        part_kill(particle);
     } else {
-        FastVecAdd(p->position, p->position, payload);
-        FastVecScale(payload, payload, 0.98f);
+        FastVecAdd(particle->position, particle->position, drift->velocity);
+        FastVecScale(drift->velocity, drift->velocity, 0.98f);
     }
 }

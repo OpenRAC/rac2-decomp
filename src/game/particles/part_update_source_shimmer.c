@@ -1,26 +1,13 @@
-#include "names.h"
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(char *, char *, char *);
-extern int FloatToInt(float);
-extern void part_kill(void *);
+#include "structs/moby.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
+/* The type's own data, at Particle.data. */
 typedef struct {
-    int opaque;
-    char *source;
-    int frame;
-} ParticleContext_C01F8;
-
-typedef struct {
-    unsigned short opaque0;
-    unsigned char texture, opaque3;
-    int color;
-    unsigned char rotation, opaque9;
-    short timer;
-    float size;
-    float position[4];
-    ParticleContext_C01F8 context;
-} Particle_C01F8;
+    s32 unk_00;
+    Moby *source;
+    s32 frame; /* 0 to 30; each picture stays for two */
+} SourceShimmer;
 
 extern float g_source_shimmer_particle_size __attribute__((sda));
 extern int g_source_shimmer_particle_color __attribute__((sda));
@@ -29,21 +16,26 @@ extern unsigned char g_source_shimmer_spin_step __attribute__((sda));
 extern float g_source_shimmer_camera_position[];
 extern unsigned char *g_source_shimmer_texture_table[];
 
-/* Keeps a shimmering particle next to its source object and cycles its brightness. It disappears when its timer ends. */
-void part_update_source_shimmer(Particle_C01F8 *self) {
-    float offset[4];
-    ParticleContext_C01F8 *context = &self->context;
-    int shadeIndex;
+/* Keeps a spinning, animated particle on its source, a little away from the camera, while its timer is not 0. */
+void part_update_source_shimmer(Particle *particle)
+{
+    float from_camera[4];
+    SourceShimmer *data = (SourceShimmer *)particle->data;
+    int picture;
 
-    self->size = g_source_shimmer_particle_size;
-    self->color = g_source_shimmer_particle_color;
-    self->rotation += g_source_shimmer_spin_step;
-    FastVecSub(offset, context->source + 0x10, g_source_shimmer_camera_position);
-    vec_scale_to_length(offset, offset, g_source_shimmer_offset_length);
-    FastVecAdd((char *)self->position, context->source + 0x10, (char *)offset);
-    shadeIndex = FloatToInt((float)(context->frame / 2));
-    self->texture = g_source_shimmer_texture_table[0][shadeIndex];
-    context->frame++;
-    if (context->frame >= 31) context->frame = 0;
-    if (self->timer == 0) part_kill(self);
+    particle->size = g_source_shimmer_particle_size;
+    particle->color = g_source_shimmer_particle_color;
+    particle->spin += g_source_shimmer_spin_step;
+    FastVecSub(from_camera, data->source->position, g_source_shimmer_camera_position);
+    vec_scale_to_length(from_camera, from_camera, g_source_shimmer_offset_length);
+    FastVecAdd(particle->position, data->source->position, from_camera);
+    picture = FloatToInt((float)(data->frame / 2));
+    particle->texture = g_source_shimmer_texture_table[0][picture];
+    data->frame++;
+    if (data->frame >= 31) {
+        data->frame = 0;
+    }
+    if (particle->timer == 0) {
+        part_kill(particle);
+    }
 }

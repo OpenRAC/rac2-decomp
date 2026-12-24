@@ -1,52 +1,99 @@
-#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+
 typedef int Quad __attribute__((mode(TI)));
-extern int FastDecTimer(void *);
-extern void part_kill(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int moby_forward_two_values_and_amount(int,int,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float math_random_float_range(float,float);
-extern int math_random_int_range(int,int);
+
+/* FallingDrop.kind */
+enum {
+    DROP_MAKES_PUFF = 1, /* it leaves a puff where it lands */
+    DROP_PUFF = 3
+};
+
+/* The type's own data, at Particle.data. */
+typedef struct {
+    f32 velocity[3];
+    f32 floor_z; /* it has landed below this */
+    s32 color_start;
+    s32 color_end;
+    s16 life; /* what the timer started with */
+    s16 kind;
+} FallingDrop;
+
+/* What each kind of drop loses in upward speed each frame. */
+typedef struct {
+    f32 by_kind[4];
+} GravityTable;
+
+extern int moby_forward_two_values_and_amount(int from, int to, float amount);
 extern float g_frame_time_scale __attribute__((sda));
-extern float fast_vec_dist(void *,void *);
 extern char g_camera_eye_state[];
-extern char *part_spawn_falling_drop(void *,void *,int,int,float,int,int);
-typedef struct { float v[4]; } GravityTable;
+/* KEPT: size comes before life here; the order in part_spawn_falling_drop's definition gives other code. */
+extern char *part_spawn_falling_drop(void *position, void *velocity, int color, int color_end, float size, int life,
+                                     int kind);
 extern GravityTable g_falling_drop_gravity;
-/* Updates a falling drop. It falls, fades near the end and near the camera, and splashes into a small drop when it lands. */
-void part_update_falling_drop(char *particle)
+
+/* Updates a falling drop: it changes colour, fades near its end and near the camera, and is gone when it lands. One
+   kind leaves a puff there. */
+void part_update_falling_drop(Particle *particle)
 {
- char *motion=particle+32,*pos;
- struct { Quad saved; GravityTable gravity; } local;
- float life_ratio,camera_distance,size;
- int color,alpha,end_color,drop_type;
- local.gravity=g_falling_drop_gravity;
- if(*(short *)(motion+26)==3 && g_frame_time_scale>0.95f) FastDecTimer(particle+10);
- if(FastDecTimer(particle+10)) {part_kill(particle);return;}
- pos=particle+16;
- life_ratio=IntToFloat(*(short *)(particle+10));
- *(int *)(particle+4)=moby_forward_two_values_and_amount(*(int *)(motion+20),*(int *)(motion+16),life_ratio/IntToFloat(*(short *)(motion+24)));
- alpha=*(int *)(particle+4)>>24;
- camera_distance=fast_vec_dist(pos,g_camera_eye_state);
- if(*(short *)(particle+10)<6) alpha=alpha* *(short *)(particle+10)/6;
- if(camera_distance<4.0f) {part_kill(particle);return;}
- if(camera_distance<8.0f) alpha=FloatToInt(IntToFloat(alpha)*(camera_distance-4.0f)*0.25f);
- *(int *)(particle+4)=(alpha<<24)|(*(int *)(particle+4)&0xffffff);
- FastVecAdd(pos,pos,motion);
- drop_type=*(short *)(motion+26);
- *(float *)(motion+8)-=local.gravity.v[drop_type];
- qcopy(&local.saved,pos);
- if(*(float *)(particle+24)<*(float *)(motion+12)) {
-  if(drop_type==1) {
-   life_ratio=math_random_float_range(0.25f,1.0f);
-   color=moby_forward_two_values_and_amount(0x7f000000,0x7f182030,life_ratio);
-   life_ratio=math_random_float_range(0.5f,1.0f);
-   end_color=moby_forward_two_values_and_amount(0,0x5f5f5f,life_ratio);
-   *(float *)(motion+8)=0.0f;
-   size=math_random_float_range(200000.0f,300000.0f);
-   part_spawn_falling_drop(pos,motion,color,end_color,size,math_random_int_range(90,150),3);
-  }
-  part_kill(particle);
- } else particle[8]=(unsigned char)particle[8]+1;
+    FallingDrop *drop = (FallingDrop *)particle->data;
+    float *position;
+    struct {
+        Quad unused_position;
+        GravityTable gravity;
+    } local;
+    float amount;
+    float camera_distance;
+    float size;
+    int color;
+    int alpha;
+    int color_end;
+    int kind;
+
+    local.gravity = g_falling_drop_gravity;
+    /* Puffs go twice as fast when the game is short of frame time (assumed). */
+    if ((drop->kind == DROP_PUFF) && (g_frame_time_scale > 0.95f)) {
+        FastDecTimer(&particle->timer);
+    }
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
+        return;
+    }
+    position = particle->position;
+    amount = IntToFloat(particle->timer);
+    particle->color = moby_forward_two_values_and_amount(drop->color_end, drop->color_start,
+                                                         amount / IntToFloat(drop->life));
+    alpha = particle->color >> 24;
+    camera_distance = fast_vec_dist(position, g_camera_eye_state);
+    if (particle->timer < 6) {
+        alpha = alpha * particle->timer / 6;
+    }
+    if (camera_distance < 4.0f) {
+        part_kill(particle);
+        return;
+    }
+    if (camera_distance < 8.0f) {
+        alpha = FloatToInt(IntToFloat(alpha) * (camera_distance - 4.0f) * 0.25f);
+    }
+    particle->color = (alpha << 24) | (particle->color & PARTICLE_RGB);
+    FastVecAdd(position, position, drop->velocity);
+    kind = drop->kind;
+    drop->velocity[2] -= local.gravity.by_kind[kind];
+    /* KEPT: nothing reads this copy, but the game makes it. */
+    qcopy(&local.unused_position, position);
+    if (particle->position[2] < drop->floor_z) {
+        if (kind == DROP_MAKES_PUFF) {
+            amount = math_random_float_range(0.25f, 1.0f);
+            color = moby_forward_two_values_and_amount(0x7F000000, 0x7F182030, amount);
+            amount = math_random_float_range(0.5f, 1.0f);
+            color_end = moby_forward_two_values_and_amount(0, 0x5F5F5F, amount);
+            drop->velocity[2] = 0.0f;
+            size = math_random_float_range(200000.0f, 300000.0f);
+            part_spawn_falling_drop(position, drop->velocity, color, color_end, size, math_random_int_range(90, 150),
+                                    DROP_PUFF);
+        }
+        part_kill(particle);
+    } else {
+        particle->spin++;
+    }
 }

@@ -22,45 +22,55 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
+#include "structs/particle.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
-typedef int TI __attribute__((mode(TI)));
-extern s32 FastDecTimer();
-extern void FastVecAdd();
-extern void FastVecSub();
-extern void FastVecScale(void *, void *, f32);
-extern f32 fast_vec_dist();
-extern void part_kill();
+/* The type's own data, at Particle.data. */
+typedef struct {
+    f32 tail[4]; /* the far end of the line */
+    Moby *moby;
+} PulledLine;
+
+typedef int Quad __attribute__((mode(TI)));
+
 extern f32 g_tether_scale_a __attribute__((sda));
 extern f32 g_tether_scale_b __attribute__((sda));
 
-/* Pulls two points of an effect towards the object it is tied to. It disappears when that object is gone or the points get too close. */
-void part_update_tethered(s32 effect) {
-    s32 scaled[4];
-    TI result;
-    s32 target;
-    u8 target_state;
-    s32 point_b;
-    s32 point_a;
+/* Updates a line whose two ends are pulled towards a moby. It disappears when the moby is gone, when the line
+   gets too short or when it has reached the moby. */
+void part_update_tethered(Particle *particle)
+{
+    f32 scaled[4];
+    Quad result;
+    Moby *moby;
+    f32 *tail;
+    f32 *position;
 
-    target = (*(s32 *)((s8 *)(effect) + (0x30)));
-    if (target == 0 || (target_state = (*(u8 *)((s8 *)(target) + (0x20))), target_state == 0xFE) || target_state == 0xFD || FastDecTimer(effect + 0xA) != 0) {
-        part_kill(effect);
+    moby = ((PulledLine *)particle->data)->moby;
+    if ((moby == 0) || (moby->state == MOBY_FREE) || (moby->state == MOBY_DELETED)
+        || FastDecTimer(&particle->timer)) {
+        part_kill(particle);
         return;
     }
-    point_a = effect + 0x10;
-    FastVecSub(&result, (*(s32 *)((s8 *)(effect) + (0x30))) + 0x10, point_a);
-    point_b = effect + 0x20;
-    *(TI *)scaled = result;
+
+    /* BUG: the scaled way to the moby is added to the moby, so each frame both ends jump to its other side. */
+    position = particle->position;
+    FastVecSub(&result, ((PulledLine *)particle->data)->moby->position, position);
+    tail = ((PulledLine *)particle->data)->tail;
+    *(Quad *)scaled = result;
     FastVecScale(scaled, scaled, (g_tether_scale_a - 1.0f) + 1.0f);
-    FastVecAdd(&result, scaled, (*(s32 *)((s8 *)(effect) + (0x30))) + 0x10);
-    (*(TI *)((s8 *)(effect) + (0x10))) = result;
-    FastVecSub(&result, (*(s32 *)((s8 *)(effect) + (0x30))) + 0x10, point_b);
-    *(TI *)scaled = result;
+    FastVecAdd(&result, scaled, ((PulledLine *)particle->data)->moby->position);
+    *(Quad *)particle->position = result;
+
+    FastVecSub(&result, ((PulledLine *)particle->data)->moby->position, tail);
+    *(Quad *)scaled = result;
     FastVecScale(scaled, scaled, (g_tether_scale_b - 1.0f) + 1.0f);
-    FastVecAdd(&result, scaled, (*(s32 *)((s8 *)(effect) + (0x30))) + 0x10);
-    (*(TI *)((s8 *)(effect) + (0x20))) = result;
-    if (fast_vec_dist(point_a, point_b) < 0.1f || fast_vec_dist(point_a, (*(s32 *)((s8 *)(effect) + (0x30))) + 0x10) < 1.0f) {
-        part_kill(effect);
+    FastVecAdd(&result, scaled, ((PulledLine *)particle->data)->moby->position);
+    *(Quad *)((PulledLine *)particle->data)->tail = result;
+
+    if ((fast_vec_dist(position, tail) < 0.1f)
+        || (fast_vec_dist(position, ((PulledLine *)particle->data)->moby->position) < 1.0f)) {
+        part_kill(particle);
     }
 }

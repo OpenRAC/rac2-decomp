@@ -1,61 +1,50 @@
-#include "include_asm.h"
-#include "common.h"
-
-typedef int TI __attribute__((mode(TI)));
+#include "structs/particle.h"
+#include "vector_math.h"
 
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 shade;
-    u8 f3;
-    u32 color;
-    u8 life;
-    u8 f9;
-    s16 age;
-    u32 color2;
-    f32 pos[4];
-    f32 prev[4];
-    f32 vel[4];
-} Spark;
+    f32 velocity[3];
+    f32 gravity;
+} SparkMotion;
+
+/* The type's own data, at Particle.data. */
+typedef struct {
+    f32 tail[4]; /* the far end of the streak; tail[3] is always 2 */
+    SparkMotion motion;
+} SparkTrail;
 
 extern u8 *g_part_tex_spark_trail_table[];
 
-extern s32 FastDecTimer(s16 *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern void part_kill(void *);
+extern int math_random_int_below(int limit);
 
 /* Updates a spark that flies along, leaves a short streak behind it and fades out. */
-void part_update_spark_trail(Spark *spark) {
-    f32 old[4] __attribute__((aligned(16)));
+void part_update_spark_trail(Particle *particle)
+{
+    f32 old_position[4] __attribute__((aligned(16)));
     f32 step[4] __attribute__((aligned(16)));
-    f32 *vel = spark->vel;
-    f32 *pos;
+    SparkMotion *motion = &((SparkTrail *)particle->data)->motion;
+    f32 *position;
     f32 fraction;
     u32 alpha;
 
-    if (FastDecTimer(&spark->age)) {
-        part_kill(spark);
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
         return;
     }
-    pos = spark->pos;
-    spark->shade = g_part_tex_spark_trail_table[0][math_random_int_below(2)];
-    qcopy(old, pos);
-    FastVecAdd(pos, pos, vel);
-    FastVecSub(step, pos, old);
+    position = particle->position;
+    particle->texture = g_part_tex_spark_trail_table[0][math_random_int_below(2)];
+    qcopy(old_position, position);
+    FastVecAdd(position, position, motion->velocity);
+    FastVecSub(step, position, old_position);
     vec_scale_to_length(step, step, 0.9f);
-    FastVecSub(spark->prev, pos, step);
-    spark->prev[3] = 2.0f;
-    vel[2] = vel[2] - vel[3];
-    if (spark->age < spark->life) {
-        fraction = IntToFloat(spark->age);
-        fraction = fraction / IntToFloat(spark->life);
+    FastVecSub(((SparkTrail *)particle->data)->tail, position, step);
+    ((SparkTrail *)particle->data)->tail[3] = 2.0f;
+    motion->velocity[2] -= motion->gravity;
+    /* This type keeps the length of its fade in spin, and the tail's colour in size. */
+    if (particle->timer < particle->spin) {
+        fraction = IntToFloat(particle->timer);
+        fraction /= IntToFloat(particle->spin);
         alpha = FloatToInt(fraction * 127.0f) << 24;
-        spark->color = alpha | (spark->color & 0xFFFFFF);
-        spark->color2 = alpha | (spark->color2 & 0xFFFFFF);
+        particle->color = alpha | (particle->color & PARTICLE_RGB);
+        *(u32 *)&particle->size = alpha | (*(u32 *)&particle->size & PARTICLE_RGB);
     }
 }

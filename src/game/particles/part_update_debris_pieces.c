@@ -22,52 +22,68 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
-extern s8 g_debris_pieces[];
-extern s8 g_hero_state[];
-extern s32 math_fast_float_d(s8 *);
-extern void FastVecAdd(s8 *, s8 *, s8 *);
-extern void vec_scale_to_length(s8 *, s8 *, f32);
-extern f32 FastAddRotations(f32, f32);
-extern f32 IntToFloat(s32);
-extern s32 FloatToInt(f32);
-extern void math_apply_axis_rotation_to_quat(s8 *, s8 *, s8 *, f32);
-extern void moby_get_facing_direction(s32, s8 *);
-extern void part_claim_trail_node(s32, s8 *, s32);
+typedef struct {
+    /* 0x00 */ f32 offset[4]; /* from the hero */
+    /* 0x10 */ f32 angle;
+    /* 0x14 */ f32 turn; /* added to the angle each frame */
+    /* 0x18 */ s32 timer; /* frames left */
+    /* 0x1C */ void *owner; /* 0: the slot is free */
+    /* 0x20 */ u8 unk_20[0x10];
+} DebrisPiece;
 
-/* Moves the flying debris pieces of an owner, leaves a glowing trail node behind each, and removes a piece when its life runs out. */
-void part_update_debris_pieces(s32 owner) {
-    s8 target_offset[16];
-    s8 trail_pos[16];
-    f32 life_now;
+#define DEBRIS_PIECE_COUNT 12
+#define DEBRIS_PIECE_LIFE 37 /* frames */
+
+/* The hero's state, as far as this file reads it. */
+typedef struct {
+    u8 unk_00[0x2290];
+    Moby *moby; /* his own (assumed) */
+} HeroState;
+
+extern DebrisPiece g_debris_pieces[];
+extern HeroState g_hero_state;
+
+extern s32 math_fast_float_d(s32 *timer);
+extern void math_apply_axis_rotation_to_quat(void *out, void *vector, void *axis, f32 angle);
+extern void moby_get_facing_direction(void *position, void *out);
+extern void part_claim_trail_node(void *owner, void *offset, s32 alpha);
+
+/* Moves the debris pieces of an owner: they circle the hero's facing direction and move along it, leave a glowing
+   trail that fades with their life, and are freed when it runs out. */
+void part_update_debris_pieces(void *owner)
+{
+    f32 facing[4];
+    f32 trail_offset[4];
+    f32 time_left;
     f32 life_ratio;
-    s8 *life_ptr;
-    s8 *piece;
-    s8 *table_end;
-    s8 *table;
-    s8 *hero;
+    s32 *timer; /* KEPT: the timer of the piece, stepped on its own; piece->timer changes the bytes. */
+    DebrisPiece *pieces;
+    DebrisPiece *piece;
+    HeroState *hero;
 
-    table = g_debris_pieces;
-    life_ptr = table + 0x18;
-    piece = table;
-    table_end = piece + 0x240;
-    hero = g_hero_state;
+    pieces = g_debris_pieces;
+    timer = &pieces->timer;
+    piece = pieces;
+    hero = &g_hero_state;
     do {
-        if ((*(s32 *)((s8 *)(piece) + (0x1C))) == owner) {
-            moby_get_facing_direction((*(s32 *)((s8 *)(hero) + (0x2290))) + 0x10, target_offset);
-            life_now = IntToFloat((*(s32 *)((s8 *)(piece) + (0x18))));
-            life_ratio = life_now / IntToFloat(0x25);
-            math_apply_axis_rotation_to_quat(trail_pos, piece, target_offset, (*(f32 *)((s8 *)(piece) + (0x10))));
-            part_claim_trail_node(owner, trail_pos, FloatToInt(life_ratio * 128.0f));
-            (*(f32 *)((s8 *)(piece) + (0x10))) = FastAddRotations((*(f32 *)((s8 *)(piece) + (0x10))), (*(f32 *)((s8 *)(piece) + (0x14))));
-            vec_scale_to_length(target_offset, target_offset, 0.04f);
-            FastVecAdd(piece, piece, target_offset);
-            if (math_fast_float_d(life_ptr) != 0) {
-                (*(s32 *)((s8 *)(piece) + (0x1C))) = 0;
+        if (piece->owner == owner) {
+            moby_get_facing_direction(hero->moby->position, facing);
+            time_left = IntToFloat(piece->timer);
+            life_ratio = time_left / IntToFloat(DEBRIS_PIECE_LIFE);
+            math_apply_axis_rotation_to_quat(trail_offset, piece->offset, facing, piece->angle);
+            part_claim_trail_node(owner, trail_offset, FloatToInt(life_ratio * 128.0f));
+            piece->angle = FastAddRotations(piece->angle, piece->turn);
+            vec_scale_to_length(facing, facing, 0.04f);
+            FastVecAdd(piece->offset, piece->offset, facing);
+            if (math_fast_float_d(timer)) {
+                piece->owner = 0;
             }
         }
-        piece += 0x30;
-        life_ptr += 0x30;
-    } while ((s32)piece < (s32)table_end);
+        piece++;
+        timer += sizeof(DebrisPiece) / sizeof(s32);
+        /* KEPT: the addresses are compared as signed numbers. */
+    } while ((s32)piece < (s32)&pieces[DEBRIS_PIECE_COUNT]);
 }

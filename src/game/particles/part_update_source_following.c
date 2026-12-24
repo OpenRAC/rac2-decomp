@@ -1,53 +1,48 @@
-#include "names.h"
-/* func_002BE150: the colour word at +4 keeps its low 24 bits (retail masks it with
- * 0x00FFFFFF before or-ing the new alpha in; the draft dropped the mask), and the
- * 16-byte copy is qcopy(). */
-#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
-extern void part_kill(void *);
-extern float IntToFloat(int n);
-extern int FloatToInt(float f);
+/* The type's own data, at Particle.data. */
+typedef struct {
+    Particle *source; /* the particle it belongs to */
+    f32 size_factor; /* its size is the source's with this factor */
+    f32 extra_size; /* and this more */
+    f32 alpha; /* 0 to 1 */
+    f32 source_alpha; /* how much of the source's alpha it adds */
+    f32 alpha_step;
+} SourceFollowing;
 
-
-/* Makes an effect follow the object it belongs to, copying its position and fading it in or out. It disappears when that object goes away. */
-void part_update_source_following(char *effect)
+/* Keeps a light around another particle, with its place and turn, and fades it in or out. It goes when that does. */
+void part_update_source_following(Particle *particle)
 {
-    char *particle;
-    char *state;
-    unsigned char *source;
-    float size;
-    float fade;
-    float f2;
-    float zero;
-    unsigned int color;
-    int alpha;
+    SourceFollowing *data;
+    Particle *source;
+    float alpha;
+    float total_alpha;
+    u32 color;
 
-    particle = effect;
-    if (particle == 0)
+    if (particle == 0) {
         return;
-    state = particle + 0x20;
-    source = *(unsigned char **)(particle + 0x20);
-    if (source == 0 || (source[1] & 0x80)) {
+    }
+    data = (SourceFollowing *)particle->data;
+    source = data->source;
+    /* Bit 7 of unk_01: the particle is gone. */
+    if ((source == 0) || (source->unk_01 & 0x80)) {
         part_kill(particle);
         return;
     }
-    qcopy(particle + 0x10, source + 0x10);
-    *(unsigned char *)(particle + 8) = source[8];
-    size = *(float *)(source + 0xC) * *(float *)(state + 4) + *(float *)(state + 8);
-    *(float *)(particle + 0xC) = size;
-    zero = 0.0f;
-    fade = *(float *)(state + 0xC) + *(float *)(state + 0x14);
-    *(float *)(state + 0xC) = fade;
-    if (fade < zero) {
-        *(float *)(state + 0xC) = zero;
+    qcopy(particle->position, source->position);
+    particle->spin = source->spin;
+    particle->size = source->size * data->size_factor + data->extra_size;
+    alpha = data->alpha + data->alpha_step;
+    data->alpha = alpha;
+    if (alpha < 0.0f) {
+        data->alpha = 0.0f;
         return;
     }
-    if (1.0f < fade) {
-        *(float *)(state + 0xC) = 1.0f;
+    if (1.0f < alpha) {
+        data->alpha = 1.0f;
     }
-    color = *(unsigned int *)(particle + 4) & 0xFFFFFF;
-    alpha = FloatToInt(((IntToFloat((*(unsigned char **)(particle + 0x20))[7]) / 256.0f)
-                       * *(float *)(state + 0x10) + *(float *)(state + 0xC)) * 256.0f);
-    color = color | ((unsigned int)alpha << 24);
-    *(unsigned int *)(particle + 4) = color;
+    color = particle->color & PARTICLE_RGB;
+    total_alpha = (IntToFloat(((u8 *)&data->source->color)[3]) / 256.0f) * data->source_alpha + data->alpha;
+    particle->color = color | (FloatToInt(total_alpha * 256.0f) << 24);
 }

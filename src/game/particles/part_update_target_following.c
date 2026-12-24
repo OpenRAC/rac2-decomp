@@ -1,51 +1,46 @@
-#include "include_asm.h"
-#include "names.h"
+#include "structs/particle.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
-/* func_002BE7E8 in its own unit for the grouped lq/sq profile. */
-
-typedef int TI128 __attribute__((mode(TI)));
-
+/* The type's own data, at Particle.data. */
 typedef struct {
-    char *target;
-    short timer;
-    short bone;
-    int duration;
-    int alpha;
-} Follow;
+    Moby *target;
+    s16 timer; /* frames left */
+    s16 joint; /* of the target, -1: its position */
+    s32 duration; /* what timer started with */
+    s32 alpha;
+} TargetFollow;
 
-extern int FastDecTimer(void *);
-extern void part_kill(void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
+extern void moby_transform_joint_to_world(void *moby, int joint, void *out);
 extern char g_camera_eye_state[];
 
-/* Keeps an effect on its target: removed when its timer runs out or the target
-   is gone; fades in over the first fifth of its life and either sits at the
-   target or follows one of its bones, pulled 0.4 toward D_001B5340. */
-void part_update_target_following(char *effect)
+/* Keeps an effect on its target, or on one of the target's joints, a little towards the camera.
+   It fades with its timer and is removed when the timer runs out or the target is gone. */
+void part_update_target_following(Particle *particle)
 {
-    Follow *follow;
-    float bone[4] __attribute__((aligned(16)));
-    float dir[4] __attribute__((aligned(16)));
+    TargetFollow *follow;
+    float joint_position[4] __attribute__((aligned(16)));
+    float to_camera[4] __attribute__((aligned(16)));
 
-    if (effect == 0)
-        return;
-    follow = (Follow *)(effect + 0x20);
-    if (FastDecTimer(effect + 0x24) != 0 || follow->target == 0 || follow->target[0x20] < 0) {
-        part_kill(effect);
+    if (particle == 0) {
         return;
     }
-    if (follow->timer < follow->duration / 5)
-        *(int *)(effect + 4) = (*(int *)(effect + 4) & 0xFFFFFF)
-                               + ((follow->alpha * follow->timer) / (follow->duration / 3) << 24);
-    if (follow->bone == -1) {
-        *(TI128 *)(effect + 0x10) = *(TI128 *)(follow->target + 0x10);
+    follow = (TargetFollow *)particle->data;
+    if (FastDecTimer(&follow->timer) || (follow->target == 0) || ((s8)follow->target->state < 0)) {
+        part_kill(particle);
+        return;
+    }
+    /* BUG: it fades out in the last fifth, but starts at 3/5 of its alpha, as if that was a third. */
+    if (follow->timer < follow->duration / 5) {
+        particle->color = (particle->color & PARTICLE_RGB)
+                          + ((follow->alpha * follow->timer) / (follow->duration / 3) << 24);
+    }
+    if (follow->joint == -1) {
+        qcopy(particle->position, follow->target->position);
     } else {
-        moby_transform_joint_to_world(follow->target, follow->bone, bone);
-        FastVecSub(dir, g_camera_eye_state, bone);
-        vec_scale_to_length(dir, dir, 0.4f);
-        FastVecAdd(effect + 0x10, bone, dir);
+        moby_transform_joint_to_world(follow->target, follow->joint, joint_position);
+        FastVecSub(to_camera, g_camera_eye_state, joint_position);
+        vec_scale_to_length(to_camera, to_camera, 0.4f);
+        FastVecAdd(particle->position, joint_position, to_camera);
     }
 }

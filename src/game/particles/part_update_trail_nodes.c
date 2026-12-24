@@ -1,4 +1,3 @@
-#include "names.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -23,61 +22,83 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
-extern s32 math_fast_float_d(s8 *);
-extern void FastVecAdd(s8 *, s8 *, s8 *);
-extern void FastVecScale(s8 *, s8 *, f32);
-extern f32 FastAddRotations(f32, f32);
-extern f32 IntToFloat(s32);
-extern s32 FloatToInt(f32);
-extern void moby_get_facing_direction(s32, s8 *);
-extern s8 g_trail_nodes[];
-extern s8 g_hero_state[];
+/* One node of a trail. */
+typedef struct {
+    /* 0x00 */ f32 position[4];
+    /* 0x10 */ f32 velocity[4];
+    /* 0x20 */ f32 size;
+    /* 0x24 */ f32 second_size; /* of its second sprite */
+    /* 0x28 */ f32 turn_speed;
+    /* 0x2C */ f32 angle;
+    /* 0x30 */ s32 max_alpha;
+    /* 0x34 */ s32 alpha;
+    /* 0x38 */ s32 second_color;
+    /* 0x3C */ s32 timer; /* frames left */
+    /* 0x40 */ s32 life; /* what timer started with */
+    /* 0x44 */ Moby *owner; /* 0: the node is free */
+    /* 0x48 */ u8 unk_48[8];
+} TrailNode;
+
+/* The part of the hero that this file reads. */
+typedef struct {
+    u8 unk_00[0x2290];
+    /* 0x2290 */ Moby *moby;
+} HeroState;
+
+#define TRAIL_NODE_COUNT 128
+
+/* FastDecTimer for a 32-bit timer. */
+extern s32 math_fast_float_d(void *timer);
+extern void moby_get_facing_direction(void *position, void *out);
+extern TrailNode g_trail_nodes[];
+extern HeroState g_hero_state;
 
 /* Updates the trail nodes of an owner: they fade, spin and drift, and each one is removed when its time is over. */
-void part_update_trail_nodes(s8 *owner) {
-    s8 *table ;
-    s8 *node;
-    s8 *velocity;
-    s8 *timer_ptr;
-    s8 *hero;
-    s32 owner_count;
-    s32 count;
-    s32 fade_left;
+void part_update_trail_nodes(Moby *owner)
+{
+    TrailNode *nodes;
+    TrailNode *node;
+    f32 *velocity;
+    s32 *timer;
+    HeroState *hero;
+    s32 *node_count;
+    s32 i;
     f32 drift[3];
-    f32 life_now;
-    f32 life_ratio;
+    f32 life_left;
 
-    count = 0;
-    table = g_trail_nodes;
-    timer_ptr = table + 0x3C;
-    velocity = table + 0x10;
-    node = table;
-    hero = g_hero_state;
-    owner_count = *(s32 *)(owner + 0x68);
+    i = 0;
+    nodes = g_trail_nodes;
+    timer = &nodes->timer;
+    velocity = nodes->velocity;
+    node = nodes;
+    hero = &g_hero_state;
+    node_count = owner->pvars;
     do {
-        count++;
-        if ((s8 *)(s64)*(s32 *)(node + 0x44) == owner) {
-            life_now = IntToFloat(*(s32 *)(node + 0x3C));
-            life_ratio = life_now / IntToFloat(*(s32 *)(node + 0x40));
-            *(s32 *)(node + 0x34) = FloatToInt(IntToFloat(*(s32 *)(node + 0x30)) * life_ratio);
-            *(f32 *)(node + 0x2C) = FastAddRotations(*(f32 *)(node + 0x2C), *(f32 *)(node + 0x28));
-            FastVecAdd(node, node, velocity);
-            moby_get_facing_direction(*(s32 *)(hero + 0x2290) + 0x10, drift);
-            FastVecScale(drift, drift, -0.00089999998454f);
+        i++;
+        if (node->owner == owner) {
+            life_left = IntToFloat(node->timer);
+            life_left /= IntToFloat(node->life);
+            node->alpha = FloatToInt(IntToFloat(node->max_alpha) * life_left);
+            node->angle = FastAddRotations(node->angle, node->turn_speed);
+            FastVecAdd(node->position, node->position, velocity);
+            moby_get_facing_direction(hero->moby->position, drift);
+            FastVecScale(drift, drift, -0.0009f);
             FastVecAdd(velocity, velocity, drift);
-            if (math_fast_float_d(timer_ptr) != 0) {
-                fade_left = *(s32 *)(node + 0x34);
-                if (fade_left > 0) {
-                    *(s32 *)(node + 0x34) = fade_left - 1;
+            /* When its time is over the node is free again, but only once it cannot be seen. */
+            if (math_fast_float_d(timer)) {
+                if (node->alpha > 0) {
+                    node->alpha--;
                 } else {
-                    *(s32 *)(node + 0x44) = 0;
-                    *(s32 *)owner_count -= 1;
+                    node->owner = 0;
+                    (*node_count)--;
                 }
             }
         }
-        timer_ptr += 0x50;
-        velocity += 0x50;
-        node += 0x50;
-    } while (count < 0x80);
+        timer = (s32 *)((TrailNode *)timer + 1);
+        velocity = (f32 *)((TrailNode *)velocity + 1);
+        node++;
+    } while (i < TRAIL_NODE_COUNT);
 }

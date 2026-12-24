@@ -1,69 +1,84 @@
-#include "common.h"
-extern int FastDecTimer(short *);
-extern void part_kill(void *);
-extern int FloatToInt(float);
-extern void moby_transform_joint_to_world(void *,int,void *);
-extern float g_camera_eye_state[];
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern unsigned char *g_part_tex_following_glow_table;
-/* Follows an animated source joint, easing size and alpha toward their limits.
- * Corresponds to RAC1's update_animated_source_attached_fade_in_out_effect_particle. */
-/* Updates a glow that sticks to a joint of another object, grows and shrinks, and fades. */
-void part_update_joint_following_glow(char *particle)
+#include "structs/particle.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+
+/* The type's own data, at Particle.data. */
+typedef struct {
+    Moby *moby;
+    f32 alpha; /* 1 is full */
+    f32 turn; /* 1 is a whole turn */
+    s16 picture; /* of the 16 in the animation */
+    s16 joint;
+    f32 alpha_step; /* added to the alpha each frame */
+    f32 to_camera; /* how far it is drawn towards the camera; goes to 1 */
+} JointGlow;
+
+#define GLOW_SIZE 159600.0f
+
+extern char g_camera_eye_state[];
+extern u8 *g_part_tex_following_glow_table;
+
+extern void moby_transform_joint_to_world(void *moby, int joint, void *out);
+
+/* Updates an animated glow on a joint of a moby: it goes to its normal size, and its alpha rises to a limit and falls
+   again. It is gone when that is below 0, or when the moby is gone.
+   Corresponds to RAC1's update_animated_source_attached_fade_in_out_effect_particle. */
+void part_update_joint_following_glow(Particle *particle)
 {
-    char *motion;
-    float joint_pos[4], offset[4];
+    JointGlow *glow;
+    float joint_position[4];
+    float to_camera[4];
+    float alpha;
     float limit;
 
-    if (!particle)
+    if (!particle) {
         return;
-    motion = particle + 32;
-    if (FastDecTimer((short *)(particle + 10)) || !*(char **)motion ||
-        *(signed char *)(*(char **)motion + 32) < 0) {
+    }
+    glow = (JointGlow *)particle->data;
+    if (FastDecTimer(&particle->timer) || !glow->moby || ((s8)glow->moby->state < 0)) {
         part_kill(particle);
         return;
     }
-    *(short *)(motion + 12) = (*(unsigned short *)(motion + 12) + 1) & 15;
-    if (*(float *)(particle + 12) < 159600.0f) {
-        *(float *)(particle + 12) += 3989.999755859375f;
-        if (*(float *)(particle + 12) > 159600.0f)
-            *(float *)(particle + 12) = 159600.0f;
-    } else if (*(float *)(particle + 12) > 159600.0f) {
-        *(float *)(particle + 12) -= 15959.9990234375f;
-        if (*(float *)(particle + 12) < 159600.0f)
-            *(float *)(particle + 12) = 159600.0f;
-    }
-    *(float *)(motion + 8) += 0.001f;
-    particle[8] = FloatToInt(*(float *)(motion + 8) * 255.0f);
-    particle[2] = g_part_tex_following_glow_table[*(short *)(motion + 12)];
-    if (*(float *)(particle + 12) <= 159600.0f || *(float *)(motion + 16) > 0.0f)
-        *(float *)(motion + 4) += *(float *)(motion + 16);
-    {
-        float size;
-        if (*(float *)(particle + 12) <= 159600.0f) {
-            size = *(float *)(motion + 4);
-            limit = 0.3f;
-        } else {
-            size = *(float *)(motion + 4);
-            limit = 0.15f;
+    glow->picture = (glow->picture + 1) & 15;
+    if (particle->size < GLOW_SIZE) {
+        particle->size += 3989.9998f;
+        if (particle->size > GLOW_SIZE) {
+            particle->size = GLOW_SIZE;
         }
-        if (!(limit < size)) {
-            if (size < 0.0f) {
-                part_kill(particle);
-                return;
-            }
-        } else {
-            *(float *)(motion + 16) = -*(float *)(motion + 16);
-            *(float *)(motion + 4) = size + *(float *)(motion + 16);
+    } else if (particle->size > GLOW_SIZE) {
+        particle->size -= 15959.999f;
+        if (particle->size < GLOW_SIZE) {
+            particle->size = GLOW_SIZE;
         }
     }
-    *(int *)(particle + 4) = (*(int *)(particle + 4) & 0xffffff) +
-        (FloatToInt(*(float *)(motion + 4) * 256.0f) << 24);
-    *(float *)(motion + 20) += (1.0f - *(float *)(motion + 20)) * 0.175f;
-    moby_transform_joint_to_world(*(void **)motion, *(short *)(motion + 14), joint_pos);
-    FastVecSub(offset, g_camera_eye_state, joint_pos);
-    vec_scale_to_length(offset, offset, *(float *)(motion + 20));
-    FastVecAdd(particle + 16, (char *)joint_pos, (char *)offset);
+    glow->turn += 0.001f;
+    particle->spin = FloatToInt(glow->turn * 255.0f);
+    particle->texture = g_part_tex_following_glow_table[glow->picture];
+
+    /* While the glow is too big, its alpha only falls, and has a lower limit. */
+    if ((particle->size <= GLOW_SIZE) || (glow->alpha_step > 0.0f)) {
+        glow->alpha += glow->alpha_step;
+    }
+    if (particle->size <= GLOW_SIZE) {
+        alpha = glow->alpha;
+        limit = 0.3f;
+    } else {
+        alpha = glow->alpha;
+        limit = 0.15f;
+    }
+    if (!(limit < alpha)) {
+        if (alpha < 0.0f) {
+            part_kill(particle);
+            return;
+        }
+    } else {
+        glow->alpha_step = -glow->alpha_step;
+        glow->alpha = alpha + glow->alpha_step;
+    }
+    particle->color = (particle->color & PARTICLE_RGB) + (FloatToInt(glow->alpha * 256.0f) << 24);
+    glow->to_camera += (1.0f - glow->to_camera) * 0.175f;
+    moby_transform_joint_to_world(glow->moby, glow->joint, joint_position);
+    FastVecSub(to_camera, g_camera_eye_state, joint_position);
+    vec_scale_to_length(to_camera, to_camera, glow->to_camera);
+    FastVecAdd(particle->position, joint_position, to_camera);
 }

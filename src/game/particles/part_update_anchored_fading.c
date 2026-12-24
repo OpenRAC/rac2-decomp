@@ -1,39 +1,36 @@
-#include "names.h"
-typedef struct {
-    unsigned char b0, b1, b2, b3;
-    int color;
-    unsigned char seed, alpha;
-    short size;
-    float life;
-    float position[4];
-    float payload[8];
-} Particle;
-extern void FastVecAdd(void *, void *, void *);
-extern int FastDecTimer(void *);
-extern void part_kill(void *);
-extern float IntToFloat(int);
-extern int FastTweenColor(int, int, float);
+#include "structs/moby.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
-/* Particle tick: drift (around an anchor when it has one) and fade with the remaining life. */
-/* Updates a drifting particle (it can follow an anchor object) and fades it as time runs out. */
-void part_update_anchored_fading(Particle *p)
+/* The type's own data, at Particle.data. */
+typedef struct {
+    f32 offset[4]; /* from the anchor */
+    f32 velocity[3];
+    Moby *anchor; /* or 0 */
+} AnchoredFading;
+
+/* Updates a drifting particle, which moves along with its anchor if it has one, and fades it out as time runs out. */
+void part_update_anchored_fading(Particle *particle)
 {
-    float *payload = p->payload;
-    if (((char **)payload)[7] != 0) {
-        payload[0] += payload[4];
-        payload[1] += payload[5];
-        payload[2] += payload[6];
-        FastVecAdd(p->position, ((char **)payload)[7] + 0x10, payload);
+    AnchoredFading *data = (AnchoredFading *)particle->data;
+
+    if (data->anchor != 0) {
+        data->offset[0] += data->velocity[0];
+        data->offset[1] += data->velocity[1];
+        data->offset[2] += data->velocity[2];
+        FastVecAdd(particle->position, data->anchor->position, data->offset);
     } else {
-        p->position[0] += payload[4];
-        p->position[1] += payload[5];
-        p->position[2] += payload[6];
+        particle->position[0] += data->velocity[0];
+        particle->position[1] += data->velocity[1];
+        particle->position[2] += data->velocity[2];
     }
-    if (FastDecTimer(&p->size)) {
-        part_kill(p);
-    } else if (((char **)payload)[7] != 0) {
-        p->color = FastTweenColor(p->color & 0xFFFFFF, p->color, IntToFloat(p->size - 1) / IntToFloat(p->size));
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
+    } else if (data->anchor != 0) {
+        particle->color = FastTweenColor(particle->color & PARTICLE_RGB, particle->color,
+                                         IntToFloat(particle->timer - 1) / IntToFloat(particle->timer));
     } else {
-        p->color = FastTweenColor(0, p->color, IntToFloat(p->size - 1) / IntToFloat(p->size));
+        particle->color = FastTweenColor(0, particle->color,
+                                         IntToFloat(particle->timer - 1) / IntToFloat(particle->timer));
     }
 }

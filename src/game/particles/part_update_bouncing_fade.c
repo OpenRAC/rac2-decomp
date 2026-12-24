@@ -1,5 +1,3 @@
-#include "names.h"
-
 /* SPDX-License-Identifier: MIT
  * MIT License
  * 
@@ -23,107 +21,99 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
+#include "structs/particle.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
-typedef int TI __attribute__((mode(TI)));
+typedef int TI128 __attribute__((mode(TI)));
 
-typedef struct Sub {
-    s8 *p00;
-    f32 f04;
-    f32 f08;
-    f32 f0C;
-    f32 f10;
-    f32 f14;
-    s8 *p18;
-    f32 f1C;
-} Sub;
+/* The type's own data, at Particle.data. */
+typedef struct {
+    TI128 *rotation; /* three rows: the axes it circles in */
+    f32 alpha; /* 0 to 1 */
+    f32 turn; /* 1 is a whole turn */
+    f32 alpha_direction; /* its sign changes when the alpha is full */
+    f32 radius; /* of the circle; 0: it does not move */
+    f32 angle; /* on the circle */
+    Moby *target;
+    f32 pull; /* distance to the target each frame, more and more */
+} SpiralFade;
 
-typedef struct Obj {
-    s8 pad00[4];
-    s32 w04;
-    u8 b08;
-    s8 pad09[3];
-    f32 f0C;
-    f32 vec[4];
-    Sub sub;
-} Obj;
+typedef struct {
+    f32 target_position[4];
+    f32 offset[4];
+    f32 circle_offset[4];
+    TI128 rotation[3];
+    TI128 unk_60;
+} SpiralWork;
 
-typedef struct Fr {
-    f32 c[4];
-    f32 a[4];
-    f32 b[4];
-    TI m0;
-    TI m1;
-    TI m2;
-    TI pad;
-} Fr;
+#define ALPHA_STEP 0.011f
 
-extern f32 math_fast_sin_or_cos_b(f32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern void transform_vector(f32 *, f32 *, s8 *);
-extern void FastVecSub(f32 *, f32 *, f32 *);
-extern void moby_transform_joint_to_world(s8 *, s32, f32 *);
-extern void vec_scale_to_length(f32 *, f32 *, f32);
-extern void FastVecAdd(f32 *, f32 *, f32 *);
-extern f32 FastAddRotations(f32, f32);
-extern s32 FloatToInt(f32);
-extern f32 mat_get_product_element(f32 *, s8 *, f32 *, s32);
-extern s32 FastDecTimer(s8 *);
-extern void part_kill(Obj *);
+extern f32 math_fast_sin_or_cos_b(f32 angle);
+extern f32 math_fast_sin_or_cos_a(f32 angle);
+extern void transform_vector(void *out, void *vector, void *matrix);
+extern void moby_transform_joint_to_world(void *moby, s32 joint, void *out);
+extern f32 mat_get_product_element(void *origin, void *matrix, void *point, s32 index);
 
-/* Updates a small drifting particle that hops off the ground and slowly fades out. It disappears when it has faded away or its timer runs out. */
-void part_update_bouncing_fade(Obj *particle)
+/* Updates a particle that spirals towards its target, gets brighter and then fades out. It disappears when it has
+   passed the target, has faded away or its timer runs out. */
+void part_update_bouncing_fade(Particle *particle)
 {
-    Sub *state = &particle->sub;
-    Fr work;
+    SpiralFade *spiral = (SpiralFade *)particle->data;
+    SpiralWork work;
 
-    if (state->f10 != 0.0f) {
-        s8 *matrix = state->p00;
-        f32 *vec = particle->vec;
-        work.m0 = *(TI *)matrix;
-        work.m1 = *(TI *)(matrix + 0x10);
-        work.m2 = *(TI *)(matrix + 0x20);
-        work.a[1] = math_fast_sin_or_cos_b(state->f14) * state->f10;
-        work.a[2] = math_fast_sin_or_cos_a(state->f14) * state->f10;
-        work.a[0] = 0.0f;
-        work.a[3] = 0.0f;
-        transform_vector(work.b, work.a, (s8 *)&work.m0);
-        FastVecSub(vec, vec, work.b);
-        state->f1C = state->f1C + 0.0600100006f;
-        moby_transform_joint_to_world(state->p18, 0, work.c);
-        FastVecSub(work.a, work.c, vec);
-        vec_scale_to_length(work.a, work.a, state->f1C);
-        FastVecAdd(vec, vec, work.a);
-        state->f14 = FastAddRotations(state->f14, 0.5235988f);
-        state->f10 = state->f10 * 0.9f;
-        work.a[1] = math_fast_sin_or_cos_b(state->f14) * state->f10;
-        work.a[2] = math_fast_sin_or_cos_a(state->f14) * state->f10;
-        work.a[0] = 0.0f;
-        work.a[3] = 0.0f;
-        transform_vector(work.b, work.a, (s8 *)&work.m0);
-        FastVecAdd(vec, vec, work.b);
-        if (mat_get_product_element(work.c, state->p18 + 0xC0, vec, 1) > 0.0f) {
+    if (spiral->radius != 0.0f) {
+        TI128 *rotation = spiral->rotation;
+        f32 *position = particle->position;
+
+        work.rotation[0] = rotation[0];
+        work.rotation[1] = rotation[1];
+        work.rotation[2] = rotation[2];
+        /* Move the centre of the circle to the target, then put the particle on the next place of a smaller circle. */
+        work.offset[1] = math_fast_sin_or_cos_b(spiral->angle) * spiral->radius;
+        work.offset[2] = math_fast_sin_or_cos_a(spiral->angle) * spiral->radius;
+        work.offset[0] = 0.0f;
+        work.offset[3] = 0.0f;
+        transform_vector(work.circle_offset, work.offset, work.rotation);
+        FastVecSub(position, position, work.circle_offset);
+        spiral->pull += 0.06001f;
+        moby_transform_joint_to_world(spiral->target, 0, work.target_position);
+        FastVecSub(work.offset, work.target_position, position);
+        vec_scale_to_length(work.offset, work.offset, spiral->pull);
+        FastVecAdd(position, position, work.offset);
+        spiral->angle = FastAddRotations(spiral->angle, 0.5235988f /* 30 degrees */);
+        spiral->radius *= 0.9f;
+        work.offset[1] = math_fast_sin_or_cos_b(spiral->angle) * spiral->radius;
+        work.offset[2] = math_fast_sin_or_cos_a(spiral->angle) * spiral->radius;
+        work.offset[0] = 0.0f;
+        work.offset[3] = 0.0f;
+        transform_vector(work.circle_offset, work.offset, work.rotation);
+        FastVecAdd(position, position, work.circle_offset);
+        /* It has passed the target. */
+        if (mat_get_product_element(work.target_position, spiral->target->rot_rows, position, 1) > 0.0f) {
             part_kill(particle);
             return;
         }
     }
 
-    state->f04 = state->f04 + state->f0C * 0.011f;
-    if (state->f04 <= 0.0f) {
+    spiral->alpha += spiral->alpha_direction * ALPHA_STEP;
+    if (spiral->alpha <= 0.0f) {
         part_kill(particle);
         return;
     }
-    if (FastDecTimer((s8 *)particle + 0xA) != 0) {
+    if (FastDecTimer(&particle->timer)) {
         part_kill(particle);
         return;
     }
-    if (1.0f <= state->f04) {
-        state->f0C = -state->f0C;
-        state->f04 = state->f04 + state->f0C * 0.011f;
+    if (spiral->alpha >= 1.0f) {
+        spiral->alpha_direction = -spiral->alpha_direction;
+        spiral->alpha += spiral->alpha_direction * ALPHA_STEP;
     }
-    particle->f0C = particle->f0C + (-2940.0f);
-    particle->w04 = (particle->w04 & 0x00FFFFFF) | (FloatToInt(state->f04 * 255.0f) << 24);
-    state->f08 = state->f08 + 0.006f;
-    if (1.0f < state->f08) state->f08 = state->f08 - 1.0f;
-    particle->b08 = (s32)(state->f08 * 255.0f);
+    particle->size += -2940.0f;
+    particle->color = (particle->color & PARTICLE_RGB) | (FloatToInt(spiral->alpha * 255.0f) << 24);
+    spiral->turn += 0.006f;
+    if (spiral->turn > 1.0f) {
+        spiral->turn -= 1.0f;
+    }
+    particle->spin = (s32)(spiral->turn * 255.0f);
 }

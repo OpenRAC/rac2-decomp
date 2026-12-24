@@ -1,61 +1,85 @@
-#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+
+/* The type's own data, at Particle.data. */
+typedef struct {
+    f32 velocity[3];
+    f32 gravity;
+    s32 color_start;
+    s32 color_end;
+    s16 life; /* what the timer started with */
+    s16 has_trail; /* it throws off small sparks */
+    f32 start_size;
+} SparkMotion;
+
 typedef int Quad __attribute__((mode(TI)));
-extern int FastDecTimer(void *);
-extern void part_kill(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int moby_forward_two_values_and_amount(int,int,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern float FastVecLength(void *);
-extern float math_random_float_range(float,float);
-extern int math_random_int_range(int,int);
+
 extern int g_game_time SDATA(D_001B1688);
-extern void *part_spawn_spark(void *,void *,int,int,float,int,int,int,int,int);
 extern int g_ground_check_inhibit;
-extern void cam_compute_view_direction(void *,void *,int);
-extern void vec_transform_or_copy(void *,void *);
-/* Updates a spark. It falls, fades, and sometimes throws off small sparks of its own. */
-void part_update_spark(char *particle) {
- char *motion=particle+32,*pos,*vel;
- float life_ratio,speed,max_life;
- float saved[4] __attribute__((aligned(16)));
- float accel[4] __attribute__((aligned(16)));
- float velocity[4] __attribute__((aligned(16)));
- float random_dir[4] __attribute__((aligned(16)));
- int child_life;
- if (FastDecTimer(particle+10)) { part_kill(particle); return; }
-  life_ratio=IntToFloat(*(short *)(particle+10));
- max_life=IntToFloat(*(short *)(motion+24));
- life_ratio=life_ratio* *(float *)(motion+28); life_ratio=life_ratio/max_life;
- *(float *)(particle+12)=life_ratio;
- *(int *)(particle+4)=moby_forward_two_values_and_amount(*(int *)(motion+20),*(int *)(motion+16),IntToFloat(*(short *)(particle+10))/IntToFloat(*(short *)(motion+24)));
- FastVecAdd(particle+16,particle+16,motion);
- pos=particle+16;
- if (g_ground_check_inhibit) {
-  cam_compute_view_direction(pos,accel,0);
-  FastVecScale(accel,accel,*(float *)(motion+12));
-  FastVecAdd(motion,motion,accel);
- } else *(float *)(motion+8)-=*(float *)(motion+12);
- qcopy(saved,pos);
- if (*(float *)(particle+28)!=0.0f) {
-  if (*(float *)(particle+28)==2.0f) vec_transform_or_copy(pos,pos);
-  *(float *)(particle+28)=2.0f;
- }
- if (*(short *)(motion+26) && (g_game_time&1)) {
-  *(Quad *)random_dir=0;
-  random_dir[0]=math_random_float_range(-1.0f,1.0f);
-  random_dir[1]=math_random_float_range(-1.0f,1.0f);
-  random_dir[2]=math_random_float_range(-1.0f,1.0f);
-  *(Quad *)velocity=*(Quad *)random_dir;
-  speed=FastVecLength(motion);
-  vel=(char *)velocity;
-  speed*=math_random_float_range(0.15f,0.25f);
-  vec_scale_to_length(vel,vel,speed);
-  FastVecAdd(vel,vel,motion);
-  FastVecScale(vel,vel,math_random_float_range(0.75f,0.95f));
-  child_life=math_random_int_range(15,30);
-  part_spawn_spark(pos,vel,*(int *)(particle+4),*(int *)(motion+20),*(float *)(particle+12),child_life,0,(unsigned char)particle[2],(unsigned char)particle[3],FloatToInt(*(float *)(particle+28)));
- } else FastVecScale(motion,motion,0.96f);
+
+extern int moby_forward_two_values_and_amount(int, int, float);
+extern void *part_spawn_spark(void *position, void *velocity, int color, int color_end, float size, int life,
+                              int has_trail, int texture, int blend, int unk_weight);
+extern void cam_compute_view_direction(void *, void *, int);
+extern void vec_transform_or_copy(void *out, void *vector);
+
+/* Updates a spark: it falls, shrinks and changes its colour. A spark with a trail throws off smaller ones in every
+   second frame. */
+void part_update_spark(Particle *particle)
+{
+    SparkMotion *motion = (SparkMotion *)particle->data;
+    float *position;
+    float *child;
+    float size;
+    float speed;
+    float life;
+    float unused[4] __attribute__((aligned(16)));
+    float gravity[4] __attribute__((aligned(16)));
+    float child_velocity[4] __attribute__((aligned(16)));
+    float random_dir[4] __attribute__((aligned(16)));
+    int child_life;
+
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
+        return;
+    }
+    size = IntToFloat(particle->timer);
+    life = IntToFloat(motion->life);
+    particle->size = size * motion->start_size / life;
+    particle->color = moby_forward_two_values_and_amount(motion->color_end, motion->color_start,
+                                                         IntToFloat(particle->timer) / IntToFloat(motion->life));
+    FastVecAdd(particle->position, particle->position, motion->velocity);
+    position = particle->position;
+    if (g_ground_check_inhibit) {
+        cam_compute_view_direction(position, gravity, 0);
+        FastVecScale(gravity, gravity, motion->gravity);
+        FastVecAdd(motion->velocity, motion->velocity, gravity);
+    } else {
+        motion->velocity[2] -= motion->gravity;
+    }
+    qcopy(unused, position); /* KEPT: nothing reads the copy, but the game makes it. */
+    if (particle->position[3] != 0.0f) {
+        if (particle->position[3] == 2.0f) {
+            vec_transform_or_copy(position, position);
+        }
+        particle->position[3] = 2.0f;
+    }
+    if (motion->has_trail && (g_game_time & 1)) {
+        *(Quad *)random_dir = 0;
+        random_dir[0] = math_random_float_range(-1.0f, 1.0f);
+        random_dir[1] = math_random_float_range(-1.0f, 1.0f);
+        random_dir[2] = math_random_float_range(-1.0f, 1.0f);
+        *(Quad *)child_velocity = *(Quad *)random_dir;
+        speed = FastVecLength(motion->velocity);
+        child = child_velocity;
+        speed *= math_random_float_range(0.15f, 0.25f);
+        vec_scale_to_length(child, child, speed);
+        FastVecAdd(child, child, motion->velocity);
+        FastVecScale(child, child, math_random_float_range(0.75f, 0.95f));
+        child_life = math_random_int_range(15, 30);
+        part_spawn_spark(position, child, particle->color, motion->color_end, particle->size, child_life, 0,
+                         particle->texture, particle->blend, FloatToInt(particle->position[3]));
+    } else {
+        FastVecScale(motion->velocity, motion->velocity, 0.96f);
+    }
 }

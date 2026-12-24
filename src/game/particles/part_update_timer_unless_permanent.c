@@ -1,5 +1,3 @@
-#include "names.h"
-
 /* SPDX-License-Identifier: MIT
  * MIT License
  * 
@@ -23,14 +21,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
+#include "structs/particle.h"
 
-extern s32 FastDecTimer();
-extern void part_kill();
-
-/* Removes a particle when its timer runs out, unless it is set to last forever. */
-void part_update_timer_unless_permanent(s32 particle) {
-    if (((*(s16 *)((char *)(particle) + (0xA))) != -1) && (FastDecTimer(particle + 0xA) != 0)) {
+/* Removes a particle when its timer runs out. With a timer of -1 it stays. */
+void part_update_timer_unless_permanent(Particle *particle)
+{
+    if ((particle->timer != -1) && FastDecTimer(&particle->timer)) {
         part_kill(particle);
     }
 }

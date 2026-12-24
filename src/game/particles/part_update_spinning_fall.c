@@ -1,140 +1,191 @@
-#include "names.h"
-extern int FastDecTimer(short *);
-extern void func_00282CC0_17(char *, char *, char *);
-extern void part_kill(void *);
-extern unsigned char *g_part_tex_spinning_fall_table[];
+/* Particles that fly and fall: a turning piece, a ring in a box, one that breaks on the floor and one that gives off
+   sparks. */
+#include "structs/particle.h"
+
+typedef int TI128 __attribute__((mode(TI)));
+
+/* FastVecAdd */
+extern void func_00282CC0_17(void *out, void *a, void *b);
+extern float IntToFloat(int value);
+extern float math_random_float_range(float low, float high);
+extern int math_random_int_below(int limit);
+extern int math_random_int_range(int low, int high);
+
+/* The type's own data, at Particle.data. */
+typedef struct {
+    f32 velocity[4];
+    f32 floor_z; /* it is gone below this */
+    u8 spin_speed;
+    u8 unk_15[3];
+    f32 gravity; /* works from the end of the timer on */
+} SpinningFall;
+
+extern u8 *g_part_tex_spinning_fall_table[];
 extern float g_falling_spin_param __attribute__((sda));
-extern float g_spark_random_range __attribute__((sda));
-extern float g_spark_pull_base __attribute__((sda));
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
-extern void *part_spawn_drifting(char *, int, int, float, float);
-extern void *part_spawn_spark_2(char *, char *, int, int);
 
-#ifndef RAC2_T_V4_G8
-#define RAC2_T_V4_G8
-typedef int V4_G8 __attribute__((mode(TI)));
-#endif
-
-/* Moves a spinning particle, makes it swell at one point of its flicker cycle, and removes it when it sinks too low. */
-void part_update_spinning_fall(char *self)
+/* Moves a spinning particle, which falls once its timer is over, and removes it when it sinks too low. With the first
+   of its pictures it also grows. */
+void part_update_spinning_fall(Particle *particle)
 {
-    char *state = self + 32;
-    if (FastDecTimer((short *)(self + 10)))
-        *(float *)(state + 8) -= *(float *)(state + 24);
-    func_00282CC0_17(self + 16, self + 16, state);
-    self[8] = (unsigned char)self[8] + *(unsigned char *)(state + 20);
-    if ((unsigned char)self[2] == g_part_tex_spinning_fall_table[0][0])
-        *(float *)(self + 12) += g_falling_spin_param * 3500.000244140625f;
-    if (*(float *)(self + 24) < *(float *)(state + 16))
-        part_kill(self);
+    SpinningFall *fall = (SpinningFall *)particle->data;
+
+    if (FastDecTimer(&particle->timer)) {
+        fall->velocity[2] -= fall->gravity;
+    }
+    func_00282CC0_17(particle->position, particle->position, fall->velocity);
+    particle->spin += fall->spin_speed;
+    if (particle->texture == g_part_tex_spinning_fall_table[0][0]) {
+        particle->size += g_falling_spin_param * 3500.0002f;
+    }
+    if (particle->position[2] < fall->floor_z) {
+        part_kill(particle);
+    }
 }
+
+/* The type's own data, at Particle.data. */
+typedef struct {
+    f32 velocity[4];
+    f32 size_rate; /* added to the size each frame */
+    f32 *surface_z; /* it stays at this height, or 0 */
+} BoundedFade;
+
+/* It is taken away outside of this box. */
+#define BOX_MIN 2.0f
+#define BOX_MAX 1021.0f
 
 extern float g_bounded_fade_offset __attribute__((sda));
 
-/* Moves a particle inside a fixed box and fades it out in steps. It disappears when it leaves the box or has faded away. */
-void part_update_bounded_fade(char *self)
+/* Moves a particle inside a fixed box and fades it out in steps. It disappears when it leaves the box or has faded
+   away. */
+void part_update_bounded_fade(Particle *particle)
 {
-    char *motion = self + 0x20;
-    func_00282CC0_17(self + 0x10, self + 0x10, motion);
-    if (*(float *)(self + 0x10) < 2.0f || *(float *)(self + 0x10) > 1021.0f ||
-        *(float *)(self + 0x14) < 2.0f || *(float *)(self + 0x14) > 1021.0f ||
-        *(float *)(self + 0x18) < 2.0f || *(float *)(self + 0x18) > 1021.0f) {
-        part_kill(self);
+    BoundedFade *fade = (BoundedFade *)particle->data;
+
+    func_00282CC0_17(particle->position, particle->position, fade->velocity);
+    if ((particle->position[0] < BOX_MIN) || (particle->position[0] > BOX_MAX) ||
+        (particle->position[1] < BOX_MIN) || (particle->position[1] > BOX_MAX) ||
+        (particle->position[2] < BOX_MIN) || (particle->position[2] > BOX_MAX)) {
+        part_kill(particle);
         return;
     }
-    *(float *)(self + 0x0C) += *(float *)(motion + 0x10);
-    *(unsigned char *)(self + 8) += 1;
-    if (*(float **)(motion + 0x14))
-        *(float *)(self + 0x18) = **(float **)(motion + 0x14) + g_bounded_fade_offset;
-    if (--*(short *)(self + 0xA) == 0) {
-        *(int *)(self + 4) -= 0x01000000;
-        *(short *)(self + 0xA) = 4;
+    particle->size += fade->size_rate;
+    particle->spin++;
+    if (fade->surface_z) {
+        particle->position[2] = *fade->surface_z + g_bounded_fade_offset;
     }
-    if ((*(unsigned int *)(self + 4) & 0xFF000000) == 0)
-        part_kill(self);
+    if (--particle->timer == 0) {
+        particle->color -= 0x01000000; /* 1 less alpha */
+        particle->timer = 4;
+    }
+    if (((u32)particle->color & 0xFF000000) == 0) {
+        part_kill(particle);
+    }
 }
+
+/* The type's own data, at Particle.data. */
+typedef struct {
+    f32 velocity[4];
+    f32 floor_z;
+    f32 gravity; /* works from the end of the timer on */
+    s32 end_color; /* of the sparks it breaks into */
+} BouncingSplit;
 
 extern int g_bounce_split_chance __attribute__((sda));
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern void *part_spawn_spark(char *, char *, int, int, int, int, int, int, int, float);
+extern void *part_spawn_spark(void *position, void *velocity, int color, int end_color, int life, int has_trail,
+                              int texture, int blend, int position_w, float size);
 
-/* Moves a falling particle. When it hits the floor it breaks into smaller particles that fly off and then disappears. */
-void part_update_bouncing_split(char *self)
+/* Moves a falling particle. When it hits the floor a smaller spark takes its place; now and then that one is
+   bigger, flies faster and lasts longer. */
+void part_update_bouncing_split(Particle *particle)
 {
-    char *motion = self + 0x20;
-    char *position;
-    int ttl;
-    if (FastDecTimer((short *)(self + 0xA)))
-        *(float *)(motion + 8) -= *(float *)(motion + 0x14);
-    position = self + 0x10;
-    func_00282CC0_17(position, position, motion);
-    *(unsigned char *)(self + 8) += 2;
-    if (*(float *)(self + 0x18) < *(float *)(motion + 0x10)) {
+    BouncingSplit *split = (BouncingSplit *)particle->data;
+    f32 *position;
+    int life;
+
+    if (FastDecTimer(&particle->timer)) {
+        split->velocity[2] -= split->gravity;
+    }
+    position = particle->position;
+    func_00282CC0_17(position, position, split->velocity);
+    particle->spin += 2;
+    if (particle->position[2] < split->floor_z) {
         if (math_random_int_below(g_bounce_split_chance - 1) == 0) {
-            *(float *)(self + 0x18) = *(float *)(motion + 0x10);
-            *(float *)(self + 0x20) *= math_random_float_range(1.0f, 3.5f);
-            *(float *)(motion + 4) *= math_random_float_range(1.0f, 3.5f);
-            *(float *)(motion + 8) *= math_random_float_range(-1.0f, -1.5f);
-            ttl = math_random_int_range(60, 120);
-            part_spawn_spark(position, motion, *(int *)(self + 4), *(int *)(motion + 0x18),
-                ttl, 0, *(unsigned char *)(self + 2), *(unsigned char *)(self + 3), 0,
-                *(float *)(self + 0xC) * 0.5f);
+            particle->position[2] = split->floor_z;
+            split->velocity[0] *= math_random_float_range(1.0f, 3.5f);
+            split->velocity[1] *= math_random_float_range(1.0f, 3.5f);
+            split->velocity[2] *= math_random_float_range(-1.0f, -1.5f);
+            life = math_random_int_range(60, 120);
+            part_spawn_spark(position, split->velocity, particle->color, split->end_color, life, 0, particle->texture,
+                             particle->blend, 0, particle->size * 0.5f);
         } else {
-            *(float *)(self + 0x18) = *(float *)(motion + 0x10);
-            *(float *)(self + 0x20) += math_random_float_range(-5.0f, 5.0f) * 0.016666668f;
-            *(float *)(motion + 4) += math_random_float_range(-5.0f, 5.0f) * 0.016666668f;
-            *(float *)(motion + 8) *= math_random_float_range(-0.5f, -1.0f);
-            ttl = math_random_int_range(30, 60);
-            part_spawn_spark(position, motion, *(int *)(self + 4), *(int *)(motion + 0x18),
-                ttl, 0, *(unsigned char *)(self + 2), *(unsigned char *)(self + 3), 0,
-                *(float *)(self + 0xC) * 0.25f);
+            particle->position[2] = split->floor_z;
+            split->velocity[0] += math_random_float_range(-5.0f, 5.0f) * (1.0f / 60);
+            split->velocity[1] += math_random_float_range(-5.0f, 5.0f) * (1.0f / 60);
+            split->velocity[2] *= math_random_float_range(-0.5f, -1.0f);
+            life = math_random_int_range(30, 60);
+            part_spawn_spark(position, split->velocity, particle->color, split->end_color, life, 0, particle->texture,
+                             particle->blend, 0, particle->size * 0.25f);
         }
-        part_kill(self);
+        part_kill(particle);
     }
 }
 
-/* Advances one object: the two motion floats grow and are stored back, the
-   object's vector is copied out and its fourth word cleared, the colour and
-   the counter byte are rebuilt, and the object is finally handed to the
-   helper twice when the motion is below the limit. */
-void part_update_spark_emitting(char *self)
-{
-    char *particle = self;
-    char *motion = self + 0x20;
-    char *position = self + 0x10;
-    V4_G8 velocityCopy;
-    float value;
-    float pull;
-    float newZ;
-    float growth;
+/* The type's own data, at Particle.data. */
+typedef struct {
+    f32 velocity[4];
+    f32 scale;
+    f32 full_size; /* the size at scale 1, as a part of PARTICLE_SIZE_ONE */
+    s16 age; /* in frames */
+    u8 spin_speed;
+    u8 unk_1B;
+    f32 surface_z;
+} SparkEmitting;
 
-    value = math_random_float_range(-g_spark_random_range, g_spark_random_range);
-    pull = g_spark_pull_base + value;
-    growth = *(float *)(motion + 0x10) + 0.0075f;
-    newZ = *(float *)(motion + 8) - pull;
-    value = *(float *)(motion + 0x14) * growth * 210000.0f;
-    *(float *)(motion + 0x10) = growth;
-    *(float *)(motion + 8) = newZ;
-    velocityCopy = *(V4_G8 *)(particle + 0x20);
-    *(float *)(particle + 0xC) = value;
-    ((int *)&velocityCopy)[3] = 0;
-    IntToFloat(*(short *)(particle + 0xA));
-    *(unsigned int *)(particle + 4) = 0x55503020;
-    *(unsigned char *)(particle + 8) = *(unsigned char *)(particle + 8) + *(unsigned char *)(motion + 0x1A);
-    func_00282CC0_17(position, position, (char *)&velocityCopy);
-    if (*(float *)(particle + 0x18) <= *(float *)(motion + 0x1C)) {
-        if (math_random_int_below(6) == 1)
-            part_spawn_drifting(position, 0, -1, 0.4f, 210000.0f * 0.15f);
+#define PARTICLE_SIZE_ONE 210000.0f
+
+extern float g_spark_random_range __attribute__((sda));
+extern float g_spark_pull_base __attribute__((sda));
+extern void *part_spawn_drifting(void *position, int surface_z, int color, float size, float size_rate);
+extern void *part_spawn_spark_2(void *position, void *velocity, int kind, int life);
+
+/* Updates a falling particle that grows. After a while it gives off sparks now and then, and below its surface it
+   leaves rings that drift. */
+void part_update_spark_emitting(Particle *particle)
+{
+    SparkEmitting *emitter = (SparkEmitting *)particle->data;
+    f32 *position = particle->position;
+    TI128 velocity;
+    float size;
+    float gravity;
+    float velocity_z;
+    float scale;
+
+    size = math_random_float_range(-g_spark_random_range, g_spark_random_range);
+    gravity = g_spark_pull_base + size;
+    scale = emitter->scale + 0.0075f;
+    velocity_z = emitter->velocity[2] - gravity;
+    size = emitter->full_size * scale * PARTICLE_SIZE_ONE;
+    emitter->scale = scale;
+    emitter->velocity[2] = velocity_z;
+    velocity = *(TI128 *)particle->data;
+    particle->size = size;
+    ((s32 *)&velocity)[3] = 0;
+    IntToFloat(particle->timer);
+    particle->color = 0x55503020;
+    particle->spin += emitter->spin_speed;
+    func_00282CC0_17(position, position, &velocity);
+    if (particle->position[2] <= emitter->surface_z) {
+        if (math_random_int_below(6) == 1) {
+            part_spawn_drifting(position, 0, -1, 0.4f, PARTICLE_SIZE_ONE * 0.15f);
+        }
     }
     if (math_random_int_below(6) == 1) {
-        if (*(short *)(motion + 0x18) >= 0x32)
-            part_spawn_spark_2(particle + 0x10, (char *)&velocityCopy, 1, 0x14);
+        if (emitter->age >= 50) {
+            part_spawn_spark_2(particle->position, &velocity, 1, 20);
+        }
     }
-    *(unsigned short *)(motion + 0x18) = *(unsigned short *)(motion + 0x18) + 1;
-    if (FastDecTimer((short *)(particle + 0xA)) != 0)
+    emitter->age++;
+    if (FastDecTimer(&particle->timer)) {
         part_kill(particle);
+    }
 }

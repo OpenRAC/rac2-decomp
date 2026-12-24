@@ -22,40 +22,50 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
-struct V4 { f32 x; f32 y; f32 z; s32 w; };
-typedef int TI __attribute__((mode(TI)));
-extern TI g_coll_hit_position;
-extern s32 CollLine(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 a4);
-extern s32 FastDecTimer(s8 *p);
-extern void FastVecAdd(s8 *a0, s8 *a1, struct V4 *saved);
-extern void part_kill(s8 *p);
+typedef struct {
+    f32 velocity[3];
+    s32 ignored_moby; /* the line does not hit it (assumed) */
+} LineMotion;
 
-/* Updates a particle that moves along a line. It is removed when its timer ends,
-   and it is reset if it hits something. */
-void part_update_streak_collision(s8 *particle) {
-    struct V4 step;
-    s8 *trail;
-    s8 *motion;
-    s8 *position;
+/* The type's own data, at Particle.data. */
+typedef struct {
+    f32 tail[4]; /* the far end of the line */
+    LineMotion motion;
+} LineShot;
 
-    position = particle + 0x10;
-    motion = particle + 0x30;
-    trail = particle + 0x20;
-    step.x = *(f32 *)(particle + 0x30);
-    step.y = *(f32 *)(motion + 4);
-    step.z = *(f32 *)(motion + 8);
-    step.w = 0;
-    FastVecAdd(position, position, &step);
-    FastVecAdd(trail, trail, &step);
-    if (FastDecTimer(particle + 0xA) != 0) {
+typedef int Quad __attribute__((mode(TI)));
+
+extern Quad g_coll_hit_position;
+
+extern int CollLine(void *from, void *to, int flags, int ignored_moby, int unk_e);
+
+/* Updates a flying line of light. In the frame where it hits something it ends at that point,
+   and in the next one it is gone. */
+void part_update_streak_collision(Particle *particle)
+{
+    f32 step[4];
+    f32 *tail;
+    LineMotion *motion;
+    f32 *position;
+
+    position = particle->position;
+    motion = &((LineShot *)particle->data)->motion;
+    tail = ((LineShot *)particle->data)->tail;
+    step[0] = motion->velocity[0];
+    step[1] = motion->velocity[1];
+    step[2] = motion->velocity[2];
+    step[3] = 0.0f;
+    FastVecAdd(position, position, step);
+    FastVecAdd(tail, tail, step);
+    if (FastDecTimer(&particle->timer)) {
         part_kill(particle);
         return;
     }
-    if (CollLine(trail, position, 0x10, *(s32 *)(motion + 0xC), 0) != 0) {
-        TI saved = g_coll_hit_position;
-        *(s16 *)(particle + 0xA) = 0;
-        *(volatile TI *)(particle + 0x10) = saved;
+    if (CollLine(tail, position, 0x10, motion->ignored_moby, 0)) {
+        *(Quad *)particle->position = g_coll_hit_position;
+        particle->timer = 0;
     }
 }

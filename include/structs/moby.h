@@ -1,0 +1,73 @@
+#ifndef STRUCTS_MOBY_H
+#define STRUCTS_MOBY_H
+
+#include "common.h"
+
+/*
+ * The moby, the game's object record: 0x100 bytes. Names are rac1-decomp's (include/structs/moby.h,
+ * GPL-3.0). The offsets are RAC2's own, from moby_init_instance, update_moby_animation_state and
+ * CreateMoby; many differ from RAC1 (docs/research/shared-with-rac1.md). A field that no RAC2
+ * function has confirmed keeps its offset as its name.
+ */
+typedef struct Moby {
+    /* 0x00 */ f32 bsphere[4];
+    /* 0x10 */ f32 position[4];
+    /* 0x20 */ u8 state; /* from MOBY_GONE on it is not there; 0xFF ends the list */
+    /* 0x21 */ u8 group; /* 0xFF: none */
+    /* 0x22 */ u8 class_slot;
+    /* 0x23 */ u8 alpha; /* 0x80 by default */
+    /* 0x24 */ void *pclass;
+    /* 0x28 */ u8 unk_28[4];
+    /* 0x2C */ f32 scale;
+    /* 0x30 */ u8 unk_30[4];
+    /* 0x34 */ u16 flags;
+    /* 0x36 */ u16 occlusion;
+    /* 0x38 */ u64 light;
+    /* 0x40 */ u8 frame;
+    /* 0x41 */ u8 next_frame;
+    /* 0x42 */ u8 seq; /* 0xFF: a kept pose */
+    /* 0x43 */ u8 next_seq;
+    /* 0x44 */ u8 unk_44[4];
+    /* 0x48 */ f32 anim_speed;
+    /* 0x4C */ f32 blend_rate;
+    /* 0x50 */ u8 unk_50[8];
+    /* 0x58 */ void *cur_frame_data;
+    /* 0x5C */ void *next_frame_data;
+    /* 0x60 */ u8 unk_60;
+    /* 0x61 */ u8 bounds_frame;
+    /* 0x62 */ u8 lod_dist;
+    /* 0x63 */ u8 metal_dist;
+    /* 0x64 */ void (*update)(struct Moby *moby);
+    /* 0x68 */ void *pvars; /* the class's own data, 128 bytes for a spawned moby */
+    /* 0x6C */ u8 loop_sound; /* 0xFF: none */
+    /* 0x6D */ u8 sound_slot; /* 0xFF: none */
+    /* 0x6E */ u8 anim_trigger_count;
+    /* 0x6F */ u8 shadow_range;
+    /* 0x70 */ f32 height_min; /* its shadow falls between these two heights */
+    /* 0x74 */ f32 height_max;
+    /* 0x78 */ s32 glow_color;
+    /* 0x7C */ u8 unk_7C[0x1C];
+    /* 0x98 */ u32 collision;
+    /* 0x9C */ u8 unk_9C[4];
+    /* 0xA0 */ u32 free_until; /* of a deleted moby: the frame from which its slot is used again */
+    /* 0xA4 */ u8 grid_bounds[4];
+    /* 0xA8 */ u8 hit_slot; /* 0xFF: none */
+    /* 0xA9 */ u8 unk_A9;
+    /* 0xAA */ s16 oclass; /* MOBY_CLASS_* */
+    /* 0xAC */ s32 pose_key;
+    /* 0xB0 */ u8 unk_B0[0xD];
+    /* 0xBD */ u8 shadow_light;
+    /* 0xBE */ u8 unk_BE[2];
+    /* 0xC0 */ f32 rot_rows[3][4]; /* the matrix made from rot */
+    /* 0xF0 */ f32 rot[4]; /* roll, pitch, yaw in radians */
+} Moby;
+
+/* Compiles only while the record is 0x100 bytes. */
+typedef char MobySizeCheck[(sizeof(Moby) == 0x100) ? 1 : -1];
+
+/* Moby.state from here on: the moby is not there. */
+#define MOBY_GONE 0x80
+#define MOBY_DELETED 0xFD /* never used again (rac1-decomp's meaning, assumed) */
+#define MOBY_FREE 0xFE /* CreateMoby may use the slot again */
+
+#endif /* STRUCTS_MOBY_H */

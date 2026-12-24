@@ -1,50 +1,62 @@
-#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
-extern void vec_transform_or_copy(void *, void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int FastTweenColor(float, int, int);
-extern float math_ease_out_quad(float);
-extern float math_square(float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int FastDecTimer(void *);
-extern void part_kill(void *);
+/* The type's own data, at Particle.data. */
+typedef struct {
+    f32 direction[3];
+    s32 color; /* without alpha */
+    u8 spin_speed;
+    u8 duration; /* what the timer started with */
+    u8 alpha;
+    u8 is_fading;
+    f32 size_start;
+    f32 size_end;
+    f32 speed;
+} Flying;
 
-/* Updates a flying particle: it changes colour and speed over its life, then fades out over 20 more frames and is removed. */
-void part_update_flying(char *particle) {
-    float change[4];
+extern void vec_transform_or_copy(void *out, void *vector);
+extern float math_ease_out_quad(float value);
+extern float math_square(float value);
+
+/* Updates a flying particle: it speeds up, changes size and goes from orange to its own colour, then fades out over 20
+   more frames. */
+void part_update_flying(Particle *particle)
+{
+    float step[4];
     float direction[4];
-    char *params = particle + 0x20;
-    float life_left, fade, start_alpha, progress;
+    Flying *data = (Flying *)particle->data;
+    float life_left;
+    float fade;
+    float start_alpha;
+    float progress;
     int color;
 
-    direction[0] = *(float *)(particle + 0x20);
-    direction[1] = *(float *)(params + 4);
-    direction[2] = *(float *)(params + 8);
+    direction[0] = data->direction[0];
+    direction[1] = data->direction[1];
+    direction[2] = data->direction[2];
     direction[3] = 0;
-    vec_transform_or_copy(particle + 0x10, particle + 0x10);
-    life_left = IntToFloat(*(short *)(particle + 0xA)) / IntToFloat(*(unsigned char *)(params + 0x11));
+    vec_transform_or_copy(particle->position, particle->position);
+    life_left = IntToFloat(particle->timer) / IntToFloat(data->duration);
     progress = 1.0f - life_left;
-    if (*(unsigned char *)(params + 0x13) == 0) {
-        color = FastTweenColor(progress, 0x103080, *(int *)(params + 0xC));
-        *(int *)(particle + 4) = color | (*(unsigned char *)(params + 0x12) << 24);
-        *(float *)(particle + 0xC) = *(float *)(params + 0x14) + (*(float *)(params + 0x18) - *(float *)(params + 0x14)) * progress;
-        FastVecScale(change, direction, *(float *)(params + 0x1C) * math_ease_out_quad(progress));
+    if (data->is_fading == 0) {
+        color = FastTweenColor(0x103080, data->color, progress);
+        particle->color = color | (data->alpha << 24);
+        particle->size = data->size_start + (data->size_end - data->size_start) * progress;
+        FastVecScale(step, direction, data->speed * math_ease_out_quad(progress));
     } else {
-        start_alpha = IntToFloat(*(unsigned char *)(params + 0x12));
-        fade = IntToFloat(*(unsigned char *)(params + 0x12));
+        start_alpha = IntToFloat(data->alpha);
+        fade = IntToFloat(data->alpha);
         fade = fade * math_square(progress);
-        *(int *)(particle + 4) = *(int *)(params + 0xC) | (FloatToInt(start_alpha - fade) << 24);
-        FastVecScale(change, direction, *(float *)(params + 0x1C));
+        particle->color = data->color | (FloatToInt(start_alpha - fade) << 24);
+        FastVecScale(step, direction, data->speed);
     }
-    FastVecAdd(particle + 0x10, change, particle + 0x10);
-    *(unsigned char *)(particle + 8) = *(unsigned char *)(particle + 8) + *(unsigned char *)(params + 0x10);
-    if (FastDecTimer(particle + 0xA) != 0) {
-        if (*(unsigned char *)(params + 0x13) == 0) {
-            *(unsigned char *)(params + 0x13) = 1;
-            *(unsigned char *)(params + 0x11) = 0x14;
-            *(short *)(particle + 0xA) = 0x14;
+    FastVecAdd(particle->position, step, particle->position);
+    particle->spin += data->spin_speed;
+    if (FastDecTimer(&particle->timer)) {
+        if (data->is_fading == 0) {
+            data->is_fading = 1;
+            data->duration = 20;
+            particle->timer = 20;
         } else {
             part_kill(particle);
         }

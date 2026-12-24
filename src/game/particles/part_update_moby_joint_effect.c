@@ -1,61 +1,51 @@
-#include "include_asm.h"
-#include "common.h"
+#include "structs/particle.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
 typedef struct {
-    u8 pad00[0x20];
-    u8 state;
-    u8 pad21[0xAA - 0x21];
-    s16 uid;
-} MobyView;
-
-typedef struct {
-    MobyView *moby;
+    Moby *moby;
     u8 joint;
-    u8 spread;
-    s16 uid;
-    f32 scale;
-    f32 dist;
-} Attach;
+    u8 length_variation; /* in percent */
+    s16 oclass; /* of the moby, to notice that its slot was used again */
+    f32 width;
+    f32 length;
+} JointLink;
 
+/* The type's own data, at Particle.data. */
 typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    f32 dir[4];
-    Attach at;
-} Effect;
+    f32 end[4]; /* the far end of the line; end[3] is its width there (assumed) */
+    JointLink link;
+} JointLine;
 
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float IntToFloat(int);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
-extern float math_random_float_range(float, float);
-extern void part_kill(void *);
+extern void moby_transform_joint_point(void *moby, int joint, void *out_matrix);
+extern void moby_transform_joint_to_world(void *moby, int joint, void *out);
 
-/* Updates an effect attached to a joint of another object, with a random sideways spread.
-   It disappears when that object is gone or dying. */
-void part_update_moby_joint_effect(Effect *e) {
-    float mtx[16] __attribute__((aligned(16)));
-    float off[4] __attribute__((aligned(16)));
-    Attach *at = &e->at;
-    MobyView *target = at->moby;
-    float size;
-    float keep;
-    float spread_range;
-    float offset_amount;
+/* Updates a line that comes out of a joint of a moby, with a length and a width that flicker.
+   It disappears when the moby is gone. */
+void part_update_moby_joint_effect(Particle *particle)
+{
+    float joint_matrix[16] __attribute__((aligned(16)));
+    float offset[4] __attribute__((aligned(16)));
+    JointLink *link = &((JointLine *)particle->data)->link;
+    Moby *moby = link->moby;
+    float width;
+    float end_width;
+    float variation;
+    float random;
 
-    if (target == 0 || target->uid != at->uid || target->state == 0xFE || target->state == 0xFD) {
-        part_kill(e);
+    if ((moby == 0) || (moby->oclass != link->oclass) || (moby->state == MOBY_FREE)
+        || (moby->state == MOBY_DELETED)) {
+        part_kill(particle);
         return;
     }
-    size = at->scale * math_random_float_range(0.05f, 1.0f);
-    keep = e->dir[3];
-    moby_transform_joint_to_world(e->at.moby, at->joint, e->pos);
-    moby_transform_joint_point(e->at.moby, at->joint, mtx);
-    spread_range = IntToFloat(at->spread);
-    offset_amount = math_random_float_range(-spread_range, spread_range);
-    vec_scale_to_length(off, mtx, (offset_amount * 0.01f - 1.0f) * at->dist);
-    FastVecAdd(e->dir, e->pos, off);
-    e->pos[3] = size;
-    e->dir[3] = keep;
+    width = link->width * math_random_float_range(0.05f, 1.0f);
+    end_width = ((JointLine *)particle->data)->end[3];
+    moby_transform_joint_to_world(((JointLine *)particle->data)->link.moby, link->joint, particle->position);
+    moby_transform_joint_point(((JointLine *)particle->data)->link.moby, link->joint, joint_matrix);
+    variation = IntToFloat(link->length_variation);
+    random = math_random_float_range(-variation, variation);
+    vec_scale_to_length(offset, joint_matrix, (random * 0.01f - 1.0f) * link->length);
+    FastVecAdd(((JointLine *)particle->data)->end, particle->position, offset);
+    particle->position[3] = width;
+    ((JointLine *)particle->data)->end[3] = end_width;
 }

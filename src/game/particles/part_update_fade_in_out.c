@@ -1,39 +1,48 @@
-#include "include_asm.h"
-#include "names.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
-extern int math_fast_float_d(void *);
-extern void part_kill(void *);
-extern float FastAddRotations(float, float);
-extern int FloatToInt(float);
+/* The type's own data, at Particle.data. */
+typedef struct {
+    s32 timer; /* frames left */
+    u8 unk_04[4];
+    f32 spin_speed; /* radians a frame */
+    f32 angle;
+    s32 max_alpha;
+} FadeInOut;
+
+/* Counts a frame off a 32-bit timer; true when it has run out. */
+extern int math_fast_float_d(void *timer);
 extern int g_particle_fade_lifetime __attribute__((sda));
 
-/* Fades a particle in at the start and out at the end of its life and tints it. Removes it when the time is up. */
-void part_update_fade_in_out(char *particle)
+/* Updates a spinning grey particle that fades in over the first quarter of its life and out over the last. */
+void part_update_fade_in_out(Particle *particle)
 {
-    char *motion = particle + 32;
+    FadeInOut *data = (FadeInOut *)particle->data;
     int alpha;
-    unsigned int alphaShifted;
-    int tint;
-    if (math_fast_float_d(motion)) {
+    u32 shifted_alpha;
+    int color;
+
+    if (math_fast_float_d(&data->timer)) {
         part_kill(particle);
     } else {
-        *(float *)(motion + 12) = FastAddRotations(*(float *)(motion + 12), *(float *)(motion + 8));
-        particle[8] = FloatToInt(*(float *)(motion + 12) * 40.7436637878418f) - 128;
-        if (*(int *)(particle + 32) > g_particle_fade_lifetime * 3 / 4)
-            alpha = *(int *)(motion + 16) * (g_particle_fade_lifetime - *(int *)(particle + 32)) / (g_particle_fade_lifetime / 4);
-        else if (*(int *)(particle + 32) < g_particle_fade_lifetime / 4)
-            alpha = *(int *)(motion + 16) * *(int *)(particle + 32) / (g_particle_fade_lifetime / 4);
-        else
-            alpha = *(int *)(motion + 16);
-        alphaShifted = (unsigned int)alpha << 24;
-        switch ((unsigned char)particle[3]) {
-        case 72:
-            tint = alphaShifted + 0x004f4f4f;
+        data->angle = FastAddRotations(data->angle, data->spin_speed);
+        particle->spin = FloatToInt(data->angle * 40.743664f /* 128 / pi */) - 128;
+        if (data->timer > g_particle_fade_lifetime * 3 / 4) {
+            alpha = data->max_alpha * (g_particle_fade_lifetime - data->timer) / (g_particle_fade_lifetime / 4);
+        } else if (data->timer < g_particle_fade_lifetime / 4) {
+            alpha = data->max_alpha * data->timer / (g_particle_fade_lifetime / 4);
+        } else {
+            alpha = data->max_alpha;
+        }
+        shifted_alpha = (u32)alpha << 24;
+        switch (particle->blend) {
+        case 72: /* it makes what is behind it brighter (assumed) */
+            color = shifted_alpha + 0x4F4F4F;
             break;
         default:
-            tint = alphaShifted + 0x007f7f7f;
+            color = shifted_alpha + 0x7F7F7F;
             break;
         }
-        *(int *)(particle + 4) = tint;
+        particle->color = color;
     }
 }

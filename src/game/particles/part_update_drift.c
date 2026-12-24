@@ -1,83 +1,95 @@
-#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
-struct DriftParameters {
-    float velocity[3];
-    unsigned int color;
-    unsigned char frame_step, lifetime, alpha, flags;
-    unsigned char distance_limit, speed_start, speed_end, distance;
-    float size_start, size_end;
-};
-struct DriftParticle {
-    unsigned char unknown0[4];
-    unsigned int color;
-    unsigned char frame, unknown9;
-    short remaining;
-    float size;
-    float position[4];
-    struct DriftParameters parameters;
-};
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
-extern void vec_transform_or_copy(char *, char *);
-extern float math_square(float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int FastDecTimer(char *);
-extern void part_kill(char *);
-/* Default game profile matches US and US2 in all 28 placements (612 bytes).
- * This particle view covers the complete 0x40-byte direct-access prefix.
- * The three velocity floats are copied to a complete local vector with w=0;
- * the adjacent packed color word is not misrepresented as a velocity w. */
-/* Updates a flying particle: it changes colour, size and speed over its life, then fades out over 20 more frames and is removed. */
-void part_update_drift(struct DriftParticle *particle)
+/* The type's own data, at Particle.data. Speeds and distances are in 1/128 units. */
+typedef struct {
+    f32 direction[3];
+    s32 color; /* without its alpha */
+    u8 spin_speed;
+    u8 life; /* what the timer started with */
+    u8 alpha;
+    u8 flags; /* DRIFT_* */
+    u8 max_distance;
+    u8 speed_start;
+    u8 speed_end;
+    u8 distance; /* flown so far */
+    f32 size_start;
+    f32 size_end;
+} DriftMotion;
+
+/* DriftMotion.flags */
+#define DRIFT_FADES_OUT 1 /* its life is over */
+#define DRIFT_STANDS_STILL 2 /* it has flown max_distance */
+
+#define DRIFT_FADE_TIME 20 /* frames */
+
+extern void vec_transform_or_copy(void *out, void *vector);
+extern float math_square(float value);
+
+/* Updates a flying particle: it changes its colour, size and speed over its life, and stops after a set distance.
+   Then it fades out over 20 more frames. */
+void part_update_drift(Particle *particle)
 {
-    float velocity[4], change[4];
-    struct DriftParameters *parameters = &particle->parameters;
-    float speed, end_speed, distance_limit, distance, life, progress;
-    velocity[0] = parameters->velocity[0];
-    velocity[1] = parameters->velocity[1];
-    velocity[2] = parameters->velocity[2];
-    velocity[3] = 0.0f;
-    speed = IntToFloat(parameters->speed_start) * 0.0078125f;
-    end_speed = IntToFloat(parameters->speed_end) * 0.0078125f;
-    distance_limit = IntToFloat(parameters->distance_limit) * 0.0078125f;
-    distance = IntToFloat(parameters->distance) * 0.0078125f;
-    vec_transform_or_copy((char *)particle->position, (char *)particle->position);
-    life = IntToFloat(particle->remaining);
-    life /= IntToFloat(parameters->lifetime);
-    progress = 1.0f - life;
-    if (!(parameters->flags & 1)) {
-        particle->color = FastTweenColor(0x103080, (int)parameters->color, progress) | ((u32)parameters->alpha << 24);
-        speed += (end_speed - speed) * progress;
-        particle->size = parameters->size_start + (parameters->size_end - parameters->size_start) * progress;
+    float direction[4];
+    float step[4];
+    DriftMotion *motion = (DriftMotion *)particle->data;
+    float speed;
+    float speed_end;
+    float max_distance;
+    float distance;
+    float time_left;
+    float progress;
+
+    direction[0] = motion->direction[0];
+    direction[1] = motion->direction[1];
+    direction[2] = motion->direction[2];
+    direction[3] = 0.0f;
+    speed = IntToFloat(motion->speed_start) * 0.0078125f;
+    speed_end = IntToFloat(motion->speed_end) * 0.0078125f;
+    max_distance = IntToFloat(motion->max_distance) * 0.0078125f;
+    distance = IntToFloat(motion->distance) * 0.0078125f;
+    vec_transform_or_copy(particle->position, particle->position);
+    time_left = IntToFloat(particle->timer);
+    time_left /= IntToFloat(motion->life);
+    progress = 1.0f - time_left;
+
+    if (!(motion->flags & DRIFT_FADES_OUT)) {
+        particle->color = FastTweenColor(0x103080, motion->color, progress) | (motion->alpha << 24);
+        speed += (speed_end - speed) * progress;
+        particle->size = motion->size_start + (motion->size_end - motion->size_start) * progress;
     } else {
-        float initial_alpha, fade;
-        int alpha;
-        speed = end_speed;
-        initial_alpha = IntToFloat(parameters->alpha);
-        fade = IntToFloat(parameters->alpha);
-        fade *= math_square(progress);
-        alpha = FloatToInt(initial_alpha - fade);
-        particle->color = parameters->color | ((unsigned int)alpha << 24);
+        float alpha;
+        float alpha_lost;
+
+        speed = speed_end;
+        alpha = IntToFloat(motion->alpha);
+        alpha_lost = IntToFloat(motion->alpha);
+        alpha_lost *= math_square(progress);
+        particle->color = motion->color | (FloatToInt(alpha - alpha_lost) << 24);
     }
-    if (!(parameters->flags & 2)) {
-        FastVecScale(change, velocity, speed);
+
+    if (!(motion->flags & DRIFT_STANDS_STILL)) {
+        FastVecScale(step, direction, speed);
         distance += speed;
-        FastVecAdd(particle->position, particle->position, change);
-        if (distance <= distance_limit) parameters->distance = FloatToInt(distance * 128.0f);
-        else {
-            parameters->flags |= 2;
-            FastVecScale(change, velocity, distance_limit - distance);
-            FastVecAdd(particle->position, change, particle->position);
+        FastVecAdd(particle->position, particle->position, step);
+        if (distance <= max_distance) {
+            motion->distance = FloatToInt(distance * 128.0f);
+        } else {
+            /* It went too far; put it back to max_distance. */
+            motion->flags |= DRIFT_STANDS_STILL;
+            FastVecScale(step, direction, max_distance - distance);
+            FastVecAdd(particle->position, step, particle->position);
         }
     }
-    particle->frame += parameters->frame_step;
-    if (FastDecTimer((char *)&particle->remaining)) {
-        if (!(parameters->flags & 1)) {
-            parameters->flags |= 1;
-            parameters->lifetime = 20;
-            particle->remaining = 20;
-        } else part_kill((char *)particle);
+
+    particle->spin += motion->spin_speed;
+    if (FastDecTimer(&particle->timer)) {
+        if (!(motion->flags & DRIFT_FADES_OUT)) {
+            motion->flags |= DRIFT_FADES_OUT;
+            motion->life = DRIFT_FADE_TIME;
+            particle->timer = DRIFT_FADE_TIME;
+        } else {
+            part_kill(particle);
+        }
     }
 }
