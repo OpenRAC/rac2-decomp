@@ -1,4 +1,3 @@
-#include "names.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,33 +21,36 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
+#include "structs/ring_piece.h"
+#include "vector_math.h"
 
-extern s8 g_ring_pieces[];
-extern void gfx_draw_lightning_bolt_variant(s32 a, s32 b);
-extern void gfx_draw_billboard_quad(void *o, s32 a1, s32 a2, s32 a3, f32 f12, f32 f13, f32 f14);
-extern f32 math_random_float_range(f32 a, f32 b);
+/* The bolt that a tip belongs to. KEPT: the loop counts up the tip, not the bolt. */
+#define PIECE_OF_TIP(tip) ((RingPiece *)((s8 *)(tip) - 0x30))
 
-/* Draws the flashes for each active piece of an owner. */
+extern void gfx_draw_lightning_bolt_variant(s32 owner, s32 piece);
+extern void gfx_draw_billboard_quad(void *position, s32 texture, s32 color, s32 blend, f32 size, f32 to_camera,
+                                    f32 angle);
+
+/* Draws the lightning bolts of an owner. One whose tip has arrived gets three flickering glows there. */
 void part_draw_ring_piece_flashes(s32 owner) {
     s32 i;
-    s32 table_addr;
-    s8 *piece;
-    s8 *table;
+    s32 piece_address;
+    f32 *tip;
+    s8 *pieces;
 
-    table = g_ring_pieces;
-    piece = table + 0x30;
-    table_addr = (s32) table;
-    for (i = 0; i < 12; i++) {
-        if ((*(s32 *)((s8 *)(piece) + (0x6C))) == owner) {
-            gfx_draw_lightning_bolt_variant(owner, table_addr);
-            if ((*(s32 *)((s8 *)(piece) + (0x70))) == 0) {
-                gfx_draw_billboard_quad(piece, 0x31, 0x3F7F0000, 1, math_random_float_range(0.125f, 0.25f) * 5.0f, 1.25f, 0.0f);
-                gfx_draw_billboard_quad(piece, 0x31, 0x5F7F7F7F, 1, math_random_float_range(0.0625f, 0.125f) * 5.0f, 1.24f, 0.0f);
-                gfx_draw_billboard_quad(piece, 0xB, 0x103F0000, 1, math_random_float_range(0.15f, 0.35f) * 5.0f, 1.23f, 0.0f);
+    pieces = (s8 *)g_ring_pieces;
+    tip = ((RingPiece *)pieces)->tip;
+    piece_address = (s32)pieces;
+    for (i = 0; i < RING_PIECE_COUNT; i++) {
+        if (PIECE_OF_TIP(tip)->owner == (char *)owner) {
+            gfx_draw_lightning_bolt_variant(owner, piece_address);
+            if (PIECE_OF_TIP(tip)->travel_timer == 0) {
+                gfx_draw_billboard_quad(tip, 49, 0x3F7F0000, 1, math_random_float_range(0.125f, 0.25f) * 5.0f, 1.25f, 0.0f);
+                gfx_draw_billboard_quad(tip, 49, 0x5F7F7F7F, 1, math_random_float_range(0.0625f, 0.125f) * 5.0f, 1.24f, 0.0f);
+                gfx_draw_billboard_quad(tip, 11, 0x103F0000, 1, math_random_float_range(0.15f, 0.35f) * 5.0f, 1.23f, 0.0f);
             }
         }
-        piece += 0xB0;
-        table_addr += 0xB0;
+        tip = (f32 *)((RingPiece *)tip + 1);
+        piece_address += sizeof(RingPiece);
     }
 }

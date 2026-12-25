@@ -1,36 +1,43 @@
-#include "common.h"
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern char *part_alloc(int);
-extern int math_random_int_range(int, int);
-extern unsigned char *g_part_tex_size_changing_table;
-void part_update_size_changing(char *);
-/* Creates a particle that fades and changes size over its life, pulled down by gravity. Returns the new particle, or null if none are free. */
-char *part_spawn_size_changing(char *pos, char *vel, int life, int color, int speed, int alpha, int endAlpha, float size, float endSize, float gravity, int kind)
+#include "structs/particle.h"
+#include "structs/particles/fading_drift_alt.h"
+#include "vector_math.h"
+
+extern u8 *g_part_tex_size_changing_table;
+extern void part_update_size_changing(Particle *particle);
+
+/* Spawns a particle that falls while its size and alpha go from their start to their end values. It returns the
+   particle, or 0 when none is free. */
+Particle *part_spawn_size_changing(void *position, float *velocity, int life, int color, int spin_speed,
+                                   int start_alpha, int end_alpha, float start_size, float end_size, float gravity,
+                                   int picture)
 {
-    char *particle = part_alloc(0x62);
-    char *motion;
-    if (particle) {
-        qcopy(particle + 16, pos);
-        *(int *)(particle+4) = (alpha << 24) | color;
-        motion = particle+32;
-        particle[9] = FloatToInt(4.0f)+64;
-        particle[1] = 0;
-        *(float *)(particle+12) = size;
-        particle[3] = 72;
-        particle[8] = math_random_int_range(0, speed*100)%255;
-        particle[2] = g_part_tex_size_changing_table[kind];
-        *(short *)(particle+10) = life;
-        *(float *)(particle+32) = *(float *)vel;
-        *(float *)(motion+4) = *(float *)(vel+4);
-        *(float *)(motion+8) = *(float *)(vel+8);
-        *(float *)(motion+12) = gravity;
-        motion[21] = speed;
-        *(float *)(motion+16) = (endSize-size)/IntToFloat(life);
-        { int delta = (endAlpha-alpha)/life;
-        motion[20] = delta; }
-        *(void (**)(char *))(motion+28) = part_update_size_changing;
-        *(int *)(motion+24) = 60;
+    Particle *particle = part_alloc(PARTICLE_SIZE_CHANGING);
+    FadingFall *fall;
+
+    if (particle != 0) {
+        qcopy(particle->position, position);
+        particle->color = (start_alpha << 24) | color;
+        fall = (FadingFall *)particle->data;
+        particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
+        particle->shape = 0;
+        particle->size = start_size;
+        particle->blend = PARTICLE_ADDS;
+        particle->spin = math_random_int_range(0, spin_speed * 100) % 255;
+        particle->texture = g_part_tex_size_changing_table[picture];
+        particle->timer = life;
+        fall->velocity[0] = velocity[0];
+        fall->velocity[1] = velocity[1];
+        fall->velocity[2] = velocity[2];
+        fall->gravity = gravity;
+        fall->spin_speed = spin_speed;
+        fall->size_rate = (end_size - start_size) / IntToFloat(life);
+        {
+            int alpha_rate = (end_alpha - start_alpha) / life;
+
+            fall->alpha_rate = alpha_rate;
+        }
+        fall->update = part_update_size_changing;
+        fall->unk_18 = 60;
     }
     return particle;
 }

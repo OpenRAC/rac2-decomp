@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "structs/particles/falling_drop.h"
 #include "vector_math.h"
 
 typedef int Quad __attribute__((mode(TI)));
@@ -8,16 +9,6 @@ enum {
     DROP_MAKES_PUFF = 1, /* it leaves a puff where it lands */
     DROP_PUFF = 3
 };
-
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 velocity[3];
-    f32 floor_z; /* it has landed below this */
-    s32 color_start;
-    s32 color_end;
-    s16 life; /* what the timer started with */
-    s16 kind;
-} FallingDrop;
 
 /* What each kind of drop loses in upward speed each frame. */
 typedef struct {

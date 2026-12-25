@@ -1,34 +1,44 @@
-#include "include_asm.h"
-#include "common.h"
+#include "structs/moby.h"
 
-extern char *g_effect_object __attribute__((sda));
-extern void moby_init_with_private_data(char *, int);
-extern void anim_start_immediate(char *, int, int);
-extern void func_002A0F48(char *);
+/* The part of a moby class that this file reads. */
+typedef struct {
+    u8 unk_00[0xC];
+    /* 0x0C */ u8 seq_count;
+} MobyClass;
 
-/* Sets up the shared effect object with default size and position data and starts the chosen variant. */
-char *part_init_shared_effect_object(int mode, int variant)
+extern Moby *g_effect_object __attribute__((sda));
+extern void moby_init_with_private_data(Moby *moby, int oclass);
+extern void anim_start_immediate(Moby *moby, int seq, int frame);
+extern void func_002A0F48(Moby *moby);
+
+/* Makes the one shared preview moby anew as a class, far above the level, and starts an animation: the given one, or
+   for a negative seq the class's second one if it has that. */
+Moby *part_init_shared_effect_object(int oclass, int seq)
 {
-    char *object;
-    object = g_effect_object;
-    moby_init_with_private_data(object, mode);
-    *(unsigned short *)(object + 0x34) &= 0xFFBC;
-    *(unsigned char *)(object + 0x30) = 0xFF;
-    *(short *)(object + 0x32) = 0x20;
-    *(unsigned char *)(object + 0x31) = 1;
-    *(float *)(object + 0x10) = 5.0f;
-    *(float *)(object + 0x14) = 5.0f;
-    *(float *)(object + 0x18) = 900.0f;
-    *(float *)(object + 0x1C) = 1.0f;
-    qzero(object + 0xF0);
-    if (variant >= 0) {
-        anim_start_immediate(object, variant, 0);
+    Moby *moby;
+
+    moby = g_effect_object;
+    moby_init_with_private_data(moby, oclass);
+    moby->flags &= 0xFFBC;
+    moby->update_dist = 0xFF;
+    moby->draw_dist = 0x20;
+    moby->in_view = 1;
+    moby->position[0] = 5.0f;
+    moby->position[1] = 5.0f;
+    moby->position[2] = 900.0f;
+    moby->position[3] = 1.0f;
+    qzero(moby->rot);
+    if (seq >= 0) {
+        anim_start_immediate(moby, seq, 0);
     } else {
-        char *object_class = *(char **)(object + 0x24);
-        if (object_class != 0 && *(unsigned char *)(object_class + 0xC) >= 2)
-            anim_start_immediate(object, 1, 0);
+        MobyClass *moby_class = moby->pclass;
+
+        if ((moby_class != 0) && (moby_class->seq_count >= 2)) {
+            anim_start_immediate(moby, 1, 0);
+        }
     }
-    if ((*(unsigned short *)(object + 0x34) & 4) == 0)
-        func_002A0F48(object);
-    return object;
+    if ((moby->flags & 4) == 0) {
+        func_002A0F48(moby);
+    }
+    return moby;
 }

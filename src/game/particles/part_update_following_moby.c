@@ -15,8 +15,6 @@ typedef struct {
     MobyFollow follow;
 } FollowingMoby;
 
-extern void moby_transform_joint_to_world(void *moby, int joint, void *out);
-
 /* Drags a short line behind a moby or one of its joints; its width flickers. It disappears when the moby is gone. */
 void part_update_following_moby(Particle *particle)
 {

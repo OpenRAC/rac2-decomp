@@ -22,25 +22,8 @@
  * SOFTWARE.
  */
 #include "common.h"
-#include "structs/moby.h"
+#include "structs/trail_node.h"
 #include "vector_math.h"
-
-/* One node of a trail. */
-typedef struct {
-    /* 0x00 */ f32 position[4];
-    /* 0x10 */ f32 velocity[4];
-    /* 0x20 */ f32 size;
-    /* 0x24 */ f32 second_size; /* of its second sprite */
-    /* 0x28 */ f32 turn_speed;
-    /* 0x2C */ f32 angle;
-    /* 0x30 */ s32 max_alpha;
-    /* 0x34 */ s32 alpha;
-    /* 0x38 */ s32 second_color;
-    /* 0x3C */ s32 timer; /* frames left */
-    /* 0x40 */ s32 life; /* what timer started with */
-    /* 0x44 */ Moby *owner; /* 0: the node is free */
-    /* 0x48 */ u8 unk_48[8];
-} TrailNode;
 
 /* The part of the hero that this file reads. */
 typedef struct {
@@ -48,12 +31,9 @@ typedef struct {
     /* 0x2290 */ Moby *moby;
 } HeroState;
 
-#define TRAIL_NODE_COUNT 128
-
 /* FastDecTimer for a 32-bit timer. */
 extern s32 math_fast_float_d(void *timer);
 extern void moby_get_facing_direction(void *position, void *out);
-extern TrailNode g_trail_nodes[];
 extern HeroState g_hero_state;
 
 /* Updates the trail nodes of an owner: they fade, spin and drift, and each one is removed when its time is over. */

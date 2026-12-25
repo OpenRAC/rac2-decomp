@@ -1,16 +1,6 @@
 #include "structs/particle.h"
+#include "structs/particles/floating_dust.h"
 #include "vector_math.h"
-
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 velocity[3];
-    f32 gravity;
-    u8 unk_10[4];
-    s16 fade_time; /* it fades out in this many last frames */
-    s16 spin_speed; /* only the low byte counts */
-    u8 unk_18[4];
-    f32 sway_angle;
-} FloatingDust;
 
 /* The part of the hero's state that starts at his position. */
 typedef struct {
@@ -25,7 +15,6 @@ extern char g_active_camera[];
 extern char g_hero_position[];
 
 extern void vec_transform_or_copy(void *out, void *vector);
-extern float math_fast_sin_or_cos_b(float);
 
 /* Updates a floating speck of dust: it slows down, sinks and sways, a hero who moves close by pushes it away, and it
    fades out at the end of its life. */

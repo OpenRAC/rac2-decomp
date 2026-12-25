@@ -1,50 +1,59 @@
-#include "common.h"
+/* KEPT: built with -g, because its line label puts a nop before the divide. */
+#include "structs/moby.h"
 
-/* SpawnShockwaveRingMoby: a type-0x70 moby with a random direction and its child state.
- * -g gives the pre-div.s nop (a line label before the multiply). */
 typedef int TI __attribute__((mode(TI)));
 
-extern char *CreateMoby(s32);
+#define HALF_TURN 3.1415927f
+
+/* The ring's own data. */
+typedef struct {
+    f32 unk_00[4]; /* the caller's second vector */
+    Moby *parent;
+    s32 duration; /* in frames */
+    f32 full_size;
+    u16 timer; /* starts at duration - 4, so the ring is not seen at size 0 (assumed) */
+    u16 alpha;
+} ShockwaveRing;
+
 extern float math_random_float_range(float low, float high);
 extern void set_moby_color(void *moby, u8 r, u8 g, u8 b);
 extern float IntToFloat(s32 value);
 extern void func_002A0F48(void *moby);
 
-/* Creates a shockwave ring moby at `pos` with random rotation, the given color and alpha, and a
-   full size of `scale` times its class scale. It starts at 4/`duration` of that size. Returns
-   the moby, or 0 if none could be created. */
-char *part_spawn_shockwave_ring(char *parent, char *pos, char *childpos, s32 duration, u8 r, u8 g, u8 b, u8 alpha, f32 scale)
+/* Makes a shockwave ring, turned at random. It starts at 4 / duration of its full size, which is scale times that of its
+   class. Returns the moby, or 0. */
+Moby *part_spawn_shockwave_ring(Moby *parent, void *position, void *unk_vector, s32 duration, u8 r, u8 g, u8 b, u8 alpha, f32 scale)
 {
-    char *moby;
-    char *vars;
+    Moby *moby;
+    ShockwaveRing *ring;
     char rotation_copy[16];
     float rotation[4];
 
     moby = CreateMoby(0x70 /* moby class 112 */);
     if (moby != 0) {
-        vars = *(char **)(moby + 0x68);
+        ring = moby->pvars;
         *(TI *)rotation = 0;
-        rotation[0] = math_random_float_range(-3.1415927f, 3.1415927f);
-        rotation[1] = math_random_float_range(-3.1415927f, 3.1415927f);
-        rotation[2] = math_random_float_range(-3.1415927f, 3.1415927f);
+        rotation[0] = math_random_float_range(-HALF_TURN, HALF_TURN);
+        rotation[1] = math_random_float_range(-HALF_TURN, HALF_TURN);
+        rotation[2] = math_random_float_range(-HALF_TURN, HALF_TURN);
         *(TI *)rotation_copy = *(TI *)rotation;
-        *(u8 *)(moby + 0x20) = 0;
-        *(u8 *)(moby + 0x23) = alpha;
-        *(u8 *)(moby + 0x30) = 0xFF;
-        *(u16 *)(moby + 0x32) = 0xFF;
-        *(u8 *)(moby + 0x31) = 1;
+        moby->state = 0;
+        moby->alpha = alpha;
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0xFF;
+        moby->in_view = 1;
         set_moby_color(moby, r, g, b);
-        *(f32 *)(vars + 0x18) = *(f32 *)(moby + 0x2C) * scale;
-        *(s32 *)(moby + 0x2C) = 0;
-        *(char **)(vars + 0x10) = parent;
-        qcopy(moby + 0x10, pos);
-        qcopy(vars, childpos);
-        qcopy(moby + 0xF0, rotation_copy);
-        *(s32 *)(vars + 0x14) = duration;
-        *(u16 *)(vars + 0x1C) = *(u16 *)(vars + 0x14) - 4;
-        *(f32 *)(moby + 0x2C) = IntToFloat(duration - (short)(*(u16 *)(vars + 0x14) - 4))
-                * *(f32 *)(vars + 0x18) / IntToFloat(*(s32 *)(vars + 0x14));
-        *(u16 *)(vars + 0x1E) = alpha;
+        ring->full_size = moby->scale * scale;
+        moby->scale = 0;
+        ring->parent = parent;
+        qcopy(moby->position, position);
+        qcopy(ring->unk_00, unk_vector);
+        qcopy(moby->rot, rotation_copy);
+        ring->duration = duration;
+        ring->timer = *(u16 *)&ring->duration - 4;
+        moby->scale = IntToFloat(duration - (short)(*(u16 *)&ring->duration - 4)) * ring->full_size
+                      / IntToFloat(ring->duration);
+        ring->alpha = alpha;
         func_002A0F48(moby);
     }
     return moby;

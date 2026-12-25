@@ -1,17 +1,8 @@
 #include "structs/particle.h"
+#include "structs/particles/trailing_spark.h"
 #include "vector_math.h"
 
 typedef int Quad __attribute__((mode(TI)));
-
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 velocity[4];
-    s32 color_start;
-    s32 color_end;
-    s16 life; /* what the timer started with */
-    s16 has_trail; /* it drops smaller sparks */
-    f32 size; /* at the start */
-} TrailingSpark;
 
 extern int moby_forward_two_values_and_amount(int from, int to, float amount);
 extern void *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,

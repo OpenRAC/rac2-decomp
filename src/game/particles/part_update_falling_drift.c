@@ -1,5 +1,6 @@
 /* Two particles, and parts of the pause menu: its actions, the input of its pages and its closing. */
 #include "structs/particle.h"
+#include "structs/particles/slowing_fade_2.h"
 #include "vector_math.h"
 
 /* ---- Particles ---- */
@@ -35,15 +36,6 @@ void part_update_falling_drift(Particle *particle)
         part_kill(particle);
     }
 }
-
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 velocity[4];
-    s32 fade_frames; /* it fades out in the last ones of its life */
-    u8 spin_speed;
-    u8 unk_15[7];
-    f32 gravity;
-} SlowingFade;
 
 extern float g_slow_fade_scale __attribute__((sda));
 

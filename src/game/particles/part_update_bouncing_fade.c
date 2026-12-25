@@ -49,10 +49,7 @@ typedef struct {
 
 #define ALPHA_STEP 0.011f
 
-extern f32 math_fast_sin_or_cos_b(f32 angle);
-extern f32 math_fast_sin_or_cos_a(f32 angle);
 extern void transform_vector(void *out, void *vector, void *matrix);
-extern void moby_transform_joint_to_world(void *moby, s32 joint, void *out);
 extern f32 mat_get_product_element(void *origin, void *matrix, void *point, s32 index);
 
 /* Updates a particle that spirals towards its target, gets brighter and then fades out. It disappears when it has

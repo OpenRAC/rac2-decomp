@@ -1,54 +1,44 @@
-#include "include_asm.h"
-#include "names.h"
+#include "structs/particle.h"
+#include "structs/particles/color_packed.h"
+#include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef struct {
-    unsigned char b0, b1, b2, b3;
-    int color;
-    unsigned char seed, alpha;
-    unsigned short size;
-    float life;
-    union { Quad q; float f[4]; } position;
-    float payload[8];
-} Particle;
+typedef int TI128 __attribute__((mode(TI)));
 
-extern Particle *part_alloc(int);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern unsigned char *g_part_tex_burst;
+extern u8 *g_part_tex_burst;
 
-/* Another func_002C2210-style effect record (kind 0x2C): the colour split into its bytes in
-   the payload, a byte count from `count` and the remaining sizes as given. */
-/* Creates a coloured burst particle with the given size, colour and speed. */
-Particle *part_spawn_burst(Quad *position, float *vector, int size, int alpha, int rgb, int count,
-                        float life, float second, float third, float fourth, float phase)
+/* Creates a cloud with a velocity, a colour and a size that changes. A carry other than 0 lets it move along with what
+   the hero stands on (assumed). */
+Particle *part_spawn_burst(void *position, f32 *velocity, int life, int alpha, int rgb, int spin_speed, float size,
+                           float size_step, float velocity_scale, float up_speed, float carry)
 {
-    Particle *p = part_alloc(0x2C);
-    if (p) {
-        unsigned char *out;
-        p->position.q = *position;
-        out = (unsigned char *)p->payload;
-        p->color = (alpha << 24) | rgb;
-        p->position.f[3] = phase;
-        p->alpha = FloatToInt(4.0f) + 0x40;
-        p->life = life;
-        p->b1 = 0;
-        p->b3 = 0x48;
-        p->seed = math_random_int_below(255);
-        p->b2 = *g_part_tex_burst;
-        p->size = size;
-        ((float *)out)[0] = vector[0];
-        ((float *)out)[1] = vector[1];
-        ((float *)out)[2] = vector[2];
-        out[0x10] = FloatToInt((float)count);
-        ((float *)out)[5] = second;
-        out[0x12] = rgb >> 8;
-        ((float *)out)[6] = (third - 1.0f) + 1.0f;
-        out[0x11] = rgb;
-        out[0x13] = rgb >> 16;
-        *(short *)(out + 0x1C) = size;
-        *(short *)(out + 0x1E) = alpha;
-        ((float *)out)[3] = fourth;
+    Particle *particle = part_alloc(PARTICLE_COLOR_PACKED);
+
+    if (particle) {
+        DriftingCloud *cloud;
+
+        *(TI128 *)particle->position = *(TI128 *)position;
+        cloud = (DriftingCloud *)particle->data;
+        particle->color = (alpha << 24) | rgb;
+        particle->position[3] = carry;
+        particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
+        particle->size = size;
+        particle->shape = 0;
+        particle->blend = PARTICLE_ADDS;
+        particle->spin = math_random_int_below(255);
+        particle->texture = *g_part_tex_burst;
+        particle->timer = life;
+        cloud->velocity[0] = velocity[0];
+        cloud->velocity[1] = velocity[1];
+        cloud->velocity[2] = velocity[2];
+        cloud->spin_speed = FloatToInt((float)spin_speed);
+        cloud->size_step = size_step;
+        cloud->green = rgb >> 8;
+        cloud->velocity_scale = (velocity_scale - 1.0f) + 1.0f;
+        cloud->red = rgb;
+        cloud->blue = rgb >> 16;
+        cloud->life = life;
+        cloud->max_alpha = alpha;
+        cloud->up_speed = up_speed;
     }
-    return p;
+    return particle;
 }

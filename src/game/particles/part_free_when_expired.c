@@ -1,6 +1,182 @@
-#include "include_asm.h"
-#include "common.h"
-extern float math_random_signed_float_range(float, float);
+/* Update functions of many particle types, and three functions that make particles. */
+#include "structs/particle.h"
+#include "structs/moby.h"
+#include "structs/particles/attached_spark_emitter.h"
+#include "structs/particles/burst_effect.h"
+#include "structs/particles/burst_ember.h"
+#include "structs/particles/color_packed.h"
+#include "structs/particles/falling_spark.h"
+#include "structs/particles/growing_step_fade.h"
+#include "structs/particles/size_alpha_tween.h"
+#include "structs/particles/size_fade.h"
+#include "structs/particles/smoke_wisp.h"
+#include "structs/particles/spark_trail.h"
+#include "structs/particles/splitting_spark.h"
+#include "vector_math.h"
+
+typedef int TI128 __attribute__((mode(TI)));
+typedef union {
+    f32 f[4];
+    TI128 q;
+} VecQuad;
+
+/* The parts of the hero that this file reads. */
+typedef struct {
+    u8 unk_00[0x80];
+    /* 0x80 */ f32 position[4];
+    u8 unk_90[0x2A0];
+    /* 0x330 */ f32 water_z; /* the surface of the water the hero is in */
+    u8 unk_334[0x1F5C];
+    /* 0x2290 */ Moby *moby;
+} HeroState;
+
+/* A hit as its sender describes it, for CollLine and coll_process_hit. */
+typedef struct {
+    /* 0x00 */ VecQuad push; /* which way it pushes */
+    /* 0x10 */ Moby *source;
+    /* 0x14 */ s32 flags;
+    /* 0x18 */ u8 kind;
+    /* 0x19 */ u8 strength;
+    /* 0x1A */ s16 source_class; /* MOBY_CLASS_* of the weapon (assumed) */
+    /* 0x1C */ f32 damage;
+    /* 0x20 */ s32 has_push;
+} HitInfo;
+
+/* A particle is removed when it leaves the map. */
+#define WORLD_MIN 2.0f
+#define WORLD_MAX 1021.0f
+#define IS_OUTSIDE_WORLD(position) \
+    (((position)[0] < WORLD_MIN) || ((position)[0] > WORLD_MAX) || ((position)[1] < WORLD_MIN) || \
+     ((position)[1] > WORLD_MAX) || ((position)[2] < WORLD_MIN) || ((position)[2] > WORLD_MAX))
+
+/* Particle.position[3] of some types: not 0, it moves along with what the hero stands on (assumed), from its second
+   frame on. */
+#define CARRIED_FROM_NOW 2.0f
+
+#define ONE_ALPHA 0x01000000 /* 1 of 255 alpha in Particle.color */
+#define PARTICLE_ALPHA 0xFF000000 /* the alpha in Particle.color */
+
+/*
+ * KEPT: these are the shared helpers by other linker names, which are part of the object. The
+ * functions that use them call them by these names.
+ */
+extern int func_00282978_6(void *timer); /* FastDecTimer */
+extern int func_00282978_9(void *timer); /* FastDecTimer */
+extern int func_00282978_11(void *timer); /* FastDecTimer */
+extern int func_00282978_12(void *timer); /* FastDecTimer */
+extern int Fa2a84657_FUN_00282978(void *timer); /* FastDecTimer */
+extern int F7cacd225_FUN_00282978(void *timer); /* FastDecTimer */
+extern int Fc3cb9262_FUN_00282978(void *timer); /* FastDecTimer */
+extern void func_002B9180_7(void *particle); /* part_kill */
+extern void func_002B9180_10(void *particle); /* part_kill */
+extern void func_002B9180_13(void *particle); /* part_kill */
+extern void func_002B9180_15(void *particle); /* part_kill */
+extern void func_002B9180_19(void *particle); /* part_kill */
+extern void Fa2a84657_FUN_002B9180(void *particle); /* part_kill */
+extern void F15a8b7f0_FUN_002B9180(void *particle); /* part_kill */
+extern void Fccb147a4_FUN_002B9180(void *particle, void *data); /* part_kill, which does not read data */
+extern void Fa03721e9_FUN_002B9180(void *particle); /* part_kill */
+extern void F7cacd225_FUN_002B9180(void *particle); /* part_kill */
+extern void Fc3cb9262_FUN_002B9180(void *particle); /* part_kill */
+extern void func_00282CC0_17(void *out, void *a, void *b); /* FastVecAdd */
+extern void func_00282CC0_19(void *out, void *a, void *b); /* FastVecAdd */
+extern void func_00282CC0_21(void *out, void *a, void *b); /* FastVecAdd */
+extern void F15a8b7f0_FUN_00282CC0(void *out, void *a, void *b); /* FastVecAdd */
+extern void Fa03721e9_FUN_00282CC0(void *out, void *a, void *b); /* FastVecAdd */
+extern void Fc3cb9262_FUN_00282CC0(void *out, void *a, void *b); /* FastVecAdd */
+extern void func_00282D30_12(void *out, void *vector, float scale); /* FastVecScale */
+extern void func_00282D30_fa(void *out, void *vector, float scale); /* FastVecScale */
+extern void F15a8b7f0_FUN_00282D30(void *out, void *vector, float scale); /* FastVecScale */
+/* out and vector = vector * scale. */
+extern void Fa2a84657_FUN_00282D48(void *out, void *vector, float scale); /* scale_vector_xyz_in_place */
+/* out and a = a + b. */
+extern void Fa2a84657_FUN_00282CD8(void *out, void *a, void *b); /* add_vectors */
+extern float func_00283CE0_2(int value); /* IntToFloat */
+extern float func_00283CE0_4(int value); /* IntToFloat */
+extern float func_00283CE0_5(int value); /* IntToFloat */
+extern float F7cacd225_FUN_00283CE0(int value); /* IntToFloat */
+extern int func_00283CF0_6(float value); /* FloatToInt */
+extern int Fc3cb9262_FUN_00283CF0(float value); /* FloatToInt */
+extern int func_00283D38_3(int from, int to, float amount); /* FastTweenColor */
+extern int func_00283D38_6(int from, int to, float amount); /* FastTweenColor */
+extern int F7cacd225_FUN_00283D38(int from, int to, float amount); /* FastTweenColor */
+extern int moby_forward_two_values_and_amount(int from, int to, float amount); /* FastTweenColor */
+extern void func_00300190_2(void *out, void *position); /* vec_transform_or_copy */
+extern void func_00300190_4(void *out, void *position); /* vec_transform_or_copy */
+extern void Fccb147a4_FUN_00300190(void *out, void *position); /* vec_transform_or_copy */
+/* part_spawn_fading is built from rac1-decomp's source and keeps the names it gave them. */
+extern Particle *r1_func_00218928(int type); /* part_alloc */
+extern int r1_func_001FA898(float value); /* FloatToInt */
+extern void r1_func_001F9BF0(void *out, void *a, void *b); /* FastVecSub */
+extern u8 *r1_D_L00_001B2400[]; /* the pictures of each particle type */
+
+extern int func_001163B0(void); /* rand */
+extern int math_lerp_int_fraction(int from, int to, float amount);
+extern int math_fast_float_d(void *timer); /* FastDecTimer for a 32-bit timer */
+extern int abs(int value);
+extern void ApproachValue(float *value, float target, float step);
+extern void vec_add_random_offset(void *vector, float amount);
+extern float vec_distance_xy(void *a, void *b);
+extern void vec_fast_normalize_helper(void *out, void *vector, float length); /* vec_scale_to_length without z */
+extern void vec_fast_normalize(void *out, void *vector, void *normal); /* bounces the vector off a surface */
+/* A direction in 32 bits, and back. */
+extern void vec_pack_direction(void *vector, void *packed);
+extern void vec_decode_byte_color(void *out, void *packed);
+extern void lerp_vector(void *out, void *from, void *to, float amount);
+extern void euler_to_matrix(void *matrix, void *angles);
+extern void transform_vector(void *out, void *vector, void *matrix);
+extern void matrix_mul_vec3(void *out, void *vector, void *matrix);
+/* Takes step off the alpha of a colour; true when none is left. */
+extern int moby_decrement_top_byte(void *color, int step);
+/* A point at a distance along a path. */
+extern void anim_sample_key_track(float distance, float spacing, void *path, int *point, float *along, void *out);
+
+/* True when the line hits something; hit may be 0. */
+extern int CollLine(void *from, void *to, int what, void *ignored_moby, void *hit);
+extern int GetCollHitMaterial(void); /* COLL_WATER or something else */
+/* Finds the mobys in a sphere, into g_nearby_mobys, and hits them when there is a hit; returns their number. */
+extern int coll_process_hit(float radius, void *center, int what, void *ignored_moby, void *hit);
+extern void part_queue_impact_effect(void *moby, int hit_kind, int flags, void *place, void *push,
+                                     float damage);
+extern void moby_queue_knockback_for_nodes(void *source, void *place, int *mobys, int count, int unk_10, int flags,
+                                           int kind, int strength, float damage, float unk_0C, float unk_10f);
+#define COLL_WATER 0
+#define HIT_FROM_MOBY 0x10000 /* HitInfo.flags (rac1-decomp's meaning, assumed) */
+
+extern Particle *part_spawn_debris(void *position, int mode, int flash_frames, int burst_frames, int piece_count,
+                                   int piece_life, int hit_kind, float hit_strength, float speed);
+extern Particle *part_spawn_debris_two_mode(void *position, int hit_frame, int mode, int burst_frames,
+                                            int piece_count, int piece_life, int hit_kind, float hit_strength,
+                                            float speed);
+/* KEPT: the floats stand between the others, which keeps each argument in its register. */
+extern Particle *part_spawn_owned_spark(void *owner, void *position, float yaw, float angle, int life, int kind,
+                                        int alpha, void *offset);
+extern Particle *part_spawn_scaled_smoke(void *position, void *velocity, int flags, void *owner, int scale, int far);
+extern Particle *part_spawn_smoke(void *position, void *velocity, int flags, void *owner);
+extern Particle *part_spawn_smoke_alt(void *position, void *velocity, int flags, void *owner);
+extern void *part_spawn_puff(void *position, int color, float size, float size_step);
+void *part_spawn_drifting(void *position, float size, void *surface_z, float size_step, int color);
+
+extern int g_game_time[] __attribute__((sda));
+extern char *g_particle_pool_base[] __attribute__((sda));
+extern void *g_particle_drift_target MACRO_ADDR;
+extern HeroState g_hero_state;
+extern HeroState g_hero_state_basis_view; /* g_hero_state. KEPT: another linker name for it. */
+extern f32 g_hero_position[]; /* HeroState.position */
+extern f32 g_hero_up_vector[];
+extern f32 g_hero_target_point[];
+extern f32 g_camera_eye_state[];
+extern f32 g_rotation_base_angle[]; /* the yaw of the camera (assumed). KEPT: an array, for the order of a load. */
+extern f32 g_coll_hit_position[]; /* where CollLine hit */
+extern f32 g_coll_hit_normal[]; /* 8 floats after g_coll_hit_position */
+extern f32 g_collision_hit[]; /* the whole result: the position is at 8 */
+extern int g_nearby_mobys[];
+extern u8 *g_part_tex_burst_ember_table;
+extern u8 *g_part_tex_drifting;
+extern u8 *g_part_tex_smoke_table;
+extern u8 *g_part_tex_spark_trail_table;
+extern u8 *g_part_tex_split_spark_low_table;
+
 /* Copy the xyz components and clear the fourth word. Adapted from RAC1. */
 static __inline__ void particle_copy_xyz(float *dst, float *src)
 {
@@ -9,1904 +185,1920 @@ static __inline__ void particle_copy_xyz(float *dst, float *src)
     dst[2] = src[2];
     *(int *)&dst[3] = 0;
 }
-extern void vec_add_random_offset(void *, float);
-extern float vec_distance_xy(void *, void *);
-extern void part_queue_impact_effect(void *, int, int, void *, void *, float);
-extern int coll_process_hit(float, void *, int, int, int);
-extern char *part_spawn_debris(void *, int, int, int, int, int, int, float, float);
-extern char *part_spawn_debris_two_mode(void *, int, int, int, int, int, int, float, float);
-extern unsigned char *g_part_tex_burst_ember_table;
-extern char *g_particle_pool_base[] __attribute__((sda));
-extern char g_hero_position[];
 
-typedef struct {
-    char pad00[0x88];
-    float height;
-    char pad8C[0x2290 - 0x8C];
-    void *owner;
-} ParticleHero;
-
-typedef struct {
-    char pad00[0x2290];
-    void *owner;
-} ParticleHeroOwnerView;
-
-extern char *part_spawn_owned_spark(int,void *,float,float,int,int,int,void *);
-extern void euler_to_matrix(void *,void *);
-extern void transform_vector(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern int g_game_time[] __attribute__((sda));
-extern int FastTweenColor(int,int,float);
-extern float fast_vec_dist(void *,void *);
-extern void vec_pack_direction(float *,int *);
-extern void vec_decode_byte_color(void *,void *);
-extern void lerp_vector(void *,void *,void *,float);
-extern char g_hero_target_point[];
-
-extern char *part_spawn_smoke_alt(void *, void *, int, int);
-typedef unsigned int U128 __attribute__((mode(TI)));
-typedef union { U128 q; f32 f[4]; } SplitVector;
-typedef struct {
-    unsigned char b0, b1, b2, b3;
-    int x4;
-    unsigned char b8, b9;
-    short hA;
-    int xC;
-    SplitVector v10, v20, v30;
-} Particle6DD8;
-
-typedef struct SplitMotion {
-    f32 x, y, z, w;
-    f32 t;
-    s16 f14;
-    s16 f16;
-    u8 f18;
-    char pad19[3];
-    void *f1C;
-} SplitMotion;
-typedef struct SplitParticle {
-    u8 b00;
-    char pad01;
-    u8 b02;
-    char pad03;
-    u32 f04;
-    u8 f08;
-    char pad09;
-    s16 h0A;
-    f32 f0C;
-    SplitVector posv;
-    SplitMotion pv;
-} SplitParticle;
-typedef struct { SplitVector v; void *f10; s32 f14; s32 f18; f32 f1C; s32 f20; char pad[0xC]; } SplitCollision;
-typedef struct { SplitVector v; f32 x10; s16 h14; s16 h16; u8 b18; u8 pad[3]; s32 x1C; } FadeSplitMotion;
-typedef struct { u8 pad[2]; u8 b2; u8 pad3; u32 x4; u8 b8; u8 pad9; s16 hA; f32 fC; SplitVector pos; FadeSplitMotion e; } FadeSplitParticle;
-typedef struct { SplitVector v; s32 x10; s32 x14; u8 pad[4]; f32 x1C; s32 x20; } FadeSplitCollision;
-extern char *part_spawn_scaled_smoke(void *, void *, int, void *, int, int);
-extern int CollLine(void *, void *, int, void *, void *);
-extern void vec_fast_normalize(void *, void *, void *);
-extern void vec_clear_128(void *);
-extern float g_coll_hit_normal[];
-extern unsigned char *g_part_tex_drifting, *g_part_tex_spark_trail_table;
-extern int moby_forward_two_values_and_amount(int, int, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_random_angle(void);
-extern int gfx_pack_color_floats(float, float, float, float);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern int func_001163B0(void);
-extern unsigned char *g_part_tex_smoke_table;
-extern unsigned char *g_part_tex_split_spark_low_table;
-extern int moby_decrement_top_byte(void *, int);
-extern void moby_transform_joint_to_world(void *, int, void *);
-
-/* Qwen draft (branch qwen/autonomy, c8b09022), checked by tools/check.py */
-void part_kill(void *);
-
-int FastDecTimer(short *);
-
-extern int func_00282978_9(char *p);
-
-extern void func_002B9180_13(char *self);
-
-extern float func_00283CE0_2(int v);
-
-extern int func_00283CF0_6(float f);
-
-extern void func_00282CC0_17(char *dst, char *src, char *vec);
-
-extern void func_00300190_4(char *dst, char *src);
-
-extern void func_00282D30_12(char *dst, char *table, float scale);
-
-extern char g_hero_up_vector[];
-
-extern void Fa2a84657_FUN_00282D48(float *tmp, char *v, float k);
-
-extern void Fa2a84657_FUN_00282CD8(float *tmp, char *a, char *v);
-
-extern int Fa2a84657_FUN_00282978(char *field);
-
-extern void Fa2a84657_FUN_002B9180(unsigned char *p);
-
-typedef struct { unsigned int f0, f4, f8, f12, f16, f20; } T;
-
-extern int func_00282978_12(short *);
-
-extern void func_002B9180_19(char *);
-
-extern float func_00283CE0_5(int);
-
-extern int func_00283D38_6(int, int, float);
-
-struct T {
-    float a;
-    float b;
-    int c;
-    int d;
-    float e;
-};
-
-extern void F15a8b7f0_FUN_00282D30(char *first, char *second, float blend);
-
-extern void F15a8b7f0_FUN_00282CC0(char *first, char *second, char *third);
-
-extern void F15a8b7f0_FUN_002B9180(char *object);
-
-
-extern void func_00282CC0_19(void *out, void *in, void *src);
-
-extern int func_00282978_11(void *p);
-
-extern void func_002B9180_15(void *self);
-
-extern float func_00283CE0_4(int n);
-
-extern int func_00283D38_3(int handle, int previous, float ratio);
-
-extern char g_hero_state_basis_view[];
-
-extern void Fccb147a4_FUN_002B9180(char *a, char *b);
-
-extern void Fccb147a4_FUN_00300190(char *a, char *b);
-
-extern void Fa03721e9_FUN_00282CC0(char *a, char *b, char *c);
-
-extern void Fa03721e9_FUN_002B9180(char *p);
-
-
-
-extern void func_002B9180_7(u8 *);
-
-
-extern int F7cacd225_FUN_00282978(short *p);
-
-extern void F7cacd225_FUN_002B9180(char *o);
-
-extern float F7cacd225_FUN_00283CE0(int n);
-
-extern int F7cacd225_FUN_00283D38(int a, int b, float q);
-
-#ifndef RAC2_T_OBJ_F7CACD225
-#define RAC2_T_OBJ_F7CACD225
-typedef struct {
-    int pad0;
-    int f4;
-    short pad8;
-    short s10;
-    float f12;
-    float f16;
-    float f20;
-    float f24;
-    int pad28;
-    int f32;
-} ObjectView;
-#endif
-
-extern int func_00282978_6(char *);
-
-extern void func_002B9180_10(char *);
-
-extern void func_00282CC0_21(char *, char *, char *);
-
-extern void func_00300190_2(char *, char *);
-
-#ifndef RAC2_T_VEC16_F9A4B4D8B
-#define RAC2_T_VEC16_F9A4B4D8B
-typedef struct {
-    float f[4];
-} ParticleVec4;
-#endif
-
-#ifndef RAC2_T_V4_FC3CB9262
-#define RAC2_T_V4_FC3CB9262
-typedef int VectorBits __attribute__((mode(TI)));
-#endif
-
-extern void Fc3cb9262_FUN_00282CC0(char *a, char *b, char *c);
-
-extern int Fc3cb9262_FUN_00283CF0(float f);
-
-extern int Fc3cb9262_FUN_00282978(char *a);
-
-extern void Fc3cb9262_FUN_002B9180(char *a);
+/* ---- Simple particles, bubbles and drops ---- */
 
 /* Frees a particle when its lifetime timer runs out. */
-void part_free_when_expired(void *particle)
+void part_free_when_expired(Particle *particle)
 {
-  int expired;
-
-  expired = FastDecTimer((short *)((char *)particle + 10));
-  if (expired != 0) {
-    part_kill(particle);
-  }
-  return;
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
+    }
 }
 
-/* func_002BF728 uses the quadword-copy profile in 002BF728-qcopy.c. */
+#define BUBBLE_FADE_TIME 14 /* frames */
 
-extern int math_random_int_below(int);
-extern void FastVecAdd(char *, char *, char *);
-extern float vec_length_xy(void *);
-extern void vec_fast_normalize_helper(char *, char *, float);
-extern void ApproachValue(float *, float, float);
-extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float g_rotation_base_angle;
-
-/* Moves a rising smoke wisp: it grows up to a maximum size, loses horizontal speed, eases to a
-   steady climb and sways sideways on a wave. Above its ceiling height it stops climbing; there,
-   and now and then just below it, the time left is cut to 12 frames, and the alpha fades over
-   the last 14. */
-void part_update_smoke_wisp(char *self)
+/* Moves a bubble: it grows, rises and sways to the sides of the screen. It fades out at the surface, or now and then
+   shortly before it. */
+void part_update_smoke_wisp(Particle *particle)
 {
-    char *motion = self + 0x20;
-    float vec[3];
-    float f0;
-    float f1;
+    Bubble *bubble = (Bubble *)particle->data;
+    float step[3];
+    float value;
     float sway;
-    float wave;
-    float angle;
-    unsigned int packed;
+    float side;
+    unsigned int color;
 
-    if (FastDecTimer((short *)(self + 0xA)) != 0) {
-        part_kill(self);
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
         return;
     }
-    f1 = *(float *)(self + 0x18);
-    if (*(float *)(motion + 0x10) < f1) {
-        *(int *)(motion + 8) = 0;
-        if (*(short *)(self + 0xA) >= 13) {
-            *(short *)(self + 0xA) = 12;
+    if (particle->position[2] > bubble->surface_z) {
+        *(int *)&bubble->velocity[2] = 0;
+        if (particle->timer >= BUBBLE_FADE_TIME - 1) {
+            particle->timer = BUBBLE_FADE_TIME - 2;
         }
     }
-    if (*(float *)(motion + 0x10) < *(float *)(self + 0x18) + 8.6666667461395263671875e-01f) {
+    if (bubble->surface_z < particle->position[2] + 0.8666667f) {
         if (math_random_int_below(20) == 0) {
-            if (*(short *)(self + 0xA) >= 13) {
-                *(short *)(self + 0xA) = 12;
+            if (particle->timer >= BUBBLE_FADE_TIME - 1) {
+                particle->timer = BUBBLE_FADE_TIME - 2;
             }
         }
     }
-    if (*(short *)(self + 0xA) < 14) {
-        packed = *(unsigned int *)(self + 4);
-        *(unsigned int *)(self + 4) = (((int)(packed >> 24) * (int)*(short *)(self + 0xA) / 14) << 24) | (packed & 0xFFFFFF);
+    if (particle->timer < BUBBLE_FADE_TIME) {
+        color = particle->color;
+        particle->color = (((int)(color >> 24) * particle->timer / BUBBLE_FADE_TIME) << 24) | (color & PARTICLE_RGB);
     }
-    f0 = *(float *)(self + 0xC);
-    f0 = f0 + 8.4000006103515625000000e+02f;
-    *(float *)(self + 0xC) = f0;
-    f1 = *(float *)(motion + 0xC);
-    if (f1 < f0) {
-        *(float *)(self + 0xC) = f1;
+    particle->size += 840.00006f;
+    if (bubble->max_size < particle->size) {
+        particle->size = bubble->max_size;
     }
-    vec[0] = *(float *)(motion + 0);
-    vec[1] = *(float *)(motion + 4);
-    vec[2] = *(float *)(motion + 8);
-    f0 = vec_length_xy((void *)vec);
-    vec_fast_normalize_helper((char *)vec, (char *)vec, f0 * 9.7000002861022949218750e-01f);
-    FastVecAdd(self + 0x10, self + 0x10, (char *)vec);
-    ApproachValue(&vec[2], 2.1666666492819786071777e-02f, 1.3888889225199818611145e-03f);
-    *(float *)(motion + 4) = vec[1];
-    *(float *)(motion + 0) = vec[0];
-    *(float *)(motion + 8) = vec[2];
-    f0 = FastAddRotations(*(float *)(motion + 0x14), *(float *)(motion + 0x18));
-    *(float *)(motion + 0x14) = f0;
-    angle = FastAddRotations(g_rotation_base_angle, 1.5707964897155761718750e+00f);
-    wave = math_fast_sin_or_cos_b(*(float *)(motion + 0x14));
-    sway = wave * *(float *)(motion + 0x1C);
-    f0 = math_fast_sin_or_cos_a(angle);
-    vec[0] = f0 * sway;
-    vec[1] = math_fast_sin_or_cos_b(angle) * sway;
-    vec[2] = 0.0f;
-    FastVecAdd(self + 0x10, self + 0x10, (char *)vec);
+    step[0] = bubble->velocity[0];
+    step[1] = bubble->velocity[1];
+    step[2] = bubble->velocity[2];
+    vec_fast_normalize_helper(step, step, vec_length_xy(step) * 0.97f);
+    FastVecAdd(particle->position, particle->position, step);
+    ApproachValue(&step[2], 0.021666666f, 0.0013888889f);
+    bubble->velocity[1] = step[1];
+    bubble->velocity[0] = step[0];
+    bubble->velocity[2] = step[2];
+    bubble->angle = FastAddRotations(bubble->angle, bubble->turn_speed);
+    side = FastAddRotations(g_rotation_base_angle[0], 1.5707965f /* 90 degrees */);
+    sway = math_fast_sin_or_cos_b(bubble->angle) * bubble->sway;
+    step[0] = math_fast_sin_or_cos_a(side) * sway;
+    step[1] = math_fast_sin_or_cos_b(side) * sway;
+    step[2] = 0.0f;
+    FastVecAdd(particle->position, particle->position, step);
 }
 
-
-extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
-extern void *part_spawn_drifting(void *, float, void *, float, int);
-extern void *part_spawn_puff(void *, int, float, float);
-typedef union { unsigned char b[0x2600]; int i[0x980]; float f[0x980]; } L_BFC50Hero;
-extern char g_hero_state[];
-extern void *g_particle_drift_target __attribute__((section(".sdata")));
-extern float g_collision_hit[];
-extern char g_coll_hit_position[];
-
-/* Moves a falling spark and checks if it hits something. On a hit it makes a small splash and removes the spark, otherwise it keeps falling and fades. */
-void part_update_falling_spark(char *self)
+/* Moves a falling drop. By its mode it leaves a ring on water or a splat on other ground and is gone; else it fades
+   out when its frames are over or it is below its floor. */
+void part_update_falling_spark(Particle *particle)
 {
-    char *motion = self + 0x20;
-    float vec[4] __attribute__((aligned(16)));
-    int state = *(int *)(motion + 0x10);
+    FallingDrop *drop = (FallingDrop *)particle->data;
+    float next[4] __attribute__((aligned(16)));
+    int mode = drop->mode;
 
-    if (state == 0) {
-        FastVecAdd(self + 0x10, self + 0x10, motion);
-    } else if (state == 1) {
-        FastVecAdd((char *)vec, self + 0x10, motion);
-        if (CollLine(self + 0x10, vec, 2, 0, 0) == 0) {
-            goto copy;
+    if (mode == DROP_HITS_NOTHING) {
+        FastVecAdd(particle->position, particle->position, drop->velocity);
+    } else if (mode == DROP_RINGS_ON_WATER) {
+        FastVecAdd(next, particle->position, drop->velocity);
+        if (!CollLine(particle->position, next, 2, 0, 0)) {
+            goto move;
         }
-        if (GetCollHitMaterial() == 0) {
+        if (GetCollHitMaterial() == COLL_WATER) {
             part_spawn_drifting(g_coll_hit_position, 0.2f, g_particle_drift_target, 5250.0f, -1);
         }
-        part_kill(self);
+        part_kill(particle);
         return;
-    } else if (state == 3) {
-        FastVecAdd(self + 0x10, self + 0x10, motion);
-        if (*(float *)(self + 0x18) < ((L_BFC50Hero *)g_hero_state)->f[0x330 / 4]) {
-            void *t = g_particle_drift_target;
+    } else if (mode == DROP_RINGS_ON_HERO_WATER) {
+        FastVecAdd(particle->position, particle->position, drop->velocity);
+        if (particle->position[2] < g_hero_state.water_z) {
+            void *surface_z = g_particle_drift_target;
 
-            *(float *)(self + 0x18) = ((L_BFC50Hero *)g_hero_state)->f[0x330 / 4];
-            part_spawn_drifting(self + 0x10, 0.2f, t, 5250.0f, -1);
-            part_kill(self);
+            particle->position[2] = g_hero_state.water_z;
+            part_spawn_drifting(particle->position, 0.2f, surface_z, 5250.0f, -1);
+            part_kill(particle);
             return;
         }
     } else {
-        FastVecAdd((char *)vec, self + 0x10, motion);
-        if (CollLine(self + 0x10, vec, 2, 0, 0) == 0) {
-            goto copy;
+        FastVecAdd(next, particle->position, drop->velocity);
+        if (!CollLine(particle->position, next, 2, 0, 0)) {
+            goto move;
         }
-        if (GetCollHitMaterial() != 0) {
-            g_collision_hit[10] = g_collision_hit[10] + 0.05f;
+        if (GetCollHitMaterial() != COLL_WATER) {
+            g_collision_hit[10] += 0.05f;
             part_spawn_puff(&g_collision_hit[8], -1, 0.25f, 3150.0f);
         }
-        part_kill(self);
+        part_kill(particle);
         return;
-copy:
-        qcopy(self + 0x10, vec);
+move:
+        qcopy(particle->position, next);
     }
-    *(float *)(motion + 8) = *(float *)(motion + 8) - *(float *)(motion + 0x1C);
-    self[8] = self[8] + 2;
-    if (--*(int *)(motion + 0x14) <= 0 || *(float *)(self + 0x18) < *(float *)(motion + 0x18)) {
-        *(int *)(self + 4) = *(int *)(self + 4) - 0x10000000;
-        if (*(int *)(self + 4) < 0) {
-            part_kill(self);
+    drop->velocity[2] -= drop->gravity;
+    particle->spin += 2;
+    if ((--drop->frames <= 0) || (particle->position[2] < drop->floor_z)) {
+        particle->color -= 16 * ONE_ALPHA;
+        if (particle->color < 0) {
+            part_kill(particle);
         }
     }
 }
 
-/* func_002BFE80 is defined in 002BFE80-dbg.c. */
+/* PARTICLE_SMOOTHED_DRIFT: Particle.data. */
+typedef struct {
+    /* 0x00 */ f32 place[4];
+    /* 0x10 */ s32 max_color;
+    /* 0x14 */ s32 half_life;
+} CameraGlow;
 
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern int math_lerp_int_fraction(int, int, float);
-extern float g_camera_eye_state[];
-extern int abs(int);
-
-/* Slides a particle along a smoothed velocity and blends its color by how much life is left. It is removed when its timer ends. */
-void part_update_smoothed_drift(char *self)
+/* Keeps a light at its place, a little towards the camera. It gets brighter for half of its life and then darker. */
+void part_update_smoothed_drift(Particle *particle)
 {
-    char *motion = self + 0x20;
-    float vec[4];
-    int delta;
-    float ratio;
+    CameraGlow *glow = (CameraGlow *)particle->data;
+    float to_camera[4];
+    int from_middle;
+    float brightness;
 
-    if (FastDecTimer((short *)(self + 0xA)) != 0) {
-        part_kill(self);
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
         return;
     }
-    FastVecSub(vec, g_camera_eye_state, motion);
-    if (FastVecLength(vec) > 5.0f) {
-        vec_scale_to_length(vec, vec, 1.25f);
+    FastVecSub(to_camera, g_camera_eye_state, glow->place);
+    if (FastVecLength(to_camera) > 5.0f) {
+        vec_scale_to_length(to_camera, to_camera, 1.25f);
     } else {
-        FastVecScale((char *)vec, (char *)vec, 0.25f);
+        FastVecScale(to_camera, to_camera, 0.25f);
     }
-    FastVecAdd((char *)(self + 0x10), motion, (char *)vec);
-    delta = abs(*(short *)(self + 0xA) - *(int *)(motion + 0x14));
-    ratio = (float)(*(int *)(motion + 0x14) - delta) / (float)*(int *)(motion + 0x14);
-    *(int *)(self + 4) = math_lerp_int_fraction(0, *(int *)(motion + 0x10), ratio);
+    FastVecAdd(particle->position, glow->place, to_camera);
+    from_middle = abs(particle->timer - glow->half_life);
+    brightness = (float)(glow->half_life - from_middle) / (float)glow->half_life;
+    particle->color = math_lerp_int_fraction(0, glow->max_color, brightness);
 }
 
+/* ---- Fire and smoke that splits ---- */
 
-/* func_002C01F8 is in 002BF6F0-c01f8-g8.c. */
-
-/* func_002C02F0 uses the quadword-copy profile in 002C02F0-qcopy.c. */
+#define SPLIT_MAX_ALPHA 0.08f
+#define SPLIT_PICTURES 8
 
 /* Adapted from RAC1 effect_particle_updates.c; measured against RAC2 retail. */
-/* Updates a bouncing spark that can split in two, bounces off walls, shrinks and fades, and is removed when it is used up. */
-void part_update_splitting_spark(SplitParticle *particle) {
-    SplitVector new_point;
-    SplitVector start_point;
-    SplitCollision collision;
-    f32 normal[4];
-    SplitMotion *motion;
-    SplitParticle *child;
-    u8 *table;
+/* Updates a piece of fire: it grows, bounces off what it hits and hurts it, then shrinks. At the end of its time it
+   splits in two. */
+void part_update_splitting_spark(Particle *particle)
+{
+    VecQuad next;
+    VecQuad from;
+    HitInfo info;
+    f32 off[4];
+    SplittingSpark *spark;
+    Particle *child;
+    u8 *pictures;
     u8 flags;
-    s32 spin_flags;
+    s32 turn_flags;
     s64 hit;
-    s32 k, t;
-    f32 factor, spin_sign, alpha;
+    f32 value, direction, alpha;
 
-    motion = &particle->pv;
-    if (particle->h0A != 0 && FastDecTimer(&particle->h0A) != 0) {
-        f32 spread, min_scale, max_scale, jitter, zero, neg_spread;
-        motion->f18 |= 0x88;
-        min_scale = 0.5f;
-        spread = particle->f0C / (func_00283CE0_2((u8)motion->pad19[0]) * 28125.0f);
-        max_scale = 0.7f;
-        jitter = 0.2f;
-        particle->f0C = particle->f0C * 0.8f;
-        zero = 0.0f;
-        factor = math_random_float_range(min_scale, max_scale);
+    spark = (SplittingSpark *)particle->data;
+    if ((particle->timer != 0) && FastDecTimer(&particle->timer)) {
+        f32 spread, neg_spread;
+
+        spark->flags |= SPLIT_HAS_SPLIT | SPLIT_DIES;
+        spread = particle->size / (func_00283CE0_2(spark->scale) * 28125.0f);
+        particle->size *= 0.8f;
+        value = math_random_float_range(0.5f, 0.7f);
         neg_spread = -spread;
-        func_00282D30_12((char *)new_point.f, (char *)motion, factor);
-        start_point.f[0] = particle->posv.f[0] + math_random_float_range(neg_spread, spread);
-        start_point.f[1] = particle->posv.f[1] + math_random_float_range(neg_spread, spread);
-        start_point.f[2] = particle->posv.f[2] + math_random_float_range(neg_spread, spread);
-        new_point.f[0] = new_point.f[0] + math_random_float_range(-particle->pv.x * jitter, particle->pv.x * jitter);
-        new_point.f[1] = new_point.f[1] + math_random_float_range(-motion->y * jitter, motion->y * jitter);
-        new_point.f[2] = new_point.f[2] + math_random_float_range(-motion->z * jitter, zero);
-        child = (SplitParticle *)part_spawn_scaled_smoke(start_point.f, new_point.f, (motion->f18 & 0x10) | 0x88, motion->f1C, (u8)motion->pad19[0], 128);
+        func_00282D30_12(next.f, spark, value);
+        from.f[0] = particle->position[0] + math_random_float_range(neg_spread, spread);
+        from.f[1] = particle->position[1] + math_random_float_range(neg_spread, spread);
+        from.f[2] = particle->position[2] + math_random_float_range(neg_spread, spread);
+        next.f[0] += math_random_float_range(-spark->velocity[0] * 0.2f, spark->velocity[0] * 0.2f);
+        next.f[1] += math_random_float_range(-spark->velocity[1] * 0.2f, spark->velocity[1] * 0.2f);
+        next.f[2] += math_random_float_range(-spark->velocity[2] * 0.2f, 0.0f);
+        child = part_spawn_scaled_smoke(from.f, next.f,
+                                        (spark->flags & SPLIT_HITS_NOTHING) | SPLIT_HAS_SPLIT | SPLIT_DIES,
+                                        spark->owner, spark->scale, 128);
         if (child != 0) {
-            child->h0A = 2;
-            child->f0C = particle->f0C;
+            child->timer = 2;
+            child->size = particle->size;
         }
-        func_00282D30_12((char *)motion, (char *)motion, math_random_float_range(min_scale, max_scale));
-        particle->pv.x = particle->pv.x + math_random_float_range(-particle->pv.x * jitter, particle->pv.x * jitter);
-        motion->y = motion->y + math_random_float_range(-motion->y * jitter, motion->y * jitter);
-        motion->z = motion->z + math_random_float_range(-motion->z * jitter, zero);
-        particle->posv.f[0] = particle->posv.f[0] + math_random_float_range(neg_spread, spread);
-        particle->posv.f[1] = particle->posv.f[1] + math_random_float_range(neg_spread, spread);
-        particle->posv.f[2] = particle->posv.f[2] + math_random_float_range(neg_spread, spread);
+        func_00282D30_12(spark, spark, math_random_float_range(0.5f, 0.7f));
+        spark->velocity[0] += math_random_float_range(-spark->velocity[0] * 0.2f, spark->velocity[0] * 0.2f);
+        spark->velocity[1] += math_random_float_range(-spark->velocity[1] * 0.2f, spark->velocity[1] * 0.2f);
+        spark->velocity[2] += math_random_float_range(-spark->velocity[2] * 0.2f, 0.0f);
+        particle->position[0] += math_random_float_range(neg_spread, spread);
+        particle->position[1] += math_random_float_range(neg_spread, spread);
+        particle->position[2] += math_random_float_range(neg_spread, spread);
     }
-    table = g_part_tex_smoke_table;
-    { int index = particle->b02 - table[0];
-    particle->b02 = table[(particle->h0A + motion->f16 + index) & 7]; }
-    FastVecAdd((char *)new_point.f, (char *)particle->posv.f, (char *)motion);
+    pictures = g_part_tex_smoke_table;
+    {
+        int picture = particle->texture - pictures[0];
+
+        particle->texture = pictures[(particle->timer + spark->dying_time + picture) & (SPLIT_PICTURES - 1)];
+    }
+    FastVecAdd(next.f, particle->position, spark);
     hit = 0;
-    k = motion->f14;
-    if (3 < k) {
-        FastVecSub(start_point.f, particle->posv.f, motion);
+    if (spark->age > 3) {
+        FastVecSub(from.f, particle->position, spark);
     } else {
-        start_point.q = particle->posv.q;
+        from.q = *(TI128 *)particle->position;
     }
-    func_00282D30_12((char *)&collision, (char *)&collision, 0.01f);
-    flags = motion->f18;
-    if (flags & 8) {
-        if ((particle->f04 & 0xFF000000) == 0) goto kill;
-        motion->f18 = flags | 8;
-        if (!(motion->f18 & 0x10)) hit = CollLine(start_point.f, new_point.f, 4, motion->f1C, 0) != 0;
+    /* BUG: info is not set yet; the frames that use it set its push below. */
+    func_00282D30_12(&info, &info, 0.01f);
+    flags = spark->flags;
+    if (flags & SPLIT_DIES) {
+        if ((particle->color & PARTICLE_ALPHA) == 0) {
+            goto kill;
+        }
+        spark->flags = flags | SPLIT_DIES;
+        if (!(spark->flags & SPLIT_HITS_NOTHING)) {
+            hit = CollLine(from.f, next.f, 4, spark->owner, 0) != 0;
+        }
     } else {
-        collision.f10 = motion->f1C;
-        collision.f14 = 0x10001;
-        collision.f1C = 1.0f;
-        collision.v.q = *(U128 *)motion;
-        if (flags & 0x40) vec_clear_128(&collision);
-        collision.f20 = 1;
-        if (!(motion->f18 & 0x10)) hit = CollLine(start_point.f, new_point.f, 0, motion->f1C, &collision) != 0;
+        info.source = spark->owner;
+        info.flags = HIT_FROM_MOBY | 1;
+        info.damage = 1.0f;
+        info.push.q = *(TI128 *)spark->velocity;
+        if (flags & SPLIT_PUSHES_NOTHING) {
+            vec_clear_128(&info);
+        }
+        info.has_push = 1;
+        if (!(spark->flags & SPLIT_HITS_NOTHING)) {
+            hit = CollLine(from.f, next.f, 0, spark->owner, &info) != 0;
+        }
     }
     if (hit) {
-        vec_scale_to_length(normal, g_coll_hit_normal, 1.0f);
-        vec_fast_normalize(motion, motion, g_coll_hit_normal);
-        func_00282D30_12((char *)motion, (char *)motion, 0.02f);
-        vec_scale_to_length(normal, g_coll_hit_normal, 0.055f);
-        FastVecAdd((char *)particle->posv.f, (char *)(g_coll_hit_normal - 8), (char *)normal);
-        if (particle->f0C < 200000.0f && (motion->f18 & 8) == 0) {
-            particle->f0C = particle->f0C + particle->f0C;
+        vec_scale_to_length(off, g_coll_hit_normal, 1.0f);
+        vec_fast_normalize(spark, spark, g_coll_hit_normal);
+        func_00282D30_12(spark, spark, 0.02f);
+        vec_scale_to_length(off, g_coll_hit_normal, 0.055f);
+        FastVecAdd(particle->position, g_coll_hit_normal - 8 /* g_coll_hit_position */, off);
+        if ((particle->size < 200000.0f) && !(spark->flags & SPLIT_DIES)) {
+            particle->size += particle->size;
         }
-        motion->f18 |= 8;
+        spark->flags |= SPLIT_DIES;
     } else {
-        qcopy(particle->posv.f, new_point.f);
+        qcopy(particle->position, next.f);
     }
-    if (motion->f18 & 8) {
-        f32 new_size;
-        motion->f16++;
-        new_size = particle->f0C - (func_00283CE0_2((u8)motion->pad19[0]) * 8437.5f - func_00283CE0_2((u8)motion->pad19[0]) * 937.5f) * 0.0694444477558136f;
-        particle->f0C = new_size;
-        if (new_size <= 0.0f) {
-        kill:
+    if (spark->flags & SPLIT_DIES) {
+        spark->dying_time++;
+        particle->size -= (func_00283CE0_2(spark->scale) * 8437.5f - func_00283CE0_2(spark->scale) * 937.5f)
+                          * 0.069444448f;
+        if (particle->size <= 0.0f) {
+kill:
             part_kill(particle);
             return;
         }
     } else {
-        particle->f0C = particle->f0C + (func_00283CE0_2((u8)motion->pad19[0]) * 8437.5f - func_00283CE0_2((u8)motion->pad19[0]) * 937.5f) * 0.0555555559694767f;
+        particle->size += (func_00283CE0_2(spark->scale) * 8437.5f - func_00283CE0_2(spark->scale) * 937.5f)
+                          * 0.055555556f;
     }
-    factor = func_00283CE0_2(motion->f14);
-    alpha = factor * 0.000246913579758257f + 0.08f;
-    if (alpha < 0.0f) alpha = 0.0f;
-    if (0.08f < alpha) alpha = 0.08f;
-    if (motion->f18 & 8) {
-        alpha = alpha / ((f32)motion->f16 * 0.142857149243355f + 1.0f);
+    alpha = func_00283CE0_2(spark->age) * 0.00024691358f + SPLIT_MAX_ALPHA;
+    if (alpha < 0.0f) {
+        alpha = 0.0f;
     }
-    particle->f04 = (particle->f04 & 0xFFFFFF) | (FloatToInt(alpha * 256.0f) << 24);
-    motion->z = motion->z + 0.008f;
-    t = motion->f14;
-    if (25 < t || (motion->f18 & 8)) {
-        motion->x = motion->x * 0.95f;
-        motion->y = motion->y * 0.95f;
+    if (SPLIT_MAX_ALPHA < alpha) {
+        alpha = SPLIT_MAX_ALPHA;
     }
-    spin_flags = motion->f18;
-    spin_sign = -1.0f;
-    if (spin_flags & 1) spin_sign = 1.0f;
-    if (spin_flags & 8) {
-        motion->z = motion->z + 0.008f;
-        factor = func_00283CE0_2(motion->f16);
-        motion->t = motion->t + spin_sign * (-0.01f) / factor;
+    if (spark->flags & SPLIT_DIES) {
+        alpha /= ((f32)spark->dying_time * 0.14285715f + 1.0f);
+    }
+    particle->color = (particle->color & PARTICLE_RGB) | (FloatToInt(alpha * 256.0f) << 24);
+    spark->velocity[2] += 0.008f;
+    if ((spark->age > 25) || (spark->flags & SPLIT_DIES)) {
+        spark->velocity[0] *= 0.95f;
+        spark->velocity[1] *= 0.95f;
+    }
+    turn_flags = spark->flags;
+    direction = -1.0f;
+    if (turn_flags & SPLIT_TURNS_FORWARD) {
+        direction = 1.0f;
+    }
+    if (turn_flags & SPLIT_DIES) {
+        spark->velocity[2] += 0.008f;
+        value = func_00283CE0_2(spark->dying_time);
+        spark->turn += direction * (-0.01f) / value;
     } else {
-        motion->t = motion->t + spin_sign * (-0.01f);
+        spark->turn += direction * (-0.01f);
     }
-    if (1.0f < motion->t) motion->t = motion->t - 1.0f;
-    if (motion->t < 0.0f) motion->t = motion->t + 1.0f;
-    particle->f08 = (s32)(motion->t * 256.0f);
+    if (1.0f < spark->turn) {
+        spark->turn -= 1.0f;
+    }
+    if (spark->turn < 0.0f) {
+        spark->turn += 1.0f;
+    }
+    particle->spin = (s32)(spark->turn * 256.0f);
 }
-
-
-
-/* func_002C0CC0 uses the quadword-copy profile in 002C0CC0-qcopy.c. */
 
 /* Adapted from RAC1 effect_particle_updates.c; measured against RAC2 retail. */
-/* Updates a fading spark that can split in two, bounces off surfaces, and fades out until it is removed. */
-void part_update_fading_split_spark(FadeSplitParticle *particle) {
-    SplitVector new_vel, next_pos;
-    FadeSplitCollision collision;
-    FadeSplitMotion *motion = &particle->e;
-    FadeSplitParticle *child;
-    f32 spread, neg_spread, alpha, life_ratio;
+/* Updates a lighter piece of fire: like part_update_splitting_spark, but it does not bounce, and it looks for hits only
+   in one of three frames, at random. */
+void part_update_fading_split_spark(Particle *particle)
+{
+    VecQuad next, from;
+    HitInfo info;
+    SplittingSpark *spark = (SplittingSpark *)particle->data;
+    Particle *child;
+    f32 spread, neg_spread, alpha, value;
     s32 hit;
     u8 flags;
-    u8 *table;
+    u8 *pictures;
 
-    if (particle->hA != 0 && FastDecTimer(&particle->hA)) {
-        motion->b18 |= 0x88;
-        spread = particle->fC * 0.0000011111111462014378f;
-        particle->fC *= 0.8f;
+    if ((particle->timer != 0) && FastDecTimer(&particle->timer)) {
+        spark->flags |= SPLIT_HAS_SPLIT | SPLIT_DIES;
+        spread = particle->size * 0.0000011111111f;
+        particle->size *= 0.8f;
         neg_spread = -spread;
-        func_00282D30_12((char *)&new_vel, (char *)motion, math_random_float_range(0.5f, 0.7f));
-        next_pos.f[0] = particle->pos.f[0] + math_random_float_range(neg_spread, spread);
-        next_pos.f[1] = particle->pos.f[1] + math_random_float_range(neg_spread, spread);
-        next_pos.f[2] = particle->pos.f[2] + math_random_float_range(neg_spread, spread);
-        new_vel.f[0] += math_random_float_range(-motion->v.f[0] * 0.2f, motion->v.f[0] * 0.2f);
-        new_vel.f[1] += math_random_float_range(-motion->v.f[1] * 0.2f, motion->v.f[1] * 0.2f);
-        new_vel.f[2] += math_random_float_range(-motion->v.f[2] * 0.2f, 0.0f);
-        child = (FadeSplitParticle *)part_spawn_smoke((char *)&next_pos, (char *)&new_vel, (motion->b18 & 0x10) | 0x88, motion->x1C);
+        func_00282D30_12(&next, spark, math_random_float_range(0.5f, 0.7f));
+        from.f[0] = particle->position[0] + math_random_float_range(neg_spread, spread);
+        from.f[1] = particle->position[1] + math_random_float_range(neg_spread, spread);
+        from.f[2] = particle->position[2] + math_random_float_range(neg_spread, spread);
+        next.f[0] += math_random_float_range(-spark->velocity[0] * 0.2f, spark->velocity[0] * 0.2f);
+        next.f[1] += math_random_float_range(-spark->velocity[1] * 0.2f, spark->velocity[1] * 0.2f);
+        next.f[2] += math_random_float_range(-spark->velocity[2] * 0.2f, 0.0f);
+        child = part_spawn_smoke(&from, &next, (spark->flags & SPLIT_HITS_NOTHING) | SPLIT_HAS_SPLIT | SPLIT_DIES,
+                                 spark->owner);
         if (child) {
-            child->hA = 2;
-            child->fC = particle->fC;
+            child->timer = 2;
+            child->size = particle->size;
         }
-        func_00282D30_12((char *)motion, (char *)motion, math_random_float_range(0.5f, 0.7f));
-        motion->v.f[0] += math_random_float_range(-motion->v.f[0] * 0.2f, motion->v.f[0] * 0.2f);
-        motion->v.f[1] += math_random_float_range(-motion->v.f[1] * 0.2f, motion->v.f[1] * 0.2f);
-        motion->v.f[2] += math_random_float_range(-motion->v.f[2] * 0.2f, 0.0f);
-        particle->pos.f[0] += math_random_float_range(neg_spread, spread);
-        particle->pos.f[1] += math_random_float_range(neg_spread, spread);
-        particle->pos.f[2] += math_random_float_range(neg_spread, spread);
+        func_00282D30_12(spark, spark, math_random_float_range(0.5f, 0.7f));
+        spark->velocity[0] += math_random_float_range(-spark->velocity[0] * 0.2f, spark->velocity[0] * 0.2f);
+        spark->velocity[1] += math_random_float_range(-spark->velocity[1] * 0.2f, spark->velocity[1] * 0.2f);
+        spark->velocity[2] += math_random_float_range(-spark->velocity[2] * 0.2f, 0.0f);
+        particle->position[0] += math_random_float_range(neg_spread, spread);
+        particle->position[1] += math_random_float_range(neg_spread, spread);
+        particle->position[2] += math_random_float_range(neg_spread, spread);
     }
-    table = g_part_tex_smoke_table;
-    { int index = particle->b2 - table[0];
-    particle->b2 = table[(particle->hA + motion->h16 + index) & 7]; }
-    FastVecAdd((char *)&new_vel, (char *)&particle->pos, (char *)motion);
+    pictures = g_part_tex_smoke_table;
+    {
+        int picture = particle->texture - pictures[0];
+
+        particle->texture = pictures[(particle->timer + spark->dying_time + picture) & (SPLIT_PICTURES - 1)];
+    }
+    FastVecAdd(&next, particle->position, spark);
     hit = 0;
-    if (motion->h14 > 3) {
-        FastVecSub(&next_pos, &particle->pos, motion);
+    if (spark->age > 3) {
+        FastVecSub(&from, particle->position, spark);
     } else {
-        next_pos.q = particle->pos.q;
+        from.q = *(TI128 *)particle->position;
     }
-    func_00282D30_12((char *)&collision, (char *)&collision, 0.01f);
-    flags = motion->b18;
-    if (flags & 8) {
-        if (!(particle->x4 & 0xFF000000)) goto kill;
-        motion->b18 = flags | 8;
-        if (!math_random_int_below(3) && !(motion->b18 & 0x10)) hit = CollLine(&next_pos, &new_vel, 0, (void *)motion->x1C, 0) != 0;
+    /* BUG: info is not set yet; the frames that use it set its push below. */
+    func_00282D30_12(&info, &info, 0.01f);
+    flags = spark->flags;
+    if (flags & SPLIT_DIES) {
+        if (!(particle->color & PARTICLE_ALPHA)) {
+            goto kill;
+        }
+        spark->flags = flags | SPLIT_DIES;
+        if (!math_random_int_below(3) && !(spark->flags & SPLIT_HITS_NOTHING)) {
+            hit = CollLine(&from, &next, 0, spark->owner, 0) != 0;
+        }
     } else {
-        collision.x10 = motion->x1C;
-        collision.x1C = 1.0f;
-        collision.v.q = motion->v.q;
-        collision.x14 = 1;
-        collision.x20 = 1;
-        if (!math_random_int_below(3) && !(motion->b18 & 0x10)) hit = CollLine(&next_pos, &new_vel, 0, (void *)motion->x1C, &collision) != 0;
+        info.source = spark->owner;
+        info.damage = 1.0f;
+        info.push.q = *(TI128 *)spark->velocity;
+        info.flags = 1;
+        info.has_push = 1;
+        if (!math_random_int_below(3) && !(spark->flags & SPLIT_HITS_NOTHING)) {
+            hit = CollLine(&from, &next, 0, spark->owner, &info) != 0;
+        }
     }
-    if (hit) motion->b18 |= 8;
-    else qcopy(&particle->pos, &new_vel);
-    if (motion->b18 & 8) {
-        motion->h16++;
-        particle->fC -= 18055.5546875f;
-        if (particle->fC <= 0.0f) {
-        kill:
+    if (hit) {
+        spark->flags |= SPLIT_DIES;
+    } else {
+        qcopy(particle->position, &next);
+    }
+    if (spark->flags & SPLIT_DIES) {
+        spark->dying_time++;
+        particle->size -= 18055.555f;
+        if (particle->size <= 0.0f) {
+kill:
             part_kill(particle);
             return;
         }
     } else {
-        particle->fC += 14444.4443359375f;
+        particle->size += 14444.444f;
     }
-    life_ratio = func_00283CE0_2(motion->h14);
-    alpha = life_ratio * 0.000246913579758257f + 0.08f;
-    if (alpha < 0.0f) alpha = 0.0f;
-    if (0.08f < alpha) alpha = 0.08f;
-    if (motion->b18 & 8) alpha /= (f32)motion->h16 * 0.142857149243355f + 1.0f;
-    particle->x4 = (particle->x4 & 0xFFFFFF) | (FloatToInt(alpha * 256.0f) << 24);
-    motion->v.f[2] += 0.008f;
-    if (motion->h14 > 25 || (motion->b18 & 8)) {
-        motion->v.f[0] *= 0.95f;
-        motion->v.f[1] *= 0.95f;
+    alpha = func_00283CE0_2(spark->age) * 0.00024691358f + SPLIT_MAX_ALPHA;
+    if (alpha < 0.0f) {
+        alpha = 0.0f;
     }
-    { u8 f2 = motion->b18;
-    life_ratio = -1.0f;
-    if (f2 & 1) life_ratio = 1.0f;
-    if (f2 & 8) {
-        motion->v.f[2] += 0.008f;
-        motion->x10 += life_ratio * (-0.01f) / func_00283CE0_2(motion->h16);
-    } else {
-        motion->x10 += life_ratio * (-0.01f);
-    } }
-    if (1.0f < motion->x10) motion->x10 -= 1.0f;
-    if (motion->x10 < 0.0f) motion->x10 += 1.0f;
-    particle->b8 = (s32)(motion->x10 * 256.0f);
+    if (SPLIT_MAX_ALPHA < alpha) {
+        alpha = SPLIT_MAX_ALPHA;
+    }
+    if (spark->flags & SPLIT_DIES) {
+        alpha /= (f32)spark->dying_time * 0.14285715f + 1.0f;
+    }
+    particle->color = (particle->color & PARTICLE_RGB) | (FloatToInt(alpha * 256.0f) << 24);
+    spark->velocity[2] += 0.008f;
+    if ((spark->age > 25) || (spark->flags & SPLIT_DIES)) {
+        spark->velocity[0] *= 0.95f;
+        spark->velocity[1] *= 0.95f;
+    }
+    {
+        u8 turn_flags = spark->flags;
+
+        /* The direction it turns in. */
+        value = -1.0f;
+        if (turn_flags & SPLIT_TURNS_FORWARD) {
+            value = 1.0f;
+        }
+        if (turn_flags & SPLIT_DIES) {
+            spark->velocity[2] += 0.008f;
+            spark->turn += value * (-0.01f) / func_00283CE0_2(spark->dying_time);
+        } else {
+            spark->turn += value * (-0.01f);
+        }
+    }
+    if (1.0f < spark->turn) {
+        spark->turn -= 1.0f;
+    }
+    if (spark->turn < 0.0f) {
+        spark->turn += 1.0f;
+    }
+    particle->spin = (s32)(spark->turn * 256.0f);
 }
 
-/* Updates one byte-addressed object by packing a converted short-ratio value with three bytes, applying the bound helper sequence to three stored floats, and accumulating one byte and one float. */
-void part_update_color_packed(char *self)
-{
-    float vec[4];
-    float tmp[4];
-    char *motion;
-    char *scratch;
-    float scale;
-    float total;
-    unsigned int packed;
+/* ---- Clouds, rings, lights and smoke ---- */
 
-    if (func_00282978_9(self + 10)) {
-        func_002B9180_13(self);
+/* Updates a cloud: it drifts and slows down, moves along with what the hero stands on, and gets clearer until its time
+   is over. */
+void part_update_color_packed(Particle *particle)
+{
+    float velocity[4];
+    float up[4];
+    DriftingCloud *cloud;
+    float max_alpha;
+    float life;
+    unsigned int color;
+
+    if (func_00282978_9(&particle->timer)) {
+        func_002B9180_13(particle);
         return;
     }
-    motion = self + 32;
-    scale = func_00283CE0_2(*(short *)(motion + 30));
-    total = func_00283CE0_2(*(short *)(motion + 28));
-    packed = func_00283CF0_6(scale * ((float)*(short *)(self + 10) / total));
-    packed = packed << 24;
-    packed = packed | (*(unsigned char *)(motion + 19) << 16);
-    packed = packed | (*(unsigned char *)(motion + 18) << 8);
-    packed = packed | *(unsigned char *)(motion + 17);
-    *(unsigned int *)(self + 4) = packed;
-    vec[3] = 0.0f;
-    vec[0] = *(float *)(self + 32);
-    vec[1] = *(float *)(motion + 4);
-    vec[2] = *(float *)(motion + 8);
-    func_00282CC0_17((char *)self + 16, (char *)self + 16, (char *)vec);
-    if (*(float *)(self + 28) != 0.0f) {
-        if (*(float *)(self + 28) == 2.0f)
-            func_00300190_4((char *)self + 16, (char *)self + 16);
-        *(float *)(self + 28) = 2.0f;
+    cloud = (DriftingCloud *)particle->data;
+    max_alpha = func_00283CE0_2(cloud->max_alpha);
+    life = func_00283CE0_2(cloud->life);
+    color = func_00283CF0_6(max_alpha * ((float)particle->timer / life));
+    color = color << 24;
+    color = color | (cloud->blue << 16);
+    color = color | (cloud->green << 8);
+    color = color | cloud->red;
+    particle->color = color;
+    velocity[3] = 0.0f;
+    velocity[0] = cloud->velocity[0];
+    velocity[1] = cloud->velocity[1];
+    velocity[2] = cloud->velocity[2];
+    func_00282CC0_17(particle->position, particle->position, velocity);
+    if (particle->position[3] != 0.0f) {
+        if (particle->position[3] == CARRIED_FROM_NOW) {
+            func_00300190_4(particle->position, particle->position);
+        }
+        particle->position[3] = CARRIED_FROM_NOW;
     }
-    scratch = (char *)tmp;
-    func_00282D30_12(scratch, g_hero_up_vector, *(float *)(motion + 12));
-    func_00282CC0_17((char *)vec, (char *)vec, scratch);
-    func_00282D30_12((char *)vec, (char *)vec, *(float *)(motion + 24));
-    *(float *)motion = vec[0];
-    *(float *)(motion + 4) = vec[1];
-    *(float *)(motion + 8) = vec[2];
-    *(unsigned char *)(self + 8) = *(unsigned char *)(self + 8) + *(unsigned char *)(motion + 16);
-    *(float *)(self + 12) = *(float *)(self + 12) + *(float *)(motion + 20);
+    func_00282D30_12(up, g_hero_up_vector, cloud->up_speed);
+    func_00282CC0_17(velocity, velocity, up);
+    func_00282D30_12(velocity, velocity, cloud->velocity_scale);
+    cloud->velocity[0] = velocity[0];
+    cloud->velocity[1] = velocity[1];
+    cloud->velocity[2] = velocity[2];
+    particle->spin += cloud->spin_speed;
+    particle->size += cloud->size_step;
 }
 
+/* PARTICLE_BOUNDED_FADE: Particle.data. */
 typedef struct {
-    float vx;
-    float vy;
-    int f8;
-    int fC;
-    float spin;
-    void *owner;
-} L_C19D8Payload;
-typedef struct {
-    unsigned char b0, b1, b2, b3;
-    int color;
-    unsigned char seed, alpha;
-    unsigned short size;
-    float life;
-    float position[4];
-    L_C19D8Payload payload;
-} L_C19D8Particle;
-extern void *part_alloc(int);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern int func_001163B0(void);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern unsigned char *g_part_tex_drifting;
+    /* 0x00 */ f32 velocity[3];
+    /* 0x0C */ u8 unk_0C[4];
+    /* 0x10 */ f32 size_step;
+    /* 0x14 */ void *surface_z; /* a height it goes to when it is near (rac1-decomp's meaning, assumed) */
+} Ripple;
 
-/* Creates a small drifting particle at a position with a random direction, a size, and an optional color. */
-void *part_spawn_drifting(void *position, float size, void *owner, float spin, int color)
+/* Creates a flat ring at a position that drifts slowly in a random direction. Color -1: a faint grey. */
+void *part_spawn_drifting(void *position, float size, void *surface_z, float size_step, int color)
 {
-    L_C19D8Particle *p = (L_C19D8Particle *)part_alloc(0x2D);
-    L_C19D8Payload *out;
+    Particle *particle = part_alloc(PARTICLE_BOUNDED_FADE);
+    Ripple *ripple;
     float angle;
     float speed;
-    int c;
+    int own_color;
 
-    if (p) {
-        qcopy(p->position, position);
+    if (particle) {
+        qcopy(particle->position, position);
         if (color == -1) {
-            c = ((math_random_int_below(6) + 0x14) << 24) | 0x808080;
+            own_color = ((math_random_int_below(6) + 20) << 24) | 0x808080;
         } else {
-            c = color;
+            own_color = color;
         }
-        out = &p->payload;
-        p->color = c;
-        p->alpha = FloatToInt(1.0f) + 32;
-        p->b3 = 0x48;
-        p->b1 = 1;
-        p->b2 = *g_part_tex_drifting;
-        p->seed = func_001163B0();
-        p->size = 4;
-        p->life = size * 210000.0f;
+        ripple = (Ripple *)particle->data;
+        particle->color = own_color;
+        particle->draw_range = PARTICLE_DRAW_RANGE(0.25f, 2);
+        particle->blend = PARTICLE_ADDS;
+        particle->shape = 1;
+        particle->texture = *g_part_tex_drifting;
+        particle->spin = func_001163B0();
+        particle->timer = 4;
+        particle->size = size * PARTICLE_SIZE_ONE;
         angle = math_random_angle();
         speed = math_random_float_range(0.0015f, 0.0025f);
-        p->payload.vx = math_fast_sin_or_cos_a(angle) * speed;
-        out->vy = math_fast_sin_or_cos_b(angle) * speed;
-        out->owner = owner;
-        out->spin = spin;
-        out->f8 = 0;
+        ripple->velocity[0] = math_fast_sin_or_cos_a(angle) * speed;
+        ripple->velocity[1] = math_fast_sin_or_cos_b(angle) * speed;
+        ripple->surface_z = surface_z;
+        ripple->size_step = size_step;
+        *(int *)&ripple->velocity[2] = 0;
     }
-    return p;
+    return particle;
 }
 
-/* func_002C1B38 is in the -G8 sibling. */
+/* PARTICLE_SPINNING_SPARK: Particle.data. */
+typedef struct {
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ f32 turn; /* Particle.spin as a float */
+    /* 0x14 */ f32 turn_speed;
+    /* 0x18 */ f32 *surface_z; /* may be 0 */
+} SplashMotion;
 
-extern float math_fabs(float);
-
-/* Moves a spark, spins it slower and slower, and fades it out until its timer ends. */
-void part_update_spinning_spark(char *self)
+/* Moves a splash: it grows, spins slower and slower, sticks to a water surface when it is near one, and fades out from
+   the end of its timer on. */
+void part_update_spinning_spark(Particle *particle)
 {
-    char *motion = self + 0x20;
-    func_00282CC0_17(self + 0x10, self + 0x10, motion);
-    *(float *)(self + 0x0C) += 5880.0f;
-    *(float *)(motion + 0x14) *= 0.98f;
-    *(float *)(motion + 0x10) += *(float *)(motion + 0x14);
-    *(unsigned char *)(self + 8) = func_00283CF0_6(*(float *)(motion + 0x10));
-    if (*(float **)(motion + 0x18)) {
-        if (math_fabs(*(float *)(self + 0x18) - **(float **)(motion + 0x18)) < 0.2f)
-            *(float *)(self + 0x18) = **(float **)(motion + 0x18) + 0.02f;
+    SplashMotion *splash = (SplashMotion *)particle->data;
+
+    func_00282CC0_17(particle->position, particle->position, splash);
+    particle->size += 5880.0f;
+    splash->turn_speed *= 0.98f;
+    splash->turn += splash->turn_speed;
+    particle->spin = func_00283CF0_6(splash->turn);
+    if (splash->surface_z) {
+        if (math_fabs(particle->position[2] - *splash->surface_z) < 0.2f) {
+            particle->position[2] = *splash->surface_z + 0.02f;
+        }
     }
-    if (--*(short *)(self + 0xA) == 0) {
-        *(int *)(self + 4) -= 0x01000000;
-        *(short *)(self + 0xA) = 1;
+    if (--particle->timer == 0) {
+        particle->color -= ONE_ALPHA;
+        particle->timer = 1;
     }
-    if ((*(unsigned int *)(self + 4) & 0xFF000000) == 0)
-        part_kill(self);
+    if (((u32)particle->color & PARTICLE_ALPHA) == 0) {
+        part_kill(particle);
+    }
 }
 
-extern void func_00282D30_fa(void *, void *, float);
+/* PARTICLE_SLOWING_FADE: Particle.data. */
+typedef struct {
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ u8 spin_speed;
+} SlowingFade;
 
 /* Slows a particle a little each frame, grows it, and fades it out until it disappears. */
-void part_update_slowing_fade(char *particle)
+void part_update_slowing_fade(Particle *particle)
 {
-    char *particle_copy = particle;
-    char *motion = particle_copy + 32;
-    int fade_value;
+    SlowingFade *motion = (SlowingFade *)particle->data;
+    int color;
 
     func_00282D30_fa(motion, motion, 0.975f);
-    FastVecAdd(particle_copy + 16, particle_copy + 16, motion);
-    *(float *)(particle_copy + 12) = *(float *)(particle_copy + 12) + 14700.0f;
-    *(u8 *)(particle_copy + 8) = *(u8 *)(particle_copy + 8) + *(u8 *)(motion + 16);
-    fade_value = *(int *)(particle_copy + 4) + 0xFE000000;
-    *(int *)(particle_copy + 4) = fade_value;
-    if (fade_value < 0) {
-        part_kill(particle_copy);
+    FastVecAdd(particle->position, particle->position, motion);
+    particle->size += 14700.0f;
+    particle->spin += motion->spin_speed;
+    color = particle->color + 0xFE000000; /* 2 of 255 less alpha */
+    particle->color = color;
+    if (color < 0) {
+        part_kill(particle);
     }
 }
 
-extern void FastVecAdd(char *, char *, char *);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(int, int, float);
+/* PARTICLE_COLOR_TWEEN: Particle.data. */
+typedef struct {
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ f32 inv_half_life; /* 2 / its life */
+    /* 0x14 */ s32 end_color; /* it starts and ends with this one */
+    /* 0x18 */ s32 middle_color;
+    /* 0x1C */ u8 spin_speed;
+} ColorTween;
 
-/* Moves a particle and blends its color over its lifetime. It is removed when its timer ends. */
-void part_update_color_tween(char *obj) {
-    char *tail = obj + 0x20;
-    obj[8] += tail[0x1C];
-    FastVecAdd(obj + 0x10, obj + 0x10, tail);
-    *(int *)(obj + 4) = FastTweenColor(*(int *)(tail + 0x18), *(int *)(tail + 0x14),
-        math_fabs(IntToFloat(*(short *)(obj + 0x0A)) * *(float *)(tail + 0x10) - 1.0f));
-    if (FastDecTimer((short *)(obj + 0x0A)) != 0) {
-        part_kill(obj);
-    }
-}
-
-
-/* func_002C1FC0 is defined in 002BF6F0-g8.c. */
-
-/* Slows a particle, lets it drift slowly, and fades it out until it is removed or its timer ends. */
-void part_update_drifting_fade(unsigned char *particle)
+/* Moves and spins a particle and blends its color to a middle one and back over its lifetime. */
+void part_update_color_tween(Particle *particle)
 {
-    float tmp[4];
-    char *motion;
-    int fade_value;
+    ColorTween *tween = (ColorTween *)particle->data;
 
-    motion = (char *)particle + 32;
-    Fa2a84657_FUN_00282D48(tmp, motion, 9.4999998807907104492188e-01f);
-    *(float *)(motion + 8) = *(float *)(motion + 8) + 1.3888889225199818611145e-03f;
-    Fa2a84657_FUN_00282CD8(tmp, (char *)particle + 16, motion);
+    particle->spin += tween->spin_speed;
+    FastVecAdd(particle->position, particle->position, tween);
+    particle->color = FastTweenColor(tween->middle_color, tween->end_color,
+                                     math_fabs(IntToFloat(particle->timer) * tween->inv_half_life - 1.0f));
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
+    }
+}
 
-    fade_value = *(int *)(particle + 4) + (int)0xFE000000;
-    *(int *)(particle + 4) = fade_value;
-    if (((unsigned)(fade_value & 0xFF000000) - 1) > 0x5EFFFFFFu || Fa2a84657_FUN_00282978((char *)particle + 10) != 0) {
+/* Slows a particle, lets it rise slowly, and fades it out until it is clear or its timer ends. */
+void part_update_drifting_fade(Particle *particle)
+{
+    float scratch[4]; /* the helpers write here what nothing reads */
+    f32 *velocity;
+    int color;
+
+    velocity = (f32 *)particle->data;
+    Fa2a84657_FUN_00282D48(scratch, velocity, 0.95f);
+    velocity[2] += 0.0013888889f;
+    Fa2a84657_FUN_00282CD8(scratch, particle->position, velocity);
+
+    color = particle->color - 2 * ONE_ALPHA;
+    particle->color = color;
+    /* No alpha is left, or it went below 0: it never starts with more than 0x5F. */
+    if ((((unsigned)(color & PARTICLE_ALPHA) - 1) > 0x5EFFFFFFu) || Fa2a84657_FUN_00282978(&particle->timer)) {
         Fa2a84657_FUN_002B9180(particle);
     } else {
-        float growth;
-        float size;
-
-        size = *(float *)(particle + 12);
-        growth = 2.1000000000000000000000e+05f - size;
-        growth = growth * 7.0000000298023223876953e-02f;
-        size = size + growth;
-        *(float *)(particle + 12) = size;
-        particle[8] = particle[8] + 1;
+        particle->size += (PARTICLE_SIZE_ONE - particle->size) * 0.07f;
+        particle->spin++;
     }
 }
 
-/* Tests the halfword at offset 10 through a helper; on zero it stores a scaled int at offset 4 and a 210000.0f-scaled interpolation of two floats at offset 12, otherwise calls a second helper. */
-void part_update_size_tween(char *particle)
+/* PARTICLE_SIZE_TWEEN: Particle.data. */
+typedef struct {
+    /* 0x00 */ f32 size_start;
+    /* 0x04 */ f32 size_end;
+    /* 0x08 */ s32 color_start;
+    /* 0x0C */ s32 color_end;
+    /* 0x10 */ f32 inv_life; /* 1 / its life */
+} SizeTween;
+
+/* Goes from one size and color to another over the lifetime of the particle. */
+void part_update_size_tween(Particle *particle)
 {
-    if (func_00282978_12((short *)(particle + 10)) != 0) {
+    if (func_00282978_12(&particle->timer)) {
         func_002B9180_19(particle);
     } else {
-        struct T *tween = (struct T *)(particle + 32);
-        float progress = func_00283CE0_5(*(short *)(particle + 10)) * tween->e;
+        SizeTween *tween = (SizeTween *)particle->data;
+        float left = func_00283CE0_5(particle->timer) * tween->inv_life;
 
-        *(int *)(particle + 4) = func_00283D38_6(tween->d, tween->c, progress);
-        *(float *)(particle + 12) = ((tween->a - tween->b) * progress + tween->b) * 210000.0f;
+        particle->color = func_00283D38_6(tween->color_end, tween->color_start, left);
+        particle->size = ((tween->size_start - tween->size_end) * left + tween->size_end) * PARTICLE_SIZE_ONE;
     }
 }
 
 /* Moves a particle under gravity and animates it: over the first 6 frames its size goes halfway
    to the end size and its alpha drops to half, then it reaches the end size while fading out. It
    is removed when it leaves the world or its timer ends. */
-void part_update_size_alpha_tween(char *particle)
+void part_update_size_alpha_tween(Particle *particle)
 {
-    char *motion = particle + 32;
-    ParticleVec4 velocity;
+    SizeAlphaTween *tween = (SizeAlphaTween *)particle->data;
+    float velocity[4] __attribute__((aligned(16)));
     float progress;
     int alpha;
 
-    particle[8] += (unsigned char)motion[10];
-    if (*(short *)(motion + 8) - *(short *)(particle + 10) < 6) {
-        progress = (float)(*(short *)(motion + 8) - *(short *)(particle + 10)) * 0.2f;
-        *(float *)(particle + 12) = *(float *)(motion + 4) +
-            ((*(float *)motion + *(float *)(motion + 4)) * 0.5f - *(float *)(motion + 4)) * progress;
+    particle->spin += tween->spin_speed;
+    if (tween->life - particle->timer < 6) {
+        progress = (float)(tween->life - particle->timer) * 0.2f;
+        particle->size = tween->start_size
+                         + ((tween->end_size + tween->start_size) * 0.5f - tween->start_size) * progress;
         {
-            int half_alpha = (unsigned char)motion[11] >> 1;
-            int max_alpha = (unsigned char)motion[11];
+            int half_alpha = tween->max_alpha >> 1;
+            int max_alpha = tween->max_alpha;
+
             alpha = FloatToInt((float)max_alpha + (float)(half_alpha - max_alpha) * progress);
         }
     } else {
-        progress = func_00283CE0_2(*(short *)(motion + 8) - 6);
-        progress = (float)*(short *)(particle + 10) / progress;
-        *(float *)(particle + 12) = *(float *)motion +
-            ((*(float *)motion + *(float *)(motion + 4)) * 0.5f - *(float *)motion) * progress;
-        alpha = FloatToInt((float)((unsigned char)motion[11] >> 1) * progress);
+        progress = func_00283CE0_2(tween->life - 6);
+        progress = (float)particle->timer / progress;
+        particle->size = tween->end_size
+                         + ((tween->end_size + tween->start_size) * 0.5f - tween->end_size) * progress;
+        alpha = FloatToInt((float)(tween->max_alpha >> 1) * progress);
     }
-    *(int *)(particle + 4) = (alpha << 24) | (*(int *)(particle + 4) & 0xffffff);
-    particle_copy_xyz(velocity.f, (float *)(motion + 12));
-    FastVecAdd(particle + 16, particle + 16, (char *)&velocity);
-    *(float *)(motion + 20) -= *(float *)(motion + 24);
-    if (*(float *)(particle + 28) != 0) {
-        if (*(float *)(particle + 28) == 2.0f)
-            func_00300190_2(particle + 16, particle + 16);
-        *(float *)(particle + 28) = 2.0f;
+    particle->color = (alpha << 24) | (particle->color & PARTICLE_RGB);
+    particle_copy_xyz(velocity, tween->velocity);
+    FastVecAdd(particle->position, particle->position, velocity);
+    tween->velocity[2] -= tween->gravity;
+    if (particle->position[3] != 0.0f) {
+        if (particle->position[3] == CARRIED_FROM_NOW) {
+            func_00300190_2(particle->position, particle->position);
+        }
+        particle->position[3] = CARRIED_FROM_NOW;
     }
-    if (*(float *)(particle + 16) < 2 || *(float *)(particle + 16) > 1021 ||
-        *(float *)(particle + 20) < 2 || *(float *)(particle + 20) > 1021 ||
-        *(float *)(particle + 24) < 2 || *(float *)(particle + 24) > 1021) {
+    if (IS_OUTSIDE_WORLD(particle->position)) {
         part_kill(particle);
         return;
     }
-    if (FastDecTimer((short *)(particle + 10)))
+    if (FastDecTimer(&particle->timer)) {
         part_kill(particle);
+    }
 }
 
-extern void anim_sample_key_track(float, float, void *, int *, float *, void *);
-
-extern int coll_process_hit(float, void *, int, int, int);
-
-extern float IntToFloat(int);
-
-extern int gfx_pack_color_floats(float, float, float, float);
-
-#ifndef RAC2_T_VEC16_F5621621C
-#define RAC2_T_VEC16_F5621621C
+/* PARTICLE_TRAIL_EMITTER: Particle.data. */
 typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
-#endif
+    /* 0x00 */ void *path;
+    /* 0x04 */ f32 distance; /* along the path */
+    /* 0x08 */ f32 speed;
+    /* 0x0C */ f32 spacing; /* of the points of the path (assumed) */
+    /* 0x10 */ u8 unk_10[4];
+    /* 0x14 */ Moby *owner; /* not hit by it */
+} PathFire;
 
-extern void moby_queue_knockback_for_nodes(void *a0, Vec16 *src, int *p, int n, int t0, int t1, int t2, int t3, float f1, float f2, float f3);
-
-extern int g_nearby_mobys[];
-
-/* Updates one object: it copies its vector into a local, adds the two motion
-   floats and hands the result with the motion's third float to a helper, then
-   bails out through the second helper when the halfword at offset 10 is
-   taken. Otherwise it packs a colour from the halfword and pushes the object
-   through a vector helper with the table at D_001BF000. The two words the
-   first helper writes (n and f) are the retail's scratch out-parameters: it
-   never reads them back. The words at offsets 0x20 and 0x34 are 32-bit in the
-   object and the helpers take them as pointers, so they are cast on the way
-   out. */
-void part_update_trail_emitter(char *obj)
+/* Moves fire along a path, fades it out in its last 7 frames, and hits the mobys near it. */
+void part_update_trail_emitter(Particle *particle)
 {
-    char *motion = obj + 0x20;
-    char *vec = obj + 0x10;
-    VectorBits local[2];
-    int n;
-    float f;
+    PathFire *fire = (PathFire *)particle->data;
+    TI128 place[2]; /* the first is only written */
+    int point; /* not used, as along */
+    float along;
     int count;
 
-    local[0] = *(VectorBits *)(obj + 0x10);
-    *(float *)(motion + 4) = *(float *)(motion + 4) + *(float *)(motion + 8);
-    anim_sample_key_track(*(float *)(motion + 4), *(float *)(motion + 0xC),
-                  (void *)*(int *)(obj + 0x20), &n, &f, vec);
+    place[0] = *(TI128 *)particle->position;
+    fire->distance += fire->speed;
+    anim_sample_key_track(fire->distance, fire->spacing, fire->path, &point, &along, particle->position);
 
-    if (FastDecTimer((short *)(obj + 0xA)) != 0) {
-        part_kill(obj);
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
         return;
     }
 
     {
-        int index = *(short *)(obj + 0xA);
+        int frames = particle->timer;
 
-        if ((float)index < 7.5f)
-            *(int *)(obj + 4) = gfx_pack_color_floats(0.7f, 0.7f, 0.7f,
-                                             IntToFloat(index) * 0.0106666666f);
+        if ((float)frames < 7.5f) {
+            particle->color = gfx_pack_color_floats(0.7f, 0.7f, 0.7f, IntToFloat(frames) * 0.010666667f);
+        }
     }
 
-    count = coll_process_hit(0.15f, vec, 16, *(int *)(motion + 0x14), 0);
-    local[1] = *(VectorBits *)(obj + 0x10);
-    moby_queue_knockback_for_nodes((void *)*(int *)(motion + 0x14), (Vec16 *)&local[1],
-                   g_nearby_mobys, count, 0, 0x810001, 2, 1, 2.0f, 1.0f, 1.0f);
+    count = coll_process_hit(0.15f, particle->position, 16, fire->owner, 0);
+    place[1] = *(TI128 *)particle->position;
+    moby_queue_knockback_for_nodes(fire->owner, &place[1], g_nearby_mobys, count, 0, 0x810001, 2, 1, 2.0f, 1.0f, 1.0f);
 }
 
-
-/* Slows a particle, grows it, and dims its color until it disappears. */
-void part_update_growing_dim(char *object)
+/* Slows a particle, grows it, and dims its grey until it disappears. Particle.data is its velocity. */
+void part_update_growing_dim(Particle *particle)
 {
-    int count;
-    int low;
-    int high;
+    int grey;
+    int green;
+    int blue;
 
-    F15a8b7f0_FUN_00282D30(object + 32, object + 32, 0.975f);
-    F15a8b7f0_FUN_00282CC0(object + 16, object + 16, object + 32);
-    *(float *)(object + 12) += 6300.0f;
-    count = *(unsigned char *)(object + 4) - 4;
-    if (count <= 0)
-        F15a8b7f0_FUN_002B9180(object);
-    else {
-        low = (count << 8) | 0x60000000;
-        high = (count << 16) | low;
-        *(int *)(object + 4) = high | count;
+    F15a8b7f0_FUN_00282D30(particle->data, particle->data, 0.975f);
+    F15a8b7f0_FUN_00282CC0(particle->position, particle->position, particle->data);
+    particle->size += 6300.0f;
+    grey = *(u8 *)&particle->color - 4;
+    if (grey <= 0) {
+        F15a8b7f0_FUN_002B9180(particle);
+    } else {
+        green = (grey << 8) | 0x60000000;
+        blue = (grey << 16) | green;
+        particle->color = blue | grey;
     }
 }
 
-extern int FloatToInt(float);
-
-/* A drifting spark: moves by its velocity, spins, slows its fall and fades over its last
-   64 frames; it frees itself when the count runs out. */
-void part_update_drifting_spark(char *particle)
+/* Moves a puff of smoke: it grows and spins slower and slower. It gets denser until 64 frames are left and then fades
+   out. */
+void part_update_drifting_spark(Particle *particle)
 {
-    char *vel = particle + 0x20;
+    SplashMotion *motion = (SplashMotion *)particle->data;
 
-    FastVecAdd(particle + 0x10, particle + 0x10, vel);
-    *(float *)(particle + 0xC) += 5880.0f;
-    *(float *)(vel + 0x14) *= 0.98f;
-    *(float *)(vel + 0x10) += *(float *)(vel + 0x14);
-    particle[8] = FloatToInt(*(float *)(vel + 0x10));
-    if (--*(short *)(particle + 0xA) <= 0)
+    FastVecAdd(particle->position, particle->position, motion);
+    particle->size += 5880.0f;
+    motion->turn_speed *= 0.98f;
+    motion->turn += motion->turn_speed;
+    particle->spin = FloatToInt(motion->turn);
+    if (--particle->timer <= 0) {
         part_kill(particle);
-    if (*(short *)(particle + 0xA) > 0x40)
-        *(int *)(particle + 4) = ((0x80 - *(short *)(particle + 0xA)) << 24) | 0x808080;
-    else
-        *(int *)(particle + 4) = (*(short *)(particle + 0xA) << 24) | 0x808080;
+    }
+    if (particle->timer > 64) {
+        particle->color = ((128 - particle->timer) << 24) | 0x808080;
+    } else {
+        particle->color = (particle->timer << 24) | 0x808080;
+    }
 }
 
-/* func_002C2A88 uses the quadword-copy profile in 002C2A88-qcopy.c. */
+/* ---- Burning ground, glows and dots ---- */
 
-/* Updates a three-step effect: a color flash, then a burst that makes sparks and pushes the player if close, then a fading ember. */
-void part_update_burst_effect(char *particle) {
- char *motion=particle+32; SplitVector v; int i; float progress, total, speed;
- switch(*(unsigned char *)(motion+20)) {
- case 0: {
-  float duration=func_00283CE0_2(*(unsigned char *)(motion+17));
-  *(int *)(particle+4)=FastTweenColor(0xff4080ff,0,(duration-func_00283CE0_2(*(short *)(particle+10)))/duration);
-  if(FastDecTimer((short *)(particle+10))) {
-   if(*(unsigned char *)(motion+16)==1)part_kill(particle);
-   else {*(unsigned char *)(motion+20)=1;*(short *)(particle+10)=*(unsigned char *)(motion+18);}
-  }
-  break; }
- case 1:
-  for(i=0;i<*(unsigned char *)(motion+19);i++) {
-   qcopy(&v,particle+16);
-   vec_add_random_offset(&v,0.05f);
-   speed=1.0f;
-   if(*(short *)(particle+10)<10)speed=func_00283CE0_2(*(short *)(particle+10))*0.1f;
-   part_spawn_debris(&v,2,*(unsigned char *)(motion+17),*(unsigned char *)(motion+18),*(unsigned char *)(motion+19),*(unsigned char *)(motion+21),*(int *)(motion+24),*(float *)(motion+28),speed);
-  }
-  if(FastDecTimer((short *)(particle+10)))part_kill(particle);
-  { char *pos=g_hero_position; ParticleHero *hero;
-  if(vec_distance_xy(particle+16,pos)<0.3f) {
-   hero=(ParticleHero *)(pos-128);
-   if(hero->height<*(float *)(particle+24)+1.2f) {
-   FastVecSub(&v,pos,particle+16);
-   vec_scale_to_length(&v,&v,1.0f);v.f[2]=1.0f;
-   part_queue_impact_effect(hero->owner,*(int *)(motion+24),1,particle+16,&v,*(float *)(motion+28));
-  }}
-  }
-  break;
- case 2:
-  FastVecAdd(particle+16,particle+16,motion);
-  total=func_00283CE0_2(*(unsigned char *)(motion+21));
-  progress=(total-func_00283CE0_2(*(short *)(particle+10)))/total;
-  *(int *)(particle+4)=FastTweenColor((*(unsigned char *)(motion+22)<<24)|0x4060,0x8fafff,progress);
-  if(progress<0.6f)*(float *)(particle+12)+=9030.0f;else *(float *)(particle+12)-=16800.0f;
-  particle[2]=g_part_tex_burst_ember_table[func_001163B0()&7];
-  if((((particle-g_particle_pool_base[0])>>6)&1))particle[8]++;else particle[8]--;
-  if(FastDecTimer((short *)(particle+10)))part_kill(particle);
-  break;
- }
+#define FIRE_PICTURES 8
+
+/* Updates a spot of burning ground, or one of its flames: a glow, then a fire that throws flames and hurts the hero
+   when he is close. */
+void part_update_burst_effect(Particle *particle)
+{
+    BurstEffect *burst = (BurstEffect *)particle->data;
+    VecQuad place;
+    int i;
+    float progress, life, speed;
+
+    switch (burst->phase) {
+    case BURST_FLASH: {
+        float flash_frames = func_00283CE0_2(burst->flash_frames);
+
+        particle->color = FastTweenColor(0xFF4080FF, 0,
+                                         (flash_frames - func_00283CE0_2(particle->timer)) / flash_frames);
+        if (FastDecTimer(&particle->timer)) {
+            if (burst->mode == BURST_ONLY_FLASHES) {
+                part_kill(particle);
+            } else {
+                burst->phase = BURST_THROW;
+                particle->timer = burst->burst_frames;
+            }
+        }
+        break;
+    }
+    case BURST_THROW:
+        for (i = 0; i < burst->piece_count; i++) {
+            qcopy(&place, particle->position);
+            vec_add_random_offset(&place, 0.05f);
+            /* The fire gets lower in its last 10 frames. */
+            speed = 1.0f;
+            if (particle->timer < 10) {
+                speed = func_00283CE0_2(particle->timer) * 0.1f;
+            }
+            part_spawn_debris(&place, BURST_IS_PIECE, burst->flash_frames, burst->burst_frames, burst->piece_count,
+                              burst->piece_life, burst->hit_kind, burst->hit_strength, speed);
+        }
+        if (FastDecTimer(&particle->timer)) {
+            part_kill(particle);
+        }
+        {
+            f32 *hero_position = g_hero_position;
+            HeroState *hero;
+
+            if (vec_distance_xy(particle->position, hero_position) < 0.3f) {
+                hero = (HeroState *)((char *)hero_position - 0x80);
+                if (hero->position[2] < particle->position[2] + 1.2f) {
+                    FastVecSub(&place, hero_position, particle->position);
+                    vec_scale_to_length(&place, &place, 1.0f);
+                    place.f[2] = 1.0f;
+                    part_queue_impact_effect(hero->moby, burst->hit_kind, 1, particle->position, &place,
+                                             burst->hit_strength);
+                }
+            }
+        }
+        break;
+    case BURST_PIECE:
+        FastVecAdd(particle->position, particle->position, burst);
+        life = func_00283CE0_2(burst->piece_life);
+        progress = (life - func_00283CE0_2(particle->timer)) / life;
+        particle->color = FastTweenColor((burst->alpha << 24) | 0x4060, 0x8FAFFF, progress);
+        if (progress < 0.6f) {
+            particle->size += 9030.0f;
+        } else {
+            particle->size -= 16800.0f;
+        }
+        particle->texture = g_part_tex_burst_ember_table[func_001163B0() & (FIRE_PICTURES - 1)];
+        /* Every second particle of the pool turns the other way. */
+        if ((((char *)particle - g_particle_pool_base[0]) >> 6) & 1) {
+            particle->spin++;
+        } else {
+            particle->spin--;
+        }
+        if (FastDecTimer(&particle->timer)) {
+            part_kill(particle);
+        }
+        break;
+    }
 }
 
-
-
-
-extern unsigned char *r1_func_00218928(int);
-extern int r1_func_001FA898(float);
-extern void r1_func_001F9BF0(void *, void *, void *);
-extern char g_hero_position[];
-extern unsigned char *r1_D_L00_001B2400[];
-
+/* PARTICLE_VIEW_ANCHORED: Particle.data. */
+typedef struct {
+    /* 0x00 */ f32 offset[4]; /* from the hero */
+    /* 0x10 */ s32 follows_hero;
+} TimedPicture;
 
 /* rac1-decomp src/overlays/shared/alpha_fade_particle_updates.c: func_002C2FD8 */
-/* spawns particle type 0x3B from a position, colour index and flags */
-/* Creates a fading particle at a position with a given size, color and lifetime. It can optionally follow the view. */
-unsigned char *part_spawn_fading(float size, void *pos, int color, unsigned char frame, int color_index, int flag, int lifetime, int mode) {
-    unsigned char *particle = r1_func_00218928(0x3B);
+/* Creates a picture that stays for a number of frames and goes with the hero if it has to. The picture is the first one
+   of another particle type. */
+Particle *part_spawn_fading(float size, void *position, int color, u8 spin, int texture_type, int blends, int life,
+                            int follows_hero)
+{
+    Particle *particle = r1_func_00218928(PARTICLE_VIEW_ANCHORED);
+
     if (particle != 0) {
-        char *motion = (char *)particle + 0x20;
-        *(int *)(motion + 0x10) = mode;
-        if (mode == 1) {
-            r1_func_001F9BF0(motion, pos, g_hero_position);
+        TimedPicture *picture = (TimedPicture *)particle->data;
+
+        picture->follows_hero = follows_hero;
+        if (follows_hero == 1) {
+            r1_func_001F9BF0(picture, position, g_hero_position);
         }
-        qcopy(particle + 0x10, pos);
-        *(int *)(particle + 4) = color;
-        particle[9] = r1_func_001FA898(1.0f) + 0x20;
-        if (flag != 0) {
-            particle[3] = 0x44;
+        qcopy(particle->position, position);
+        particle->color = color;
+        particle->draw_range = r1_func_001FA898(1.0f) + (2 << 4); /* PARTICLE_DRAW_RANGE(0.25f, 2) */
+        if (blends != 0) {
+            particle->blend = PARTICLE_BLENDS;
         } else {
-            particle[3] = 0x48;
+            particle->blend = PARTICLE_ADDS;
         }
-        particle[8] = frame;
-        particle[1] = 0;
-        *(float *)(particle + 0xC) = size * 210000.0f;
-        particle[2] = *r1_D_L00_001B2400[color_index];
-        *(short *)(particle + 0xA) = lifetime;
+        particle->spin = spin;
+        particle->shape = 0;
+        particle->size = size * PARTICLE_SIZE_ONE;
+        particle->texture = *r1_D_L00_001B2400[texture_type];
+        particle->timer = life;
     }
     return particle;
 }
 
-extern void FastVecAdd(char *, char *, char *);
-
-/* Keeps a particle at the view origin plus its offset in one mode, and removes it when its timer ends. */
-void part_update_view_anchored(char *self)
+/* Keeps a picture at the hero if it follows him, and removes it when its timer ends. */
+void part_update_view_anchored(Particle *particle)
 {
-    char *part = self + 0x20;
-    if (*(int *)(part + 0x10) == 1)
-        FastVecAdd(self + 0x10, g_hero_position, part);
-    if (FastDecTimer((short *)(self + 0xA)) != 0)
-        part_kill(self);
+    TimedPicture *picture = (TimedPicture *)particle->data;
+
+    if (picture->follows_hero == 1) {
+        FastVecAdd(particle->position, g_hero_position, picture);
+    }
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
+    }
 }
 
-/* Creates a particle at POS moving by VEL; in mode 1 it also keeps its offset from the
-   resident view origin. */
-/* func_002C3150 uses the quadword-copy profile in 002C3150-qcopy.c. */
-
-/* advances three floats of a sub-object by a resident offset triple, calls a three-pointer update, subtracts the offsets back out, rejects the result when any coordinate leaves the 2.0..1021.0 band, and otherwise rescales a 24-bit handle by the ratio of two helper lookups over a signed halfword index */
-void part_update_size_fade(u8 *self)
+/* Moves a light in a straight line, along with the hero if it follows him, and fades it out. It is also removed when it
+   leaves the world. */
+void part_update_size_fade(Particle *particle)
 {
-    char *motion = (char *)self + 32;
-    int color;
-    float prev_time;
+    FlyingGlow *glow = (FlyingGlow *)particle->data;
+    int clear_color;
+    float left;
 
-    if (*(int *)(motion + 28) == 1) {
-        char *base = g_hero_state_basis_view;
-        *(float *)(self + 16) = *(float *)(base + 128) + *(float *)(motion + 16);
-        *(float *)(self + 20) = *(float *)(base + 132) + *(float *)(motion + 20);
-        *(float *)(self + 24) = *(float *)(base + 136) + *(float *)(motion + 24);
-        func_00282CC0_19(self + 16, self + 16, motion);
-        *(float *)(motion + 16) = *(float *)(self + 16) - *(float *)(base + 128);
-        *(float *)(motion + 20) = *(float *)(self + 20) - *(float *)(base + 132);
-        *(float *)(motion + 24) = *(float *)(self + 24) - *(float *)(base + 136);
+    if (glow->follows_hero == 1) {
+        HeroState *hero = &g_hero_state_basis_view;
+
+        particle->position[0] = hero->position[0] + glow->hero_offset[0];
+        particle->position[1] = hero->position[1] + glow->hero_offset[1];
+        particle->position[2] = hero->position[2] + glow->hero_offset[2];
+        func_00282CC0_19(particle->position, particle->position, glow);
+        glow->hero_offset[0] = particle->position[0] - hero->position[0];
+        glow->hero_offset[1] = particle->position[1] - hero->position[1];
+        glow->hero_offset[2] = particle->position[2] - hero->position[2];
     } else {
-        func_00282CC0_19(self + 16, self + 16, motion);
+        func_00282CC0_19(particle->position, particle->position, glow);
     }
 
-    if (*(float *)(self + 16) < 2.0f || *(float *)(self + 16) > 1021.0f
-        || *(float *)(self + 20) < 2.0f || *(float *)(self + 20) > 1021.0f
-        || *(float *)(self + 24) < 2.0f || *(float *)(self + 24) > 1021.0f) {
-        func_002B9180_15(self);
+    if (IS_OUTSIDE_WORLD(particle->position)) {
+        func_002B9180_15(particle);
         return;
     }
 
-    if (func_00282978_11((char *)self + 10) != 0) {
-        func_002B9180_15(self);
+    if (func_00282978_11(&particle->timer)) {
+        func_002B9180_15(particle);
         return;
     }
 
-    color = *(int *)(self + 4) & 0xFFFFFF;
-    prev_time = func_00283CE0_4(*(short *)(self + 10) - 1);
-    /* One statement: retail has no line label between the second call and the
-       division, so no division padding (docs/build/compiler-notes.md). */
-    *(int *)(self + 4) = func_00283D38_3(color, *(int *)(self + 4), prev_time / func_00283CE0_4(*(short *)(self + 10)));
+    clear_color = particle->color & PARTICLE_RGB;
+    left = func_00283CE0_4(particle->timer - 1);
+    /* KEPT: one statement: retail has no line label between the second call and the division, so no
+       division padding (docs/build/compiler-notes.md). */
+    particle->color = func_00283D38_3(clear_color, particle->color, left / func_00283CE0_4(particle->timer));
 }
 
-/* func_002C3430 uses the hazard-label profile in 002C3430-fade.c. */
+/* PARTICLE_STEP_FADE: Particle.data. */
+typedef struct {
+    /* 0x00 */ s16 alpha_step;
+    /* 0x02 */ u8 mode; /* DOT_* */
+    /* 0x03 */ u8 is_carried; /* it moves along with what the hero stands on (assumed) */
+    /* 0x04 */ Moby *owner;
+    /* 0x08 */ u8 unk_08[8];
+    /* 0x10 */ f32 offset[3]; /* from the owner */
+} Dot;
 
+/* Dot.mode. Another value: it stays where it is and fades. */
+#define DOT_NEVER_FADES 1
+#define DOT_ON_MOBY 2
 
-/* Fades a particle by a fixed step each frame, optionally stuck to another object, and removes it when fully faded. */
-void part_update_step_fade(char *obj)
+/* Fades a dot by a fixed step each frame, at a place next to a moby if it has one, and removes it when it is clear. */
+void part_update_step_fade(Particle *particle)
 {
-    char *sub = obj + 32;
-    int w;
-    int n;
+    Dot *dot = (Dot *)particle->data;
+    int color;
+    int alpha;
 
-    switch (*(unsigned char *)(sub + 2)) {
-    case 2:
-        *(float *)(obj + 16) = *(float *)(*(char **)(sub + 4) + 16) + *(float *)(sub + 16);
-        *(float *)(obj + 20) = *(float *)(*(char **)(sub + 4) + 20) + *(float *)(sub + 20);
-        *(float *)(obj + 24) = *(float *)(*(char **)(sub + 4) + 24) + *(float *)(sub + 24);
+    switch (dot->mode) {
+    case DOT_ON_MOBY:
+        particle->position[0] = dot->owner->position[0] + dot->offset[0];
+        particle->position[1] = dot->owner->position[1] + dot->offset[1];
+        particle->position[2] = dot->owner->position[2] + dot->offset[2];
         break;
-    case 1:
-        goto tail;
+    case DOT_NEVER_FADES:
+        goto carry;
     }
-    w = *(int *)(obj + 4);
-    n = (w >> 24);
-    n = n - *(short *)(obj + 32);
-    if (n <= 0) {
-        Fccb147a4_FUN_002B9180(obj, sub);
+    color = particle->color;
+    alpha = (color >> 24);
+    alpha = alpha - dot->alpha_step;
+    if (alpha <= 0) {
+        Fccb147a4_FUN_002B9180(particle, dot);
         return;
     }
-    *(int *)(obj + 4) = (w & 0xffffff) | (n << 24);
-tail:
-    if (*(unsigned char *)(sub + 3) != 0) {
-        obj += 16;
-        Fccb147a4_FUN_00300190(obj, obj);
+    particle->color = (color & PARTICLE_RGB) | (alpha << 24);
+carry:
+    if (dot->is_carried != 0) {
+        Fccb147a4_FUN_00300190(particle->position, particle->position);
     }
 }
 
+/* ---- Sparks, splats and lights on mobys ---- */
 
-/* func_002C38E0 is in the -G8 sibling. */
+/* PARTICLE_COLLIDING_SPARK: Particle.data. */
+typedef struct {
+    /* 0x00 */ f32 velocity[3];
+    /* 0x0C */ f32 gravity; /* 0: the usual one */
+    /* 0x10 */ f32 red;
+    /* 0x14 */ f32 green;
+    /* 0x18 */ f32 blue;
+    /* 0x1C */ f32 alpha;
+} WhiteSpark;
 
-/* Advances a spark, stops it on collision, and decays its RGBA channels. */
-void UpdateCollidingSpark(char *particle) {
- float next_pos[4];char *motion;
- if(!particle)return;
- motion=particle+32;*(float *)(particle+12)+=-100.0f;
- FastVecAdd((char *)next_pos,particle+16,motion);
- if(*(float *)motion!=0 || *(float *)(motion+4)!=0 || *(float *)(motion+8)!=0){
- if(CollLine(particle+16,next_pos,2,particle,0)){*(U128 *)(particle+16)=*(U128 *)g_coll_hit_position;vec_clear_128(motion);*(float *)(particle+12)+=*(float *)(particle+12);}
- else {*(U128 *)(particle+16)=*(U128 *)next_pos;if(*(float *)(motion+12)!=0)*(float *)(motion+8)+=*(float *)(motion+12);else *(float *)(motion+8)+=-0.0063f;}}
- if(*(float *)(motion+28)<=0 || FastDecTimer((short *)(particle+10)) || *(float *)(particle+12)<0 || next_pos[0]<0.01f || next_pos[1]<0.01f || next_pos[2]<0.01f){part_kill(particle);return;}
- *(float *)(motion+16)+=-0.01f;if(*(float *)(motion+16)<0)*(float *)(motion+16)=0;
- *(float *)(motion+20)+=-0.03001f;if(*(float *)(motion+20)<0)*(float *)(motion+20)=0;
- *(float *)(motion+24)+=-0.05f;if(*(float *)(motion+24)<0)*(float *)(motion+24)=0;
- if(*(float *)(motion+28)<0)*(float *)(motion+28)=0;
- *(int *)(particle+4)=gfx_pack_color_floats(*(float *)(motion+16),*(float *)(motion+20),*(float *)(motion+24),*(float *)(motion+28));particle[8]--;
-}
-
-/* func_002C3D80 uses the quadword-copy profile in 002C3D80-qcopy.c. */
-
-/* Moves a particle, grows it, and drops its brightness one step each time its timer ticks. It is removed when fully faded. */
-void part_update_growing_step_fade(char *particle)
+/* Moves a spark that shrinks and goes from white to red. Where it hits something it stays, twice as big. */
+void UpdateCollidingSpark(Particle *particle)
 {
-    char *motion = particle + 32;
+    float next[4];
+    WhiteSpark *spark;
 
-    Fa03721e9_FUN_00282CC0(particle + 16, particle + 16, motion);
-    *(float *)(particle + 12) = *(float *)(particle + 12) + *(float *)(motion + 16);
-    *(unsigned char *)(particle + 8) = *(unsigned char *)(particle + 8) + 1;
-    if (--*(short *)(particle + 10) == 0) {
-        *(unsigned int *)(particle + 4) = *(unsigned int *)(particle + 4) + 0xff000000;
-        *(short *)(particle + 10) = 2;
+    if (!particle) {
+        return;
     }
-    if ((*(unsigned int *)(particle + 4) & 0xff000000) == 0)
+    spark = (WhiteSpark *)particle->data;
+    particle->size += -100.0f;
+    FastVecAdd(next, particle->position, spark);
+    if ((spark->velocity[0] != 0) || (spark->velocity[1] != 0) || (spark->velocity[2] != 0)) {
+        if (CollLine(particle->position, next, 2, particle, 0)) {
+            *(TI128 *)particle->position = *(TI128 *)g_coll_hit_position;
+            vec_clear_128(spark);
+            particle->size += particle->size;
+        } else {
+            *(TI128 *)particle->position = *(TI128 *)next;
+            if (spark->gravity != 0) {
+                spark->velocity[2] += spark->gravity;
+            } else {
+                spark->velocity[2] += -0.0063f;
+            }
+        }
+    }
+    if ((spark->alpha <= 0) || FastDecTimer(&particle->timer) || (particle->size < 0) || (next[0] < 0.01f) ||
+        (next[1] < 0.01f) || (next[2] < 0.01f)) {
+        part_kill(particle);
+        return;
+    }
+    spark->red += -0.01f;
+    if (spark->red < 0) {
+        spark->red = 0;
+    }
+    spark->green += -0.03001f;
+    if (spark->green < 0) {
+        spark->green = 0;
+    }
+    spark->blue += -0.05f;
+    if (spark->blue < 0) {
+        spark->blue = 0;
+    }
+    if (spark->alpha < 0) {
+        spark->alpha = 0;
+    }
+    particle->color = gfx_pack_color_floats(spark->red, spark->green, spark->blue, spark->alpha);
+    particle->spin--;
+}
+
+/* Moves a splat, grows it, and takes 1 of 255 off its alpha every 2 frames until it is clear. */
+void part_update_growing_step_fade(Particle *particle)
+{
+    GrowingSplat *splat = (GrowingSplat *)particle->data;
+
+    Fa03721e9_FUN_00282CC0(particle->position, particle->position, splat);
+    particle->size += splat->size_step;
+    particle->spin++;
+    if (--particle->timer == 0) {
+        particle->color += 0xFF000000; /* 1 of 255 less alpha */
+        particle->timer = 2;
+    }
+    if (((u32)particle->color & PARTICLE_ALPHA) == 0) {
         Fa03721e9_FUN_002B9180(particle);
+    }
 }
 
-/* func_002C3F88 uses the quadword-copy profile in 002C3F88-qcopy.c. */
+#define COLOR_ALPHA(particle) (((s8 *)&(particle)->color)[3]) /* signed */
 
-/* Updates an attached spark and emits children; mode 1 orbits its owner.
- * The interleaved prototype preserves each EE argument register bank. */
-void part_update_attached_spark_emitter(char *particle) {
- char *motion=particle+32; float v[4], w[4], rot[4], mat[16]; char *child;
- if(*(short *)(motion+28)==0) {
-  if(moby_decrement_top_byte(particle+4,*(short *)(motion+26))) {part_kill(particle);return;}
-  if(*(char **)(motion+12)) {
-   v[0]=*(float *)(particle+32);v[1]=*(float *)(motion+4);v[2]=*(float *)(motion+8);
-   FastVecScale(v,v,func_00283CE0_2(*(short *)(motion+24)));
-   FastVecAdd(particle+16,*(char **)(motion+12)+16,(char *)v);
-  }
-  return;
- }
- if(FastDecTimer((short *)(particle+10)) || (*(short *)(particle+10)<10 && moby_decrement_top_byte(particle+4,16))) {part_kill(particle);return;}
- if(*(short *)(motion+28)==1)part_spawn_owned_spark(0,particle+16,0,0,10,0,*(signed char *)(particle+7),0);
- else {
-  v[0]=*(float *)(motion);v[1]=*(float *)(motion+4);v[2]=*(float *)(motion+8);
-  child=part_spawn_owned_spark(*(int *)(motion+12),particle+16,0,0,10,0,*(signed char *)(particle+7),v);
-  if(child) *(short *)(child+56)=*(short *)(motion+24);
- }
- if(*(short *)(motion+28)==1) {
-  qcopy(particle+16,*(char **)(motion+12)+16);
-  v[0]=math_fast_sin_or_cos_a(*(float *)(motion+16))*2.25f;
-  v[1]=math_fast_sin_or_cos_b(*(float *)(motion+16))*2.25f;
-  v[2]=v[0]; v[0]=0;
-  w[0]=math_fast_sin_or_cos_a(*(float *)(motion+20))*0.28f;
-  w[1]=math_fast_sin_or_cos_b(*(float *)(motion+20))*0.28f;
-  w[2]=w[0]; w[0]=0;
-  vec_clear_128(rot);rot[1]=*(float *)(motion+16);
-  euler_to_matrix(mat,rot);transform_vector(w,w,mat);
-  FastVecAdd((char *)v,(char *)v,(char *)w);
-  matrix_mul_vec3(v,v,*(char **)(motion+12)+192);
-  FastVecAdd(particle+16,particle+16,(char *)v);
-  *(float *)(motion+16)=FastAddRotations(*(float *)(motion+16),0.015998853370547295f);
-  *(float *)(motion+20)=FastAddRotations(*(float *)(motion+20),0.07272206246852875f);
- }
+/* Updates a light that goes around its owner and leaves a tail. The head circles the x axis of the owner at 2.25 from
+   its middle, and that place in a circle of 0.28; a piece of the tail only fades. */
+void part_update_attached_spark_emitter(Particle *particle)
+{
+    OrbitSpark *spark = (OrbitSpark *)particle->data;
+    float offset[4], circle[4], angles[4], matrix[16];
+    Particle *tail;
+
+    if (spark->kind == ORBIT_SPARK_TAIL) {
+        if (moby_decrement_top_byte(&particle->color, spark->alpha_step)) {
+            part_kill(particle);
+            return;
+        }
+        if (spark->owner) {
+            offset[0] = spark->offset[0];
+            offset[1] = spark->offset[1];
+            offset[2] = spark->offset[2];
+            FastVecScale(offset, offset, func_00283CE0_2(spark->number));
+            FastVecAdd(particle->position, spark->owner->position, offset);
+        }
+        return;
+    }
+    if (FastDecTimer(&particle->timer) ||
+        ((particle->timer < 10) && moby_decrement_top_byte(&particle->color, 16))) {
+        part_kill(particle);
+        return;
+    }
+    if (spark->kind == ORBIT_SPARK_HEAD) {
+        part_spawn_owned_spark(0, particle->position, 0, 0, 10, ORBIT_SPARK_TAIL, COLOR_ALPHA(particle), 0);
+    } else {
+        offset[0] = spark->offset[0];
+        offset[1] = spark->offset[1];
+        offset[2] = spark->offset[2];
+        tail = part_spawn_owned_spark(spark->owner, particle->position, 0, 0, 10, ORBIT_SPARK_TAIL,
+                                      COLOR_ALPHA(particle), offset);
+        if (tail) {
+            ((OrbitSpark *)tail->data)->number = spark->number;
+        }
+    }
+    if (spark->kind == ORBIT_SPARK_HEAD) {
+        qcopy(particle->position, spark->owner->position);
+        offset[0] = math_fast_sin_or_cos_a(spark->yaw) * 2.25f;
+        offset[1] = math_fast_sin_or_cos_b(spark->yaw) * 2.25f;
+        offset[2] = offset[0];
+        offset[0] = 0;
+        circle[0] = math_fast_sin_or_cos_a(spark->angle) * 0.28f;
+        circle[1] = math_fast_sin_or_cos_b(spark->angle) * 0.28f;
+        circle[2] = circle[0];
+        circle[0] = 0;
+        vec_clear_128(angles);
+        angles[1] = spark->yaw;
+        euler_to_matrix(matrix, angles);
+        transform_vector(circle, circle, matrix);
+        FastVecAdd(offset, offset, circle);
+        matrix_mul_vec3(offset, offset, spark->owner->rot_rows);
+        FastVecAdd(particle->position, particle->position, offset);
+        spark->yaw = FastAddRotations(spark->yaw, 0.015998853f);
+        spark->angle = FastAddRotations(spark->angle, 0.07272206f);
+    }
 }
 
+/* PARTICLE_ATTACHED_ROTATING: Particle.data. */
+typedef struct {
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ f32 inv_life; /* 1 / its life */
+    /* 0x14 */ s16 max_alpha;
+    /* 0x16 */ s16 mode; /* FLICKER_* */
+    /* 0x18 */ s32 rgb;
+    /* 0x1C */ Moby *owner;
+} Flicker;
 
+/* Flicker.mode: where it is. 1 to 3 are places in the pvars of the owner. */
+#define FLICKER_FLIES 0
+#define FLICKER_AT_PVARS_C0 1
+#define FLICKER_AT_PVARS_1E0 2
+#define FLICKER_AT_PVARS_D0 3
+#define FLICKER_OVER_OWNER 4
 
-/* Follows a selected attachment, randomizes its rotation, and fades by lifetime. */
-extern float math_random_signed_float_range(float, float);
-extern float IntToFloat(int);
-
-/* Keeps a particle on its moby (a point from the moby's pvars in modes 1 to 3, 0.2 above the
+/* Keeps a light on its moby (a point from the moby's pvars in modes 1 to 3, 0.2 above the
    moby in mode 4) or moves it by its velocity, turns it by a random step and sets its alpha from
    the time left. It is removed when it leaves the world or its timer ends. */
-void part_update_attached_rotating(char *object)
+void part_update_attached_rotating(Particle *particle)
 {
-    char *motion = object + 0x20;
-    int angle;
+    Flicker *flicker = (Flicker *)particle->data;
+    int spin;
     float alpha;
-    if (*(float *)(object + 0x10) < 2.0f || *(float *)(object + 0x10) > 1021.0f ||
-        *(float *)(object + 0x14) < 2.0f || *(float *)(object + 0x14) > 1021.0f ||
-        *(float *)(object + 0x18) < 2.0f || *(float *)(object + 0x18) > 1021.0f)
+
+    if (IS_OUTSIDE_WORLD(particle->position)) {
         goto destroy;
-    if (*(short *)(motion + 0x16) == 1) {
-        qcopy(object + 0x10, *(char **)(*(char **)(motion + 0x1C) + 0x68) + 0xC0);
-    } else if (*(short *)(motion + 0x16) == 3) {
-        qcopy(object + 0x10, *(char **)(*(char **)(motion + 0x1C) + 0x68) + 0xD0);
-    } else if (*(short *)(motion + 0x16) == 2) {
-        qcopy(object + 0x10, *(char **)(*(char **)(motion + 0x1C) + 0x68) + 0x1E0);
-    } else if (*(short *)(motion + 0x16) == 4) {
-        float z = *(float *)(object + 0x18);
-        qcopy(object + 0x10, *(char **)(motion + 0x1C) + 0x10);
-        *(float *)(object + 0x18) = z + 0.2f;
-    } else {
-        FastVecAdd(object + 0x10, object + 0x10, motion);
     }
-    if (*(float *)(object + 0x10) < 2.0f || *(float *)(object + 0x10) > 1021.0f ||
-        *(float *)(object + 0x14) < 2.0f || *(float *)(object + 0x14) > 1021.0f ||
-        *(float *)(object + 0x18) < 2.0f || *(float *)(object + 0x18) > 1021.0f)
+    if (flicker->mode == FLICKER_AT_PVARS_C0) {
+        qcopy(particle->position, (char *)flicker->owner->pvars + 0xC0);
+    } else if (flicker->mode == FLICKER_AT_PVARS_D0) {
+        qcopy(particle->position, (char *)flicker->owner->pvars + 0xD0);
+    } else if (flicker->mode == FLICKER_AT_PVARS_1E0) {
+        qcopy(particle->position, (char *)flicker->owner->pvars + 0x1E0);
+    } else if (flicker->mode == FLICKER_OVER_OWNER) {
+        /* BUG: 0.2 is added to its own height, not the owner's, so it rises by that each frame. */
+        float z = particle->position[2];
+
+        qcopy(particle->position, flicker->owner->position);
+        particle->position[2] = z + 0.2f;
+    } else {
+        FastVecAdd(particle->position, particle->position, flicker);
+    }
+    if (IS_OUTSIDE_WORLD(particle->position)) {
         goto destroy;
-    angle = *(unsigned char *)(object + 8);
-    angle += FloatToInt(math_random_signed_float_range(0.0f, 64.0f));
-    if (angle > 255) angle -= 255;
-    *(unsigned char *)(object + 8) = angle;
-    if (FastDecTimer(object + 0xA)) {
+    }
+    spin = particle->spin;
+    spin += FloatToInt(math_random_signed_float_range(0.0f, 64.0f));
+    if (spin > 255) {
+        spin -= 255;
+    }
+    particle->spin = spin;
+    if (FastDecTimer(&particle->timer)) {
 destroy:
-        part_kill(object);
+        part_kill(particle);
         return;
     }
-    alpha = IntToFloat(*(short *)(object + 0xA));
+    alpha = IntToFloat(particle->timer);
     {
-        float scale = IntToFloat(*(short *)(motion + 0x14));
-        alpha = alpha * *(float *)(motion + 0x10) * scale;
+        float max_alpha = IntToFloat(flicker->max_alpha);
+
+        alpha = alpha * flicker->inv_life * max_alpha;
     }
-    *(int *)(object + 4) = (FloatToInt(alpha) << 24) | *(int *)(motion + 0x18);
+    particle->color = (FloatToInt(alpha) << 24) | flicker->rgb;
 }
 
-/* decrements a signed short counter and, at zero, rotates a 24-bit identifier beside it and reloads the counter; calls a helper when the identifier's top byte is clear */
-void part_step_fade_timer(u8 *particle) {
-    s16 *timer_ptr = (s16 *)(particle + 10);
-    if (--*timer_ptr == 0) {
-        *(s32 *)(particle + 4) += 0xff000000;
-        *timer_ptr = 2;
+/* Takes 1 of 255 off the alpha of a particle every 2 frames and removes it when it is clear. */
+void part_step_fade_timer(Particle *particle)
+{
+    s16 *timer = &particle->timer;
+
+    if (--*timer == 0) {
+        particle->color += 0xFF000000; /* 1 of 255 less alpha */
+        *timer = 2;
     }
-    if ((*(s32 *)(particle + 4) & 0xff000000) == 0) {
+    if ((particle->color & PARTICLE_ALPHA) == 0) {
         func_002B9180_7(particle);
     }
 }
 
+/* PARTICLE_ATTRACTED: Particle.data. */
+typedef struct {
+    /* 0x00 */ s32 velocity_start; /* packed (vec_pack_direction) */
+    /* 0x04 */ s32 velocity_end; /* the same */
+    /* 0x08 */ s32 color_far; /* its colour depends on how near the hero is */
+    /* 0x0C */ s32 color_near;
+    /* 0x10 */ s16 in_time; /* length of the first phase in frames; 0 when it is over */
+    /* 0x12 */ s16 middle_time; /* the same of the second phase */
+    /* 0x14 */ s16 out_time;
+    /* 0x16 */ s16 unk_16;
+    /* 0x18 */ f32 *target; /* a place that pulls it, unless its height is 0 */
+} Attracted;
+
 /* Updates a particle with up to three timed movement phases, colored by its distance to the
-   hero's target point, and within 5 units of that point it is pulled toward the position it has
-   stored. The first phase fades it in, the second blends one velocity into another, the last
-   fades it out and then removes it. */
-void part_update_attracted(char *particle) {
- char *motion=particle+32; float velocity[4],scratch[4],end_velocity[4];float distance;
- if(g_game_time[0]&1)particle[8]++;
- distance=fast_vec_dist(particle+16,g_hero_target_point);
- if(distance<5.0f && *(float *)(*(char **)(motion+24)+8)>0.0f) {
-  FastVecSub(scratch,*(void **)(motion+24),particle+16);
-  if(FastVecLength(scratch)>0.5f) {vec_scale_to_length(scratch,scratch,0.1f/distance);FastVecAdd(particle+16,particle+16,(char *)scratch);}
-  else {vec_scale_to_length(scratch,scratch,0.005f);vec_pack_direction(scratch,(int *)(particle+36));}
- }
- distance=(2.5f-(distance-0.5f))*0.4f;
- if(distance>1.0f)distance=1.0f;else if(distance<0.0f)distance=0.0f;
- *(int *)(particle+4)=FastTweenColor(*(int *)(motion+8),*(int *)(motion+12),distance);
- if(*(short *)(motion+16)) {
-  /* Retail writes zero to the hardware register at 0x10000000. */
-  T0_COUNT=0;
-  vec_decode_byte_color(velocity,motion);FastVecAdd(particle+16,particle+16,(char *)velocity);
-  distance=func_00283CE0_2(*(short *)(particle+10))/func_00283CE0_2(*(short *)(motion+16));
-  *(int *)(particle+4)=FastTweenColor(*(int *)(particle+4)&0xffffff,*(int *)(particle+4),1.0f-distance);
-  if(FastDecTimer((short *)(particle+10))){*(short *)(motion+16)=0;*(short *)(particle+10)=*(short *)(motion+18);}
- } else if(*(short *)(motion+18)) {
-  vec_decode_byte_color(scratch,motion);vec_decode_byte_color(end_velocity,motion+4);
-  lerp_vector(velocity,end_velocity,scratch,func_00283CE0_2(*(short *)(particle+10))/func_00283CE0_2(*(short *)(motion+18)));
-  FastVecAdd(particle+16,particle+16,(char *)velocity);
-  if(FastDecTimer((short *)(particle+10))){*(short *)(motion+18)=0;*(short *)(particle+10)=*(short *)(motion+20);}
- } else {
-  int color;
-  vec_decode_byte_color(velocity,motion+4);FastVecAdd(particle+16,particle+16,(char *)velocity);
-  color=*(int *)(particle+4)&0xffffff;
-  *(int *)(particle+4)=FastTweenColor(color,*(int *)(particle+4),func_00283CE0_2(*(short *)(particle+10))/func_00283CE0_2(*(short *)(motion+20)));
-  if(FastDecTimer((short *)(particle+10)))part_kill(particle);
- }
+   hero's target point, and within 5 units of that point it is pulled toward its target. The first
+   phase fades it in, the second blends one velocity into another, the last fades it out and then
+   removes it. */
+void part_update_attracted(Particle *particle)
+{
+    Attracted *motion = (Attracted *)particle->data;
+    float velocity[4], start_velocity[4], end_velocity[4];
+    float distance;
+
+    if (g_game_time[0] & 1) {
+        particle->spin++;
+    }
+    distance = fast_vec_dist(particle->position, g_hero_target_point);
+    if ((distance < 5.0f) && (motion->target[2] > 0.0f)) {
+        f32 *to_target = start_velocity;
+
+        FastVecSub(to_target, motion->target, particle->position);
+        if (FastVecLength(to_target) > 0.5f) {
+            vec_scale_to_length(to_target, to_target, 0.1f / distance);
+            FastVecAdd(particle->position, particle->position, to_target);
+        } else {
+            vec_scale_to_length(to_target, to_target, 0.005f);
+            vec_pack_direction(to_target, &motion->velocity_end);
+        }
+    }
+    /* From here on `distance` is how near it is: 1 up to 0.5 units, 0 from 3 units on. */
+    distance = (2.5f - (distance - 0.5f)) * 0.4f;
+    if (distance > 1.0f) {
+        distance = 1.0f;
+    } else if (distance < 0.0f) {
+        distance = 0.0f;
+    }
+    particle->color = FastTweenColor(motion->color_far, motion->color_near, distance);
+    if (motion->in_time) {
+        /* KEPT: retail clears timer 0 of the machine here. */
+        T0_COUNT = 0;
+        vec_decode_byte_color(velocity, &motion->velocity_start);
+        FastVecAdd(particle->position, particle->position, velocity);
+        distance = func_00283CE0_2(particle->timer) / func_00283CE0_2(motion->in_time);
+        particle->color = FastTweenColor(particle->color & PARTICLE_RGB, particle->color, 1.0f - distance);
+        if (FastDecTimer(&particle->timer)) {
+            motion->in_time = 0;
+            particle->timer = motion->middle_time;
+        }
+    } else if (motion->middle_time) {
+        vec_decode_byte_color(start_velocity, &motion->velocity_start);
+        vec_decode_byte_color(end_velocity, &motion->velocity_end);
+        lerp_vector(velocity, end_velocity, start_velocity,
+                    func_00283CE0_2(particle->timer) / func_00283CE0_2(motion->middle_time));
+        FastVecAdd(particle->position, particle->position, velocity);
+        if (FastDecTimer(&particle->timer)) {
+            motion->middle_time = 0;
+            particle->timer = motion->out_time;
+        }
+    } else {
+        int clear_color;
+
+        vec_decode_byte_color(velocity, &motion->velocity_end);
+        FastVecAdd(particle->position, particle->position, velocity);
+        clear_color = particle->color & PARTICLE_RGB;
+        particle->color = FastTweenColor(clear_color, particle->color,
+                                         func_00283CE0_2(particle->timer) / func_00283CE0_2(motion->out_time));
+        if (FastDecTimer(&particle->timer)) {
+            part_kill(particle);
+        }
+    }
 }
 
+/* PARTICLE_SPINNING_FRAME: Particle.data. */
+typedef struct {
+    /* 0x00 */ f32 velocity[3]; /* nothing here reads what stands before spin_speed */
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ u8 spin_speed;
+} SpinningFrame;
 
-/* Spins a particle's frame and removes it when its size reaches zero. */
-void part_update_spinning_frame(u8 *particle)
+/* Spins a particle and removes it when its size reaches zero. */
+void part_update_spinning_frame(Particle *particle)
 {
-    f32 size = *(f32 *)(particle + 0x0C);
-    *(u8 *)(particle + 0x08) = *(u8 *)(particle + 0x08) + *(u8 *)(particle + 0x38);
+    f32 size = particle->size;
+
+    particle->spin += ((SpinningFrame *)particle->data)->spin_speed;
     if (size <= 0.0f) {
-        *(f32 *)(particle + 0x0C) = 0.0f;
+        particle->size = 0.0f;
         part_kill(particle);
     }
 }
 
-/* func_002C4B50 is in 002BF6F0-c4b50.c. */
+/* PARTICLE_DRAGGED_FALLING: Particle.data. */
+typedef struct {
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ u8 unk_10[2];
+    /* 0x12 */ u8 spin_speed;
+    /* 0x13 */ u8 unk_13;
+    /* 0x14 */ f32 size_step; /* used twice each frame */
+    /* 0x18 */ u8 unk_18[4];
+    /* 0x1C */ s32 alpha_step; /* each frame, after its timer */
+} DraggedFalling;
 
-/* func_002C4D18 is in 002BF6F0-c4b50.c. */
-
-/* Moves a particle with gravity and drag, keeps its size above a minimum while alive, and removes it when its timer ends. */
-void part_update_dragged_falling(char *self)
+/* Moves a particle with gravity and drag, keeps its size above a minimum while its timer runs, and then fades it
+   out. */
+void part_update_dragged_falling(Particle *particle)
 {
-    char *motion = self + 0x20;
-    float len;
-    float f;
+    DraggedFalling *motion = (DraggedFalling *)particle->data;
+    float speed;
+    float value;
 
-    *(unsigned char *)(self + 8) = *(unsigned char *)(self + 8) + *(unsigned char *)(motion + 0x12);
-    func_00282CC0_17(self + 0x10, self + 0x10, motion);
-    *(float *)(motion + 8) = *(float *)(motion + 8) - 3.0000000260770320892334e-03f;
-    len = vec_length_xy(motion);
-    /* Preserve both retail operations: floating-point rounding means subtracting
-       and adding 1.0f cannot generally be simplified away. */
-    f = len * 9.7000002861022949218750e-01f - 1.0f + 1.0f;
-    f = f / len;
-    *(float *)(self + 0x20) = *(float *)(self + 0x20) * f;
-    *(float *)(motion + 4) = *(float *)(motion + 4) * f;
-    if (FastDecTimer((short *)(self + 0xA)) == 0) {
-        f = *(float *)(self + 0xC) + *(float *)(motion + 0x14) * 2.0f;
-        *(float *)(self + 0xC) = f;
-        if (f < 15000.0f)
-            *(float *)(self + 0xC) = 15000.0f;
+    particle->spin += motion->spin_speed;
+    func_00282CC0_17(particle->position, particle->position, motion);
+    motion->velocity[2] -= 0.003f;
+    speed = vec_length_xy(motion);
+    /* KEPT: rounding means that subtracting and adding 1.0f cannot be left out. */
+    value = speed * 0.97f - 1.0f + 1.0f;
+    value = value / speed;
+    motion->velocity[0] *= value;
+    motion->velocity[1] *= value;
+    if (!FastDecTimer(&particle->timer)) {
+        value = particle->size + motion->size_step * 2.0f;
+        particle->size = value;
+        if (value < 15000.0f) {
+            particle->size = 15000.0f;
+        }
     } else {
-        if (moby_decrement_top_byte(self + 4, *(int *)(motion + 0x1C)) != 0) {
-            *(int *)(self + 0xC) = 0;
-            part_kill(self);
+        if (moby_decrement_top_byte(&particle->color, motion->alpha_step)) {
+            *(int *)&particle->size = 0;
+            part_kill(particle);
         }
     }
 }
 
-
-extern float func_00283CE0_2(int v);
-extern int func_00283CF0_6(float f);
-extern void func_00282CC0_17(char *dst, char *src, char *vec);
-extern int func_00282978_9(char *p);
-extern void func_002B9180_13(char *self);
-
-
-/* The particle update: the quad at 0x20 is copied to the stack, the value of
-   the helper at 0xA is divided by the copy's fourth float, the two scaled
-   results are packed into the word at 4 and the byte at 8. */
-void part_update_scaled_color(char *self)
+/* Moves a grey particle and turns it back and clear as its time runs out. The fourth float of its velocity, at
+   Particle.data, is its life. */
+void part_update_scaled_color(Particle *particle)
 {
-    VectorBits vec;
-    float divisor;
-    float ratio;
-    int packed;
+    VecQuad velocity;
+    float life;
+    float left;
+    int value;
 
-    vec = *(VectorBits *)(self + 0x20);
-    divisor = ((float *)&vec)[3];
-    ((float *)&vec)[3] = 0.0f;
-    ratio = func_00283CE0_2(*(short *)(self + 0xA)) / divisor;
-    packed = func_00283CF0_6(ratio * 38.0f);
-    *(int *)(self + 4) = (packed << 24) | 0x808080;
-    packed = func_00283CF0_6(ratio * 33.0f);
-    *(char *)(self + 8) = (char)packed;
-    func_00282CC0_17(self + 0x10, self + 0x10, (char *)&vec);
-    if (func_00282978_9(self + 0xA) != 0) {
-        func_002B9180_13(self);
+    velocity.q = *(TI128 *)particle->data;
+    life = velocity.f[3];
+    velocity.f[3] = 0.0f;
+    left = func_00283CE0_2(particle->timer) / life;
+    value = func_00283CF0_6(left * 38.0f);
+    particle->color = (value << 24) | 0x808080;
+    value = func_00283CF0_6(left * 33.0f);
+    particle->spin = value;
+    func_00282CC0_17(particle->position, particle->position, &velocity);
+    if (func_00282978_9(&particle->timer)) {
+        func_002B9180_13(particle);
     }
 }
 
-/* func_002C5120 is in 002BF6F0-c5120-g8.c. */
+/* The colours a jet trail ends with. */
+#define JET_LIGHT_END 0x30FFFFFF
+#define JET_FIRE_END 0x603F1008
 
-
-/* Shrinks and fades a particle each frame and removes it when it leaves the world or its timer ends. */
-void part_update_shrinking_fade(ObjectView *particle)
+/* Shrinks a piece of a trail and changes its color until it leaves the world or its timer ends. Particle.data is 1
+   for a light trail and 0 for a fiery one. */
+void part_update_shrinking_fade(Particle *particle)
 {
-    int fade_mode;
 
-    if (particle->f16 < 2.0f || particle->f16 > 1021.0f ||
-        particle->f20 < 2.0f || particle->f20 > 1021.0f ||
-        particle->f24 < 2.0f || particle->f24 > 1021.0f ||
-        F7cacd225_FUN_00282978(&particle->s10) != 0) {
-        F7cacd225_FUN_002B9180((char *)particle);
+    if (IS_OUTSIDE_WORLD(particle->position) || F7cacd225_FUN_00282978(&particle->timer)) {
+        F7cacd225_FUN_002B9180(particle);
         return;
     }
-    fade_mode = particle->f32;
-    if (fade_mode != 0) {
-        particle->f12 = particle->f12 * 0.99f;
-        particle->f4 = F7cacd225_FUN_00283D38(0x30FFFFFF, particle->f4, F7cacd225_FUN_00283CE0(particle->s10 - 1) / F7cacd225_FUN_00283CE0(particle->s10));
+    if (*(s32 *)particle->data != 0) {
+        particle->size *= 0.99f;
+        particle->color =
+            F7cacd225_FUN_00283D38(JET_LIGHT_END, particle->color,
+                                   F7cacd225_FUN_00283CE0(particle->timer - 1)
+                                       / F7cacd225_FUN_00283CE0(particle->timer));
     } else {
-        particle->f12 = particle->f12 * 0.95f;
-        particle->f4 = F7cacd225_FUN_00283D38(0x603F1008, particle->f4, F7cacd225_FUN_00283CE0(particle->s10 - 1) / F7cacd225_FUN_00283CE0(particle->s10));
+        particle->size *= 0.95f;
+        particle->color =
+            F7cacd225_FUN_00283D38(JET_FIRE_END, particle->color,
+                                   F7cacd225_FUN_00283CE0(particle->timer - 1)
+                                       / F7cacd225_FUN_00283CE0(particle->timer));
     }
 }
 
-/* func_002C56B0 uses the quadword-copy profile in 002C56B0-qcopy.c. */
+/* Updates a fire on the ground, or one of its flames: the fire makes flames and hits what is near it in one of every 10
+   frames. */
+void part_update_burst_ember(Particle *particle)
+{
+    BurstEmber *ember = (BurstEmber *)particle->data;
+    VecQuad place;
+    HitInfo info;
+    int i;
+    float progress, life, speed;
 
-/* Updates a two-step effect: first a burst that makes sparks and hits things nearby, then a fading ember. */
-void part_update_burst_ember(char *particle) {
- char *motion=particle+32; SplitVector v; struct { float v[4]; void *owner; int flags; unsigned char mode, enabled; short mask; float scale; int last; } c; int i; float progress,total,speed;
- switch(*(unsigned char *)(motion+20)) {
- case 0:
-  for(i=0;i<*(unsigned char *)(motion+19);i++) {
-   qcopy(&v,particle+16);
-   vec_add_random_offset(&v,0.05f);
-   speed=1.0f;
-   if(*(short *)(particle+10)<10)speed=func_00283CE0_2(*(short *)(particle+10))*0.1f;
-   part_spawn_debris_two_mode(&v,0,1,*(short *)(motion+16),*(unsigned char *)(motion+19),*(unsigned char *)(motion+21),*(int *)(motion+24),*(float *)(motion+28),speed);
-  }
-  if(FastDecTimer((short *)(particle+10)))part_kill(particle);
-  vec_clear_128(&c);
-  { ParticleHeroOwnerView *hero=(ParticleHeroOwnerView *)g_hero_state;
-  c.owner=hero->owner;c.flags=0x10000;c.mode=2;c.mask=0x820;c.enabled=1;c.scale=1.0f;c.last=0; }
-  if((g_game_time[0]+*(unsigned char *)(motion+23))%10==0)
-   coll_process_hit(0.2f,particle+16,16,(int)c.owner,(int)&c);
-  break;
- case 1:
-  FastVecAdd(particle+16,particle+16,motion);
-  total=func_00283CE0_2(*(unsigned char *)(motion+21));
-  progress=(total-func_00283CE0_2(*(short *)(particle+10)))/total;
-  *(int *)(particle+4)=FastTweenColor((*(unsigned char *)(motion+22)<<24)|0x4060,0x8fafff,progress);
-  if(progress<0.6f)*(float *)(particle+12)+=9030.0f;else *(float *)(particle+12)-=16800.0f;
-  particle[2]=g_part_tex_burst_ember_table[func_001163B0()&7];
-  if((((particle-g_particle_pool_base[0])>>6)&1))particle[8]++;else particle[8]--;
-  if(FastDecTimer((short *)(particle+10)))part_kill(particle);
-  break;
- }
+    switch (ember->phase) {
+    case EMBER_THROWS:
+        for (i = 0; i < ember->piece_count; i++) {
+            qcopy(&place, particle->position);
+            vec_add_random_offset(&place, 0.05f);
+            /* The fire gets lower in its last 10 frames. */
+            speed = 1.0f;
+            if (particle->timer < 10) {
+                speed = func_00283CE0_2(particle->timer) * 0.1f;
+            }
+            part_spawn_debris_two_mode(&place, 0, EMBER_IS_PIECE, ember->burst_frames, ember->piece_count,
+                                       ember->piece_life, ember->hit_kind, ember->hit_strength, speed);
+        }
+        if (FastDecTimer(&particle->timer)) {
+            part_kill(particle);
+        }
+        vec_clear_128(&info);
+        {
+            HeroState *hero = &g_hero_state;
+
+            info.source = hero->moby;
+            info.flags = HIT_FROM_MOBY;
+            info.kind = 2;
+            info.source_class = MOBY_CLASS_FIREBOOT_WEAPON;
+            info.strength = 1;
+            info.damage = 1.0f;
+            info.has_push = 0;
+        }
+        if ((g_game_time[0] + ember->hit_frame) % 10 == 0) {
+            coll_process_hit(0.2f, particle->position, 16, info.source, &info);
+        }
+        break;
+    case EMBER_IS_PIECE:
+        FastVecAdd(particle->position, particle->position, ember);
+        life = func_00283CE0_2(ember->piece_life);
+        progress = (life - func_00283CE0_2(particle->timer)) / life;
+        particle->color = FastTweenColor((ember->alpha << 24) | 0x4060, 0x8FAFFF, progress);
+        if (progress < 0.6f) {
+            particle->size += 9030.0f;
+        } else {
+            particle->size -= 16800.0f;
+        }
+        particle->texture = g_part_tex_burst_ember_table[func_001163B0() & (FIRE_PICTURES - 1)];
+        /* Every second particle of the pool turns the other way. */
+        if ((((char *)particle - g_particle_pool_base[0]) >> 6) & 1) {
+            particle->spin++;
+        } else {
+            particle->spin--;
+        }
+        if (FastDecTimer(&particle->timer)) {
+            part_kill(particle);
+        }
+        break;
+    }
 }
 
-
-/* func_002C5B70 uses the quadword-copy profile in 002C5B70-qcopy.c. */
+/* ---- More fire, falling pieces and lights that follow ---- */
 
 /* Adapted from RAC1 effect_particle_updates.c; measured against RAC2 retail. */
-/* Updates a fading spark like the other splitting sparks but with lighter gravity. It splits, bounces and fades out. */
-void part_update_split_spark_low_gravity(FadeSplitParticle *particle) {
-    SplitVector new_vel, next_pos;
-    FadeSplitCollision collision;
-    FadeSplitMotion *motion = &particle->e;
-    FadeSplitParticle *child;
-    f32 spread, neg_spread, alpha, life_ratio;
+/* Updates a piece of fire like part_update_fading_split_spark, but it hardly rises, uses other pictures and does not
+   have SPLIT_HITS_NOTHING. */
+void part_update_split_spark_low_gravity(Particle *particle)
+{
+    VecQuad next, from;
+    HitInfo info;
+    SplittingSpark *spark = (SplittingSpark *)particle->data;
+    Particle *child;
+    f32 spread, neg_spread, alpha, value;
     s32 hit;
     u8 flags;
-    u8 *table;
+    u8 *pictures;
 
-    if (particle->hA != 0 && FastDecTimer(&particle->hA)) {
-        motion->b18 |= 0x88;
-        spread = particle->fC * 0.0000011111111462014378f;
-        particle->fC *= 0.8f;
+    if ((particle->timer != 0) && FastDecTimer(&particle->timer)) {
+        spark->flags |= SPLIT_HAS_SPLIT | SPLIT_DIES;
+        spread = particle->size * 0.0000011111111f;
+        particle->size *= 0.8f;
         neg_spread = -spread;
-        func_00282D30_12((char *)&new_vel, (char *)motion, math_random_float_range(0.5f, 0.7f));
-        next_pos.f[0] = particle->pos.f[0] + math_random_float_range(neg_spread, spread);
-        next_pos.f[1] = particle->pos.f[1] + math_random_float_range(neg_spread, spread);
-        next_pos.f[2] = particle->pos.f[2] + math_random_float_range(neg_spread, spread);
-        new_vel.f[0] += math_random_float_range(-motion->v.f[0] * 0.2f, motion->v.f[0] * 0.2f);
-        new_vel.f[1] += math_random_float_range(-motion->v.f[1] * 0.2f, motion->v.f[1] * 0.2f);
-        new_vel.f[2] += math_random_float_range(-motion->v.f[2] * 0.2f, 0.0f);
-        child = (FadeSplitParticle *)part_spawn_smoke_alt((char *)&next_pos, (char *)&new_vel, 0x88, motion->x1C);
+        func_00282D30_12(&next, spark, math_random_float_range(0.5f, 0.7f));
+        from.f[0] = particle->position[0] + math_random_float_range(neg_spread, spread);
+        from.f[1] = particle->position[1] + math_random_float_range(neg_spread, spread);
+        from.f[2] = particle->position[2] + math_random_float_range(neg_spread, spread);
+        next.f[0] += math_random_float_range(-spark->velocity[0] * 0.2f, spark->velocity[0] * 0.2f);
+        next.f[1] += math_random_float_range(-spark->velocity[1] * 0.2f, spark->velocity[1] * 0.2f);
+        next.f[2] += math_random_float_range(-spark->velocity[2] * 0.2f, 0.0f);
+        child = part_spawn_smoke_alt(&from, &next, SPLIT_HAS_SPLIT | SPLIT_DIES, spark->owner);
         if (child) {
-            child->hA = 2;
-            child->fC = particle->fC;
+            child->timer = 2;
+            child->size = particle->size;
         }
-        func_00282D30_12((char *)motion, (char *)motion, math_random_float_range(0.5f, 0.7f));
-        motion->v.f[0] += math_random_float_range(-motion->v.f[0] * 0.2f, motion->v.f[0] * 0.2f);
-        motion->v.f[1] += math_random_float_range(-motion->v.f[1] * 0.2f, motion->v.f[1] * 0.2f);
-        motion->v.f[2] += math_random_float_range(-motion->v.f[2] * 0.2f, 0.0f);
-        particle->pos.f[0] += math_random_float_range(neg_spread, spread);
-        particle->pos.f[1] += math_random_float_range(neg_spread, spread);
-        particle->pos.f[2] += math_random_float_range(neg_spread, spread);
+        func_00282D30_12(spark, spark, math_random_float_range(0.5f, 0.7f));
+        spark->velocity[0] += math_random_float_range(-spark->velocity[0] * 0.2f, spark->velocity[0] * 0.2f);
+        spark->velocity[1] += math_random_float_range(-spark->velocity[1] * 0.2f, spark->velocity[1] * 0.2f);
+        spark->velocity[2] += math_random_float_range(-spark->velocity[2] * 0.2f, 0.0f);
+        particle->position[0] += math_random_float_range(neg_spread, spread);
+        particle->position[1] += math_random_float_range(neg_spread, spread);
+        particle->position[2] += math_random_float_range(neg_spread, spread);
     }
-    table = g_part_tex_split_spark_low_table;
-    { int index = particle->b2 - table[0];
-    particle->b2 = table[(particle->hA + motion->h16 + index) & 7]; }
-    FastVecAdd((char *)&new_vel, (char *)&particle->pos, (char *)motion);
+    pictures = g_part_tex_split_spark_low_table;
+    {
+        int picture = particle->texture - pictures[0];
+
+        particle->texture = pictures[(particle->timer + spark->dying_time + picture) & (SPLIT_PICTURES - 1)];
+    }
+    FastVecAdd(&next, particle->position, spark);
     hit = 0;
-    if (motion->h14 > 3) {
-        FastVecSub(&next_pos, &particle->pos, motion);
+    if (spark->age > 3) {
+        FastVecSub(&from, particle->position, spark);
     } else {
-        next_pos.q = particle->pos.q;
+        from.q = *(TI128 *)particle->position;
     }
-    func_00282D30_12((char *)&collision, (char *)&collision, 0.01f);
-    flags = motion->b18;
-    if (flags & 8) {
-        if (!(particle->x4 & 0xFF000000)) goto kill;
-        motion->b18 = flags | 8;
-        if (!math_random_int_below(3)) hit = CollLine(&next_pos, &new_vel, 0, (void *)motion->x1C, 0) != 0;
+    /* BUG: info is not set yet; the frames that use it set its push below. */
+    func_00282D30_12(&info, &info, 0.01f);
+    flags = spark->flags;
+    if (flags & SPLIT_DIES) {
+        if (!(particle->color & PARTICLE_ALPHA)) {
+            goto kill;
+        }
+        spark->flags = flags | SPLIT_DIES;
+        if (!math_random_int_below(3)) {
+            hit = CollLine(&from, &next, 0, spark->owner, 0) != 0;
+        }
     } else {
-        collision.x10 = motion->x1C;
-        collision.x1C = 1.0f;
-        collision.v.q = motion->v.q;
-        collision.x14 = 1;
-        collision.x20 = 1;
-        if (!math_random_int_below(3)) hit = CollLine(&next_pos, &new_vel, 0, (void *)motion->x1C, &collision) != 0;
+        info.source = spark->owner;
+        info.damage = 1.0f;
+        info.push.q = *(TI128 *)spark->velocity;
+        info.flags = 1;
+        info.has_push = 1;
+        if (!math_random_int_below(3)) {
+            hit = CollLine(&from, &next, 0, spark->owner, &info) != 0;
+        }
     }
-    if (hit) motion->b18 |= 8;
-    else qcopy(&particle->pos, &new_vel);
-    if (motion->b18 & 8) {
-        motion->h16++;
-        particle->fC -= 18055.5546875f;
-        if (particle->fC <= 0.0f) {
-        kill:
+    if (hit) {
+        spark->flags |= SPLIT_DIES;
+    } else {
+        qcopy(particle->position, &next);
+    }
+    if (spark->flags & SPLIT_DIES) {
+        spark->dying_time++;
+        particle->size -= 18055.555f;
+        if (particle->size <= 0.0f) {
+kill:
             part_kill(particle);
             return;
         }
     } else {
-        particle->fC += 14444.4443359375f;
+        particle->size += 14444.444f;
     }
-    life_ratio = func_00283CE0_2(motion->h14);
-    alpha = life_ratio * 0.000246913579758257f + 0.08f;
-    if (alpha < 0.0f) alpha = 0.0f;
-    if (0.08f < alpha) alpha = 0.08f;
-    if (motion->b18 & 8) alpha /= (f32)motion->h16 * 0.142857149243355f + 1.0f;
-    particle->x4 = (particle->x4 & 0xFFFFFF) | (FloatToInt(alpha * 256.0f) << 24);
-    motion->v.f[2] += 0.0002f;
-    if (motion->h14 > 25 || (motion->b18 & 8)) {
-        motion->v.f[0] *= 0.95f;
-        motion->v.f[1] *= 0.95f;
+    alpha = func_00283CE0_2(spark->age) * 0.00024691358f + SPLIT_MAX_ALPHA;
+    if (alpha < 0.0f) {
+        alpha = 0.0f;
     }
-    { u8 f2 = motion->b18;
-    life_ratio = -1.0f;
-    if (f2 & 1) life_ratio = 1.0f;
-    if (f2 & 8) {
-        motion->v.f[2] += 0.0002f;
-        motion->x10 += life_ratio * (-0.01f) / func_00283CE0_2(motion->h16);
-    } else {
-        motion->x10 += life_ratio * (-0.01f);
-    } }
-    if (1.0f < motion->x10) motion->x10 -= 1.0f;
-    if (motion->x10 < 0.0f) motion->x10 += 1.0f;
-    particle->b8 = (s32)(motion->x10 * 256.0f);
+    if (SPLIT_MAX_ALPHA < alpha) {
+        alpha = SPLIT_MAX_ALPHA;
+    }
+    if (spark->flags & SPLIT_DIES) {
+        alpha /= (f32)spark->dying_time * 0.14285715f + 1.0f;
+    }
+    particle->color = (particle->color & PARTICLE_RGB) | (FloatToInt(alpha * 256.0f) << 24);
+    spark->velocity[2] += 0.0002f;
+    if ((spark->age > 25) || (spark->flags & SPLIT_DIES)) {
+        spark->velocity[0] *= 0.95f;
+        spark->velocity[1] *= 0.95f;
+    }
+    {
+        u8 turn_flags = spark->flags;
+
+        /* The direction it turns in. */
+        value = -1.0f;
+        if (turn_flags & SPLIT_TURNS_FORWARD) {
+            value = 1.0f;
+        }
+        if (turn_flags & SPLIT_DIES) {
+            spark->velocity[2] += 0.0002f;
+            spark->turn += value * (-0.01f) / func_00283CE0_2(spark->dying_time);
+        } else {
+            spark->turn += value * (-0.01f);
+        }
+    }
+    if (1.0f < spark->turn) {
+        spark->turn -= 1.0f;
+    }
+    if (spark->turn < 0.0f) {
+        spark->turn += 1.0f;
+    }
+    particle->spin = (s32)(spark->turn * 256.0f);
 }
 
-/* func_002C6360 is in the -G8 sibling (its two globals are read through $gp). */
+/* PARTICLE_PULSING_2: Particle.data. */
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s16 timer; /* this type does not use Particle.timer */
+    /* 0x06 */ s16 life; /* what the timer started with */
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 max_alpha;
+} TwoPulses;
 
-extern float math_fast_sin_or_cos_b(float);
-extern int FloatToInt(float);
-
-/* Pulses a particle's brightness in a wave over its lifetime and removes it when the timer ends. */
-void part_update_pulsing_2(char *particle)
+/* Makes a particle bright and dark twice over its lifetime. */
+void part_update_pulsing_2(Particle *particle)
 {
-    float ratio;
+    float left;
     float wave;
-    char *motion;
+    TwoPulses *pulse;
 
-    if (particle == 0)
+    if (particle == 0) {
         return;
-    motion = particle + 0x20;
-    if (FastDecTimer((short *)(particle + 0x24)) != 0) {
+    }
+    pulse = (TwoPulses *)particle->data;
+    if (FastDecTimer(&pulse->timer)) {
         part_kill(particle);
         return;
     }
-    ratio = IntToFloat(*(short *)(motion + 4)) / IntToFloat(*(short *)(motion + 6));
-    wave = math_fast_sin_or_cos_b(ratio * 6.283186f);
-    *(int *)(particle + 4) = (*(int *)(particle + 4) & 0x00FFFFFF)
-                       + (FloatToInt(math_fabs(IntToFloat(*(int *)(motion + 0xC)) * wave)) << 24);
+    left = IntToFloat(pulse->timer) / IntToFloat(pulse->life);
+    wave = math_fast_sin_or_cos_b(left * 6.283186f /* 360 degrees */);
+    particle->color = (particle->color & PARTICLE_RGB)
+                      + (FloatToInt(math_fabs(IntToFloat(pulse->max_alpha) * wave)) << 24);
 }
 
-/* func_002C65A0 is in 002BF6F0-c65a0.c. */
+/* PARTICLE_SPIN_FALLING: Particle.data. */
+typedef struct {
+    /* 0x00 */ f32 velocity[3];
+    /* 0x0C */ f32 gravity;
+    /* 0x10 */ f32 size_step;
+    /* 0x14 */ u8 alpha_step; /* added each frame */
+    /* 0x15 */ u8 spin_speed;
+} SpinFalling;
 
-/* If a probe call on a sub-object returns zero, folds a byte counter into the top byte of a packed word, rebuilds a 16-byte vector from two sub-records for a helper, then clamps a running float against a limit and accumulates two sub-record fields into the object. */
-void part_update_spin_falling(char *obj)
+/* Moves a falling particle that spins and changes its alpha and its size by a step each frame. */
+void part_update_spin_falling(Particle *particle)
 {
-    ParticleVec4 spin_vec;
-    char *motion;
-    char *pos_ptr;
-    int packed;
-    int spin;
+    float velocity[4] __attribute__((aligned(16)));
+    SpinFalling *motion;
+    f32 *position;
+    int color;
 
-    if (func_00282978_6(obj + 10) != 0) {
-        func_002B9180_10(obj);
+    if (func_00282978_6(&particle->timer)) {
+        func_002B9180_10(particle);
         return;
     }
 
-    packed = *(int *)(obj + 4);
-    motion = obj + 32;
-    *(int *)(obj + 4) = (packed & 0x00ffffff) | (((packed >> 24) + *(unsigned char *)(motion + 20)) << 24);
+    color = particle->color;
+    motion = (SpinFalling *)particle->data;
+    particle->color = (color & PARTICLE_RGB) | (((color >> 24) + motion->alpha_step) << 24);
 
-    pos_ptr = obj + 16;
-    spin_vec.f[0] = *(float *)(obj + 32);
-    spin_vec.f[1] = *(float *)(motion + 4);
-    spin_vec.f[2] = *(float *)(motion + 8);
-    spin_vec.f[3] = 0.0f;
-    func_00282CC0_21(pos_ptr, pos_ptr, (char *)&spin_vec);
+    position = particle->position;
+    velocity[0] = motion->velocity[0];
+    velocity[1] = motion->velocity[1];
+    velocity[2] = motion->velocity[2];
+    velocity[3] = 0.0f;
+    func_00282CC0_21(position, position, velocity);
 
-    *(float *)(motion + 8) = *(float *)(motion + 8) - *(float *)(motion + 12);
+    motion->velocity[2] -= motion->gravity;
 
-    if (*(float *)(obj + 28) != 0.0f) {
-        if (*(float *)(obj + 28) == 2.0f)
-            func_00300190_2(pos_ptr, pos_ptr);
-        *(float *)(obj + 28) = 2.0f;
+    if (particle->position[3] != 0.0f) {
+        if (particle->position[3] == CARRIED_FROM_NOW) {
+            func_00300190_2(position, position);
+        }
+        particle->position[3] = CARRIED_FROM_NOW;
     }
-    spin = *(unsigned char *)(motion + 21);
 
-    *(unsigned char *)(obj + 8) = *(unsigned char *)(obj + 8) + spin;
-    *(float *)(obj + 12) += *(float *)(motion + 16);
+    particle->spin += motion->spin_speed;
+    particle->size += motion->size_step;
 }
 
+/* What many keyframed particles share: a colour and a size at each of a number of times. */
 typedef struct {
-    int *colors;
-    short *sizes;
-    short *times;
-    short last_index;
-    short reserved0E;
-    short lifetime;
-    short reserved12;
-    float scale;
+    s32 *colors;
+    s16 *sizes; /* in thousands */
+    s16 *times; /* in frames */
+    s16 last_index;
+    s16 unk_0E;
+    s16 life;
+    s16 unk_12;
+    f32 velocity_scale; /* each frame */
 } ParticleKeyframes;
-extern int moby_forward_two_values_and_amount(int, int, float);
+
+/* PARTICLE_KEYFRAMED: Particle.data. */
+typedef struct {
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ ParticleKeyframes *keyframes;
+    /* 0x14 */ s16 index; /* the keyframe it goes on from */
+    /* 0x16 */ s16 unk_16;
+    /* 0x18 */ u8 spin_speed;
+} Keyframed;
 
 /* Moves a particle and steps through color and size keyframes over its lifetime. */
-void part_update_keyframed(char *self)
+void part_update_keyframed(Particle *particle)
 {
-    char *motion = self + 0x20;
-    ParticleKeyframes *control = *(ParticleKeyframes **)(motion + 0x10);
-    short elapsed;
-    float duration, factor;
-    func_00282D30_12(motion, motion, (control->scale - 1.0f) + 1.0f);
-    func_00282CC0_17(self + 0x10, self + 0x10, motion);
-    *(unsigned char *)(self + 8) += *(unsigned char *)(motion + 0x18);
-    elapsed = control->lifetime - *(short *)(self + 0xA);
-    if (control->times[*(short *)(motion + 0x14) + 1] < elapsed &&
-        *(short *)(motion + 0x14) < control->last_index)
-        ++*(short *)(motion + 0x14);
-    duration = func_00283CE0_2(control->times[*(short *)(motion + 0x14) + 1] -
-        control->times[*(short *)(motion + 0x14)]);
-    factor = (float)(elapsed -
-        control->times[*(short *)(motion + 0x14)]) / duration;
-    *(int *)(self + 4) = moby_forward_two_values_and_amount(
-        control->colors[*(short *)(motion + 0x14)],
-        control->colors[*(short *)(motion + 0x14) + 1], factor);
-    *(float *)(self + 0xC) =
-        ((float)control->sizes[*(short *)(motion + 0x14)] +
-         factor * (float)(control->sizes[*(short *)(motion + 0x14) + 1] - control->sizes[*(short *)(motion + 0x14)])) * 1000.0f;
-    if (FastDecTimer((short *)(self + 0xA)))
-        part_kill(self);
+    Keyframed *motion = (Keyframed *)particle->data;
+    ParticleKeyframes *keys = motion->keyframes;
+    s16 elapsed;
+    float duration, progress;
+
+    func_00282D30_12(motion, motion, (keys->velocity_scale - 1.0f) + 1.0f);
+    func_00282CC0_17(particle->position, particle->position, motion);
+    particle->spin += motion->spin_speed;
+    elapsed = keys->life - particle->timer;
+    if ((keys->times[motion->index + 1] < elapsed) && (motion->index < keys->last_index)) {
+        ++motion->index;
+    }
+    duration = func_00283CE0_2(keys->times[motion->index + 1] - keys->times[motion->index]);
+    progress = (float)(elapsed - keys->times[motion->index]) / duration;
+    particle->color =
+        moby_forward_two_values_and_amount(keys->colors[motion->index], keys->colors[motion->index + 1], progress);
+    particle->size = ((float)keys->sizes[motion->index]
+                      + progress * (float)(keys->sizes[motion->index + 1] - keys->sizes[motion->index])) * 1000.0f;
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
+    }
 }
 
-/* Follows a sound emitter's moby: fades its volume byte (the top byte of +4) up by 4
-   toward the target while the moby is visible and active, else down by 4 to zero,
-   then places the emitter at the moby (or at its joint, pulled 0.4 of the way toward
-   the camera). A dead or dying moby (state 0xFE/0xFD) or none lets the emitter finish
-   and frees it. */
-typedef int Quadword __attribute__((mode(TI)));
+/* PARTICLE_MOBY_FOLLOWING_EMITTER: Particle.data. */
 typedef struct {
-    unsigned char pad0[0x10];
-    float pos[4];
-    unsigned char state;
-    unsigned char pad21[0x10];
-    unsigned char visible;
-    unsigned char pad32[2];
-    unsigned short flags;
-} EmitterMoby;
-typedef struct {
-    EmitterMoby *moby;
-    unsigned char pad4[2];
-    short joint;
-    unsigned char pad8[3];
-    signed char target;
-} EmitterRef;
-typedef struct {
-    unsigned char pad0[4];
-    int packed;
-    unsigned char ticks;
-    unsigned char pad9[7];
-    float pos[4];
-    EmitterRef ref;
-} Emitter;
-extern float g_camera_eye_state[];
-extern int moby_decrement_top_byte(void *, int);
-extern void moby_transform_joint_to_world(void *, int, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
+    /* 0x00 */ Moby *target;
+    /* 0x04 */ u8 unk_04[2];
+    /* 0x06 */ s16 joint; /* of the target, -1: its position */
+    /* 0x08 */ u8 unk_08[3];
+    /* 0x0B */ s8 max_alpha;
+} FollowingGlow;
 
-/* Follows the particle's target (or one of its joints): the alpha fades towards the limit
-   while the target is shown and out otherwise; a missing or dying target fades the particle
-   out and frees it. The second read of the colour word is the retail copy kept by GCSE. */
-void part_update_moby_following_emitter(Emitter *emitter)
+#define MOBY_FLAG_2 2 /* Moby.flags: it is hidden (assumed) */
+
+/* Follows the target of a light, or one of its joints, a little towards the camera. The alpha fades towards its limit
+   while the target is shown and out otherwise. When the target is missing or gone the light fades out and is freed. */
+void part_update_moby_following_emitter(Particle *particle)
 {
     float joint[4];
-    float toward[4];
-    EmitterMoby *moby;
-    int level;
-    int target;
-    EmitterRef *ref;
+    float to_camera[4];
+    Moby *target;
+    int alpha;
+    int max_alpha;
+    FollowingGlow *glow;
 
-    if (emitter == 0)
-        return;
-    emitter->ticks++;
-    ref = &emitter->ref;
-    moby = ref->moby;
-    if (moby == 0 || moby->state == 0xFE || moby->state == 0xFD) {
-        if (moby_decrement_top_byte(&emitter->packed, 4) != 0)
-            part_kill(emitter);
+    if (particle == 0) {
         return;
     }
-    level = emitter->packed >> 24;
-    target = ref->target;
-    if (moby->visible != 0 && !(moby->flags & 2)) {
-        if (level < target) {
-            level += 4;
-            if (target < level)
-                level = target;
+    particle->spin++;
+    glow = (FollowingGlow *)particle->data;
+    target = glow->target;
+    if ((target == 0) || (target->state == MOBY_FREE) || (target->state == MOBY_DELETED)) {
+        if (moby_decrement_top_byte(&particle->color, 4)) {
+            part_kill(particle);
+        }
+        return;
+    }
+    alpha = particle->color >> 24;
+    max_alpha = glow->max_alpha;
+    if ((target->in_view != 0) && !(target->flags & MOBY_FLAG_2)) {
+        if (alpha < max_alpha) {
+            alpha += 4;
+            if (max_alpha < alpha) {
+                alpha = max_alpha;
+            }
         }
     } else {
-        level -= 4;
-        if (level < 0)
-            level = 0;
+        alpha -= 4;
+        if (alpha < 0) {
+            alpha = 0;
+        }
     }
-    emitter->packed = (emitter->packed & 0xFFFFFF) | (level << 24);
-    if (ref->joint == -1) {
-        qcopy(emitter->pos, ref->moby->pos);
+    particle->color = (particle->color & PARTICLE_RGB) | (alpha << 24);
+    if (glow->joint == -1) {
+        qcopy(particle->position, glow->target->position);
         return;
     }
-    moby_transform_joint_to_world(ref->moby, ref->joint, joint);
-    FastVecSub(toward, g_camera_eye_state, joint);
-    vec_scale_to_length(toward, toward, 0.4f);
-    FastVecAdd((char *)emitter->pos, (char *)joint, (char *)toward);
+    moby_transform_joint_to_world(glow->target, glow->joint, joint);
+    FastVecSub(to_camera, g_camera_eye_state, joint);
+    vec_scale_to_length(to_camera, to_camera, 0.4f);
+    FastVecAdd(particle->position, joint, to_camera);
 }
 
-
-/* Creates a trail particle from a start point and a direction, with a short life and a size value. */
-char *part_spawn_trail_2(void *origin, void *direction, int lifetime, float scale)
+/* Creates a spark that draws a streak behind it, from a start point, a velocity, a life and a gravity. */
+Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity)
 {
-    VectorBits vec;
-    Particle6DD8 *particle;
-    int fade;
-    SplitVector *pos;
+    float step[4] __attribute__((aligned(16)));
+    Particle *particle;
+    int near;
+    SparkMotion *motion;
 
-    particle = part_alloc(0x5A);
+    particle = part_alloc(PARTICLE_SPARK_TRAIL);
     if (particle != 0) {
-        particle->x4 = 0x7FFFFFFF;
-        particle->xC = 0x7FFFFFFF;
-        fade = func_00283CF0_6(2.0f);
-        particle->b9 = (char)(fade + 0x20);
-        particle->b3 = 0x48;
-        particle->b1 = 3;
-        particle->b2 = *g_part_tex_spark_trail_table;
-        pos = &particle->v30;
-        qcopy_nc(pos, direction);
-        pos->f[3] = scale;
-        qcopy_nc(&particle->v10, origin);
-        vec_scale_to_length(&vec, pos, 0.9f);
-        FastVecSub(&particle->v20, origin, &vec);
-        particle->hA = lifetime;
-        particle->v10.f[3] = 0.05f;
-        particle->b8 = (char)(*(unsigned char *)&particle->hA - 0xF);
-        particle->v20.f[3] = 2.0f;
+        particle->color = 0x7FFFFFFF;
+        *(s32 *)&particle->size = 0x7FFFFFFF; /* the colour of the tail */
+        near = func_00283CF0_6(2.0f);
+        particle->draw_range = near + (2 << 4); /* PARTICLE_DRAW_RANGE(0.5f, 2) */
+        particle->blend = PARTICLE_ADDS;
+        particle->shape = 3; /* a line between two places (assumed) */
+        particle->texture = *g_part_tex_spark_trail_table;
+        motion = &((SparkTrail *)particle->data)->motion;
+        qcopy_nc(motion, velocity);
+        motion->gravity = gravity;
+        qcopy_nc(particle->position, origin);
+        vec_scale_to_length(step, motion, 0.9f);
+        FastVecSub(((SparkTrail *)particle->data)->tail, origin, step);
+        particle->timer = life;
+        particle->position[3] = 0.05f;
+        particle->spin = *(u8 *)&particle->timer - 15; /* how long it fades out */
+        ((SparkTrail *)particle->data)->tail[3] = 2.0f;
     }
-    return (char *)particle;
+    return particle;
 }
 
+/* PARTICLE_DELAYED_SIZE_ALPHA: Particle.data. It begins like SizeAlphaTween. */
+typedef struct {
+    /* 0x00 */ f32 end_size;
+    /* 0x04 */ f32 start_size;
+    /* 0x08 */ s16 life; /* what the timer started with */
+    /* 0x0A */ u8 spin_speed;
+    /* 0x0B */ u8 max_alpha;
+    /* 0x0C */ f32 velocity[3];
+    /* 0x18 */ s32 delay; /* frames before it starts */
+    /* 0x1C */ u8 unk_1C[2];
+    /* 0x1E */ s16 first_part; /* frames */
+} DelayedSizeAlpha;
 
-/* func_002C7050 is defined in 002BF6F0-trail-g8.c. */
-
-extern int math_fast_float_d(short *);
 /* Like the size and alpha tween, but the particle does not move, change or count down until its
    delay timer has fired. It is removed when it leaves the world or its timer ends. */
-void part_update_delayed_size_alpha(char *particle)
+void part_update_delayed_size_alpha(Particle *particle)
 {
-    char *motion = particle + 32;
-    ParticleVec4 velocity;
+    DelayedSizeAlpha *tween = (DelayedSizeAlpha *)particle->data;
+    float velocity[4] __attribute__((aligned(16)));
     float progress;
     int elapsed, alpha;
 
-    particle[8] += (unsigned char)motion[10];
-    if (math_fast_float_d((short *)(motion + 24))) {
-        elapsed = *(short *)(motion + 8) - *(short *)(particle + 10);
-        if (elapsed < *(short *)(motion + 30)) {
+    particle->spin += tween->spin_speed;
+    if (math_fast_float_d(&tween->delay)) {
+        elapsed = tween->life - particle->timer;
+        if (elapsed < tween->first_part) {
             progress = (float)elapsed * 0.2f;
-            *(float *)(particle + 12) = *(float *)(motion + 4) +
-                ((*(float *)motion + *(float *)(motion + 4)) * 0.5f - *(float *)(motion + 4)) * progress;
+            particle->size = tween->start_size
+                             + ((tween->end_size + tween->start_size) * 0.5f - tween->start_size) * progress;
             {
-                int half_alpha = (unsigned char)motion[11] >> 1;
-                int max_alpha = (unsigned char)motion[11];
+                int half_alpha = tween->max_alpha >> 1;
+                int max_alpha = tween->max_alpha;
+
                 alpha = FloatToInt((float)max_alpha + (float)(half_alpha - max_alpha) * progress);
             }
         } else {
-            progress = func_00283CE0_2(*(short *)(motion + 8) - 6);
-            progress = (float)*(short *)(particle + 10) / progress;
-            *(float *)(particle + 12) = *(float *)motion +
-                ((*(float *)motion + *(float *)(motion + 4)) * 0.5f - *(float *)motion) * progress;
-            alpha = FloatToInt((float)((unsigned char)motion[11] >> 1) * progress);
+            progress = func_00283CE0_2(tween->life - 6);
+            progress = (float)particle->timer / progress;
+            particle->size = tween->end_size
+                             + ((tween->end_size + tween->start_size) * 0.5f - tween->end_size) * progress;
+            alpha = FloatToInt((float)(tween->max_alpha >> 1) * progress);
         }
-        *(int *)(particle + 4) = (alpha << 24) | (*(int *)(particle + 4) & 0xffffff);
-        particle_copy_xyz(velocity.f, (float *)(motion + 12));
-        FastVecAdd(particle + 16, particle + 16, (char *)&velocity);
-        if (*(float *)(particle + 16) < 2 || *(float *)(particle + 16) > 1021 ||
-            *(float *)(particle + 20) < 2 || *(float *)(particle + 20) > 1021 ||
-            *(float *)(particle + 24) < 2 || *(float *)(particle + 24) > 1021) {
+        particle->color = (alpha << 24) | (particle->color & PARTICLE_RGB);
+        particle_copy_xyz(velocity, tween->velocity);
+        FastVecAdd(particle->position, particle->position, velocity);
+        if (IS_OUTSIDE_WORLD(particle->position)) {
             part_kill(particle);
             return;
         }
-        if (FastDecTimer((short *)(particle + 10))) {
+        if (FastDecTimer(&particle->timer)) {
             part_kill(particle);
             return;
         }
     }
-    if (*(float *)(particle + 28) != 0) {
-        if (*(float *)(particle + 28) == 2.0f)
-            func_00300190_2(particle + 16, particle + 16);
-        *(float *)(particle + 28) = 2.0f;
+    if (particle->position[3] != 0.0f) {
+        if (particle->position[3] == CARRIED_FROM_NOW) {
+            func_00300190_2(particle->position, particle->position);
+        }
+        particle->position[3] = CARRIED_FROM_NOW;
     }
 }
 
-/* Grows a particle and lets it fall, fading its color, until its timer ends. */
-void part_update_growing_falling(char *particle)
-{
-    VectorBits buf;
-    char *motion = particle + 32;
-    float size;
-    float growth;
-    float fall_speed;
+/* PARTICLE_GROWING_FALLING: Particle.data. */
+typedef struct {
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ f32 growth; /* of its size, more each frame */
+    /* 0x14 */ f32 size;
+    /* 0x18 */ u8 spin_speed;
+} GrowingFalling;
 
-    growth = *(float *)(motion + 16) + 1.0000000474974513053894e-03f;
-    fall_speed = *(float *)(motion + 8) - 3.0000000260770320892334e-03f;
-    *(float *)(motion + 16) = growth;
-    *(float *)(motion + 8) = fall_speed;
-    size = *(float *)(motion + 20) * growth * 2.1000000000000000000000e+05f;
-    buf = *(VectorBits *)motion;
-    *(float *)(particle + 12) = size;
-    Fc3cb9262_FUN_00282CC0(particle + 16, particle + 16, (char *)&buf);
-    *(int *)(particle + 4) = (Fc3cb9262_FUN_00283CF0((float)*(short *)(particle + 10)) << 24) | 0x00FFD2D2;
-    *(unsigned char *)(particle + 8) = *(unsigned char *)(particle + 8) + *(unsigned char *)(motion + 24);
-    if (Fc3cb9262_FUN_00282978(particle + 10) != 0)
+/* Grows a particle and lets it fall, fading its color, until its timer ends. */
+void part_update_growing_falling(Particle *particle)
+{
+    VecQuad velocity;
+    GrowingFalling *motion = (GrowingFalling *)particle->data;
+    float growth;
+
+    growth = motion->growth + 0.001f;
+    motion->growth = growth;
+    motion->velocity[2] -= 0.003f;
+    particle->size = motion->size * growth * PARTICLE_SIZE_ONE;
+    velocity.q = *(TI128 *)motion;
+    Fc3cb9262_FUN_00282CC0(particle->position, particle->position, &velocity);
+    particle->color = (Fc3cb9262_FUN_00283CF0((float)particle->timer) << 24) | 0x00FFD2D2;
+    particle->spin += motion->spin_speed;
+    if (Fc3cb9262_FUN_00282978(&particle->timer)) {
         Fc3cb9262_FUN_002B9180(particle);
+    }
 }

@@ -1,7 +1,8 @@
-#include "common.h"
-
-/* func_002C5120 needs -G8 (the side pull is a $gp float) and -g (the line
-   label before the division gives retail's two padding nops). */
+/* KEPT: built with -G8, as retail reads g_particle_side_length through $gp, and with -g, because its line label puts two
+   nops before a divide. */
+#include "structs/particle.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
 /* Copy the xyz components and clear the fourth word. Adapted from RAC1. */
 static __inline__ void particle_copy_xyz(float *dst, float *src)
@@ -14,73 +15,77 @@ static __inline__ void particle_copy_xyz(float *dst, float *src)
 
 typedef struct {
     float f[4];
-} Vec16_C5120;
+} Vec16;
 
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int FastDecTimer(short *);
-extern void part_kill(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_transform_or_copy(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecLength(void *);
-extern char g_hero_state_block[];
+/* The type's own data, at Particle.data. */
+typedef struct {
+    f32 end_size;
+    f32 start_size;
+    s16 life; /* what the timer started with */
+    u8 spin_speed;
+    u8 max_alpha;
+    f32 velocity[3];
+    Moby *owner; /* 0: it only drifts */
+} OwnerOrbit;
+
+#define FIRST_FRAMES 5 /* in which it goes to its middle size and half its alpha */
+
+extern void vec_transform_or_copy(void *out, void *vector);
+extern void FastVecCross(void *out, void *a, void *b);
+extern char g_hero_state_block[]; /* a vector that points up (assumed) */
 extern float g_particle_side_length __attribute__((sda));
 
-/* Move a particle while tweening its size and alpha (as func_002C23B8). When
-   its offset to the owner at q+24 is at most 2 on x and y, it is moved along
-   the cross product of that offset with D_0018A0E0, and its velocity is set
-   along the offset (length 0.03 when within 0.5, else its current speed) and
-   raised by 0.02 on z. */
-void UpdateOwnerOrbitingParticle(char *particle)
+/* Updates a particle that circles its owner: near the owner it moves sideways and towards it. Its size goes from one
+   value to another and it fades. */
+void UpdateOwnerOrbitingParticle(Particle *particle)
 {
-    char *state = particle + 32;
-    Vec16_C5120 velocity;
-    float delta[4], side[4];
+    OwnerOrbit *orbit = (OwnerOrbit *)particle->data;
+    Vec16 velocity;
+    float to_owner[4], side[4];
     float *velocity_out;
     float progress;
     int alpha;
 
-    particle[8] += (unsigned char)state[10];
-    if (*(short *)(state + 8) - *(short *)(particle + 10) < 6) {
-        progress = (float)(*(short *)(state + 8) - *(short *)(particle + 10)) * 0.2f;
-        *(float *)(particle + 12) = *(float *)(state + 4) +
-            ((*(float *)state + *(float *)(state + 4)) * 0.5f - *(float *)(state + 4)) * progress;
+    particle->spin += orbit->spin_speed;
+    if (orbit->life - particle->timer < FIRST_FRAMES + 1) {
+        progress = (float)(orbit->life - particle->timer) * 0.2f;
+        particle->size = orbit->start_size + ((orbit->end_size + orbit->start_size) * 0.5f - orbit->start_size) * progress;
         {
-            int c2 = (unsigned char)state[11] >> 1;
-            int c = (unsigned char)state[11];
-            alpha = FloatToInt((float)c + (float)(c2 - c) * progress);
+            int half_alpha = orbit->max_alpha >> 1;
+            int max_alpha = orbit->max_alpha;
+
+            alpha = FloatToInt((float)max_alpha + (float)(half_alpha - max_alpha) * progress);
         }
     } else {
-        progress = IntToFloat(*(short *)(state + 8) - 6);
-        progress = (float)*(short *)(particle + 10) / progress;
-        *(float *)(particle + 12) = *(float *)state +
-            ((*(float *)state + *(float *)(state + 4)) * 0.5f - *(float *)state) * progress;
-        alpha = FloatToInt((float)((unsigned char)state[11] >> 1) * progress);
+        progress = IntToFloat(orbit->life - (FIRST_FRAMES + 1));
+        progress = (float)particle->timer / progress;
+        particle->size = orbit->end_size + ((orbit->end_size + orbit->start_size) * 0.5f - orbit->end_size) * progress;
+        alpha = FloatToInt((float)(orbit->max_alpha >> 1) * progress);
     }
-    *(int *)(particle + 4) = (alpha << 24) | (*(int *)(particle + 4) & 0xffffff);
-    particle_copy_xyz(velocity.f, (float *)(state + 12));
-    FastVecAdd(particle + 16, particle + 16, (char *)&velocity);
-    vec_transform_or_copy(particle + 16, particle + 16);
-    if (*(char **)(state + 24) != 0) {
-        FastVecSub(delta, *(char **)(state + 24) + 16, particle + 16);
-        if (delta[0] <= 2.0f && delta[1] <= 2.0f) {
-            FastVecCross(side, delta, g_hero_state_block);
+    particle->color = (alpha << 24) | (particle->color & PARTICLE_RGB);
+    particle_copy_xyz(velocity.f, orbit->velocity);
+    FastVecAdd(particle->position, particle->position, &velocity);
+    vec_transform_or_copy(particle->position, particle->position);
+    if (orbit->owner != 0) {
+        FastVecSub(to_owner, orbit->owner->position, particle->position);
+        /* BUG: only the upper limits are tested, so any place on the far side of the owner counts as near too. */
+        if ((to_owner[0] <= 2.0f) && (to_owner[1] <= 2.0f)) {
+            FastVecCross(side, to_owner, g_hero_state_block);
             vec_scale_to_length(side, side, g_particle_side_length);
-            FastVecAdd(particle + 16, particle + 16, side);
-            if (delta[0] <= 0.5f && delta[1] <= 0.5f)
-                vec_scale_to_length(velocity.f, delta, 0.03f);
-            else
-                vec_scale_to_length(velocity.f, delta, FastVecLength(velocity.f));
+            FastVecAdd(particle->position, particle->position, side);
+            if ((to_owner[0] <= 0.5f) && (to_owner[1] <= 0.5f)) {
+                vec_scale_to_length(velocity.f, to_owner, 0.03f);
+            } else {
+                vec_scale_to_length(velocity.f, to_owner, FastVecLength(velocity.f));
+            }
             velocity.f[2] += 0.02f;
-            velocity_out = (float *)(state + 12);
+            velocity_out = orbit->velocity;
             velocity_out[0] = velocity.f[0];
             velocity_out[1] = velocity.f[1];
             velocity_out[2] = velocity.f[2];
         }
     }
-    if (FastDecTimer((short *)(particle + 10)))
+    if (FastDecTimer(&particle->timer)) {
         part_kill(particle);
+    }
 }

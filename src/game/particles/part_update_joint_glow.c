@@ -17,7 +17,6 @@ typedef struct {
 
 #define FULL_SIZE 159600.0f
 
-extern void moby_transform_joint_to_world(void *moby, int joint, void *out);
 extern char g_camera_eye_state[];
 extern u8 *g_part_tex_joint_glow_table; /* 16 pictures */
 

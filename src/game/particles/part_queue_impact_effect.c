@@ -1,38 +1,47 @@
-#include "common.h"
-struct ImpactQueueState { char pad[20]; int index; };
-extern struct ImpactQueueState g_collision_hit;
-struct ImpactQueueEntry { int __attribute__((mode(TI))) a, b; int kind, flags; unsigned char c,d; unsigned short e; float strength; int f; float g; char * owner; int h; };
-extern struct ImpactQueueEntry g_impact_queue[];
-extern void vec_clear_128(void *);
-extern float FastVecLength(void *);
+#include "structs/impact.h"
 
-/* Adds a hit effect to the impact queue for an object, merging with its earlier one if that is stronger. */
-void part_queue_impact_effect(char *object, int kind, int bits, void *position, void *vector, float strength) {
-    int index=g_collision_hit.index;
-    int flags=0;
-    struct ImpactQueueEntry *entry;
-    if ((unsigned char)object[0xA8]!=255) {
-        struct ImpactQueueEntry *entry=&g_impact_queue[(unsigned char)object[0xA8]];
-        if (entry->owner==object) {
-            if (strength<entry->strength) {
-                entry->flags|=bits;
+/* The part of the collision result that this file uses. */
+typedef struct {
+    u8 unk_00[0x14];
+    /* 0x14 */ s32 next_impact; /* the place in g_impact_queue that is used next */
+} CollisionResult;
+
+extern CollisionResult g_collision_hit;
+extern Impact g_impact_queue[];
+extern float FastVecLength(void *vector);
+
+/* Queues a hit for a moby. When a stronger one already waits for it, only the flags are added to that. */
+void part_queue_impact_effect(Moby *target, Moby *source, int new_flags, void *position, void *push, float damage)
+{
+    int index = g_collision_hit.next_impact;
+    int flags = 0;
+    Impact *impact;
+
+    if (target->hit_slot != MOBY_NO_HIT) {
+        Impact *waiting = &g_impact_queue[target->hit_slot];
+
+        if (waiting->target == target) {
+            if (damage < waiting->damage) {
+                waiting->flags |= new_flags;
                 return;
             }
-            flags=entry->flags;
+            flags = waiting->flags;
         }
     }
-    entry=&g_impact_queue[index];
-    entry->flags=bits|flags;
-    entry->kind=kind;
-    entry->owner=object;
-    entry->strength=strength;
-    entry->g=strength;
-    entry->h=0;
-    if(FastVecLength(vector)>0.0001f) entry->f=1;
-    else entry->f=0;
-    qcopy(&g_impact_queue[index].a,position);
-    qcopy(&g_impact_queue[index].b,vector);
-    object[0xA8]=index;
-    g_collision_hit.index=(index+1)&63;
+    impact = &g_impact_queue[index];
+    impact->flags = new_flags | flags;
+    impact->source = source;
+    impact->target = target;
+    impact->damage = damage;
+    impact->second_damage = damage;
+    impact->unk_3C = 0;
+    if (FastVecLength(push) > 0.0001f) {
+        impact->has_push = 1;
+    } else {
+        impact->has_push = 0;
+    }
+    qcopy(g_impact_queue[index].position, position);
+    qcopy(g_impact_queue[index].push, push);
+    target->hit_slot = index;
+    g_collision_hit.next_impact = (index + 1) & (IMPACT_COUNT - 1);
 }
-

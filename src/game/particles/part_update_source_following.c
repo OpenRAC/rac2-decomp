@@ -25,8 +25,7 @@ void part_update_source_following(Particle *particle)
     }
     data = (SourceFollowing *)particle->data;
     source = data->source;
-    /* Bit 7 of unk_01: the particle is gone. */
-    if ((source == 0) || (source->unk_01 & 0x80)) {
+    if ((source == 0) || (source->shape & PARTICLE_GONE)) {
         part_kill(particle);
         return;
     }

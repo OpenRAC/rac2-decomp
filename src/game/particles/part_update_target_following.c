@@ -11,7 +11,6 @@ typedef struct {
     s32 alpha;
 } TargetFollow;
 
-extern void moby_transform_joint_to_world(void *moby, int joint, void *out);
 extern char g_camera_eye_state[];
 
 /* Keeps an effect on its target, or on one of the target's joints, a little towards the camera.

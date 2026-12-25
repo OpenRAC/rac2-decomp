@@ -1,9 +1,10 @@
-#include "names.h"
-/* func_002BA0E0: fills the 111-entry callback table D_001F2340, slots in ascending order. A unit
- * of its own for -frac2-frame-pointer-liveness and -frac2-no-static-chain-base (config/cflags.txt):
- * the first deletes a dead `lui $fp`; without the second the table base in $v0 has no alias base
- * after reload, so every store depends on the prologue's saves and sched2 issues them at the top,
- * where retail has them among the stores (docs/build/compiler-notes.md). */
+#include "structs/particle.h"
+
+/*
+ * KEPT: the func_ names are linker names that point 8 bytes into the function named beside each entry below
+ * (config/boot/functions.tsv). Built with -frac2-frame-pointer-liveness and -frac2-no-static-chain-base, for retail's
+ * order of the stores (docs/build/compiler-notes.md).
+ */
 extern void part_update_vector();
 extern void part_dispatch_update();
 extern void part_update_falling();
@@ -115,118 +116,119 @@ extern void part_update_color_changing();
 extern void part_update_swirling();
 extern void func_002C90A0();
 extern void (*g_particle_update_table[])();
-/* Fills the table of particle update functions, one entry for each kind of particle. */
+
+/* Fills the table of particle update functions, one entry for each particle type. */
 void part_init_update_table(void)
 {
-    g_particle_update_table[0] = part_update_falling;
-    g_particle_update_table[1] = part_update_fading_texture;
-    g_particle_update_table[2] = part_update_fading_effect;
-    g_particle_update_table[3] = part_update_noop_a;
-    g_particle_update_table[4] = part_update_scaling;
-    g_particle_update_table[5] = func_002BB058;
-    g_particle_update_table[6] = UpdateCollidingEffectParticle;
-    g_particle_update_table[7] = part_update_growing_fade;
-    g_particle_update_table[8] = part_update_color_blend;
-    g_particle_update_table[9] = part_update_fade_in_out;
-    g_particle_update_table[10] = part_update_sparkle;
-    g_particle_update_table[11] = part_update_firework;
-    g_particle_update_table[12] = func_002BC510;
-    g_particle_update_table[13] = part_update_flash;
-    g_particle_update_table[14] = func_002BCA10;
-    g_particle_update_table[15] = part_update_spark;
-    g_particle_update_table[16] = part_update_falling_drop;
-    g_particle_update_table[17] = part_update_noop_b;
-    g_particle_update_table[18] = part_update_pulsing;
-    g_particle_update_table[19] = func_002BD508;
-    g_particle_update_table[20] = part_update_bouncing_fade;
-    g_particle_update_table[21] = part_update_trailing_spark;
-    g_particle_update_table[22] = part_update_vector;
-    g_particle_update_table[23] = part_update_fading_puff;
-    g_particle_update_table[24] = part_update_source_following;
-    g_particle_update_table[25] = UpdateCollidingParticle;
-    g_particle_update_table[26] = part_update_target_following;
-    g_particle_update_table[27] = part_update_color_ramp;
-    g_particle_update_table[28] = part_update_glow_pulse;
-    g_particle_update_table[29] = func_002BEBC8;
-    g_particle_update_table[30] = func_002BEE78;
-    g_particle_update_table[31] = part_update_tethered;
-    g_particle_update_table[32] = func_002BF520;
-    g_particle_update_table[33] = part_free_when_expired;
-    g_particle_update_table[34] = part_update_smoke_wisp;
-    g_particle_update_table[35] = part_update_falling_spark;
-    g_particle_update_table[36] = part_update_orbiting_glow;
-    g_particle_update_table[37] = part_update_smoothed_drift;
-    g_particle_update_table[38] = func_002C00F8;
-    g_particle_update_table[39] = func_002C0200;
-    g_particle_update_table[40] = part_update_splitting_spark;
-    g_particle_update_table[41] = func_002C0C78;
-    g_particle_update_table[42] = part_update_fading_split_spark;
-    g_particle_update_table[43] = func_002C14E0;
-    g_particle_update_table[44] = part_update_color_packed;
-    g_particle_update_table[45] = part_update_bounded_fade;
-    g_particle_update_table[46] = part_update_spinning_spark;
-    g_particle_update_table[47] = func_002C1DB8;
-    g_particle_update_table[48] = func_002C1E58;
-    g_particle_update_table[49] = part_update_streak_collision;
-    g_particle_update_table[50] = part_update_spinning_fall;
-    g_particle_update_table[51] = part_update_drifting_fade;
-    g_particle_update_table[52] = part_update_size_tween;
-    g_particle_update_table[53] = part_update_size_alpha_tween;
-    g_particle_update_table[54] = part_update_trail_emitter;
-    g_particle_update_table[55] = part_update_following_moby;
-    g_particle_update_table[56] = part_update_growing_dim;
-    g_particle_update_table[57] = func_002C29A8;
-    g_particle_update_table[58] = part_update_burst_effect;
-    g_particle_update_table[59] = part_update_view_anchored;
-    g_particle_update_table[60] = part_update_size_fade;
-    g_particle_update_table[61] = part_update_joint_following_glow;
-    g_particle_update_table[62] = part_update_step_fade;
-    g_particle_update_table[63] = func_002C38A8;
-    g_particle_update_table[64] = part_update_bouncing_split;
-    g_particle_update_table[65] = func_002C3B10;
-    g_particle_update_table[66] = part_update_growing_step_fade;
-    g_particle_update_table[67] = part_update_attached_spark_emitter;
-    g_particle_update_table[68] = func_002C43D0;
-    g_particle_update_table[69] = part_update_attached_rotating;
-    g_particle_update_table[70] = part_step_fade_timer;
-    g_particle_update_table[71] = func_002C47F0;
-    g_particle_update_table[72] = part_update_spinning_frame;
-    g_particle_update_table[73] = func_002C4B58;
-    g_particle_update_table[74] = func_002C4D20;
-    g_particle_update_table[75] = part_update_dragged_falling;
-    g_particle_update_table[76] = part_update_color_and_timer;
-    g_particle_update_table[77] = func_002C5070;
-    g_particle_update_table[78] = UpdateOwnerOrbitingParticle;
-    g_particle_update_table[79] = func_002C5408;
-    g_particle_update_table[80] = part_update_shrinking_fade;
-    g_particle_update_table[81] = part_update_burst_ember;
-    g_particle_update_table[82] = part_update_split_spark_low_gravity;
-    g_particle_update_table[83] = part_update_spark_emitting;
-    g_particle_update_table[84] = func_002C64E0;
-    g_particle_update_table[85] = part_dispatch_update;
-    g_particle_update_table[86] = part_update_keyframed;
-    g_particle_update_table[87] = part_update_moby_following_emitter;
-    g_particle_update_table[88] = part_update_spin_falling;
-    g_particle_update_table[89] = func_002C6B80;
-    g_particle_update_table[90] = part_update_spark_trail;
-    g_particle_update_table[91] = func_002C7058;
-    g_particle_update_table[92] = func_002C72A8;
-    g_particle_update_table[93] = part_dispatch_update;
-    g_particle_update_table[94] = part_update_growing_falling;
-    g_particle_update_table[95] = func_002C7628;
-    g_particle_update_table[96] = part_update_slowing_fade_2;
-    g_particle_update_table[97] = part_update_fading_drift_alt;
-    g_particle_update_table[98] = part_update_size_changing;
-    g_particle_update_table[99] = part_update_floating_dust;
-    g_particle_update_table[100] = part_update_falling_drift;
-    g_particle_update_table[101] = func_002C8350;
-    g_particle_update_table[102] = part_update_falling_smoke;
-    g_particle_update_table[103] = part_remove_expired;
-    g_particle_update_table[104] = part_update_fading_spin;
-    g_particle_update_table[105] = part_update_fading_falling;
-    g_particle_update_table[106] = func_002C8888;
-    g_particle_update_table[107] = part_update_drift;
-    g_particle_update_table[108] = part_update_color_changing;
-    g_particle_update_table[109] = part_update_swirling;
-    g_particle_update_table[110] = func_002C90A0;
+    g_particle_update_table[PARTICLE_FALLING] = part_update_falling;
+    g_particle_update_table[PARTICLE_FADING_TEXTURE] = part_update_fading_texture;
+    g_particle_update_table[PARTICLE_FADING_EFFECT] = part_update_fading_effect;
+    g_particle_update_table[PARTICLE_NOOP_A] = part_update_noop_a;
+    g_particle_update_table[PARTICLE_SCALING] = part_update_scaling;
+    g_particle_update_table[PARTICLE_RISING_FADE] = func_002BB058; /* part_update_rising_fade */
+    g_particle_update_table[PARTICLE_COLLIDING_EFFECT] = UpdateCollidingEffectParticle;
+    g_particle_update_table[PARTICLE_GROWING_FADE] = part_update_growing_fade;
+    g_particle_update_table[PARTICLE_COLOR_BLEND] = part_update_color_blend;
+    g_particle_update_table[PARTICLE_FADE_IN_OUT] = part_update_fade_in_out;
+    g_particle_update_table[PARTICLE_SPARKLE] = part_update_sparkle;
+    g_particle_update_table[PARTICLE_FIREWORK] = part_update_firework;
+    g_particle_update_table[PARTICLE_DRIFTING] = func_002BC510; /* part_update_drifting */
+    g_particle_update_table[PARTICLE_FLASH] = part_update_flash;
+    g_particle_update_table[PARTICLE_ANCHORED_FADE] = func_002BCA10; /* part_update_anchored_fade */
+    g_particle_update_table[PARTICLE_SPARK] = part_update_spark;
+    g_particle_update_table[PARTICLE_FALLING_DROP] = part_update_falling_drop;
+    g_particle_update_table[PARTICLE_NOOP_B] = part_update_noop_b;
+    g_particle_update_table[PARTICLE_PULSING] = part_update_pulsing;
+    g_particle_update_table[PARTICLE_STREAK] = func_002BD508; /* part_update_streak */
+    g_particle_update_table[PARTICLE_BOUNCING_FADE] = part_update_bouncing_fade;
+    g_particle_update_table[PARTICLE_TRAILING_SPARK] = part_update_trailing_spark;
+    g_particle_update_table[PARTICLE_VECTOR] = part_update_vector;
+    g_particle_update_table[PARTICLE_FADING_PUFF] = part_update_fading_puff;
+    g_particle_update_table[PARTICLE_SOURCE_FOLLOWING] = part_update_source_following;
+    g_particle_update_table[PARTICLE_COLLIDING] = UpdateCollidingParticle;
+    g_particle_update_table[PARTICLE_TARGET_FOLLOWING] = part_update_target_following;
+    g_particle_update_table[PARTICLE_COLOR_RAMP] = part_update_color_ramp;
+    g_particle_update_table[PARTICLE_GLOW_PULSE] = part_update_glow_pulse;
+    g_particle_update_table[PARTICLE_JOINT_GLOW] = func_002BEBC8; /* part_update_joint_glow */
+    g_particle_update_table[PARTICLE_LINKED_EFFECT] = func_002BEE78; /* UpdateLinkedEffectParticle */
+    g_particle_update_table[PARTICLE_TETHERED] = part_update_tethered;
+    g_particle_update_table[PARTICLE_FOLLOWING_GLOW] = func_002BF520; /* part_update_following_glow */
+    g_particle_update_table[PARTICLE_EXPIRING] = part_free_when_expired;
+    g_particle_update_table[PARTICLE_SMOKE_WISP] = part_update_smoke_wisp;
+    g_particle_update_table[PARTICLE_FALLING_SPARK] = part_update_falling_spark;
+    g_particle_update_table[PARTICLE_ORBITING_GLOW] = part_update_orbiting_glow;
+    g_particle_update_table[PARTICLE_SMOOTHED_DRIFT] = part_update_smoothed_drift;
+    g_particle_update_table[PARTICLE_FADING_DRIFT] = func_002C00F8; /* part_update_fading_drift */
+    g_particle_update_table[PARTICLE_SOURCE_SHIMMER] = func_002C0200; /* part_update_source_shimmer */
+    g_particle_update_table[PARTICLE_SPLITTING_SPARK] = part_update_splitting_spark;
+    g_particle_update_table[PARTICLE_TIMER_UNLESS_PERMANENT] = func_002C0C78; /* part_update_timer_unless_permanent */
+    g_particle_update_table[PARTICLE_FADING_SPLIT_SPARK] = part_update_fading_split_spark;
+    g_particle_update_table[PARTICLE_SMOKE] = func_002C14E0; /* part_update_smoke */
+    g_particle_update_table[PARTICLE_COLOR_PACKED] = part_update_color_packed;
+    g_particle_update_table[PARTICLE_BOUNDED_FADE] = part_update_bounded_fade;
+    g_particle_update_table[PARTICLE_SPINNING_SPARK] = part_update_spinning_spark;
+    g_particle_update_table[PARTICLE_SLOWING_FADE] = func_002C1DB8; /* part_update_slowing_fade */
+    g_particle_update_table[PARTICLE_COLOR_TWEEN] = func_002C1E58; /* part_update_color_tween */
+    g_particle_update_table[PARTICLE_STREAK_COLLISION] = part_update_streak_collision;
+    g_particle_update_table[PARTICLE_SPINNING_FALL] = part_update_spinning_fall;
+    g_particle_update_table[PARTICLE_DRIFTING_FADE] = part_update_drifting_fade;
+    g_particle_update_table[PARTICLE_SIZE_TWEEN] = part_update_size_tween;
+    g_particle_update_table[PARTICLE_SIZE_ALPHA_TWEEN] = part_update_size_alpha_tween;
+    g_particle_update_table[PARTICLE_TRAIL_EMITTER] = part_update_trail_emitter;
+    g_particle_update_table[PARTICLE_FOLLOWING_MOBY] = part_update_following_moby;
+    g_particle_update_table[PARTICLE_GROWING_DIM] = part_update_growing_dim;
+    g_particle_update_table[PARTICLE_DRIFTING_SPARK] = func_002C29A8; /* part_update_drifting_spark */
+    g_particle_update_table[PARTICLE_BURST_EFFECT] = part_update_burst_effect;
+    g_particle_update_table[PARTICLE_VIEW_ANCHORED] = part_update_view_anchored;
+    g_particle_update_table[PARTICLE_SIZE_FADE] = part_update_size_fade;
+    g_particle_update_table[PARTICLE_JOINT_FOLLOWING_GLOW] = part_update_joint_following_glow;
+    g_particle_update_table[PARTICLE_STEP_FADE] = part_update_step_fade;
+    g_particle_update_table[PARTICLE_TIMER] = func_002C38A8; /* part_update_timer */
+    g_particle_update_table[PARTICLE_BOUNCING_SPLIT] = part_update_bouncing_split;
+    g_particle_update_table[PARTICLE_COLLIDING_SPARK] = func_002C3B10; /* UpdateCollidingSpark */
+    g_particle_update_table[PARTICLE_GROWING_STEP_FADE] = part_update_growing_step_fade;
+    g_particle_update_table[PARTICLE_ATTACHED_SPARK_EMITTER] = part_update_attached_spark_emitter;
+    g_particle_update_table[PARTICLE_MOBY_JOINT_EFFECT] = func_002C43D0; /* part_update_moby_joint_effect */
+    g_particle_update_table[PARTICLE_ATTACHED_ROTATING] = part_update_attached_rotating;
+    g_particle_update_table[PARTICLE_STEP_FADE_TIMER] = part_step_fade_timer;
+    g_particle_update_table[PARTICLE_ATTRACTED] = func_002C47F0; /* part_update_attracted */
+    g_particle_update_table[PARTICLE_SPINNING_FRAME] = part_update_spinning_frame;
+    g_particle_update_table[PARTICLE_FALLING_GROUND] = func_002C4B58; /* part_update_falling_ground */
+    g_particle_update_table[PARTICLE_OWNER_FOLLOWING_SPARK] = func_002C4D20; /* UpdateOwnerFollowingSpark */
+    g_particle_update_table[PARTICLE_DRAGGED_FALLING] = part_update_dragged_falling;
+    g_particle_update_table[PARTICLE_COLOR_AND_TIMER] = part_update_color_and_timer;
+    g_particle_update_table[PARTICLE_SCALED_COLOR] = func_002C5070; /* part_update_scaled_color */
+    g_particle_update_table[PARTICLE_OWNER_ORBITING] = UpdateOwnerOrbitingParticle;
+    g_particle_update_table[PARTICLE_ANCHORED_FADING] = func_002C5408; /* part_update_anchored_fading */
+    g_particle_update_table[PARTICLE_SHRINKING_FADE] = part_update_shrinking_fade;
+    g_particle_update_table[PARTICLE_BURST_EMBER] = part_update_burst_ember;
+    g_particle_update_table[PARTICLE_SPLIT_SPARK_LOW_GRAVITY] = part_update_split_spark_low_gravity;
+    g_particle_update_table[PARTICLE_SPARK_EMITTING] = part_update_spark_emitting;
+    g_particle_update_table[PARTICLE_PULSING_2] = func_002C64E0; /* part_update_pulsing_2 */
+    g_particle_update_table[PARTICLE_DISPATCHED] = part_dispatch_update;
+    g_particle_update_table[PARTICLE_KEYFRAMED] = part_update_keyframed;
+    g_particle_update_table[PARTICLE_MOBY_FOLLOWING_EMITTER] = part_update_moby_following_emitter;
+    g_particle_update_table[PARTICLE_SPIN_FALLING] = part_update_spin_falling;
+    g_particle_update_table[PARTICLE_MOBY_ATTACHED] = func_002C6B80; /* part_update_moby_attached */
+    g_particle_update_table[PARTICLE_SPARK_TRAIL] = part_update_spark_trail;
+    g_particle_update_table[PARTICLE_TRAIL] = func_002C7058; /* UpdateParticleTrail */
+    g_particle_update_table[PARTICLE_DELAYED_SIZE_ALPHA] = func_002C72A8; /* part_update_delayed_size_alpha */
+    g_particle_update_table[PARTICLE_DISPATCHED_93] = part_dispatch_update;
+    g_particle_update_table[PARTICLE_GROWING_FALLING] = part_update_growing_falling;
+    g_particle_update_table[PARTICLE_STRETCHED_STREAK] = func_002C7628; /* part_update_stretched_streak */
+    g_particle_update_table[PARTICLE_SLOWING_FADE_2] = part_update_slowing_fade_2;
+    g_particle_update_table[PARTICLE_FADING_DRIFT_ALT] = part_update_fading_drift_alt;
+    g_particle_update_table[PARTICLE_SIZE_CHANGING] = part_update_size_changing;
+    g_particle_update_table[PARTICLE_FLOATING_DUST] = part_update_floating_dust;
+    g_particle_update_table[PARTICLE_FALLING_DRIFT] = part_update_falling_drift;
+    g_particle_update_table[PARTICLE_ORBITING] = func_002C8350; /* part_update_orbiting */
+    g_particle_update_table[PARTICLE_FALLING_SMOKE] = part_update_falling_smoke;
+    g_particle_update_table[PARTICLE_EXPIRING_2] = part_remove_expired;
+    g_particle_update_table[PARTICLE_FADING_SPIN] = part_update_fading_spin;
+    g_particle_update_table[PARTICLE_FADING_FALLING] = part_update_fading_falling;
+    g_particle_update_table[PARTICLE_FLYING] = func_002C8888; /* part_update_flying */
+    g_particle_update_table[PARTICLE_DRIFT] = part_update_drift;
+    g_particle_update_table[PARTICLE_COLOR_CHANGING] = part_update_color_changing;
+    g_particle_update_table[PARTICLE_SWIRLING] = part_update_swirling;
+    g_particle_update_table[PARTICLE_GROWING_FADING] = func_002C90A0; /* part_update_growing_fading */
 }

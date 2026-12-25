@@ -1,4 +1,3 @@
-#include "names.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,30 +21,32 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
+#include "structs/impact.h"
 
-extern s8 g_impact_queue;
+extern Impact g_impact_queue[];
 
-/* Finds the effect slot owned by this object. Returns it if it matches the flag mask, otherwise releases the slot when allowed. */
-void *part_find_owned_effect_slot(void *object, u32 flag_mask, s32 keep_slot) {
-    u8 slot_index;
-    s8 *entry;
-    void *owner;
+/* Gives the hit that waits for a moby when it has one of the flags, or 0. Without keep_hit a hit with none of them is
+   forgotten. */
+void *part_find_owned_effect_slot(Moby *moby, u32 flag_mask, s32 keep_hit) {
+    u8 hit_slot;
+    Impact *impact;
+    Moby *target;
 
-    slot_index = *(u8 *)((s8 *)object + 0xA8);
-    if (slot_index == 0xFF) {
+    hit_slot = moby->hit_slot;
+    if (hit_slot == MOBY_NO_HIT) {
         return 0;
     }
-    entry = (s8 *)&g_impact_queue + (slot_index << 6);
-    owner = *(void **)(entry + 0x38);
-    if (owner != object) {
+    impact = &g_impact_queue[hit_slot];
+    target = impact->target;
+    /* The place in the queue was used again for another moby. */
+    if (target != moby) {
         return 0;
     }
-    if (*(u32 *)(entry + 0x24) & flag_mask) {
-        return entry;
+    if (impact->flags & flag_mask) {
+        return impact;
     }
-    if (keep_slot == 0) {
-        *(u8 *)((s8 *)owner + 0xA8) = 0xFF;
+    if (keep_hit == 0) {
+        target->hit_slot = MOBY_NO_HIT;
     }
     return 0;
 }

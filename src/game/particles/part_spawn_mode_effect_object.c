@@ -1,63 +1,79 @@
-#include "include_asm.h"
-#include "common.h"
+#include "structs/moby.h"
 
 typedef float AlignedVec4[4] __attribute__((aligned(16)));
 
-extern s16 g_effect_object_id MACRO_ADDR;
-extern char g_weapon_table[];
-extern char g_hero_state[];
+/* The parts of a weapon record and of the hero that this file uses. */
+typedef struct {
+    u8 unk_00[0xC];
+    /* 0x0C */ s32 slot; /* where it is kept in the hero's tables (assumed) */
+    u8 unk_10[4];
+    /* 0x14 */ s32 oclass;
+    u8 unk_18[0xC8];
+} WeaponRecord;
 
-/* Hero fields: a word in each 0x50-byte record from 0x1220 and a word table at 0x22E4. */
-typedef struct { u8 pad[0x1220]; s32 word; } HeroRec50;
-typedef struct { u8 pad[0x22E4]; s32 word[1]; } HeroTable;
+typedef struct {
+    u8 unk_0000[0x1220];
+    /* 0x1220 */ s32 word; /* the first word of a slot's record of 0x50 bytes */
+} HeroSlotView;
+
+typedef struct {
+    u8 unk_0000[0x22E4];
+    /* 0x22E4 */ s32 words[1]; /* one for each slot */
+} HeroTableView;
+
+extern s16 g_effect_object_id MACRO_ADDR;
+extern WeaponRecord g_weapon_table[];
+extern char g_hero_state[];
 extern s32 g_menu_choice_table[] MACRO_ADDR;
 
 extern void shop_setup_preview_object(void);
-extern void moby_mark_spawned(void *);
-extern s32 load_is_class_cached(s32);
-extern void LoadClassIntoFreeCacheSlot(s32);
-extern s16 snd_pump_music_and_disc_read(s32);
-extern void SwitchCachedDiscAsset(s32);
-extern char *part_init_shared_effect_object(s32, s32);
+extern void moby_mark_spawned(void *moby);
+extern s32 load_is_class_cached(s32 oclass);
+extern void LoadClassIntoFreeCacheSlot(s32 oclass);
+extern s16 snd_pump_music_and_disc_read(s32 unk_mode);
+extern void SwitchCachedDiscAsset(s32 oclass);
+extern Moby *part_init_shared_effect_object(s32 oclass, s32 seq);
 
-/* Spawns the object for the current mode and hands it the caller's position and rotation. */
-char *part_spawn_mode_effect_object(char *obj)
+/* Puts the shared preview moby in the place of a moby, as the item that is chosen now. What the class of a weapon needs
+   is loaded first, and the hero's entries for it are cleared. */
+Moby *part_spawn_mode_effect_object(Moby *old_moby)
 {
-    AlignedVec4 pos, rot;
-    s32 mode = -1;
+    AlignedVec4 position, rot;
+    s32 seq = -1; /* from 0 on for the items that shop_setup_preview_object sets up */
     s16 id = g_effect_object_id;
-    char *rec;
-    char *spawned;
+    WeaponRecord *weapon;
+    Moby *moby;
     s32 slot;
 
-    qcopy(pos, obj + 0x10);
-    qcopy(rot, obj + 0xF0);
-    if (id == 0x4D || id == 0x6B || id == 0x6C) {
+    qcopy(position, old_moby->position);
+    qcopy(rot, old_moby->rot);
+    /* The names of these items are not known. */
+    if ((id == 0x4D) || (id == 0x6B) || (id == 0x6C)) {
         shop_setup_preview_object();
-        mode = 0;
-    } else if (id == 0x3D || id == 0x49 || id == 0x5D || id == 0x5E) {
+        seq = 0;
+    } else if ((id == 0x3D) || (id == 0x49) || (id == 0x5D) || (id == 0x5E)) {
         shop_setup_preview_object();
-        mode = 1;
+        seq = 1;
     } else {
-        moby_mark_spawned(obj);
-        rec = g_weapon_table + id * 0xE0;
-        if (load_is_class_cached(*(s32 *)(rec + 0x14)) == 0) {
-            LoadClassIntoFreeCacheSlot(*(s32 *)(rec + 0x14));
+        moby_mark_spawned(old_moby);
+        weapon = &g_weapon_table[id];
+        if (load_is_class_cached(weapon->oclass) == 0) {
+            LoadClassIntoFreeCacheSlot(weapon->oclass);
             snd_pump_music_and_disc_read(1);
         }
-        SwitchCachedDiscAsset(*(s32 *)(rec + 0x14));
+        SwitchCachedDiscAsset(weapon->oclass);
     }
-    rec = g_weapon_table + id * 0xE0;
-    spawned = part_init_shared_effect_object(*(s32 *)(rec + 0x14), mode);
-    if (spawned != 0) {
-        qcopy(spawned + 0x10, pos);
-        qcopy(spawned + 0xF0, rot);
-        if (mode < 0) {
-            slot = *(s32 *)(rec + 0xC);
+    weapon = &g_weapon_table[id];
+    moby = part_init_shared_effect_object(weapon->oclass, seq);
+    if (moby != 0) {
+        qcopy(moby->position, position);
+        qcopy(moby->rot, rot);
+        if (seq < 0) {
+            slot = weapon->slot;
             g_menu_choice_table[slot] = 0;
-            ((HeroRec50 *)(g_hero_state + slot * 0x50))->word = 0;
-            ((HeroTable *)g_hero_state)->word[slot] = 0;
+            ((HeroSlotView *)(g_hero_state + slot * 0x50))->word = 0;
+            ((HeroTableView *)g_hero_state)->words[slot] = 0;
         }
     }
-    return spawned;
+    return moby;
 }

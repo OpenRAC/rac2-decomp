@@ -1,91 +1,83 @@
-#include "names.h"
-/* Rotate a direction by the effect slot while retaining its length and W lane.
- * This uses the same 32-byte record layout as 002FED90, which scans 128 slots.
- * The complete external allocation remains unknown and incompletely bounded.
- * Every scratch vector spans 16 bytes. Cross-product W is carried opaquely by
- * the XYZ scale and overwritten before quaternion multiplication. The
- * length/dot/sine/cosine helpers return float; other vector helpers return void.
- * Default -G0 keeps the two flag guards absolute; the single GP view below
- * describes the measured read of that same mode word during weight selection.
- */
-#include "common.h"
+#include "structs/effect_slot.h"
+#include "vector_math.h"
 
+/* The part of the hero that this file reads. */
 typedef struct {
-    float basis[4];
-    float ordinaryWeight, activeWeight, attachedWeight;
-    char *owner;
-} SteeringEffectSlot __attribute__((aligned(16)));
-typedef struct {
-    char reserved00[0x348];
-    short attached;
-    char reserved34A[0x1F46];
-    char *object;
-} SteeringHeroPrefix;
-extern SteeringEffectSlot g_effect_slot_table[];
-extern SteeringHeroPrefix g_hero_state;
+    u8 unk_00[0x348];
+    /* 0x348 */ s16 attached; /* his moby says which way is up (assumed) */
+    u8 unk_34A[0x1F46];
+    /* 0x2290 */ Moby *moby;
+} HeroState;
+
+extern HeroState g_hero_state;
 extern int g_ground_check_inhibit MACRO_ADDR;
 extern int g_hero_effect_inhibit MACRO_ADDR;
-/* The same mode word is read absolutely at the guards and through GP when
- * selecting the coefficient; this explicit view keeps the canonical storage. */
+/* KEPT: g_hero_effect_inhibit again. Retail reads it by its address for the tests and through $gp for the weight. */
 extern int D_001A8CA4_gp SDATA(D_001A8CA4) __attribute__((sda));
-extern float FastVecLength(void *);
-extern void cam_compute_view_direction(void *, void *, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
-extern void FastVecScale(void *, void *, float);
-extern void multiply_quaternions(void *, void *, void *);
 
-/* Turns the given direction a bit toward the camera-linked effect slot's new facing, keeping its length. */
+/* Which way is up at a position (assumed: it also gives the direction of gravity). */
+extern void cam_compute_view_direction(void *position, void *out, int mode);
+extern void FastVecCross(void *out, void *a, void *b);
+extern void multiply_quaternions(void *out, void *a, void *b);
+
+/* Turns a direction by as much as the up direction turned since the last call, times the weight of the effect slot.
+   Its length and its fourth value stay. */
 void part_steer_effect_direction(int index, float *direction, void *position)
 {
-    float oldBasis[4] __attribute__((aligned(16)));
+    float old_up[4] __attribute__((aligned(16)));
     float axis[4] __attribute__((aligned(16)));
     float rotation[4] __attribute__((aligned(16)));
     float conjugate[4] __attribute__((aligned(16)));
     float rotated[4] __attribute__((aligned(16)));
     float origin[4] __attribute__((aligned(16)));
-    SteeringEffectSlot *effect;
+    EffectSlot *slot;
     float weight;
-    float length, savedW, angle, cosine;
-    int mode;
-    if (index < 0)
+    float length, saved_w, angle, cosine;
+    int on_ground_mode;
+
+    if (index < 0) {
         return;
-    mode = g_ground_check_inhibit;
-    if (!mode && !g_hero_effect_inhibit && !g_hero_state.attached)
+    }
+    on_ground_mode = g_ground_check_inhibit;
+    /* Without these three, up is the same everywhere (assumed). */
+    if (!on_ground_mode && !g_hero_effect_inhibit && !g_hero_state.attached) {
         return;
-    effect = &g_effect_slot_table[index];
+    }
+    slot = &g_effect_slot_table[index];
     weight = 1.0f;
     if (position) {
         qcopy(origin, position);
     } else {
-        if (!effect->owner)
+        if (!slot->owner) {
             return;
-        qcopy(origin, effect->owner + 0x10);
+        }
+        qcopy(origin, slot->owner->position);
     }
     if (g_hero_state.attached) {
-        if (D_001A8CA4_gp)
-            weight = effect->activeWeight;
-        else
-            weight = effect->attachedWeight;
+        if (D_001A8CA4_gp) {
+            weight = slot->hero_weight;
+        } else {
+            weight = slot->attached_weight;
+        }
     } else if (D_001A8CA4_gp) {
-        weight = effect->activeWeight;
+        weight = slot->hero_weight;
     }
-    if (mode)
-        weight = effect->ordinaryWeight;
-    qcopy(oldBasis, effect->basis);
-    savedW = direction[3];
+    if (on_ground_mode) {
+        weight = slot->ground_weight;
+    }
+    qcopy(old_up, slot->up);
+    saved_w = direction[3];
     direction[3] = 0.0f;
     length = FastVecLength(direction);
-    if (g_hero_state.attached && !g_hero_effect_inhibit)
-        qcopy(effect->basis, g_hero_state.object + 0xE0);
-    else
-        cam_compute_view_direction(origin, effect, 1);
+    if (g_hero_state.attached && !g_hero_effect_inhibit) {
+        qcopy(slot->up, g_hero_state.moby->rot_rows[2]);
+    } else {
+        cam_compute_view_direction(origin, slot, 1);
+    }
     vec_scale_to_length(direction, direction, 1.0f);
-    FastVecCross(axis, oldBasis, effect);
-    angle = -FastVecDot(oldBasis, effect);
+    FastVecCross(axis, old_up, slot);
+    /* The rotation is a quaternion: turn by it with q * direction * conjugate(q). */
+    angle = -FastVecDot(old_up, slot);
     angle *= weight * 0.5f;
     FastVecScale(rotation, axis, math_fast_sin_or_cos_b(angle));
     cosine = math_fast_sin_or_cos_a(angle);
@@ -97,5 +89,5 @@ void part_steer_effect_direction(int index, float *direction, void *position)
     multiply_quaternions(rotated, rotation, direction);
     multiply_quaternions(direction, rotated, conjugate);
     vec_scale_to_length(direction, direction, length);
-    direction[3] = savedW;
+    direction[3] = saved_w;
 }

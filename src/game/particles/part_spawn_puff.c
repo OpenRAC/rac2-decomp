@@ -1,68 +1,42 @@
-#include "include_asm.h"
-#include "names.h"
-
-/* func_002C3D80 in its own unit for the grouped lq/sq profile. */
+/* KEPT: a unit of its own, built with the grouped lq/sq copies. */
+#include "structs/particle.h"
+#include "structs/particles/growing_step_fade.h"
+#include "vector_math.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
-typedef struct {
-    unsigned char unk00;
-    unsigned char unk01;
-    unsigned char unk02;
-    unsigned char unk03;
-    int colour;
-    unsigned char unk08;
-    unsigned char unk09;
-    short unk0A;
-    float unk0C;
-    TI128 position;
-    struct {
-        float velocity[4];
-        float offset[3];
-        int mode;
-    } motion;
-} Particle;
+extern int func_001163B0(void); /* rand */
+extern u8 *g_part_tex_puff_table; /* 2 pictures */
 
-extern Particle *part_alloc(int);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern int func_001163B0(void);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern unsigned char *g_part_tex_puff_table;
-
-/* Spawns a puff particle at position drifting outward in a random direction;
-   colour -1 picks a random grey. */
-/* Creates a puff that drifts outward in a random direction. */
-Particle *part_spawn_puff(TI128 *position, int colour, float scale, float rise)
+/* Creates a flat splat that grows and drifts slowly in a random direction. Color -1: a faint grey. */
+Particle *part_spawn_puff(void *position, int color, float size, float size_step)
 {
-    Particle *p = part_alloc(0x42);
+    Particle *particle = part_alloc(PARTICLE_GROWING_STEP_FADE);
     float angle;
     float speed;
-    typeof(p->motion) *m;
+    GrowingSplat *splat;
 
-    if (p != 0) {
-        p->position = *position;
-        p->colour = colour == -1 ? ((math_random_int_below(6) + 0x14) << 24) | 0x808080 : colour;
-        p->unk09 = FloatToInt(1.0f) + 0x20;
-        p->unk03 = 0x48;
-        p->unk01 = 1;
-        if (math_random_int_below(0x100) & 1)
-            p->unk02 = g_part_tex_puff_table[0];
-        else
-            p->unk02 = g_part_tex_puff_table[1];
-        p->unk08 = func_001163B0();
-        p->unk0A = 4;
-        p->unk0C = scale * 210000.0f;
-        m = &p->motion;
+    if (particle != 0) {
+        *(TI128 *)particle->position = *(TI128 *)position;
+        particle->color = (color == -1) ? ((math_random_int_below(6) + 20) << 24) | 0x808080 : color;
+        particle->draw_range = PARTICLE_DRAW_RANGE(0.25f, 2);
+        particle->blend = PARTICLE_ADDS;
+        particle->shape = 1;
+        if (math_random_int_below(256) & 1) {
+            particle->texture = g_part_tex_puff_table[0];
+        } else {
+            particle->texture = g_part_tex_puff_table[1];
+        }
+        particle->spin = func_001163B0();
+        particle->timer = 4;
+        particle->size = size * PARTICLE_SIZE_ONE;
+        splat = (GrowingSplat *)particle->data;
         angle = math_random_angle();
         speed = math_random_float_range(0.0015f, 0.0025f);
-        p->motion.velocity[0] = math_fast_sin_or_cos_a(angle) * speed;
-        m->velocity[1] = math_fast_sin_or_cos_b(angle) * speed;
-        m->offset[0] = rise;
-        m->velocity[2] = 0.0f;
+        splat->velocity[0] = math_fast_sin_or_cos_a(angle) * speed;
+        splat->velocity[1] = math_fast_sin_or_cos_b(angle) * speed;
+        splat->size_step = size_step;
+        splat->velocity[2] = 0.0f;
     }
-    return p;
+    return particle;
 }

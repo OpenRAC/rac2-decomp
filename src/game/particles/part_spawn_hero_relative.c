@@ -1,64 +1,44 @@
-#include "include_asm.h"
-#include "names.h"
-
-/* func_002C3150: spawns a particle at position with velocity; mode 1 keeps it
-   relative to the hero. Its own unit for the grouped lq/sq profile. */
+/* KEPT: a unit of its own, built with the grouped lq/sq copies. */
+#include "structs/particle.h"
+#include "structs/particles/size_fade.h"
+#include "vector_math.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
+/* The part of the hero that this file reads. */
 typedef struct {
-    unsigned char unk00;
-    unsigned char unk01;
-    unsigned char unk02;
-    unsigned char unk03;
-    int unk04;
-    unsigned char unk08;
-    unsigned char unk09;
-    short unk0A;
-    float unk0C;
-    TI128 position;
-    struct {
-        TI128 velocity;
-        float offset[3];
-        int mode;
-    } motion;
-} Particle;
+    u8 unk_00[0x80];
+    /* 0x80 */ f32 position[4];
+} HeroState;
 
-extern Particle *part_alloc(int);
-extern int FloatToInt(float);
-typedef struct {
-    char pad00[0x80];
-    float position[3];
-} HeroView;
+extern HeroState g_hero_state;
+extern u8 *g_part_tex_ground_effect;
 
-extern char g_hero_state[];
-extern unsigned char *g_part_tex_ground_effect;
-
-/* Creates a particle with a starting speed. In mode 1 it keeps its distance from the hero. */
-Particle *part_spawn_hero_relative(TI128 *position, TI128 *velocity, int colour,
-                                 unsigned char life, unsigned char seed, int mode, float scale)
+/* Creates a light that flies and fades out. With follows_hero 1 it keeps its place next to the hero. */
+Particle *part_spawn_hero_relative(void *position, void *velocity, int color, u8 life, u8 spin, int follows_hero,
+                                   float size)
 {
-    Particle *p = part_alloc(0x3C);
-    typeof(p->motion) *m;
+    Particle *particle = part_alloc(PARTICLE_SIZE_FADE);
+    FlyingGlow *glow;
 
-    if (p != 0) {
-        m = &p->motion;
-        p->position = *position;
-        m->velocity = *velocity;
-        m->mode = mode;
-        if (mode == 1) {
-            m->offset[0] = ((float *)&p->position)[0] - ((HeroView *)g_hero_state)->position[0];
-            m->offset[1] = ((float *)&p->position)[1] - ((HeroView *)g_hero_state)->position[1];
-            m->offset[2] = ((float *)&p->position)[2] - ((HeroView *)g_hero_state)->position[2];
+    if (particle != 0) {
+        glow = (FlyingGlow *)particle->data;
+        *(TI128 *)particle->position = *(TI128 *)position;
+        *(TI128 *)glow->velocity = *(TI128 *)velocity;
+        glow->follows_hero = follows_hero;
+        if (follows_hero == 1) {
+            glow->hero_offset[0] = particle->position[0] - g_hero_state.position[0];
+            glow->hero_offset[1] = particle->position[1] - g_hero_state.position[1];
+            glow->hero_offset[2] = particle->position[2] - g_hero_state.position[2];
         }
-        p->unk04 = colour;
-        p->unk09 = FloatToInt(1.0f) + 0x20;
-        p->unk03 = 0x48;
-        p->unk08 = seed;
-        p->unk01 = 0;
-        p->unk0C = scale * 210000.0f;
-        p->unk02 = *g_part_tex_ground_effect;
-        p->unk0A = life;
+        particle->color = color;
+        particle->draw_range = PARTICLE_DRAW_RANGE(0.25f, 2);
+        particle->blend = PARTICLE_ADDS;
+        particle->spin = spin;
+        particle->shape = 0;
+        particle->size = size * PARTICLE_SIZE_ONE;
+        particle->texture = *g_part_tex_ground_effect;
+        particle->timer = life;
     }
-    return p;
+    return particle;
 }

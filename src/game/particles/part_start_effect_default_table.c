@@ -1,4 +1,3 @@
-#include "names.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -24,10 +23,10 @@
  */
 #include "common.h"
 
-extern void part_queue_impact_effect(s32 a, s32 b, s32 c, s32 d, s32 e, float duration);
+extern void part_queue_impact_effect(s32 target, s32 source, s32 flags, s32 position, s32 push, float damage);
 extern s8 g_default_effect_vector[];
 
-/* Queues an impact on an object like part_queue_impact_effect, passing the default vector. */
-void part_start_effect_default_table(s32 object, s32 kind, s32 hit_flags, s32 position, float strength) {
-    part_queue_impact_effect(object, kind, hit_flags, position, (s32)g_default_effect_vector, strength);
+/* Queues a hit for a moby (part_queue_impact_effect) with the default push. */
+void part_start_effect_default_table(s32 target, s32 source, s32 flags, s32 position, float damage) {
+    part_queue_impact_effect(target, source, flags, position, (s32)g_default_effect_vector, damage);
 }

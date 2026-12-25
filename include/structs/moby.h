@@ -19,7 +19,9 @@ typedef struct Moby {
     /* 0x24 */ void *pclass;
     /* 0x28 */ u8 unk_28[4];
     /* 0x2C */ f32 scale;
-    /* 0x30 */ u8 unk_30[4];
+    /* 0x30 */ u8 update_dist; /* how far away it is updated, 0xFF: always (rac1-decomp's meaning, assumed) */
+    /* 0x31 */ u8 in_view; /* (assumed) */
+    /* 0x32 */ s16 draw_dist; /* how far away it is drawn (rac1-decomp's meaning, assumed) */
     /* 0x34 */ u16 flags;
     /* 0x36 */ u16 occlusion;
     /* 0x38 */ u64 light;
@@ -33,7 +35,7 @@ typedef struct Moby {
     /* 0x50 */ u8 unk_50[8];
     /* 0x58 */ void *cur_frame_data;
     /* 0x5C */ void *next_frame_data;
-    /* 0x60 */ u8 unk_60;
+    /* 0x60 */ u8 anim_flags; /* MOBY_ANIM_ENDED */
     /* 0x61 */ u8 bounds_frame;
     /* 0x62 */ u8 lod_dist;
     /* 0x63 */ u8 metal_dist;
@@ -46,7 +48,11 @@ typedef struct Moby {
     /* 0x70 */ f32 height_min; /* its shadow falls between these two heights */
     /* 0x74 */ f32 height_max;
     /* 0x78 */ s32 glow_color;
-    /* 0x7C */ u8 unk_7C[0x1C];
+    /* 0x7C */ u16 parts_left; /* a bit for each part that has not broken off (assumed) */
+    /* 0x7E */ u8 unk_7E[0x16];
+    /* 0x94 */ u8 prev_state;
+    /* 0x95 */ u8 behavior; /* set with the state by moby_set_state */
+    /* 0x96 */ u16 state_time; /* frames in this state */
     /* 0x98 */ u32 collision;
     /* 0x9C */ u8 unk_9C[4];
     /* 0xA0 */ u32 free_until; /* of a deleted moby: the frame from which its slot is used again */
@@ -55,9 +61,14 @@ typedef struct Moby {
     /* 0xA9 */ u8 unk_A9;
     /* 0xAA */ s16 oclass; /* MOBY_CLASS_* */
     /* 0xAC */ s32 pose_key;
-    /* 0xB0 */ u8 unk_B0[0xD];
+    /* 0xB0 */ u8 unk_B0[2];
+    /* 0xB2 */ s16 glow_flicker; /* of a moby drawn by part_draw_glow_quads */
+    /* 0xB4 */ u8 unk_B4[4];
+    /* 0xB8 */ struct Moby *parent; /* (assumed) */
+    /* 0xBC */ u8 unk_BC; /* its use depends on the class */
     /* 0xBD */ u8 shadow_light;
-    /* 0xBE */ u8 unk_BE[2];
+    /* 0xBE */ u8 pending_flags; /* flag_set_second_pending */
+    /* 0xBF */ u8 unk_BF;
     /* 0xC0 */ f32 rot_rows[3][4]; /* the matrix made from rot */
     /* 0xF0 */ f32 rot[4]; /* roll, pitch, yaw in radians */
 } Moby;
@@ -69,5 +80,12 @@ typedef char MobySizeCheck[(sizeof(Moby) == 0x100) ? 1 : -1];
 #define MOBY_GONE 0x80
 #define MOBY_DELETED 0xFD /* never used again (rac1-decomp's meaning, assumed) */
 #define MOBY_FREE 0xFE /* CreateMoby may use the slot again */
+
+#define MOBY_NO_HIT 0xFF /* Moby.hit_slot when nothing hit it */
+#define MOBY_ANIM_ENDED 2 /* Moby.anim_flags: the animation is over (assumed) */
+
+/* Makes a moby of a class (MOBY_CLASS_*), or returns 0 when no slot is free. */
+extern Moby *CreateMoby(int oclass);
+extern void moby_transform_joint_to_world(void *moby, int joint, void *out);
 
 #endif /* STRUCTS_MOBY_H */

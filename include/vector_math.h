@@ -9,6 +9,8 @@ extern void FastVecScale(void *out, void *vector, float scale);
 extern float FastVecLength(void *vector);
 extern float FastVecDot(void *a, void *b);
 extern float fast_vec_dist(void *a, void *b);
+extern void vec_clear_128(void *out);
+extern float vec_length_xy(void *vector);
 /* out = vector with its length set to length. */
 extern void vec_scale_to_length(void *out, void *vector, float length);
 
@@ -19,6 +21,13 @@ extern int FloatToInt(float value);
 extern float FastAddRotations(float a, float b);
 extern float math_random_float_range(float low, float high);
 extern int math_random_int_range(int low, int high);
+extern int math_random_int_below(int limit); /* 0 to limit - 1 */
+extern float math_random_signed_float_range(float low, float high); /* low to high, or the same below 0 */
+extern float math_random_angle(void); /* -pi to pi */
+extern float math_fast_sin_or_cos_a(float angle); /* the cosine (rac1-decomp's meaning, assumed) */
+extern float math_fast_sin_or_cos_b(float angle); /* the sine (the same) */
+extern float math_fabs(float value);
+extern int gfx_pack_color_floats(float red, float green, float blue, float alpha); /* each 0 to 1 */
 /* A colour between two; amount 0 is from, 1 is to. */
 extern int FastTweenColor(int from, int to, float amount);
 

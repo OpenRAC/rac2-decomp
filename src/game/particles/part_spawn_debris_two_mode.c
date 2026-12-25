@@ -1,88 +1,58 @@
-#include "include_asm.h"
-#include "names.h"
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "structs/particle.h"
+#include "structs/particles/burst_ember.h"
+#include "vector_math.h"
 
-/* func_002C56B0 in its own unit for the grouped lq/sq profile. */
+typedef int Quad __attribute__((mode(TI)));
 
-typedef int TI128 __attribute__((mode(TI)));
+extern int func_001163B0(void); /* rand */
+extern void vec_build_spherical_offset(void *out, float length, float yaw, float pitch);
+extern u8 *g_part_tex_burst_ember_table; /* 8 pictures */
 
-typedef struct {
-    unsigned char unk00;
-    unsigned char unk01;
-    unsigned char unk02;
-    unsigned char unk03;
-    int colour;
-    unsigned char unk08;
-    unsigned char unk09;
-    short life;
-    float size;
-    TI128 position;
-    struct {
-        float velocity[4];
-        short unk10;
-        unsigned char mode;
-        unsigned char unk13;
-        unsigned char unk14;
-        unsigned char unk15;
-        unsigned char alpha;
-        unsigned char unk17;
-        int unk18;
-        float unk1C;
-    } motion;
-} Particle;
-
-extern Particle *part_alloc(int);
-extern int FloatToInt(float);
-extern int func_001163B0(void);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern unsigned char *g_part_tex_burst_ember_table;
-
-/* Spawns a debris particle at position: mode 0 sits still for life frames, mode 1
-   flies off at a random speed and direction for life1 frames. */
-/* Creates a piece of debris that either stays still or flies away in a random direction. */
-Particle *part_spawn_debris_two_mode(TI128 *position, unsigned char byteA, unsigned char mode, short life,
-                                 unsigned char byteB, unsigned char life1, int userData, float userScale,
-                                 float speed)
+/* Spawns a fire that throws pieces and hurts what it touches, or one such piece (enum EmberMode). A piece flies off
+   nearly straight up. */
+Particle *part_spawn_debris_two_mode(Quad *position, u8 hit_frame, u8 mode, s16 burst_frames, u8 piece_count,
+                                     u8 piece_life, int hit_kind, float hit_strength, float speed_factor)
 {
-    Particle *p = part_alloc(0x51);
-    typeof(p->motion) *m;
-    float launchSpeed;
-    float launchAngle;
+    Particle *particle = part_alloc(PARTICLE_BURST_EMBER);
+    BurstEmber *burst;
+    float speed;
+    float yaw;
 
-    if (p != 0) {
-        p->position = *position;
-        m = &p->motion;
-        p->unk09 = FloatToInt(0.0f) + 0x70;
-        p->unk01 = 0;
-        p->unk03 = 0x44;
-        p->unk02 = g_part_tex_burst_ember_table[func_001163B0() & 7];
-        p->size = 21000.0f;
-        p->unk08 = func_001163B0();
-        m->mode = mode;
-        m->unk13 = byteB;
-        m->unk18 = userData;
-        m->unk1C = userScale;
-        m->unk17 = byteA;
-        m->unk10 = life;
-        m->unk15 = life1;
-        switch (m->mode) {
-        case 0:
-            p->life = life;
-            p->colour = 0xFF808080;
-            m->unk14 = 0;
+    if (particle != 0) {
+        *(Quad *)particle->position = *position;
+        burst = (BurstEmber *)particle->data;
+        particle->draw_range = PARTICLE_DRAW_RANGE(0.0f, 7);
+        particle->shape = 0;
+        particle->blend = PARTICLE_BLENDS;
+        particle->texture = g_part_tex_burst_ember_table[func_001163B0() & 7];
+        particle->size = PARTICLE_SIZE_ONE * 0.1f;
+        particle->spin = func_001163B0();
+        burst->mode = mode;
+        burst->piece_count = piece_count;
+        burst->hit_kind = hit_kind;
+        burst->hit_strength = hit_strength;
+        burst->hit_frame = hit_frame;
+        burst->burst_frames = burst_frames;
+        burst->piece_life = piece_life;
+        switch (burst->mode) {
+        case EMBER_THROWS:
+            particle->timer = burst_frames;
+            particle->color = 0xFF808080;
+            burst->phase = EMBER_THROWS;
             break;
-        case 1:
-            launchSpeed = math_random_float_range(3.0f, 9.0f) * speed * 0.016666668f;
-            launchAngle = math_random_angle();
-            vec_build_spherical_offset(m, launchSpeed, launchAngle, math_random_float_range(1.343903660774231f, 1.7976893186569214f));
-            p->size = 42000.0f;
-            m->alpha = (func_001163B0() & 0x1F) + 0x10;
-            p->colour = (m->alpha << 24) | 0x808080;
-            p->life = life1;
-            m->unk14 = 1;
+        case EMBER_IS_PIECE:
+            speed = math_random_float_range(3.0f, 9.0f) * speed_factor * 0.016666668f /* 1 / 60 */;
+            yaw = math_random_angle();
+            vec_build_spherical_offset(burst, speed, yaw,
+                                       math_random_float_range(1.3439037f /* 77 degrees */, 1.7976893f /* 103 */));
+            particle->size = PARTICLE_SIZE_ONE * 0.2f;
+            burst->alpha = (func_001163B0() & 31) + 16;
+            particle->color = (burst->alpha << 24) | 0x808080;
+            particle->timer = piece_life;
+            burst->phase = EMBER_IS_PIECE;
             break;
         }
     }
-    return p;
+    return particle;
 }

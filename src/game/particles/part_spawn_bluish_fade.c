@@ -1,54 +1,43 @@
-#include "common.h"
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "structs/particle.h"
+#include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
+typedef int Quad __attribute__((mode(TI)));
+
+/* Particle.data of PARTICLE_STEP_FADE. */
 typedef struct {
-    short fade;
-    unsigned char kind;
-    unsigned char unk03;
-} ParticleMotion;
-typedef struct {
-    unsigned char unk00;
-    unsigned char unk01;
-    unsigned char unk02;
-    unsigned char unk03;
-    int colour;
-    unsigned char unk08;
-    unsigned char unk09;
-    short life;
-    float unk0C;
-    TI128 position;
-    ParticleMotion motion;
-} Particle;
+    s16 fade_step; /* taken off the alpha each frame */
+    u8 mode; /* 1: it does not fade; 2: it keeps its place beside a moby */
+    u8 transforms; /* its position goes through vec_transform_or_copy each frame */
+} StepFade;
 
-extern Particle *part_alloc(int);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern int math_random_int_below(int);
-extern unsigned char *g_part_tex_bluish_fade_table;
+#define STEP_FADE_PICTURES 2
 
-/* Creates a bluish particle that fades out over the given life. */
-Particle *part_spawn_bluish_fade(TI128 *position, int life, int kind, int extra)
+extern u8 *g_part_tex_bluish_fade_table;
+
+/* Spawns a bluish particle that fades out over its life. It returns the particle, or 0 when none is free. */
+Particle *part_spawn_bluish_fade(Quad *position, int life, int mode, int transforms)
 {
-    Particle *p = part_alloc(0x3E);
+    Particle *particle = part_alloc(PARTICLE_STEP_FADE);
 
-    if (p != 0) {
-        ParticleMotion *m = &p->motion;
+    if (particle != 0) {
+        StepFade *fade = (StepFade *)particle->data;
 
-        p->position = *position;
-        p->colour = 0x7F7F4040;
-        p->unk09 = FloatToInt(4.0f) + 0x40;
-        p->unk01 = 0;
-        p->unk03 = 0x48;
-        p->unk0C = 30000.0f;
-        p->unk08 = math_random_int_below(0xFF);
-        m->kind = kind;
-        m->unk03 = extra;
-        if (kind >= 2) {
-            kind = 0;
+        *(Quad *)particle->position = *position;
+        particle->color = 0x7F7F4040;
+        particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
+        particle->shape = 0;
+        particle->blend = PARTICLE_ADDS;
+        particle->size = 30000.0f;
+        particle->spin = math_random_int_below(255);
+        fade->mode = mode;
+        fade->transforms = transforms;
+        if (mode >= STEP_FADE_PICTURES) {
+            mode = 0;
         }
-        p->unk02 = g_part_tex_bluish_fade_table[kind];
-        m->fade = FloatToInt(127.0f / IntToFloat(life));
-        p->life = life;
+        particle->texture = g_part_tex_bluish_fade_table[mode];
+        fade->fade_step = FloatToInt(127.0f / IntToFloat(life));
+        particle->timer = life;
     }
-    return p;
+    return particle;
 }

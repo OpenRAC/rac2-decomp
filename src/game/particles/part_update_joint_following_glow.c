@@ -18,8 +18,6 @@ typedef struct {
 extern char g_camera_eye_state[];
 extern u8 *g_part_tex_following_glow_table;
 
-extern void moby_transform_joint_to_world(void *moby, int joint, void *out);
-
 /* Updates an animated glow on a joint of a moby: it goes to its normal size, and its alpha rises to a limit and falls
    again. It is gone when that is below 0, or when the moby is gone.
    Corresponds to RAC1's update_animated_source_attached_fade_in_out_effect_particle. */

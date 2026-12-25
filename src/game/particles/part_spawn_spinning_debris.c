@@ -1,43 +1,59 @@
-#include "common.h"
+/* KEPT: the qcopy options and -fno-gcse (config/cflags.txt), for retail's 16-byte copies. */
+#include "structs/moby.h"
+#include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
+typedef int Quad __attribute__((mode(TI)));
 
-extern unsigned char *CreateMoby(int);
-extern void set_moby_color(void *, int, int, int);
-extern float math_random_float_range(float, float);
-extern void func_002A0F48(void *);
+/* Moby.pvars of the class that is spawned here. The names are (assumed): its update function was not read. */
+typedef struct {
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ f32 turn_speeds[2]; /* radians each frame */
+    /* 0x18 */ s16 timer;
+    /* 0x1A */ s16 life; /* what the timer started with */
+    /* 0x1C */ f32 full_scale;
+    /* 0x20 */ s32 is_special;
+} SpinningDebrisVars;
 
-/* Creates a small spinning debris effect at a position, moving in the given direction for a given time. */
-unsigned char *part_spawn_spinning_debris(char *position, char *vector, int count, int mode, int flag)
+#define SPINNING_DEBRIS_CLASS 122
+#define DEBRIS_SMALL 0 /* half to three quarters of its size */
+#define DEBRIS_SPECIAL 2 /* like 1, but is_special is set */
+
+extern void set_moby_color(Moby *moby, int red, int green, int blue);
+extern void func_002A0F48(Moby *moby);
+
+/* Spawns a spinning piece of debris that flies off for a given time. It returns the moby, or 0 when there is no
+   room. */
+Moby *part_spawn_spinning_debris(void *position, void *velocity, int life, int mode, int flag)
 {
-    unsigned char *moby = CreateMoby(0x7A /* moby class 122 */);
-    char *state;
-    float lo;
-    float hi;
+    Moby *moby = CreateMoby(SPINNING_DEBRIS_CLASS);
+    SpinningDebrisVars *vars;
+    float slowest;
+    float fastest;
 
     if (moby != 0) {
-        moby[0x30] = 0xFF;
-        *(short *)(moby + 0x32) = 0xFF;
-        moby[0x31] = 1;
-        moby[0x23] = 0x80;
-        state = *(char **)(moby + 0x68);
-        set_moby_color(moby, 0x7F, 0x7F, 0x7F);
-        *(TI128 *)(moby + 0x10) = *(TI128 *)position;
-        *(TI128 *)state = *(TI128 *)vector;
-        lo = 0.1047197729f;
-        hi = 0.2094395458f;
-        *(float *)(state + 0x10) = math_random_float_range(lo, hi);
-        *(float *)(state + 0x14) = math_random_float_range(lo, hi);
-        *(short *)(state + 0x18) = (short)count;
-        *(short *)(state + 0x1A) = (short)count;
-        if (mode == 2) {
+        moby->update_dist = 255;
+        moby->draw_dist = 255;
+        moby->in_view = 1;
+        moby->alpha = 128;
+        vars = moby->pvars;
+        set_moby_color(moby, 127, 127, 127);
+        *(Quad *)moby->position = *(Quad *)position;
+        *(Quad *)vars->velocity = *(Quad *)velocity;
+        slowest = 0.10471977f; /* 6 degrees */
+        fastest = 0.20943955f; /* 12 degrees */
+        vars->turn_speeds[0] = math_random_float_range(slowest, fastest);
+        vars->turn_speeds[1] = math_random_float_range(slowest, fastest);
+        vars->timer = life;
+        vars->life = life;
+        if (mode == DEBRIS_SPECIAL) {
             mode = 1;
-            *(int *)(state + 0x20) = mode;
+            vars->is_special = mode;
         }
-        if (mode == 0)
-            *(float *)(moby + 0x2C) *= math_random_float_range(0.5f, 0.75f);
-        *(float *)(state + 0x1C) = *(float *)(moby + 0x2C);
-        moby[0xBC] = (unsigned char)(mode | (flag << 1));
+        if (mode == DEBRIS_SMALL) {
+            moby->scale *= math_random_float_range(0.5f, 0.75f);
+        }
+        vars->full_scale = moby->scale;
+        moby->unk_BC = mode | (flag << 1); /* rac1-decomp calls it a command to the moby (assumed) */
         func_002A0F48(moby);
     }
     return moby;

@@ -1,49 +1,51 @@
-#include "include_asm.h"
-#include "names.h"
+/* KEPT: the 16-byte assignments with the qcopy options (config/cflags.txt) keep the position copy above the 4.0f. */
+#include "structs/particle.h"
+#include "vector_math.h"
 
-/* func_002BB838 (236 bytes, 28 places).
- *
- * The old draft was retail's body but for the 4.0f of func_00283CF0: the
- * reload hoisted the constant above the 16-byte copy.  The qcopy barrier
- * keeps the copy first, in retail's order.  Matches 28/28 in USA v1.01,
- * PAL and USA v2.00.
- */
-extern void *part_alloc(int kind);
-extern int FloatToInt(float f);
-extern float IntToFloat(int n);
-extern unsigned char *g_color_blend_textures;
+typedef int Quad __attribute__((mode(TI)));
 
-typedef int Quadword __attribute__((mode(TI)));
+/* Particle.data of PARTICLE_COLOR_BLEND. */
+typedef struct {
+    f32 velocity[4];
+    s32 color_start;
+    s32 color_end;
+    s32 life; /* what the timer started with */
+    f32 size_rate; /* added to the size each frame */
+} ColorBlend;
 
-/* Spawns a particle (kind 8) that moves with a velocity and blends from color to end_color over
-   its life, changing size by size_change in total. Does nothing when life is 0. */
-void part_spawn_color_blend(void *position, void *velocity, int color, int end_color, int life, float size_change)
+extern u8 *g_color_blend_textures;
+
+/* Spawns a particle that moves with a velocity and blends from color to end_color over its life, while its size
+   grows from 0 to size. It does nothing when life is 0. */
+void part_spawn_color_blend(void *position, void *velocity, int color, int end_color, int life, float size)
 {
-    void *particle;
-    char *motion;
-    int fade_value;
-    float size_step;
+    Particle *particle;
+    ColorBlend *blend;
+    int near;
+    float size_rate;
 
-    if (life == 0)
+    if (life == 0) {
         return;
-    particle = part_alloc(8);
-    if (particle == 0)
+    }
+    particle = part_alloc(PARTICLE_COLOR_BLEND);
+    if (particle == 0) {
         return;
-    *(Quadword *)((char *)particle + 0x10) = *(Quadword *)position;
-    *(int *)((char *)particle + 4) = color;
-    fade_value = FloatToInt(4.0f);
-    motion = (char *)particle + 0x20;
-    *(unsigned char *)((char *)particle + 9) = (unsigned char)(fade_value - 0x60);
-    *(unsigned char *)((char *)particle + 3) = 0x48;
-    *(unsigned char *)((char *)particle + 1) = 0;
-    *(int *)((char *)particle + 0xC) = 0;
-    *(unsigned char *)((char *)particle + 8) = 0;
-    *(unsigned char *)((char *)particle + 2) = *g_color_blend_textures;
-    *(Quadword *)motion = *(Quadword *)velocity;
-    *(short *)((char *)particle + 0xA) = life;
-    *(int *)(motion + 0x18) = life;
-    size_step = size_change / IntToFloat(life);
-    *(int *)(motion + 0x14) = end_color;
-    *(int *)(motion + 0x10) = color;
-    *(float *)(motion + 0x1C) = size_step;
+    }
+    *(Quad *)particle->position = *(Quad *)position;
+    particle->color = color;
+    near = FloatToInt(4.0f);
+    blend = (ColorBlend *)particle->data;
+    particle->draw_range = near + (10 << 4); /* PARTICLE_DRAW_RANGE(1.0f, 10) */
+    particle->blend = PARTICLE_ADDS;
+    particle->shape = 0;
+    *(s32 *)&particle->size = 0; /* KEPT: 0.0f is stored after the spin */
+    particle->spin = 0;
+    particle->texture = g_color_blend_textures[0];
+    *(Quad *)blend->velocity = *(Quad *)velocity;
+    particle->timer = life;
+    blend->life = life;
+    size_rate = size / IntToFloat(life);
+    blend->color_end = end_color;
+    blend->color_start = color;
+    blend->size_rate = size_rate;
 }

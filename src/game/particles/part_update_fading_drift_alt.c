@@ -3,6 +3,7 @@
  * of its screens. The functions stay together because they are one compiled object.
  */
 #include "structs/particle.h"
+#include "structs/particles/fading_drift_alt.h"
 #include "vector_math.h"
 
 /* ---- Particles ---- */
@@ -34,23 +35,11 @@ extern void Fbdd4a4aa_FUN_00300190(void *out, void *position); /* vec_transform_
 
 extern float FastDiffRots(float a, float b);
 extern float math_square(float value);
-extern float math_fabs(float value);
-extern float math_fast_sin_or_cos_a(float angle);
-extern float math_fast_sin_or_cos_b(float angle);
 extern void vec_transform_or_copy(void *out, void *position);
 extern void shop_trigger_current_state_effect(void *out, void *vector);
 
 extern int g_game_time __attribute__((sda));
 extern char g_active_camera[];
-
-/* The own data of the next types with these fields, at Particle.data. */
-typedef struct {
-    f32 velocity[3];
-    f32 gravity;
-    f32 size_rate; /* added to the size each frame */
-    u8 alpha_rate; /* added to the alpha each frame; it wraps, so it can also take away */
-    u8 spin_speed;
-} FadingFall;
 
 /* Updates a particle that fades in or out while it drifts and falls. It is removed when its life runs out. */
 void part_update_fading_drift_alt(Particle *particle)
@@ -379,7 +368,6 @@ typedef struct {
 #define PATH_ONLY_POSITION 1
 
 extern void lerp_vector(void *out, void *from, void *to, float amount);
-extern float vec_length_xy(void *vector);
 extern float mat_fast_helper_a(float y, float x); /* the angle of a direction, as atan2 */
 
 /* Finds the point at place t of a path: the whole part is the number of a point, the rest is how far it is to the

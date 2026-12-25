@@ -14,7 +14,6 @@ typedef struct {
 
 extern char g_camera_eye_state[];
 
-extern float math_fast_sin_or_cos_b(float);
 extern int moby_forward_two_values_and_amount(float, int, int);
 
 /* Updates a pulsing glow: it sits at a fixed point, a little towards the camera, and its brightness follows a wave.

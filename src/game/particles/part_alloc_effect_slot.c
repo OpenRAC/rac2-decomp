@@ -1,61 +1,53 @@
-#include "names.h"
-/* func_002FED90 in its own unit: it takes the first free slot of the 128-entry
-   effect table at 0x002212E0 for obj, filling its position, its xyz and its owner,
-   and answers the slot's index (or -1 when the table is full). Retail's two
-   128-bit copies of the source vector keep their addresses in registers, which
-   is the opt-in grouped copy, so config/cflags.txt gives this file
-   "-O2 -G0 -ffunction-sections -frac2-qcopy". The resident's quad (when its
-   +0x348 halfword is set) goes into the slot through qcopy() and a pointer to the
-   slot's position, the copy retail makes in $a0. */
-
-#include "include_asm.h"
-#include "common.h"
+/* KEPT: built with -frac2-qcopy, because retail keeps the addresses of the 16-byte copies in registers. */
+#include "structs/effect_slot.h"
 
 typedef int Quad __attribute__((mode(TI)));
 
+/* The part of the hero that this file reads. */
 typedef struct {
-    Quad pos;
-    float x, y, z;
-    char *owner;
-} EffectSlot;
+    u8 unk_00[0x348];
+    /* 0x348 */ s16 attached; /* his moby says which way is up (assumed) */
+    u8 unk_34A[0x1F46];
+    /* 0x2290 */ Moby *moby;
+} HeroState;
 
-extern EffectSlot g_effect_slot_table[];
-extern char g_hero_state[];
-extern void cam_compute_view_direction(void *, void *, int);
+extern HeroState g_hero_state;
+/* Which way is up at a position (assumed: it also gives the direction of gravity). */
+extern void cam_compute_view_direction(void *position, void *out, int mode);
 
-/* Claims the first free effect slot for `owner`, stores the three values in it and returns its
-   index, or -1 if all 128 are used. The slot position comes from the hero when a hero flag is
-   set, otherwise it is computed from `position` (or the owner's position when `position` is
-   null). */
-int part_alloc_effect_slot(char *owner, Quad *position, float x, float y, float z)
+/* Takes the first free effect slot for an owner and keeps the up direction at a position in it, or at the owner's own
+   when position is 0. Returns the slot's index, or -1 when all are used. */
+int part_alloc_effect_slot(Moby *owner, Quad *position, float ground_weight, float hero_weight, float attached_weight)
 {
     int i = 0;
     EffectSlot *slot = g_effect_slot_table;
-    Quad *slot_position;
+    f32 *up;
     Quad source_position;
-    char *hero;
-    Quad *owner_position = (Quad *)(owner + 0x10);
+    HeroState *hero;
+    Quad *owner_position = (Quad *)owner->position;
 
     do {
         if (slot->owner == 0) {
-            if (position)
+            if (position) {
                 source_position = *position;
-            else
+            } else {
                 source_position = *owner_position;
+            }
             slot->owner = owner;
-            slot->x = x;
-            slot->y = y;
-            slot->z = z;
-            slot_position = &slot->pos;
-            hero = g_hero_state;
-            if (*(short *)(hero + 0x348) != 0)
-                qcopy(slot_position, *(char **)(hero + 0x2290) + 0xE0);
-            else
+            slot->ground_weight = ground_weight;
+            slot->hero_weight = hero_weight;
+            slot->attached_weight = attached_weight;
+            up = slot->up;
+            hero = &g_hero_state;
+            if (hero->attached != 0) {
+                qcopy(up, hero->moby->rot_rows[2]);
+            } else {
                 cam_compute_view_direction(&source_position, slot, 1);
+            }
             return i;
         }
         i++;
         slot++;
-    } while (i < 0x80);
+    } while (i < EFFECT_SLOT_COUNT);
     return -1;
 }

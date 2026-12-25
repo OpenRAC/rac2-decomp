@@ -1,16 +1,6 @@
 #include "structs/particle.h"
+#include "structs/particles/spark.h"
 #include "vector_math.h"
-
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 velocity[3];
-    f32 gravity;
-    s32 color_start;
-    s32 color_end;
-    s16 life; /* what the timer started with */
-    s16 has_trail; /* it throws off small sparks */
-    f32 start_size;
-} SparkMotion;
 
 typedef int Quad __attribute__((mode(TI)));
 

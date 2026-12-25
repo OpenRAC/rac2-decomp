@@ -1,71 +1,66 @@
-#include "include_asm.h"
-#include "common.h"
-
-/* The ring's quads are copied with the grouped `lq`/`sq` profile, so this
- * function needs its own unit. */
+/* Small sprites along a line, and the sparks an object throws off. */
+/* KEPT: built with -frac2-qcopy, because retail keeps the addresses of the 16-byte copies in registers. */
+#include "structs/moby.h"
+#include "vector_math.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_hero_moby_default[];
-extern float IntToFloat(int);
-extern float math_random_angle(void);
-extern void vec_add_random_offset(float *, float);
-extern void gfx_draw_billboard_quad(void *, unsigned int, unsigned int, int, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
+extern void vec_add_random_offset(float *vector, float radius);
+extern void gfx_draw_billboard_quad(void *position, unsigned int texture, unsigned int color, int blend, float size,
+                                    float to_camera, float angle);
 
-/* Draws `count` copies of one quad along the segment from `from` to `to`,
- * each jittered by `radius` and turned by the engine's matrix. The mode flag
- * is the short at D_00152C20, 0x20 into the table at D_00152C00. */
-/* Draws a trail of small glowing sprites along a line between two points. */
-void part_draw_sprite_trail(void *src, void *matrix, int count, unsigned int colour,
-                   float from, float to, float radius)
+/* Draws a line of glowing sprites from a place on, one step apart. Their size goes from one value to another, and each
+   is moved a little at random. */
+void part_draw_sprite_trail(void *start, void *step, int count, unsigned int color, float from_size, float to_size,
+                            float radius)
 {
-    TI128 quad[2];
-    float step;
+    TI128 places[2]; /* on the line, and moved off it */
+    float amount_step;
     int i;
 
-    quad[0] = *(TI128 *)src;
-    step = 1.0f / IntToFloat(count);
+    places[0] = *(TI128 *)start;
+    amount_step = 1.0f / IntToFloat(count);
     for (i = 0; i < count; i++) {
-        short *table = (short *)g_hero_moby_default;
-        float f = IntToFloat(i) * step;
-        float t = from + (to - from) * f;
+        short *state = (short *)g_hero_moby_default;
+        float amount = IntToFloat(i) * amount_step;
+        float size = from_size + (to_size - from_size) * amount;
         float angle = math_random_angle();
 
-        quad[1] = quad[0];
-        vec_add_random_offset((float *)&quad[1], radius);
-        gfx_draw_billboard_quad((char *)&quad[1], table[0x10] == 2 ? 5 : 0x2E, colour, 1,
-                      t, 0.0f, angle);
-        FastVecAdd((char *)&quad[0], (char *)&quad[0], matrix);
+        places[1] = places[0];
+        vec_add_random_offset((float *)&places[1], radius);
+        /* What the short at 0x20 stands for is not known. */
+        gfx_draw_billboard_quad(&places[1], state[0x10] == 2 ? 5 : 46, color, 1, size, 0.0f, angle);
+        FastVecAdd(&places[0], &places[0], step);
     }
 }
 
-extern float ref_L00_002E8F80_00[][4];
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
+#define OBJECT_SPARK_COUNT 6
 
-/* Six sparks from the table, each placed by the object's matrices and given a
-   small random drift; `height` lifts the drift's z. */
-/* Throws out six small sparks around an object, each with a bit of random drift. */
-void part_spawn_object_sparks(char *object, float height)
+/* Linker name of the table of places the sparks start at, from the moby. */
+extern float ref_L00_002E8F80_00[][4];
+extern void matrix_mul_vec3(void *out, void *vector, void *matrix);
+extern void *part_spawn_trail(void *position, void *from, void *to, int start_color, int end_color, int timer,
+                              int duration, int size, int texture_flags);
+
+/* Throws six small sparks off a moby, each with a little random speed. rise is added to their upward speed. */
+void part_spawn_object_sparks(Moby *moby, float rise)
 {
     float from[4] __attribute__((aligned(16)));
     float to[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     int i;
 
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < OBJECT_SPARK_COUNT; i++) {
         from[0] = math_random_float_range(-0.016666668f, 0.016666668f);
         from[1] = math_random_float_range(-0.016666668f, 0.016666668f);
-        from[2] = height + math_random_float_range(-0.004166667f, 0.004166667f);
+        from[2] = rise + math_random_float_range(-0.004166667f, 0.004166667f);
         from[3] = 0.4f;
         qcopy(to, from);
         to[3] = 0.6f;
         qcopy(position, ref_L00_002E8F80_00[i]);
-        matrix_mul_vec3(position, position, object + 0xC0);
-        FastVecAdd(position, position, object + 0x10);
+        matrix_mul_vec3(position, position, moby->rot_rows);
+        FastVecAdd(position, position, moby->position);
         part_spawn_trail(position, from, to, 0x30F0F0F0, 0x14F0F0F0, 4, 4, math_random_int_below(4) + 4, 0x17);
     }
 }

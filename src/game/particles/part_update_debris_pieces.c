@@ -22,20 +22,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include "structs/debris_piece.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-
-typedef struct {
-    /* 0x00 */ f32 offset[4]; /* from the hero */
-    /* 0x10 */ f32 angle;
-    /* 0x14 */ f32 turn; /* added to the angle each frame */
-    /* 0x18 */ s32 timer; /* frames left */
-    /* 0x1C */ void *owner; /* 0: the slot is free */
-    /* 0x20 */ u8 unk_20[0x10];
-} DebrisPiece;
-
-#define DEBRIS_PIECE_COUNT 12
-#define DEBRIS_PIECE_LIFE 37 /* frames */
 
 /* The hero's state, as far as this file reads it. */
 typedef struct {
@@ -43,7 +32,6 @@ typedef struct {
     Moby *moby; /* his own (assumed) */
 } HeroState;
 
-extern DebrisPiece g_debris_pieces[];
 extern HeroState g_hero_state;
 
 extern s32 math_fast_float_d(s32 *timer);

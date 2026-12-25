@@ -87,11 +87,13 @@ The flag bits both constructors set are the same: 0x1, 0x2, 0x4, 0x10, 0x40 and 
 `MOBY_HIDDEN`, `MOBY_NO_UPDATE`, `MOBY_NO_BOUNDS`, `MOBY_GLOWS`, `MOBY_NO_ANIM` and `MOBY_HAS_SHADOW`
 (measured). The other bits are (assumed).
 
+`include/structs/moby.h` holds this record. A field nobody has confirmed here is `unk_XX` in it.
+
 ## Particles
 
 A particle is 64 bytes in both games, and the first half is laid out the same: `type` 0x00, `texture`
 0x02, `color` 0x04, `spin` 0x08, `timer` 0x0A, `size` 0x0C and `position` 0x10. The second half, from
-0x20, is the type's own data (measured in `src/game/particles/`).
+0x20, is the type's own data (measured in `src/game/particles/`; `include/structs/particle.h`).
 The function that frees one has the same code in both games (`part_kill`, RAC1: `KillPart`). What is
 at 0x01 and 0x09 is not checked here.
 

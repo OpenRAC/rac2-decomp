@@ -1,49 +1,35 @@
-typedef unsigned int u32;
-#include "include_asm.h"
-#include "names.h"
-
+/* The effect records: a table of small sprites that belong to an owner. */
+#include "structs/effect_record.h"
+#include "vector_math.h"
 
 extern u32 g_part_effect_table[];
-
 extern u32 g_effect_record_table __attribute__((sda));
+extern float g_effect_scale __attribute__((sda)); /* of the alpha of all the records */
 
-extern float g_effect_scale __attribute__((sda));
-
-extern void vec_clear_128(void *target);
-
-/* Clears the table of effect particles so every slot is free. */
-void part_init_effect_table(u32 tableBase)
+/* Takes a block of memory for the effect records and marks all of them free. */
+void part_init_effect_table(u32 table)
 {
-    u32 cursor = tableBase + 40952;
+    u32 owner_field = table + 40952; /* the owner of the last record */
     int i;
 
-    g_effect_record_table = tableBase;
-    for (i = 511; i >= 0; i--) {
-        *(u32 *)cursor = 0;
-        cursor -= 80;
+    g_effect_record_table = table;
+    for (i = EFFECT_RECORD_COUNT - 1; i >= 0; i--) {
+        *(u32 *)owner_field = 0;
+        owner_field -= sizeof(EffectRecord);
     }
     g_effect_scale = 1.0f;
     vec_clear_128(g_part_effect_table);
 }
 
-/* func_002ED2B8 is matched in 002ED2B8-g8.c (built with -frac2-qcopy). */
+extern int math_fast_float_d(void *timer); /* counts a frame off a 32-bit timer; true when it has run out */
 
-extern float IntToFloat(int value);
-extern int FloatToInt(float value);
-extern int FastTweenColor(int a, int b, float c);
-extern float FastAddRotations(float a, float b);
-extern float math_random_float_range(float a, float b);
-extern void FastVecAdd(void *a0, void *a1, void *a2);
-extern void FastVecScale(void *a0, void *a1, float scale);
-extern int math_fast_float_d(void *a0);
-
-/* Updates every particle that belongs to this owner: fades it, spins it and moves it along. */
+/* Updates the effect records of an owner: they fade, turn and drift more and more slowly, and some grow. */
 void part_update_effect_records(u32 owner)
 {
     int i;
     u32 offset;
-    u32 rec;
-    float lifeRatio;
+    EffectRecord *record;
+    float life_left;
 
     if (g_effect_record_table == 0) {
         return;
@@ -51,68 +37,64 @@ void part_update_effect_records(u32 owner)
     i = 0;
     offset = 0;
     while (1) {
-        rec = offset + g_effect_record_table;
-        if (*(u32 *)(rec + 0x48) == owner) {
-            float ratio = IntToFloat(*(int *)(rec + 0x40));
-            float delta;
-            lifeRatio = ratio / IntToFloat(*(int *)(rec + 0x44));
-            *(int *)(rec + 0x38) = FloatToInt((float)*(int *)(rec + 0x34) * lifeRatio);
-            *(u32 *)(rec + 0x30) = *(u32 *)(rec + 0x2C);
-            *(int *)(rec + 0x30) = FastTweenColor(0x003F3F3F, *(int *)(rec + 0x2C), (lifeRatio * lifeRatio) * lifeRatio);
-            *(float *)(rec + 0x24) = FastAddRotations(*(float *)(rec + 0x24), *(float *)(rec + 0x20));
-            if (*(int *)(rec + 0x3C) != 0) {
-                delta = math_random_float_range(0.001f, 0.003f);
-                *(float *)(rec + 0x28) = *(float *)(rec + 0x28) + delta;
+        record = (EffectRecord *)(offset + g_effect_record_table);
+        if ((u32)record->owner == owner) {
+            float timer = IntToFloat(record->timer);
+            float growth;
+
+            life_left = timer / IntToFloat(record->life);
+            record->alpha = FloatToInt((float)record->max_alpha * life_left);
+            record->color = record->start_color;
+            record->color = FastTweenColor(0x003F3F3F, record->start_color, (life_left * life_left) * life_left);
+            record->angle = FastAddRotations(record->angle, record->turn);
+            if (record->flags != 0) {
+                growth = math_random_float_range(0.001f, 0.003f);
+                record->size = record->size + growth;
             }
-            FastVecAdd((void *)rec, (void *)rec, (void *)(rec + 0x10));
-            FastVecScale((void *)(rec + 0x10), (void *)(rec + 0x10), 0.99f);
-            if (math_fast_float_d((void *)(rec + 0x40)) != 0) {
-                *(u32 *)(rec + 0x48) = 0;
+            FastVecAdd(record->position, record->position, record->velocity);
+            FastVecScale(record->velocity, record->velocity, 0.99f);
+            if (math_fast_float_d(&record->timer) != 0) {
+                record->owner = 0;
             }
         }
         i++;
-        offset += 80;
-        if (i >= 512)
+        offset += sizeof(EffectRecord);
+        if (i >= EFFECT_RECORD_COUNT) {
             break;
+        }
     }
 }
 
-#include "include_asm.h"
+extern void gfx_draw_billboard_quad(void *position, u32 texture, u32 color, int blend, float size, float to_camera,
+                                    float angle);
 
-
-extern u32 g_effect_record_table __attribute__((sda));
-extern float g_effect_scale __attribute__((sda));
-
-extern void gfx_draw_billboard_quad(void *a0, u32 a1, u32 a2, int a3, float f12, float f13, float f14);
-
-/* Draws every particle that is in use. */
+/* Draws every effect record that is in use. */
 void part_draw_effect_records(void)
 {
     u32 offset;
-    u32 cursor;
+    EffectRecord *record;
     int i;
 
     if (g_effect_record_table == 0) {
         return;
     }
     offset = 0;
-    for (i = 511; i >= 0; i--) {
-        cursor = g_effect_record_table + offset;
-        if (*(u32 *)(cursor + 0x48) != 0) {
-            float scaled;
-            int flag;
-            int typeBits;
-            flag = 1;
-            typeBits = *(int *)(cursor + 0x3C) >> 1;
-            if (typeBits != 0) {
-                flag = typeBits != 1;
+    for (i = EFFECT_RECORD_COUNT - 1; i >= 0; i--) {
+        record = (EffectRecord *)(g_effect_record_table + offset);
+        if (record->owner != 0) {
+            float alpha;
+            int blend;
+            int blend_bits;
+
+            blend = 1;
+            blend_bits = record->flags >> 1;
+            if (blend_bits != 0) {
+                blend = blend_bits != 1;
             }
-            scaled = (float)*(int *)(cursor + 0x38) * g_effect_scale;
-            gfx_draw_billboard_quad((void *)cursor, *(u32 *)(cursor + 0x4C),
-                          *(u32 *)(cursor + 0x30) | ((u32)(int)scaled << 24),
-                          flag,
-                          *(float *)(cursor + 0x28), 0.001f, *(float *)(cursor + 0x24));
+            alpha = (float)record->alpha * g_effect_scale;
+            gfx_draw_billboard_quad(record, record->texture, record->color | ((u32)(int)alpha << 24), blend,
+                                    record->size, 0.001f, record->angle);
         }
-        offset += 80;
+        offset += sizeof(EffectRecord);
     }
 }

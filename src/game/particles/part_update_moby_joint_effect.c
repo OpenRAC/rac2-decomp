@@ -18,7 +18,6 @@ typedef struct {
 } JointLine;
 
 extern void moby_transform_joint_point(void *moby, int joint, void *out_matrix);
-extern void moby_transform_joint_to_world(void *moby, int joint, void *out);
 
 /* Updates a line that comes out of a joint of a moby, with a length and a width that flicker.
    It disappears when the moby is gone. */

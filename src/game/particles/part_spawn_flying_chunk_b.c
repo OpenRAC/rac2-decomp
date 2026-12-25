@@ -1,31 +1,45 @@
-#include "names.h"
-/* func_00329CB8 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
-typedef int Quadword __attribute__((mode(TI)));
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "structs/moby.h"
+#include "vector_math.h"
 
-extern char *CreateMoby(int);
-extern float math_random_float_range(float, float);
-extern void func_002A0F48(void *);
+typedef int Quad __attribute__((mode(TI)));
 
-/* Creates a small flying object (class 3032) at a given place, with a random spin. */
-char *part_spawn_flying_chunk_b(int ownerId, void *position, void *velocity)
+/* Moby.pvars of the class that is spawned here (falling_chunk_update). */
+typedef struct {
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ f32 pitch_speed;
+    /* 0x18 */ f32 yaw_speed;
+    /* 0x1C */ u8 unk_1C[0x14];
+    /* 0x30 */ Moby *owner;
+} ChunkVars;
+
+#define CHUNK_CLASS 3032
+#define DEGREES_PER_SECOND 0.00029088825f /* radians each frame */
+
+extern void func_002A0F48(Moby *moby);
+
+/* Spawns a flying chunk of half its size that turns 180 to 360 degrees a second. It returns the moby, or 0 when there
+   is no room. */
+Moby *part_spawn_flying_chunk_b(Moby *owner, void *position, void *velocity)
 {
-    char *moby = CreateMoby(0xBD8 /* moby class 3032 */);
-    char *vars;
-    int fullValue;
+    Moby *moby = CreateMoby(CHUNK_CLASS);
+    ChunkVars *vars;
+    int always;
 
     if (moby != 0) {
-        vars = *(char **)(moby + 0x68);
-        *(int *)(vars + 0x30) = ownerId;
-        *(Quadword *)(moby + 0x10) = *(Quadword *)position;
-        *(Quadword *)vars = *(Quadword *)velocity;
-        *(int *)(vars + 0x10) = 0;
-        *(float *)(vars + 0x14) = math_random_float_range(180.0f, 360.0f) * 0.00029088825f;
-        *(float *)(vars + 0x18) = math_random_float_range(180.0f, 360.0f) * 0.00029088825f;
-        *(unsigned char *)(moby + 0x20) = 0;
-        fullValue = 0xFF;
-        *(unsigned short *)(moby + 0x32) = fullValue;
-        *(unsigned char *)(moby + 0x30) = fullValue;
-        *(float *)(moby + 0x2C) *= 0.5f;
+        vars = moby->pvars;
+        vars->owner = owner;
+        *(Quad *)moby->position = *(Quad *)position;
+        *(Quad *)vars->velocity = *(Quad *)velocity;
+        vars->unk_10 = 0;
+        vars->pitch_speed = math_random_float_range(180.0f, 360.0f) * DEGREES_PER_SECOND;
+        vars->yaw_speed = math_random_float_range(180.0f, 360.0f) * DEGREES_PER_SECOND;
+        moby->state = 0;
+        always = 255;
+        moby->draw_dist = always;
+        moby->update_dist = always;
+        moby->scale *= 0.5f;
         func_002A0F48(moby);
     }
     return moby;

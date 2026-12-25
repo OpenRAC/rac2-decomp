@@ -1,111 +1,145 @@
+/* KEPT: built with -fno-gcse, because retail keeps the position in a second pointer for the collision call. */
 #include "common.h"
 
-/* func_002BE400 in its own unit: -fno-gcse (config/cflags.txt) keeps the separate
- * collision position pointer at the collision call, as retail does. */
+typedef int TI128 __attribute__((mode(TI)));
 
-/* Update a moving particle, preserving its signed colour-decay convention. */
-typedef int TI128_BE400 __attribute__((mode(TI)));
-typedef struct { float x, y, z, w; } Vec4_BE400 __attribute__((aligned(16)));
-typedef struct { Vec4_BE400 motion; float r, g, b, alpha; } State_BE400;
 typedef struct {
-    unsigned char pad0[4]; int colour; unsigned char ticks, pad9; short timer;
-    float size; TI128_BE400 position; State_BE400 state;
-} Particle_BE400;
-extern void vec_transform_or_copy(void *, void *);
-extern void FastVecAdd(Vec4_BE400 *, Vec4_BE400 *, Vec4_BE400 *);
-extern int CollLine(Vec4_BE400 *, Vec4_BE400 *, int, int, int);
-extern void vec_clear_128(Vec4_BE400 *);
-extern void cam_compute_view_direction(char *, char *, int);
-extern void FastVecScale(Vec4_BE400 *, Vec4_BE400 *, float);
-extern int FastDecTimer(short *);
-extern void part_kill(void *);
-extern int gfx_pack_color_floats(float, float, float, float);
+    float x, y, z, w;
+} Vec4 __attribute__((aligned(16)));
+
+/* The type's own data. */
+typedef struct {
+    Vec4 velocity; /* w is the gravity, 0 for the usual one */
+    float r, g, b, alpha; /* 0 to 1; a negative r, g or b: red, not green, fades fastest */
+} CollidingData;
+
+/* Particle of structs/particle.h, with a position that can be copied whole. */
+typedef struct {
+    u8 unk_00[4];
+    s32 color;
+    u8 spin;
+    u8 draw_range;
+    s16 timer;
+    f32 size;
+    TI128 position;
+    CollidingData data;
+} CollidingParticle;
+
+extern void vec_transform_or_copy(void *out, void *vector);
+extern void FastVecAdd(Vec4 *out, Vec4 *a, Vec4 *b);
+extern int CollLine(Vec4 *from, Vec4 *to, int flags, int skip, int hit);
+extern void vec_clear_128(Vec4 *out);
+/* The direction of gravity at a position (assumed). */
+extern void cam_compute_view_direction(char *position, char *out, int mode);
+extern void FastVecScale(Vec4 *out, Vec4 *vector, float scale);
+extern int FastDecTimer(short *timer);
+extern void part_kill(void *particle);
+extern int gfx_pack_color_floats(float r, float g, float b, float alpha);
 extern int g_hero_moby;
-extern Vec4_BE400 g_coll_hit_position;
+extern Vec4 g_coll_hit_position;
 extern int g_ground_check_inhibit __attribute__((sda));
 
-/* Moves a falling particle each frame, stops it where it hits something, fades its color and
-   kills it when it expires or leaves the world. Negative color components mark a variant in
-   which red, not green, fades fastest. */
-void UpdateCollidingParticle(Particle_BE400 *particle)
+/* Updates a flash that falls, shrinks and changes colour. Where it hits something it stops and doubles its size. */
+void UpdateCollidingParticle(CollidingParticle *particle)
 {
-    Vec4_BE400 next_position, pull;
-    Vec4_BE400 *position, *collision_position, *pull_ptr;
-    State_BE400 *state;
+    Vec4 next_position, pull;
+    Vec4 *position, *collision_position, *pull_out;
+    CollidingData *data;
     float r, g, b;
     int red_fades_first;
-    if (!particle) return;
-    state = &particle->state;
-    r = state->r;
+
+    if (!particle) {
+        return;
+    }
+    data = &particle->data;
+    r = data->r;
     red_fades_first = 0;
-    g = state->g;
-    b = state->b;
-    if (r < 0.0f || g < 0.0f || b < 0.0f) {
+    g = data->g;
+    b = data->b;
+    if ((r < 0.0f) || (g < 0.0f) || (b < 0.0f)) {
         r = -r;
         red_fades_first = 1;
         g = -g;
         b = -b;
     }
-    position = (Vec4_BE400 *)&particle->position;
+    position = (Vec4 *)&particle->position;
     vec_transform_or_copy(position, position);
     particle->size += -100.0f;
-    FastVecAdd(&next_position, position, &state->motion);
+    FastVecAdd(&next_position, position, &data->velocity);
     collision_position = position;
-    if (state->motion.x != 0.0f || state->motion.y != 0.0f || state->motion.z != 0.0f) {
+    if ((data->velocity.x != 0.0f) || (data->velocity.y != 0.0f) || (data->velocity.z != 0.0f)) {
         if (CollLine(collision_position, &next_position, 2, g_hero_moby, 0)) {
-            particle->position = *(TI128_BE400 *)&g_coll_hit_position;
-            vec_clear_128(&state->motion);
+            particle->position = *(TI128 *)&g_coll_hit_position;
+            vec_clear_128(&data->velocity);
             particle->size += particle->size;
         } else {
-            particle->position = *(TI128_BE400 *)&next_position;
-            /* With this flag set, gravity acts along a direction computed from the particle's
-               position instead of along z. */
+            particle->position = *(TI128 *)&next_position;
+            /* In this mode down is not along z but depends on the place. */
             if (g_ground_check_inhibit) {
-                float scale;
-                pull_ptr = &pull;
-                cam_compute_view_direction((char *)collision_position, (char *)pull_ptr, 0);
-                scale = state->motion.w;
-                if (scale != 0.0f) scale = -scale;
-                else scale = 0.0063f;
-                FastVecScale(pull_ptr, pull_ptr, scale);
-                FastVecAdd(&state->motion, &state->motion, pull_ptr);
+                float gravity;
+
+                pull_out = &pull;
+                cam_compute_view_direction((char *)collision_position, (char *)pull_out, 0);
+                gravity = data->velocity.w;
+                /* Its own gravity is negative, as it is made for z. The direction here points down (assumed). */
+                if (gravity != 0.0f) {
+                    gravity = -gravity;
+                } else {
+                    gravity = 0.0063f;
+                }
+                FastVecScale(pull_out, pull_out, gravity);
+                FastVecAdd(&data->velocity, &data->velocity, pull_out);
             } else {
-                float acceleration = state->motion.w;
-                if (acceleration != 0.0f) state->motion.z += acceleration;
-                else state->motion.z += -0.0063f;
+                float gravity = data->velocity.w;
+
+                if (gravity != 0.0f) {
+                    data->velocity.z += gravity;
+                } else {
+                    data->velocity.z += -0.0063f;
+                }
             }
         }
     }
-    if (state->alpha <= 0.0f ||
-        FastDecTimer(&particle->timer) ||
-        particle->size < 0.0f ||
-        next_position.x < 0.01f || next_position.y < 0.01f || next_position.z < 0.01f) {
+    if ((data->alpha <= 0.0f) || FastDecTimer(&particle->timer) || (particle->size < 0.0f)
+        || (next_position.x < 0.01f) || (next_position.y < 0.01f) || (next_position.z < 0.01f)) {
         part_kill(particle);
         return;
     }
     if (!red_fades_first) {
         r += -0.01f;
-        if (r < 0.0f) r = 0.0f;
+        if (r < 0.0f) {
+            r = 0.0f;
+        }
         g += -0.03001f;
-        if (g < 0.0f) g = 0.0f;
+        if (g < 0.0f) {
+            g = 0.0f;
+        }
     } else {
         g += -0.01f;
-        if (g < 0.0f) g = 0.0f;
+        if (g < 0.0f) {
+            g = 0.0f;
+        }
         r += -0.03001f;
-        if (r < 0.0f) r = 0.0f;
+        if (r < 0.0f) {
+            r = 0.0f;
+        }
     }
     b += -0.05f;
-    if (b < 0.0f) b = 0.0f;
-    if (state->alpha < 0.0f) state->alpha = 0.0f;
-    particle->colour = gfx_pack_color_floats(r, g, b, state->alpha);
-    if (red_fades_first > 0) {
-        state->r = -r;
-        state->g = -g;
-        state->b = -b;
-    } else {
-        state->r = r;
-        state->g = g;
-        state->b = b;
+    if (b < 0.0f) {
+        b = 0.0f;
     }
-    --particle->ticks;
+    if (data->alpha < 0.0f) {
+        data->alpha = 0.0f;
+    }
+    particle->color = gfx_pack_color_floats(r, g, b, data->alpha);
+    if (red_fades_first > 0) {
+        data->r = -r;
+        data->g = -g;
+        data->b = -b;
+    } else {
+        data->r = r;
+        data->g = g;
+        data->b = b;
+    }
+    --particle->spin;
 }

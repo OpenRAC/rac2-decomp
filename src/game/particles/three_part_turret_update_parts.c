@@ -1,79 +1,106 @@
-#include "common.h"
+#include "structs/three_part_turret.h"
+#include "vector_math.h"
 
-extern float FastAddRotations(float, float);
-extern float math_fabs(float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern int math_random_int_below(int);
+/* The part of a voice of g_sound_state that this file reads. */
+typedef struct {
+    u8 unk_00[0x74];
+    /* 0x74 */ u8 status; /* 0: it is free */
+    u8 unk_75[0x13];
+    /* 0x88 */ Moby *owner;
+} VoiceView;
+
+#define VOICE_SIZE 112
+
+extern void math_build_axis_angle_quat(void *out, void *axis, float angle);
+extern void vec_rotate_by_quaternion(void *out, void *vector, void *quat);
 extern int g_turret_random_range SDATA(D_001AFAFC);
-extern void part_spawn_spark_pairs(void *, int);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
-extern void gfx_update_color_fade(void *, void *);
-extern int FastDecTimer(void *);
+extern void part_spawn_spark_pairs(void *position, int count);
+extern int snd_is_voice_playing_for_owner(void *owner, int voice);
+extern int PlayMobySound(int sound, int unk_flags, void *moby);
+extern void snd_stop_voice(int voice);
+extern void gfx_update_color_fade(void *moby, void *fade);
+extern int FastDecTimer(void *timer);
 extern char g_sound_state[];
 
-/* Turns the three attached parts toward the target and throws sparks from them while active. It keeps a looping sound going, and stops it when the object is not active. */
-void three_part_turret_update_parts(char *object)
+/* Spins the three rotors of the enemy and throws sparks off them, with a sound that goes on, while it is awake. When it
+   is not, the sound stops. */
+void three_part_turret_update_parts(Moby *moby)
 {
-    float axis[4];
-    char *state = *(char **)(object + 0x68);
-    if (*(unsigned char *)(object + 0x95) != 0 &&
-        *(unsigned char *)(object + 0x20) != 3 &&
-        *(unsigned char *)(object + 0x95) != 5 &&
-        *(int *)(state + 0x294) == 0) {
-        *(float *)(state + 0x27C) = FastAddRotations(*(float *)(state + 0x27C), 0.3141593039035797f);
-        if (0.00001f <= math_fabs(*(float *)(state + 0x27C))) {
-            char *target;
-            target = *(char **)(state + 0x270);
-            math_build_axis_angle_quat(axis, target + 0xE0, *(float *)(state + 0x27C));
-            { char *row = *(char **)(state + 0x270) + 0xC0;
-                vec_rotate_by_quaternion(row, row, axis); }
-            { char *row = *(char **)(state + 0x270) + 0xD0;
-                vec_rotate_by_quaternion(row, row, axis); }
-            target = *(char **)(state + 0x274);
-            math_build_axis_angle_quat(axis, target + 0xE0, *(float *)(state + 0x27C));
-            { char *row = *(char **)(state + 0x274) + 0xC0;
-                vec_rotate_by_quaternion(row, row, axis); }
-            { char *row = *(char **)(state + 0x274) + 0xD0;
-                vec_rotate_by_quaternion(row, row, axis); }
-            target = *(char **)(state + 0x278);
-            math_build_axis_angle_quat(axis, target + 0xE0, *(float *)(state + 0x27C));
-            { char *row = *(char **)(state + 0x278) + 0xC0;
-                vec_rotate_by_quaternion(row, row, axis); }
-            { char *row = *(char **)(state + 0x278) + 0xD0;
-                vec_rotate_by_quaternion(row, row, axis); }
+    float vector[4]; /* a quaternion, then the place of a rotor */
+    TurretVars *vars = moby->pvars;
+
+    /* 0x95 of the moby is the behavior. */
+    if ((moby->behavior != TURRET_BEHAVIOR_WAIT) && (moby->state != TURRET_HOVERS)
+        && (moby->behavior != TURRET_BEHAVIOR_HURT) && (vars->rotors_stand_still == 0)) {
+        vars->rotor_angle = FastAddRotations(vars->rotor_angle, 0.3141593039035797f /* 18 degrees */);
+        if (0.00001f <= math_fabs(vars->rotor_angle)) {
+            Moby *rotor;
+
+            rotor = vars->rotors[0];
+            math_build_axis_angle_quat(vector, rotor->rot_rows[2], vars->rotor_angle);
+            {
+                f32 *row = vars->rotors[0]->rot_rows[0];
+                vec_rotate_by_quaternion(row, row, vector);
+            }
+            {
+                f32 *row = vars->rotors[0]->rot_rows[1];
+                vec_rotate_by_quaternion(row, row, vector);
+            }
+            rotor = vars->rotors[1];
+            math_build_axis_angle_quat(vector, rotor->rot_rows[2], vars->rotor_angle);
+            {
+                f32 *row = vars->rotors[1]->rot_rows[0];
+                vec_rotate_by_quaternion(row, row, vector);
+            }
+            {
+                f32 *row = vars->rotors[1]->rot_rows[1];
+                vec_rotate_by_quaternion(row, row, vector);
+            }
+            rotor = vars->rotors[2];
+            math_build_axis_angle_quat(vector, rotor->rot_rows[2], vars->rotor_angle);
+            {
+                f32 *row = vars->rotors[2]->rot_rows[0];
+                vec_rotate_by_quaternion(row, row, vector);
+            }
+            {
+                f32 *row = vars->rotors[2]->rot_rows[1];
+                vec_rotate_by_quaternion(row, row, vector);
+            }
         }
-        /* Each snapshot is consumed by the immediately following opaque call;
-         * no C memory access crosses the non-clobbering transfer. */
+        /* KEPT: qcopy_nc. The call after each copy is the only reader of it. */
         if (math_random_int_below(g_turret_random_range) == 1) {
-            qcopy_nc(axis, *(char **)(state + 0x270) + 0x10);
-            part_spawn_spark_pairs(axis, 1);
+            qcopy_nc(vector, vars->rotors[0]->position);
+            part_spawn_spark_pairs(vector, 1);
         }
         if (math_random_int_below(g_turret_random_range) == 1) {
-            qcopy_nc(axis, *(char **)(state + 0x274) + 0x10);
-            part_spawn_spark_pairs(axis, 1);
+            qcopy_nc(vector, vars->rotors[1]->position);
+            part_spawn_spark_pairs(vector, 1);
         }
         if (math_random_int_below(g_turret_random_range) == 1) {
-            qcopy_nc(axis, *(char **)(state + 0x278) + 0x10);
-            part_spawn_spark_pairs(axis, 1);
+            qcopy_nc(vector, vars->rotors[2]->position);
+            part_spawn_spark_pairs(vector, 1);
         }
-        if (!snd_is_voice_playing_for_owner(*(void **)(state + 0x278), *(int *)(state + 0x290)))
-            *(int *)(state + 0x290) = PlayMobySound(0, 4, *(void **)(state + 0x278));
+        if (!snd_is_voice_playing_for_owner(vars->rotors[2], vars->voice)) {
+            vars->voice = PlayMobySound(0, 4, vars->rotors[2]);
+        }
     } else {
-        int handle = *(int *)(state + 0x290);
-        if (handle != -1) {
-            char *sound = g_sound_state + handle * 112;
-            if (*(char **)(sound + 0x88) == *(char **)(state + 0x278) &&
-                *(unsigned char *)(sound + 0x74) != 0)
-                snd_stop_voice(handle);
+        int voice = vars->voice;
+
+        if (voice != -1) {
+            VoiceView *playing = (VoiceView *)(g_sound_state + voice * VOICE_SIZE);
+
+            /* The voice may play for another moby by now. */
+            if ((playing->owner == vars->rotors[2]) && (playing->status != 0)) {
+                snd_stop_voice(voice);
+            }
         }
-        *(int *)(state + 0x290) = -1;
+        vars->voice = -1;
     }
-    gfx_update_color_fade(object, state + 0x50);
-    FastDecTimer(state + 0x240);
-    FastDecTimer(state + 0x242);
-    if (*(unsigned short *)(object + 0x96) < 0xFFFF)
-        *(unsigned short *)(object + 0x96) += 1;
+    gfx_update_color_fade(moby, vars->color_fade);
+    FastDecTimer(&vars->timer);
+    FastDecTimer(&vars->timer_2);
+    /* 0x96: how long it has been in its state; it stops at the largest value. */
+    if (moby->state_time < 0xFFFF) {
+        moby->state_time += 1;
+    }
 }

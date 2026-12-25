@@ -1,83 +1,61 @@
-#include "include_asm.h"
-#include "names.h"
-
-/* func_002BF728 in its own unit for the grouped lq/sq profile. */
+/* KEPT: a unit of its own, built with the grouped lq/sq copies. */
+#include "structs/particle.h"
+#include "structs/particles/smoke_wisp.h"
+#include "vector_math.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
+/* The parts of the hero that this file reads. */
 typedef struct {
-    unsigned char unk00;
-    unsigned char unk01;
-    unsigned char unk02;
-    unsigned char unk03;
-    int colour;
-    unsigned char unk08;
-    unsigned char unk09;
-    short life;
-    float size;
-    TI128 position;
-    struct {
-        float velocity[3];
-        float scale;
-        float floor;
-        float angle;
-        float spin;
-        float drift;
-    } motion;
-} Particle;
+    u8 unk_00[0x80];
+    /* 0x80 */ f32 position[4];
+    u8 unk_90[0x2A0];
+    /* 0x330 */ f32 water_z; /* the surface of the water the hero is in */
+    u8 unk_334[0x1F60];
+    /* 0x2294 */ s32 state;
+} HeroState;
 
-typedef struct {
-    char pad000[0x88];
-    float z;
-    char pad08C[0x2A4];
-    float water;
-    char pad334[0x1F60];
-    int state;
-} HeroView;
+#define HERO_STATE_48 48 /* the hero moves near the surface (assumed) */
+#define SURFACE_AT_HERO -1.0f
 
-extern Particle *part_alloc(int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
-extern unsigned char *g_part_tex_bubble;
-extern char g_hero_state[];
+extern u8 *g_part_tex_bubble;
+extern HeroState g_hero_state;
 
-/* Spawns a bubble particle at position with velocity; a floor of -1 follows
-   the hero (just above it while swimming, else the water level). */
-/* Creates a bubble that floats up through the water. */
-Particle *part_spawn_bubble(TI128 *position, float *velocity, float scale, float floor)
+/* Creates a bubble that rises to a surface. For SURFACE_AT_HERO that is the water the hero is in, or in one hero state
+   a place a little above the hero. */
+Particle *part_spawn_bubble(void *position, f32 *velocity, float size, float surface_z)
 {
-    Particle *p = part_alloc(0x22);
-    typeof(p->motion) *m = &p->motion;
+    Particle *particle = part_alloc(PARTICLE_SMOKE_WISP);
+    Bubble *bubble = (Bubble *)particle->data;
 
-    if (p != 0) {
-        p->colour = 0x88A0A0A0;
-        p->unk09 = FloatToInt(4.0f) + 0x40;
-        p->unk01 = 0;
-        p->unk03 = 0x44;
-        m->scale = math_random_float_range(0.75f, 1.25f) * scale;
-        p->size = 5250.0f;
-        p->unk08 = math_random_int_range(-10, 10) - 0x80;
-        p->unk02 = *g_part_tex_bubble;
-        p->life = math_random_int_range(0x46, 0x8C);
-        if (floor == -1.0f) {
-            HeroView *hero = (HeroView *)g_hero_state;
+    if (particle != 0) {
+        particle->color = 0x88A0A0A0;
+        particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
+        particle->shape = 0;
+        particle->blend = PARTICLE_BLENDS;
+        bubble->max_size = math_random_float_range(0.75f, 1.25f) * size;
+        particle->size = 5250.0f;
+        particle->spin = math_random_int_range(-10, 10) - 128;
+        particle->texture = *g_part_tex_bubble;
+        particle->timer = math_random_int_range(70, 140);
+        if (surface_z == SURFACE_AT_HERO) {
+            HeroState *hero = &g_hero_state;
 
-            if (hero->state == 0x30)
-                m->floor = hero->z + 0.4f;
-            else
-                m->floor = hero->water;
+            if (hero->state == HERO_STATE_48) {
+                bubble->surface_z = hero->position[2] + 0.4f;
+            } else {
+                bubble->surface_z = hero->water_z;
+            }
         } else {
-            m->floor = floor;
+            bubble->surface_z = surface_z;
         }
-        m->angle = math_random_angle();
-        m->spin = math_random_float_range(0.0290888250f, 0.1163553f);
-        m->drift = math_random_float_range(0.008333334f, 0.023333334f);
-        m->velocity[0] = velocity[0];
-        m->velocity[1] = velocity[1];
-        m->velocity[2] = velocity[2];
-        p->position = *position;
+        bubble->angle = math_random_angle();
+        bubble->turn_speed = math_random_float_range(0.029088825f /* 1.7 degrees */, 0.1163553f /* 6.7 degrees */);
+        bubble->sway = math_random_float_range(0.008333334f, 0.023333334f);
+        bubble->velocity[0] = velocity[0];
+        bubble->velocity[1] = velocity[1];
+        bubble->velocity[2] = velocity[2];
+        *(TI128 *)particle->position = *(TI128 *)position;
     }
-    return p;
+    return particle;
 }

@@ -16,8 +16,6 @@ extern int g_game_time[] __attribute__((sda));
 extern char g_particle_spin_vector[] __attribute__((sda));
 extern char g_sway_vector[];
 
-extern float math_fast_sin_or_cos_b(float angle);
-
 /* Updates a drifting, spinning particle: it fades in, may sway, and fades out when its time is up or it is more than 7
    below the camera. */
 void part_update_fading_spin(Particle *particle)

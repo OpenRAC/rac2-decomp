@@ -1,23 +1,11 @@
 /* A particle with three phases, one step of a talk with a moby, and the reading of a controller. */
 /* KEPT: built with -G8, so that the game time and the idle flag are reached with one lui/lw or lui/sw macro. */
 #include "structs/particle.h"
+#include "structs/particles/fading_effect.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
 /* ---- Particle ---- */
-
-/* The type's own data, at Particle.data. */
-typedef struct {
-    s32 velocity_start; /* packed in bytes (vec_decode_byte_color) */
-    s32 velocity_end; /* of the last phase */
-    s32 color_start;
-    s32 color_end;
-    s16 in_frames; /* length of the first phase, 0 when it is over */
-    s16 mid_frames; /* the same for the second one */
-    s16 out_frames;
-    s16 size_start; /* in thousands */
-    s16 size_end;
-} ThreePhase;
 
 extern int g_game_time;
 /* EE timer 0. KEPT: an array, so that its address comes from a lui/sw pair. */

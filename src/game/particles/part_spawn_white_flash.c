@@ -1,65 +1,50 @@
-#include "include_asm.h"
-#include "names.h"
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "structs/particle.h"
+#include "vector_math.h"
 
-/* func_002BE278 in its own unit for the grouped lq/sq profile. */
+typedef int Quad __attribute__((mode(TI)));
 
-typedef int TI128 __attribute__((mode(TI)));
-
+/* Particle.data of PARTICLE_COLLIDING. */
 typedef struct {
-    unsigned char unk00;
-    unsigned char unk01;
-    unsigned char unk02;
-    unsigned char unk03;
-    int colour;
-    unsigned char unk08;
-    unsigned char unk09;
-    short life;
-    float size;
-    TI128 position;
-    struct {
-        TI128 velocity;
-        float scale[3];
-        float alpha;
-    } motion;
-} Particle;
+    f32 velocity[4]; /* w: its acceleration, 0 for the usual one */
+    f32 color[3]; /* red, green, blue, 0 to 1. Negative: red fades first instead of green */
+    f32 alpha;
+} CollidingParticle;
 
-extern Particle *part_alloc(int);
-extern int gfx_pack_color_floats(float, float, float, float);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern unsigned char *g_part_tex_white_flash;
+extern u8 *g_part_tex_white_flash;
 
-/* Spawns a white flash particle at position moving with velocity; growing, or
-   shrinking when flag is set; a negative size picks a random one. */
-void part_spawn_white_flash(TI128 *position, TI128 *velocity, int flag, float size)
+/* Spawns a white flash that flies off, turns to another colour and stops where it hits something. With red_first the
+   red fades first. A negative size takes a random one. */
+void part_spawn_white_flash(Quad *position, Quad *velocity, int red_first, float size)
 {
-    Particle *particle = part_alloc(0x19);
-    typeof(particle->motion) *motion = &particle->motion;
+    Particle *particle = part_alloc(PARTICLE_COLLIDING);
+    CollidingParticle *flash = (CollidingParticle *)particle->data;
 
     if (particle != 0) {
-        particle->position = *position;
-        if (flag == 0) {
-            particle->colour = gfx_pack_color_floats(1.0f, 1.0f, 1.0f, 0.6f);
-            motion->scale[0] = 1.0f;
-            motion->scale[1] = 1.0f;
-            motion->scale[2] = 1.0f;
+        *(Quad *)particle->position = *position;
+        if (red_first == 0) {
+            particle->color = gfx_pack_color_floats(1.0f, 1.0f, 1.0f, 0.6f);
+            flash->color[0] = 1.0f;
+            flash->color[1] = 1.0f;
+            flash->color[2] = 1.0f;
         } else {
-            particle->colour = gfx_pack_color_floats(1.0f, 1.0f, 1.0f, 0.6f);
-            motion->scale[0] = -1.0f;
-            motion->scale[1] = -1.0f;
-            motion->scale[2] = -1.0f;
+            particle->color = gfx_pack_color_floats(1.0f, 1.0f, 1.0f, 0.6f);
+            flash->color[0] = -1.0f;
+            flash->color[1] = -1.0f;
+            flash->color[2] = -1.0f;
         }
-        particle->unk09 = FloatToInt(4.0f) + 0x40;
-        particle->unk03 = 0x48;
-        particle->unk01 = 0;
-        if (size < 0.0f)
+        particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
+        particle->blend = PARTICLE_ADDS;
+        particle->shape = 0;
+        if (size < 0.0f) {
             particle->size = math_random_float_range(5000.0f, 30000.0f);
-        else
+        } else {
             particle->size = size;
-        particle->unk08 = 0;
-        particle->unk02 = *g_part_tex_white_flash;
-        motion->alpha = 0.6f;
-        particle->life = 0x50;
-        motion->velocity = *velocity;
+        }
+        particle->spin = 0;
+        particle->texture = g_part_tex_white_flash[0];
+        flash->alpha = 0.6f;
+        particle->timer = 80;
+        *(Quad *)flash->velocity = *velocity;
     }
 }

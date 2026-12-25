@@ -1,217 +1,231 @@
-#include "include_asm.h"
-#include "common.h"
+/* KEPT: built with -G8, as retail reads g_moby_group_count and g_turret_part_scale through $gp. */
+#include "structs/three_part_turret.h"
 
-/* -G8 unit for func_0031BCC8, which reads D_001B1B5C absolutely
-   (003173B0-g8.c declares it sda). */
+#define ROTOR_CLASS 0xAA2 /* moby class 2722 */
+#define OTHER_CLASS 0x9B4 /* moby class 2484, an enemy of the same group */
+#define TURRET_CLASS 0x9B5 /* moby class 2485, this enemy (assumed) */
 
-/* Notes for this match (USA v1.01 and v2.00, boot and level 00):
-   - The tuning stores are written so sched1 keeps retail's order: stores whose
-     constant dies issue first, so the shared-constant uses that must come later
-     (0x84, 0x9C, 0xCC..0xD2, 0x118) are written before their last use, and
-     0x77 = 24 is written last among the bytes so it gets $v1.
-   - Retail keeps a copy of data + 0x350 for both qcopy targets: written as an
-     expression each time, gcse's reaching register survives because cse does
-     not rewrite the qcopy asm inputs.
-   - oldpos/origin/route are set before the event code; written as expressions,
-     gcse would insert them on the group loop's entry edges, and loop.c would no
-     longer move the 0x264 exit block out of the loop.
-   - The child's 0x38 field is stored as an array element (an in-struct store),
-     so the sda scalar D_001AFAF8 is read ahead of it. */
+/* The part of the own data of OTHER_CLASS that this file uses. */
+typedef struct {
+    u8 unk_000[0x2A4];
+    /* 0x2A4 */ s32 may_attack;
+} OtherVars;
 
-extern void three_part_turret_alert_group(char *);
-extern unsigned short *g_moby_group_lists[];
+extern void three_part_turret_alert_group(Moby *moby);
+extern u16 *g_moby_group_lists[]; /* each entry: the number of a moby, the last one with the top bit set */
 extern char *g_moby_pool_start;
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-extern void moby_transform_joint_to_world(char *, int, void *);
-extern int CollLine(void *, void *, int, void *, int);
+extern void moby_set_controller_speed_limits(Moby *moby, float acceleration, float max_speed, float turn_acceleration, float max_turn_speed);
+extern int CollLine(void *from, void *to, int flags, void *skip, int hit);
 extern char g_coll_hit_position[];
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void moby_set_state(void *, int, int);
-extern void anim_start_blended(void *, int, int, int);
-extern char *g_vec_record_table;
-extern char *CreateMoby(int);
+extern float coll_probe_ground_height_below(void *position, int unk_mode, float height);
+extern void moby_set_state(void *moby, int state, int behavior);
+extern void anim_start_blended(void *moby, int seq, int frame, int blend_frames);
+extern char *g_vec_record_table; /* records of 0x80 bytes with a position at 0x30 */
 extern float g_turret_part_scale __attribute__((sda));
-extern void func_002A0F48(void *);
-extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void vec_clear_128(void *);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int moby_apply_damage_to_object(void *, void *, int);
+extern void func_002A0F48(void *moby);
+extern void moby_copy_joint_transform_to_object(void *moby, void *object, int joint, int unk_mode);
+extern void moby_transform_joint_point(void *moby, int joint, void *out_matrix);
+extern void vec_clear_128(void *out);
+extern void transform_vector(void *out, void *vector, void *matrix);
+extern void FastVecAdd(void *out, void *a, void *b);
+extern int moby_apply_damage_to_object(void *moby, void *reaction, int special);
 extern int g_moby_group_count __attribute__((sda));
-extern int moby_count_group_not_in_state(int, int);
-extern int hero_check_distance_zones(void *, int *, int, int, void *, float, float);
+extern int moby_count_group_not_in_state(int group, int state);
+extern int hero_check_distance_zones(void *moby, Moby **out_hero, int near_area, int far_area, void *position, float near_distance, float far_distance);
 
-/* Sets up the object on its first frame and creates its three attached parts. Every frame it keeps the parts in place and, when hit or lifted, alerts the other members of its group. */
-void three_part_turret_init_update(unsigned char *self)
+/* Sets the enemy up in its first frame, with its three rotors. In every frame it keeps the rotors in place, takes the
+   hits, and lets one more moby of its group attack when it is hurt or high above the ground. */
+void three_part_turret_init_update(Moby *moby)
 {
-    char local[0x40] __attribute__((aligned(16)));
-    char *data = *(char **)(self + 0x68);
-    char *position;
-    char *oldpos;
-    int *route;
-    char *origin;
-    int state;
-    unsigned short *member;
-    char *other;
-    char *otherdata;
-    if ((unsigned char)self[0x20] == 0) {
-        *(char **)(data + 0x18) = data + 0x110;
-        *(int *)(data + 0x290) = 1;
-        *(int *)(data + 0x27C) = 0;
-        *(int *)(data + 0x28C) = 0;
-        *(float *)(data + 0x254) *= 0.01745329424738884f;
+    float joint_matrix[16] __attribute__((aligned(16)));
+    TurretVars *vars = moby->pvars;
+    f32 *position;
+    f32 *start_position;
+    Moby **hero;
+    f32 *origin;
+    int hit_result;
+    u16 *member;
+    Moby *other;
+    void *other_vars;
+
+    if (moby->state == 0) {
+        vars->walk = &vars->walk_settings;
+        vars->voice = 1;
+        vars->rotor_angle = 0;
+        vars->ticks = 0;
+        vars->walk_angle *= 0.01745329424738884f; /* to radians */
         {
-            char *spawn = data + 0x5A0;
-            position = self + 0x10;
-            qcopy(spawn, position);
+            f32 *start = vars->start_position;
+
+            position = moby->position;
+            qcopy(start, position);
         }
-        *(int *)(data + 0x294) = 0;
-        *(int *)(data + 0x298) = 0;
-        *(float *)(data + 0x90) = 0.5f;
-        *(float *)(data + 0x94) = 0.5f;
-        *(float *)(data + 0x114) = 0.5f;
-        *(float *)(data + 0x84) = 0.004166666883975267f;
-        *(float *)(data + 0x9C) = 0.4000000059604645f;
-        *(char *)(data + 0xCC) = -1;
-        *(char *)(data + 0xCD) = -1;
-        *(char *)(data + 0xCE) = -1;
-        *(char *)(data + 0xCF) = -1;
-        *(char *)(data + 0xD2) = -1;
-        *(float *)(data + 0x118) = 0.4000000059604645f;
-        *(char *)(data + 0x70) = 15;
-        *(int *)(data + 0xA8) = 5;
-        *(char *)(data + 0x71) = 19;
-        *(char *)(data + 0x72) = 21;
-        *(char *)(data + 0x76) = 23;
-        *(char *)(data + 0x77) = 24;
-        *(float *)(data + 0x7C) = 0.10000000894069672f;
-        *(float *)(data + 0x80) = 0.06666667014360428f;
-        *(float *)(data + 0x88) = 0.008333333767950535f;
-        *(float *)(data + 0x8C) = 0.004166666883975267f;
-        *(char *)(data + 0xD3) = -1;
-        *(float *)(data + 0x110) = 0.800000011920929f;
-        *(float *)(data + 0x11C) = 0.4000000059604645f;
-        *(float *)(data + 0x120) = 1.134464144706726f;
-        *(float *)(data + 0x140) = 0.523598849773407f;
-        *(float *)(data + 0x13C) = 0.0055555556900799274f;
-        moby_set_controller_speed_limits(self, 0.004444444552063942f, 0.13333334028720856f, 0.0011635529808700085f, 0.10471977293491364f);
-        qcopy(data + 0x200, position);
-        *(int *)(data + 0x250) = 0;
-        *(float *)(data + 0x210) = 1.0f;
-        *(float *)(data + 0x21C) = 5.0f;
-        *(float *)(data + 0x220) = 10.0f;
-        data[0x28] = 3;
-        moby_transform_joint_to_world(self, 3, data + 0x350);
-        *(float *)(data + 0x358) += 20.0f;
-        moby_transform_joint_to_world(self, 3, data + 0x360);
-        if (CollLine(data + 0x360, data + 0x350, 0, self, 0))
-            qcopy(data + 0x350, g_coll_hit_position);
-        if (*(int *)(data + 0x24C) == 0 && *(int *)(data + 0x258) == -1) {
-            *(float *)(self + 0x18) = coll_probe_ground_height_below(position, 0, 0.5f);
-            moby_set_state(self, 1, 0);
-            if ((unsigned char)self[0x43] != 0) anim_start_blended(self, 0, 0, 0);
+        vars->rotors_stand_still = 0;
+        vars->has_called_group = 0;
+        /* KEPT: the settings in this order, which gives retail's order of the stores. */
+        vars->reaction.unk_30 = 0.5f;
+        vars->reaction.unk_34 = 0.5f;
+        vars->walk_settings.unk_04 = 0.5f;
+        vars->reaction.unk_24 = 0.004166666883975267f;
+        vars->reaction.unk_3C = 0.4000000059604645f;
+        vars->reaction.unk_6C[0] = -1;
+        vars->reaction.unk_6C[1] = -1;
+        vars->reaction.unk_6C[2] = -1;
+        vars->reaction.unk_6C[3] = -1;
+        vars->reaction.unk_72 = -1;
+        vars->walk_settings.unk_08 = 0.4000000059604645f;
+        vars->reaction.state = TURRET_HURT;
+        vars->reaction.behavior = TURRET_BEHAVIOR_HURT;
+        vars->reaction.unk_11 = 19;
+        vars->reaction.unk_12 = 21;
+        vars->reaction.unk_16 = 23;
+        vars->reaction.unk_17 = 24;
+        vars->reaction.unk_1C = 0.10000000894069672f;
+        vars->reaction.unk_20 = 0.06666667014360428f;
+        vars->reaction.unk_28 = 0.008333333767950535f;
+        vars->reaction.unk_2C = 0.004166666883975267f;
+        vars->reaction.unk_73 = -1;
+        vars->walk_settings.unk_00 = 0.800000011920929f;
+        vars->walk_settings.unk_0C = 0.4000000059604645f;
+        vars->walk_settings.unk_10 = 1.134464144706726f;
+        vars->walk_settings.unk_30 = 0.523598849773407f;
+        vars->walk_settings.unk_2C = 0.0055555556900799274f;
+        moby_set_controller_speed_limits(moby, 0.004444444552063942f, 0.13333334028720856f, 0.0011635529808700085f, 0.10471977293491364f);
+        qcopy(vars->unk_200, position);
+        vars->height_speed = 0;
+        vars->unk_210 = 1.0f;
+        vars->unk_21C = 5.0f;
+        vars->unk_220 = 10.0f;
+        vars->center_joint = 3;
+        /* A place 20 units above it, or where the ceiling is when that is lower. */
+        moby_transform_joint_to_world(moby, 3, vars->landing);
+        vars->landing[2] += 20.0f;
+        moby_transform_joint_to_world(moby, 3, vars->center);
+        if (CollLine(vars->center, vars->landing, 0, moby, 0)) {
+            qcopy(vars->landing, g_coll_hit_position);
+        }
+        if ((vars->starts_hovering == 0) && (vars->landing_place == -1)) {
+            moby->position[2] = coll_probe_ground_height_below(position, 0, 0.5f);
+            moby_set_state(moby, TURRET_WAITS, TURRET_BEHAVIOR_WAIT);
+            if (moby->next_seq != 0) {
+                anim_start_blended(moby, 0, 0, 0);
+            }
         } else {
-            moby_set_state(self, 3, 2);
-            if ((unsigned char)self[0x43] != 12) anim_start_blended(self, 12, 0, 0);
+            moby_set_state(moby, TURRET_HOVERS, TURRET_BEHAVIOR_HOVER);
+            if (moby->next_seq != 12) {
+                anim_start_blended(moby, 12, 0, 0);
+            }
         }
-        if (*(int *)(data + 0x258) != -1) {
-            moby_set_state(self, 2, 0);
-            qcopy(data + 0x350, g_vec_record_table + (*(int *)(data + 0x258) << 7) + 0x30);
-            *(unsigned char *)(self + 0x30) = 0x80;
+        if (vars->landing_place != -1) {
+            moby_set_state(moby, TURRET_IDLES, TURRET_BEHAVIOR_WAIT);
+            /* KEPT: by its offset; as a field of a record the bytes change. */
+            qcopy(vars->landing, g_vec_record_table + (vars->landing_place << 7) + 0x30);
+            moby->update_dist = 0x80;
         }
-        *(char **)(data + 0x270) = CreateMoby(0xAA2);
-        (*(char **)(data + 0x270))[0x30] = self[0x30];
-        *(short *)(*(char **)(data + 0x270) + 0x32) = *(short *)(self + 0x32);
-        (*(char **)(data + 0x270))[0x31] = 1;
-        ((long long *)*(char **)(data + 0x270))[7] = *(long long *)(self + 0x38);
-        *(float *)(*(char **)(data + 0x270) + 0x2C) *= g_turret_part_scale;
-        func_002A0F48(*(char **)(data + 0x270));
-        moby_copy_joint_transform_to_object(self, *(char **)(data + 0x270), 0, 0);
-        *(char **)(data + 0x274) = CreateMoby(0xAA2);
-        (*(char **)(data + 0x274))[0x30] = self[0x30];
-        *(short *)(*(char **)(data + 0x274) + 0x32) = *(short *)(self + 0x32);
-        (*(char **)(data + 0x274))[0x31] = 1;
-        ((long long *)*(char **)(data + 0x274))[7] = *(long long *)(self + 0x38);
-        *(float *)(*(char **)(data + 0x274) + 0x2C) *= g_turret_part_scale;
-        func_002A0F48(*(char **)(data + 0x274));
-        moby_copy_joint_transform_to_object(self, *(char **)(data + 0x274), 1, 0);
-        *(char **)(data + 0x278) = CreateMoby(0xAA2);
-        (*(char **)(data + 0x278))[0x30] = self[0x30];
-        *(short *)(*(char **)(data + 0x278) + 0x32) = *(short *)(self + 0x32);
-        (*(char **)(data + 0x278))[0x31] = 1;
-        ((long long *)*(char **)(data + 0x278))[7] = *(long long *)(self + 0x38);
-        *(float *)(*(char **)(data + 0x278) + 0x2C) *= g_turret_part_scale;
-        func_002A0F48(*(char **)(data + 0x278));
-        moby_copy_joint_transform_to_object(self, *(char **)(data + 0x278), 2, 0);
+        /* The rotors. Moby 0x30 is the distance it is updated at, 0x31 that it is in view, 0x32 the draw distance
+           (assumed). */
+        vars->rotors[0] = CreateMoby(ROTOR_CLASS);
+        vars->rotors[0]->update_dist = moby->update_dist;
+        vars->rotors[0]->draw_dist = moby->draw_dist;
+        vars->rotors[0]->in_view = 1;
+        vars->rotors[0]->light = moby->light;
+        vars->rotors[0]->scale *= g_turret_part_scale;
+        func_002A0F48(vars->rotors[0]);
+        moby_copy_joint_transform_to_object(moby, vars->rotors[0], 0, 0);
+        vars->rotors[1] = CreateMoby(ROTOR_CLASS);
+        vars->rotors[1]->update_dist = moby->update_dist;
+        vars->rotors[1]->draw_dist = moby->draw_dist;
+        vars->rotors[1]->in_view = 1;
+        vars->rotors[1]->light = moby->light;
+        vars->rotors[1]->scale *= g_turret_part_scale;
+        func_002A0F48(vars->rotors[1]);
+        moby_copy_joint_transform_to_object(moby, vars->rotors[1], 1, 0);
+        vars->rotors[2] = CreateMoby(ROTOR_CLASS);
+        vars->rotors[2]->update_dist = moby->update_dist;
+        vars->rotors[2]->draw_dist = moby->draw_dist;
+        vars->rotors[2]->in_view = 1;
+        vars->rotors[2]->light = moby->light;
+        vars->rotors[2]->scale *= g_turret_part_scale;
+        func_002A0F48(vars->rotors[2]);
+        moby_copy_joint_transform_to_object(moby, vars->rotors[2], 2, 0);
     }
-    oldpos = data + 0x5A0;
-    origin = self + 0x10;
-    route = (int *)(data + 0x248);
-    moby_transform_joint_to_world(self, 3, data + 0x360);
-    moby_transform_joint_to_world(self, 4, data + 0x370);
-    moby_transform_joint_to_world(self, 5, data + 0x380);
-    moby_transform_joint_point(self, 6, local);
-    vec_clear_128(data + 0x390);
-    *(int *)(data + 0x398) = 0;
-    *(float *)(data + 0x390) = 0.25f;
-    transform_vector(data + 0x390, data + 0x390, local);
-    FastVecAdd(data + 0x390, data + 0x390, local + 0x30);
-    moby_copy_joint_transform_to_object(self, *(char **)(data + 0x270), 0, 0);
-    moby_copy_joint_transform_to_object(self, *(char **)(data + 0x274), 1, 0);
-    moby_copy_joint_transform_to_object(self, *(char **)(data + 0x278), 2, 0);
-    state = moby_apply_damage_to_object(self, data + 0x60, 0);
-    if (state) {
-        if (state == 5) {
-            *(int *)(data + 0xF0) = 0;
-            *(float *)(data + 0xF4) = 0.8377581834793091f;
+    start_position = vars->start_position;
+    origin = moby->position;
+    hero = &vars->hero;
+    moby_transform_joint_to_world(moby, 3, vars->center);
+    moby_transform_joint_to_world(moby, 4, vars->joint_4);
+    moby_transform_joint_to_world(moby, 5, vars->joint_5);
+    /* A point a quarter unit along joint 6. */
+    moby_transform_joint_point(moby, 6, joint_matrix);
+    vec_clear_128(vars->joint_6_tip);
+    vars->joint_6_tip[2] = 0;
+    vars->joint_6_tip[0] = 0.25f;
+    transform_vector(vars->joint_6_tip, vars->joint_6_tip, joint_matrix);
+    FastVecAdd(vars->joint_6_tip, vars->joint_6_tip, &joint_matrix[12]);
+    moby_copy_joint_transform_to_object(moby, vars->rotors[0], 0, 0);
+    moby_copy_joint_transform_to_object(moby, vars->rotors[1], 1, 0);
+    moby_copy_joint_transform_to_object(moby, vars->rotors[2], 2, 0);
+    hit_result = moby_apply_damage_to_object(moby, &vars->reaction, 0);
+    if (hit_result) {
+        if (hit_result == 5) {
+            vars->reaction.unk_90 = 0;
+            vars->reaction.unk_94 = 0.8377581834793091f; /* 48 degrees */
         }
-        three_part_turret_alert_group(self);
-        if ((unsigned)(state - 4) < 2 && g_moby_group_count >= (unsigned char)self[0x21] && moby_count_group_not_in_state((unsigned char)self[0x21], -1) >= 2) {
-            member = g_moby_group_lists[(unsigned char)self[0x21]];
+        three_part_turret_alert_group(moby);
+        /* 4: the hit killed it. The next one of its group may attack. */
+        if (((unsigned)(hit_result - 4) < 2) && (g_moby_group_count >= moby->group)
+            && (moby_count_group_not_in_state(moby->group, -1) >= 2)) {
+            member = g_moby_group_lists[moby->group];
             for (;;) {
-                other = g_moby_pool_start + ((*member & 0x7FFF) << 8);
-                if (*(short *)(other + 0xAA) == 0x9B4) {
-                    otherdata = *(char **)(other + 0x68);
-                    if (*(int *)(otherdata + 0x2A4) == 0) {
-                        *(int *)(otherdata + 0x2A4) = 1;
+                other = (Moby *)(g_moby_pool_start + ((*member & 0x7FFF) << 8));
+                if (other->oclass == OTHER_CLASS) {
+                    other_vars = other->pvars;
+                    if (((OtherVars *)other_vars)->may_attack == 0) {
+                        ((OtherVars *)other_vars)->may_attack = 1;
                         break;
                     }
-                } else if (*(short *)(other + 0xAA) == 0x9B5) {
-                    otherdata = *(char **)(other + 0x68);
-                    if (*(int *)(otherdata + 0x264) == 0) {
-                        *(int *)(otherdata + 0x264) = 1;
+                } else if (other->oclass == TURRET_CLASS) {
+                    other_vars = other->pvars;
+                    if (((TurretVars *)other_vars)->may_attack == 0) {
+                        ((TurretVars *)other_vars)->may_attack = 1;
                         goto group_done_0;
                     }
                 }
-                if (*(short *)member++ < 0) goto group_done_0;
+                /* The last entry of the list is negative. */
+                if (*(s16 *)member++ < 0) {
+                    goto group_done_0;
+                }
             }
         group_done_0:;
         }
     }
-    if (*(float *)(self + 0x18) - coll_probe_ground_height_below(origin, 0, 0.5f) > 20.0f && g_moby_group_count >= (unsigned char)self[0x21] && !*(int *)(data + 0x298)) {
-        *(int *)(data + 0x298) = 1;
-        if (moby_count_group_not_in_state((unsigned char)self[0x21], -1) >= 2) {
-            member = g_moby_group_lists[(unsigned char)self[0x21]];
+    if ((moby->position[2] - coll_probe_ground_height_below(origin, 0, 0.5f) > 20.0f)
+        && (g_moby_group_count >= moby->group) && !vars->has_called_group) {
+        vars->has_called_group = 1;
+        if (moby_count_group_not_in_state(moby->group, -1) >= 2) {
+            member = g_moby_group_lists[moby->group];
             for (;;) {
-                other = g_moby_pool_start + ((*member & 0x7FFF) << 8);
-                if (*(short *)(other + 0xAA) == 0x9B4) {
-                    otherdata = *(char **)(other + 0x68);
-                    if (*(int *)(otherdata + 0x2A4) == 0) {
-                        *(int *)(otherdata + 0x2A4) = 1;
+                other = (Moby *)(g_moby_pool_start + ((*member & 0x7FFF) << 8));
+                if (other->oclass == OTHER_CLASS) {
+                    other_vars = other->pvars;
+                    if (((OtherVars *)other_vars)->may_attack == 0) {
+                        ((OtherVars *)other_vars)->may_attack = 1;
                         break;
                     }
-                } else if (*(short *)(other + 0xAA) == 0x9B5) {
-                    otherdata = *(char **)(other + 0x68);
-                    if (*(int *)(otherdata + 0x264) == 0) {
-                        *(int *)(otherdata + 0x264) = 1;
+                } else if (other->oclass == TURRET_CLASS) {
+                    other_vars = other->pvars;
+                    if (((TurretVars *)other_vars)->may_attack == 0) {
+                        ((TurretVars *)other_vars)->may_attack = 1;
                         goto group_done_1;
                     }
                 }
-                if (*(short *)member++ < 0) goto group_done_1;
+                /* The last entry of the list is negative. */
+                if (*(s16 *)member++ < 0) {
+                    goto group_done_1;
+                }
             }
         group_done_1:;
         }
     }
-    *(short *)(data + 0x244) = hero_check_distance_zones(self, route, *(int *)(data + 0x230), *(int *)(data + 0x234), oldpos, *(float *)(data + 0x238), *(float *)(data + 0x23C));
+    vars->hero_zone = hero_check_distance_zones(moby, hero, vars->near_area, vars->far_area, start_position, vars->near_distance, vars->far_distance);
 }

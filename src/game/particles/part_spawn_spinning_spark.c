@@ -1,33 +1,35 @@
-#include "names.h"
-typedef int Quadword __attribute__((mode(TI)));
-extern unsigned char *part_alloc(int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
-extern unsigned char *g_part_tex_spinning_spark;
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "structs/particle.h"
+#include "structs/particles/floating_dust.h"
+#include "vector_math.h"
 
-/* Creates a small particle with a random size and spin at a position and velocity. Returns the new particle, or null if none are free. */
-unsigned char *part_spawn_spinning_spark(Quadword *position, Quadword *velocity, int lifetime) {
-    unsigned char *particle = part_alloc(0x63);
-    unsigned char *motion;
-    if (particle) {
-        motion = particle + 0x20;
-        particle[9] = FloatToInt(2.0f) + 0x40;
-        particle[3] = 0x44;
-        particle[1] = 0;
-        particle[2] = *g_part_tex_spinning_spark;
-        *(float *)(particle + 0xC) = math_random_float_range(0.05f, 0.2f) * 210000.0f;
-        particle[8] = math_random_int_below(255);
-        *(short *)(particle + 0xA) = lifetime;
-        *(Quadword *)(particle + 0x10) = *position;
-        *(Quadword *)motion = *velocity;
-        *(float *)(motion + 0xC) = math_random_float_range(0.6f, 2.6f) * 0.00027777778f;
-        *(float *)(motion + 0x18) = *(float *)(particle + 0xC) * 2.0f;
-        *(short *)(motion + 0x16) = math_random_int_range(0, 3);
-        *(short *)(motion + 0x14) = lifetime / 2;
-        *(float *)(motion + 0x1C) = math_random_angle();
+typedef int Quad __attribute__((mode(TI)));
+
+extern u8 *g_part_tex_spinning_spark;
+
+/* Spawns a speck of floating dust with a random size, weight and spin. It fades out in the second half of its life.
+   It returns the particle, or 0 when none is free. */
+Particle *part_spawn_spinning_spark(Quad *position, Quad *velocity, int life)
+{
+    Particle *particle = part_alloc(PARTICLE_FLOATING_DUST);
+    FloatingDust *dust;
+
+    if (particle != 0) {
+        dust = (FloatingDust *)particle->data;
+        particle->draw_range = PARTICLE_DRAW_RANGE(0.5f, 4);
+        particle->blend = PARTICLE_BLENDS;
+        particle->shape = 0;
+        particle->texture = g_part_tex_spinning_spark[0];
+        particle->size = math_random_float_range(0.05f, 0.2f) * PARTICLE_SIZE_ONE;
+        particle->spin = math_random_int_below(255);
+        particle->timer = life;
+        *(Quad *)particle->position = *position;
+        *(Quad *)dust->velocity = *velocity;
+        dust->gravity = math_random_float_range(0.6f, 2.6f) * 0.00027777778f /* 1 / 3600 */;
+        dust->full_size = particle->size * 2.0f;
+        dust->spin_speed = math_random_int_range(0, 3);
+        dust->fade_time = life / 2;
+        dust->sway_angle = math_random_angle();
     }
     return particle;
 }

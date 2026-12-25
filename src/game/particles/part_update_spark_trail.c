@@ -1,20 +1,8 @@
 #include "structs/particle.h"
+#include "structs/particles/spark_trail.h"
 #include "vector_math.h"
 
-typedef struct {
-    f32 velocity[3];
-    f32 gravity;
-} SparkMotion;
-
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 tail[4]; /* the far end of the streak; tail[3] is always 2 */
-    SparkMotion motion;
-} SparkTrail;
-
 extern u8 *g_part_tex_spark_trail_table[];
-
-extern int math_random_int_below(int limit);
 
 /* Updates a spark that flies along, leaves a short streak behind it and fades out. */
 void part_update_spark_trail(Particle *particle)

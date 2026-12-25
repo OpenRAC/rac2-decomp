@@ -1,45 +1,42 @@
 /* SPDX-License-Identifier: MIT */
-#include "common.h"
+#include "structs/trail_node.h"
+#include "vector_math.h"
 
 typedef int TrailQuad __attribute__((mode(TI)));
-extern unsigned char g_trail_nodes[];
-extern void vec_clear_128(void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float, float);
 
-/* Initializes a free resident trail node and increments its owner's count. */
-void part_claim_trail_node(char *owner, void *position, int value)
+/* Takes the first free trail node for an owner, starts it at a place (from the hero) and counts it in the owner's own
+   data. */
+void part_claim_trail_node(Moby *owner, void *position, int max_alpha)
 {
-    unsigned char *base = g_trail_nodes;
-    int flag = 0x800000;
-    int *trail_count = *(int **)(owner + 0x68);
-    unsigned char *velocity_field = base + 0x10;
-    unsigned char *node = base;
-    unsigned char *end = node + 0x2800;
-    float angle;
-    int lifetime;
+    TrailNode *nodes = g_trail_nodes;
+    int second_color = 0x800000; /* blue */
+    int *node_count = owner->pvars;
+    f32 *velocity = nodes->velocity;
+    TrailNode *node = nodes;
+    TrailNode *end = node + TRAIL_NODE_COUNT;
+    float turn;
+    int life;
 
     do {
-        if (*(int *)(node + 0x44) == 0) {
-            *(char **)(node + 0x44) = owner;
-            *(int *)(node + 0x30) = value;
-            *(TrailQuad *)node = *(TrailQuad *)position;
-            vec_clear_128(velocity_field);
-            *(int *)(node + 0x38) = flag;
-            *(float *)(node + 0x20) = math_random_float_range(0.1f, 0.3f);
-            *(float *)(node + 0x24) = math_random_float_range(0.4f, 0.5f);
-            lifetime = math_random_int_range(0x19, 0x28);
-            *(int *)(node + 0x3C) = lifetime;
-            *(int *)(node + 0x40) = lifetime;
-            *(float *)(node + 0x2C) = math_random_angle();
-            angle = math_random_signed_float_range(180.0f, 360.0f);
-            *(float *)(node + 0x28) = angle * 0.00029088824f;
-            *trail_count += 1;
+        if (node->owner == 0) {
+            node->owner = owner;
+            node->max_alpha = max_alpha;
+            *(TrailQuad *)node->position = *(TrailQuad *)position;
+            vec_clear_128(velocity);
+            node->second_color = second_color;
+            node->size = math_random_float_range(0.1f, 0.3f);
+            node->second_size = math_random_float_range(0.4f, 0.5f);
+            life = math_random_int_range(25, 40);
+            node->timer = life;
+            node->life = life;
+            node->angle = math_random_angle();
+            turn = math_random_signed_float_range(180.0f, 360.0f);
+            node->turn_speed = turn * 0.00029088824f; /* 1/60 of a degree */
+            *node_count += 1;
             break;
         }
-        node += 0x50;
-        velocity_field += 0x50;
+        node++;
+        velocity = (f32 *)((TrailNode *)velocity + 1);
+        /* KEPT: the addresses are compared as signed numbers. */
     } while ((long)node < (long)end);
 }

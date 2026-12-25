@@ -1,72 +1,47 @@
-#include "include_asm.h"
-#include "names.h"
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "structs/particle.h"
+#include "structs/particles/attached_spark_emitter.h"
+#include "vector_math.h"
 
-/* func_002C3F88 in its own unit for the grouped lq/sq profile. */
+typedef int Quad __attribute__((mode(TI)));
 
-typedef int TI128 __attribute__((mode(TI)));
+extern u8 *g_part_tex_owned_spark_table; /* a tail piece, the others */
 
-typedef struct {
-    unsigned char unk00;
-    unsigned char unk01;
-    unsigned char unk02;
-    unsigned char unk03;
-    int colour;
-    unsigned char unk08;
-    unsigned char unk09;
-    short life;
-    float unk0C;
-    TI128 position;
-    struct {
-        float velocity[3];
-        int owner;
-        float unk10;
-        float unk14;
-        short age;
-        short fade;
-        short mode;
-    } motion;
-} Particle;
-
-extern Particle *part_alloc(int);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern int math_random_int_below(int);
-extern unsigned char *g_part_tex_owned_spark_table;
-
-/* Spawns a spark particle at position for owner; mode 0 fades it out over its
-   life, a velocity is copied when given. */
-/* Creates a spark that belongs to an owner and can fade out over its life. */
-Particle *part_spawn_owned_spark(int owner, TI128 *position, int life, int mode, int alpha,
-                                 float *velocity, float extraA, float extraB)
+/* Spawns a light that goes around an owner, or a piece of the tail it leaves (ORBIT_SPARK_*). A tail piece fades out
+   over its life. offset can be 0. It returns the particle, or 0 when none is free. */
+Particle *part_spawn_owned_spark(Moby *owner, Quad *position, int life, int kind, int color, float *offset,
+                                 float yaw, float angle)
 {
-    Particle *p = part_alloc(0x43);
-    typeof(p->motion) *m = &p->motion;
+    Particle *particle = part_alloc(PARTICLE_ATTACHED_SPARK_EMITTER);
+    OrbitSpark *spark = (OrbitSpark *)particle->data;
 
-    if (p != 0) {
-        p->position = *position;
-        m->owner = owner;
-        m->unk10 = extraA;
-        m->unk14 = extraB;
-        p->colour = alpha | 0x409B9B00;
-        p->unk09 = FloatToInt(4.0f) + 0x40;
-        p->unk01 = 0;
-        p->unk03 = 0x48;
-        p->unk0C = 52500.0f;
-        p->unk08 = math_random_int_below(0xFF);
-        m->mode = mode;
-        m->age = 0;
-        if (mode == 0)
-            p->unk02 = g_part_tex_owned_spark_table[0];
-        else
-            p->unk02 = g_part_tex_owned_spark_table[1];
-        if (mode == 0)
-            m->fade = FloatToInt(127.0f / IntToFloat(life));
-        if (velocity != 0) {
-            m->velocity[0] = velocity[0];
-            m->velocity[1] = velocity[1];
-            m->velocity[2] = velocity[2];
+    if (particle != 0) {
+        *(Quad *)particle->position = *position;
+        spark->owner = owner;
+        spark->yaw = yaw;
+        spark->angle = angle;
+        particle->color = color | 0x409B9B00;
+        particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
+        particle->shape = 0;
+        particle->blend = PARTICLE_ADDS;
+        particle->size = PARTICLE_SIZE_ONE * 0.25f;
+        particle->spin = math_random_int_below(255);
+        spark->kind = kind;
+        spark->number = 0;
+        if (kind == ORBIT_SPARK_TAIL) {
+            particle->texture = g_part_tex_owned_spark_table[0];
+        } else {
+            particle->texture = g_part_tex_owned_spark_table[1];
         }
-        p->life = life;
+        if (kind == ORBIT_SPARK_TAIL) {
+            spark->alpha_step = FloatToInt(127.0f / IntToFloat(life));
+        }
+        if (offset != 0) {
+            spark->offset[0] = offset[0];
+            spark->offset[1] = offset[1];
+            spark->offset[2] = offset[2];
+        }
+        particle->timer = life;
     }
-    return p;
+    return particle;
 }

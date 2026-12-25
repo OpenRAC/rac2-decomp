@@ -1,75 +1,50 @@
-#include "include_asm.h"
-#include "names.h"
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "structs/particle.h"
+#include "structs/particles/splitting_spark.h"
+#include "vector_math.h"
 
-/* func_002C02F0 in its own unit for the grouped lq/sq profile. */
+typedef int Quad __attribute__((mode(TI)));
 
-typedef int TI128 __attribute__((mode(TI)));
+extern int func_001163B0(void); /* rand */
+extern u8 *g_part_tex_smoke_table; /* 8 pictures */
 
-typedef struct {
-    unsigned char unk00;
-    unsigned char unk01;
-    unsigned char unk02;
-    unsigned char unk03;
-    int colour;
-    unsigned char unk08;
-    unsigned char unk09;
-    short life;
-    float unk0C;
-    TI128 position;
-    struct {
-        TI128 velocity;
-        float unk10;
-        short unk14;
-        short unk16;
-        unsigned char kind;
-        unsigned char scale;
-        char pad1A[2];
-        int unk1C;
-    } motion;
-} Particle;
+#define SMOKE_LIFE 18 /* until it splits */
 
-extern Particle *part_alloc(int);
-extern int gfx_pack_color_floats(float, float, float, float);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern int func_001163B0(void);
-extern unsigned char *g_part_tex_smoke_table;
+#define FULL_SIZE 937.5f /* for a scale of 1 */
 
-/* Spawns a grey smoke particle like func_002C0CC0, sized by scale; kinds below 5
-   get a random size and a shorter random life. */
-/* Creates a grey smoke puff whose size depends on the given scale. */
-Particle *part_spawn_scaled_smoke(TI128 *position, TI128 *velocity, unsigned char kind, int extra,
-                                 unsigned char scale, int shade)
+/* Spawns a puff of grey smoke whose size goes with scale. With flags below 5 the size is also random and it splits
+   sooner. far is how far away it is still drawn, in units. */
+Particle *part_spawn_scaled_smoke(Quad *position, Quad *velocity, u8 flags, Moby *owner, u8 scale, int far)
 {
-    Particle *p = part_alloc(0x28);
-    typeof(p->motion) *m = &p->motion;
+    Particle *particle = part_alloc(PARTICLE_SPLITTING_SPARK);
+    SplittingSpark *puff = (SplittingSpark *)particle->data;
     float turn;
 
-    if (p != 0) {
-        p->position = *position;
-        m->velocity = *velocity;
-        p->colour = gfx_pack_color_floats(0.7f, 0.7f, 0.7f, 0.08f);
-        p->unk09 = (shade >> 5 << 4) + FloatToInt(4.0f);
-        p->unk01 = 0;
-        p->unk03 = 0x44;
+    if (particle != 0) {
+        *(Quad *)particle->position = *position;
+        *(Quad *)puff->velocity = *velocity;
+        particle->color = gfx_pack_color_floats(0.7f, 0.7f, 0.7f, 0.08f);
+        particle->draw_range = (far >> 5 << 4) + FloatToInt(4.0f);
+        particle->shape = 0;
+        particle->blend = PARTICLE_BLENDS;
+        /* BUG: an angle in radians, but turn is 1 for a whole turn. The update takes 1 off each frame until it fits. */
         turn = math_random_angle();
-        m->unk10 = turn;
-        p->unk08 = (int)(turn * 256.0f);
-        p->unk02 = g_part_tex_smoke_table[func_001163B0() & 7];
-        m->scale = scale;
-        m->kind = kind;
-        m->unk14 = 0;
-        m->unk16 = 0;
-        if (kind < 5) {
-            p->unk0C = math_random_float_range(IntToFloat(m->scale) * 656.25f, IntToFloat(m->scale) * 937.5f);
-            p->life = 0x12 - func_001163B0() % 15;
+        puff->turn = turn;
+        particle->spin = (int)(turn * 256.0f);
+        particle->texture = g_part_tex_smoke_table[func_001163B0() & 7];
+        puff->scale = scale;
+        puff->flags = flags;
+        puff->age = 0;
+        puff->dying_time = 0;
+        if (flags < 5) {
+            particle->size = math_random_float_range(IntToFloat(puff->scale) * (FULL_SIZE * 0.7f),
+                                                     IntToFloat(puff->scale) * FULL_SIZE);
+            particle->timer = SMOKE_LIFE - func_001163B0() % 15;
         } else {
-            p->unk0C = IntToFloat(m->scale) * 937.5f;
-            p->life = 0x12;
+            particle->size = IntToFloat(puff->scale) * FULL_SIZE;
+            particle->timer = SMOKE_LIFE;
         }
-        m->unk1C = extra;
+        puff->owner = owner;
     }
-    return p;
+    return particle;
 }
