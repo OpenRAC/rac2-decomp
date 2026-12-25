@@ -1,49 +1,45 @@
-#include "common.h"
-typedef int SpawnVector __attribute__((mode(TI)));
-typedef struct SpawnObject SpawnObject;
-typedef struct { u8 unknown00[0x24]; float scale; } BlueprintPrefix;
-typedef struct { SpawnVector position; u8 *owner; int timer; } AttachedState;
-/* Partial object view; all gaps and offsets are measured accesses, not a
- * complete allocation-size claim. */
-struct SpawnObject {
-    u8 unknown00[0x10];
-    SpawnVector position;
-    u8 mode;
-    u8 unknown21[3];
-    BlueprintPrefix *blueprint;
-    u8 unknown28[4];
-    float scale;
-    u8 intensity;
-    u8 enabled;
-    u16 colour;
-    u16 flags;
-    u8 unknown36[0x32];
-    AttachedState *state;
-    u8 unknown6C[0x84];
-    SpawnVector orientation;
-};
-extern SpawnObject *CreateMoby(s32);
-extern void func_002A0F48(void *);
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "structs/moby.h"
 
+typedef int Quad __attribute__((mode(TI)));
+
+/* The start of the class data that Moby.pclass points to. */
+typedef struct {
+    u8 unk_00[0x24];
+    /* 0x24 */ f32 scale;
+} MobyClass;
+
+/* Moby.pvars of the class that is spawned here. */
+typedef struct {
+    /* 0x00 */ f32 position[4]; /* where it started */
+    /* 0x10 */ Moby *owner;
+    /* 0x14 */ s32 timer;
+} AttachedEffectVars;
+
+#define ATTACHED_EFFECT_CLASS 2456
+
+extern void func_002A0F48(Moby *moby);
 extern float g_attached_effect_scale __attribute__((sda));
-/* Creates the effect object for the owner and starts it at the given position. */
-/* Installs the same aligned input vector in the owner and its attached state. */
-SpawnObject *part_spawn_attached_effect(u8 *owner, SpawnVector *position)
+
+/* Spawns the effect moby of an owner at a position. It returns the moby, or 0 when there is no room. */
+Moby *part_spawn_attached_effect(Moby *owner, Quad *position)
 {
-    SpawnObject *object = CreateMoby(0x998 /* moby class 2456 */);
-    if (object != 0) {
-        AttachedState *state;
-        object->enabled = 1;
-        object->intensity = 255;
-        object->colour = 255;
-        object->mode = 0;
-        object->scale = object->blueprint->scale * g_attached_effect_scale;
-        state = object->state;
-        state->owner = owner;
-        qcopy(&state->position, position);
-        qcopy(&object->position, position);
-        state->timer = 0;
-        func_002A0F48(object);
+    Moby *moby = CreateMoby(ATTACHED_EFFECT_CLASS);
+
+    if (moby != 0) {
+        AttachedEffectVars *vars;
+
+        moby->in_view = 1;
+        moby->update_dist = 255;
+        moby->draw_dist = 255;
+        moby->state = 0;
+        moby->scale = ((MobyClass *)moby->pclass)->scale * g_attached_effect_scale;
+        vars = moby->pvars;
+        vars->owner = owner;
+        qcopy(vars->position, position);
+        qcopy(moby->position, position);
+        vars->timer = 0;
+        func_002A0F48(moby);
     }
-    return object;
+    return moby;
 }

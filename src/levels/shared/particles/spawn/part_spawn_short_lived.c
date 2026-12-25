@@ -1,41 +1,41 @@
-#include "common.h"
-extern unsigned char *part_alloc(int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float IntToFloat(int);
-extern unsigned char *g_particle_color_ptr;
-/* Creates a short-lived particle at a position with a velocity and owner, and returns it (or 0 if none is free). */
-unsigned char *part_spawn_short_lived(void *position, void *velocity, int kind, void *owner)
+/* KEPT: built with -g, for the nop that its line label puts before the divide. */
+#include "structs/particle.h"
+#include "structs/moby.h"
+#include "structs/particles/attached_rotating.h"
+#include "vector_math.h"
+
+extern u8 *g_particle_color_ptr; /* the picture */
+
+/* Spawns a white light of a random size that flies for 10 to 30 frames, flickers and fades out. */
+Particle *part_spawn_short_lived(void *position, void *velocity, int max_alpha, Moby *owner)
 {
-    unsigned char *particle = part_alloc(0x45);
+    Particle *particle = part_alloc(PARTICLE_ATTACHED_ROTATING);
+
     if (particle) {
-        unsigned char *data;
-        int lifetime;
-        qcopy(particle + 0x10, position);
+        Flicker *flicker;
+        int life;
+
+        qcopy(particle->position, position);
+        flicker = (Flicker *)particle->data;
+        particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
+        particle->shape = 0;
+        particle->blend = PARTICLE_ADDS;
+        particle->size = math_random_float_range(8000.0f, 50000.0f);
+        particle->spin = math_random_int_below(256);
+        particle->texture = *g_particle_color_ptr;
+        life = math_random_int_range(10, 30);
+        particle->timer = life;
         {
-            int display = FloatToInt(4.0f);
-            data = particle + 0x20;
-            particle[9] = display + 0x70;
+            float life_f = IntToFloat((s16)life);
+
+            flicker->owner = owner;
+            flicker->inv_life = 1.0f / life_f;
         }
-        particle[1] = 0;
-        particle[3] = 0x48;
-        *(float *)(particle + 0xc) = math_random_float_range(8000.0f, 50000.0f);
-        particle[8] = math_random_int_below(256);
-        particle[2] = *g_particle_color_ptr;
-        lifetime = math_random_int_range(10, 30);
-        *(short *)(particle + 0xa) = lifetime;
-        {
-            float age = IntToFloat((short)lifetime);
-            *(void **)(data + 0x1c) = owner;
-            *(float *)(data + 0x10) = 1.0f / age;
-        }
-        *(short *)(data + 0x14) = kind;
-        *(int *)(data + 0x18) = 0x7f7f7f;
-        *(short *)(data + 0x16) = 0;
-        qcopy(data, velocity);
-        *(unsigned int *)(particle + 4) = (kind << 24) | 0x7f7f7f;
+        flicker->max_alpha = max_alpha;
+        flicker->rgb = 0x7F7F7F;
+        flicker->mode = FLICKER_FLIES;
+        qcopy(flicker->velocity, velocity);
+        particle->color = (max_alpha << 24) | 0x7F7F7F;
     }
     return particle;
 }

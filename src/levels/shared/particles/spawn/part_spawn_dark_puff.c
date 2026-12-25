@@ -1,43 +1,44 @@
-#include "names.h"
-typedef int Quadword __attribute__((mode(TI)));
-extern unsigned char *part_alloc(int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
-extern unsigned char *g_dark_puff_effect_byte;
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy. */
+#include "structs/particle.h"
+#include "structs/particles/drift.h"
+#include "vector_math.h"
 
-/* Spawns a dark puff particle that drifts along the given velocity and slowly changes size. */
-unsigned char *part_spawn_dark_puff(Quadword *position, float *velocity, int flags, int lifetime, float scale) {
-    unsigned char *particle = part_alloc(0x6B);
-    unsigned char *motion;
-    int shade;
+typedef int Quad __attribute__((mode(TI)));
+
+extern u8 *g_dark_puff_effect_byte; /* the picture */
+
+/* Spawns a puff that goes from orange to a dark grey, grows, and stops after a distance (in units). */
+Particle *part_spawn_dark_puff(Quad *position, float *direction, int blend, int life, float max_distance)
+{
+    Particle *particle = part_alloc(PARTICLE_DRIFT);
+    DriftMotion *motion;
+    int gray;
+
     if (particle) {
-        *(Quadword *)(particle + 0x10) = *position;
-        motion = particle + 0x20;
-        particle[9] = FloatToInt(4.0f) + 0x40;
-        particle[3] = flags;
-        particle[1] = 0;
-        particle[8] = math_random_int_below(255);
-        particle[2] = *g_dark_puff_effect_byte;
-        *(short *)(particle + 0xA) = lifetime;
-        *(float *)motion = velocity[0];
-        *(float *)(motion + 4) = velocity[1];
-        *(float *)(motion + 8) = velocity[2];
-        shade = math_random_int_range(15, 11);
-        *(int *)(motion + 0xC) = (shade << 16) + (shade << 8) + shade;
-        motion[0x10] = math_random_int_range(1, 4);
-        motion[0x11] = lifetime;
-        motion[0x13] = 0;
-        motion[0x12] = math_random_int_range(95, 127);
-        *(float *)(motion + 0x18) = math_random_float_range(0.125f, 0.15f) * 105000.0f;
-        *(float *)(motion + 0x1C) = math_random_float_range(0.25f, 0.5f) * 210000.0f;
-        motion[0x14] = FloatToInt(scale * 128.0f);
-        motion[0x15] = FloatToInt(math_random_float_range(0.9f, 1.1f) * 10.666667f);
-        motion[0x16] = FloatToInt(math_random_float_range(0.0f, 0.0125f) * 128.0f);
-        motion[0x17] = 0;
-        *(int *)(particle + 4) = ((unsigned)motion[0x12] << 24) | 0x103080;
+        *(Quad *)particle->position = *position;
+        motion = (DriftMotion *)particle->data;
+        particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
+        particle->blend = blend;
+        particle->shape = 0;
+        particle->spin = math_random_int_below(255);
+        particle->texture = *g_dark_puff_effect_byte;
+        particle->timer = life;
+        motion->direction[0] = direction[0];
+        motion->direction[1] = direction[1];
+        motion->direction[2] = direction[2];
+        gray = math_random_int_range(15, 11);
+        motion->color = (gray << 16) + (gray << 8) + gray;
+        motion->spin_speed = math_random_int_range(1, 4);
+        motion->life = life;
+        motion->flags = 0;
+        motion->alpha = math_random_int_range(95, 127);
+        motion->size_start = math_random_float_range(0.125f, 0.15f) * (PARTICLE_SIZE_ONE * 0.5f);
+        motion->size_end = math_random_float_range(0.25f, 0.5f) * PARTICLE_SIZE_ONE;
+        motion->max_distance = FloatToInt(max_distance * 128.0f);
+        motion->speed_start = FloatToInt(math_random_float_range(0.9f, 1.1f) * 10.666667f);
+        motion->speed_end = FloatToInt(math_random_float_range(0.0f, 0.0125f) * 128.0f);
+        motion->distance = 0;
+        particle->color = ((unsigned)motion->alpha << 24) | 0x103080;
     }
     return particle;
 }

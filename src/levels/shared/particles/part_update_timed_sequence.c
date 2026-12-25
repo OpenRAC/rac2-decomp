@@ -1,4 +1,3 @@
-#include "names.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,44 +21,48 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
+#include "structs/timed_sequence.h"
 
-extern s32 ref_L18_003F9EF0_00 __attribute__((sda));
-extern s32 ref_L18_003F9EF0_01 __attribute__((sda));
-extern s32 g_timed_sequence_intro_frames __attribute__((sda));
-extern s32 g_timed_sequence_hold_frames __attribute__((sda));
-extern void ref_L18_003F9EF0_04(s32);
-extern void ref_L18_003F9EF0_05(void *);
-extern void ref_L18_003F9EF0_06(void *);
+typedef f32 Vec4[4];
+
+/* One entry for each scene, and aliases that are part of the object. What they are is assumed from
+   part_start_timed_sequence. KEPT: declared with one word, the size that the object notes. */
+extern s32 ref_L18_003F9EF0_00[1] __attribute__((sda)); /* g_selected_object_vec_table */
+extern s32 ref_L18_003F9EF0_01[1] __attribute__((sda)); /* g_camera_rotation_table */
+extern s32 g_timed_sequence_intro_frames[1] __attribute__((sda));
+extern s32 g_timed_sequence_hold_frames[1] __attribute__((sda));
+extern void ref_L18_003F9EF0_04(s32); /* gives the camera back (assumed) */
+extern void ref_L18_003F9EF0_05(void *vector); /* object_copy_vector_to_selected */
+extern void ref_L18_003F9EF0_06(void *rotation); /* cam_set_state_rotation */
 extern void ref_L18_003F9EF0_07(s32, s32);
-extern void ref_L18_003F9EF0_08(s32, s16);
+extern void ref_L18_003F9EF0_08(s32 state, s16); /* hero_l18_set_move_state */
 
-/* Advances the timed effect sequence by one frame and stops it when its time is up. */
-void part_update_timed_sequence(void *moby) {
+/* Runs the scene for one frame, and ends it when its time is up. */
+void part_update_timed_sequence(Moby *moby)
+{
     s16 frame;
-    s32 entry_offset;
-    s32 phase_length;
-    s32 unused_value;
-    s32 phase_start;
-    void *vars;
+    s32 scene;
+    s32 hold_frames;
+    s32 intro_frames;
+    TimedSequence *sequence;
 
-    vars = (*(void **)((s8 *)(moby) + (0x68)));
-    frame = (*(s16 *)((s8 *)(vars) + (0xAC)));
-    entry_offset = (s32)(*(s16 *)((s8 *)(vars) + (0xAE))) * 4;
-    phase_start = *(s32 *)((s8 *)&g_timed_sequence_intro_frames + entry_offset);
-    phase_length = *(s32 *)((s8 *)&g_timed_sequence_hold_frames + entry_offset);
+    sequence = moby->pvars;
+    frame = sequence->frame;
+    scene = sequence->scene;
+    intro_frames = g_timed_sequence_intro_frames[scene];
+    hold_frames = g_timed_sequence_hold_frames[scene];
 
-    if ((phase_start + phase_length) < frame) {
-        (*(s16 *)((s8 *)(vars) + (0xAC))) = 0;
+    if ((intro_frames + hold_frames) < frame) {
+        sequence->frame = 0;
         ref_L18_003F9EF0_08(0, frame);
         ref_L18_003F9EF0_04(0);
-        (*(s16 *)((s8 *)(vars) + (0xAE))) = -1;
+        sequence->scene = -1;
         return;
     }
-    if (phase_start < frame) {
+    if (intro_frames < frame) {
         ref_L18_003F9EF0_07(1, 0);
     }
-    ref_L18_003F9EF0_05((s8 *)&ref_L18_003F9EF0_00 + (s32)(*(s16 *)((s8 *)(vars) + (0xAE))) * 16);
-    ref_L18_003F9EF0_06((s8 *)&ref_L18_003F9EF0_01 + (s32)(*(s16 *)((s8 *)(vars) + (0xAE))) * 16);
-    (*(s16 *)((s8 *)(vars) + (0xAC))) = (s16)((u16)(*(s16 *)((s8 *)(vars) + (0xAC))) + 1);
+    ref_L18_003F9EF0_05(((Vec4 *)ref_L18_003F9EF0_00)[sequence->scene]);
+    ref_L18_003F9EF0_06(((Vec4 *)ref_L18_003F9EF0_01)[sequence->scene]);
+    sequence->frame++;
 }

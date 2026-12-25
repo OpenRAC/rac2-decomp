@@ -1,64 +1,73 @@
-#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
-/* The unsized macro-address view preserves the absolute flag load at -G8. */
+typedef int VectorBits __attribute__((mode(TI)));
+
+#define SPARK_LIFE 60
+
 extern float g_camera_l00_position[4];
 extern float g_camera_position[4];
+/* KEPT: MACRO_ADDR and no array size, so that at -G8 the flag is still loaded from its full address. */
 extern int g_hero_locked_flag[] MACRO_ADDR;
+/* Speeds are in units per second, sizes in parts of PARTICLE_SIZE_ONE. */
 extern float g_spark_l00_speed_min __attribute__((sda));
 extern float g_spark_l00_speed_max __attribute__((sda));
 extern float g_spark_l00_up_speed_min __attribute__((sda));
 extern float g_spark_l00_up_speed_max __attribute__((sda));
 extern float g_spark_l00_size_min __attribute__((sda));
 extern float g_spark_l00_size_max __attribute__((sda));
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-typedef int VectorBits __attribute__((mode(TI)));
-extern void vec_clear_128(VectorBits *);
-extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
-extern int FloatToInt(float);
+/* out = vector turned around axis. */
+/* KEPT: the floats stand between the others; they go to registers of their own. */
+extern Particle *part_spawn_ground_effect(void *position, int life, float end_size, float start_size,
+                                          unsigned int color, int turn, int spin_speed, void *velocity,
+                                          float gravity, int carry);
 
-/* Spray paired particles perpendicular to the viewing direction. */
-void part_l00_spawn_spark_spray(void *position, int count, float brightness)
+/* Spawns count pairs of blue lights at a position, a big one and a smaller one that spins the other way. They are
+   meant to fly towards the camera, up to 60 degrees to the side, but do not move. */
+void part_l00_spawn_spark_spray(void *position, int count, float gravity)
 {
-    float velocity[4], lateral[4], axis[4], projected[4];
-    FastVecSub(lateral, g_camera_l00_position, position);
+    float velocity[4], to_camera[4], axis[4], view[4];
+
+    FastVecSub(to_camera, g_camera_l00_position, position);
     if (g_hero_locked_flag[0] == 0) {
-        lateral[2] = 0.0f;
+        to_camera[2] = 0.0f;
         axis[0] = 0.0f;
         axis[1] = 0.0f;
         axis[3] = axis[2] = 1.0f;
     } else {
-        FastVecSub(projected, position, g_camera_position);
-        vec_scale_to_length(axis, projected, 1.0f);
-        FastVecScale(projected, axis, FastVecDot(axis, lateral));
-        FastVecSub(lateral, lateral, projected);
+        /* Leaves only the part of to_camera that is square to the view. */
+        FastVecSub(view, position, g_camera_position);
+        vec_scale_to_length(axis, view, 1.0f);
+        FastVecScale(view, axis, FastVecDot(axis, to_camera));
+        FastVecSub(to_camera, to_camera, view);
     }
     if (count > 0) {
         do {
-            char *particle;
+            Particle *particle;
             float angle;
             float size = math_random_float_range(g_spark_l00_size_min, g_spark_l00_size_max);
-            int spin = math_random_int_below(2);
-            if (!spin)
-                spin--;
-            angle = math_random_float_range(-1.0471977f, 1.0471977f);
-            math_apply_axis_rotation_to_quat(velocity, lateral, axis, angle);
-            vec_scale_to_length(velocity, velocity, math_random_float_range(g_spark_l00_speed_min, g_spark_l00_speed_max) * (1.0f / 60.0f));
+            int side = math_random_int_below(2);
+
+            if (!side) {
+                side--;
+            }
+            angle = math_random_float_range(-1.0471977f, 1.0471977f); /* 60 degrees */
+            math_apply_axis_rotation_to_quat(velocity, to_camera, axis, angle);
+            vec_scale_to_length(velocity, velocity,
+                                math_random_float_range(g_spark_l00_speed_min, g_spark_l00_speed_max) * (1.0f / 60.0f));
             velocity[2] = math_random_float_range(g_spark_l00_up_speed_min, g_spark_l00_up_speed_max) * (1.0f / 60.0f);
+            /* BUG: this clears the velocity that was just worked out, so the lights only fall (assumed). */
             vec_clear_128((VectorBits *)velocity);
-            particle = part_spawn_ground_effect(position, 60, size * 0.1f, size,
-                                     0x7F7F2020, 0, spin, velocity, brightness, 1);
-            if (particle)
-                *(unsigned char *)(particle + 9) = FloatToInt(4.0f) + 0x70;
-            particle = part_spawn_ground_effect(position, 60, size * 0.07f, size * 0.7f,
-                                     0x7FFF4040, 1, -spin, velocity, brightness, 1);
-            if (particle)
-                *(unsigned char *)(particle + 9) = FloatToInt(4.0f) + 0x70;
+            particle = part_spawn_ground_effect(position, SPARK_LIFE, size * 0.1f, size, 0x7F7F2020, 0, side, velocity,
+                                                gravity, 1);
+            if (particle) {
+                particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
+            }
+            particle = part_spawn_ground_effect(position, SPARK_LIFE, size * 0.07f, size * 0.7f, 0x7FFF4040, 1, -side,
+                                                velocity, gravity, 1);
+            if (particle) {
+                particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
+            }
         } while (--count);
     }
 }

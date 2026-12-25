@@ -1,22 +1,17 @@
-#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
-/* -fno-gcse: retail keeps the zero and step constants of the jitter calls in saved
- * FPRs set up inside the count guard; gcse's constant propagation rematerializes
- * them at every call instead. */
+/* KEPT: built with -fno-gcse, which holds the two constants of the random offset in registers. */
 
-typedef int TI128 __attribute__((mode(TI)));
+typedef int Quad __attribute__((mode(TI)));
 
-extern int math_random_int_below(int);
-extern f32 math_random_float_range(f32, f32);
-extern f32 math_random_angle(void);
-extern f32 math_random_signed_float_range(f32, f32);
-extern void vec_build_spherical_offset(f32 *, f32, f32, f32);
-extern void FastVecScale(char *, char *, f32);
-extern void add_vectors(char *, char *, char *);
-extern void *part_spawn_ground_effect(char *, int, int, int, int, char *, int, f32, f32, f32);
+extern void add_vectors(void *out, void *a, void *b);
+extern Particle *part_spawn_ground_effect(void *position, int life, int color, int turn, int spin_speed,
+                                          void *velocity, int carry, f32 end_size, f32 start_size, f32 gravity);
 
-/* The level's spray settings, all read through $gp. */
-extern f32 g_spray_burst_arg __attribute__((sda));
+/* The names say "dist", "life", "left", "right" and "type"; they are speeds in units a second, sizes, two colours and
+   the life in frames. */
+extern f32 g_spray_burst_arg __attribute__((sda)); /* the gravity */
 extern f32 g_spray_burst_dist_min __attribute__((sda));
 extern f32 g_spray_burst_dist_max __attribute__((sda));
 extern f32 g_spray_burst_life_min __attribute__((sda));
@@ -25,49 +20,49 @@ extern int g_spray_ground_effect_left __attribute__((sda));
 extern int g_spray_ground_effect_right __attribute__((sda));
 extern int g_spray_ground_effect_type __attribute__((sda));
 
-/* `count` times: build a random direction (radius, heading, elevation), scale a
- * copy of `base` randomly, jitter a copy of `origin` on three axes and pass both
- * to func_002C2210 twice, once per side.
- * The origin copy is the approved qcopy helper (retail's grouped lq/sq through
- * the saved vector address); the base copy is a plain quadword assignment. */
-void part_emit_spray_burst(u8 *origin, u8 *base, int count)
+/* Throws up count pairs of sparks, 40 to 88 degrees steep: a glow and a smaller one inside it that turns the other
+   way. */
+void part_emit_spray_burst(f32 *position, f32 *direction, int count)
 {
-    f32 dir[4] __attribute__((aligned(16)));
-    f32 v[4] __attribute__((aligned(16)));
-    f32 q[4] __attribute__((aligned(16)));
-    f32 life;
-    f32 tilt;
-    f32 heading;
-    int side;
+    f32 velocity[4] __attribute__((aligned(16)));
+    f32 point[4] __attribute__((aligned(16)));
+    f32 scaled[4] __attribute__((aligned(16)));
+    f32 size;
+    f32 pitch;
+    f32 yaw;
+    int spin_side;
 
     if (count > 0) {
-        f32 scale = 0.016666668f;
-        f32 zero = 0.0f;
-        f32 step = 0.0375f;
+        f32 per_second = 0.016666668f;
+        f32 offset_min = 0.0f;
+        f32 offset_max = 0.0375f;
         int left = count;
 
         for (; left != 0; left--) {
-            f32 out[4] __attribute__((aligned(16)));
+            f32 total[4] __attribute__((aligned(16)));
 
-            life = math_random_float_range(g_spray_burst_life_min, g_spray_burst_life_max);
-            side = math_random_int_below(2);
-            if (side == 0)
-                side--;
-            heading = math_random_angle();
-            tilt = math_random_float_range(0.698131799697876f, 1.5358898639678955f);
-            vec_build_spherical_offset(dir, math_random_float_range(g_spray_burst_dist_min * scale, g_spray_burst_dist_max * scale),
-                          heading, tilt);
-            *(TI128 *)q = *(TI128 *)base;
-            FastVecScale((char *)q, (char *)base, math_random_float_range(0.75f, 0.95f));
-            add_vectors((char *)out, (char *)dir, (char *)q);
-            qcopy(v, origin);
-            v[0] += math_random_signed_float_range(zero, step);
-            v[1] += math_random_signed_float_range(zero, step);
-            v[2] += math_random_signed_float_range(zero, step);
-            part_spawn_ground_effect((char *)v, g_spray_ground_effect_type, g_spray_ground_effect_left, 0, side,
-                          (char *)dir, 0, life * 0.1f, life, g_spray_burst_arg);
-            part_spawn_ground_effect((char *)v, g_spray_ground_effect_type, g_spray_ground_effect_right, 1, -side,
-                          (char *)dir, 0, life * 0.07f, life * 0.7f, g_spray_burst_arg);
+            size = math_random_float_range(g_spray_burst_life_min, g_spray_burst_life_max);
+            spin_side = math_random_int_below(2);
+            if (spin_side == 0) {
+                spin_side--;
+            }
+            yaw = math_random_angle();
+            pitch = math_random_float_range(0.6981318f, 1.5358899f);
+            vec_build_spherical_offset(velocity,
+                                       math_random_float_range(g_spray_burst_dist_min * per_second,
+                                                               g_spray_burst_dist_max * per_second), yaw, pitch);
+            *(Quad *)scaled = *(Quad *)direction;
+            FastVecScale(scaled, direction, math_random_float_range(0.75f, 0.95f));
+            /* BUG: nothing uses this sum, so direction has no effect. */
+            add_vectors(total, velocity, scaled);
+            qcopy(point, position);
+            point[0] += math_random_signed_float_range(offset_min, offset_max);
+            point[1] += math_random_signed_float_range(offset_min, offset_max);
+            point[2] += math_random_signed_float_range(offset_min, offset_max);
+            part_spawn_ground_effect(point, g_spray_ground_effect_type, g_spray_ground_effect_left, 0, spin_side,
+                                     velocity, 0, size * 0.1f, size, g_spray_burst_arg);
+            part_spawn_ground_effect(point, g_spray_ground_effect_type, g_spray_ground_effect_right, 1, -spin_side,
+                                     velocity, 0, size * 0.07f, size * 0.7f, g_spray_burst_arg);
         }
     }
 }

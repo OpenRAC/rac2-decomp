@@ -1,37 +1,37 @@
-#include "common.h"
+#include "structs/explosion.h"
+#include "structs/camera_view.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
+#define BLAST_LIMIT 5
 
-/* number of live effects of this kind, and the five slots they occupy */
-extern float g_limited_blast_count __attribute__((sda));
-extern s32 g_blast_slot_used[5] MACRO_ADDR;
-extern u8 g_hero_l05_state[];
+typedef int Quad __attribute__((mode(TI)));
 
-extern void *CreateMoby(s32);
-extern float math_random_signed_float_range(float, float);
-extern s32 math_fast_helper_a(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
-extern void part_spawn_fire_explosion(void *);
+extern float g_limited_blast_count __attribute__((sda)); /* how many there are now; -1: not set up yet */
+extern s32 g_blast_slot_used[BLAST_LIMIT] MACRO_ADDR;
+extern u8 g_hero_l05_state[]; /* a CameraState */
 
-/* Spawns a blast (moby class 0x1193) at pos with parent's orientation if one of five slots is
-   free, stores the particle counts and switches in its pvars and spawns its fire explosion. A
-   visible blast within 48 units shakes the camera when shake_camera is set. Returns the moby, or
-   zero if all slots are taken or none could be created. */
-void *part_spawn_limited_blast(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32 puff_count_a, s32 puff_count_b, s32 puff_count_c,
-                        s32 spark_count, s32 trail_count, s32 screen_effect_enabled, s32 shockwave_enabled, s32 screen_flash_enabled, s32 lens_glow_enabled, s32 texture) {
-    TI128 sphere;
-    TI128 dir;
+/* Whether a sphere is in view, not further than a distance. */
+extern s32 math_fast_helper_a(void *sphere, float distance);
+/* An angle from a sine (assumed). */
+extern float math_fast_angle_helper(float value);
+extern void part_spawn_fire_explosion(Moby *moby);
+
+/* Makes a blue explosion with the given counts, turned like parent, and shakes the camera when it is close. Returns its
+   moby, or 0 when there are five of them already. */
+Moby *part_spawn_limited_blast(float *position, Moby *parent, s32 shake_camera, float scale, s32 puff_count,
+                               s32 puff_count_2, s32 puff_count_3, s32 glow_count, s32 trail_count, s32 has_flash,
+                               s32 has_shockwave, s32 unk_1C, s32 unk_38, s32 texture)
+{
+    Quad sphere;
+    Quad direction;
     s32 i;
-    u8 *obj;
-    u8 *vars;
+    Moby *moby;
+    ExplosionVars *vars;
     float angle;
 
     if (g_limited_blast_count == -1.0f) {
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < BLAST_LIMIT; i++) {
             g_blast_slot_used[i] = 0;
         }
         g_limited_blast_count = 0.0f;
@@ -39,68 +39,72 @@ void *part_spawn_limited_blast(u8 *pos, u8 *parent, s32 shake_camera, float scal
     if (g_limited_blast_count >= 5.0f) {
         return 0;
     }
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < BLAST_LIMIT; i++) {
         if (g_blast_slot_used[i] == 0) {
             break;
         }
     }
+    /* BUG: the slot stays in use when CreateMoby fails. */
     g_limited_blast_count += 1.0f;
     g_blast_slot_used[i] = 1;
-    obj = CreateMoby(0x1193);
-    if (obj != 0) {
-        vars = *(u8 **)(obj + 0x68);
-        obj[0x30] = 0xFF;
-        *(s16 *)(obj + 0x32) = 0xFF;
-        obj[0x20] = 0;
-        *(s32 *)(vars + 0x3C) = i;
-        qcopy(obj + 0x10, pos);
-        *(float *)(obj + 0x1C) = 1.0f;
-        qcopy(obj + 0xC0, parent + 0xC0);
-        qcopy(obj + 0xD0, parent + 0xD0);
-        qcopy(obj + 0xE0, parent + 0xE0);
-        *(float *)(obj + 0xCC) = *(float *)(obj + 0xDC) = *(float *)(obj + 0xEC) = 0.0f;
-        *(s32 *)(vars + 0x20) = puff_count_a;
-        *(s32 *)(vars + 0x24) = puff_count_b;
-        *(s32 *)(vars + 0x28) = puff_count_c;
-        *(s32 *)(vars + 0x2C) = spark_count;
-        *(float *)(vars + 0x14) = scale;
-        *(s32 *)(vars + 0x30) = trail_count;
-        *(s32 *)(vars + 0x34) = shockwave_enabled;
-        *(s32 *)(vars + 0x48) = texture;
-        *(s16 *)vars = 0x3C;
-        *(s16 *)(vars + 2) = 0x3C;
-        *(float *)(vars + 8) = scale + scale;
-        *(float *)(vars + 0xC) = scale * 4.0f;
-        *(s32 *)(vars + 0x1C) = screen_flash_enabled;
-        *(s32 *)(vars + 0x38) = lens_glow_enabled;
-        *(s32 *)(vars + 0x18) = screen_effect_enabled;
-        *(float *)(vars + 0x44) = math_random_signed_float_range(65.0f, 80.0f);
-        qcopy(&sphere, obj + 0x10);
+    moby = CreateMoby(4499);
+    if (moby != 0) {
+        vars = moby->pvars;
+        moby->update_dist = 255;
+        moby->draw_dist = 255;
+        moby->state = 0;
+        vars->unk_3C = i;
+        qcopy(moby->position, position);
+        moby->position[3] = 1.0f;
+        qcopy(moby->rot_rows[0], parent->rot_rows[0]);
+        qcopy(moby->rot_rows[1], parent->rot_rows[1]);
+        qcopy(moby->rot_rows[2], parent->rot_rows[2]);
+        moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
+        vars->puff_count = puff_count;
+        vars->puff_count_2 = puff_count_2;
+        vars->puff_count_3 = puff_count_3;
+        vars->glow_count = glow_count;
+        vars->scale = scale;
+        vars->trail_count = trail_count;
+        vars->has_shockwave = has_shockwave;
+        vars->texture = texture;
+        vars->life = 60;
+        vars->timer = 60;
+        vars->double_scale = scale + scale;
+        vars->quadruple_scale = scale * 4.0f;
+        vars->unk_1C = unk_1C;
+        vars->unk_38 = unk_38;
+        vars->has_flash = has_flash;
+        vars->unk_44 = math_random_signed_float_range(65.0f, 80.0f);
+        qcopy(&sphere, moby->position);
         ((float *)&sphere)[3] = scale * 3.0f;
         if (math_fast_helper_a(&sphere, 128.0f) == 1) {
-            *(s16 *)(vars + 4) = 0x19;
-            *(float *)(vars + 0x10) = 0.04f;
-            if (fast_vec_dist(pos, g_hero_l05_state + 0x140) < 48.0f && shake_camera != 0) {
-                u8 *ref = g_hero_l05_state;
-                *(s32 *)(ref + 0x16C) = 0;
-                *(s32 *)(ref + 0x168) = 0x28;
-                *(float *)(ref + 0x160) = 0.075f;
+            vars->flash_frames = 25;
+            vars->flash_step = 0.04f;
+            if ((fast_vec_dist(position, ((CameraState *)g_hero_l05_state)->view.position) < 48.0f)
+                && (shake_camera != 0)) {
+                CameraView *camera = (CameraView *)g_hero_l05_state;
+
+                camera->shake_timer = 0;
+                camera->shake_duration = 40;
+                camera->shake = 0.075f;
             }
-            if (*(s32 *)(vars + 0x18) != 0) {
-                FastVecSub(&dir, obj + 0x10, g_hero_l05_state + 0x140);
-                vec_scale_to_length(&dir, &dir, 1.0f);
-                angle = math_fast_angle_helper(FastVecDot(&dir, g_hero_l05_state + 0x370));
+            if (vars->has_flash != 0) {
+                /* Only within 26 degrees of where the camera looks. */
+                FastVecSub(&direction, moby->position, ((CameraState *)g_hero_l05_state)->view.position);
+                vec_scale_to_length(&direction, &direction, 1.0f);
+                angle = math_fast_angle_helper(FastVecDot(&direction, ((CameraState *)g_hero_l05_state)->forward));
                 if (1.5707964f - angle < 0.45378566f) {
-                    *(s32 *)(vars + 0x18) = 1;
+                    vars->has_flash = 1;
                 } else {
-                    *(s32 *)(vars + 0x18) = 0;
+                    vars->has_flash = 0;
                 }
             }
         } else {
-            *(s16 *)(vars + 4) = 0;
-            *(s32 *)(vars + 0x18) = 0;
+            vars->flash_frames = 0;
+            vars->has_flash = 0;
         }
-        part_spawn_fire_explosion(obj);
+        part_spawn_fire_explosion(moby);
     }
-    return obj;
+    return moby;
 }

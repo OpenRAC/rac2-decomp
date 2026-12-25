@@ -1,30 +1,40 @@
-#include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
 typedef int Quad __attribute__((mode(TI)));
-typedef struct __attribute__((packed)) { int values[2]; } Pair;
+typedef struct __attribute__((packed)) {
+    int values[2];
+} Pair;
 
-/* An incomplete array: retail builds this address with lui + addiu into a register of its own. */
+/* The moby's own data, as far as this function reads it. */
+typedef struct {
+    u8 unk_00[0x50];
+    /* 0x50 */ f32 scale;
+} DebrisVars;
+
+/* KEPT: an array, because retail builds its address in a register of its own. */
 extern Pair g_debris_choice_pair[];
 extern int g_debris_piece_counter __attribute__((sda));
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern void *CreateType6DObject(void *, void *, int, float);
+/* Spawns a PARTICLE_SWIRLING; blend is its Particle.blend. */
+extern void *CreateType6DObject(void *position, void *velocity, int blend, float size);
 
-/* Creates a small flying piece at a position, thrown along the given direction. It alternates between two kinds each time. */
-void part_spawn_debris_piece(char *self, void *position, Quad *src)
+/* Creates a small piece that flies from a position in a direction. The pieces are drawn in two ways in turn. */
+void part_spawn_debris_piece(Moby *moby, void *position, Quad *direction)
 {
-    struct { Quad local; Pair choices; } temp;
-    char *state = *(char **)(self + 0x68);
+    struct {
+        Quad velocity;
+        Pair choices;
+    } temp;
+    DebrisVars *vars = moby->pvars;
     float size;
-    int *selected;
+    int *blend;
 
-    temp.local = *src;
-    vec_scale_to_length(&temp.local, &temp.local, 0.05f);
+    temp.velocity = *direction;
+    vec_scale_to_length(&temp.velocity, &temp.velocity, 0.05f);
     temp.choices = g_debris_choice_pair[0];
-    selected = temp.choices.values;
+    blend = temp.choices.values;
     size = math_random_float_range(0.05f, 0.1f);
-    selected += g_debris_piece_counter % 2;
-    CreateType6DObject(position, &temp.local, *selected,
-                       size * *(float *)(state + 0x50) * 0.1f);
+    blend += g_debris_piece_counter % 2;
+    CreateType6DObject(position, &temp.velocity, *blend, size * vars->scale * 0.1f);
     g_debris_piece_counter += 1;
 }

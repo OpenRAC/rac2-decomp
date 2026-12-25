@@ -8,10 +8,9 @@ typedef int Quad __attribute__((mode(TI)));
 #define YELLOW 0x7F207F7F
 #define WHITE 0x7F7F7F7F
 
-extern void vec_build_spherical_offset(float *out, float length, float yaw, float pitch);
 /* KEPT: the three floats before the last int: retail sets them up in that order at every call. */
 extern Particle *part_spawn_ground_effect(float *position, int life, int color, int picture, int spin_side,
-                                          float *velocity, float size_start, float size_end, float gravity,
+                                          float *velocity, float end_size, float start_size, float gravity,
                                           int position_w);
 
 /* Throws count pairs of sparks upwards in random directions, a yellow one and a smaller white one that spins the

@@ -6,7 +6,6 @@
 typedef int Quad __attribute__((mode(TI)));
 
 extern int func_001163B0(void); /* rand */
-extern void vec_build_spherical_offset(void *out, float length, float yaw, float pitch);
 extern u8 *g_part_tex_burst_ember_table; /* 8 pictures */
 
 /* Spawns a fire that throws pieces and hurts what it touches, or one such piece (enum EmberMode). A piece flies off

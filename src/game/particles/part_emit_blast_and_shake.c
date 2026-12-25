@@ -29,8 +29,6 @@ extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int
                          float, float, float, float, int, float, int, int, int, int, int);
 extern int math_fast_helper_a(void *sphere, float distance); /* 1: the sphere is in view and near (assumed) */
 extern void cam_set_zoom_effect(float distance);
-extern float mat_fast_helper_a(float x, float y); /* atan2 (assumed) */
-extern void vec_build_spherical_offset(void *out, float length, float yaw, float pitch);
 extern Particle *SpawnSpinningSparkParticle(void *position, float unk_a, float unk_b, float size_factor, float size, int spin_speed, void *velocity, int color, int unk_c);
 extern Particle *part_spawn_gravity_fade(void *position, void *velocity, int life, int color, int spin_speed, int start_alpha, int end_alpha, int position_w, float start_size, float end_size, float gravity);
 /* KEPT: the two spawners again, by other names and with their arguments in another order: retail sets up the float and

@@ -35,7 +35,6 @@ typedef struct {
 extern HeroState g_hero_state;
 
 extern s32 math_fast_float_d(s32 *timer);
-extern void math_apply_axis_rotation_to_quat(void *out, void *vector, void *axis, f32 angle);
 extern void moby_get_facing_direction(void *position, void *out);
 extern void part_claim_trail_node(void *owner, void *offset, s32 alpha);
 

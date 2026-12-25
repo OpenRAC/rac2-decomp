@@ -6,7 +6,6 @@
 typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_hero_moby_default[];
-extern void vec_add_random_offset(float *vector, float radius);
 extern void gfx_draw_billboard_quad(void *position, unsigned int texture, unsigned int color, int blend, float size,
                                     float to_camera, float angle);
 
@@ -39,7 +38,6 @@ void part_draw_sprite_trail(void *start, void *step, int count, unsigned int col
 
 /* Linker name of the table of places the sparks start at, from the moby. */
 extern float ref_L00_002E8F80_00[][4];
-extern void matrix_mul_vec3(void *out, void *vector, void *matrix);
 extern void *part_spawn_trail(void *position, void *from, void *to, int start_color, int end_color, int timer,
                               int duration, int size, int texture_flags);
 

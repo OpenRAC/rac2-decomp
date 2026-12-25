@@ -5,7 +5,6 @@
 #define YELLOW 0x7F207F7F
 #define WHITE 0x7F7F7F7F
 
-extern void vec_build_spherical_offset(float *out, float length, float yaw, float pitch);
 extern Particle *part_spawn_ground_effect(float *position, int life, int color, int picture, int spin_side,
                                           float *velocity, int position_w, float size_start, float size_end,
                                           float gravity);

@@ -1,39 +1,39 @@
 #include "common.h"
-
-extern float IntToFloat(int);
-extern float math_random_angle(void);
-extern void vec_add_random_offset(void *, float);
-extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
-extern int g_sprite_line_texture __attribute__((sda));
-extern void FastVecAdd(void *, void *, void *);
+#include "vector_math.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
-/* Places a row of sprites along a direction, changing size from the first one to the last. */
-void part_spawn_sprite_line(void *position, void *direction, int count, int color, float size_start, float size_end, float push_out)
+extern void gfx_draw_billboard_quad(void *position, int texture, int color, int adds, float size, float to_camera,
+                                    float spin);
+extern int g_sprite_line_texture __attribute__((sda));
+
+/* Draws a row of sprites, one step apart. Their size goes from from_size to to_size, and each one is moved up to jitter
+   to a random side and turned at random. */
+void part_spawn_sprite_line(void *start, void *step, int count, int color, float from_size, float to_size,
+                            float jitter)
 {
-    TI128 points[2];
-    float step;
+    TI128 points[2]; /* the place on the line, and the moved one */
+    float inv_count;
     float progress;
     float spin;
-    float scale;
+    float size;
     float last_size;
     float first_size;
-    float push_distance;
+    float max_jitter;
     int i;
 
-    first_size = size_start;
-    last_size = size_end;
-    push_distance = push_out;
-    qcopy(&points[0], position);
-    step = 1.0f / IntToFloat(count);
+    first_size = from_size;
+    last_size = to_size;
+    max_jitter = jitter;
+    qcopy(&points[0], start);
+    inv_count = 1.0f / IntToFloat(count);
     for (i = 0; i < count; i++) {
-        progress = IntToFloat(i) * step;
-        scale = first_size + (last_size - first_size) * progress;
+        progress = IntToFloat(i) * inv_count;
+        size = first_size + (last_size - first_size) * progress;
         spin = math_random_angle();
         qcopy(&points[1], &points[0]);
-        vec_add_random_offset(&points[1], push_distance);
-        gfx_draw_billboard_quad(&points[1], g_sprite_line_texture, color, 1, scale, 0.0f, spin);
-        FastVecAdd(&points[0], &points[0], direction);
+        vec_add_random_offset(&points[1], max_jitter);
+        gfx_draw_billboard_quad(&points[1], g_sprite_line_texture, color, 1, size, 0.0f, spin);
+        FastVecAdd(&points[0], &points[0], step);
     }
 }

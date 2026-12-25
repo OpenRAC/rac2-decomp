@@ -1,18 +1,6 @@
 #include "structs/particle.h"
+#include "structs/particles/flying.h"
 #include "vector_math.h"
-
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 direction[3];
-    s32 color; /* without alpha */
-    u8 spin_speed;
-    u8 duration; /* what the timer started with */
-    u8 alpha;
-    u8 is_fading;
-    f32 size_start;
-    f32 size_end;
-    f32 speed;
-} Flying;
 
 extern void vec_transform_or_copy(void *out, void *vector);
 extern float math_ease_out_quad(float value);

@@ -1,110 +1,89 @@
-#include "common.h"
+#include "structs/explosion.h"
+#include "structs/camera_view.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
 typedef int Vector128 __attribute__((mode(TI)));
-extern char *CreateMoby(int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void cam_compute_view_direction(char *, char *, int);
-extern void FastVecCross(void *, void *, void *);
-extern int math_fast_helper_a(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
-extern void part_l16_spawn_explosion_burst(char *, char *);
-typedef struct Cam_00435CE8 Cam_00435CE8;
-typedef struct CameraManager {
-    u8 pad000[0x140];
-    f32 f140[4];
-    u8 pad150[0x40];
-    Cam_00435CE8 *cam;
-} CameraManager;
-extern CameraManager g_snivelak_hero_state;
-typedef struct SpawnState {
-    short life;
-    short timer;
-    short delay;
-    short pad06;
-    float outer, inner, fade, size;
-    int flags, control, kind, red, green, blue, enabled, extra;
-} SpawnState;
-typedef struct SpawnObject {
-    char pad00[0x10];
-    float position[4];
-    char status;
-    char pad21[0xf];
-    unsigned char alpha;
-    char pad31;
-    short color;
-    char pad34[0x34];
-    SpawnState *state;
-    char pad6c[0x54];
-    float forward[4], right[4], up[4];
-} SpawnObject;
 
-/* Creates a flash effect object (moby class 3777) at a position, facing the camera, and shakes the camera if it is close. */
-char *part_create_flash(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
+extern void cam_compute_view_direction(float *position, void *out, int unk_mode);
+/* Whether a sphere is in view, not further than a distance. */
+extern int math_fast_helper_a(void *sphere, float distance);
+/* An angle from a sine (assumed). */
+extern float math_fast_angle_helper(float value);
+extern void part_l16_spawn_explosion_burst(Moby *moby, void *unused);
+
+extern CameraView g_snivelak_hero_state; /* the camera */
+
+/* Makes a green explosion with the given counts, turned towards the camera, and shakes the camera when it is close.
+   Returns its moby, or 0. */
+Moby *part_create_flash(float size, void *position, int shake_camera, int puff_count, int puff_count_2,
+                        int puff_count_3, int glow_count, int trail_count, int has_flash, int has_shockwave,
+                        int unk_1C)
 {
-    Vector128 direction[1], up[1], sphere[1], difference[1];
-    char *object = CreateMoby(0xec1);
-    SpawnState *state;
-    SpawnObject *spawn_object;
+    Vector128 direction[1], view[1], sphere[1], difference[1];
+    Moby *moby = CreateMoby(3777);
+    ExplosionVars *vars;
     char *camera;
     float angle;
-    if (object != 0) {
-        spawn_object = (SpawnObject *)object;
-        state = spawn_object->state;
-        *(unsigned char *)(object + 0x30) = 0xff;
-        *(short *)(object + 0x32) = 0xff;
-        object[0x20] = 0;
-        qcopy(object + 0x10, position);
-        *(float *)(object + 0x1c) = 1.0f;
-        camera = (char *)g_snivelak_hero_state.f140;
-        FastVecSub(direction, camera, object + 0x10);
+
+    if (moby != 0) {
+        vars = moby->pvars;
+        moby->update_dist = 255;
+        moby->draw_dist = 255;
+        moby->state = 0;
+        qcopy(moby->position, position);
+        moby->position[3] = 1.0f;
+        camera = (char *)g_snivelak_hero_state.position;
+        FastVecSub(direction, camera, moby->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        cam_compute_view_direction(object + 0x10, (char *)up, 1);
-        qcopy(object + 0xc0, direction);
-        FastVecCross(object + 0xd0, object + 0xc0, up);
-        vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
-        FastVecCross(object + 0xe0, object + 0xd0, object + 0xc0);
-        spawn_object->forward[3] = spawn_object->right[3] = spawn_object->up[3] = 0.0f;
-        /* Both countdowns start together. */
-        state->timer = state->life = 60;
-        state->outer = size + size;
-        state->inner = size*4.0f;
-        state->kind = kind;
-        state->red = red;
-        state->green = green;
-        state->blue = blue;
-        state->enabled = enabled;
-        state->extra = extra;
-        state->control = control;
-        state->flags = flags;
-        state->size = size;
-        qcopy(sphere, object + 0x10);
-        ((float *)sphere)[3] = size*3.0f;
+        cam_compute_view_direction(moby->position, view, 1);
+        qcopy(moby->rot_rows[0], direction);
+        FastVecCross(moby->rot_rows[1], moby->rot_rows[0], view);
+        vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
+        FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows[0]);
+        moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
+        vars->timer = vars->life = 60;
+        vars->double_scale = size + size;
+        vars->quadruple_scale = size * 4.0f;
+        vars->puff_count = puff_count;
+        vars->puff_count_2 = puff_count_2;
+        vars->puff_count_3 = puff_count_3;
+        vars->glow_count = glow_count;
+        vars->trail_count = trail_count;
+        vars->has_shockwave = has_shockwave;
+        vars->unk_1C = unk_1C;
+        vars->has_flash = has_flash;
+        vars->scale = size;
+        qcopy(sphere, moby->position);
+        ((float *)sphere)[3] = size * 3.0f;
         if (math_fast_helper_a(sphere, 128.0f) == 1) {
-            state->delay = 10;
-            state->fade = 0.1f;
-            if (fast_vec_dist(position, camera) < 48.0f && trigger != 0) {
-                char *manager = camera - 0x140;
-                *(int *)(manager + 0x16c) = 0;
-                *(volatile float *)(manager + 0x160) = 0.075f;
-                *(volatile int *)(manager + 0x168) = 40;
+            vars->flash_frames = 10;
+            vars->flash_step = 0.1f;
+            if ((fast_vec_dist(position, camera) < 48.0f) && (shake_camera != 0)) {
+                char *manager = camera - 0x140; /* back to the start of the camera */
+
+                ((CameraView *)manager)->shake_timer = 0;
+                /* KEPT: volatile holds these two stores in this order. */
+                *(volatile float *)&((CameraView *)manager)->shake = 0.075f;
+                *(volatile int *)&((CameraView *)manager)->shake_duration = 40;
             }
-            if (state->flags != 0) {
-                FastVecSub(difference, object + 0x10, g_snivelak_hero_state.f140);
+            if (vars->has_flash != 0) {
+                /* Only within 26 degrees of where the camera looks. */
+                FastVecSub(difference, moby->position, g_snivelak_hero_state.position);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = math_fast_angle_helper(FastVecDot(difference, (char *)&g_snivelak_hero_state + 0x370));
-                if (1.5707963705f - angle < 0.4537856579f)
-                    state->flags = 1;
-                else
-                    state->flags = 0;
+                angle = math_fast_angle_helper(FastVecDot(difference,
+                                                          ((CameraState *)&g_snivelak_hero_state)->forward));
+                if (1.5707963705f - angle < 0.4537856579f) {
+                    vars->has_flash = 1;
+                } else {
+                    vars->has_flash = 0;
+                }
             }
         } else {
-            state->delay = 0;
-            state->flags = 0;
+            vars->flash_frames = 0;
+            vars->has_flash = 0;
         }
-        part_l16_spawn_explosion_burst(object, (char *)up);
+        part_l16_spawn_explosion_burst(moby, view);
     }
-    return object;
+    return moby;
 }

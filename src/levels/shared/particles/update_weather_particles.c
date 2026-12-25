@@ -1,20 +1,39 @@
-#include "common.h"
-typedef unsigned int WeatherQuad __attribute__((mode(TI)));
+#include "structs/moby.h"
+#include "vector_math.h"
+
+typedef unsigned int Quad __attribute__((mode(TI)));
+
+/* The camera's state, up to the end of its rotation. */
 typedef struct {
-    char pad[0x140];
-    float position[4];
-    float rotation[4];
-} WeatherHero;
+    u8 unk_000[0x140];
+    /* 0x140 */ f32 position[4];
+    /* 0x150 */ f32 rotation[4]; /* pitch in 1, yaw in 2 */
+} CameraPose;
+
+typedef struct {
+    Quad vec;
+} CameraStep;
+
+/* The own data of the weather moby holds the last position of the camera, at 0x30 bytes. */
+#define LAST_CAMERA_POSITION 12
+
+enum WeatherState { WEATHER_STARTS = 0, WEATHER_RUNS = 2 };
+enum WeatherType { WEATHER_RAIN = 0, WEATHER_LIGHT = 1 }; /* light: probably snow */
+
+#define PER_SECOND 0.016666668f /* 1 / 60 */
+#define TWO_PI 6.2831855f
+#define NEAR_DISTANCE 8.0f /* within this distance the drops fall at full speed */
+#define CAMERA ((CameraPose *)(g_level_origin_vec - 0x140))
 
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_weather_saved_word NOT_SDA;
 extern int g_weather_hero_ptr SDATA(D_L01_001A94C0);
-extern float g_weather_min_value SDATA(D_L01_001AF62C);
-extern float g_weather_height_offset SDATA(D_L01_001AF630);
+extern float g_weather_min_value SDATA(D_L01_001AF62C); /* the lowest speed of rain */
+extern float g_weather_height_offset SDATA(D_L01_001AF630); /* the drops start this far above the camera */
 extern float g_weather_offset_range SDATA(D_L01_001AF634);
-extern float g_weather_min_override SDATA(D_L01_001AF640);
+extern float g_weather_min_override SDATA(D_L01_001AF640); /* from 0 on, it replaces the lowest speed */
 extern int g_weather_flag_value SDATA(D_L01_001AF644);
-extern float g_weather_floor_offset SDATA(D_L01_001AF648);
+extern float g_weather_floor_offset SDATA(D_L01_001AF648); /* the lowest ground, below the camera */
 extern float g_weather_fade_start SDATA(D_L01_001AF64C);
 extern float g_weather_blend_start SDATA(D_L01_001AF650);
 extern float g_weather_scale_factor SDATA(D_L01_001AF654);
@@ -23,142 +42,174 @@ extern float g_wind_change_delay[] __attribute__((sda));
 extern int g_wind_particle_count;
 extern float g_wind_x[] __attribute__((sda));
 extern float g_wind_y[] __attribute__((sda));
+/* From 0 to 1, how much of the screen something fills (assumed): fewer drops fall then. */
 extern float g_breakable_alpha_check_b[] __attribute__((sda));
 extern float g_breakable_alpha_check_a[] __attribute__((sda));
-extern char g_level_origin_vec[];
-typedef struct { WeatherQuad vec; } WeatherWind;
-extern WeatherWind g_falling_l01_part_gravity __attribute__((sda));
-extern int moby_is_in_selected_zone(void *);
-extern void part_pick_random_wind_and_count(int);
-extern int vec_fast_helper_b(void *);
-extern void FastVecSub(void *, void *, void *);
-extern float vec_length_xy(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern void vec_add_offset(void *, void *, float, float, float);
-extern float coll_get_heightmap_height(void *);
-extern void part_spawn_ground_impact_effect(void *);
-extern void SpawnSpanParticle(void *, int, float, void *);
-extern void part_l01_spawn_burst_2(void *, int, void *, float);
+extern char g_level_origin_vec[]; /* the position of the camera */
+extern CameraStep g_falling_l01_part_gravity __attribute__((sda)); /* how the camera moved in this frame */
+extern int moby_is_in_selected_zone(void *position);
+extern void part_pick_random_wind_and_count(int weather_type);
+extern int vec_fast_helper_b(void *timer); /* counts a float timer down: whether it has run out (assumed) */
+extern void vec_add_offset(void *out, void *position, float length, float yaw, float pitch);
+extern float coll_get_heightmap_height(void *position);
+extern void part_spawn_ground_impact_effect(void *position);
+extern void SpawnSpanParticle(void *position, int kind, float ground, void *velocity);
+extern void part_l01_spawn_burst_2(void *position, int kind, void *velocity, float ground);
 
-
-/* Spawns falling weather particles (rain or snow) around the player each frame, plus ground splashes. */
-void UpdateWeatherParticles(char *moby)
+/* Makes the drops of rain or snow that fall around the camera in each frame, and splashes on the ground for rain. */
+void UpdateWeatherParticles(Moby *moby)
 {
-    float pos[4], delta[4], origin[4], velocity[4], velocity2[4];
-    int special, extras, count, i, level;
-    float falloff, speed, minimum, jitter;
-    char *vars;
+    float position[4], delta[4], center[4], velocity[4], drop_velocity[4];
+    int weather_type, has_splashes, count, i, level;
+    float speed_falloff, speed, min_speed, jitter;
+    f32 *vars;
 
-    if (!moby_is_in_selected_zone(moby + 0x10))
+    if (!moby_is_in_selected_zone(moby->position)) {
         return;
+    }
     g_weather_hero_ptr = g_weather_saved_word;
     level = g_current_map_index[0];
     switch (level) {
-    case 12: case 19: case 512: special = 1; break;
-    default: special = 0; break;
-    }
-    switch (special) {
-    case 1:
-        falloff = 0.2f; speed = 5.0f; minimum = 0.5f;
-        jitter = 0.01666666753590107f; extras = 0;
+    case 12:
+    case 19:
+    case 512:
+        weather_type = WEATHER_LIGHT;
         break;
-    case 0:
     default:
-        falloff = 0.15f; extras = 1; speed = 18.0f;
-        minimum = g_weather_min_value; jitter = 0.033333335070610046f;
+        weather_type = WEATHER_RAIN;
         break;
     }
-    if (g_weather_min_override >= 0.0f)
-        minimum = g_weather_min_override;
-    vars = *(char **)(moby + 0x68);
-    switch (*(unsigned char *)(moby + 0x20)) {
-    case 0:
-        *(unsigned char *)(moby + 0x20) = 2;
-        *(unsigned char *)(moby + 0x30) = 255;
-        part_pick_random_wind_and_count(special);
+    switch (weather_type) {
+    case WEATHER_LIGHT:
+        speed_falloff = 0.2f;
+        speed = 5.0f;
+        min_speed = 0.5f;
+        jitter = PER_SECOND;
+        has_splashes = 0;
+        break;
+    case WEATHER_RAIN:
+    default:
+        speed_falloff = 0.15f;
+        has_splashes = 1;
+        speed = 18.0f;
+        min_speed = g_weather_min_value;
+        jitter = 0.033333335f;
+        break;
+    }
+    if (g_weather_min_override >= 0.0f) {
+        min_speed = g_weather_min_override;
+    }
+
+    vars = moby->pvars;
+    switch (moby->state) {
+    case WEATHER_STARTS:
+        moby->state = WEATHER_RUNS;
+        moby->update_dist = 255;
+        part_pick_random_wind_and_count(weather_type);
         goto finish;
-    case 2: {
-        float x, y, scale, z, top;
-        if (vec_fast_helper_b(g_wind_change_delay))
-            part_pick_random_wind_and_count(special);
-        FastVecSub(delta, g_level_origin_vec, vars + 0x30);
-        g_falling_l01_part_gravity.vec = *(WeatherQuad *)(delta);
-        x = g_breakable_alpha_check_a[0] - g_weather_fade_start;
-        y = g_breakable_alpha_check_b[0] - g_weather_blend_start;
+    case WEATHER_RUNS: {
+        float cover_a, cover_b, share, full_count, top;
+
+        if (vec_fast_helper_b(g_wind_change_delay)) {
+            part_pick_random_wind_and_count(weather_type);
+        }
+        FastVecSub(delta, g_level_origin_vec, vars + LAST_CAMERA_POSITION);
+        g_falling_l01_part_gravity.vec = *(Quad *)delta;
+        cover_a = g_breakable_alpha_check_a[0] - g_weather_fade_start;
+        cover_b = g_breakable_alpha_check_b[0] - g_weather_blend_start;
         count = g_wind_particle_count;
-        if (x < 0.0f) x = 0.0f;
-        if (y < 0.0f) y = 0.0f;
-        x /= 1.0f - g_weather_fade_start;
-        y /= 1.0f - g_weather_blend_start;
-        z = IntToFloat(count);
-        scale = 1.0f - (x > y ? x : y) * g_weather_scale_factor;
-        count = FloatToInt(z * scale);
-        *(WeatherQuad *)(origin) = *(WeatherQuad *)(((WeatherHero *)(g_level_origin_vec - 0x140))->position);
-        vec_add_offset(origin, origin, 16.0f, ((WeatherHero *)(g_level_origin_vec - 0x140))->rotation[2], ((WeatherHero *)(g_level_origin_vec - 0x140))->rotation[1]);
-        origin[2] = ((WeatherHero *)(g_level_origin_vec - 0x140))->position[2] + g_weather_height_offset;
+        if (cover_a < 0.0f) {
+            cover_a = 0.0f;
+        }
+        if (cover_b < 0.0f) {
+            cover_b = 0.0f;
+        }
+        cover_a /= 1.0f - g_weather_fade_start;
+        cover_b /= 1.0f - g_weather_blend_start;
+        full_count = IntToFloat(count);
+        share = 1.0f - (cover_a > cover_b ? cover_a : cover_b) * g_weather_scale_factor;
+        count = FloatToInt(full_count * share);
+
+        /* Drops around a place 16 units before the camera: the further away, the slower. */
+        *(Quad *)center = *(Quad *)CAMERA->position;
+        vec_add_offset(center, center, 16.0f, CAMERA->rotation[2], CAMERA->rotation[1]);
+        center[2] = CAMERA->position[2] + g_weather_height_offset;
         for (i = 0; i < count; i++) {
-            float offset, length, z, floor, scale;
-            *(WeatherQuad *)(pos) = *(WeatherQuad *)(origin);
-            offset = math_fast_sin_or_cos_a(math_random_float_range(0.0f, 6.2831854820251465f));
+            float offset, distance, ground, floor, drop_speed;
+
+            *(Quad *)position = *(Quad *)center;
+            offset = math_fast_sin_or_cos_a(math_random_float_range(0.0f, TWO_PI));
             offset *= math_random_float_range(0.0f, g_weather_offset_range);
-            pos[0] += offset;
-            offset = math_fast_sin_or_cos_b(math_random_float_range(0.0f, 6.2831854820251465f));
+            position[0] += offset;
+            offset = math_fast_sin_or_cos_b(math_random_float_range(0.0f, TWO_PI));
             offset *= math_random_float_range(0.0f, g_weather_offset_range);
-            pos[1] += offset;
-            FastVecSub(velocity, pos, ((WeatherHero *)(g_level_origin_vec - 0x140))->position);
-            length = vec_length_xy(velocity);
-            if (length <= 8.0f) {
-                velocity2[0] = g_wind_x[0] + math_random_float_range(-jitter, jitter);
-                velocity2[1] = g_wind_y[0] + math_random_float_range(-jitter, jitter);
-                velocity2[2] = -(speed * 0.01666666753590107f);
-                velocity2[3] = 0.0f;
+            position[1] += offset;
+            FastVecSub(velocity, position, CAMERA->position);
+            distance = vec_length_xy(velocity);
+            if (distance <= NEAR_DISTANCE) {
+                drop_velocity[0] = g_wind_x[0] + math_random_float_range(-jitter, jitter);
+                drop_velocity[1] = g_wind_y[0] + math_random_float_range(-jitter, jitter);
+                drop_velocity[2] = -(speed * PER_SECOND);
+                drop_velocity[3] = 0.0f;
             } else {
-                scale = (length - 8.0f) * falloff;
-                scale = speed - scale;
-                if (scale < minimum) scale = minimum;
-                velocity2[0] = g_wind_x[0] + math_random_float_range(-jitter, jitter);
-                velocity2[1] = g_wind_y[0] + math_random_float_range(-jitter, jitter);
-                velocity2[2] = -(scale * 0.01666666753590107f);
-                velocity2[3] = 0.0f;
+                drop_speed = (distance - NEAR_DISTANCE) * speed_falloff;
+                drop_speed = speed - drop_speed;
+                if (drop_speed < min_speed) {
+                    drop_speed = min_speed;
+                }
+                drop_velocity[0] = g_wind_x[0] + math_random_float_range(-jitter, jitter);
+                drop_velocity[1] = g_wind_y[0] + math_random_float_range(-jitter, jitter);
+                drop_velocity[2] = -(drop_speed * PER_SECOND);
+                drop_velocity[3] = 0.0f;
             }
-            g_falling_part_floor_height = ((WeatherHero *)(g_level_origin_vec - 0x140))->position[2] - g_weather_floor_offset;
-            z = coll_get_heightmap_height(pos);
-            top = ((WeatherHero *)(g_level_origin_vec - 0x140))->position[2] + g_weather_height_offset;
-            if (z < top) {
-                int flag = 0;
-                floor = z < g_falling_part_floor_height ? g_falling_part_floor_height : z;
-                if (length > 8.0f) flag = g_weather_flag_value;
-                if (special == 0) SpawnSpanParticle(pos, flag, floor, velocity2);
-                if (special == 1) part_l01_spawn_burst_2(pos, flag, velocity2, floor);
+            g_falling_part_floor_height = CAMERA->position[2] - g_weather_floor_offset;
+            ground = coll_get_heightmap_height(position);
+            top = CAMERA->position[2] + g_weather_height_offset;
+            if (ground < top) {
+                int kind = 0;
+
+                floor = ground < g_falling_part_floor_height ? g_falling_part_floor_height : ground;
+                if (distance > NEAR_DISTANCE) {
+                    kind = g_weather_flag_value;
+                }
+                if (weather_type == WEATHER_RAIN) {
+                    SpawnSpanParticle(position, kind, floor, drop_velocity);
+                }
+                if (weather_type == WEATHER_LIGHT) {
+                    part_l01_spawn_burst_2(position, kind, drop_velocity, floor);
+                }
             }
         }
+
+        /* More drops, close around the camera. */
         count = (int)((float)count * 1.4f);
-        *(WeatherQuad *)(origin) = *(WeatherQuad *)(((WeatherHero *)(g_level_origin_vec - 0x140))->position);
-        origin[2] = ((WeatherHero *)(g_level_origin_vec - 0x140))->position[2] + g_weather_height_offset;
+        *(Quad *)center = *(Quad *)CAMERA->position;
+        center[2] = CAMERA->position[2] + g_weather_height_offset;
         for (i = 0; i < count; i++) {
-            float offset, z, floor;
+            float offset, ground, floor;
+
             velocity[0] = g_wind_x[0] + math_random_float_range(-jitter, jitter);
             velocity[1] = g_wind_y[0] + math_random_float_range(-jitter, jitter);
-            velocity[2] = -(speed * 0.01666666753590107f);
+            velocity[2] = -(speed * PER_SECOND);
             velocity[3] = 0.0f;
-            *(WeatherQuad *)(pos) = *(WeatherQuad *)(origin);
-            offset = math_fast_sin_or_cos_a(math_random_float_range(0.0f, 6.2831854820251465f));
-            offset *= math_random_float_range(0.0f, 8.0f);
-            pos[0] += offset;
-            offset = math_fast_sin_or_cos_b(math_random_float_range(0.0f, 6.2831854820251465f));
-            offset *= math_random_float_range(0.0f, 8.0f);
-            pos[1] += offset;
-            g_falling_part_floor_height = ((WeatherHero *)(g_level_origin_vec - 0x140))->position[2] - g_weather_floor_offset;
-            z = coll_get_heightmap_height(pos);
-            top = ((WeatherHero *)(g_level_origin_vec - 0x140))->position[2] + g_weather_height_offset;
-            if (z < top) {
-                floor = z < g_falling_part_floor_height ? g_falling_part_floor_height : z;
-                if (special == 0) SpawnSpanParticle(pos, 0, floor, velocity);
-                if (special == 1) part_l01_spawn_burst_2(pos, 0, velocity, floor);
+            *(Quad *)position = *(Quad *)center;
+            offset = math_fast_sin_or_cos_a(math_random_float_range(0.0f, TWO_PI));
+            offset *= math_random_float_range(0.0f, NEAR_DISTANCE);
+            position[0] += offset;
+            offset = math_fast_sin_or_cos_b(math_random_float_range(0.0f, TWO_PI));
+            offset *= math_random_float_range(0.0f, NEAR_DISTANCE);
+            position[1] += offset;
+            g_falling_part_floor_height = CAMERA->position[2] - g_weather_floor_offset;
+            ground = coll_get_heightmap_height(position);
+            top = CAMERA->position[2] + g_weather_height_offset;
+            if (ground < top) {
+                floor = ground < g_falling_part_floor_height ? g_falling_part_floor_height : ground;
+                if (weather_type == WEATHER_RAIN) {
+                    SpawnSpanParticle(position, 0, floor, velocity);
+                }
+                if (weather_type == WEATHER_LIGHT) {
+                    part_l01_spawn_burst_2(position, 0, velocity, floor);
+                }
             }
         }
         break;
@@ -166,37 +217,42 @@ void UpdateWeatherParticles(char *moby)
     default:
         goto finish;
     }
-    if (extras) {
-        *(WeatherQuad *)(origin) = *(WeatherQuad *)(g_level_origin_vec);
-        vec_add_offset(origin, origin, 30.0f, ((WeatherHero *)(g_level_origin_vec - 0x140))->rotation[2], ((WeatherHero *)(g_level_origin_vec - 0x140))->rotation[1]);
-        origin[2] = ((WeatherHero *)(g_level_origin_vec - 0x140))->position[2] + g_weather_height_offset;
+
+    /* Splashes: some around a place 30 units before the camera and some closer by. */
+    if (has_splashes) {
+        *(Quad *)center = *(Quad *)g_level_origin_vec;
+        vec_add_offset(center, center, 30.0f, CAMERA->rotation[2], CAMERA->rotation[1]);
+        center[2] = CAMERA->position[2] + g_weather_height_offset;
         for (i = 0; i < count; i++) {
             float offset;
-            *(WeatherQuad *)(pos) = *(WeatherQuad *)(origin);
-            offset = math_fast_sin_or_cos_a(math_random_float_range(0.0f, 6.2831854820251465f));
+
+            *(Quad *)position = *(Quad *)center;
+            offset = math_fast_sin_or_cos_a(math_random_float_range(0.0f, TWO_PI));
             offset *= math_random_float_range(0.0f, 30.0f);
-            pos[0] += offset;
-            offset = math_fast_sin_or_cos_b(math_random_float_range(0.0f, 6.2831854820251465f));
+            position[0] += offset;
+            offset = math_fast_sin_or_cos_b(math_random_float_range(0.0f, TWO_PI));
             offset *= math_random_float_range(0.0f, 30.0f);
-            pos[1] += offset;
-            part_spawn_ground_impact_effect(pos);
+            position[1] += offset;
+            part_spawn_ground_impact_effect(position);
         }
-        *(WeatherQuad *)(origin) = *(WeatherQuad *)(g_level_origin_vec);
-        vec_add_offset(origin, origin, 4.0f, ((WeatherHero *)(g_level_origin_vec - 0x140))->rotation[2], ((WeatherHero *)(g_level_origin_vec - 0x140))->rotation[1]);
-        origin[2] = ((WeatherHero *)(g_level_origin_vec - 0x140))->position[2] + g_weather_height_offset;
+        *(Quad *)center = *(Quad *)g_level_origin_vec;
+        vec_add_offset(center, center, 4.0f, CAMERA->rotation[2], CAMERA->rotation[1]);
+        center[2] = CAMERA->position[2] + g_weather_height_offset;
         for (i = 0; i < count; i++) {
             float offset;
-            *(WeatherQuad *)(pos) = *(WeatherQuad *)(origin);
-            offset = math_fast_sin_or_cos_a(math_random_float_range(0.0f, 6.2831854820251465f));
+
+            *(Quad *)position = *(Quad *)center;
+            offset = math_fast_sin_or_cos_a(math_random_float_range(0.0f, TWO_PI));
             offset *= math_random_float_range(0.0f, 8.0f);
-            pos[0] += offset;
-            offset = math_fast_sin_or_cos_b(math_random_float_range(0.0f, 6.2831854820251465f));
+            position[0] += offset;
+            offset = math_fast_sin_or_cos_b(math_random_float_range(0.0f, TWO_PI));
             offset *= math_random_float_range(0.0f, 8.0f);
-            pos[1] += offset;
-            part_spawn_ground_impact_effect(pos);
+            position[1] += offset;
+            part_spawn_ground_impact_effect(position);
         }
     }
 finish:
-    vars += 0x30;
-    *(WeatherQuad *)(vars) = *(WeatherQuad *)(g_level_origin_vec);
+    /* KEPT: the pointer is moved on; an index compiles to another order. */
+    vars += LAST_CAMERA_POSITION;
+    *(Quad *)vars = *(Quad *)g_level_origin_vec;
 }

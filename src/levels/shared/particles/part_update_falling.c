@@ -1,53 +1,66 @@
-#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+
 typedef int Quad __attribute__((mode(TI)));
-extern void FastVecAdd(void *out, void *a, void *b);
+
+/* The type's own data, at Particle.data. */
+typedef struct {
+    f32 velocity[3];
+    f32 ground; /* the height of the ground */
+} FallingMotion;
+
+#define FALL_AREA_MAX 512.0f
+
 extern float coll_get_heightmap_height(void *position);
-extern void part_kill(void *object);
-extern float g_falling_l01_part_gravity[];
-extern float g_falling_part_floor_height MACRO_ADDR;
+extern float g_falling_l01_part_gravity[]; /* added to the position each frame: how the camera moved */
+extern float g_falling_part_floor_height MACRO_ADDR; /* the ground is never lower than this */
 extern float g_falling_part_height_offset MACRO_ADDR;
 
-/* Moves a falling particle each frame and removes it when it leaves the map or sinks below the ground. */
-void part_l01_update_falling(char *object)
+/* Moves a falling particle over the ground grid and removes it when it leaves the area or sinks below the ground. */
+void part_l01_update_falling(Particle *particle)
 {
-    float offset[4] __attribute__((aligned(16)));
-    float test1[4] __attribute__((aligned(16)));
-    float test2[4] __attribute__((aligned(16)));
-    float *velocity = (float *)(object + 0x20);
+    float step[4] __attribute__((aligned(16)));
+    float place[4] __attribute__((aligned(16)));
+    float place_again[4] __attribute__((aligned(16)));
+    FallingMotion *motion = (FallingMotion *)particle->data;
     float *position;
-    float height = velocity[3];
-    float measured;
-    int x;
-    int y;
-    if (*(float *)(object + 0x10) < 0.0f || *(float *)(object + 0x14) < 0.0f || *(float *)(object + 0x10) > 512.0f || *(float *)(object + 0x14) > 512.0f || *(float *)(object + 0x18) < height) {
-        part_kill(object);
+    float ground = motion->ground;
+    float new_ground;
+    int old_x;
+    int old_y;
+
+    if ((particle->position[0] < 0.0f) || (particle->position[1] < 0.0f) ||
+        (particle->position[0] > FALL_AREA_MAX) || (particle->position[1] > FALL_AREA_MAX) ||
+        (particle->position[2] < ground)) {
+        part_kill(particle);
         return;
     }
-    position = (float *)(object + 0x10);
-    *(Quad *)offset = *(Quad *)velocity;
-    x = (int)*(float *)(object + 0x10);
-    y = (int)*(float *)(object + 0x14);
-    offset[3] = 0.0f;
-    FastVecAdd(position, position, offset);
+    position = particle->position;
+    *(Quad *)step = *(Quad *)motion;
+    old_x = (int)particle->position[0];
+    old_y = (int)particle->position[1];
+    step[3] = 0.0f;
+    FastVecAdd(position, position, step);
     FastVecAdd(position, position, g_falling_l01_part_gravity);
-    if (x != (int)*(float *)(object + 0x10) || y != (int)*(float *)(object + 0x14)) {
-        *(Quad *)test1 = *(Quad *)position;
-        measured = coll_get_heightmap_height(test1);
-        if (g_falling_part_floor_height <= measured) {
-            *(Quad *)test2 = *(Quad *)position;
-            height = coll_get_heightmap_height(test2);
+    /* The height of the ground is looked up again only over another square of the grid. */
+    if ((old_x != (int)particle->position[0]) || (old_y != (int)particle->position[1])) {
+        *(Quad *)place = *(Quad *)position;
+        new_ground = coll_get_heightmap_height(place);
+        if (g_falling_part_floor_height <= new_ground) {
+            *(Quad *)place_again = *(Quad *)position;
+            ground = coll_get_heightmap_height(place_again);
         } else {
-            height = g_falling_part_floor_height;
+            ground = g_falling_part_floor_height;
         }
-        if (*(float *)(object + 0x18) < height) {
-            part_kill(object);
+        if (particle->position[2] < ground) {
+            part_kill(particle);
             return;
         }
     }
-    offset[0] = 0.0f;
-    offset[1] = 0.0f;
-    offset[2] = -0.00013888889225199819f;
-    offset[3] = 0.0f;
-    FastVecAdd(velocity, offset, velocity);
-    velocity[3] = height + g_falling_part_height_offset;
+    step[0] = 0.0f;
+    step[1] = 0.0f;
+    step[2] = -0.00013888889f; /* gravity */
+    step[3] = 0.0f;
+    FastVecAdd(motion, step, motion);
+    motion->ground = ground + g_falling_part_height_offset;
 }

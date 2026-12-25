@@ -1,57 +1,83 @@
-#include "common.h"
-extern char *CreateMoby(int);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern void vec_scale_to_length(void *, void *, float);
+#include "structs/moby.h"
+#include "vector_math.h"
 
-/* Creates one small flying particle object (moby class 4535) at the given spot, moving in the given direction. */
-char *part_spawn_spark_moby(char *moby, void *position, void *velocity, int kind, float size, float life)
+/* Moby.pvars of SWAYING_CLASS, from swaying_effect_update. */
+typedef struct {
+    /* 0x00 */ f32 base[4]; /* it sways around this */
+    /* 0x10 */ f32 direction[4]; /* flat, of length 1 */
+    /* 0x20 */ f32 velocity[4];
+    /* 0x30 */ s32 timer;
+    /* 0x34 */ f32 sway_speed; /* radians each frame */
+    /* 0x38 */ f32 sway_width;
+    /* 0x3C */ f32 sway_time;
+    /* 0x40 */ f32 tilt;
+    /* 0x44 */ f32 fall_speed;
+    /* 0x48 */ f32 floor_z;
+    /* 0x4C */ u8 mode; /* SWAYING_* */
+    /* 0x4D */ u8 is_wide; /* (assumed) */
+    /* 0x4E */ u8 pictures[2]; /* (assumed) */
+    /* 0x50 */ f32 size[2];
+    /* 0x58 */ u32 color;
+} SwayingVars;
+
+#define SWAYING_CLASS 4535
+#define SWAYING_MODEL 0 /* drawn as a moby, with one of four parts (assumed) */
+/* Another value: it draws itself as a picture (assumed). */
+
+/* Makes a small moby that flies off with a velocity and then sways to the ground like a leaf. It is seen from as far
+   away as the source moby is updated. */
+Moby *part_spawn_spark_moby(Moby *source, void *position, void *velocity, int mode, float sway_speed, float sway_width)
 {
-    char *obj = CreateMoby(0x11B7 /* moby class 4535 */);
-    u8 *st;
+    Moby *moby = CreateMoby(SWAYING_CLASS);
+    SwayingVars *vars;
     int red, green, blue, green_alpha;
-    if (obj) {
-        obj[0x30] = moby[0x30];
-        st = *(u8 **)(obj + 0x68);
-        *(unsigned short *)(obj + 0x32) = (u8)moby[0x30];
-        obj[0x20] = 0;
-        *(float *)(st + 0x38) = life;
-        *(float *)(st + 0x34) = size * 0.10471976548433304f;
-        *(float *)(st + 0x44) = math_random_float_range(0.5f, 1.0f) * 0.01666666753590107f;
-        st[0x4C] = kind;
-        qcopy(obj + 0x10, position);
-        qcopy(st, position);
-        qcopy(st + 0x20, velocity);
-        qcopy(st + 0x10, velocity);
-        *(float *)(st + 0x18) = 0;
-        vec_scale_to_length(st + 0x10, st + 0x10, 1.0f);
-        if (!kind) {
-            *(unsigned short *)(obj + 0x34) &= ~1;
-            obj[0x23] = 0x50;
-            obj[0x31] = 1;
-            *(short *)(obj + 0x7C) = (1 << math_random_int_below(4)) - 0x8000;
+
+    if (moby) {
+        moby->update_dist = source->update_dist;
+        vars = moby->pvars;
+        moby->draw_dist = source->update_dist;
+        moby->state = 0;
+        vars->sway_width = sway_width;
+        vars->sway_speed = sway_speed * 0.104719765f /* 2 * pi / 60 */;
+        vars->fall_speed = math_random_float_range(0.5f, 1.0f) * (1.0f / 60.0f);
+        vars->mode = mode;
+        qcopy(moby->position, position);
+        qcopy(vars->base, position);
+        qcopy(vars->velocity, velocity);
+        qcopy(vars->direction, velocity);
+        vars->direction[2] = 0;
+        vec_scale_to_length(vars->direction, vars->direction, 1.0f);
+        if (mode == SWAYING_MODEL) {
+            moby->flags &= ~1;
+            moby->alpha = 80;
+            moby->in_view = 1;
+            moby->parts_left = (1 << math_random_int_below(4)) - 0x8000;
         } else {
-            obj[0x31] = 0;
-            *(unsigned short *)(obj + 0x34) |= 1;
-            st[0x4E] = 0x44;
-            st[0x4F] = 0x46;
-            obj[0x23] = 0x7F;
-            if (math_random_int_below(2)) { u8 tmp = st[0x4E]; st[0x4E] = st[0x4F]; st[0x4F] = tmp; }
-            st[0x4D] = math_random_int_below(2);
-            if ((u8)st[0x4D]) {
-                *(float *)(st + 0x50) = math_random_float_range(0.2f, 0.3f);
-                *(float *)(st + 0x54) = math_random_float_range(0.1f, 0.15f);
-            } else {
-                *(float *)(st + 0x50) = math_random_float_range(0.1f, 0.15f);
-                *(float *)(st + 0x54) = math_random_float_range(0.2f, 0.3f);
+            moby->in_view = 0;
+            moby->flags |= 1;
+            vars->pictures[0] = 0x44;
+            vars->pictures[1] = 0x46;
+            moby->alpha = 127;
+            if (math_random_int_below(2)) {
+                u8 first = vars->pictures[0];
+
+                vars->pictures[0] = vars->pictures[1];
+                vars->pictures[1] = first;
             }
-            red = math_random_int_range(100,127);
-            green = math_random_int_range(100,127);
-            blue = math_random_int_range(100,127);
+            vars->is_wide = math_random_int_below(2);
+            if (vars->is_wide) {
+                vars->size[0] = math_random_float_range(0.2f, 0.3f);
+                vars->size[1] = math_random_float_range(0.1f, 0.15f);
+            } else {
+                vars->size[0] = math_random_float_range(0.1f, 0.15f);
+                vars->size[1] = math_random_float_range(0.2f, 0.3f);
+            }
+            red = math_random_int_range(100, 127);
+            green = math_random_int_range(100, 127);
+            blue = math_random_int_range(100, 127);
             green_alpha = (green << 8) | 0x7F000000;
-            *(u32 *)(st + 0x58) = (red << 16) | green_alpha | blue;
+            vars->color = (red << 16) | green_alpha | blue;
         }
     }
-    return obj;
+    return moby;
 }

@@ -1,54 +1,84 @@
-/* Emits randomized particles along the motion from the previous position. */
-#include "common.h"
-typedef unsigned int Quadword __attribute__((mode(TI)));
-#define FIELD_F32(p,o) (*(float *)((char *)(p)+(o)))
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-/* The EE assigns integer and floating-point arguments to independent register banks. */
-extern void FastVecScale(float,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern float math_random_signed_float_range(float,float);
-extern float math_random_float_range(float,float);
-extern int math_random_int_range(int,int);
-extern int func_1163B0(void);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern char g_hero_state_block[];
-typedef struct {char pad[0x5C]; unsigned char *data;} ParticleGlobals;
-extern ParticleGlobals g_effect_definitions;
-extern char *part_spawn_burst(void *,void *,int,int,int,int,float,float,float,float,float);
-/* Spawns a line of randomized particles from `previous_position` toward the moby's current
-   position, ten per unit of the value at pvars+0x18 (probably the shot's speed), which is also
-   the length of the line. */
-void part_emit_shot_trail(char *moby,void *previous_position)
+/* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
+#include "structs/particle.h"
+#include "structs/moby.h"
+
+typedef unsigned int Quad __attribute__((mode(TI)));
+
+/* KEPT: vector_math.h is not used, as the scale comes first here; it goes to a register of its own. */
+extern void FastVecScale(float scale, void *out, void *vector);
+extern void FastVecSub(void *out, void *a, void *b);
+extern void FastVecAdd(void *out, void *a, void *b);
+extern void vec_scale_to_length(void *out, void *vector, float length);
+extern float math_random_signed_float_range(float low, float high);
+extern float math_random_float_range(float low, float high);
+extern int math_random_int_range(int low, int high);
+extern int func_1163B0(void); /* rand */
+extern float IntToFloat(int value);
+extern int FloatToInt(float value);
+
+/* The own data of the shot, as far as it is read here. */
+typedef struct {
+    u8 unk_00[0x18];
+    /* 0x18 */ f32 trail_length; /* also its speed (assumed) */
+} ShotVars;
+
+typedef struct {
+    u8 unk_00[0x5C];
+    /* 0x5C */ u8 *trail_pictures;
+} EffectDefinitions;
+
+#define ALPHA_LIGHT 64
+#define ALPHA_DARK 32
+
+extern char g_hero_state_block[]; /* a vector that points up (assumed) */
+extern EffectDefinitions g_effect_definitions;
+extern Particle *part_spawn_burst(void *position, void *velocity, int life, int alpha, int rgb, int spin_speed,
+                                  float size, float size_step, float velocity_scale, float up_speed, float carry);
+
+/* Leaves a line of light and dark clouds that sink, from the last position of a shot towards the one it has now. The
+   line is as long as its pvars say, with ten clouds to a unit. */
+void part_emit_shot_trail(Moby *moby, void *previous_position)
 {
- float start_position[4],velocity[4],position[4],step[4];
- float trail_length, speed, spacing;
- float *start=start_position;
- float *point;
- float *vel;
- int particles_left,type,time,flags,color;
- char *particle;
- *(Quadword *)start=*(Quadword *)previous_position;
- trail_length=FIELD_F32(*(char **)(moby+0x68),0x18);
- particles_left=FloatToInt(trail_length*10.0f);
- point=position;
- qcopy(point,start);
- FastVecSub(step,moby+0x10,start_position);
- spacing=IntToFloat(particles_left);
- spacing=trail_length/spacing;
- vec_scale_to_length(step,step,spacing);
- if(particles_left>0) do {
- type=FloatToInt(math_random_signed_float_range(1.0f,3.0f));
- FastVecScale(-(math_random_float_range(0.2f,1.0f)*(1.0f/60.0f)),velocity,g_hero_state_block);
- time=math_random_int_range(30,45);
- speed=math_random_float_range(200.0f,1000.0f);
- if(func_1163B0()&2) {flags=32;color=0x404040;speed+=speed;}
- else {flags=64;color=0x7F7F7F;}
- vel=velocity;
- particle=part_spawn_burst(point,vel,time,flags,color,type,21000.0f,speed,1.0f,0,0);
- FastVecAdd(point,point,step);
- if(particle) {particle[2]=g_effect_definitions.data[0];particle[3]=flags==64?0x48:0x44;}
- particles_left--;
- } while(particles_left);
+    float start_position[4], velocity[4], position[4], step[4];
+    float trail_length, size_step, spacing;
+    float *start = start_position;
+    float *place;
+    float *velocity_in;
+    int clouds_left, spin_speed, life, alpha, color;
+    Particle *particle;
+
+    *(Quad *)start = *(Quad *)previous_position;
+    trail_length = ((ShotVars *)moby->pvars)->trail_length;
+    clouds_left = FloatToInt(trail_length * 10.0f);
+    place = position;
+    qcopy(place, start);
+    FastVecSub(step, moby->position, start_position);
+    spacing = IntToFloat(clouds_left);
+    spacing = trail_length / spacing;
+    vec_scale_to_length(step, step, spacing);
+    if (clouds_left > 0) {
+        do {
+            spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
+            FastVecScale(-(math_random_float_range(0.2f, 1.0f) * (1.0f / 60.0f)), velocity, g_hero_state_block);
+            life = math_random_int_range(30, 45);
+            size_step = math_random_float_range(200.0f, 1000.0f);
+            if (func_1163B0() & 2) {
+                alpha = ALPHA_DARK;
+                color = 0x404040;
+                size_step += size_step;
+            } else {
+                alpha = ALPHA_LIGHT;
+                color = 0x7F7F7F;
+            }
+            velocity_in = velocity;
+            particle = part_spawn_burst(place, velocity_in, life, alpha, color, spin_speed, PARTICLE_SIZE_ONE * 0.1f,
+                                        size_step, 1.0f, 0, 0);
+            FastVecAdd(place, place, step);
+            if (particle) {
+                particle->texture = g_effect_definitions.trail_pictures[0];
+                particle->blend = alpha == ALPHA_LIGHT ? PARTICLE_ADDS : PARTICLE_BLENDS;
+            }
+            clouds_left--;
+        } while (clouds_left);
+    }
 }

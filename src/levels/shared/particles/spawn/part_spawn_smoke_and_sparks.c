@@ -1,95 +1,84 @@
-#include "include_asm.h"
-#include "names.h"
+#include "structs/moby.h"
+#include "structs/particle.h"
+#include "structs/particles/fading_puff.h"
+#include "vector_math.h"
 
-extern char *flare_spawn(float *p, float a, int b, int c, int d, int e, int f, int g, int h, int i, int j);
+#define PUFF_COUNT 20
 
-extern void FastVecSub(char *local, char *first, char *second);
-
-extern float mat_fast_helper_a(float a, float b);
-
-extern void FastVecScale(char *dst, char *src, float scale);
-
-extern float math_random_float_range(float a, float b);
-
-extern float math_random_signed_float_range(float a, float b);
-
-extern int FloatToInt(float f);
-
-extern float IntToFloat(int v);
-
-extern float FastAddRotations(float a, float b);
-
-extern void vec_build_spherical_offset(float *p, float a, float b, float c);
-
-extern char *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, float fd, int v, char *local,
-                            unsigned int color, int flag);
-
-extern char *part_spawn_burst(float *out, float *dir, int a, int b, unsigned int color, int id,
-                            float fa, float fb, float fc, float fd, float fe);
+/* KEPT: the order of the arguments in these prototypes is part of the bytes. */
+extern Moby *flare_spawn(float *position, float size, int shake_camera, int puff_count, int puff_count_2,
+                         int puff_count_3, int glow_count, int trail_count, int has_flash, int has_shockwave,
+                         int unk_1C);
+extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min,
+                                            float size_factor_max, float size, int spin_speed, void *velocity,
+                                            unsigned int color, int carry);
+extern Particle *part_spawn_burst(void *position, void *velocity, int life, int alpha, unsigned int rgb,
+                                  int spin_speed, float size, float size_step, float velocity_scale,
+                                  float up_speed, float carry);
+/* The angle of a direction. */
 
 extern char g_camera_l00_position[];
+extern char g_hero_state_block[]; /* up (assumed) */
+extern u8 *g_part_resident_buffer[]; /* the pictures of each PARTICLE_* type */
 
-extern char g_hero_state_block[];
-
-extern char g_part_resident_buffer[];
-
-/* Throws out a puff of grey smoke and bright sparks at a point. The sparks are red when the flag is set and green otherwise. */
-void part_spawn_smoke_and_sparks(float *position, int unused, int flag)
+/* Makes a cloud of 20 grey puffs and 20 bright glows that fly to the side where the camera is. The glows are red, with
+   a small explosion, when is_red is set, and green otherwise. */
+void part_spawn_smoke_and_sparks(float *position, int unused, int is_red)
 {
-    float toCamera[4];
+    float to_camera[4];
     float velocity[4];
-    float spawnPos[4];
-    float facingAngle;
+    float point[4];
+    float camera_yaw;
     float speed;
-    float pitchSpread;
+    float pitch;
     float yaw;
-    float randomValue;
-    int spin;
+    float value; /* first the speed of a puff, then its size */
+    int spin_speed;
     int i;
     unsigned int color;
-    char *part;
-    char *extra;
+    Particle *particle;
+    FadingPuff *puff;
 
-    if (flag != 0) {
+    if (is_red != 0) {
         color = 0x7F2020FF;
         flare_spawn(position, 0.25f, 0, 15, 10, 0, 20, 0, 0, 1, 0);
     } else {
         color = 0x7F20FF20;
     }
-    FastVecSub((char *)toCamera, g_camera_l00_position, (char *)position);
-    facingAngle = mat_fast_helper_a(toCamera[0], toCamera[1]);
+    FastVecSub(to_camera, g_camera_l00_position, position);
+    camera_yaw = mat_fast_helper_a(to_camera[0], to_camera[1]);
 
-    for (i = 19; i >= 0; i--) {
-        randomValue = math_random_float_range(0.2f, 3.0f);
-        FastVecScale((char *)velocity, g_hero_state_block, -(randomValue * 0.01666666753590107f));
-        spin = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
-        randomValue = math_random_float_range(0.3f, 0.75f) * 210000.0f;
-        spawnPos[0] = position[0] + math_random_signed_float_range(0.0f, 0.2f);
-        spawnPos[1] = position[1] + math_random_signed_float_range(0.0f, 0.2f);
-        spawnPos[2] = position[2] + math_random_signed_float_range(0.0f, 0.2f);
-        part = SpawnSpinningSparkParticle((char *)spawnPos, 0.0f, 1.0f, 1.01f, randomValue, spin, (char *)velocity, 0x7F202020, 0);
-        if (part != 0) {
-            extra = part + 32;
-            *(unsigned char *)(part + 3) = 0x44;
-            *(short *)(part + 10) = 0x5A;
-            *(unsigned char *)(part + 9) = FloatToInt(4.0f) + 0x40;
-            *(float *)(extra + 0x1C) = IntToFloat(5);
-            *(int *)(extra + 4) = 3;
-            *(unsigned char *)(extra + 0xA) = 0x30;
-            *(unsigned char *)(extra + 0xB) = *(unsigned char *)(part + 10);
+    for (i = PUFF_COUNT - 1; i >= 0; i--) {
+        value = math_random_float_range(0.2f, 3.0f);
+        FastVecScale(velocity, g_hero_state_block, -(value * 0.016666668f));
+        spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
+        value = math_random_float_range(0.3f, 0.75f) * PARTICLE_SIZE_ONE;
+        point[0] = position[0] + math_random_signed_float_range(0.0f, 0.2f);
+        point[1] = position[1] + math_random_signed_float_range(0.0f, 0.2f);
+        point[2] = position[2] + math_random_signed_float_range(0.0f, 0.2f);
+        particle = SpawnSpinningSparkParticle(point, 0.0f, 1.0f, 1.01f, value, spin_speed, velocity, 0x7F202020, 0);
+        if (particle != 0) {
+            puff = (FadingPuff *)particle->data;
+            particle->blend = PARTICLE_BLENDS;
+            particle->timer = 90;
+            particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
+            puff->fade_in_time = IntToFloat(5);
+            puff->state = PUFF_FADES_IN_TO_MAX;
+            puff->max_alpha = 48;
+            puff->max_timer = particle->timer;
         }
         speed = math_random_float_range(1.0f, 2.0f);
-        pitchSpread = math_random_float_range(0.0f, 1.396263599395752f);
-        yaw = FastAddRotations(facingAngle, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        vec_build_spherical_offset(velocity, speed * 0.01666666753590107f, yaw, pitchSpread);
-        spawnPos[0] = position[0] + math_random_signed_float_range(0.0f, 0.1f);
-        spawnPos[1] = position[1] + math_random_signed_float_range(0.0f, 0.1f);
-        spawnPos[2] = position[2] + math_random_signed_float_range(0.0f, 0.1f);
-        part = part_spawn_burst(spawnPos, velocity, 30, 127, color, spin,
-                          math_random_float_range(0.25f, 0.7f) * 210000.0f, 500.0f, 1.0f, 0.0f, 0.0f);
-        if (part != 0) {
-            char *resident = g_part_resident_buffer;
-            *(unsigned char *)(part + 2) = *(unsigned char *)(*(char **)(resident + 0x184) + 6);
+        pitch = math_random_float_range(0.0f, 1.3962636f);
+        yaw = FastAddRotations(camera_yaw, math_random_signed_float_range(0.0f, 1.3962636f));
+        vec_build_spherical_offset(velocity, speed * 0.016666668f, yaw, pitch);
+        point[0] = position[0] + math_random_signed_float_range(0.0f, 0.1f);
+        point[1] = position[1] + math_random_signed_float_range(0.0f, 0.1f);
+        point[2] = position[2] + math_random_signed_float_range(0.0f, 0.1f);
+        particle = part_spawn_burst(point, velocity, 30, 127, color, spin_speed,
+                                    math_random_float_range(0.25f, 0.7f) * PARTICLE_SIZE_ONE, 500.0f, 1.0f, 0.0f,
+                                    0.0f);
+        if (particle != 0) {
+            particle->texture = g_part_resident_buffer[PARTICLE_FADING_DRIFT_ALT][6];
         }
     }
 }

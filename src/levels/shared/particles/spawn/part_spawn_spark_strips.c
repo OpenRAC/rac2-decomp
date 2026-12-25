@@ -1,90 +1,147 @@
-#include "include_asm.h"
-#include "common.h"
+/* KEPT: built with the qcopy options (config/cflags.txt), for retail's 16-byte copies. */
+#include "structs/moby.h"
+#include "vector_math.h"
 
 typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword bits; float f[4]; } Vector4;
+typedef union {
+    Quadword q;
+    float f[4];
+} Vector4;
+/* The WorldQuad of structs/world_quad.h, with corners that can be copied whole. */
 typedef struct {
-    Vector4 point[4];
-    unsigned int color[4];
+    Vector4 corners[4];
+    unsigned int colors[4];
     float uv[8];
-    unsigned long tag, tex, alpha, test;
-} Beam;
+    unsigned long clamp, tex0, tex1, alpha;
+} SparkQuad;
 
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern int func_001163B0(void);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
-extern void sprite_reset_large_record(void *);
+/* The moby's own data, as far as this function reads it. */
+typedef struct {
+    u8 unk_00[0x50];
+    /* 0x50 */ f32 spark_scale;
+} SparkVars;
+
+#define SPARK_TEXTURE 23
+#define SMOOTH 0xFF9000000260UL /* TEX1: bilinear filtering (documented, GS User's Manual) */
+#define ADDS 0x8000000048UL /* ALPHA: makes what is behind it brighter (the same) */
+/* The two ways the inner quad is drawn, at random: with 1 it mixes with what is behind it, with 2 it adds to it. */
+#define ALPHA_MODE(mode) (((unsigned long)(mode) << 2) | 0x8000000040UL)
+
+extern int func_001163B0(void); /* rand */
+extern unsigned long GetEffectTextureDescriptor(int texture);
+extern void draw_world_quad(void *quad, void *matrix, int flags);
+extern void sprite_reset_large_record(void *quad);
 extern Vector4 g_camera_l09_position;
 
-/* A spark: the func_L00_0038ADD0 twin strips from the start to a random point within
-   0.25..0.65 of it, sized by the owner's scale at +0x50, with a random texture page. */
-void part_spawn_spark_strips(char *object, Vector4 *start)
+/* Draws one spark: two quads that face the camera, a bright one and a wide faint one, from start to a random point 0.25
+   to 0.65 away. They get narrower to the end and turn from white to a clear orange. */
+void part_spawn_spark_strips(Moby *moby, Vector4 *start)
 {
-    Beam first, second;
-    Vector4 basis[4], end, nearSize, farSize;
-    char *work = *(char **)(object + 0x68);
+    SparkQuad inner, outer;
+    Vector4 basis[4], end, inner_edge, outer_edge;
+    SparkVars *vars = moby->pvars;
     float width;
-    unsigned long test;
+    unsigned long alpha;
 
     end.f[0] = math_random_float_range(-1, 1);
     end.f[1] = math_random_float_range(-1, 1);
     end.f[2] = math_random_float_range(-1, 1);
     vec_scale_to_length(&end, &end, math_random_float_range(0.25f, 0.65f));
     FastVecAdd(&end, start, &end);
-    first.tex = GetEffectTextureDescriptor(23);
-    first.alpha = 0xFF9000000260UL;
-    first.tag = 0;
-    test = ((unsigned long)(func_001163B0() % 2 + 1) << 2) | 0x8000000040UL;
-    first.color[0] = first.color[1] = 0x7F7F7F7F;
-    first.color[2] = first.color[3] = 0x103080;
-    first.test = test;
-    second.tex = GetEffectTextureDescriptor(23);
-    nearSize.bits = 0;
-    farSize.bits = 0;
-    second.alpha = 0xFF9000000260UL;
-    second.test = 0x8000000048UL;
-    second.tag = 0;
-    second.color[0] = second.color[1] = 0x3F030B1F;
-    second.color[2] = second.color[3] = 0x30B1F;
-    nearSize.f[3] = 1;
-    farSize.f[3] = 1;
+
+    inner.tex0 = GetEffectTextureDescriptor(SPARK_TEXTURE);
+    inner.tex1 = SMOOTH;
+    inner.clamp = 0;
+    alpha = ALPHA_MODE(func_001163B0() % 2 + 1);
+    inner.colors[0] = inner.colors[1] = 0x7F7F7F7F;
+    inner.colors[2] = inner.colors[3] = 0x103080;
+    inner.alpha = alpha;
+    outer.tex0 = GetEffectTextureDescriptor(SPARK_TEXTURE);
+    inner_edge.q = 0;
+    outer_edge.q = 0;
+    outer.tex1 = SMOOTH;
+    outer.alpha = ADDS;
+    outer.clamp = 0;
+    outer.colors[0] = outer.colors[1] = 0x3F030B1F;
+    outer.colors[2] = outer.colors[3] = 0x30B1F;
+    inner_edge.f[3] = 1;
+    outer_edge.f[3] = 1;
     width = math_random_float_range(0.1f, 0.2f);
-    nearSize.f[2] = width;
-    farSize.f[2] = width + width;
-    nearSize.f[2] *= *(float *)(work + 0x50);
-    farSize.f[2] *= *(float *)(work + 0x50);
-    sprite_reset_large_record(&first);
-    sprite_reset_large_record(&second);
+    inner_edge.f[2] = width;
+    outer_edge.f[2] = width + width;
+    inner_edge.f[2] *= vars->spark_scale;
+    outer_edge.f[2] *= vars->spark_scale;
+    sprite_reset_large_record(&inner);
+    sprite_reset_large_record(&outer);
+
+    /* Half of the sparks have the picture the other way round. */
     if (func_001163B0() & 1) {
-        first.uv[0] = 0; first.uv[1] = 0; first.uv[2] = 0; first.uv[3] = 1;
-        first.uv[4] = 1; first.uv[5] = 0; first.uv[6] = 1; first.uv[7] = 1;
-        second.uv[0] = 0; second.uv[1] = 0; second.uv[2] = 0; second.uv[3] = 1;
-        second.uv[4] = 1; second.uv[5] = 0; second.uv[6] = 1; second.uv[7] = 1;
+        inner.uv[0] = 0;
+        inner.uv[1] = 0;
+        inner.uv[2] = 0;
+        inner.uv[3] = 1;
+        inner.uv[4] = 1;
+        inner.uv[5] = 0;
+        inner.uv[6] = 1;
+        inner.uv[7] = 1;
+        outer.uv[0] = 0;
+        outer.uv[1] = 0;
+        outer.uv[2] = 0;
+        outer.uv[3] = 1;
+        outer.uv[4] = 1;
+        outer.uv[5] = 0;
+        outer.uv[6] = 1;
+        outer.uv[7] = 1;
     } else {
-        first.uv[0] = 0; first.uv[1] = 1; first.uv[2] = 0; first.uv[3] = 0;
-        first.uv[4] = 1; first.uv[5] = 1; first.uv[6] = 1; first.uv[7] = 0;
-        second.uv[0] = 0; second.uv[1] = 1; second.uv[2] = 0; second.uv[3] = 0;
-        second.uv[4] = 1; second.uv[5] = 1; second.uv[6] = 1; second.uv[7] = 0;
+        inner.uv[0] = 0;
+        inner.uv[1] = 1;
+        inner.uv[2] = 0;
+        inner.uv[3] = 0;
+        inner.uv[4] = 1;
+        inner.uv[5] = 1;
+        inner.uv[6] = 1;
+        inner.uv[7] = 0;
+        outer.uv[0] = 0;
+        outer.uv[1] = 1;
+        outer.uv[2] = 0;
+        outer.uv[3] = 0;
+        outer.uv[4] = 1;
+        outer.uv[5] = 1;
+        outer.uv[6] = 1;
+        outer.uv[7] = 0;
     }
-    FastVecSub(&basis[0], &end, start); vec_scale_to_length(&basis[0], &basis[0], 1);
-    FastVecSub(&basis[1], &g_camera_l09_position, start); FastVecCross(&basis[2], &basis[1], &basis[0]);
-    vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], &basis[0], &basis[2]);
-    basis[3].bits = start->bits;
-    first.point[0].bits = nearSize.bits; second.point[0].bits = farSize.bits;
-    FastVecScale(&first.point[1], &first, -1); FastVecScale(&second.point[1], &second, -1);
-    transform_vector(&first, &first, basis); transform_vector(&first.point[1], &first.point[1], basis);
-    transform_vector(&second, &second, basis); transform_vector(&second.point[1], &second.point[1], basis);
-    basis[3].bits = end.bits; nearSize.f[2] *= 0.15f; farSize.f[2] = nearSize.f[2] + nearSize.f[2];
-    first.point[2].bits = nearSize.bits; second.point[2].bits = farSize.bits;
-    FastVecScale(&first.point[3], &first.point[2], -1); FastVecScale(&second.point[3], &second.point[2], -1);
-    transform_vector(&first.point[2], &first.point[2], basis); transform_vector(&first.point[3], &first.point[3], basis);
-    transform_vector(&second.point[2], &second.point[2], basis); transform_vector(&second.point[3], &second.point[3], basis);
-    draw_world_quad(&first, 0, 0); draw_world_quad(&second, 0, 0);
+
+    /* The basis: along the spark, towards the camera, and across the two. */
+    FastVecSub(&basis[0], &end, start);
+    vec_scale_to_length(&basis[0], &basis[0], 1);
+    FastVecSub(&basis[1], &g_camera_l09_position, start);
+    FastVecCross(&basis[2], &basis[1], &basis[0]);
+    vec_scale_to_length(&basis[2], &basis[2], 1);
+    FastVecCross(&basis[1], &basis[0], &basis[2]);
+
+    /* The corners at the start. */
+    basis[3].q = start->q;
+    inner.corners[0].q = inner_edge.q;
+    outer.corners[0].q = outer_edge.q;
+    FastVecScale(&inner.corners[1], &inner, -1);
+    FastVecScale(&outer.corners[1], &outer, -1);
+    transform_vector(&inner, &inner, basis);
+    transform_vector(&inner.corners[1], &inner.corners[1], basis);
+    transform_vector(&outer, &outer, basis);
+    transform_vector(&outer.corners[1], &outer.corners[1], basis);
+
+    /* The corners at the end. */
+    basis[3].q = end.q;
+    inner_edge.f[2] *= 0.15f;
+    outer_edge.f[2] = inner_edge.f[2] + inner_edge.f[2];
+    inner.corners[2].q = inner_edge.q;
+    outer.corners[2].q = outer_edge.q;
+    FastVecScale(&inner.corners[3], &inner.corners[2], -1);
+    FastVecScale(&outer.corners[3], &outer.corners[2], -1);
+    transform_vector(&inner.corners[2], &inner.corners[2], basis);
+    transform_vector(&inner.corners[3], &inner.corners[3], basis);
+    transform_vector(&outer.corners[2], &outer.corners[2], basis);
+    transform_vector(&outer.corners[3], &outer.corners[3], basis);
+    draw_world_quad(&inner, 0, 0);
+    draw_world_quad(&outer, 0, 0);
 }

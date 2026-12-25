@@ -1,86 +1,53 @@
-/* func_L00_0033E220 in its own unit: its 16-byte copies are lq/sq pairs (-frac2-qcopy -frac2-qcopy-barrier). */
-#include "include_asm.h"
-#include "names.h"
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "structs/particle.h"
+#include "structs/moby.h"
+#include "structs/particles/moby_attached.h"
+#include "vector_math.h"
 
-typedef int s32;
-typedef unsigned int u32;
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef short s16;
-typedef float f32;
+typedef int Quad __attribute__((mode(TI)));
 
-typedef int Quadword __attribute__((mode(TI)));
+extern u8 *ref_L00_0033E220_00; /* the pictures of the type; this is the linker's name for them */
 
-typedef struct {
-    u32 w0;
-    u32 w4;
-    f32 f8;
-    u16 sc;
-    u16 se;
-} Sub;
-
-typedef struct {
-    u8 b0;
-    u8 b1;
-    u8 b2;
-    u8 b3;
-    u32 w4;
-    u8 b8;
-    u8 b9;
-    u16 s_a;
-    f32 f_c;
-    Quadword v10;
-    Sub sub;
-    Quadword v30;
-} ObjectView;
-
-extern void *part_alloc(s32 kind);
-extern s32 FloatToInt(f32 value);
-/* The vector add takes the record's 0x30 vector as its third argument: retail keeps
-   that address in $a2 from the copy above. */
-extern void FastVecAdd(void *out, void *a, void *b);
-extern s32 math_random_int_below(s32 range);
-
-extern int *ref_L00_0033E220_00;
-
-/* Creates a particle that stays at an offset from an owner object or one of its joints, or at
-   the offset itself when there is no owner. camera_pull draws it that far towards the camera,
-   and a positive range overrides the owner's value used for the byte at +9. */
-ObjectView *part_spawn_object_following_effect(Quadword *offset, u8 *owner, u32 color, s32 joint, s32 texture_index, s32 lifetime, s32 facing_fade, s32 range, f32 size, f32 camera_pull)
+/* Spawns a particle that stays at an offset from a moby or one of its joints, or at the offset itself when there is no
+   moby. to_camera draws it that far towards the camera, and a draw distance above 0 is used instead of the moby's. */
+Particle *part_spawn_object_following_effect(Quad *offset, Moby *moby, int color, int joint, int picture, int life,
+                                             int fades_by_facing, int draw_dist, f32 size, f32 to_camera)
 {
-    ObjectView *particle = (ObjectView *)part_alloc(0x59);
+    Particle *particle = part_alloc(PARTICLE_MOBY_ATTACHED);
 
     if (particle != 0) {
-        f32 four = 4.0f;
-        particle->w4 = color;
-        particle->b9 = FloatToInt(four) + 0x40;
-        particle->f_c = size;
-        particle->b1 = 0;
-        particle->b3 = 0x48;
-        particle->b8 = math_random_int_below(0xFF);
-        particle->b2 = *((u8 *)ref_L00_0033E220_00 + texture_index);
-        particle->s_a = lifetime;
-        particle->sub.w0 = (u32)owner;
+        f32 near = 4.0f; /* KEPT: PARTICLE_DRAW_RANGE's 1.0f; the object keeps it for the two uses below. */
+
+        particle->color = color;
+        particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
+        particle->size = size;
+        particle->shape = 0;
+        particle->blend = PARTICLE_ADDS;
+        particle->spin = math_random_int_below(255);
+        particle->texture = ref_L00_0033E220_00[picture];
+        particle->timer = life;
+        ((Attachment *)particle->data)->moby = moby;
         {
-        Sub *payload = &particle->sub;
-        payload->w4 = joint;
-        payload->f8 = camera_pull;
-        payload->sc = facing_fade;
-        particle->v30 = *offset;
-        if (texture_index == 0) {
-            payload->se = 1;
+            Attachment *attachment = (Attachment *)particle->data;
+
+            attachment->joint = joint;
+            attachment->to_camera = to_camera;
+            attachment->fades_by_facing = fades_by_facing;
+            *(Quad *)attachment->offset = *offset;
+            if (picture == 0) {
+                attachment->spins_with_view = 1;
+            }
         }
-        }
-        if (owner != 0) {
-            particle->v10 = *(Quadword *)(owner + 0x10);
-            FastVecAdd(&particle->v10, &particle->v10, &particle->v30);
-            if (range > 0) {
-                particle->b9 = ((range >> 5) << 4) + FloatToInt(four);
+        if (moby != 0) {
+            *(Quad *)particle->position = *(Quad *)moby->position;
+            FastVecAdd(particle->position, particle->position, ((Attachment *)particle->data)->offset);
+            if (draw_dist > 0) {
+                particle->draw_range = ((draw_dist >> 5) << 4) + FloatToInt(near);
             } else {
-                particle->b9 = (((s16)*(u16 *)(owner + 0x32) >> 5) << 4) + FloatToInt(four);
+                particle->draw_range = ((moby->draw_dist >> 5) << 4) + FloatToInt(near);
             }
         } else {
-            particle->v10 = *offset;
+            *(Quad *)particle->position = *offset;
         }
     }
     return particle;

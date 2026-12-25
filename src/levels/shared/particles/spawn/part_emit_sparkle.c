@@ -1,37 +1,42 @@
-#include "common.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/particle.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+
 extern int g_frame_l00_counter MACRO_ADDR;
-extern void FastVecScale(void *, void *, float);
-extern void vec_random_direction(float *, float, float);
-extern void FastVecAdd(void *, void *, void *), vec_clear_128(Quad *);
-extern float math_random_float_range(float, float);
-extern int FastTweenColor(int, int, float), FloatToInt(float);
-extern void gravity_offset_position(void *, float *, float *, float);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
-/* Emits a short-lived particle every eighth frame using the actor's local vector. */
-void part_emit_sparkle(char *actor) {
-    char *state = *(char **)(actor + 0x68);
-    float offset[4], velocity[4], jitter[4];
-    float *jitterPoint, *velocityPoint;
-    int firstColor, lastColor, kind, duration, size, count;
-    if (g_frame_l00_counter & 7) return;
-    jitterPoint = jitter;
-    velocityPoint = velocity;
+/* out = velocity with gravity at the position added for an amount. */
+extern void gravity_offset_position(void *position, float *out, float *velocity, float amount);
+extern void *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color, int end_color,
+                              int in_frames, int mid_frames, int out_frames, int texture);
+
+/* Every eighth frame, throws an orange spark that flies with half the moby's velocity and then falls. */
+void part_emit_sparkle(Moby *moby)
+{
+    f32 *moby_velocity = moby->pvars;
+    float start_velocity[4], end_velocity[4], jitter[4]; /* w: the size */
+    float *jitter_pointer, *end_pointer;
+    int start_color, end_color, in_frames, mid_frames, out_frames, count;
+
+    if (g_frame_l00_counter & 7) {
+        return;
+    }
+    jitter_pointer = jitter;
+    end_pointer = end_velocity;
     count = 0;
     do {
         count--;
-        FastVecScale(offset, state, 0.5f);
-        vec_random_direction(jitterPoint, 0.0f, 0.016666668f);
-        FastVecAdd(offset, jitterPoint, offset);
-        vec_clear_128((Quad *)velocityPoint);
-        offset[3] = math_random_float_range(0.25f, 0.15f);
-        velocity[3] = math_random_float_range(0.15f, 0.05f);
-        firstColor = FastTweenColor(0x804080FF, 0x8040FFFF, math_random_float_range(0.0f, 1.0f));
-        lastColor = FastTweenColor(0x80104040, 0x80002080, math_random_float_range(0.0f, 1.0f));
-        kind = FloatToInt(math_random_float_range(0.0f, 1.0f) + 1.0f);
-        duration = FloatToInt((math_random_float_range(-0.5f, 0.5f) + 1.0f) * 30.0f);
-        size = FloatToInt((math_random_float_range(-0.5f, 0.5f) + 1.0f) * 10.0f);
-        gravity_offset_position(actor + 0x10, velocityPoint, velocityPoint, (float)duration * 0.0011111111f);
-        part_spawn_trail(actor + 0x10, offset, velocityPoint, firstColor, lastColor, kind, duration, size, 0x10019);
+        FastVecScale(start_velocity, moby_velocity, 0.5f);
+        vec_random_direction(jitter_pointer, 0.0f, 0.016666668f);
+        FastVecAdd(start_velocity, jitter_pointer, start_velocity);
+        vec_clear_128(end_pointer);
+        start_velocity[3] = math_random_float_range(0.25f, 0.15f);
+        end_velocity[3] = math_random_float_range(0.15f, 0.05f);
+        start_color = FastTweenColor(0x804080FF, 0x8040FFFF, math_random_float_range(0.0f, 1.0f));
+        end_color = FastTweenColor(0x80104040, 0x80002080, math_random_float_range(0.0f, 1.0f));
+        in_frames = FloatToInt(math_random_float_range(0.0f, 1.0f) + 1.0f);
+        mid_frames = FloatToInt((math_random_float_range(-0.5f, 0.5f) + 1.0f) * 30.0f);
+        out_frames = FloatToInt((math_random_float_range(-0.5f, 0.5f) + 1.0f) * 10.0f);
+        gravity_offset_position(moby->position, end_pointer, end_pointer, (float)mid_frames * 0.0011111111f);
+        part_spawn_trail(moby->position, start_velocity, end_pointer, start_color, end_color, in_frames, mid_frames,
+                         out_frames, 0x10019);
     } while (count >= 0);
 }

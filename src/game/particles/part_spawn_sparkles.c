@@ -21,7 +21,6 @@ extern int g_sparkle_effect_alt __attribute__((sda));
 extern float g_sparkle_scale __attribute__((sda));
 extern float g_sparkle_scale_third __attribute__((sda));
 extern char g_hero_state_block[];
-extern void math_apply_axis_rotation_to_quat(void *out, void *vector, void *axis, float angle);
 extern Particle *part_spawn_hero_relative(void *position, void *velocity, int color, int life, int spin, int mode,
                                           float size);
 

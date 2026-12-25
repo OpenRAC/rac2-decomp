@@ -1,18 +1,9 @@
 #include "structs/particle.h"
+#include "structs/particles/particle_trail.h"
 #include "vector_math.h"
 
 typedef unsigned int U128 __attribute__((mode(TI)));
 typedef union { U128 q; float f[4]; } Vector;
-
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 velocity[3];
-    f32 gravity;
-    s32 start_color;
-    s32 end_color;
-    s16 life; /* what the timer started with */
-    s16 has_trail; /* it throws off sparks */
-} SparkTrail;
 
 /* FastTweenColor */
 extern int moby_forward_two_values_and_amount(int from, int to, float amount);
@@ -25,7 +16,7 @@ extern void *part_spawn_spark(void *position, void *velocity, int color, int end
    in the others, and without a trail, it slows down. */
 void UpdateParticleTrail(Particle *particle) {
     Vector unused_position, velocity, random;
-    SparkTrail *trail = (SparkTrail *)particle->data;
+    FadingTrail *trail = (FadingTrail *)particle->data;
     float life_left, speed;
     int life;
 

@@ -1,4 +1,3 @@
-#include "names.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,35 +21,37 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
+#include "structs/anchor_ring.h"
+#include "structs/moby.h"
 
-extern s8 g_anchor_position_offsets[];
+extern f32 g_anchor_position_offsets[][4];
 extern f32 g_anchor_position_up_offset __attribute__((sda));
-extern void ref_L22_003FBF00_02(void *a, s32 b, void *c, f32 d);
-extern void ref_L22_003FBF00_03(void *a, void *b, f32 c);
-extern void ref_L22_003FBF00_04(void *a, void *b, f32 c);
-extern void ref_L22_003FBF00_05(void *a, void *b, void *c);
 
-/* Works out the world position of one of the object's eight particle anchors, scaled while the object is in its first state. */
-void part_get_anchor_position(void *obj, void *out_pos, s32 index) {
-    s32 slot ;
-    void *vars ;
-    s32 offset[4];
-    s32 mid[4];
-    s32 scaled[4];
-    void *particle;
+/* Aliases that are part of the object; which helpers they are is assumed. */
+extern void ref_L22_003FBF00_02(void *out, void *vector, void *axis, f32 angle); /* math_apply_axis_rotation_to_quat */
+extern void ref_L22_003FBF00_03(void *out, void *vector, f32 length); /* vec_scale_to_length or FastVecScale */
+extern void ref_L22_003FBF00_04(void *out, void *vector, f32 length); /* the same */
+extern void ref_L22_003FBF00_05(void *out, void *a, void *b); /* FastVecAdd */
 
-    slot = index;
-    vars = (*(void **)((s8 *)(obj) + (0x68)));
-    ref_L22_003FBF00_02(offset, (slot * 0x10) + (s32)g_anchor_position_offsets, (s8 *)vars + 0x10, (*(f32 *)((s8 *)(vars) + (0x1C))));
-    vars = (s8 *)vars + (slot * 4);
-    particle = (*(void **)((s8 *)(vars) + (0x60)));
-    if (particle != 0) {
-        if ((*(u8 *)((s8 *)(obj) + (0x20))) == 0) {
-            ref_L22_003FBF00_03(offset, offset, (*(f32 *)((s8 *)(particle) + (0x28))));
+/* Gives the position of one of the eight anchors around a moby. While the moby is in its first state, the light's own
+   radius counts. */
+void part_get_anchor_position(Moby *moby, void *out_position, s32 index)
+{
+    AnchorRing *ring;
+    f32 offset[4];
+    f32 center[4];
+    f32 up[4];
+    Particle *light;
+
+    ring = moby->pvars;
+    ref_L22_003FBF00_02(offset, g_anchor_position_offsets[index], ring->axis, ring->angle);
+    light = ring->lights[index];
+    if (light != 0) {
+        if (moby->state == 0) {
+            ref_L22_003FBF00_03(offset, offset, ANCHOR_LIGHT(light)->radius);
         }
     }
-    ref_L22_003FBF00_04(scaled, (s8 *)obj + 0xE0, g_anchor_position_up_offset);
-    ref_L22_003FBF00_05(mid, (s8 *)obj + 0x10, scaled);
-    ref_L22_003FBF00_05(out_pos, mid, offset);
+    ref_L22_003FBF00_04(up, moby->rot_rows[2], g_anchor_position_up_offset);
+    ref_L22_003FBF00_05(center, moby->position, up);
+    ref_L22_003FBF00_05(out_position, center, offset);
 }

@@ -1,64 +1,41 @@
-#include "include_asm.h"
-#include "common.h"
+#include "structs/particle.h"
+#include "structs/moby.h"
+#include "structs/particles/following_moby.h"
+#include "vector_math.h"
 
-typedef union {
-    u32 words[4];
-    u8 bytes[16];
-} ParticleHeader;
+extern u8 *g_part_header_bytes; /* the pictures */
 
-typedef struct {
-    char *object;
-    int index;
-    int class_id;
-    float scale;
-} ParticleContext;
-
-/* A 64-byte particle slot: four quadwords. */
-typedef struct {
-    ParticleHeader header;
-    float position[4];
-    float previous_position[4];
-    ParticleContext context;
-} __attribute__((aligned(16))) ParticleSlot;
-
-extern u8 *g_part_header_bytes;
-extern void *part_alloc(int);
-extern int FloatToInt(float);
-extern void moby_transform_joint_to_world(char *, int, char *);
-
-/* Integer arguments stay object, index, value, parameter ($a0-$a3) and float arguments
-   first_scale, second_scale ($f12-$f13); only the interleaving of the two banks is chosen. */
-/* Creates one particle slot at the object (or at one of its points) with a size and fade, and returns it. */
-char *part_spawn_sized(char *object, int index, float first_scale, u32 value,
-                        float second_scale, int parameter)
+/* Spawns a line that a moby, or one of its joints when joint is above 0, drags behind it. It has a colour and a
+   width at each end. */
+Particle *part_spawn_sized(Moby *moby, int joint, float width, u32 color, float end_width, int end_color)
 {
-    ParticleSlot *slot = part_alloc(0x37);
+    Particle *particle = part_alloc(PARTICLE_FOLLOWING_MOBY);
     float *position;
 
-    if (slot != 0) {
-        slot->header.words[1] = value;
-        slot->header.words[3] = parameter;
-        slot->header.bytes[9] = (u8)(FloatToInt(0.4f) + 0x20);
-        slot->header.bytes[3] = 0x48;
-        slot->header.bytes[1] = 3;
-        slot->header.bytes[2] = g_part_header_bytes[0];
-        if (index > 0) {
-            position = slot->position;
-            moby_transform_joint_to_world(object, index, (char *)position);
+    if (particle != 0) {
+        particle->color = color;
+        *(s32 *)&particle->size = end_color; /* a line keeps the colour of its other end here (assumed) */
+        particle->draw_range = PARTICLE_DRAW_RANGE(0.1f, 2);
+        particle->blend = PARTICLE_ADDS;
+        particle->shape = 3; /* a line between two places (assumed) */
+        particle->texture = g_part_header_bytes[0];
+        if (joint > 0) {
+            position = particle->position;
+            moby_transform_joint_to_world(moby, joint, position);
         } else {
-            qcopy(slot->position, object + 0x10);
+            qcopy(particle->position, moby->position);
         }
-        qcopy(slot->previous_position, slot->position);
-        slot->previous_position[3] = second_scale;
-        slot->position[3] = first_scale;
+        qcopy(((FollowingMoby *)particle->data)->end, particle->position);
+        ((FollowingMoby *)particle->data)->end[3] = end_width;
+        particle->position[3] = width;
         {
-            ParticleContext *context = &slot->context;
+            MobyFollow *follow = &((FollowingMoby *)particle->data)->follow;
 
-            context->object = object;
-            context->class_id = *(short *)(object + 0xAA);
-            context->index = index;
-            context->scale = first_scale;
+            follow->target = moby;
+            follow->oclass = moby->oclass;
+            follow->joint = joint;
+            follow->width = width;
         }
     }
-    return (char *)slot;
+    return particle;
 }

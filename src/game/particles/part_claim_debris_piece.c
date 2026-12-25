@@ -12,7 +12,6 @@ typedef struct {
 
 extern HeroState g_hero_state;
 extern void moby_get_facing_direction(void *position, void *out);
-extern void FastVecCross(void *out, void *a, void *b);
 
 /* Takes the first free debris piece for an owner and starts it beside the hero, with a random angle, turn and
    distance. */

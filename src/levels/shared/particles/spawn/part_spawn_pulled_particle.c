@@ -1,61 +1,58 @@
-#include "include_asm.h"
-#include "names.h"
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy. */
+#include "structs/particle.h"
+#include "structs/particles/delayed_size_alpha.h"
+#include "vector_math.h"
 
 typedef int Quad __attribute__((mode(TI)));
-typedef struct {
-    unsigned char b0, b1, b2, b3;
-    int color;
-    unsigned char seed, alpha;
-    unsigned short size;
-    float life;
-    union { Quad q; float f[4]; } position;
-    float payload[8];
-} Particle;
 
-extern Particle *part_alloc(int);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern unsigned char *g_pulled_particle_bytes;
+extern u8 *g_pulled_particle_bytes; /* the pictures */
 extern float g_camera_position_vec[];
 
-/* func_002C2210's effect record with a per-call palette index, two more payload words and
-   a pull of 0.9 towards the 0x1B8DC0 point. The floats lead the parameter list, as in
-   func_002C2210: that numbering is what gives the flag a saved register. */
-/* Creates a particle like the basic one, but it is also pulled a little toward a fixed point. */
-Particle *part_spawn_pulled_particle(float life, float secondLife, Quad *position, int size, int color, int mode, int flag, float *vector,
-                            int word, int index, short tag, int counter)
+/* Spawns a particle 0.9 nearer to the camera, which starts to move and change after a delay. turn is 0 for a quarter
+   turn, 1 for 0x5A, 2 for random. Sizes are parts of PARTICLE_SIZE_ONE. */
+Particle *part_spawn_pulled_particle(float end_size, float start_size, Quad *position, int life, int color, int turn,
+                                     int spin_speed, float *velocity, int delay, int picture, short first_part,
+                                     int position_w)
 {
-    Particle *p = part_alloc(0x5C);
-    if (p) {
-        float *out = p->payload;
-        float pull[4] __attribute__((aligned(16)));
-        p->position.q = *position;
-        p->position.f[3] = IntToFloat(counter);
-        p->color = color;
-        p->b3 = 0x48;
-        p->alpha = FloatToInt(0.4f) + 32;
-        p->b1 = 0;
-        p->b2 = g_pulled_particle_bytes[index];
-        p->size = size;
-        p->life = life * 210000.0f;
-        if (mode == 0) p->seed = 0x40;
-        else if (mode == 1) p->seed = 0x5A;
-        else if (mode == 2) p->seed = math_random_int_below(255);
-        out[0] = p->life;
-        *(short *)((char *)out + 8) = size;
-        *((unsigned char *)out + 10) = flag;
-        out[1] = secondLife * 210000.0f;
-        *((unsigned char *)out + 11) = color >> 24;
-        *(int *)(out + 6) = word;
-        *(short *)((char *)out + 0x1E) = tag;
-        { float *dst = out + 3; dst[0] = vector[0]; dst[1] = vector[1]; dst[2] = vector[2]; }
-        FastVecSub(pull, g_camera_position_vec, &p->position);
-        vec_scale_to_length(pull, pull, 0.9f);
-        FastVecAdd(&p->position, &p->position, pull);
+    Particle *particle = part_alloc(PARTICLE_DELAYED_SIZE_ALPHA);
+
+    if (particle) {
+        DelayedSizeAlpha *tween = (DelayedSizeAlpha *)particle->data;
+        float to_camera[4] __attribute__((aligned(16)));
+
+        *(Quad *)particle->position = *position;
+        particle->position[3] = IntToFloat(position_w);
+        particle->color = color;
+        particle->blend = PARTICLE_ADDS;
+        particle->draw_range = PARTICLE_DRAW_RANGE(0.1f, 2);
+        particle->shape = 0;
+        particle->texture = g_pulled_particle_bytes[picture];
+        particle->timer = life;
+        particle->size = end_size * PARTICLE_SIZE_ONE;
+        if (turn == 0) {
+            particle->spin = 0x40;
+        } else if (turn == 1) {
+            particle->spin = 0x5A;
+        } else if (turn == 2) {
+            particle->spin = math_random_int_below(255);
+        }
+        tween->end_size = particle->size;
+        tween->life = life;
+        tween->spin_speed = spin_speed;
+        tween->start_size = start_size * PARTICLE_SIZE_ONE;
+        tween->max_alpha = color >> 24;
+        tween->delay = delay;
+        tween->first_part = first_part;
+        {
+            float *velocity_out = tween->velocity;
+
+            velocity_out[0] = velocity[0];
+            velocity_out[1] = velocity[1];
+            velocity_out[2] = velocity[2];
+        }
+        FastVecSub(to_camera, g_camera_position_vec, particle->position);
+        vec_scale_to_length(to_camera, to_camera, 0.9f);
+        FastVecAdd(particle->position, particle->position, to_camera);
     }
-    return p;
+    return particle;
 }

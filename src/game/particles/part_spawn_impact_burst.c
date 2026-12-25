@@ -16,7 +16,6 @@ extern float ref_00306680_05 __attribute__((sda)); /* the gravity */
 extern float g_impact_burst_size_min __attribute__((sda));
 extern float g_impact_burst_size_max __attribute__((sda));
 extern void moby_get_facing_direction(void *position, void *out);
-extern void math_apply_axis_rotation_to_quat(void *out, void *vector, void *axis, float angle);
 extern int func_001163B0(void); /* rand */
 extern Particle *part_spawn_ground_effect(void *position, int life, float size_start, float size_end, u32 color,
                                           int picture, int spin_side, void *velocity, float gravity, int position_w);

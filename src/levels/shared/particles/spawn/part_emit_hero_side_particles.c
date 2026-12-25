@@ -1,56 +1,60 @@
-#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
-/* Resident fields accessed by the paired particle emitter. */
+/* The parts of the hero that this file reads. */
 typedef struct {
-    char pad0[128];
-    float x;
-    float y;
-    char pad88[16];
-    float angle;
-    char pad9c[660];
-    float z;
-    char pad334[1812];
-    unsigned short counter;
-} ParticleResidentFields;
-extern ParticleResidentFields g_hero_state_spawn_base;
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern void *part_spawn_random_tinted_effect(float, float, float *, float *, float *);
+    u8 unk_00[0x80];
+    /* 0x080 */ f32 x;
+    /* 0x084 */ f32 y;
+    u8 unk_88[0x10];
+    /* 0x098 */ f32 yaw;
+    u8 unk_9C[0x294];
+    /* 0x330 */ f32 water_z; /* the surface of the water the hero is in */
+    u8 unk_334[0x714];
+    /* 0xA48 */ u16 splash_timer;
+} HeroState;
 
-/* Every so often, puffs out two small particles to the sides of the hero. */
-void part_emit_hero_side_particles(char *emit_interval, int threshold)
+#define EIGHTH_TURN 0.785398f /* 45 degrees */
+
+extern HeroState g_hero_state_spawn_base; /* g_hero_state */
+extern float fast_subtract_rotations(float a, float b);
+/* KEPT: the floats come first; they go to registers of their own. */
+extern Particle *part_spawn_random_tinted_effect(float size, float turn_speed, float *position, float *velocity,
+                                                 float *surface_z);
+
+/* Now and then makes a splash on each side of the hero in the water. It is done after more than wait frames;
+   the next wait is up to max_head_start frames shorter. */
+void part_emit_hero_side_particles(int max_head_start, int wait)
 {
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
-    float turn;
+    float angle;
     float size;
-    int count;
+    int frames;
     int i;
 
-
-    count = g_hero_state_spawn_base.counter + 1;
-    g_hero_state_spawn_base.counter = count;
-    if (threshold < (short)count) {
+    frames = g_hero_state_spawn_base.splash_timer + 1;
+    g_hero_state_spawn_base.splash_timer = frames;
+    if (wait < (s16)frames) {
         for (i = 0; i < 2; i++) {
-            if (i == 0)
-                turn = FastAddRotations(g_hero_state_spawn_base.angle, 0.785398006f);
-            else
-                turn = fast_subtract_rotations(g_hero_state_spawn_base.angle, 0.785398006f);
-            velocity[0] = math_fast_sin_or_cos_a(turn) * 0.0100000007f;
-            velocity[1] = math_fast_sin_or_cos_b(turn) * 0.0100000007f;
+            if (i == 0) {
+                angle = FastAddRotations(g_hero_state_spawn_base.yaw, EIGHTH_TURN);
+            } else {
+                angle = fast_subtract_rotations(g_hero_state_spawn_base.yaw, EIGHTH_TURN);
+            }
+            velocity[0] = math_fast_sin_or_cos_a(angle) * (0.6f * (1.0f / 60.0f));
+            velocity[1] = math_fast_sin_or_cos_b(angle) * (0.6f * (1.0f / 60.0f));
             position[0] = g_hero_state_spawn_base.x + velocity[0] * 18.0f;
             position[1] = g_hero_state_spawn_base.y + velocity[1] * 18.0f;
-            position[2] = g_hero_state_spawn_base.z;
+            position[2] = g_hero_state_spawn_base.water_z;
             velocity[2] = 0.0f;
-            velocity[0] = velocity[0] - math_fast_sin_or_cos_a(g_hero_state_spawn_base.angle) * 0.0250000022f;
-            velocity[1] = velocity[1] - math_fast_sin_or_cos_b(g_hero_state_spawn_base.angle) * 0.0250000022f;
+            /* They stay behind. */
+            velocity[0] = velocity[0] - math_fast_sin_or_cos_a(g_hero_state_spawn_base.yaw) * (1.5f * (1.0f / 60.0f));
+            velocity[1] = velocity[1] - math_fast_sin_or_cos_b(g_hero_state_spawn_base.yaw) * (1.5f * (1.0f / 60.0f));
             size = math_random_float_range(0.4f, 0.5f);
-            part_spawn_random_tinted_effect(size, i == 0 ? 2.0f : -2.0f, position, velocity, &g_hero_state_spawn_base.z);
-            g_hero_state_spawn_base.counter = emit_interval == 0 ? 0 : math_random_int_below((int)emit_interval);
+            part_spawn_random_tinted_effect(size, i == 0 ? 2.0f : -2.0f, position, velocity,
+                                            &g_hero_state_spawn_base.water_z);
+            g_hero_state_spawn_base.splash_timer = max_head_start == 0 ? 0 : math_random_int_below(max_head_start);
         }
     }
 }

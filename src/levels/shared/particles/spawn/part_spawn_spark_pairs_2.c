@@ -1,43 +1,51 @@
-#include "common.h"
-extern float math_random_float_range(float min, float max);
-extern int math_random_int_below(int count);
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float min, float max);
-extern void vec_build_spherical_offset(float *out, float a, float b, float c);
-extern unsigned char *part_spawn_ground_effect(float life, void *position, int size, float secondLife, int color, int mode, int flag, float *vector, float third, int counter);
-extern int FloatToInt(float value);
+#include "structs/particle.h"
+#include "vector_math.h"
 
-/* Spawns eight pairs of flying sparks at a position in the given colour. */
+#define SPARK_LIFE 20
+#define WHITE 0x7F7F7F7F
+
+/* KEPT: the floats stand between the others; they go to registers of their own. */
+extern Particle *part_spawn_ground_effect(float end_size, void *position, int life, float start_size, int color,
+                                          int turn, int spin_speed, float *velocity, float gravity, int carry);
+
+/* Throws eight pairs of sparks in random directions, one in a colour and a smaller white one that spins the other
+   way. */
 void part_l00_spawn_spark_pairs_2(void *position, int color)
 {
-    float vector[4] __attribute__((aligned(16)));
-    float offset[4] __attribute__((aligned(16)));
-    float scale;
-    float radius;
-    float a;
-    float b;
-    int sign;
-    unsigned char *particle;
+    float velocity[4] __attribute__((aligned(16)));
+    float place[4] __attribute__((aligned(16)));
+    float size;
+    float speed;
+    float yaw;
+    float pitch;
+    int side;
+    Particle *particle;
     int i = 7;
+
     do {
-        scale = math_random_float_range(1.0f, 6.0f);
-        sign = math_random_int_below(2);
-        if (sign == 0)
-            sign--;
-        radius = math_random_float_range(0.5f, 6.0f) * 0.01666666753590107f;
-        a = math_random_angle();
-        b = math_random_angle();
-        vec_build_spherical_offset(vector, radius, a, b);
-        qcopy(offset, position);
-        offset[0] += math_random_signed_float_range(0.0f, 0.1f);
-        offset[1] += math_random_signed_float_range(0.0f, 0.1f);
-        offset[2] += math_random_signed_float_range(0.0f, 0.1f);
-        particle = part_spawn_ground_effect(scale * 0.1f, offset, 20, scale, color | 0x7F000000, 0, sign, vector, 0.0f, 1);
-        if (particle)
-            particle[9] = FloatToInt(4.0f) + 112;
-        particle = part_spawn_ground_effect(scale * 0.04f, offset, 20, scale * 0.4f, 0x7F7F7F7F, 1, -sign, vector, 0.0f, 1);
-        if (particle)
-            particle[9] = FloatToInt(4.0f) + 112;
+        size = math_random_float_range(1.0f, 6.0f);
+        side = math_random_int_below(2);
+        if (side == 0) {
+            side--;
+        }
+        speed = math_random_float_range(0.5f, 6.0f) * (1.0f / 60.0f);
+        yaw = math_random_angle();
+        pitch = math_random_angle();
+        vec_build_spherical_offset(velocity, speed, yaw, pitch);
+        qcopy(place, position);
+        place[0] += math_random_signed_float_range(0.0f, 0.1f);
+        place[1] += math_random_signed_float_range(0.0f, 0.1f);
+        place[2] += math_random_signed_float_range(0.0f, 0.1f);
+        particle = part_spawn_ground_effect(size * 0.1f, place, SPARK_LIFE, size, color | 0x7F000000, 0, side, velocity,
+                                            0.0f, 1);
+        if (particle) {
+            particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
+        }
+        particle = part_spawn_ground_effect(size * 0.04f, place, SPARK_LIFE, size * 0.4f, WHITE, 1, -side, velocity,
+                                            0.0f, 1);
+        if (particle) {
+            particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
+        }
         i--;
     } while (i >= 0);
 }

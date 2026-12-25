@@ -11,7 +11,6 @@ extern int g_billboard_pair_spin_ticks[] __attribute__((sda));
 extern int g_billboard_pair_default_colors[2] __attribute__((sda));
 
 extern float square_root(float value);
-extern float mat_fast_helper_a(float x, float y); /* atan2 (assumed) */
 extern float math_fast_float_g(float angle); /* brings an angle back into one turn (assumed) */
 extern void euler_to_matrix(float *out, float *angles);
 extern void multiply_matrix(float *out, float *a, float *b);

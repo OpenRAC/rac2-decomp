@@ -1,49 +1,49 @@
-#include "common.h"
+#include "structs/moby.h"
 
-/* One record of the level's table of 0xE0-byte entries at D_L00_00262570. */
+/* A row of the level's weapon table. */
 typedef struct {
-    u8 pad00[0x70];
-    float scale;
-    u8 pad74[0xE0 - 0x74];
-} TableEntry;
+    u8 unk_00[0x70];
+    /* 0x70 */ f32 scale;
+    u8 unk_74[0x6C];
+} WeaponRow;
 
-/* The block an object points to at +0x68: one spawned object per slot from +0x10. */
+/* Moby.pvars of the owner, as far as it is used here. */
 typedef struct {
-    u8 pad00[0x10];
-    char *spawned[1];
-} SpawnSlots;
+    u8 unk_00[0x10];
+    /* 0x10 */ Moby *spawned[1]; /* one for each slot */
+} OwnerVars;
 
-/* The boot's resident byte that picks the table row. */
-extern u8 g_hoverbomb_weapon_index[];
-extern TableEntry g_weapon_l00_table[];
+extern u8 g_hoverbomb_weapon_index[]; /* which row */
+extern WeaponRow g_weapon_l00_table[];
 extern float g_linked_effect_scale __attribute__((sda));
 
-/* Call targets that sit at another address in each level (level 00: 0x3FEBA0 is
-   func_L00_003FEBA0, then 0x2EE238, 0x31A768 and 0x3A98E8). */
-extern void ref_L00_003FEAC8_00(void *unused, void *pos, void *direction);
-extern float ref_L00_003FEAC8_01(void *vec);
-extern int ref_L00_003FEAC8_02(int min, int max);
-extern char *ref_L00_003FEAC8_03(void *pos, void *direction, void *owner, float length, float scale, int count, float param);
+/* The linker's names for four functions that have another address in each level. */
+extern void ref_L00_003FEAC8_00(void *unused, void *position, void *direction); /* part_spawn_sparks_along_segment */
+extern float ref_L00_003FEAC8_01(void *vector); /* FastVecLength (assumed) */
+extern int ref_L00_003FEAC8_02(int min, int max); /* math_random_int_range (assumed) */
+/* Makes the moby (assumed). */
+extern Moby *ref_L00_003FEAC8_03(void *position, void *direction, void *owner, float length, float scale, int count,
+                                 float param);
 
-/* Sparks along direction from pos, then spawns an object there, stores it in the owner's
-   slot and links it back to the owner. */
-void part_spawn_linked_effect_with_sparks(char *obj, char *pos, void *direction, int slot)
+/* Throws sparks from a position in a direction, spawns a moby there and stores it in a slot of its owner. */
+void part_spawn_linked_effect_with_sparks(Moby *owner, void *position, void *direction, int slot)
 {
-    SpawnSlots *slots = *(SpawnSlots **)(obj + 0x68);
-    float dir[4] __attribute__((aligned(16)));
+    OwnerVars *vars = owner->pvars;
+    float direction_copy[4] __attribute__((aligned(16)));
     float scale;
-    TableEntry *entry;
+    WeaponRow *row;
     float length;
-    char *spawned;
+    Moby *spawned;
 
-    qcopy(dir, direction);
-    entry = g_weapon_l00_table + g_hoverbomb_weapon_index[0];
-    scale = entry->scale;
-    ref_L00_003FEAC8_00(obj, pos, direction);
-    length = ref_L00_003FEAC8_01(dir);
-    spawned = ref_L00_003FEAC8_03(pos, dir, obj, length, scale, ref_L00_003FEAC8_02(1, 30), g_linked_effect_scale);
-    slots->spawned[slot] = spawned;
+    qcopy(direction_copy, direction);
+    row = g_weapon_l00_table + g_hoverbomb_weapon_index[0];
+    scale = row->scale;
+    ref_L00_003FEAC8_00(owner, position, direction);
+    length = ref_L00_003FEAC8_01(direction_copy);
+    spawned = ref_L00_003FEAC8_03(position, direction_copy, owner, length, scale, ref_L00_003FEAC8_02(1, 30),
+                                  g_linked_effect_scale);
+    vars->spawned[slot] = spawned;
     if (spawned != 0) {
-        *(char **)(spawned + 0xB8) = obj;
+        spawned->parent = owner;
     }
 }

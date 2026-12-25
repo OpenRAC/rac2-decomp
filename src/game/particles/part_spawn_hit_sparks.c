@@ -12,7 +12,6 @@ extern float g_hit_sparks_ground_param __attribute__((sda));
 extern float g_hit_sparks_size_min __attribute__((sda));
 extern float g_hit_sparks_size_max __attribute__((sda));
 extern int func_001163B0(void); /* rand */
-extern void math_apply_axis_rotation_to_quat(void *out, void *vector, void *axis, float angle);
 extern Particle *part_spawn_ground_effect(void *position, int life, float size_start, float size_end,
                                           unsigned int color, int picture, int spin_side, void *velocity,
                                           int position_w, float gravity);

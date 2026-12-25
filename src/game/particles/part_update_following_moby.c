@@ -1,19 +1,7 @@
 #include "structs/moby.h"
 #include "structs/particle.h"
+#include "structs/particles/following_moby.h"
 #include "vector_math.h"
-
-typedef struct {
-    Moby *target;
-    s32 joint; /* of the target, 0: its position */
-    s32 oclass; /* the target's; another moby may have taken its slot */
-    f32 width;
-} MobyFollow;
-
-/* The type's own data, at Particle.data. The particle is a line from its position to `end`. */
-typedef struct {
-    f32 end[4]; /* end[3]: the width there (assumed) */
-    MobyFollow follow;
-} FollowingMoby;
 
 /* Drags a short line behind a moby or one of its joints; its width flickers. It disappears when the moby is gone. */
 void part_update_following_moby(Particle *particle)

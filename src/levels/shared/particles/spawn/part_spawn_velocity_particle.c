@@ -1,30 +1,38 @@
-#include "include_asm.h"
-#include "common.h"
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "structs/particle.h"
+#include "vector_math.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-extern u8 *g_velocity_particle_color;
-extern u8 *part_alloc(int);
-extern int func_001163B0(void);
-extern int FloatToInt(float);
+/* Particle.data of PARTICLE_COLOR_RAMP. */
+typedef struct {
+    f32 velocity[4];
+    s32 timer; /* it counts down, not Particle.timer */
+    s32 life; /* what the timer started with */
+    s32 max_alpha;
+} ColorRamp;
 
-/* The func_L17_00340DD0 particle with a velocity: copies the position, then the velocity and
-   the start/end time into the state block. */
-u8 *part_spawn_velocity_particle(u8 *position, u8 *velocity, int color, int time, float size)
+extern u8 *g_velocity_particle_color; /* the picture */
+extern int func_001163B0(void); /* rand */
+
+/* Spawns a particle that flies with a velocity and fades out over its life. */
+Particle *part_spawn_velocity_particle(void *position, void *velocity, int color, int life, float size)
 {
-    u8 *particle=part_alloc(0x1B);
-    u8 *state;
+    Particle *particle = part_alloc(PARTICLE_COLOR_RAMP);
+    ColorRamp *ramp;
+
     if (particle) {
-        state=particle+0x20;
-        qcopy(particle+0x10, position);
-        particle[8]=func_001163B0();
-        *(int *)(particle+4)=color;
-        particle[9]=FloatToInt(4.0f)+0x40;
-        particle[3]=0x48;*(float *)(particle+0xc)=size;particle[1]=0;
-        particle[2]=g_velocity_particle_color[0];
-        *(int *)(state+0x18)=(s8)particle[7];
-        qcopy(state, velocity);
-        *(int *)(state+0x10)=time;
-        *(int *)(state+0x14)=time;
+        ramp = (ColorRamp *)particle->data;
+        qcopy(particle->position, position);
+        particle->spin = func_001163B0();
+        particle->color = color;
+        particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
+        particle->blend = PARTICLE_ADDS;
+        *(float *)&particle->size = size; /* KEPT: the cast; without it the next store moves up */
+        particle->shape = 0;
+        particle->texture = g_velocity_particle_color[0];
+        ramp->max_alpha = ((s8 *)&particle->color)[3];
+        qcopy(ramp->velocity, velocity);
+        ramp->timer = life;
+        ramp->life = life;
     }
     return particle;
 }

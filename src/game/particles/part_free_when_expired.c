@@ -12,6 +12,11 @@
 #include "structs/particles/smoke_wisp.h"
 #include "structs/particles/spark_trail.h"
 #include "structs/particles/splitting_spark.h"
+#include "structs/particles/size_tween.h"
+#include "structs/particles/attached_rotating.h"
+#include "structs/particles/spinning_spark.h"
+#include "structs/particles/spinning_frame.h"
+#include "structs/particles/delayed_size_alpha.h"
 #include "vector_math.h"
 
 typedef int TI128 __attribute__((mode(TI)));
@@ -115,8 +120,6 @@ extern int math_lerp_int_fraction(int from, int to, float amount);
 extern int math_fast_float_d(void *timer); /* FastDecTimer for a 32-bit timer */
 extern int abs(int value);
 extern void ApproachValue(float *value, float target, float step);
-extern void vec_add_random_offset(void *vector, float amount);
-extern float vec_distance_xy(void *a, void *b);
 extern void vec_fast_normalize_helper(void *out, void *vector, float length); /* vec_scale_to_length without z */
 extern void vec_fast_normalize(void *out, void *vector, void *normal); /* bounces the vector off a surface */
 /* A direction in 32 bits, and back. */
@@ -124,8 +127,6 @@ extern void vec_pack_direction(void *vector, void *packed);
 extern void vec_decode_byte_color(void *out, void *packed);
 extern void lerp_vector(void *out, void *from, void *to, float amount);
 extern void euler_to_matrix(void *matrix, void *angles);
-extern void transform_vector(void *out, void *vector, void *matrix);
-extern void matrix_mul_vec3(void *out, void *vector, void *matrix);
 /* Takes step off the alpha of a colour; true when none is left. */
 extern int moby_decrement_top_byte(void *color, int step);
 /* A point at a distance along a path. */
@@ -711,14 +712,6 @@ void *part_spawn_drifting(void *position, float size, void *surface_z, float siz
     return particle;
 }
 
-/* PARTICLE_SPINNING_SPARK: Particle.data. */
-typedef struct {
-    /* 0x00 */ f32 velocity[4];
-    /* 0x10 */ f32 turn; /* Particle.spin as a float */
-    /* 0x14 */ f32 turn_speed;
-    /* 0x18 */ f32 *surface_z; /* may be 0 */
-} SplashMotion;
-
 /* Moves a splash: it grows, spins slower and slower, sticks to a water surface when it is near one, and fades out from
    the end of its timer on. */
 void part_update_spinning_spark(Particle *particle)
@@ -812,15 +805,6 @@ void part_update_drifting_fade(Particle *particle)
         particle->spin++;
     }
 }
-
-/* PARTICLE_SIZE_TWEEN: Particle.data. */
-typedef struct {
-    /* 0x00 */ f32 size_start;
-    /* 0x04 */ f32 size_end;
-    /* 0x08 */ s32 color_start;
-    /* 0x0C */ s32 color_end;
-    /* 0x10 */ f32 inv_life; /* 1 / its life */
-} SizeTween;
 
 /* Goes from one size and color to another over the lifetime of the particle. */
 void part_update_size_tween(Particle *particle)
@@ -1325,23 +1309,6 @@ void part_update_attached_spark_emitter(Particle *particle)
     }
 }
 
-/* PARTICLE_ATTACHED_ROTATING: Particle.data. */
-typedef struct {
-    /* 0x00 */ f32 velocity[4];
-    /* 0x10 */ f32 inv_life; /* 1 / its life */
-    /* 0x14 */ s16 max_alpha;
-    /* 0x16 */ s16 mode; /* FLICKER_* */
-    /* 0x18 */ s32 rgb;
-    /* 0x1C */ Moby *owner;
-} Flicker;
-
-/* Flicker.mode: where it is. 1 to 3 are places in the pvars of the owner. */
-#define FLICKER_FLIES 0
-#define FLICKER_AT_PVARS_C0 1
-#define FLICKER_AT_PVARS_1E0 2
-#define FLICKER_AT_PVARS_D0 3
-#define FLICKER_OVER_OWNER 4
-
 /* Keeps a light on its moby (a point from the moby's pvars in modes 1 to 3, 0.2 above the
    moby in mode 4) or moves it by its velocity, turns it by a random step and sets its alpha from
    the time left. It is removed when it leaves the world or its timer ends. */
@@ -1487,15 +1454,6 @@ void part_update_attracted(Particle *particle)
         }
     }
 }
-
-/* PARTICLE_SPINNING_FRAME: Particle.data. */
-typedef struct {
-    /* 0x00 */ f32 velocity[3]; /* nothing here reads what stands before spin_speed */
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ u8 spin_speed;
-} SpinningFrame;
 
 /* Spins a particle and removes it when its size reaches zero. */
 void part_update_spinning_frame(Particle *particle)
@@ -2012,19 +1970,6 @@ Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravi
     }
     return particle;
 }
-
-/* PARTICLE_DELAYED_SIZE_ALPHA: Particle.data. It begins like SizeAlphaTween. */
-typedef struct {
-    /* 0x00 */ f32 end_size;
-    /* 0x04 */ f32 start_size;
-    /* 0x08 */ s16 life; /* what the timer started with */
-    /* 0x0A */ u8 spin_speed;
-    /* 0x0B */ u8 max_alpha;
-    /* 0x0C */ f32 velocity[3];
-    /* 0x18 */ s32 delay; /* frames before it starts */
-    /* 0x1C */ u8 unk_1C[2];
-    /* 0x1E */ s16 first_part; /* frames */
-} DelayedSizeAlpha;
 
 /* Like the size and alpha tween, but the particle does not move, change or count down until its
    delay timer has fired. It is removed when it leaves the world or its timer ends. */

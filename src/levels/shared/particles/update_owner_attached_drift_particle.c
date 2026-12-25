@@ -1,81 +1,89 @@
-#include "common.h"
+#include "structs/moby.h"
+#include "structs/particle.h"
+#include "structs/particles/moby_attached.h"
+#include "vector_math.h"
 
-extern int FastDecTimer(void *);
-extern void part_kill(void *);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern char g_camera_l00_position[];
+extern void moby_transform_joint_point(void *moby, int joint, void *matrix); /* gives the joint's matrix */
 
-/* Particle update for a particle attached to an owner moby: kills it when its timer ends or the
-   owner is gone, places it on an owner joint (bone matrix) or at an offset from the owner, can
-   fade it by the facing angle, then moves it towards the point at D_L00_001B8DC0. */
-void UpdateOwnerAttachedDriftParticle(char *particle)
+/* The camera state, from its position on. */
+typedef struct {
+    f32 position[4];
+    u8 unk_10[0x220];
+    f32 direction[4]; /* where it looks (assumed) */
+} CameraEye;
+
+extern CameraEye g_camera_l00_position[];
+
+/* Keeps a particle at a joint of its moby, beside the moby, or at a place in the level, and draws it a little towards
+   the camera. */
+void UpdateOwnerAttachedDriftParticle(Particle *particle)
 {
     union {
-        struct { float matrix[16]; float transformed[4]; } m;
-        float v[3][4];
-    } w __attribute__((aligned(16)));
-    char *payload = particle + 0x20;
-    char *owner;
-    char *position;
-    char *owner_position;
+        struct {
+            f32 matrix[4][4];
+            f32 offset[4];
+        } joint;
+        f32 v[3][4];
+    } work __attribute__((aligned(16)));
+    Attachment *attached = (Attachment *)particle->data;
+    Moby *moby;
+    f32 *position;
+    f32 *moby_position;
     float facing;
 
-    if (*(short *)(particle + 0xA) >= 0 && FastDecTimer(particle + 0xA)) {
+    if ((particle->timer >= 0) && FastDecTimer(&particle->timer)) {
         part_kill(particle);
         return;
     }
-    owner = *(char **)payload;
-    if (owner) {
-        if (*(signed char *)(owner + 0x20) < 0) {
+    moby = attached->moby;
+    if (moby) {
+        if ((s8)moby->state < 0) {
             part_kill(particle);
             return;
         }
-        owner_position = owner + 0x10;
-        if (*(int *)(payload + 4) >= 0) {
-            char *initial = particle + 0x10;
-            moby_transform_joint_point(owner, *(int *)(payload + 4), w.m.matrix);
-            w.m.matrix[15] = 0;
-            transform_vector(w.m.transformed, payload + 0x10, w.m.matrix);
-            FastVecAdd(initial, &w.m.matrix[12], w.m.transformed);
-            position = initial;
-            goto drift;
+        moby_position = moby->position;
+        if (attached->joint >= 0) {
+            f32 *place = particle->position;
+
+            moby_transform_joint_point(moby, attached->joint, work.joint.matrix);
+            work.joint.matrix[3][3] = 0;
+            transform_vector(work.joint.offset, attached->offset, work.joint.matrix);
+            FastVecAdd(place, work.joint.matrix[3], work.joint.offset);
+            position = place;
+            goto to_camera;
         } else {
-            char *initial = particle + 0x10;
-            qcopy(initial, owner_position);
-            matrix_mul_vec3(w.v[0], payload + 0x10, owner + 0xC0);
-            FastVecAdd(initial, initial, w.v[0]);
-            position = initial;
+            f32 *place = particle->position;
+
+            qcopy(place, moby_position);
+            matrix_mul_vec3(work.v[0], attached->offset, moby->rot_rows);
+            FastVecAdd(place, place, work.v[0]);
+            position = place;
         }
-        if (*(short *)(payload + 0xE)) {
-            FastVecSub(w.v[1], position, g_camera_l00_position);
-            particle[8] = FloatToInt(FastVecDot(w.v[1], g_camera_l00_position + 0x230) * 6.0f);
+        if (attached->spins_with_view) {
+            FastVecSub(work.v[1], position, g_camera_l00_position->position);
+            particle->spin = FloatToInt(FastVecDot(work.v[1], g_camera_l00_position->direction) * 6.0f);
         }
-        if (*(short *)(payload + 0xC)) {
-            FastVecSub(w.v[2], position, owner_position);
-            vec_scale_to_length(w.v[1], w.v[1], 1.0f);
-            vec_scale_to_length(w.v[2], w.v[2], 1.0f);
-            facing = -FastVecDot(w.v[1], w.v[2]);
-            if (facing < 0.0f)
-                *(unsigned int *)(particle + 4) &= 0x05FFFFFF;
-            else
-                *(unsigned int *)(particle + 4) = (*(unsigned int *)(particle + 4) & 0xFFFFFF) |
-                    (FloatToInt(IntToFloat(*(unsigned char *)(particle + 7)) * facing) << 24);
+        if (attached->fades_by_facing) {
+            /* BUG: work.v[1] is only set when spins_with_view is on too. */
+            FastVecSub(work.v[2], position, moby_position);
+            vec_scale_to_length(work.v[1], work.v[1], 1.0f);
+            vec_scale_to_length(work.v[2], work.v[2], 1.0f);
+            facing = -FastVecDot(work.v[1], work.v[2]);
+            if (facing < 0.0f) {
+                particle->color &= 0x05000000 | PARTICLE_RGB;
+            } else {
+                particle->color = (particle->color & PARTICLE_RGB) |
+                    (FloatToInt(IntToFloat(((u8 *)&particle->color)[3]) * facing) << 24);
+            }
         }
     } else {
-        char *initial = particle + 0x10;
-        qcopy(initial, payload + 0x10);
-        position = initial;
+        f32 *place = particle->position;
+
+        qcopy(place, attached->offset);
+        position = place;
     }
-drift:
-    FastVecSub(w.v[0], g_camera_l00_position, position);
-    vec_scale_to_length(w.v[0], w.v[0], *(float *)(payload + 8));
-    FastVecAdd(position, position, w.v[0]);
+to_camera:
+    FastVecSub(work.v[0], g_camera_l00_position->position, position);
+    vec_scale_to_length(work.v[0], work.v[0], attached->to_camera);
+    FastVecAdd(position, position, work.v[0]);
 }

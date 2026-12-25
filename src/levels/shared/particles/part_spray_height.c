@@ -1,59 +1,62 @@
-#include "include_asm.h"
-#include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
 typedef union {
     int q __attribute__((mode(TI)));
     float f[4];
 } Quad __attribute__((aligned(16)));
 
-extern u8 g_tether_origin[];
+/* The parts of the moby's own data that this file reads. */
+typedef struct {
+    u8 unk_00[0xA0];
+    /* 0xA0 */ f32 height;
+} SprayVars;
+
+extern f32 g_tether_origin[]; /* the position of the hero (assumed) */
 extern s32 g_spray_max_count_base;
 extern f32 g_spray_count_scale __attribute__((sda));
 extern f32 g_spray_max_count_scale __attribute__((sda));
-extern f32 fast_vec_dist(void *a0, void *a1);
-extern f32 IntToFloat(s32 a0);
-extern f32 math_random_signed_float_range(f32 a0, f32 a1);
-extern f32 math_random_angle(void);
-extern void matrix_mul_vec3(void *a0, void *a1, void *a2);
-extern void FastVecAdd(void *a0, void *a1, void *a2);
-extern char *bouncing_debris_create(void *a0, void *a1, void *a2);
+extern Moby *bouncing_debris_create(Moby *moby, void *position, void *rotation);
 
-/* Sprinkles particles along the object's height, scattered around it with random speeds. */
-void part_spray_height(u8 *moby)
+/* Throws pieces of debris from random places along a moby's height. There are more of them, and further apart, when the
+   hero is near. */
+void part_spray_height(Moby *moby)
 {
-    u8 *state = *(u8 **)(moby + 0x68);
-    f32 distance_scale = 60.0f / fast_vec_dist(g_tether_origin, moby + 0x10);
+    SprayVars *vars = moby->pvars;
+    f32 nearness = 60.0f / fast_vec_dist(g_tether_origin, moby->position);
     f32 count;
     f32 step_size;
     f32 max_count;
     f32 height;
     s32 i;
-    Quad position, scratch, random_vec;
+    Quad position, scratch, rotation;
 
-    if (distance_scale > 2.2f)
-        distance_scale = 2.7f;
-    height = *(f32 *)(state + 0xA0);
-    count = distance_scale * distance_scale * height * g_spray_count_scale;
+    if (nearness > 2.2f) {
+        nearness = 2.7f;
+    }
+    height = vars->height;
+    count = nearness * nearness * height * g_spray_count_scale;
     max_count = (f32)g_spray_max_count_base * g_spray_max_count_scale;
     step_size = height / count;
-    if (count > max_count)
+    if (count > max_count) {
         count = max_count;
+    }
     for (i = 0; (f32)i < count; i++) {
-        f32 progress = IntToFloat(i) * step_size;
-        f32 spread = distance_scale + progress * 0.1f;
+        f32 up = IntToFloat(i) * step_size;
+        f32 spread = nearness + up * 0.1f;
 
         scratch.q = 0;
         scratch.f[0] = math_random_signed_float_range(0.0f, spread);
         scratch.f[1] = math_random_signed_float_range(0.0f, spread);
-        scratch.f[2] = progress;
+        scratch.f[2] = up;
         position.q = scratch.q;
-        matrix_mul_vec3(&position, &position, moby + 0xC0);
-        FastVecAdd(&position, &position, moby + 0x10);
-        random_vec.q = 0;
-        random_vec.f[0] = math_random_angle();
-        random_vec.f[1] = math_random_angle();
-        random_vec.f[2] = math_random_angle();
-        scratch.q = random_vec.q;
+        matrix_mul_vec3(&position, &position, moby->rot_rows);
+        FastVecAdd(&position, &position, moby->position);
+        rotation.q = 0;
+        rotation.f[0] = math_random_angle();
+        rotation.f[1] = math_random_angle();
+        rotation.f[2] = math_random_angle();
+        scratch.q = rotation.q;
         bouncing_debris_create(moby, &position, &scratch);
     }
 }

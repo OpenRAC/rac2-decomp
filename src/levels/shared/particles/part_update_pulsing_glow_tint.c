@@ -1,69 +1,66 @@
-#include "include_asm.h"
-#include "names.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
 typedef struct {
-    int a;
-    int b;
-} L02Pair;
+    s32 from;
+    s32 to;
+} ColorPair;
 
 typedef struct {
-    float f[2];
-} L02Pair2;
+    f32 speed[2]; /* degrees per second */
+} TurnPair;
 
-extern L02Pair2 g_glow_turn_pair;
-extern L02Pair g_glow_low_pair;
-extern L02Pair g_glow_high_pair;
-
-extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
-extern int FastTweenColor(int, int, float);
-
+/* The parts of the moby's own data that this file reads. */
 typedef struct {
-    char pad0[0x20];
-    unsigned char kind;
-    char pad1[0x68 - 0x21];
-    char *state;
-    char pad2[0x78 - 0x6C];
-    int tint;
-} L02Owner;
+    u8 unk_000[0x128];
+    /* 0x128 */ f32 angle[2];
+} PulseVars;
 
-/* Advances the two angles at pvars +0x128 by their turn speeds (degrees per second), then tints
-   the moby from those angles' waves. Kind 5 blends using the mean of the two waves; any other
-   kind uses the larger one raised to the fourth power. */
-void part_update_pulsing_glow_tint(L02Owner *moby)
+#define STATE_BRIGHT 5 /* (assumed) */
+
+extern TurnPair g_glow_turn_pair;
+extern ColorPair g_glow_low_pair;
+extern ColorPair g_glow_high_pair;
+
+/* Makes a moby's glow pulse with two waves of different speed. In state 5 the colour follows the mean of the waves,
+   else the fourth power of the larger one, which gives short flashes. */
+void part_update_pulsing_glow_tint(Moby *moby)
 {
-    char *vars = moby->state;
-    L02Pair2 turn_speeds = g_glow_turn_pair;
-    L02Pair low_colors = g_glow_low_pair;
-    L02Pair high_colors = g_glow_high_pair;
-    float *angle = (float *)(vars + 0x128);
-    float *speed = turn_speeds.f;
+    PulseVars *vars = moby->pvars;
+    TurnPair turn = g_glow_turn_pair;
+    ColorPair low_colors = g_glow_low_pair;
+    ColorPair high_colors = g_glow_high_pair;
+    float *angle = vars->angle;
+    float *speed = turn.speed;
     int i;
     int j;
-    float wave_a;
-    float wave_b;
+    float wave;
+    float second_wave;
     float mix;
 
     for (i = 1; i >= 0; i--) {
-        *angle = FastAddRotations(*angle, *speed * 0.00029088824f);
+        *angle = FastAddRotations(*angle, *speed * 0.00029088824f /* 1/60 of a degree */);
         angle++;
         speed++;
     }
-    if (moby->kind == 5) {
-        mix = math_fast_sin_or_cos_b(*(float *)(vars + 0x128));
-        mix = mix + math_fast_sin_or_cos_b(*(float *)(vars + 0x12C));
+    if (moby->state == STATE_BRIGHT) {
+        mix = math_fast_sin_or_cos_b(vars->angle[0]);
+        mix = mix + math_fast_sin_or_cos_b(vars->angle[1]);
         mix = mix * 0.25f;
-        moby->tint = FastTweenColor(high_colors.a, high_colors.b, mix + 0.5f);
+        moby->glow_color = FastTweenColor(high_colors.from, high_colors.to, mix + 0.5f);
     } else {
-        wave_a = math_fast_sin_or_cos_b(*(float *)(vars + 0x128)) * 0.5f + 0.5f;
-        wave_b = math_fast_sin_or_cos_b(*(float *)(vars + 0x12C)) * 0.5f + 0.5f;
-        if (wave_a < wave_b)
-            wave_a = wave_b;
+        wave = math_fast_sin_or_cos_b(vars->angle[0]) * 0.5f + 0.5f;
+        second_wave = math_fast_sin_or_cos_b(vars->angle[1]) * 0.5f + 0.5f;
+        if (wave < second_wave) {
+            wave = second_wave;
+        }
         {
-            float blend = wave_a;
-            for (j = 2; j >= 0; j--)
-                blend = blend * wave_a;
-            moby->tint = FastTweenColor(low_colors.a, low_colors.b, blend);
+            float amount = wave;
+
+            for (j = 2; j >= 0; j--) {
+                amount = amount * wave;
+            }
+            moby->glow_color = FastTweenColor(low_colors.from, low_colors.to, amount);
         }
     }
 }

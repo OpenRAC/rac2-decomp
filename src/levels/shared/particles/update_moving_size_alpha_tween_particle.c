@@ -1,70 +1,69 @@
-#include "include_asm.h"
-#include "names.h"
+#include "structs/particle.h"
+#include "structs/particles/delayed_size_alpha.h"
+#include "vector_math.h"
 
-extern int math_fast_float_d(void *);
+/* A particle is removed when it leaves the map. */
+#define WORLD_MIN 2.0f
+#define WORLD_MAX 1021.0f
+/* Particle.position[3]: not 0, it moves along with what the hero stands on (assumed), from its second frame on. */
+#define CARRIED_FROM_NOW 2.0f
 
-extern int FastDecTimer(void *);
+extern int math_fast_float_d(void *timer); /* FastDecTimer for a 32-bit timer */
+extern void vec_transform_or_copy(void *out, void *position);
 
-extern float IntToFloat(int);
-
-extern int FloatToInt(float value);
-
-extern void FastVecAdd(void *dst, void *left, void *right);
-
-extern void vec_transform_or_copy(void *dst, void *src);
-
-extern void part_kill(void *object);
-
-/* vcopy: copies an xyz vector and clears the w word (RAC1's vcopy_273090). */
-static __inline__ void vcopy_L00_0033EE38(float *d, float *s)
+/* Copies x, y and z and clears w (RAC1's vcopy_273090). */
+static __inline__ void copy_xyz(float *out, float *in)
 {
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-    *(int *)&d[3] = 0;
+    out[0] = in[0];
+    out[1] = in[1];
+    out[2] = in[2];
+    *(int *)&out[3] = 0;
 }
 
-/* Particle update (the RAC1 update_moving_size_alpha_tween_particle family): ramps the size at
-   +0x0C and the alpha byte of +0x04 over the particle's life, moves it by its velocity and
-   kills it when it leaves the 2..1021 world box or its timer runs out. The division sits on
-   its own source line: this -g unit's line label gives the two nops retail has before div.s. */
-void UpdateMovingSizeAlphaTweenParticle(char *particle)
+/* After its delay a particle flies on, goes quickly halfway to its end size and half its alpha, and then slowly the
+   rest of the way (RAC1's update_moving_size_alpha_tween_particle is alike). */
+void UpdateMovingSizeAlphaTweenParticle(Particle *particle)
 {
-    char *payload = particle + 0x20;
-    float ratio;
+    DelayedSizeAlpha *tween = (DelayedSizeAlpha *)particle->data;
+    float progress;
     float velocity[4] __attribute__((aligned(16)));
     int alpha;
 
-    particle[8] += payload[0xA];
-    if (math_fast_float_d(particle + 0x38)) {
-        if (*(short *)(payload + 8) - *(short *)(particle + 0xA) < *(short *)(payload + 0x1E)) {
-            int full_alpha;
+    particle->spin += tween->spin_speed;
+    if (math_fast_float_d(&tween->delay)) {
+        if (tween->life - particle->timer < tween->first_part) {
+            int max_alpha;
             int half_alpha;
-            ratio = (float)(*(short *)(payload + 8) - *(short *)(particle + 0xA)) * 0.2f;
-            *(float *)(particle + 0xC) = *(float *)(payload + 4) + ((*(float *)(particle + 0x20) + *(float *)(payload + 4)) * 0.5f - *(float *)(payload + 4)) * ratio;
-            half_alpha = (unsigned char)payload[0xB] >> 1;
-            full_alpha = (unsigned char)payload[0xB];
-            alpha = FloatToInt((float)full_alpha + (float)(half_alpha - full_alpha) * ratio);
+
+            progress = (float)(tween->life - particle->timer) * 0.2f;
+            particle->size = tween->start_size + ((tween->end_size + tween->start_size) * 0.5f - tween->start_size)
+                             * progress;
+            half_alpha = tween->max_alpha >> 1;
+            max_alpha = tween->max_alpha;
+            alpha = FloatToInt((float)max_alpha + (float)(half_alpha - max_alpha) * progress);
         } else {
-            ratio = IntToFloat(*(short *)(payload + 8) - 6);
-            ratio = (float)*(short *)(particle + 0xA) / ratio;
-            *(float *)(particle + 0xC) = *(float *)(particle + 0x20) + ((*(float *)(particle + 0x20) + *(float *)(payload + 4)) * 0.5f - *(float *)(particle + 0x20)) * ratio;
-            alpha = FloatToInt((float)((unsigned char)payload[0xB] >> 1) * ratio);
+            /* KEPT: the division on a line of its own: built with -g, whose line label puts nops before it. */
+            progress = IntToFloat(tween->life - 6);
+            progress = (float)particle->timer / progress;
+            particle->size = tween->end_size + ((tween->end_size + tween->start_size) * 0.5f - tween->end_size)
+                             * progress;
+            alpha = FloatToInt((float)(tween->max_alpha >> 1) * progress);
         }
-        *(int *)(particle + 4) = (alpha << 24) | (*(int *)(particle + 4) & 0xFFFFFF);
-        vcopy_L00_0033EE38(velocity, (float *)(payload + 0xC));
-        FastVecAdd(particle + 0x10, particle + 0x10, velocity);
-        if (*(float *)(particle + 0x10) < 2.0f || *(float *)(particle + 0x10) > 1021.0f ||
-            *(float *)(particle + 0x14) < 2.0f || *(float *)(particle + 0x14) > 1021.0f ||
-            *(float *)(particle + 0x18) < 2.0f || *(float *)(particle + 0x18) > 1021.0f ||
-            FastDecTimer(particle + 0xA)) {
+        particle->color = (alpha << 24) | (particle->color & PARTICLE_RGB);
+        copy_xyz(velocity, tween->velocity);
+        FastVecAdd(particle->position, particle->position, velocity);
+        if ((particle->position[0] < WORLD_MIN) || (particle->position[0] > WORLD_MAX) ||
+            (particle->position[1] < WORLD_MIN) || (particle->position[1] > WORLD_MAX) ||
+            (particle->position[2] < WORLD_MIN) || (particle->position[2] > WORLD_MAX) ||
+            FastDecTimer(&particle->timer)) {
             part_kill(particle);
             return;
         }
     }
-    if (*(float *)(particle + 0x1C) != 0.0f) {
-        if (*(float *)(particle + 0x1C) == 2.0f)
-            vec_transform_or_copy(particle + 0x10, particle + 0x10);
-        *(float *)(particle + 0x1C) = 2.0f;
+    if (particle->position[3] != 0.0f) {
+        if (particle->position[3] == CARRIED_FROM_NOW) {
+            vec_transform_or_copy(particle->position, particle->position);
+        }
+        particle->position[3] = CARRIED_FROM_NOW;
     }
 }

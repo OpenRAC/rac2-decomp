@@ -1,57 +1,53 @@
-#include "include_asm.h"
-#include "common.h"
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "structs/moby.h"
+#include "vector_math.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
+/* Moby.pvars of the class that is spawned here. The names are (assumed): its update function was not read. */
 typedef struct {
-    char pad00[0x10];
-    TI128 position;
-    char state20;
-    char pad21[0x30 - 0x21];
-    unsigned char alpha;
-    char visible;
-    short timer;
-    char pad34[0x68 - 0x34];
-    char *vars;
-    char pad6C[0xF0 - 0x6C];
-    float spin[3];
-    int spinTime;
-} MobyView;
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ s32 min_life;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 max_life;
+    /* 0x1C */ s32 effect_slot;
+} SpinningDebrisVars;
 
-extern MobyView *CreateMoby(int size);
-extern float math_random_float_range(float lo, float hi);
-extern int part_alloc_effect_slot(MobyView *object, int a, float b, float c, float d);
-extern void func_002A0F48(MobyView *object);
+#define SPINNING_DEBRIS_CLASS 121
 
-/* Spawns object 0x79 at A1 with the state vector A2 (the func_L00_003E7650 spawner): a random
-   spin on all three axes, a 30..300 frame timer and its effect handle. */
-MobyView *part_l00_spawn_spinning_debris(TI128 *position, TI128 *velocity)
+extern int part_alloc_effect_slot(Moby *owner, void *position, float ground_weight, float hero_weight,
+                                  float attached_weight);
+extern void func_002A0F48(Moby *moby);
+
+/* Spawns a piece of debris with a velocity, turned at random on all three axes. It returns the moby, or 0 when there
+   is no room. */
+Moby *part_l00_spawn_spinning_debris(TI128 *position, TI128 *velocity)
 {
-    MobyView *moby;
-    char *vars;
+    Moby *moby;
+    SpinningDebrisVars *vars;
     float min_angle;
     float max_angle;
 
-    moby = CreateMoby(0x79 /* moby class 121 */);
+    moby = CreateMoby(SPINNING_DEBRIS_CLASS);
     if (moby != 0) {
-        moby->alpha = 0xFF;
-        moby->timer = 0x1FF;
-        moby->visible = 1;
-        vars = moby->vars;
-        moby->state20 = 0;
-        qcopy(&moby->position, position);
-        *(TI128 *)vars = *velocity;
+        moby->update_dist = 255;
+        moby->draw_dist = 511;
+        moby->in_view = 1;
+        vars = moby->pvars;
+        moby->state = 0;
+        qcopy(moby->position, position);
+        *(TI128 *)vars->velocity = *velocity;
         min_angle = -3.1415927f;
         max_angle = 3.1415927f;
-        *(int *)(vars + 0x14) = 0;
-        *(int *)(vars + 0x10) = 0x1E;
-        *(int *)(vars + 0x18) = 0x12C;
-        moby->spin[0] = math_random_float_range(min_angle, max_angle);
-        moby->spin[1] = math_random_float_range(min_angle, max_angle);
-        moby->spin[2] = math_random_float_range(min_angle, max_angle);
-        moby->spinTime = 0;
+        vars->unk_14 = 0;
+        vars->min_life = 30;
+        vars->max_life = 300;
+        moby->rot[0] = math_random_float_range(min_angle, max_angle);
+        moby->rot[1] = math_random_float_range(min_angle, max_angle);
+        moby->rot[2] = math_random_float_range(min_angle, max_angle);
+        moby->rot[3] = 0;
         func_002A0F48(moby);
-        *(int *)(vars + 0x1C) = part_alloc_effect_slot(moby, 0, 1.0f, 1.0f, 1.0f);
+        vars->effect_slot = part_alloc_effect_slot(moby, 0, 1.0f, 1.0f, 1.0f);
     }
     return moby;
 }

@@ -1,38 +1,44 @@
-#include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
-extern float g_unit_dir_vec[];
+/* What this file reads of the moby's own data. */
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x90];
+    /* 0x90 */ f32 impact_position[4];
+} ImpactTrailVars;
+
+extern float g_unit_dir_vec[]; /* which way the ship flies (assumed) */
 extern int g_ship_trail_texture SDATA(D_L05_001B1C24);
-extern int g_ship_trail_blend SDATA(D_L05_001B1C28);
+extern int g_ship_trail_blend SDATA(D_L05_001B1C28); /* the colour */
 extern float g_ship_trail_start_size SDATA(D_L05_001B1C2C);
 extern float g_ship_trail_end_size SDATA(D_L05_001B1C30);
 extern float g_ship_trail_random_offset SDATA(D_L05_001B1C34);
 extern float g_ship_trail_step_scale SDATA(D_L05_001B1C38);
 extern int g_ship_trail_step_count SDATA(D_L05_001B1C3C);
-extern void FastVecScale(void *, void *, float);
-extern float IntToFloat(int);
-extern float math_random_angle(void);
-extern void vec_add_random_offset(void *, float);
-extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
 
-/* Spawns a trail of small particles along the spot where the ship just hit something. */
-void part_spawn_impact_trail(unsigned char *object)
+extern void gfx_draw_billboard_quad(void *position, int texture, int color, int kind, float scale, float offset,
+                                    float angle);
+
+/* Draws a row of sprites from the place where the ship was hit, back along its direction; their size changes evenly
+   along the row. */
+void part_spawn_impact_trail(Moby *moby)
 {
-    unsigned char *state = *(unsigned char **)(object + 0x68);
-    float step[4], position[4], particle[4];
-    float fraction, size, heading, inverse;
+    ImpactTrailVars *vars = moby->pvars;
+    float step[4], position[4], sprite_position[4];
+    float fraction, size, angle, per_step;
     int i;
+
     FastVecScale(step, g_unit_dir_vec, -g_ship_trail_step_scale);
-    qcopy(position, state + 0x90);
-    inverse = 1.0f / IntToFloat(g_ship_trail_step_count);
+    qcopy(position, vars->impact_position);
+    per_step = 1.0f / IntToFloat(g_ship_trail_step_count);
     for (i = 0; i < g_ship_trail_step_count; i++) {
-        fraction = IntToFloat(i) * inverse;
+        fraction = IntToFloat(i) * per_step;
         size = g_ship_trail_start_size;
         size += (g_ship_trail_end_size - size) * fraction;
-        heading = math_random_angle();
-        qcopy(particle, position);
-        vec_add_random_offset(particle, g_ship_trail_random_offset);
-        gfx_draw_billboard_quad(particle, g_ship_trail_texture, g_ship_trail_blend, 1, size, 0.0f, heading);
+        angle = math_random_angle();
+        qcopy(sprite_position, position);
+        vec_add_random_offset(sprite_position, g_ship_trail_random_offset);
+        gfx_draw_billboard_quad(sprite_position, g_ship_trail_texture, g_ship_trail_blend, 1, size, 0.0f, angle);
         FastVecAdd(position, position, step);
     }
 }

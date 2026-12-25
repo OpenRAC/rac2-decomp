@@ -589,8 +589,6 @@ src/levels/shared/L00_002A7A50-glow.c	type	Hero_L00_002A7A50	Hero
 src/levels/shared/L00_002A7DE8-qcopy.c	type	Ring_L00_002A7DE8	Ring
 src/levels/shared/L00_002A9460.c	type	HeroView_L00_002A9460	HeroView
 src/levels/shared/L00_002A9600-qcopy.c	type	HeroView_L00_002A9600	HeroView
-src/levels/shared/L00_002AA750.c	type	Effect2BFB38	Effect
-src/levels/shared/L00_002AA750.c	type	Spark2BFB38	Spark
 src/levels/shared/L00_002ADD30.c	type	Hero_002ADD30	Hero
 src/levels/shared/L00_002ADD30.c	type	Pad_002ADD30	Pad
 src/levels/shared/L00_002AFBC0.c	type	M4_F6b9e759f	M4
@@ -633,7 +631,6 @@ src/levels/shared/L00_002D7940.c	type	Sub_F4778f810	Sub
 src/levels/shared/L00_002D7940.c	type	V4_F4778f810	V4
 src/levels/shared/L00_002D7940.c	type	E_r002D9D48	CameraTypeRecord
 src/levels/shared/L00_002E5918.c	type	Entry_r002ED808	Entry
-src/levels/shared/L00_002EA668.c	type	Slot_r002EA668	Slot
 src/levels/shared/L00_002F08D0.c	scalar	Rac2Native_73f23b7222fbc541_u32	u32
 src/levels/shared/L00_002F08D0.c	scalar	Rac2Native_73f23b7222fbc541_u8	u8
 src/levels/shared/L00_002F08D0.c	scalar	Rac2Native_571a3580c10e935f_u32	u32
@@ -649,8 +646,6 @@ src/levels/shared/L00_002FC7A0.c	scalar	Rac2Native_3e18d05650488ad4_FallbackU32	
 src/levels/shared/L00_002FC7A0.c	type	Cache_308700	Cache
 src/levels/shared/L00_002FC7A0.c	type	Ent_308700	Ent
 src/levels/shared/L00_002FC7A0.c	type	Slot0820eb11	Slot08
-src/levels/shared/L00_002FCF18.c	type	Info_2FCF18	Info
-src/levels/shared/L00_002FCF18.c	type	Slot_2FCF18	Slot
 src/levels/shared/L00_00305600-g8.c	type	TocBase_L00_00305600	TocBase
 src/levels/shared/L00_00310748.c	type	Ent_310748	Ent
 src/levels/shared/L00_00310748.c	type	Hdr_310748	Hdr
@@ -664,16 +659,9 @@ src/levels/shared/L00_00316F60.c	type	M4_F36d8a248	M4
 src/levels/shared/L00_00316F60.c	type	Rac2Native_5b4b17178a13f443_SmallSlotReset128Owner	SmallSlotReset128Owner
 src/levels/shared/L00_00316F60.c	type	Src_F66766f2b	SourceView
 src/levels/shared/L00_00316F60.c	type	V4_F36d8a248	V4
-src/levels/shared/L00_00321878-g8.c	type	Global001A7A00	Global
 src/levels/shared/L00_00329520.c	type	Rec_00329520	RecordView
 src/levels/shared/L00_00329E90.c	type	Slot_00329E90	Slot
 src/levels/shared/L00_0032EFB0.c	type	Table_L00_0032F038	Table
-src/levels/shared/L00_00338AE0.c	type	Obj_L00_00338AE0	ObjectView
-src/levels/shared/L00_00338D28.c	type	Obj_L00_00338D28	ObjectView
-src/levels/shared/L00_0033BA68.c	type	Obj_L00_0033BA68	ObjectView
-src/levels/shared/L00_0033E220-qcopy.c	type	Obj_L00_0033E220	ObjectView
-src/levels/shared/L00_0033E220-qcopy.c	type	Sub_L00_0033E220	Sub
-src/levels/shared/L00_0033F678.c	type	CallbackStateL001FEC40	CallbackState
 src/levels/shared/L00_00358D98.c	type	Rac2Native_acdcf1600d770d3b_ScalarConfigure116State	ScalarConfigure116State
 src/levels/shared/L00_0037B6F0.c	scalar	Rac2Native_ff971bf89acc2217_u32	u32
 src/levels/shared/L00_0037B6F0.c	scalar	Rac2Native_ff971bf89acc2217_u8	u8
@@ -684,10 +672,6 @@ src/levels/shared/L00_0037E898.c	type	Rac2Native_b1b523716b470b36_FamilyNative19
 src/levels/shared/L00_0037E898.c	type	Worker_F9e2cd219	Worker
 src/levels/shared/L00_00384678-g8.c	type	Board_384678	Board
 src/levels/shared/L00_00384678-g8.c	type	Tile_384678	Tile
-src/levels/shared/L00_0038D530-qcopy.c	type	Moby_38D530	MobyView
-src/levels/shared/L00_0038F178.c	type	LevelSavedState_390E10	LevelSavedState
-src/levels/shared/L00_0038F178.c	type	Rac2Native_9cdc323a4d0c2fbd_AnalysisConditionalContext	AnalysisConditionalContext
-src/levels/shared/L00_0038F178.c	type	Rac2Native_9cdc323a4d0c2fbd_AnalysisOwner	AnalysisOwner
 src/levels/shared/L00_00390F28.c	type	Cfg_390F28	Cfg
 src/levels/shared/L00_00390F28.c	type	State_390F28	State
 src/levels/shared/L00_003A0F30.c	type	Vec16_Fc936841d	Vec16
@@ -709,7 +693,6 @@ src/levels/shared/L00_003B0AB0-g8.c	type	SUB_3B0AB0	SUB
 src/levels/shared/L00_003B3158-shard.c	type	Shard_3B3158	Shard
 src/levels/shared/L00_003B3158-shard.c	type	V4_3B3158	V4
 src/levels/shared/L00_003B3AF8-g8.c	type	AreaMessage_F3B3AF8	AreaMessage
-src/levels/shared/L00_003B3E78.c	type	Sub_L00_003B3E78	Sub
 src/levels/shared/L00_003B3E78.c	type	Vec4_L00_003B3E78	Vec4
 src/levels/shared/L00_003B84F0-g8.c	type	Ctl_L00_003B84F0	Ctl
 src/levels/shared/L00_003B84F0-g8.c	type	Hero_L00_003B84F0	Hero
@@ -745,8 +728,6 @@ src/levels/shared/L00_003C6298.c	type	Rac2Native_9cdc323a4d0c2fbd_AnalysisOwner	
 src/levels/shared/L00_003C6298.c	type	Rac2Native_9cdc323a4d0c2fbd_ClearedRecord	ClearedRecord
 src/levels/shared/L00_003C6298.c	type	Vec16_Fc936841d	Vec16
 src/levels/shared/L00_003CA688-zero-ti.c	type	Quad_3CA688	Quad
-src/levels/shared/L00_003CB538.c	type	Rec_3CB538	RecordView
-src/levels/shared/L00_003E3258.c	type	Entry_24efc0	Entry
 src/levels/shared/L00_003E3258.c	type	Vec16_Fc936841d	Vec16
 src/levels/shared/L00_003E5650-qcopy.c	type	Vec16_Fc936841d	Vec16
 src/levels/shared/L00_003E9490-qcopy.c	type	Vec16_Fc936841d	Vec16
@@ -769,8 +750,6 @@ src/levels/shared/L00_003EE100.c	type	Obj_L00_003F3A88	ShapeBMoby
 src/levels/shared/L00_003EE4C0-g8.c	type	Rac2Native_5f824a0e369ccf7b_src_record	RumbleWave
 src/levels/shared/L00_003F8E08-e920-g8.c	type	Hero_L00_003FE920	Hero
 src/levels/shared/L00_003F8E08-e920-g8.c	type	TableEntry_L00_003FE920	TableEntry
-src/levels/shared/L00_003F8E08-eac8-g8.c	type	SpawnSlots_L00_003FEAC8	SpawnSlots
-src/levels/shared/L00_003F8E08-eac8-g8.c	type	TableEntry_L00_003FEAC8	TableEntry
 src/levels/shared/L00_003F8E08.c	type	Rac2Native_9cdc323a4d0c2fbd_AnalysisConditionalContext	AnalysisConditionalContext
 src/levels/shared/L00_003F8E08.c	type	Rac2Native_9cdc323a4d0c2fbd_AnalysisOwner	AnalysisOwner
 src/levels/shared/L00_003F9368.c	type	Vec_3f9368	Vec
@@ -807,7 +786,6 @@ src/levels/shared/L00_00417A40.c	type	V4_F417A40	V4
 src/levels/shared/L00_0041ABB8.c	type	BLOCK_F043c77a5	BLOCK
 src/levels/shared/L00_0041ABB8.c	type	Entry262570	Entry
 src/levels/shared/L00_0041ABB8.c	type	LOC_F043c77a5	LOC
-src/levels/shared/L00_0041E168.c	type	Save_L00_0041E168	Save
 src/levels/shared/L00_0041E168.c	type	Weapon_L00_0041E168	Weapon
 src/levels/shared/L00_0041E648.c	scalar	Rac2Native_9da4b6b15b3cf4a0_RecordWord180	u32
 src/levels/shared/L00_0041E648.c	scalar	Rac2Native_9da4b6b15b3cf4a0_RecordValue180	u64
@@ -857,7 +835,6 @@ src/levels/shared/L04_002CC748.c	type	D00189E20	HeroSwayState
 src/levels/shared/L04_002CC748.c	type	D002A00E8Self	WaterScrollPatch
 src/levels/shared/L04_002CC748.c	type	L04Effect1A	JointFollowParticle
 src/levels/shared/L04_003EE7C0-g8.c	type	Rac2Native_5f824a0e369ccf7b_src_record	RumbleWave
-src/levels/shared/L04_0040BED0-rc2.c	type	Stack_0040BED0	Stack
 src/levels/shared/L04_0040F8F0-g8.c	type	Trail416018	Trail
 src/levels/shared/L04_00454BF8.c	type	Mtx_L04_00454BF8	Mtx
 src/levels/shared/L04_00454BF8.c	type	State_L04_00454BF8	LightControllerState
@@ -876,7 +853,6 @@ src/levels/shared/L05_003CFF90.c	type	ObjVars003CFF90	ObjVars
 src/levels/shared/L05_003CFF90.c	type	SoundSlot003CFF90	SoundSlot
 src/levels/shared/L05_003D0538-qcopy.c	type	V4_F3D0538	V4
 src/levels/shared/L05_003D15E8.c	type	Sub_003D15E8	Sub
-src/levels/shared/L05_00417550-qcopy.c	type	V4_F417550	V4
 src/levels/shared/L05_00417D48-g8.c	type	Obj_L05_00417D48	ObjectView
 src/levels/shared/L05_00417D48-g8.c	type	State_L05_00417D48	EquipmentHolderVars
 src/levels/shared/L05_0041C118-g8.c	type	Moby_L05_0041C118	MobyView
@@ -886,7 +862,6 @@ src/levels/shared/L05_0041D498-g8.c	type	Moby_L05_0041D498	MobyView
 src/levels/shared/L05_0041D800.c	type	GlowState_L05_0041D800	GlowState
 src/levels/shared/L05_0041D800.c	type	Sprite_L05_0041D800	Sprite
 src/levels/shared/L05_00421860.c	type	L05Slot40_00421860	L05Slot40
-src/levels/shared/L05_00425058-g8.c	type	CamMgr_00435CE8	CameraManager
 src/levels/shared/L05_00425FE0-g8.c	type	Moby_L05_00425FE0	MobyView
 src/levels/shared/L05_00426568-g8.c	type	Moby_L05_00426568	MobyView
 src/levels/shared/L05_00426B08-g8.c	type	Moby_L05_00426B08	MobyView
@@ -912,9 +887,7 @@ src/levels/shared/L05_00428350.c	type	Vec16_Fc936841d	Vec16
 src/levels/shared/L08_002F2D10.c	type	Bolt_L08_003B2DB0	Bolt
 src/levels/shared/L08_002F2D10.c	type	Moby_L08_003B2DB0	MobyView
 src/levels/shared/L08_003DB8E8-g8.c	type	Hero_003DB8E8	Hero
-src/levels/shared/L09_002B7238-g8.c	type	Impact_L09_003A01D8	Impact
 src/levels/shared/L09_002B7238-g8.c	type	Quad_L09_003E9AA0	Quad
-src/levels/shared/L09_002B7238-g8.c	type	Vector_L09_003A01D8	Vector
 src/levels/shared/L09_002B7238.c	type	LOC_L09_003AF508	LOC
 src/levels/shared/L09_0037FCE8-g8.c	type	Cam_30BCD8	CameraView
 src/levels/shared/L09_0037FCE8-g8.c	type	Data_30BCD8	Data
@@ -928,7 +901,6 @@ src/levels/shared/L09_003FDD80.c	type	Moby3FDD80	MobyView
 src/levels/shared/L09_003FDD80.c	type	Path3FDD80	Path
 src/levels/shared/L09_003FDD80.c	type	Seg3FDD80	Seg
 src/levels/shared/L09_003FDD80.c	type	Vars3FDD80	Vars
-src/levels/shared/L10_00419348-qcopy.c	type	V4_F419348	V4
 src/levels/shared/L11_002C5E80.c	type	LOC_L11_458DF0	LOC
 src/levels/shared/L13_002C5760.c	share	Rec2C	record_2c
 src/levels/shared/L13_002D5ED8-decider.c	share	Rec2C	record_2c
@@ -938,14 +910,10 @@ src/levels/shared/L13_002D5ED8.c	type	Obj_38C1B8	TriggerListMoby
 src/levels/shared/L13_003ECEA8-qcopy.c	type	Obj_389848	ObjectView
 src/levels/shared/L13_00406F18.c	type	CamMgr_00435CE8	CameraManager
 src/levels/shared/L13_00406F18.c	type	Walk_409840	Walk
-src/levels/shared/L13_00412C18-g8.c	type	CamMgr_00435CE8	CameraManager
 src/levels/shared/L13_0041B670-g16.c	type	Hero_L13_0041B670	Hero
 src/levels/shared/L15_00430C80-g8.c	type	Moby430C80	MobyView
-src/levels/shared/L16_00406080.c	type	CamMgr_00435CE8	CameraManager
 src/levels/shared/L17_0041A4C0-state-g8.c	type	V4_F41A4C0	V4
 src/levels/shared/L18_002CFD68-qcopy.c	type	Rac2Native_5b4b17178a13f443_SmallSlotReset128Owner	SmallSlotReset128Owner
-src/levels/shared/L18_004359A8-g8.c	type	Moby4359A8	MobyView
-src/levels/shared/L18_004359A8-g8.c	type	Vars4359A8	Vars
 src/levels/shared/L18_0043FB08-zp.c	type	Moby43FB08	MobyView
 src/levels/shared/L18_0043FB08-zp.c	type	Vars43FB08	Vars
 src/levels/shared/L22_002A8B98-switch.c	type	Entry_002A8CE0	Entry
@@ -2265,14 +2233,8 @@ src/levels/shared/L05_0037B6D0.c	type	ParticleCamera99268	HeroPositionView
 src/levels/shared/L05_0037B6D0.c	type	S_L05_002A1800	SpawnEntry
 src/levels/shared/L05_0037B6D0.c	type	S_L05_0037BB28	MobyLinkRecord
 src/levels/shared/L00_0032A530-g.c	type	V4TI_F36d8a248	Quadword
-src/levels/shared/L00_0033F678.c	type	V4_F61e33ad9	VectorBits
-src/levels/shared/L09_002B7238-g8.c	type	Quad_L09_003A01D8	Quadword
-src/levels/shared/L09_002B7238-g8.c	type	Impact_L09_003A01D8_extent	ImpactSizeCheck
-src/levels/shared/L00_0033BA68.c	type	V4_L00_0033BA68	Quadword
-src/levels/shared/L00_0033E220-qcopy.c	type	V4_L00_0033E220	Quadword
 src/levels/shared/L04_003C8380.c	type	Q16_B0e5d8f83	Quadword
 src/levels/shared/L00_003B3E78.c	type	Quadword_L00_003B3E78	Quadword
-src/levels/shared/L00_00338D28.c	type	V4_L00_00338D28	Quadword
 src/levels/shared/L00_003C8608-g64.c	type	Quad83E0	Quadword
 src/levels/shared/L00_003C8608-g64.c	type	Vec83E0	QuadwordVector
 src/levels/shared/L00_003781B0.c	type	L00_003781B0_Cell	Cell

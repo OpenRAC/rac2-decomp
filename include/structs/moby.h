@@ -62,7 +62,7 @@ typedef struct Moby {
     /* 0xAA */ s16 oclass; /* MOBY_CLASS_* */
     /* 0xAC */ s32 pose_key;
     /* 0xB0 */ u8 unk_B0[2];
-    /* 0xB2 */ s16 glow_flicker; /* of a moby drawn by part_draw_glow_quads */
+    /* 0xB2 */ s16 uid; /* its id in the level (record_find_by_id); part_draw_glow_quads reads a flicker here */
     /* 0xB4 */ u8 unk_B4[4];
     /* 0xB8 */ struct Moby *parent; /* (assumed) */
     /* 0xBC */ u8 unk_BC; /* its use depends on the class */

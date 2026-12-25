@@ -1,55 +1,27 @@
-#include "include_asm.h"
-#include "names.h"
+/* KEPT: the qcopy options (config/cflags.txt) keep both addresses of each 16-byte copy in registers. */
+#include "structs/particle.h"
+#include "vector_math.h"
 
-typedef int s32;
-typedef unsigned int u32;
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef float f32;
+typedef int Quad __attribute__((mode(TI)));
 
-/* The record's two sixteen-byte blocks: the quadword copy profile (-frac2-qcopy)
-   keeps both addresses in registers, as the retail does. */
-typedef int Quadword __attribute__((mode(TI)));
+extern u8 *ref_L00_00338D28_00; /* the picture; this is the linker's name for it */
 
-typedef struct {
-    u8 b0;
-    u8 b1;
-    u8 b2;
-    u8 b3;
-    u32 w4;
-    u8 b8;
-    u8 b9;
-    u16 s_a;
-    f32 f_c;
-    Quadword v10;
-    Quadword v20;
-} ObjectView;
-
-extern void *part_alloc(s32 kind);
-extern s32 math_random_int_below(s32 limit);
-extern s32 FloatToInt(f32 value);
-
-/* The level's pointer to the byte the record carries in its second flag byte: its
-   address differs per level, so it is a per-level symbol. */
-extern unsigned char *ref_L00_00338D28_00;
-
-/* Allocates the 0x2F record, copies the two sixteen-byte blocks into it, and fills
-   its flag bytes, its tag word and its two level-derived fields. */
-/* Creates a short-lived visual effect between two points, with a random start color and a random shade. */
-ObjectView *part_spawn_two_point_effect(char *src1, char *src2, f32 value)
+/* Spawns a faint grey puff that flies with a velocity, slows down, grows and fades out. The update also reads a spin
+   speed, which is not set here. */
+Particle *part_spawn_two_point_effect(void *position, void *velocity, f32 size)
 {
-    ObjectView *o = (ObjectView *)part_alloc(0x2F);
+    Particle *particle = part_alloc(PARTICLE_SLOWING_FADE);
 
-    if (o != 0) {
-        o->v10 = *(Quadword *)src1;
-        o->w4 = ((math_random_int_below(8) + 0x28) << 24) | 0x00808080;
-        o->b9 = FloatToInt(2.0f) + 0x20;
-        o->b3 = 0x48;
-        o->b1 = 0;
-        o->b2 = *ref_L00_00338D28_00;
-        o->f_c = value;
-        o->v20 = *(Quadword *)src2;
-        o->b8 = math_random_int_below(0x100);
+    if (particle != 0) {
+        *(Quad *)particle->position = *(Quad *)position;
+        particle->color = ((math_random_int_below(8) + 40) << 24) | 0x808080;
+        particle->draw_range = PARTICLE_DRAW_RANGE(0.5f, 2);
+        particle->blend = PARTICLE_ADDS;
+        particle->shape = 0;
+        particle->texture = *ref_L00_00338D28_00;
+        particle->size = size;
+        *(Quad *)particle->data = *(Quad *)velocity;
+        particle->spin = math_random_int_below(256);
     }
-    return o;
+    return particle;
 }

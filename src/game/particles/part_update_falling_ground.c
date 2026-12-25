@@ -2,6 +2,7 @@
 /* KEPT: built with -mno-split-addresses, because retail reads the game mode with one lui/lw macro. */
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/particles/owner_following_spark.h"
 #include "vector_math.h"
 
 typedef unsigned int TI128 __attribute__((mode(TI)));
@@ -62,25 +63,7 @@ update:
     velocity[3] = floor + g_particle_floor_offset;
 }
 
-/* What many sparks share. */
-typedef struct {
-    s32 color_start;
-    s32 color_end;
-    s16 size_gain; /* in its whole life, in thousands */
-    s16 size_start; /* in thousands */
-    s32 life;
-} SparkDef;
-
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 velocity[3];
-    Moby *owner;
-    f32 offset[3]; /* from the owner, turned with it */
-    SparkDef *def;
-} OwnerSpark;
-
 extern int g_current_game_mode;
-extern void matrix_mul_vec3(void *out, void *vector, void *matrix);
 /* FastTweenColor */
 extern int moby_forward_two_values_and_amount(int from, int to, float amount);
 

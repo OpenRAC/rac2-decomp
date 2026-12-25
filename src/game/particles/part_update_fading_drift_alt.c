@@ -4,6 +4,9 @@
  */
 #include "structs/particle.h"
 #include "structs/particles/fading_drift_alt.h"
+#include "structs/particles/color_changing.h"
+#include "structs/particles/growing_fading.h"
+#include "structs/particles/falling_smoke.h"
 #include "vector_math.h"
 
 /* ---- Particles ---- */
@@ -123,17 +126,6 @@ void part_update_orbiting(Particle *particle)
     }
 }
 
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 velocity[3];
-    f32 gravity;
-    u8 unk_10[4];
-    s16 fade_frames; /* it fades out in the last ones of its life */
-    u8 spin_speed;
-    u8 unk_17[5];
-    f32 sway_angle;
-} FallingSmoke;
-
 /* Updates a smoke-like particle that falls, drifts sideways and fades, and is removed when its life ends. Near the
    ground it does not fall or turn any more. */
 void part_update_falling_smoke(Particle *particle)
@@ -206,20 +198,6 @@ void part_update_fading_falling(Particle *particle)
     particle->spin += fall->spin_speed;
     particle->size += fall->size_rate;
 }
-
-/* The type's own data, at Particle.data. Speeds and scales are in 1/128, sizes in 1/128 of 210000. */
-typedef struct {
-    f32 velocity[3]; /* only its direction is used */
-    u8 gray_alpha; /* low 4 bits: the gray it ends in; high 4 bits: of its alpha */
-    u8 fading_spin; /* low 4 bits: not 0 in its short second life; high 4 bits: turn each frame */
-    u8 life;
-    u8 drift_scale;
-    f32 drift[3]; /* a second velocity */
-    u8 speed_start;
-    u8 speed_end;
-    u8 size_start;
-    u8 size_end;
-} ColorChanging;
 
 #define SECOND_LIFE 20
 
@@ -321,14 +299,6 @@ void part_update_swirling(Particle *particle)
     }
 }
 
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 velocity[4];
-    s32 alpha;
-    s32 color;
-    s32 life; /* what the timer started with */
-} GrowingFading;
-
 /* Updates a particle that grows, drifts and slows down while it fades out, and is removed when its life ends. */
 void part_update_growing_fading(Particle *particle)
 {
@@ -368,7 +338,6 @@ typedef struct {
 #define PATH_ONLY_POSITION 1
 
 extern void lerp_vector(void *out, void *from, void *to, float amount);
-extern float mat_fast_helper_a(float y, float x); /* the angle of a direction, as atan2 */
 
 /* Finds the point at place t of a path: the whole part is the number of a point, the rest is how far it is to the
    next one. Unless flags has PATH_ONLY_POSITION it also gives the direction there as angles (pitch in 1, yaw in 2)

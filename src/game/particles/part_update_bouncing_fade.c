@@ -49,7 +49,6 @@ typedef struct {
 
 #define ALPHA_STEP 0.011f
 
-extern void transform_vector(void *out, void *vector, void *matrix);
 extern f32 mat_get_product_element(void *origin, void *matrix, void *point, s32 index);
 
 /* Updates a particle that spirals towards its target, gets brighter and then fades out. It disappears when it has

@@ -1,46 +1,62 @@
-#include "names.h"
-/* func_L00_003A0DA0 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections). */
-#include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+
+/* KEPT: a unit of its own, for its compiler options (config/cflags.txt). */
 
 typedef int Quad __attribute__((mode(TI)));
-extern void *CreateMoby(int);
-extern float math_random_float_range(float,float);
-extern void set_moby_color(void *,unsigned char,unsigned char,unsigned char);
-extern void func_002A0F48(void *);
-/* Creates an explosion effect object at the given position and sets its color, size and lifetime. */
-char *part_create_explosion(int value,Quad *position,Quad *velocity,int timer,
- unsigned char red,unsigned char green,unsigned char blue,unsigned char flags,float scale)
+
+/* The moby's own data: the same as that of part_spawn_shockwave_ring. */
+typedef struct {
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ int parent; /* (assumed) */
+    /* 0x14 */ s32 duration; /* in frames */
+    /* 0x18 */ f32 full_size;
+    /* 0x1C */ s16 timer;
+    /* 0x1E */ s16 alpha;
+} ExplosionEffectVars;
+
+extern void set_moby_color(void *moby, unsigned char red, unsigned char green, unsigned char blue);
+extern void func_002A0F48(void *moby);
+
+/* Creates the moby of an explosion, turned at random. It starts at size 0; its full size is scale times that of its
+   class. Returns it, or 0. */
+Moby *part_create_explosion(int parent, Quad *position, Quad *velocity, int duration, unsigned char red,
+                            unsigned char green, unsigned char blue, unsigned char alpha, float scale)
 {
-    char *object=CreateMoby(MOBY_CLASS_EXPLOSION_EFFECT);
-    char *state;
-    /* Two adjacent complete vectors occupy retail stack offsets 0 and 0x10. */
+    Moby *moby = CreateMoby(MOBY_CLASS_EXPLOSION_EFFECT);
+    ExplosionEffectVars *vars;
+    /* KEPT: in one struct, for their places on the stack. */
     struct {
-        Quad angles;
-        union { Quad quad; float f[4]; } random;
+        Quad rotation;
+        union {
+            Quad quad;
+            float f[4];
+        } random;
     } scratch;
-    if(object) {
-        state=*(char **)(object+0x68);
-        scratch.random.quad=0;
-        scratch.random.f[0]=math_random_float_range(-3.1415927410125732f,3.1415927410125732f);
-        scratch.random.f[1]=math_random_float_range(-3.1415927410125732f,3.1415927410125732f);
-        scratch.random.f[2]=math_random_float_range(-3.1415927410125732f,3.1415927410125732f);
-        scratch.angles=scratch.random.quad;
-        object[0x20]=0;
-        object[0x23]=flags;
-        *(unsigned char *)(object+0x30)=255;
-        *(unsigned short *)(object+0x32)=255;
-        object[0x31]=1;
-        set_moby_color(object,red,green,blue);
-        *(float *)(state+0x18)=*(float *)(object+0x2C)*scale;
-        *(float *)(object+0x2C)=0.0f;
-        *(int *)(state+0x10)=value;
-        qcopy(object+0x10, position);
-        qcopy(state, velocity);
-        qcopy(object+0xF0, &scratch.angles);
-        *(short *)(state+0x1E)=flags;
-        *(int *)(state+0x14)=timer;
-        *(short *)(state+0x1C)=*(unsigned short *)(state+0x14);
-        func_002A0F48(object);
+
+    if (moby) {
+        vars = moby->pvars;
+        scratch.random.quad = 0;
+        scratch.random.f[0] = math_random_float_range(-3.1415927f, 3.1415927f);
+        scratch.random.f[1] = math_random_float_range(-3.1415927f, 3.1415927f);
+        scratch.random.f[2] = math_random_float_range(-3.1415927f, 3.1415927f);
+        scratch.rotation = scratch.random.quad;
+        moby->state = 0;
+        moby->alpha = alpha;
+        moby->update_dist = 255;
+        moby->draw_dist = 255;
+        moby->in_view = 1;
+        set_moby_color(moby, red, green, blue);
+        vars->full_size = moby->scale * scale;
+        moby->scale = 0.0f;
+        vars->parent = parent;
+        qcopy(moby->position, position);
+        qcopy(vars->velocity, velocity);
+        qcopy(moby->rot, &scratch.rotation);
+        vars->alpha = alpha;
+        vars->duration = duration;
+        vars->timer = *(u16 *)&vars->duration; /* KEPT: reads it back from memory, as 16 bits */
+        func_002A0F48(moby);
     }
-    return object;
+    return moby;
 }

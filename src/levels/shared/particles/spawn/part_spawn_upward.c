@@ -1,41 +1,30 @@
-#include "names.h"
-typedef int s32;
-typedef float f32;
-typedef int Quad __attribute__((mode(TI)));
-typedef struct ParticleSettings {
-    void *colorRange;
-    void *sizeRange;
-    short *frameRange;
-    s32 reserved;
-    s32 frameCount;
-    f32 speed;
-} ParticleSettings;
-extern f32 g_upward_particle_offset[4] __attribute__((sda));
-extern ParticleSettings g_upward_particle_settings __attribute__((sda));
-extern s32 math_random_int_below(s32);
-extern s32 math_random_int_range(s32, s32);
-extern f32 math_random_float_range(f32, f32);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void vec_add_random_offset(f32 *, f32);
-extern void *enemy_spawn_record(void *, void *, void *, void *, int);
+#include "structs/moby.h"
+#include "structs/particles/keyframes.h"
+#include "vector_math.h"
 
-/* Spawns a few upward-moving particles from the object's transformed effect point. */
-void part_spawn_upward(char *self) {
-    f32 point[4];
-    f32 direction[4];
-    s32 count, i, kind;
-    *(Quad *)direction = 0;
-    direction[2] = 1.0f;
+typedef int Quad __attribute__((mode(TI)));
+
+extern f32 g_upward_particle_offset[4] __attribute__((sda)); /* from the moby, turned with it */
+extern ParticleKeyframes g_upward_particle_settings __attribute__((sda));
+
+/* Spawns one or two particles near a point of the moby; they fly up, a little to one side. */
+void part_spawn_upward(Moby *moby)
+{
+    f32 position[4];
+    f32 velocity[4];
+    s32 count, i, adds;
+
+    *(Quad *)velocity = 0;
+    velocity[2] = 1.0f;
     count = math_random_int_below(2);
     for (i = 0; i < count + 1; i++) {
-        matrix_mul_vec3(point, g_upward_particle_offset, self + 0xC0);
-        FastVecAdd(point, point, self + 0x10);
-        vec_add_random_offset(point, 0.5f);
-        vec_scale_to_length(direction, direction, math_random_float_range(8.0f, 12.0f) * 0.01666666753590107f);
-        vec_add_random_offset(direction, 0.06666667014360428f);
-        kind = math_random_int_below(2);
-        enemy_spawn_record(point, direction, &g_upward_particle_settings, (void *)kind, math_random_int_range(-2, 2));
+        matrix_mul_vec3(position, g_upward_particle_offset, moby->rot_rows);
+        FastVecAdd(position, position, moby->position);
+        vec_add_random_offset(position, 0.5f);
+        vec_scale_to_length(velocity, velocity, math_random_float_range(8.0f, 12.0f) * 0.016666668f /* 1 / 60 */);
+        vec_add_random_offset(velocity, 0.06666667f);
+        adds = math_random_int_below(2);
+        enemy_spawn_record(position, velocity, &g_upward_particle_settings, (void *)adds,
+                           math_random_int_range(-2, 2));
     }
 }

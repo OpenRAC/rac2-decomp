@@ -1,47 +1,60 @@
-#include "common.h"
+/* KEPT: built with -g (config/cflags.txt), whose line labels change the code. */
+#include "structs/moby.h"
+
+/* The start of the class data that Moby.pclass points to. */
+typedef struct {
+    u8 unk_00[0x46];
+    /* 0x46 */ s16 kind;
+} MobyClass;
+
+/* The part of the hero that this file reads. */
+typedef struct {
+    u8 unk_000[0xBFE];
+    /* 0xBFE */ s16 hit_sound_played; /* (assumed) */
+} HeroState;
 
 extern char g_hero_state[];
-extern char *g_area_hit_targets[];
-extern int PlayMobySound(int index, int mode, void *object);
-extern void hero_apply_mode_transform_reversed(void *dst, void *src, float scale);
+extern Moby *g_area_hit_targets[];
+extern int PlayMobySound(int index, int mode, void *moby);
+extern void hero_apply_mode_transform_reversed(void *out, void *position, float amount);
 extern void part_l00_spawn_spark_pairs(void *position, int count);
 
-/* Type id of an object's data record, or 0 when the object or record is missing. */
-static __inline__ int object_type(char *object)
+/* Returns the kind of a moby's class, or 0 when it has none. */
+static __inline__ int moby_kind(Moby *moby)
 {
-    char *data;
-    return object != 0 && (data = *(char **)(object + 0x24)) != 0
-        ? *(short *)(data + 0x46) : 0;
+    MobyClass *pclass;
+    return moby != 0 && (pclass = moby->pclass) != 0
+        ? pclass->kind : 0;
 }
 
-/* Play sound 1 once, then for each of the first count slot objects of type 5 or 9 emit effect 4 at its scaled position. */
-void part_emit_effects_at_nearby_mobys(void *object, int count)
+/* Plays a sound once, then throws four pairs of sparks near each of the first count targets whose kind is 5 or 9. */
+void part_emit_effects_at_nearby_mobys(void *source, int count)
 {
     float position[4] __attribute__((aligned(16)));
-    char **slot;
-    int type;
-    int remaining;
-    char *base;
+    Moby **target;
+    int kind;
+    int targets_left;
+    HeroState *hero;
 
     if (count != 0) {
-        base = g_hero_state;
-        if (*(short *)(base + 0xbfe) == 0) {
-            PlayMobySound(1, 0, object);
-            *(short *)(base + 0xbfe) = 1;
+        hero = (HeroState *)g_hero_state;
+        if (hero->hit_sound_played == 0) {
+            PlayMobySound(1, 0, source);
+            hero->hit_sound_played = 1;
         }
         if (count > 0) {
-            remaining = count;
-            slot = g_area_hit_targets;
+            targets_left = count;
+            target = g_area_hit_targets;
             do {
-                type = object_type(*slot);
-                if (type == 5 || type == 9) {
-                    qcopy(position, *slot + 0x10);
+                kind = moby_kind(*target);
+                if (kind == 5 || kind == 9) {
+                    qcopy(position, (*target)->position);
                     hero_apply_mode_transform_reversed(position, position, 0.5f);
                     part_l00_spawn_spark_pairs(position, 4);
                 }
-                remaining--;
-                slot++;
-            } while (remaining != 0);
+                targets_left--;
+                target++;
+            } while (targets_left != 0);
         }
     }
 }

@@ -1,50 +1,60 @@
-#include "names.h"
-/* func_L00_0033C638: initializes an allocated effect record and its payload. */
-typedef int Quad __attribute__((mode(TI)));
-typedef struct {
-    unsigned char b0, b1, b2, b3;
-    int color;
-    unsigned char seed, alpha;
-    unsigned short size;
-    float life;
-    union { Quad q; float f[4]; } position;
-    float payload[8];
-} Particle;
-extern Particle *part_alloc(int);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern char *moby_get_private_value_0(unsigned char *);
-extern unsigned char *g_owned_particle_byte;
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy. */
+#include "structs/particle.h"
+#include "structs/moby.h"
+#include "structs/particles/owner_orbiting.h"
+#include "vector_math.h"
 
-/* Creates a particle with its start position, color, size, life and direction. It can also remember the object that owns it. */
-Particle *part_spawn_owned_particle(float life,float secondLife,Quad *position,int size,int color,int mode,int flag,float *vector,int id)
+typedef int Quad __attribute__((mode(TI)));
+
+extern void *moby_get_private_value_0(Moby *moby);
+extern u8 *g_owned_particle_byte; /* the picture */
+
+/* Spawns a particle that circles its owner when it comes near; owner may be 0. turn is 0 for upright, 1 for an
+   eighth of a turn, and random for the rest. Sizes are parts of PARTICLE_SIZE_ONE. */
+Particle *part_spawn_owned_particle(float end_size, float start_size, Quad *position, int life, int color, int turn,
+                                    int spin_speed, float *velocity, Moby *owner)
 {
-    Particle *p=part_alloc(0x4e);
-    if(p) {
-        float *out=p->payload;
-        p->position.q=*position;
-        p->color=color;
-        p->b3=0x48;
-        p->alpha=FloatToInt(4.0f)+32;
-        p->b1=0;
-        p->b2=*g_owned_particle_byte;
-        p->size=size;
-        p->life=life*210000.0f;
-        if(mode==0) p->seed=0;
-        else if(mode==1) p->seed=32;
-        else p->seed=math_random_int_below(255);
-        out[0]=p->life;
-        *(short *)((char*)out+8)=size;
-        *((unsigned char*)out+10)=flag;
-        out[1]=secondLife*210000.0f;
-        *((unsigned char*)out+11)=color>>24;
-        *(int *)(out+6)=id;
-        out[7]=0;
-        if(id) {
-            char *owner=(char *)moby_get_private_value_0((unsigned char *)id);
-            if(owner) out[7]=*(float *)(owner+0x10);
+    Particle *particle = part_alloc(PARTICLE_OWNER_ORBITING);
+
+    if (particle) {
+        OwnerOrbit *orbit = (OwnerOrbit *)particle->data;
+
+        *(Quad *)particle->position = *position;
+        particle->color = color;
+        particle->blend = PARTICLE_ADDS;
+        particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 2);
+        particle->shape = 0;
+        particle->texture = *g_owned_particle_byte;
+        particle->timer = life;
+        particle->size = end_size * PARTICLE_SIZE_ONE;
+        if (turn == 0) {
+            particle->spin = 0;
+        } else if (turn == 1) {
+            particle->spin = 32;
+        } else {
+            particle->spin = math_random_int_below(255);
         }
-        { float *dst=out+3; dst[0]=vector[0];dst[1]=vector[1];dst[2]=vector[2]; }
+        orbit->end_size = particle->size;
+        orbit->life = life;
+        orbit->spin_speed = spin_speed;
+        orbit->start_size = start_size * PARTICLE_SIZE_ONE;
+        orbit->max_alpha = color >> 24;
+        orbit->owner = owner;
+        orbit->unk_1C = 0;
+        if (owner) {
+            char *values = moby_get_private_value_0(owner);
+
+            if (values) {
+                orbit->unk_1C = *(float *)(values + 0x10);
+            }
+        }
+        {
+            float *velocity_out = orbit->velocity;
+
+            velocity_out[0] = velocity[0];
+            velocity_out[1] = velocity[1];
+            velocity_out[2] = velocity[2];
+        }
     }
-    return p;
+    return particle;
 }

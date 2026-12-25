@@ -1,106 +1,103 @@
-#include "common.h"
+#include "structs/moby.h"
 
-typedef int TI128 __attribute__((mode(TI)));
+/* What the group knows of its three kinds of parts: mobys, up to 20 of each. */
+typedef struct {
+    /* 0x000 */ u8 unk_000[8];
+    /* 0x008 */ s32 turn_speed; /* per second (assumed) */
+    /* 0x00C */ u8 unk_00C[0x14];
+    /* 0x020 */ Moby *turning[20];
+    /* 0x070 */ Moby *spinning[20];
+    /* 0x0C0 */ Moby *lists[20];
+    /* 0x110 */ s32 turning_count;
+    /* 0x114 */ s32 spinning_count;
+    /* 0x118 */ s32 list_count;
+    /* 0x11C */ s32 unk_11C;
+    /* 0x120 */ u8 unk_120[0x10];
+    /* 0x130 */ s32 timer;
+} PuzzleGroup;
 
-struct L02ListObj {
-    char pad0[0x34];
-    unsigned short f34;
-    char pad1[0x32];
-    void *f68;
-};
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ u8 unk_0C[8];
+    /* 0x14 */ s32 value;
+    /* 0x18 */ s32 start_value;
+    /* 0x1C */ Moby *linked; /* may be 0 */
+} ListPart;
 
-struct L02ListSub {
-    char pad0[4];
-    int f04;
-    int f08;
-    char pad1[8];
-    int f14;
-    int f18;
-    struct L02ListObj *f1C;
-};
+typedef struct {
+    /* 0x00 */ u8 unk_00[0xC];
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ f32 turn; /* each frame */
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ Moby *start; /* it goes back to this moby's position */
+} TurningPart;
 
-struct L02TurnSub {
-    char pad0[0x0C];
-    float f0C;
-    float f10;
-    int f14;
-    void *f18;
-};
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ f32 step; /* each frame */
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ Moby *start;
+} SpinningPart;
 
-struct L02TurnObj {
-    char pad0[0x10];
-    char pad1[0x58];
-    struct L02TurnSub *f68;
-};
+#define MOBY_HIDDEN 0x41 /* two bits of Moby.flags: not drawn and not solid (assumed) */
 
-struct L02SpinSub {
-    char pad0[4];
-    float f04;
-    int f08;
-    float f0C;
-    void *f10;
-};
-
-struct L02SpinObj {
-    char pad0[0x10];
-    char pad1[0x58];
-    struct L02SpinSub *f68;
-};
-
-/* Measured pointer-list starts are accessed without guessing their capacities. */
-/* Resets a puzzle group: restarts its three kinds of linked parts (lists, turning parts and spinning parts) and sets the group timer to 60. */
-void puzzle_reset_linked_part_group(char *arg)
+/* Sets a puzzle back to its start: its three kinds of parts, and a timer of one second. */
+void puzzle_reset_linked_part_group(Moby *moby)
 {
-    char *parent = *(char **)(arg + 0x68);
-    struct L02ListObj **list;
-    struct L02TurnObj **turn;
-    struct L02SpinObj **spin;
+    PuzzleGroup *group = moby->pvars;
+    Moby **lists;
+    Moby **turning;
+    Moby **spinning;
     int i;
     int j;
 
-    (*(int *)(parent + 0x130)) = 0x3C;
+    group->timer = 60;
     i = 0;
-    if ((*(int *)(parent + 0x118)) > 0) {
-        list = (struct L02ListObj **)(parent + 0xC0);
+    if (group->list_count > 0) {
+        lists = group->lists;
         do {
-            struct L02ListObj *obj = list[i];
-            struct L02ListSub *sub = obj->f68;
+            Moby *part = lists[i];
+            ListPart *vars = part->pvars;
 
-            sub->f04 = 0;
-            sub->f14 = sub->f18;
-            sub->f08 = 0;
-            if (sub->f1C != 0)
-                sub->f1C->f34 |= 0x41;
-            list[i]->f34 &= 0xFFBE;
-        } while (++i < (*(int *)(parent + 0x118)));
+            vars->unk_04 = 0;
+            vars->value = vars->start_value;
+            vars->unk_08 = 0;
+            if (vars->linked != 0) {
+                vars->linked->flags |= MOBY_HIDDEN;
+            }
+            lists[i]->flags &= 0xFFFF ^ MOBY_HIDDEN;
+        } while (++i < group->list_count);
     }
     j = 0;
-    if ((*(int *)(parent + 0x110)) > 0) {
-        turn = (struct L02TurnObj **)(parent + 0x20);
+    if (group->turning_count > 0) {
+        turning = group->turning;
         do {
-            struct L02TurnObj *obj = turn[j];
-            struct L02TurnSub *sub = obj->f68;
-            float angle;
+            Moby *part = turning[j];
+            TurningPart *vars = part->pvars;
+            float turn;
 
-            sub->f14 = 0;
-            (*(int *)(parent + 0x11C)) = 0;
-            angle = (float)(*(int *)(parent + 8)) * (1.0f / 60.0f);
-            sub->f0C = -1.0f;
-            sub->f10 = angle;
-            qcopy((char *)turn[j] + 0x10, (char *)sub->f18 + 0x10);
-        } while (++j < (*(int *)(parent + 0x110)));
+            vars->unk_14 = 0;
+            group->unk_11C = 0;
+            turn = (float)group->turn_speed * (1.0f / 60.0f);
+            vars->unk_0C = -1.0f;
+            vars->turn = turn;
+            qcopy(turning[j]->position, vars->start->position);
+        } while (++j < group->turning_count);
     }
     j = 0;
-    if ((*(int *)(parent + 0x114)) > 0) {
-        spin = (struct L02SpinObj **)(parent + 0x70);
+    if (group->spinning_count > 0) {
+        spinning = group->spinning;
         do {
-            struct L02SpinObj *obj = spin[j];
-            struct L02SpinSub *sub = obj->f68;
+            Moby *part = spinning[j];
+            SpinningPart *vars = part->pvars;
 
-            sub->f08 = 0;
-            sub->f04 = 1.0f / 30.0f;
-            sub->f0C = -1.0f;
-            qcopy((char *)spin[j] + 0x10, (char *)sub->f10 + 0x10);
-        } while (++j < (*(int *)(parent + 0x114)));
+            vars->unk_08 = 0;
+            vars->step = 1.0f / 30.0f;
+            vars->unk_0C = -1.0f;
+            qcopy(spinning[j]->position, vars->start->position);
+        } while (++j < group->spinning_count);
     }
 }

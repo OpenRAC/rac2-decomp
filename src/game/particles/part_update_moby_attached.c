@@ -1,16 +1,7 @@
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/particles/moby_attached.h"
 #include "vector_math.h"
-
-/* The type's own data, at Particle.data. */
-typedef struct {
-    Moby *moby; /* 0: offset is a place in the level */
-    s32 joint; /* below 0: the moby's position */
-    f32 to_camera; /* how far it is drawn towards the camera */
-    s16 fades_by_facing; /* it fades as it turns away from the camera */
-    s16 spins_with_view;
-    f32 offset[4];
-} Attachment;
 
 /* The camera block from its eye point on. */
 typedef struct {
@@ -22,8 +13,6 @@ typedef struct {
 extern CameraEye g_camera_eye_state;
 
 extern void moby_transform_joint_point(void *moby, int joint, void *out_matrix);
-extern void transform_vector(void *out, void *vector, void *matrix);
-extern void matrix_mul_vec3(void *out, void *vector, void *matrix);
 
 /* Updates a particle that stays at an offset from a moby or one of its joints, a little towards the camera. It can
    fade when it is on the side away from the camera, and is gone when its time is over or the moby is gone. */

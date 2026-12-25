@@ -1,48 +1,52 @@
-#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
-/* The resident block that precedes the hero transform (D_00189EA0 - 0x80). */
+/* The parts of the hero that this file reads. */
 typedef struct {
-    u8 pad000[0x264];
-    float f264;
-    u8 pad268[0x334 - 0x268];
-    float f334;
-} ResidentState_A220;
+    u8 unk_000[0x264];
+    /* 0x264 */ f32 width; /* (assumed) */
+    u8 unk_268[0xCC];
+    /* 0x334 */ f32 ground_z; /* (assumed) */
+} HeroState;
 
-extern void func_002AF000_1(char *, float, float, float);
-extern char g_hero_position[];
+#define HERO_POSITION_OFFSET 0x80
+#define LEVEL_NOTAK 6
+
+/* KEPT: another linker name for vec_build_spherical_offset, which is part of the object. */
+extern void func_002AF000_1(char *out, float length, float yaw, float pitch);
+extern char g_hero_position[]; /* the position in g_hero_state */
 extern int g_current_map_index __attribute__((sda));
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern int FloatToInt(float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern char *part_spawn_scaling(void *, void *, unsigned, int, int, int, int, int);
+extern Particle *part_spawn_scaling(void *position, void *velocity, unsigned int color, int end_color, int life,
+                                    int size_start, int size_gain, int adds);
 
-/* Emit ten particles radially around the hero, using the saved height outside level 6. */
+/* Throws ten growing puffs up and away from the hero in all directions, from the ground except on Notak. */
 void part_emit_hero_radial_particles(void)
 {
-    float pos[4], vec[4];
-    char *origin = g_hero_position;
-    ResidentState_A220 *state = (ResidentState_A220 *)(origin - 0x80);
+    float position[4], velocity[4];
+    char *hero_position = g_hero_position;
+    HeroState *hero = (HeroState *)(hero_position - HERO_POSITION_OFFSET);
     int i;
-    int life, fade;
-    float speed, angle, elevation, radius;
+    int size_start, size_gain;
+    float speed, yaw, pitch, radius;
 
     i = 9;
     do {
-        life = FloatToInt(math_random_float_range(4200.0f, 7350.0f) * 0.001f);
-        fade = FloatToInt(math_random_float_range(21000.0f, 31500.001953125f) * 0.001f);
-        speed = math_random_float_range(0.002500000176951289f, 0.011666666716337204f);
-        qcopy(pos, origin);
-        if (g_current_map_index != 6)
-            pos[2] = state->f334;
+        /* In thousands. */
+        size_start = FloatToInt(math_random_float_range(PARTICLE_SIZE_ONE * 0.02f, PARTICLE_SIZE_ONE * 0.035f)
+                                * 0.001f);
+        size_gain = FloatToInt(math_random_float_range(PARTICLE_SIZE_ONE * 0.1f, PARTICLE_SIZE_ONE * 0.15f) * 0.001f);
+        speed = math_random_float_range(0.15f * (1.0f / 60.0f), 0.7f * (1.0f / 60.0f));
+        qcopy(position, hero_position);
+        if (g_current_map_index != LEVEL_NOTAK) {
+            position[2] = hero->ground_z;
+        }
         i--;
-        angle = math_random_angle();
-        elevation = math_random_float_range(0.349065899848938f, 1.396263599395752f);
-        radius = math_random_float_range(0.05f, state->f264 + 0.2f);
-        func_002AF000_1((char *)vec, speed, angle, elevation);
-        pos[0] += math_fast_sin_or_cos_a(angle) * radius;
-        pos[1] += math_fast_sin_or_cos_b(angle) * radius;
-        part_spawn_scaling(pos, vec, 0x7000c0f0, 0x70f0, 40, life, fade, 1);
+        yaw = math_random_angle();
+        pitch = math_random_float_range(0.3490659f /* 20 degrees */, 1.3962636f /* 80 degrees */);
+        radius = math_random_float_range(0.05f, hero->width + 0.2f);
+        func_002AF000_1((char *)velocity, speed, yaw, pitch);
+        position[0] += math_fast_sin_or_cos_a(yaw) * radius;
+        position[1] += math_fast_sin_or_cos_b(yaw) * radius;
+        part_spawn_scaling(position, velocity, 0x7000C0F0, 0x70F0, 40, size_start, size_gain, 1);
     } while (i >= 0);
 }

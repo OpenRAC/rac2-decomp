@@ -1,41 +1,45 @@
-#include "common.h"
-extern char *part_alloc(int);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern unsigned char *g_random_effect_particle_color;
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "structs/particle.h"
+#include "structs/particles/spinning_frame.h"
+#include "vector_math.h"
 
-/* Allocates and initializes one effect record, preserving the two independent
- * random trials that select its secondary control word. */
-char *part_spawn_random_effect_record(void *position, void *velocity, int mode, float size)
+extern u8 *g_random_effect_particle_color; /* the pictures */
+
+/* Spawns a white particle of a random size that spins at a random speed, twice as big when mode is below 0. Its
+   update only spins it and removes it at size 0. */
+Particle *part_spawn_random_effect_record(void *position, void *velocity, int mode, float unk_0C)
 {
-    char *particle = part_alloc(0x48);
-    char *data;
+    Particle *particle = part_alloc(PARTICLE_SPINNING_FRAME);
+    SpinningFrame *data;
+
     if (particle) {
-        qcopy(particle + 0x10, position);
-        *(int *)(particle + 4) = 0x7FFFFFFF;
-        particle[9] = FloatToInt(4.0f) + 0x40;
-        particle[3] = 0x48;
-        particle[1] = 0;
-        if (mode >= 0)
-            *(float *)(particle + 0xC) = math_random_float_range(20000.0f, 40000.0f);
-        else
-            *(float *)(particle + 0xC) = math_random_float_range(40000.0f, 80000.0f);
-        data = particle + 0x20;
-        particle[8] = math_random_int_below(8) + 0x1C;
-        particle[2] = g_random_effect_particle_color[0];
-        *(int *)(data + 0x10) = mode;
-        qcopy(data, velocity);
-        *(int *)(data + 0x14) = 0;
-        *(int *)(data + 0x18) = math_random_int_below(12) - 6;
-        *(float *)(data + 0xC) = size;
-        *(float *)(data + 0x1C) = *(float *)(particle + 0xC) * 0.1f;
+        qcopy(particle->position, position);
+        particle->color = 0x7FFFFFFF;
+        particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
+        particle->blend = PARTICLE_ADDS;
+        particle->shape = 0;
         if (mode >= 0) {
-            *(float *)(data + 0x1C) = *(float *)(particle + 0xC) * 0.05f;
-            if (math_random_int_below(30) == 0)
-                *(int *)(data + 0x14) = -40;
-            else if (math_random_int_below(30) == 0)
-                *(int *)(data + 0x14) = -1;
+            particle->size = math_random_float_range(20000.0f, 40000.0f);
+        } else {
+            particle->size = math_random_float_range(40000.0f, 80000.0f);
+        }
+        data = (SpinningFrame *)particle->data;
+        particle->spin = math_random_int_below(8) + 28;
+        particle->texture = g_random_effect_particle_color[0];
+        data->mode = mode;
+        qcopy(data->velocity, velocity);
+        data->unk_14 = 0;
+        data->spin_speed = math_random_int_below(12) - 6;
+        data->unk_0C = unk_0C;
+        data->size_part = particle->size * 0.1f;
+        if (mode >= 0) {
+            data->size_part = particle->size * 0.05f;
+            /* Two draws of their own: one in 30, and one in 30 of the rest. */
+            if (math_random_int_below(30) == 0) {
+                data->unk_14 = -40;
+            } else if (math_random_int_below(30) == 0) {
+                data->unk_14 = -1;
+            }
         }
     }
     return particle;

@@ -1,287 +1,155 @@
-#include "include_asm.h"
-#include "common.h"
+/*
+ * Three particle updates of level 0, the nearest point on a path, and the small functions that the pages of the pause
+ * menu call. The functions stay together because they are one compiled object.
+ */
+#include "structs/moby.h"
+#include "structs/particle.h"
+#include "structs/particles/fading_drift_alt.h"
+#include "structs/particles/growing_fading.h"
+#include "vector_math.h"
 
-extern int func_00282978_1(char *p);
+typedef int Quadword __attribute__((mode(TI)));
+typedef union {
+    Quadword q;
+    float f[4];
+} Vector;
 
-extern void func_002B9180_1(char *p);
-
-extern void func_00282CC0_1(char *p0, char *p1, char *p2);
-
-extern int func_00282978_11();
-
-extern void func_002B9180_17();
-
-extern float IntToFloat(int a);
-
-extern int func_00283CF0_2(float f);
-
-extern int func_00283D38_1(int a, int b, float f);
-
-extern float func_002A7878_3(float a, float b);
-
-extern void func_00282CC0_13(char *a, char *b, char *c);
-
-extern void func_00282D30_13(char *a, char *b, float f);
-
-extern void func_00300190_1(char *a, char *b);
-
-extern void shop_trigger_current_state_effect(char *a, char *b);
-
-extern int func_00282978_3(char *p);
-
-extern void func_002B9180_6(char *p);
-
-#ifndef RAC2_T_V4_F61E33AD9
-#define RAC2_T_V4_F61E33AD9
-typedef int VectorBits __attribute__((mode(TI)));
-#endif
-
-extern float func_00282C48_4(float f);
-
-extern float vec_distance_xy(void *a, void *b);
-
-extern float fast_vec_dist(void *a, void *b);
+/* ---- Particles ---- */
 
 /*
- * Disassembled at 0x002cd220
- * Signature: int FUN_002cd220(void)
- * Behavior:
- *   - Saves RA on stack
- *   - Calls FUN_0027C540(0)
- *   - Calls FUN_0029C138()
- *   - Calls FUN_0027C660()
- *   - Restores RA from stack
- *   - Returns 0
+ * KEPT: these are the shared helpers by other linker names, which are part of the object. The
+ * comment gives the name in the headers.
  */
-extern void func_0027C540_2(long);
+extern int func_00282978_1(void *timer); /* FastDecTimer */
+extern int func_00282978_3(void *timer); /* FastDecTimer */
+extern int func_00282978_11(void *timer); /* FastDecTimer */
+extern void func_002B9180_1(void *particle); /* part_kill */
+extern void func_002B9180_6(void *particle); /* part_kill */
+extern void func_002B9180_17(void *particle); /* part_kill */
+extern void func_00282CC0_1(void *out, void *a, void *b); /* FastVecAdd */
+extern void func_00282CC0_13(void *out, void *a, void *b); /* FastVecAdd */
+extern void func_00282D30_13(void *out, void *vector, float scale); /* FastVecScale */
+extern int func_00283CF0_2(float value); /* FloatToInt */
+extern int func_00283D38_1(int from, int to, float amount); /* FastTweenColor */
+extern float func_002A7878_3(float low, float high); /* math_random_float_range */
+extern void func_00300190_1(void *out, void *position); /* vec_transform_or_copy */
+extern float func_00282C48_4(float value); /* math_fabs */
 
-extern void module_l00_call_handler_4(void);
+/* Turns a vector along with what the hero stands on (assumed). */
+extern void shop_trigger_current_state_effect(void *out, void *vector);
 
-extern void func_0027C660_2(void);
-
-unsigned long long level_l00_run_setup_return_zero_long(void);
-
-extern void func_0027C540_9(long);
-
-extern void module_l00_call_handler_6(void);
-
-extern void func_0027C660_9(void);
-
-/* Function at 0x002cd8c0: FUN_002CD8C0
- * 
- * Disassembly summary:
- * - 12 instructions, 48 bytes total
- * - Prologue: save ra, allocate 16-byte stack frame
- * - Three calls to external functions:
- *   1. FUN_0027C540(0)
- *   2. FUN_0029C450()
- *   3. FUN_0027C660()
- * - Epilogue: restore ra, return 0, deallocate stack
- * - No local variables used
- * - Return type is void-like; returns zero in v0
- * - Delay slots are_NOP/unused in this case
- */
-
-/* External function declarations (exact addresses from task metadata) */
-extern void func_0027C540_7(long);
-
-extern void module_l00_call_handler_11(void);
-
-extern void func_0027C660_7(void);
-
-extern int D_L00_001A904C_3 __attribute__((sda));
-
-extern void *tab_menu_get_selected_value(int x);
-
-extern void func_0027C540_6(long);
-
-extern void module_l00_call_handler_16(void);
-
-extern void func_0027C660_6(void);
-
-void func_0027C540_3(long);
-
-void func_0027C660_3(void);
-
-void module_l00_call_handler_17(void);
-
-/* 
- * Function: FUN_002D2EE0
- * 
- * Disassembly summary:
- * - Saves return address on stack
- * - Calls FUN_0027C540(0) (with zero argument)
- * - Calls FUN_0029C7A0()
- * - Calls FUN_0027C660()
- * - Restores return address
- * - Returns 0
- *
- * Notes:
- * - The function follows standard MIPS ABI prologue/epilogue.
- * - Delay slots are filled with NOP or argument setup as seen in disassembly.
- * - No local variables used.
- * - All external function addresses come from the assigned externals list.
- */
-
-extern void func_0027C540_4(long arg0);
-
-extern void module_l00_call_handler_18(void);
-
-extern void func_0027C660_4(void);
-
-/* External function declarations as per target specification */
-extern void func_0027C540_5(long);
-
-extern void func_0027C660_5(void);
-
-extern void level_l00_call_module_handler_2(void);
-
-/* External functions declared with exact aliases from task.externals */
-extern void func_0027C540_8(long param_1);
-
-extern void func_0027C660_8(void);
-
-extern void level_l00_call_module_handler_3(void);
-
-/* Target: FUN_002d5540 on MIPS (SCUS_972.68, -O2 -G0 -ffunction-sections)
- * Calls three externals: FUN_0027C540(int), FUN_0029CED8(void), FUN_0027C660(void)
- * Returns 0. Stack frame size 16 bytes. Delay slots filled.
- */
-extern void func_0027C540_1(long);
-
-extern void menu_draw_module_prompts(void);
-
-extern void func_0027C660_1(void);
-
-/* Frozen Batch A A03-counter-mod50-80; acknowledged claim b5e8cf533fd3cee3cb2dcdd0bf7be9549f6cc39cd932c589176487a8b170abee. */
-typedef int BatchA_A03_s32;
-
-extern BatchA_A03_s32 g_call_counter[] __attribute__((sda));
-
-extern BatchA_A03_s32 g_frame_counter_2[] __attribute__((sda));
-
-extern BatchA_A03_s32 g_pal_video_flag[] __attribute__((sda));
-
-/* Guarded child-descriptor update: when the guard call returns non-zero the child is released, otherwise a packed colour byte is folded into a parent word and a four-float vector is assembled and handed to a spawn helper before three counters are advanced. */
-/* Updates one small visual effect each frame: it fades and moves the effect, or removes it when its time is up. */
-void part_l00_update_fading_effect_2(char *effect)
+/* Updates a particle that fades in or out while it drifts and falls. It is removed when its life runs out. */
+void part_l00_update_fading_effect_2(Particle *particle)
 {
-    char delta[16];
-    char *effect_base = effect;
-    char *params;
-    int packed_word;
-    int new_alpha;
-    char *effect_pos;
+    f32 velocity[4];
+    FadingFall *fall;
+    int color;
+    int alpha;
 
-    if (func_00282978_1(effect + 10) != 0) {
-        func_002B9180_1(effect);
+    if (func_00282978_1(&particle->timer) != 0) {
+        func_002B9180_1(particle);
         return;
     }
-    params = effect + 32;
-    packed_word = *(int *)(effect_base + 4);
-    new_alpha = (packed_word >> 24) + *(unsigned char *)(params + 20);
-    *(int *)(effect_base + 4) = (packed_word & 0x00ffffff) | (new_alpha << 24);
-    effect_pos = effect_base + 16;
-    *(float *)(delta + 0) = *(float *)(effect_base + 32);
-    *(float *)(delta + 4) = *(float *)(params + 4);
-    *(float *)(delta + 8) = *(float *)(params + 8);
-    *(int *)(delta + 12) = 0;
-    func_00282CC0_1(effect_pos, effect_pos, delta);
-    *(float *)(params + 8) = *(float *)(params + 8) - *(float *)(params + 12);
-    *(unsigned char *)(effect_base + 8) = *(unsigned char *)(effect_base + 8) + *(unsigned char *)(params + 21);
-    *(float *)(effect_base + 12) = *(float *)(effect_base + 12) + *(float *)(params + 16);
+    fall = (FadingFall *)particle->data;
+    color = particle->color;
+    alpha = (color >> 24) + fall->alpha_rate;
+    particle->color = (color & PARTICLE_RGB) | (alpha << 24);
+    velocity[0] = fall->velocity[0];
+    velocity[1] = fall->velocity[1];
+    velocity[2] = fall->velocity[2];
+    velocity[3] = 0.0f;
+    func_00282CC0_1(particle->position, particle->position, velocity);
+    fall->velocity[2] -= fall->gravity;
+    particle->spin += fall->spin_speed;
+    particle->size += fall->size_rate;
 }
 
-
-
-/* Calls a routine on pointer-plus-10 and, when it returns non-zero, calls a second routine with the pointer itself. */
-/* Removes the effect once its timer check says it is finished. */
-void part_remove_finished_effect(char *effect)
+/* Removes a particle when its life runs out. */
+void part_remove_finished_effect(Particle *particle)
 {
-    if (func_00282978_11(effect + 10)) {
-        func_002B9180_17(effect);
+    if (func_00282978_11(&particle->timer)) {
+        func_002B9180_17(particle);
     }
 }
 
-/* Guarded child-descriptor update: when the guard call returns non-zero the child is released, otherwise a packed colour byte is folded into a parent word and a four-float vector is assembled and handed to a spawn helper before three counters are advanced. */
-/* Updates one small visual effect each frame: it fades and moves the effect, or removes it when its time is up. */
-void part_l00_update_fading_effect_3(char *effect)
+/* Updates a particle that fades in or out while it drifts and falls. It is removed when its life runs out. */
+void part_l00_update_fading_effect_3(Particle *particle)
 {
-    char delta[16];
-    char *effect_base = effect;
-    char *params;
-    int packed_word;
-    int new_alpha;
-    char *effect_pos;
+    f32 velocity[4];
+    FadingFall *fall;
+    int color;
+    int alpha;
 
-    if (func_00282978_1(effect + 10) != 0) {
-        func_002B9180_1(effect);
+    if (func_00282978_1(&particle->timer) != 0) {
+        func_002B9180_1(particle);
         return;
     }
-    params = effect + 32;
-    packed_word = *(int *)(effect_base + 4);
-    new_alpha = (packed_word >> 24) + *(unsigned char *)(params + 20);
-    *(int *)(effect_base + 4) = (packed_word & 0x00ffffff) | (new_alpha << 24);
-    effect_pos = effect_base + 16;
-    *(float *)(delta + 0) = *(float *)(effect_base + 32);
-    *(float *)(delta + 4) = *(float *)(params + 4);
-    *(float *)(delta + 8) = *(float *)(params + 8);
-    *(int *)(delta + 12) = 0;
-    func_00282CC0_1(effect_pos, effect_pos, delta);
-    *(float *)(params + 8) = *(float *)(params + 8) - *(float *)(params + 12);
-    *(unsigned char *)(effect_base + 8) = *(unsigned char *)(effect_base + 8) + *(unsigned char *)(params + 21);
-    *(float *)(effect_base + 12) = *(float *)(effect_base + 12) + *(float *)(params + 16);
+    fall = (FadingFall *)particle->data;
+    color = particle->color;
+    alpha = (color >> 24) + fall->alpha_rate;
+    particle->color = (color & PARTICLE_RGB) | (alpha << 24);
+    velocity[0] = fall->velocity[0];
+    velocity[1] = fall->velocity[1];
+    velocity[2] = fall->velocity[2];
+    velocity[3] = 0.0f;
+    func_00282CC0_1(particle->position, particle->position, velocity);
+    fall->velocity[2] -= fall->gravity;
+    particle->spin += fall->spin_speed;
+    particle->size += fall->size_rate;
 }
 
-
-
-/* func_L00_003406E8 is defined in L00_003406E8.c. */
-
-
-
-
-
-
-
-/* divides one helper result by a second, multiplies a third by the quotient, quantises that product to a byte lane and the half quotient through two more helpers, bumps a byte counter, adds a scaled helper result to a float field, forwards two 16-byte sub-objects to three helpers, stores the merged byte lanes over a low halfword and calls a trailing helper when a probe on the parameter returns non-zero */
-/* Updates a fading, shrinking effect that drifts and is removed when its time runs out. */
-void part_update_shrinking_effect(char *effect)
+/* Updates a particle that grows, drifts and slows down while it fades out, and is removed when its life ends. */
+void part_update_shrinking_effect(Particle *particle)
 {
-    char *params = effect + 32;
-    char *effect_pos = effect + 16;
-    float ratio, total, start_value, jitter;
-    int alpha_byte, color_byte;
+    GrowingFading *data = (GrowingFading *)particle->data;
+    f32 *position = particle->position;
+    float left, life, full_alpha, growth;
+    int alpha, color;
 
-    ratio = IntToFloat(*(short *)(effect + 10));
-    total = IntToFloat(*(int *)(params + 24));
-    ratio = ratio / total;
-    start_value = IntToFloat(*(int *)(params + 16));
-    alpha_byte = func_00283CF0_2(start_value * ratio);
-    color_byte = func_00283D38_1(0, *(int *)(params + 20), ratio * 0.5f);
-    *(char *)(effect + 8) = *(unsigned char *)(effect + 8) + 1;
-    jitter = func_002A7878_3(0.004f, 0.012f);
-    *(float *)(effect + 12) = *(float *)(effect + 12) + jitter * 210000.0f;
-    func_00282CC0_13(effect_pos, effect_pos, params);
-    func_00282D30_13(params, params, 0.99f);
-    func_00300190_1(effect_pos, effect_pos);
-    shop_trigger_current_state_effect(params, params);
-    *(int *)(effect + 4) = color_byte | (alpha_byte << 24);
-    if (func_00282978_3(effect + 10) != 0) {
-        func_002B9180_6(effect);
+    left = IntToFloat(particle->timer);
+    life = IntToFloat(data->life);
+    left = left / life;
+    full_alpha = IntToFloat(data->alpha);
+    alpha = func_00283CF0_2(full_alpha * left);
+    color = func_00283D38_1(0, data->color, left * 0.5f);
+    particle->spin++;
+    growth = func_002A7878_3(0.004f, 0.012f);
+    particle->size += growth * PARTICLE_SIZE_ONE;
+    func_00282CC0_13(position, position, data->velocity);
+    func_00282D30_13(data->velocity, data->velocity, 0.99f);
+    func_00300190_1(position, position);
+    shop_trigger_current_state_effect(data->velocity, data->velocity);
+    particle->color = color | (alpha << 24);
+    if (func_00282978_3(&particle->timer) != 0) {
+        func_002B9180_6(particle);
     }
 }
 
+/* ---- Path ---- */
 
-/* advances an index with signed delta and either wraps by count or clamps the applicable endpoint */
-/* Advances a signed index, wrapping or clamping to the measured count. */
-/* Moves a list index forward or back and either wraps around or stops at the ends. */
-s32 path_advance_index(const s32 *count, s32 index, s32 delta, s32 wrap) {
+/* A path of the level: points joined by straight pieces. */
+typedef struct {
+    int count;
+    int unk_04[3];
+    Vector points[0]; /* count of them */
+} Path;
+
+/* KEPT: the head of a path is as long as one point; path->points[i] compiles to another order. */
+#define PATH_POINT(path, i) (((const Vector *)(path))[(i) + 1])
+
+#define VERY_FAR 1000000000.0f
+
+/* Moves an index of a list by delta. With wrap it goes round, else it stops at the ends. */
+s32 path_advance_index(const s32 *count, s32 index, s32 delta, s32 wrap)
+{
     if (wrap != 0) {
         index = (index + delta + *count) % *count;
     } else {
         index += delta;
         if (delta < 0) {
-            if (index < 0) index = 0;
+            if (index < 0) {
+                index = 0;
+            }
         } else if (index > *count - 1) {
             index = *count - 1;
         }
@@ -289,120 +157,127 @@ s32 path_advance_index(const s32 *count, s32 index, s32 delta, s32 wrap) {
     return index;
 }
 
-/* func_L00_00341820 is defined in L00_0033F678-spline.c. */
-
-/* copies two 16-byte records into locals; when the float threshold is positive it passes the difference of their third components through a float leaf returning the absolute value and, if that is below the threshold, calls one leaf with both records, otherwise the shared alternative leaf */
-/* Measures how far apart two points are, using a quicker check when they are close in height. */
-float vec_measure_distance_with_height(void *vec_a, void *vec_b, float scale)
+/* Gives the distance of two points. A difference in height below max_height does not count; 0: it always counts. */
+float vec_measure_distance_with_height(void *a, void *b, float max_height)
 {
-    VectorBits copy_a;
-    VectorBits copy_b;
-    float *floats_a;
-    float *floats_b;
+    Quadword copy_a;
+    Quadword copy_b;
+    float *point_a;
+    float *point_b;
     float z_a;
     float z_b;
 
-    copy_a = *(VectorBits *)vec_a;
-    copy_b = *(VectorBits *)vec_b;
-    floats_a = (float *)&copy_a;
-    floats_b = (float *)&copy_b;
-    if (0.0f < scale) {
-        z_a = floats_a[2];
-        z_b = floats_b[2];
-        if (func_00282C48_4(z_a - z_b) < scale) {
-            return vec_distance_xy(floats_a, floats_b);
+    copy_a = *(Quadword *)a;
+    copy_b = *(Quadword *)b;
+    point_a = (float *)&copy_a;
+    point_b = (float *)&copy_b;
+    if (0.0f < max_height) {
+        z_a = point_a[2];
+        z_b = point_b[2];
+        if (func_00282C48_4(z_a - z_b) < max_height) {
+            return vec_distance_xy(point_a, point_b);
         }
     }
-    return fast_vec_dist(floats_a, floats_b);
+    return fast_vec_dist(point_a, point_b);
 }
 
-
-
-/* func_L00_00341D08 is defined in L00_0033F678-projection.c. */
-
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
-typedef struct { int count; int reserved[3]; Vector points[0]; } Path;
-extern int Spline_AdvanceByDistance(const Path *, Vector *, int *, float *, float, int);
-extern float ProjectPointOntoSegment(Vector *, const Vector *, const Vector *, const Vector *, float);
-extern void vec_clear_128(Quadword *);
+/* Moves a point along a path; returns whether it came to the end. */
+extern int Spline_AdvanceByDistance(const Path *path, Vector *point, int *index, float *offset, float distance,
+                                    int wrap);
+/* Gives the nearest place on a piece of a path, and returns how far it is. */
+extern float ProjectPointOntoSegment(Vector *out, const Vector *point, const Vector *start, const Vector *end,
+                                     float max_height);
 
 /* Find the nearby path segment and the projected position on that segment.
  * Counterpart of rac1-decomp's find_nearest_path_point (moby_ground_collision.c). */
-/* Finds the closest spot along a path to a given point. */
-int find_nearest_path_point(const Path *path, const Vector *point, Vector *out,
-                     int *index, float *offset, int wrap,
-                     float range, float step, float height) {
+/* It first looks every step units along the path and returns 0 when nothing is within range, then looks closely around
+   the best place. index and offset say where on the path the result is. */
+int find_nearest_path_point(const Path *path, const Vector *point, Vector *out, int *index, float *offset, int wrap,
+                            float range, float step, float max_height)
+{
     Vector current, a, b, candidate;
-    int scanIndex = 0;
-    float scanOffset = 0.0f;
+    int scan_index = 0;
+    float scan_offset = 0.0f;
     int left, right;
-    int nearestIndex;
-    float nearestOffset;
-    float nearestDistance, distance, searchRange;
+    int nearest_index;
+    float nearest_offset;
+    float nearest_distance, distance, search_range;
     int finished, previous, next;
-    qcopy(&current, &((const Vector *)path)[1]);
+
+    qcopy(&current, &PATH_POINT(path, 0));
     a.q = point->q;
-    nearestIndex = 0;
-    nearestOffset = 0.0f;
-    nearestDistance = vec_measure_distance_with_height(&current, &a, height);
+    nearest_index = 0;
+    nearest_offset = 0.0f;
+    nearest_distance = vec_measure_distance_with_height(&current, &a, max_height);
     if (path->count == 0) {
-        vec_clear_128(&out->q);
+        vec_clear_128(out);
         return 0;
     }
-    searchRange = step + range;
+
+    search_range = step + range;
     do {
-        finished = Spline_AdvanceByDistance(path, &current, &scanIndex, &scanOffset, step, wrap);
+        finished = Spline_AdvanceByDistance(path, &current, &scan_index, &scan_offset, step, wrap);
         a.q = point->q;
-        distance = vec_measure_distance_with_height(&current, &a, height);
-        if (distance < nearestDistance) {
-            nearestIndex = scanIndex;
-            nearestDistance = distance;
-            nearestOffset = scanOffset;
+        distance = vec_measure_distance_with_height(&current, &a, max_height);
+        if (distance < nearest_distance) {
+            nearest_index = scan_index;
+            nearest_distance = distance;
+            nearest_offset = scan_offset;
         }
     } while (!finished);
-    if (searchRange < nearestDistance) return 0;
-    left = nearestIndex;
-    scanOffset = nearestOffset;
-    Spline_AdvanceByDistance(path, &current, &left, &scanOffset, -step, wrap);
-    right = nearestIndex;
-    scanOffset = nearestOffset;
-    Spline_AdvanceByDistance(path, &current, &right, &scanOffset, step, wrap);
-    right = path_advance_index(&path->count, right, 1, wrap);
-    scanIndex = left;
-    nearestDistance = 1000000000.0f;
-    for (;;) {
-        a.q = ((const Vector *)path)[scanIndex + 1].q;
-        b.q = point->q;
-        distance = vec_measure_distance_with_height(&a, &b, height);
-        if (distance < nearestDistance) {
-            nearestIndex = scanIndex;
-            nearestDistance = distance;
-        }
-        if (scanIndex == right) break;
-        scanIndex = (scanIndex + 1) % path->count;
+    if (search_range < nearest_distance) {
+        return 0;
     }
-    nearestDistance = 1000000000.0f;
+
+    /* The nearest point of the path, from one step before that place to one step after it. */
+    left = nearest_index;
+    scan_offset = nearest_offset;
+    Spline_AdvanceByDistance(path, &current, &left, &scan_offset, -step, wrap);
+    right = nearest_index;
+    scan_offset = nearest_offset;
+    Spline_AdvanceByDistance(path, &current, &right, &scan_offset, step, wrap);
+    right = path_advance_index(&path->count, right, 1, wrap);
+    scan_index = left;
+    nearest_distance = VERY_FAR;
+    for (;;) {
+        a.q = PATH_POINT(path, scan_index).q;
+        b.q = point->q;
+        distance = vec_measure_distance_with_height(&a, &b, max_height);
+        if (distance < nearest_distance) {
+            nearest_index = scan_index;
+            nearest_distance = distance;
+        }
+        if (scan_index == right) {
+            break;
+        }
+        scan_index = (scan_index + 1) % path->count;
+    }
+
+    /* The nearest place on the piece before that point and on the piece after it. */
+    nearest_distance = VERY_FAR;
     /* As in RAC1's find_nearest_path_point, the projection distance is kept in an
      * arm-local and becomes the best distance only after the offset call. */
-    if (nearestIndex > 0 || wrap) {
+    if ((nearest_index > 0) || wrap) {
         float projected;
+
         previous = path->count - 1;
-        previous = (nearestIndex + previous) % path->count;
-        projected = ProjectPointOntoSegment(out, point, &((const Vector *)path)[previous + 1], &((const Vector *)path)[nearestIndex + 1], height);
+        previous = (nearest_index + previous) % path->count;
+        projected = ProjectPointOntoSegment(out, point, &PATH_POINT(path, previous), &PATH_POINT(path, nearest_index),
+                                            max_height);
         *index = previous;
-        a.q = ((const Vector *)path)[previous + 1].q;
+        a.q = PATH_POINT(path, previous).q;
         b.q = out->q;
         *offset = vec_measure_distance_with_height(&a, &b, 0.0f);
-        nearestDistance = projected;
+        nearest_distance = projected;
     }
-    if (nearestIndex < path->count - 1 || wrap) {
-        next = (nearestIndex + 1) % path->count;
-        distance = ProjectPointOntoSegment(&a, point, &((const Vector *)path)[nearestIndex + 1], &((const Vector *)path)[next + 1], height);
-        if (distance < nearestDistance) {
+    if ((nearest_index < path->count - 1) || wrap) {
+        next = (nearest_index + 1) % path->count;
+        distance = ProjectPointOntoSegment(&a, point, &PATH_POINT(path, nearest_index), &PATH_POINT(path, next),
+                                           max_height);
+        if (distance < nearest_distance) {
             qcopy(out, &a);
-            *index = nearestIndex;
-            b.q = ((const Vector *)path)[nearestIndex + 1].q;
+            *index = nearest_index;
+            b.q = PATH_POINT(path, nearest_index).q;
             candidate.q = out->q;
             *offset = vec_measure_distance_with_height(&b, &candidate, 0.0f);
         }
@@ -410,61 +285,187 @@ int find_nearest_path_point(const Path *path, const Vector *point, Vector *out,
     return 1;
 }
 
-/* func_L00_003425F8 is defined in L00_0033F678-pushout.c. */
-
-
-#define NOT_SDA __attribute__((section(".data")))
-
-extern void *r1_D_0012F86C NOT_SDA;
+extern void *r1_D_0012F86C NOT_SDA; /* linker name; what it holds is not known */
 
 /* rac1-decomp src/core/001138A8.c: func_001138A8 */
 /* Returns a stored global pointer. */
-int level_get_stored_global_pointer(void) {
+int level_get_stored_global_pointer(void)
+{
     return (int)r1_D_0012F86C;
 }
 
-/* Does nothing and returns zero. */
+/* ---- Pause menu ---- */
+
+typedef struct MenuPage {
+    /* 0x00 */ u8 unk_00[0xE0];
+    /* 0xE0 */ struct MenuPage *back; /* the page for the back button, 0: none */
+} MenuPage;
+
+/* The first part of PauseMenu in src/game/particles/part_update_fading_drift_alt.c. KEPT: a shorter copy, since the
+   object notes the size of an extern. */
+typedef struct {
+    /* 0x000 */ u8 unk_000[0x14];
+    /* 0x014 */ MenuPage *current;
+    /* 0x018 */ MenuPage *next; /* the page asked for */
+    /* 0x01C */ u8 unk_01C[0x118];
+    /* 0x134 */ s32 close_locked; /* not 0: the buttons do not close the menu */
+} PauseMenu;
+
+typedef struct {
+    u8 unk_00[0x1C4];
+    /* 0x1C4 */ s32 pressed;
+} PadState;
+
+#define PAD_TRIANGLE 0x0010
+#define PAD_CROSS 0x0040
+#define PAD_SELECT 0x0100
+#define PAD_START 0x0800
+
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x34];
+    /* 0x34 */ s32 text;
+} MenuWidget;
+
+/* The chosen entry of a list. */
+typedef struct {
+    /* 0x00 */ u8 unk_00[8];
+    /* 0x08 */ u16 action;
+    /* 0x0C */ s32 value;
+} MenuEntry;
+
+/* What menu_start_action takes. */
+typedef struct {
+    s16 unk_00; /* not set here */
+    u16 id;
+    s32 value;
+} MenuAction;
+
+/* The places of some widgets in the menu's module (assumed), from its address on. */
+#define MENU_GRID 0x39F38
+#define MENU_TABS 0x3BE08
+#define MENU_LIST 0x3E1D8
+#define MENU_LIST_PAGE 0x3EDB8
+
+extern PauseMenu g_pause_input_state;
+extern PadState g_pad_state[];
+extern int g_menu_input_flags; /* the pressed buttons */
+extern int g_level_reset_value;
+extern int D_L00_001A904C_3 __attribute__((sda)); /* linker name; the address of the module, 0: not loaded (assumed) */
+
+extern int grid_menu_get_selected_text_id(int grid);
+extern void *tab_menu_get_selected_value(int tabs); /* a text */
+extern MenuEntry *tab_menu_get_selected_entry(int tabs);
+extern int list_page_get_selected_record(int page); /* a MenuEntry * */
+extern int list_menu_get_selected_record(int list); /* a MenuEntry * */
+extern void menu_start_action(MenuAction *action);
+
+extern void SetupGifPaging(long arg);
+extern void DoGifPaging(void);
+/* KEPT: the same two by other linker names, which are part of the object. */
+extern void func_0027C540_1(long arg); /* SetupGifPaging */
+extern void func_0027C540_2(long arg); /* SetupGifPaging */
+extern void func_0027C540_3(long arg); /* SetupGifPaging */
+extern void func_0027C540_4(long arg); /* SetupGifPaging */
+extern void func_0027C540_5(long arg); /* SetupGifPaging */
+extern void func_0027C540_6(long arg); /* SetupGifPaging */
+extern void func_0027C540_7(long arg); /* SetupGifPaging */
+extern void func_0027C540_8(long arg); /* SetupGifPaging */
+extern void func_0027C540_9(long arg); /* SetupGifPaging */
+extern void func_0027C660_1(void); /* DoGifPaging */
+extern void func_0027C660_2(void); /* DoGifPaging */
+extern void func_0027C660_3(void); /* DoGifPaging */
+extern void func_0027C660_4(void); /* DoGifPaging */
+extern void func_0027C660_5(void); /* DoGifPaging */
+extern void func_0027C660_6(void); /* DoGifPaging */
+extern void func_0027C660_7(void); /* DoGifPaging */
+extern void func_0027C660_8(void); /* DoGifPaging */
+extern void func_0027C660_9(void); /* DoGifPaging */
+
+/* These call into the module: they draw a part of the menu, */
+extern void module_l00_call_handler_4(void);
+extern void module_l00_call_handler_6(void);
+extern void module_l00_call_handler_9(void);
+extern void module_l00_call_handler_10(void);
+extern void module_l00_call_handler_11(void);
+extern void module_l00_call_handler_14(void);
+extern void module_l00_call_handler_15(void);
+extern void module_l00_call_handler_16(void);
+extern void module_l00_call_handler_17(void);
+extern void module_l00_call_handler_18(void);
+extern void module_l00_call_handler_19(void);
+extern void level_l00_call_module_handler(void);
+extern void level_l00_call_module_handler_2(void);
+extern void level_l00_call_module_handler_3(void);
+extern void level_l00_call_module_handler_4(void);
+extern void level_l00_call_module_handler_5(void);
+extern void level_l00_call_module_handler_6(void);
+extern void level_l00_call_module_handler_7(void);
+extern void level_l00_call_module_handler_8(void);
+extern void menu_draw_module_prompts(void);
+/* and these give it the pressed buttons. */
+extern int module_l00_call_handler_with_arg_9(int pressed);
+extern int module_l00_call_handler_with_arg_12(int pressed);
+extern int module_l00_call_handler_with_arg_15(int pressed);
+extern int module_l00_call_handler_with_arg_16(int pressed);
+extern int module_l00_call_handler_with_arg_18(int pressed);
+extern int module_l00_call_handler_with_arg_19(int pressed);
+extern int level_l00_call_module_handler_with_arg(int pressed);
+extern int level_l00_call_module_handler_with_arg_2(int pressed);
+extern int level_l00_call_module_handler_with_arg_3(int pressed);
+extern int level_l00_call_module_handler_with_arg_4(int pressed);
+extern int level_l00_call_module_handler_with_arg_5(int pressed);
+extern int level_l00_call_module_handler_with_arg_11(int pressed);
+
+/*
+ * The functions that handle the buttons of a page are alike. Triangle goes to the page before this one, or returns -1
+ * to close the menu when there is none. Start and Select return 1, which closes it too. Else they return 0.
+ *
+ * KEPT: a goto to one return, because separate returns compile to other branches.
+ */
+
+/* Does nothing and returns 0. */
 unsigned int return_l00_zero(void)
 {
     return 0;
 }
 
-/* Does nothing and returns zero. */
-int return_l00_zero_2(void) {
+/* Does nothing and returns 0. */
+int return_l00_zero_2(void)
+{
     return 0;
 }
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 int level_l00_run_setup_return_zero(void)
 {
-  func_0027C540_2(0);
-  module_l00_call_handler_4();
-  func_0027C660_2();
-  return 0;
+    func_0027C540_2(0);
+    module_l00_call_handler_4();
+    func_0027C660_2();
+    return 0;
 }
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 unsigned long long level_l00_run_setup_return_zero_long(void)
 {
-  func_0027C540_9(0);
-  module_l00_call_handler_6();
-  func_0027C660_9();
-  return 0;
-}
-
-/* Does nothing and returns zero. */
-int return_l00_zero_3(void) {
+    func_0027C540_9(0);
+    module_l00_call_handler_6();
+    func_0027C660_9();
     return 0;
 }
 
-/* Does nothing and returns zero. */
-int return_l00_zero_4(void) {
+/* Does nothing and returns 0. */
+int return_l00_zero_3(void)
+{
     return 0;
 }
 
-/* Runs a short setup routine and returns zero. */
+/* Does nothing and returns 0. */
+int return_l00_zero_4(void)
+{
+    return 0;
+}
+
+/* Draws a part of the menu. Returns 0. */
 int level_l00_run_setup_return_zero_2(void)
 {
     SetupGifPaging(0);
@@ -473,88 +474,71 @@ int level_l00_run_setup_return_zero_2(void)
     return 0;
 }
 
-extern int grid_menu_get_selected_text_id(int x);
-
-/* When the global is set, derives a pointer from it plus a fixed offset, runs it through a callee and stores the result into a field of the argument. */
-/* Looks up a data entry from a global table and stores it in the object. */
-int level_l00_store_table_entry_in_object(int *effect)
+/* Gives a widget the text of the chosen entry. Returns 0. */
+int level_l00_store_table_entry_in_object(MenuWidget *widget)
 {
-    if (D_L00_001A904C_3 != 0)
-        effect[13] = grid_menu_get_selected_text_id(D_L00_001A904C_3 + 0x39F38);
+    if (D_L00_001A904C_3 != 0) {
+        widget->text = grid_menu_get_selected_text_id(D_L00_001A904C_3 + MENU_GRID);
+    }
     return 0;
 }
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 long long level_l00_run_setup_return_zero_long_2(void)
 {
-    func_0027C540_7(0LL);
+    func_0027C540_7(0);
     module_l00_call_handler_11();
     func_0027C660_7();
-    return 0LL;
-}
-
-/* Does nothing and returns zero. */
-int return_l00_zero_5(void) {
     return 0;
 }
 
-/* When a global flag is set, derives a pointer from that global plus a fixed offset, runs it through one callee and stores the callee result into a field of the argument. */
-/* Looks up a data entry from a global table and stores it in the object. */
-int level_l00_store_table_entry_in_object_2(int *obj)
+/* Does nothing and returns 0. */
+int return_l00_zero_5(void)
 {
-    if (D_L00_001A904C_3 != 0)
-        obj[13] = tab_menu_get_selected_value(D_L00_001A904C_3 + 0x3BE08);
     return 0;
 }
 
-/* Does nothing and returns zero. */
-int return_l00_zero_6(void) {
+/* Gives a widget the text of the chosen entry. Returns 0. */
+int level_l00_store_table_entry_in_object_2(MenuWidget *widget)
+{
+    if (D_L00_001A904C_3 != 0) {
+        widget->text = (int)tab_menu_get_selected_value(D_L00_001A904C_3 + MENU_TABS);
+    }
     return 0;
 }
 
-/* Does nothing and returns zero. */
-int return_l00_zero_7(void) {
+/* Does nothing and returns 0. */
+int return_l00_zero_6(void)
+{
     return 0;
 }
 
-/* Does nothing and returns zero. */
-int return_l00_zero_8(void) {
+/* Does nothing and returns 0. */
+int return_l00_zero_7(void)
+{
     return 0;
 }
 
-/* Does nothing and returns zero. */
-int return_l00_zero_9(void) {
+/* Does nothing and returns 0. */
+int return_l00_zero_8(void)
+{
     return 0;
 }
 
-extern int g_menu_input_flags;
+/* Does nothing and returns 0. */
+int return_l00_zero_9(void)
+{
+    return 0;
+}
 
-extern int module_l00_call_handler_with_arg_15(int a);
-
-extern int level_l00_call_module_handler_with_arg_11(int a);
-
-extern void SetupGifPaging(int a);
-
-extern void DoGifPaging(void);
-
-extern void level_l00_call_module_handler_8(void);
-
-extern void module_l00_call_handler_15(void);
-
-extern void module_l00_call_handler_19(void);
-
-
-extern int module_l00_call_handler_with_arg_9(int a);
-
-/* Runs an update step using the saved input state and returns zero. */
+/* Gives the pressed buttons to a part of the menu. Returns 0. */
 int pad_run_input_update_return_zero(void)
 {
     module_l00_call_handler_with_arg_15(g_menu_input_flags);
     return 0;
 }
 
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 int level_l00_run_setup_return_zero_3(void)
 {
     SetupGifPaging(0);
@@ -563,96 +547,72 @@ int level_l00_run_setup_return_zero_3(void)
     return 0;
 }
 
-/* Callback state read by the guarded update below: a source pointer the value is taken from, the
-   value itself and the fallback word that decides the -1 result. */
-typedef struct {
-    char reserved00[0x14];
-    char *source;
-    int value;
-    char reserved1c[0x118];
-    int fallback;
-} CallbackState;
-
-extern CallbackState g_pause_input_state;
-
-extern int module_l00_call_handler_with_arg_16(int);
-
-/* Guarded callback update: with the pending-input bit set, refreshes the value from its source and reports it (or the fallback's -1), otherwise reports a configured input or runs the setup call. */
-/* Checks the saved input state and runs an update step for it. */
+/* Handles the buttons of a page. */
 int pad_l00_update_input_callback(void)
 {
     int result = 0;
-    int flags = g_menu_input_flags;
-    if (flags & 0x10) {
-        int value = *(int *)(g_pause_input_state.source + 0xE0);
-        if (value != 0)
-            g_pause_input_state.value = value;
-        else if (g_pause_input_state.fallback == 0) {
-            value = -1;
-            goto return_value;
+    int pressed = g_menu_input_flags;
+
+    if (pressed & PAD_TRIANGLE) {
+        MenuPage *back = g_pause_input_state.current->back;
+        int close;
+
+        if (back != 0) {
+            g_pause_input_state.next = back;
+        } else if (g_pause_input_state.close_locked == 0) {
+            close = -1;
+            goto done;
         }
-        value = 0;
-return_value:
-        return value;
+        close = 0;
+done:
+        return close;
     }
-    if (flags & 0x900)
+    if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
-    else
-        module_l00_call_handler_with_arg_16(flags);
+    } else {
+        module_l00_call_handler_with_arg_16(pressed);
+    }
     return result;
 }
 
-/* Guarded callback updates: with the pending-input bit set, refresh the value from its source
-   and report it (or the fallback's -1); with a busy bit set report 1; otherwise run the setup
-   call and service the pending request. Three copies differ only in their callees. */
-
-extern int g_pad_state[];
-extern int module_l00_call_handler_with_arg_12(int);
-extern int level_l00_call_module_handler_with_arg_2(int);
-extern int level_l00_call_module_handler_with_arg_5(int);
-extern char *tab_menu_get_selected_entry(int);
-extern int list_page_get_selected_record(int);
-extern int list_menu_get_selected_record(int);
-extern void menu_start_action(int);
-
-/* Checks the saved input state, runs an update step and may send out a pending request. */
+/* Handles the buttons of a page with a list; Cross starts what the chosen entry stands for. */
 int pad_update_input_callback_with_request(void)
 {
     int result = 0;
-    int *state = g_pad_state;
-    int flags = state[0x1C4 / 4];
+    PadState *pad = g_pad_state;
+    int pressed = pad->pressed;
 
-    if (flags & 0x10) {
-        int value = *(int *)(g_pause_input_state.source + 0xE0);
+    if (pressed & PAD_TRIANGLE) {
+        MenuPage *back = g_pause_input_state.current->back;
+        int close;
 
-        if (value != 0)
-            g_pause_input_state.value = value;
-        else if (g_pause_input_state.fallback == 0) {
-            value = -1;
-            goto return_value;
+        if (back != 0) {
+            g_pause_input_state.next = back;
+        } else if (g_pause_input_state.close_locked == 0) {
+            close = -1;
+            goto done;
         }
-        value = 0;
-return_value:
-        return value;
+        close = 0;
+done:
+        return close;
     }
-    if (flags & 0x900)
+    if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
-    else {
-        module_l00_call_handler_with_arg_12(flags);
-        if ((state[0x1C4 / 4] & 0x40) && D_L00_001A904C_3) {
-            char *entry = (char *)tab_menu_get_selected_entry(D_L00_001A904C_3 + 0x3BE08);
-            struct { short unused; unsigned short id; int value; } request;
+    } else {
+        module_l00_call_handler_with_arg_12(pressed);
+        if ((pad->pressed & PAD_CROSS) && D_L00_001A904C_3) {
+            MenuEntry *entry = tab_menu_get_selected_entry(D_L00_001A904C_3 + MENU_TABS);
+            MenuAction request;
 
-            request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 12);
-            menu_start_action((int)&request);
+            request.id = entry->action;
+            request.value = entry->value;
+            menu_start_action(&request);
         }
     }
     return result;
 }
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 int level_l00_run_setup_return_zero_4(void)
 {
     func_0027C540_6(0);
@@ -661,8 +621,7 @@ int level_l00_run_setup_return_zero_4(void)
     return 0;
 }
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 unsigned long long level_l00_run_setup_return_zero_long_3(void)
 {
     func_0027C540_3(0);
@@ -671,35 +630,35 @@ unsigned long long level_l00_run_setup_return_zero_long_3(void)
     return 0;
 }
 
-extern int module_l00_call_handler_with_arg_18(int);
-
-/* Guarded callback update: with the pending-input bit set, refreshes the value from its source and reports it (or the fallback's -1), otherwise reports a configured input or runs the setup call. */
-/* Checks the saved input state and runs an update step for it. */
+/* Handles the buttons of a page. */
 int pad_l00_update_input_callback_2(void)
 {
     int result = 0;
-    int flags = g_menu_input_flags;
-    if (flags & 0x10) {
-        int value = *(int *)(g_pause_input_state.source + 0xE0);
-        if (value != 0)
-            g_pause_input_state.value = value;
-        else if (g_pause_input_state.fallback == 0) {
-            value = -1;
-            goto return_value;
+    int pressed = g_menu_input_flags;
+
+    if (pressed & PAD_TRIANGLE) {
+        MenuPage *back = g_pause_input_state.current->back;
+        int close;
+
+        if (back != 0) {
+            g_pause_input_state.next = back;
+        } else if (g_pause_input_state.close_locked == 0) {
+            close = -1;
+            goto done;
         }
-        value = 0;
-return_value:
-        return value;
+        close = 0;
+done:
+        return close;
     }
-    if (flags & 0x900)
+    if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
-    else
-        module_l00_call_handler_with_arg_18(flags);
+    } else {
+        module_l00_call_handler_with_arg_18(pressed);
+    }
     return result;
 }
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 unsigned long long level_l00_run_setup_return_zero_long_4(void)
 {
     func_0027C540_4(0);
@@ -708,33 +667,35 @@ unsigned long long level_l00_run_setup_return_zero_long_4(void)
     return 0;
 }
 
-extern int module_l00_call_handler_with_arg_19(int);
-
-/* Guarded callback update: with the pending-input bit set, refreshes the value from its source and reports it (or the fallback's -1), otherwise reports a configured input or runs the setup call. */
-/* Checks the saved input state and runs an update step for it. */
+/* Handles the buttons of a page. */
 int pad_l00_update_input_callback_3(void)
 {
     int result = 0;
-    int flags = g_menu_input_flags;
-    if (flags & 0x10) {
-        int value = *(int *)(g_pause_input_state.source + 0xE0);
-        if (value != 0)
-            g_pause_input_state.value = value;
-        else if (g_pause_input_state.fallback == 0) {
-            value = -1;
-            goto return_value;
+    int pressed = g_menu_input_flags;
+
+    if (pressed & PAD_TRIANGLE) {
+        MenuPage *back = g_pause_input_state.current->back;
+        int close;
+
+        if (back != 0) {
+            g_pause_input_state.next = back;
+        } else if (g_pause_input_state.close_locked == 0) {
+            close = -1;
+            goto done;
         }
-        value = 0;
-return_value:
-        return value;
+        close = 0;
+done:
+        return close;
     }
-    if (flags & 0x900)
+    if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
-    else
-        module_l00_call_handler_with_arg_19(flags);
+    } else {
+        module_l00_call_handler_with_arg_19(pressed);
+    }
     return result;
 }
-/* Runs a short setup routine and returns zero. */
+
+/* Draws a part of the menu. Returns 0. */
 int level_l00_run_setup_return_zero_5(void)
 {
     SetupGifPaging(0);
@@ -743,36 +704,35 @@ int level_l00_run_setup_return_zero_5(void)
     return 0;
 }
 
-extern int level_l00_call_module_handler_with_arg_4(int);
-
-/* Guarded callback update: with the pending-input bit set, refreshes the value from its source and reports it (or the fallback's -1), otherwise reports a configured input or runs the setup call. */
-/* Checks the saved input state and runs an update step for it. */
+/* Handles the buttons of a page. */
 int pad_l00_update_input_callback_4(void)
 {
     int result = 0;
-    int flags = g_menu_input_flags;
-    if (flags & 0x10) {
-        int value = *(int *)(g_pause_input_state.source + 0xE0);
-        if (value != 0)
-            g_pause_input_state.value = value;
-        else if (g_pause_input_state.fallback == 0) {
-            value = -1;
-            goto return_value;
+    int pressed = g_menu_input_flags;
+
+    if (pressed & PAD_TRIANGLE) {
+        MenuPage *back = g_pause_input_state.current->back;
+        int close;
+
+        if (back != 0) {
+            g_pause_input_state.next = back;
+        } else if (g_pause_input_state.close_locked == 0) {
+            close = -1;
+            goto done;
         }
-        value = 0;
-return_value:
-        return value;
+        close = 0;
+done:
+        return close;
     }
-    if (flags & 0x900)
+    if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
-    else
-        level_l00_call_module_handler_with_arg_4(flags);
+    } else {
+        level_l00_call_module_handler_with_arg_4(pressed);
+    }
     return result;
 }
-extern void level_l00_call_module_handler_5(void);
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 int level_l00_run_setup_return_zero_6(void)
 {
     SetupGifPaging(0);
@@ -781,36 +741,35 @@ int level_l00_run_setup_return_zero_6(void)
     return 0;
 }
 
-extern int level_l00_call_module_handler_with_arg_3(int);
-
-/* Guarded callback update: with the pending-input bit set, refreshes the value from its source and reports it (or the fallback's -1), otherwise reports a configured input or runs the setup call. */
-/* Checks the saved input state and runs an update step for it. */
+/* Handles the buttons of a page. */
 int pad_l00_update_input_callback_5(void)
 {
     int result = 0;
-    int flags = g_menu_input_flags;
-    if (flags & 0x10) {
-        int value = *(int *)(g_pause_input_state.source + 0xE0);
-        if (value != 0)
-            g_pause_input_state.value = value;
-        else if (g_pause_input_state.fallback == 0) {
-            value = -1;
-            goto return_value;
+    int pressed = g_menu_input_flags;
+
+    if (pressed & PAD_TRIANGLE) {
+        MenuPage *back = g_pause_input_state.current->back;
+        int close;
+
+        if (back != 0) {
+            g_pause_input_state.next = back;
+        } else if (g_pause_input_state.close_locked == 0) {
+            close = -1;
+            goto done;
         }
-        value = 0;
-return_value:
-        return value;
+        close = 0;
+done:
+        return close;
     }
-    if (flags & 0x900)
+    if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
-    else
-        level_l00_call_module_handler_with_arg_3(flags);
+    } else {
+        level_l00_call_module_handler_with_arg_3(pressed);
+    }
     return result;
 }
-extern void level_l00_call_module_handler_4(void);
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 int level_l00_run_setup_return_zero_7(void)
 {
     SetupGifPaging(0);
@@ -819,10 +778,7 @@ int level_l00_run_setup_return_zero_7(void)
     return 0;
 }
 
-extern void level_l00_call_module_handler(void);
-
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 int level_l00_run_setup_return_zero_8(void)
 {
     SetupGifPaging(0);
@@ -831,83 +787,81 @@ int level_l00_run_setup_return_zero_8(void)
     return 0;
 }
 
-extern int level_l00_call_module_handler_with_arg(int);
-
-/* Guarded callback update: with the pending-input bit set, refreshes the value from its source and reports it (or the fallback's -1), otherwise reports a configured input or runs the setup call. */
-/* Checks the saved input state and runs an update step for it. */
+/* Handles the buttons of a page. */
 int pad_l00_update_input_callback_6(void)
 {
     int result = 0;
-    int flags = g_menu_input_flags;
-    if (flags & 0x10) {
-        int value = *(int *)(g_pause_input_state.source + 0xE0);
-        if (value != 0)
-            g_pause_input_state.value = value;
-        else if (g_pause_input_state.fallback == 0) {
-            value = -1;
-            goto return_value;
+    int pressed = g_menu_input_flags;
+
+    if (pressed & PAD_TRIANGLE) {
+        MenuPage *back = g_pause_input_state.current->back;
+        int close;
+
+        if (back != 0) {
+            g_pause_input_state.next = back;
+        } else if (g_pause_input_state.close_locked == 0) {
+            close = -1;
+            goto done;
         }
-        value = 0;
-return_value:
-        return value;
+        close = 0;
+done:
+        return close;
     }
-    if (flags & 0x900)
+    if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
-    else
-        level_l00_call_module_handler_with_arg(flags);
+    } else {
+        level_l00_call_module_handler_with_arg(pressed);
+    }
     return result;
 }
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Implementation matching decompiled output */
-/* Runs a short setup routine and returns zero. */
+
+/* Draws a part of the menu. Returns 0. */
 long setup_l00_run_three_return_zero(void)
 {
-  func_0027C540_5(0);
-  level_l00_call_module_handler_2();
-  func_0027C660_5();
-  return 0;
+    func_0027C540_5(0);
+    level_l00_call_module_handler_2();
+    func_0027C660_5();
+    return 0;
 }
 
-/* The same guarded callback update with its own setup call and pending-request reader. */
-/* Checks the saved input state, runs an update step and may send out a pending request. */
+/* Handles the buttons of a page with a list; Cross starts what the chosen entry stands for. */
 int input_l00_callback_send_request(void)
 {
     int result = 0;
-    int *state = g_pad_state;
-    int flags = state[0x1C4 / 4];
+    PadState *pad = g_pad_state;
+    int pressed = pad->pressed;
 
-    if (flags & 0x10) {
-        int value = *(int *)(g_pause_input_state.source + 0xE0);
+    if (pressed & PAD_TRIANGLE) {
+        MenuPage *back = g_pause_input_state.current->back;
+        int close;
 
-        if (value != 0)
-            g_pause_input_state.value = value;
-        else if (g_pause_input_state.fallback == 0) {
-            value = -1;
-            goto return_value;
+        if (back != 0) {
+            g_pause_input_state.next = back;
+        } else if (g_pause_input_state.close_locked == 0) {
+            close = -1;
+            goto done;
         }
-        value = 0;
-return_value:
-        return value;
+        close = 0;
+done:
+        return close;
     }
-    if (flags & 0x900)
+    if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
-    else {
-        level_l00_call_module_handler_with_arg_2(flags);
-        if ((state[0x1C4 / 4] & 0x40) && D_L00_001A904C_3) {
-            char *entry = (char *)list_page_get_selected_record(D_L00_001A904C_3 + 0x3EDB8);
-            struct { short unused; unsigned short id; int value; } request;
+    } else {
+        level_l00_call_module_handler_with_arg_2(pressed);
+        if ((pad->pressed & PAD_CROSS) && D_L00_001A904C_3) {
+            MenuEntry *entry = (MenuEntry *)list_page_get_selected_record(D_L00_001A904C_3 + MENU_LIST_PAGE);
+            MenuAction request;
 
-            request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 12);
-            menu_start_action((int)&request);
+            request.id = entry->action;
+            request.value = entry->value;
+            menu_start_action(&request);
         }
     }
     return result;
 }
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Candidate function: FUN_002d3390 */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 unsigned long long setup_l00_run_three_return_zero_2(void)
 {
     func_0027C540_8(0);
@@ -916,10 +870,7 @@ unsigned long long setup_l00_run_three_return_zero_2(void)
     return 0;
 }
 
-extern void module_l00_call_handler_14(void);
-
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 int setup_l00_run_three_return_zero_3(void)
 {
     SetupGifPaging(0);
@@ -928,31 +879,30 @@ int setup_l00_run_three_return_zero_3(void)
     return 0;
 }
 
-/* When a global flag is set, derives a pointer from that global plus a fixed offset, runs it through one callee and stores the callee result into a field of the argument. */
-/* Looks up a data entry from a global table and stores it in the object. */
-int table_store_entry_in_object(int *obj)
+/* Gives a widget the text of the chosen entry. Returns 0. */
+int table_store_entry_in_object(MenuWidget *widget)
 {
-    if (D_L00_001A904C_3 != 0)
-        obj[13] = tab_menu_get_selected_value(D_L00_001A904C_3 + 0x3BE08);
+    if (D_L00_001A904C_3 != 0) {
+        widget->text = (int)tab_menu_get_selected_value(D_L00_001A904C_3 + MENU_TABS);
+    }
     return 0;
 }
 
-/* Runs an update step using the saved input state and returns zero. */
+/* Gives the pressed buttons to a part of the menu. Returns 0. */
 int input_l00_update_return_zero(void)
 {
     level_l00_call_module_handler_with_arg_11(g_menu_input_flags);
     return 0;
 }
 
-/* Runs an update step using the saved input state and returns zero. */
+/* Gives the pressed buttons to a part of the menu. Returns 0. */
 int input_l00_update_return_zero_2(void)
 {
     level_l00_call_module_handler_with_arg_11(g_menu_input_flags);
     return 0;
 }
 
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 long long setup_l00_run_three_return_zero_4(void)
 {
     func_0027C540_1(0);
@@ -961,15 +911,13 @@ long long setup_l00_run_three_return_zero_4(void)
     return 0;
 }
 
-/* Does nothing and returns zero. */
-int stub_l00_return_zero(void) {
+/* Does nothing and returns 0. */
+int stub_l00_return_zero(void)
+{
     return 0;
 }
 
-extern void level_l00_call_module_handler_7(void);
-
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 int setup_l00_run_three_return_zero_5(void)
 {
     SetupGifPaging(0);
@@ -978,47 +926,44 @@ int setup_l00_run_three_return_zero_5(void)
     return 0;
 }
 
-/* The same guarded callback update with its own setup call and pending-request reader. */
-/* Checks the saved input state, runs an update step and may send out a pending request. */
+/* Handles the buttons of a page with a list; Cross starts what the chosen entry stands for. */
 int input_l00_callback_send_request_2(void)
 {
     int result = 0;
-    int *state = g_pad_state;
-    int flags = state[0x1C4 / 4];
+    PadState *pad = g_pad_state;
+    int pressed = pad->pressed;
 
-    if (flags & 0x10) {
-        int value = *(int *)(g_pause_input_state.source + 0xE0);
+    if (pressed & PAD_TRIANGLE) {
+        MenuPage *back = g_pause_input_state.current->back;
+        int close;
 
-        if (value != 0)
-            g_pause_input_state.value = value;
-        else if (g_pause_input_state.fallback == 0) {
-            value = -1;
-            goto return_value;
+        if (back != 0) {
+            g_pause_input_state.next = back;
+        } else if (g_pause_input_state.close_locked == 0) {
+            close = -1;
+            goto done;
         }
-        value = 0;
-return_value:
-        return value;
+        close = 0;
+done:
+        return close;
     }
-    if (flags & 0x900)
+    if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
-    else {
-        level_l00_call_module_handler_with_arg_5(flags);
-        if ((state[0x1C4 / 4] & 0x40) && D_L00_001A904C_3) {
-            char *entry = (char *)list_menu_get_selected_record(D_L00_001A904C_3 + 0x3E1D8);
-            struct { short unused; unsigned short id; int value; } request;
+    } else {
+        level_l00_call_module_handler_with_arg_5(pressed);
+        if ((pad->pressed & PAD_CROSS) && D_L00_001A904C_3) {
+            MenuEntry *entry = (MenuEntry *)list_menu_get_selected_record(D_L00_001A904C_3 + MENU_LIST);
+            MenuAction request;
 
-            request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 12);
-            menu_start_action((int)&request);
+            request.id = entry->action;
+            request.value = entry->value;
+            menu_start_action(&request);
         }
     }
     return result;
 }
 
-extern void level_l00_call_module_handler_6(void);
-
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 int setup_l00_run_three_return_zero_6(void)
 {
     SetupGifPaging(0);
@@ -1027,17 +972,14 @@ int setup_l00_run_three_return_zero_6(void)
     return 0;
 }
 
-/* Runs an update step using the saved input state and returns zero. */
+/* Gives the pressed buttons to a part of the menu. Returns 0. */
 int input_l00_update_return_zero_3(void)
 {
     module_l00_call_handler_with_arg_9(g_menu_input_flags);
     return 0;
 }
 
-extern void module_l00_call_handler_9(void);
-
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 int setup_l00_run_three_return_zero_7(void)
 {
     SetupGifPaging(0);
@@ -1046,23 +988,20 @@ int setup_l00_run_three_return_zero_7(void)
     return 0;
 }
 
-extern int g_level_reset_value;
-
-/* Resets a global value to minus one. */
-int state_l00_reset_to_minus_one(void) {
+/* Sets a value back to -1. Returns 0. */
+int state_l00_reset_to_minus_one(void)
+{
     g_level_reset_value = -1;
     return 0;
 }
 
-/* Does nothing and returns zero. */
-int stub_l00_return_zero_2(void) {
+/* Does nothing and returns 0. */
+int stub_l00_return_zero_2(void)
+{
     return 0;
 }
 
-extern void module_l00_call_handler_10(void);
-
-/* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
-/* Runs a short setup routine and returns zero. */
+/* Draws a part of the menu. Returns 0. */
 int setup_l00_run_three_return_zero_8(void)
 {
     SetupGifPaging(0);
@@ -1071,28 +1010,32 @@ int setup_l00_run_three_return_zero_8(void)
     return 0;
 }
 
-
-extern int g_level_reset_value;
-
-/* Resets a global value to minus one. */
-int state_l00_reset_to_minus_one_2(void) {
+/* Sets a value back to -1. Returns 0. */
+int state_l00_reset_to_minus_one_2(void)
+{
     g_level_reset_value = -1;
     return 0;
 }
 
-/* Does nothing and returns zero. */
+/* Does nothing and returns 0. */
 unsigned int stub_l00_return_zero_3(void)
 {
     return 0;
 }
 
+/* ---- Small helpers ---- */
 
-/* A03-counter-mod50-80 freshly exact-verified under family reservation */
-/* Counts calls and gives the counter a small bump every 50th call. */
+extern s32 g_call_counter[] __attribute__((sda));
+extern s32 g_frame_counter_2[] __attribute__((sda));
+extern s32 g_pal_video_flag[] __attribute__((sda));
+
+/* Counts frames while g_call_counter is 0. For PAL's 50 frames in a second it skips 10 now and then, to count 60.
+   BUG: it skips at every multiple of 50, which is every 40 frames, so it counts 62.5 in a second. */
 void counter_count_calls_bump(void)
 {
     if (g_call_counter[0] == 0) {
-        BatchA_A03_s32 counter = g_frame_counter_2[0] + 1;
+        s32 counter = g_frame_counter_2[0] + 1;
+
         g_frame_counter_2[0] = counter;
         if (counter % 50 == 0) {
             if (g_pal_video_flag[0]) {
@@ -1102,42 +1045,37 @@ void counter_count_calls_bump(void)
     }
 }
 
-/* Return the constant signed integer one. */
-/* Returns the constant integer 1. Matches FUN_0012F940 disassembly and decompilation. */
 /* Always returns 1. */
-int stub_l00_return_one(void) {
+int stub_l00_return_one(void)
+{
     return 1;
 }
 
-
-
-extern void mem_clear(unsigned int *dst, unsigned int val, int size);
-
+extern void mem_clear(void *memory, unsigned int value, int size);
 extern char g_level_work_area[];
 extern char g_controller_level_state[];
 extern char g_work_area_clear_buffer[] __attribute__((sda));
 
-/* Zeroes the three measured work areas, the two 0xC70-byte ones and a 0x40-byte one. */
-/* Clears three work memory areas to zero. */
+/* Clears three work areas. */
 void mem_clear_work_areas(void)
 {
-    mem_clear((unsigned int *)g_level_work_area, 0, 0xC70);
-    mem_clear((unsigned int *)g_controller_level_state, 0, 0xC70);
-    mem_clear((unsigned int *)g_work_area_clear_buffer, 0, 0x40);
+    mem_clear(g_level_work_area, 0, 0xC70);
+    mem_clear(g_controller_level_state, 0, 0xC70);
+    mem_clear(g_work_area_clear_buffer, 0, 0x40);
 }
 
+extern Moby *g_moby_array_base __attribute__((sda));
+extern Moby *g_moby_array_end_sentinel __attribute__((sda));
 
-extern char *g_moby_array_base __attribute__((sda));
-extern char *g_moby_array_end_sentinel __attribute__((sda));
-
-/* Walks the 0x100-byte records between the two list bounds and returns the first whose 16-bit key at 0xB2 matches, or null. */
-/* Searches the record list for the entry with a matching id and returns it, or null. */
-char *record_find_by_id(int a0, int key)
+/* Finds the moby with an id. Returns 0 when there is none. */
+Moby *record_find_by_id(int unused, int id)
 {
-    char *cur;
-    for (cur = g_moby_array_base; cur != g_moby_array_end_sentinel; cur += 0x100) {
-        if (*(short *)(cur + 0xB2) == key)
-            return cur;
+    Moby *moby;
+
+    for (moby = g_moby_array_base; moby != g_moby_array_end_sentinel; moby++) {
+        if (moby->uid == id) {
+            return moby;
+        }
     }
     return 0;
 }

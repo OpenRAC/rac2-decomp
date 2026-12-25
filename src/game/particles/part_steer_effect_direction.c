@@ -17,7 +17,6 @@ extern int D_001A8CA4_gp SDATA(D_001A8CA4) __attribute__((sda));
 
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
 extern void cam_compute_view_direction(void *position, void *out, int mode);
-extern void FastVecCross(void *out, void *a, void *b);
 extern void multiply_quaternions(void *out, void *a, void *b);
 
 /* Turns a direction by as much as the up direction turned since the last call, times the weight of the effect slot.

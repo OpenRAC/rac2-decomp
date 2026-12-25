@@ -1,31 +1,34 @@
-#include "common.h"
-extern char *part_alloc(int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern unsigned char *g_spinning_particle_colors;
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "structs/particle.h"
+#include "structs/particles/spinning_fall.h"
+#include "vector_math.h"
 
-/* Creates a spinning particle at a position, moving with the given velocity. */
-char *part_l04_spawn_spinning(void *position, void *velocity, int word, int color,
-                           int index, float lifetime, float scale, float size)
+extern u8 *g_spinning_particle_colors; /* the pictures */
+
+/* Spawns a spinning piece that flies for 15 frames, then falls until it is below floor_z. size is a part of
+   PARTICLE_SIZE_ONE. */
+Particle *part_l04_spawn_spinning(void *position, void *velocity, int unk_1C, int color, int picture, float size,
+                                  float floor_z, float gravity)
 {
-    char *particle = part_alloc(0x32);
-    char *data;
+    Particle *particle = part_alloc(PARTICLE_SPINNING_FALL);
+    SpinningFall *fall;
+
     if (particle) {
-        data = particle + 0x20;
-        qcopy(particle + 0x10, position);
-        particle[9] = FloatToInt(1.0f) + 0x40;
-        particle[3] = 0x44;
-        particle[1] = 0;
-        particle[2] = g_spinning_particle_colors[index];
-        *(int *)(particle + 4) = color;
-        *(float *)(particle + 0xC) = lifetime * 210000.0f;
-        particle[8] = (int)math_random_float_range(0.0f, 255.0f);
-        *(short *)(particle + 0xA) = 15;
-        qcopy(data, velocity);
-        *(int *)(data + 0x1C) = word;
-        *(float *)(data + 0x10) = scale;
-        *(int *)(data + 0x14) = FloatToInt(math_random_float_range(-3.0f, 3.0f));
-        *(float *)(data + 0x18) = size;
+        fall = (SpinningFall *)particle->data;
+        qcopy(particle->position, position);
+        particle->draw_range = PARTICLE_DRAW_RANGE(0.25f, 4);
+        particle->blend = PARTICLE_BLENDS;
+        particle->shape = 0;
+        particle->texture = g_spinning_particle_colors[picture];
+        particle->color = color;
+        particle->size = size * PARTICLE_SIZE_ONE;
+        particle->spin = (int)math_random_float_range(0.0f, 255.0f);
+        particle->timer = 15;
+        qcopy(fall->velocity, velocity);
+        fall->unk_1C = unk_1C;
+        fall->floor_z = floor_z;
+        fall->spin_speed = FloatToInt(math_random_float_range(-3.0f, 3.0f));
+        fall->gravity = gravity;
     }
     return particle;
 }

@@ -103,7 +103,6 @@ typedef struct {
 /* KEPT: the vector comes last here and not second as in part_alloc_effect_slot: retail sets up the floats first. They go
    to the same registers either way. */
 extern int part_alloc_effect_slot(void *owner, f32 ground_weight, f32 hero_weight, f32 attached_weight, void *position);
-extern void FastVecCross(void *out, void *a, void *b);
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
 extern void cam_compute_view_direction(void *position, void *out, int mode);
 

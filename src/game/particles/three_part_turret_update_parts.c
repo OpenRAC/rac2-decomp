@@ -12,7 +12,6 @@ typedef struct {
 #define VOICE_SIZE 112
 
 extern void math_build_axis_angle_quat(void *out, void *axis, float angle);
-extern void vec_rotate_by_quaternion(void *out, void *vector, void *quat);
 extern int g_turret_random_range SDATA(D_001AFAFC);
 extern void part_spawn_spark_pairs(void *position, int count);
 extern int snd_is_voice_playing_for_owner(void *owner, int voice);

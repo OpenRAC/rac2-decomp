@@ -1,6 +1,8 @@
 /* Particles that fly and fall: a turning piece, a ring in a box, one that breaks on the floor and one that gives off
    sparks. */
 #include "structs/particle.h"
+#include "structs/particles/spinning_fall.h"
+#include "structs/particles/spark_emitting.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -10,15 +12,6 @@ extern float IntToFloat(int value);
 extern float math_random_float_range(float low, float high);
 extern int math_random_int_below(int limit);
 extern int math_random_int_range(int low, int high);
-
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 velocity[4];
-    f32 floor_z; /* it is gone below this */
-    u8 spin_speed;
-    u8 unk_15[3];
-    f32 gravity; /* works from the end of the timer on */
-} SpinningFall;
 
 extern u8 *g_part_tex_spinning_fall_table[];
 extern float g_falling_spin_param __attribute__((sda));
@@ -129,17 +122,6 @@ void part_update_bouncing_split(Particle *particle)
         part_kill(particle);
     }
 }
-
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 velocity[4];
-    f32 scale;
-    f32 full_size; /* the size at scale 1, as a part of PARTICLE_SIZE_ONE */
-    s16 age; /* in frames */
-    u8 spin_speed;
-    u8 unk_1B;
-    f32 surface_z;
-} SparkEmitting;
 
 #define PARTICLE_SIZE_ONE 210000.0f
 

@@ -1,37 +1,39 @@
-#include "common.h"
+/* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy, and -g puts a nop before a divide. */
+#include "structs/particle.h"
+#include "structs/particles/fading_drift_alt.h"
+#include "vector_math.h"
+
 typedef int Quad __attribute__((mode(TI)));
-extern u8 *part_alloc(int);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
-extern u8 *g_fading_particle_params;
-extern void part_l00_update_fading_effect_3(char *);
-/* Spawns a short-lived particle that moves and fades, and returns it (0 if none is free). */
-u8 *part_spawn_fading_particle(float *position,float *velocity,int duration,int color,int kind,int alpha,int endAlpha,float size,float endSize,float drag)
+
+extern u8 *g_fading_particle_params; /* the picture */
+extern void part_l00_update_fading_effect_3(Particle *particle);
+
+/* Spawns a particle that flies and falls while its alpha and size go from their start to their end. */
+Particle *part_spawn_fading_particle(float *position, float *velocity, int life, int color, int spin_speed,
+                                     int start_alpha, int end_alpha, float start_size, float end_size, float gravity)
 {
-    u8 *effect = part_alloc(0x69);
-    u8 *motion;
-    float lifetime;
-    if (effect) {
-        *(Quad *)(effect+0x10) = *(Quad *)position;
-        *(int *)(effect+4) = (alpha << 24) | color;
-        motion = effect+0x20;
-        effect[9] = FloatToInt(4.0f)+64;
-        effect[1] = 0;
-        *(float *)(effect+0xC) = size;
-        effect[3] = 0x48;
-        effect[8] = math_random_int_below(255);
-        effect[2] = *g_fading_particle_params;
-        *(short *)(effect+0xA) = duration;
-        *(float *)(effect+0x20) = velocity[0];
-        *(float *)(motion+4) = velocity[1];
-        *(float *)(motion+8) = velocity[2];
-        *(float *)(motion+0xC) = drag;
-        motion[0x15] = kind;
-        lifetime = IntToFloat(duration);
-        *(float *)(motion+0x10) = (endSize-size)/lifetime;
-        motion[0x14] = (endAlpha-alpha)/duration;
-        *(void (**)(char *))(motion+0x1C) = part_l00_update_fading_effect_3;
+    Particle *particle = part_alloc(PARTICLE_FADING_FALLING);
+    FadingFall *fall;
+
+    if (particle) {
+        *(Quad *)particle->position = *(Quad *)position;
+        particle->color = (start_alpha << 24) | color;
+        fall = (FadingFall *)particle->data;
+        particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
+        particle->shape = 0;
+        particle->size = start_size;
+        particle->blend = PARTICLE_ADDS;
+        particle->spin = math_random_int_below(255);
+        particle->texture = *g_fading_particle_params;
+        particle->timer = life;
+        fall->velocity[0] = velocity[0];
+        fall->velocity[1] = velocity[1];
+        fall->velocity[2] = velocity[2];
+        fall->gravity = gravity;
+        fall->spin_speed = spin_speed;
+        fall->size_rate = (end_size - start_size) / IntToFloat(life);
+        fall->alpha_rate = (end_alpha - start_alpha) / life;
+        fall->update = part_l00_update_fading_effect_3;
     }
-    return effect;
+    return particle;
 }

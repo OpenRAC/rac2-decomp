@@ -1,111 +1,160 @@
-#include "include_asm.h"
-#include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
-/* func_L00_003E6C10: the twin of func_L00_003F0680 over its own effect table; the
-   offset step follows a direction taken from the owner's object (func_002AFFD8). */
-
-typedef struct { float x, y, z, w; } Vector;
+/* What makes the glows and counts them. */
 typedef struct {
-    Vector position, direction;
-    float unused20, scale, spinStart, spin, spinEnd, phase;
-    float offsetStart, offset, offsetEnd, sizeStart, size, sizeEnd;
-    int unused50, remaining, duration, initialCount, count;
-    int colorStart, color, colorEnd, unused70, state, kind;
-    char *owner;
-} Effect;
-extern Effect *g_blast_l00_pool MACRO_ADDR;
-extern void vec_clear_128(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
-extern float math_square(float);
-extern float math_ease_out_quad(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastAddRotations(float, float);
-extern int math_random_int_range(int, int);
-extern int math_fast_float_d(void *);
-extern void cam_compute_view_direction(void *, void *, int);
+    /* 0x00 */ u8 unk_00[0x30];
+    /* 0x30 */ Moby *moby;
+    /* 0x34 */ u8 unk_34[4];
+    /* 0x38 */ s32 glow_count; /* of all kinds */
+    /* 0x3C */ u8 unk_3C[4];
+    /* 0x40 */ s32 drifting_count;
+    /* 0x44 */ s32 staying_count;
+} GlowOwner;
 
-/* Updates every glow particle owned by one object: it fades the colour and size, moves the particle with the object, and frees it when it has run out. */
-void part_update_owned_effect(char *owner)
+/* The parts of the moby's own data that this file reads. */
+typedef struct {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ s32 timer; /* (assumed) */
+} GlowMobyVars;
+
+/* One glow. Each value goes from its start to its end over the phase that the glow is in. */
+typedef struct {
+    /* 0x00 */ f32 position[4];
+    /* 0x10 */ f32 direction[4];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 speed;
+    /* 0x28 */ f32 spin_start; /* radians per frame */
+    /* 0x2C */ f32 spin;
+    /* 0x30 */ f32 spin_end;
+    /* 0x34 */ f32 angle;
+    /* 0x38 */ f32 camera_speed_start; /* along the view */
+    /* 0x3C */ f32 camera_speed;
+    /* 0x40 */ f32 camera_speed_end;
+    /* 0x44 */ f32 size_start;
+    /* 0x48 */ f32 size;
+    /* 0x4C */ f32 size_end;
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ s32 timer;
+    /* 0x58 */ s32 duration; /* what the timer started with */
+    /* 0x5C */ s32 alpha_start;
+    /* 0x60 */ s32 alpha;
+    /* 0x64 */ s32 color_start;
+    /* 0x68 */ s32 color;
+    /* 0x6C */ s32 color_end;
+    /* 0x70 */ s32 unk_70;
+    /* 0x74 */ s32 phase; /* enum GlowPhase */
+    /* 0x78 */ s32 kind; /* enum GlowKind */
+    /* 0x7C */ GlowOwner *owner; /* 0: the record is free */
+} OwnedGlow;
+
+enum GlowPhase {
+    GLOW_APPEARS = 0,
+    GLOW_FADES = 1,
+    GLOW_ENDS = 2 /* its alpha goes down by 1 a frame */
+};
+
+enum GlowKind {
+    GLOW_DRIFTS = 0,
+    GLOW_STAYS = 1, /* only the movement along the view counts */
+    GLOW_KEEPS_LOOK = 2 /* in GLOW_FADES only its alpha changes */
+};
+
+#define OWNED_GLOW_COUNT 320
+
+extern OwnedGlow *g_blast_l00_pool MACRO_ADDR;
+extern float math_square(float value);
+extern float math_ease_out_quad(float value);
+extern int math_fast_float_d(void *timer); /* FastDecTimer for a 32-bit timer */
+extern void cam_compute_view_direction(void *position, void *out, int);
+
+/* Updates every glow of one owner: its colour, size and spin change and it moves. A glow that has faded out is freed.
+   When the owner's moby is near the end of its state 2, all but GLOW_KEEPS_LOOK start to fade. */
+void part_update_owned_effect(GlowOwner *owner)
 {
-    Vector displacement, axis, velocity;
-    Effect *record;
-    char *object, *data;
-    float numerator, denominator, fraction, first, second, curve;
+    float step[4], view[4], camera_step[4];
+    OwnedGlow *glow;
+    Moby *moby;
+    GlowMobyVars *vars;
+    float timer, duration, progress, alpha_start, alpha_drop, curve;
     int i;
 
     i = 0;
-    vec_clear_128(&displacement);
-    for (; i < 320; i++) {
-        record = (Effect *)(i * sizeof(Effect) + (unsigned int)g_blast_l00_pool);
-        if (record->owner == owner) {
-            numerator = IntToFloat(record->remaining);
-            denominator = IntToFloat(record->duration);
-            fraction = 1.0f - numerator / denominator;
-            if (record->state == 0)
+    vec_clear_128(step);
+    for (; i < OWNED_GLOW_COUNT; i++) {
+        glow = (OwnedGlow *)(i * sizeof(OwnedGlow) + (unsigned int)g_blast_l00_pool);
+        if (glow->owner == owner) {
+            timer = IntToFloat(glow->timer);
+            duration = IntToFloat(glow->duration);
+            progress = 1.0f - timer / duration;
+            /* KEPT: the jump into the next block; other forms compile to other branches. */
+            if (glow->phase == GLOW_APPEARS) {
                 goto interpolate;
-            if (record->state == 1) {
-                first = IntToFloat(record->initialCount);
-                second = IntToFloat(record->initialCount);
-                curve = math_square(fraction);
-                record->count = FloatToInt(first - second * curve);
-                if (record->kind != 2) {
+            }
+            if (glow->phase == GLOW_FADES) {
+                alpha_start = IntToFloat(glow->alpha_start);
+                alpha_drop = IntToFloat(glow->alpha_start);
+                curve = math_square(progress);
+                glow->alpha = FloatToInt(alpha_start - alpha_drop * curve);
+                if (glow->kind != GLOW_KEEPS_LOOK) {
 interpolate:
-                    record->color = FastTweenColor(record->colorStart, record->colorEnd, fraction);
-                    record->spin = record->spinStart + (record->spinEnd - record->spinStart) * fraction;
-                    record->offset = record->offsetStart + (record->offsetEnd - record->offsetStart) * fraction;
-                    record->size = record->sizeStart + (record->sizeEnd - record->sizeStart) * fraction;
-                    vec_scale_to_length(&displacement, &record->direction, record->scale * math_ease_out_quad(fraction));
+                    glow->color = FastTweenColor(glow->color_start, glow->color_end, progress);
+                    glow->spin = glow->spin_start + (glow->spin_end - glow->spin_start) * progress;
+                    glow->camera_speed = glow->camera_speed_start
+                                         + (glow->camera_speed_end - glow->camera_speed_start) * progress;
+                    glow->size = glow->size_start + (glow->size_end - glow->size_start) * progress;
+                    vec_scale_to_length(step, glow->direction, glow->speed * math_ease_out_quad(progress));
                 } else {
-                    vec_scale_to_length(&displacement, &record->direction, record->scale);
+                    vec_scale_to_length(step, glow->direction, glow->speed);
                 }
             }
-            cam_compute_view_direction(*(char **)(owner + 0x30) + 0x10, &axis, 1);
-            vec_scale_to_length(&velocity, &axis, record->offset);
-            FastVecAdd(record, record, &velocity);
-            if (record->kind != 1)
-                FastVecAdd(record, &displacement, record);
-            object = *(char **)(record->owner + 0x30);
-            data = *(char **)(object + 0x68);
-            record->phase = FastAddRotations(record->phase, record->spin);
-            if (*(unsigned char *)(object + 0x20) == 2 && *(int *)(data + 0x14) < 38 && record->kind != 2) {
-                record->state = 1;
-                record->duration = record->remaining = math_random_int_range(30, 45);
-                record->sizeStart = record->size;
-                record->colorStart = record->color;
-                record->offsetStart = record->offset;
-                record->initialCount = record->count;
-                record->spinStart = record->spin;
+
+            cam_compute_view_direction(owner->moby->position, view, 1);
+            vec_scale_to_length(camera_step, view, glow->camera_speed);
+            FastVecAdd(glow, glow, camera_step);
+            if (glow->kind != GLOW_STAYS) {
+                FastVecAdd(glow, step, glow);
             }
-            if (math_fast_float_d(&record->remaining) != 0) {
-                if (record->state == 0) {
-                    record->state = 1;
-                    if (record->kind == 1) {
-                        record->duration = 30;
-                        record->remaining = 30;
+
+            moby = glow->owner->moby;
+            vars = moby->pvars;
+            glow->angle = FastAddRotations(glow->angle, glow->spin);
+            if ((moby->state == 2) && (vars->timer < 38) && (glow->kind != GLOW_KEEPS_LOOK)) {
+                glow->phase = GLOW_FADES;
+                glow->duration = glow->timer = math_random_int_range(30, 45);
+                glow->size_start = glow->size;
+                glow->color_start = glow->color;
+                glow->camera_speed_start = glow->camera_speed;
+                glow->alpha_start = glow->alpha;
+                glow->spin_start = glow->spin;
+            }
+
+            if (math_fast_float_d(&glow->timer) != 0) {
+                if (glow->phase == GLOW_APPEARS) {
+                    glow->phase = GLOW_FADES;
+                    if (glow->kind == GLOW_STAYS) {
+                        glow->duration = 30;
+                        glow->timer = 30;
                     } else {
-                        record->duration = 55;
-                        record->remaining = 55;
+                        glow->duration = 55;
+                        glow->timer = 55;
                     }
-                } else if (record->count > 0) {
-                    record->state = 2;
-                    record->count--;
+                } else if (glow->alpha > 0) {
+                    glow->phase = GLOW_ENDS;
+                    glow->alpha--;
                 } else {
-                    (*(int *)(record->owner + 0x38))--;
-                    switch (record->kind) {
-                    case 0:
-                        (*(int *)(record->owner + 0x40))--;
+                    glow->owner->glow_count--;
+                    switch (glow->kind) {
+                    case GLOW_DRIFTS:
+                        glow->owner->drifting_count--;
                         break;
-                    case 1:
-                        (*(int *)(record->owner + 0x44))--;
+                    case GLOW_STAYS:
+                        glow->owner->staying_count--;
                         break;
                     }
-                    record->owner = 0;
+                    glow->owner = 0;
                 }
             }
         }
-next:;
     }
 }

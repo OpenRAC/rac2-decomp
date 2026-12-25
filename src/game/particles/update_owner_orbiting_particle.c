@@ -2,6 +2,7 @@
    nops before a divide. */
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/particles/owner_orbiting.h"
 #include "vector_math.h"
 
 /* Copy the xyz components and clear the fourth word. Adapted from RAC1. */
@@ -17,21 +18,9 @@ typedef struct {
     float f[4];
 } Vec16;
 
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 end_size;
-    f32 start_size;
-    s16 life; /* what the timer started with */
-    u8 spin_speed;
-    u8 max_alpha;
-    f32 velocity[3];
-    Moby *owner; /* 0: it only drifts */
-} OwnerOrbit;
-
 #define FIRST_FRAMES 5 /* in which it goes to its middle size and half its alpha */
 
 extern void vec_transform_or_copy(void *out, void *vector);
-extern void FastVecCross(void *out, void *a, void *b);
 extern char g_hero_state_block[]; /* a vector that points up (assumed) */
 extern float g_particle_side_length __attribute__((sda));
 

@@ -27,7 +27,6 @@ extern TexCoord uv_gp[4] SDATA(D_001ABFF0);
 extern TexCoord uv_absolute[] __asm__("D_001ABFF0") MACRO_ADDR;
 
 extern unsigned long GetEffectTextureDescriptor(int texture);
-extern void matrix_mul_vec3(void *out, void *vector, void *matrix);
 extern void draw_world_quad(void *quad, int matrix, int unk_mode);
 
 /* Draws a list of flickering glows on a moby. How bright and big they are comes from the moby. */
@@ -69,9 +68,9 @@ void part_draw_glow_quads(Moby *moby)
         u32 color;
         float scale;
 
-        /* How much the brightness flickers. */
-        if (moby->glow_flicker) {
-            alpha += math_random_int_below(moby->glow_flicker);
+        /* These mobys have no id here, but how much their brightness flickers (assumed). */
+        if (moby->uid) {
+            alpha += math_random_int_below(moby->uid);
         }
         rgb = GLOW_COLOR;
         scale = IntToFloat(alpha) * 0.025f * spots[i].size;

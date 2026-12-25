@@ -23,7 +23,6 @@ typedef struct {
 
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
 extern void cam_compute_view_direction(void *position, void *out, int mode);
-extern void FastVecCross(void *out, void *a, void *b);
 extern int CollLine(void *from, void *to, int flags, void *skip, int hit);
 extern int math_fast_helper_a(void *sphere, float distance); /* 1: the sphere is in view and near (assumed) */
 extern void part_emit_blast_and_shake(void *moby, void *unused);

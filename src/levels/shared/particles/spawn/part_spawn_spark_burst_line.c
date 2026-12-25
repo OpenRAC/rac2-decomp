@@ -1,50 +1,64 @@
-#include "names.h"
-/* func_L02_002EFB60: needs -frac2-sticky-volatile-refs (reorg stops at the copy's volatile asm); see docs/build/compiler-notes.md. */
-#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+
+/* KEPT: built with -frac2-sticky-volatile-refs; see docs/build/compiler-notes.md. */
+
 typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } Vec4;
+typedef union {
+    TI128 q;
+    float f[4];
+} Vec4;
+
+/* Not a colour: the frames that a trail takes to fade in, stays and takes to fade out, when the caller gives none. */
 extern int g_spark_rgb __attribute__((sda));
+/* Not a position: the smallest size of a trail. */
 extern float g_spark_position_range[] SDATA(D_L02_001A8D78) __attribute__((nosda));
+extern float g_spark_position_range_max __attribute__((nosda)); /* its largest size */
+/* Each trail starts with a mix of the first two colours and ends with a mix of the second two. */
 extern int g_spark_first_color_a __attribute__((sda));
-extern int g_spark_trail_param __attribute__((sda));
-extern float g_spark_position_range_max __attribute__((nosda));
 extern int g_spark_first_color_b __attribute__((nosda));
 extern int g_spark_second_color_a __attribute__((nosda));
 extern int g_spark_second_color_b __attribute__((nosda));
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern void lerp_vector(void *, void *, void *, float);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int FastTweenColor(int, int, float);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
+extern int g_spark_trail_param __attribute__((sda)); /* the texture */
 
-/* Throws a burst of colored sparks along a line between two points. Each spark gets a random brightness, position on the line and speed. */
-void part_spawn_spark_burst_line(void *owner, void *from, void *to, int count, int *colour, float speed) {
-    Vec4 direction;
-    Vec4 position;
+extern void lerp_vector(void *out, void *from, void *to, float amount);
+/* The w of each velocity is the size. */
+extern Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+                                  int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+
+/* Throws count trails from a position. Each flies off with a random velocity between two given ones, is slowed by
+   gravity (units a second, each second) and gets 0.7 to 1.3 times the given frames. */
+void part_spawn_spark_burst_line(void *position, void *velocity_from, void *velocity_to, int count, int *frames,
+                                 float gravity)
+{
     Vec4 velocity;
-    float gravity = speed * 0.00027777778f;
-    float brightness, blend;
-    int red, green, blue, first_sprite, second_sprite, i;
-    int *rgb = &g_spark_rgb;
-    if (colour) rgb = colour;
+    Vec4 start_velocity;
+    Vec4 end_velocity;
+    float gravity_step = gravity * 0.00027777778f;
+    float time_scale, blend;
+    int in_frames, mid_frames, out_frames, start_color, end_color, i;
+    int *base_frames = &g_spark_rgb;
+
+    if (frames) {
+        base_frames = frames;
+    }
     for (i = 0; i < count; i++) {
-        brightness = math_random_float_range(0.7f, 1.3f);
-        red = FloatToInt((float)rgb[0] * brightness);
-        green = FloatToInt((float)rgb[1] * brightness);
-        blue = FloatToInt((float)rgb[2] * brightness);
-        lerp_vector(&direction, from, to, math_random_float_range(0.0f, 1.0f));
-        qcopy(&position, &direction);
-        position.f[3] = math_random_float_range(g_spark_position_range[0], g_spark_position_range_max);
-        vec_clear_128(&velocity);
-        velocity.f[2] = -gravity * (float)(red + green + blue);
-        FastVecAdd(&velocity, &velocity, &direction);
-        velocity.f[3] = position.f[3];
+        time_scale = math_random_float_range(0.7f, 1.3f);
+        in_frames = FloatToInt((float)base_frames[0] * time_scale);
+        mid_frames = FloatToInt((float)base_frames[1] * time_scale);
+        out_frames = FloatToInt((float)base_frames[2] * time_scale);
+        lerp_vector(&velocity, velocity_from, velocity_to, math_random_float_range(0.0f, 1.0f));
+        qcopy(&start_velocity, &velocity);
+        start_velocity.f[3] = math_random_float_range(g_spark_position_range[0], g_spark_position_range_max);
+        vec_clear_128(&end_velocity);
+        end_velocity.f[2] = -gravity_step * (float)(in_frames + mid_frames + out_frames);
+        FastVecAdd(&end_velocity, &end_velocity, &velocity);
+        end_velocity.f[3] = start_velocity.f[3];
         blend = math_random_float_range(0.0f, 1.0f);
-        first_sprite = FastTweenColor(g_spark_first_color_a, g_spark_first_color_b, blend);
+        start_color = FastTweenColor(g_spark_first_color_a, g_spark_first_color_b, blend);
         blend = math_random_float_range(0.0f, 1.0f);
-        second_sprite = FastTweenColor(g_spark_second_color_a, g_spark_second_color_b, blend);
-        part_spawn_trail(owner, &position, &velocity, first_sprite, second_sprite, red, green, blue, g_spark_trail_param);
+        end_color = FastTweenColor(g_spark_second_color_a, g_spark_second_color_b, blend);
+        part_spawn_trail(position, &start_velocity, &end_velocity, start_color, end_color, in_frames, mid_frames,
+                         out_frames, g_spark_trail_param);
     }
 }

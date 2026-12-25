@@ -1,79 +1,80 @@
-#include "common.h"
-
-/* -fno-gcse: retail rebuilds the object offsets and the size table's GP base in
- * every iteration, which gcse's PRE would hoist into saved registers. */
+/* KEPT: built with -fno-gcse, because retail works out the offsets of the moby again in each round of the loop. */
+#include "structs/moby.h"
+#include "vector_math.h"
 
 typedef int EmissionQuad __attribute__((mode(TI)));
-typedef union { EmissionQuad q; float f[4]; } EmissionVector;
+typedef union {
+    EmissionQuad q;
+    float f[4];
+} EmissionVector;
 
-/* The level's emitter settings.  The first word of each pair is read through $gp,
- * the other words are absolute; `[1]` keeps a word out of a delay slot, as retail. */
-extern float D_L22_001B0A20_gp[] SDATA(D_L22_001B0A20);
-extern int g_column_color_table[] __attribute__((sda));
-extern int D_L22_001B0A28_gp[] SDATA(D_L22_001B0A28);
-extern float D_L22_001B0A38_gp[] SDATA(D_L22_001B0A38);
-extern int D_L22_001B0A44_gp[] SDATA(D_L22_001B0A44);
-extern int D_L22_001B0A48_gp[] SDATA(D_L22_001B0A48);
+/* The moby's own data, as far as this function reads it. */
+typedef struct {
+    u8 unk_00[0xA0];
+    /* 0xA0 */ f32 height;
+} ColumnVars;
+
+#define BASE_RADIUS 2.7f
+
+/* KEPT: the first word of each pair goes through small data and the others by their address. As arrays they stay out of
+   a delay slot. */
+extern float D_L22_001B0A20_gp[] SDATA(D_L22_001B0A20); /* how many, 1 is the usual number */
+extern int g_column_color_table[] __attribute__((sda)); /* two start colours, then two end colours */
+extern int D_L22_001B0A28_gp[] SDATA(D_L22_001B0A28); /* g_column_color_table[0] */
+extern float D_L22_001B0A38_gp[] SDATA(D_L22_001B0A38); /* two sizes */
+extern int D_L22_001B0A44_gp[] SDATA(D_L22_001B0A44); /* texture */
+extern int D_L22_001B0A48_gp[] SDATA(D_L22_001B0A48); /* longest first phase */
 extern int g_column_duration_range[] __attribute__((sda));
 
-extern float IntToFloat(int);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int FastTweenColor(int, int, float);
-extern int math_random_int_below(int);
-extern void vec_clear_128(void *);
-extern int math_random_int_range(int, int);
-/* The EE passes three vectors and five ints in registers, the ninth int on the stack. */
-extern void *part_spawn_trail(void *, float *, float *, int, int, int, int, int, int);
+extern void *part_spawn_trail(void *position, float *start_velocity, float *end_velocity, int start_color,
+                              int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
-/* Spawn func_002BAA28 entries along the object's height: the count scales with the
- * height and the level's density (a fifth of it unless fullDensity), each at a
- * random spread transformed into the object's frame, with random colours and size. */
-void part_emit_column(u8 *object, int fullDensity)
+/* Fills a column above the moby with particles that stand still, spread evenly over its height. It gets a little wider
+   to the top. Without is_full there are a fifth as many. */
+void part_emit_column(Moby *moby, int is_full)
 {
-    EmissionVector position, scratch, to;
-    u8 *state = *(u8 **)(object + 0x68);
-    float height = *(float *)(state + 0xA0);
-    float count = (height * 7.2900004386901855f) * D_L22_001B0A20_gp[0];
+    EmissionVector position, start_velocity, end_velocity; /* w of the velocities: the size */
+    ColumnVars *vars = moby->pvars;
+    float height = vars->height;
+    float count = (height * 7.2900004f) * D_L22_001B0A20_gp[0];
     float step;
     float zero;
-    float baseWidth = 2.7f;
+    float base_radius = BASE_RADIUS;
     int i;
 
-    if (!fullDensity)
+    if (!is_full) {
         count *= 0.2f;
+    }
     i = 0;
     step = height / count;
     if ((float)i < count) {
         zero = (float)i;
         do {
-            float progress = IntToFloat(i) * step;
-            float spread = baseWidth + progress * 0.1f;
-            int firstColor, secondColor, kind, duration;
+            float z = IntToFloat(i) * step;
+            float radius = base_radius + z * 0.1f;
+            int start_color, end_color, in_frames, mid_frames;
             float size;
 
-            scratch.q = 0;
-            scratch.f[0] = math_random_signed_float_range(zero, spread);
-            scratch.f[1] = math_random_signed_float_range(zero, spread);
-            scratch.f[2] = progress;
-            position.q = scratch.q;
-            matrix_mul_vec3(position.f, position.f, object + 0xC0);
-            FastVecAdd(position.f, position.f, object + 0x10);
-            firstColor = FastTweenColor(D_L22_001B0A28_gp[0], g_column_color_table[1],
+            start_velocity.q = 0;
+            start_velocity.f[0] = math_random_signed_float_range(zero, radius);
+            start_velocity.f[1] = math_random_signed_float_range(zero, radius);
+            start_velocity.f[2] = z;
+            position.q = start_velocity.q;
+            matrix_mul_vec3(position.f, position.f, moby->rot_rows);
+            FastVecAdd(position.f, position.f, moby->position);
+            start_color = FastTweenColor(D_L22_001B0A28_gp[0], g_column_color_table[1],
+                                         math_random_float_range(zero, 1.0f));
+            end_color = FastTweenColor(g_column_color_table[2], g_column_color_table[3],
                                        math_random_float_range(zero, 1.0f));
-            secondColor = FastTweenColor(g_column_color_table[2], g_column_color_table[3],
-                                        math_random_float_range(zero, 1.0f));
             size = D_L22_001B0A38_gp[math_random_int_below(2)];
-            vec_clear_128(scratch.f);
-            scratch.f[3] = size;
-            vec_clear_128(to.f);
-            to.f[3] = size;
-            kind = math_random_int_range(1, D_L22_001B0A48_gp[0]);
-            duration = math_random_int_range(g_column_duration_range[0], g_column_duration_range[1]);
-            part_spawn_trail(position.f, scratch.f, to.f, firstColor, secondColor, kind, duration,
-                          60, D_L22_001B0A44_gp[0]);
+            vec_clear_128(start_velocity.f);
+            start_velocity.f[3] = size;
+            vec_clear_128(end_velocity.f);
+            end_velocity.f[3] = size;
+            in_frames = math_random_int_range(1, D_L22_001B0A48_gp[0]);
+            mid_frames = math_random_int_range(g_column_duration_range[0], g_column_duration_range[1]);
+            part_spawn_trail(position.f, start_velocity.f, end_velocity.f, start_color, end_color, in_frames,
+                             mid_frames, 60, D_L22_001B0A44_gp[0]);
             ++i;
         } while ((float)i < count);
     }

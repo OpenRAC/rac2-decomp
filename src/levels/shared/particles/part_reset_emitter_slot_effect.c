@@ -1,98 +1,64 @@
-#include "include_asm.h"
-#include "common.h"
+/*
+ * Effects of level 5: a burst of four groups of points, rings of glows, a ring of sparkles and an explosion. The
+ * functions stay together because they are one compiled object.
+ */
+#include "structs/camera_view.h"
+#include "structs/explosion.h"
+#include "structs/glow_rings.h"
+#include "structs/moby.h"
+#include "structs/particle.h"
+#include "structs/world_quad.h"
+#include "vector_math.h"
 
-extern char *CreateMoby(int);
-extern char g_origin_vec[];
-extern void cam_compute_view_direction(void *, void *, int);
-extern void FastVecCross(void *, void *, void *);
-extern int math_fast_helper_a(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
-extern void part_spawn_large_explosion(void *, void *);
+typedef int Quad __attribute__((mode(TI)));
 
-/* Glow ring: four pulsing sprites along the actor's facing, each faded in. */
-typedef int GlowRingVector __attribute__((mode(TI)));
-extern unsigned char ref_L05_00426348_00[];
-extern unsigned char ref_L05_004268E8_00[];
-extern void FastVecSub(float *, void *, float *);
-extern void vec_scale_to_length(float *, float *, float);
+extern int func_001163B0(void); /* rand */
+extern int func_332AB8(int below); /* math_random_int_below (assumed) */
+extern int math_fast_float_d(void *timer); /* FastDecTimer for a 32-bit timer */
+extern void moby_mark_spawned(void *moby); /* deletes it (assumed) */
+extern void func_002A10E8(void *moby); /* called after a moby has moved; what it does is not known */
 
-extern int math_fast_float_d(void *);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern u32 FastTweenColor(u32, u32, float);
-extern int FloatToInt(float);
+/* ---- Burst of points ---- */
 
-typedef struct { unsigned char pad[9]; unsigned char fade; } GlowRingSprite;
-extern GlowRingSprite *part_spawn_fading(void *, u32, int, int, int, int, int, float);
+#define GROUP_COUNT 4
+#define POINT_COUNT 137
 
-typedef struct { float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowRingState;
-
-typedef int TI128 __attribute__((mode(TI)));
-
-extern char *g_feltzin_enemy_table __attribute__((sda));
-
-extern int g_feltzin_challenge_state[];
-
-extern char *moby_get_motion_data(char *object);
-
-extern void moby_init_spawned_sub_object(char *object, int flag);
-
-extern float math_random_float_range(float a, float b);
-
-extern float math_random_angle(void);
-
-extern void vec_build_spherical_offset(char *dst, float a, float b, float c);
-
-extern void FastVecAdd(char *dst, char *src, char *src2);
-
-extern int func_332AB8(int kind);
-
-extern void gfx_add_draw_callback_third(void *, void *);
-
-extern int ref_L05_00424780_00;
-
-extern void moby_mark_spawned(char *);
-
-extern int FastDecTimer(char *);
-
-extern int ref_L05_00424C88_00;
-
-extern void ref_L05_00424C88_01(void *, void *);
-
-extern float g_emitter_vertex_offsets[][4][137][4];
-extern float g_emitter_vertex_speeds[][4][137];
-extern float g_emitter_group_positions[][4][4];
-extern int g_emitter_group_timers[][4], g_emitter_group_alphas[][4], g_emitter_group_fade_rates[][4];
-extern float g_glow_effect_scales[] __attribute__((sda)), g_glow_effect_sizes[] __attribute__((sda));
-extern float g_glow_effect_angles_a[] __attribute__((sda)), g_glow_effect_angles_b[] __attribute__((sda));
-extern int g_glow_effect_alphas[] __attribute__((sda)), g_glow_effect_timers[] __attribute__((sda));
+/* One set for each slot. */
+extern float g_emitter_vertex_offsets[][GROUP_COUNT][POINT_COUNT][4];
+extern float g_emitter_vertex_speeds[][GROUP_COUNT][POINT_COUNT];
+extern float g_emitter_group_positions[][GROUP_COUNT][4];
+extern int g_emitter_group_timers[][GROUP_COUNT];
+extern int g_emitter_group_alphas[][GROUP_COUNT];
+extern int g_emitter_group_fade_rates[][GROUP_COUNT];
+extern float g_glow_effect_scales[] __attribute__((sda));
+extern float g_glow_effect_sizes[] __attribute__((sda));
+extern float g_glow_effect_angles_a[] __attribute__((sda));
+extern float g_glow_effect_angles_b[] __attribute__((sda));
+extern int g_glow_effect_alphas[] __attribute__((sda));
+extern int g_glow_effect_timers[] __attribute__((sda));
 extern int g_glow_effect_blends[] __attribute__((sda));
-extern int func_001163B0(void);
-extern void vec_clear_128(void *);
 
-/* Clears the four emitters' 137 vectors of the object's slot, gives each a random speed, and
-   starts the emitters around the object's position with random fades and lifetimes. */
-void part_reset_emitter_slot_effect(char *obj)
+/* Starts the burst of a moby, whose own data begins with its slot: four groups of points, each up to a quarter unit
+   off the moby on each axis, and one glow. */
+void part_reset_emitter_slot_effect(Moby *moby)
 {
-    int *slot = *(int **)(obj + 0x68);
-    char *position = obj + 0x10;
+    s32 *slot = moby->pvars;
+    f32 *position = moby->position;
     int i, j;
     float *group_position;
 
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 137; j++) {
+    for (i = 0; i < GROUP_COUNT; i++) {
+        for (j = 0; j < POINT_COUNT; j++) {
             float speed = math_random_float_range(0.5f, 4.0f);
 
             vec_clear_128(g_emitter_vertex_offsets[*slot][i][j]);
             g_emitter_vertex_speeds[*slot][i][j] = speed;
         }
-        /* This slot and the actor position do not contain the private index. */
         qcopy_nc(g_emitter_group_positions[*slot][i], position);
         g_emitter_group_timers[*slot][i] = 6;
         g_emitter_group_alphas[*slot][i] = func_001163B0() % 128 + 128;
         g_emitter_group_fade_rates[*slot][i] = func_001163B0() % 2 + 6;
+        /* KEPT: the offsets by hand; indexes compile to another order. */
         {
             float jitter = math_random_float_range(0.0f, 0.5f) + -0.25f;
             int offset = i * 16 + *slot * 64;
@@ -124,580 +90,615 @@ void part_reset_emitter_slot_effect(char *obj)
     g_glow_effect_angles_b[*slot] = 0.0f;
 }
 
-
-/* shared native body of family 5a97ab89858c */
-/* Fills a four-corner sprite packet with default corners, colours and draw settings. */
-void gfx_init_beam_packet(char *packet)
+/* Gives a quad its default corners, a square of 2 by 2 around its middle, and its clamp and filter settings. */
+void gfx_init_beam_packet(WorldQuad *quad)
 {
-    *(long long *)(packet + 112) = 0;
-    *(float *)(packet + 8) = -1.0f;
-    *(float *)(packet + 24) = 1.0f;
-    *(float *)(packet + 40) = -1.0f;
-    *(float *)(packet + 56) = 1.0f;
-    *(float *)(packet + 4) = -1.0f;
-    *(float *)(packet + 36) = 1.0f;
-    *(float *)(packet + 52) = 1.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 0x0000FF9000000260LL;
-    *(float *)(packet + 20) = -1.0f;
-    *(float *)(packet + 60) = 1.0f;
+    quad->clamp = 0;
+    quad->corners[0][2] = -1.0f;
+    quad->corners[1][2] = 1.0f;
+    quad->corners[2][2] = -1.0f;
+    quad->corners[3][2] = 1.0f;
+    quad->corners[0][1] = -1.0f;
+    quad->corners[2][1] = 1.0f;
+    quad->corners[3][1] = 1.0f;
+    *(int *)&quad->corners[0][0] = 0;
+    *(int *)&quad->corners[1][0] = 0;
+    *(int *)&quad->corners[2][0] = 0;
+    *(int *)&quad->corners[3][0] = 0;
+    quad->corners[0][3] = 1.0f;
+    quad->corners[1][3] = 1.0f;
+    quad->corners[2][3] = 1.0f;
+    quad->tex1 = TEX1_SMOOTH;
+    quad->corners[1][1] = -1.0f;
+    quad->corners[3][3] = 1.0f;
 }
 
+/* ---- Mobys of the level ---- */
 
-/* Spawns the object's effect: marks the object, takes one record of the shared
-   128-byte table by the global index and gives it a random position. */
-void moby_init_effect_from_table(char *object)
+/* A ball in space, in which mobys of a challenge appear. */
+typedef struct {
+    /* 0x00 */ f32 radius;
+    /* 0x04 */ u8 unk_04[0x2C];
+    /* 0x30 */ f32 center[4];
+    /* 0x40 */ u8 unk_40[0x40];
+} SpawnArea;
+
+/* The parts of a ship's own data that this file reads. */
+typedef struct {
+    /* 0x000 */ u8 unk_000[0x40];
+    /* 0x040 */ Moby *parts_40[4]; /* mobys that move with it, 0: none; the same for the other parts */
+    /* 0x050 */ Moby *part_50;
+    /* 0x054 */ u8 unk_054[0x58];
+    /* 0x0AC */ Moby *part_AC;
+    /* 0x0B0 */ u8 unk_0B0[0xD0];
+    /* 0x180 */ f32 unk_180;
+    /* 0x184 */ u8 unk_184[0x34];
+    /* 0x1B8 */ s32 unk_1B8;
+    /* 0x1BC */ u8 unk_1BC[4];
+    /* 0x1C0 */ s32 unk_1C0;
+    /* 0x1C4 */ s32 unk_1C4;
+    /* 0x1C8 */ s32 unk_1C8; /* 120: maybe frames */
+    /* 0x1CC */ u8 unk_1CC[0x24];
+    /* 0x1F0 */ Moby *parts_1F0[7];
+    /* 0x20C */ u8 unk_20C[0x68];
+    /* 0x274 */ Moby *parts_274[2];
+} ShipVars;
+
+extern SpawnArea *g_feltzin_enemy_table __attribute__((sda));
+extern int g_feltzin_challenge_state[]; /* the first one is the number of the area */
+extern char *moby_get_motion_data(void *moby);
+extern void moby_init_spawned_sub_object(void *moby, int);
+
+/* Starts a moby at a random place in the area of the current challenge, very small at first. */
+void moby_init_effect_from_table(Moby *moby)
 {
-    char *sub = *(char **)(object + 0x68);
-    char *table;
-    float distance, angle_a, angle_b;
+    ShipVars *vars = moby->pvars;
+    SpawnArea *area;
+    float distance, yaw, pitch;
 
-    *(unsigned char *)(object + 0x20) = 1;
-    *(unsigned short *)(object + 0x34) = *(unsigned short *)(object + 0x34) | 0x100;
-    *(int *)(moby_get_motion_data(object) + 0x148) = 1;
-    moby_init_spawned_sub_object(object, 1);
-    table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
-    *(int *)(sub + 0x1C8) = 0x78;
-    *(int *)(sub + 0x1C0) = -1;
-    *(int *)(sub + 0x1C4) = -1;
-    *(float *)(sub + 0x180) = 1.0f;
-    distance = math_random_float_range(0.0f, *(float *)table);
-    angle_a = math_random_angle();
-    angle_b = math_random_angle();
-    vec_build_spherical_offset(object + 0x10, distance, angle_a, angle_b);
-    FastVecAdd(object + 0x10, table + 0x30, object + 0x10);
-    *(int *)(sub + 0x1B8) = 0;
-    *(float *)(object + 0x2C) = 0.02f;
+    moby->state = 1;
+    moby->flags = moby->flags | 0x100;
+    *(int *)(moby_get_motion_data(moby) + 0x148) = 1;
+    moby_init_spawned_sub_object(moby, 1);
+    area = g_feltzin_enemy_table + g_feltzin_challenge_state[0];
+    vars->unk_1C8 = 120;
+    vars->unk_1C0 = -1;
+    vars->unk_1C4 = -1;
+    vars->unk_180 = 1.0f;
+    distance = math_random_float_range(0.0f, area->radius);
+    yaw = math_random_angle();
+    pitch = math_random_angle();
+    vec_build_spherical_offset(moby->position, distance, yaw, pitch);
+    FastVecAdd(moby->position, area->center, moby->position);
+    vars->unk_1B8 = 0;
+    moby->scale = 0.02f;
 }
 
+extern void equipment_copy_owner_transform(void *owner, void *part);
+extern void moby_copy_transform(void *owner, void *part);
 
-
-
-/* func_L05_00418440 is matched in L05_00418440.c (built with -mno-split-addresses). */
-
-extern void equipment_copy_owner_transform(char *, int);
-
-extern void moby_copy_transform(char *, int);
-
-extern void func_002A10E8(int);
-
-/* Walks the state's fifteen id fields: a live one is handed to the level's own
-    helper together with the object, then to the shared one. */
-/* Keeps the equipment parts that are alive in step with the main object, one by one. */
-void moby_sync_equipment_parts(char *object)
+/* Moves the fifteen parts of a moby along with it, those that are there. */
+void moby_sync_equipment_parts(Moby *moby)
 {
-    char *vars;
+    ShipVars *vars;
 
-    vars = *(char **)(object + 0x68);
-    if (*(int *)(vars + 0x40) != 0) {
-        equipment_copy_owner_transform(object, *(int *)(vars + 0x40));
-        func_002A10E8(*(int *)(vars + 0x40));
+    vars = moby->pvars;
+    if (vars->parts_40[0] != 0) {
+        equipment_copy_owner_transform(moby, vars->parts_40[0]);
+        func_002A10E8(vars->parts_40[0]);
     }
-    if (*(int *)(vars + 0x44) != 0) {
-        equipment_copy_owner_transform(object, *(int *)(vars + 0x44));
-        func_002A10E8(*(int *)(vars + 0x44));
+    if (vars->parts_40[1] != 0) {
+        equipment_copy_owner_transform(moby, vars->parts_40[1]);
+        func_002A10E8(vars->parts_40[1]);
     }
-    if (*(int *)(vars + 0x48) != 0) {
-        equipment_copy_owner_transform(object, *(int *)(vars + 0x48));
-        func_002A10E8(*(int *)(vars + 0x48));
+    if (vars->parts_40[2] != 0) {
+        equipment_copy_owner_transform(moby, vars->parts_40[2]);
+        func_002A10E8(vars->parts_40[2]);
     }
-    if (*(int *)(vars + 0x4C) != 0) {
-        equipment_copy_owner_transform(object, *(int *)(vars + 0x4C));
-        func_002A10E8(*(int *)(vars + 0x4C));
+    if (vars->parts_40[3] != 0) {
+        equipment_copy_owner_transform(moby, vars->parts_40[3]);
+        func_002A10E8(vars->parts_40[3]);
     }
-    if (*(int *)(vars + 0x50) != 0) {
-        moby_copy_transform(object, *(int *)(vars + 0x50));
-        func_002A10E8(*(int *)(vars + 0x50));
+    if (vars->part_50 != 0) {
+        moby_copy_transform(moby, vars->part_50);
+        func_002A10E8(vars->part_50);
     }
-    if (*(int *)(vars + 0xAC) != 0) {
-        equipment_copy_owner_transform(object, *(int *)(vars + 0xAC));
-        func_002A10E8(*(int *)(vars + 0xAC));
+    if (vars->part_AC != 0) {
+        equipment_copy_owner_transform(moby, vars->part_AC);
+        func_002A10E8(vars->part_AC);
     }
-    if (*(int *)(vars + 0x1F0) != 0) {
-        equipment_copy_owner_transform(object, *(int *)(vars + 0x1F0));
-        func_002A10E8(*(int *)(vars + 0x1F0));
+    if (vars->parts_1F0[0] != 0) {
+        equipment_copy_owner_transform(moby, vars->parts_1F0[0]);
+        func_002A10E8(vars->parts_1F0[0]);
     }
-    if (*(int *)(vars + 0x1F4) != 0) {
-        equipment_copy_owner_transform(object, *(int *)(vars + 0x1F4));
-        func_002A10E8(*(int *)(vars + 0x1F4));
+    if (vars->parts_1F0[1] != 0) {
+        equipment_copy_owner_transform(moby, vars->parts_1F0[1]);
+        func_002A10E8(vars->parts_1F0[1]);
     }
-    if (*(int *)(vars + 0x1F8) != 0) {
-        equipment_copy_owner_transform(object, *(int *)(vars + 0x1F8));
-        func_002A10E8(*(int *)(vars + 0x1F8));
+    if (vars->parts_1F0[2] != 0) {
+        equipment_copy_owner_transform(moby, vars->parts_1F0[2]);
+        func_002A10E8(vars->parts_1F0[2]);
     }
-    if (*(int *)(vars + 0x1FC) != 0) {
-        equipment_copy_owner_transform(object, *(int *)(vars + 0x1FC));
-        func_002A10E8(*(int *)(vars + 0x1FC));
+    if (vars->parts_1F0[3] != 0) {
+        equipment_copy_owner_transform(moby, vars->parts_1F0[3]);
+        func_002A10E8(vars->parts_1F0[3]);
     }
-    if (*(int *)(vars + 0x200) != 0) {
-        equipment_copy_owner_transform(object, *(int *)(vars + 0x200));
-        func_002A10E8(*(int *)(vars + 0x200));
+    if (vars->parts_1F0[4] != 0) {
+        equipment_copy_owner_transform(moby, vars->parts_1F0[4]);
+        func_002A10E8(vars->parts_1F0[4]);
     }
-    if (*(int *)(vars + 0x204) != 0) {
-        equipment_copy_owner_transform(object, *(int *)(vars + 0x204));
-        func_002A10E8(*(int *)(vars + 0x204));
+    if (vars->parts_1F0[5] != 0) {
+        equipment_copy_owner_transform(moby, vars->parts_1F0[5]);
+        func_002A10E8(vars->parts_1F0[5]);
     }
-    if (*(int *)(vars + 0x208) != 0) {
-        equipment_copy_owner_transform(object, *(int *)(vars + 0x208));
-        func_002A10E8(*(int *)(vars + 0x208));
+    if (vars->parts_1F0[6] != 0) {
+        equipment_copy_owner_transform(moby, vars->parts_1F0[6]);
+        func_002A10E8(vars->parts_1F0[6]);
     }
-    if (*(int *)(vars + 0x274) != 0) {
-        equipment_copy_owner_transform(object, *(int *)(vars + 0x274));
-        func_002A10E8(*(int *)(vars + 0x274));
+    if (vars->parts_274[0] != 0) {
+        equipment_copy_owner_transform(moby, vars->parts_274[0]);
+        func_002A10E8(vars->parts_274[0]);
     }
-    if (*(int *)(vars + 0x278) != 0) {
-        equipment_copy_owner_transform(object, *(int *)(vars + 0x278));
-        func_002A10E8(*(int *)(vars + 0x278));
+    if (vars->parts_274[1] != 0) {
+        equipment_copy_owner_transform(moby, vars->parts_274[1]);
+        func_002A10E8(vars->parts_274[1]);
     }
 }
-/* func_L05_004186D8 is defined in L05_004186D8-g8.c. */
 
-
-
-
-/* func_L05_00419370 is defined in L05_00419370-g8.c. */
-
-/* func_L05_00419888 is defined in L05_003D33E8-g8.c (it reaches D_L05_001B104C through $gp). */
-
-
-/* func_L05_00419F10 is defined in L05_00419F10-g8.c. */
-
-/* An empty function that does nothing. */
+/* Does nothing. */
 void stub_l05_empty(void)
 {
-    char buf[0x20];
+    char unused[0x20]; /* KEPT: it takes room on the stack */
 }
 
-/* func_L05_0041A228 is defined in L05_0041A228-g8.c. */
+/* ---- Glow rings and ring of sparkles ---- */
 
-
-/* func_L05_0041C1F0 is defined in L05_0041C1F0-g8.c. */
-
-/* Sets up the four glow sprites with random start phases, fixed speeds and sizes. */
-void glow_l05_ring_init_state(char *object)
+/* Sets up the four glows of a moby at random angles; the two in the middle are bigger. */
+void glow_l05_ring_init_state(Moby *moby)
 {
-    char *vars = *(char **)(object + 0x68);
-    float *cursor = (float *)vars;
-    int *word_ptr;
+    GlowRings *rings = moby->pvars;
+    f32 *spin = (f32 *)rings;
+    s32 *timer;
     int i;
     int j;
     int value;
 
-    for (i = 3; i >= 0; i--)
-        *cursor++ = (float)func_332AB8(0xFF);
-    *(float *)(vars + 0x10) = -1.0f;
-    *(float *)(vars + 0x14) = -2.25f;
-    *(float *)(vars + 0x18) = 1.25f;
-    *(float *)(vars + 0x1C) = 2.5f;
-    j = 3;
-    word_ptr = (int *)(vars + 0x2C);
-    value = 0xFF;
-    for (; j >= 0; j--) {
-        *word_ptr = value;
-        word_ptr = (int *)((char *)word_ptr - 4);
-        value -= 0x40;
+    for (i = GLOW_RING_COUNT - 1; i >= 0; i--) {
+        *spin++ = (float)func_332AB8(255);
     }
-    *(float *)(vars + 0x30) = 3.0f;
-    *(float *)(vars + 0x34) = 3.7f;
-    *(float *)(vars + 0x3C) = 3.0f;
-    *(float *)(vars + 0x38) = 3.7f;
+    rings->spin_speed[0] = -1.0f;
+    rings->spin_speed[1] = -2.25f;
+    rings->spin_speed[2] = 1.25f;
+    rings->spin_speed[3] = 2.5f;
+    j = GLOW_RING_COUNT - 1;
+    timer = &rings->timer[GLOW_RING_COUNT - 1];
+    value = GLOW_RING_PERIOD;
+    for (; j >= 0; j--) {
+        *timer = value;
+        timer--;
+        value -= 64;
+    }
+    rings->size[0] = 3.0f;
+    rings->size[1] = 3.7f;
+    rings->size[3] = 3.0f;
+    rings->size[2] = 3.7f;
 }
 
-
-
-
-
-/* func_L05_0041D570 is defined in L05_003D33E8-g8.c (it reaches D_L05_001B1348 through $gp). */
-
-/* Sets up the four glow sprites with random start phases, fixed speeds and sizes. */
-void glow_l05_ring_init_state_2(char *object)
+/* Sets up the four glows of a moby at random angles; the two in the middle are bigger. */
+void glow_l05_ring_init_state_2(Moby *moby)
 {
-    char *vars = *(char **)(object + 0x68);
-    float *cursor = (float *)vars;
-    int *word_ptr;
+    GlowRings *rings = moby->pvars;
+    f32 *spin = (f32 *)rings;
+    s32 *timer;
     int i;
     int j;
     int value;
 
-    for (i = 3; i >= 0; i--)
-        *cursor++ = (float)func_332AB8(0xFF);
-    *(float *)(vars + 0x10) = -1.0f;
-    *(float *)(vars + 0x14) = -2.25f;
-    *(float *)(vars + 0x18) = 1.25f;
-    *(float *)(vars + 0x1C) = 2.5f;
-    j = 3;
-    word_ptr = (int *)(vars + 0x2C);
-    value = 0xFF;
-    for (; j >= 0; j--) {
-        *word_ptr = value;
-        word_ptr = (int *)((char *)word_ptr - 4);
-        value -= 0x40;
+    for (i = GLOW_RING_COUNT - 1; i >= 0; i--) {
+        *spin++ = (float)func_332AB8(255);
     }
-    *(float *)(vars + 0x30) = 2.8f;
-    *(float *)(vars + 0x34) = 3.5f;
-    *(float *)(vars + 0x3C) = 2.8f;
-    *(float *)(vars + 0x38) = 3.5f;
+    rings->spin_speed[0] = -1.0f;
+    rings->spin_speed[1] = -2.25f;
+    rings->spin_speed[2] = 1.25f;
+    rings->spin_speed[3] = 2.5f;
+    j = GLOW_RING_COUNT - 1;
+    timer = &rings->timer[GLOW_RING_COUNT - 1];
+    value = GLOW_RING_PERIOD;
+    for (; j >= 0; j--) {
+        *timer = value;
+        timer--;
+        value -= 64;
+    }
+    rings->size[0] = 2.8f;
+    rings->size[1] = 3.5f;
+    rings->size[3] = 2.8f;
+    rings->size[2] = 3.5f;
 }
 
+/* The own data of a moby with a ring of sparkles. */
+typedef struct {
+    /* 0x00 */ f32 angle;
+    /* 0x04 */ f32 turn_speed; /* radians per frame */
+    /* 0x08 */ s32 color; /* without alpha */
+    /* 0x0C */ s32 enabled; /* 0: not drawn */
+} SparkleRing;
 
-/* func_L05_0041ED18 is defined in L05_0041ED18-g8.c. */
+#define MOBY_HIDDEN 0x41 /* two bits of Moby.flags: not drawn and not solid (assumed) */
+#define SPARKLE_TEXTURE 19
 
+extern void gfx_add_draw_callback_third(void *draw, void *moby);
+extern int ref_L05_00424780_00; /* linker name; the function that draws the ring (assumed) */
 
-/* func_L05_00421908 is in L05_003D33E8-reward-g8.c: -G8, with its own jump table. */
-
-/* Registers the object for drawing when its flag is set, and marks it as visible. */
-void part_register_draw_if_enabled(char *object)
+/* Registers the ring for drawing when it is on, and hides the moby's own model. */
+void part_register_draw_if_enabled(Moby *moby)
 {
-    char *vars = *(char **)(object + 0x68);
+    SparkleRing *ring = moby->pvars;
 
-    if (*(int *)(vars + 0xC) != 0)
-        gfx_add_draw_callback_third(&ref_L05_00424780_00, object);
-    *(unsigned short *)(object + 0x34) |= 0x41;
+    if (ring->enabled != 0) {
+        gfx_add_draw_callback_third(&ref_L05_00424780_00, moby);
+    }
+    moby->flags |= MOBY_HIDDEN;
 }
 
-#define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
-extern void ref_L05_004247C8_00(char *, void *);
-extern char ref_L05_004247C8_01[];
-extern float ref_L05_004247C8_02(void);
-extern float ref_L05_004247C8_03(float);
-extern float ref_L05_004247C8_04(float);
-extern void ref_L05_004247C8_05(float *, float *, char *);
-extern void ref_L05_004247C8_06(float *, float *, char *);
-extern int ref_L05_004247C8_07(float);
-extern void ref_L05_004247C8_08(float *, int, int, int, float, float, float);
-extern float ref_L05_004247C8_09(float, float);
-extern float ref_L05_004247C8_10(float);
+/* Aliases that are part of the object; which helpers they are is assumed. */
+extern void ref_L05_004247C8_00(void *a, void *b); /* fast_vec_dist or alike: its result is not used */
+extern char ref_L05_004247C8_01[]; /* the position of the camera */
+extern float ref_L05_004247C8_02(void); /* math_random_angle */
+extern float ref_L05_004247C8_03(float angle); /* math_fast_sin_or_cos_a */
+extern float ref_L05_004247C8_04(float angle); /* math_fast_sin_or_cos_b */
+extern void ref_L05_004247C8_05(void *out, void *vector, void *matrix); /* matrix_mul_vec3 */
+extern void ref_L05_004247C8_06(void *out, void *a, void *b); /* FastVecAdd */
+extern int ref_L05_004247C8_07(float value); /* FloatToInt */
+/* gfx_draw_billboard_quad */
+extern void ref_L05_004247C8_08(void *position, int texture, int color, int, float size, float to_camera, float roll);
+extern float ref_L05_004247C8_09(float a, float b); /* FastAddRotations */
+extern float ref_L05_004247C8_10(float angle); /* a sine or cosine: its result is not used */
 
-/* Scatters 30 sparkle sprites around the object in a ring, each drawn twice. */
-void part_spawn_ring_sparkles(char *object) {
+/* Draws 30 sparkles at random places on a circle of radius 1 around a moby: each a small white one with a larger and
+   fainter one in the ring's colour. */
+void part_spawn_ring_sparkles(Moby *moby)
+{
     float point[4];
-    char *state;
+    SparkleRing *ring;
     int color;
-    int grey;
+    int white;
     int i;
-    float full;
+    float full_alpha;
 
-    full = 128.0f;
-    grey = 0x808080;
-    state = FLD(object, char *, 0x68);
-    ref_L05_004247C8_00(object + 0x10, ref_L05_004247C8_01);
+    full_alpha = 128.0f;
+    white = 0x808080;
+    ring = moby->pvars;
+    ref_L05_004247C8_00(moby->position, ref_L05_004247C8_01);
     for (i = 29; i >= 0; i--) {
         float angle = ref_L05_004247C8_02();
+
         point[0] = 0.0f;
         point[1] = ref_L05_004247C8_03(angle);
         point[2] = -ref_L05_004247C8_04(angle);
-        ref_L05_004247C8_05(point, point, object + 0xC0);
-        ref_L05_004247C8_06(point, point, object + 0x10);
-        ref_L05_004247C8_08(point, 0x13, (ref_L05_004247C8_07(full) << 24) | grey, 1, 0.25f, 0.1f, ref_L05_004247C8_02());
+        ref_L05_004247C8_05(point, point, moby->rot_rows);
+        ref_L05_004247C8_06(point, point, moby->position);
+        ref_L05_004247C8_08(point, SPARKLE_TEXTURE, (ref_L05_004247C8_07(full_alpha) << 24) | white, 1, 0.25f, 0.1f,
+                            ref_L05_004247C8_02());
         {
             float half = 0.5f;
-            int alpha = ref_L05_004247C8_07(full * half);
-            color = FLD(state, int, 8);
-            color &= 0xFFFFFF;
+            int alpha = ref_L05_004247C8_07(full_alpha * half);
+
+            color = ring->color;
+            color &= PARTICLE_RGB;
             color |= alpha << 24;
-            ref_L05_004247C8_08(point, 0x13, color, 1, half, 0.1f, ref_L05_004247C8_02());
+            ref_L05_004247C8_08(point, SPARKLE_TEXTURE, color, 1, half, 0.1f, ref_L05_004247C8_02());
         }
     }
-    FLD(state, float, 4) = 0.13380859792232513f;
-    FLD(state, float, 0) = ref_L05_004247C8_09(FLD(state, float, 0), 0.13380859792232513f);
-    ref_L05_004247C8_10(FLD(state, float, 0));
+    ring->turn_speed = 0.1338086f;
+    ring->angle = ref_L05_004247C8_09(ring->angle, 0.1338086f);
+    ref_L05_004247C8_10(ring->angle);
 }
 
-/* Sets the colour value of the effect. */
-void effect_set_color(char *object, int value)
+/* Sets the colour of the ring. */
+void effect_set_color(Moby *moby, int color)
 {
-    char *vars = *(char **)(object + 0x68);
+    SparkleRing *ring = moby->pvars;
 
-    *(int *)(vars + 0x8) = value;
+    ring->color = color;
 }
 
-/* Turns the effect on or off with the given value. */
-void effect_set_enabled(char *object, int value)
+/* Turns the ring on or off. */
+void effect_set_enabled(Moby *moby, int enabled)
 {
-    char *vars = *(char **)(object + 0x68);
+    SparkleRing *ring = moby->pvars;
 
-    *(int *)(vars + 0xC) = value;
+    ring->enabled = enabled;
 }
 
-/* Creates a burst (moby class 4458) at pos facing the camera and spawns its explosion particles;
-   the counts and switches are stored in its pvars. When a burst within 128 units is visible it
-   gets a 10-frame flash, and with shake set and the burst within 48 units the camera shakes.
-   Returns the moby, or zero if none could be created. */
-char *part_spawn_shockwave_burst(void *pos, int shake, int puff_count_a, int puff_count_b, int puff_count_c,
-                         int spark_count, int trail_count, int unused, int shockwave_enabled, int screen_flash_enabled,
-                         int lens_glow_enabled, float scale)
-{
-    float toward[4], up[4], sphere[4], cameraDir[4];
-    char *obj = CreateMoby(0x116A /* moby class 4458 */);
-    char *vars;
+/* ---- Explosion ---- */
 
-    if (obj) {
-        vars = *(char **)(obj + 0x68);
-        *(unsigned char *)(obj + 0x30) = 255;
-        *(unsigned short *)(obj + 0x32) = 255;
-        obj[0x20] = 0;
-        qcopy(obj + 0x10, pos);
-        *(float *)(obj + 0x1C) = 1.0f;
-        FastVecSub(toward, g_origin_vec, (float *)(obj + 0x10));
-        vec_scale_to_length(toward, toward, 1.0f);
-        cam_compute_view_direction(obj + 0x10, up, 1);
-        qcopy(obj + 0xC0, toward);
-        FastVecCross(obj + 0xD0, obj + 0xC0, up);
-        vec_scale_to_length((float *)(obj + 0xD0), (float *)(obj + 0xD0), 1.0f);
-        FastVecCross(obj + 0xE0, obj + 0xD0, obj + 0xC0);
-        *(float *)(obj + 0xCC) = *(float *)(obj + 0xDC) = *(float *)(obj + 0xEC) = 0.0f;
-        *(short *)vars = 60;
-        *(short *)(vars + 2) = 60;
-        *(float *)(vars + 8) = scale + scale;
-        *(float *)(vars + 0xC) = scale * 4.0f;
-        *(int *)(vars + 0x20) = puff_count_a;
-        *(int *)(vars + 0x24) = puff_count_b;
-        *(int *)(vars + 0x28) = puff_count_c;
-        *(int *)(vars + 0x2C) = spark_count;
-        *(int *)(vars + 0x30) = trail_count;
-        *(int *)(vars + 0x34) = shockwave_enabled;
-        *(int *)(vars + 0x1C) = screen_flash_enabled;
-        *(int *)(vars + 0x38) = lens_glow_enabled;
-        *(float *)(vars + 0x14) = scale;
-        *(int *)(vars + 0x18) = 0;
-        qcopy(sphere, obj + 0x10);
+#define EXPLOSION_CLASS 4458
+
+extern char g_origin_vec[]; /* the position of the camera */
+extern void cam_compute_view_direction(void *position, void *out, int);
+extern int math_fast_helper_a(void *sphere, float distance); /* 1: it is wholly in view and near enough (assumed) */
+extern float math_fast_angle_helper(float cosine); /* gives the arc sine */
+/* KEPT: called with two arguments; the function itself takes only the moby. */
+extern void part_spawn_large_explosion(void *moby, void *up);
+
+#define CAMERA ((CameraState *)(g_origin_vec - 0x140))
+
+/* Makes an explosion that faces the camera, with a flash when it is in view within 128 units. With shake the camera
+   shakes within 48 units. Returns the moby, or 0 when there is none left. */
+Moby *part_spawn_shockwave_burst(void *position, int shake, int puff_count, int puff_count_2, int puff_count_3,
+                                 int glow_count, int trail_count, int unused, int has_shockwave, int unk_1C, int unk_38,
+                                 float scale)
+{
+    float to_camera[4], up[4], sphere[4], from_camera[4];
+    Moby *moby = CreateMoby(EXPLOSION_CLASS);
+    ExplosionVars *vars;
+
+    if (moby) {
+        vars = moby->pvars;
+        moby->update_dist = 255;
+        *(u16 *)&moby->draw_dist = 255;
+        moby->state = 0;
+        qcopy(moby->position, position);
+        moby->position[3] = 1.0f;
+        FastVecSub(to_camera, g_origin_vec, moby->position);
+        vec_scale_to_length(to_camera, to_camera, 1.0f);
+        cam_compute_view_direction(moby->position, up, 1);
+        qcopy(moby->rot_rows[0], to_camera);
+        FastVecCross(moby->rot_rows[1], moby->rot_rows[0], up);
+        vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
+        FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows[0]);
+        moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
+        vars->life = 60;
+        vars->timer = 60;
+        vars->double_scale = scale + scale;
+        vars->quadruple_scale = scale * 4.0f;
+        vars->puff_count = puff_count;
+        vars->puff_count_2 = puff_count_2;
+        vars->puff_count_3 = puff_count_3;
+        vars->glow_count = glow_count;
+        vars->trail_count = trail_count;
+        vars->has_shockwave = has_shockwave;
+        vars->unk_1C = unk_1C;
+        vars->unk_38 = unk_38;
+        vars->scale = scale;
+        vars->has_flash = 0;
+        qcopy(sphere, moby->position);
         sphere[3] = scale * 3.0f;
         if (math_fast_helper_a(sphere, 128.0f) == 1) {
-            *(short *)(vars + 4) = 10;
-            *(float *)(vars + 0x10) = 0.1f;
-            if (fast_vec_dist(pos, g_origin_vec) < 48.0f && shake) {
-                char *mgr = g_origin_vec - 0x140;
+            vars->flash_frames = 10;
+            vars->flash_step = 0.1f;
+            if ((fast_vec_dist(position, g_origin_vec) < 48.0f) && shake) {
+                CameraState *camera = CAMERA;
 
-                *(int *)(mgr + 0x16C) = 0;
-                *(int *)(mgr + 0x168) = 40;
-                *(float *)(mgr + 0x160) = 0.075f;
+                camera->view.shake_timer = 0;
+                camera->view.shake_duration = 40;
+                camera->view.shake = 0.075f;
             }
-            if (*(int *)(vars + 0x18)) {
-                FastVecSub(cameraDir, obj + 0x10, (float *)g_origin_vec);
-                vec_scale_to_length(cameraDir, cameraDir, 1.0f);
-                if (1.5707964f - math_fast_angle_helper(FastVecDot(cameraDir, g_origin_vec + 0x230)) < 0.45378566f)
-                    *(int *)(vars + 0x18) = 1;
-                else
-                    *(int *)(vars + 0x18) = 0;
+            /* BUG: has_flash was set to 0 just above, so this never runs. */
+            if (vars->has_flash) {
+                FastVecSub(from_camera, moby->position, g_origin_vec);
+                vec_scale_to_length(from_camera, from_camera, 1.0f);
+                /* Whether it is within 26 degrees of the middle of the screen. */
+                if (1.5707964f - math_fast_angle_helper(FastVecDot(from_camera, CAMERA->forward)) < 0.45378566f) {
+                    vars->has_flash = 1;
+                } else {
+                    vars->has_flash = 0;
+                }
             }
         } else {
-            *(short *)(vars + 4) = 0;
-            *(int *)(vars + 0x18) = 0;
+            vars->flash_frames = 0;
+            vars->has_flash = 0;
         }
-        part_spawn_large_explosion(obj, up);
+        part_spawn_large_explosion(moby, up);
     }
-    return obj;
+    return moby;
 }
 
-/* Counts down two timers; when the first one has run out the object is deleted. */
-void timed_effect_update(char *object)
-{
-    char *vars = *(char **)(object + 0x68);
+/* The own data of an effect that is drawn for a while. */
+typedef struct {
+    /* 0x00 */ s16 timer;
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ s16 timer_2;
+} TimedEffect;
 
-    if (FastDecTimer(vars) == 0) {
-        FastDecTimer(vars + 4);
-        ref_L05_00424C88_01(&ref_L05_00424C88_00, object);
+extern int ref_L05_00424C88_00; /* linker name; the function that draws the effect (assumed) */
+extern void ref_L05_00424C88_01(void *draw, void *moby); /* linker name; a gfx_add_draw_callback function */
+
+/* Counts two timers down and draws the effect. When the first one has run out the moby is deleted. */
+void timed_effect_update(Moby *moby)
+{
+    TimedEffect *effect = moby->pvars;
+
+    if (FastDecTimer(&effect->timer) == 0) {
+        FastDecTimer(&effect->timer_2);
+        ref_L05_00424C88_01(&ref_L05_00424C88_00, moby);
     } else {
-        moby_mark_spawned(object);
+        moby_mark_spawned(moby);
     }
 }
 
+/* ---- More glow rings ---- */
 
-/* func_L05_00425058 is defined in L05_00425058-g8.c. */
+/* Linker names; the position of the camera (assumed). */
+extern f32 ref_L05_00426348_00[];
+extern f32 ref_L05_004268E8_00[];
+/* KEPT: the float last: retail sets up the arguments in that order. */
+extern Particle *part_spawn_fading(void *position, u32 color, int spin, int texture_type, int blends, int life,
+                                   int follows_hero, float size);
 
-
-/* func_L05_004260B8 is defined in L05_003D33E8-g8.c (it reaches D_L05_001B14FC through $gp). */
-
-/* Sets up the four glow sprites with random start phases, fixed speeds and sizes. */
-void glow_l05_ring_init_state_3(char *object)
+/* Sets up the four glows of a moby at random angles; the two in the middle are bigger. */
+void glow_l05_ring_init_state_3(Moby *moby)
 {
-    char *vars = *(char **)(object + 0x68);
-    float *cursor = (float *)vars;
-    int *word_ptr;
+    GlowRings *rings = moby->pvars;
+    f32 *spin = (f32 *)rings;
+    s32 *timer;
     int i;
     int j;
     int value;
 
-    for (i = 3; i >= 0; i--)
-        *cursor++ = (float)func_332AB8(0xFF);
-    *(float *)(vars + 0x10) = -1.0f;
-    *(float *)(vars + 0x14) = -2.25f;
-    *(float *)(vars + 0x18) = 1.25f;
-    *(float *)(vars + 0x1C) = 2.5f;
-    j = 3;
-    word_ptr = (int *)(vars + 0x2C);
-    value = 0xFF;
-    for (; j >= 0; j--) {
-        *word_ptr = value;
-        word_ptr = (int *)((char *)word_ptr - 4);
-        value -= 0x40;
+    for (i = GLOW_RING_COUNT - 1; i >= 0; i--) {
+        *spin++ = (float)func_332AB8(255);
     }
-    *(float *)(vars + 0x30) = 2.4f;
-    *(float *)(vars + 0x34) = 3.0f;
-    *(float *)(vars + 0x3C) = 2.4f;
-    *(float *)(vars + 0x38) = 3.0f;
+    rings->spin_speed[0] = -1.0f;
+    rings->spin_speed[1] = -2.25f;
+    rings->spin_speed[2] = 1.25f;
+    rings->spin_speed[3] = 2.5f;
+    j = GLOW_RING_COUNT - 1;
+    timer = &rings->timer[GLOW_RING_COUNT - 1];
+    value = GLOW_RING_PERIOD;
+    for (; j >= 0; j--) {
+        *timer = value;
+        timer--;
+        value -= 64;
+    }
+    rings->size[0] = 2.4f;
+    rings->size[1] = 3.0f;
+    rings->size[3] = 2.4f;
+    rings->size[2] = 3.0f;
 }
 
-/* Draws four pulsing glow sprites in a short line that starts just above the object and runs
-   away from a reference point (probably the camera). Each sprite's phase advances by its own
-   rate and wraps at 255. */
-void glow_ring_draw_sprites(unsigned char *object)
+/* Draws the four red glows of a moby, in a short line that starts just above it and goes away from the camera. */
+void glow_ring_draw_sprites(Moby *moby)
 {
-    GlowRingState *glow = *(GlowRingState **)(object + 0x68);
-    float sprite_position[4];
-    float sprite_step[4];
+    GlowRings *rings = moby->pvars;
+    float position[4];
+    float step[4];
     float start[4];
     int i;
 
-    *(GlowRingVector *)start = *(GlowRingVector *)(object + 0x10);
+    *(Quad *)start = *(Quad *)moby->position;
     start[2] += 0.25f;
-    FastVecSub(sprite_position, ref_L05_00426348_00, start);
-    vec_scale_to_length(sprite_position, sprite_position, -0.3f);
-    vec_scale_to_length(sprite_step, sprite_position, 0.1f);
-    FastVecAdd((char *)sprite_position, (char *)sprite_position, (char *)start);
+    FastVecSub(position, ref_L05_00426348_00, start);
+    vec_scale_to_length(position, position, -0.3f);
+    vec_scale_to_length(step, position, 0.1f);
+    FastVecAdd(position, position, start);
 
-    for (i = 0; i < 4; i++) {
-        float value = glow->phase[i] + glow->rate[i];
+    for (i = 0; i < GLOW_RING_COUNT; i++) {
+        float value = rings->spin[i] + rings->spin_speed[i];
         u32 color;
-        GlowRingSprite *sprite;
-        glow->phase[i] = value;
-        if (value >= 255.0f)
-            glow->phase[i] = value - 255.0f;
-        else if (value <= 0.0f)
-            glow->phase[i] = value + 255.0f;
-        if (math_fast_float_d(&glow->alpha[i]))
-            glow->alpha[i] = 0xFF;
-        value = math_fabs(0.5f - IntToFloat(0xFF - glow->alpha[i]) * 0.0039215689f);
+        Particle *glow;
+
+        rings->spin[i] = value;
+        if (value >= GLOW_RING_TURN) {
+            rings->spin[i] = value - GLOW_RING_TURN;
+        } else if (value <= 0.0f) {
+            rings->spin[i] = value + GLOW_RING_TURN;
+        }
+        if (math_fast_float_d(&rings->timer[i])) {
+            rings->timer[i] = GLOW_RING_PERIOD;
+        }
+        /* From 0.5 down to 0 and back again. */
+        value = math_fabs(0.5f - IntToFloat(GLOW_RING_PERIOD - rings->timer[i]) * 0.003921569f /* 1 / 255 */);
         color = FastTweenColor(0x502020FF, 0x102020FF, value);
-        sprite = part_spawn_fading(sprite_position, color, FloatToInt(glow->phase[i]) & 0xFF, 0x35, 1, 2, 0, glow->size[i]);
-        if (sprite)
-            sprite->fade = FloatToInt(1.0f) + 0x60;
-        FastVecAdd((char *)sprite_position, (char *)sprite_position, (char *)sprite_step);
+        glow = part_spawn_fading(position, color, FloatToInt(rings->spin[i]) & 0xFF, PARTICLE_SIZE_ALPHA_TWEEN, 1, 2, 0,
+                                 rings->size[i]);
+        if (glow) {
+            glow->draw_range = FloatToInt(1.0f) + 0x60;
+        }
+        FastVecAdd(position, position, step);
     }
 }
 
-
-/* func_L05_00426568 is defined in L05_00426568-g8.c (it reaches D_L05_001B1500 through $gp). */
-
-/* func_L05_00426658 is defined in L05_003D33E8-g8.c (it reaches D_L05_001B1500 through $gp). */
-
-/* Sets up the four glow sprites with random start phases, fixed speeds and sizes. */
-void glow_l05_ring_init(char *object)
+/* Sets up the four glows of a moby at random angles; the two in the middle are bigger. */
+void glow_l05_ring_init(Moby *moby)
 {
-    char *vars = *(char **)(object + 0x68);
-    float *cursor = (float *)vars;
-    int *word_ptr;
+    GlowRings *rings = moby->pvars;
+    f32 *spin = (f32 *)rings;
+    s32 *timer;
     int i;
     int j;
     int value;
 
-    for (i = 3; i >= 0; i--)
-        *cursor++ = (float)func_332AB8(0xFF);
-    *(float *)(vars + 0x10) = -1.0f;
-    *(float *)(vars + 0x14) = -2.25f;
-    *(float *)(vars + 0x18) = 1.25f;
-    *(float *)(vars + 0x1C) = 2.5f;
-    j = 3;
-    word_ptr = (int *)(vars + 0x2C);
-    value = 0xFF;
-    for (; j >= 0; j--) {
-        *word_ptr = value;
-        word_ptr = (int *)((char *)word_ptr - 4);
-        value -= 0x40;
+    for (i = GLOW_RING_COUNT - 1; i >= 0; i--) {
+        *spin++ = (float)func_332AB8(255);
     }
-    *(float *)(vars + 0x30) = 2.0f;
-    *(float *)(vars + 0x34) = 2.5f;
-    *(float *)(vars + 0x3C) = 2.0f;
-    *(float *)(vars + 0x38) = 2.5f;
+    rings->spin_speed[0] = -1.0f;
+    rings->spin_speed[1] = -2.25f;
+    rings->spin_speed[2] = 1.25f;
+    rings->spin_speed[3] = 2.5f;
+    j = GLOW_RING_COUNT - 1;
+    timer = &rings->timer[GLOW_RING_COUNT - 1];
+    value = GLOW_RING_PERIOD;
+    for (; j >= 0; j--) {
+        *timer = value;
+        timer--;
+        value -= 64;
+    }
+    rings->size[0] = 2.0f;
+    rings->size[1] = 2.5f;
+    rings->size[3] = 2.0f;
+    rings->size[2] = 2.5f;
 }
 
-/* Draws four pulsing glow sprites in a short line that starts just above the object and runs
-   away from a reference point (probably the camera). Each sprite's phase advances by its own
-   rate and wraps at 255. */
-void glow_l05_ring_draw(unsigned char *object)
+/* Draws the four orange glows of a moby, in a short line that starts just above it and goes away from the camera. */
+void glow_l05_ring_draw(Moby *moby)
 {
-    GlowRingState *glow = *(GlowRingState **)(object + 0x68);
-    float sprite_position[4];
-    float sprite_step[4];
+    GlowRings *rings = moby->pvars;
+    float position[4];
+    float step[4];
     float start[4];
     int i;
 
-    *(GlowRingVector *)start = *(GlowRingVector *)(object + 0x10);
+    *(Quad *)start = *(Quad *)moby->position;
     start[2] += 0.25f;
-    FastVecSub(sprite_position, ref_L05_004268E8_00, start);
-    vec_scale_to_length(sprite_position, sprite_position, -0.3f);
-    vec_scale_to_length(sprite_step, sprite_position, 0.1f);
-    FastVecAdd((char *)sprite_position, (char *)sprite_position, (char *)start);
+    FastVecSub(position, ref_L05_004268E8_00, start);
+    vec_scale_to_length(position, position, -0.3f);
+    vec_scale_to_length(step, position, 0.1f);
+    FastVecAdd(position, position, start);
 
-    for (i = 0; i < 4; i++) {
-        float value = glow->phase[i] + glow->rate[i];
+    for (i = 0; i < GLOW_RING_COUNT; i++) {
+        float value = rings->spin[i] + rings->spin_speed[i];
         u32 color;
-        GlowRingSprite *sprite;
-        glow->phase[i] = value;
-        if (value >= 255.0f)
-            glow->phase[i] = value - 255.0f;
-        else if (value <= 0.0f)
-            glow->phase[i] = value + 255.0f;
-        if (math_fast_float_d(&glow->alpha[i]))
-            glow->alpha[i] = 0xFF;
-        value = math_fabs(0.5f - IntToFloat(0xFF - glow->alpha[i]) * 0.0039215689f);
+        Particle *glow;
+
+        rings->spin[i] = value;
+        if (value >= GLOW_RING_TURN) {
+            rings->spin[i] = value - GLOW_RING_TURN;
+        } else if (value <= 0.0f) {
+            rings->spin[i] = value + GLOW_RING_TURN;
+        }
+        if (math_fast_float_d(&rings->timer[i])) {
+            rings->timer[i] = GLOW_RING_PERIOD;
+        }
+        /* From 0.5 down to 0 and back again. */
+        value = math_fabs(0.5f - IntToFloat(GLOW_RING_PERIOD - rings->timer[i]) * 0.003921569f /* 1 / 255 */);
         color = FastTweenColor(0x50207FFF, 0x10207FFF, value);
-        sprite = part_spawn_fading(sprite_position, color, FloatToInt(glow->phase[i]) & 0xFF, 0x35, 1, 2, 0, glow->size[i]);
-        if (sprite)
-            sprite->fade = FloatToInt(1.0f) + 0x60;
-        FastVecAdd((char *)sprite_position, (char *)sprite_position, (char *)sprite_step);
+        glow = part_spawn_fading(position, color, FloatToInt(rings->spin[i]) & 0xFF, PARTICLE_SIZE_ALPHA_TWEEN, 1, 2, 0,
+                                 rings->size[i]);
+        if (glow) {
+            glow->draw_range = FloatToInt(1.0f) + 0x60;
+        }
+        FastVecAdd(position, position, step);
     }
 }
 
-
-
-/* func_L05_00426BE0 is defined in L05_003D33E8-g8.c (it reaches D_L05_001B1504 through $gp). */
-
-/* Sets up the four glow sprites with random start phases, fixed speeds and sizes. */
-void glow_l05_ring_init_2(char *object)
+/* Sets up the four glows of a moby at random angles; the two in the middle are bigger. */
+void glow_l05_ring_init_2(Moby *moby)
 {
-    char *vars = *(char **)(object + 0x68);
-    float *cursor = (float *)vars;
-    int *word_ptr;
+    GlowRings *rings = moby->pvars;
+    f32 *spin = (f32 *)rings;
+    s32 *timer;
     int i;
     int j;
     int value;
 
-    for (i = 3; i >= 0; i--)
-        *cursor++ = (float)func_332AB8(0xFF);
-    *(float *)(vars + 0x10) = -1.0f;
-    *(float *)(vars + 0x14) = -2.25f;
-    *(float *)(vars + 0x18) = 1.25f;
-    *(float *)(vars + 0x1C) = 2.5f;
-    j = 3;
-    word_ptr = (int *)(vars + 0x2C);
-    value = 0xFF;
-    for (; j >= 0; j--) {
-        *word_ptr = value;
-        word_ptr = (int *)((char *)word_ptr - 4);
-        value -= 0x40;
+    for (i = GLOW_RING_COUNT - 1; i >= 0; i--) {
+        *spin++ = (float)func_332AB8(255);
     }
-    *(float *)(vars + 0x30) = 2.5f;
-    *(float *)(vars + 0x34) = 3.2f;
-    *(float *)(vars + 0x3C) = 2.5f;
-    *(float *)(vars + 0x38) = 3.2f;
+    rings->spin_speed[0] = -1.0f;
+    rings->spin_speed[1] = -2.25f;
+    rings->spin_speed[2] = 1.25f;
+    rings->spin_speed[3] = 2.5f;
+    j = GLOW_RING_COUNT - 1;
+    timer = &rings->timer[GLOW_RING_COUNT - 1];
+    value = GLOW_RING_PERIOD;
+    for (; j >= 0; j--) {
+        *timer = value;
+        timer--;
+        value -= 64;
+    }
+    rings->size[0] = 2.5f;
+    rings->size[1] = 3.2f;
+    rings->size[3] = 2.5f;
+    rings->size[2] = 3.2f;
 }
-
-
-
-
-/* func_L05_00427238 lives in L05_003D33E8-g8.c. */
-
-/* func_L05_004276E8 is defined in L05_004276E8-g8.c. */
-
-
-
-/* func_L05_00427B20 is defined in L05_00427B20.c. */
-
-/* func_L05_00427E10 lives in L05_00427E10-g8.c. */

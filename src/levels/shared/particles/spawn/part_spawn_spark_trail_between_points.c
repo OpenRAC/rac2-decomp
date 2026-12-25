@@ -1,90 +1,91 @@
-#include "include_asm.h"
-#include "common.h"
+#include "structs/particle.h"
+#include "structs/moby.h"
+#include "structs/particles/spark.h"
+#include "vector_math.h"
 
 typedef int TI128 __attribute__((mode(TI)));
+typedef union {
+    TI128 q;
+    float f[4];
+} Vec;
 
-extern float math_random_float_range(float lo, float hi);
-extern float math_random_signed_float_range(float a, float b);
-extern int math_random_int_range(int lo, int hi);
-extern void FastVecSub(void *out, void *a, void *b);
-extern void FastVecAdd(void *out, void *a, void *b);
-extern void vec_scale_to_length(void *out, void *a, float scale);
+#define ORANGE 0x407FFF
+#define FAINT 64
+#define BRIGHT 96
 
-typedef union { TI128 q; float f[4]; } Vec;
-extern float FastVecLength(void *v);
-extern float IntToFloat(int n);
-extern int FloatToInt(float f);
-extern int func_001163B0(void);
-extern int math_random_int_below(int n);
-extern void FastVecScale(void *out, void *v, float scale);
-extern void vec_add_random_offset(void *v, float f);
-extern char *part_spawn_burst(void *pos, void *vel, int life, int alpha, unsigned int colour, int n,
-                           float a, float b, float c, float d, float e);
-extern char *part_spawn_spark(void *pos, void *vel, unsigned int colour, int a, int life, int b, int c,
-                           int d, int e, float f);
-extern Vec g_hero_state_block;
-extern char g_effect_definitions[];
+extern int func_001163B0(void); /* rand */
+extern Particle *part_spawn_burst(void *position, void *velocity, int life, int alpha, unsigned int rgb,
+                                  int spin_speed, float size, float size_step, float velocity_scale, float up_speed,
+                                  float carry);
+extern Particle *part_spawn_spark(void *position, void *velocity, unsigned int color, int end_color, int life,
+                                  int has_trail, int texture, int blend, int position_w, float size);
+extern Vec g_hero_state_block; /* the hero's up direction */
+extern u8 *g_effect_definitions[]; /* the pictures of each particle type */
 
-/* The alpha is chosen through an out parameter: until purge_addressof the
-   variable is a memory reference, so the branch survives cse1 and jump.c only
-   turns it into retail's movn after the loop pass (64 stays in the loop and
-   1.0f is loaded at each use). */
-static inline void pickSegmentAlpha(int *alpha)
+/* KEPT: through a pointer: only then does retail's conditional move come out, with 64 loaded inside the loop. */
+static inline void pick_alpha(int *alpha)
 {
-    if (func_001163B0() & 2)
-        *alpha = 64;
-    else
-        *alpha = 96;
+    if (func_001163B0() & 2) {
+        *alpha = FAINT;
+    } else {
+        *alpha = BRIGHT;
+    }
 }
 
-/* Spawns particles at steps of a tenth of a unit along the segment from a to b,
-   each with a random size, drift, life and one of two alphas; one time in four
-   it also spawns a slow puff at the object. */
-void part_spawn_spark_trail_between_points(char *obj, Vec *a, Vec *b)
+/* Leaves a trail of small shrinking orange clouds from one point to another, ten for each unit the moby moves in a
+   frame. Now and then also throws a spark back from the moby. */
+void part_spawn_spark_trail_between_points(Moby *moby, Vec *from, Vec *to)
 {
-    Vec start, end, vel, point, step, extra;
-    Vec *from = &start, *to = &end;
-    char *ctx = *(char **)(obj + 104), *particle, *tbl;
-    float length, scale, speed, drift;
-    int count, alpha, life, n;
+    Vec start, end, velocity, point, step, spark_velocity;
+    Vec *start_pointer = &start, *end_pointer = &end;
+    f32 *moby_velocity = moby->pvars;
+    Particle *particle;
+    u8 **textures;
+    float length, count_float, size_step, down_speed;
+    int count, alpha, life, spin_speed;
 
-    from->q = a->q;
-    to->q = b->q;
-    length = FastVecLength(ctx);
+    start_pointer->q = from->q;
+    end_pointer->q = to->q;
+    length = FastVecLength(moby_velocity);
     count = FloatToInt(length * 10.0f);
-    qcopy(&point, to);
-    FastVecSub(&step, from, to);
-    scale = IntToFloat(count);
-    vec_scale_to_length(&step, &step, length / scale);
-    tbl = g_effect_definitions;
-    if (count > 0) do {
-        n = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
-        drift = -(math_random_float_range(0.1f, 0.2f) * 0.016666668f);
-        FastVecScale(&vel, &g_hero_state_block, drift);
-        life = math_random_int_range(30, 45);
-        speed = -math_random_float_range(500.0f, 1000.0f);
-        pickSegmentAlpha(&alpha);
-        particle = part_spawn_burst(&point, &vel, life, alpha, 0x407fff, n, 42000.0f, speed, 1.0f, 0.0f, 0.0f);
-        FastVecAdd(&point, &point, &step);
-        if (particle) {
-            particle[2] = **(unsigned char **)(tbl + 92);
-            if (alpha == 64)
-                particle[3] = 72;
-            else
-                particle[3] = 68;
-        }
-    } while (--count);
+    qcopy(&point, end_pointer);
+    FastVecSub(&step, start_pointer, end_pointer);
+    count_float = IntToFloat(count);
+    vec_scale_to_length(&step, &step, length / count_float);
+    textures = g_effect_definitions;
+    if (count > 0) {
+        do {
+            spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
+            down_speed = -(math_random_float_range(0.1f, 0.2f) * 0.016666668f /* 1 / 60 */);
+            FastVecScale(&velocity, &g_hero_state_block, down_speed);
+            life = math_random_int_range(30, 45);
+            size_step = -math_random_float_range(500.0f, 1000.0f);
+            pick_alpha(&alpha);
+            particle = part_spawn_burst(&point, &velocity, life, alpha, ORANGE, spin_speed, 0.2f * PARTICLE_SIZE_ONE,
+                                        size_step, 1.0f, 0.0f, 0.0f);
+            FastVecAdd(&point, &point, &step);
+            if (particle) {
+                particle->texture = textures[PARTICLE_FADING_PUFF][0];
+                if (alpha == FAINT) {
+                    particle->blend = PARTICLE_ADDS;
+                } else {
+                    particle->blend = PARTICLE_BLENDS;
+                }
+            }
+        } while (--count);
+    }
     if (math_random_int_below(4) == 0) {
-        char *puff;
+        Particle *spark;
 
-        FastVecScale(&extra, ctx, -0.033333335f);
-        vec_add_random_offset(&extra, 0.016666668f);
-        extra.f[2] += 0.025000002f;
+        FastVecScale(&spark_velocity, moby_velocity, -0.033333335f);
+        vec_add_random_offset(&spark_velocity, 0.016666668f);
+        spark_velocity.f[2] += 0.025000002f;
         life = math_random_int_range(30, 45);
-        puff = part_spawn_spark(obj + 16, &extra, 0x7f407fff, 255, life, 0, -1, -1, 0, 31500.002f);
-        if (puff) {
-            *(float *)(puff + 44) = 0.0016666667f;
-            puff[2] = **(unsigned char **)(g_effect_definitions + 212);
+        spark = part_spawn_spark(moby->position, &spark_velocity, 0x7F000000 | ORANGE, 255, life, 0, -1, -1, 0,
+                                 31500.002f);
+        if (spark) {
+            ((SparkMotion *)spark->data)->gravity = 0.0016666667f;
+            spark->texture = **(g_effect_definitions + PARTICLE_SIZE_ALPHA_TWEEN);
         }
     }
 }
