@@ -32,16 +32,13 @@ typedef struct {
     char tail[16];
 } BeamOscillator;
 extern BeamOscillator g_beam_oscillator_table[4];
-typedef struct { char prefix[0x54]; float rate; char tail[0x88]; } WeaponEntry;
 extern void anim_start_blended_pal(void *, int, int, int);
-extern float math_random_signed_float_range(float, float), math_random_float_range(float, float);
 extern s32 SetHeroMoveState_pal(int, int);
 extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float, float, float);
 extern int effect_is_count_two(void);
 extern void *effect_spawn_moby_pal(char *, char *, char *, char *);
 extern void weapon_draw_beam_network_pal(void *);
 extern void ref_L00_003A0F30_00(void (*)(void *), void *);
-extern float FastAddRotations(float, float), FastSin(float), FastCos(float);
 
 /* Initialize the beam oscillators and update the weapon's charge cycle. */
 void charged_l01_beam_weapon_update_pal(Moby *moby)
@@ -119,20 +116,20 @@ void charged_l01_beam_weapon_update_pal(Moby *moby)
                 float cooldown;
                 switch (g_charged_beam_phase) {
                 case 0: {
-                    WeaponEntry *weapon;
+                    WeaponRow *weapon;
                     int index;
                     g_charged_beam_phase = 1;
                     *(float *)(state + 0xC) = g_charge_minimum;
-                    weapon = (WeaponEntry *)&g_weapon_l00_table[g_charged_beam_weapon_index[0]].is_weapon;
-                    cooldown = 1.0f / weapon->rate;
+                    weapon = (WeaponRow *)&g_weapon_l00_table[g_charged_beam_weapon_index[0]].is_weapon;
+                    cooldown = 1.0f / weapon->shots_per_second;
                     break;
                 }
                 case 2: {
-                    WeaponEntry *weapon;
+                    WeaponRow *weapon;
                     int index;
                     g_charged_beam_phase = 1;
-                    weapon = (WeaponEntry *)&g_weapon_l00_table[g_charged_beam_weapon_index[0]].is_weapon;
-                    cooldown = 1.0f / weapon->rate;
+                    weapon = (WeaponRow *)&g_weapon_l00_table[g_charged_beam_weapon_index[0]].is_weapon;
+                    cooldown = 1.0f / weapon->shots_per_second;
                     break;
                 }
                 default:

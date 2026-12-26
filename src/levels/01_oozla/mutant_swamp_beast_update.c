@@ -5,9 +5,12 @@
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-/* func_L01_003B5878: a creature's per-frame state machine on object[0x95] (idle, waiting, airborne
+#include "game/particles.h"
+#include "game/collision.h"
+#include "game/hero.h"
+/* mutant_swamp_beast_update: a creature's per-frame state machine on object[0x95] (idle, waiting, airborne
  * leap, pursuit, attack, dispatch, removal), followed by the head-tracking ease of the angles at
- * +0xF4/+0xF0, each clamped to 40 degrees; same template as func_L01_003DAE58.
+ * +0xF4/+0xF0, each clamped to 40 degrees; same template as muckdweller_update.
  * Its own unit: it needs -G8 ($gp reads) and -fno-expensive-optimizations, which keeps constant
  * call arguments out of pseudos (preserve_subexpressions_p), so they are rematerialised per call.
  * Reading the state words by index marks them as aggregate elements (MEM_IN_STRUCT_P), which lets
@@ -31,19 +34,15 @@ extern void swamp_beast_init_state(u8 *);
 extern void swamp_beast_move(u8 *,void *);
 extern int swamp_beast_move_with_speed(u8 *,void *,float *);
 extern void swamp_beast_find_best_patrol_position(u8 *,void *);
-extern float weapon_compute_shot_launch_speed(void *,void *,float *,float,float);
-extern void MobySpringTurn(void *,float,float,float,float,void *);
-extern int coll_check_object_inside_polygon(unsigned char *);
-extern int func_001163B0(void);
+extern void MobySpringTurn(void *, float, void *, float, float, float);
 extern void part_spawn_surface_particles(char *,int,float);
 extern int swamp_beast_claim_group_slot(u8 *);
 extern void swamp_beast_release_group_slot(u8 *);
-extern float math_approach_target_with_direction_mode(void *,float,float,float,float,void *,int);
-extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
+extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void swamp_beast_spawn_bubbles(u8 *);
 extern void swamp_beast_alert_group(u8 *);
 /* Called with a null callback; a callback would receive the object. */
-extern void part_queue_moby_for_glow(u8 *,int,void (*)(u8 *));
 extern void swamp_beast_update_timers(u8 *);
 typedef struct { u8 prefix[0x18]; u8 *object; } CollisionQueryPrefix;
 /* Mixed absolute/GP reads of the same mutable frame counter. */
@@ -54,7 +53,7 @@ extern u8 *g_moby_l01_table __attribute__((sda));
 typedef struct { u8 prefix[0x30]; float position[4]; u8 rest[0x40]; } DestinationRecord;
 extern DestinationRecord *g_swamp_patrol_positions MACRO_ADDR;
 extern u8 g_collision_l01_hit[];
-#define COLLISION_QUERY ((CollisionQueryPrefix *)D_L01_001BF900)
+#define COLLISION_QUERY ((CollisionQueryPrefix *)g_collision_l01_hit)
 extern u8 g_monster_vector_template[] MACRO_ADDR;
 
 #define STATE_INT(o) (((int *)state)[(o)/4])
@@ -149,8 +148,7 @@ phase_airborne:
     if (!(frame>5.0f)) goto phase_done;
     FastVecAdd(object->position,object->position,state->last_step);
     angle=fast_arc_tan(STATE_FLOAT(0x2E0)-object->position[0],STATE_FLOAT(0x2E4)-object->position[1]);
-    MobySpringTurn(object,angle,STATE_FLOAT(0x124)*10.0f,STATE_FLOAT(0x134)*10.0f,STATE_FLOAT(0x12C)*10.0f,
-                  &state->move.turn_velocity);
+    MobySpringTurn(object, angle, &state->move.turn_velocity, STATE_FLOAT(0x124)*10.0f, STATE_FLOAT(0x134)*10.0f, STATE_FLOAT(0x12C)*10.0f);
     STATE_FLOAT(0x2F8)-=0.004999999888241291f;
     if (!(STATE_FLOAT(0x2F8)<0.0f)) goto phase_done;
     if (!(math_fabs(object->position[2]-STATE_FLOAT(0x2E8)) < -STATE_FLOAT(0x2F8))) goto phase_done;
@@ -175,16 +173,16 @@ pursuit_idle:
         if (!object->command) {
             STATE_INT(0x32C)=180;
             animation=object->next_seq;
-            if (animation!=(func_001163B0()&1)) {
-                animation=func_001163B0()&1;
+            if (animation!=(rand()&1)) {
+                animation=rand()&1;
                 first=math_random_int_range(30,40);
                 anim_start_blended(object,animation,0,first);
             }
         } else {
             STATE_INT(0x32C)=120;
             animation=object->next_seq;
-            if (animation!=(func_001163B0()&1)+6)
-                anim_start_blended(object,(func_001163B0()&1)+6,0,math_random_int_range(30,40));
+            if (animation!=(rand()&1)+6)
+                anim_start_blended(object,(rand()&1)+6,0,math_random_int_range(30,40));
         }
         moby_set_state(object,1,-1);
     }
@@ -228,8 +226,8 @@ pursuit_straight:
     part_spawn_surface_particles((char *)object,1,-1.0f);
     if ((object->anim_flags&2) && (*(u64 *)&state->move.ground_height&0x18000000000ULL)!=0x10000000000ULL) {
         animation=object->next_seq;
-        if (animation!=(func_001163B0()&1)) {
-            animation=func_001163B0()&1;
+        if (animation!=(rand()&1)) {
+            animation=rand()&1;
             first=math_random_int_range(30,40);
             anim_start_blended(object,animation,0,first);
         }
@@ -289,8 +287,8 @@ cancel_pursuit:
         swamp_beast_release_group_slot(object);
         object->command=0;
         animation=object->next_seq;
-        if (animation!=(func_001163B0()&1)) {
-            animation=func_001163B0()&1;
+        if (animation!=(rand()&1)) {
+            animation=rand()&1;
             first=math_random_int_range(30,40);
             anim_start_blended(object,animation,0,first);
         }
@@ -312,7 +310,7 @@ pursuit_distance:
             } else {
                 float *heading=&object->rot[2];
                 angle=fast_arc_tan(*(float *)(STATE_POINTER(0x240)+0x10)-object->position[0],*(float *)(STATE_POINTER(0x240)+0x14)-object->position[1]);
-                math_approach_target_with_direction_mode(heading,angle,STATE_FLOAT(0x124),STATE_FLOAT(0x128),STATE_FLOAT(0x12C),&state->move.turn_velocity,0);
+                math_approach_target_with_direction_mode(heading, angle, &state->move.turn_velocity, STATE_FLOAT(0x124), STATE_FLOAT(0x128), STATE_FLOAT(0x12C), 0);
             }
         }
     }
@@ -326,13 +324,13 @@ phase_attack:
         } else {
             float *heading=&object->rot[2];
             angle=fast_arc_tan(*(float *)(STATE_POINTER(0x240)+0x10)-object->position[0],*(float *)(STATE_POINTER(0x240)+0x14)-object->position[1]);
-            math_approach_target_with_direction_mode(heading,angle,STATE_FLOAT(0x124),STATE_FLOAT(0x128),STATE_FLOAT(0x12C),&state->move.turn_velocity,0);
+            math_approach_target_with_direction_mode(heading, angle, &state->move.turn_velocity, STATE_FLOAT(0x124), STATE_FLOAT(0x128), STATE_FLOAT(0x12C), 0);
         }
     } else if (!math_random_int_below(7)) moby_step_at_own_position((char *)object);
     frame=moby_get_anim_value((char *)object);
     if (object->seq==10 && frame>=18.0f && frame<=25.0f) {
         for (i=0;i<5;i++) {
-            if (coll_test_hit_at_bone(0.5f,(float)state->info.damage,1.0f,object,i,0x4000001,0,1,0) &&
+            if (coll_test_hit_at_bone(object, i, 0.5f, (float)state->info.damage, 0x4000001, 1.0f, 0, 1, 0) &&
                 COLLISION_QUERY->object==g_hero.moby) state->touches_hero=1;
         }
     }
@@ -409,8 +407,8 @@ phase_done:
         else if (yaw<-0.698131799697876f) yaw=-0.698131799697876f;
         if (pitch>0.698131799697876f) pitch=0.698131799697876f;
         else if (pitch<-0.698131799697876f) pitch=-0.698131799697876f;
-        math_approach_target_with_direction_mode(&object->rot[1],yaw,0.0017453294713050127f,0.0017453294713050127f,0.10471977293491364f,&state->pitch_velocity,0);
-        math_approach_target_with_direction_mode(object->rot,pitch,0.0017453294713050127f,0.0017453294713050127f,0.10471977293491364f,&state->yaw_velocity,0);
+        math_approach_target_with_direction_mode(&object->rot[1], yaw, &state->pitch_velocity, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977293491364f, 0);
+        math_approach_target_with_direction_mode(object->rot, pitch, &state->yaw_velocity, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977293491364f, 0);
     }
     swamp_beast_update_timers(object);
 }

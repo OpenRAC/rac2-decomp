@@ -4,10 +4,14 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/particles.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
-/* func_PAL_L08_004239F0, the PAL copy of func_L08_0041E790, written as func_PAL_L08_003CA1C8: 1/60 becomes 1/50, the
- * three func_00283CF0 arguments take the 50 Hz scale, and the acceleration address sits in a local set
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+
+/* part_spawn_ring_pal, the PAL copy of part_spawn_ring, written as part_emit_disk_particles_pal: 1/60 becomes 1/50, the
+ * three FloatToInt arguments take the 50 Hz scale, and the acceleration address sits in a local set
  * before the rise term: its longer life keeps loop.c hoisting it past the nine extra scale insns. */
 
 /* Built with -fno-gcse and -g: PRE would hoist object+0xC0 out of the loop, and -g gives the
@@ -21,9 +25,6 @@ extern float g_ring_green_min __attribute__((sda)), g_ring_green_max __attribute
 extern float g_ring_blue_min __attribute__((sda)), g_ring_blue_max __attribute__((sda));
 extern float g_ring_speed_min_divisor __attribute__((sda)), g_ring_rise_min_divisor __attribute__((sda));
 extern float g_ring_boost_scale __attribute__((sda)), g_ring_height_offset __attribute__((sda));
-extern int GetCollHitMaterial(void), func_001163B0(void);
-extern float math_random_float_range(float, float), FastCos(float), FastSin(float);
-extern void matrix_mul_vec3(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 
 /* Emit two-ended particles from a transformed disk around the object. */
 /* Spawns a burst of small particles that fly outward from a point in a ring, rising and shrinking as they go (PAL: 50 Hz speeds). */
@@ -59,7 +60,7 @@ void part_spawn_ring_pal(Moby *object, void *position, int count,
         magnitude = speed * ((outer_radius - length) * 0.020000001f) / outer_radius;
         vec_scale_to_length(&frame.velocity, &frame.offset,
                      math_random_float_range(magnitude / g_ring_speed_min_divisor, magnitude));
-        frame.inherited.q = *(VecQuad *)state->unk_000;
+        frame.inherited.q = *(VecQuad *)state->vel;
         frame.inherited.f[2] *= g_ring_boost_scale;
         FastVecAdd(&frame.velocity, &frame.velocity, &frame.inherited);
         acceleration = &frame.acceleration;
@@ -74,7 +75,7 @@ void part_spawn_ring_pal(Moby *object, void *position, int count,
         size = FloatToInt((math_random_float_range(g_ring_blue_min, g_ring_blue_max) * 5.0f + 2.0f) * 0.16666667f);
         particle = part_spawn_trail(&frame.offset, &frame.velocity, &frame.acceleration, start_color, end_color,
                                kind, duration, size, -1);
-        if (particle && (func_001163B0() & 1))
+        if (particle && (rand() & 1))
             particle->blend = 0x48;
         } while (--n != 0);
     }

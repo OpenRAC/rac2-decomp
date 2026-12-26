@@ -43,8 +43,6 @@ typedef struct DriveSettings {
 } DriveSettings;
 extern DriveSettings g_camera_l01_state;
 extern void hero_approach_velocity_pal(float);
-extern void cam_offset_point_by_side_direction(VecQuad *, VecQuad *, float);
-extern void cam_set_view_space_vector_length(void *, const void *, float);
 
 /* Update directional movement for the active player locomotion state. */
 void UpdateHeroVelocityForState_pal(void)
@@ -176,5 +174,3 @@ void UpdateHeroVelocityForState_pal(void)
         }
     }
 }
-
-

@@ -15,9 +15,6 @@ extern float g_turret_move_max_speed __attribute__((sda));
 extern float g_turret_turn_gain __attribute__((sda));
 
 
-extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
-
-
 /* Moves the turret toward its target spot, works out how far it must turn, and returns the distance still to go. */
 float turret_move_toward_target(Moby *moby) {
     YeedilTurretVars *state = moby->pvars;

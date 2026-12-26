@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/text.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -23,8 +24,6 @@
  * SOFTWARE.
  */
 
-extern s32 func_00115544(s32, s32);
-extern s32 func_001157AC(s32);
 extern unsigned char *eh_read_uleb128(s32, s32);
 extern unsigned char *eh_read_sleb128(s32, s32);
 
@@ -44,12 +43,12 @@ s8 *eh_extract_cie_info(s32 fde, s32 info) {
 
     cie_ptr = (fde - *(s32 *)(fde + 4)) + 0xD;
     *(s32 *)info = cie_ptr;
-    if (func_00115544(cie_ptr, (s32) g_str_eh_cie_augmentation_a) != 0 && func_00115544(*(s32 *)info, (s32) g_str_eh_cie_augmentation_b) != 0 && *(s8 *)*(s32 *)info != 0x7A) {
+    if (strcmp(cie_ptr, (s32) g_str_eh_cie_augmentation_a) != 0 && strcmp(*(s32 *)info, (s32) g_str_eh_cie_augmentation_b) != 0 && *(s8 *)*(s32 *)info != 0x7A) {
         return 0;
     }
-    aug_end = *(s32 *)info + func_001157AC(*(s32 *)info);
+    aug_end = *(s32 *)info + strlen(*(s32 *)info);
     read_ptr = aug_end + 1;
-    if (func_00115544(*(s32 *)info, (s32) g_str_eh_cie_augmentation_b) == 0) {
+    if (strcmp(*(s32 *)info, (s32) g_str_eh_cie_augmentation_b) == 0) {
         *(s32 *)(info + 4) = ((UA32 *)read_ptr)->v;
         read_ptr = aug_end + 5;
     } else {

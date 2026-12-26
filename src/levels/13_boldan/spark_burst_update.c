@@ -11,9 +11,8 @@ extern f32 g_spark_burst_piece_param_b __attribute__((sda));
 extern f32 g_spark_burst_piece_param_a __attribute__((sda));
 extern f32 g_spark_burst_second_value __attribute__((nosda));
 extern f32 g_spark_burst_first_value __attribute__((nosda));
-extern void *part_spawn_object_following_effect(float, float, void *, u8 *, s32, s32, s32, s32, s32, s32);
-extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                        float, float);
+extern void *part_spawn_object_following_effect(void *, u8 *, s32, float, s32, s32, float, s32, s32, s32);
+extern char *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, float);
 
 /* Waits for a trigger, then plays a burst of sparks and removes itself. */
 void spark_l13_burst_update(Moby *moby) {
@@ -21,7 +20,7 @@ void spark_l13_burst_update(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        part_spawn_object_following_effect(210000.0f, 0.75f, &g_spark_burst_follow_pos, moby, 0x50204040, -1, 1, -1, 0, -1);
+        part_spawn_object_following_effect(&g_spark_burst_follow_pos, moby, 0x50204040, 210000.0f, -1, 1, 0.75f, -1, 0, -1);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -39,7 +38,7 @@ void spark_l13_burst_update(Moby *moby) {
             f32 second = g_spark_burst_second_value;
             moby_compute_local_point(moby, burst_pos, x, second, first);
         }
-        SpawnExplosion(burst_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 0.3f, 20.0f);
+        SpawnExplosion(burst_pos, 0.3f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
         DeleteMoby(moby);
         break;
     }

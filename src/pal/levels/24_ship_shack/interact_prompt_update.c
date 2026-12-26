@@ -6,12 +6,12 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/save.h"
 
 extern int g_prompt_angle_a __attribute__((sda));
 extern int g_prompt_angle_b __attribute__((sda));
 extern int g_prompt_hidden_flag;
 extern unsigned int g_pad_held_flags __attribute__((nosda));
-extern int request_begin_slot(int, int, int, int, unsigned char *);
 
 /* Shows the interact prompt for this object: when the hero is close, facing it and free to act, it claims the notice, and a press of the button starts the request. */
 void interact_prompt_update_pal(Moby *moby)

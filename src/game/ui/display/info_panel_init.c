@@ -3,6 +3,7 @@
 #include "game/particles.h"
 #include "game/text.h"
 
+
 extern int planet_screen_update(char *, int);
 extern char g_circle_menu_icon_data[];
 extern void label_set_text(void *, void *);

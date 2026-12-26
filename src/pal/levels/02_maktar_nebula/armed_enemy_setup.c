@@ -1,20 +1,19 @@
-/* func_PAL_L02_003D62B8, the PAL copy of func_L02_003D2248: the same C, where
+/* armed_enemy_setup_pal, the PAL copy of armed_enemy_setup: the same C, where
    0.0055555556900799274f becomes 0.008f; 0.10333333909511566f becomes 0.124000005f;
    0.0034906589426100254f becomes 0.005026549f; 0.41887909173965454f becomes 0.5026549f; 0xA
    becomes 0x8. */
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/armed_enemy.h"
+#include "game/gameplay.h"
 
-extern void func_31E6A0(char *, int, int);
 
-extern void func_31E3C0(char *, int, int, int);
+extern void moby_set_state(char *, int, int);
 
-extern void func_332710(float, float, float, float);
+extern void anim_start_blended_pal(char *, int, int, int);
 
-extern void func_316150(char *, int, int, int);
+extern void moby_set_controller_speed_limits(float, float, float, float);
 
-extern void func_316180(char *, int *, int *, int *);
 
 extern void armed_enemy_spawn_held_object(char *self);
 void armed_enemy_setup_pal(Moby *self, int delay) {
@@ -22,11 +21,11 @@ void armed_enemy_setup_pal(Moby *self, int delay) {
 
     state->unk_2F6 = 0;
     state->info.health = (float)state->info.max_health;
-    func_332710(0.008f, 0.124000005f, 0.005026549f,
+    moby_set_controller_speed_limits(0.008f, 0.124000005f, 0.005026549f,
                 0.5026549f);
-    func_31E6A0(self, 3, 1);
+    moby_set_state(self, 3, 1);
     if (self->next_seq != 0)
-        func_31E3C0(self, 0, 0, 0x8);
+        anim_start_blended_pal(self, 0, 0, 0x8);
     self->collision = self->pclass->collision;
     state->reaction.phase = 0;
     state->info.morph = 1;
@@ -38,14 +37,14 @@ void armed_enemy_setup_pal(Moby *self, int delay) {
     state->reaction.flags = 0;
     if (state->reaction.fade.timer != 0) {
         state->reaction.fade.timer = 0;
-        func_316150(self, state->reaction.fade.normal[0], state->reaction.fade.normal[1],
+        set_moby_color(self, state->reaction.fade.normal[0], state->reaction.fade.normal[1],
                     state->reaction.fade.normal[2]);
         state->reaction.fade.goes_back = 1;
     }
     if ((void *)state->child != 0) {
         int a, b, c;
 
-        func_316180(self, &a, &b, &c);
-        func_316150((void *)state->child, a, b, c);
+        get_moby_color(self, &a, &b, &c);
+        set_moby_color((void *)state->child, a, b, c);
     }
 }

@@ -1,6 +1,7 @@
 #include "common.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
+
+extern float square_root(float);
 
 /* Three height planes per patch, including mirrored edges and corner samples. */
 typedef struct {

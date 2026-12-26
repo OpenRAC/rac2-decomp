@@ -7,6 +7,7 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "game/math.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp.
    The small-data symbols are declared with the sda attribute, which makes the
@@ -14,7 +15,7 @@
    threshold, and the typedefs have to come before the externs. */
 
 
-/* 0x1AEFF0 + 0xF10 : the level word func_L20_002B93E0 reads through $gp. */
+/* 0x1AEFF0 + 0xF10 : the level word hero_l20_update_frame reads through $gp. */
 extern s32 g_hero_hazard_flag __attribute__((sda));
 
 /* 0x1AEFF0 - 0x7C60 : the word the retail reads both absolutely and through
@@ -38,21 +39,15 @@ extern u8 g_hero_frame_flag __attribute__((nosda));
 extern char g_subtitle_history[];
 extern float g_hero_frame_time __attribute__((nosda));
 
-/* The calls func_L20_002B93E0 makes. */
+/* The calls hero_l20_update_frame makes. */
 extern void hero_update_frame_input(void);
-extern void hero_process_action_command(void);
-extern int hero_find_ledge_grab(char *, char *, char *);
-extern s32 FastDecTimer(s32);
 extern void hero_l20_decide_state_transition(void);
-extern void UpdateHeroJointEffect(void);
-extern void hero_update_held_object(void);
 extern s32 receiver_bot_start_sequence(s32);
-extern void func_002A677C(s32);
 
 /* The hero's per-frame update: the state-1 fixups, then in state 4 (outside cutscenes, not
    in mode 0x6F) the arming check and the resident timestamp catch-up; then the sub-updates,
    gated twice more by the state byte, and the hand-off of the hero's record. Same game code as
-   func_L18_002C41F0. */
+   hero_l18_update_frame. */
 /* Runs the hero once per frame: checks for damage, updates timers and hands the hero over to the game. */
 void hero_l20_update_frame(void)
 {
@@ -136,5 +131,5 @@ void hero_l20_update_frame(void)
     }
     UpdateHeroMobyProbedHeightBounds();
     hero = &g_hero;
-    func_002A677C((int)hero->moby);
+    light_moby_from_zones((int)hero->moby);
 }

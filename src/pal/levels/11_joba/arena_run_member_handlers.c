@@ -4,18 +4,10 @@
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
 
-/* func_L11_00440238 lives in L11_00440238-g8.c (its source unit has the retail small-data view). */
-/* func_L11_00440360 is in L11_0043E1A0-g.c. */
-
-/* func_L11_00440790 lives in L11_00440238-g8.c (its source unit has the retail small-data view). */
-
 /* Finds the class entry the identifier names and hands it to that class's handler. */
 extern u8 *g_group_id_lists[];
 
 extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
-
-
-/* func_L11_00440970 lives in the sibling small-data unit (L11_0043E1A0-g8.c). */
 
 
 /* The weight word (+0x20) of OTHER's state. */
@@ -24,8 +16,6 @@ extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
    group exists and accepts it: the class of OTHER is counted (0xD98 +0x100, 0xDCF +0x104,
    0xDF4 +0x108, 0xDF7 +0x10C, 0xDF9 +0x110 unless the group refuses it, 0xD37 +0x114) and
    its state's weight set to 1.0. Returns 1 when added, else 0. */
-/* func_L11_00440E18 lives in the sibling small-data unit (L11_0043E1A0-g8.c). */
-
 
 /* hands every entry of the class list to its measured handler */
 extern u8 *g_group_id_lists[];
@@ -103,7 +93,7 @@ void arena_run_member_handlers_pal(Moby *obj)
     } while (*(s16 *)cursor++ >= 0);
 }
 
-/* func_L11_00441350 lives below, after the id-list macros it uses. */
+/* arena_mark_nearest_fighters_to_attack lives below, after the id-list macros it uses. */
 
 
 /* returns zero for a missing state polygon index or dispatches its point query to the integrated crossing-parity helper */
@@ -111,65 +101,38 @@ void arena_run_member_handlers_pal(Moby *obj)
 /* consumes one positive signed state counter selected by a measured class identifier and reports success */
 /* increments one signed state counter selected by a measured class identifier */
 /* Increments the state counter selected by the measured class identifier. */
-/* Each group word of the object's state names an id list in D_L11_001FC420: halfwords whose low
-   15 bits index the 256-byte records of D_L11_001B359C, the last one with its sign bit set. A
+/* Each group word of the object's state names an id list in g_group_id_lists: halfwords whose low
+   15 bits index the 256-byte records of g_moby_l11_table, the last one with its sign bit set. A
    walk stops when the group word (re-read after every callback) is 0xFF or above the limit
-   kept at D_L11_001B35B8. */
+   kept at g_tribe_group_limit. */
 
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(p, off) \
-    for (p = (u16 *)D_L11_001FC420[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
+    for (p = (u16 *)g_group_id_lists[GROUP(off)]; \
+         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= g_tribe_group_limit[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_group_id_lists[GROUP(off)]); \
          p++)
 
 
 /* Over the entities of the object's group (state word 0xC0): first resets the "armed" halfword
    (1 -> 0) of the state of every entity of the four measured classes and reports its class to
-   func_L11_00441978. Then, twice: picks the entity of those classes (state byte not 0xFE or 0xFD
-   and at least 4, halfword not 1) that func_L02_002F21C0 puts nearest to D_00189EA0, and arms
-   its halfword when func_L11_00441868 consumes the class's counter. */
-/* func_L11_00441FB8 lives in L11_00441FB8.c. */
+   arena_add_waiting_fighter. Then, twice: picks the entity of those classes (state byte not 0xFE or 0xFD
+   and at least 4, halfword not 1) that vec_distance_squared_xy puts nearest to g_hero_position, and arms
+   its halfword when arena_consume_waiting_fighter consumes the class's counter. */
 
-
-/* Hands every entity of the object's group (state word 0xC0) that the shared test func_L11_00441FB8
+/* Hands every entity of the object's group (state word 0xC0) that the shared test arena_is_target_outside
    accepts, and whose state byte is not 0xFE, 0xFD or below 3, to the handler of its class (the
    halfword at +0xAA); then runs the test once more on the entity g_hero holds at +0x2290. */
-/* func_L11_004423F8 lives in the sibling small-data unit (L11_0043E1A0-g8.c). */
+/* arena_reset_encounter is defined in its dedicated source unit. */
 
-/* func_L11_004425C8 is defined in its dedicated source unit. */
-
-/* func_L11_00442B60 is defined in its dedicated source unit. */
+/* arena_is_entity_far_in_direction is defined in its dedicated source unit. */
 
 
-/* Runs func_L02_003A6F78 on every entity of the object's two groups (state words 0x178 and
+/* Runs moby_finish_release_child on every entity of the object's two groups (state words 0x178 and
    0x174); an empty group, or a group word of 0xFF, ends the function. */
-/* func_L11_00442E38 lives in the sibling small-data unit (L11_0043E1A0-g8.c). */
-
-/* func_L11_00443380 and func_L11_004433D8 live in the sibling small-data unit
-   (L11_0043E1A0-g8.c): they reach the level's globals through $gp. */
-
-/* func_L11_00443498 is in L11_00443498-g8.c. */
-
-/* func_L11_00443940 is in L11_00443940-g8.c. */
-
-
-/* func_L11_00443D78 is in L11_00443D78-g8.c. */
-
-/* func_L11_00444400 is in L11_00444400-g8.c. */
-
-/* func_L11_004456A0 is in L11_004456A0-g8.c. */
-
-/* func_L11_00445990 is defined in L11_00445990-g8.c ($gp accesses). */
-
-/* func_L11_00445B30 is defined in L11_00445B30-g-g8.c. */
+/* arena_start_intro_script and arena_update_intro_script live in the sibling small-data unit
+   (arena_is_wave_complete.c): they reach the level's globals through $gp. */
 
 
 /* Claims the shared call slot for the state entry the caller's class identifier
    selects, unless the slot is already busy or waiting. */
-
-/* func_L11_00445DF8 is defined in L11_00445DF8-g8.c ($gp accesses). */
-
-/* func_L11_00446020 lives in L11_00446020-g8.c. */
-
-

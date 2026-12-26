@@ -3,7 +3,8 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/render.h"
-/* func_PAL_L11_00439ADC, the PAL copy of func_L11_00434580: the same C, where the spin step 1
+#include "game/collision.h"
+/* thrown_l11_projectile_update_pal, the PAL copy of thrown_l11_projectile_update: the same C, where the spin step 1
  * becomes 1.2f (also the distance test), 0.06666667f becomes 0.080000006f, 1.66666675f becomes
  * 2.0000002f and the particle counts 15, 10, 20 become 12, 8, 17 (the 50 Hz scale of each).
  */
@@ -11,8 +12,6 @@
 #include "pvars/thrown_projectile.h"
 #include "structs/vector.h"
 
-extern void make_hit_descriptor(void *,void *,int,void *,float);
-extern int CollLine(void *,void *,int,void *,void *);
 extern void part_l11_spawn_impact_burst_pal(float *,int);
 extern void *part_spawn_ground_effect(void *,int,float,float,unsigned int,int,int,void *,float,int);
 extern char g_aim_position[];

@@ -1,9 +1,10 @@
 #include "common.h"
 #include "pvars/feltzin_target_spawner.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "vector_math.h"
+
 
 extern s32 func_0030CBA8(s32 a0);
 extern u8 **func_00379EB8(void);
@@ -30,9 +31,9 @@ extern u32 g_spawn_list_table[];
 extern u8 *g_feltzin_target_mobys[] __attribute__((sda));
 extern s32 g_sdata_word_unused_a __attribute__((sda));
 
-/* State 0 waits for func_L00_00367720, then enters state 1. State 1 calls func_L05_0037B538 and, when the
+/* State 0 waits for state_get_stored_pointer_value, then enters state 1. State 1 calls moby_process_collision_hit and, when the
    +0x26C timer of its state expires, picks an entry of the object's id list and passes that object
-   (this one when the list has fewer than two entries) to func_PAL_L05_00427D70. */
+   (this one when the list has fewer than two entries) to feltzin_target_spawn_random_pal. */
 void feltzin_target_spawner_update_pal(Moby *moby)
 {
     FeltzinTargetSpawnerVars *vars = moby->pvars;

@@ -3,7 +3,7 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
-/* func_L04_00402D90 in a unit of its own: it needs -frac2-gcse-unsplit-edges (config/cflags.txt),
+/* UpdateRacerRouteChoice in a unit of its own: it needs -frac2-gcse-unsplit-edges (config/cflags.txt),
    so gcse leaves the reload of the main route index at the label of the rejoin test. */
 
 
@@ -13,7 +13,6 @@ extern int g_current_race_index MACRO_ADDR;
 extern u8 *g_moby_l04_pool MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern char ref_L04_00402D90_00[];     /* an absolute symbol: 4 in level 04 */
-extern float func_L00_002EE290(void *);
 
 #define I(p, o) (*(int *)((p) + (o)))
 #define F(p, o) (*(float *)((p) + (o)))
@@ -22,13 +21,13 @@ extern float func_L00_002EE290(void *);
 /* Starts the route at index slot from its first point at the given speed. */
 #define START_ROUTE(slot, speed)                                                            \
     {                                                                                      \
-        u8 *route_ = D_L04_001FE340[I(s, slot)];                                            \
+        u8 *route_ = g_route_path_table[I(s, slot)];                                            \
                                                                                             \
         I(s, 0x114) = 0;                                                                    \
         P(s, 0x110) = route_;                                                               \
         F(s, 0x16C) = 0.0f;                                                                 \
         F(s, 0xA8) = speed;                                                                 \
-        func_002C96F8(speed, F(route_, 0x1C), route_, s + 0x114, s + 0x118, s + 0xF0);      \
+        anim_sample_key_track(speed, F(route_, 0x1C), route_, s + 0x114, s + 0x118, s + 0xF0);      \
         I(s, 0x174) = -1000;                                                                \
     }
 
@@ -44,14 +43,14 @@ extern float func_L00_002EE290(void *);
             ahead_ = base_ + 5.0f;                                                          \
         }                                                                                   \
         F(s, 0xA8) = ahead_;                                                                \
-        func_002C96F8(ahead_, F(P(s, 0x110), 0x1C), P(s, 0x110), s + 0x114, s + 0x118,    \
+        anim_sample_key_track(ahead_, F(P(s, 0x110), 0x1C), P(s, 0x110), s + 0x114, s + 0x118,    \
                       s + 0xF0);                                                            \
     }
 
 /* Picks a new sideways wobble and the time until the next one. */
 #define SWAY()                                                                              \
     {                                                                                      \
-        F(s, 0x16C) += func_002A7878(-0.25f, 0.25f);                                        \
+        F(s, 0x16C) += math_random_float_range(-0.25f, 0.25f);                                        \
         if (F(s, 0x16C) > 1.5f) {                                                           \
             F(s, 0x16C) = 1.5f;                                                             \
         }                                                                                   \
@@ -59,7 +58,7 @@ extern float func_L00_002EE290(void *);
             F(s, 0x16C) = -1.5f;                                                            \
         }                                                                                   \
     }
-#define NEXT_SWAY() (I(s, 0x174) = func_00283CF0(func_002A7878(3.0f, 6.0f) * 60.0f))
+#define NEXT_SWAY() (I(s, 0x174) = FloatToInt(math_random_float_range(3.0f, 6.0f) * 60.0f))
 #define WOBBLE() { SWAY(); NEXT_SWAY(); }
 
 /* A racer's route choice in Barlow and Joba: takes the shortcuts at the scripted points,
@@ -132,7 +131,7 @@ void UpdateRacerRouteChoice(u8 *self)
                 u8 *branch = g_route_path_table[id];
 
                 FastVecSub(delta, branch + 0x10, s + 0xF0);
-                if (func_L00_002EE290(delta) < 25.0f) {
+                if (vector_length_sq(delta) < 25.0f) {
                     if (math_random_int_below(2) == 0) {
                         P(s, 0x110) = branch;
                     } else {
@@ -149,7 +148,7 @@ void UpdateRacerRouteChoice(u8 *self)
                     u8 *branch = g_route_path_table[id];
 
                     FastVecSub(delta, branch + 0x10, s + 0xF0);
-                    if (func_L00_002EE290(delta) < 25.0f) {
+                    if (vector_length_sq(delta) < 25.0f) {
                         if (math_random_int_below(2) == 0) {
                             P(s, 0x110) = branch;
                         } else {

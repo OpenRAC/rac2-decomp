@@ -3,8 +3,9 @@
 #include "pvars/mothership.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
-/* func_L23_00418BC8 is a unit of its own: it reads $gp data and needs the opt-in quadword-copy
+/* mothership_check_clear_path is a unit of its own: it reads $gp data and needs the opt-in quadword-copy
    profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt).
    The stack vectors stay plain addresses: retail's second names for them are gcse's reaching
    registers, so a pointer local here only moves them away from retail's. */
@@ -13,7 +14,6 @@
 extern float g_clear_path_check_length __attribute__((sda));
 
 extern void mothership_project_point_onto_surface(char *, float);
-extern int CollLine(char *, char *, int, int, int);
 
 /* Walks from one point to another over the planet surface in small steps and says whether nothing blocks the way. */
 int mothership_check_clear_path(Moby *obj, VecQuad *startPos, VecQuad *endPos) {

@@ -4,7 +4,7 @@
 #include "game/audio.h"
 #include "game/animation.h"
 #include "game/particles.h"
-/* func_L03_0041CA78 is a unit of its own: it reads level data through $gp (-G8) and its
+/* sweeper_bot_update_core is a unit of its own: it reads level data through $gp (-G8) and its
    0x00000000FFFFFFFF sentinel needs the SN constant seed (addiu -1; dsrl32 0) selected by
    -Wa,--r5900-unsigned32-mask=sn (config/cflags.txt). The initialization stores are written
    in the order sched1 needs: stores whose value is reused later in the block come first. */

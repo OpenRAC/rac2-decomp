@@ -2,12 +2,11 @@
 #include "pvars/decoy.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 
-/* func_PAL_002AC290 and func_PAL_002AC3C0, the PAL copies of func_002AB800 and func_002AB8C0:
+/* gfx_start_color_fade_pal and gfx_update_color_fade_pal, the PAL copies of gfx_start_color_fade and gfx_update_color_fade:
  * the same C, where the frame counts at +0xC and +0xE are rescaled to 50 Hz. */
 
-
-extern int FastDecTimer(char *a0);
 
 /* Starts a color fade on a moby: sets the timer from the fade length, keeping the progress of a fade already running (PAL: 50 Hz frame counts). */
 void gfx_start_color_fade_pal(int first, char *object)

@@ -29,7 +29,7 @@ extern float g_ribbon_outer_normal_scale __attribute__((sda));
 extern float g_ribbon_outer_core_width __attribute__((sda));
 extern float g_ribbon_outer_halo_width __attribute__((sda));
 extern char g_beam_ribbon_points[];
-extern void beam_draw_ribbon_with_halo(void *, int, int, int, float, float, float);
+extern void beam_draw_ribbon_with_halo(void *, int, int, float, float, float, int);
 extern void beam_draw_anchor_glow_level(SkyMoby *);
 
 /* Scrolls the beam ribbons' texture offset, wrapping it by 8, and draws both ribbons and the
@@ -60,7 +60,7 @@ void beam_draw_ribbons_level(SkyMoby *moby)
         halo_color = top_alpha | 0xEFCD12;
         bottom_color = bottom_alpha | 0xEF3212;
     }
-    beam_draw_ribbon_with_halo(g_beam_ribbon_points, halo_color, bottom_color, vars->tex, g_ribbon_normal_scale, g_ribbon_core_width, g_ribbon_halo_width);
-    beam_draw_ribbon_with_halo(g_beam_ribbon_points + 0x140, halo_color, bottom_color, vars->tex, g_ribbon_outer_normal_scale, g_ribbon_outer_core_width, g_ribbon_outer_halo_width);
+    beam_draw_ribbon_with_halo(g_beam_ribbon_points, halo_color, bottom_color, g_ribbon_normal_scale, g_ribbon_core_width, g_ribbon_halo_width, vars->tex);
+    beam_draw_ribbon_with_halo(g_beam_ribbon_points + 0x140, halo_color, bottom_color, g_ribbon_outer_normal_scale, g_ribbon_outer_core_width, g_ribbon_outer_halo_width, vars->tex);
     beam_draw_anchor_glow_level(moby);
 }

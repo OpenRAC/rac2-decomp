@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-/* func_PAL_L00_003A6238, the PAL copy of func_L00_003A2C60: the same C, where 60 frames become 50,
+/* part_l00_spawn_spark_spray_pal, the PAL copy of part_l00_spawn_spark_spray: the same C, where 60 frames become 50,
  * 1/60 becomes 0.020000001f and both particles scale brightness by 1.44f. */
 #include "structs/hero.h"
 #include "structs/vector.h"

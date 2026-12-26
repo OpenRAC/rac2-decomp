@@ -1,13 +1,14 @@
-/* func_L02_003D7C20: level 02 only.
+/* brawler_legs_update: level 02 only.
  * PROXY is pointer arithmetic on an array of 0x100-byte actors: a field access expands with
  * the shift first in the addu, a direct argument keeps the global first.
- * D_L02_001A8F20 goes through the assembler's address macro (MACRO_ADDR). Its unsplit la is
+ * g_zero_l02_vector goes through the assembler's address macro (MACRO_ADDR). Its unsplit la is
  * one insn shorter in flow, so the launch-vector pseudo outranks state for $s2 in global-alloc.
- * func_0032C700 and func_002B0A68 use integer/FP interleavings: each register bank, stack
+ * SpawnExplosion and part_spawn_masked_debris use integer/FP interleavings: each register bank, stack
  * argument and return contract is that of their definitions, and the declared order sets the
  * argument setup order (see AGENTS.md).
  */
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -82,10 +83,9 @@ struct Actor {
     float rot[4];
     u8 pad100[0];
 };
-typedef struct { u8 prefix[0x160]; float amount; int reserved164; int kind; int detail; } EffectTuning;
 extern u8 g_camera_l02_position[];
 extern u8 g_camera_l02_state[];
-#define EFFECT ((EffectTuning *)D_L02_001BA3C0)
+#define EFFECT ((CameraShake *)g_camera_l02_state)
 extern int g_one_shot_flag;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern Actor *g_moby_l02_pool;
@@ -102,11 +102,11 @@ extern void moby_switch_to_state_seven(Actor *);
 extern int brawler_is_health_below_stage(Actor *);
 extern void boss_spawn_joint_sparks(Actor *);
 extern void part_spawn_green_glitter(Actor *, void *);
-extern void *SpawnExplosion(void *, int, int, float, int, int, int, int, int, float, int, int, int, void *);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern void part_spawn_masked_debris(Actor *, int, float *, float, float, float, float, unsigned char);
 extern void brawler_switch_off_actor(Actor *);
 extern void turret_update_linked_object(Actor *);
-#define PROXY (D_L02_001B359C + self->state->proxy)
+#define PROXY (g_moby_l02_pool + self->state->proxy)
 
 /* Drive this actor's emergence, movement, attacks and destruction. */
 /* Per-frame update of the B2 Brawler Legs moby (class 2628): the walking legs of the boss. */
@@ -202,9 +202,9 @@ void brawler_legs_update(Actor *self)
                 PlayMobySound(0, 0, self);
             }
             if (self->x60 & 2) {
-                EFFECT->amount = 0.35f;
-                EFFECT->kind = 25;
-                EFFECT->detail = 0;
+                EFFECT->shake = 0.35f;
+                EFFECT->shake_duration = 25;
+                EFFECT->shake_timer = 0;
                 vec_clear_128(&state->xF0);
                 if (self->anim) {
                     anim_start_blended(self, 0, 0, 0);
@@ -521,15 +521,15 @@ void brawler_legs_update(Actor *self)
         if (self->stateTime > 180) {
             self->x48 = 1.0f;
             PROXY->x48 = 1.0f;
-            SpawnExplosion(self->position, 1, 25, 2.0f, 20, 30, 40, 45, 1, 20.0f, 0, 1, 0, 0);
+            SpawnExplosion(self->position, 2.0f, 1, 25, 20, 30, 40, 45, 1, 0, 1, 0, 0, 20.0f);
             moby_transform_joint_to_world(self, 2, direction);
-            SpawnExplosion(self->position, 0, 10, 0.7f, 5, 10, 5, 20, 1, 20.0f, 0, 0, 0, 0);
+            SpawnExplosion(self->position, 0.7f, 0, 10, 5, 10, 5, 20, 1, 0, 0, 0, 0, 20.0f);
             moby_transform_joint_to_world(self, 6, direction);
-            SpawnExplosion(self->position, 0, 0, 0.7f, 10, 20, 15, 45, 1, 20.0f, 0, 0, 0, 0);
+            SpawnExplosion(self->position, 0.7f, 0, 0, 10, 20, 15, 45, 1, 0, 0, 0, 0, 20.0f);
             moby_transform_joint_to_world(self, 4, direction);
-            SpawnExplosion(self->position, 0, 20, 0.7f, 0, 15, 10, 30, 1, 20.0f, 0, 0, 0, 0);
+            SpawnExplosion(self->position, 0.7f, 0, 20, 0, 15, 10, 30, 1, 0, 0, 0, 0, 20.0f);
             moby_transform_joint_to_world(self, 8, direction);
-            SpawnExplosion(self->position, 0, 5, 0.7f, 15, 5, 25, 25, 1, 20.0f, 0, 0, 0, 0);
+            SpawnExplosion(self->position, 0.7f, 0, 5, 15, 5, 25, 25, 1, 0, 0, 0, 0, 20.0f);
             vec_random_direction(curve, 0.10000001f, 0.20000002f);
             part_spawn_masked_debris(self, 0xFFF, curve, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             vec_random_direction(curve, 0.13333334f, 0.26666668f);

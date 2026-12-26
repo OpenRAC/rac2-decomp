@@ -1,7 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateShipWeaponsVars {
@@ -31,15 +36,13 @@ extern float g_ship_aim_length __attribute__((sda)), g_ship_muzzle_speed __attri
 extern unsigned short g_ship_shot_var_half_a __attribute__((sda)),g_ship_shot_var_half_b __attribute__((sda)),g_ship_shot_var_half_c __attribute__((sda));
 extern int g_ship_shot_var_word_a __attribute__((sda)),g_ship_shot_var_word_b __attribute__((sda)),g_ship_shot_voice_id __attribute__((sda));
 extern float g_ship_muzzle_left_offset __attribute__((sda)),g_ship_muzzle_right_offset __attribute__((sda)),g_ship_muzzle_left_alt_offset __attribute__((sda)),g_ship_muzzle_right_alt_offset __attribute__((sda));
-extern int FastDecTimer(void *),fast_dec_word_timer(void *),slot_find_active_in_chain(int);
-extern void FastVecSub(void *,void *,void *),FastVecAdd(void *,void *,void *),vec_scale_to_length(void *,void *,float),matrix_mul_vec3(void *,void *,void *),FastVecScale(void *,void *,float);
 /* The sound call and the four spawners below return a value this function ignores. Declaring them
    void changes the code: their call_value is what ends the zero register's dependence on the later
    `v0 = 5`, which orders each clear's por after its constant and keeps the upgrade test in v1. */
 extern void slot_subtract_value_clamped(int,int);
 extern char *moby_spawn_shot_effect(void *,void *,float,void *,int,int,int,int,int);
 extern char *space_shot_spawn_by_kind(void *,void *,int,void *,int),*space_shot_spawn(void *,void *,int,void *,int),*projectile_spawn_with_target(void *,void *,int,void *,int,int),*projectile_l05_spawn(void *,void *,int,void *,int);
-extern int snd_play_from_class_bank(int,int,void *,int),actuator_play_waves(void *);
+extern int actuator_play_waves(void *);
 /* Fires the ship's weapons for one frame: a pair of shots on input bit 0x40, four weapons on
    input bit 0x20, each behind its own timer, and a held weapon on 0x80, whose ammunition
    recharges every third frame while it is released. */

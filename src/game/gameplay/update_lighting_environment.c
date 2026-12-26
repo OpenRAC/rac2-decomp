@@ -1,7 +1,8 @@
-/* The -G16 sibling of 00290A40.c: func_002914B8 reaches its sixteen-byte default
-   ambient colour D_001A9190 through $gp, which needs -G16 and -Wa,-G16. */
+/* The -G16 sibling of gfx_run_filter_over_all_slots.c: UpdateLightingEnvironment reaches its sixteen-byte default
+   ambient colour g_ambient_color through $gp, which needs -G16 and -Wa,-G16. */
 #include "common.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 typedef struct {
     float color[3];
@@ -30,7 +31,6 @@ extern float g_camera_yaw __attribute__((nosda));
 extern LightEnvironment g_light_environment;
 extern DynamicLight g_dynamic_lights[8];
 extern DynamicLightState g_dynamic_light_states[8];
-extern void CreatePointLight(int);
 extern void gfx_refresh_light_parts(int);
 
 /* Resets the ambient colour and the directional light, then resynchronises every

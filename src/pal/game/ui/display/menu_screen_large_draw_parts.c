@@ -2,20 +2,11 @@
 #include "structs/ui_pal.h"
 
 
-
-
-
 extern void Fd1c2476b_FUN_00336320(char *p);
 extern void Fd1c2476b_FUN_00336A78(char *p);
 extern void Fd1c2476b_FUN_003462A8(char *p);
 extern void Fd1c2476b_FUN_003463C8(char *p);
 extern void Fd1c2476b_FUN_003464D0(char *p);
-
-/* func_00345F70 is built from 00345358-layout-g8.c. */
-
-/* func_003462A8 is built from 00345358-descriptor-g8.c for small-data access. */
-
-/* func_003463C8 and func_003464D0 are built from 00345358-g8.c for small-data access. */
 
 
 /* Draws the large menu screen parts when the menu is active. (PAL) */
@@ -110,6 +101,3 @@ void weapon_screen_update_marks_pal(UiWeaponScreen *menu)
     second_y = (menu->position)[1] + widget_get_position(second_label)[1] + (float)label_offset.y;
     widget_set_position(second_label, second_x, second_y, 0.0f, 0.0f);
 }
-
-
-

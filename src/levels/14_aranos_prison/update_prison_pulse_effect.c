@@ -6,8 +6,8 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/math.h"
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
-extern float math_wrap_angle_full_turn(float);
 extern void DrawAnimatedPrisonQuads(char *);
 extern int g_frame_tick_counter;
 extern int D_L14_001B20C8_1 __attribute__((sda));
@@ -124,4 +124,3 @@ void UpdatePrisonPulseEffect(Moby *self)
     s->currentScale=s->baseScale+s->pulseScale*
         FastSin(math_wrap_angle_full_turn((float)g_frame_tick_counter*6.2831855f/(float)s->pulseFrames));
 }
-

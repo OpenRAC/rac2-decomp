@@ -12,15 +12,6 @@ extern int g_text_right_x_a __attribute__((sda));
 extern int g_text_right_y_a[] __attribute__((sda));
 
 
-extern void DrawMobysSetup(void);
-
-extern void mem_fill_scratch_area(void);
-
-extern void mem_save_scratch_area(void);
-
-extern void mem_restore_scratch_area(void);
-
-
 extern void hud_init_lighting_colors(void *);
 
 extern void hud_reset_render_state(void *);
@@ -30,11 +21,11 @@ extern void menu_attach_slot_packets_pal(char *);
 extern void gfx_draw_shadowed_sprite(void *, char *);
 
 
-/* func_PAL_002CE388, the PAL copy of func_002CD3C0: the same C, where the text
+/* weapons_page_draw_pal, the PAL copy of weapons_page_draw: the same C, where the text
  * position comes from two PAL words (469, 359) in place of 0x1B5 and the scaled
  * 367, the string id becomes 0xB60 and the owner field moves to +0x3FA9C. Retail
  * reads the first word through $gp and the second through lui, as it does the
- * next pair at 0x1ABA48 in func_PAL_002CE9BC, hence the two declaration forms. */
+ * next pair at 0x1ABA48 in help_page_draw_pal, hence the two declaration forms. */
 int weapons_page_draw_pal(void)
 {
     SetupGifPaging(0);

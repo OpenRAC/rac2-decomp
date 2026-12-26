@@ -3,10 +3,11 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/render.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 #include "structs/vector.h"
 typedef struct { unsigned char header[16]; Vec4 position, velocity_floor; } FallingParticle_C4B50;
-extern void part_kill(void *);
 extern float g_particle_ground_vector[];
 extern float g_particle_floor_offset;
 extern float g_particle_min_floor_height;
@@ -56,9 +57,8 @@ typedef struct {
     float ox, oy, oz;    
     int *rec;            
 } SparkMotion_C4D18;
-extern int FastDecTimer(short *);
 
-/* The velocity decays by 0.98 per frame. While D_001A8BB0 is clear the spark
+/* The velocity decays by 0.98 per frame. While g_current_game_mode is clear the spark
    follows its owner (its offset moved by the velocity, then rotated by the
    owner's matrix at 0xC0) and dies with it; otherwise it drifts. */
 void part_update_owner_following_spark_pal(char *self)

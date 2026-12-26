@@ -4,9 +4,9 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "vector_math.h"
+#include "game/collision.h"
 #include "game/math.h"
 #include "game/audio.h"
-#include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
 
@@ -48,15 +48,10 @@ typedef struct {
 } L22Rec;
 
 
-extern s32 CollLine(void *, void *, s32, s32, void *);
+extern void SpawnExplosionEffects(u8 *, void *, s32, float, float, s32, s32, s32, float, float, float, float, s32, float, s32, s32, s32, s32, s32);
 
+extern int coll_process_hit(void *, float, s32, s32, void *);
 
-extern void SpawnExplosionEffects(u8 *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                          float, float, float, float, float, float, float);
-
-extern int coll_process_hit(void *, s32, s32, void *, float);
-
-extern void vec_turn_toward_target(void *, void *, void *, void *, void *, void *, float, float, float, float);
 
 /* EE ABI: retain integer and float argument order within their register banks. */
 
@@ -167,9 +162,8 @@ void homing_l22_shot_update(Moby *moby) {
         return;
     }
     if (moby->command != 0) {
-        SpawnExplosionEffects(moby, g_effect_position_params, 0, 2, 1, 4, -1, 0, 0, -1, 0, 0x810001,
-                      0.0f, 0.0f, 1.5f, 1.0f, 9.0f, 1.0f, 15.0f);
-        coll_process_hit(moby->position, 0, pvars->owner, &damage, 2.0f);
+        SpawnExplosionEffects(moby, g_effect_position_params, 0, 0.0f, 0.0f, 2, 1, 4, 1.5f, 1.0f, 9.0f, 1.0f, -1, 15.0f, 0, 0, -1, 0, 0x810001);
+        coll_process_hit(moby->position, 2.0f, 0, pvars->owner, &damage);
         DeleteMoby(moby);
     }
 }

@@ -1,26 +1,12 @@
 #include "common.h"
 #include "structs/ui.h"
-
-
-
+#include "game/ui.h"
+#include "game/text.h"
 
 
 /* Resident shared table reached through $gp (small-data symbol). */
 extern f32 g_prompt_menu_data[2] __attribute__((sda));
 
-extern void *func_00336E40_1(void *);
-
-extern void *func_00336DA8_1(s32, void *);
-
-extern void func_0033ABD8_1(u8 *, void *, f32 *);
-
-extern char *func_00288FB8_1(s32);
-
-extern void func_0033B050_1(u8 *, void *, void *, void *);
-
-extern void func_0033B030_1(u8 *, f32, f32, f32, f32, f32, f32);
-
-extern void func_0033B0A8_1(u8 *, f32);
 
 extern int menu_handle_page_input_a(u8 *, s32);
 
@@ -30,8 +16,8 @@ void helpdesk_screen_init(UiToggleScreen *self, UiPool *arg) {
     void *textA, *textB, *textC;
     self->pool = arg;
     if (arg != 0) {
-        void *owner = func_00336E40_1(arg);
-        void *allocation = func_00336DA8_1(16, owner);
+        void *owner = pool_alloc_cell(arg);
+        void *allocation = ui_use_cell(16, owner);
         self->position = allocation;
         ((s32 *)allocation)[1] = 0;
         ((s32 *)allocation)[2] = 0;
@@ -41,13 +27,13 @@ void helpdesk_screen_init(UiToggleScreen *self, UiPool *arg) {
     prompt = &self->prompts;
     ((f32 *)(void *)self->position)[0] = 255.0f;
     ((f32 *)(void *)self->position)[1] = 195.0f;
-    func_0033ABD8_1(prompt, arg, g_prompt_menu_data);
-    textA = func_00288FB8_1(11667);
-    textB = func_00288FB8_1(11598);
-    textC = func_00288FB8_1(11599);
-    func_0033B050_1(prompt, textA, textB, textC);
-    func_0033B030_1(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
-    func_0033B0A8_1(prompt, 0.2f);
+    prompt_bar_init(prompt, arg, g_prompt_menu_data);
+    textA = GetLocalizedString(11667);
+    textB = GetLocalizedString(11598);
+    textC = GetLocalizedString(11599);
+    prompt_bar_set_texts(prompt, textA, textB, textC);
+    prompt_bar_set_text_offsets(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
+    prompt_bar_set_spacing(prompt, 0.2f);
     self->selected = 0;
     menu_handle_page_input_a(self, 0);
 }

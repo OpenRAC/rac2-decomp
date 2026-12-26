@@ -1,14 +1,16 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/camera_view.h"
+#include "pvars/animated_point_light.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/collision.h"
-#include "game/audio.h"
-#include "game/math.h"
 #include "game/moby.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/math.h"
+
 
 /* KEPT: the values that are set once, and the many copies of the moby, its data, the normal, the velocity, the scale,
    the height and the colours. The compiler drops them, but without them it puts other values on the stack. */
@@ -16,18 +18,7 @@
 #define WEAPON_SLOT 12 /* the item that this shot comes from (assumed) */
 
 
-/* What moby_spawn_template_effect makes a flash of light from. */
-typedef struct {
-    VecQuad q[5];
-} EffectTemplate __attribute__((aligned(16)));
-
-typedef struct {
-    /* 0x00 */ unsigned char unk_00[4];
-    /* 0x04 */ unsigned char is_upgraded; /* (assumed) */
-    /* 0x05 */ unsigned char unk_05[0xDB];
-} WeaponRecord;
-
-extern EffectTemplate g_particle_packet_template;
+extern LightTemplate g_particle_packet_template;
 extern char g_camera_l00_position[];
 extern CameraShake g_camera_l00_state;
 extern u8 *g_part_tex_l00_by_type[PARTICLE_FIREWORK + 1]; /* the pictures of each PARTICLE_* type */
@@ -39,18 +30,17 @@ extern Particle *SpawnDistanceFadedParticle(void *position, void *velocity, unsi
                                             float floor_z, int color, float gravity, int color_2, int adds);
 extern Particle *part_spawn_spark(void *position, void *velocity, int color, int end_color, float size, int life,
                                   int has_trail, int texture, int blend, int position_w);
-extern Moby *moby_spawn_template_effect(void *effect_template, void *position, int value, void *origin);
 
 /* Ends a shot with a big impact: debris, bubbles, a splash, a sound, a flash of light and a camera shake that is
    stronger nearby. It also makes the caller's velocity twice as long for an upgraded weapon. */
 void part_l00_spawn_impact_burst(Moby *moby, Vec4 *velocity, Vec4 *normal)
 {
     int *moby_vars = moby->pvars;
-    EffectTemplate flash;
+    LightTemplate flash;
     Vec4 delta, projected, shard, random, drift, point;
     float scale, distance, height, ground;
     int splash_color;
-    WeaponRecord *weapon;
+    WeaponRow *weapon;
     Moby *raised_moby, *lowered_moby, *probe_moby, *flagged_moby, *sound_moby, *center_moby;
     int *vars;
     int sound_index, sound_value, sound_kind;
@@ -86,8 +76,8 @@ void part_l00_spawn_impact_burst(Moby *moby, Vec4 *velocity, Vec4 *normal)
             vec_scale_to_length(&shard, &shard, shard_scale * math_random_float_range(3.5f, 6.5f) * (1.0f / 60.0f));
             FastVecAdd(&shard, &shard, base_velocity);
             life = math_random_int_range(life_min, life_max);
-            weapon = (WeaponRecord *)&g_weapon_l00_table[g_item_slot_to_record[WEAPON_SLOT]];
-            part_spawn_spinning_debris(shard_moby->position, &shard, life, mode, weapon->is_upgraded != 0);
+            weapon = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[WEAPON_SLOT]];
+            part_spawn_spinning_debris(shard_moby->position, &shard, life, mode, weapon->level != 0);
         }
     }
 

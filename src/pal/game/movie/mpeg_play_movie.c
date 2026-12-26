@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 #include "game/save.h"
 
-/* func_PAL_002F6F08, the PAL copy of func_002F5FB8 (src/game/gameplay/reset_frame_counters.c): the same C, with PAL's own
+/* mpeg_play_movie_pal, the PAL copy of mpeg_play_movie (src/game/gameplay/reset_frame_counters.c): the same C, with PAL's own
    callees, and like v2.00 it clears the queued dialog voice before waiting for the sound streams. */
 typedef struct { int sector; int size; } TocFile;
 typedef struct {
@@ -32,15 +32,11 @@ extern int g_movie_chunk_state[];
 extern char g_str_movie_name[];
 extern void resident_msg_box_init_short(int, int);
 extern void req_flush_queue(void *);
-extern int func_00126288(void *,short,short,short,short,short,short,short);
 extern int sceGsExecLoadImage(void *,void *);
 extern void mc_update_state_pal(void);
 extern int load_read_disc_with_pause_pal(char *,int,int);
 extern int mpeg_play_movie_2_pal(void *,void *,char *,char *,int,int);
-extern int req_pop_queue(void *,int *,int *);
 extern int sceGsSyncVCallback(void *);
-extern void gfx_reset_record_list(void);
-extern int request_begin_slot(int,int,int,int,unsigned char *);
 void mpeg_play_movie_pal(void)
 {
     long packet[12] __attribute__((aligned(16)));
@@ -69,11 +65,11 @@ void mpeg_play_movie_pal(void)
     displays = g_movie_display_slots;
     display = &displays[textureIndex];
     base = 0x3F70;
-    func_00126288(packet,(short)base,(short)((1 << display->width) >> 6),0x13,0,0,(short)(1 << display->width),(short)(1 << display->height));
+    sceGsSetDefLoadImage(packet,(short)base,(short)((1 << display->width) >> 6),0x13,0,0,(short)(1 << display->width),(short)(1 << display->height));
     FlushCache(0);
     sceGsExecLoadImage(packet,g_movie_texture_base + display->tex0 * 16);
     gfx_wait_paths_idle(0,0);
-    func_00126288(packet,0x3F6C,1,0,0,0,16,16);
+    sceGsSetDefLoadImage(packet,0x3F6C,1,0,0,0,16,16);
     FlushCache(0);
     sceGsExecLoadImage(packet,g_movie_texture_base + display->tex1 * 16);
     gfx_wait_paths_idle(0,0);

@@ -9,7 +9,6 @@ typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 extern UiState *g_ui;
 extern MenuSystem g_menu_system;
 extern int resident_tab_screen_update_alt(int);
-extern char *tab_screen_get_selected_entry(void *);
 
 /* Handles input on the pause menu list: starts the selected entry's action on confirm, closes or refuses on cancel, and plays the refuse sound for an entry with no value. (PAL copy) */
 int special_page_update_pal(void)

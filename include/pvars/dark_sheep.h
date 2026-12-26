@@ -2,6 +2,7 @@
 #define PVARS_DARK_SHEEP_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

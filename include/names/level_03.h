@@ -540,6 +540,7 @@
 #define hero_solve_motion_collision_time    func_L03_002D3498
 #define register_camera_update_callback     func_L03_002D84F0
 #define SpawnParticleBurst                  func_L03_002ECF08
+#define scale_matrix_rows                   func_L03_002EFB60
 #define sky_update_scroll                   func_L03_002FDB10
 #define level_update_objects                func_L03_002FDE30
 #define level_count_active_entries          func_L03_003112F8

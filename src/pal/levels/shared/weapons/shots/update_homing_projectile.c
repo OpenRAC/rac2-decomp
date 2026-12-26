@@ -1,10 +1,15 @@
 #include "common.h"
-#include "game/math.h"
+#include "vector_math.h"
 #include "game/collision.h"
+#include "game/render.h"
 #include "game/audio.h"
 #include "game/particles.h"
-#include "game/render.h"
-#include "vector_math.h"
+
+extern void FastMemZero16(void *, int);
+extern int fast_dec_word_timer(void *);
+extern void math_build_axis_angle_quat(void *, void *, float);
+extern float math_cosine_blend(float, float, float);
+extern void vec_transform_or_copy(void *dest, void *source);
 
 #include "pvars/homing_projectile1497.h"
 #include "structs/voice.h"
@@ -16,9 +21,7 @@ extern CollisionHit g_collision_result __attribute__((aligned(16)));
 extern int FastDecTimer(void *);
 extern char *SelectBestTargetInCone(void *, void *, int *, float, float, void *, int, int, float, float, float, int, int);
 extern char *pair_choose_owner_for_key(char *, char **, int, int *, int);
-extern void KeyOwnerTableInsert(char *, char *, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int CollLine(void *, void *, int, void *, void *);
 extern float math_spring_float_to_goal(float *, float, float *, float, float, float);
 extern void seeker_apply_projectile_hit_pal(char *, char *, void *);
 extern void vec_steer_toward_target(void *, char *, char *, void *, int, float, float, float);

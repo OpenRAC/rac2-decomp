@@ -8,14 +8,10 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/moby.h"
+#include "game/collision.h"
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers,
    and the copy as the scheduling barrier the retail's inline-asm macro was. */
-
-
-extern void make_hit_descriptor(char *, int, int, void *, float);
-
-extern int CollLine(void *, void *, int, int, void *);
 
 
 extern void EmitJitteredParticleTrail(char *);

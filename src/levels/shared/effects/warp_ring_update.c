@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
 typedef struct { float acceleration, deceleration, speed; } MotionSettings_L13;
 typedef struct {
@@ -33,9 +34,8 @@ extern int g_warp_ring_state;
 extern Ring_L13 *g_object_table_base;
 extern MotionSettings_L13 g_warp_ring_motion_settings __attribute__((sda));
 extern void warp_ring_show_help(Ring_L13 *);
-extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void DrawMobyRadiusRing(void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 
 /* Updates the warp ring moby of class 3921: waits for the player to use it, plays the warp effect, then sends the player to the linked ring. */
 void warp_ring_update(Ring_L13 *object)
@@ -68,7 +68,7 @@ void warp_ring_update(Ring_L13 *object)
             state->i28 = 0;
             state->i2C = 0;
             hero_start_target_state(object->position, 0, object->fF8);
-            coll_sweep_from_object(object, object->position, 0x10000, 0, 1, 0, 1.5f, 20.0f, 1.0f);
+            coll_sweep_from_object(object, object->position, 1.5f, 0x10000, 20.0f, 1.0f, 0, 1, 0);
         }
         return;
     case 2:

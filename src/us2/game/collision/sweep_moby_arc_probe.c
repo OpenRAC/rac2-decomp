@@ -7,8 +7,8 @@
 #include "game/math.h"
 #include "game/collision.h"
 
-/* func_US2_00330F90, the v2.00 copy of func_00330150: the same C without the
-   24-byte copy of D_001B09B0. It reads two small-data constants $gp-relative,
+/* SweepMobyArcProbe_us2, the v2.00 copy of SweepMobyArcProbe: the same C without the
+   24-byte copy of g_vehicle_sweep_settings. It reads two small-data constants $gp-relative,
    so it needs -G8. */
 
 extern float g_ridden_vehicle_probe_lift __attribute__((sda));
@@ -17,8 +17,6 @@ extern float g_vehicle_gravity_direction[4] __attribute__((sda));
 extern int g_vehicle_probe_skip;
 extern float g_coll_hit_point[4];
 extern CollisionHit g_collision_hit;
-extern float FastSin(float), FastCos(float);
-extern int CollLine(void *, void *, int, void *, int);
 
 /* Casts 32 rays over a quarter turn about the row at +0xE0, in the direction
    of the sign of the state's +0x58. Each hit adds its correction to a sum,

@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/math.h"
 extern Vec4 ref_PAL_00307900_00 __attribute__((nosda));
 extern float ref_PAL_00307900_01 __attribute__((sda)); /* horizontalLow */
 extern float ref_PAL_00307900_02 __attribute__((sda)); /* horizontalHigh */
@@ -11,7 +12,6 @@ extern float ref_PAL_00307900_04 __attribute__((sda)); /* verticalHigh */
 extern float ref_PAL_00307900_05 __attribute__((sda)); /* rotation */
 extern float ref_PAL_00307900_06 __attribute__((sda)); /* sizeLow */
 extern float ref_PAL_00307900_07 __attribute__((sda)); /* sizeHigh */
-extern int func_001163B0(void);
 extern void *part_spawn_ground_effect(void *, int, float, float, u32, int, int, void *, float, int);
 
 /* Scatter paired impact particles in the plane around the supplied point. */
@@ -39,7 +39,7 @@ void part_spawn_impact_burst_pal(void *origin, int count)
         position.f[0]+=math_random_signed_float_range(0.0f,0.15f);
         position.f[1]+=math_random_signed_float_range(0.0f,0.15f);
         position.f[2]+=math_random_signed_float_range(0.0f,0.15f);
-        if (!(func_001163B0()&1)) {
+        if (!(rand()&1)) {
             FastVecScale(&velocity,&velocity,1.5f);
             particle=part_spawn_ground_effect(&position,50,size*0.35f,size,0x7f000080,0,spin,&velocity,ref_PAL_00307900_05*1.44f,1);
             if (particle) particle->draw_range=(char)FloatToInt(4.0f)+0x70;

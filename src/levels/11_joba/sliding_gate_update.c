@@ -9,8 +9,6 @@
 #include "game/gameplay.h"
 
 extern float g_l11_gate_local_offset[4] __attribute__((sda));
-extern void func_002A0F48(char *);
-extern void func_002A10E8(char *);
 extern void joba_place_child_mobys(char *);
 
 typedef struct { char pad[0x48]; float f48; } Obj48;
@@ -52,7 +50,7 @@ void sliding_l11_gate_update(Moby *self) {
         {
             char *child = (void *)state->child_1C;
             qcopy(child + 0x10, position);
-            func_002A0F48(child);
+            refresh_moby_spatial_bounds(child);
         }
         {
             VecQuad *row = (VecQuad *)self->rot_rows;
@@ -66,7 +64,7 @@ void sliding_l11_gate_update(Moby *self) {
             } while (count < 3);
         }
         mat_normalize_columns(state->child_1C->rot_rows);
-        func_002A10E8((void *)state->child_1C);
+        refresh_moby_spatial_bounds_from_basis((void *)state->child_1C);
         state->child_1C->flags |= 6;
         break;
     case 1:
@@ -128,7 +126,7 @@ void sliding_l11_gate_update(Moby *self) {
         {
             char *child = (void *)state->child_1C;
             qcopy(child + 0x10, updated);
-            func_002A0F48(child);
+            refresh_moby_spatial_bounds(child);
         }
         {
         Moby *childMatrix = (void *)state->child_1C;
@@ -141,7 +139,7 @@ void sliding_l11_gate_update(Moby *self) {
         }
         mat_normalize_columns(childMatrix->rot_rows);
         }
-        func_002A10E8((void *)state->child_1C);
+        refresh_moby_spatial_bounds_from_basis((void *)state->child_1C);
         state->child_1C->flags |= 6;
     }
 }

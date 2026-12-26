@@ -3,9 +3,9 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "game/text.h"
-/* func_US2_002CD670 (2,108 bytes, USA v2.00), G8: the v2.00 copy of func_002CC6B0
+/* menu_label_draw_us2 (2,108 bytes, USA v2.00), G8: the v2.00 copy of menu_label_draw
  * (src/game/render/menu_label_draw.c), adapted: text ids 0x31B9/0x31B8/0x2C56, gap constant 16
- * (s[8] = 16, scroll pitch 48), a new $gp word D_US2_001AB9D0 (the last w+0x34 seen: a change of
+ * (s[8] = 16, scroll pitch 48), a new $gp word g_last_window_value (the last w+0x34 seen: a change of
  * it restarts the scroll at -(height * 8)).
  * Rules: -frac2-keep-user-copies(-strict) and -frac2-combine-keep-dead-sets keep the dead user
  * copies sa/sb/ta/tb of the clip block; -frac2-sched-keep-live-length gives text the global-alloc
@@ -13,7 +13,7 @@
  * FAKEMATCH: the clip block and the scroll DRAW are ordered by instruction lists before reload
  * (#pragma rac2_sched1_order) and after reload (#pragma rac2_sched2_order); further sites are the
  * volatile store keeping the sum's store before the modulo, y reuse in the scroll copy, and the
- * dead win_shift/unshift of func_002CC6B0 in the clip block. */
+ * dead win_shift/unshift of menu_label_draw in the clip block. */
 #include "structs/weapon_row.h"
 typedef struct { short s[12]; } Win;
 typedef struct { char pad[0x3C]; int so; } LabelSO;
@@ -35,12 +35,10 @@ extern char g_page_map_missions[];
 extern int text_find_pair_in_table(short, int, unsigned short *);
 extern int sprintf(char *, const char *, ...);
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void), gfx_disable_screen_flag(void), gfx_enable_screen_flag(void);
-extern void FontPrintWindow(void *, long, char *, long, long, unsigned char *);
 extern void gfx_draw_box_outline(int, int, int, int, int);
-#define ST (*(char **)(D_001F2854 + 0xE8))
-#define TEXT(id) func_00288FB8(id)
-#define DRAW(c,t) func_0027FC70(&win,c,t,-1,tex,glyphs)
+#define ST (*(char **)(g_active_menu_object + 0xE8))
+#define TEXT(id) GetLocalizedString(id)
+#define DRAW(c,t) FontPrintWindow(&win,c,t,-1,tex,glyphs)
 static inline int translated_edge(int extent, int origin) { return extent + origin; }
 static inline void set_anchor(Win *p, unsigned short anchor) { p->s[5] = anchor; }
 static inline void set_top(Win *p, unsigned short top) { p->s[0] = top; }
@@ -65,7 +63,7 @@ int menu_label_draw_us2(LabelSO *label) {
     unsigned char *glyphs = g_font_glyphs_small;
     int font;
     int font_flags, content_flags, text_flags, layout_flags, content, variant = 0, center_y, center_x, colour, scratch, draw_flags;
-    /* func_0027C878's TEX0 is 64 bits, and FontPrintWindow reads all of them: on the console the
+    /* GetEffectTextureDescriptor's TEX0 is 64 bits, and FontPrintWindow reads all of them: on the console the
        register keeps them whatever the C says, on a PC an int keeps only the low half. */
     long tex;
     int clip_flags, anchor, k, sa, sb, ta, tb;

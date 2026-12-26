@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/point_light.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/render.h"
@@ -23,15 +24,13 @@ extern PadState g_pad_state NOT_SDA;
 extern SoundVoices g_sound_state NOT_SDA;
 extern float g_beam_scale_factor NOT_SDA;
 extern float g_camera_basis_vectors[4][4];
-typedef struct { float color[4]; float pos[3]; float radius; } Light;
-extern Light g_dynamic_lights[];
+extern PointLight g_dynamic_lights[];
 extern int g_beam_reset_flag __attribute__((sda));
 extern int gfx_add_point_light(void *, int, float, float);
 extern void beam_draw_ribbons_level_pal(void *);
 extern void start_equipped_item_animation_pal(void);
 extern void spawn_effect_burst_pal(void *, int);
-extern void gfx_free_point_light(int), matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *), initialize_bolt_point_chain_pal(void *), beam_update_chain_points_pal(void *);
+extern void initialize_bolt_point_chain_pal(void *), beam_update_chain_points_pal(void *);
 extern void cancel_hero_item_animation_pal(void);
 extern void ref_PAL_L00_003995C8_00(void *, void *);
 
@@ -120,19 +119,19 @@ void tractor_beam_update_pal(Moby *actor) {
     case 2: case 4: case 5: default: break;
     }
     if (beam->light != -1) {
-        Light *lights;
+        PointLight *lights;
         qzero_nc(&offset);
         offset.f[0] = 2; offset.f[2] = 2;
         matrix_mul_vec3(&offset, &offset, g_hero.basis);
         lights = g_dynamic_lights;
-        lights[beam->light].pos[0] = g_hero.motion.pos[0] + offset.f[0];
-        lights[beam->light].pos[1] = g_hero.motion.pos[1] + offset.f[1];
-        lights[beam->light].pos[2] = g_hero.motion.pos[2] + offset.f[2];
+        lights[beam->light].position[0] = g_hero.motion.pos[0] + offset.f[0];
+        lights[beam->light].position[1] = g_hero.motion.pos[1] + offset.f[1];
+        lights[beam->light].position[2] = g_hero.motion.pos[2] + offset.f[2];
         lights[beam->light].radius = 7.5f;
         fade = IntToFloat(beam->fade) * 0.125f;
-        lights[beam->light].color[2] = fade;
-        lights[beam->light].color[1] = fade * 0.7f;
-        lights[beam->light].color[0] = lights[beam->light].color[1];
+        lights[beam->light].blue = fade;
+        lights[beam->light].green = fade * 0.7f;
+        lights[beam->light].red = lights[beam->light].green;
         if (!stopping) return;
         if (beam->light != -1) { gfx_free_point_light(beam->light); beam->light = -1; }
     }

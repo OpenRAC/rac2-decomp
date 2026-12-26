@@ -3,7 +3,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/particles.h"
-/* func_PAL_L00_003986B0, the PAL copy of func_L00_00395428: the same C, where scale D_L00_001AF278; scale D_L00_001AF27C; scale D_L00_001AF278; scale D_L00_001AF27C; scale D_L00_001AF278; scale D_L00_001AF27C; rename func_002A7470 becomes func_PAL_002A7E68. */
+/* UpdateLightningArcs_pal, the PAL copy of UpdateLightningArcs: the same C, where scale g_arc_duration_ticks_a; scale g_arc_duration_ticks_b; scale g_arc_duration_ticks_a; scale g_arc_duration_ticks_b; scale g_arc_duration_ticks_a; scale g_arc_duration_ticks_b; rename anim_start_blended becomes anim_start_blended_pal. */
 /* Side-arc emitter: times the arcs' regrowth, then regrows or jitters each of the ten arcs.
  * Built with -G8 (the timers and lengths are read through $gp).
  */
@@ -25,7 +25,7 @@ extern ArcBase g_arc_bases[];
 extern Vec4 g_camera_l00_position;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void UpdateScaledRecords(void);
-/* func_L00_002E6EF8 in most levels; its address differs per level. */
+/* gfx_add_draw_callback_third in most levels; its address differs per level. */
 extern void ref_L00_00395428_00(void *, void *);
 
 void UpdateLightningArcs_pal(Moby *object)

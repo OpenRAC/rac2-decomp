@@ -30,4 +30,3 @@ void triggered_effect_update_pal(Moby *moby)
         break;
     }
 }
-

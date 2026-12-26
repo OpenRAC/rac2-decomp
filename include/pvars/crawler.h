@@ -28,7 +28,7 @@ typedef struct CrawlerVars {
     /* 0x400 */ s32 moby_index_400;
     /* 0x404 */ s32 handle;
     /* 0x408 */ s16 near_range;
-    /* 0x40A */ u8 pad_40A[0x2];
+    /* 0x40A */ u16 unk_40A;
     /* 0x40C */ u8 wake_mode;
     /* 0x40D */ u8 attack_kind;
     /* 0x40E */ s16 far_range;
@@ -39,7 +39,7 @@ typedef struct CrawlerVars {
     /* 0x420 */ s32 far_group;
     /* 0x424 */ s32 edge_box_index_424;
     /* 0x428 */ s32 shape_index;
-    /* 0x42C */ u8 pad_42C[0x4];
+    /* 0x42C */ s32 unk_42C;
     /* 0x430 */ s32 hit_frames;
     /* 0x434 */ f32 ground_z;
     /* 0x438 */ u8 pad_438[0x8];
@@ -47,14 +47,16 @@ typedef struct CrawlerVars {
     /* 0x444 */ u8 pad_444[0x4];
     /* 0x448 */ s32 chase_frames;
     /* 0x44C */ s32 wander_frames;
-    /* 0x450 */ u8 pad_450[0x18];
+    /* 0x450 */ s32 unk_450;
+    /* 0x454 */ u8 pad_454[0x14];
     /* 0x468 */ s32 moby_index_468;
     /* 0x46C */ f32 unk_46C;
     /* 0x470 */ f32 unk_470;
     /* 0x474 */ s32 unk_474;
     /* 0x478 */ u8 pad_478[0x8];
     /* 0x480 */ s32 stuck_count;
-    /* 0x484 */ u8 pad_484[0x8];
+    /* 0x484 */ s32 sound;
+    /* 0x488 */ s32 sound_488;
     /* 0x48C */ s32 alert_frames;
 } CrawlerVars;
 

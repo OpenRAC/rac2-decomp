@@ -1,10 +1,10 @@
 #include "common.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #include "structs/vector.h"
 typedef struct { unsigned char header[16]; Vec4 position, velocity_floor; } FallingParticle_C4B50;
-extern void part_kill(void *);
 extern float g_particle_ground_vector[];
 extern float g_particle_floor_offset;
 extern float g_particle_min_floor_height;

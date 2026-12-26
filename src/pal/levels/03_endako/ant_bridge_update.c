@@ -4,7 +4,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* func_PAL_L03_003CFF40, the PAL copy of func_L03_003CBE58: the same C, where scale D_L03_001B0438; wrap D_L03_001B0438 (((int)({e}) * 5 + 2) / 6); lit 1.6964601f becomes 2.035752f. */
+/* ant_bridge_update_pal, the PAL copy of ant_bridge_update: the same C, where scale g_ant_bridge_divisor; wrap g_ant_bridge_divisor (((int)({e}) * 5 + 2) / 6); lit 1.6964601f becomes 2.035752f. */
 
 #include "pvars/ant_bridge.h"
 #include "structs/voice.h"
@@ -14,8 +14,6 @@
    offsets in its vars by the table's rates per frame (wrapping below -1) and queues
    its draw callback with the object as argument (AddDrawCallback in rac1-decomp) */
 /* spawns the actor and seeds its aim from the caller's vector */
-/* func_L03_003D18F8 is defined in L03_003D18F8-g8.c. */
-
 /* The object the level's state points at: the retail writes six floats, a run
    of bytes and shorts, and two counters into it. */
 typedef struct {
@@ -41,7 +39,6 @@ typedef struct {
    ordinary flow, not only in a delay slot), the state word is not: the retail
    reads it with an absolute lui/%lo pair and clears it from a delay slot. */
 extern ObjectView *g_camera_override_slot __attribute__((sda));
-extern void moby_set_state_in_list(int a0, int a1);
 extern u8  *g_moby_record_base;
 extern s32  g_ant_bridge_divisor __attribute__((sda));
 extern f32  g_ant_bridge_angle_limit __attribute__((sda));

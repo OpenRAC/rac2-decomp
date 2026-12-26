@@ -1,11 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_PAL_L14_004364B0, the PAL copy of func_L14_00430B70: the same C, where rename func_L14_004308D0 becomes func_PAL_L14_00436790; wrap func_00282948(s+0x50+i*4) (((int)({e}) * 5 + 2) / 6); wrap (((int)(func_00282948(s+0x50+i*4)) * 5 + 2) / 6) (((int; wrap (int)((float)*(int *)(s+0x10) / ((PrisonVisualState *)s; wrap ((int)((((int)(func_00282948(s+0x50+i*4)) * 5 + 2) / 6); lit 5 becomes 6; lit 6 becomes 5; rewrap (int)((float)*(int *)(s+0x10) / ((PrisonVisualState *; rename func_PAL_L14_00436790 becomes func_L14_004308D0; rename func_L14_00430E08 becomes func_PAL_L14_00436790. */
+/* prison_animated_quads_draw_pal, the PAL copy of DrawAnimatedPrisonQuads: the same C, where rename gfx_draw_rotated_billboard becomes part_draw_spark_quads_pal; wrap fast_dec_word_timer(s+0x50+i*4) (((int)({e}) * 5 + 2) / 6); wrap (((int)(fast_dec_word_timer(s+0x50+i*4)) * 5 + 2) / 6) (((int; wrap (int)((float)*(int *)(s+0x10) / ((PrisonVisualState *)s; wrap ((int)((((int)(fast_dec_word_timer(s+0x50+i*4)) * 5 + 2) / 6); lit 5 becomes 6; lit 6 becomes 5; rewrap (int)((float)*(int *)(s+0x10) / ((PrisonVisualState *; rename part_draw_spark_quads_pal becomes gfx_draw_rotated_billboard; rename part_draw_spark_quads becomes part_draw_spark_quads_pal. */
 #include "structs/moby.h"
 typedef struct { char pad[0x20]; float rate[4]; unsigned int start[4]; unsigned int end[4]; int timer[4]; float angle[4]; } PrisonVisualState;
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
-extern float math_wrap_angle_full_turn(float);
 extern void part_draw_spark_quads_pal(void *);
 
 /* Draws the pulse effect's billboards: the base, two rotating fading sprites and the spark quads. (PAL: 50 Hz timings) */

@@ -5,8 +5,10 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/camera.h"
-/* func_US2_L01_003C1DB8, the USA v2.00 copy of func_L01_003C09C0: the same C, where inner state 4
-   gains an else branch calling func_L01_003C06E8.
+#include "game/collision.h"
+#include "game/particles.h"
+/* swamp_monster_update_us2, the USA v2.00 copy of swamp_monster_update: the same C, where inner state 4
+   gains an else branch calling swamp_monster_start_claw_attack.
    (Oozla, 7,456 bytes): a moby update with an outer switch on the state byte
    at 0x95 and per-state inner switches.  One function: one prologue, one return.
    Byte offsets into the moby (moby) and its state block (+0x68) go through the UView union so the
@@ -21,7 +23,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef union { u8 b[0x800]; s8 c[0x800]; s16 h[0x400]; u16 uh[0x400]; s32 i[0x200]; u32 u[0x200]; f32 f[0x200]; void *p[0x200]; } UView;
-extern int CollLine(void *,void *,int,void *,void *);
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
 extern void swamp_monster_update_hit_reaction(void);
 extern void swamp_monster_init(void *);
@@ -35,14 +36,10 @@ extern void swamp_monster_hold_hero_us2(void *);
 extern u8 *moby_spawn_thrown_object(void *, void *, void *, float);
 extern void *SpawnGoldBolt(void *, int, int, int);
 extern void camera_pose_trigger_update_us2(void *);
-extern int func_001163B0(void);
 #define NULL ((void *)0)
-extern void func_002A0F48(void *);
 extern void SetDeathBits_us2(void *, int, int);
-extern void part_init_effect_record(void *a0, int a1, int a2, float a3);
 extern s32 coll_test_hit_at_bone(void *, f32, f32, s32, s32, f32, s32, s32, s32);
 extern s32 math_is_value_within_step_us2(u8 *, f32);
-extern f32 weapon_compute_shot_launch_speed(f32 *a, f32 *b, f32 *out, f32 d, f32 e);
 extern s32 SetHeroMoveState_us2(s32 action, s32 animate);
 extern float level_get_water_height(void);
 
@@ -347,7 +344,7 @@ block_72:
                 case 6:                             /* switch 4 */
                     moby->collision = (s32) moby->pclass->collision;
                     if ((float_val_0 <= g_swamp_monster_range_c) && (float_val_21 < (g_swamp_monster_aim_angle_near * 0.017453294f)) && (math_random_int_below(g_swamp_monster_attack_odds_a - 1) == 0) && (ptr_val_s4->near_attack_delay == 0)) {
-                        if ((g_swamp_monster_range_near < float_val_0) && (func_001163B0() & 1)) {
+                        if ((g_swamp_monster_range_near < float_val_0) && (rand() & 1)) {
                             swamp_monster_start_attack_b(moby);
                         } else {
                             swamp_monster_start_claw_attack(moby);
@@ -420,7 +417,7 @@ block_95:
                 moby->collision = (s32) moby->pclass->collision;
                 if ((float_val_0 <= g_swamp_monster_range_near) && (float_val_21 < (g_swamp_monster_aim_angle_near * 0.017453294f))) {
                     if ((math_random_int_below(g_swamp_monster_attack_odds_a - 1) == 0) && (ptr_val_s4->near_attack_delay == 0)) {
-                        if (func_001163B0() & 1) {
+                        if (rand() & 1) {
                             swamp_monster_start_claw_attack(moby);
                         } else {
                             swamp_monster_start_attack_b(moby);
@@ -500,7 +497,7 @@ block_112:
             break;
         case 3:                                     /* switch 5 */
             if ((float_val_20 > 34.0f) && (float_val_20 < 41.0f)) {
-                int_val_a1 = (func_001163B0() & 1) | 8;
+                int_val_a1 = (rand() & 1) | 8;
                 coll_test_hit_at_bone(moby, 2.2f, (f32) ptr_val_s4->info.damage, int_val_a1, 1, 1.0f, 0, 1, 0);
             }
             break;
@@ -521,7 +518,7 @@ block_112:
 block_149:
                     if ((float_val_20 > 17.0f) && (float_val_20 < 19.0f)) {
                         moby->collision = (s32) moby->pclass->collision;
-                        int_val_a1 = (func_001163B0() & 1) | 0xC;
+                        int_val_a1 = (rand() & 1) | 0xC;
                         coll_test_hit_at_bone(moby, 2.0f, (f32) ptr_val_s4->info.attack_damage[0], int_val_a1, 1, 1.0f, 0, 1, 0);
                     }
                 }
@@ -688,7 +685,7 @@ block_149:
             vec_scale_to_length(ptr_val_s0_4, ptr_val_s0_4, 2.5f);
             *(f32 *)(ptr_val_s1_3 + 0x1C) = FastAddRotations(fast_arc_tan(*(f32 *)(ptr_val_s1_3 + 0x10), *(f32 *)(ptr_val_s1_3 + 0x14)), 3.1415927f);
             FastVecAdd(ptr_val_s0_4, ptr_val_s0_4, g_hero.motion.pos);
-            func_002A0F48(((u8 *)ptr_val_s4->grab_camera));
+            refresh_moby_spatial_bounds(((u8 *)ptr_val_s4->grab_camera));
             ptr_val_s4->target[3] = float_val_21_3;
         }
         ptr_val_a0_5 = ((u8 *)ptr_val_s4->grab_camera);

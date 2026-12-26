@@ -4,8 +4,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/particles.h"
 
-extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
 extern char g_camera_l01_position[];
 extern int g_oozla_glow_ring_color_from __attribute__((sda));
 extern int g_oozla_glow_ring_color_to __attribute__((sda));

@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "game/math.h"
-/* func_PAL_L01_002EBFB8, the PAL copy of func_L01_002EABA8: the same C, where each read of the
+/* trigger_subtitle_in_cuboid_pal, the PAL copy of TriggerSubtitleInCuboid: the same C, where each read of the
    frame counter goes through the 50 Hz scale, ((s32)x * 5 + 2) / 6, 1080 becomes 900 and the
-   queueing call is func_PAL_00289730. Own unit for -frac2-gcse-unsplit-edges, like the template. */
+   queueing call is subtitle_request_voice_line_pal. Own unit for -frac2-gcse-unsplit-edges, like the template. */
 typedef struct {
     unsigned short count, pad;
     unsigned int time;

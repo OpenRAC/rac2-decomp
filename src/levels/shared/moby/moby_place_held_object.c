@@ -2,11 +2,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "pvars/effect_with.h"
+#include "pvars/nanotech_upgrade.h"
+#include "game/gameplay.h"
 #include "game/math.h"
+#include "game/animation.h"
 #include "game/camera.h"
 #include "game/collision.h"
-#include "game/gameplay.h"
-#include "game/animation.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyIsVars {
@@ -86,7 +89,6 @@ typedef struct {
 
 extern u32 g_emitter_pair_table;
 extern void choice_list_build(u8 *);
-extern void ComputePathPuzzleTurn(u8 *);
 
 
 /* Three measured byte-state cases and width-specific field views.
@@ -110,12 +112,6 @@ extern f32 g_timer_tick_step __attribute__((sda));
    with a per-site `lui $r,%hi` + `lw $r,%lo($r)` pair, which is gas's expansion
    of the bare-symbol macro cc1 emits only for an `sda` symbol. */
 extern u8 *g_moby_record_base __attribute__((sda));
-
-/* func_L03_003C5B28 is defined in L03_003C5B28-g8.c (it reads the group count through $gp). */
-
-/* func_L03_003C5CE8 is defined in L03_003C5B28-g8.c (it reads the group count through $gp). */
-
-/* func_L03_003C5DC8 is defined in L03_003C5B28-g8.c (it reads the group count through $gp). */
 
 /* Copies one 16-byte quadword from src to dst. */
 extern void route_choose_target_point(u8 *, void *, f32 *);
@@ -164,19 +160,15 @@ void moby_place_held_object(Moby *moby) {
     }
 }
 
-/* func_L03_003C9FB8 lives in L03_003C9FB8.c. */
-
 /* Tells whether the object is in its first state. */
 int moby_is_first_state(Moby *moby) { return moby->state == 1; }
-
-/* func_L03_003CA148 is matched in its own unit, L03_003CA148.c. */
 
 /* Sets the height offset stored in the object. */
 void moby_set_height_offset(Moby *moby, f32 height) {
     *(f32 *)(moby->pvars + 0xA0) = height;
 }
 
-/* func_L03_003CA230 lives in the -g8 sibling: its first call reads a float
+/* moby_compute_point_ahead_scaled lives in the -g8 sibling: its first call reads a float
    constant through $gp at 0x1300. */
 
 /* Tells whether the object is in its first state. */
@@ -214,7 +206,7 @@ u32 moby_check_against_stored_value(Moby *moby, u8 *other) {
     return IsPointInCuboid(other, *(u32 *)(moby->pvars + 0x60)) != 0;
 }
 
-/* func_L03_003CAAF0 lives in the -g8 sibling: its first call reads a float
+/* moby_compute_opposite_points lives in the -g8 sibling: its first call reads a float
    constant through $gp at 0x1354. */
 
 /* Checks two points against the route graph of the indexed record. */
@@ -222,14 +214,12 @@ s32 route_check_points(u32 poolIndex, u8 *first, u8 *second);
 extern void moby_compute_opposite_points(u8 *, f32 *, f32 *);
 extern s32 FindRouteNodeIndex(u32, f32 *);
 
-/* Copies one of the two points func_L03_003CAAF0 computes into out: the first
-   that func_L03_00419BD8 accepts, else the first that func_L03_00419C58 finds,
-   else the one with the smaller func_00282E80 against D_00189EA0. One copy per
+/* Copies one of the two points moby_compute_opposite_points computes into out: the first
+   that route_check_points accepts, else the first that FindRouteNodeIndex finds,
+   else the one with the smaller vec_distance_xy against g_hero_position. One copy per
    branch: cross-jumping merges them, and their references order the saved
    registers as retail does. Then raises out[2] by 0.5 and replaces it with
-   func_002A89A8's result. */
-/* func_L03_003CAB80 lives in L03_003CAB80.c. */
-
+   coll_probe_ground_height_below's result. */
 
 /* Updates the Blue Swingshot Target. Once active, it turns two of its rotation values toward their goals. */
 void blue_swingshot_target_update(Moby *moby) {
@@ -241,18 +231,8 @@ void blue_swingshot_target_update(Moby *moby) {
                                         0.04654212296009064f);
 }
 
-/* func_L03_003CC238 lives in L03_003CC238.c. */
 
-/* Defined in L03_003CC478.c. */
-
-/* func_L03_003D04E0 lives in L03_003D04E0-g8.c. */
-
-/* func_L03_003D09D0 is matched in its own unit, src/levels/shared/particles/spawn/part_create_interpolated_emitter.c (-g). */
-
-/* func_L03_003D0AE0 lives in L03_003D0AE0-g8.c. */
-
-
-extern void *part_spawn_ground_effect(void *, u32, u32, u32, s32, s32, s32, f32, f32, f32);
+extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, s32, f32, s32);
 
 /* Spawns two puffs of particles with random size and speed, used by the particle emitter. */
 void part_spawn_emitter_pair(u8 *moby, s32 matrix, s32 color) {
@@ -266,21 +246,9 @@ void part_spawn_emitter_pair(u8 *moby, s32 matrix, s32 color) {
     life = math_random_float_range(3.0f, 7.0f) * (1.0f / 3600.0f);
     vec_random_direction(velocity, 0.0f, 0.1f);
     FastVecAdd(velocity, velocity, matrix);
-    part_spawn_ground_effect(velocity, 0x28, 0x7F800000, 0, spin, tint, 0, size * 0.2f, size, life);
-    part_spawn_ground_effect(velocity, 0x3C, 0x7F7F7F7F, 1, -spin, tint, 0, size * 0.14f, size * 0.7f, life);
+    part_spawn_ground_effect(velocity, 0x28, size * 0.2f, size, 0x7F800000, 0, spin, tint, life, 0);
+    part_spawn_ground_effect(velocity, 0x3C, size * 0.14f, size * 0.7f, 0x7F7F7F7F, 1, -spin, tint, life, 0);
 }
-
-/* func_L03_003D9578 is defined in L03_003D9578.c. */
-
-/* func_L03_003D9820 is defined in L03_003D9820-g8.c. */
-
-/* func_L03_003E21B0 lives in L03_003E21B0-g8.c. */
-
-/* func_L03_003E26C8 is defined in L03_003E26C8-g8.c. */
-
-/* func_L03_003E2968 is defined in L03_003E2968-g8.c. */
-
-/* func_L03_003E2C08 is defined in L03_003C5B28-g8.c (it reads the step count through $gp). */
 
 /* Picks a random value from a row of the table that is not already in use. Returns -1 if all are used. */
 s32 SelectUnusedTableEntry(Moby *moby, u32 row, s32 usedCount, u32 *extraUsed, s32 extraCount) {
@@ -361,8 +329,6 @@ void UpdateChoicePath(Moby *moby) {
     ComputePathPuzzleTurn(moby);
 }
 
-/* func_L03_003E3018 is defined in L03_003E3018.c. */
-
 extern u32 g_path_puzzle_adjacency;
 
 extern s32 ref_L03_003E3750_00(u8 *, u32);
@@ -403,17 +369,6 @@ void choice_list_build(u8 *a0) {
     *(u8 *)(rec + n + 0x40) = 255;
 }
 
-/* func_L03_003E3430 is defined in L03_003E3430.c. */
-
-/* func_L03_003E3678 lives in L03_003E3678-g8.c. */
-
-
-/* func_L03_003E3A00 lives in L03_003E3A00-g8.c. */
-
-/* func_L03_003E4680 is defined in L03_003E4680-g8.c. */
-
-/* func_L03_003E4148 is defined in L03_003E4148-g8.c. */
-
 
 extern void moby_init_child_from_parent(u8 *, u8 *);
 
@@ -432,7 +387,7 @@ void infiltrator_ball_spawn_for_moby(Moby *moby) {
     vars->child = (u32)child;
 }
 
-/* func_L03_003E50E0 lives in the -g8 sibling: its first call reads a float
+/* moby_update_attached_child lives in the -g8 sibling: its first call reads a float
    constant through $gp at 0x1CB0. */
 
 
@@ -471,19 +426,12 @@ void moby_set_flag_on(Moby *moby) {
 }
 
 
-/* func_L03_00409248 is defined in L03_00409248-g8.c. */
-
-/* func_L03_00409AB0 lives in L03_00409AB0-g8.c. */
-
-
 /* Tells whether the object's height is almost exactly a stored height. */
 int moby_is_at_stored_height(Moby *moby) {
     MobyIsVars *vars = moby->pvars;
 
     return math_fabs(moby->position[2] - vars->unk_08) < 0.01f;
 }
-
-/* func_L03_00419578 lives in L03_00419578-g8.c. */
 
 /* Returns the stored count while the object is in state 2, otherwise 0. */
 u32 moby_get_count_in_state_two(Moby *moby) {
@@ -494,7 +442,7 @@ u32 moby_get_count_in_state_two(Moby *moby) {
     return 0;
 }
 
-/* func_L03_004197C8 lives in the -g8 sibling: its first call reads a float
+/* moby_compute_point_ahead_unit lives in the -g8 sibling: its first call reads a float
    constant through $gp at 0x2AA0. */
 
 /* Saves a value and counts down a stored number. When the count reaches zero, the object moves to state 3. */
@@ -569,7 +517,6 @@ s32 route_get_node_value(u32 poolIndex, s32 nodeIndex) {
     return -1;
 }
 
-extern s32 path_find_route_node_containing_point(u8 *, u8 *, s32, s32 *);
 
 /* Finds which node of the route graph holds a point and writes its index. */
 void route_lookup_node_index(u32 poolIndex, u8 *point, u8 *outIndex) {
@@ -622,25 +569,23 @@ void moby_l03_noop(void)
 {
 }
 
-/* func_L03_00424C40 is in L03_00424C40-g8.c (-G8, -fno-gcse). */
-
 
 /* Sets up the object's data with random color values and fixed numbers. */
 void moby_init_random_colors(Moby *moby) {
-    MobyInitVars *vars = moby->pvars;
-    f32 *color = (f32 *)((u8 *)vars + 0x10);
+    NanotechUpgradeVars *vars = moby->pvars;
+    f32 *color = (f32 *)(&vars->pad_04[12]);
     s32 i;
 
     for (i = 3; i >= 0; i--) {
         *color++ = (f32)math_random_int_below(0xFF);
     }
-    vars->unk_20 = -1.0f;
-    vars->unk_24 = -2.25f;
-    vars->unk_28 = 1.25f;
-    vars->unk_2C = 2.5f;
+    vars->rate[0] = -1.0f;
+    vars->rate[1] = -2.25f;
+    vars->rate[2] = 1.25f;
+    vars->rate[3] = 2.5f;
     {
         s32 k = 3;
-        u32 *target = (u32 *)((u8 *)vars + 0x3C);
+        u32 *target = (u32 *)&vars->alpha[3];
         u32 level = 0xFF;
 
         for (; k >= 0; k--) {
@@ -649,10 +594,10 @@ void moby_init_random_colors(Moby *moby) {
             level -= 0x40;
         }
     }
-    vars->unk_40 = 2.0f;
-    vars->unk_44 = 2.46f;
-    vars->unk_4C = 2.0f;
-    vars->unk_48 = 2.46f;
+    vars->size[0] = 2.0f;
+    vars->size[1] = 2.46f;
+    vars->size[3] = 2.0f;
+    vars->size[2] = 2.46f;
 }
 
 
@@ -671,7 +616,7 @@ void moby_set_packed_fields(Moby *, u32);
    selects. */
 u8 *moby_create_configured(void *position, void *velocity, u32 packed, Moby *parent, u32 param, u32 keepTimer) {
     Moby *moby = CreateMoby(0x13BA /* moby class 5050 */);
-    u8 *vars;
+    EffectWithVars *vars;
 
     if (moby != 0) {
         moby->flags |= 0x100;
@@ -679,22 +624,22 @@ u8 *moby_create_configured(void *position, void *velocity, u32 packed, Moby *par
         moby->update_dist = (parent != 0) ? parent->update_dist : 0x96;
         moby->draw_dist = (parent != 0) ? (u16)parent->draw_dist : 0x96;
         moby->state = 0;
-        *(u32 *)(vars + 0x20) = param;
-        *(u32 *)(vars + 0x44) = (u32)parent;
+        vars->unk_20 = param;
+        vars->child = (u32)parent;
         moby_init_between_points(moby, position, velocity);
         moby_set_packed_fields(moby, packed);
         if (keepTimer == 0)
-            *(u32 *)(vars + 0x3C) = 0;
+            *(u32 *)(&vars->length) = 0;
         if (g_current_map_index == 0)
-            *(u32 *)(vars + 0x48) = 0x48;
+            vars->unk_48 = 0x48;
         if (g_current_map_index == 3)
-            *(u32 *)(vars + 0x48) = 0x3F;
+            vars->unk_48 = 0x3F;
         if (g_current_map_index == 6)
-            *(u32 *)(vars + 0x48) = 0x44;
+            vars->unk_48 = 0x44;
         if (g_current_map_index == 9)
-            *(u32 *)(vars + 0x48) = 0x48;
+            vars->unk_48 = 0x48;
         if (g_current_map_index == 0x12)
-            *(u32 *)(vars + 0x48) = 0x43;
+            vars->unk_48 = 0x43;
     }
     return moby;
 }
@@ -704,13 +649,11 @@ u8 *moby_create_configured(void *position, void *velocity, u32 packed, Moby *par
    (stored at +0x40). Does nothing for a null moby. */
 void moby_set_packed_fields(Moby *moby, u32 packed) {
     if (moby != 0) {
-        MobySetVars *vars = moby->pvars;
+        EffectWithVars *vars = moby->pvars;
         vars->unk_2C = (s32)packed >> 24;
         vars->unk_40 = packed & 0xFFFFFF;
     }
 }
-
-/* func_L03_0042B930 lives in the -g8 sibling: its first read is a $gp float. */
 
 typedef struct {
     int a;

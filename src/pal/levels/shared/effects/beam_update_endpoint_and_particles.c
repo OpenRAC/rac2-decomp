@@ -1,5 +1,5 @@
-/* func_PAL_L02_00426890, the PAL copy of func_L02_00421860: the same C, where the particles' 60 becomes 50, the
- * state counter's 16 and 15 become 13 and 12, and D_L02_001B1FB8 is scaled by 1.44f (1.2f squared) for 50 Hz. */
+/* beam_update_endpoint_and_particles_pal, the PAL copy of UpdateBeamEndpointAndParticles: the same C, where the particles' 60 becomes 50, the
+ * state counter's 16 and 15 become 13 and 12, and g_ground_effect_gravity is scaled by 1.44f (1.2f squared) for 50 Hz. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -9,6 +9,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BeamUpdateEndpointAndParticlesVars {
@@ -28,12 +29,9 @@ extern HitView g_collision_l02_result __attribute__((nosda));
 extern float g_impact_size_min __attribute__((sda)),g_impact_size_max __attribute__((sda));
 extern float g_ground_effect_gravity __attribute__((sda));
 extern u32 g_ground_effect_color_a __attribute__((sda)),g_ground_effect_color_b __attribute__((sda));
-extern int CollLine(void *,void *,int,void *,int);
 extern void part_spawn_impact_particles_pal(void *,int,int);
 extern void part_spawn_spark_ring_burst_pal(u8 *,void *);
-extern void part_init_effect_record(char *,int,int,float);
 extern int coll_process_hit(void *,int,void *,void *,float);
-extern int func_001163B0(void);
 extern u8 *part_spawn_ground_effect(void *,int,u32,float,float,int,int,void *,int,float);
 extern void moby_update_spinning_frame_orientation_pal(u8 *);
 
@@ -100,7 +98,7 @@ void beam_update_endpoint_and_particles_pal(Moby *object)
     }
     if(state->timer<13) {
         state->unk_60=IntToFloat(state->timer)/IntToFloat(12);
-        if(func_001163B0()%3==0) {
+        if(rand()%3==0) {
             int sign;
             float size;
             sign=math_random_int_below(2);if(sign==0)sign--;

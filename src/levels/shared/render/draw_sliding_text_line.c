@@ -12,7 +12,7 @@ typedef struct {
 typedef struct {
     int buffers[7];
     short buffer, pad1e;
-    short layout; /* +0x20: index into D_L00_001BC588 */
+    short layout; /* +0x20: index into g_fading_text_layouts */
     short pad22, active;
     char pad26[0x36C - 0x26];
     int delay, fade;
@@ -26,7 +26,6 @@ extern TextLayout g_fading_text_layouts[];
 /* Screen width: a .sdata global the compiler addresses through the assembler macro. */
 extern int g_screen_width MACRO_ADDR;
 
-extern int func_001157AC(char *);
 extern int text_measure_width_first_set(char *, int);
 extern int math_blend_quadratic_to_int(float, float, float);
 
@@ -39,7 +38,7 @@ void DrawSlidingTextLine(char *text, float t, int mode, int color, int y, int pa
     int box[8];
     int x = 0;
     float alpha = 0.0f;
-    int width = text_measure_width_first_set(text, func_001157AC(text));
+    int width = text_measure_width_first_set(text, strlen(text));
 
     switch (mode) {
     case 1:

@@ -83,7 +83,6 @@ extern char *g_linked_object_table[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern char g_request_l19_queue[];
-extern void level_apply_index_for_key(char *a0);
 extern void snd_play_indexed_pal(s32 a0);
 extern void hero_reset_position_and_direction_pal(char *a0, char *a1, s32 a2, s32 a3);
 

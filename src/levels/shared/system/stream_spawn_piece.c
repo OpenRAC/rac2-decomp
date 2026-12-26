@@ -16,7 +16,6 @@ typedef struct {
 } RenderPacket;
 
 extern Vec4 g_stream_billboard_quad_corners[4];
-extern void gfx_world_to_screen_unit(int, float *, float *);
 
 extern char g_stream_billboard_camera_block[];
 
@@ -25,17 +24,8 @@ extern int g_screen_offset_x __attribute__((sda));
 
 extern int g_screen_offset_y __attribute__((sda));
 
-extern void func_2FC560(char *out, char *src);
-
-extern int func_307778(float value);
-
-extern void func_00282CF0_9(char *local, char *first, char *second);
-
-extern void func_00282CC0_14(char *target, char *first, char *local);
 
 extern char *g_hero_l05_moby;
-
-extern int FastDecTimer(void *);
 
 
 /* The call target and the callback it registers are not the same function in
@@ -48,22 +38,6 @@ extern int ref_L05_0042E4E8_01(void *, void *);
 #define RAC2_T_VEC16_FC936841D
 #endif
 
-/* func_L05_00428350 is defined in L05_00428350-g8.c. */
-
-/* func_L05_00428518 is defined in L05_00428518-g8.c. */
-
-/* func_L05_00428AC8 is defined in L05_00428AC8-g8.c. */
-
-
-/* func_L05_0042B2C0 is defined in L05_0042B2C0-strip-g8.c. */
-
-/* func_L05_0042BB10 is defined in L05_0042BB10-g8.c. */
-
-extern char *func_328508(char *);
-
-extern void func_32AF08(char *);
-
-extern void func_3073E0(char *, char *);
 
 extern void func_3065F8(char *);
 
@@ -101,10 +75,10 @@ extern char g_unused_data_block[];
    created. */
 char *stream_spawn_piece(char *position, char *rotation, float scale, float phase)
 {
-    Moby *moby = func_328508((char *)0x1226);
+    Moby *moby = CreateMoby((char *)0x1226);
 
     if (moby != 0) {
-        char *vars;
+        PartL16SpawnExplosionBurstVars *vars;
 
         moby->update_dist = 0xFF;
         moby->draw_dist = 0x1FF;
@@ -114,16 +88,12 @@ char *stream_spawn_piece(char *position, char *rotation, float scale, float phas
             (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS)) | 0x100;
         vars = moby->pvars;
         qcopy(moby->position, position);
-        func_3073E0(rotation, moby->rot_rows);
-        *(float *)(vars + 0x10) = phase;
-        func_32AF08(moby);
+        quaternion_to_rotation_basis(rotation, moby->rot_rows);
+        vars->unk_10 = phase;
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }
-
-/* func_L05_0042BDB0 is defined in L05_0042BDB0-g8.c. */
-
-/* func_L05_0042C928 is defined in L05_00428350-g8.c. */
 
 /* While the object's first timer is running, counts down the second and registers the object
    with a callback; when the first has run out, probably deletes the object. */
@@ -257,55 +227,21 @@ void gfx_l05_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
 }
 
 
-/* func_L05_00430318 is defined in x-qcopy.c. */
-
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
 void vec_derive_from_neighbours(Vec4f *object, int index)
 {
     char local[16];
 
-    func_00282CF0_9(local, (char *)&object[index - 2], (char *)&object[index - 3]);
-    func_00282CC0_14((char *)&object[index - 1], (char *)&object[index - 2], local);
+    FastVecSub(local, (char *)&object[index - 2], (char *)&object[index - 3]);
+    FastVecAdd((char *)&object[index - 1], (char *)&object[index - 2], local);
 }
 
 
 /* Creates the 0x10E3 object and copies the caller's transforms into it. */
-/* func_L05_00432080 is defined in L05_00432080.c. */
 
-/* func_L05_00432158 is matched in its own unit, src/levels/shared/moby/moby_copy_transform.c (-frac2-qcopy -frac2-qcopy-barrier -fno-strength-reduce). */
-
-
-/* func_L05_00441D40 is defined in L05_00428350-g8.c. */
-
-
-/* func_L05_00441F30 is defined in L05_00441F30-g8.c. */
-
-/* func_L05_00442398 is defined in L05_00442398-g8.c. */
-
-/* func_L05_00442560 is defined in L05_00442560-q.c. */
-
-/* func_L05_00442720 is matched in L05_00442720.c (built with -mno-split-addresses). */
-
-/* func_L05_004427A8 is defined in L05_004427A8-flags.c. */
-
-
-/* func_L05_00442880 is defined in L05_00428350-g8.c. */
-
-/* func_L05_00442A58 is defined in L05_00442A58-g8.c. */
-
-/* func_L05_004431A0 is defined in L05_004431A0.c. */
-
-/* func_L05_004432E0 is defined in L05_00428350-camera-g8.c. */
-/* func_L05_00443740 is defined in L05_00443740-g8.c. */
 
 /* Folds the object's two turn rates out of its parent's rotation into the moby, then
    rebuilds the three orientation blocks the driver reads. */
-/* func_L05_00443C18 is matched in L05_00443C18.c (built with -g). */
-
-/* func_L05_00443D08 is defined in L05_00443D08-g8.c. */
-
-/* func_L05_00444840 is defined in L05_00444840-g8.c. */
-
 /* Projects a world position to the screen and writes its pixel coordinates: the screen offset is
    removed, 1/16-pixel units are converted to pixels and y_offset is added to the vertical one. */
 void gfx_convert_float_pair_bias_coords(char *position, int *screen_x, int *screen_y, int y_offset)
@@ -313,17 +249,13 @@ void gfx_convert_float_pair_bias_coords(char *position, int *screen_x, int *scre
     float projected[2];
     float bias;
 
-    func_2FC560((char *)projected, position);
+    gfx_project_world_point_to_screen((char *)projected, position);
     bias = (float)g_screen_offset_x;
-    *screen_x = func_307778((projected[0] - bias) * 0.0625f);
+    *screen_x = FloatToInt((projected[0] - bias) * 0.0625f);
     bias = (float)g_screen_offset_y;
-    *screen_y = func_307778((projected[1] - bias) * 0.0625f) + y_offset;
+    *screen_y = FloatToInt((projected[1] - bias) * 0.0625f) + y_offset;
 }
 
-
-/* func_L05_00444FD0 is in L05_00444FD0.c. */
-
-/* func_L05_00445338 is defined in L05_00445338-g8.c. */
 
 /* Reads a state word from a fixed global; unless its +0x86 halfword is 0x19 it
    returns 0, otherwise it reports whether the signed halfword reached through
@@ -369,13 +301,3 @@ int path_is_touching_linked_point(void *arg)
     }
     return 0;
 }
-
-/* func_L05_00445B58 lives in L05_00445B58.c. */
-
-/* func_L05_00445C38 lives in L05_00445C38-g8.c. */
-
-/* func_L05_00445B58 is defined in L05_00445B58.c. */
-
-/* func_L05_00445C38 is defined in L05_00445C38-g8.c. */
-
-/* func_L05_00445D60 is defined in L05_00445D60-g8.c. */

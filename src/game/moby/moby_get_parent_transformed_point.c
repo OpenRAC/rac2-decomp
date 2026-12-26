@@ -5,7 +5,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 
-/* func_002AD250 in its own unit: it copies 128 bits, and the retail's copy
+/* moby_get_parent_transformed_point in its own unit: it copies 128 bits, and the retail's copy
    keeps both addresses in registers (`lq $v0,0($sX)` / `sq $v0,0($v1)`).
    That is the compiler's opt-in grouped copy, so config/cflags.txt gives this
    file "-O2 -G0 -ffunction-sections -frac2-qcopy"; the flag changes every

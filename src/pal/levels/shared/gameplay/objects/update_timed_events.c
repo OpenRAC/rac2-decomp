@@ -14,9 +14,8 @@ extern int g_ring_blocked;
 extern int g_ring_growth_frames;
 extern float g_ring_growth_rate;
 
-extern int FastDecTimer(void *);
 
-/* func_PAL_L00_003B7A10, the PAL copy of func_L00_003B4018: the same C, with the frame time 1/50 and the next time scaled to 50 Hz. */
+/* update_timed_events_pal, the PAL copy of UpdateTimedEvents: the same C, with the frame time 1/50 and the next time scaled to 50 Hz. */
 /* Updates the timed rings: starts a new one when the timer is up and ages the active ones. (PAL: 50
  * Hz timings) */
 void update_timed_events_pal(void)

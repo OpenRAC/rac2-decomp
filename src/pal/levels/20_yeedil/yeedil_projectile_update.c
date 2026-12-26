@@ -1,9 +1,10 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/collision.h"
-#include "game/particles.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/particles.h"
+
 
 #include "pvars/yeedil_projectile.h"
 #include "structs/moby.h"
@@ -18,8 +19,6 @@ extern float g_yeedil_projectile_spin_rate __attribute__((sda));
 extern float g_yeedil_projectile_bounce_min __attribute__((sda));
 extern float D_L20_001B2400_4[] MACRO_ADDR;
 extern float g_yeedil_projectile_shadow_size __attribute__((sda));
-extern float FastVecLength(void *), vec_length_xy(void *);
-extern int CollLine(void *, void *, int, void *, int);
 extern void vec_set_length_xy(float, void *, void *);
 extern void projectile_explode_pal(char *, char *);
 extern float ApproachValue(float *, float, float);

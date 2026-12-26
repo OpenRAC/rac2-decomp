@@ -5,16 +5,15 @@
 #include "pvars/elevator_platform.h"
 #include "structs/moby.h"
 
-extern void vec_transform_by_object_or_given(void *a, void *b, void *c, void *d);
 extern void entity_apply_corrected_pos(char *e, void *v);
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
 extern int g_group_link_limit __attribute__((sda));
 
 /* For every entity of the owner's group (state word 0x68), other than the two states 0xFE and
-   0xFD, that func_L14_003C9548 accepts: takes its offset from the owner in the owner's frame;
+   0xFD, that entity_is_flag_set accepts: takes its offset from the owner in the owner's frame;
    when that is beyond 1.0 on the first axis or 1.5 on the second it is pulled back to +-0.5 or
-   +-1.25, and the entity is handed the corrected world position (func_L14_003C9658). */
+   +-1.25, and the entity is handed the corrected world position (entity_apply_corrected_pos). */
 void lift_clamp_group_riders_pal(Moby *self) {
     float mtx[16];
     float off[4];
@@ -61,4 +60,3 @@ void lift_clamp_group_riders_pal(Moby *self) {
         }
     }
 }
-

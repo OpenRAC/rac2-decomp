@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
-/* func_L08_0042A980 needs -G64: the 64-byte corner template is addressed through $gp. */
+/* DrawGlowBillboardPair needs -G64: the 64-byte corner template is addressed through $gp. */
 #include "structs/hero.h"
 
 extern f32 g_slot_positions[][16];

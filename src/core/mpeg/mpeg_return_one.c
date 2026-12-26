@@ -7,7 +7,7 @@ typedef struct IndirectWord
     unsigned int *value;
 } IndirectWord;
 
-/* Returns the constant integer 1. Matches func_0012F940 disassembly and decompilation. */
+/* Returns the constant integer 1. Matches mpeg_return_one disassembly and decompilation. */
 int mpeg_return_one(void) {
     return 1;
 }

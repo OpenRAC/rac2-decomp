@@ -2,9 +2,9 @@
 #include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 extern float g_puzzle_node_directions[][4], g_path_puzzle_stick_axes[][4];
-extern float FastVecDot(void *, void *), fast_arc_tan(float,float), fast_subtract_rotations(float,float);
 /* Picks which node the puzzle moves to next from the nodes that are open, preferring the one that turns furthest around. */
 void path_puzzle_choose_next_node(Moby *moby) {
  float v[4];
@@ -39,4 +39,3 @@ void path_puzzle_choose_next_node(Moby *moby) {
  }
  }
 }
-

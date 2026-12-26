@@ -11,11 +11,10 @@
 
 extern char *g_route_polygons[];
 extern char g_zero_l02_vector[] MACRO_ADDR, g_camera_l02_position[];
-extern float fast_arc_tan(float,float), FastDiffRots(float,float);
 extern void *group_find_entity_in_state(int);
 extern void actor_reset_pose_register_child(void *,void *);
 extern void sway_apply_wobble(char *),part_spawn_spark_bursts(char *,void *);
-extern void part_spawn_masked_debris(char *,int,void *,u8,float,float,float,float);
+extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, u8);
 /* Moves a swaying object along a preset path, drops a spawned item at the end, then lets the object fall apart and disappear. Update handler of moby class 2934. */
 void sway_path_update(Moby *moby) {
     float old_pos[4] __attribute__((aligned(16))), scratch[4] __attribute__((aligned(16)));
@@ -100,7 +99,6 @@ void sway_path_update(Moby *moby) {
     if(moby->state>=2){
         void *hit_moby=moby_get_hit(moby,0x10000,0); x=moby_update_aim_target_strength(moby,hit_moby);
         ApproachValue(&vars->info.health,0.0f,x); moby->hit_slot=MOBY_NO_HIT;
-        if(vars->info.health==0.0f){PlayMobySound(2,0,moby);part_spawn_masked_debris(moby,0x7f7,g_zero_l02_vector,255,5.0f,10.0f,5.0f,10.0f);FastVecSub(&scratch,g_camera_l02_position,moby->position);vec_scale_to_length(&scratch,&scratch,1.0f);part_spawn_blast_effect_moby(moby,moby->position,&scratch,0.0f);DeleteMoby(moby);}
+        if(vars->info.health==0.0f){PlayMobySound(2,0,moby);part_spawn_masked_debris(moby, 0x7f7, g_zero_l02_vector, 5.0f, 10.0f, 5.0f, 10.0f, 255);FastVecSub(&scratch,g_camera_l02_position,moby->position);vec_scale_to_length(&scratch,&scratch,1.0f);part_spawn_blast_effect_moby(moby,moby->position,&scratch,0.0f);DeleteMoby(moby);}
     }
 }
-

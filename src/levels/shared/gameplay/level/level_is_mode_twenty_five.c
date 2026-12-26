@@ -1,11 +1,11 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 extern unsigned int g_current_map_index_word[] __attribute__((sda));
 
 
 extern s32 g_current_map_index_signed;
 
-extern s32 level_is_tracked_object_of_selected_class(s32);
 
 /* A13-eq-getter-20 freshly exact-verified under family reservation */
 /* Returns 1 when the level mode is 25, otherwise 0. */

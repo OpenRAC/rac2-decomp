@@ -1,27 +1,21 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 #include <stdarg.h>
 
-extern int r1_func_00118C70(void *);
 
 typedef signed int s32_1B4C8;
 
-extern s32_1B4C8 r1_func_00118C70();
 
 extern int r1_D_0012FDA0;
 
 extern int r1_D_0012FDA4;
 
      /* DeleteSema */
-extern int r1_func_00118CB0(int);
 
-extern s32_1B4C8 r1_func_00118CB0();
 
 extern char r1_D_00157E80[];
 
-extern s32 r1_func_00118C90(s32);
-
-extern s32 r1_func_00118CB0(s32);
 
 /* rac1-decomp src/core/00119D88.c: func_0011B710 */
 /*
@@ -50,7 +44,7 @@ void iop_file_init_semaphores(void) {
 /* rac1-decomp src/core/00119D88.c: func_0011B770 */
 /*
  * Claim the first free slot of the 32-entry, 0x10-byte table r1_D_00157E80
- * -- the table func_0011D950 below indexes -- under the
+ * -- the table iop_file_get_slot below indexes -- under the
  * r1_func_00118CB0/r1_func_00118C90 lock (WaitSema/SignalSema). A slot is free
  * when its +4 word is zero; claiming it writes 0x10000000 there and
  * returns the slot, and a full table returns 0. Both exits drop the lock

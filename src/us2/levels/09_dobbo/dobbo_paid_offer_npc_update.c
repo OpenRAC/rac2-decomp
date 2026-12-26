@@ -25,7 +25,6 @@ extern int g_dobbo_setting_flags[] __attribute__((sda));
 extern int g_dobbo_prices[];
 extern int g_dobbo_currency_limit_low, g_dobbo_currency_limit_high;
 extern void STUB_printf(char *, ...);
-extern void level_apply_index_for_key(char *);
 extern void snd_play_indexed_us2(int);
 extern void record_add_or_update_entry(char *, int, char *, int, char *);
 

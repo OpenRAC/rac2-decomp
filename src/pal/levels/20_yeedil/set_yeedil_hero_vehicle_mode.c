@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 #include "structs/hero.h"
 extern u8 g_item_slot_to_record[];
@@ -11,17 +12,12 @@ extern void UpdateRadialMenuSelection_pal(void);
 extern int DrawRadialSelectorPanel_pal(void);
 extern void cancel_hero_item_animation_pal(void);
 extern void UpdateHeroSlotCallbacks_pal(void);
-extern void func_002A677C(s32);
 extern s32 hero_l20_set_move_state_pal(s32, s32);
 extern void set_hero_animation_pal(f32, s32, s32);
 extern s32 g_pad_pressed_flags[];
 extern void UpdateYeedilHeroCollisionCapsule_pal(void);
 
-/* func_L20_002B7A48 is defined in L20_002B7A48-selector.c. */
-
 /*W23E*/
-
-/* func_L20_002B93E0 is defined in L20_002B7A48-g8.c (it reaches data through $gp). */
 
 /* Puts the hero into a new mode (on foot or riding) and attaches it to the given object. (PAL version) */
 void SetYeedilHeroVehicleMode_pal(s32 new_mode_arg, s32 animation_arg, char *attach_object_arg)
@@ -62,7 +58,7 @@ void SetYeedilHeroVehicleMode_pal(s32 new_mode_arg, s32 animation_arg, char *att
     hero->anim_speed = 1.0f;
     hero->anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
-    func_002A677C((s32)hero->moby);
+    light_moby_from_zones((s32)hero->moby);
     hero->condition_anim = animation;
     switch (new_mode) {
     case 1:
@@ -81,4 +77,3 @@ void SetYeedilHeroVehicleMode_pal(s32 new_mode_arg, s32 animation_arg, char *att
     if (new_mode == 4)
         set_hero_animation_pal(4.0f, 0xF, 0);
 }
-

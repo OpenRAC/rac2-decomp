@@ -10,6 +10,8 @@
 #include "game/hero.h"
 #include "game/audio.h"
 #include "game/animation.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 typedef Moby ProjectileObject;
 typedef struct {
     Vec4f velocity, initial, previous, next;
@@ -32,20 +34,13 @@ typedef struct { int owners[64]; int active[64]; int extra[8]; int count, flag, 
 extern ProjectileManager g_megaturret_list;
 extern Moby *g_megaturret_ride_mobys[];
 extern Vec3f g_megaturret_ride_offsets[];
-extern float FastSin(float),FastCos(float);
-extern void quaternion_to_rotation_basis(void *,void *),multiply_matrix3x3(void *,void *,void *);
-extern void RippleDisturb(int,int,int,float,float,float,float);
-extern int slot_list_add(void *,void *);
 extern void projectile_cleanup_table_2(void);
-extern void effect_slot_free(int);
-extern void FastVecSub(void *,void *,void *),matrix_from_basis_rows(void *,void *),transform_vector(void *,void *,void *);
+extern void matrix_from_basis_rows(void *,void *);
 extern void megaturret_find_target(void *),megaturret_aim_at_target(void *),megaturret_fire_shot(void *);
-extern int part_alloc_effect_slot(void *,int,float,float,float),slot_alloc_for_object(void *,int);
 extern void megaturret_update_fall(void *),projectile_apply_random_push_2(void *);
-extern void manipulator_free(int),slot_list_remove(void *,int),DeleteMoby(void *);
-extern void matrix_mul_vec3(void *,void *,void *), part_advance_grow_effect_2(void *);
+extern void slot_list_remove(void *,int);
+extern void part_advance_grow_effect_2(void *);
 extern void projectile_check_hit_break_2(void *),moby_follow_attached_motion_2(void *),projectile_draw_effects_2(void *);
-extern void gfx_register_overlay_draw_callback(void (*)(void *),void *);
 /* The state machine of an object fired at a surface: flies and sweeps for a hit, sticks or
    bursts on what it hit, then follows what it stuck to until it is destroyed. */
 void megaturret_update(Moby *self)

@@ -15,30 +15,13 @@
 #include "game/save.h"
 
 
-extern int func_001163B0(void);
-
-
-/* func_L08_003D8348 is defined in L08_003D8348-init.c. */
-
 /* the entry's sound handle and both of the moby's own handles are released */
-/* func_L08_003D8AB0 uses -fno-gcse in L08_003D8AB0.c. */
-
-/* func_L08_003D8CA8 is matched in its own unit, src/levels/08_tabora/crawler_choose_goal.c (-g). */
-
 
 /* the countdown runs while the entry is flagged, then the timer field saturates */
 /* EE ABI interleaving of (f32 *, f32 *, s32, f32, f32, f32, f32): each bank keeps its order. */
 
-/* func_L08_003D9F68 is defined in L08_003D9F68-g8.c. */
-
-/* func_L08_003F6D30 is defined in L08_003F6D30-g8.c. */
-
-/* func_L08_003F6E18 is defined in L08_003F6E18-g8.c. */
-
 
 /* 128-bit copies reach lq/sq only through TImode. */
-
-/* func_L08_003F79E0 is defined in L08_003F79E0-qcopy-barrier.c. */
 
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_request_l08_queue[];
@@ -96,20 +79,10 @@ void glider_update_us2(Moby *self) {
     }
 }
 
-/* func_L08_0040F9D0 is matched in its own unit, src/levels/shared/moby/groups/moby_spawn_spinning_object.c (-frac2-qcopy -frac2-qcopy-barrier). */
-
-extern int func_001163B0(void);
-
 
 /* five rounds: each picks a direction, two spreads and a life time */
 /* the entry's own two handles and its sound handle are released */
 /* the queued sound of the entry is released and the flag cleared */
 
 /* the swing angle is folded into the moby's frame and the subobject is ticked */
-/* func_L08_00423010 is in its own unit. */
-
-/* func_L08_004233E0 is defined in L08_004233E0-init.c. */
-
-/* func_L08_004237F0 is matched in its own unit, src/levels/08_tabora/sandfly_tick_timers.c (default flags). */
-
 /* the driver is primed, the entry follows its mount and then its own update runs */

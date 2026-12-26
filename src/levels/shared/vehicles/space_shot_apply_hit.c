@@ -9,7 +9,7 @@
 extern float g_hit_damage_b __attribute__((sda));
 extern float g_hit_damage_a __attribute__((sda));
 extern char g_collision_l05_result[];
-extern char *SpawnSpinningSparkParticle(void *, int, float, float, float, void *, int, int, float);
+extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 /* Applies damage to the thing a shot hit and makes a small spray of sparks when the target is
    a special one. */
 void space_shot_apply_hit(Moby *moby, SpaceShotVars *shot_pvars, float *spark_position)
@@ -48,7 +48,7 @@ void space_shot_apply_hit(Moby *moby, SpaceShotVars *shot_pvars, float *spark_po
             angle_a = math_random_angle();
             angle_b = math_random_angle();
             vec_build_spherical_offset(velocity, 0.05000000447034836f, angle_a, angle_b);
-            particle = SpawnSpinningSparkParticle(spark_position, math_random_int_range(-3, 3), 0.0f, 1.0f, 1.0f, velocity, 0x7FFFFFFF, 0, size * 210000.0f);
+            particle = SpawnSpinningSparkParticle(spark_position, 0.0f, 1.0f, 1.0f, math_random_int_range(-3, 3), velocity, size * 210000.0f, 0x7FFFFFFF, 0);
             if (particle) {
                 char *particle_data = particle->data;
                 particle->timer = 120;
@@ -56,7 +56,7 @@ void space_shot_apply_hit(Moby *moby, SpaceShotVars *shot_pvars, float *spark_po
                 particle->blend = 0x44;
                 *(int *)(particle_data + 4) = 2;
                 particle_data[0xA] = 127;
-                particle_data[0xB] = *(unsigned char *)((char *)particle + 0xA);
+                particle_data[0xB] = *(unsigned char *)(&particle->timer);
             }
         }
     }

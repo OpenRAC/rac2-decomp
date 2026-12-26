@@ -4,7 +4,7 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-/* func_PAL_L06_00407488, the PAL copy of func_L06_00403710: the same C at 50 Hz, with its frame
+/* hero_l06_lift_update_pal, the PAL copy of hero_lift_update: the same C at 50 Hz, with its frame
    counts, turn rates and speeds rescaled and the two waits passed through the PAL scale, one
    written out in each arm. */
 #include "structs/moby.h"

@@ -50,13 +50,8 @@ void boss_setup_screen_effect_pal(Moby *moby)
 }
 
 /* Arms the spinner on the first pass, otherwise steers its 0x20 angle down. */
-/* func_L07_003F6CF0 is defined in L07_003F4578-spin-g8.c. */
-
 /* Steers the 0x54 yaw toward the argument and refreshes the two 0xF8 angles. */
 
 /* Feeds the four 0xA8 ids to the shared geometry pass. */
-/* func_L07_0040F6B8 is defined in L07_003F4578-geometry-g8.c. */
-
 
 extern f32 g_bomb_scale __attribute__((sda));
-

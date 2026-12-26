@@ -1,6 +1,7 @@
 #include "common.h"
-#include "game/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
+
 
 #include "structs/moby.h"
 #include "pvars/leviathan.h"
@@ -48,4 +49,3 @@ void leviathan_draw_charge_flash_pal(Moby *obj)
         }
     }
 }
-

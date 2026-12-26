@@ -3,10 +3,10 @@
 #include "vector_math.h"
 #include "game/render.h"
 
-/* func_PAL_L05_004259FC: the PAL copy of v2.00's func_US2_L05_00421F7C
+/* hud_draw_feltzin_mission_reward_pal: the PAL copy of v2.00's hud_draw_feltzin_mission_reward_us2
  * (src/us2/levels/05_feltzin_system/hud_draw_feltzin_mission_reward.c), the Feltzin System copy of the HUD panel
- * routine that func_US2_L15_00431C88 draws for Gorn. The same C, with PAL's text ids. See
- * func_US2_L15_00431C88 for the label_y idiom; the data names are those of the v2.00 file. */
+ * routine that gorn_reward_panel_draw_us2 draws for Gorn. The same C, with PAL's text ids. See
+ * gorn_reward_panel_draw_us2 for the label_y idiom; the data names are those of the v2.00 file. */
 
 extern s32 g_screen_width MACRO_ADDR;
 extern u8 g_extras_unlocked_flag MACRO_ADDR;
@@ -20,7 +20,6 @@ extern s32 g_feltzin_challenge_data[] SDATA(D_L05_001B1350);
 extern s32 g_feltzin_reward_table[][3] SDATA(D_L05_001B13F8);
 
 extern s32 sprintf(char *, char *, ...);
-extern s32 func_001157AC(char *);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
@@ -69,11 +68,11 @@ s32 hud_draw_feltzin_mission_reward_pal(void) {
         text = GetLocalizedString(0xEB8);
         center_x = FloatToInt(center);
         text_y = screen_coord(g_label_mode, 46.0f, -2.0f);
-        text_draw_centered_medium(center_x, text_y, 0x80F0F0F0, text, func_001157AC(text));
+        text_draw_centered_medium(center_x, text_y, 0x80F0F0F0, text, strlen(text));
         text = GetLocalizedString(0x10E3);
         {
             s32 wrap_y = label_y(text, 131.0f, g_screen_l05_scale, 0.5f, 1);
-            text_print_wrapped_default(117, wrap_y, 280, 400, 0x80F0F0F0, (u8 *)text, func_001157AC(text));
+            text_print_wrapped_default(117, wrap_y, 280, 400, 0x80F0F0F0, (u8 *)text, strlen(text));
         }
         index = g_feltzin_challenge_data[g_feltzin_mission] - 1;
         if (index >= 3)
@@ -88,7 +87,7 @@ s32 hud_draw_feltzin_mission_reward_pal(void) {
             sprintf(buf, GetLocalizedString(0xEEB), count);
         {
             s32 wrap_y = label_y(text, 210.0f, g_screen_l05_scale, 0.5f, 1);
-            text_print_wrapped_default(117, wrap_y, 280, 400, 0x80F0F0F0, (u8 *)text, func_001157AC(text));
+            text_print_wrapped_default(117, wrap_y, 280, 400, 0x80F0F0F0, (u8 *)text, strlen(text));
         }
         text_y = screen_coord(g_label_mode, 294.0f, 3.0f);
         text_draw_medium(117, text_y, 0x80F0F0F0, GetLocalizedString(0x10E4), -1);

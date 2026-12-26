@@ -3,6 +3,7 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/text.h"
+#include "game/moby.h"
 extern void UpdateShopMenuInput(void);
 
 /* Runs one frame of the shop menu input. */
@@ -35,7 +36,6 @@ extern void tex_load_level_pack_pal(int);
 extern void resident_msg_box_init_short(int, int);
 extern void load_disc_table_entry_for_draw_pal(int);
 extern void LoadDiscTableTexture_pal(int);
-extern void SpawnEquipmentPieces(int);
 
 /* Leaves the shop sub menu: restores the saved camera, zoom and colours, and puts back the equipment or
    armor that was being previewed. */

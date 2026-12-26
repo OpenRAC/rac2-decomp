@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
-#include "game/text.h"
 #include "game/particles.h"
+#include "game/text.h"
+
 
 extern int planet_screen_update_pal(char *, int);
 extern char g_circle_menu_icon_data[];

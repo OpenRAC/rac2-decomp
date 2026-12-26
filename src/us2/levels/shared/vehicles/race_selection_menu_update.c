@@ -1,11 +1,12 @@
 #include "common.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
 
-/* func_US2_L04_0040CF60, the v2.00 copy of func_L04_0040BA68: the same C, where the 0x840
+/* race_selection_menu_update_us2, the v2.00 copy of UpdateRaceSelectionMenu: the same C, where the 0x840
    pad test is skipped on the frame that opens the selection (accept). */
 
 /* Field accesses at byte offsets, written as members of an unnamed struct. */
@@ -14,7 +15,7 @@
 #define U16_AT(p,o) (((struct { char pad[o]; unsigned short v; } *)(p))->v)
 
 extern int g_race_select_initialized __attribute__((sda)), g_selected_race_index __attribute__((sda)), g_current_race_index __attribute__((sda));
-/* The flag at +0x14 is element 5, as in L04_00412308-g8.c; the offset form keeps
+/* The flag at +0x14 is element 5, as in race_update_player_progress.c; the offset form keeps
    retail's two-word $at store, which never takes a call's delay slot. */
 extern int g_race_state_flags[] MACRO_ADDR;
 extern PadState g_pad_state NOT_SDA;
@@ -23,15 +24,11 @@ extern char *g_moby_l04_pool, *g_race_bike_child_moby __attribute__((sda));
    entries are members of one object, so the row address adds base first. */
 typedef struct { int head; int flags; char rest[56]; } SelectEntry;
 extern struct { SelectEntry entry[5]; } g_race_challenge_table NOT_SDA;
-extern void snd_PauseAllSoundsInGroup(int), snd_ContinueAllSoundsInGroup(int);
-extern void music_Pause(int), music_Unpause(void);
-extern void racer_reset_state(char *, int);
 extern int hero_l04_set_move_state_us2(int,int);
-extern void racer_release_sound_handles(char *, char *), racer_release_link_state(char *,char *);
-extern int race_get_course_win_count(int);
-/* Five-entry selection: pad bits 0x8000/0x2000 move D_L04_001B0904 with wraparound;
-   0x840 takes the entry if its flag is set or func_L04_0040A1D0 of the previous entry
-   is positive (sound 4, else 5), and 0x10 ends through func_L04_0040AC30. loop.c
+extern void racer_release_link_state(char *,char *);
+/* Five-entry selection: pad bits 0x8000/0x2000 move g_selected_race_index with wraparound;
+   0x840 takes the entry if its flag is set or race_get_course_win_count of the previous entry
+   is positive (sound 4, else 5), and 0x10 ends through racer_release_link_state. loop.c
    reverses the count-up slot loop, so its counter is set after the hoisted -1. */
 void race_selection_menu_update_us2(Moby *moby, char *racer)
 {

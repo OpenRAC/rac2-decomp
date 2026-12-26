@@ -5,6 +5,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -19,10 +20,7 @@ extern s32 g_item_ammo_counts[];
 extern s32 g_game_time[] __attribute__((sda));
 extern s32 g_ammo_pickup_time[] __attribute__((sda));
 extern s32 D_001B24A8_gp SDATA(D_001B24A8);
-extern u32 stub_empty_7(s32, s32);
 extern void value_forward_three_args_pal(s32, s32, s32);
-extern f32 func_002A0558(void *, void *);
-extern s32 CollLine(void *, void *, s32, s32, s32);
 
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo (PAL copy). */
 void ammo_pickup_update_game_pal(Moby *object)
@@ -99,7 +97,7 @@ void ammo_pickup_update_game_pal(Moby *object)
             }
         } else {
             if (object->alpha<255) object->alpha++;
-            if (func_002A0558(object,((Hero *)&g_hero)->moby)<=-0.2f) {
+            if (moby_bounds_distance(object,((Hero *)&g_hero)->moby)<=-0.2f) {
                 object->state=3;
                 *(s16 *)(vars+6)=50;
             }
@@ -134,7 +132,7 @@ void ammo_pickup_update_game_pal(Moby *object)
         pulse=FloatToInt(f*5.0f+5.0f)+10;
         ApproachValue(&alpha,(f32)pulse,5.0f);
         object->alpha=FloatToInt(alpha);
-        if (!(func_002A0558(object,g_hero.moby)>=0.0f)) {
+        if (!(moby_bounds_distance(object,g_hero.moby)>=0.0f)) {
             item=*(s32 *)((u8 *)vars + 8);
             mapping=g_item_slot_to_record;
             counts=g_item_ammo_counts;

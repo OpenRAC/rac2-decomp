@@ -41,5 +41,3 @@ int hero_choose_jump_or_roll_move_pal(void)
     }
     return 0;
 }
-
-

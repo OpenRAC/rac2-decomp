@@ -2,6 +2,7 @@
 #define PVARS_BEAM_ENDPOINT_AND_PARTICLES_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

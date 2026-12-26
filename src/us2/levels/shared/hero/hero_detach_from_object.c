@@ -4,6 +4,8 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/camera.h"
+#include "game/ui.h"
+#include "game/animation.h"
 
 #include "enums/hero_state.h"
 extern s32 hero_l18_set_move_state_us2(s32, s32);
@@ -12,9 +14,6 @@ extern u8 g_hero[];
 extern u8 g_anim_entry_table_a[], g_anim_entry_table_b[];
 extern s32 g_game_l18_mode_state[] __attribute__((sda));
 extern void level_store_value_pair_us2(s32, s32);
-extern void menu_init_panel_layout(u8 *);
-extern s32 hud_set_slot_contents(s32, s32, void (*)(u8 *), void (*)(u8 *), void (*)(u8 *), s32, s32);
-extern s32 anim_copy_entry_data(char *, s32, s32, s32);
 
 /* Gives control back to the hero and restores the saved position and camera state (USA v2.00 copy). */
 void hero_detach_from_object_us2(s32 keep)

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_L00_003B5210 (180 bytes, 27 levels): for each of the four slots with a count,
+/* jitter_trail_draw (180 bytes, 27 levels): for each of the four slots with a count,
    rebuilds its effect record from the slot's level scaled by the global factor. The two
    short tables are read through the absolute macro (MACRO_ADDR); the count-up index
    becomes the retail count-down loop. */

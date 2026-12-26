@@ -11,7 +11,7 @@
 
 extern int enemy_update_common(void *);
 /* Integer and FP arguments retain their respective EE register-bank order. */
-extern int coll_sweep_from_object(void *, void *, float, float, int, float, int, int, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void moby_explode_into_parts(void *);
 extern void moby_l14_set_state_value(void *, int);
 extern void actor_update_walk_motion(void *);
@@ -148,12 +148,10 @@ void climbing_enemy_update(Moby *self)
             moby_start_effect_from_entry(self, angle);
             vars->has_attacked = 1;
         } else if (anim_time <= 22.0f && vars->has_attacked) {
-            coll_sweep_from_object(self, ((char *)vars->body_parts) + 0x10,
-                          0.57f, 2.0f, 1, 1.5f, 0, 1, 0);
-            coll_sweep_from_object(self, ((char *)vars->weapon) + 0x10,
-                          0.57f, 2.0f, 1, 1.5f, 0, 1, 0);
+            coll_sweep_from_object(self, ((char *)vars->body_parts) + 0x10, 0.57f, 1, 2.0f, 1.5f, 0, 1, 0);
+            coll_sweep_from_object(self, ((char *)vars->weapon) + 0x10, 0.57f, 1, 2.0f, 1.5f, 0, 1, 0);
             moby_transform_joint_to_world(self, 6, scratch.pos);
-            result = coll_sweep_from_object(self, scratch.pos, 0.57f, 2.0f, 1, 2.0f, 0, 1, 0);
+            result = coll_sweep_from_object(self, scratch.pos, 0.57f, 1, 2.0f, 2.0f, 0, 1, 0);
             for (i = 0; i < result; i++)
                 if (*(short *)(g_climbing_enemy_moby_list[i] + 0xAA) == MOBY_CLASS_GADGEBOT)
                     vars->has_attacked = 0;

@@ -1,8 +1,10 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/collision.h"
+#include "game/math.h"
+
 
 #include "structs/hero.h"
 typedef struct {
@@ -25,18 +27,13 @@ typedef struct {
     char pad00[0x3C];
     int flags;                   
 } AttachmentInfo;
-typedef struct {
-    char pad00[0x20];
-    float point[4];              
-} Collision;
 extern int g_game_time __attribute__((sda));
-extern Collision g_collision_hit;
+extern CollisionHit g_collision_hit;
 extern int moby_is_in_special_class_range(Moby *moby);
 extern void DestroyCrate_pal(Moby *moby, int, int);
 extern void crate_drop_loot_pal(Moby *moby);
 extern void moby_ride_from_poses(void *, void *movement, void *previous_rotation, void *rotation);
 extern AttachmentInfo *moby_get_ride(void *attachment);
-extern int CollLine(void *start, void *end, int, void *moby, int);
 
 /* Adapted from RAC1 update_crate_stack_motion (GPL-3.0).
  * Moves a stack of crates once a frame, from the bottom crate up: breaks a crate the hero
@@ -140,7 +137,7 @@ void UpdateCrateStackMotion_pal(Moby *moby)
                     start[2] += vars->height * 0.75f;
                     end[2] += vars->velocity[2];
                     landed = CollLine(start, end, 2, 0, 0);
-                    qcopy(hit, g_collision_hit.point);
+                    qcopy(hit, g_collision_hit.point.f);
                 } else {
                     qcopy(hit, vars->below->position);
                     hit[2] += 1.0f;

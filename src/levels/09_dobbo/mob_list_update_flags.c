@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/mob_list.h"
+#include "structs/collision.h"
 #include "pvars/beam_link_emitter.h"
 #include "pvars/patrol_drone.h"
 #include "pvars/record.h"
@@ -48,28 +50,22 @@ extern void DrawBeamLinkStrip(int, int, void *, int, int, int, int, int);
 
 extern unsigned char g_bouncing_weapon_index;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_debris_l09_model_ptr __attribute__((sda));
 extern int g_ripple_surface_handle __attribute__((sda)), g_ripple_surface_param __attribute__((sda));
-extern Collision g_collision_l09_result;
+extern CollisionHit g_collision_l09_result;
 extern WeaponRow g_weapon_l09_table[];
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 
 
 /* Resident (boot) bodies that are placed in every level program: their addresses differ
    from level to level, so they are named by their boot catalogue name. */
 
 /* same resident body, called here with three arguments */
-extern void func_002A7750_3(unsigned char *, int, int);
 
-extern float math_spring_float_to_goal(unsigned char *, unsigned char *, float, float, float, float);
 
 /* Shared level-runtime bodies this file reaches: the eight-argument record
    starter and the two-argument record stepper. */
 /* the sixteen-float record starter, called here for its live-record flag */
-extern int Spline_AdvanceByDistance(char *, char *, char *, char *, int, float);
 
 extern unsigned int g_path_l09_table[];
 
@@ -80,22 +76,12 @@ extern void beam_slot_clear_by_index(int);
 extern void UpdateBeamLinkStrips(void *, int);
 extern void DrawBeamLinks(Moby *);
 
-/* func_L09_002F8BA0 is defined in L09_002F8BA0-draw-g8.c. */
-
-typedef struct {
-    unsigned char pad00[0x30];
-    int mode;
-    unsigned char pad34[0x44 - 0x34];
-    short count;
-    unsigned char pad46[0x18C - 0x46];
-    Moby *mobs[1];
-} MobList;
 
 extern MobList ref_L09_002F8FD8_00;
 extern int g_current_map_index __attribute__((sda));
 extern void gfx_draw_state_nine_pulsing_quad(void *);
 
-/* Walks the level's list of mobs like func_L02_00300CE8; when the game state is 9 and the
+/* Walks the level's list of mobs like level_update_moby_list_effects; when the game state is 9 and the
    list's word at +0x30 is 1 it queues a callback. */
 void mob_list_update_flags(void) {
     int i;
@@ -183,15 +169,15 @@ void debris_update_falling(Moby *obj) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_collision_l09_result;
+            CollisionHit *collision = &g_collision_l09_result;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != 0xC0) || ctx->timer <= 0x121) {
                     reread = &g_collision_l09_result;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_debris_l09_model_ptr || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
@@ -201,7 +187,7 @@ void debris_update_falling(Moby *obj) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     obj->command = 1;
                     qcopy(obj->position, &collision->point);
                     reflect_vector(&frame.velocity, ctx, &collision->normal);
@@ -229,7 +215,7 @@ void debris_update_ground(Moby *obj) {
     DobboDebrisVars *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -256,13 +242,13 @@ void debris_update_ground(Moby *obj) {
     (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_l09_result;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != 0xC0) || ctx->timer < 0x122) {
                 reread = &g_collision_l09_result;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_debris_l09_model_ptr || model->oclass == 0x336) {
                     obj->command = 1;
                     {
@@ -277,7 +263,7 @@ void debris_update_ground(Moby *obj) {
             }
         } else {
             collision = &g_collision_l09_result;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 obj->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);
@@ -297,10 +283,6 @@ void debris_update_ground(Moby *obj) {
             part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
     }
 }
-
-/* func_L09_0039BA18 is defined in L09_002F8BA0-light.c (-g for the pre-division nop pair). */
-
-/* func_L09_003C0DF8 is defined in L09_002F8BA0-mover.c (its own MACRO_ADDR declarations). */
 
 /* Two-state gate on the record's byte 0x20. In state 0, as long as the live
    word the sub-object opens with is not -1, the record is stamped 0xFF, the
@@ -346,10 +328,10 @@ void random_l09_offset_anim_start(Moby *moby) {
     type_stats = *(unsigned char **)(type_data + 0x48);
     anim_start_blended(moby, 0,
                   (int)((float)type_stats[0x10] * ((float)((int)moby % 3) * 0.333f)), 1);
-    func_002A7750_3(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
 }
 
-/* Same measured body as func_L09_003DDAA0, at its own place in the level. */
+/* Same measured body as random_l09_offset_anim_start, at its own place in the level. */
 void random_l09_offset_anim_start_2(Moby *moby) {
     int type_data;
     unsigned char *type_stats;
@@ -359,7 +341,7 @@ void random_l09_offset_anim_start_2(Moby *moby) {
     type_stats = *(unsigned char **)(type_data + 0x48);
     anim_start_blended(moby, 0,
                   (int)((float)type_stats[0x10] * ((float)((int)moby % 3) * 0.333f)), 1);
-    func_002A7750_3(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
 }
 
 /* The record's state byte is a small switch, not an if/else chain: the retail
@@ -400,7 +382,7 @@ void sub_object_arm_defaults(Moby *moby) {
     state->info.aim_height = 1.0f;
     state->info.unk_0F = 1;
     state->move.area_path = *(s32 *)&state->move.ground_normal[1];
-    func_002A7750_3(moby, 0, 1);
+    moby_set_state(moby, 0, 1);
 }
 
 /* Advances the object's saturation counter while it is below 0xFFFF and runs
@@ -471,7 +453,7 @@ void UpdateBeamLinkEmitter(Moby *object)
     case 1:
         if (state->aim.found == 1) {
             state->color = state->on_color;
-            func_002A7750_3(object, 1, 2);
+            moby_set_state(object, 1, 2);
         }
         break;
     case 2:
@@ -479,7 +461,7 @@ void UpdateBeamLinkEmitter(Moby *object)
             state->color = state->off_color;
             if (object->next_seq)
                 anim_start_blended(object, 0, 0, 3);
-            func_002A7750_3(object, 0, 1);
+            moby_set_state(object, 0, 1);
         }
         break;
     }
@@ -491,7 +473,7 @@ void UpdateBeamLinkEmitter(Moby *object)
         if (!state->timer) {
             if (object->next_seq != 1)
                 anim_start_blended(object, 1, 0, 3);
-            func_002A7750_3(object, 2, -1);
+            moby_set_state(object, 2, -1);
         }
         break;
     case 2:
@@ -521,7 +503,7 @@ void UpdateBeamLinkEmitter(Moby *object)
                         DeleteMoby(first);
                 }
             }
-            func_002A7750_3(object, 3, -1);
+            moby_set_state(object, 3, -1);
         }
         break;
     case 3:
@@ -529,14 +511,14 @@ void UpdateBeamLinkEmitter(Moby *object)
             state->timer = state->off_frames;
             if (object->next_seq != 3)
                 anim_start_blended(object, 3, 0, 3);
-            func_002A7750_3(object, 4, -1);
+            moby_set_state(object, 4, -1);
         }
         break;
     case 4:
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             if (object->next_seq)
                 anim_start_blended(object, 0, 0, 3);
-            func_002A7750_3(object, 1, -1);
+            moby_set_state(object, 1, -1);
         }
         break;
     case 5:
@@ -545,7 +527,7 @@ void UpdateBeamLinkEmitter(Moby *object)
             state->timer = state->off_frames;
             if (object->next_seq != 3)
                 anim_start_blended(object, 3, 0, 1);
-            func_002A7750_3(object, 4, -1);
+            moby_set_state(object, 4, -1);
         }
         break;
     case 6:
@@ -622,21 +604,15 @@ Moby *SpawnBeamLink(void *position, void *direction, Moby *owner, Moby *partner,
         moby->in_view = 0;
         moby->anim_speed = 0.5f;
         moby->flags |= 1;
-        func_002A7750_3((unsigned char *)moby, 0, -1);
+        moby_set_state((unsigned char *)moby, 0, -1);
     }
     return moby;
 }
 
-/* func_L09_003F69A0 is defined in L09_002F8BA0-g8.c (it reads a global through $gp). */
-
-/* func_L09_003F6AB8 lives in the -g8.c brother: it loads a global through $gp. */
-
-/* func_L09_003F6B28 is defined in L09_002F8BA0-beam-g8.c. */
-
 /* Steps the beam-link slot table once per frame. State 0 clears all sixteen slots. State 1 walks
    them: a slot whose first moby has been destroyed is released, a slot in state 4 is handed to
-   func_L09_003FB860, and any other live slot is handed to func_L09_003FB9F8 and moves to state 4.
-   If any slot was handed over, func_L09_003FBF98 is queued on the moby to draw the links. */
+   beam_slot_clear_by_index, and any other live slot is handed to UpdateBeamLinkStrips and moves to state 4.
+   If any slot was handed over, DrawBeamLinks is queued on the moby to draw the links. */
 void UpdateBeamLinkSlots(Moby *moby)
 {
     int i, count;
@@ -751,7 +727,7 @@ typedef struct {
 } DobboLinkScreen;
 
 /* Draws every active beam link whose bounding sphere is visible: a large and a small textured
-   quad per link, with a per-link scroll offset that advances while func_L02_002F1658() is true. */
+   quad per link, with a per-link scroll offset that advances while level_is_resident_flag_clear() is true. */
 void DrawBeamLinks(Moby *moby)
 {
     Vec4 sphere, midpoint;
@@ -788,20 +764,6 @@ void DrawBeamLinks(Moby *moby)
     }
     gfx_append_vectors_to_packet(2, 0x47, 0x5340BUL, 0x42, 0x8000000044UL);
 }
-
-/* func_L09_003FC1E8 is defined in L09_003FC1E8-g64.c. */
-
-/* func_L09_003FCA58 is defined in L09_003FCA58-g64.c. */
-
-/* func_L09_003FCF68 is defined in L09_002F8BA0-beam-g64.c. */
-
-/* func_L09_003FD128 is in L09_003FD128-g8.c. */
-
-/* func_L09_003FD128 is defined in L09_003FD128-g8.c. */
-
-/* func_L09_003FD460 is defined in L09_002F8BA0-beam-g64.c (a 64-byte table read through $gp). */
-
-/* func_L09_003FD7D0 lives in L09_003FD7D0-overlay.c. */
 
 /* Samples the sub-object through the shared record starter and ramps the
    three floats it wrote into the object's 0x390/0x394/0x398 channels at 0.02
@@ -859,14 +821,6 @@ void sub_object_update_turn_ramps(unsigned char *moby) {
                   0.02f);
 }
 
-/* func_L09_003FDFF0 is defined in L09_003FDFF0-helpers.c. */
-
-/* func_L09_003FE0C0 is defined in L09_003FE0C0.c. */
-
-/* func_L09_003FE3B0 is defined in L09_002F8BA0-scan.c. */
-
-/* func_L09_003FE4D0 is defined in L09_003FE4D0.c. */
-
 /* Number of leading non-negative halfwords of the track the record's byte 0x21
    selects, counting the first negative one. The pointer has to walk itself
    (`v = *q; q++;`) inside a do/while: the indexed spelling rotates the two
@@ -885,9 +839,7 @@ int track_count_entries(Moby *moby) {
     return i;
 }
 
-/* func_L09_003FE670 is defined in L09_003FE670-g8.c. */
-
-/* Same counter step as func_L09_003F0330, followed by the sub-object's own
+/* Same counter step as counter_tick_release_sounds, followed by the sub-object's own
    two-track restart: track 0x412 only when its live word at 0x154 is clear,
    then tracks 0x428 and 0x426 unconditionally. */
 void counter_tick_restart_tracks(Moby *moby) {
@@ -901,5 +853,3 @@ void counter_tick_restart_tracks(Moby *moby) {
     fast_dec_byte_timer((unsigned short *)&vars->shot_delay);
     FastDecTimer((unsigned short *)&vars->attack_delay);
 }
-
-/* func_L09_003FE978 is defined in L09_002F8BA0-g8.c (it reads the group count through $gp). */

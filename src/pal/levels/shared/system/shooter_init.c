@@ -1,7 +1,8 @@
 #include "common.h"
 #include "game/moby.h"
 #include "vector_math.h"
-/* func_PAL_L18_0042C210, the PAL copy of func_L18_00427688: the same C, where rename func_L18_00426F78 becomes func_PAL_L18_0042BAE0; rename func_L18_00426F28 becomes func_PAL_L18_0042BA90. */
+#include "game/math.h"
+/* shooter_init_pal, the PAL copy of shooter_init: the same C, where rename moby_apply_pending_speed_limits becomes moby_apply_pending_speed_limits_pal; rename moby_start_or_forward_anim becomes moby_start_or_forward_anim_pal. */
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
 typedef struct { float f0,f4,f8,fC,f10,f14,f18; } MotionDefaults;
@@ -12,7 +13,6 @@ extern unsigned char g_trigger_l18_flags[][0x464];
 extern float path_get_entry_length(int);
 extern void moby_apply_pending_speed_limits_pal(unsigned char *);
 extern void moby_release_shared_resource(unsigned char *);
-extern int func_001163B0(void);
 extern void moby_start_or_forward_anim_pal(unsigned char *,int,int,float);
 /* Sets up a new shooter enemy: speeds, turn rates, sight angles and starting state (idle, hidden or active) (PAL). */
 int shooter_init_pal(Moby *moby)
@@ -104,7 +104,7 @@ int shooter_init_pal(Moby *moby)
     case 0xed4:
     case 0xee1: vars->part_kind=2; break;
     }
-    moby_start_or_forward_anim_pal(moby,func_001163B0()&1,0,1.0f);
+    moby_start_or_forward_anim_pal(moby,rand()&1,0,1.0f);
     if(vars->waits_asleep!=0) {
         moby_set_state(moby,0,1);
         *(int *)&moby->anim_speed=0;

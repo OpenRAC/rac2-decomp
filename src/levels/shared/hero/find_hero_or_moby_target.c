@@ -1,4 +1,4 @@
-/* The -G8 sibling of L04_002CC748.c for the target search: the moby list count is read through
+/* The -G8 sibling of hero_start_turn_sway_anim.c for the target search: the moby list count is read through
    $gp as well as through its absolute address. */
 #include "common.h"
 #include "structs/moby.h"
@@ -25,7 +25,7 @@ int FindHeroOrMobyTarget(Moby *source, SearchOutput *out, int *areas, int count,
     int result = 0;
     char *velocity, *previous, *next;
     int i, j, valid;
-    char *m;
+    Moby *m;
     float d;
 
     if (g_hero.state.control_mode == HERO_MODE_CUTSCENE || g_hero.state.current == HERO_STATE_STAND_STILL) {
@@ -66,17 +66,17 @@ int FindHeroOrMobyTarget(Moby *source, SearchOutput *out, int *areas, int count,
         if (m && (WSHORT(m, 0xAA) == MOBY_CLASS_DECOY || WSHORT(m, 0xAA) == 0x76C /* moby class 1900 */) && WBYTE(m, 0x20) != 0xFE
             && WBYTE(m, 0x20) != 0xFD && WBYTE(m, 0x20) == 3) {
             valid = 1;
-            d = vec_distance_xy(source->position, m + 0x10);
+            d = vec_distance_xy(source->position, m->position);
             if (distance <= d) {
                 valid = 0;
             } else if (count > 0) {
                 for (i = 0; i < count - 1; i++) {
-                    if (IsPointInCuboid(m + 0x10, areas[i])) {
+                    if (IsPointInCuboid(m->position, areas[i])) {
                         valid = 0;
                         break;
                     }
                 }
-            } else if (region && regionCount > 0 && !point_in_path_xy(m + 0x10, region, regionCount)) {
+            } else if (region && regionCount > 0 && !point_in_path_xy(m->position, region, regionCount)) {
                 valid = 0;
             }
             if (valid) {

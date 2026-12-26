@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/moby.h"
 
+
 #include "pvars/snivelak_missile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -31,7 +32,7 @@ u8 *snivelak_spawn_shot_from_matrix_pal(u8 *owner, SnivelakMatrix *matrix)
         scale = math_interpolate_between_limits(0, 15, 0.125f, 0.3f);
         vec_store_transformed_entry(shot, 0, scale, 0.0f, g_particle_template);
         state = shot->pvars;
-        state->unk_68 = -1;
+        state->sound = -1;
         moby_init_child_from_parent(shot, owner);
         shot_pos = shot->position;
         qcopy(shot_pos, matrix->row);

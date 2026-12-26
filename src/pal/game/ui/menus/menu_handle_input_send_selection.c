@@ -8,7 +8,6 @@ typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 extern UiState *g_ui;
 extern MenuSystem g_menu_system;
 extern int resident_tab_screen_update(int);
-extern char *tab_screen_get_selected_entry(void *);
 
 /* Handles menu input and, when the confirm button is pressed, starts the action of the selected entry (PAL). */
 int help_page_update_pal(void)

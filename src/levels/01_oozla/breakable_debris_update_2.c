@@ -2,12 +2,13 @@
 #include "pvars/breakable_debris3890.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "vector_math.h"
+#include "game/audio.h"
 #include "game/camera.h"
 #include "game/gameplay.h"
-#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 
 extern s32 g_oozla_intro_timer SDATA(D_L01_001AEC38);
 extern s32 D_L01_001AEC38_1 __asm__("D_L01_001AEC38");
@@ -24,7 +25,7 @@ extern float g_breakable_effect_offset_y NOT_SDA;
 extern float g_breakable_effect_offset_z NOT_SDA;
 extern char g_zero_l01_vector[] NOT_SDA;
 
-extern void part_spawn_masked_debris(char *, s32, char *, s32, float, float, float, float);
+extern void part_spawn_masked_debris(char *, s32, char *, float, float, float, float, s32);
 extern void part_spawn_scaled_bolts(char *, s32, float);
 extern void part_explode_object_into_pieces(char *, void *, void *, void *, s32, s32, s32, s32, s32, u8, void *);
 extern void part_l01_spawn_spark_burst(float, float, float, void *, void *, s32, u32, s32);
@@ -66,7 +67,7 @@ void breakable_l01_debris_update_2(Moby *obj)
             part_l01_spawn_spark_burst(0.0066666672937572f, 1.0f, 1.0299999713897705f, &position, &jitter, 10, 0x80808080, 0);
             moby_set_state(obj, 3, -1);
         } else {
-            part_spawn_masked_debris(obj, 17, g_zero_l01_vector, 255, 1.0f, 3.0f, 2.0f, 5.0f);
+            part_spawn_masked_debris(obj, 17, g_zero_l01_vector, 1.0f, 3.0f, 2.0f, 5.0f, 255);
             part_spawn_scaled_bolts(obj, 1, 0.0f);
             PlayMobySound(0, 0, obj);
         }

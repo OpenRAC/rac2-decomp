@@ -10,8 +10,6 @@
 extern int g_space_ship_tilt_value __attribute__((sda));
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
 extern void func_PAL_002A0F68(void *);
-extern void func_002A0F48(void *);
-extern int FastDecTimer(short *);
 
 /* Tilts and turns the ship's attached part to follow the ship, easing its roll toward the wanted angle. (PAL: 50 Hz timings) */
 void space_ship_tilt_attached_part_pal(Moby *obj) {
@@ -39,7 +37,7 @@ void space_ship_tilt_attached_part_pal(Moby *obj) {
         multiply_matrix3x3(((char *)(void *)vars->child) + 0xC0, ((char *)(void *)vars->child) + 0xC0, basis);
         func_PAL_002A0F68((void *)vars->child);
         *(unsigned short *)(((char *)(void *)vars->child) + 0x34) |= 0x106;
-        func_002A0F48((void *)vars->child);
+        refresh_moby_spatial_bounds((void *)vars->child);
         FastVecScale(dir, vars->ship_up, -1.0f);
         mat_align_to_dir(((char *)(void *)vars->child) + 0xC0, dir, 0);
         vars->space_ship_tilt = ((s32)(g_space_ship_tilt_value) * 5 + 2) / 6;
@@ -69,7 +67,7 @@ void space_ship_tilt_attached_part_pal(Moby *obj) {
             multiply_matrix3x3(((char *)(void *)vars->child) + 0xC0, ((char *)(void *)vars->child) + 0xC0, basis2);
             func_PAL_002A0F68((void *)vars->child);
             *(unsigned short *)(((char *)(void *)vars->child) + 0x34) |= 0x106;
-            func_002A0F48((void *)vars->child);
+            refresh_moby_spatial_bounds((void *)vars->child);
             FastVecScale(dir2, vars->ship_up, -1.0f);
             mat_align_to_dir(((char *)(void *)vars->child) + 0xC0, dir2, 0);
             FastDecTimer((short *)&vars->space_ship_tilt);

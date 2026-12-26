@@ -6,6 +6,7 @@
 
 #include "structs/moby.h"
 #include "pvars/joba_flamethrower_robot.h"
+#include "pvars/joba_turret_enemy.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaFlamethrowerRobotPalVars {
@@ -20,7 +21,6 @@ typedef struct JobaFlamethrowerRobotPalVars {
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void func_PAL_002A0F68(char *);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
-extern int moby_spawn_linked(char *, int, float, float);
 extern u16 *g_group_id_lists[];
 extern u8 *g_moby_l11_table __attribute__((sda));
 
@@ -73,17 +73,17 @@ extern void part_spawn_masked_debris_pal(char *, int, void *, float, float, floa
 
 /* Turns the flamethrower robot off and spawns the explosion and debris. */
 void flamethrower_robot_deactivate_pal(Moby *object) {
-    JobaFlamethrowerRobotPalVars *state = object->pvars;
+    JobaTurretEnemyVars *state = object->pvars;
     float direction[4];
 
-    state->unk_2D2 = 0;
-    state->unk_2C4 = 0;
+    state->was_hit = 0;
+    state->target = 0;
     if (object->in_view != 0) {
         SpawnExplosion_pal(object->position, 0, 5, 5, 25, 20, 10, 1,
                      0.5f, 0.0f, 1, 0, 0, 0);
         snd_play_from_class_bank(0, 0, object, 0xDF7);
         vec_random_direction(direction, 0.10000001f, 0.14000002f);
-        FastVecAdd(direction, direction, state->unk_D0);
+        FastVecAdd(direction, direction, state->reaction.velocity);
         part_spawn_masked_debris_pal(object, 0xFF0, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     anim_start_blended_pal(object, 0, 0, 3);
@@ -93,4 +93,3 @@ void flamethrower_robot_deactivate_pal(Moby *object) {
     object->collision = 0;
     object->flags = (object->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
 }
-

@@ -2,8 +2,12 @@
 #include "pvars/joba_enemy3.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "game/hero.h"
+#include "vector_math.h"
+#include "game/animation.h"
 #include "game/collision.h"
+#include "game/hero.h"
+#include "game/moby.h"
+
 typedef int Quad __attribute__((mode(TI)));
 extern int g_hero_l11_input_blocked __attribute__((sda));
 extern char *g_hit_l11_result NOT_SDA;
@@ -12,18 +16,11 @@ extern void enemy_pick_random_home_spot(char *,char *);
 extern int enemy_aim_at_group_entity_in_cone_short(char *,void *);
 extern char *arena_get_center_point(char *);
 extern int arena_is_point_in_polygon(char *,void *);
-extern void moby_set_anim_type_three(char *,int,int);
-extern void moby_set_state(void *,int,int),anim_start_blended(void *,int,int,int);
-extern int math_random_int_below(int),flag_set_second_pending(void *),flag_set_first_pending(void *),moby_dispatch_action_by_kind(void *,void *);
-extern float vec_get_heading_angle(void *,void *,void *),fast_arc_tan(float,float),FastDiffRots(float,float),fast_vec_dist(void *,void *),vec_distance_xy(void *,void *),moby_get_anim_value(void *),math_random_float_range(float,float);
-extern void FastVecSub(void *,void *,void *),FastVecAdd(void *,void *,void *),vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float),euler_rotation_basis(void *,void *),mat_get_euler_angles(void *,void *);
-extern void moby_set_controller_speed_limits(void *,float,float,float,float), moby_rotate_about_point(void *,void *,float,float,float);
-extern int moby_aim_at_target_offset(void *,void *);
-extern int moby_l01_turn_toward_target(void *,void *);
-extern int moby_step_at_own_position_factor(void *,float);
-extern int moby_turn_toward_target_and_step(void *,void *,float);
-extern int moby_step_controller(void *,void *,float);
-extern int coll_test_hit_at_bone(void *,int,int,int,int,int,float,float,float);
+
+extern int flag_set_second_pending(void *),flag_set_first_pending(void *);
+extern float vec_get_heading_angle(void *,void *,void *),FastDiffRots(float,float);
+extern void euler_rotation_basis(void *,void *),mat_get_euler_angles(void *,void *);
+extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 /* Starts an animation with the given blend, unless the moby is already playing it. */
 static __inline__ void SetAnimation(Moby *moby, int animation, int mode, int blend)
 {
@@ -162,7 +159,7 @@ void flying_l11_enemy_update(Moby *moby)
             if (moby_get_anim_value(moby)<=14.0f) {
                 if (pvars->was_hit) moby_aim_at_target_offset(moby,target_pos);
                 else moby_step_controller(moby,target_pos,target_heading);
-                coll_test_hit_at_bone(moby,0,1,0,1,0,0.4f,pvars->info.damage,1.0f);
+                coll_test_hit_at_bone(moby, 0, 0.4f, pvars->info.damage, 1, 1.0f, 0, 1, 0);
             } else {
                 moby_set_controller_speed_limits(moby,0.05555555597f,0.03333333507f,0.00349065894f,0.1047197729f);
                 vec_scale_to_length(delta,moby->rot_rows,-4.0f);
@@ -170,7 +167,7 @@ void flying_l11_enemy_update(Moby *moby)
                 pvars->move.flags|=0x10;
                 if (pvars->was_hit) moby_aim_at_target_offset(moby,delta); else moby_l01_turn_toward_target(moby,delta);
                 pvars->move.flags&=~0x10;
-                coll_test_hit_at_bone(moby,0,1,0,1,0,0.4f,pvars->info.damage,1.0f);
+                coll_test_hit_at_bone(moby, 0, 0.4f, pvars->info.damage, 1, 1.0f, 0, 1, 0);
             }
         }
         if (moby->anim_flags&2) {

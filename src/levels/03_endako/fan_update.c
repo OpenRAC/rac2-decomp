@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "pvars/ant_bridge.h"
 #include "pvars/three_scroll_offsets.h"
@@ -13,11 +14,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/camera_trigger_area.h"
 
 extern f32  g_fan_rotation_rate __attribute__((sda));
-extern s32  func_31BA30(s32 a0, s32 a1);
-extern s32  func_31B9F0(s32 a0);
-extern f32  func_2F0000(f32 a0, f32 a1);
 
 /* Gives a spinning object a random turn speed and direction when it starts, then keeps turning it at that rate. */
 void fan_l03_update(Moby *moby)
@@ -27,22 +26,20 @@ void fan_l03_update(Moby *moby)
     }
     switch (moby->state) {
     case 0:
-        moby->command = (u8)func_31BA30(5, 10);
-        if (func_31B9F0(2) != 0) {
+        moby->command = (u8)math_random_int_range(5, 10);
+        if (math_random_int_below(2) != 0) {
             moby->command += 15;
         }
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        moby->rot[2] = func_2F0000(moby->rot[2],
+        moby->rot[2] = FastAddRotations(moby->rot[2],
             g_fan_rotation_rate * 0.000290888245f * (f32)(moby->command - 15));
         break;
     }
 }
 
 extern void moby_build_effect_packet(char *a0);
-extern void func_31B920(char *a0, s32 a1, s32 a2);
-extern void func_2E77F0(void *fn, void *entity);
 extern char *func_3113F0(s32 a0);
 extern void func_32AA20(char *a0, char *a1);
 extern f32  func_2EF670(f32 a0, f32 a1);
@@ -63,7 +60,7 @@ void UpdateThreeScrollOffsets(Moby *moby)
     switch (state) {
     case 0:
         moby->update_dist = 0xFF;
-        func_31B920(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         vars->unk_00C = 1;
         break;
     case 1: {
@@ -80,15 +77,13 @@ void UpdateThreeScrollOffsets(Moby *moby)
             src++;
             dst++;
         }
-        func_2E77F0(moby_build_effect_packet, moby);
+        gfx_add_draw_callback_first(moby_build_effect_packet, moby);
         break;
     }
     }
 }
 
 /* spawns the actor and seeds its aim from the caller's vector */
-/* func_L03_003D18F8 is defined in L03_003D18F8-g8.c. */
-
 /* The object the level's state points at: the retail writes six floats, a run
    of bytes and shorts, and two counters into it. */
 typedef struct {
@@ -116,7 +111,6 @@ typedef struct {
 extern ObjectView *g_camera_override_slot __attribute__((sda));
 extern u32 g_shared_record_pending;
 
-extern void moby_set_state_in_list(int a0, int a1);
 extern u8  *g_moby_record_base;
 extern s32  g_ant_bridge_divisor __attribute__((sda));
 extern f32  g_ant_bridge_angle_limit __attribute__((sda));
@@ -278,12 +272,12 @@ typedef struct {
 
 extern L03_22C8Entry *g_path_l03_entry_table[];
 extern void cam_compute_aim_and_angles(char *a0, f32 *a1, f32 *a2);
-extern f32 math_approach_target_with_direction_mode(char *a0, f32 *a1, f32 a3, f32 a4, f32 a5, f32 a6, s32 a2);
+extern f32 math_approach_target_with_direction_mode(char *a0, f32 a3, f32 *a1, f32 a4, f32 a5, f32 a6, s32 a2);
 
 /* Takes over the camera while the hero is inside a trigger area, easing it toward a set view, and gives it back when the hero leaves. */
 void camera_trigger_area_update(Moby *moby)
 {
-    L03_22C8State *vars = moby->pvars;
+    CameraTriggerAreaVars *vars = moby->pvars;
     f32 target_pos[4] __attribute__((aligned(16)));
     f32 target_angles[4] __attribute__((aligned(16)));
     f32 offset[4] __attribute__((aligned(16)));
@@ -315,12 +309,12 @@ void camera_trigger_area_update(Moby *moby)
         FastVecSub(offset, target_pos, g_camera_pose_buffer);
         turn_rate = 0.0008726647356525064f;
         len = FastVecLength(offset);
-        math_approach_target_with_braking(&vars->f18, len, follow_rate, follow_rate, one);
-        vec_scale_to_length(offset, offset, vars->f18);
+        math_approach_target_with_braking(&vars->unk_18, len, follow_rate, follow_rate, one);
+        vec_scale_to_length(offset, offset, vars->unk_18);
         FastVecAdd(g_camera_pose_buffer, offset, g_camera_pose_buffer);
         object_copy_vector_to_selected(g_camera_pose_buffer);
-        math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x14, &vars->f1C, target_angles[1], turn_rate, turn_rate, one, 0);
-        math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x18, &vars->f20, target_angles[2], turn_rate, turn_rate, one, 0);
+        math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x14, target_angles[1], &vars->unk_1C, turn_rate, turn_rate, one, 0);
+        math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x18, target_angles[2], &vars->unk_20, turn_rate, turn_rate, one, 0);
         cam_set_state_rotation(g_camera_pose_buffer + 0x10);
         if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->field00) == 0) {
             cam_set_mode_state(1);

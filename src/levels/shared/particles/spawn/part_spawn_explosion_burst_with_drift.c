@@ -4,21 +4,22 @@
 #include "structs/particle.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
-#include "game/particles.h"
 #include "game/math.h"
+
+extern struct Particle *part_spawn_fading_drift(void *position, void *velocity, int life, int color, int spin_speed,
+    int start_alpha, int end_alpha, float start_size, float end_size, float gravity, int picture);
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+extern struct Moby *part_spawn_shockwave_ring(void *parent, void *position, void *unk_vector, int duration, int red,
+    int green, int blue, int alpha, float scale);
+extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
 
 typedef int Quad __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
 
 /* KEPT: some prototypes have their floats after the integers and some between them; the order decides which argument is
    worked out first. */
-extern void SpawnExplosionEffects(void *owner, void *direction, void *position, float radius, float damage,
-                                  int sparks, int flashes, int smoke, float glow, float white, float cutoff,
-                                  float scale, int sound, int shake, int debris, int quality, int channels,
-                                  int flags, float blast);
-extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min, int spin_speed,
-                                            void *velocity, int color, int carry, float size_factor_max,
-                                            float size);
+extern void SpawnExplosionEffects(void *owner, void *direction, void *position, float radius, float damage, int sparks, int flashes, int smoke, float glow, float white, float cutoff, float scale, int sound, float blast, int shake, int debris, int quality, int channels, int flags);
+extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min, float size_factor_max, int spin_speed, void *velocity, float size, int color, int carry);
 /* The angle of a direction. */
 
 extern float g_explosion_burst_inner_scale __attribute__((sda));
@@ -181,8 +182,7 @@ void part_spawn_explosion_burst_with_drift(Moby *moby, void *unused, float *drif
         part_spawn_shockwave_ring(moby, moby->position, position, 16, 255, 0, 0, 40, vars->scale * 3.5f);
     }
     if (vars->unk_38) {
-        SpawnExplosionEffects(moby, g_default_vector, moby->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f,
-                              -1, 0, 0, -1, 0, 0x810001, vars->scale * 20.0f);
+        SpawnExplosionEffects(moby, g_default_vector, moby->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, vars->scale * 20.0f, 0, 0, -1, 0, 0x810001);
     }
     spin_side = 1;
     angle = fast_arc_tan(g_camera_l00_state.position[0] - moby->position[0],
@@ -202,8 +202,7 @@ void part_spawn_explosion_burst_with_drift(Moby *moby, void *unused, float *drif
         vec_build_spherical_offset(velocity, radius, turn, roll);
         FastVecAdd(velocity, velocity, drift);
         {
-            Particle *effect = SpawnSpinningSparkParticle(position, 0.0f, 1.0f, spin_side, velocity, 0x7F60A0FF, 0,
-                                                          1.01f, vars->scale * (1.5f * PARTICLE_SIZE_ONE));
+            Particle *effect = SpawnSpinningSparkParticle(position, 0.0f, 1.0f, 1.01f, spin_side, velocity, vars->scale * (1.5f * PARTICLE_SIZE_ONE), 0x7F60A0FF, 0);
             if (effect) {
                 FadingPuff *puff = (FadingPuff *)effect->data;
 

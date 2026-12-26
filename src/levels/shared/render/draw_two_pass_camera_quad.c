@@ -1,8 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
-/* func_L00_00407C18 needs -G64 -Wa,-G64: its 64-byte corner table D_L00_001B0F20 is reached
-   through $gp. Same packet layout as func_L00_00396078. The packet's GS registers are set in
+/* DrawTwoPassCameraQuad needs -G64 -Wa,-G64: its 64-byte corner table g_beam_l00_corner_table is reached
+   through $gp. Same packet layout as gfx_l00_draw_billboard_flare. The packet's GS registers are set in
    RAC1's order (texture, flags, mode, primitive), the colours last: sched1 and local-alloc
    then give retail's store order and registers. */
 #include "structs/hero.h"
@@ -14,10 +14,9 @@ extern float g_beam_quad_offset_scale __attribute__((sda));
 extern int g_beam_l00_quad_color __attribute__((sda));
 extern char g_sheepinator_beam_points[];
 extern char g_camera_l00_position[];
-extern void func_002EE108(void *, void *, void *);
-/* Two passes of a camera-facing quad placed from object + 0xD0 (scaled by D_L00_001B0F68) and
-   D_L00_00254A60: first with colour D_L00_001B0F6C and corner scale D_L00_001B0F60, then
-   white with corner scale D_L00_001B0F64. */
+/* Two passes of a camera-facing quad placed from object + 0xD0 (scaled by g_beam_quad_offset_scale) and
+   g_sheepinator_beam_points: first with colour g_beam_l00_quad_color and corner scale g_beam_corner_scale_main, then
+   white with corner scale g_beam_corner_scale_white. */
 /* Draws the glowing flare at the start of the Sheepinator beam. */
 void DrawTwoPassCameraQuad(char *object)
 {
@@ -34,7 +33,7 @@ void DrawTwoPassCameraQuad(char *object)
     packet.colors[0] = packet.colors[1] =
         packet.colors[2] = packet.colors[3] = g_beam_l00_quad_color;
     vec_scale_to_length(offset, object + 0xD0, g_beam_quad_offset_scale);
-    func_002EE108(basis[3], g_sheepinator_beam_points, offset);
+    FastVecAdd(basis[3], g_sheepinator_beam_points, offset);
     FastVecSub(offset, g_camera_l00_position, basis[3]);
     vec_scale_to_length(basis[0], offset, 1.0f);
     FastVecCross(basis[1], basis[0], g_hero.gravity_dir);

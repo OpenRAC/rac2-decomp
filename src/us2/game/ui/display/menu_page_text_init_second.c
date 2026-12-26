@@ -15,4 +15,3 @@ int title_options_page_enter_us2(void)
     }
     return 0;
 }
-

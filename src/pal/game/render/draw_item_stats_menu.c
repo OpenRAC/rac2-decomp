@@ -3,9 +3,10 @@
 #include "game/text.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/gameplay.h"
 
-/* func_PAL_002CECF8, the PAL copy of func_002CDD88: the same C, where the string ids are renumbered and the two
-   func_0027F5B8 prompts become func_0027FA10, one at the coordinates in D_PAL_001ABA68/6C, one at x = 470. */
+/* draw_item_stats_menu_pal, the PAL copy of monsterpedia_page_draw: the same C, where the string ids are renumbered and the two
+   text_draw_medium prompts become text_draw_right_aligned_medium, one at the coordinates in g_text_right_x_c/6C, one at x = 470. */
 
 typedef struct {
     short ids[4];
@@ -27,11 +28,8 @@ extern int g_pad_menu_flags NOT_SDA;
 extern float g_menu_alpha_scale;
 extern int g_hud_mode;
 extern char g_str_menu_line_fmt[], g_str_menu_plain_text[], g_str_count_fmt[];
-extern void SetupGifPaging(long), DoGifPaging(void);
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
+extern void SetupGifPaging(long);
 extern int sprintf(char *, char *, ...);
-extern int func_001157AC(char *);
-extern void gfx_disable_screen_flag(void), gfx_enable_screen_flag(void);
 extern int g_text_right_x_c __attribute__((sda));
 extern int g_text_right_y_c[] __attribute__((sda));
 
@@ -56,10 +54,10 @@ int draw_item_stats_menu_pal(void)
 
     format = g_str_menu_line_fmt;
     sprintf(text, format, GetLocalizedString(0x1108));
-    count = func_001157AC(text);
+    count = strlen(text);
     text_draw_medium(31, 184, 0x80F0F0F0ULL, text, count);
     sprintf(text, format, GetLocalizedString(0x1109));
-    count = func_001157AC(text);
+    count = strlen(text);
     text_draw_medium(31, 201, 0x80F0F0F0ULL, text, count);
     text_draw_right_aligned_medium(g_text_right_x_c, g_text_right_y_c[0], 0x80F0F0F0ULL, GetLocalizedString(0xE67), -1);
     text_draw_centered_small(154, 26, 0x80F0F0F0ULL, GetLocalizedString(0x10DE), -1);
@@ -116,7 +114,7 @@ int draw_item_stats_menu_pal(void)
         text_draw_medium(156, 185, 0x80F0F0F0ULL, GetLocalizedString(g_item_menu_table[g_item_list_cursor].description), -1);
         if (g_item_menu_table[g_item_list_cursor].detail == -1) {
             sprintf(text, g_str_menu_plain_text);
-            count = func_001157AC(text);
+            count = strlen(text);
             text_draw_medium(156, 202, 0x80F0F0F0ULL, text, count);
         } else {
             text_draw_medium(156, 202, 0x80F0F0F0ULL, GetLocalizedString(g_item_menu_table[g_item_list_cursor].detail), -1);
@@ -124,7 +122,7 @@ int draw_item_stats_menu_pal(void)
         count = g_kill_event_counts[g_item_list_cursor][0];
         count_format = g_str_count_fmt;
         sprintf(text, count_format, count, GetLocalizedString(0xE86));
-        count = func_001157AC(text);
+        count = strlen(text);
         text_draw_centered_medium(152, 228, 0x80F0F0F0ULL, text, count);
     }
     DoGifPaging();

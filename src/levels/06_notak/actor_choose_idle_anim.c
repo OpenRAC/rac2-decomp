@@ -10,11 +10,15 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/render.h"
-#include "game/gameplay.h"
-#include "game/animation.h"
+#include "game/audio.h"
 #include "game/camera.h"
-#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+
+extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
+extern void part_spawn_explosion_with_sparks(struct Moby *moby, void *position, int sound, float scale,
+    float effect_size);
+extern void part_spawn_scaled_bolts(struct Moby *moby, int multiplier, float height);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct NotakObjectStartVars {
@@ -24,19 +28,16 @@ typedef struct NotakObjectStartVars {
 
 extern short *g_group_l06_id_lists[];
 extern char *g_moby_l06_table[] __attribute__((sda));
-extern float func_35A780(void);
-extern void func_458138(char *);
+extern void part_emit_spark_burst_remove(char *);
 
 /* EE argument banks preserve position/count/velocity/color/flags and four floats. */
 extern char *SpawnSpinningSparkParticle(char *, float, float, float, int, char *, float, unsigned int, int);
 
 extern char g_effect_items[];
 
-extern int func_32D268(char *);
-extern void func_366160(char *, char *, float, int, int);
-extern int func_36C158();
-extern int func_36C1B0(float);
-extern void func_3BFBB8(char *, int);
+extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
+extern int moby_l01_turn_toward_target();
+extern int moby_turn_toward_target_and_step(float);
 
 extern char g_gate_trigger_vec[];
 extern char g_str_gate_message_c[];
@@ -56,33 +57,13 @@ typedef struct {
 
 extern L06ArmFlags g_gate_arm_flags;
 
-extern int func_333898(void);
-extern void func_2E3EF0(char *);
-extern int func_360F58(char *, int);
-extern void func_35A550(char *, int, int);
-extern void func_35B810(int, int);
-extern int func_35CBA0(char *, int, int);
-extern int func_3A0948(int, int, char *);
-extern void func_3661E0(char *, int, float);
-extern void func_350388(char *);
-extern void func_32D650(char *, char *, float);
+extern void moby_set_byte_on_group(int, int);
+extern void *moby_get_hit(char *, int, int);
 /* Throws out a set of small debris particles around the object, one for each bit set in the mask. */
 extern void part_spawn_debris_mask(Moby *, int, void *, int, float, float, float, float);
-extern void func_32D5F8(char *, char *, char *);
-extern void func_365030(char *, char *, char *, int);
-extern float func_32DC80(float, float);
-extern float func_32D740(char *);
-extern void func_32D5C8(char *, char *, char *);
-extern int func_32E728(float);
-extern void func_352000(char *, int, int, int);
-extern void func_32D8A8(char *, char *, float);
 extern void moby_fade_out_update();
 extern int g_machine_hit_counter __attribute__((sda));
 extern int g_machine_hit_flag __attribute__((sda));
-extern void func_L06_003DDCA8();
-extern int func_32D238(char *);
-extern int func_35A620(int);
-extern void func_35A270(char *, int, int, int);
 extern void *D_L06_002E1F00[];
 extern char *func_31B0D0(char *, int, int, int, float, float, char *, char *, char *,
                          int);
@@ -90,8 +71,8 @@ extern char g_effect_vector[];
 /* Pushes the moby away and starts its tumbling fall with a burst of effects. */
 extern void object_start_tumble(Moby *);
 
-extern int moby_move_over_ground(char *, char *, char *, int, float, float, float, float);
-extern f32 math_approach_target_with_direction_mode(char *, float, float, float, float, char *, int);
+extern int moby_move_over_ground(char *, char *, char *, float, float, float, float, int);
+extern f32 math_approach_target_with_direction_mode(char *, float, char *, float, float, float, int);
 
 /* Picks the actor's next walking or idle animation after it reaches a goal or finishes a turn. */
 void actor_choose_idle_anim(Moby *moby)
@@ -100,45 +81,45 @@ void actor_choose_idle_anim(Moby *moby)
 
     if (vars->is_firing == 1) {
         if (vars->path == -1) {
-            if (func_32D238(&vars->alert_timer)) {
-                func_35A550(moby, 7, 2);
+            if (fast_dec_word_timer(&vars->alert_timer)) {
+                moby_set_state(moby, 7, 2);
                 if (moby->next_seq != 0x13) {
-                    func_35A270(moby, 0x13, 0, 20);
+                    anim_start_blended(moby, 0x13, 0, 20);
                 }
-                vars->info.look_range = func_32E728(20.0f);
-                vars->info.look_height = func_32E728(24.0f);
+                vars->info.look_range = FloatToInt(20.0f);
+                vars->info.look_height = FloatToInt(24.0f);
             }
         } else {
-            func_35A550(moby, 8, 2);
+            moby_set_state(moby, 8, 2);
             if (moby->next_seq != 0x12) {
-                func_35A270(moby, 0x12, 0, 20);
+                anim_start_blended(moby, 0x12, 0, 20);
             }
-            vars->info.look_range = func_32E728(20.0f);
-            vars->info.look_height = func_32E728(24.0f);
+            vars->info.look_range = FloatToInt(20.0f);
+            vars->info.look_height = FloatToInt(24.0f);
         }
-    } else if (vars->is_alert != 0 && func_32D238(&vars->alert_timer)) {
+    } else if (vars->is_alert != 0 && fast_dec_word_timer(&vars->alert_timer)) {
         vars->is_alert = 0;
-        func_35A550(moby, 7, 2);
-        if (!func_35A620(2)) {
+        moby_set_state(moby, 7, 2);
+        if (!math_random_int_below(2)) {
             if (moby->next_seq != 0x11) {
-                func_35A270(moby, 0x11, 0, 20);
+                anim_start_blended(moby, 0x11, 0, 20);
             }
-            vars->info.look_range = func_32E728(20.0f);
-            vars->info.look_height = func_32E728(24.0f);
+            vars->info.look_range = FloatToInt(20.0f);
+            vars->info.look_height = FloatToInt(24.0f);
         } else {
             if (moby->next_seq != 0x13) {
-                func_35A270(moby, 0x13, 0, 20);
+                anim_start_blended(moby, 0x13, 0, 20);
             }
-            vars->info.look_range = func_32E728(20.0f);
-            vars->info.look_height = func_32E728(24.0f);
+            vars->info.look_range = FloatToInt(20.0f);
+            vars->info.look_height = FloatToInt(24.0f);
         }
-    } else if (vars->is_alert == 0 && func_32D238(&vars->alert_timer)) {
-        func_35A550(moby, 9, 2);
+    } else if (vars->is_alert == 0 && fast_dec_word_timer(&vars->alert_timer)) {
+        moby_set_state(moby, 9, 2);
         if (moby->next_seq != 0x12) {
-            func_35A270(moby, 0x12, 0, 20);
+            anim_start_blended(moby, 0x12, 0, 20);
         }
-        vars->info.look_range = func_32E728(20.0f);
-        vars->info.look_height = func_32E728(24.0f);
+        vars->info.look_range = FloatToInt(20.0f);
+        vars->info.look_height = FloatToInt(24.0f);
     }
 }
 
@@ -150,15 +131,15 @@ void object_start_tumble(Moby *moby)
     NotakObjectStartVars *vars = moby->pvars;
     int red;
 
-    func_32D5C8(moby->position, moby->position, vars);
-    red = func_32E728((float)g_machine_hit_counter * 1.5f);
-    func_352000(moby, red, func_32E728((float)g_machine_hit_counter * 1.25f), g_machine_hit_counter);
+    FastVecAdd(moby->position, moby->position, vars);
+    red = FloatToInt((float)g_machine_hit_counter * 1.5f);
+    set_moby_color(moby, red, FloatToInt((float)g_machine_hit_counter * 1.25f), g_machine_hit_counter);
     if (g_machine_hit_flag != 0) {
-        func_32D8A8(vars, vars, 0.11666667461395264f);
+        vec_scale_to_length(vars, vars, 0.11666667461395264f);
         vars->unk_08 = vars->unk_08 + 0.18333333730697632f;
-        *(unsigned int *)&moby->update = (unsigned int)func_L06_003DDCA8;
+        *(unsigned int *)&moby->update = (unsigned int)moby_fade_out_update;
         moby->scale = moby->scale * 0.75f;
-        func_352000(moby, 0x10, 0x10, 0x10);
+        set_moby_color(moby, 0x10, 0x10, 0x10);
     }
 }
 
@@ -168,15 +149,15 @@ void actor_aim_head_at_hero(Moby *moby)
     NotakWanderingCreatureVars *vars = moby->pvars;
     float to_hero[3];
 
-    func_32D5F8((char *)to_hero, g_gate_trigger_vec, moby->position);
-    func_365030(moby, (char *)to_hero, (char *)to_hero, 0);
-    vars->joint0_turn.goal[0] = func_32DC80(to_hero[0], to_hero[1]);
+    FastVecSub((char *)to_hero, g_gate_trigger_vec, moby->position);
+    vec_transform_by_object_or_given(moby, (char *)to_hero, (char *)to_hero, 0);
+    vars->joint0_turn.goal[0] = fast_arc_tan(to_hero[0], to_hero[1]);
     if (vars->joint0_turn.goal[0] > 0.78539825f) {
         vars->joint0_turn.goal[0] = 0.78539825f;
     } else if (vars->joint0_turn.goal[0] < -0.78539825f) {
         vars->joint0_turn.goal[0] = -0.78539825f;
     }
-    vars->joint0_turn.goal[2] = -func_32DC80(func_32D740((char *)to_hero), to_hero[2]);
+    vars->joint0_turn.goal[2] = -fast_arc_tan(vec_length_xy((char *)to_hero), to_hero[2]);
     if (vars->joint0_turn.goal[2] > 0.52359885f) {
         vars->joint0_turn.goal[2] = 0.52359885f;
     } else if (vars->joint0_turn.goal[2] < -0.52359885f) {
@@ -192,12 +173,12 @@ void breakable_l06_object_update(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->flags |= 0x800;
-        func_35A550((char *)moby, 1, -1);
+        moby_set_state((char *)moby, 1, -1);
         break;
     case 1:
-        if (func_35CBA0((char *)moby, 0x4010000, 0) != 0) {
+        if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
             if (vars->unk_00 == 0) {
-                func_35A550((char *)moby, 2, -1);
+                moby_set_state((char *)moby, 2, -1);
             }
         }
         moby->hit_slot = 0xFF;
@@ -205,17 +186,17 @@ void breakable_l06_object_update(Moby *moby)
     case 2: {
         char offset[16];
 
-        func_32D650(offset, (char *)moby->rot_rows[1], -0.033333335f);
+        FastVecScale(offset, (char *)moby->rot_rows[1], -0.033333335f);
         part_spawn_debris_mask((char *)moby, 7, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
-        func_3A0948(0, 0, (char *)moby);
-        func_3661E0((char *)moby, 1, 0.0f);
-        func_350388((char *)moby);
+        PlayMobySound(0, 0, (char *)moby);
+        part_spawn_scaled_bolts((char *)moby, 1, 0.0f);
+        DeleteMoby((char *)moby);
         break;
     }
     }
 }
 
-/* Same breakable object behaviour as func_L06_00457AD0, used by another object type. */
+/* Same breakable object behaviour as breakable_l06_object_update, used by another object type. */
 void breakable_object_alt_update(Moby *moby)
 {
     BreakableObjectAltVars *vars = moby->pvars;
@@ -223,12 +204,12 @@ void breakable_object_alt_update(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->flags |= 0x800;
-        func_35A550((char *)moby, 1, -1);
+        moby_set_state((char *)moby, 1, -1);
         break;
     case 1:
-        if (func_35CBA0((char *)moby, 0x4010000, 0) != 0) {
+        if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
             if (vars->unk_00 == 0) {
-                func_35A550((char *)moby, 2, -1);
+                moby_set_state((char *)moby, 2, -1);
             }
         }
         moby->hit_slot = 0xFF;
@@ -236,11 +217,11 @@ void breakable_object_alt_update(Moby *moby)
     case 2: {
         char offset[16];
 
-        func_32D650(offset, (char *)moby->rot_rows[1], -0.033333335f);
+        FastVecScale(offset, (char *)moby->rot_rows[1], -0.033333335f);
         part_spawn_debris_mask((char *)moby, 7, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
-        func_3A0948(0, 0, (char *)moby);
-        func_3661E0((char *)moby, 1, 0.0f);
-        func_350388((char *)moby);
+        PlayMobySound(0, 0, (char *)moby);
+        part_spawn_scaled_bolts((char *)moby, 1, 0.0f);
+        DeleteMoby((char *)moby);
         break;
     }
     }
@@ -250,10 +231,8 @@ void breakable_object_alt_update(Moby *moby)
 void trigger_linked_object(Moby *moby)
 {
     if (moby->group != 0xFF)
-        func_35B810(moby->group, 1);
+        moby_set_byte_on_group(moby->group, 1);
 }
-
-/* func_L06_0041DED8 is defined in L06_0041DED8-update.c. */
 
 extern char g_str_actor_hit_debug[];
 extern char g_hero_l06_position[];
@@ -266,7 +245,7 @@ extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern void SetDeathBits(void *, int, int);
 extern void DeleteMoby(void *);
 
-/* A Notak enemy's update, the same shape as func_L06_00443A38: spawn-time setup, then the
+/* A Notak enemy's update, the same shape as notak_enemy_update: spawn-time setup, then the
    distance, target and ground checks. The fields are indexed through typed pointers (in-struct
    MEMs), and the setup's store order is the one that gives retail's schedule and registers.
    qzero_nc's bare volatile asm flushes cse, so the later `m[0x43] != 3` test builds a fresh 3
@@ -383,16 +362,14 @@ int actor_steer_toward_goal(Moby *moby, char *goal, float default_yaw, float spe
         desired_yaw = 0.0f;
         ComputeRegionRouteHeading(moby->position, (int)goal, &desired_yaw, vars->route_nodes, path_count, &vars->route_node,
                           &vars->route_next, turn_rate, 0.5f);
-        math_approach_target_with_direction_mode(&moby->rot[2], desired_yaw, 0.0037815470714122057f,
-                      0.0037815470714122057f, 0.29670602083206177f, &vars->brake, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], desired_yaw, &vars->brake, 0.0037815470714122057f, 0.0037815470714122057f, 0.29670602083206177f, 0);
         if (FastDiffRots(moby->rot[2], desired_yaw) < 1.3089970350265503f) {
             math_step_value_toward_target(&d, &vars->step_speed, distance, accel_step, accel_step, speed_scale * 0.01666666753590107f);
         } else {
             vars->step_speed = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(&moby->rot[2], default_yaw, 0.0037815470714122057f,
-                      0.0037815470714122057f, 0.29670602083206177f, &vars->brake, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], default_yaw, &vars->brake, 0.0037815470714122057f, 0.0037815470714122057f, 0.29670602083206177f, 0);
         ApproachValue(&vars->step_speed, 0.0f, accel_step);
         if (vars->step_speed == 0.0f) {
             if (FastDiffRots(moby->rot[2], default_yaw) < 0.0872664749622345f) {
@@ -403,8 +380,7 @@ int actor_steer_toward_goal(Moby *moby, char *goal, float default_yaw, float spe
     }
     vec_scale_to_length(step, moby->rot_rows, vars->step_speed);
     FastVecAdd(next_pos, step, moby->position);
-    if (moby_move_over_ground(moby, moby->position, (char *)next_pos, 0, 0.8999999761581421f, 1.0f, 0.5f,
-                     0.7853982448577881f) == 0) {
+    if (moby_move_over_ground(moby, moby->position, (char *)next_pos, 0.8999999761581421f, 1.0f, 0.5f, 0.7853982448577881f, 0) == 0) {
         vars->shots_fired = vars->shots_fired + 1;
     }
     /* The counter at +0x5A8 wraps at 0x14, and the actor then reports the change. */
@@ -417,15 +393,8 @@ done:
     return changed;
 }
 
-/* func_L06_0041F558 is defined in L06_0041F558.c. */
-
 extern char g_hero_l06_position[];
-extern int func_35A620(int);
-extern float func_35A718(float, float);
-extern void func_361300(void *, void *, void *, float);
-extern char *func_37A018(void *, int, float, float, unsigned int, int, int, void *, int, float);
-extern int func_32E728(float);
-extern float func_35A6B8(float, float);
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Throws a burst of colored particles away from the hero's side of the given position. */
 void part_spawn_colored_burst(float *pos, int count) {
@@ -434,33 +403,31 @@ void part_spawn_colored_burst(float *pos, int count) {
     int i;
     int sign;
     char *particle;
-    func_32D5F8((char *)direction, (char *)g_hero_l06_position, (char *)pos);
-    func_32D8A8((char *)offset, (char *)direction, 0.3f);
+    FastVecSub((char *)direction, (char *)g_hero_l06_position, (char *)pos);
+    vec_scale_to_length((char *)offset, (char *)direction, 0.3f);
     direction[2] = 0;
     axis[0] = 0;
     axis[1] = 0;
     axis[2] = 1.0f;
     axis[3] = 1.0f;
     for (i = 0; i < count; i++) {
-        size = func_35A6B8(0.5f, 2.0f);
-        sign = func_35A620(2);
+        size = math_random_float_range(0.5f, 2.0f);
+        sign = math_random_int_below(2);
         if (!sign) sign--;
-        angle = func_35A6B8(-1.0471977f, 1.0471977f);
-        func_361300(velocity, direction, axis, angle);
-        func_32D8A8((char *)velocity, (char *)velocity, func_35A6B8(0.05f, 3.0f) * 0.0166666675f);
-        velocity[2] = func_35A6B8(1.0f, 5.0f) * 0.0166666675f;
-        func_32D5C8((char *)origin, (char *)pos, (char *)offset);
-        pos[0] += func_35A718(0, 0.15f);
-        pos[1] += func_35A718(0, 0.15f);
-        pos[2] += func_35A718(0, 0.15f);
-        particle = func_37A018(origin, 20, size * 0.1f, size, 0x7F801010, 0, sign, velocity, 0, 0.002f);
-        if (particle) particle[9] = func_32E728(4.0f) + 0x70;
-        particle = func_37A018(origin, 20, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
-        if (particle) particle[9] = func_32E728(4.0f) + 0x70;
+        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
+        vec_scale_to_length((char *)velocity, (char *)velocity, math_random_float_range(0.05f, 3.0f) * 0.0166666675f);
+        velocity[2] = math_random_float_range(1.0f, 5.0f) * 0.0166666675f;
+        FastVecAdd((char *)origin, (char *)pos, (char *)offset);
+        pos[0] += math_random_signed_float_range(0, 0.15f);
+        pos[1] += math_random_signed_float_range(0, 0.15f);
+        pos[2] += math_random_signed_float_range(0, 0.15f);
+        particle = part_spawn_ground_effect(origin, 20, size * 0.1f, size, 0x7F801010, 0, sign, velocity, 0.002f, 0);
+        if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
+        particle = part_spawn_ground_effect(origin, 20, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0.002f, 0);
+        if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
     }
 }
-
-/* func_L06_0041FC58 is matched in its own unit, src/levels/06_notak/actor_find_path_area_point.c (-frac2-qcopy -frac2-qcopy-barrier). */
 
 /* Counts down the actor's timers and puffs out a few dust particles each frame. */
 void actor_tick_timers_spawn_dust(Moby *moby)
@@ -500,9 +467,9 @@ void actor_tick_timers_spawn_dust(Moby *moby)
         state[0xB] = first[0xA];
     }
     {
-        unsigned char *second = SpawnSpinningSparkParticle((char *)position, .1f, 1, .9f, count, (char *)velocity, 315000, 0xDF204080, 0);
+        Particle *second = SpawnSpinningSparkParticle((char *)position, .1f, 1, .9f, count, (char *)velocity, 315000, 0xDF204080, 0);
         if (second) {
-            unsigned char *state = second + 0x20;
+            unsigned char *state = second->data;
             /* Retail reuses the first particle header here. */
             *(short *)(first + 0xA) = 9;
             first[9] = FloatToInt(4) + 0x70;
@@ -523,14 +490,6 @@ void actor_tick_timers_spawn_dust(Moby *moby)
         state[0xB] = first[0xA];
     }
 }
-
-/* func_L06_00420080 is defined in L06_00420080.c. */
-
-/* func_L06_00420548 is defined in L06_00420548-g.c. */
-
-/* func_L06_00420740 is defined in L06_00420740.c. */
-
-/* func_L06_00420AE8 is defined in L06_00420AE8-g8.c. */
 
 /* The object runs through five states. The dispatch reads the level's own jump table (five
    words in the level's data at 0x2E1F00); `cases` only keeps the labels alive. */
@@ -556,7 +515,7 @@ state_wait_trigger:
         goto done;
     obj->state = 2;
     if (obj->next_seq != 1)
-        func_35A270(obj, 1, 0, 0);
+        anim_start_blended(obj, 1, 0, 0);
     obj->collision = 0;
     goto done;
 state_first_anim:
@@ -565,15 +524,15 @@ state_first_anim:
     obj->state = 3;
     if (obj->next_seq == 2)
         goto done;
-    func_35A270(obj, 2, 0, 0);
+    anim_start_blended(obj, 2, 0, 0);
     goto done;
 state_wait_timer:
-    if (func_32D238(vars) == 0)
+    if (fast_dec_word_timer(vars) == 0)
         goto done;
     obj->state = 4;
     if (obj->next_seq == 3)
         goto done;
-    func_35A270(obj, 3, 0, 0);
+    anim_start_blended(obj, 3, 0, 0);
     goto done;
 state_last_anim:
     if ((obj->anim_flags & MOBY_ANIM_ENDED) == 0)
@@ -581,21 +540,15 @@ state_last_anim:
     obj->state = 1;
     if (obj->next_seq == 0)
         goto restore;
-    func_35A270(obj, 0, 0, 0);
+    anim_start_blended(obj, 0, 0, 0);
 restore:
     obj->collision = obj->pclass->collision;
     vars->unk_00 = 0x5DC;
-    func_35B810(obj->group, 0);
+    moby_set_byte_on_group(obj->group, 0);
     goto done;
 done:
     return;
 }
-
-/* func_L06_00430318 is defined in L06_00430318-g8.c. */
-
-/* func_L06_00443280 is defined in L06_00443280-g8.c. */
-
-/* func_L06_00443A38 is defined in L06_0041DED8-g8.c. */
 
 /* Starts or stops the actor's glow effect. */
 int actor_set_glow_effect(Moby *moby, int unused, int mode)
@@ -604,9 +557,9 @@ int actor_set_glow_effect(Moby *moby, int unused, int mode)
     int result;
 
     if (mode == 0) {
-        result = func_36C158();
+        result = moby_l01_turn_toward_target();
     } else {
-        result = func_36C1B0(vars->group_side);
+        result = moby_turn_toward_target_and_step(vars->group_side);
     }
     return result;
 }
@@ -617,16 +570,13 @@ void actor_tick_timers_effects(Moby *moby)
     NotakWanderingCreatureVars *vars = moby->pvars;
     unsigned int age;
 
-    func_32D268(&vars->call_delay);
-    func_32D268(&vars->idle_frames);
+    FastDecTimer(&vars->call_delay);
+    FastDecTimer(&vars->idle_frames);
     age = moby->state_time;
     if (age <= 0xFFFE)
         moby->state_time = age + 1;
-    func_366160(moby, &vars->joint0_turn, 2.5f, 0, 1);
+    joint_turn_set_cheat_scale(moby, &vars->joint0_turn, 0, 1, 2.5f);
 }
-
-/* func_L06_00444168 and func_L06_00444300 live in L06_0041DED8-g8.c (func_L06_00444300 reaches
- * its constants through $gp; the pair is the level 6 twin of func_L14_00428A08/func_L14_00428BA0). */
 
 /* The same re-arm, with two probe addresses and two flags. */
 /* When the hero reaches the object's trigger, switches on both gate flags and moves the object to its next state. */
@@ -639,13 +589,13 @@ void gate_trigger_two_flags_update(Moby *moby)
     handle = *(int *)((int)moby->pvars);
     if (handle == -1)
         return;
-    if (func_360F58(g_gate_trigger_vec, handle) == 0)
+    if (IsPointInCuboid(g_gate_trigger_vec, handle) == 0)
         return;
-    func_2E3EF0(g_str_gate_message_a);
-    func_2E3EF0(g_str_gate_message_b);
+    STUB_printf(g_str_gate_message_a);
+    STUB_printf(g_str_gate_message_b);
     g_gate_arm_flags.flag_013 = 1;
     g_gate_arm_flags.flag_014 = 1;
-    func_35A550(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
 }
 
 /* Re-arms the object when the shared probe accepts its live handle. */
@@ -659,11 +609,11 @@ void gate_trigger_flag_a_update(Moby *moby)
     handle = *(int *)((int)moby->pvars);
     if (handle == -1)
         return;
-    if (func_360F58(g_gate_trigger_vec, handle) == 0)
+    if (IsPointInCuboid(g_gate_trigger_vec, handle) == 0)
         return;
-    func_2E3EF0(g_str_gate_message_c);
+    STUB_printf(g_str_gate_message_c);
     g_gate_flag_a = 1;
-    func_35A550(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
 }
 
 /* The same re-arm, with the level's second probe address. */
@@ -677,11 +627,11 @@ void gate_trigger_flag_b_update(Moby *moby)
     handle = *(int *)((int)moby->pvars);
     if (handle == -1)
         return;
-    if (func_360F58(g_gate_trigger_vec, handle) == 0)
+    if (IsPointInCuboid(g_gate_trigger_vec, handle) == 0)
         return;
-    func_2E3EF0(g_str_gate_message_d);
+    STUB_printf(g_str_gate_message_d);
     g_gate_flag_b = 1;
-    func_35A550(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
 }
 
 /* The same re-arm, gated on the shared live-object probe. */
@@ -695,31 +645,19 @@ void gate_trigger_flag_c_update(Moby *moby)
     handle = *(int *)((int)moby->pvars);
     if (handle == -1)
         return;
-    if (func_360F58(g_gate_trigger_vec, handle) == 0)
+    if (IsPointInCuboid(g_gate_trigger_vec, handle) == 0)
         return;
-    if (func_333898() == 0)
+    if (flag_is_byte_set() == 0)
         return;
     g_gate_flag_c = 1;
-    func_35A550(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
 }
-
-/* func_L06_00455BC0 is in L06_0041DED8-f7-g8.c. */
-
-/* func_L06_00456278 is in L06_00456278.c. */
 
 /* Clears the level's pool of small effect objects. */
 void effect_pool_clear(void)
 {
-    func_3BFBB8(g_effect_items, 0x30);
+    render_water_grids(g_effect_items, 0x30);
 }
-
-/* func_L06_00456F08 is defined in L06_00456F08.c. */
-
-/* func_L06_00457270 is in L06_00457270.c: its zeroed vector is a por. */
-
-/* func_L06_004573E8 is in L06_004573E8-g8.c. */
-
-/* func_L06_004577B0 lives in L06_0041DED8-g8.c: it reads its first angle through $gp. */
 
 
 /* Throws debris particles from the object, one for each of the low 15 bits set in mask. Each
@@ -768,12 +706,12 @@ void wake_actors_trigger_update(Moby *moby)
         moby->state = 1;
     }
     vars = moby->pvars;
-    hit_moby = (char *)func_35CBA0((char *)moby, 0x10000, 0);
+    hit_moby = (char *)moby_get_hit((char *)moby, 0x10000, 0);
     if (hit_moby && *(short *)(*(char **)(hit_moby + 0x20) + 0xAA) != 0xFE5 /* moby class 4069 */) {
-        if (vars->first_group == 255) { func_458138((char *)moby); return; }
+        if (vars->first_group == 255) { part_emit_spark_burst_remove((char *)moby); return; }
         {
             id_list = g_group_l06_id_lists[vars->first_group];
-            if (id_list == 0) { func_458138((char *)moby); return; }
+            if (id_list == 0) { part_emit_spark_burst_remove((char *)moby); return; }
             {
                 id_cursor = id_list;
                 do {
@@ -781,11 +719,11 @@ void wake_actors_trigger_update(Moby *moby)
                     if ((signed char)actor->state >= 0 && actor->oclass == 0xBBA /* moby class 3002 */) {
                         actor_vars = actor->pvars;
                         if (actor_vars->info.health > 0.0f) {
-                            actor_vars->goal_yaw = func_35A780();
+                            actor_vars->goal_yaw = math_random_angle();
                             qcopy(actor_vars->goal, actor_vars->home);
                             actor_vars->timer = 0x10E;
                             actor->state = 4;
-                            func_35A270(actor, 6, 0, 10);
+                            anim_start_blended(actor, 6, 0, 10);
                             actor_vars->is_firing = 0;
                             actor_vars->is_alert = 0;
                             actor->state = 5;
@@ -799,7 +737,7 @@ void wake_actors_trigger_update(Moby *moby)
         id_list = g_group_l06_id_lists[vars->second_group];
         if (id_list == 0) {
  destroy:
-            func_458138((char *)moby); return;
+            part_emit_spark_burst_remove((char *)moby); return;
         }
         {
             id_cursor = id_list;
@@ -807,17 +745,17 @@ void wake_actors_trigger_update(Moby *moby)
                 actor = g_moby_l06_table[0] + ((*id_cursor & 0x7FFF) << 8);
                 if ((signed char)actor->state >= 0 && actor->oclass == 0xBBA /* moby class 3002 */) {
                     actor_vars = actor->pvars;
-                    actor_vars->goal_yaw = func_35A780();
+                    actor_vars->goal_yaw = math_random_angle();
                     qcopy(actor_vars->goal, actor_vars->home);
                     actor_vars->timer = 0x10E;
                     actor->state = 4;
-                    func_35A270(actor, 6, 0, 10);
+                    anim_start_blended(actor, 6, 0, 10);
                     actor->state = 5;
                     actor->behavior = 1;
                 }
             } while (*id_cursor++ >= 0);
         }
-        func_458138((char *)moby);
+        part_emit_spark_burst_remove((char *)moby);
     }
     moby->hit_slot = 255;
 }

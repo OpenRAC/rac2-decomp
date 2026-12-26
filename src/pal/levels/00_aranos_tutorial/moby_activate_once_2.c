@@ -60,4 +60,3 @@ void moby_activate_once_7_pal(Moby *moby)
         moby->state = 1;
     }
 }
-

@@ -28,7 +28,7 @@ extern int g_boss_debris_countdown;
 /* PlayerStats. */
 extern u8 g_player_stats[] __attribute__((sda));
 extern void mothership_destroy_parts(void);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern void moby_fade_out_update(u8 *);
 
 /* Move through the encounter's damage phases, detaching pieces and spawning debris. */
@@ -71,7 +71,7 @@ void boss_update_damage_phases(Moby *object) {
                 DeleteMoby(*cursor.parts);
                 *cursor.parts = 0;
                 object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-                SpawnExplosion(object->position, 1, 135, 120, 120, 115, 125, 1, 6.5f, 20.0f, 1, 1, 1, 0);
+                SpawnExplosion(object->position, 6.5f, 1, 135, 120, 120, 115, 125, 1, 1, 1, 1, 0, 20.0f);
                 PlayMobySound(12, 0, object);
             } else if (*cursor.parts) {
                 int debrisIndex = 10 - g_boss_debris_countdown;
@@ -94,7 +94,7 @@ void boss_update_damage_phases(Moby *object) {
     if ((g_boss_phase_timer_base << 1) / 3 < timer) {
         int i;
         cursor.parts = cursor.state->parts;
-        SpawnExplosion(object->position, 1, 45, 30, 40, 25, 85, 1, 4.5f, 20.0f, 1, 1, 1, 0);
+        SpawnExplosion(object->position, 4.5f, 1, 45, 30, 40, 25, 85, 1, 1, 1, 1, 0, 20.0f);
         PlayMobySound(11, 0, object);
         for (i = 4; i >= 0; i--, cursor.parts++) {
             char *replacement = cursor.parts[5];
@@ -132,7 +132,7 @@ void boss_update_damage_phases(Moby *object) {
             FastVecAdd((char *)&local.velocity, (char *)&local.velocity, *slot + 16);
             scale = math_random_float_range(2.3f, 3.7f);
             parity = index & 1;
-            SpawnExplosion(&local.velocity, parity, 20, 10, 14, 15, 25, 0, scale, 20.0f, parity, 0, 0, 0);
+            SpawnExplosion(&local.velocity, scale, parity, 20, 10, 14, 15, 25, 0, parity, 0, 0, 0, 20.0f);
         }
         PlayMobySound(math_random_int_below(3) + 13, 0, object);
         return;
@@ -149,7 +149,7 @@ void boss_update_damage_phases(Moby *object) {
         FastVecAdd((char *)&local.velocity, (char *)&local.velocity, *slot + 16);
         scale = math_random_float_range(2.3f, 3.7f);
         parity = index & 1;
-        SpawnExplosion(&local.velocity, parity, 20, 10, 14, 15, 25, 0, scale, 20.0f, parity, 0, 0, 0);
+        SpawnExplosion(&local.velocity, scale, parity, 20, 10, 14, 15, 25, 0, parity, 0, 0, 0, 20.0f);
     }
     PlayMobySound(math_random_int_below(3) + 13, 0, object);
 }

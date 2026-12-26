@@ -22,12 +22,11 @@ extern Vec4 g_collision_l08_hit_point;
 
 extern int level_set_game_state_pair_us2(int, int, unsigned int);
 extern s32 ref_US2_L08_00420068_00(s32, s32);
-extern int CollLine(void *, void *, int, void *, int);
 
-/* func_US2_L08_00420068, the USA v2.00 copy of func_L08_0041EA88: the same C, plus the store of 10
-   at 0x1E0, and the store at 0x1830 moved up with it ahead of a new call to func_002B8518.
+/* vehicle_end_ride_us2, the USA v2.00 copy of vehicle_end_ride: the same C, plus the store of 10
+   at 0x1E0, and the store at 0x1830 moved up with it ahead of a new call to pad_clear_port_state.
    The ref is the player's change-action function, which returns s32 in both levels (L08 at
-   func_US2_L08_002D31F8, L19 at func_US2_L19_002C4708). */
+   hero_l08_set_move_state_us2, L19 at hero_l19_set_move_state_us2). */
 /* Ends a vehicle ride: resets the hero state and puts the hero back at a safe spot beside the vehicle (v2.00 copy). */
 void vehicle_end_ride_us2(Moby *moby)
 {

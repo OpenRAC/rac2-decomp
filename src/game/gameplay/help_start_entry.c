@@ -2,15 +2,15 @@
 #include "structs/weapon_row.h"
 #include "game/ui.h"
 
-/* func_002887B0: the switch only sets a flag (retail's jump table lands on one shared
+/* help_start_entry: the switch only sets a flag (retail's jump table lands on one shared
  * a1 = 1), one call per arm is cross-jumped into retail's single call, and the per-class
- * word is cleared when the call succeeds. The table it clears is D_00139868 (lui 0x14 /
+ * word is cleared when the call succeeds. The table it clears is g_help_entry_state (lui 0x14 /
  * -0x6798), not the one at 0x139688. */
-/* func_002887B0 (near miss, boot 0x002887B0, 188 bytes, 28 places).
+/* help_start_entry (near miss, boot 0x002887B0, 188 bytes, 28 places).
  *
- * The dispatch arm of the class-record updaters in game/002880E0.c.  Retail:
+ * The dispatch arm of the class-record updaters in game/help_is_id_in_fixed_list.c.  Retail:
  * if the record's word at +0 is zero, return 0; otherwise call
- * func_00287FF8(id, kind) with kind 1 for ids 0xC, 0xE, 0x11, 0x12 and 0x35
+ * menu_seek_chain_entry(id, kind) with kind 1 for ids 0xC, 0xE, 0x11, 0x12 and 0x35
  * and kind 2 for everything else (including out-of-range ids), then clear the
  * count word at 0x139688[id] when the call returned 0 and return that value.
  *
@@ -22,7 +22,7 @@
  *      default, but this cc1 hoists the shared `$a0 = $s0` above the split
  *      (retail has it only on the kind-1 edge);
  *   2. `int flag = 0; switch (...) { case <5 ids>: flag = 1; break; default:
- *      break; } result = func_00287FF8(a0, flag ? 1 : 2);` - also 184 bytes,
+ *      break; } result = menu_seek_chain_entry(a0, flag ? 1 : 2);` - also 184 bytes,
  *      and it reproduces the single call but this cc1 lowers the ternary with
  *      `movz` and puts the flag in `$a3`, where retail tests the flag in
  *      `$a1` (`addiu $a1,$zero,1` in the case block, then `beqz $a1`) because
@@ -35,32 +35,16 @@
  */
 
 
-typedef struct {
-    int word00;
-    unsigned char byte04;
-    unsigned char pad05[7];
-    int word0C;
-    unsigned char pad10[0x70];
-    int word80;
-    unsigned char pad84[4];
-    unsigned short half88;
-    unsigned char pad8A[8];
-    unsigned short half92;
-    unsigned char pad94[0x4C];
-} ClassRecord;
-
-
-
 extern int g_help_entry_state[];
 
 
 /* Starts a help entry with the short or long variant depending on its id. Returns whether it started. */
 int help_start_entry(int helpId)
 {
-    ClassRecord *record = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[helpId]].is_weapon;
+    WeaponRow *record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[helpId]].is_weapon;
     int result = 0;
 
-    if (record->word00 != 0) {
+    if (record->is_weapon != 0) {
         int isSmall = 0;
 
         switch (helpId) {

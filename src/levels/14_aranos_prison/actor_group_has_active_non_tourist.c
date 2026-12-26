@@ -1,7 +1,7 @@
 #include "common.h"
-/* func_L14_00423E50: own unit for -frac2-gcse-unsplit-edges. With the critical edge left whole,
+/* actor_group_has_active_non_tourist: own unit for -frac2-gcse-unsplit-edges. With the critical edge left whole,
  * gcse PRE leaves the group-index reload in the bnel delay slot (table-entry path only), as
- * retail has it; with L14_003F4F98.c's plain flags the same C is 160 bytes.
+ * retail has it; with help_prompt_update.c's plain flags the same C is 160 bytes.
  */
 #include "structs/moby.h"
 
@@ -10,7 +10,7 @@
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
 extern unsigned short *g_group_entity_lists[];
 
-/* 1 when an entity of the object's group (the 0x7FFF-masked id list D_L14_001FB060[group],
+/* 1 when an entity of the object's group (the 0x7FFF-masked id list g_group_entity_lists[group],
    last id flagged by bit 15) is active (state byte +0x20 not negative) and its class (+0xAA)
    is not 0xF91, else 0.  Only group 0xFF with no list returns 0 before the walk: retail
    walks the list of any other group without testing it for null. */

@@ -7,10 +7,6 @@
 #include "game/math.h"
 
 
-extern void func_002A05A8(char *);
-extern void func_002A0F48(char *);
-extern void func_002A10E8(char *);
-
 /* Copies the position and facing of a joint of one object onto another, flipping axes as asked. */
 void moby_copy_joint_transform_to_object(Moby *source, Moby *dest, int jointIndex, int flipMask) {
     VecQuad jointMatrix[4];
@@ -26,13 +22,13 @@ void moby_copy_joint_transform_to_object(Moby *source, Moby *dest, int jointInde
     if (flipMask & 4) {
         FastVecScale((char *)&jointMatrix[2], (char *)&jointMatrix[2], -1.0f);
     }
-    func_002A05A8(dest);
+    MobyAnimAdvance(dest);
     if ((dest->flags & 4) == 0) {
-        func_002A0F48(dest);
+        refresh_moby_spatial_bounds(dest);
     }
     copy_matrix3x4(dest->rot_rows, (char *)jointMatrix);
     mat_normalize_columns(dest->rot_rows);
-    func_002A10E8(dest);
+    refresh_moby_spatial_bounds_from_basis(dest);
     if (source->flags & MOBY_HIDDEN) {
         dest->flags |= 0x41;
     } else {

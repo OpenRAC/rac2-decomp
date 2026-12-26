@@ -4,10 +4,10 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void spark_burst_draw_glows(void *);
-extern void *SpawnExplosion(void *, int, float, int, int, int, int, int, int, int, int, int, int, float);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void moby_apply_fade_color_to_linked(void *);
 extern float g_spark_burst_fade_rate SDATA(D_L04_001B1394);
 extern float g_spark_burst_explosion_a SDATA(D_L04_001B1398);
@@ -34,7 +34,7 @@ void spark_l04_burst_update(Moby *moby)
         ApproachValue(&vars->grow, 1.0f, vars->grow_speed);
         if (vars->grow >= 1.0f) {
             moby_set_state(moby, 2, -1);
-            SpawnExplosion(vars->explosion_position, 0, g_spark_burst_explosion_a, g_spark_burst_explosion_b, g_spark_burst_explosion_c, g_spark_burst_explosion_d, g_spark_burst_explosion_e, g_spark_burst_explosion_f, g_spark_burst_explosion_g, g_spark_burst_explosion_h, g_spark_burst_explosion_i, g_spark_burst_explosion_j, vars->owner, 20.0f);
+            SpawnExplosion(vars->explosion_position, g_spark_burst_explosion_a, 0, g_spark_burst_explosion_b, g_spark_burst_explosion_c, g_spark_burst_explosion_d, g_spark_burst_explosion_e, g_spark_burst_explosion_f, g_spark_burst_explosion_g, g_spark_burst_explosion_h, g_spark_burst_explosion_i, g_spark_burst_explosion_j, vars->owner, 20.0f);
         }
         break;
     case 2:

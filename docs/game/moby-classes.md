@@ -3,7 +3,7 @@
 Every moby has a class, `Moby.oclass`. This page lists the classes that a level places or that have a struct in
 [`include/pvars/`](../../include/pvars). What a moby is: [mobys.md](mobys.md). What is in the structs: [pvars.md](pvars.md).
 
-- **Name**: from [moby-dispatch-tables.md](moby-dispatch-tables.md). With a `*` it comes from the model list of the PS3
+- **Name**: from the Monsterpedia of the game, or from [moby-dispatch-tables.md](moby-dispatch-tables.md). With a `*` it comes from the model list of the PS3
   version, so it is likely but not checked on PS2. Empty: nobody has named it.
 - **Update**: the function that runs it each frame. A class can have another one in another level.
 - **Levels**: the numbers of the levels, as in [levels.md](../build/levels.md).
@@ -129,7 +129,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2224 |  | `flashing_update` | 17 | 4 | 0x90 | [flashing.h](../../include/pvars/flashing.h) |
 | 2225 |  | `UpdateCarrierPlatform` | 17 | 11 | 0x90 |  |
 | 2232 |  | `hit_reaction_burst_update` | 6 | 28 | 0x20 |  |
-| 2234 |  | `barlow_creature_update` | 4 | 19 | 0x310 | [barlow_creature.h](../../include/pvars/barlow_creature.h) |
+| 2234 | Barlowian Saur-Beast | `barlow_creature_update` | 4 | 19 | 0x310 | [barlow_creature.h](../../include/pvars/barlow_creature.h) |
 | 2236 |  |  | 4 | 1 |  |  |
 | 2241 |  |  | 4 | 1 |  |  |
 | 2243 |  |  | 4 | 1 |  |  |
@@ -203,10 +203,10 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2453 | Ant Bridge | `ant_bridge_update` | 3 | 8 | 0x80 | [ant_bridge.h](../../include/pvars/ant_bridge.h) |
 | 2456 |  | `target_l08_follower_update` | 8, 19, 30 | made by code |  | [target_follower.h](../../include/pvars/target_follower.h) |
 | 2458 | Raritanium * | `raritanium_pickup_update` | 8, 19 | 60 | 0x10 |  |
-| 2460 |  | `path_walker_update` | 0 | 13 | 0x390 | [path_walker.h](../../include/pvars/path_walker.h) |
+| 2460 | Blade Ball | `path_walker_update` | 0 | 13 | 0x390 | [path_walker.h](../../include/pvars/path_walker.h) |
 | 2461 | Blue Swingshot Target * | `blue_swingshot_target_update` | 3, 4, 11, 20 | 7 |  |  |
 | 2465 |  | `hit_effect_update` | 8, 19, 30 | made by code |  | [hit_effect.h](../../include/pvars/hit_effect.h) |
-| 2466 | Mutant Swamp Beast * | `mutant_swamp_beast_update` | 1 | 41 | 0x3A0 | [oozla_swamp_beast.h](../../include/pvars/oozla_swamp_beast.h) |
+| 2466 | Mutant Swamp Beast | `mutant_swamp_beast_update` | 1 | 41 | 0x3A0 | [oozla_swamp_beast.h](../../include/pvars/oozla_swamp_beast.h) |
 | 2467 | Factory Door | `factory_door_update` | 3 | 6 |  |  |
 | 2468 | Factory Bot Door | `factory_door_update` | 3 | 5 |  |  |
 | 2470 | Res Bot Door | `factory_door_update` | 3 | 13 |  |  |
@@ -216,7 +216,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2480 |  |  | 2, 3, 9, 13, 16, 20 | 64 | 0xD0 |  |
 | 2481 | Trash Can * | `UpdateCollisionTriggeredSpawner` | 3 | 6 | 0xA0 | [collision_triggered_spawner.h](../../include/pvars/collision_triggered_spawner.h) |
 | 2482 |  | `trigger_phase_update` | 3 | 12 | 0x80 |  |
-| 2484 |  | `shooting_enemy_update` | 14 | 26 | 0x410 | [hover_enemy.h](../../include/pvars/hover_enemy.h) |
+| 2484 | MSR II - Flamethrower v3.0 | `shooting_enemy_update` | 14 | 26 | 0x410 | [hover_enemy.h](../../include/pvars/hover_enemy.h) |
 | 2485 |  | `three_part_turret_update` | 0 | made by code |  | [three_part_turret.h](../../include/pvars/three_part_turret.h) |
 | 2486 |  | `attached_effect_update` | 3 | 4 | 0x120 | [attached_effect.h](../../include/pvars/attached_effect.h) |
 | 2487 | Scenery Ship * |  | 7, 13, 18, 20 | 50 | 0xD0 |  |
@@ -225,11 +225,11 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2492 |  | `UpdatePathFollowerAI` | 2 | 1 | 0x3D0 | [path_follower_ai.h](../../include/pvars/path_follower_ai.h) |
 | 2493 |  | `flying_vehicle_update` | 4 | 3 | 0x1F0 | [flying_vehicle.h](../../include/pvars/flying_vehicle.h) |
 | 2497 |  |  | 4, 11 | 2 |  |  |
-| 2501 |  | `ranged_l02_enemy_update`, `ranged_l15_enemy_update` | 2 | 25 | 0x390 | [ranged_enemy.h](../../include/pvars/ranged_enemy.h) |
-| 2502 | Spitting Dune Crawler * | `UpdateTaboraChaseEnemyAI` | 8 | 244 | 0x490 | [crawler.h](../../include/pvars/crawler.h) |
+| 2501 | Thugs-4-Less Brute | `ranged_l02_enemy_update`, `ranged_l15_enemy_update` | 2 | 25 | 0x390 | [ranged_enemy.h](../../include/pvars/ranged_enemy.h) |
+| 2502 | Spitting Dune Crawler | `UpdateTaboraChaseEnemyAI` | 8 | 244 | 0x490 | [crawler.h](../../include/pvars/crawler.h) |
 | 2503 |  | `target_l00_follower_update` | 0, 2, 4, 14, 17 | 31 | 0x1FC0 |  |
 | 2504 |  | `UpdateCountdownExplosive` | 2 | 3 | 0xF0 | [countdown_explosive.h](../../include/pvars/countdown_explosive.h) |
-| 2506 |  | `armed_enemy_update_combat` | 2 | 12 | 0x300 | [armed_enemy.h](../../include/pvars/armed_enemy.h) |
+| 2506 | Megacorp Gladiator | `armed_enemy_update_combat` | 2 | 12 | 0x300 | [armed_enemy.h](../../include/pvars/armed_enemy.h) |
 | 2520 |  | `moby_reset_and_run_dispatch` | 2, 11 | made by code |  | [and_dispatch.h](../../include/pvars/and_dispatch.h) |
 | 2527 |  | `UpdateInterpolatedParticleEmitter` | 3, 7, 20 | made by code |  | [interpolated_particle_emitter.h](../../include/pvars/interpolated_particle_emitter.h) |
 | 2538 |  | `lift_platform_update` | 4 | 3 | 0xB0 |  |
@@ -238,7 +238,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2547 |  | `counter_meter_update` | 8, 19 | 2 | 0x10 | [counter_meter.h](../../include/pvars/counter_meter.h) |
 | 2549 |  |  | 0, 14 | 43 |  |  |
 | 2551 |  |  | 4, 11 | 13 |  |  |
-| 2552 | Chainblade * | `chainblade_update` | 2 | 1 | 0x3C0 | [chainblade.h](../../include/pvars/chainblade.h) |
+| 2552 | Chainblade | `chainblade_update` | 2 | 1 | 0x3C0 | [chainblade.h](../../include/pvars/chainblade.h) |
 | 2556 |  | `path_ferry_update` | 1 | 15 | 0x380 | [oozla_path_ferry.h](../../include/pvars/oozla_path_ferry.h) |
 | 2559 |  | `break_on_hit_update` | 3 | 5 | 0x60 |  |
 | 2560 |  | `UpdateEasedMoverMoby` | 1 | 4 | 0xB0 |  |
@@ -260,13 +260,13 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2611 |  |  | 0, 14 | 18 |  |  |
 | 2612 |  |  | 0, 14 | 40 |  |  |
 | 2616 |  | `tracked_state_update` | 0, 9, 14 | 24 | 0x1F70 | [tracked.h](../../include/pvars/tracked.h) |
-| 2628 | B2 Brawler Legs * | `brawler_legs_update` | 2 | 1 | 0x320 | [brawler_legs.h](../../include/pvars/brawler_legs.h) |
-| 2633 | Mutant Firefly * | `mutant_firefly_update` | 1 | 35 | 0x2A0 | [mutant_firefly.h](../../include/pvars/mutant_firefly.h) |
+| 2628 | B2 Brawler | `brawler_legs_update` | 2 | 1 | 0x320 | [brawler_legs.h](../../include/pvars/brawler_legs.h) |
+| 2633 | Mutant Fireflies | `mutant_firefly_update` | 1 | 35 | 0x2A0 | [mutant_firefly.h](../../include/pvars/mutant_firefly.h) |
 | 2635 | B2 Brawler Head * | `brawler_head_react_hero_near` | 2 | 1 |  |  |
-| 2638 | Megacorp Chickenbot * | `chickenbot_state_machine_update` | 2, 26 | 141 | 0x340 | [chickenbot.h](../../include/pvars/chickenbot.h) |
+| 2638 | Megacorp Chickenbot | `chickenbot_state_machine_update` | 2, 26 | 141 | 0x340 | [chickenbot.h](../../include/pvars/chickenbot.h) |
 | 2640 |  | `LaunchSpawnerMobyUpdate` | 6 | 4 | 0x150 |  |
 | 2643 |  | `UpdateOozlaTiltingLift` | 1 | 4 | 0xB0 |  |
-| 2644 | Swamp Monster II * | `swamp_monster_update` | 1 | 1 | 0x320 | [swamp_monster.h](../../include/pvars/swamp_monster.h) |
+| 2644 | Swamp Monster II | `swamp_monster_update` | 1 | 1 | 0x320 | [swamp_monster.h](../../include/pvars/swamp_monster.h) |
 | 2645 |  | `table_positioned_b_update` | 8 levels | 59 | 0x20 |  |
 | 2646 |  | `water_surface_update` | 1 | 8 | 0x150 |  |
 | 2647 |  | `trigger_l02_update` | 2 | 1 | 0x10 | [trigger2647.h](../../include/pvars/trigger2647.h) |
@@ -288,8 +288,8 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2683 |  | `scrolling_ribbon_update` | 1 | 3 | 0xA0 | [scrolling_ribbon.h](../../include/pvars/scrolling_ribbon.h) |
 | 2688 |  | `bouncing_l16_debris_update` | 16, 22, 23 | made by code |  | [bouncing_debris2.h](../../include/pvars/bouncing_debris2.h) |
 | 2690 |  | `UpdateTargetSeekingProjectile` | 27 levels | made by code |  | [target_seeking_projectile.h](../../include/pvars/target_seeking_projectile.h) |
-| 2701 | Swamp Monster I Arm * | `swamp_monster_arm_update` | 1 | 3 | 0x100 | [swamp_monster_arm.h](../../include/pvars/swamp_monster_arm.h) |
-| 2702 | Swamp Monster I Eye * | `swamp_monster_eye_update` | 1 | 1 | 0xE0 | [swamp_monster_eye.h](../../include/pvars/swamp_monster_eye.h) |
+| 2701 | Swamp Monster I | `swamp_monster_arm_update` | 1 | 3 | 0x100 | [swamp_monster_arm.h](../../include/pvars/swamp_monster_arm.h) |
+| 2702 | Swamp Monster I | `swamp_monster_eye_update` | 1 | 1 | 0xE0 | [swamp_monster_eye.h](../../include/pvars/swamp_monster_eye.h) |
 | 2706 |  | `water_floater_update` | 1 | 16 | 0x30 | [water_floater.h](../../include/pvars/water_floater.h) |
 | 2707 |  | `water_floater_update` | 1 | 12 | 0x30 | [water_floater.h](../../include/pvars/water_floater.h) |
 | 2709 |  | `cutscene_trigger_update` | 1 | 1 | 0x10 |  |
@@ -355,8 +355,8 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2818 | Kilonoid | `kilonoid_update` | 27 levels | made by code |  | [kilonoid.h](../../include/pvars/kilonoid.h) |
 | 2819 |  |  | 8 levels | 120 |  |  |
 | 2823 |  | `water_raft_update` | 1 | 2 | 0xB0 | [water_raft.h](../../include/pvars/water_raft.h) |
-| 2826 |  | `flying_l00_enemy_update` | 0 | 14 | 0x4D0 |  |
-| 2827 |  | `robot_update` | 0 | 31 | 0x630 | [robot.h](../../include/pvars/robot.h) |
+| 2826 | MSR II - Flamethrower Model | `flying_l00_enemy_update` | 0 | 14 | 0x4D0 |  |
+| 2827 | MSR I - Chainsaw Model | `robot_update` | 0 | 31 | 0x630 | [robot.h](../../include/pvars/robot.h) |
 | 2829 |  | `smoke_emitter_update` | 14 | 72 | 0x60 |  |
 | 2832 |  | `timed_state_effect_update` | 14 | 6 | 0xF0 | [timed_effect.h](../../include/pvars/timed_effect.h) |
 | 2833 |  | `group_steering_update` | 14 | 1 | 0x10 | [group_steering.h](../../include/pvars/group_steering.h) |
@@ -369,7 +369,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2842 |  | `bursting_pod_update` | 1 | 5 | 0x80 | [bursting_pod.h](../../include/pvars/bursting_pod.h) |
 | 2843 |  | `projectile_l02_update` | 3 | made by code |  | [projectile3.h](../../include/pvars/projectile3.h) |
 | 2849 |  | `UpdateFloatingPlatform` | 1 | 59 | 0xE0 | [floating_platform.h](../../include/pvars/floating_platform.h) |
-| 2850 |  | `combat_actor_update` | 2 | 14 | 0x500 | [combat_actor.h](../../include/pvars/combat_actor.h) |
+| 2850 | MSR I - Chainsaw Model | `combat_actor_update` | 2 | 14 | 0x500 | [combat_actor.h](../../include/pvars/combat_actor.h) |
 | 2851 |  | `swaying_floater_update` | 3 | 19 | 0x40 | [swaying_floater.h](../../include/pvars/swaying_floater.h) |
 | 2852 |  | `falling_l01_object_update` | 1 | made by code |  | [falling_object2852.h](../../include/pvars/falling_object2852.h) |
 | 2853 |  | `camera_point_actor_update` | 2 | 1 | 0x190 | [camera_point_actor.h](../../include/pvars/camera_point_actor.h) |
@@ -377,11 +377,11 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2855 |  |  | 9 | 3 |  |  |
 | 2856 | Infiltrator Ball * | `UpdateTimedPathPuzzle`, `infiltrator_ball_update` | 8 levels | made by code |  | [timed_path_puzzle.h](../../include/pvars/timed_path_puzzle.h) |
 | 2857 | Infiltrator Lock * | `infiltrator_lock_update` | 7 levels | 10 | 0x80 | [infiltrator_lock.h](../../include/pvars/infiltrator_lock.h) |
-| 2859 | Mutant Muckdweller * | `muckdweller_update` | 1 | 41 | 0x420 | [muckdweller.h](../../include/pvars/muckdweller.h) |
+| 2859 | Mutant Muckdweller | `muckdweller_update` | 1 | 41 | 0x420 | [muckdweller.h](../../include/pvars/muckdweller.h) |
 | 2861 | Enemy Hoverbike * | `enemy_hoverbike_update` | 4, 11 | 38 | 0x2E0 | [enemy_hoverbike.h](../../include/pvars/enemy_hoverbike.h) |
 | 2862 |  | `UpdateCollidingTrailProjectile` | 27 levels | made by code |  | [colliding_trail_projectile.h](../../include/pvars/colliding_trail_projectile.h) |
 | 2871 |  | `barlow_water_register_update` | 4 | 1 | 0x10 |  |
-| 2874 | Arachnoid * | `arachnoid_update` | 11 | 1 | 0x320 | [arachnoid.h](../../include/pvars/arachnoid.h) |
+| 2874 | Arachnoid | `arachnoid_update` | 11 | 1 | 0x320 | [arachnoid.h](../../include/pvars/arachnoid.h) |
 | 2877 |  | `debris_l04_piece_update` | 4, 11 | made by code |  | [debris_piece2.h](../../include/pvars/debris_piece2.h) |
 | 2878 |  | `debris_l04_piece_update` | 4, 11 | made by code |  | [debris_piece2.h](../../include/pvars/debris_piece2.h) |
 | 2879 |  | `debris_l04_piece_update` | 4, 11 | made by code |  | [debris_piece2.h](../../include/pvars/debris_piece2.h) |
@@ -407,7 +407,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2913 |  | `moby_spin_yaw_fast` | 13 | 1 |  |  |
 | 2919 |  | `moby_spin_yaw_slow` | 13 | 2 |  |  |
 | 2920 |  | `moby_spin_yaw_small` | 13 | 1 |  |  |
-| 2921 | Protopet * | `protopet_update` | 18, 19, 20 | 333 | 0x330 | [protopet.h](../../include/pvars/protopet.h) |
+| 2921 | Protopet | `protopet_update` | 18, 19, 20 | 333 | 0x330 | [protopet.h](../../include/pvars/protopet.h) |
 | 2922 |  |  | 9 | 28 |  |  |
 | 2923 |  | `pulsing_platform_trigger_update` | 11 | 13 | 0x40 | [pulsing_platform_trigger.h](../../include/pvars/pulsing_platform_trigger.h) |
 | 2925 |  | `UpdateMobyGroupTrigger` | 11 | 7 | 0x20 |  |
@@ -428,14 +428,14 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2948 |  | `load_forward_resident_address` | 30 | 1 |  |  |
 | 2949 |  | `explosive_crate_update` | 3 | 2 | 0x130 |  |
 | 2951 |  |  | 0 | 1 |  |  |
-| 2952 | Grulch * | `grulch_update` | 17 | 88 | 0x460 | [grulch.h](../../include/pvars/grulch.h) |
+| 2952 | Grulch | `grulch_update` | 17 | 88 | 0x460 | [grulch.h](../../include/pvars/grulch.h) |
 | 2953 |  | `beam_hazard_update` | 2, 11 | 30 | 0x40 | [beam_hazard.h](../../include/pvars/beam_hazard.h) |
 | 3000 | Space Tourist * | `space_l12_tourist_update` | 12 | 10 | 0x890 | [space_tourist.h](../../include/pvars/space_tourist.h) |
-| 3002 |  | `patrol_shooter_update` | 6 | 40 | 0x5D0 | [patrol_shooter.h](../../include/pvars/patrol_shooter.h) |
+| 3002 | Thugs-4-Less Henchman | `patrol_shooter_update` | 6 | 40 | 0x5D0 | [patrol_shooter.h](../../include/pvars/patrol_shooter.h) |
 | 3004 |  | `UpdateHoverbikeRace` | 4, 11 | 2 | 0x770 | [hoverbike_racer.h](../../include/pvars/hoverbike_racer.h) |
-| 3007 | Megacorp Robot Guard * | `robot_guard_update` | 12, 17 | 10 | 0x330 | [robot_guard.h](../../include/pvars/robot_guard.h) |
-| 3015 |  | `path_gunner_update` | 6 | 4 | 0x340 | [notak_path_gunner.h](../../include/pvars/notak_path_gunner.h) |
-| 3019 | Two-headed Smolgian snapper * | `snapper_update` | 17 | 50 | 0x8F0 | [snapper.h](../../include/pvars/snapper.h) |
+| 3007 | Megacorp Robot Guard | `robot_guard_update` | 12, 17 | 10 | 0x330 | [robot_guard.h](../../include/pvars/robot_guard.h) |
+| 3015 | Thugs-4-Less Attack Ship | `path_gunner_update` | 6 | 4 | 0x340 | [notak_path_gunner.h](../../include/pvars/notak_path_gunner.h) |
+| 3019 | Two-Headed Smolgian Snapper | `snapper_update` | 17 | 50 | 0x8F0 | [snapper.h](../../include/pvars/snapper.h) |
 | 3029 |  | `sliding_object_update` | 30 | 2 | 0x200 | [sliding_object.h](../../include/pvars/sliding_object.h) |
 | 3031 |  | `falling_l04_debris_update_2`, `thrown_burst_projectile_update` | 27 levels | made by code |  | [thrown_burst.h](../../include/pvars/thrown_burst.h) |
 | 3032 |  | `falling_chunk_update` | 27 levels | made by code |  | [falling_chunk.h](../../include/pvars/falling_chunk.h) |
@@ -477,8 +477,8 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3125 |  | `linked_object_mover_update` | 19 | 1 | 0x40 | [grelbin_linked_object.h](../../include/pvars/grelbin_linked_object.h) |
 | 3126 |  | `UpdateLinkedPlatformController` | 20 | 1 | 0x90 | [linked_platform.h](../../include/pvars/linked_platform.h) |
 | 3128 |  | `UpdateBarlowConversationNpc` | 4 | 1 | 0x130 | [barlow_conversation_npc.h](../../include/pvars/barlow_conversation_npc.h) |
-| 3131 | Megacorp Security Robot - Flamethrower * | `flamethrower_l02_robot_update` | 2 | 20 | 0x2F0 | [flamethrower_robot.h](../../include/pvars/flamethrower_robot.h) |
-| 3134 | PX6 BladeBall * | `blade_ball_update` | 2 | 20 | 0x1C0 | [blade_ball.h](../../include/pvars/blade_ball.h) |
+| 3131 | MSR II - Flamethrower Model | `flamethrower_l02_robot_update` | 2 | 20 | 0x2F0 | [flamethrower_robot.h](../../include/pvars/flamethrower_robot.h) |
+| 3134 | Blade Ball | `blade_ball_update` | 2 | 20 | 0x1C0 | [blade_ball.h](../../include/pvars/blade_ball.h) |
 | 3135 |  | `moby_init_on_first_frame_g` | 0 | 1 |  |  |
 | 3138 |  |  | 3 | 1 |  |  |
 | 3139 |  |  | 3 | 3 |  |  |
@@ -512,10 +512,10 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3207 |  | `decaying_enemy_update` | 13, 14, 16 | 22 | 0x130 | [decaying_enemy.h](../../include/pvars/decaying_enemy.h) |
 | 3208 |  |  | 0 | 1 |  |  |
 | 3209 |  | `homing_l00_shot_update_4` | 27 levels | made by code |  | [homing_shot3209.h](../../include/pvars/homing_shot3209.h) |
-| 3210 |  | `endako_boss_update` | 3 | 1 | 0x420 | [endako_boss.h](../../include/pvars/endako_boss.h) |
+| 3210 | Thugs-4-Less Leader (Helicopter) | `endako_boss_update` | 3 | 1 | 0x420 | [endako_boss.h](../../include/pvars/endako_boss.h) |
 | 3211 |  | `hero_proximity_value_update` | 0 | 1 | 0x10 |  |
 | 3212 |  | `object_group_toggle_update` | 0, 11 | 12 | 0x20 | [object_group.h](../../include/pvars/object_group.h) |
-| 3214 |  | `creature_update` | 26 | 14 | 0x2F0 | [flying_creature.h](../../include/pvars/flying_creature.h) |
+| 3214 | MSR I - Chainsaw Model | `creature_update` | 26 | 14 | 0x2F0 | [flying_creature.h](../../include/pvars/flying_creature.h) |
 | 3215 |  | `lift_l02_update` | 2 | 2 | 0x100 | [maktar_nebula_lift.h](../../include/pvars/maktar_nebula_lift.h) |
 | 3217 |  | `quad_flicker_update` | 26 | 1 | 0x20 | [quad_flicker.h](../../include/pvars/quad_flicker.h) |
 | 3220 |  |  | 11 | 10 |  |  |
@@ -524,7 +524,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3253 |  | `flashing_ring_update` | 7 levels | 45 | 0x70 | [flashing_ring.h](../../include/pvars/flashing_ring.h) |
 | 3254 |  | `text_show_message_clear_flag` | 22 | 12 | 0x40 |  |
 | 3259 |  | `homing_l00_shot_update_2` | 27 levels | made by code |  | [homing_shot.h](../../include/pvars/homing_shot.h) |
-| 3260 | Megacorp Hover Tank * | `hover_tank_update` | 9, 20 | 12 | 0x430 | [hover_tank.h](../../include/pvars/hover_tank.h) |
+| 3260 | Megacorp Hover Tank | `hover_tank_update` | 9, 20 | 12 | 0x430 | [hover_tank.h](../../include/pvars/hover_tank.h) |
 | 3261 |  |  | 2 | 3 |  |  |
 | 3262 |  | `hrugis_beam_update` | 10 | 16 | 0x280 | [hrugis_beam.h](../../include/pvars/hrugis_beam.h) |
 | 3275 |  | `cam_mode_noop_b` | 9 | 3 |  |  |
@@ -540,12 +540,12 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3302 |  | `barlow_lift_update` | 4 | 2 | 0x10 | [barlow_lift.h](../../include/pvars/barlow_lift.h) |
 | 3303 |  | `hero_lightning_burst_update` | 27 levels | made by code |  | [hero_lightning_burst.h](../../include/pvars/hero_lightning_burst.h) |
 | 3305 |  | `color_l00_fade_update` | 12 levels | 77 | 0x70 | [color.h](../../include/pvars/color.h) |
-| 3306 |  | `UpdateBeamLinkEmitter` | 9 | 4 | 0xB0 | [beam_link_emitter.h](../../include/pvars/beam_link_emitter.h) |
+| 3306 | Megacorp Security Turret | `UpdateBeamLinkEmitter` | 9 | 4 | 0xB0 | [beam_link_emitter.h](../../include/pvars/beam_link_emitter.h) |
 | 3310 | HK-22 | `hk22_update` | 27 levels | made by code |  | [hk22.h](../../include/pvars/hk22.h) |
 | 3311 |  | `UpdateChildMobyStream` | 4, 11 | 6 | 0x80 |  |
 | 3315 |  | `UpdateBouncingExplosive` | 27 levels | made by code |  | [bouncing_explosive.h](../../include/pvars/bouncing_explosive.h) |
-| 3317 | Joba Tribesman * | `tribesman_l11_update` | 11 | 34 | 0x590 | [joba_tribesman.h](../../include/pvars/joba_tribesman.h) |
-| 3318 |  | `tribe_fighter_update` | 11 | 9 | 0x5C0 | [tribe_fighter.h](../../include/pvars/tribe_fighter.h) |
+| 3317 | Joba Tribesmen | `tribesman_l11_update` | 11 | 34 | 0x590 | [joba_tribesman.h](../../include/pvars/joba_tribesman.h) |
+| 3318 | Joba Tribesmen | `tribe_fighter_update` | 11 | 9 | 0x5C0 | [tribe_fighter.h](../../include/pvars/tribe_fighter.h) |
 | 3319 |  | `vaporizer_bolt_update` | 27 levels | made by code |  | [vaporizer_bolt.h](../../include/pvars/vaporizer_bolt.h) |
 | 3320 |  |  | 7 | 1 |  |  |
 | 3321 |  |  | 7 | 11 |  |  |
@@ -555,26 +555,26 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3328 |  |  | 7 | 1 |  |  |
 | 3329 |  | `UpdateHomingProjectile` | 27 levels | made by code |  | [homing_projectile1497.h](../../include/pvars/homing_projectile1497.h) |
 | 3334 |  | `scrolling_l09_texture_update` | 9, 16 | 2 | 0x10 | [scrolling_texture3334.h](../../include/pvars/scrolling_texture3334.h) |
-| 3335 | Jobian Saur-Beast * | `saur_beast_update` | 11 | 10 | 0x350 | [saur_beast.h](../../include/pvars/saur_beast.h) |
+| 3335 | Jobian Saur-Beast | `saur_beast_update` | 11 | 10 | 0x350 | [saur_beast.h](../../include/pvars/saur_beast.h) |
 | 3336 |  | `UpdateBeamEndpointAndParticles` | 2, 11 | made by code |  | [beam_endpoint_and_particles.h](../../include/pvars/beam_endpoint_and_particles.h) |
-| 3337 |  | `UpdateBeamLink` | 9 | made by code |  | [beam_link.h](../../include/pvars/beam_link.h) |
+| 3337 | Megacorp Security Turret | `UpdateBeamLink` | 9 | made by code |  | [beam_link.h](../../include/pvars/beam_link.h) |
 | 3339 |  |  | 11 | 6 |  |  |
 | 3341 |  | `breakable_piece_update` | 2 | 26 | 0x10 | [breakable_piece.h](../../include/pvars/breakable_piece.h) |
-| 3343 | Megacorp Trooper Legs * | `trooper_legs_update` | 9, 20 | 153 | 0x4D0 | [trooper.h](../../include/pvars/trooper.h) |
+| 3343 | Megacorp Trooper | `trooper_legs_update` | 9, 20 | 153 | 0x4D0 | [trooper.h](../../include/pvars/trooper.h) |
 | 3346 |  | `UpdateBeamLinkSlots` | 9 | 1 | 0x10 |  |
 | 3355 |  | `thrown_l11_projectile_update` | 11 | made by code |  | [thrown_projectile.h](../../include/pvars/thrown_projectile.h) |
 | 3356 |  | `entity_sender_update` | 7 | 11 | 0x30 | [siberius_entity_sender.h](../../include/pvars/siberius_entity_sender.h) |
-| 3357 |  | `group_entity_update` | 7 | 16 | 0x280 | [siberius_group_entity.h](../../include/pvars/siberius_group_entity.h) |
+| 3357 | Blade Ball | `group_entity_update` | 7 | 16 | 0x280 | [siberius_group_entity.h](../../include/pvars/siberius_group_entity.h) |
 | 3358 |  | `twin_trail_effect_update` | 0, 14 | 90 |  |  |
 | 3361 |  | `moby_destroy_when_level_flag` | 7 | 2 |  |  |
 | 3366 |  |  | 4 | 2 |  |  |
 | 3367 |  |  | 4 | 1 |  |  |
-| 3369 |  | `UpdateSiberiusEntityActions` | 7 | 37 | 0x370 | [siberius_entity_actions.h](../../include/pvars/siberius_entity_actions.h) |
-| 3370 |  | `shooter_entity_update` | 7 | 34 | 0x360 | [siberius_shooter_entity.h](../../include/pvars/siberius_shooter_entity.h) |
+| 3369 | MSR I - Chainsaw v2.0 | `UpdateSiberiusEntityActions` | 7 | 37 | 0x370 | [siberius_entity_actions.h](../../include/pvars/siberius_entity_actions.h) |
+| 3370 | MSR II - Flamethrower v2.0 | `shooter_entity_update` | 7 | 34 | 0x360 | [siberius_shooter_entity.h](../../include/pvars/siberius_shooter_entity.h) |
 | 3372 |  |  | 6, 13 | 37 | 0xD0 |  |
-| 3376 |  | `patrol_drone_update` | 9 | 8 | 0x450 | [patrol_drone.h](../../include/pvars/patrol_drone.h) |
+| 3376 | Megacorp Sentinel | `patrol_drone_update` | 9 | 8 | 0x450 | [patrol_drone.h](../../include/pvars/patrol_drone.h) |
 | 3378 |  | `sliding_part_update` | 11 | 2 | 0x30 | [sliding_part.h](../../include/pvars/sliding_part.h) |
-| 3383 |  | `flying_l11_enemy_update` | 11 | 24 | 0x310 | [joba_enemy3.h](../../include/pvars/joba_enemy3.h) |
+| 3383 | Nidbot | `flying_l11_enemy_update` | 11 | 24 | 0x310 | [joba_enemy3.h](../../include/pvars/joba_enemy3.h) |
 | 3387 |  | `burst_debris_update` | 7 | 1 | 0x40 |  |
 | 3388 |  | `timed_trigger_slots_update` | 7 | 1 | 0xC0 |  |
 | 3389 |  | `barrier_pieces_update` | 22, 23 | 244 | 0x1CF0 | [barrier_pieces.h](../../include/pvars/barrier_pieces.h) |
@@ -583,13 +583,13 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3396 |  | `launcher_sequence_update` | 7 | 4 | 0x130 | [launcher_sequence.h](../../include/pvars/launcher_sequence.h) |
 | 3398 |  |  | 9 | 9 |  |  |
 | 3401 |  | `moving_platform_update` | 9 | 2 | 0xA0 |  |
-| 3402 |  | `UpdateRotorGroupState` | 11 | 1 | 0x390 | [chain_creature.h](../../include/pvars/chain_creature.h) |
+| 3402 | Megapede | `UpdateRotorGroupState` | 11 | 1 | 0x390 | [chain_creature.h](../../include/pvars/chain_creature.h) |
 | 3403 |  | `UpdateTumbleAndFireStates` | 11 | 10 | 0x2F0 | [tumbling_fighter.h](../../include/pvars/tumbling_fighter.h) |
 | 3404 |  |  | 11 | 1 |  |  |
 | 3406 |  | `UpdateTimedParticleEmitter` | 27 levels | made by code |  | [timed_particle_emitter.h](../../include/pvars/timed_particle_emitter.h) |
 | 3412 |  |  | 26 | 1 |  |  |
 | 3413 |  | `ramping_flyer_update` | 22, 23 | made by code |  | [ramping_flyer.h](../../include/pvars/ramping_flyer.h) |
-| 3415 |  | `dobbo_path_enemy_update` | 9 | 12 | 0x2A0 | [dobbo_path_enemy.h](../../include/pvars/dobbo_path_enemy.h) |
+| 3415 | Blade Ball v2.0 | `dobbo_path_enemy_update` | 9 | 12 | 0x2A0 | [dobbo_path_enemy.h](../../include/pvars/dobbo_path_enemy.h) |
 | 3420 | Train with Rail * | `train_l18_update` | 18 | 12 | 0xF0 |  |
 | 3422 |  | `spark_trail_update` | 27 levels | made by code |  | [spark_trail.h](../../include/pvars/spark_trail.h) |
 | 3424 |  | `pulsing_tint_update` | 14 | 2 | 0x10 | [aranos_prison_pulsing_tint.h](../../include/pvars/aranos_prison_pulsing_tint.h) |
@@ -598,10 +598,10 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3449 |  |  | 5, 25 | 15 |  |  |
 | 3466 |  | `arena_controller_update` | 11 | 1 | 0x310 | [joba_arena.h](../../include/pvars/joba_arena.h) |
 | 3471 |  | `linked_groups_toggle` | 4 | 1 | 0x20 | [linked_groups_toggle.h](../../include/pvars/linked_groups_toggle.h) |
-| 3472 |  | `dobbo_wandering_update` | 9 | 18 | 0x3E0 | [wandering.h](../../include/pvars/wandering.h) |
+| 3472 | Megacorp Chickenbot v2.0 | `dobbo_wandering_update` | 9 | 18 | 0x3E0 | [wandering.h](../../include/pvars/wandering.h) |
 | 3477 |  | `lift_arm_tilt_down_update` | 13 | 32 | 0x10 | [lift_arm.h](../../include/pvars/lift_arm.h) |
 | 3479 |  | `lift_arm_tilt_up_update` | 13 | 32 | 0x10 | [lift_arm_tilt_up.h](../../include/pvars/lift_arm_tilt_up.h) |
-| 3480 |  | `security_robot_update` | 11 | 16 | 0x370 | [security_robot.h](../../include/pvars/security_robot.h) |
+| 3480 | Elite Megacorp Gladiators | `security_robot_update` | 11 | 16 | 0x370 | [security_robot.h](../../include/pvars/security_robot.h) |
 | 3483 | Train * | `train_l18_update` | 18 | 7 | 0xF0 |  |
 | 3484 |  | `large_spark_trail_update` | 27 levels | made by code |  | [large_spark_trail.h](../../include/pvars/large_spark_trail.h) |
 | 3485 |  | `switch_controller_update` | 9 | 1 | 0x150 | [dobbo_switch_controller.h](../../include/pvars/dobbo_switch_controller.h) |
@@ -614,7 +614,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3501 |  |  | 14 | 1 |  |  |
 | 3502 |  |  | 14 | 1 |  |  |
 | 3503 |  |  | 14 | 1 |  |  |
-| 3504 |  | `wandering_l06_creature_update` | 6 | 87 | 0x340 | [notak_wandering_creature.h](../../include/pvars/notak_wandering_creature.h) |
+| 3504 | Megacorp Chickenbot | `wandering_l06_creature_update` | 6 | 87 | 0x340 | [notak_wandering_creature.h](../../include/pvars/notak_wandering_creature.h) |
 | 3505 |  |  | 14 | 1 |  |  |
 | 3506 |  |  | 14 | 2 |  |  |
 | 3507 |  |  | 14 | 1 |  |  |
@@ -624,7 +624,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3512 |  |  | 8 | 1 |  |  |
 | 3518 |  |  | 14 | 1 |  |  |
 | 3534 |  | `text_show_message_sound_clear_flag` | 22 | 17 | 0x40 |  |
-| 3535 |  | `smasher_robot_update` | 11 | 20 | 0x560 | [smasher_robot.h](../../include/pvars/smasher_robot.h) |
+| 3535 | MSR I - Chainsaw v3.0 | `smasher_robot_update` | 11 | 20 | 0x560 | [smasher_robot.h](../../include/pvars/smasher_robot.h) |
 | 3536 |  |  | 13 | 2 |  |  |
 | 3537 |  | `effect_moby_start` | 13 | 1 |  |  |
 | 3539 |  |  | 16 | 1 |  |  |
@@ -637,9 +637,9 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3551 |  | `trigger_linked_records_update` | 0, 2, 3, 11 | 6 | 0x40 | [trigger_linked_records.h](../../include/pvars/trigger_linked_records.h) |
 | 3552 |  | `trigger_switch_update` | 9 | 3 | 0xC0 |  |
 | 3553 |  |  | 13 | 5 |  |  |
-| 3572 |  | `flamethrower_l11_robot_update` | 11 | 16 | 0x360 | [joba_turret_enemy.h](../../include/pvars/joba_turret_enemy.h) |
-| 3575 |  | `drone_update` | 11 | 24 | 0x200 | [joba_drone.h](../../include/pvars/joba_drone.h) |
-| 3577 |  | `UpdateJobaCombatActor` | 11 | 8 | 0x260 | [joba_fighter.h](../../include/pvars/joba_fighter.h) |
+| 3572 | MSR II - Flamethrower v3.0 | `flamethrower_l11_robot_update` | 11 | 16 | 0x360 | [joba_turret_enemy.h](../../include/pvars/joba_turret_enemy.h) |
+| 3575 | Blade Ball v2.0 | `drone_update` | 11 | 24 | 0x200 | [joba_drone.h](../../include/pvars/joba_drone.h) |
+| 3577 | Jobian Saur-Beast | `UpdateJobaCombatActor` | 11 | 8 | 0x260 | [joba_fighter.h](../../include/pvars/joba_fighter.h) |
 | 3581 |  | `joba_ring_effect_update` | 11 | 23 | 0xB0 |  |
 | 3585 |  | `aranos_spark_burst_update` | 0 | 1 | 0x90 |  |
 | 3586 |  | `aranos_spark_burst_update` | 0 | 1 | 0x90 |  |
@@ -677,10 +677,10 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3675 | Glider * | `glider_update` | 8 | 1 | 0x10 | [glider.h](../../include/pvars/glider.h) |
 | 3677 |  |  | 11 | 1 |  |  |
 | 3678 |  | `talking_npc_update` | 9 | 1 | 0x120 | [talking_npc.h](../../include/pvars/talking_npc.h) |
-| 3679 |  | `boss_update` | 7 | 1 | 0x480 | [siberius_boss.h](../../include/pvars/siberius_boss.h) |
+| 3679 | The Unknown Thief | `boss_update` | 7 | 1 | 0x480 | [siberius_boss.h](../../include/pvars/siberius_boss.h) |
 | 3680 |  | `sliding_l09_door_update` | 9 | 12 | 0x30 | [sliding_door.h](../../include/pvars/sliding_door.h) |
 | 3684 |  | `bouncing_l00_shot_update` | 27 levels | made by code |  | [shot_spawn.h](../../include/pvars/shot_spawn.h) |
-| 3690 |  | `collectible_update_todano` | 12 | 1 | 0x10 | [collectible_todano.h](../../include/pvars/collectible_todano.h) |
+| 3690 | Thugs-4-Less Leader (Giant Mech) | `collectible_update_todano` | 12 | 1 | 0x10 | [collectible_todano.h](../../include/pvars/collectible_todano.h) |
 | 3696 | Charge Boots | `charge_boots_pickup_update` | 27 levels | made by code |  | [charge_boots_pickup.h](../../include/pvars/charge_boots_pickup.h) |
 | 3697 |  |  | 16 | 2 |  |  |
 | 3698 |  |  | 16 | 12 |  |  |
@@ -713,8 +713,8 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3741 |  | `UpdateBoldanClock` | 13 | 1 | 0x30 | [boldan_clock.h](../../include/pvars/boldan_clock.h) |
 | 3742 | Heavy Bouncer | `bouncer_update` | 27 levels | made by code |  | [bouncer.h](../../include/pvars/bouncer.h) |
 | 3746 |  |  | 14 | 1 |  |  |
-| 3747 |  | `guard_l13_update` | 13, 16 | 77 | 0x380 | [guard.h](../../include/pvars/guard.h) |
-| 3748 |  | `guard_alt_update` | 13, 16 | 46 | 0x370 | [guard.h](../../include/pvars/guard.h) |
+| 3747 | Thugs-4-Less Elite Henchman | `guard_l13_update` | 13, 16 | 77 | 0x380 | [guard.h](../../include/pvars/guard.h) |
+| 3748 | Thugs-4-Less Brute, Class II | `guard_alt_update` | 13, 16 | 46 | 0x370 | [guard.h](../../include/pvars/guard.h) |
 | 3749 |  | `UpdateBlastProjectile` | 12, 13, 16, 17, 30 | made by code |  | [blast_projectile.h](../../include/pvars/blast_projectile.h) |
 | 3751 |  | `flying_projectile_update` | 13, 14, 16, 30 | made by code |  | [flying_projectile.h](../../include/pvars/flying_projectile.h) |
 | 3754 |  | `flying_l00_shot_update` | 27 levels | made by code |  | [sheep_shot.h](../../include/pvars/sheep_shot.h) |
@@ -724,9 +724,9 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3758 |  | `explosion_update` | 13, 14, 16, 30 | made by code |  | [part_l16_spawn_explosion_burst.h](../../include/pvars/part_l16_spawn_explosion_burst.h) |
 | 3760 | Dark Sheep * | `dark_sheep_update` | 27 levels | made by code |  | [dark_sheep.h](../../include/pvars/dark_sheep.h) |
 | 3761 |  | `gate_trigger_flag_c_update` | 6 | 1 | 0x10 |  |
-| 3771 |  | `UpdateSnivelakAimingAndDebris` | 16 | 7 | 0x2C0 | [snivelak_aiming_and_debris.h](../../include/pvars/snivelak_aiming_and_debris.h) |
+| 3771 | Attack-Copter | `UpdateSnivelakAimingAndDebris` | 16 | 7 | 0x2C0 | [snivelak_aiming_and_debris.h](../../include/pvars/snivelak_aiming_and_debris.h) |
 | 3773 |  | `projectile_l16_update` | 16, 30 | made by code |  | [projectile5.h](../../include/pvars/projectile5.h) |
-| 3776 |  | `receiver_bot_update` | 18, 19 | 27 | 0x400 |  |
+| 3776 | Receiver Bot v1.0 | `receiver_bot_update` | 18, 19 | 27 | 0x400 |  |
 | 3777 |  | `explosion_update`, `timed_effect_update` | 16, 23, 30 | made by code |  | [part_l16_spawn_explosion_burst.h](../../include/pvars/part_l16_spawn_explosion_burst.h) |
 | 3784 | Zodiac | `charging_weapon_update` | 27 levels | made by code |  | [charging_weapon.h](../../include/pvars/charging_weapon.h) |
 | 3788 |  |  | 13 | 17 |  |  |
@@ -737,11 +737,11 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3801 |  |  | 13 | 3 |  |  |
 | 3803 |  | `triggered_move_to_target_update` | 19 | 8 | 0xA0 | [triggered.h](../../include/pvars/triggered.h) |
 | 3804 |  | `warp_pad_update` | 19 | 8 | 0x20 | [warp_pad.h](../../include/pvars/warp_pad.h) |
-| 3805 |  | `flying_l22_enemy_update` | 22 | 25 | 0x2C0 | [flying_enemy.h](../../include/pvars/flying_enemy.h) |
+| 3805 | Attack-Copter | `flying_l22_enemy_update` | 22 | 25 | 0x2C0 | [flying_enemy.h](../../include/pvars/flying_enemy.h) |
 | 3806 |  | `leader_update` | 18 | 7 | 0xE0 | [leader.h](../../include/pvars/leader.h) |
 | 3807 |  |  | 13 | 1 |  |  |
 | 3808 |  | `UpdateRibbonTrailPoints` | 11, 13 | 38 | 0x40 | [ribbon_trail_points.h](../../include/pvars/ribbon_trail_points.h) |
-| 3809 | Receiver Bot * | `receiver_bot_update` | 18, 19, 20 | 73 | 0x400 |  |
+| 3809 | Receiver Bot v3.0 | `receiver_bot_update` | 18, 19, 20 | 73 | 0x400 |  |
 | 3814 |  |  | 13 | 1 |  |  |
 | 3815 |  | `lightning_beam_machine_update` | 13 | 80 | 0x660 | [lightning_beam.h](../../include/pvars/lightning_beam.h) |
 | 3816 |  | `rising_object_update` | 12 | 1 |  |  |
@@ -761,7 +761,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3845 |  | `UpdateTargetedHeroLauncher` | 16, 17 | 25 | 0x50 |  |
 | 3846 |  | `UpdateGroupLauncher` | 18 | 4 | 0x30 |  |
 | 3848 |  | `breakable_object_update_basic` | 1 | 4 | 0x10 | [breakable_object.h](../../include/pvars/breakable_object.h) |
-| 3850 | Extermibot Legs * | `extermibot_update_subsystems` | 18 | 38 | 0x890 | [extermibot.h](../../include/pvars/extermibot.h) |
+| 3850 | Extermibot | `extermibot_update_subsystems` | 18 | 38 | 0x890 | [extermibot.h](../../include/pvars/extermibot.h) |
 | 3859 |  | `aranos_controller_update` | 0 | 1 | 0x50 | [aranos.h](../../include/pvars/aranos.h) |
 | 3860 |  | `moby_wake_on_first_update` | 1 | 1 |  |  |
 | 3861 |  | `stage_controller_update` | 2 | 1 | 0x10 |  |
@@ -773,10 +773,10 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3885 |  | `route_init_pool_record` | 3, 14 | 5 | 0x4A0 |  |
 | 3886 |  | `breakable_object_update_burst` | 1 | 22 | 0x10 | [breakable_object_burst.h](../../include/pvars/breakable_object_burst.h) |
 | 3887 |  | `MuseumVehicleUpdate` | 30 | 1 | 0xA0 |  |
-| 3889 |  | `todano_guard_update` | 12 | 50 | 0x4B0 |  |
+| 3889 | Megacorp Trooper | `todano_guard_update` | 12 | 50 | 0x4B0 |  |
 | 3890 |  | `breakable_l01_debris_update_2` | 1 | 4 | 0x10 | [breakable_debris3890.h](../../include/pvars/breakable_debris3890.h) |
 | 3891 |  | `breakable_l01_object_update_2` | 1 | 28 | 0x10 |  |
-| 3893 |  | `UpdateSnivelakActivationAndDebris` | 16 | 4 | 0x360 | [snivelak_activation.h](../../include/pvars/snivelak_activation.h) |
+| 3893 | Megacorp Hover Tank v2.0 | `UpdateSnivelakActivationAndDebris` | 16 | 4 | 0x360 | [snivelak_activation.h](../../include/pvars/snivelak_activation.h) |
 | 3895 |  | `endako_breakable_update` | 3 | 50 | 0x10 | [endako_breakable.h](../../include/pvars/endako_breakable.h) |
 | 3896 |  | `wall_arc_effect_update` | 3 | 13 | 0x10 | [wall_arc.h](../../include/pvars/wall_arc.h) |
 | 3902 |  | `UpdateDestructibleObjectEffects` | 3 | 49 | 0x10 |  |
@@ -788,7 +788,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3921 |  | `warp_ring_update` | 13, 30 | 4 | 0x50 |  |
 | 3924 |  | `two_child_fade_update` | 18 | 1 | 0x20 |  |
 | 3925 |  | `push_zone_update` | 13 | 1 | 0x30 |  |
-| 3927 | Arctic Leviathan * | `leviathan_update` | 19 | 33 | 0x320 | [leviathan.h](../../include/pvars/leviathan.h) |
+| 3927 | Arctic Leviathan | `leviathan_update` | 19 | 33 | 0x320 | [leviathan.h](../../include/pvars/leviathan.h) |
 | 3929 |  | `effect_ring_update` | 18 | 22 | 0x30 | [damosel_effect_ring.h](../../include/pvars/damosel_effect_ring.h) |
 | 3933 |  | `timed_record_update` | 22 | made by code |  | [timed_record.h](../../include/pvars/timed_record.h) |
 | 3937 |  | `barlow_effect_burst_update` | 4 | 4 | 0x10 | [barlow_effect_burst.h](../../include/pvars/barlow_effect_burst.h) |
@@ -827,9 +827,9 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 4014 |  | `sweeping_beam_update` | 12 | 4 | 0x120 |  |
 | 4018 | Therm Water | `effect_group_update` | 6 | 5 | 0x40 | [therm_water.h](../../include/pvars/therm_water.h) |
 | 4019 |  |  | 12 | 8 |  |  |
-| 4020 | Mutant Test-Squirrel * | `mutant_squirrel_update` | 12 | 53 | 0x480 | [mutant_squirrel.h](../../include/pvars/mutant_squirrel.h) |
+| 4020 | Mutant Test-Squirrels | `mutant_squirrel_update` | 12 | 53 | 0x480 | [mutant_squirrel.h](../../include/pvars/mutant_squirrel.h) |
 | 4021 |  | `trigger_slot_burst_update` | 6 | 11 | 0x10 | [trigger_slot.h](../../include/pvars/trigger_slot.h) |
-| 4022 | Gadgetron Hound of Cuddly Death * | `gadgetron_hound_update` | 4 | 118 | 0x340 | [gadgetron_hound.h](../../include/pvars/gadgetron_hound.h) |
+| 4022 | Gadgetron Hound of Cuddly Death | `gadgetron_hound_update` | 4 | 118 | 0x340 | [gadgetron_hound.h](../../include/pvars/gadgetron_hound.h) |
 | 4024 |  | `three_child_break_controller_update` | 12 | 1 | 0x30 |  |
 | 4025 |  | `UpdateThreeChildRiseController` | 12 | 1 | 0x20 | [three_child_rise.h](../../include/pvars/three_child_rise.h) |
 | 4028 |  | `UpdateTodanoRotatingLift` | 12 | 3 | 0x90 |  |
@@ -867,17 +867,17 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 4076 |  | `path_shooter_update` | 12, 13 | 2 | 0x260 | [path_enemy.h](../../include/pvars/path_enemy.h) |
 | 4081 |  |  | 6 | 42 |  |  |
 | 4082 |  |  | 6 | 40 |  |  |
-| 4083 | Megacorp Sweeper Bot * | `UpdateEndakoRespawningEnemy` | 3 | 87 | 0x2F0 | [endako_respawning_enemy.h](../../include/pvars/endako_respawning_enemy.h) |
-| 4088 | Tribesman * | `tribesman_l04_update` | 4 | 49 | 0x580 | [barlow_tribesman.h](../../include/pvars/barlow_tribesman.h) |
+| 4083 | Megacorp Sweeper Bot | `UpdateEndakoRespawningEnemy` | 3 | 87 | 0x2F0 | [endako_respawning_enemy.h](../../include/pvars/endako_respawning_enemy.h) |
+| 4088 | Vukovar Tribesmen | `tribesman_l04_update` | 4 | 49 | 0x580 | [barlow_tribesman.h](../../include/pvars/barlow_tribesman.h) |
 | 4090 |  | `UpdateFeltzinProjectile` | 5, 10, 15, 25 | made by code |  | [feltzin_projectile.h](../../include/pvars/feltzin_projectile.h) |
-| 4092 | Megacorp Rivet Bot * | `UpdateEndakoPathActor` | 3 | 5 | 0x3E0 | [endako_path_actor.h](../../include/pvars/endako_path_actor.h) |
-| 4093 | Megacorp Laser Bot * | `laser_bot_update` | 3 | 28 | 0x350 | [laser_bot.h](../../include/pvars/laser_bot.h) |
-| 4095 | Mutant Sandfly * | `sandfly_update` | 8 | 296 | 0x260 | [sandfly.h](../../include/pvars/sandfly.h) |
-| 4098 | Desert Dune Monster * | `dune_monster_update` | 8 | 35 | 0x230 | [desert_dune_monster.h](../../include/pvars/desert_dune_monster.h) |
+| 4092 | Megacorp Rivet Bot | `UpdateEndakoPathActor` | 3 | 5 | 0x3E0 | [endako_path_actor.h](../../include/pvars/endako_path_actor.h) |
+| 4093 | Megacorp Laser Bot | `laser_bot_update` | 3 | 28 | 0x350 | [laser_bot.h](../../include/pvars/laser_bot.h) |
+| 4095 | Mutant Sandfly | `sandfly_update` | 8 | 296 | 0x260 | [sandfly.h](../../include/pvars/sandfly.h) |
+| 4098 | Desert Dune Monster | `dune_monster_update` | 8 | 35 | 0x230 | [desert_dune_monster.h](../../include/pvars/desert_dune_monster.h) |
 | 4100 | Megarocket Cannon | `megarocket_cannon_update` | 27 levels | made by code |  | [megarocket_cannon.h](../../include/pvars/megarocket_cannon.h) |
 | 4102 |  | `UpdateTaboraSlotStates` | 8 | 1 | 0x10 |  |
 | 4303 |  | `UpdateHomingPickup` | 5, 10, 15, 25 | made by code |  | [homing_pickup.h](../../include/pvars/homing_pickup.h) |
-| 4304 | Y.E.T.I. * | `yeti_update` | 19 | 700 | 0x320 | [yeti.h](../../include/pvars/yeti.h) |
+| 4304 | Y.E.T.I. | `yeti_update` | 19 | 700 | 0x320 | [yeti.h](../../include/pvars/yeti.h) |
 | 4327 |  | `breakable_l09_object_update` | 9 | 25 | 0x10 | [breakable_object4327.h](../../include/pvars/breakable_object4327.h) |
 | 4329 |  |  | 12, 18, 19, 20, 30 | 77 |  |  |
 | 4330 |  | `spark_orb_update` | 11 | 48 | 0xA0 | [joba_spark_orb.h](../../include/pvars/joba_spark_orb.h) |
@@ -918,8 +918,8 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 4392 |  |  | 0 | 1 |  |  |
 | 4393 |  |  | 0 | 1 |  |  |
 | 4394 |  |  | 0 | 1 |  |  |
-| 4395 |  | `guard_l14_update` | 14 | 23 | 0x340 | [aranos_prison_guard.h](../../include/pvars/aranos_prison_guard.h) |
-| 4396 |  | `climbing_enemy_update` | 14 | 5 | 0x380 | [climbing_enemy.h](../../include/pvars/climbing_enemy.h) |
+| 4395 | Megacorp Chickenbot | `guard_l14_update` | 14 | 23 | 0x340 | [aranos_prison_guard.h](../../include/pvars/aranos_prison_guard.h) |
+| 4396 | MSR I - Chainsaw Model | `climbing_enemy_update` | 14 | 5 | 0x380 | [climbing_enemy.h](../../include/pvars/climbing_enemy.h) |
 | 4398 |  | `spinning_marker_update`, `targetable_marker_update` | 13, 16 | 10 | 0x30 | [spinning_marker.h](../../include/pvars/spinning_marker.h) |
 | 4400 |  | `hud_init_display_width_value`, `moby_init_from_rotation` | 14, 19 | 56 | 0x20 | [hud_display.h](../../include/pvars/hud_display.h) |
 | 4402 |  | `big_burst_spark_emitter_update` | 12 | made by code |  | [big_burst_spark_emitter.h](../../include/pvars/big_burst_spark_emitter.h) |
@@ -1010,7 +1010,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 4572 |  | `siberius_ship_update` | 7 | 2 | 0x16D0 | [siberius_ship.h](../../include/pvars/siberius_ship.h) |
 | 4573 |  | `siberius_ship_update` | 7 | 2 | 0x16D0 | [siberius_ship.h](../../include/pvars/siberius_ship.h) |
 | 4575 |  | `slot_effect_update` | 23 | made by code |  | [slot_effect.h](../../include/pvars/slot_effect.h) |
-| 4576 |  | `yeedil_boss_update` | 20 | 1 | 0x1A70 | [yeedil_boss.h](../../include/pvars/yeedil_boss.h) |
+| 4576 | Mutant Protopet | `yeedil_boss_update` | 20 | 1 | 0x1A70 | [yeedil_boss.h](../../include/pvars/yeedil_boss.h) |
 | 4577 |  |  | 7 | 3 |  |  |
 | 4578 |  |  | 7 | 3 |  |  |
 | 4579 |  |  | 19 | 36 |  |  |
@@ -1020,7 +1020,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 4583 |  | `object_group_pulse_colors` | 3 | 1 | 0x30 | [endako_object_group.h](../../include/pvars/endako_object_group.h) |
 | 4584 |  | `swinging_l20_arm_update` | 20 | 1 | 0x20 | [swinging_arm.h](../../include/pvars/swinging_arm.h) |
 | 4586 |  | `UpdateMuseumProjectile` | 30 | made by code |  | [museum_projectile4586.h](../../include/pvars/museum_projectile4586.h) |
-| 4587 |  | `hopping_enemy_update` | 12, 13 | 42 | 0x360 | [hopping_enemy.h](../../include/pvars/hopping_enemy.h) |
+| 4587 | Megacorp Chickenbot v2.0 | `hopping_enemy_update` | 12, 13 | 42 | 0x360 | [hopping_enemy.h](../../include/pvars/hopping_enemy.h) |
 | 4588 |  | `launch_platform_update` | 20 | 11 | 0x90 |  |
 | 4589 |  | `cam_mode_noop_c` | 20 | 3 |  |  |
 | 4591 |  | `switch_platform_update` | 20 | 2 | 0x20 | [yeedil_switch_platform.h](../../include/pvars/yeedil_switch_platform.h) |

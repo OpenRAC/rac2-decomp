@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
+
 extern Particle *part_alloc(int);
 extern unsigned char *g_distance_faded_particle_bytes[];
 

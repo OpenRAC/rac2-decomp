@@ -1,5 +1,5 @@
-/* func_PAL_L00_003E3968, the PAL copy of func_L00_003DF710: the same C, where func_002ABBB8
-   becomes func_PAL_002AC718. */
+/* small_projectile_update_pal, the PAL copy of small_projectile_update: the same C, where SpawnExplosionEffects
+   becomes SpawnExplosionEffects_pal. */
 #include "common.h"
 #include "pvars/small_projectile.h"
 #include "structs/moby.h"
@@ -12,8 +12,6 @@
 
 extern struct BFPlayer { char pad[0xbf8]; char *target; } g_hero NOT_SDA;
 
-extern void make_hit_descriptor(void *, int, int, void *, float);
-extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_sweep_from_object(int, float, void *, int, float, float, int, int, int);
 extern int moby_get_parent_transformed_point(void *, int, void *, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int,
@@ -24,7 +22,7 @@ extern int g_small_projectile_particle_color __attribute__((sda));
 extern char g_default_vector[] MACRO_ADDR;
 
 /* state 0: advances the object by its data's velocity; a collision deals damage and destroys it unless
-   D_L00_001BF218 equals the data's type, otherwise it spawns three trail particles and grows its scale
+   g_hit_l00_result equals the data's type, otherwise it spawns three trail particles and grows its scale
    factor; state 1: spawns an explosion and deletes the object */
 void small_projectile_update_pal(Moby *object)
 {

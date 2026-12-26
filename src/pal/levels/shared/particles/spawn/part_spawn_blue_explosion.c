@@ -7,10 +7,10 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-/* func_PAL_L05_0042E518, the PAL copy of func_L05_00428AC8: the same C, where emitter
+/* part_spawn_blue_explosion_pal, the PAL copy of part_spawn_blue_explosion: the same C, where emitter
  * counts and lifetimes take the 50 Hz scale, per-frame rates become 6/5 (0.00405556 becomes
  * 0.00584, 1/60 becomes 0.02, 0.05 becomes 0.06), 16 becomes 13, and the two-pass loops
- * count up. It has the same instructions as func_PAL_L05_0042A900. */
+ * count up. It has the same instructions as part_spawn_large_explosion_pal. */
 
 extern float g_fire_explosion_inner_scale __attribute__((sda)), g_fire_explosion_outer_scale __attribute__((sda));
 extern int g_blue_explosion_flash_life __attribute__((sda));

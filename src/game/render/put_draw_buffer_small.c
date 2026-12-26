@@ -16,5 +16,3 @@ void PutDrawBufferSmall(void)
     *(u32 *)(g_small_draw_packet_cursor + 0xC) = 0x50000009u;
     g_small_draw_packet_cursor += 16;
 }
-
-/* func_00285030 is defined in 00285030-sprite-g8.c. */

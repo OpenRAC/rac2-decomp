@@ -2,6 +2,7 @@
 #define PVARS_TARGET_FOLLOWER_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

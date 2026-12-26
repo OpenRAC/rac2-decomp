@@ -3,7 +3,9 @@
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/math.h"
-/* func_US2_L00_002FD818, the USA v2.00 copy of func_L00_002FCBE8: the same C, where the 4000 objects' call also tests D_001A79F0[0] != 0x33. */
+#include "game/render.h"
+#include "game/particles.h"
+/* tutorial_scene_objects_update_us2, the USA v2.00 copy of tutorial_scene_objects_update: the same C, where the 4000 objects' call also tests g_current_map_index[0] != 0x33. */
 typedef struct {
     char pad0[0x30]; int state, timer; char pad38[12]; short count; char pad46[10]; char *out; char pad54[0x138]; struct StateObject { char pad[0x95]; unsigned char alpha; } *objects[1];
 } Context;
@@ -11,8 +13,6 @@ extern int g_current_map_index[] __attribute__((sda));
 extern float g_scene_vector[4] __attribute__((sda));
 extern Context g_tutorial_probe_context;
 extern void UpdateEquipmentPieces_us2(void *);
-extern void part_init_effect_table(void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void gfx_draw_object_multi_pass(void *);
 
 /* Sets up the tutorial scene objects each frame: flags a few object classes, turns the class 4000 objects, and draws the scene objects on map 0. */

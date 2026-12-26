@@ -17,7 +17,6 @@ extern Vec4 g_lightning_ribbon_inner_points[], g_lightning_ribbon_outer_points[]
 extern char g_camera_l00_position[];
 extern void DrawScrollingRibbonColored(void *, int, int, float, float, float, int, int);
 extern void DrawLightningArcSparks2(void *), DrawBeamOriginCameraFacingQuads(void *);
-extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *);
 /* Draws the beam effect: two glowing ribbons, the lightning sparks, the beam origin quads and a ring of scrolling surface quads around the beam. */
 void DrawBeamRingAndRailEffects(void *object)
 {

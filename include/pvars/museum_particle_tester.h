@@ -2,6 +2,7 @@
 #define PVARS_MUSEUM_PARTICLE_TESTER_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

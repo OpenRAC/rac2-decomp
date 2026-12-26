@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* The unit saves $s0..$s4 and $ra in TImode slots (`sq`), so it is built with
-   the -mastra-quad-saves profile. D_00133E74 is the runtime record (the
+   the -mastra-quad-saves profile. g_libc_state_record is the runtime record (the
    allocator's `struct _reent *`); it is re-read after the calls, since a
    callee may store to it, which is what retail does. */
 extern void *g_libc_state_record;

@@ -3,9 +3,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/render.h"
+#include "game/math.h"
 #include "game/gameplay.h"
-#include "game/particles.h"
+#include "game/render.h"
+
+extern struct Particle *part_spawn_short_lived(void *position, void *velocity, int max_alpha, struct Moby *owner);
 
 /* Draws one beam link: two textured strips (core and glow) along the six path points, and on
  * segment `spark` possibly a pair of spark particles. The width vectors are transformed into a
@@ -27,9 +29,6 @@ extern float g_glow_size_peak __attribute__((sda)), g_glow_size_base __attribute
 extern float g_glow_width_scale __attribute__((sda));
 extern SparkBank g_spark_bank;
 extern void *g_sound_slot_ptrs[16][2];
-extern void matrix_mul_vec3(void *, void *, void *), clamp_vector_length(void *, void *, float);
-extern float FastSin(float), IntToFloat(int), math_random_angle(void);
-extern int func_001163B0(void);
 
 /* Draws one glowing beam link between two points, with a bright core and a soft glow, and sometimes throws sparks. */
 void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, int alpha, int slot, int spark)
@@ -155,7 +154,7 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
                 vec_build_spherical_offset(spark_velocity, spark_speed, spark_yaw, spark_pitch * .25f);
                 matrix_mul_vec3(spark_velocity, spark_velocity, g_sound_slot_matrices[slot]);
                 clamp_vector_length(spark_velocity, spark_velocity, 1.0f / 30.0f);
-                particle = part_spawn_short_lived(&packets[0].vertex[func_001163B0() & 3], spark_velocity, alpha * 64 / 100,
+                particle = part_spawn_short_lived(&packets[0].vertex[rand() & 3], spark_velocity, alpha * 64 / 100,
                                              g_sound_slot_ptrs[slot][0]);
                 if (particle) {
                     particle->texture = *g_spark_bank.bank;
@@ -163,7 +162,7 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
                     output->inverse = 1.0f / IntToFloat(particle->timer);
                     output->color = 0x7F3F20;
                     particle->size = 150000.0f;
-                    particle = part_spawn_short_lived(&packets[0].vertex[func_001163B0() & 3], spark_velocity, alpha * 127 / 100,
+                    particle = part_spawn_short_lived(&packets[0].vertex[rand() & 3], spark_velocity, alpha * 127 / 100,
                                                  g_sound_slot_ptrs[slot][0]);
                     if (particle) {
                         particle->texture = *g_spark_bank.bank;

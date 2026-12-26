@@ -35,7 +35,7 @@ void beam_fire_with_muzzle_flash_pal(Moby *moby)
         vec_scale_to_length(velocity, (g_hero.facing), speed);
     }
     state->muzzle_light = gfx_add_point_light(origin, 15.0f, 0.0f, 0x7F608060);
-    state->unk_14 = 25;
+    state->flash = 25;
     mode = 0;
     if (g_hero.item_mode) {
         mode = 1;

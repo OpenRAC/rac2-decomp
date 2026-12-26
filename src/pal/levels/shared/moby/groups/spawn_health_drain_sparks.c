@@ -2,6 +2,7 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "game/math.h"
 
 #include "structs/vector.h"
 typedef struct { int timer, first, second; float phase, damage; char *object; int owner, hold; } Slot;
@@ -9,9 +10,8 @@ typedef struct { u32 color[2]; } EffectPalette;
 extern Slot g_health_l00_drain_slots[30];
 extern EffectPalette g_effect_palette_table[];
 extern char *part_spawn_spinning_spark_pal(float, float, float, float, char *, int, char *, unsigned int, int);
-extern int func_001163B0(void);
 
-/* Scheduled by func_L00_003F87B0. Emits two randomized spark particles around the object of each
+/* Scheduled by UpdateHealthDrainSlots. Emits two randomized spark particles around the object of each
    occupied slot, tinted with one of the palette's two colours. */
 void SpawnHealthDrainSparks_pal(char *object)
 {
@@ -59,7 +59,7 @@ void SpawnHealthDrainSparks_pal(char *object)
                 if (particle != 0) {
                     char *properties = particle->data;
 
-                    index = func_001163B0() % 2;
+                    index = rand() % 2;
                     particle->blend = palette.color[index];
                     particle->timer = 29;
                     particle->draw_range = FloatToInt(4.0f) + 64;

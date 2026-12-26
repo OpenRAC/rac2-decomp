@@ -27,7 +27,6 @@
 #include "structs/ui.h"
 
 extern void *object_init_type_pointer();
-extern void *icon_construct();
 extern u8 *keyframes_construct();
 extern u8 *morph_construct();
 extern char *meter_construct();

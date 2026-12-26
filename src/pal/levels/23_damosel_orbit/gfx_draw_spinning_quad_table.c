@@ -1,6 +1,7 @@
 #include "common.h"
-#include "game/render.h"
 #include "game/math.h"
+#include "game/render.h"
+
 
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -26,7 +27,6 @@ extern float g_spinning_quad_uvs[][2];
 extern Pair g_spinning_quad_corner_pairs[][4];
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
-extern void func_L22_002F3B38(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(float, void *, void *);
 
@@ -77,7 +77,7 @@ void gfx_draw_spinning_quad_table_pal(Moby *moby) {
         temp_vec[3] = 1.0f;
         temp_vec[2] = g_quad_l23_depth;
         *(VecQuad *)offset = *(VecQuad *)temp_vec;
-        func_L22_002F3B38(offset, offset, g_mothership_boss_moby + 0xE0);
+        multiply_vectors_xyz(offset, offset, g_mothership_boss_moby + 0xE0);
         FastVecAdd(center, g_mothership_boss_moby + 0x10, offset);
         qzero_nc(temp_vec);
         temp_vec[2] = payload->angle;

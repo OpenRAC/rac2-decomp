@@ -54,4 +54,3 @@ char *part_spawn_spark_moby_pal(Moby *moby, void *position, void *velocity, int 
     }
     return obj;
 }
-

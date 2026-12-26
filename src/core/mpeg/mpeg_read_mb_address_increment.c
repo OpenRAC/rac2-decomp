@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-/* func_0012C508 returns a short: its epilogue sign-extends $v0. */
+/* mpeg_read_ipu_vlc_code returns a short: its epilogue sign-extends $v0. */
 extern short mpeg_read_ipu_vlc_code(int, int);
 
 extern char r1_D_001538A8[];
@@ -11,13 +12,11 @@ extern int mpeg_peek_bits(void *, int);
 
 extern void mpeg_skip_bits(void *, int);
 
-extern void r1_func_0012C430(void *, char *, int);
 
 extern int mpeg_read_mb_address_increment(void *);
 
 extern void mpeg_wait_ipu_idle(void *);
 
-extern void r1_func_0012C468(void *, void *);
 
 extern char r1_D_001538E0[];
 

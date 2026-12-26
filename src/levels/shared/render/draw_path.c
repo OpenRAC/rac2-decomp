@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 
+
 extern void STUB_printf(const char *, ...);
 extern const char g_str_l06_debug_message[];
 extern char *g_path_list[];

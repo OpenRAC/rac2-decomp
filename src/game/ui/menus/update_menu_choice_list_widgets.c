@@ -8,11 +8,11 @@
 /* Menu list update: shows the widgets for the current mode, places the five fixed widgets and
    the list rows relative to the menu origin, greys out disabled rows, then steps the selection
    on up/down (wrapping at both ends, skipping disabled rows) and highlights it. Its own unit:
-   - -G8 for the $gp-relative D_001AE5EC;
+   - -G8 for the $gp-relative g_list_menu_value_float;
    - -frac2-hazard-labels: the branch out of the `if` arm lands on the hazard nop after the
      shared `mtc1` of the origin height, as in retail;
    - -frac2-gcse-unsplit-edges: with the low wrap through a pointer (WrapLow, as in
-     func_00347F80), its branch only becomes a conditional move after the loop pass, which
+     option_list_update), its branch only becomes a conditional move after the loop pass, which
      keeps retail's -1 inside the selection loop;
    - -fmove-all-movables: loop.c's pass 1 would otherwise leave the 0x80808080 constant of the
      row loop for the rerun pass, after the induction-variable inits.

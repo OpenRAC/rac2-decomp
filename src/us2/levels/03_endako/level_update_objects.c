@@ -3,8 +3,9 @@
 #include "structs/vector.h"
 #include "game/animation.h"
 #include "game/math.h"
+#include "game/hero.h"
 
-/* func_US2_L03_002FEB58, the USA v2.00 copy of func_L03_002FDE30: the same C, with quad_a
+/* level_update_objects_us2, the USA v2.00 copy of level_update_objects: the same C, with quad_a
    level test (0x33) added around the 0xFA0 objects' update, and the moby list read
    through quad_a local base in byte offsets, which leaves no separate list-address add in
    the loop: loop.c then hoists 0xFA0 on its first pass and 0x33 on its second. */
@@ -28,7 +29,6 @@ extern s32 g_object_timer SDATA(D_L03_001A9424);
 /* Four matrices of three quadwords, filled from twelve joints of one moby. */
 extern VecQuad g_joint_world_matrices[][3];
 extern void UpdateEquipmentPieces_us2(void *);
-extern void EmitScaledObjectParticles(void *);
 
 /* Per-frame pass over the level's objects: starts the startup animations, updates special objects, and drives the Endako intro objects and particles. */
 void level_update_objects_us2(void)

@@ -2,8 +2,8 @@
 #include "structs/ui.h"
 #include "game/render.h"
 
-/* func_00336548 is a unit of its own: -ffast-math turns its clamp into retail's min.s, and
-   -G8 gives the $gp load of D_001AD9E8. The size pointer is read again for the clamp's
+/* bar_draw is a unit of its own: -ffast-math turns its clamp into retail's min.s, and
+   -G8 gives the $gp load of g_progress_bar_context. The size pointer is read again for the clamp's
    right-hand side and both size components are read before the second limit conversion,
    which lets GCSE replace that reload with retail's register copy. */
 

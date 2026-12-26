@@ -5,13 +5,14 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 
-/* func_PAL_002D4EA0: the PAL copy of v2.00's func_US2_002D4ED8 (src/us2/game/ui/menus/ship_page_draw.c),
-   itself the v2.00 copy of func_002D3FA0: draws the preview menu (four logo sprite layers, the
+/* ship_page_draw_pal: the PAL copy of v2.00's ship_page_draw_us2 (src/us2/game/ui/menus/ship_page_draw.c),
+   itself the v2.00 copy of ship_page_draw: draws the preview menu (four logo sprite layers, the
    frame rectangles and corners, the header text and the two rows of choice icons,
-   func_PAL_002D4D00 for each unlocked choice either side of D_001ABA74), then renders the preview
+   draw_preview_choice_icon_pal for each unlocked choice either side of g_preview_selection), then renders the preview
    model. The same C, with PAL's text ids (0x13DB, 0x13DC and 0xB60); PAL draws the 0xB60 label
-   centred, with func_0027FB40 (v2.00: func_0027FAA8).
+   centred, with text_draw_centered_medium (v2.00: text_draw_centered_small).
 
    Each logo layer is drawn by the inline draw_logo: its inlined copies keep their own 1.0
    argument, rematerialised before each call as in retail, while the shared 0x8710 offset and
@@ -33,12 +34,9 @@ extern float g_ui_float_params[] __attribute__((sda));
 extern MenuCorners g_options_menu_corners;
 extern char g_str_scaled_object_format[];
 extern UiState *g_ui[] __attribute__((sda));
-extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
 extern int sprintf(char *, char *, ...);
 extern void draw_preview_choice_icon_pal(int, int);
-extern void DrawMobysSetup(void), mem_fill_scratch_area(void), mem_save_scratch_area(void);
-extern void tex_upload_object_textures(char *, int), mem_restore_scratch_area(void);
-extern void SetupGifPaging(int), DoGifPaging(void);
+extern void SetupGifPaging(int);
 
 static __inline__ void draw_logo(int id, int color, float zero)
 {

@@ -2,6 +2,7 @@
 #include "game/save.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/hero.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -18,7 +19,6 @@ extern u8   g_unused_byte_a;
 extern u8   g_unused_byte_d;
 extern u8   g_unused_byte_b;
 extern u8   g_unused_byte_e;
-extern void hero_reset_carried_objects(s32 a0);
 extern u8 *D_L03_001B2A1C_tbl[] __asm__("D_L03_001B2A1C") __attribute__((sda));
 
 /* Cleans up after the remote view: resets the hero and carried objects, marks the linked mobys as
@@ -36,7 +36,7 @@ void console_remote_view_cleanup_pal(char *moby)
     moby_mark_table_entry_flagged(obj->mission);
     g_remote_view_done_flag = 1;
     /* Resident bytes shared by all programs, written at their constant addresses
-       (retail's lui $at,0x1A; sb form), as in 0033CB18.c. */
+       (retail's lui $at,0x1A; sb form), as in two_toggle_a_update.c. */
     *(u8 *)0x1A7BBA = 1;
     *(u8 *)0x1A7B83 = 1;
     *(u8 *)0x1A7BBB = 1;

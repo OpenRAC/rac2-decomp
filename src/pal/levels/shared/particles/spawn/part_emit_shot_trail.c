@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/particle.h"
-/* func_PAL_L00_003B0230, the PAL copy of func_L00_003ACA60: emits randomized particles along the motion from the previous position. */
+#include "game/math.h"
+
+/* part_emit_shot_trail_pal, the PAL copy of part_emit_shot_trail: emits randomized particles along the motion from the previous position. */
 #include "pvars/homing_shot2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,7 +15,6 @@ extern void FastVecAdd(void *,void *,void *);
 extern float math_random_signed_float_range(float,float);
 extern float math_random_float_range(float,float);
 extern int math_random_int_range(int,int);
-extern int func_001163B0(void);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 typedef struct {char pad[0x5C]; unsigned char *data;} ParticleGlobals;
@@ -44,7 +45,7 @@ void part_emit_shot_trail_pal(Moby *moby,void *previous)
  FastVecScale(-(math_random_float_range(0.2f,1.0f)*0.020000001f),velocity,g_hero.gravity_dir);
  time=math_random_int_range(30,45);
  speed=math_random_float_range(200.0f,1000.0f);
- if(func_001163B0()&2) {flags=32;color=0x404040;speed+=speed;}
+ if(rand()&2) {flags=32;color=0x404040;speed+=speed;}
  else {flags=64;color=0x7F7F7F;}
  vel=velocity;
  cursor=position;

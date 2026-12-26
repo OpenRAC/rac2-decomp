@@ -24,7 +24,7 @@ extern f32 g_burst_offset_y __attribute__((nosda));
 extern f32 g_burst_offset_z __attribute__((nosda));
 extern char g_burst_piece_params_d[];
 
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Waits until the hero hits it, then shows a flash, a burst of sparks and a sound before removing itself. */
 void hit_l12_burst_update(Moby *self)
@@ -49,8 +49,7 @@ void hit_l12_burst_update(Moby *self)
         part_explode_object_into_pieces(self, g_burst_piece_params_d, g_burst_piece_params_b, g_burst_piece_params_a, 0xFFFF, 0,
                           g_burst_piece_effect_id, 1, 0x1FE, 0xFF, 0);
         vec_local_offset_to_world(self, pos, g_burst_offset_x, g_burst_offset_y, g_burst_offset_z);
-        SpawnExplosion(pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, self->scale * 20.0f, 20.0f,
-                      1, 0, 1, 0);
+        SpawnExplosion(pos, self->scale * 20.0f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 1, 0, 1, 0, 20.0f);
         DeleteMoby(self);
         break;
     }
@@ -133,7 +132,7 @@ void timed_explosion_debris_update(Moby *self)
             matrix_mul_vec3(vec, (u8 *)vars + 0x20, self->rot_rows);
             obj = 0;
             FastVecAdd(vec, self->position, vec);
-            SpawnExplosion(vec, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, state, state, 0, 0);
+            SpawnExplosion(vec, 1.0f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, state, state, 0, 0, 20.0f);
             snd_play_from_class_bank(2, 0, self, 0x12B1);
             flags = self->parts_left;
             if (flags & 1)

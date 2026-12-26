@@ -7,7 +7,7 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/animation.h"
-extern float level_interpolate_by_counter(int,int,float,float);
+extern float level_interpolate_by_counter(int, float, float, int);
 extern void yeedil_boss_init_group(char *);
 extern void yeedil_boss_disable_hazards(char *,int);
 extern void game_set_stored_value_pair(void (*)(int),char *);
@@ -26,7 +26,7 @@ void yeedil_boss_init_damage(Moby *moby) {
  if (moby->state==0) {
   pvars->sound=-1;
   moby->draw_dist=255; moby->update_dist=255;
-  { float scale=level_interpolate_by_counter(5,20,1.0f,0.5f);
+  { float scale=level_interpolate_by_counter(5, 1.0f, 0.5f, 20);
   pvars->info.health=pvars->info.health*scale;
   pvars->info.max_health=FloatToInt((float)pvars->info.max_health*scale); }
   pvars->move.clearance=0.5f; pvars->move.radius=4.0f;

@@ -48,4 +48,3 @@ void part_update_pulsing_pal(OBJ *o)
         o->f24 = o->f24 - 1.9999999552965164184570e-02f;
     }
 }
-

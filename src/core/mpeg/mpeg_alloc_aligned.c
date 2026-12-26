@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 extern void mpeg_report_error(void *, void *);
 
@@ -10,24 +11,14 @@ extern char r1_D_00153B38[];
 
 extern void mpeg_send_event_one(int);
 
-extern int r1_func_00129690(void *, int);
-
-extern int r1_func_00129530(void *);
-
-extern void r1_func_00129600(void *, int, int);
 
 extern int mpeg_decode_or_skip_frame(void *, int, int);
 
-extern int r1_func_00129530();
-
-extern int r1_func_00129690();
-
-extern void r1_func_00129600();
 
 /* rac1-decomp src/core/0012AC80.c: func_0012BD60 */
 /* Bump allocator out of a region {base, size, used}: round `used` up to
    `align`, reserve `size` bytes, and hand back the aligned offset. On
-   overflow it reports through func_00130288 and returns 0 WITHOUT
+   overflow it reports through mpeg_report_error and returns 0 WITHOUT
    touching `used`.
 
    The fitting case is written first (`>=`): 2.9-ee then branches to the
@@ -55,7 +46,6 @@ extern int mpeg_decode_pictures(void *);
 extern int r1_func_00128C90(void *);
 extern int r1_func_0012C200(void *);
 extern int r1_func_0012C058(void *, int, int);
-extern void r1_func_0012C430();
 extern char r1_D_00153B58[];
 
 /* rac1-decomp src/core/0012AC80.c: func_0012FBF0 */
@@ -132,7 +122,7 @@ int mpeg_decode_pictures(void *mpeg) {
 }
 
 /* rac1-decomp src/core/0012AC80.c: func_0012BF40 */
-/* _decodeOrSkipFrame (libmpeg): sibling of func_0012FEC0
+/* _decodeOrSkipFrame (libmpeg): sibling of mpeg_decode_field
    (_decodeOrSkipField), for the frame-picture path. Adapted from
    Lombyte (GPL-3.0) for PAL. */
 /* Decodes or skips one full video frame and moves the frame counters forward. */

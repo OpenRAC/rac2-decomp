@@ -1,11 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 #include "pvars/gravity_bomb.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern int part_alloc_effect_slot(char *,int,float,float,float);
-extern void func_002A0F48(char *);
 
 /* Creates a Gravity Bomb projectile at the given position with the given direction and random spin. */
 char *gravity_bomb_spawn_projectile_pal(int owner, char *position, char *direction)
@@ -30,7 +30,7 @@ char *gravity_bomb_spawn_projectile_pal(int owner, char *position, char *directi
         state->unk_18 = 0;
         state->pitch_speed = second;
         state->effect_slot = part_alloc_effect_slot(object,0,1.0f,1.0f,1.0f);
-        func_002A0F48(object);
+        refresh_moby_spatial_bounds(object);
     }
     return object;
 }

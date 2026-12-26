@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/moby.h"
 #include "game/particles.h"
 #include "game/text.h"
-#include "game/moby.h"
+
 
 extern void option_list_set_row_places(void *, int, int);
 extern int *ui_use_cell(int, int);

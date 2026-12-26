@@ -6,10 +6,9 @@
 
 extern int label_get_width(void *);
 extern void label_draw_us2(void *);
-extern void label_set_text(void *,int);
 typedef struct {unsigned int first,second;} MenuColors;
-/* func_US2_00348E70, the USA v2.00 copy of func_00348138: the same C, where the fields move 0x10 on,
-   text id 0x31E4 becomes 0x307A and the call to func_0027F120 at the top is gone. */
+/* option_list_draw_rows_us2, the USA v2.00 copy of option_list_draw_rows: the same C, where the fields move 0x10 on,
+   text id 0x31E4 becomes 0x307A and the call to gfx_disable_screen_flag at the top is gone. */
 /* Draws the option list rows: each label at its row position, with a highlight box around the selected
    row when the highlight flag is set. (USA v2.00) */
 void option_list_draw_rows_us2(UiOptionList *menu)

@@ -15,15 +15,14 @@ extern int g_scene_trigger_flag;
 extern int arena_get_challenge_flag_index(int);
 extern int arena_queue_voice_line(char *, int);
 extern int moby_compute_scaled_entry_value_shifted(int);
-extern int moby_compute_scaled_entry_value(int);
 extern void module_l00_call_handler_with_arg_4_pal(int);
 extern void value_set_entry_by_index_pal(int, int);
 
-/* Starts the next scene for a1 and counts the entry, as func_L02_003FCCA0 does in level 2. For
+/* Starts the next scene for a1 and counts the entry, as scene_start_count_views does in level 2. For
    a1 == 0 and a1 == 1 with no count yet it plays scene 1 or 3 and keeps the hero's word at
-   +0x22C8; otherwise it takes scene func_002A77E0(2) + 0x1E, adds the two scores and starts
-   func_PAL_L00_0030E648(0x168). For a1 == 10
-   with the once-only byte clear it sets it, starts func_002E5E58 and raises D_001A903C. */
+   +0x22C8; otherwise it takes scene math_random_int_below(2) + 0x1E, adds the two scores and starts
+   module_l00_call_handler_with_arg_4_pal(0x168). For a1 == 10
+   with the once-only byte clear it sets it, starts snd_play_from_global_bank and raises g_scene_trigger_flag. */
 void arena_start_challenge_result_scene_pal(Moby *arena, int challenge) {
     char *state = arena->pvars;
     int saved;

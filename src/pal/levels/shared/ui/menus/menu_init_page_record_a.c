@@ -3,6 +3,7 @@
 #include "game/ui.h"
 #include "game/text.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
 
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
@@ -11,10 +12,6 @@ char *menu_init_page_record_a_pal(char *object)
     prompt_bar_construct(object + 8);
     return object;
 }
-
-extern int Ffb202470_FUN_0033AB50(char *p);
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
 
 
 /* Tears down the prompt bar at +8 and returns the page object. */
@@ -25,18 +22,12 @@ char *menu_init_page_record_b_pal(char *object)
 }
 
 
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-
 /* Tears down the prompt bar at +8 and returns the page object. */
 char *menu_init_page_record_c_pal(char *object)
 {
     Ffb202470_FUN_0033AB50(object + 8);
     return object;
 }
-
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
 
 
 /* Tears down the prompt bar at +8 and returns the page object. */
@@ -86,9 +77,6 @@ int menu_handle_page_input_a_pal(UiToggleScreen *object, int buttons)
 }
 
 
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-
 /* Tears down the prompt bar at +8 and returns the page object. */
 char *menu_init_page_record_e_pal(char *object)
 {
@@ -97,18 +85,12 @@ char *menu_init_page_record_e_pal(char *object)
 }
 
 
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-
 /* Tears down the prompt bar at +8 and returns the page object. */
 char *menu_init_page_record_f_pal(char *object)
 {
     Ffb202470_FUN_0033AB50(object + 8);
     return object;
 }
-
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
 
 
 /* Tears down the prompt bar at +8 and returns the page object. */
@@ -124,7 +106,7 @@ extern void prompt_bar_update_pal(void *);
 extern void mem_store_two_floats_through_cell(void *, float, float);
 extern unsigned char g_option_toggle_b __attribute__((sda));
 
-/* func_PAL_L00_00438CC0, the PAL copy of func_L00_00433560: the same C, with the child's three
+/* menu_update_two_part_flags_a_pal, the PAL copy of menu_update_two_part_flags_a: the same C, with the child's three
    text_a ids set up first and the two object fields 0x30 further on. */
 int menu_update_two_part_flags_a_pal(char *object, int buttons)
 {
@@ -148,8 +130,6 @@ int menu_update_two_part_flags_a_pal(char *object, int buttons)
     return (buttons >> 6) & 1;
 }
 
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
 
 /* Tears down the prompt bar at +8 and returns the page object. */
 char *menu_init_sub_object_a_pal(char *object)
@@ -159,7 +139,7 @@ char *menu_init_sub_object_a_pal(char *object)
 }
 
 
-/* func_PAL_L00_00438FB8, the PAL copy of func_L00_00433810: the same C, with the child's three
+/* menu_update_two_part_flags_b_pal, the PAL copy of menu_update_two_part_flags_b: the same C, with the child's three
    text_a ids set up first and the two object fields 0x30 further on. */
 int menu_update_two_part_flags_b_pal(char *object, int buttons)
 {
@@ -183,8 +163,6 @@ int menu_update_two_part_flags_b_pal(char *object, int buttons)
     return (buttons >> 6) & 1;
 }
 
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
 
 /* Tears down the prompt bar at +8 and returns the page object. */
 char *menu_init_sub_object_b_pal(char *object)
@@ -194,7 +172,7 @@ char *menu_init_sub_object_b_pal(char *object)
 }
 
 
-/* func_PAL_L00_004391F8, the PAL copy of func_L00_00433A08: as func_PAL_L00_00438FB8. */
+/* menu_update_two_part_flags_c_pal, the PAL copy of menu_update_two_part_flags_c: as menu_update_two_part_flags_b_pal. */
 int menu_update_two_part_flags_c_pal(char *object, int buttons)
 {
     float *pos;
@@ -242,4 +220,3 @@ void menu_get_sub_object_value_pal(char *object)
 {
     prompt_bar_draw(object + 8);
 }
-

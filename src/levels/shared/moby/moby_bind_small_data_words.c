@@ -4,7 +4,6 @@
    reached through $gp, which the unit's own file (built -G0) cannot produce. */
 
 
-
 /* Both words are inside $gp's reach (0x1AEFF0 + 0x1934/0x1938), so they carry the
    small-data attribute the shared unit's -G0 file cannot use. */
 extern u32 g_fading_quad_color_a __attribute__((sda));

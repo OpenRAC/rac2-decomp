@@ -6,8 +6,8 @@
 
 /* A unit of its own: at the default -G0 the sda globals are one assembler operand, the retail's
    absolute lui + load through the destination register, or one $gp store in the delay slot of
-   the branch. func_0029CD20 reads its global itself and ignores the argument, but the retail
-   sets $a0 from D_001A7B90 before calling it: the load survives only as an argument of the call. */
+   the branch. menu_apply_pal_scale_mode reads its global itself and ignores the argument, but the retail
+   sets $a0 from g_is_pal_video before calling it: the load survives only as an argument of the call. */
 
 extern char g_loader_memory[];
 extern int g_current_map_index __attribute__((sda));

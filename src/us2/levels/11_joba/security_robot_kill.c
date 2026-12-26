@@ -13,7 +13,7 @@ extern void security_robot_deactivate(char *a0);
 extern void part_spawn_masked_debris(char *a0, int a1, void *a2, float f12, float f13, float f14,
                         float f15, int a3);
 
-/* func_US2_L11_0044B398, the USA v2.00 copy of func_L11_00449970: the same C, and it also clears
+/* security_robot_kill_us2, the USA v2.00 copy of security_robot_kill: the same C, and it also clears
    the 0x1000 flag of the halfword at 0x34. */
 /* Kills the security robot, then either resets it right away or schedules the reset. (USA v2.00) */
 void security_robot_kill_us2(Moby *object, int skip_fade, int reset_now)

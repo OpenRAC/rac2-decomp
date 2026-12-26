@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/render.h"
 
-/* func_US2_002CBED0, the USA v2.00 copy of func_002CAF18: the same C, where the menu object moves
+/* ConfigureMenuChoiceList_us2, the USA v2.00 copy of ConfigureMenuChoiceList: the same C, where the menu object moves
  * to +0x39160, its fields to +0x484 and +0x4AC, and the queries sit one or two accessors later. */
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_pause_sprite_values[1] __attribute__((sda));
@@ -16,7 +17,7 @@ extern int g_pause_widget_icons_c[1] __attribute__((sda));
 extern int g_pause_widget_icons_d[1] __attribute__((sda));
 extern int g_pause_widget_data[];
 extern unsigned char g_hero[];
-extern int stub_empty_22(void), stub_empty_23(void), stub_empty_24(void), stub_empty_25(void), stub_empty_26(void), stub_empty_27(void), stub_empty_28(void), menu_always_return_true(void);
+extern int stub_empty_22(void), stub_empty_25(void), stub_empty_26(void), stub_empty_27(void), stub_empty_28(void), menu_always_return_true(void);
 extern void menu_set_word_4b8_us2(char *, int), menu_set_word_4bc_us2(char *, int), choice_list_set_images(char *, int *), menu_set_indexed_word_488_us2(char *, int, int), menu_page_set_labels_us2(char *, int, int *);
 extern int menu_choice_list_update_widgets_us2(char *, int);
 /* Sets up the choices shown in the menu list, depending on what the game is doing (USA v2.00). */

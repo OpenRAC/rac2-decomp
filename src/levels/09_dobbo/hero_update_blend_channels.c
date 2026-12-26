@@ -1,12 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
-
-/* func_L09_002AFC90 is defined in L09_002AFC90-flags.c. */
+#include "game/math.h"
 
 extern u8 g_hero[];
 
-extern float ApproachValue(float *, float, float);
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* The level's runtime block: the three channel floats are set from the mode
    word, the two state words and the mode byte, then the aim check decides
@@ -75,4 +72,3 @@ slow:
             0.06666667f);
     }
 }
-

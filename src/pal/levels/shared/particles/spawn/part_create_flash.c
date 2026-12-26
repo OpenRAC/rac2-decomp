@@ -16,14 +16,6 @@ typedef struct SpawnState {
     int flags, control, kind, red, green, blue, enabled, extra;
 } SpawnState;
 
-/* func_L00_0040BA30 is defined in L00_0040BA30-g8.c. */
-
-/* func_L00_0040C7D8 is defined in L00_0040C7D8-g8.c. */
-
-/* func_L00_0040CCA0 is in L00_0040CCA0.c. */
-
-/* func_L00_0040D058 is defined in L00_0040D058-ribbon.c. */
-
 /* Spawns a flash effect facing the camera, sets its colors and timers, and starts the explosion burst when on screen (PAL timings). */
 char *part_create_flash_pal(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
@@ -91,5 +83,3 @@ char *part_create_flash_pal(float size, char *position, int trigger, int kind, i
     }
     return object;
 }
-
-/* func_PAL_L16_0040B0C8 is defined in L16_0040B0C8-g8.c. */

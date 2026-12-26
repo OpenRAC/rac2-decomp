@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 #include "game/ui.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 extern unsigned char g_option_flag_a __attribute__((sda));
 extern unsigned char g_option_flag_b __attribute__((sda));
@@ -34,9 +36,8 @@ char *menu_init_page_record_d_us2(char *object)
     return object;
 }
 
-extern void func_0033AE28_2(char *p);
-extern void func_L00_00430948_3(char *p, float a, float b);
-extern int func_002E5E58_3(int a, int b, int c);
+extern void prompt_bar_update_us2(char *p);
+extern void mem_store_two_floats_through_cell(char *p, float a, float b);
 extern volatile unsigned char g_toggle_option_a __attribute__((sda));
 extern volatile unsigned char g_subtitles_option __attribute__((sda));
 
@@ -47,19 +48,19 @@ int menu_handle_page_input_a_us2(UiToggleScreen *object, int buttons)
     float *vec;
     int value;
 
-    func_0033AE28_2(bar);
+    prompt_bar_update_us2(bar);
     vec = object->position;
-    func_L00_00430948_3(bar, vec[0], vec[1]);
+    mem_store_two_floats_through_cell(bar, vec[0], vec[1]);
     if (buttons & 0x1000) {
-        func_002E5E58_3(3, 0, 0);
+        snd_play_from_global_bank(3, 0, 0);
         value = object->selected;
         object->selected = (value + 1) % 2;
     } else if (buttons & 0x4000) {
-        func_002E5E58_3(3, 0, 0);
+        snd_play_from_global_bank(3, 0, 0);
         value = object->selected;
         object->selected = (value + 1) % 2;
     } else if (buttons & 0x40) {
-        func_002E5E58_3(4, 0, 0);
+        snd_play_from_global_bank(4, 0, 0);
         switch (object->selected) {
         case 0:
             g_toggle_option_a = g_toggle_option_a == 0;
@@ -79,9 +80,6 @@ char *menu_init_page_record_e_us2(char *object)
     return object;
 }
 
-extern void prompt_bar_update_us2 (char *object);
-extern void mem_store_two_floats_through_cell (char *object, float x, float y);
-extern int snd_play_from_global_bank (int a, int b, int c);
 
 /* resets a sub-object, applies a two-float transform, and when bit 6 of flags is set and an int field is zero calls a mode setter and toggles a global byte */
 int menu_handle_page_input_b_us2 (char *object, int flags)
@@ -152,11 +150,6 @@ int menu_handle_page_input_c_us2(char *object, int buttons)
 }
 
 
-extern int Ffb202470_FUN_0033AB50(char *p);
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-
 /* Calls a helper on the record's second 16-byte field and returns the record pointer. */
 char *menu_l00_init_page_record_g_us2_2(char *object)
 {
@@ -191,9 +184,6 @@ int menu_handle_page_input_d_us2 (char *object, int flags)
 }
 
 
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-
 /* Calls a helper on the record's second 16-byte field and returns the record pointer. */
 char *menu_l00_init_page_record_h_us2_2(char *object)
 {
@@ -222,9 +212,6 @@ int menu_handle_page_input_e_us2 (char *object, int flags)
 
   return (flags >> 6) & 1;
 }
-
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
 
 
 /* Calls a helper on the record's second 16-byte field and returns the record pointer. */
@@ -282,4 +269,3 @@ void menu_get_sub_object_value_us2(char *p)
 {
     prompt_bar_draw(p + 8);
 }
-

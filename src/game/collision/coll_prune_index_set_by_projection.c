@@ -14,9 +14,6 @@ typedef struct {
 } OozlaAppendDescriptor164;
 
 
-extern void func_00282F20_16(void *, void *, float);
-extern float func_00282DB0_3(void *, void *);
-
 /* Compares the held touch point in slot `slot` with the other held points, with `direction`
    projected out, and drops the ones lying on the same side. With three points left it also drops
    one if their cross products disagree, so the rest can act as a pivot. */
@@ -28,8 +25,8 @@ void coll_prune_index_set_by_projection(Moby *moby, int slot, const float *direc
     OozlaAppendDescriptor164 *hit_set = moby->pvars;
 
     matrix_mul_vec3(touch_point, hit_set->points[hit_set->indices[slot]], moby->rot_rows[0]);
-    func_00282F20_16(along_direction, (void *)direction,
-                     func_00282DB0_3((void *)direction, touch_point));
+    vec_scale_to_length(along_direction, (void *)direction,
+                     FastVecDot((void *)direction, touch_point));
     FastVecSub(touch_point, touch_point, along_direction);
     for (; i < hit_set->count; i++) {
         /* Compares the stored point number with the slot number. */
@@ -39,10 +36,10 @@ void coll_prune_index_set_by_projection(Moby *moby, int slot, const float *direc
             FastVecSub(vectors[i], hit_set->points[hit_set->indices[i]],
                          hit_set->points[hit_set->indices[slot]]);
             matrix_mul_vec3(vectors[i], vectors[i], moby->rot_rows[0]);
-            func_00282F20_16(along_direction, (void *)direction,
-                             func_00282DB0_3((void *)direction, vectors[i]));
+            vec_scale_to_length(along_direction, (void *)direction,
+                             FastVecDot((void *)direction, vectors[i]));
             FastVecSub(vectors[i], vectors[i], along_direction);
-            if (func_00282DB0_3(vectors[i], touch_point) > 0.0f) {
+            if (FastVecDot(vectors[i], touch_point) > 0.0f) {
                 hit_set->indices[i] = hit_set->indices[hit_set->count - 1];
                 --hit_set->count;
             }
@@ -53,10 +50,10 @@ void coll_prune_index_set_by_projection(Moby *moby, int slot, const float *direc
         FastVecCross(cross_12, vectors[1], vectors[2]);
         FastVecCross(cross_01, vectors[0], vectors[1]);
         FastVecCross(cross_10, vectors[1], vectors[0]);
-        if (func_00282DB0_3(cross_02, cross_01) < 0.0f) {
+        if (FastVecDot(cross_02, cross_01) < 0.0f) {
             hit_set->indices[1] = hit_set->indices[2];
             --hit_set->count;
-        } else if (func_00282DB0_3(cross_12, cross_10) < 0.0f) {
+        } else if (FastVecDot(cross_12, cross_10) < 0.0f) {
             hit_set->indices[0] = hit_set->indices[2];
             --hit_set->count;
         }

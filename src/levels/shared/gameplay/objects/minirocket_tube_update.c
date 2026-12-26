@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -32,25 +33,21 @@ typedef struct {
 } TurretVars;
 
 typedef struct { float radius, spread, power, reserved; Vec4 position; } MuzzleLight;
-typedef struct { u8 pad00[0x54]; float rate; u8 pad58[0x88]; } WeaponEntry;
-typedef struct { int unknown00[6]; Moby *hit; } CollisionResult;
 
 extern int g_game_l00_mode MACRO_ADDR;
 extern int g_minirocket_fire_held MACRO_ADDR;
 extern float g_camera_l00_position[];
 extern Moby *g_area_hit_targets[];
-extern CollisionResult g_collision_result;
+extern CollisionHit g_collision_result;
 extern MuzzleLight g_light_table[];
 extern WeaponRow g_weapon_table_2[];
 extern u8 g_minirocket_rumble_waves[];
 
 extern void EmitLayeredSparks(void *);
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
-extern int FastDecTimer(short *);
-extern int coll_process_hit(float, void *, int, void *, void *);
+extern int coll_process_hit(void *, float, int, void *, void *);
 extern void part_spawn_fragment_fan_and_smoke(Moby *);
 extern void weapon_spawn_muzzle_effect(Moby *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 
 
 /* Acquires a stable target, fires and drives the short muzzle light. */
@@ -171,7 +168,7 @@ void minirocket_tube_update(Moby *moby)
                 FastVecAdd(&muzzle, &muzzle, moby->position);
                 FastVecScale(&offset, moby->rot_rows, 0.275f);
                 FastVecAdd(&muzzle, &muzzle, &offset);
-                count = coll_process_hit(1.0f, &muzzle, 1, g_hero.moby, 0);
+                count = coll_process_hit(&muzzle, 1.0f, 1, g_hero.moby, 0);
                 if (count != 0) {
                     for (i = 0; i < count; i++) {
                         Moby *hit = g_area_hit_targets[i];
@@ -195,7 +192,7 @@ void minirocket_tube_update(Moby *moby)
                         if (!(*hp > 0.0f) && !moby_is_in_special_class_range(hit))
                             continue;
                         if (hit->pclass == 0 || hit->pclass->type != 5) {
-                            candidate = g_collision_result.hit;
+                            candidate = g_collision_result.moby;
                             vars->target = candidate;
                             break;
                         }
@@ -213,8 +210,8 @@ void minirocket_tube_update(Moby *moby)
             anim_start_blended(moby, 2, 0, 0);
             vars->sound = actuator_play_waves(g_minirocket_rumble_waves);
             {
-                WeaponEntry *weapon = (WeaponEntry *)&g_weapon_table_2[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
-                vars->cooldown = 1.0f / weapon->rate;
+                WeaponRow *weapon = (WeaponRow *)&g_weapon_table_2[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
+                vars->cooldown = 1.0f / weapon->shots_per_second;
             }
         } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_minirocket_fire_held == 1) {
             PlayMobySound(1, 0, moby);

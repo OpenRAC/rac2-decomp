@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L00_00428888, the PAL copy of func_L00_004233F8 (follow_camera_setup): the same C, with
- * D_L00_001B1514 and D_L00_001B1518 scaled to 50 Hz, 2000 becoming 1667 and the turn rates 0.00041887909.
+/* follow_camera_setup_pal, the PAL copy of follow_camera_setup (follow_camera_setup): the same C, with
+ * g_camera_default_angle_short and g_camera_default_frame_count scaled to 50 Hz, 2000 becoming 1667 and the turn rates 0.00041887909.
  * The camera and orientation stores are reordered from the template to reach PAL's schedule.
  */
 #include "structs/hero.h"

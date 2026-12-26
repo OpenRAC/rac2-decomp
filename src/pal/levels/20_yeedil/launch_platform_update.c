@@ -6,13 +6,13 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/hero.h"
-/* func_PAL_L20_0044AC98, the PAL copy of func_L20_004451C0: the same C with the rates at 50 Hz
+/* launch_platform_update_pal, the PAL copy of launch_platform_update: the same C with the rates at 50 Hz
    and the spawn timer scaled by 5/6.
-   func_L20_004451C0: the launch platform's update (the Yeedil twin of func_L18_0042FBC8).
+   launch_platform_update: the launch platform's update (the Yeedil twin of UpdateGroupLauncher).
    Own unit, flags -O2 -G16 -ffunction-sections -Wa,-G16 (the -g16 precedent rows in
-   config/cflags.txt): the two 16-byte vectors D_L20_001B2290/D_L20_001B22A0 are reached
+   config/cflags.txt): the two 16-byte vectors g_launch_platform_spawn_offset/g_launch_platform_direction are reached
    through $gp (addiu $aN,$gp,..), which -G8 does not give a 16-byte object.
-   D_L20_001A8F20 is MACRO_ADDR, so its address is one `la` macro that the assembler
+   g_effect_color_table is MACRO_ADDR, so its address is one `la` macro that the assembler
    expands to an adjacent lui/addiu, after the other argument moves as in retail (with a
    split address the lui is scheduled first). */
 #include "structs/voice.h"

@@ -4,10 +4,11 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/animation.h"
 #include "game/hero.h"
+#include "game/math.h"
+#include "game/moby.h"
+
+extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
 
 extern int g_enemy_freeze_flag[];
 extern unsigned int g_pad_held_flags __attribute__((nosda));
@@ -15,13 +16,13 @@ extern int *g_path_l11_table[];
 extern float g_wander_angle_param __attribute__((sda));
 extern float g_wander_angle_speed __attribute__((sda));
 extern int g_creature_burst_count;
-extern float MobySpringTurn(void *, float *, float, float, float, float);
+extern float MobySpringTurn(void *, float, float *, float, float, float);
 extern u8 *debris_l11_spawn_piece(u8 *, float *, float *);
-extern void joint_turn_set_cheat_scale(void *, float *, float, int, int);
+extern void joint_turn_set_cheat_scale(void *, float *, int, int, float);
 
 /* Level-11 creature update, a state machine on object[0x20]: wanders between random points
- * near its spawn, follows a path from D_L11_001FF580, or turns away from the hero; when hit it
- * bursts into 14 pieces (func_L11_00396DC8), counts towards D_L11_001AED08 and deletes itself. */
+ * near its spawn, follows a path from g_path_l11_table, or turns away from the hero; when hit it
+ * bursts into 14 pieces (debris_l11_spawn_piece), counts towards g_creature_burst_count and deletes itself. */
 void wandering_l11_creature_update(Moby *object) {
     float motion[4], previous[4];
     JobaWanderingCreatureVars *vars;
@@ -92,7 +93,7 @@ void wandering_l11_creature_update(Moby *object) {
         hero_set_control_motion_and_step((char *)object, motion);
         if (vec_distance_xy(object->position, previous) < vars->radius) {
             angle = FastAddRotations(object->rot[2], 3.141593f);
-            MobySpringTurn(object, (float *)(&vars->turn_velocity), angle, 0.000199999995f, 0.00200000009f, 0.04f);
+            MobySpringTurn(object, angle, (float *)(&vars->turn_velocity), 0.000199999995f, 0.00200000009f, 0.04f);
         }
         if (vec_distance_xy(object->position, g_hero.motion.pos) > 64.0f) {
             DeleteMoby(object);
@@ -119,7 +120,7 @@ void wandering_l11_creature_update(Moby *object) {
         vec_build_spherical_offset(motion, 0.116666675f, object->rot[2], angle);
         point = (float *)((u8 *)path + vars->path_point * 16);
         angle = fast_arc_tan(point[4] - object->position[0], point[5] - object->position[1]);
-        MobySpringTurn(object, (float *)(&vars->turn_velocity), angle, 9.99999975e-05f, 0.00100000005f, 0.02f);
+        MobySpringTurn(object, angle, (float *)(&vars->turn_velocity), 9.99999975e-05f, 0.00100000005f, 0.02f);
         FastVecAdd(object->position, object->position, motion);
         if (object->next_seq != 4) anim_start_blended(object, 4, 0, 10);
         if (vec_distance_xy(object->position, path + 4 + vars->path_point * 4) < 0.5f) {
@@ -174,6 +175,6 @@ void wandering_l11_creature_update(Moby *object) {
         ++g_creature_burst_count;
         DeleteMoby(object);
     } else {
-        joint_turn_set_cheat_scale(object, (float *)(&vars->joint0_turn), 2.5f, 0, 1);
+        joint_turn_set_cheat_scale(object, (float *)(&vars->joint0_turn), 0, 1, 2.5f);
     }
 }

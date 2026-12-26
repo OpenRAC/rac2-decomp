@@ -5,8 +5,8 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-/* -G32 (with the assembler's -G32): the 32-byte table D_L07_001B1020 and the 16-byte vector
-   D_L07_001B1060 are addressed through $gp, and so is D_L07_001B24B0 where its load fills a
+/* -G32 (with the assembler's -G32): the 32-byte table g_boss_move_tier_table and the 16-byte vector
+   g_boss_move_vector are addressed through $gp, and so is g_boss_move_object_slots where its load fills a
    delay slot. */
 extern u8 g_boss_move_tier_table[32] __attribute__((sda));
 extern u8 g_boss_move_vector[16] __attribute__((sda));
@@ -15,7 +15,6 @@ extern u8 g_hero_position_block[];
    expands absolute outside a delay slot, as retail has it. */
 extern u8 *g_boss_move_object_slots[] __attribute__((sda));
 extern u8 g_boss_hit_counters[];
-extern void func_002A0F48(void *);
 
 /* Clears flags 0x41 and 0x80 and sets 0x1000 on the object and its two children, enters state 3
    with or without a target (with one, the tier clamped to 0..1 picks the quadword copied to
@@ -67,7 +66,7 @@ void boss_start_move_tier(Moby *obj, void *target, s32 tier)
     obj->rot[1] = obj->rot[0] = 0.0f;
     matrix_mul_vec3(obj->position, g_boss_move_vector, g_hero_position_block + 0x230);
     FastVecAdd(obj->position, obj->position, g_hero_position_block);
-    func_002A0F48(obj);
+    refresh_moby_spatial_bounds(obj);
     qzero(state->up);
     if (tier >= 0) {
         state->tier = tier;

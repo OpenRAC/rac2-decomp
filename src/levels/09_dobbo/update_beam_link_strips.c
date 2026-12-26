@@ -2,9 +2,10 @@
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/gameplay.h"
-#include "game/particles.h"
+#include "game/math.h"
+
+extern struct Particle *part_spawn_short_lived(void *position, void *velocity, int max_alpha, struct Moby *owner);
 
 
 extern int g_beam_slot_state_2[16] MACRO_ADDR;

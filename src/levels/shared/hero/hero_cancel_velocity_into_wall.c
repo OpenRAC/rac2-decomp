@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/math.h"
 /* Projects the horizontal velocity onto a copied direction before reducing its Z component. */
-extern void func_001290E0(int *, int *);
 
 /* When the hero runs into a wall, takes away the part of the hero speed that goes into it and slows the hero down a little. */
 void hero_cancel_velocity_into_wall(void)
@@ -29,7 +29,7 @@ void hero_cancel_velocity_into_wall(void)
         return;
     qcopy(vector, hero->wall_contact_normal);
     vector[2] = 0.0f;
-    func_001290E0((int *)vector, (int *)vector);
+    sceVu0Normalize((int *)vector, (int *)vector);
     push_amount = -hero->motion.velocity[0] * vector[0] - hero->motion.velocity[1] * vector[1];
     if (push_amount > 0.0f) {
         FastVecScale((char *)vector, (char *)vector, push_amount);

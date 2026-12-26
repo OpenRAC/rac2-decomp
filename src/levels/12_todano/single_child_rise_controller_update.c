@@ -6,9 +6,8 @@
 
 extern s32 linked_moby_is_finished(u8 *);
 extern void linked_moby_trigger_burst(u8 *);
-extern u8 *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32,
-                          f32, f32, s32, s32, s32, void *);
-extern void part_spawn_masked_debris(f32, f32, f32, f32, char *, s32, f32 *, u8);
+extern u8 *SpawnExplosion(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, f32);
+extern void part_spawn_masked_debris(char *, s32, f32 *, f32, f32, f32, f32, u8);
 
 /* level 12 data reached through $gp (small-data) */
 extern int g_current_map_index __attribute__((sda));
@@ -94,13 +93,12 @@ void single_child_rise_controller_update(Moby *self)
             u8 *child = (u8 *)g_moby_list_start + (vars->f0 << 8);
             f32 offset[4];
 
-            SpawnExplosion(child + 0x10, 1, 0xE, 0xA, 0xF, 0xA, 0x14, 1,
-                          2.0f, 20.0f, 1, 1, 0, 0);
+            SpawnExplosion(child + 0x10, 2.0f, 1, 0xE, 0xA, 0xF, 0xA, 0x14, 1, 1, 1, 0, 0, 20.0f);
             self->collision = 0;
             self->flags = (self->flags | 0x41) & 0xEFFF;
             linked_moby_trigger_burst(child);
             vec_scale_to_length(offset, ((char *)self->rot_rows[0]), -0.10000000894069672f);
-            part_spawn_masked_debris(3.0f, 6.0f, 3.0f, 6.0f, (char *)self, 0x3F, offset, 0xFF);
+            part_spawn_masked_debris((char *)self, 0x3F, offset, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             if (vars->f0 != -1) {
                 ((Moby *)g_moby_list_start)[vars->f0].flags &= 0xEFFF;
                 DeleteMoby(g_moby_list_start + (vars->f0 << 8));

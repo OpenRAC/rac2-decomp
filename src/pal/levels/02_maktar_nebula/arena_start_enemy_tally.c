@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_PAL_L02_003FF718, the PAL copy of func_L02_003FB000: the same C, where the timer reload is
+/* arena_start_enemy_tally_pal, the PAL copy of arena_start_enemy_tally: the same C, where the timer reload is
    scaled for 50 Hz and its source is read as a word. */
 #include "structs/moby.h"
 #include "structs/hero.h"

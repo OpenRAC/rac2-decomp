@@ -16,7 +16,7 @@ extern float g_platform_turn_rate __attribute__((sda));
 extern float g_platform_turn_scale __attribute__((sda));
 /* Incomplete view, reading only the measured sound-bank byte at [0]. */
 extern unsigned char g_platform_l17_sound_flag_2[];
-extern float math_approach_target_with_direction_mode(void *,float,void *,int,float,float,float);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 /* Same target: p,q,mode in the integer bank; four floats in the FP bank. */
 extern float func_002AAA00_yaw(void *,float,void *,float,float,float,int) __asm__("func_002AAA00");
 
@@ -45,9 +45,9 @@ int platform_move_along_path_with_sound(Moby *object,int pathIndex,int *sound)
     pitch=-fast_arc_tan(vec_length_xy(&delta),delta.f[2]);
     if(pitch>0.261799425f) pitch=0.261799425f;
     else if(pitch< -0.261799425f) pitch= -0.261799425f;
-    math_approach_target_with_direction_mode(&object->rot[1],pitch,&state->pitch_velocity,0,g_platform_stop_angle_rate*0.00000484813743f,g_platform_stop_angle_rate*0.00000484813743f,0.209439546f);
+    math_approach_target_with_direction_mode(&object->rot[1], pitch, &state->pitch_velocity, g_platform_stop_angle_rate*0.00000484813743f, g_platform_stop_angle_rate*0.00000484813743f, 0.209439546f, 0);
     func_002AAA00_yaw(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->yaw_speed,g_platform_yaw_rate*0.00000484813743f,g_platform_yaw_rate*0.00000484813743f,0.209439546f,0);
-    math_approach_target_with_direction_mode(object->rot,state->yaw_speed* state->speed_squared*g_platform_turn_scale,&state->roll_velocity,0,g_platform_turn_rate*0.00000484813743f,g_platform_turn_rate*0.00000484813743f,0.209439546f);
+    math_approach_target_with_direction_mode(object->rot, state->yaw_speed* state->speed_squared*g_platform_turn_scale, &state->roll_velocity, g_platform_turn_rate*0.00000484813743f, g_platform_turn_rate*0.00000484813743f, 0.209439546f, 0);
     if(!complete) {
         if(!snd_is_voice_playing_for_owner(object,*sound) && g_platform_l17_sound_flag_2[0]!=255)
             *sound=snd_play_from_class_bank(0,4,object,0x922);

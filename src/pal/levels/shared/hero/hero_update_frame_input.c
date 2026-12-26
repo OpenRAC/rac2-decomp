@@ -1,9 +1,11 @@
 #include "common.h"
-#include "game/camera.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/hero.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+
+extern void hero_reset_speeds_and_vectors(void);
 
 #include "structs/hero.h"
 #include "structs/collision.h"
@@ -18,22 +20,12 @@ typedef struct {
     float heading_history[32];
     s32 heading_index, heading_count, position_index, position_count;
 } HeroHistory;
-extern s32 FastDecTimer(void *);
 extern s32 hero_get_movement_mode_pal(void);
 extern float hero_get_stick_magnitude(void);
 extern void hero_l18_update_state_machine_pal(void);
 extern void hero_l18_update_speed_targets_pal(void);
 extern void hero_probe_ground_and_ledge_pal(void);
 extern void hero_update_timers_reach_pal(void);
-extern s32 CollLine(void *, void *, s32, void *, void *);
-
-/* func_L18_002C4000 is defined in L18_002C4000-hero.c. */
-
-/* func_L18_002C41F0 is defined in L18_002C4000-g8.c (this unit has $gp access for it). */
-
-/* func_L18_002CFD68 is defined in L18_002CFD68-qcopy.c. */
-
-/* func_L18_002CFF48 is defined in L18_002CFD68-qcopy.c. */
 
 /* Runs once per frame for the hero: reads the controller, saves the hero position and heading history, and updates the hero movement. */
 void hero_update_frame_input_pal(void)
@@ -145,4 +137,3 @@ void ClipHeroVelocityAtWall_pal(s32 force)
         }
     }
 }
-

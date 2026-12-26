@@ -8,6 +8,7 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/moby.h"
 
 
 extern unsigned char g_hero_state_target_view[];
@@ -42,19 +43,10 @@ typedef struct {
     unsigned char *secondMatrices;
 } HeldAnimationSlot;
 typedef struct {
-    char reserved00[0x1C];
-    int category;
-    char reserved20[8];
-    int primaryAnimation, heldAnimation, alternateAnimation, flags;
-    char reserved38[0xA8];
-} HeldAnimationItem;
-typedef struct {
     unsigned char first[0x600];
     unsigned char second[0x600];
 } HeldMatrixBuffers;
 extern HeldMatrixBuffers g_item_matrix_buffers[];
-extern HeldAnimationSlot *allocate_moby_animation_slot(void *, int);
-extern void initialize_moby_animation_blend(void *, HeldAnimationSlot *, int, int, int, int);
 
 /* advances the held-item slots (following the item's held animation, fading the weight in, or out
  * after a cancel and releasing the slot at zero), then rebuilds the hero's held-pose basis: from
@@ -80,10 +72,10 @@ void update_hero_held_items_and_orientation_pal(void)
         (*slot)->secondMatrices = g_item_matrix_buffers[i].second;
         item = hero_slot_item_id(0);
         if (item == slotOwner->item_anim_item_id) {
-            HeldAnimationItem *definition = (HeldAnimationItem *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
-            animation = definition->heldAnimation;
+            WeaponRow *definition = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
+            animation = definition->fire_anim_arms;
             if (slotOwner->state.control_mode == HERO_MODE_CROUCH)
-                animation = definition->alternateAnimation;
+                animation = definition->fire_anim_arms_crouch;
             if (animation != -1 && (*slot)->animation != animation) {
                 slotOwner->item_hold_anim = animation;
                 initialize_moby_animation_blend(slotOwner->moby, *slot, slotOwner->item_hold_anim, 0, 7, 1);
@@ -153,4 +145,3 @@ void update_hero_held_items_and_orientation_pal(void)
         }
     }
 }
-

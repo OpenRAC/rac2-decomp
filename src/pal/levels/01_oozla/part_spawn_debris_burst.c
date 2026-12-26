@@ -1,8 +1,11 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/particles.h"
-/* func_PAL_L01_003DED38, the PAL copy of func_L01_003DA740: the same C at 50 Hz, with the frame
+#include "game/math.h"
+
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+/* part_spawn_debris_burst_pal, the PAL copy of part_spawn_debris_burst: the same C at 50 Hz, with the frame
  * constants rescaled and the particle lifetimes passed through the 5/6 scale. */
 #include "pvars/falling_object2852.h"
 #include "structs/moby.h"
@@ -31,7 +34,6 @@ extern f32 g_debris_second_accel_w __attribute__((sda));
 extern f32 g_debris_second_angle_spread_a __attribute__((sda));
 extern f32 g_debris_second_angle_spread_b __attribute__((sda));
 extern s32 g_debris_count_b __attribute__((sda));
-extern s32 func_001163B0(void);
 /* Spawns the debris particle burst for the object, thrown in the direction of its velocity (PAL: 50 Hz rates). */
 void part_spawn_debris_burst_pal(Moby *moby) {
     f32 vel[4] __attribute__((aligned(16)));
@@ -67,7 +69,7 @@ void part_spawn_debris_burst_pal(Moby *moby) {
         life_b=FloatToInt((math_random_float_range(g_debris_color_b_base,g_debris_color_b_base*1.2f)*5.0f+2.0f)*0.16666667f);
         life_c=FloatToInt((math_random_float_range(g_debris_color_c_base,g_debris_color_c_base*1.2f)*5.0f+2.0f)*0.16666667f);
         particle=part_spawn_trail(pos,vel,accel,g_debris_sprite_a,g_debris_sprite_b,life_a,life_b,life_c,-1);
-        if(particle && (func_001163B0()&1)) particle->blend=0x48;
+        if(particle && (rand()&1)) particle->blend=0x48;
     }
     vel[3]=g_debris_second_vel_w;
     accel[3]=g_debris_second_accel_w;
@@ -90,6 +92,6 @@ void part_spawn_debris_burst_pal(Moby *moby) {
         life_b=FloatToInt((math_random_float_range(g_debris_second_color_b_base,g_debris_second_color_b_base*1.2f)*5.0f+2.0f)*0.16666667f);
         life_c=FloatToInt((math_random_float_range(g_debris_second_color_c_base,g_debris_second_color_c_base*1.2f)*5.0f+2.0f)*0.16666667f);
         particle=part_spawn_trail(pos,vel,accel,g_debris_second_sprite_a,g_debris_second_sprite_b,life_a,life_b,life_c,-1);
-        if(particle && (func_001163B0()&1)) particle->blend=0x48;
+        if(particle && (rand()&1)) particle->blend=0x48;
     }
 }

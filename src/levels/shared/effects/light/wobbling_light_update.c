@@ -4,9 +4,10 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "structs/point_light.h"
 
-/* D_L05_001B34E0 is read both ways: its first float through $gp (the _gp view, also the address passed to
-   func_002833F0), the other fields absolutely. */
+/* g_wobbling_light_rotation is read both ways: its first float through $gp (the _gp view, also the address passed to
+   euler_rotation_basis), the other fields absolutely. */
 typedef struct { float x, y, z; int flags; } Rotation;
 typedef struct { Vec4f rows[3]; } Matrix;
 extern int g_wobbling_light_slot __attribute__((sda));
@@ -21,9 +22,9 @@ void wobbling_light_update(Moby *object)
 {
     Vec4f value;
     Matrix rotation;
-    char *entry = g_wobbling_light_table + g_wobbling_light_slot * 32;
+    PointLight *entry = g_wobbling_light_table + g_wobbling_light_slot * 32;
     char *position = object->position;
-    char *output = entry + 0x10;
+    char *output = entry->position;
     g_wobbling_light_rotation.flags = 0;
     D_L05_001B34E0_gp.x = FastAddRotations(D_L05_001B34E0_gp.x, 0.1f);
     g_wobbling_light_rotation.y = FastAddRotations(g_wobbling_light_rotation.y, 0.09f);
@@ -34,16 +35,16 @@ void wobbling_light_update(Moby *object)
     matrix_mul_vec3(&value, &value, &rotation);
     FastVecAdd(&value, &value, position);
     qcopy(output, &value);
-    *(float *)(entry + 0x1C) = 3.0f;
+    entry->radius = 3.0f;
     if (g_light_spot_count > 0.0f) {
         divide_vector_xyz(&g_light_spot_sum, &g_light_spot_sum, g_light_spot_count);
         FastVecSub(&g_light_spot_sum, &g_light_spot_sum, position);
         vec_scale_to_length(&g_light_spot_sum, &g_light_spot_sum, 5.0f);
         FastVecAdd(&g_light_spot_sum, &g_light_spot_sum, position);
         qcopy(output, &g_light_spot_sum);
-        *(float *)(entry + 0x1C) = 10.0f;
+        entry->radius = 10.0f;
     } else {
-        *(float *)(entry + 0x1C) = 0.0f;
+        entry->radius = 0.0f;
     }
     vec_clear_128(&g_light_spot_sum);
     g_light_spot_count = 0.0f;

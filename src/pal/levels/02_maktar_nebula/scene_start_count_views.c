@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/maktar_nebula_arena.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
@@ -7,11 +8,6 @@
 #include "game/gameplay.h"
 #include "game/save.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct SceneVars {
-    /* 0x00 */ u8 pad_00[0x110];
-    /* 0x110 */ s32 score;
-} SceneVars;
 
 extern s32 g_group_max_index[] __attribute__((sda));
 extern s32 moby_is_state_one_cleared_vars(char *);
@@ -21,16 +17,15 @@ extern int g_player_bolts;
 extern int arena_get_challenge_save_index(int);
 extern int arena_start_announcer_message(char *, int);
 extern int moby_compute_scaled_entry_value_shifted(int);
-extern int moby_compute_scaled_entry_value(int);
 
-/* With challenge == 0 and no count yet for func_L02_003F9B70(0), plays the hero's scene 7 with its
+/* With challenge == 0 and no count yet for arena_get_challenge_save_index(0), plays the hero's scene 7 with its
    word at +0x22C8 kept; otherwise picks the scene from challenge (6, 0xB or a random one), adds the
-   two scores and starts func_L00_0030C7F8(0x168). Then counts the entry. The unit is built with
+   two scores and starts module_l00_call_handler_with_arg_4(0x168). Then counts the entry. The unit is built with
    -frac2-gcse-unsplit-edges and -frac2-keep-block-order (config/cflags.txt): the high half of
-   D_001395B8 is computed in the entry block, and the switch keeps its `b default` with the
+   g_game_flag_table is computed in the entry block, and the switch keeps its `b default` with the
    default body last, as in retail. `+= 1` keeps the counter's address out of the call. */
 void scene_start_count_views_pal(Moby *moby, int challenge) {
-    SceneVars *state = moby->pvars;
+    MaktarNebulaArenaVars *state = moby->pvars;
     int saved;
     Hero *hero;
     int bolts;

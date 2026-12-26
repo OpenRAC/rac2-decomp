@@ -1,5 +1,6 @@
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 /* The ribbon's own data. */
 typedef struct {
@@ -19,7 +20,6 @@ typedef struct {
     s32 glow_color_end;
 } RibbonEffect;
 
-extern void gfx_register_overlay_draw_callback(void (*draw)(Moby *), Moby *moby);
 extern void gfx_draw_ribbon_effect(Moby *moby); /* draws the ribbon */
 
 /* Makes a ribbon with a glow around it, from a place to end_point, that lasts the given number of frames. Returns the

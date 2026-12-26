@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/moby.h"
 
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */

@@ -5,6 +5,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "game/moby.h"
 
 typedef struct { unsigned int values[6]; } BurstColors;
 extern Vec4 g_camera_l00_position __attribute__((nosda));
@@ -12,9 +13,8 @@ extern BurstColors g_blast_burst_colors_a __attribute__((nosda));
 extern BurstColors g_blast_burst_colors_b __attribute__((nosda));
 typedef struct { char pad[0x20]; float x, y, z; } BurstLight;
 extern BurstLight g_blast_burst_light __attribute__((nosda));
-extern char *part_spawn_firework_spark(void *, void *, unsigned int, unsigned int, int, int, int, int, float, float);
-extern char *moby_spawn_template_effect(void *, void *, int, int);
-extern char *part_spawn_spark(void *, void *, int, int, int, int, int, int, int, float);
+extern char *part_spawn_firework_spark(void *, void *, unsigned int, unsigned int, float, int, int, float, int, int);
+extern char *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 
 /* Starts a big burst at the position: it throws out sparks, trails and smoke with random
    speeds and colours, and adds a bright flash of light. */
@@ -70,8 +70,7 @@ void blast_spawn_burst_particles(Moby *object, Vec4 *position) {
         pb = &colorsB.values[math_random_int_below(6)];
         lifetimeA = math_random_int_range(20, 40);
         lifetimeB = math_random_int_range(50, 70);
-        part_spawn_firework_spark(position, vp, *pa, *pb, lifetimeA, lifetimeB, 0, 0,
-                     600000.0f, speed * 1.5f);
+        part_spawn_firework_spark(position, vp, *pa, *pb, 600000.0f, lifetimeA, lifetimeB, speed * 1.5f, 0, 0);
     } while (j >= 0);
     g_blast_burst_light.x = g_blast_burst_light.z = g_blast_burst_light.y = 40.0f;
     moby_spawn_template_effect(&g_blast_burst_light, position, 0, 0);
@@ -87,6 +86,6 @@ void blast_spawn_burst_particles(Moby *object, Vec4 *position) {
         colorB = gfx_swap_packed_color_channels(0x1F00007F, 0);
         matrix_mul_vec3(&random, &random, base2);
         lifetimeA = math_random_int_range(60, 120);
-        part_spawn_spark(position, &random, colorA, colorB, lifetimeA - 10, 1, -1, -1, 0, 40000.0f);
+        part_spawn_spark(position, &random, colorA, colorB, 40000.0f, lifetimeA - 10, 1, -1, -1, 0);
     } while (k >= 0);
 }

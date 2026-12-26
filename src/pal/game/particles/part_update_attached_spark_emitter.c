@@ -1,14 +1,13 @@
 #include "common.h"
-#include "game/math.h"
 #include "vector_math.h"
+
+extern void euler_to_matrix(void *, void *);
 
 extern char *part_spawn_orbit_spark(int,void *,float,float,int,int,int,void *);
 extern int color_decrease_alpha(void *, int);
 void part_kill(void *);
 int FastDecTimer(short *);
 extern int color_decrease_alpha(void *, int);
-
-/* func_002C3F88 uses the quadword-copy profile in 002C3F88-qcopy.c. */
 
 /* Updates an attached spark and emits children; mode 1 orbits its owner.
  * The interleaved prototype preserves each EE argument register bank. */

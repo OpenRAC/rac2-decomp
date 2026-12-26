@@ -8,7 +8,7 @@ extern char *g_route_polygons[];
 /* Prepares the actor's path (built with -g: the line labels pad the two divisions with nops).
    The table entry the state names holds a count and 16-byte points from +0x10: the fourth float
    of each point but the last becomes the distance to the next one, the points are summed and
-   scaled by 1/(count - 1) into the centre at +0x20, the largest func_00282E48 distance from the
+   scaled by 1/(count - 1) into the centre at +0x20, the largest fast_vec_dist distance from the
    centre plus the margin at +4 becomes the radius at +0x2C, and two ratios of the entry's float
    at +0x1C become the words at +0x3C and +0x40. The guarded do-while with a second pointer walked beside
    the point index is the loop shape retail has. */

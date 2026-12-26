@@ -2,13 +2,13 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "pvars/yeedil_particle_emitter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern float g_glow_trail_drift __attribute__((sda));
 extern void *part_spawn_hero_relative(void *, void *, int, u8, u8, int, float);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void part_draw_glow_trail(void *);
 
 /* Updates the glowing particle effect (moby class 4802). It fades the effect in while its owner is close, spawns drifting sparks every frame, and removes itself once it has faded out. (PAL: 50 Hz timings) */

@@ -10,8 +10,7 @@
 extern int g_ground_check_inhibit __attribute__((sda)), g_hero_effect_inhibit;
 extern unsigned int g_pad_pressed_flags __attribute__((section(".data")));
 extern float g_camera_eye_state[];
-#define CAMERA_BASIS (&D_001B5340[0x230 / 4])
-extern float FastSin(float), FastCos(float);
+#define CAMERA_BASIS (&g_camera_eye_state[0x230 / 4])
 
 /* Works out the launch velocity to throw something from a start point to a target (or where the player aims). */
 void CalculateAimedLaunchVelocity_pal(Vec4 *output, Vec4 *origin, Moby *targetObject,

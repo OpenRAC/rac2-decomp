@@ -1,4 +1,4 @@
-/* func_PAL_L00_002AB0C0, the PAL copy of func_L00_002AB1D8: the same C, where 0.05f becomes
+/* cam_update_blend_angles_pal, the PAL copy of cam_update_blend_angles: the same C, where 0.05f becomes
    0.072000004f; 0.3f becomes 0.43200004f. */
 #include "common.h"
 #include "structs/hero.h"

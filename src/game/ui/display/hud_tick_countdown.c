@@ -261,7 +261,6 @@ void hud_draw_sprite_region(long long texture_word, int x, int y, int u_width_lo
 }
 
 
-
 /* The command cursor and the third coordinate word sit at a different address in
    every program, so they are per-level externals named after their level-00 place.
    The retail reaches them with lui+%lo, so they carry no sda attribute here: in this

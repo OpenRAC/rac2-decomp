@@ -1,10 +1,10 @@
 #include "common.h"
 #include "game/gameplay.h"
-/* func_L05_00421860, in a unit of its own (default flags). Retail's allocation in the two
+/* moby_spawn_and_count, in a unit of its own (default flags). Retail's allocation in the two
    counter blocks follows from the two callees returning a value (the unused $v0 at the call)
    and from each block taking the counter table in a pointer of its own. */
 
-/* The 0x28-byte slots of D_L05_002A1800 (L05_0037AC80.c names the same fields). */
+/* The 0x28-byte slots of g_spawn_entry_table (hero_apply_damage.c names the same fields). */
 typedef struct {
     int state, next, pad08[2];
     int limit;

@@ -15,7 +15,7 @@ extern float g_pickup_spinning_effect_scale __attribute__((sda));
 
 /* Spawns an object of kind TYPE at POS in the first free slot of its row, counts it, and gives
  * it the position as it was on entry. Returns the slot index, or -1 when the row is full.
- * The level 22/23 copy of func_L23_0041C8C0, with a five-way switch. */
+ * The level 22/23 copy of part_spawn_effect_in_free_slot, with a five-way switch. */
 /* Creates a pickup of the given kind at a position, in the first free place of its row. Returns the place number or -1 when the row is full. */
 s32 pickup_spawn_in_free_slot(char *obj, VecQuad *pos, s32 type, s32 spawn_arg)
 {

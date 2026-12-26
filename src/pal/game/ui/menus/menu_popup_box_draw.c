@@ -2,10 +2,11 @@
 #include "structs/ui_pal.h"
 #include "game/text.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
-/* func_PAL_002D5A04, the PAL copy of func_002D4E48: the same C, where func_00300968 becomes the
-   seven-argument func_00300A00 (1.0f added, 0.0f in a local), and strings 0x2D62, 0x2D4F become
-   0xB73, 0xB60. Built with the flags of func_00300A00's other callers in 002D0568-rc2.c: without
+/* moves_page_draw_pal, the PAL copy of moves_page_draw: the same C, where gfx_draw_scaled_object becomes the
+   seven-argument gfx_draw_scaled_object_two_axes (1.0f added, 0.0f in a local), and strings 0x2D62, 0x2D4F become
+   0xB73, 0xB60. Built with the flags of gfx_draw_scaled_object_two_axes's other callers in menu_draw_extras_page_list.c: without
    -fno-expensive-optimizations, 1.0f stays in $f21 across the calls instead of being reloaded. */
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_popup_text_offset_x __attribute__((sda));
@@ -16,7 +17,6 @@ extern int g_popup_right_text_offset_x __attribute__((sda));
 extern int g_popup_right_text_offset_y;
 extern float g_menu_alpha_scale;
 extern void SetupGifPaging(long);
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 
 int moves_page_draw_pal(void)
 {

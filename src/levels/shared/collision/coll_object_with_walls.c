@@ -4,9 +4,10 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 
+
 extern VecQuad g_collision_position[2];
 extern int g_hero_locked_flag[] __attribute__((sda));
-extern int coll_test_point(void *,int,float,void *);
+extern int coll_test_point(void *, int, void *, float);
 
 typedef struct { char pad[0x10]; VecQuad position; char pad20[0x48]; char *data; } CollisionObject;
 
@@ -17,7 +18,7 @@ void coll_object_with_walls(CollisionObject *object)
     char *data=object->data;
     void *position=&object->position;
     int collided;
-    collided = coll_test_point(position,0,0.25f,(void *)(int)g_hero.moby);
+    collided = coll_test_point(position, 0, (void *)(int)g_hero.moby, 0.25f);
     if (collided) {
         qcopy(position,g_collision_position);
         if(g_hero_locked_flag[0]) {

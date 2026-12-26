@@ -1,9 +1,9 @@
 #include "common.h"
+#include "game/collision.h"
 
-extern s32 CollLine(void *first, void *second, s32 mode, void *object, s32 flags);
 extern float g_ground_height_result;
 
-/* func_L01_003BD560 with a zero floor meaning the probe's own height. */
+/* coll_get_ground_height_with_limit with a zero floor meaning the probe's own height. */
 /* Looks for solid ground below a point and returns its height, or the floor value if nothing is hit. */
 float coll_find_ground_height(void *position, float first, float second, float floor, float limit)
 {

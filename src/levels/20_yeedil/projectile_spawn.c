@@ -4,7 +4,6 @@
 #include "structs/vector.h"
 
 
-
 /* Spawns an object of type 0x12F2 and fills its position and its sub-record vector. */
 /* Creates a Yeedil shot at a position with a direction and a size, owned by another object. */
 char *projectile_l20_spawn(char *owner, char *position, char *direction, float radius) {

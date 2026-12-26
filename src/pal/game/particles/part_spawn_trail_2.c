@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #include "structs/vector.h"
 typedef struct {
@@ -11,7 +12,6 @@ typedef struct {
     Vec4 v10, v20, v30;
 } Particle6DD8;
 extern unsigned char *g_part_tex_drifting, *g_part_tex_spark_trail_table;
-extern void *part_alloc(int);
 extern unsigned char *g_part_tex_drifting;
 
 /* Spawns a spark trail particle from head_pos along direction, living for life frames. */

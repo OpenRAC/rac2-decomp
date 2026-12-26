@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "vector_math.h"
 #include "game/particles.h"
 #include "game/text.h"
-#include "vector_math.h"
+
 
 extern float g_circle_menu_label_offset_x __attribute__((sda));
 extern float g_circle_menu_label_offset_y;
@@ -42,7 +43,7 @@ extern int *widget_get_colors(void *);
    position (the radius at +0x204 scales the cosine and the sine of the entry's angle), and for the
    selected entry the cursor sprite and its label. A mode (the ints from +0x1B8) of 1 gives the
    sprite the tint 0x80808080 instead of the entry's own colour; a mode of 2 clears the flag given
-   to func_00335E68 and keeps the cursor from being moved and labelled.
+   to widget_set_visible and keeps the cursor from being moved and labelled.
    ENTRY_0033A6D8 is entry i of the array that starts at self + 0. `one` holds the 1 of the mode
    test in a register of its own: written as a bare 1 in the comparison, the constant is not
    hoisted out of the loop. The pointer to the modes is assigned where it is first used, and the

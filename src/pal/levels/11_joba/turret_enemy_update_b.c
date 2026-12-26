@@ -3,13 +3,14 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
-/* func_PAL_L11_00458020, the PAL copy of func_L11_00452450: the same C, where 0.0055555557f
+/* turret_enemy_update_b_pal, the PAL copy of turret_enemy_update_b: the same C, where 0.0055555557f
    becomes 0.008f; 0.004444444552063942f becomes 0.0064000003f; 0.13333334028720856f becomes
    0.16000001f; 0.0011635529808700085f becomes 0.0016755164f; 0.10471977293491364f becomes
-   0.12566373f; func_L11_00452DF8 becomes func_PAL_L11_004589C8; func_002B0ED8 becomes
-   func_PAL_002B1A50; 0.8377582f becomes 1.0053098f. */
+   0.12566373f; flamethrower_robot_deactivate becomes flamethrower_robot_deactivate_pal; moby_apply_damage_to_object becomes
+   moby_apply_damage_to_object_pal; 0.8377582f becomes 1.0053098f. */
 #include "pvars/joba_turret_enemy.h"
 #include "structs/moby.h"
+#include "structs/impact.h"
 
 typedef Moby JobObject;
 
@@ -29,7 +30,7 @@ void turret_enemy_update_b_pal(Moby *object)
 {
     JobaTurretEnemyVars *state = object->pvars;
     char *aim;
-    char *hit;
+    Impact *hit;
     Moby *source;
     float matrix[16];
     float turn_rate;
@@ -78,13 +79,13 @@ void turret_enemy_update_b_pal(Moby *object)
     transform_vector(aim, aim, matrix);
     FastVecAdd(aim, aim, matrix + 12);
     if (object->state >= 3) {
-        hit = (char *)moby_get_hit(object, 0x10000, 1);
+        hit = moby_get_hit(object, 0x10000, 1);
         if (hit != 0) {
-            source = *(char **)(hit + 0x20);
+            source = *(char **)(&hit->source);
             if (source != 0 && object->in_view == 0) {
                 kind = source->oclass;
                 if (kind == 0xA03 || kind == 0xB89)
-                    *(s32 *)(hit + 0x2C) = 0;
+                    *(s32 *)(&hit->damage) = 0;
             }
         }
         if (moby_apply_damage_to_object_pal(object, &state->reaction.fade.timer, 0) == 5) {

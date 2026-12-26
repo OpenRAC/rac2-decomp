@@ -24,17 +24,15 @@ extern u8 g_extras_unlocked_flag;
 extern int g_player_bolts;
 extern int D_001A79F8_gp SDATA(D_001A79F8);
 extern unsigned int g_pad_held_flags;
-extern void level_store_value_pair(int, int);
 extern int hud_draw_feltzin_mission_reward(void);
 extern void feltzin_mission_clamp_save_counts(void);
 /* Independent sibling retail callers pass the same actor to this reset. */
 extern void feltzin_challenge_reset(void *);
-extern int request_begin_slot(int, int, int, int, u8 *);
 
 typedef struct { u8 pad[0x270]; int id; } MissionState;
 
 /* Once per mission slot: pays the bolt reward for this completion (the table's column is capped
-   at the third, times ten when D_001A7A0A is set), then waits for the prompt's buttons. */
+   at the third, times ten when g_extras_unlocked_flag is set), then waits for the prompt's buttons. */
 void UpdateFeltzinMissionReward(Moby *actor, int mission)
 {
     FeltzinChallengeVars *state = actor->pvars;
@@ -49,7 +47,7 @@ void UpdateFeltzinMissionReward(Moby *actor, int mission)
     ownerState->id = -1;
     if (g_game_mode_a == 2)
         return;
-    if (fast_dec_word_timer(&state->timer_58) == 0)
+    if (fast_dec_word_timer(&state->fifth) == 0)
         return;
     if (g_feltzin_mission_data != 0 && g_feltzin_menu_started == 0) {
         int *count;
@@ -74,16 +72,16 @@ void UpdateFeltzinMissionReward(Moby *actor, int mission)
         MemcardSave(0, -1);
     }
     hero_set_state_value_c(1);
-    if (fast_dec_word_timer(&state->timer_40) == 0) {
+    if (fast_dec_word_timer(&state->warmup) == 0) {
         unsigned int buttons = g_pad_held_flags;
         int completed = buttons & 0x40;
         if (completed) {
             g_feltzin_menu_started = 0;
-            state->timer_40 = 5400;
+            state->warmup = 5400;
             FadeToBlack(30);
             hero_set_state_value_c(0);
-            state->timer_58 = 120;
-            state->timer_44 = 7200;
+            state->fifth = 120;
+            state->delay = 7200;
             if (D_L05_001B1350_gp[0] != 0) {
                 completed = g_feltzin_challenge_data[1];
                 if (completed != 0 && g_feltzin_challenge_data[2] != 0)
@@ -100,6 +98,6 @@ void UpdateFeltzinMissionReward(Moby *actor, int mission)
             request_begin_slot(3, 1, 4, 0, 0);
         }
     } else {
-        state->timer_40 = 600;
+        state->warmup = 600;
     }
 }

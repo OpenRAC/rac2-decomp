@@ -3,7 +3,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-/* func_PAL_L02_00433B90, the PAL copy of func_L02_0042E680: the same C, where each count runs through
+/* part_throw_spark_fan_pal, the PAL copy of part_throw_spark_fan: the same C, where each count runs through
    the 50 Hz scale (x * 5 + 2) / 6 and gravity becomes 0.0036000002f. A unit of its own for the template's
    opt-in quadword-copy profile and scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier,
    config/cflags.txt). */

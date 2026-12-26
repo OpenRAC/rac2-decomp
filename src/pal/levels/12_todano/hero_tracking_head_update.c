@@ -13,7 +13,6 @@
 extern float g_tracking_head_value __attribute__((sda));
 extern float g_tracking_head_max_yaw __attribute__((sda));
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void func_002A0F48(void *);
 extern float math_approach_target_with_direction_mode(void *, float, void *, int, float, float, float);
 
 void hero_tracking_head_update_pal(Moby *moby) {
@@ -99,6 +98,6 @@ void hero_tracking_head_update_pal(Moby *moby) {
     vars->head_turn.goal[2] = half_yaw;
     joint_turn_update(moby, vars, 0, acceleration, damping);
     joint_turn_update(moby, &vars->head_turn, 1, acceleration, damping);
-    func_002A0F48(moby);
+    refresh_moby_spatial_bounds(moby);
     moby->bsphere[3] = g_tracking_head_value;
 }

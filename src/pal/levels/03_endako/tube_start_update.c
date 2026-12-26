@@ -7,17 +7,16 @@
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/camera.h"
-/* func_PAL_L03_003CF460, the PAL copy of func_L03_003CB398: the same C, where the 60 Hz timers
+#include "game/render.h"
+/* tube_start_update_pal, the PAL copy of tube_start_update: the same C, where the 60 Hz timers
    and rates become their 50 Hz values (0x27A9 becomes 0x12FB), and the particle life is scaled
    by 5/6. -g gives the division its line label, which is what keeps retail's two nops. */
 #include "pvars/tube.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern int hero_is_allowed_for_mode(int);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void tube_start_draw_effect(void *);
 extern unsigned char g_tube_start_flags[];
 extern int g_pad_held_flags[];

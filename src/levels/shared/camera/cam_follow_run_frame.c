@@ -5,10 +5,13 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/hero.h"
 #include "game/moby.h"
+#include "game/ui.h"
+#include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+
 
 typedef struct { u8 pad[0xB0]; float scale; } PathView;
 extern PathView g_hud_float_params;
@@ -53,7 +56,7 @@ extern float g_camera_target_rotation;
 
 extern void coll_visit_grid_entries(int);
 
-extern void func_L00_00425490_1(int);
+extern void follow_camera_keep_reach(int);
 
 extern void ship_read_steer_and_throttle(int, float *, float *);
 
@@ -65,30 +68,15 @@ extern void cam_follow_move_eye(int);
 
 extern void follow_camera_build_view(int);
 
-extern void func_00282F20_1(char *a0, char *a1, float f);
-
-extern void func_00282D30_5(char *a0, char *a1, float f);
-
-extern void func_00282CC0_4(char *a0, char *a1, char *a2);
-
 
 extern void vec_spherical_to_vector(char *first, char *second, char *third);
 
-extern float func_00283B98_6(float value, float reference);
 
-extern void func_00283410_5(char *out, char *source);
-
-
-extern void func_L00_002D7940_1(char *p);
-
-extern void func_L00_002EE0C0(char *p);
+extern void clear_vector_xyz(char *p);
 
 extern void func_L00_00427B40_1(char *p);
 
 extern char D_L00_001B8C80_1[];
-
-
-extern float func_00283248_1(float a, float b);
 
 
 /* Measured partial layouts; original type and game roles are unknown. */
@@ -110,9 +98,6 @@ extern void ResolveCameraMovementCollisions(char *, float);
 
 extern void cam_reset_mode_state(Camera *);
 
-extern void func_0035F3A8(int, int, int);
-
-extern void *widget_construct(void *);
 
 extern void cam_build_basis_from_hero(char *);
 
@@ -139,7 +124,7 @@ void cam_follow_run_frame(int object)
     float y;
 
     coll_visit_grid_entries(object);
-    func_L00_00425490_1(object);
+    follow_camera_keep_reach(object);
     ship_read_steer_and_throttle(object, &x, &y);
     cam_vehicle_update_turn(object, x, y);
     FollowCameraHideObstructions(object);
@@ -160,20 +145,18 @@ void cam_build_aim_from_hero(Camera *camera)
     Hero *hero = &g_hero;
     unsigned char mode;
 
-    func_00282F20_1(direction, (char *)((int)hero->moby + 224), 1.0f);
+    vec_scale_to_length(direction, (char *)((int)hero->moby + 224), 1.0f);
     mode = hero->vehicle_mode;
     if (mode == HERO_AS_GIANT_CLANK) {
-        func_00282D30_5(scaled, direction, 9.5f);
+        FastVecScale(scaled, direction, 9.5f);
     } else if (mode == HERO_AS_CLANK) {
-        func_00282D30_5(scaled, direction, 0.75f);
+        FastVecScale(scaled, direction, 0.75f);
     } else {
-        func_00282D30_5(scaled, direction, 1.6f);
+        FastVecScale(scaled, direction, 1.6f);
     }
-    func_00282CC0_4(camera->pos, g_hero.motion.pos, scaled);
-    func_00282CC0_4(camera->pos, g_hero.motion.platform_carry, camera->pos);
+    FastVecAdd(camera->pos, g_hero.motion.pos, scaled);
+    FastVecAdd(camera->pos, g_hero.motion.platform_carry, camera->pos);
 }
-
-/* func_L00_00426560 is defined in L00_00426560-helpers.c. */
 
 /* clears the seven words of the sub-object at +0x70 (the last after a refresh call), then
    clears the flag word and the identity word-16 of the table entry and the owner's +0x7E. */
@@ -215,7 +198,7 @@ void cam_aligned_start(char *camera)
     cam_state_again->blend.lerp.rot_rate_cfg = 0.075f;
     cam_reset_mode_state(camera);
     if ((int)cam_state_again->follow.hero_coll_moby != 0) {
-        func_0035F3A8(0, 0, (int)cam_state_again->follow.hero_coll_moby);
+        PlayMobySound(0, 0, (int)cam_state_again->follow.hero_coll_moby);
     }
 }
 
@@ -295,9 +278,6 @@ void cam_choose_state_from_hero_angle(Camera *camera)
     cam_state_again->blend.lerp.rot_rate_cfg = 0.018f;
 }
 
-extern void func_002EE0D0(void *);
-extern void func_002EE970(void *, void *);
-extern void func_002EEBD8(void *, void *);
 
 /* Sets up the camera blend speeds and resets its position and turning state. */
 void cam_init_blend_settings(Camera *camera) {
@@ -310,7 +290,7 @@ void cam_init_blend_settings(Camera *camera) {
     position_settings->damping = 0.3f;
     position_settings->max_speed = 1.0f;
     position_settings->enabled = 1;
-    func_002EE0D0(position_settings);
+    vec_clear_128(position_settings);
     {
         PoseCameraState *vars = camera->state_buf;
 
@@ -318,10 +298,10 @@ void cam_init_blend_settings(Camera *camera) {
         vars->pos_damping = 0.3f;
         vars->pos_max_speed = 1.0f;
         vars->pos_enabled = 1;
-        func_002EE0D0(vars);
+        vec_clear_128(vars);
     }
-    func_002EE970(rotation, camera->type_data);
-    func_002EEBD8(camera, rotation);
+    euler_to_matrix(rotation, camera->type_data);
+    copy_matrix3x4(camera, rotation);
     camera->transition_state = CAMERA_TRANSITION_NONE;
 }
 
@@ -446,21 +426,19 @@ void cam_update_angles_to_target(Camera *camera)
 
     transition += 176;
     vec_spherical_to_vector(camera->pos, &camera->type_data[16], transition);
-    *(float *)&camera->type_data[16] = func_00283B98_6(*(float *)&camera->type_data[16], *(float *)(transition + 0x18));
+    *(float *)&camera->type_data[16] = FastAddRotations(*(float *)&camera->type_data[16], *(float *)(transition + 0x18));
     *(int *)camera->type_data = 0;
-    *(float *)&camera->type_data[4] = func_00283B98_6(*(float *)&camera->type_data[20], *(float *)&camera->type_data[28]);
-    *(float *)&camera->type_data[8] = func_00283B98_6(3.14159265f, *(float *)&camera->type_data[16]);
-    *(float *)&camera->type_data[8] = func_00283B98_6(*(float *)&camera->type_data[8], *(float *)&camera->type_data[32]);
+    *(float *)&camera->type_data[4] = FastAddRotations(*(float *)&camera->type_data[20], *(float *)&camera->type_data[28]);
+    *(float *)&camera->type_data[8] = FastAddRotations(3.14159265f, *(float *)&camera->type_data[16]);
+    *(float *)&camera->type_data[8] = FastAddRotations(*(float *)&camera->type_data[8], *(float *)&camera->type_data[32]);
     *(int *)&camera->type_data[12] = 0;
-    func_00283410_5((char *)matrix_source, camera->type_data);
+    euler_to_matrix((char *)matrix_source, camera->type_data);
     copy_matrix3x4(camera, (char *)matrix_source);
 }
 
 extern void func_L00_002D7958_1(float *, void *, float);
 
 /* 128-bit copies reach lq/sq only through TImode. */
-
-/* func_L00_00427BE8 is defined in L00_00427BE8-helpers.c. */
 
 /* resets a sub-object reached through field +112 of its argument: two int zeros through a pointer 176 bytes in, twelve float constants (0.3/0.04/0.07/1.0/0.99) and three int zeros over offsets 40..172, then four calls (sub-object, +80, +144, the argument) and a 16-bit zero at +126 */
 /* Sets the camera blend speeds to their starting values and clears the camera state. */
@@ -488,18 +466,14 @@ void cam_orbit_init(Camera *camera)
     vars[13] = 1.0000000000000000000000e+00f;
     vars[14] = 7.0000000298023223876953e-02f;
 
-    func_L00_002D7940_1((char *)vars + 0x50);
-    func_L00_002D7940_1((char *)vars);
-    func_L00_002EE0C0((char *)vars + 0x90);
+    moby_zero_five_words((char *)vars + 0x50);
+    moby_zero_five_words((char *)vars);
+    clear_vector_xyz((char *)vars + 0x90);
     func_L00_00427B40_1(camera);
 
     camera->transition_state = CAMERA_TRANSITION_NONE;
 }
 
-/* func_L00_00427D50 is defined in L00_00427D50-g8.c. */
-
-
-/* func_L00_004282F0 is defined in L00_004282F0-spawn.c. */
 
 /* Reads two floats from a data block, differences them against two globals, calls a two-float helper with the difference pair, refines the returned float through a second helper, then selects one of two small state codes and clears a flag byte according to two float thresholds. */
 /* Checks how far the hero has turned from the camera and picks the next camera state. */
@@ -509,7 +483,7 @@ void cam_pick_state_from_hero_turn(Camera *camera)
     Hero *hero = &g_hero;
     Moby *hero_pos = hero->moby;
     float value = FastDiffRots(cam_state->rot[2],
-                      func_00283248_1(hero_pos->position[0] - cam_state->pos[0],
+                      fast_arc_tan(hero_pos->position[0] - cam_state->pos[0],
                               hero_pos->position[1] - cam_state->pos[1]));
 
     if (value < 0.5585054f) {
@@ -533,14 +507,10 @@ int cam_hook_return_zero_b(void) {
     return 0;
 }
 
-/* func_L00_004284B0 is defined in L00_004284B0-helpers.c. */
-
 /* Camera hook that does nothing. */
 void cam_mode_noop_c(void)
 {
 }
-
-/* func_L00_00428588 is in L00_00428588.c. */
 
 
 /* runs a fixed pair of callees on the same object handle */
@@ -734,10 +704,6 @@ void cam_mode_noop_d(void)
 {
 }
 
-/* func_L00_00429CE8 is defined in L00_00429CE8.c. */
-
-/* func_L00_00429F68 is defined in L00_00429F68.c. */
-
 extern int g_game_l00_mode __attribute__((sda));
 
 extern int cam_test_trigger_volumes(char *);
@@ -787,10 +753,6 @@ void cam_reset_entry(int index)
 }
 
 
-/* func_L00_0042A698 is defined in L00_00426340-g8.c. */
-
-/* func_L00_0042A908 is defined in L00_0042A908-g8.c. */
-
 /* The actor hook receives its owner even when this implementation returns no index. */
 /* Camera hook that does nothing and returns -1. */
 int cam_hook_return_minus_one(char *owner) {
@@ -801,10 +763,6 @@ int cam_hook_return_minus_one(char *owner) {
 void cam_mode_noop_e(void)
 {
 }
-
-/* func_L00_0042AC18 is defined in L00_0042AC18.c. */
-
-/* func_L00_0042AD98 is defined in L00_0042AD98.c. */
 
 
 extern void r1_func_001F9BF0(void *, void *, void *);

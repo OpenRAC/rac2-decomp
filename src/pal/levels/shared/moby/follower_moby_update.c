@@ -7,6 +7,7 @@
 
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/flight_motion.h"
 typedef struct {
     char pad000[0x1B0];
     int target;                  
@@ -26,12 +27,10 @@ typedef struct {
     char *targetObject;          
 } ObjCommon;
 extern void moby_init_reach_and_position_pal(char *);
-extern void level_append_object(char *, void *, int, int);
 extern void moby_activate_link_list(void);
 extern void follower_l05_update_pal(char *);
 extern int g_feltzin_target_mobys __attribute__((sda));
 extern void moby_spawn_effect_once_pal(char *);
-extern int moby_can_take_next_step(char *);
 extern void follower_start_wander_pal(char *);
 extern void moby_spawn_trail_marks_pal(char *);
 
@@ -42,7 +41,7 @@ void follower_moby_update_pal(Moby *obj)
     float a[4] __attribute__((aligned(16)));
     float b[4] __attribute__((aligned(16)));
     ObjVars *vars = obj->pvars;
-    ObjCommon *common = moby_get_motion_data(obj);
+    FlightMotion *common = moby_get_motion_data(obj);
     switch (obj->state) {
     case 0:
         obj->update_dist = 255;
@@ -55,19 +54,19 @@ void follower_moby_update_pal(Moby *obj)
         follower_l05_update_pal(obj);
         if (moby_process_collision_hit(obj, 0, 0, 0) == 1) snd_play_from_class_bank(1, 0, obj, 0x957);
         moby_check_player_in_view_and_range(obj, 0, 176.0f);
-        if (common->state110 == 1) {
+        if (common->is_active == 1) {
             if (vars->target != -1) {
                 char *target;
-                common->hasTarget = 1;
+                common->wants_side_offset = 1;
                 target = (char *)(g_feltzin_target_mobys + (vars->target << 8));
-                common->targetObject = target;
+                common->target = target;
                 if (fast_vec_dist(target + 0x10, obj->position) < 10.0f) {
                     VoicePoolRow *sound = VOICE_ROW(vars->nearSound);
                     if (((char *)sound->voice.moby != obj || sound->voice.state == VOICE_FREE) && math_random_int_below(400) == 0)
                         vars->nearSound = snd_play_from_class_bank(14, 0, obj, 0xFBF);
                 }
             }
-            if (common->flag108 && common->flag104) moby_spawn_effect_once_pal(obj);
+            if (common->is_on_screen && common->sees_target) moby_spawn_effect_once_pal(obj);
             if (moby_can_take_next_step(obj)) follower_start_wander_pal(obj);
             fast_dec_word_timer(vars->block1B8);
             qcopy(b, obj->position);
@@ -79,8 +78,8 @@ void follower_moby_update_pal(Moby *obj)
         follower_l05_update_pal(obj);
         if (moby_process_collision_hit(obj, 0, 0, 0) == 1) snd_play_from_class_bank(1, 0, obj, 0x957);
         moby_check_player_in_view_and_range(obj, 0, 176.0f);
-        if (common->state110 == 1) {
-            if (common->flag104) moby_spawn_effect_once_pal(obj);
+        if (common->is_active == 1) {
+            if (common->sees_target) moby_spawn_effect_once_pal(obj);
             if (moby_can_take_next_step(obj)) follower_start_wander_pal(obj);
             fast_dec_word_timer(vars->block1B8);
             moby_spawn_trail_marks_pal(obj);
@@ -93,4 +92,3 @@ void follower_moby_update_pal(Moby *obj)
             vars->loopSound = snd_play_from_class_bank(3, 6, obj, 0x957);
     }
 }
-

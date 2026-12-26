@@ -2,16 +2,16 @@
 #include "game/animation.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/render.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 #include "pvars/robot.h"
 extern void gfx_update_color_fade_pal(void *, void *);
-extern int FastDecTimer(void *);
 extern void value_set_and_smooth_pal(void *, void *, int, int, float);
 extern void enemy_attach_turn_child_parts_pal(void *, float, void *, int, void *);
 extern char g_default_effect_vector[] __attribute__((sda));
 extern void gfx_draw_beam_quad_between_points_2(void);
-extern void gfx_register_overlay_draw_callback(void (*)(void), void *);
 
 /* Steer the object toward its turn target and update its joint chains. */
 void group_enemy_update_turn_joints_pal(Moby *object)

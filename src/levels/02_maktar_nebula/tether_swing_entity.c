@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_L02_003E8E90 is a unit of its own: it needs the opt-in quadword-copy profile
+/* tether_swing_entity is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy), which gives retail's `lq`/`sq` with a register address. It reads $gp data,
    hence -G8. */
 

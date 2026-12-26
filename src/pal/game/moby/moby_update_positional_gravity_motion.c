@@ -1,8 +1,9 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-#include "vector_math.h"
+
 
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
@@ -12,9 +13,7 @@ extern void mat_align_to_down_dir(void *, void *, int);
 extern float coll_get_ground_distance_below(void *, int, int);
 extern void gravity_offset_object_position(void *, void *, void *, float);
 extern float gravity_get_center_distance(void *);
-extern int math_solve_quadratic(void *, void *, float, float, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern void moby_queue_hit_default_push(void *, int, int, void *, float);
 extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
 extern int coll_sweep_from_object(void *, float, void *, int, float, float, int, int, int);
 extern int coll_test_point(void *, float, int, void *);
@@ -39,7 +38,7 @@ int moby_update_positional_gravity_motion_pal(Moby *object, HitReaction *state)
     float speed, root1, root2, angle, damped, flight_time;
     int result = 0;
     float length, approach, acceleration;
-    char *hit;
+    TargetInfo *hit;
     int fallback, ray_hit;
     VecQuad *hit_point=&g_collision_hit.point;
     gravity_get_up_direction(object->position, direction, 0);
@@ -105,7 +104,7 @@ int moby_update_positional_gravity_motion_pal(Moby *object, HitReaction *state)
                 hit=moby_get_target_info(object);
                 if (hit) {
                     FastVecAdd(temp,object->rot_rows,object->position);
-                    moby_queue_hit_default_push(object,0,0x110000,temp,(float)*(short *)(hit+4));
+                    moby_queue_hit_default_push(object,0,0x110000,temp,(float)*(short *)(&hit->max_health));
                 }
             }
             break;

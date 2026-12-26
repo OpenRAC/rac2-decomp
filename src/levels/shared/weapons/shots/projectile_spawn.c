@@ -4,8 +4,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/moby.h"
 
-/* func_L09_003AE8C8 needs -g (its divisions keep their two-nop hazard pairs). */
+/* projectile_l09_spawn needs -g (its divisions keep their two-nop hazard pairs). */
 
 
 /* The spawned projectile's state block (object + 0x68). */
@@ -23,7 +24,6 @@ typedef struct {
 
 extern float g_projectile_spawn_factor __attribute__((sda));
 extern void projectile_init_direction(char *);
-extern void func_002A0F48(char *);
 
 /* Integer arguments stay pos, owner, dir, a, b ($a0-$t0) and float arguments f, range, c, d
    ($f12-$f15); only the interleaving of the two banks is chosen. */
@@ -63,7 +63,7 @@ char *projectile_l09_spawn(void *pos, char *owner, float damage, float range, fl
         vars->explosion_scale = explosion_scale;
         projectile_init_direction(moby);
         PlayMobySound(0, 0, moby);
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }

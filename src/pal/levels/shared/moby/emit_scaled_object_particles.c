@@ -100,4 +100,3 @@ void emit_scaled_object_particles_pal(Moby *object)
         }
     }
 }
-

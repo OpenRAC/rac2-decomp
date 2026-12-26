@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* func_US2_L01_003DAD3C, the USA v2.00 copy of func_L01_003D98E0: the same C, where the snap-back to the attached object moves ahead of the switch, also fires when its state field 0x20 is zero, raises the height only below 0xB8 - 0.2, and clears 0xC4 before re-entering mode 1. */
+/* floating_platform_update_us2, the USA v2.00 copy of UpdateFloatingPlatform: the same C, where the snap-back to the attached object moves ahead of the switch, also fires when its state field 0x20 is zero, raises the height only below 0xB8 - 0.2, and clears 0xC4 before re-entering mode 1. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -21,7 +21,6 @@ typedef struct FloatingPlatformUpdateVars {
 typedef float Vec[4] __attribute__((aligned(16)));
 extern float level_get_water_height(void);
 extern void STUB_printf(const char *, ...);
-extern float math_approach_with_velocity(float *position, float target, float *velocity, float acceleration, float damping, float limit, int direction);
 extern void platform_sink_when_hit(void *);
 extern u8 *g_moby_l01_table __attribute__((sda));
 typedef struct {

@@ -12,14 +12,14 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/camera.h"
+#include "game/collision.h"
 
-/* func_L00_003C2FC8: the twin of func_L00_003EE4C0 (aim-assist target query) with its own
+/* mini_l00_nuke_update: the twin of gravity_bomb_launcher_update (aim-assist target query) with its own
  * tuning block; the fire test checks the allowed flag first, state+0x28 is cleared on arming
  * and the state byte is not re-stored. Same -g unit reasons as the twin. */
 typedef struct { unsigned int words[5]; } AimQueryConfig;
-typedef struct { char prefix[0x54]; float cooldown; char suffix[0xE0-0x58]; } AimTuning;
 typedef union { unsigned char b[0x2600]; short h[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; unsigned char *ptr[0x980]; } HeroView;
-#define PAD ((HeroView *)D_00138180)
+#define PAD ((HeroView *)g_pad_state)
 typedef struct RumbleWave {
     unsigned char b0,b1,b2,b3;
     unsigned short s4,s6,s8,s10,s12;
@@ -33,9 +33,8 @@ extern float g_nuke_launch_angle __attribute__((sda));
 extern float g_nuke_move_speed __attribute__((sda));
 extern float g_nuke_fall_speed __attribute__((sda));
 extern int g_nuke_fire_held;
-extern unsigned char *SelectBestTargetInCone(void *, void *, void *, float, float, int, int, int, float, float, float, int, AimQueryConfig *);
-extern void CalculateAimedLaunchVelocity(void *, void *, void *, int, float, float, float, float);
-extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, void *, int, int, float);
+extern unsigned char *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, AimQueryConfig *);
+extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, int);
 extern char *mini_nuke_projectile_spawn(int, char *, char *);
 extern void moby_apply_active_effect(void *);
 extern void ref_L00_003C2FC8_00(void (*)(void *), void *);
@@ -66,12 +65,10 @@ void mini_l00_nuke_update(Moby *object) {
         g_hero.weapon_cooldown = 0x28;
         if (!target) {
             config = g_nuke_l00_aim_query_config;
-            target = SelectBestTargetInCone(&position, g_hero.facing, &scratch, 0.392699093f, 0.785398185f,
-                                  0, 0, 0, 11.1f, 0.0f, 0.0f, 0, &config);
+            target = SelectBestTargetInCone(&position, g_hero.facing, 0.392699093f, 0.785398185f, &scratch, 0, 0, 0, 11.1f, 0.0f, 0.0f, 0, &config);
         }
     }
-    CalculateAimedLaunchVelocity(&config, &position, target, 0, g_nuke_launch_angle, g_nuke_l00_launch_speed,
-                   g_nuke_fall_speed * 0.016666668f, g_nuke_move_speed * 0.00027777778f);
+    CalculateAimedLaunchVelocity(&config, &position, target, g_nuke_launch_angle, g_nuke_l00_launch_speed, g_nuke_fall_speed * 0.016666668f, g_nuke_move_speed * 0.00027777778f, 0);
     state->has_hit = coll_trace_projectile_to_impact(&position, &config, state, state->normal, object, 0, 0,
                                           g_nuke_move_speed * 0.00027777778f);
     switch (object->state) {
@@ -92,8 +89,8 @@ void mini_l00_nuke_update(Moby *object) {
                 mini_nuke_projectile_spawn((int)object, (char *)&position, (char *)&config);
                 PlayMobySound(0, 0, (char *)object);
                 {
-                AimTuning *tu = (AimTuning *)&g_weapon_l00_table[g_gravity_bomb_weapon_index[0]].is_weapon;
-                state->timer = 1.0f / tu->cooldown;
+                WeaponRow *tu = (WeaponRow *)&g_weapon_l00_table[g_gravity_bomb_weapon_index[0]].is_weapon;
+                state->timer = 1.0f / tu->shots_per_second;
             }
             } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_nuke_fire_held == 1) {
                 PlayMobySound(1, 0, (char *)object);

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-/* func_PAL_L03_003D5360, the PAL copy of func_L03_003D11E0: the same C, where rename func_00273730 becomes func_PAL_002735D0; expr 0.016666668f becomes 0.020000001f; wrap func_002A7820(D_L03_001B0638, D_L03_001B0638_1[1]) (((i; rename func_002C16C0 becomes func_PAL_002C23B8. */
+/* part_emit_debris_burst_pal, the PAL copy of part_emit_debris_burst: the same C, where rename cam_moby_create becomes cam_moby_create_pal; expr 0.016666668f becomes 0.020000001f; wrap math_random_int_range(g_debris_burst_count_range, D_L03_001B0638_1[1]) (((i; rename part_spawn_cloud becomes part_spawn_cloud_pal. */
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -16,9 +16,7 @@ extern float g_debris_burst_rise_speed __attribute__((sda));
 extern float D_L03_001B05F0_1[] MACRO_ADDR, D_L03_001B0600_1[] MACRO_ADDR, D_L03_001B0608_1[] MACRO_ADDR, D_L03_001B0628_1[] MACRO_ADDR, D_L03_001B0620_1[] MACRO_ADDR;
 extern int D_L03_001B0630_1[] MACRO_ADDR, D_L03_001B0638_1[] MACRO_ADDR;
 extern char g_debris_burst_context[];
-extern float FastCos(float), FastSin(float);
 extern char *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
-extern int math_random_int_range(int, int), math_random_int_below(int);
 extern char *part_spawn_cloud_pal(void *, void *, int, int, int, int, float, float, float, float, float);
 
 /* Emits twelve objects followed by the configured randomized particle burst. */

@@ -71,4 +71,3 @@ void part_spawn_smoke_and_sparks_pal(float *position, int unused, int flag)
         }
     }
 }
-

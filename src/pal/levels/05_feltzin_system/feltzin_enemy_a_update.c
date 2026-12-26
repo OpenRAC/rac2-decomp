@@ -4,15 +4,16 @@
 #include "pvars/feltzin_enemy_a.h"
 #include "pvars/feltzin_enemy_b.h"
 #include "vector_math.h"
+#include "structs/flight_motion.h"
 #include "game/moby.h"
-#include "game/math.h"
 #include "game/audio.h"
+#include "game/math.h"
 #include "game/render.h"
+
 
 extern void *state_get_stored_pointer_value(char *object);
 extern void level_append_object(char *object, int a1, int a2, int a3);
 extern void follower_l05_update_pal(char *object);
-extern int moby_can_take_next_step(char *object);
 extern void follower_start_wander_pal(char *object);
 extern char *g_feltzin_target_mobys __attribute__((sda));
 typedef struct {
@@ -26,7 +27,7 @@ extern void feltzin_enemy_fire_burst_shot_pal(char *object);
 extern void tail_trail_spawn_marks_a_pal(char *obj);
 
 /* Per-frame update. On the first frame it initializes the object; afterwards it points the record
-   at moby state+0x260, renews the D_00188660 slot in state+0x270 near that target at random and the
+   at moby state+0x260, renews the g_sound_state slot in state+0x270 near that target at random and the
    one in state+0x26C when the object no longer owns it. */
 void feltzin_enemy_a_update_pal(Moby *object)
 {
@@ -83,12 +84,7 @@ void feltzin_enemy_a_update_pal(Moby *object)
 }
 
 
-extern void func_306630(char *dst, char *src, char *src2);
-extern float func_332B50(float a, float b);
-extern float func_332C18(void);
-extern void func_33B330(char *dst, float a, float b, float c);
-extern char *func_379CA0(char *object);
-extern void func_37AEC0(char *object, int flag);
+extern void moby_init_spawned_sub_object_pal(char *object, int flag);
 extern int g_feltzin_challenge_state[];
 extern char *g_feltzin_enemy_table __attribute__((sda));
 
@@ -101,22 +97,22 @@ void feltzin_enemy_init_position_pal(char *obj)
 
     ((Moby *)obj)->state = 1;
     ((Moby *)obj)->flags = ((Moby *)obj)->flags | 0x100;
-    *(int *)(func_379CA0(obj) + 0x148) = 0x14;
-    func_37AEC0(obj, 1);
+    *(int *)(moby_get_motion_data(obj) + 0x148) = 0x14;
+    moby_init_spawned_sub_object_pal(obj, 1);
     table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
     state->sound_26C = -1;
     state->sound_270 = -1;
     state->info.health = 20.0f;
     state->delay = 0;
     ((Moby *)obj)->scale = 0.02f;
-    radius = func_332B50(0.0f, *(float *)table);
-    angle_a = func_332C18();
-    angle_b = func_332C18();
-    func_33B330(((Moby *)obj)->position, radius, angle_a, angle_b);
-    func_306630(((Moby *)obj)->position, table + 0x30, ((Moby *)obj)->position);
+    radius = math_random_float_range(0.0f, *(float *)table);
+    angle_a = math_random_angle();
+    angle_b = math_random_angle();
+    vec_build_spherical_offset(((Moby *)obj)->position, radius, angle_a, angle_b);
+    FastVecAdd(((Moby *)obj)->position, table + 0x30, ((Moby *)obj)->position);
 }
 
-extern void func_379FA0(char *object, int a1, int a2, int a3, float f0, float f1, float f2,
+extern void SpawnSpaceProjectile(char *object, int a1, int a2, int a3, float f0, float f1, float f2,
                         float f3, int a8, int a9, int a10);
 
 /* Runs the object's pending effect when three guards clear, then marks the run. */
@@ -125,7 +121,7 @@ void feltzin_enemy_fire_burst_shot_pal(char *object)
     FeltzinEnemyAVars *state = ((Moby *)object)->pvars;
     char *effect_rec;
 
-    effect_rec = func_379CA0(object);
+    effect_rec = moby_get_motion_data(object);
     if (effect_rec == 0)
         return;
     if (*(int *)(effect_rec + 0x120) == 0)
@@ -133,7 +129,7 @@ void feltzin_enemy_fire_burst_shot_pal(char *object)
     if (state->delay != 0)
         return;
     if (((Moby *)object)->state == 1)
-        func_379FA0(object, 0x60800000, 1, 0, 0.75f, 5.0f, 1.0f, 1.0f, 0, -1, 0);
+        SpawnSpaceProjectile(object, 0x60800000, 1, 0, 0.75f, 5.0f, 1.0f, 1.0f, 0, -1, 0);
     state->delay = 0x11;
 }
 
@@ -146,16 +142,14 @@ extern void beam_update_records_pal(char *obj);
 extern void heavy_lancer_update(void);
 extern char g_beam_records[];
 
-/* func_L05_00415958 is defined in L05_00415958-qcopy.c. */
-
 /* Per-frame update. On the first frame it initializes the object and, if state+0x264 is set,
    clears the owners of the 128 interpolation records; afterwards it creates the two
-   func_L05_00416D68 children once, points the record at moby state+0x260, and renews the
-   D_00188660 slot in state+0x274 when the object no longer owns it. */
+   feltzin_helper_create children once, points the record at moby state+0x260, and renews the
+   g_sound_state slot in state+0x274 when the object no longer owns it. */
 void feltzin_enemy_b_update_pal(Moby *object)
 {
     FeltzinEnemyBVars *state = object->pvars;
-    Target05 *motion;
+    FlightMotion *motion;
     VoicePoolRow *sound_rec;
     char buf[0x10];
 
@@ -182,8 +176,8 @@ void feltzin_enemy_b_update_pal(Moby *object)
         }
         return;
     }
-    motion = (Target05 *)moby_get_motion_data(object);
-    if (motion->mode == 0)
+    motion = moby_get_motion_data(object);
+    if (motion->is_active == 0)
         return;
     if (state->left_engine == 0 && state->right_engine == 0) {
         state->left_engine = (int)feltzin_helper_create(object, 0);
@@ -197,12 +191,12 @@ void feltzin_enemy_b_update_pal(Moby *object)
         follower_l05_update_pal(object);
         moby_process_collision_hit(object, 0, 0, 0);
         moby_check_player_in_view_and_range(object, one, 32.0f);
-        if (motion->mode == one) {
+        if (motion->is_active == one) {
             if (state->target != -1) {
-                motion->has_target = 1;
+                motion->wants_side_offset = 1;
                 motion->target = g_feltzin_target_mobys + state->target * 256;
             }
-            if (motion->x108 != 0 && motion->x104 != 0)
+            if (motion->is_on_screen != 0 && motion->sees_target != 0)
                 feltzin_enemy_fire_shot_pal(object);
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 
+
 extern float fast_subtract_rotations(float, float);
 
 /* Turns an angle toward a target with a smooth, speed-limited step and returns the new angle. */

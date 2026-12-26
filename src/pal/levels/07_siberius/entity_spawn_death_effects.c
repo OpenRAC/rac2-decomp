@@ -13,7 +13,7 @@ extern char *SpawnExplosion_pal(VecQuad *, int, int, int, int, int, int, int, fl
 extern void part_spawn_masked_debris_pal(char *, int, VecQuad *, float, float, float, float, int);
 
 /* Arm the object's mode, then set up its position and hand it to the launcher.
-   func_PAL_002B15D8's integer mask is its last parameter, and this compiler sets the
+   part_spawn_masked_debris_pal's integer mask is its last parameter, and this compiler sets the
    arguments up in parameter order: the mask's store then comes after the four
    float copies, in the call's delay slot, as the retail has it. */
 void entity_spawn_death_effects_pal(Moby *moby)

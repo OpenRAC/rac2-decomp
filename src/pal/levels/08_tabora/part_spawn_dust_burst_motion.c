@@ -1,19 +1,21 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/particles.h"
+#include "game/math.h"
 
-/* func_PAL_L08_0042A6A0, the PAL copy of func_L08_00424FF8: the same C, where the per-frame 0.0166667f
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+
+/* part_spawn_dust_burst_motion_pal, the PAL copy of part_spawn_dust_burst_motion: the same C, where the per-frame 0.0166667f
    becomes 0.02f and the three particle timers are scaled to 50 Hz. */
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
-extern int func_001163B0(void);
 
 static __inline__ void vzero(float *v) {
     qzero(v);
 }
 
-/* The same dust burst as func_L08_00422190, except that a moby in state 5 hands the particles
+/* The same dust burst as part_spawn_dust_burst, except that a moby in state 5 hands the particles
    part of its own motion: 0.8 of the vector at vars + 0xD0 joins their velocity and 0.4 of
    that becomes their acceleration. */
 void part_spawn_dust_burst_motion_pal(Moby *moby, void *position, int count,
@@ -58,7 +60,7 @@ void part_spawn_dust_burst_motion_pal(Moby *moby, void *position, int count,
             b = FloatToInt((math_random_float_range(20.0f, 40.0f) * 5.0f + 2.0f) * 0.16666667f);
             c = FloatToInt((math_random_float_range(50.0f, 70.0f) * 5.0f + 2.0f) * 0.16666667f);
             particle = part_spawn_trail(offset, velocity, accel, 0x70204050, 0x7F7F7F, a, b, c, -1);
-            if (particle && (func_001163B0() & 1))
+            if (particle && (rand() & 1))
                 particle->blend = 0x48;
         }
     }

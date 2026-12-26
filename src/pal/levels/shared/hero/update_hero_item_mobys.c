@@ -1,14 +1,17 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
-/* func_PAL_L00_002B0860, the PAL copy of func_L00_002B0968: the same C, where rename func_002A05A8 becomes func_PAL_002A0F68; rename func_L00_002B0528 becomes func_PAL_L00_002B0420. */
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/hero.h"
+/* update_hero_item_mobys_pal, the PAL copy of update_hero_item_mobys: the same C, where rename MobyAnimAdvance becomes func_PAL_002A0F68; rename FilterTransformHistory becomes FilterTransformHistory_pal. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
 
-/* func_PAL_L00_002B0860: places the hero's item mobys (seven slots, up to three attachments each) on their
+/* update_hero_item_mobys_pal: places the hero's item mobys (seven slots, up to three attachments each) on their
  * joints and drives the glow effect of slot 3's second attachment. RAC1 counterpart: update_hero_item_mobys
  * (func_L00_0020FC18, src/overlays/shared/hero_animation_slots.c); RAC2 adds the default argument, the third
  * attachment, the cinematic scaling and the quaternion/position blending. Its own unit for -G8.
@@ -34,16 +37,10 @@ extern u8 g_item_pose_template_a[], g_hero_pose_buffer_b[];
 extern u8 g_item_pose_template_b[], g_hero_pose_buffer_c[];
 extern u8 g_item_pose_template_c[], g_hero_pose_buffer_d[];
 extern u8 g_glow_records[], g_hero_item_saved_pose[];
-extern void func_PAL_002A0F68(void *), func_002A0F48(void *), func_002A10E8(void *);
+extern void func_PAL_002A0F68(void *);
 extern void FilterTransformHistory_pal(void *, void *, int);
 extern int hero_is_slot_item_wrench(int), hero_is_slot_item_special(int), hero_is_slot_item_one_of_four(int);
-extern void copy_matrix3x4(void *, void *), mat_normalize_columns(void *);
-extern float vec_length_xy(void *), fast_arc_tan(float, float);
 extern void PackPose(void *, void *, int, int, int);
-extern void FastVecAdd(void *, void *, void *), lerp_vector(void *, void *, void *, float);
-extern void mat_build_rotation_from_angles(void *, void *), quaternion_nlerp(void *, void *, void *, float), quaternion_to_rotation_basis(void *, void *);
-extern void moby_transform_joint_point(void *, int, void *), hero_queue_glow_draw_routine(void);
-extern float IntToFloat(int), FastSin(float);
 
 extern struct {
     u8 pad[0x2E0];
@@ -96,7 +93,7 @@ void update_hero_item_mobys_pal(int value)
                         qcopy((char *)&g_hero + 0x1200 + i * 80, (char *)&g_hero + 0xC80 + joint * 64);
                         mat_get_euler_angles((u8 *)(joint * 64 + (int)joint_mtx), (char *)&g_hero + 0x1210 + i * 80);
                         func_PAL_002A0F68(moby);
-                        func_002A0F48(moby);
+                        refresh_moby_spatial_bounds(moby);
                         moby->flags &= 0xFFFB;
                     } else {
                         qcopy(moby->position, (char *)&g_hero + 0xC80 + joint * 64);
@@ -108,7 +105,7 @@ void update_hero_item_mobys_pal(int value)
                             third = hero_is_slot_item_one_of_four(i);
                             if (!first && !second && !third)
                                 func_PAL_002A0F68(moby);
-                            func_002A0F48(moby);
+                            refresh_moby_spatial_bounds(moby);
                             copy_matrix3x4(moby->rot_rows, (u8 *)(joint * 64 + (int)joint_mtx));
                             if (!first && !second && !third)
                                 mat_normalize_columns(moby->rot_rows);
@@ -119,7 +116,7 @@ void update_hero_item_mobys_pal(int value)
                             moby->rot[1] =
                                 -fast_arc_tan(vec_length_xy(scratch.direction), scratch.direction[2]);
                             moby->rot[2] = fast_arc_tan(scratch.direction[0], scratch.direction[1]);
-                            func_002A10E8(moby);
+                            refresh_moby_spatial_bounds_from_basis(moby);
                             moby->flags |= 6;
                             if (first) {
                                 PackPose(g_hero_item_pose_buffer, g_hero_pose_buffer_a, ((int)moby->pclass), 0, value);
@@ -196,8 +193,8 @@ void update_hero_item_mobys_pal(int value)
                                 quaternion_to_rotation_basis(quaternion, moby->rot_rows);
                                 mat_get_euler_angles(moby->rot_rows, moby->rot);
                             }
-                            func_002A0F48(moby);
-                            func_002A10E8(moby);
+                            refresh_moby_spatial_bounds(moby);
+                            refresh_moby_spatial_bounds_from_basis(moby);
                             moby->flags |= 6;
                         }
                     }
@@ -219,7 +216,7 @@ void update_hero_item_mobys_pal(int value)
                         ((u8 *)p->items[3].glow_moby)[0x30] = 0;
                         p->items[3].glow_moby->flags = 0;
                         p->items[3].glow_moby->scale *= 1.3f;
-                        func_002A0F48((u8 *)p->items[3].glow_moby);
+                        refresh_moby_spatial_bounds((u8 *)p->items[3].glow_moby);
                     }
                 }
                 if ((u8 *)p->items[3].glow_moby) {
@@ -235,7 +232,7 @@ void update_hero_item_mobys_pal(int value)
                         }
                         qcopy(effect->position, matrix[3]);
                         copy_matrix3x4(effect->rot_rows, matrix);
-                        func_002A0F48(effect);
+                        refresh_moby_spatial_bounds(effect);
                         effect->light = p->moby->light;
                         angle = FastSin(((float)(g_frame_l00_counter[0] % random_range) / IntToFloat(random_range)
                                                * 2.0f) * 3.1415927f + (-3.1415927f));

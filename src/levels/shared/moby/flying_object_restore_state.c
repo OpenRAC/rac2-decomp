@@ -2,14 +2,14 @@
 #include "pvars/flying_enemy3987.h"
 #include "structs/moby.h"
 #include "game/moby.h"
+#include "structs/flight_motion.h"
 
-extern void follower_start_random_push(unsigned char *);
 
 /* Restores the flying object's state and its linked motion record. */
 void flying_object_restore_state(Moby *self) {
     FlyingEnemy3987Vars *state = self->pvars;
-    char *motion = (char *)moby_get_motion_data(self);
-    *(s32 *)(motion + 0x148) = 10;
+    FlightMotion *motion = moby_get_motion_data(self);
+    motion->max_health = 10;
     moby_init_spawned_sub_object((char *)self, 1);
     state->info.health = 10.0f;
     self->state = 1;

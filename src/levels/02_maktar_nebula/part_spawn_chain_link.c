@@ -2,7 +2,7 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 
-/* func_L02_0033C760 is a unit of its own: it needs the opt-in quadword-copy profile and its
+/* part_spawn_chain_link is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 

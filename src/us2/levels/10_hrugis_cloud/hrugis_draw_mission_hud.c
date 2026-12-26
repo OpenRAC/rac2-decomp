@@ -1,4 +1,4 @@
-/* func_US2_L10_00422CA8, the USA v2.00 copy of func_L10_00421790: the same C, where rename func_L00_0030DD70 becomes func_US2_L00_0030EFB8; rename func_L05_003263F8 becomes func_US2_L05_00327640; rename func_L00_0030CF60 becomes func_US2_0029CC48. */
+/* hrugis_draw_mission_hud_us2, the USA v2.00 copy of DrawHrugisMissionHud: the same C, where rename level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_us2; rename level_set_counter_plus_one becomes level_store_value_plus_one_us2; rename module_l00_call_handler_2 becomes hud_draw_scaled_us2. */
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/text.h"
@@ -8,7 +8,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-/* func_US2_L10_00422CA8 (DrawHrugisMissionHud): the Hrugis Cloud mission HUD. The mission text for the
+/* hrugis_draw_mission_hud_us2 (DrawHrugisMissionHud): the Hrugis Cloud mission HUD. The mission text for the
    current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites.
 
    Every text and sprite label y goes through label_y, the HUD label idiom (see its comment). Its tests
@@ -79,7 +79,7 @@ extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
 /* (sprite, x, y, color, scale, angle): the EE passes the integer and float arguments in their own
    register banks. */
 extern void level_store_value_plus_one_us2(s32);
-extern void hud_draw_scaled_us2(void), hud_draw_object_markers(void);
+extern void hud_draw_scaled_us2(void);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)

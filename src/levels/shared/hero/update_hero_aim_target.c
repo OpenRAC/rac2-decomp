@@ -7,7 +7,7 @@
 #include "game/camera.h"
 
 /* The EE assigns the integer and floating arguments in separate register banks. */
-extern char *SelectBestTargetInCone(void *, void *, int *, int, int, int, float, float, float, float, float, int, void *);
+extern char *SelectBestTargetInCone(void *, void *, float, float, int *, int, int, int, float, float, float, int, void *);
 
 
 /* Finds what the hero is aiming at (the locked-on target or the best one in range) and stores the aim direction. */
@@ -34,7 +34,7 @@ void UpdateHeroAimTarget(float range, float angle, float elevation)
     }
     candidate = g_hero.lock_target;
     if (candidate == 0 || (u8)(candidate->state) == 254 || (u8)(candidate->state) == 253)
-        target = SelectBestTargetInCone(g_hero.motion.pos, &position, &count, 0, 0, 0, angle, elevation, range, 0.0f, 0.0f, 1, 0);
+        target = SelectBestTargetInCone(g_hero.motion.pos, &position, angle, elevation, &count, 0, 0, 0, range, 0.0f, 0.0f, 1, 0);
     else
         target = candidate;
     if (target && ((s32)g_hero.melee_target == 0 || g_hero.heading_locked != 0)) {

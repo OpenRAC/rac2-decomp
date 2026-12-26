@@ -1,21 +1,17 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 extern int r1_D_001313EC;
 
-extern int r1_func_0011B4C8();
-
-extern s32 r1_func_00118C90(int);
 
 extern char r1_D_00132E08[];
 
-extern int r1_func_00121040(int);
 
 extern int r1_D_001325C0;
 
 extern volatile int r1_D_00131414;
 
-extern void r1_func_0011A6C8();
 
 extern int r1_D_001313D0;
 
@@ -27,7 +23,6 @@ typedef struct {
     char b[8];
 } CdClock;
 
-extern void *r1_func_00121D08();
 
 typedef struct {
     short sceGsInterMode;
@@ -38,7 +33,6 @@ typedef struct {
     int sceGsVSCid;
 } sceGsGParam;
 
-extern void *r1_func_00121D08(void);
 
           /* sceGsGetGParam */
 extern int r1_func_00118DE0();
@@ -53,14 +47,10 @@ extern void r1_func_00118A50(int, int, int);
 
 extern int r1_D_001313E8;
 extern int r1_D_001313F0;
-extern int r1_func_0011B4C8();
 extern int r1_func_00120D28(int);
-extern s32 r1_func_00118C90(int);
 extern char r1_D_00132590[];
-extern void r1_func_0011A6C8();
 extern int r1_D_001313D0;
 extern int r1_func_00120E98(void);
-extern int r1_func_0011B4C8(void *, int, int, void *, int, void *, int, void *, void *);
 extern int r1_D_001313F4 NOT_SDA;
 extern char r1_D_001314C0[];
 extern char r1_D_001324C0[];
@@ -68,7 +58,6 @@ extern int r1_D_00132580 NOT_SDA;
 extern char r1_D_001530C8[];
 extern char r1_D_001530E0[];
 extern volatile int r1_D_00131414;
-extern void r1_func_0011AD70(void *, int);
 extern void r1_func_00120A88();
 
 
@@ -162,14 +151,14 @@ int sceCdGetError(void) {
 }
 
 /* rac1-decomp src/core/00121750.c: func_001219C8 */
-/* sceCdBreak, sibling of func_00125588: S-command 0x1E, RPC 0x16 on
+/* sceCdBreak, sibling of sceCdGetError: S-command 0x1E, RPC 0x16 on
    r1_D_00132E08 under the r1_D_001313EC semaphore, with the r1_D_00131414 busy flag
    set around it; returns the reply word read uncached. The volatile flag
    and semaphore reads stay out of the delay slots, where reorg never puts
    a volatile access (this module sees its globals as volatile, as
    cdvd000.o does).
 
-   As in func_00125588, the RPC failure path comes first: with the success
+   As in sceCdGetError, the RPC failure path comes first: with the success
    path first 2.9-ee merges the two `return 0` tails (SIZE 176/184). */
 /* Stops the CD command that is running and returns the drive reply. */
 int sceCdBreak(void) {
@@ -193,7 +182,7 @@ int sceCdBreak(void) {
 /* rac1-decomp src/core/00121750.c: func_00121A80 */
 /* sceCdReadClock: S-command 0xF, RPC 1 with a 0x10-byte reply; the
    8-byte clock after the status word is copied out uncached. Failure
-   path first, as in func_00125588. */
+   path first, as in sceCdGetError. */
 /* Reads the clock from the CD drive into a small structure. */
 int sceCdReadClock(CdClock *clock_out) {
     int status;

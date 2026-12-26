@@ -1,4 +1,4 @@
-/* func_PAL_L00_003B2120, the PAL copy of func_L00_003AE900: the same C with its rates and
+/* UpdateHeldBot_pal, the PAL copy of UpdateHeldBot: the same C with its rates and
    durations scaled for 50 Hz. Per-frame update of the hero-steered bot (class 0x81E): flight,
    collision, attachment, idle effects and self-destruct burst. Own unit: it reaches the level's
    globals through $gp. */
@@ -17,6 +17,7 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/particles.h"
+#include "structs/impact.h"
 
 
 /* One frame at 50 Hz (and at 60 Hz, which the turn rate keeps), and degrees to radians,
@@ -106,9 +107,9 @@ typedef struct {
     char unknown1C[0x54];
 } SlotAE900 __attribute__((aligned(16)));
 typedef struct { char header[0x70]; SlotAE900 slots[52]; } SoundVoiceTable;
-#define SLOT_AE900(i) (D_00188660.slots[(i)])
+#define SLOT_AE900(i) (g_sound_state.slots[(i)])
 
-/* 0x50-byte effect template copied to the stack for func_00312B70. */
+/* 0x50-byte effect template copied to the stack for moby_spawn_template_effect. */
 typedef struct { Vec4 v; char rest[0x40]; } EffectTemplate;
 
 /* Four per-kind rates, 4-byte aligned: copied with unaligned doubleword moves. */
@@ -140,18 +141,13 @@ extern int PredictMineImpact_pal(VarsAE900 *, MobyAE900 *, int);
 extern float math_clamp_angle_step(float, float, float);
 extern void *SpawnDistanceFadedParticle(void *, void *, unsigned int, float, float, int, float, int, int);
 extern void * part_spawn_bubble_pal(void *, void *, float, float);
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 extern void * part_spawn_water_drop_pal(void *, void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int FastDecTimer(void *);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
 extern char *part_spawn_spark_pal(void *, void *, int, int, float, int, int, int, int, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern char *part_spawn_falling_drop(void *, void *, int, int, float, int, int);
-extern void * moby_spawn_template_effect(void *, void *, int, int);
 
 /* Leaves the current state: stops the owned sound and resets the fall. */
 #define DETACH_AE900() \
@@ -161,7 +157,7 @@ extern void * moby_spawn_template_effect(void *, void *, int, int);
         sound = vars->sound; \
         if (sound != -1) { \
             if (SLOT_AE900(sound).owner == moby && SLOT_AE900(sound).active) \
-                func_002E59F8(sound); \
+                snd_stop_voice(sound); \
         } \
         vars->sound = -1; \
         vars->timer34 = 0x64; \
@@ -531,9 +527,9 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
             }
         }
         {
-            char *link = moby_get_hit(moby, 0x830000, 0);
+            Impact *link = moby_get_hit(moby, 0x830000, 0);
 
-            if (link && *(MobyAE900 **)(link + 0x20) && (*(MobyAE900 **)(link + 0x20))->oClass != moby->oClass)
+            if (link && *(MobyAE900 **)(&link->source) && (*(MobyAE900 **)(&link->source))->oClass != moby->oClass)
                 moby->bBC = 1;
         }
         moby->bA8 = 0xFF;

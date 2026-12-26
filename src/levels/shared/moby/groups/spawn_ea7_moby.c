@@ -4,10 +4,11 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "pvars/flying_projectile.h"
 
 
 /* The EE passes the seven integer and three float arguments in separate banks. */
-extern void *part_spawn_ground_effect(void *, int, int, float, int, int, int, float, float, int);
+extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, int, float, int);
 
 extern float g_effect_object_scale __attribute__((sda));
 extern int g_sign_sparkle_color_a __attribute__((sda));
@@ -18,7 +19,7 @@ extern char g_default_l13_effect_vector[] __attribute__((sda));
 char *SpawnEA7Moby(char *owner, char *direction, char *position, int unused, float speed)
 {
     float angle, scale;
-    char *p = position;
+    FlyingProjectileVars *p = position;
     Moby *q = owner;
     Moby *entity = CreateMoby(0xEA7 /* moby class 3751 */);
 
@@ -31,9 +32,9 @@ char *SpawnEA7Moby(char *owner, char *direction, char *position, int unused, flo
         *(VecQuad *)entity->position = *(VecQuad *)p;
         p = entity->pvars;
         *(VecQuad *)p = *(VecQuad *)direction;
-        *(char **)(p + 0x10) = q;
-        *(float *)(p + 0x14) = speed;
-        *(float *)(p + 0x20) = 0.1500000059604645f;
+        p->owner = q;
+        p->damage = speed;
+        *(float *)(&p->pad_18[8]) = 0.1500000059604645f;
         ((Moby *)entity)->flags |= 0x208;
 
         entity->rot[2] =
@@ -49,12 +50,10 @@ char *SpawnEA7Moby(char *owner, char *direction, char *position, int unused, flo
         ((Moby *)entity)->alpha = 0x80;
         ((Moby *)entity)->flags |= 0x100;
         ((Moby *)entity)->scale = g_effect_object_scale;
-        *(int *)(p + 0x24) = 0;
+        p->frames = 0;
         scale = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(entity->position, 0xF, g_sign_sparkle_color_a, scale * 0.30000001192092896f, 0, 0xA,
-                    (int)g_default_l13_effect_vector, scale, 0.0f, 0);
-        part_spawn_ground_effect(entity->position, 0xF, g_sign_sparkle_color_b, scale * 0.03999999910593033f, 1, -0xA,
-                    (int)g_default_l13_effect_vector, scale * 0.4000000059604645f, 0.0f, 0);
+        part_spawn_ground_effect(entity->position, 0xF, scale * 0.30000001192092896f, scale, g_sign_sparkle_color_a, 0, 0xA, (int)g_default_l13_effect_vector, 0.0f, 0);
+        part_spawn_ground_effect(entity->position, 0xF, scale * 0.03999999910593033f, scale * 0.4000000059604645f, g_sign_sparkle_color_b, 1, -0xA, (int)g_default_l13_effect_vector, 0.0f, 0);
         PlayMobySound(0, 0, entity);
     }
     return entity;

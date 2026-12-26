@@ -4,8 +4,14 @@
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/collision.h"
 
-/* func_0032F598 is a unit of its own (-O2 -G8 -ffast-math). The aim vectors live in
+/* vehicle_update_gun_aiming is a unit of its own (-O2 -G8 -ffast-math). The aim vectors live in
    pts[4]: pts[2] is the hit point and pts[3] the origin; pts[0] and pts[1] are never
    touched and only reproduce retail's 0x1A0 frame (oversized local array, allowed by
    owner ruling, 8 November 2026). The effect's 0x3C store is written last so the
@@ -15,13 +21,8 @@ extern P598 g_vehicle_gun_aim_params;
 extern char g_default_effect_vector[] MACRO_ADDR;
 extern int g_vehicle_gun_sound_voice __attribute__((sda));
 extern float g_vehicle_gun_aim_phase_a __attribute__((sda)),g_vehicle_gun_aim_phase_b __attribute__((sda));
-extern void moby_transform_joint_point(void *,int,void *);
 extern char *SelectBestTargetInCone(void *,void *,float,float,void *,int,int,int,float,float,float,int,void *);
-extern char *moby_get_target_info(void *),*manipulator_get(int);
-extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float),invert_rotation_matrix(void *,void *),matrix_mul_vec3(void *,void *,void *),vec_clear_128(void *),FastVecCross(void *,void *,void *),mat_get_euler_angles(void *,void *),vec_build_spherical_offset(void *,float,float,float),mat_build_rotation_toward_vector(void *,void *,void *,int,float),mat_transform_via_copy(void *,void *);
-extern int func_001163B0(void),PlayMobySound(int,int,void *),coll_trace_projectile_to_impact(void *,void *,void *,void *,void *,int,int,float);
-extern float math_random_signed_float_range(float,float),FastAddRotations(float,float),math_random_float_range(float,float),FastCos(float),math_square(float);
-extern void SpawnRandomParticlePairs(void *,void *),part_spawn_flash_puffs(void *,void *,float),snd_stop_voice(int),part_spawn_spark_burst_2(void *,void *);
+extern void SpawnRandomParticlePairs(void *,void *),part_spawn_flash_puffs(void *,void *,float),part_spawn_spark_burst_2(void *,void *);
 extern void *moby_spawn_directed(void *,void *,void *), *projectile_create(void *,void *,void *,void *);
 extern void CalculateAimedLaunchVelocity(void *,void *,void *,float,float,float,float,void *);
 /* Aims the vehicle's two guns at the nearest target, or wanders them when there is none. It fires shots, charges the big shot and lets it go. */
@@ -52,7 +53,7 @@ void vehicle_update_gun_aiming(Moby *moby)
             matrix_mul_vec3(pvars->goal_up,pvars->goal_up,matrix);
         } else if ((unsigned int)g_pad_state.held&PAD_SQUARE) {
             vec_clear_128(pvars->goal_up); pvars->goal_up[0]=1.0f;
-        } else if (func_001163B0()%111==0 && !((unsigned int)g_pad_state.held&PAD_SQUARE)) {
+        } else if (rand()%111==0 && !((unsigned int)g_pad_state.held&PAD_SQUARE)) {
             float random_angle, elevation;
             matrix[0].q=0; matrix[0].f[2]=1.0f;
             qcopy(work,pvars->up);

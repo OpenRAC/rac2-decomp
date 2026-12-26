@@ -37,9 +37,8 @@ extern TurretVec g_l11_turret_muzzle_offset SDATA(D_L11_001B0CA0);
 extern TurretBeam g_turret_beam_table[];
 extern struct { u8 pad[0x160]; f32 unk160; s32 pad164, unk168, unk16C; f32 unk170; s32 pad174, unk178; } g_camera_l11_state;
 extern char *robot_spawn_debris(void *, void *, void *, s32, f32);
-extern void func_002A0F48(void *);
 extern void overlay_set_shared_flag(void);
-extern void hud_add_moby_marker(void *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern void hud_add_moby_marker(void *, f32, s32, s32, s32, f32, s32, f32, s32);
 
 
 /* Updates a turret the hero can climb into. While mounted it follows the hero's stick to turn and tilt the gun, fires shots with a beam, and lets the hero climb out again. */
@@ -273,7 +272,7 @@ void TurretUpdate(Moby *moby) {
             anim_start_blended(moby, 4, 0, 1);
         }
         if (FastDecTimer(&vars->dismount_delay) != 0) {
-            func_002A0F48(moby);
+            refresh_moby_spatial_bounds(moby);
             moby->flags |= 4;
             overlay_set_shared_flag();
             moby_transform_joint_to_world(moby, 2, &tmp);
@@ -286,7 +285,7 @@ void TurretUpdate(Moby *moby) {
             dir.f[2] = moby->rot[2];
             cam_set_state_rotation(&dir);
         }
-        hud_add_moby_marker(moby, 0xFF0F0FFF, 0, 0xD, -1, 4, 1.0f, 0.0f, 90.0f);
+        hud_add_moby_marker(moby, 1.0f, 0xFF0F0FFF, 0, 0xD, 0.0f, -1, 90.0f, 4);
         break;
     }
 }

@@ -5,7 +5,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "vector_math.h"
-/* func_PAL_L06_003FEA78, the PAL copy of func_L06_003FB050: the same C, where expr 0.016666668f becomes 0.02f; scale *(int *)(state + 0x74); scale *(int *)(state + 0x78). */
+/* rising_l06_platform_update_pal, the PAL copy of rising_l06_platform_update: the same C, where expr 0.016666668f becomes 0.02f; scale *(int *)(state + 0x74); scale *(int *)(state + 0x78). */
 #include "pvars/rising_platform.h"
 #include "structs/voice.h"
 #include "structs/moby.h"

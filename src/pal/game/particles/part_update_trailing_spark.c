@@ -2,10 +2,9 @@
 #include "game/render.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "structs/vector.h"
-extern int FastDecTimer(short *p);
-extern void part_kill(void *p);
 extern int g_game_time __attribute__((sda));
 
 /* Updates a trailing spark: it falls, changes colour, and now and then leaves a short-lived spark behind it (PAL: 50 Hz timings). */

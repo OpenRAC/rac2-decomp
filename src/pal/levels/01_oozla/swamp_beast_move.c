@@ -42,7 +42,7 @@ void swamp_beast_move_pal(Moby *moby, void *input) {
 
 extern int moby_turn_toward_target_and_step_pal(void *, void *, f32);
 
-/* The same as func_L01_003B49D8, with the extra helper call the object asks for. */
+/* The same as swamp_beast_move, with the extra helper call the object asks for. */
 int swamp_beast_move_with_speed_pal(Moby *moby, void *input, f32 *speed) {
     OozlaSwampBeastVars *state = moby->pvars;
     void *list[16];

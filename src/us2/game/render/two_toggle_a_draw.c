@@ -43,9 +43,9 @@ void helpdesk_screen_draw_us2(UiToggleScreen *object)
 extern unsigned char g_weapon_wheel_enabled __attribute__((sda));
 extern unsigned char g_option_toggle_b __attribute__((sda));
 
-/* func_US2_0033E9B8, the v2.00 copy of func_0033D970: the same C with func_0027F120 before the text and
- * func_0027F110 after it. func_0027FAA8 must be declared int here (as in this unit), not void: the ignored
- * call value is what leaves the second test in $v1, so this cannot live in 0033C958.c, which declares it void. */
+/* controls_screen_draw_us2, the v2.00 copy of controls_screen_draw: the same C with gfx_disable_screen_flag before the text and
+ * gfx_enable_screen_flag after it. text_draw_centered_small must be declared int here (as in this unit), not void: the ignored
+ * call value is what leaves the second test in $v1, so this cannot live in map_screen_destroy_prompt_bar.c, which declares it void. */
 void controls_screen_draw_us2(UiToggleScreen *object)
 {
     char buffer[128];

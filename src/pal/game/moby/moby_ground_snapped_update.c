@@ -5,7 +5,6 @@
 #include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
 
-extern int CollLine(void *, void *, int, void *, int);
 typedef struct { char prefix[0x18]; char *target; char reserved[0xC]; float height; } ContactView;
 extern char g_ground_snap_collision_hit[];
 

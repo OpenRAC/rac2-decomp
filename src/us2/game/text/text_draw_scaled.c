@@ -1,11 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_US2_0027FCB0, the USA v2.00 copy of func_0027F640: the same C, with the func_002FC560 call func_0027F2A8 also makes. */
+#include "game/render.h"
+/* text_draw_scaled_us2, the USA v2.00 copy of FontPrintScaled: the same C, with the VU1_addGSregister call text_draw_line also makes. */
 struct Glyph_F6668 { u8 u,v; signed char top,adv; };
 extern int g_text_flag_enabled;
 extern int g_screen_flag_enabled __attribute__((sda));
 extern int g_text_color_table[8] __attribute__((sda));
-extern void VU1_addGSregister(unsigned int,unsigned long);
 extern void EmitTexturedRectangle(float x, float y, float draw_width, float draw_height,
                          int u, int v, int width, int height,
                          unsigned int *colors, u64 texture);

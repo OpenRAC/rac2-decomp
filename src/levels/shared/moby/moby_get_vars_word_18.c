@@ -15,8 +15,6 @@ void *moby_get_vars_word_18(Moby *object)
 }
 
 
-/* func_L00_0032CF60 is in L00_0032CF60-g8.c (-G8 -g). */
-
 /* Writes a value to the given memory address if it is not null. */
 void mem_store_word_at_address(int value, long address) {
     int *target = (int *)(int)address;
@@ -28,7 +26,6 @@ typedef struct { char pad[0x17a0]; unsigned int handles[4]; } ResidentState;
 extern ResidentState g_sound_state;
 typedef struct { char pad[0x529c]; int base; char gap[0x40]; int entries[3][2]; } AddressBank;
 extern AddressBank g_copy_setup_data;
-extern void snd_UnloadBank(int handle);
 extern int snd_BankLoadByLoc(int address, int mode);
 /* Unloads the three loaded sound banks, then loads the bank at the given index from disc if it
    has a location. Waits for the sound system to finish in between. */
@@ -56,4 +53,3 @@ void ReloadSoundBank(int bank_index)
     }
     snd_ResolveBankXREFS();
 }
-

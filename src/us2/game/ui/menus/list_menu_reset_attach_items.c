@@ -6,7 +6,7 @@
 extern void label_init_us2(void *, void *, void *);
 extern char g_list_menu_attach_widget_defaults[];
 
-/* func_US2_00348BF8, the USA v2.00 copy of func_00347EC8: the same C, where the fields move 0x10 on
+/* option_list_init_us2, the USA v2.00 copy of option_list_init: the same C, where the fields move 0x10 on
    and the new field at 0x54 is cleared too. */
 void option_list_init_us2(UiOptionList *object, UiPool *data)
 {
@@ -32,11 +32,8 @@ void option_list_init_us2(UiOptionList *object, UiPool *data)
 }
 
 
-extern void option_list_set_rows(unsigned char *owner, float *records);
 extern u8 g_item_owned_flags[] __attribute__((section(".sdata")));
 extern u8 g_movie_seen_flags[] __attribute__((section(".sdata")));
-
-/* func_00347F80 is built from 00345358-wrap.c. */
 
 
 /* Sets the list menu's record table, counts its records (stopping at a non-positive first value or the table end),
@@ -68,12 +65,8 @@ void option_list_set_position_us2(UiOptionList *object,f32 x,f32 y) {
 }
 
 
-/* func_US2_00348E70 is built from 00348E70-menu.c. */
-
 extern void *Faac80289_FUN_003361A8(char *p);
 extern char *Faac80289_FUN_00336968(char *p);
-
-/* func_00348138 is built from 00345358-menu.c. */
 
 /* Destroys the seven labels and seven rows of a menu page and returns it. */
 char *menu_page_destruct_us2(UiChoiceList *page)
@@ -95,5 +88,3 @@ char *menu_page_destruct_us2(UiChoiceList *page)
     }
     return page;
 }
-
-

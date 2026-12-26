@@ -8,6 +8,7 @@
 #include "pvars/flying_enemy3987.h"
 #include "pvars/lightning_strip_call_ctor.h"
 #include "structs/moby.h"
+#include "structs/flight_motion.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BlitzCannonVars {
@@ -25,7 +26,6 @@ typedef struct BlitzCannonVars {
 extern short g_lightning_strip_timers[4];
 extern short g_lightning_strip_states[4];
 extern char g_lightning_l10_strip_points[];
-extern int FastDecTimer(short *);
 
 typedef struct { int status; u8 reserved[36]; } GornStatusRecord156;
 
@@ -150,16 +150,11 @@ void lightning_build_strip_from_records(Moby *moby) {
     }
 }
 
-/* func_L10_0039DA48 lives in L10_0037D200-ribbon.c. */
-
-
-/* func_L10_004190F0 lives in L10_004190F0.c. */
-
 
 /* The engine's effect call: four floats in $f12-$f15, the object in $a0 and seven
    words in $a1-$a3, $t0-$t2. The fourth float sits after the object arguments
    because the retail code sets the registers up in that order. */
-extern void SpawnSpaceProjectile(float, float, float, void *, int, int, int, float, int, int, int);
+extern void SpawnSpaceProjectile(void *, int, int, float, int, float, float, float, int, int, int);
 
 /* Kills the object: the type at 0x20 picks the effect, and the hit state at 0x268
    ends up at 0x19. */
@@ -167,27 +162,23 @@ void lightning_object_update_state(void *self)
 {
     Moby *moby = self;
     FlyingEnemy3987Vars *state = moby->pvars;
-    void *motion = moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_motion_data(moby);
 
     if (motion == 0)
         return;
-    if (*(int *)((char *)motion + 0x120) == 0)
+    if (motion->target == 0)
         return;
     if (state->delay != 0)
         return;
     if (moby->state == 2) {
-        SpawnSpaceProjectile(0.9f, 13.0f, 4.5f, moby, 0x60000080, 0, 1, 1.0f, 0, -1, 0);
+        SpawnSpaceProjectile(moby, 0x60000080, 0, 0.9f, 1, 13.0f, 4.5f, 1.0f, 0, -1, 0);
     } else if (moby->state == 1) {
         if (math_random_int_below(2) != 0)
-            SpawnSpaceProjectile(0.6f, 5.0f, 1.0f, moby, 0x60800000, 1, 0, 1.0f, 0, -1, 0);
+            SpawnSpaceProjectile(moby, 0x60800000, 1, 0.6f, 0, 5.0f, 1.0f, 1.0f, 0, -1, 0);
         else
-            SpawnSpaceProjectile(0.6f, 5.0f, 1.0f, moby, 0x60800080, 1, 0, 1.0f, 0, -1, 0);
+            SpawnSpaceProjectile(moby, 0x60800080, 1, 0.6f, 0, 5.0f, 1.0f, 1.0f, 0, -1, 0);
     }
     if (math_random_int_below(3) == 0)
         PlayMobySound(0, 0, moby);
     state->delay = 0x19;
 }
-
-
-/* func_L10_004235A0 lives in L10_004235A0-g8.c. */
-

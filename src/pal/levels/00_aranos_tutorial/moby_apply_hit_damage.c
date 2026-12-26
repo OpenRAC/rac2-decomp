@@ -3,10 +3,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-#include "game/math.h"
+#include "structs/impact.h"
+#include "game/collision.h"
 #include "game/audio.h"
 
-/* func_PAL_L00_0039BE70, level 00's copy of func_PAL_0030FB38: the same C. */
+extern int fast_dec_word_timer(void *);
+
+/* moby_apply_hit_damage_pal, level 00's copy of moby_apply_hit_damage_game_pal: the same C. */
 extern char *moby_get_hit(char *, int, int);
 extern void gfx_start_color_fade_pal(char *, char *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
@@ -17,17 +20,17 @@ extern void gfx_update_color_fade_pal(char *, char *);
 void moby_apply_hit_damage_pal(Moby *moby)
 {
     DecoyVars *vars = moby->pvars;
-    char *hit_effect = moby_get_hit(moby, 0x30001, 0);
+    Impact *hit_effect = moby_get_hit(moby, 0x30001, 0);
     float blast_dir[4];
 
     fast_dec_word_timer((int *)&vars->timer_28);
     fast_dec_word_timer((int *)&vars->timer_2C);
-    if (hit_effect != 0 && (*(int *)(hit_effect + 0x20) != vars->last_attacker ||
+    if (hit_effect != 0 && (hit_effect->source != vars->last_attacker ||
                      vars->timer_28 == 0)) {
-        vars->last_attacker = *(int *)(hit_effect + 0x20);
+        vars->last_attacker = hit_effect->source;
         vars->timer_28 = 25;
         if (vars->timer_2C == 0) {
-            if (*(unsigned short *)(hit_effect + 0x28) == 0x101 && vars->is_shocked == 0) {
+            if (*(unsigned short *)(&hit_effect->kind) == 0x101 && vars->is_shocked == 0) {
                 vars->timer_2C = 83;
                 vars->is_shocked = 1;
             } else {
@@ -35,7 +38,7 @@ void moby_apply_hit_damage_pal(Moby *moby)
             }
         }
         PlayMobySound(0, 0, moby);
-        vars->hits_left -= *(float *)(hit_effect + 0x2C);
+        vars->hits_left -= hit_effect->damage;
         gfx_start_color_fade_pal(moby, vars);
         if (vars->hits_left < 0.0f) {
             vec_add_random_offset(blast_dir, 0.6f);
@@ -48,12 +51,11 @@ void moby_apply_hit_damage_pal(Moby *moby)
     gfx_update_color_fade_pal(moby, vars);
 }
 
-/* func_PAL_L00_0039C018, level 00's copy of func_PAL_0030FCE8. */
+/* moby_spring_away_from_player_pal, level 00's copy of moby_spring_away_from_player_game_pal. */
 
 extern char ref_PAL_L00_0039C018_00[];
 
 extern void moby_get_facing_direction(char *, float *);
-extern int CollLine(float *, float *, int, int, int);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern int moby_move_and_collide(char *, float *, float, float, float, int);
 
@@ -146,4 +148,3 @@ void moby_spring_away_from_player_pal(Moby *moby)
         FastVecAdd(moby->position, push, moby->position);
     }
 }
-

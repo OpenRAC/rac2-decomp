@@ -5,6 +5,7 @@
 
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "pvars/smasher_robot.h"
 typedef struct {
     u8 reserved00[0x10];
     float position[4];
@@ -26,7 +27,7 @@ extern int moby_l01_turn_toward_target_pal(void *, void *);
 /* Same as AimAtGroupEntityInCone_pal, with the second set of range and cone limits. */
 s32 enemy_aim_at_group_entity_in_cone_b_pal(Moby *obj)
 {
-    AimState *state = obj->pvars;
+    SmasherRobotVars *state = obj->pvars;
     float copy[4];
     float vec[4];
     u16 *p;
@@ -67,10 +68,10 @@ s32 enemy_aim_at_group_entity_in_cone_b_pal(Moby *obj)
         math_apply_axis_rotation_to_quat(vec, vec, ((unsigned char *)obj->rot_rows[2]),
                       fast_subtract_rotations(obj->rot[2], a) >= 0.0f ? -b : b);
         FastVecAdd(vec, vec, e->position);
-        saved = state->f134;
-        state->f134 = 0.0001f;
+        saved = state->move.arrive_distance;
+        state->move.arrive_distance = 0.0001f;
         moby_l01_turn_toward_target_pal(obj, vec);
-        state->f134 = saved;
+        state->move.arrive_distance = saved;
         return 1;
     }
     return 0;

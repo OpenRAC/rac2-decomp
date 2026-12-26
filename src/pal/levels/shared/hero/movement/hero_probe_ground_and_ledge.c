@@ -1,7 +1,8 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/collision.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/moby.h"
+
 
 #include "structs/hero.h"
 typedef struct {
@@ -14,7 +15,6 @@ extern int g_frame_l00_counter MACRO_ADDR;
 extern void ref_L00_002C2DE8_00(void);
 extern int hero_test_reach_blend(float *, float, float);
 extern void hero_build_relative_point(float *, float, float, int, float);
-extern int CollLine(void *, void *, int, void *, int);
 
 /* Every third frame, probes the ground ahead of the hero for its slope and the object it stands on;
    every fifth frame, looks for a ledge in front of the hero and records how far away it is. */

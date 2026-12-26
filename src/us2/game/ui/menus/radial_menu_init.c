@@ -1,9 +1,10 @@
 #include "common.h"
 #include "structs/ui_us2.h"
-#include "game/particles.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
-/* func_US2_003400E0, the USA v2.00 copy of func_0033F218. */
+
+/* radial_menu_init_us2, the USA v2.00 copy of quick_select_screen_init. */
 extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
 extern void label_init_us2(void *, char *, void *);

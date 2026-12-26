@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 extern unsigned char *g_color_blend_textures;
 
@@ -29,9 +31,6 @@ void part_update_color_blend_pal(char *particle)
 }
 
 
-extern int FastDecTimer(char *p);
-extern void part_kill(char *p);
-
 /* decays a float field by 0.04 with a saturating early-out that consults a helper and returns; otherwise adds 12000 to a second field, nudges a third by 0.0484 while it stays below 0.225, merges two 255-scaled byte lanes into a header word, hands a sub-object to two helpers and decrements a byte counter */
 void part_update_sparkle_pal(char *p)
 {
@@ -58,4 +57,3 @@ void part_update_sparkle_pal(char *p)
     FastVecScale(q, q, 0.88f);
     *(char *)(p + 8) = *(unsigned char *)(p + 8) - 1;
 }
-

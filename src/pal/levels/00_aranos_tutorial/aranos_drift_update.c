@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/camera.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "pvars/random_turner.h"
 #include "structs/moby.h"
@@ -79,7 +80,6 @@ void aranos_drift_update_pal(AranosMoby *obj) {
     DeleteMoby(obj);
 }
 
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Slowly turns the object to random angles and pauses between turns (PAL copy). */
 void random_turner_update_pal(Moby *obj) {
@@ -111,7 +111,6 @@ void random_turner_update_pal(Moby *obj) {
 
 extern float g_effect_fade_value_a __attribute__((sda));
 extern float g_effect_fade_value_b __attribute__((sda));
-extern int coll_scatter_points_in_shapes(void *, int, void *, int, float);
 extern AranosMoby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern void glow_fade_update_pal(void *);
 typedef struct {
@@ -233,4 +232,3 @@ void aranos_spark_burst_update_pal(AranosMoby *obj) {
         return;
     }
 }
-

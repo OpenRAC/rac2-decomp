@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/ui.h"
-#include "game/text.h"
 #include "game/save.h"
 #include "game/render.h"
+#include "game/text.h"
+
 
 extern void label_set_text(void *, char *);
 extern int sprintf(char *, const char *, ...);
 extern void label_set_alignment(void *, int);
-extern int save_get_baseline_count(void);
 extern float *widget_get_position(void *);
 extern void widget_set_position(void *, float, float, float, float);
 extern void widget_set_visible(void *, int);

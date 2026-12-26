@@ -4,7 +4,7 @@
 #include "pvars/homing_pickup.h"
 #include "structs/moby.h"
 
-/* func_PAL_L05_004211C0, the PAL copy of func_L05_0041C410: four random floats, four fixed ones,
+/* glow_l05_ring_init_state_pal, the PAL copy of glow_l05_ring_init_state: four random floats, four fixed ones,
    then the fade table at +0x20 scaled to 50 Hz, which turns its loop into a count-up one. */
 void glow_l05_ring_init_state_pal(Moby *obj)
 {
@@ -20,10 +20,10 @@ void glow_l05_ring_init_state_pal(Moby *obj)
         rand_cursor++;
     }
 
-    state->unk_10 = -1.0000000000000000000000e+00f;
-    state->unk_14 = -2.2500000000000000000000e+00f;
-    state->unk_18 = 1.2500000000000000000000e+00f;
-    state->unk_1C = 2.5000000000000000000000e+00f;
+    state->rate[0] = -1.0000000000000000000000e+00f;
+    state->rate[1] = -2.2500000000000000000000e+00f;
+    state->rate[2] = 1.2500000000000000000000e+00f;
+    state->rate[3] = 2.5000000000000000000000e+00f;
 
     fade_table = (int *)((float *)state + 8);
     for (j = 0; j < 4; j++)
@@ -31,9 +31,8 @@ void glow_l05_ring_init_state_pal(Moby *obj)
         fade_table[j] = ((s32)(j * 64 + 63) * 5 + 2) / 6;
     }
 
-    state->unk_30 = 3.0f;
-    state->unk_34 = 3.7f;
-    state->unk_3C = 3.0f;
-    state->unk_38 = 3.7f;
+    state->size[0] = 3.0f;
+    state->size[1] = 3.7f;
+    state->size[3] = 3.0f;
+    state->size[2] = 3.7f;
 }
-

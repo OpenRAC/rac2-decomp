@@ -4,12 +4,11 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/moby.h"
+#include "game/collision.h"
 
 #include "pvars/projectile4850.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void make_hit_descriptor(char *, int, int, void *, float);
-extern int CollLine(void *, void *, int, int, void *);
 extern void EmitJitteredParticleTrail_pal(char *);
 extern void part_l20_spawn_spark_burst_pal(char *, int, int);
 extern void gfx_draw_projectile_trail(void);

@@ -11,9 +11,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void level_apply_index_for_key(int);
 extern void value_set_entry_by_index_us2(int, int);
-extern int FastDecTimer(void *);
 extern unsigned char g_action_flag, g_cheats;
 extern int g_object_state_flags_e NOT_SDA;
 extern unsigned char g_level_event_flag_c NOT_SDA;

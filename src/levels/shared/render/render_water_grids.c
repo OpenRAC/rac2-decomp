@@ -1,12 +1,13 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 #include "game/math.h"
-/* The -G8 sibling of L04_002CC748.c for the water grid renderer: its globals are read through $gp
+
+/* The -G8 sibling of hero_start_turn_sway_anim.c for the water grid renderer: its globals are read through $gp
    and the packet cursor through a macro address. */
 /* Adapted from RAC1 render_water_grids, GPL-3.0, with RAC2 blend/GS setup. */
 extern void BuildWaterRenderSetupPacket(void);
 extern void VU1_addGSregister(u32,u64);
-extern int is_vector_outside_clip(void *);
 extern void ripple_heights_to_scratchpad(void *,void *);
 extern void water_submit_patch_at_pos(void *);
 extern void water_fill_grid_points(void *);

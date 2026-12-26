@@ -1,4 +1,4 @@
-/* func_PAL_003292E8, the PAL copy of func_00327B40: the same C, where rename func_0032D758 becomes func_PAL_0032F0B8; wrap ref_L00_00327B40_00 - 20 (((int)({e}) * 5 + 2) / 6). */
+/* DamageNearbyMobys_pal, the PAL copy of DamageNearbyMobys: the same C, where rename StartAttachedEffect becomes StartAttachedEffect_pal; wrap ref_L00_00327B40_00 - 20 (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
 #include "pvars/spider_bot.h"
 #include "structs/weapon_row.h"
@@ -16,7 +16,6 @@ extern int ref_L00_00327B40_00 __attribute__((sda));
 extern float ref_L00_00327B40_01 __attribute__((sda));
 extern int g_nearby_mobys[];
 extern int coll_process_hit(void *, int, void *, int, float);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int StartAttachedEffect_pal(void *, int, int);
 
 

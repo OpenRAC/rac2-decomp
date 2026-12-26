@@ -8,13 +8,23 @@
  * Its update: teleporter_l02_update.
  */
 typedef struct TeleporterVars {
-    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x00 */ s32 primary;
+    /* 0x04 */ s32 secondary;
+    /* 0x08 */ s32 key;
+    /* 0x0C */ s32 secondary_key;
     /* 0x10 */ s32 selector;
     /* 0x14 */ f32 door_moby;
     /* 0x18 */ u8 pad_18[0x8];
     /* 0x20 */ f32 distance;
     /* 0x24 */ f32 open_amount;
-    /* 0x28 */ u8 pad_28[0x28];
+    /* 0x28 */ f32 rate_a;
+    /* 0x2C */ f32 rate_b;
+    /* 0x30 */ s32 reserved30;
+    /* 0x34 */ f32 unk_34;
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ f32 opacity;
+    /* 0x40 */ s32 variant;
+    /* 0x44 */ u8 pad_44[0xC];
 } TeleporterVars;
 
 typedef char TeleporterVarsSizeCheck[(sizeof(TeleporterVars) == 0x50) ? 1 : -1];

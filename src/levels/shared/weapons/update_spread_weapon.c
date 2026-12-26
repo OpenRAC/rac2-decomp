@@ -48,10 +48,9 @@ typedef struct {
     u16 oclass;           /* 0x1A */
     float damage;         /* 0x1C */
     int count;            /* 0x20 */
-    float extra;          /* 0x24: consumed by func_002A8E20 */
+    float extra;          /* 0x24: consumed by QueueMobyImpact */
 } Hit;
 
-typedef struct { u8 pad0[0x28]; int id; u8 pad2C[0x28]; float rate; u8 pad58[0x18]; float damage; u8 pad74[0x6C]; } WeaponEntry;
 
 extern u8 g_hero_weapon_id_index NOT_SDA;
 extern u8 g_spread_weapon_rumble_waves[];
@@ -70,7 +69,6 @@ extern float g_local_pos_y_offset __attribute__((sda));
 extern float g_local_pos_z_offset __attribute__((sda));
 extern int g_effect_state_param __attribute__((sda));
 
-extern s32 FastDecTimer(s16 *);
 extern void ref_L00_003D1D28_00(int, int);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern void ref_L00_003D1D28_01(void *, void *);
@@ -78,8 +76,7 @@ extern void RenderRadialRingAndQuad(u8 *);
 extern void lightning_update_arcs(u8 *);
 extern u8 *part_spawn_pulled_particle(void *, int, float, float, u32, int, int, void *, int, int, int, int);
 extern void InitEffectStrips(u8 *, void *, int);
-extern s32 coll_process_hit(f32, void *, s32, void *, s32);
-extern int StartAttachedEffect(u8 *, int, u8 *);
+extern s32 coll_process_hit(void *, f32, s32, void *, s32);
 extern int weapon_fire_damage_ray(u8 *, void *, void *, Hit *);
 
 
@@ -279,7 +276,7 @@ void UpdateSpreadWeapon(Moby *self)
                     FastVecAdd(local_pos, local_pos, cannon->position);
                     FastVecScale(world_pos, cannon->rot_rows, 0.275f);
                     FastVecAdd(local_pos, local_pos, world_pos);
-                    nearby_count = coll_process_hit(1.5f, local_pos, 1, g_hero.moby, 0);
+                    nearby_count = coll_process_hit(local_pos, 1.5f, 1, g_hero.moby, 0);
                     for (nearby_index = 0; nearby_index < nearby_count; nearby_index++) {
                         if (g_area_hit_targets[nearby_index] != g_hero.moby) {
                             FastVecScale(hit.pos, cannon->rot_rows[1], -1.5f);
@@ -332,8 +329,8 @@ void UpdateSpreadWeapon(Moby *self)
                     for (restore_index = 0; restore_index < count; restore_index++)
                         *(int *)(hit_mobys[restore_index] + 0x98) = saved_hit_data[restore_index];
                     {
-                        WeaponEntry *entry = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]];
-                        shot_state->timer = 1.0f / entry->rate;
+                        WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]];
+                        shot_state->timer = 1.0f / entry->shots_per_second;
                     }
                 }
             }

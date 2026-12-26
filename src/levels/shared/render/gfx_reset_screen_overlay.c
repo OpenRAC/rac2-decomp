@@ -4,6 +4,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/math.h"
+#include "game/text.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawThreeObjectCountersVars {
@@ -14,31 +16,25 @@ typedef struct DrawThreeObjectCountersVars {
     /* 0x70 */ s32 unk_70;
 } DrawThreeObjectCountersVars;
 
-extern void func_002F0538(int);
-
-extern void func_002E7D48(int, int, int, int);
 
 extern unsigned int g_screen_overlay_color;
 
 extern short g_screen_overlay_active;
 
-extern void func_002E5C40(void);
 
 /* Clears the screen effects and sets the screen overlay colour from a flag, then applies it. */
 void gfx_reset_screen_overlay(void)
 {
-    func_002F0538(0);
-    func_002E7D48(0, 0, 0, 0x80);
+    gfx_append_draw_list_buffer_tag(0);
+    gfx_set_clear_color_packet(0, 0, 0, 0x80);
     if (g_screen_overlay_active != 0)
         g_screen_overlay_color = 0x100FF;
     else
         g_screen_overlay_color = 0x70;
-    func_002E5C40();
+    RenderFrame();
 }
 
-extern int func_001163B0(void);
-extern void func_001163A0(int);
-extern void *part_spawn_hero_relative(void *,void *,int,int,float,int,int);
+extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
 extern int g_burst_l00_particle_count __attribute__((sda));
 extern int g_burst_color_pair[2];
 extern float g_burst_y_velocity_range __attribute__((sda));
@@ -52,9 +48,9 @@ void part_l00_spawn_random_burst(Moby *object)
 {
     union { VecQuad q; float f[4]; } vectors[2];
     GoalControllerVars *state=object->pvars;
-    int saved=func_001163B0();
+    int saved=rand();
     int i=0;
-    func_001163A0(state->random_seed);
+    srand(state->random_seed);
     while(i<g_burst_l00_particle_count) {
         float speed,blend;
         int color;
@@ -71,14 +67,13 @@ void part_l00_spawn_random_burst(Moby *object)
         blend=math_random_float_range(0.0f,1.0f);
         color=FastTweenColor(g_burst_color_pair[0],g_burst_color_pair[1],blend);
         random=math_random_int_below(255);
-        part_spawn_hero_relative(vectors,g_default_vector,color,2,speed,random,0);
+        part_spawn_hero_relative(vectors, g_default_vector, color, speed, 2, random, 0);
     }
-    func_001163A0(saved);
+    srand(saved);
 }
 
 extern int sprintf(char *buffer, char *format, ...);
 
-extern void text_draw_coloured(int x, int y, unsigned long colour, char *text, int length);
 
 extern char g_str_burst_value_format[];
 
@@ -129,7 +124,7 @@ typedef struct {
 } FlareState;
 extern FlareState g_flare_state;
 extern int g_reticle_screen_params[] __attribute__((sda));
-/* Effect texture base (.bss, set by func_L00_00382AE8); read as retail's tied lui/lw. */
+/* Effect texture base (.bss, set by lens_flare_update); read as retail's tied lui/lw. */
 extern int g_lens_flare_textures[] __attribute__((sda));
 /* Base sprite size, 64. */
 extern int g_burst_base_size[];

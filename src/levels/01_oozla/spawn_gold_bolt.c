@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-extern s32 func_305EE8(s32 size);
-extern f32 func_310648(void);
 extern u32 g_pHeroMoby[];
 extern f32 g_spin_rate_x __attribute__((sda));
 extern f32 g_spin_rate_y __attribute__((sda));
@@ -16,7 +15,7 @@ void *SpawnGoldBolt(void *position, void *owner_a, void *owner_b, void *owner_c)
     u8 *vars;
     f32 value, spin_x, spin_y, spin_z;
 
-    bolt = (u8 *)func_305EE8(0x1250);
+    bolt = (u8 *)CreateMoby(0x1250);
     if (bolt != 0) {
         vars = bolt->pvars;
         bolt->light = *(u64 *)((u8 *)g_pHeroMoby[0] + 0x38);
@@ -28,13 +27,13 @@ void *SpawnGoldBolt(void *position, void *owner_a, void *owner_b, void *owner_c)
         qcopy(vars + 0x10, bolt->position);
         value = bolt->rot[2];
         *(f32 *)(vars + 0x1C) = value;
-        value = func_310648();
+        value = math_random_angle();
         bolt->rot[0] = value;
-        value = func_310648();
+        value = math_random_angle();
         bolt->rot[1] = value;
-        value = func_310648();
+        value = math_random_angle();
         bolt->rot[2] = value;
-        value = func_310648();
+        value = math_random_angle();
         spin_x = g_spin_rate_x;
         spin_y = g_spin_rate_y;
         spin_z = g_spin_rate_z;

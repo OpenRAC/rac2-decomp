@@ -1,9 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_L04_003A1A78 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections). */
 
-
-
+/* water_init_object in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections). */
 
 
 extern void water_clear_ripple_grids(u8 *base, s32 count);

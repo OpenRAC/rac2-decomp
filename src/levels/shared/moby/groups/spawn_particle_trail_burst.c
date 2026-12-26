@@ -2,13 +2,15 @@
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
+    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 
 
 extern char g_camera_l00_position[];
-extern void *part_spawn_ground_effect(float, void *, int, float, u32, int, int, void *, int, float);
+extern void *part_spawn_ground_effect(void *, int, float, float, u32, int, int, void *, float, int);
 
-/* Fifteen particles thrown from the point, as in func_L00_003FC820, then five pairs of trail
+/* Fifteen particles thrown from the point, as in part_l00_spawn_spark_spray_2, then five pairs of trail
    effects around it, differently coloured and with opposite random signs. */
 void SpawnParticleTrailBurst(float *point)
 {
@@ -52,12 +54,10 @@ void SpawnParticleTrailBurst(float *point)
         position[0] += math_random_signed_float_range(0.0f, 0.15f);
         position[1] += math_random_signed_float_range(0.0f, 0.15f);
         position[2] += math_random_signed_float_range(0.0f, 0.15f);
-        effect = part_spawn_ground_effect(trail_scale * 0.1f, position, 60, trail_scale,
-                               0x7FFF1010, 0, sign, direction, 0, 0.003f);
+        effect = part_spawn_ground_effect(position, 60, trail_scale * 0.1f, trail_scale, 0x7FFF1010, 0, sign, direction, 0.003f, 0);
         if (effect != 0)
             effect->draw_range = FloatToInt(4.0f) + 112;
-        effect = part_spawn_ground_effect(trail_scale * 0.05f, position, 60, trail_scale * 0.5f,
-                               0x7F7F7F7F, 1, -sign, direction, 0, 0.003f);
+        effect = part_spawn_ground_effect(position, 60, trail_scale * 0.05f, trail_scale * 0.5f, 0x7F7F7F7F, 1, -sign, direction, 0.003f, 0);
         if (effect != 0)
             effect->draw_range = FloatToInt(4.0f) + 112;
     }

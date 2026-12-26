@@ -5,6 +5,7 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "game/camera.h"
 /* Per-frame level update (the L01 body's layout): the resident block through a pointer, the
    tail through fresh pointers, the mode word as a macro load; program-specific calls by ref_. */
 
@@ -18,24 +19,6 @@ extern void ref_L03_002AD540_02(void);
 extern void ref_L03_002AD540_03(char *a0, char *a1, char *a2);
 extern void ref_L03_002AD540_04(void);
 extern void ref_L03_002AD540_05(void);
-extern void hero_clear_objects_flag_bit(void);
-extern void UpdateHeroEasingTargetsAndPointEffects(void);
-extern void cam_update_blend_angles(void);
-extern void UpdateHeroPitchAndYawEasingTargets(void);
-extern void UpdateHeroAutoAimAngles(void);
-extern void UpdateHeroIdleRandomRotationTargets(void);
-extern void ClampHeroControlAndUpdateEffects(void);
-extern void UpdateHeroTiltPoseTargets(void);
-extern void update_hero_moby(void);
-extern void hero_update_items_and_flags(void);
-extern void hero_update_lock_on_weapon_fire(void);
-extern void hero_play_voice_line_for_progress(void);
-extern void hero_update_items_frame(void);
-extern void hero_update_stat_trackers(void);
-extern void hero_check_targeting_triggers(void);
-extern void UpdateHeroAimAndTransitions(void);
-extern int hero_is_in_swing_or_grind_mode(void);
-extern void func_002A677C(int a0);
 extern void ref_L03_002AD540_06(void);
 
 /* Runs one frame of the level: updates the hero, camera, effects and every game system, then the sound and the HUD. */
@@ -99,7 +82,7 @@ void level_update_frame(void) {
     }
     {
         Hero *resident_copy = &g_hero;
-        func_002A677C((int)resident_copy->moby);
+        light_moby_from_zones((int)resident_copy->moby);
     }
     ref_L03_002AD540_06();
     UpdateHeroMobyProbedHeightBounds();

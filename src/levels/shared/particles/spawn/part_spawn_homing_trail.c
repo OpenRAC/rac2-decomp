@@ -4,6 +4,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
@@ -16,11 +17,6 @@ typedef struct {
 } PulledLine;
 
 /* KEPT: the linker names of retail for these helpers. */
-extern void func_2F3A80(void *out, void *a, void *b); /* FastVecAdd */
-extern void func_2F3AB0(void *out, void *a, void *b); /* FastVecSub */
-extern void func_2F3AF0(void *out, void *vector, f32 scale); /* FastVecScale */
-extern s32 func_2F4BE0(f32 value); /* FloatToInt */
-extern Particle *func_332F58(s32 type); /* part_alloc */
 
 extern u16 g_homing_trail_value __attribute__((sda)); /* the life of the line, in frames */
 
@@ -34,19 +30,19 @@ void part_spawn_homing_trail(u32 color, Vector point, Moby *moby)
     Particle *particle;
 
     *(VecQuad *)target = *(VecQuad *)point;
-    particle = func_332F58(PARTICLE_TETHERED);
+    particle = part_alloc(PARTICLE_TETHERED);
     if (particle == 0) {
         return;
     }
-    func_2F3AB0(offset, target, moby->position);
+    FastVecSub(offset, target, moby->position);
     *(VecQuad *)step = *(VecQuad *)offset;
-    func_2F3AF0(step, step, 0.25f);
-    func_2F3A80(offset, moby->position, step);
+    FastVecScale(step, step, 0.25f);
+    FastVecAdd(offset, moby->position, step);
     *(VecQuad *)particle->position = *(VecQuad *)offset;
     *(VecQuad *)((PulledLine *)particle->data)->tail = *(VecQuad *)target;
     particle->color = color;
     *(u32 *)&particle->size = color & 0xFFFFFF; /* of a line: the colour of the far end, here a clear one */
-    particle->draw_range = func_2F4BE0(4.0f) + (7 << 4); /* PARTICLE_DRAW_RANGE(1.0f, 7) */
+    particle->draw_range = FloatToInt(4.0f) + (7 << 4); /* PARTICLE_DRAW_RANGE(1.0f, 7) */
     particle->blend = PARTICLE_BLENDS;
     particle->shape = 2; /* a line */
     particle->timer = g_homing_trail_value;

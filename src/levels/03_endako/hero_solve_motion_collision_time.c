@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -7,9 +8,16 @@
 #include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/particles.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/collision.h"
+extern int fast_dec_word_timer(void *);
+extern void math_store_angle_update_result(struct Moby *object, void *angle, int arg_a, int arg_b, float delta);
+extern void vec_add_object_direction_scaled(void *object, void *destination, float scale);
+extern void vec_set_length_xy(void *, void *, float);
+extern void vec_transform_or_copy(void *dest, void *source);
+extern int GetCollHitMaterial(void);
+extern void UpdateEquipmentPieces(struct Moby *object);
+extern void reflect_vector(void *, void *, void *);
+extern void coll_push_vector_from_negative_axes(void *basis, void *vec);
+extern void gravity_get_up_direction(void *origin, void *out_dir, int flag);
 #include "game/ui.h"
 #include "game/render.h"
 #include "game/camera.h"
@@ -27,17 +35,13 @@ typedef struct FlyingObjectVars {
 
 extern unsigned char g_bouncing_weapon_index;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_flying_model_id __attribute__((sda));
 extern int g_ripple_param_a __attribute__((sda)), g_ripple_param_b __attribute__((sda));
-extern Collision g_hero_ground_collision;
+extern CollisionHit g_hero_ground_collision;
 extern WeaponRow g_weapon_l03_table[];
 extern void RippleDisturb(int, int, int, float, float, float, float);
 extern char *moby_spawn_scaled_effect(void *, float);
-
-
-/* func_L03_002CCB70 is in the sibling file L03_002CCB70-decider.c (its own profile). */
 
 
 extern int CollLine(void *, void *, int, void *, int);
@@ -256,11 +260,6 @@ int enemy_aim_toward_target(Moby *self, float *target, char *third, float amount
     return moby_move_to_target_temp_limits(self, target, angle, third, f13, f14);
 }
 
-/* func_L03_00383FE8 is in its -G8 sibling unit. */
-
-
-/* func_L03_003844D8 is in its -G8 sibling unit. */
-
 
 /* Moves a flying object along its path each frame and checks what it hits. On a hit it either bursts into a splash with sparks or bounces off and tells the object to react. */
 void flying_object_update_splash(Moby *obj) {
@@ -330,15 +329,15 @@ void flying_object_update_splash(Moby *obj) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_hero_ground_collision;
+            CollisionHit *collision = &g_hero_ground_collision;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
                     reread = &g_hero_ground_collision;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_flying_model_id || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
@@ -348,7 +347,7 @@ void flying_object_update_splash(Moby *obj) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     obj->command = 1;
                     qcopy(obj->position, &collision->point);
                     reflect_vector(&frame.velocity, ctx, &collision->normal);
@@ -377,7 +376,7 @@ void flying_object_update_bounce(Moby *obj) {
     FlyingObjectVars *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -404,13 +403,13 @@ void flying_object_update_bounce(Moby *obj) {
     (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_hero_ground_collision;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
                 reread = &g_hero_ground_collision;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_flying_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
@@ -425,7 +424,7 @@ void flying_object_update_bounce(Moby *obj) {
             }
         } else {
             collision = &g_hero_ground_collision;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 obj->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);

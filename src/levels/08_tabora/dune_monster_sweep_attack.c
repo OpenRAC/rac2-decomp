@@ -6,7 +6,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
-extern float coll_probe_ground_height_below(void *, float, int);
+
+extern float coll_probe_ground_height_below(void *, int, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern s32 TransitionTaboraSlot(void *, void *, void *);
 extern char *g_hero_moby_target;
@@ -21,12 +22,12 @@ void dune_monster_sweep_attack(Moby *actor) {
     float speed = vars->speed_21C * 20.0f;
     float distance;
     qcopy(origin, vars->search_center);
-    origin[2] = coll_probe_ground_height_below(origin, 6.0f, 0) + 0.6f;
+    origin[2] = coll_probe_ground_height_below(origin, 0, 6.0f) + 0.6f;
     desired[0] = FastCos(FastAddRotations(vars->speed_208, vars->sweep)) * 8.0f;
     desired[1] = FastSin(FastAddRotations(vars->speed_208, vars->sweep)) * 8.0f;
     desired[2] = 0.0f;
     FastVecAdd(desired, desired, actor->position);
-    desired[2] = coll_probe_ground_height_below(desired, 0.5f, 0) + 0.6f;
+    desired[2] = coll_probe_ground_height_below(desired, 0, 0.5f) + 0.6f;
     if (vars->alert_frames) vars->anger += 0.05f;
     else vars->anger -= 0.05f;
     if (vars->anger > 1.0f) vars->anger = 1.0f;
@@ -64,9 +65,9 @@ void dune_monster_sweep_attack(Moby *actor) {
         vec_scale_to_length(end, origin, distance + 1.0f);
         FastVecAdd(end, end, matrix + 12);
         if (g_hero.state.current != HERO_STATE_RIDE)
-            end[2] = start[2] = coll_probe_ground_height_below(vars->goal, 0.5f, 0) + g_ground_probe_height_offset[0];
+            end[2] = start[2] = coll_probe_ground_height_below(vars->goal, 0, 0.5f) + g_ground_probe_height_offset[0];
         else
-            end[2] = start[2] = coll_probe_ground_height_below(g_hero.ship_moby->position, 0.5f, 0) + g_ground_probe_height_offset[0];
+            end[2] = start[2] = coll_probe_ground_height_below(g_hero.ship_moby->position, 0, 0.5f) + g_ground_probe_height_offset[0];
         if (g_hero.ship_moby && g_hero_moby_target == g_hero.ship_moby)
             end[2] = start[2] = *(float *)(g_hero_moby_target + 0x18) + g_ground_probe_height_offset[0];
         if (!CollLine(start, end, 0, actor, hit)) {

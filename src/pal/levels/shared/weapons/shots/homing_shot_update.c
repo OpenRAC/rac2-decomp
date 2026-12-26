@@ -6,10 +6,10 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/particles.h"
-/* func_PAL_L00_003AF690, the PAL copy of func_L00_003ABEC0: the same C, where rename func_L00_003ACA60 becomes func_PAL_L00_003B0230; rename func_0032D758 becomes func_PAL_0032F0B8; rename func_0032DA58 becomes func_PAL_0032F3B8; rename func_L00_003AC8E8 becomes func_PAL_L00_003B00B8. */
-/* func_PAL_L00_003AF690 (retail begins at 0x003ABEC8 in level 00; the catalogue keeps the old name).
+/* homing_l00_shot_update_pal, the PAL copy of homing_l00_shot_update: the same C, where rename part_emit_shot_trail becomes part_emit_shot_trail_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename part_spawn_blast_effect_moby becomes part_spawn_blast_effect_moby_pal; rename homing_shot_spawn_explosion becomes homing_shot_spawn_explosion_pal. */
+/* homing_l00_shot_update_pal (retail begins at 0x003ABEC8 in level 00; the catalogue keeps the old name).
    Own unit, `-O2 -G0 -ffunction-sections -g`: -g gives the nop pair before each div.s, and
-   D_L00_001B1FB0 uses the `.sdata` macro form so its `la` stays out of the bounds checks' slots.
+   g_homing_moby_index_list uses the `.sdata` macro form so its `la` stays out of the bounds checks' slots.
    The out-of-arena test carries its own copy of the explosion code; jump2's cross-jumping
    later points those branches at the copy after the bounce block, so at sched2 the bounce
    join and the explosion are one block (retail's mov.s-first join and beqz slot). */
@@ -21,6 +21,7 @@
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "structs/moby_blocks.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 /* What the shot hands the collision test and its target: direction, owner and damage. */
@@ -35,16 +36,13 @@ typedef struct {
     int count;
     int pad[3];
 } ShotInfo;
-typedef struct { char pad[4]; unsigned char piercing; char pad5[0x6B]; float damage; char tail[0x6C]; } Material;
 
 extern CollisionHit g_collision_result;
 extern Vector g_projectile_offset_points[][4];
 extern unsigned short g_homing_moby_index_list[] MACRO_ADDR;
 extern char g_camera_l00_position[];
-extern int CollLine(void *, void *, int, void *, void *);
-/* func_L00_002E6EF8 in most levels; the callee differs in levels 08, 09, 19 and 30. */
+/* gfx_add_draw_callback_third in most levels; the callee differs in levels 08, 09, 19 and 30. */
 extern void ref_L00_003ABEC0_00(void *, void *);
-extern int FastDecTimer(void *);
 extern void homing_shot_spawn_explosion_pal(char *, void *, char *);
 extern void part_emit_shot_trail_pal(char *, void *);
 extern void moby_transform_offset_to_world(char *, void *);
@@ -72,7 +70,7 @@ void homing_l00_shot_update_pal(Moby *object)
     Vector normal;
     HomingShot2Vars *state;
     Moby *target;
-    char *info;
+    TargetInfo *info;
     char *owner;
     int locked;
     float distance, length, angle;
@@ -94,7 +92,7 @@ void homing_l00_shot_update_pal(Moby *object)
         } else {
             qcopy(aim, target->position);
             if (info != 0) {
-                FastVecScale(step, target->rot_rows[2], *(float *)(info + 0x10));
+                FastVecScale(step, target->rot_rows[2], info->aim_height);
                 FastVecAdd(aim, aim, step);
             }
         }
@@ -208,7 +206,7 @@ void homing_l00_shot_update_pal(Moby *object)
     u.shot.count = 1;
     u.shot.flags = 0x830000;
     {
-        Material *material = (Material *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]].is_weapon;
+        WeaponRow *material = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]].is_weapon;
 
         u.shot.damage = material->damage;
     }

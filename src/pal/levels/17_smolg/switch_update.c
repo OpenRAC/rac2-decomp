@@ -8,7 +8,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/camera.h"
-/* func_PAL_L17_004266C8, the PAL copy of func_L17_00420E08: the same C. */
+/* switch_l17_update_pal, the PAL copy of switch_l17_update: the same C. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -43,10 +43,10 @@ void hit_l17_burst_update(s32 a0);
 extern char *g_moby_l17_pool __attribute__((sda));
 
 
-/* The 0x30-byte record func_L04_0033CB88 fills with its defaults. */
+/* The 0x30-byte record MoveCtl_Init fills with its defaults. */
 
-/* The object's state record, as far as func_L17_003E41A8 uses it. Its stores are struct
-   members, so the sda float D_L17_001B0CA8 (a fixed scalar) is read ahead of them. */
+/* The object's state record, as far as grulch_init_state_check_hits uses it. Its stores are struct
+   members, so the sda float g_grulch_frame_scalar (a fixed scalar) is read ahead of them. */
 
 extern float g_grulch_frame_scalar __attribute__((sda));
 extern u8 g_grulch_init_bytes[4] __attribute__((sda));
@@ -79,18 +79,18 @@ extern u8 *g_path_l17_table[];
 
 extern s32 hero_l13_set_move_state(s32, s32);
 
-/* func_L17_0041EAA8's state record. */
+/* target_pad_update's state record. */
 
 /* Pulses the object's colour. While the player block's target is this object it shows
    the lit colour and sets the player's status and speed; the first time (group set, id
-   not collected, save nibble still zero) it also hands its group to func_L00_00429020,
-   counts the id in its save nibble and passes the linked record to func_L00_003294F0.
-   With the player inside its cuboid in mode 0x82 it calls func_L13_002CEF00(6, 1). */
+   not collected, save nibble still zero) it also hands its group to cam_lock_entry,
+   counts the id in its save nibble and passes the linked record to moby_set_flag_bit.
+   With the player inside its cuboid in mode 0x82 it calls hero_l13_set_move_state(6, 1). */
 void target_pad_update(u8 *obj);
 
-/* func_PAL_L17_004266C8's state record. */
+/* switch_l17_update_pal's state record. */
 typedef struct {
-    s32 path;                   /* 0x0: index into D_L17_001FE880, -1 for none */
+    s32 path;                   /* 0x0: index into g_path_l17_table, -1 for none */
     f32 marker;                 /* 0x4: point w values equal to it are cleared */
     s32 trigger;                /* 0x8: nonzero activates the object as well */
     f32 phase;                  /* 0xC: colour pulse angle */
@@ -100,7 +100,7 @@ typedef struct {
 typedef struct { u8 header[0x10]; f32 x, y, z, w; } L17PathPoint;
 
 /* Starts at a random phase and goes straight to the active state when its level flag
-   (D_0019B2E8, bit 0x80) is set; otherwise it pulses its grey until the player block
+   (g_moby_group_flags, bit 0x80) is set; otherwise it pulses its grey until the player block
    targets it in state 0 or, with the trigger set, the flag becomes set. Activating sets
    the lit colour, plays sound 0 (from state 1 only) and clears the w of every point of
    its path that equals the marker. */

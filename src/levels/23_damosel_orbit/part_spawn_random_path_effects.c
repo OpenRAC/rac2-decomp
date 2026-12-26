@@ -1,9 +1,10 @@
-/* func_L23_0041CA58: the level-22 routine func_L22_003A36A0 without its second probe loop. Its `% 3` result is unused, as in L22: retail keeps only the zero-divisor guard. */
+/* part_spawn_random_path_effects: the level-22 routine pickup_spawn_initial without its second probe loop. Its `% 3` result is unused, as in L22: retail keeps only the zero-divisor guard. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "pvars/mothership.h"
 
 
 typedef struct {
@@ -29,7 +30,7 @@ void part_spawn_random_path_effects(Moby *obj) {
     struct {
         VecQuad point, low, normal;
     } v;
-    State *st = obj->pvars;
+    MothershipVars *st = obj->pvars;
     int total = 0, i, j, next, unused, chosen, duplicate;
 
     part_reset_effect_pools(obj);
@@ -37,7 +38,7 @@ void part_spawn_random_path_effects(Moby *obj) {
     memset(selected, -1, 28);
     for (i = 0; i < 47; i++) {
         cumulative[i] = total;
-        total += g_path_lists[st->ids[i]]->count - 1;
+        total += g_path_lists[st->path_ids[i]]->count - 1;
     }
     for (i = 0; i < 7; i++) {
         duplicate = 1;
@@ -54,12 +55,12 @@ void part_spawn_random_path_effects(Moby *obj) {
         selected[i] = chosen;
         for (j = 0; j < 47; j = next) {
             if (j == 46) {
-                qcopy_nc(&v.point, (char *)((chosen - cumulative[46]) * 16 + (int)g_path_lists[st->ids[46]]) + 16);
+                qcopy_nc(&v.point, (char *)((chosen - cumulative[46]) * 16 + (int)g_path_lists[st->path_ids[46]]) + 16);
                 break;
             }
             next = j + 1;
             if (chosen >= cumulative[j] && chosen < cumulative[next]) {
-                qcopy_nc(&v.point, (char *)((chosen - cumulative[j]) * 16 + (int)g_path_lists[st->ids[j]]) + 16);
+                qcopy_nc(&v.point, (char *)((chosen - cumulative[j]) * 16 + (int)g_path_lists[st->path_ids[j]]) + 16);
                 break;
             }
         }

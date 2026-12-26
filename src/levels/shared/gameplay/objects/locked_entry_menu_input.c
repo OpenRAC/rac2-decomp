@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/pad.h"
 #include "game/audio.h"
+#include "game/save.h"
 
 extern int g_hud_timer_table_base[] __attribute__((sda));
 extern int g_feltzin_intro_done __attribute__((sda));
@@ -11,10 +12,8 @@ extern int g_feltzin_challenge_data __attribute__((sda));
 extern int D_L05_001B1350_4[] MACRO_ADDR;
 /* The pad state; through a pointer view, so each use forms the base from the shared high half. */
 typedef struct { char pad_000[0x1A0]; union { unsigned long long held; unsigned int word[2]; } pad; } PadView;
-#define PAD ((PadView *)D_00138180)
+#define PAD ((PadView *)g_pad_state)
 extern void ref_L05_0041ED18_00(void);
-extern void level_store_value_pair(int, void *);
-extern int request_begin_slot(int, int, int, int, int);
 
 /* A four-entry menu: up and down move the cursor (wrapping); accepting an entry needs the flags of
    every entry before it and returns its index, otherwise -2. The words after the first flag are

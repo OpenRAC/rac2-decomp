@@ -4,6 +4,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawLayeredBeamQuadsVars {
@@ -20,8 +22,6 @@ typedef struct {
 } BeamVector __attribute__((aligned(16)));
 
 
-extern int func_001163B0(void);
-extern void sprite_reset_large_record(void *);
 extern char g_camera_l09_position[];
 
 /* Draws three textured strips between the two stored endpoints, facing the camera. */
@@ -35,7 +35,7 @@ void DrawLayeredBeamQuads(Moby *object)
     beam.tex0 = GetEffectTextureDescriptor(16);
     beam.tex1 = 0x0000FF9000000260ULL;
     beam.clamp = 0;
-    beam.alpha = 0x8000000040ULL | ((unsigned long long)(func_001163B0() % 2 + 1) << 2);
+    beam.alpha = 0x8000000040ULL | ((unsigned long long)(rand() % 2 + 1) << 2);
     beam.colors[1] = 0x7F081840;
     beam.colors[0] = 0x7F081840;
     beam.colors[3] = 0x7F081840;

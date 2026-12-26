@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/text.h"
 
+
 extern int g_text_pulse_counter;
 extern unsigned char g_display_mode_flag __attribute__((sda));
 extern float FastCos(float);
@@ -32,4 +33,3 @@ void text_draw_pulsing_pal(void)
     text = GetLocalizedString(0xE45);
     text_draw_medium(0x3C, y, style, text, -1);
 }
-

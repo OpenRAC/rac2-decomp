@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
-/* func_PAL_L20_00450D78, the PAL copy of func_L20_0044B100: the same C, where the motion
+/* homing_l20_shot_spawn_pal, the PAL copy of homing_l20_shot_spawn: the same C, where the motion
  * range constants are scaled by 6/5 and the rate takes the 50 Hz scale. */
 /* Creates the child, copies both full vectors and initializes its motion.
  * Returns the created object or null; the fifth integer slot and float input are preserved. */

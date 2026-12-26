@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "pvars/spider_bot.h"
 #include "structs/moby.h"
@@ -7,12 +8,13 @@
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/render.h"
-#include "game/math.h"
 #include "game/animation.h"
 #include "game/collision.h"
+#include "game/moby.h"
 #include "game/camera.h"
+#include "game/math.h"
+#include "game/render.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartVars {
@@ -20,29 +22,12 @@ typedef struct PartVars {
     /* 0x04 */ f32 unk_04;
 } PartVars;
 
-/* Camera position used by the facing-vector helpers. */
-typedef struct {
-    char pad_000[0x140];
-    float x_140;
-    float y_144;
-    float z_148;
-} BootAimVector;
 
 extern signed char g_active_camera[];
 
-extern void func_00282C88_1(float *buf);
 
-
-/* func_0031F210 is in 0031F210-ribbon.c. */
-
-/* func_0031FC28 is in 0031F210-pickup-g8.c. */
-
-/* func_003202E8 is in 0031F210-g8.c. */
-
-extern void func_002A0F48(void *);
 extern void group_alert_peers_type_a(char *);
 extern void robot_destroy_child_cleanup(Moby *);
-extern int CollLine(void *, void *, int, char *, int);
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
 extern void part_spawn_explosion_with_sparks(char *, void *, int, float, float);
 extern float g_coll_hit_position[];
@@ -123,7 +108,7 @@ int robot_init_check_health(Moby *object)
             *(long long *)&data->hit_box->light=*(long long *)&object->light;
             data->hit_box->flags|=0x41;
             qcopy_nc(data->hit_box->position,object->position);
-            func_002A0F48(data->hit_box);
+            refresh_moby_spatial_bounds(data->hit_box);
         }
         if(data->drop_point!=-1) {
             moby_set_state((unsigned char *)object,2,0);
@@ -191,7 +176,6 @@ void robot_destroy_child_cleanup(Moby *object)
     group_alert_peers_type_a(object);
 }
 
-extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 
 /* Does per-frame upkeep for the enemy: counts its timers down, moves its two limb chains and adds one to its age. */
 void robot_update_timers_limbs(Moby *object)
@@ -208,8 +192,6 @@ void robot_update_timers_limbs(Moby *object)
         (object->state_time)++;
     joint_turn_set_cheat_scale(object, first, 5, 1, 2.5f);
 }
-
-/* func_00321FE0 is in the -G8 sibling. */
 
 /* Fills in a blank square picture packet with default corners, texture coordinates and colours. */
 void gfx_init_quad_packet_defaults(WorldQuad *packet)
@@ -242,8 +224,6 @@ void gfx_init_quad_packet_defaults(WorldQuad *packet)
     packet->corners[3][3] = 1.0f;
 }
 
-/* func_00322138 is in 0031F210-q.c. */
-
 /* Draws a flat flash facing the camera at a spot, first full size and then at half size in a second colour. */
 void gfx_draw_camera_facing_flash(int unused, char *pos, int color, int first, int second, float scale)
 {
@@ -268,19 +248,19 @@ void gfx_draw_camera_facing_flash(int unused, char *pos, int color, int first, i
     *(long long *)(packet + 120) = texture;
     *(long long *)(packet + 128) = 0xFF9000000260LL;
     *(long long *)(packet + 136) = 0x8000000048LL;
-    dx = ((BootAimVector *)g_active_camera)->x_140 - *(float *)pos;
-    dy = ((BootAimVector *)g_active_camera)->y_144 - *(float *)(pos + 4);
+    dx = ((CameraShake *)g_active_camera)->position[0] - *(float *)pos;
+    dy = ((CameraShake *)g_active_camera)->position[1] - *(float *)(pos + 4);
     *(int *)(packet + 0x4C) = color + first;
     *(int *)(packet + 0x48) = color + first;
     *(int *)(packet + 0x44) = color + first;
     *(int *)(packet + 0x40) = color + first;
     angles[3] = 0;
     angles[2] = fast_arc_tan(dx, dy);
-    angles[1] = -fast_arc_tan(vec_distance_xy(pos, &((BootAimVector *)g_active_camera)->x_140),
-                              ((BootAimVector *)g_active_camera)->z_148 - *(float *)(pos + 8));
+    angles[1] = -fast_arc_tan(vec_distance_xy(pos, &((CameraShake *)g_active_camera)->position[0]),
+                              ((CameraShake *)g_active_camera)->position[2] - *(float *)(pos + 8));
     angles[0] = math_random_angle();
     euler_to_matrix(matrix, angles);
-    FastVecSub(offset, &((BootAimVector *)g_active_camera)->x_140, pos);
+    FastVecSub(offset, &((CameraShake *)g_active_camera)->position[0], pos);
     vec_scale_to_length(offset, offset, 0.5f);
     matrix[12] = *(float *)(pos) + offset[0];
     matrix[13] = *(float *)(pos + 4) + offset[1];
@@ -304,13 +284,13 @@ void gfx_draw_camera_facing_flash(int unused, char *pos, int color, int first, i
 
 /* Integer and FP arguments keep their order in the separate EE banks. */
 extern int coll_sweep_from_object(char *, float *, float, int, float, float, int, int, int);
-extern void *part_spawn_gravity_fade(float *, float *, float, float, float, int, int, int, int, int, int);
+extern void *part_spawn_gravity_fade(float *, float *, int, int, int, int, int, float, float, float, int);
 extern unsigned char *part_spawn_cloud(float *, float *, int, int, int, int,
                                     float, float, float, float, float);
 extern unsigned char *g_particle_texture_table[];
 
-/* Effect at an object's joint: func_002A8C28 at the joint and at two points along its axis,
-   three grey func_002C65A0 particles at the joint and one func_002C16C0 particle at the near
+/* Effect at an object's joint: coll_sweep_from_object at the joint and at two points along its axis,
+   three grey part_spawn_gravity_fade particles at the joint and one part_spawn_cloud particle at the near
    point, which at random takes flags 0x48 and the 0x707070 tint. */
 void part_spawn_joint_hit_effects(char *object, float *position, int joint, float intensity)
 {
@@ -344,7 +324,7 @@ void part_spawn_joint_hit_effects(char *object, float *position, int joint, floa
         start = math_random_float_range(0.2f, 0.4f) * 210000.0f;
         end = math_random_float_range(1.0f, 1.5f) * 210000.0f;
         gravity = math_random_signed_float_range(0.0f, 0.01f);
-        part_spawn_gravity_fade(base, velocity, start, end, gravity, 7, 0x808080, 30, 127, 32, 0);
+        part_spawn_gravity_fade(base, velocity, 7, 0x808080, 30, 127, 32, start, end, gravity, 0);
     }
     *(VecQuad *)drift = 0;
     drift[2] = 0.1f;
@@ -394,8 +374,6 @@ void part_update_fading_debris(Moby *object)
     }
 }
 
-/* func_003248A8 is in 0031F210-init.c. */
-
 extern void group_alert_peers_type_b(char *);
 
 /* Removes the enemy's attached child object, then runs the shared cleanup. */
@@ -411,10 +389,6 @@ void enemy_destroy_child_cleanup_b(Moby *object)
     }
     group_alert_peers_type_b(object);
 }
-
-/* func_00325158 is in 0031F210-turn-g8.c. */
-
-/* func_00325320 is in the -G8 sibling. */
 
 /* Fills in a blank square picture packet with default corners, texture coordinates and colours. */
 void gfx_init_quad_packet_defaults_b(WorldQuad *packet)
@@ -471,19 +445,19 @@ void gfx_draw_camera_facing_flash_b(int unused, char *pos, int color, int first,
     *(long long *)(packet + 120) = texture;
     *(long long *)(packet + 128) = 0xFF9000000260LL;
     *(long long *)(packet + 136) = 0x8000000048LL;
-    dx = ((BootAimVector *)g_active_camera)->x_140 - *(float *)pos;
-    dy = ((BootAimVector *)g_active_camera)->y_144 - *(float *)(pos + 4);
+    dx = ((CameraShake *)g_active_camera)->position[0] - *(float *)pos;
+    dy = ((CameraShake *)g_active_camera)->position[1] - *(float *)(pos + 4);
     *(int *)(packet + 0x4C) = color + first;
     *(int *)(packet + 0x48) = color + first;
     *(int *)(packet + 0x44) = color + first;
     *(int *)(packet + 0x40) = color + first;
     angles[3] = 0;
     angles[2] = fast_arc_tan(dx, dy);
-    angles[1] = -fast_arc_tan(vec_distance_xy(pos, &((BootAimVector *)g_active_camera)->x_140),
-                              ((BootAimVector *)g_active_camera)->z_148 - *(float *)(pos + 8));
+    angles[1] = -fast_arc_tan(vec_distance_xy(pos, &((CameraShake *)g_active_camera)->position[0]),
+                              ((CameraShake *)g_active_camera)->position[2] - *(float *)(pos + 8));
     angles[0] = math_random_angle();
     euler_to_matrix(matrix, angles);
-    FastVecSub(offset, &((BootAimVector *)g_active_camera)->x_140, pos);
+    FastVecSub(offset, &((CameraShake *)g_active_camera)->position[0], pos);
     vec_scale_to_length(offset, offset, 0.5f);
     matrix[12] = *(float *)(pos) + offset[0];
     matrix[13] = *(float *)(pos + 4) + offset[1];
@@ -505,7 +479,7 @@ void gfx_draw_camera_facing_flash_b(int unused, char *pos, int color, int first,
     draw_world_quad(packet, matrix, 0);
 }
 
-/* func_00325A88 (cursor bookkeeping and a 16-byte copy) is a near miss:
+/* enemy_record_position_trail (cursor bookkeeping and a 16-byte copy) is a near miss:
    nonmatching/game/func_00325A88.c */
 /* Saves the enemy's current position into a ring of the four most recent positions, used for a trail. */
 void enemy_record_position_trail(Moby *object) {
@@ -520,9 +494,6 @@ void enemy_record_position_trail(Moby *object) {
           (char *)((int)state->blades[1] + 0x10));
 }
 
-/* func_00325B28 is in the -G8 sibling. */
-
-extern void func_002A0F48(void *);
 
 /* Creates the two child parts of the enemy and attaches them to it. */
 void enemy_spawn_child_parts(Moby *self, char **children, int first, int second)
@@ -542,16 +513,10 @@ void enemy_spawn_child_parts(Moby *self, char **children, int first, int second)
             }
             *(unsigned short *)(*children + 0x32) = (u16)self->draw_dist;
             moby_copy_joint_transform_to_object(self, *children, *(unsigned char *)(*children + 0xBC), 0);
-            func_002A0F48(*children);
+            refresh_moby_spatial_bounds(*children);
         }
     }
 }
-
-/* func_00325D30 and func_00325DA0 are in 0031F210-group-g8.c. */
-
-/* func_00325EC0 is in 0031F210-effects-g8.c. */
-
-/* func_00326198 is in 0031F210-state-g8.c. */
 
 /* negates two floats read from a fixed global table, clamps each to [-1,1] into an object reached through the parameter's +104 pointer, packs the pair into a two-float stack buffer, passes it to two callees and stores the second callee's float return value at object+48 */
 void pad_clamp_stick_to_vars(Moby *obj)
@@ -578,10 +543,8 @@ void pad_clamp_stick_to_vars(Moby *obj)
     } else if (value < -1.0f) {
         vars->stick_y = -1.0f;
     }
-    func_00282C88_1(buf);
+    vec_clear_128(buf);
     buf[0] = vars->stick_y;
     buf[1] = vars->stick_x;
     vars->speed = FastVecLength(buf);
 }
-
-/* func_00326EC0 is in 0031F210-basis-g8.c. */

@@ -30,9 +30,9 @@ extern f32 g_effect_scale_x;
 extern f32 g_effect_scale_y;
 extern f32 g_effect_scale_z;
 
-/* State 0 arms the object and moves it to vars 1; vars 1 moves to vars 2 once func_002A9640
-   finds a match while the vars word is clear; vars 2 makes the three func_PAL_002AC718 calls,
-   sets bit 2 of byte +0x1E of every entity of the group at +4 and calls func_0029F338. */
+/* State 0 arms the object and moves it to vars 1; vars 1 moves to vars 2 once moby_get_hit
+   finds a match while the vars word is clear; vars 2 makes the three SpawnExplosionEffects_pal calls,
+   sets bit 2 of byte +0x1E of every entity of the group at +4 and calls DeleteMoby. */
 void barlow_effect_burst_update_pal(Moby *moby)
 {
     BarlowEffectBurstVars *vars = moby->pvars;

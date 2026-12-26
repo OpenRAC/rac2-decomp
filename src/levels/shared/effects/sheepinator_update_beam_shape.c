@@ -1,10 +1,12 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/collision.h"
 /* Lightning-arc effect update: 12 segments of 20 points and three travelling sparks.
- * Twin of func_L00_003C6B98 (same instructions, its own data).
+ * Twin of lightning_l00_beam_update (same instructions, its own data).
  * Spill slots follow gcse's expression-table order, which depends on the insn count
  * at gcse; the locals' initialisers are part of that. The spawn copies use qcopy_nc:
  * the call that follows reads the copied vector itself. */
@@ -13,12 +15,11 @@
 #include "pvars/sheepinator.h"
 #include "structs/vector.h"
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; Vec4 normal; char rest[0x30]; } Collision;
 typedef struct { int c[5]; } Colors;
 
 extern Colors g_sheepinator_beam_colors NOT_SDA;
 
-extern Collision g_collision_result;
+extern CollisionHit g_collision_result;
 extern float g_default_vector;
 extern unsigned char *g_lightning_particle_bytes[];
 extern signed char g_sheepinator_beam_byte_param;
@@ -65,7 +66,6 @@ extern void DrawScrollingRingMesh();
 extern void ref_L00_00406150_00(void *, void *);
 extern Particle *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 extern Particle *part_spawn_owned_particle(float, float, void *, int, int, int, int, void *, int);
-extern int CollLine(void *, void *, int, void *, void *);
 
 /* Moves and bends the Sheepinator beam toward its target, adds sparks along it, and moves three travelling sparks. */
 void sheepinator_update_beam_shape(Moby *object)
@@ -99,13 +99,13 @@ void sheepinator_update_beam_shape(Moby *object)
     if ((void *)obj->owner == 0) {
         qcopy(temp, obj);
         while (CollLine(temp, beam_end, 0x14, g_hero.moby, 0)) {
-            Collision *col;
+            CollisionHit *col;
             char *hit;
             if (++tries >= 7) break;
             col = &g_collision_result;
-            if (g_collision_result.hit != 0 && (*(short *)(g_collision_result.hit + 0xAA) == 0xE7D || *(short *)(g_collision_result.hit + 0xAA) == 0xEB0)) {
-                disabled[disabled_count++] = g_collision_result.hit;
-                *(int *)(g_collision_result.hit + 0x98) = 0;
+            if (g_collision_result.moby != 0 && (*(short *)(g_collision_result.moby + 0xAA) == 0xE7D || *(short *)(g_collision_result.moby + 0xAA) == 0xEB0)) {
+                disabled[disabled_count++] = g_collision_result.moby;
+                *(int *)(g_collision_result.moby + 0x98) = 0;
                 if (disabled_count < 128) {
                     qcopy(temp, &g_collision_result.point);
                     continue;

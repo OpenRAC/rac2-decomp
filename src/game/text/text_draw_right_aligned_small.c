@@ -1,8 +1,9 @@
 #include "common.h"
+#include "game/render.h"
+
 extern int text_measure_width_small(u8 *, int);
 extern int text_measure_width_medium(u8 *, int);
 extern int text_measure_width_large(u8 *, int);
-extern u64 GetEffectTextureDescriptor(int);
 extern void text_draw_line(int, int, u64, u8 *, int, u64, u8 *);
 extern u8 g_font_glyphs_small[];
 extern u8 g_font_glyphs_medium[];

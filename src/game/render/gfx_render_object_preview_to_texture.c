@@ -2,6 +2,8 @@
 #include "structs/vector.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 extern void gfx_setup_offscreen_target(int, int, float);
 extern void gfx_call_sync_helper(void);
@@ -35,13 +37,6 @@ extern float g_preview_quad_u[4] __attribute__((sda));
 extern float g_preview_quad_v[4] __attribute__((sda));
 extern unsigned long g_quad_texture[] __attribute__((sda));
 extern int g_object_preview_scene[] __attribute__((sda));
-extern void DrawMobysSetup(void), mem_fill_scratch_area(void), mem_save_scratch_area(void);
-extern void tex_upload_object_textures(void *, int);
-extern void func_00129178(void *);
-extern void pad_vib_routine_f(void *, void *, float);
-extern void pad_vib_routine_g(void *, void *, float);
-extern void pad_vib_routine_e(void *, void *, float);
-extern void UpdateViewContext(void), mem_restore_scratch_area(void), tex_upload_main_textures(void);
 
 /* Draws the selected object into a small texture, then shows that texture as a flat picture on screen. */
 void gfx_render_object_preview_to_texture(void)
@@ -70,7 +65,7 @@ void gfx_render_object_preview_to_texture(void)
         qcopy(&saved_position, view_position);
         saved_scale = g_view_params.scale;
         gfx_setup_offscreen_target(8, 8, 1.0f);
-        func_00129178(matrix);
+        sceVu0UnitMatrix(matrix);
         pad_vib_routine_f(matrix, matrix, object->angles[0]);
         pad_vib_routine_g(matrix, matrix, object->angles[1]);
         pad_vib_routine_e(matrix, matrix, object->angles[2]);

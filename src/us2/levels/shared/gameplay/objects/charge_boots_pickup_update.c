@@ -1,15 +1,13 @@
 #include "common.h"
 #include "game/moby.h"
 #include "game/ui.h"
+#include "vector_math.h"
 
 #include "pvars/charge_boots_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern void func_L00_003FF7B8_1(char *pickup);
+extern void glow_effect_init_vars(char *pickup);
 extern void glow_ring_effect_update(char *pickup);
-extern float func_00282E80_3(char *pickup, char *table);
-extern float func_00282C48_10(float value);
-extern void func_0029F338_4(char *pickup);
 extern unsigned char g_action_flag __attribute__((sda));
 
 /* two-phase update on a record: phase 0 marks a byte with 255 and either runs a shared two-call teardown when a global latch byte is set and a sub-vars field is non-zero, or plays a mode/value pair plus a call; phase 1 runs a setup call and two float queries against a stored table and, when both are below 2.0, plays three fixed calls and either tears down or writes 120 into a sub-vars field */
@@ -22,24 +20,24 @@ void charge_boots_pickup_update_us2(Moby *pickup)
     case 0:
         pickup->update_dist = 255;
         if (g_action_flag != 0 && vars->message != 0) {
-            func_0029F338_4((char *)vars->message);
-            func_0029F338_4(pickup);
+            DeleteMoby((char *)vars->message);
+            DeleteMoby(pickup);
             return;
         } else {
             moby_set_state(pickup, 1, -1);
-            func_L00_003FF7B8_1(pickup);
+            glow_effect_init_vars(pickup);
         }
         break;
     case 1:
         glow_ring_effect_update(pickup);
-        if (func_00282E80_3(pickup->position, g_hero.motion.pos) < 2.0f) {
-            if (func_00282C48_10(pickup->position[2] - g_hero.motion.pos[2]) < 2.0f) {
+        if (vec_distance_xy(pickup->position, g_hero.motion.pos) < 2.0f) {
+            if (math_fabs(pickup->position[2] - g_hero.motion.pos[2]) < 2.0f) {
                 msg_box_show_short_text_id(4658, -1);
                 help_unlock_entry(54);
                 moby_handle_request_slot_state(54);
                 if (vars->message != 0) {
-                    func_0029F338_4((char *)vars->message);
-                    func_0029F338_4(pickup);
+                    DeleteMoby((char *)vars->message);
+                    DeleteMoby(pickup);
                     return;
                 }
                 vars->message_frames = 120;
@@ -48,4 +46,3 @@ void charge_boots_pickup_update_us2(Moby *pickup)
         break;
     }
 }
-

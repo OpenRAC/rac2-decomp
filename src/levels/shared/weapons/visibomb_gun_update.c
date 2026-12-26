@@ -4,6 +4,11 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "game/audio.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 /* Partial resident view: only fields observed by the launch gate are named. */
 typedef struct { char pad00[0xA8]; u16 launches; char padAA[2]; u32 bestTime, mask; } LaunchStats;
 extern LaunchStats g_statistics_table;
@@ -11,10 +16,6 @@ extern int g_game_l00_mode[] __attribute__((sda)), g_input_lock_state[] __attrib
 extern u32 g_frame_counter MACRO_ADDR;
 extern u32 g_current_map_index[] __attribute__((sda));
 extern char *g_follow_camera_object;
-extern int fast_dec_word_timer(int *), weapon_spend_ammo(int, int);
-extern float vec_length_xy(void *), fast_arc_tan(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float), FastVecAdd(void *, void *, void *);
-extern void anim_start_blended(void *, int, int, int), level_start_timed_object_once(void);
 extern char *visibomb_create_missile(char *, char *, float, float);
 /* Starts the tether when the shared input and movement gates permit it. */
 /* Per-frame update of the Visibomb Gun moby. */

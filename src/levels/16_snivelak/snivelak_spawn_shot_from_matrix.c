@@ -4,12 +4,12 @@
 #include "structs/vector.h"
 #include "game/animation.h"
 #include "game/moby.h"
+
 typedef struct { VecQuad row[4]; } SnivelakMatrix;
 extern float math_interpolate_between_limits(s32, s32, float, float);
-extern void vec_store_transformed_entry(void *, s32, float, float, void *);
+extern void vec_store_transformed_entry(void *, s32, void *, float, float);
 extern void math_approach_target_with_braking(void *, float, float, float, float);
-extern u8 *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float,
-                          s32, s32, s32, void *);
+extern u8 *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, float);
 extern u8 g_particle_template[] __attribute__((sda));
 extern float g_snivelak_shot_angles __attribute__((sda));
 extern float g_snivelak_shot_times __attribute__((sda));
@@ -28,13 +28,13 @@ u8 *snivelak_spawn_shot_from_matrix(u8 *owner, SnivelakMatrix *matrix)
     obj = CreateMoby(0xF4E);
     if (obj) {
         scale = math_interpolate_between_limits(0, 15, 0.125f, 0.3f);
-        vec_store_transformed_entry(obj, 0, scale, 0.0f, g_particle_template);
+        vec_store_transformed_entry(obj, 0, g_particle_template, scale, 0.0f);
         state = obj->pvars;
-        state->unk_68 = -1;
+        state->sound = -1;
         moby_init_child_from_parent(obj, owner);
         pos = obj->position;
         qcopy(pos, matrix->row);
-        SpawnExplosion(pos, 0, 0, 0, 0, 20, 45, 1, 2.0f, 20.0f, 1, 0, 0, 0);
+        SpawnExplosion(pos, 2.0f, 0, 0, 0, 0, 20, 45, 1, 1, 0, 0, 0, 20.0f);
         dst = (VecQuad *)state;
         src = matrix->row;
         n = 3;

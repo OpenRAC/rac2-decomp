@@ -33,4 +33,3 @@ void endako_boss_start_voice_line_pal(Moby *entity, s32 line) {
     state->voice_delay = 0x1F4;
     state->slot_index = line_index;
 }
-

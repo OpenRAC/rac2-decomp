@@ -16,8 +16,6 @@ typedef struct {
     float offsets[5];           /* 0x18: each child's distance along the forward axis */
 } StreamVars;
 
-extern Moby *CreateMoby(int);
-
 
 /* Keeps five child mobies (class 0xF10 for an owner of class 0xCEF, 0xF0F otherwise)
    streaming along the owner's forward axis, spawning them on the first call: each call

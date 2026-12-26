@@ -5,7 +5,7 @@ extern unsigned char *g_snow_particle_color_a, *g_snow_particle_color_b;
 extern int g_snow_spawn_counter __attribute__((sda));
 
 
-/* func_L07_002F2C70 is defined in L07_002BE770-g8.isBurst (it reads small data through $gp). */
+/* moby_build_followed_points is defined in L07_002BE770-g8.isBurst (it reads small data through $gp). */
 
 /* Creates one falling snow particle at source position with source random size, color and spin. */
 char *part_spawn_snow(void *source, void *velocity, int is_burst, int use_group)
@@ -28,9 +28,9 @@ char *part_spawn_snow(void *source, void *velocity, int is_burst, int use_group)
  return particle;
 }
 
-/* func_L07_00378898 is defined in L07_002BE770-rotation-g8.isBurst ($gp speed table). */
+/* UpdateRotatingTransformGroups is defined in L07_002BE770-rotation-g8.isBurst ($gp speed table). */
 
-/* func_L07_00378AE0 is defined in L07_002BE770-particle-g8.isBurst. */
+/* snowfall_update is defined in L07_002BE770-particle-g8.isBurst. */
 
 
-/* func_L07_00379180 is defined in L07_002BE770-g8.isBurst (this unit has no $gp access for it). */
+/* snow_emitter_update_effect is defined in L07_002BE770-g8.isBurst (this unit has no $gp access for it). */

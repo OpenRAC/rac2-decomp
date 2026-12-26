@@ -2,21 +2,20 @@
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
-/* func_L09_003F7B28 (292 bytes; 09_dobbo, 12_todano, 20_yeedil). The direction word that
+/* enemy_walk_to_next_path_point (292 bytes; 09_dobbo, 12_todano, 20_yeedil). The direction word that
  * retail builds in $t0 (-1, or 1 when the frame's index is below its end) is the fifth integer
- * argument of func_L09_0033E8B0, as in func_L09_0033E8B0_1's callers. The frame's index and end
+ * argument of path_step_along_entry, as in func_L09_0033E8B0_1's callers. The frame's index and end
  * are re-read, not cached, and the -1 the result is compared with is a literal. */
 
 
 extern u32 g_path_l09_table[];
 
-extern int func_L09_0033E8B0_2(char *object, int index, void *out, int a, int b, float f);
-
-extern int path_get_entry_id(int index);
+extern int path_step_along_entry(char *object, int index, void *out, int a, int b, float f);
 
 
-extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
 /* Steps the run's frame to the next entry of the level's table and hands the
    distance from the object to that entry's point to the stage. */
@@ -33,7 +32,7 @@ int enemy_walk_to_next_path_point(Moby *object, int index)
 
     if (frame->move.path_point < frame->move.path_goal)
         dir = ret;
-    next = func_L09_0033E8B0_2(object, index, object->position, frame->move.path_point, dir,
+    next = path_step_along_entry(object, index, object->position, frame->move.path_point, dir,
                               frame->move.max_speed);
     idx = (short)next;
     frame->move.path_point = next;
@@ -51,7 +50,6 @@ int enemy_walk_to_next_path_point(Moby *object, int index)
         dist = fast_arc_tan(frame->aim.position[0] - object->position[0],
                              frame->aim.position[1] - object->position[1]);
     }
-    math_approach_target_with_direction_mode(&object->rot[2], &frame->move.turn_velocity, 0, dist, frame->move.turn_accel, frame->move.turn_braking,
-                  frame->move.max_turn_speed);
+    math_approach_target_with_direction_mode(&object->rot[2], dist, &frame->move.turn_velocity, frame->move.turn_accel, frame->move.turn_braking, frame->move.max_turn_speed, 0);
     return ret;
 }

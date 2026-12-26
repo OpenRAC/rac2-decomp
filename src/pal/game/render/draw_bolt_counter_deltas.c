@@ -1,7 +1,8 @@
 #include "common.h"
 #include "game/text.h"
 #include "vector_math.h"
-/* func_PAL_0028B038 (1,192 bytes): the PAL copy of func_0028A670 (src/game/gameplay/subtitle_empty_a.c), the
+#include "game/render.h"
+/* DrawBoltCounterDeltas_pal (1,192 bytes): the PAL copy of DrawBoltCounterDeltas (src/game/gameplay/subtitle_empty_a.c), the
  * counters panel, with its frame counts for 50 Hz: the fade-in ends after 12 frames instead of
  * 14 and the fade-out starts after 6 instead of 7. Built with the v1.01 unit's flags
  * (-frac2-reload-lone-class-no-rotate -frac2-reload-reuse-pseudo-reg, config/cflags.txt). The
@@ -31,14 +32,12 @@ extern char g_str_bolt_counter_format[];
 extern UiState *g_ui __attribute__((sda));
 extern float g_hud_scale __attribute__((sda));
 extern int sprintf(char *, char *, ...);
-extern int func_001157AC(char *);
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 
 /* The display mode word beside the HUD scale. */
 extern int g_hud_mode __attribute__((sda));
 
 /* A HUD coordinate scaled for the display and rounded to a whole pixel; the display-mode test
-   has no effect on the result (as func_00326A10). */
+   has no effect on the result (as hud_draw_timer_a). */
 static __inline__ int hud_coord(float value, float scale, float half, int active)
 {
     float scaled = value * scale + half;
@@ -136,7 +135,7 @@ void DrawBoltCounterDeltas_pal(void)
         }
         if (first_x) {
             sprintf(text, g_str_bolt_counter_format, g_bolt_counter_state.rows[i].value);
-            text_length = func_001157AC(text);
+            text_length = strlen(text);
             if (text_length > 0) {
                 width = widths.value[text_length - 1];
                 active = one;
@@ -146,10 +145,8 @@ void DrawBoltCounterDeltas_pal(void)
                 table_entry = image_table_find(g_ui->images, 179);
                 gfx_draw_scaled_object_two_axes((char *)table_entry, second_color,
                     (float)second_x, (float)hud_coord((float)second_y, g_hud_scale, 0.5f, active), scale, scale, width);
-                text_draw_right_aligned_small(x, hud_coord((float)y, g_hud_scale, 0.5f, one), (int)color, (unsigned char *)text, func_001157AC(text));
+                text_draw_right_aligned_small(x, hud_coord((float)y, g_hud_scale, 0.5f, one), (int)color, (unsigned char *)text, strlen(text));
             }
         }
     }
 }
-
-

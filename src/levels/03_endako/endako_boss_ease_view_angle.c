@@ -6,7 +6,7 @@
 #include "game/camera.h"
 #include "game/math.h"
 
-extern f32 math_approach_target_with_direction_mode(void *a0, void *a1, f32 a3, f32 a4, f32 a5, f32 a6, void *a2);
+extern f32 math_approach_target_with_direction_mode(void *a0, f32 a3, void *a1, f32 a4, f32 a5, f32 a6, void *a2);
 
 /* The level's own two floats. */
 extern f32 g_endako_boss_view_angle_x __attribute__((sda));
@@ -58,7 +58,7 @@ void endako_boss_ease_view_angle(Moby *moby) {
     f15 = 0.20943954586982727f;
     angle_offset = angle;
     f12 = 0.0f;
-    math_approach_target_with_direction_mode(&angle_offset, &vars->lean, f12, f13, f14, f15, 0);
+    math_approach_target_with_direction_mode(&angle_offset, f12, &vars->lean, f13, f14, f15, 0);
 
     *(f32 *)(s0 + 0x1C) = 1.0f;
     *(f32 *)(s0 + 0x14) = -vars->lean;

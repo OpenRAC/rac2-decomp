@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs.h"
 
+
 extern int r1_func_00118C70(void *);
 
 extern void r1_func_001208E4();

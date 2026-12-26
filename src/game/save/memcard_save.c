@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/memcard.h"
 
+
 /* Start a memory-card save. Adapted from RAC1 memcard_Save (GPL-3.0),
  * using RAC2's slot layout and the observed byte-sized entry field. */
 extern char g_cd_clock_buffer[] MACRO_ADDR;

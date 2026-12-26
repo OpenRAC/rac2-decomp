@@ -2,9 +2,10 @@
 #include "structs/ui_us2.h"
 #include "structs/weapon_row.h"
 #include "enums/item_id.h"
+#include "game/audio.h"
 #include "game/particles.h"
 #include "game/text.h"
-#include "game/audio.h"
+
 
 extern void *F449e2f67_FUN_003361A8(char *menu);
 extern char *F449e2f67_FUN_00336968(char *menu);
@@ -272,7 +273,7 @@ void item_screen_move_single_us2(UiItemScreen *menu, unsigned int buttons)
 }
 
 
-/* func_US2_00345298, the v2.00 copy of func_00344378: the same lookup, where mode 2 has its own
+/* item_screen_get_selected_text_us2, the v2.00 copy of item_screen_get_selected_text: the same lookup, where mode 2 has its own
    case: at index 7, with flag 0x31 set and flag 7 clear, it reads entry 0x31. The shared body is
    reached by goto, and the one `return 0` follows that case, because retail keeps both there. */
 extern unsigned char g_item_owned_flags[] __attribute__((sda));

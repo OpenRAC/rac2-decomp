@@ -1,5 +1,5 @@
-/* func_US2_L13_0040BC84, the USA v2.00 copy of func_L13_0040A720: the same C, except that
-   states 21 and 22 call func_L12_00408050 unconditionally, without the func_002761F8 test
+/* guard_alt_update_us2, the USA v2.00 copy of guard_alt_update: the same C, except that
+   states 21 and 22 call blast_projectile_spawn unconditionally, without the CollLine test
    and its hit-object fallback. */
 #include "common.h"
 #include "structs/moby.h"
@@ -12,9 +12,10 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "game/collision.h"
 
 
-/* A 0x80-byte record of the level table at D_L13_001B2A0C; its point is at +0x30. */
+/* A 0x80-byte record of the level table at g_moby_slot_table; its point is at +0x30. */
 typedef struct { u8 pad0[0x30]; VecQuad v; u8 pad40[0x40]; } L13Cam;
 
 extern u8 *g_object_table_base __attribute__((section(".sdata")));
@@ -28,16 +29,14 @@ extern char g_str_guard_alt_msg_d[];
 extern s32 g_current_map_index[] __attribute__((section(".sdata")));
 
 extern void STUB_printf(void *);
-extern int CollLine(void *, void *, int, void *, int);
 extern int rps_judge_round(void *);
 extern int guard_alt_init_check(void *);
 extern void guard_alt_update_hit_timer(void *);
 extern u8 *blast_projectile_spawn(void *, void *, void *, int, float);
-extern int creature_move_along_ground(char *, char *);
 extern int AdvancePathWaypoint(void *, void *);
 extern void moby_turn_toward_hero(void *);
 
-/* The per-frame update of the second level-13 guard kind, built like func_L13_00406F18:
+/* The per-frame update of the second level-13 guard kind, built like guard_l13_update:
    the action states (+0x95), the animation states (+0x20), then the shared timer update. */
 void guard_alt_update_us2(Moby *moby)
 {

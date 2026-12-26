@@ -22,7 +22,6 @@ extern char g_str_vendor_format[];
 extern int g_screen_width;
 extern int g_player_bolts;
 extern float g_pal_aspect_scale;
-extern char *strcpy(char *, char *);
 extern int sprintf(char *, char *, ...);
 
 /* Draws the selected vendor item, its price and the purchase/maximum-ammo prompt. */

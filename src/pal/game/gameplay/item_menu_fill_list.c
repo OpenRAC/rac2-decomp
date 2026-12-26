@@ -16,4 +16,3 @@ void item_list_screen_fill_pal(UiItemListScreen *menu, const u8 *table)
 
 /* Measured target: byte-identical across all 27 levels. */
 /* Measured target: byte-identical across all 27 levels. */
-/* func_00343638 is matched in 00343200-g8.c (-G8 small data). */

@@ -18,8 +18,7 @@ extern int g_glow_alpha_min __attribute__((sda));
 extern int g_glow_color_start __attribute__((sda));
 extern float g_glow_size __attribute__((sda));
 extern struct Pair g_glow_range_pair NOT_SDA;
-extern float FastCos(float), FastSin(float), FastAddRotations(float, float);
-extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
+extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
 
 /* Spawns the effect's burst: 32 pairs of particles in a ring around the object. */
 void SpawnEffectParticleRing(Moby *obj)
@@ -48,8 +47,8 @@ void SpawnEffectParticleRing(Moby *obj)
         vel[1] = FastSin(angle) * r;
         vel[2] = zero;
         angle = FastAddRotations(angle, math_random_float_range(range.a, range.b));
-        part_spawn_hero_relative(pos, vel, color, alpha & 255, math_random_int_below(255) & 255, 0, g_glow_size);
+        part_spawn_hero_relative(pos, vel, color, g_glow_size, alpha & 255, math_random_int_below(255) & 255, 0);
         FastVecScale(vel, vel, 0.8f);
-        part_spawn_hero_relative(pos, vel, color, alpha & 255, math_random_int_below(255) & 255, 0, g_glow_effect_params[0].sizes[1]);
+        part_spawn_hero_relative(pos, vel, color, g_glow_effect_params[0].sizes[1], alpha & 255, math_random_int_below(255) & 255, 0);
     }
 }

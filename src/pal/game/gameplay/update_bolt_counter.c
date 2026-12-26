@@ -23,7 +23,7 @@ extern int level_has_value_pair_pal(void);
 extern void resident_hud_set_bolt_counter(int);
 extern void hud_reset_bolt_counter_display(void);
 
-/* Moves the shown bolt count (D_001A79F8 is the real one) to the real count: a change opens a
+/* Moves the shown bolt count (g_player_bolts is the real one) to the real count: a change opens a
  * transition row, 60 frames without a further change commit it, and the pending amount is then
  * applied over 15 frames. */
 void UpdateBoltCounter_pal(void)
@@ -110,5 +110,3 @@ void UpdateBoltCounter_pal(void)
         }
     }
 }
-
-

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/timed_effect.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -10,20 +11,6 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct TimedStateVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 pool_index;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 timer;
-    /* 0x28 */ u8 pad_28[0x14];
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ u8 pad_40[0x98];
-    /* 0xD8 */ s32 handle;
-} TimedStateVars;
 
 extern void effect_init_moby_state_pal(void *);
 extern void moby_recenter_group_vertices(void *);
@@ -36,7 +23,7 @@ extern unsigned short g_timed_effect_id;
 
 /* Updates a moby (class 2832) that cycles through three timed states, draws its effect, and blows up with a sound when destroyed. (PAL: timers scaled to 50 Hz) */
 void timed_state_effect_update_pal(Moby *object) {
-    TimedStateVars *state = object->pvars;
+    TimedEffectVars *state = object->pvars;
     union { VecQuad quad; float values[4]; } position;
     int handle;
     switch (object->state) {
@@ -70,8 +57,8 @@ void timed_state_effect_update_pal(Moby *object) {
         }
         break;
     }
-    if (!(state->unk_3C & 0x20)) {
-        if (!(state->unk_3C & 0x40))
+    if (!(state->flags & 0x20)) {
+        if (!(state->flags & 0x40))
             math_refresh_random_vector_table();
         rope_update_strand_points(object);
         gfx_add_draw_callback_third(ref_L03_0038A6D8_00, object);
@@ -97,4 +84,3 @@ void timed_state_effect_update_pal(Moby *object) {
             state->handle = PlayMobySound(0, 4, (char *)object);
     }
 }
-

@@ -1,9 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/particles.h"
 #include "game/audio.h"
 #include "game/math.h"
-#include "game/render.h"
-/* func_PAL_L05_003D5D90, the PAL copy of func_L05_003D2048: the same C, where rename func_L05_003D33E8 becomes func_PAL_L05_003D7130; rename-macro func_002BDCE8 becomes func_PAL_002BE9A8; rename-macro func_002BCB00 becomes func_PAL_002BD790; rename func_003067D8 becomes func_00282E48; rename func_003719A8 becomes func_002E5DA0; rename func_003062A0 becomes func_00282948; rename func_003068F8 becomes func_00282F20; rename func_00306630 becomes func_00282CC0; rename func_00332B50 becomes func_002A7878; rename func_00332AF8 becomes func_002A7820; rename func_00347040 becomes func_PAL_002BE9A8; rename func_00332AB8 becomes func_002A77E0; .... */
+
+extern int gfx_swap_packed_color_channels(unsigned int color, int mask);
+/* glow_burst_update_pal, the PAL copy of space_explosion_draw_slot: the same C, where rename part_reset_emitter_slot_effect becomes part_reset_emitter_slot_effect_pal; rename-macro SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; rename-macro part_spawn_spark becomes part_spawn_spark_pal; rename func_003067D8 becomes fast_vec_dist; rename func_003719A8 becomes snd_play_from_class_bank; rename func_003062A0 becomes fast_dec_word_timer; rename func_003068F8 becomes vec_scale_to_length; rename func_00306630 becomes FastVecAdd; rename func_00332B50 becomes math_random_float_range; rename func_00332AF8 becomes math_random_int_range; rename func_00347040 becomes part_spawn_spinning_spark_pal; rename func_00332AB8 becomes math_random_int_below; .... */
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -15,11 +17,7 @@ typedef struct GlowBurstUpdateVars {
 } GlowBurstUpdateVars;
 
 extern void part_reset_emitter_slot_effect_pal(char *);
-extern void vec_scale_to_length(void *,void *,float),FastVecAdd(void *,void *,void *);
-extern float math_random_float_range(float,float),math_random_angle(void);
-extern int math_random_int_range(int,int),math_random_int_below(int);
 extern char *part_spawn_spinning_spark_pal(void *,int,float,void *,int,int,float,float,float);
-extern char *part_spawn_streak_effect(void *,void *);
 extern char *part_spawn_spark_pal(void *,void *,int,int,int,int,int,int,int,float);
 extern void gfx_add_draw_callback_third(void *,void *),DrawAnimatedMeshAndGlowEffect(void);
 extern int g_effect_timers[] __attribute__((sda));

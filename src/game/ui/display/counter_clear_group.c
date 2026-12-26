@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/render.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -60,7 +61,6 @@ extern char *g_clear_color_packet_cursor;
 extern char g_gfx_clear_color_packet[];
 extern char g_gs_draw_env_regs[];
 extern char g_view_params[];
-extern void VU1_addGSregister(unsigned int, unsigned long);
 
 /* Appends two DMA packets to the draw list, the second being the drawing environment registers,
    then sets the GS fog color from the view parameters. */

@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/text.h"
 
 extern float g_pair_game_centre_pull __attribute__((sda));
 
@@ -71,9 +73,8 @@ extern int g_pair_game_score_layout_b __attribute__((sda));
 
 extern char g_str_pair_game_score_format[];
 
-extern void func_115DA8();
+extern int sprintf();
 
-extern void func_2E95C0();
 
 /* Draws the two players' scores on screen. */
 void pair_game_draw_scores(Moby *object)
@@ -85,15 +86,15 @@ void pair_game_draw_scores(Moby *object)
     int *color = &g_pair_game_score_layout_b;
 
     for (i = 1; i >= 0; i--) {
-        func_115DA8(text, g_str_pair_game_score_format, *score);
+        sprintf(text, g_str_pair_game_score_format, *score);
         score++;
-        func_2E95C0(position[0], position[1], color[0], text, -1);
+        text_draw_coloured(position[0], position[1], color[0], text, -1);
         position += 2;
         color++;
     }
 }
 
-extern void *part_spawn_hero_relative(void *, void *, int, int, float, int, int);
+extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
 extern int g_explosion_particle_count __attribute__((sda));
 extern float g_explosion_l00_speed_min __attribute__((sda));
 extern float g_explosion_l00_speed_max;
@@ -115,12 +116,10 @@ void part_l00_spawn_explosion_particles(char *object, float *position)
         kind = math_random_int_range(g_sparkle_kind_ranges[1], g_sparkle_kind_ranges[2]);
         color = &g_explosion_particle_colors[(unsigned char)object[0xbc]];
         random = math_random_int_below(255);
-        part_spawn_hero_relative(point, velocity, *color, kind, g_sparkle_size_b, random, 0);
+        part_spawn_hero_relative(point, velocity, *color, g_sparkle_size_b, kind, random, 0);
     }
 }
 
-extern int func_001163B0(void);
-extern void func_001163A0(int);
 extern int g_background_particle_count __attribute__((sda));
 extern int g_background_particle_colors[2];
 extern float g_background_particle_spread_y __attribute__((sda));
@@ -134,9 +133,9 @@ void pair_game_spawn_background_particles(Moby *object)
 {
     union { VecQuad q; float f[4]; } vectors[2];
     PairGameVars *state = object->pvars;
-    int saved = func_001163B0();
+    int saved = rand();
     int i = 0;
-    func_001163A0(state->delay);
+    srand(state->delay);
     while (i < g_background_particle_count) {
         float speed, blend;
         int color;
@@ -153,7 +152,7 @@ void pair_game_spawn_background_particles(Moby *object)
         blend = math_random_float_range(0.0f, 1.0f);
         color = FastTweenColor(g_background_particle_colors[0], g_background_particle_colors[1], blend);
         random = math_random_int_below(255);
-        part_spawn_hero_relative(vectors, g_default_vector, color, 2, speed, random, 0);
+        part_spawn_hero_relative(vectors, g_default_vector, color, speed, 2, random, 0);
     }
-    func_001163A0(saved);
+    srand(saved);
 }

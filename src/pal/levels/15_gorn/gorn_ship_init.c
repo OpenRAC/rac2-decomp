@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "pvars/gorn_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,6 +10,8 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "structs/flight_motion.h"
+#include "game/particles.h"
 
 extern void moby_set_record_callback(int, void *);
 
@@ -37,14 +40,10 @@ extern void DrawGornRibbon(void *, int, int, float, float, float, int, int, int)
 extern short g_screen_adjust_offsets[];
 extern char g_part_channel_points[];
 
-/* func_L15_00432A60 is in L15_00432A60-ribbon.c. */
-
-extern void level_append_object(void *, void *, int, int);
 extern void gorn_ship_init_pal(Moby *);
 extern void gorn_ship_update_flight(void *, int);
 extern void ResetGroupToPathStart(void);
 extern void gorn_ship_spawn_damage_effects(void *);
-extern char *part_spawn_shockwave_burst(void *, int, int, int, int, int, int, int, float, int, int, int);
 
 extern s32 g_ship_damage_effect_count[] __attribute__((sda));
 extern s32 g_gorn_ship_damage_joints[] SDATA(D_L15_001B1780);
@@ -55,11 +54,7 @@ extern void gorn_part_spawn_puff(char *object, int a1, int joint, float radius);
 /* The particle helper has a different catalogue body in PAL. */
 extern void ref_L15_00434D28_00(char *object, int joint, int unused, float radius);
 
-typedef struct GornEffectCamera {
-    char pad00[0x140];
-    float position[4];
-} GornEffectCamera;
-extern GornEffectCamera g_hero_l15_state_floats;
+extern CameraPosition g_hero_l15_state_floats;
 extern unsigned char *g_particle_l15_byte_ptr;
 extern unsigned char *SpawnSpinningSparkParticle(float, float, float, float,
                                    void *, int, void *, int, int);
@@ -69,7 +64,7 @@ void gorn_ship_init_pal(Moby *object)
 {
     Moby *fields = (GornOwnerFields *)object;
     GornShipVars *state = object->pvars;
-    char *motion;
+    FlightMotion *motion;
     char *part_a = &state->joint14_matrix[12];
     char *part_b = &state->joint16_matrix[12];
     char *part_c = &state->joint18_matrix[12];
@@ -77,8 +72,8 @@ void gorn_ship_init_pal(Moby *object)
     char *part_e = &state->joint17_matrix[12];
     char *part_f = &state->joint19_matrix[12];
     char *position = object->position;
-    motion = (char *)moby_get_motion_data((unsigned char *)object);
-    *(int *)(motion + 0x148) = FloatToInt(150.0f);
+    motion = moby_get_motion_data((unsigned char *)object);
+    motion->max_health = FloatToInt(150.0f);
     moby_init_spawned_sub_object_pal(object, 1);
     (state->info.health) = 150.0f;
     object->state = 1;
@@ -164,17 +159,10 @@ void gorn_ship_init_pal(Moby *object)
     moby_set_record_callback((int)object, (void *)1);
 }
 
-/* func_L15_004360D8 is in L15_004360D8.c. */
-
 extern void SpawnSpaceProjectile(void *, int, int, float, int, float, float, float,
                               int, int, int);
 
-/* func_L15_00438260 is in L15_00438260-g8.c. */
-
-/* func_L15_00438518 is in L15_00438518-g8.c. */
-
 extern int g_tether_l15_active[] __attribute__((sda));
-extern int func_001163B0(void);
 extern unsigned char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
 /* The level's id lists: the number of groups, the table of the groups' lists (part_a pointer, read
@@ -188,4 +176,3 @@ extern unsigned char *g_gorn_aim_record_base[] __attribute__((sda));
 extern short g_gorn_group_class_table[];
 
 extern void level_set_record_payload_by_key(void *, int, int, void *);
-extern void euler_rotation_basis(void *, void *);

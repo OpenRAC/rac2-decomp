@@ -1,4 +1,4 @@
-/* func_US2_L03_003E5C90, the USA v2.00 copy of func_L03_003E4680: the same C, where rename func_L03_002C6F08 becomes func_US2_L03_002C7288. */
+/* infiltrator_lock_update_us2, the USA v2.00 copy of infiltrator_lock_update: the same C, where rename hero_l03_set_move_state becomes hero_l03_set_move_state_us2. */
 #include "common.h"
 #include "structs/music.h"
 #include "structs/weapon_row.h"
@@ -11,6 +11,11 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/audio.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/save.h"
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_focus_lock_flag;
@@ -25,18 +30,11 @@ extern float g_infiltrator_lock_angle NOT_SDA, g_infiltrator_lock_fade MACRO_ADD
 extern int g_hero_l03_mode;
 extern int g_path_puzzle_step_count MACRO_ADDR, g_path_puzzle_timer_max MACRO_ADDR, g_path_puzzle_duration MACRO_ADDR, g_path_puzzle_limit MACRO_ADDR;
 extern int g_path_entries[][4];
-extern void moby_set_state(char *,int,int), moby_set_flag_bit(char *,int);
 extern void infiltrator_ball_spawn_for_moby(char *),moby_update_attached_child(char *),gadget_reset_state(char *);
-extern void LoadClassIntoFreeCacheSlot(int),hero_start_loader_state(int);
+extern void hero_start_loader_state(int);
 extern int hero_l03_set_move_state_us2(int,int);
-extern void matrix_mul_vec3(void *,void *,void *),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern float FastAddRotations(float,float),fast_arc_tan(float,float),vec_distance_xy(void *,void *);
-extern void set_hero_animation(int,int,float),cam_set_value_target(int,int,float,float,float,float);
-extern void SetCamera5Pose(void *,void *,int,int,int),object_copy_vector_to_selected(void *),cam_set_state_rotation(void *);
-extern void StepAngleTowardTarget(void *,int,float,float);
-extern int request_begin_slot(int,int,char *,int,int);
-extern void set_identity_rotation_rows(void *),vec_clear_128(void *),euler_rotation_basis(void *,void *),cam_reset_entry(int);
-extern void object_copy_vector_to_selected(void *),cam_set_state_rotation(void *),SetCamera5Pose(void *,void *,int,int,int);
+extern void euler_rotation_basis(void *,void *);
+extern voidSetCamera5Pose(void *,void *,int,int,int);
 static __inline__ unsigned int AdvanceMuseumTimer(Moby *moby) {
     unsigned int value = moby->state_time;
     unsigned int old = value++;

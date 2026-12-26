@@ -13,7 +13,7 @@ extern void part_spawn_puff_at_moby(void *);
 extern void moby_push_nearby_sideways(void *);
 
 /* The level's own sound-emitter update: the kind byte at +0x20 of the object picks the
-   work, the shared emitter table at D_00188660 holds the listeners. */
+   work, the shared emitter table at g_sound_state holds the listeners. */
 void snd_emitter_update_pal(char *moby)
 {
     Moby *moby_ref = moby;
@@ -74,4 +74,3 @@ void snd_emitter_update_pal(char *moby)
         break;
     }
 }
-

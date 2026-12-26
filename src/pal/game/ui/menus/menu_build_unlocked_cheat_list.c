@@ -42,4 +42,3 @@ int menu_cheat_list_enter_pal(void)
     g_cheat_list[count].value = 0;
     return 0;
 }
-

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/render.h"
 
-/* The sky's two piece renderers, called by func_002E3940: func_002E3998 draws textured pieces,
-   func_002E3BD8 Gouraud-shaded ones. Each visible piece is copied by toSPR DMA into one of two
+/* The sky's two piece renderers, called by gfx_process_view_entry: gfx_sky_textured_pieces_draw draws textured pieces,
+   gfx_sky_gouraud_pieces_draw Gouraud-shaded ones. Each visible piece is copied by toSPR DMA into one of two
    scratchpad buffers while the previous one is transformed and drawn from the other. They read
    $gp small data (the buffer pair and its toggle), so this file is built with -G8. */
 

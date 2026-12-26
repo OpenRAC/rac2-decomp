@@ -4,7 +4,7 @@
 #include "structs/vector.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
-extern int FastDecTimer(char *);
+#include "game/math.h"
 extern float g_vaporizer_trail_age_step __attribute__((sda));
 extern float g_vaporizer_trail_scale_step __attribute__((sda));
 extern float g_vaporizer_trail_step_speed __attribute__((sda));

@@ -1,8 +1,10 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/collision.h"
+#include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/collision.h"
 #include "game/math.h"
+#include "game/moby.h"
+
 
 #include "pvars/patrol_drone.h"
 #include "structs/moby.h"
@@ -149,8 +151,8 @@ void dobbo_init_enemy_vars_pal(Moby *obj) {
 }
 
 /*
- * func_PAL_L09_00403698, the PAL copy of func_L09_003FEAE8: the same C, where 600 becomes 500,
- * 0.016666668f becomes 0.020000001f, and D_L09_001B11C8 and D_L09_001B11CC are read as words and
+ * dobbo_fire_shots_at_hero_pal, the PAL copy of dobbo_fire_shots_at_hero: the same C, where 600 becomes 500,
+ * 0.016666668f becomes 0.020000001f, and g_dobbo_shot_cooldown and g_dobbo_shot_delay are read as words and
  * scaled to 50 Hz.
  */
 extern void vec_scale_to_length(float, void *, void *);
@@ -163,7 +165,6 @@ extern s32 g_dobbo_burst_count __attribute__((sda));
 extern s32 g_dobbo_shot_delay __attribute__((sda));
 extern float vec_distance_xy(char *moby, char *a1);
 extern void FastVecSub(float *moby, char *a1, float *a2);
-extern char *projectile_l09_spawn(float *moby, char *a1, float *a2, s32 a3, s32 t0, float f12, float f13, float f14, float f15);
 
 /* Shoots at the hero when he is close: picks a muzzle, fires a shot, plays a sound and then waits to reload (PAL: 50 Hz timings). */
 void dobbo_fire_shots_at_hero_pal(Moby *moby) {

@@ -1,14 +1,13 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-extern void r1_func_0012C468(void *, void *);
 
 extern int mpeg_peek_bits(void *, int);
 
 extern void mpeg_skip_bits(void *, int);
 
-extern void r1_func_0012C430(void *, char *, int);
 
 extern void mpeg_skip_to_start_code(void *);
 

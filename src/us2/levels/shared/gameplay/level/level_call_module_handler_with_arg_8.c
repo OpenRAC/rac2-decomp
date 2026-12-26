@@ -12,4 +12,3 @@ int level_l00_call_module_handler_with_arg_8_us2(int argument)
         return radial_menu_update_us2(value + 0x3A4C0, argument);
     return 0;
 }
-

@@ -88,7 +88,7 @@ void clock_advance_day(unsigned char *s) {
  * the day counting down to 0 rolls the month back (1 -> 12) and the year
  * with it (0 -> 99), then the day is reloaded from the table.
  *
- * Levers: the leap test on an int copy of the year, as in func_00131850
+ * Levers: the leap test on an int copy of the year, as in clock_advance_day
  * (2.9-ee's GCSE otherwise reuses the first year load: 61/164);
  * `s[5] = s[5] - 1;` before the leap block (a block boundary gives
  * retail's reload of s[5]); the month as `if (--s[6] == 0)` (stores the
@@ -122,7 +122,7 @@ void clock_rewind_day(unsigned char *s) {
 /* rac1-decomp src/core/0012CC90.c: func_0012D730 */
 /*
  * Advance the hour ([3]); at 24 it wraps to 0 and the day ticks forward.
- * Retail's call is a bare tail `j func_00131850` on the wrap path only,
+ * Retail's call is a bare tail `j clock_advance_day` on the wrap path only,
  * with a plain `jr $ra` on the other: a conditional sibling call, which
  * 2.9-ee emits from this plain C. (Under 2.95.3, which has no sibling
  * calls, it was 8 bytes over.)
@@ -203,15 +203,7 @@ void exit_ignoring_status(int ignored_status) {
 /* Original assembly: `addiu $v1,$zero,0x23; syscall`, a thread-exit stub whose address crt0 passes to the thread syscall; the compiler cannot emit syscall. */
 ASM_FUNC("asm/core", func_00131CB0);
 
-/* func_00131D98 is defined in 00131D98.c. */
-
-/* func_00131DE8 is defined in 00131DE8.c (game compiler). */
-
-/* func_00132028 is in its own -g8 unit. */
-
-/* func_00132318 and func_001326D8 are in 00132318-g8.c. */
-
-/* func_001325E0 is defined in 00131780-g8.c. */
+/* snd_Pump is in its own -g8 unit. */
 
 
 /* Unloads sound bank BANK. */
@@ -263,8 +255,6 @@ void snd_SetGroupVoiceRange(int group, int first_voice, int last_voice) {
 }
 
 
-
-
 /* Pauses every sound in GROUPS. */
 void snd_PauseAllSoundsInGroup(int groups) {
     int payload[4];
@@ -289,10 +279,7 @@ void snd_SoundIsStillPlaying_CB(int handle, long callback, int data) {
 }
 
 
-
-/* func_00132C48 is in its own -g8 unit. */
-
-/* func_00132DF0 is defined in 00132DF0-g8.c. */
+/* snd_SendCommandSync is in its own -g8 unit. */
 
 
 /* rac1-decomp src/core/989snd.c: func_0012EC30 */
@@ -302,8 +289,6 @@ void snd_SoundIsStillPlaying_CB(int handle, long callback, int data) {
 void snd_hold_command_batches(void) {
     *(int *)&r1_D_0015EDC4 = 1;
 }
-
-
 
 
 /* Lets VAG stream STREAM go on. */

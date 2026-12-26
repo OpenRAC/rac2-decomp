@@ -5,7 +5,6 @@
 #include "vector_math.h"
 #include "game/ui.h"
 extern void STUB_printf(const char *format, ...);
-extern void func_002A0F48(u8 *object);
 extern char g_str_pool_alloc_child_debug[];
 extern char g_str_pool_alloc_owner_debug[];
 extern int g_frame_l08_counter MACRO_ADDR;
@@ -88,7 +87,7 @@ u8 *pool_alloc_owned_object(Moby *owner, VecQuad *position, float *direction)
         update_moby_animation_state(child);
         *(int *)(child + 0x98) = *(int *)(*(u8 **)(child + 0x24) + 0x10);
         moby_copy_hero_light(child);
-        func_002A0F48(child);
+        refresh_moby_spatial_bounds(child);
         result = child;
         part = (u8 *)moby_get_target_info(result);
         if (part != 0) {

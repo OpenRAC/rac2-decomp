@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/collision.h"
+#include "structs/impact.h"
 
 /* The private data of the object (Moby.pvars), as far as the code uses it. */
 typedef struct SiberiusShooterEntityVars {
@@ -63,8 +64,7 @@ typedef struct SiberiusShooterEntityVars {
     /* 0x350 */ s32 unk_350;
 } SiberiusShooterEntityVars;
 
-extern int CollLine(void *,void *,int,void *,void *);
-extern int weapon_select_aim_target(void *,int,float,float,int,int);
+extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void entity_set_group_alert_c(void *);
 extern void entity_spawn_death_effects_b(void *);
 extern float g_shooter_alt_turn_rate __attribute__((sda));
@@ -80,7 +80,7 @@ void shooter_entity_base_update_b(Moby *moby)
     float from[4] __attribute__((aligned(16)));
     float to[4] __attribute__((aligned(16)));
     SiberiusShooterEntityVars *vars=moby->pvars;
-    char *hit_record;
+    Impact *hit_record;
     float turn;
     if (!moby->state) {
         ((unsigned char *)vars)[0x48]=FloatToInt(15.0f);
@@ -140,10 +140,10 @@ void shooter_entity_base_update_b(Moby *moby)
         moby->shadow_range=22;
     }
     hit_record=moby_get_hit(moby,0x10000,0);
-    if (hit_record && *(char **)(hit_record+0x20)) {
-        if (*(short *)(*(char **)(hit_record+0x20)+0xAA)==0xB7F /* moby class 2943 */) moby->hit_slot=MOBY_NO_HIT;
-        else if (fast_vec_dist(*(char **)(hit_record+0x20)+0x10,moby->position)<32.0f) {
-            qcopy(from,*(char **)(hit_record+0x20)+0x10);
+    if (hit_record && *(char **)(&hit_record->source)) {
+        if (*(short *)(*(char **)(&hit_record->source)+0xAA)==0xB7F /* moby class 2943 */) moby->hit_slot=MOBY_NO_HIT;
+        else if (fast_vec_dist(*(char **)(&hit_record->source)+0x10,moby->position)<32.0f) {
+            qcopy(from,*(char **)(&hit_record->source)+0x10);
             from[2]+=0.5f;
             qcopy(to,moby->position);
             to[2]+=0.5f;
@@ -158,5 +158,5 @@ void shooter_entity_base_update_b(Moby *moby)
             return;
         }
     }
-    vars->unk_2DC=weapon_select_aim_target(moby,vars->unk_2B0,vars->unk_2B4,0,0,0);
+    vars->unk_2DC=weapon_select_aim_target(moby, vars->unk_2B0, vars->unk_2B4, 0, 0, 0);
 }

@@ -16,7 +16,8 @@ typedef struct DamoselEnemy2Vars {
     /* 0x210 */ u8 pad_210[0x40];
     /* 0x250 */ s32 unk_250;
     /* 0x254 */ s16 timer_254;
-    /* 0x256 */ u8 pad_256[0x6];
+    /* 0x256 */ u8 pad_256[0x2];
+    /* 0x258 */ s32 unk_258;
     /* 0x25C */ s32 unk_25C;
     /* 0x260 */ u8 pad_260[0xC];
     /* 0x26C */ s16 has_side;

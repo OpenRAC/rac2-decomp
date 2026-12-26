@@ -1,4 +1,4 @@
-/* func_L02_0038BD00: first state of a rail group's controller. Shuffles the group's id list, spaces
+/* InitRailGroupMembers: first state of a rail group's controller. Shuffles the group's id list, spaces
    the members evenly along the owner's rail with random speeds, and fills in each member's attachment
    points by model class. */
 #include "common.h"

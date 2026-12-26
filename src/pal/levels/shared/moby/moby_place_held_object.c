@@ -1,20 +1,16 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+
 
 extern u32 g_emitter_pair_table;
 extern void moby_set_state(u8 *, u8, s32);
-extern u32 flag_is_third_pending_set(u8 *);
 extern f32 g_timer_tick_step __attribute__((sda));
 extern u8 *g_moby_record_base __attribute__((sda));
-/* func_L03_003C5B28 is defined in L03_003C5B28-g8.c (it reads the group count through $gp). */
-
-/* func_L03_003C5CE8 is defined in L03_003C5B28-g8.c (it reads the group count through $gp). */
-
-/* func_L03_003C5DC8 is defined in L03_003C5B28-g8.c (it reads the group count through $gp). */
-
 extern void route_choose_target_point(u8 *, void *, f32 *);
 extern void route_set_node_enabled_flag(u32, u8 *, s32);
-extern s32 coll_test_point(void *, s32, void *, f32);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void moby_set_flag_bit(u8 *entity, s32 enabled);
 extern char g_hero_position[];
@@ -45,7 +41,6 @@ typedef struct {
 } L03_5EE8Moby;
 s32 route_check_points(u32 a0, u8 *first, u8 *second);
 extern s32 FindRouteNodeIndex(u32, f32 *);
-extern f32 coll_probe_ground_height_below(f32 *, s32, f32);
 extern u32 g_path_puzzle_adjacency;
 extern s32 ref_L03_003E3750_00(u8 *, u32);
 extern u8 *CreateMoby(s32);
@@ -53,8 +48,6 @@ extern s32 g_activeGadgetItem;
 extern f32 g_gadget_scale;
 extern f32 g_gadget_approach_value __attribute__((sda));
 extern u32 path_build_region_link_graph(u8 *, u8 *, u8 *, s32);
-extern s32 ComputeRegionRouteHeading(u8 *, u8 *, void *, u8 *, s32, s32 *, s32 *, float, float);
-extern s32 path_find_route_node_containing_point(u8 *, u8 *, s32, s32 *);
 s32 route_check_object_points(u8 *, u8 *, u8 *);
 extern f32 g_effect_aim_offset_scale;
 
@@ -81,4 +74,3 @@ void moby_place_held_object_pal(L03_5EE8Moby *moby) {
         route_set_node_enabled_flag(vars->f220, vars->f358 + 0x10, 1);
     }
 }
-

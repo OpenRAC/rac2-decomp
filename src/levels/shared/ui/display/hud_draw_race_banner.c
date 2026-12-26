@@ -1,10 +1,12 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/text.h"
-#include "game/render.h"
-#include "vector_math.h"
+
+extern void VU1_addGSregister(u32 final_word, u64 value);
 
 #include "structs/moby.h"
+#include "pvars/hoverbike_racer.h"
 typedef struct { int v[5]; } RaceBannerMarkerValues;
 extern RaceBannerMarkerValues g_race_banner_keys_x, g_race_banner_keys_y, g_race_banner_keys_start, g_race_banner_keys_end;
 extern int g_race_time_ticks __attribute__((sda));
@@ -27,7 +29,6 @@ static __inline__ int hud_coord(float value, float scale, float half, int active
         scaled = 1.0f;
     return result;
 }
-extern float FastSin(float),FastCos(float);
 /* Typed interleaving (docs/build/compiler-notes.md, "Source methods shared with RAC1"): the same two
    integer and five float arguments, in the same order within each register bank. */
 extern void gfx_draw_scaled_object_two_axes(int,float,int,float,float,float,float);
@@ -39,12 +40,12 @@ void hud_draw_race_banner(Moby *controller)
     RaceBannerMarkerValues start = g_race_banner_keys_start;
     RaceBannerMarkerValues end = g_race_banner_keys_end;
     int colors[5];
-    unsigned char *vars = controller->pvars;
+    HoverbikeRacerVars *vars = controller->pvars;
     int frame,i,j,right,fade_in_start,fade_in_end,fade_out_start,fade_out_end;
     int sprite,banner_sprite;
     float angle, sine, sign, left_x, inner_x;
     int one, top, off;
-    if (controller->command==3 || controller->command==4 || controller->command==1 || controller->command==2) frame=150-*(int *)(vars+0x394);
+    if (controller->command==3 || controller->command==4 || controller->command==1 || controller->command==2) frame=150-vars->race_frames;
     else frame=g_race_time_ticks+150;
     if (!g_popup_resource_table) return;
     for(i=0;i<5;i++) {
@@ -84,7 +85,7 @@ void hud_draw_race_banner(Moby *controller)
     }
     if(controller->state!=3) {
         float turn, ratio;
-        turn=*(float *)(vars+0x28c);
+        turn=vars->unk_28C;
         turn*=0.008726647f;
         ratio=FastSin(turn);
         ratio=ratio/FastCos(turn);

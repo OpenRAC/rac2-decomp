@@ -1,9 +1,10 @@
 #include "common.h"
 #include "structs/ui_pal.h"
-#include "game/text.h"
 #include "game/particles.h"
+#include "game/text.h"
 
-/* func_PAL_0033AF68, the PAL copy of func_00339078: the same C, where the four labels from object + 0x138
+
+/* mission_screen_init_pal, the PAL copy of mission_screen_init: the same C, where the four labels from object + 0x138
    step 0x58 instead of 0x48, the fields after them move up by 0x40, and both label texts are looked up. */
 extern float *ui_use_cell(int, int);
 extern void label_init_pal(void *, void *, void *);

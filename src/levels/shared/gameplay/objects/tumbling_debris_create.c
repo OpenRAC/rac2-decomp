@@ -3,11 +3,11 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 /* Creates object 3790 with copied position/velocity and randomized rotation. */
 
-extern float math_random_angle(void),math_random_float_range(float,float);
-extern void euler_rotation_basis(void *,void *),math_build_axis_angle_quat(void *,void *,float),func_002A0F48(void *);
-extern int part_alloc_effect_slot(void *,int,float,float,float);
+extern void func_002A0F48(void *);
 extern int g_tumbling_debris_spin_min __attribute__((sda)),g_tumbling_debris_spin_max __attribute__((sda));
 extern unsigned short g_tumbling_debris_duration __attribute__((sda));
 extern float g_tumbling_debris_scale_default __attribute__((sda)),g_tumbling_debris_scale_alt __attribute__((sda));
@@ -39,7 +39,7 @@ char *tumbling_debris_create(VecQuad *position,VecQuad *velocity,int extra_life,
         if(mode!=0) object->scale*=g_tumbling_debris_scale_alt;
         else object->scale*=g_tumbling_debris_scale_default;
         state->effect_slot=part_alloc_effect_slot(object,0,1.0f,1.0f,1.0f);
-        func_002A0F48(object);
+        refresh_moby_spatial_bounds(object);
     }
     return object;
 }

@@ -4,12 +4,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
 #include "game/moby.h"
 #include "game/render.h"
-#include "game/hero.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/particles.h"
+
 
 /* The critical-edge profile preserves the shield pointer at both hit-path entries. */
 extern char *g_mothership_boss_moby __attribute__((sda));
@@ -43,17 +44,12 @@ extern CameraView g_hero_l23_state_block;
 extern void boss_pick_strongest_generator(void);
 
 
-extern int FastDecTimer(void *);
-
-
 extern void boss_start_fight_once(void);
 
 
 extern char *cam_moby_create(void *, int, int, int, void *, void *, void *, float, float, unsigned char);
 
 extern void moby_fade_out_update(unsigned char *);
-
-extern void part_l23_spawn_hit_sparks(char *);
 
 
 /* the boss shield: while it is down, takes the hits of the shots that reach it; while it is up,

@@ -14,7 +14,7 @@ extern int g_nearby_mobys[];
    floats and hands the result with the motion's third float to a helper, then
    bails out through the second helper when the halfword at offset 10 is
    taken. Otherwise it packs a colour from the halfword and pushes the object
-   through a vector helper with the table at D_001BF000. The two words the
+   through a vector helper with the table at g_nearby_mobys. The two words the
    first helper writes (n and f) are the retail's scratch out-parameters: it
    never reads them back. The words at offsets 0x20 and 0x34 are 32-bit in the
    object and the helpers take them as pointers, so they are cast on the way

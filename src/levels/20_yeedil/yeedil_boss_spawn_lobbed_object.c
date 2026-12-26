@@ -4,13 +4,13 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/hero.h"
 
 
 extern float g_yeedil_lobbed_speed __attribute__((sda));
 extern float g_yeedil_lobbed_accel __attribute__((sda));
 extern float g_yeedil_lobbed_angle __attribute__((sda));
 
-extern float weapon_compute_shot_launch_speed(char *, char *, float *, float, float);
 extern void tumbling_debris_update(char *);
 
 /* Creates an object of the given class at the owner and throws it in an arc toward the target. Returns the new object. */

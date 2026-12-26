@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/pad.h"
 #include "game/ui.h"
+#include "game/gameplay.h"
 
 extern int D_L00_001A904C_3 __attribute__((sda));
 extern int item_screen_get_selected_text(int x);
@@ -13,16 +14,15 @@ int level_l00_store_table_entry_in_object_pal(int *obj)
     return 0;
 }
 
-extern void func_0027C540_7(long);
+extern void SetupGifPaging(long);
 extern void module_l00_call_handler_11(void);
-extern void func_0027C660_7(void);
 
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
 long long level_l00_run_setup_return_zero_long_2_pal(void)
 {
-    func_0027C540_7(0LL);
+    SetupGifPaging(0LL);
     module_l00_call_handler_11();
-    func_0027C660_7();
+    DoGifPaging();
     return 0LL;
 }
 
@@ -35,7 +35,6 @@ typedef struct {
 } CallbackState;
 extern CallbackState g_pause_input_state;
 extern int module_l00_call_handler_with_arg_12(int);
-extern char *tab_screen_get_selected_entry(int);
 
 /* Handles menu input like the other level callbacks, and when the select bit is set starts a menu action built from the selected entry's id and value. */
 int pad_update_input_callback_with_request_pal(void)
@@ -72,4 +71,3 @@ return_value:
     }
     return result;
 }
-

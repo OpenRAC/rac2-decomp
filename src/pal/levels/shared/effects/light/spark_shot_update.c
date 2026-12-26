@@ -1,7 +1,8 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "vector_math.h"
+
 
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -16,7 +17,6 @@ extern Params g_spark_params;
 extern int g_tether_l18_hit_result NOT_SDA;
 extern u8 g_explosion_effect_desc[] MACRO_ADDR;
 extern void *part_spawn_cloud(void *,void *,int,int,int,int,float,float,float,float,float);
-extern int func_001163B0(void);
 extern void *part_spawn_trailing_spark(void *,void *,int,int,float,int,int);
 extern int CollLine(void *,void *,int,int,void *);
 extern int coll_test_point(float,void *,int,int);
@@ -51,7 +51,7 @@ void spark_l18_shot_update_pal(Moby *moby) {
         *(VecQuad *)random_dir = *(VecQuad *)offset;
         matrix_mul_vec3(random_dir,random_dir,moby->rot_rows);
         math_apply_axis_rotation_to_quat(random_dir,random_dir,moby->rot_rows,math_random_angle());
-        if (func_001163B0() & 1)
+        if (rand() & 1)
             part_spawn_trailing_spark(spawn_pos,random_dir,g_spark_params.i[13],g_spark_params.i[14],(float)g_spark_params.i[15],((s32)(g_spark_params.i[16]) * 5 + 2) / 6,g_spark_params.i[17]);
         }
     }
@@ -84,4 +84,3 @@ void spark_l18_shot_update_pal(Moby *moby) {
     }
     qcopy(moby->position,pos);
 }
-

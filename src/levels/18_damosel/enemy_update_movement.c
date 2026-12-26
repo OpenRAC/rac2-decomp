@@ -51,4 +51,3 @@ void enemy_update_movement(Moby *obj) {
         }
 
 }
-

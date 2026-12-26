@@ -2,8 +2,9 @@
 #include "structs/ui_us2.h"
 #include "game/text.h"
 
+
 extern char g_str_string_format[];
-extern char g_str_status_format[]; /* "%d/%d": sits where v1.01 has "%d" (D_001ADF98), but plain "%d" is elsewhere in v2.00 */
+extern char g_str_status_format[]; /* "%d/%d": sits where v1.01 has "%d" (g_str_count_format), but plain "%d" is elsewhere in v2.00 */
 extern int g_info_panel_counter_shift_x __attribute__((sda));
 extern char g_map_overlay_state[];
 extern int sprintf(char *, const char *, ...);
@@ -14,7 +15,7 @@ extern int level_get_table_value_us2(int);
 extern float *widget_get_position(char *);
 extern void widget_set_position(char *, float, float, float, float);
 
-/* func_US2_0033FDD8, reduced from func_0033ED88's first row: while the entry at +0x230 is 1 to 20, formats message
+/* planet_screen_draw_counters_us2, reduced from planet_screen_draw_counters's first row: while the entry at +0x230 is 1 to 20, formats message
  * 0x2C51 and two values derived from it into the buffer at +0x6C0, places the text object at +0x470 and draws it,
  * then draws the object at +0x578. */
 /* Draws the info panel's counter texts for the current location, when it is one of the first twenty. (USA v2.00) */

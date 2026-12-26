@@ -1,11 +1,12 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/audio.h"
-#include "game/render.h"
-#include "game/math.h"
 #include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
 #include "game/particles.h"
-/* func_L06_004587E8 (1,572 bytes, Notak). Own unit: -O2 -G8 -ffunction-sections
+#include "game/render.h"
+
+/* trail_l06_projectile_update (1,572 bytes, Notak). Own unit: -O2 -G8 -ffunction-sections
  * -frac2-mult-add-no-flatten -frac2-pre-call-test -frac2-cse-noskip-store
  * -frac2-sched-retstore -frac2-sched-stackaddr (config/cflags.txt; docs/build/compiler-notes.md).
  * In the timer loop `base` is a set-once local holding the table address (owner ruling on
@@ -17,6 +18,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "structs/point_light.h"
 
 extern short g_trail_active_timers[] __attribute__((sda));
 extern short g_trail_alpha_timers[] __attribute__((sda));
@@ -24,15 +26,13 @@ extern char g_trail_vertex_buffer[];
 extern char g_effect_vector[] __attribute__((sda));
 extern char g_hero_l06_position[];
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
-extern void func_00350388(char *);
 extern CollisionHit g_collision_l06_result;
 extern char g_trail_slot_table[];
 extern int g_child_slot_light_ids[] __attribute__((sda));
 extern int g_child_slot_used[];
-extern void make_hit_descriptor(void *, char *, int, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int func_0031EBF8(float, void *, int, void *);
-extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
+extern int coll_test_point(void *, int, void *, float);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void part_emit_paired_spin(float *, int);
 extern void projectile_draw_trails(char *);
 
@@ -44,7 +44,7 @@ void trail_l06_projectile_update(Moby *moby) {
     float *impact_point;
     VoicePoolRow *sound_record;
     int sound_slot, light_id, row, col;
-    char *light_slot;
+    PointLight *light_slot;
     int free_trail, j, spin_sign;
     int trail_count = 6;
     typedef VecQuad Trail[6][4];
@@ -65,12 +65,12 @@ void trail_l06_projectile_update(Moby *moby) {
         make_hit_descriptor(collision, moby, 1, vars, vars->distance);
         *(unsigned short *)(collision + 0x1A) = (u16)moby->oclass;
         if (CollLine(moby->position, pos, 0, moby, collision) ||
-            func_0031EBF8(0.3f, moby->position, 0, moby) || fast_dec_word_timer(&vars->life)) {
+            coll_test_point(moby->position, 0, moby, 0.3f) || fast_dec_word_timer(&vars->life)) {
             hit = (char *)g_collision_l06_result.moby;
             if (hit) {
                 if (hit == vars->owner) goto update_position;
                 if (hit->oclass != 0x4E /* moby class 78 */)
-                    coll_sweep_from_object(moby, moby->position, 0x10001, 0, 1, 0, 0.5f, vars->distance, 1.0f);
+                    coll_sweep_from_object(moby, moby->position, 0.5f, 0x10001, vars->distance, 1.0f, 0, 1, 0);
                 impact_point = moby->position;
             } else {
                 impact_point = g_collision_l06_result.point.f;
@@ -93,8 +93,8 @@ void trail_l06_projectile_update(Moby *moby) {
         light_id = g_child_slot_light_ids[vars->trail_slot];
         if (light_id >= 0) {
             light_slot = g_trail_slot_table + light_id * 32;
-            *(float *)(light_slot + 0x1C) -= 0.166666672f;
-            if (!(*(float *)(light_slot + 0x1C) <= 0)) return;
+            light_slot->radius -= 0.166666672f;
+            if (!(light_slot->radius <= 0)) return;
             gfx_free_point_light(g_child_slot_light_ids[vars->trail_slot]);
             g_child_slot_light_ids[vars->trail_slot] = -1;
             g_child_slot_used[vars->trail_slot] = 0;
@@ -102,11 +102,11 @@ void trail_l06_projectile_update(Moby *moby) {
                 for (col = 1; col < 4; col++)
                     qzero_nc(&((VecQuad *)(g_trail_vertex_buffer + vars->trail_slot * 0x180 + (row << 6)))[col]);
             }
-            func_00350388(moby);
+            DeleteMoby(moby);
             return;
         }
         g_child_slot_used[vars->trail_slot] = 0;
-        func_00350388(moby);
+        DeleteMoby(moby);
         return;
     }
     }

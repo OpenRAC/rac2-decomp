@@ -34,7 +34,7 @@ extern void joint_query_pose_effect(u8 *);
 extern void group_spawn_member_effect(u8 *);
 extern void group_launch_members(u8 *);
 extern void boss_reset_with_children(u8 *);
-extern s32 coll_sweep_from_object(u8 *,void *,s32,f32,f32,f32,s32,s32,s32);
+extern s32 coll_sweep_from_object(u8 *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern void path_reset_follower_to_point(u8 *);
 extern void siberius_gun_update_aim(u8 *);
 
@@ -165,7 +165,7 @@ start_path:
         boss_move_toward_target(moby,-1.0f);
         if (vars->info.health<=0.0f) {
             g_hero.reach_distance=40.0f;
-            coll_sweep_from_object(moby,g_shooter_mount_table[0][vars->mount_index].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
+            coll_sweep_from_object(moby, g_shooter_mount_table[0][vars->mount_index].pos, 50.0f, 0x10000, 100.0f, 0.0f, 0, 1, 0);
         }
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
             if (vars->info.health<=0.0f) moby_set_state(moby,13,2);
@@ -191,7 +191,7 @@ start_path:
         break;
     case 14:
         if (((moby->flags^1)&1) && g_game_l07_mode_state==2) boss_reset_with_children(moby);
-        coll_sweep_from_object(moby,g_shooter_mount_table[0][vars->mount_index].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
+        coll_sweep_from_object(moby, g_shooter_mount_table[0][vars->mount_index].pos, 50.0f, 0x10000, 100.0f, 0.0f, 0, 1, 0);
         if (!game_is_either_mode_two() && g_game_l07_mode_state!=2 && g_game_l07_mode_state!=1 && g_hero.state.control_mode!=HERO_MODE_DYING) {
             moby_mark_flag_and_append_to_list(8);
             data_set_small_value_and_refresh(8,1);

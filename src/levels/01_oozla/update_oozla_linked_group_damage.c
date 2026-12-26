@@ -6,6 +6,9 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/animation.h"
+#include "structs/impact.h"
+#include "structs/moby_blocks.h"
+#include "game/particles.h"
 
 extern void swamp_monster_release_attack_slot(u8 *);
 extern u8 *g_moby_l01_table;
@@ -16,8 +19,7 @@ extern u8 g_camera_l01_position[];
 extern u8 g_water_l01_height[] __attribute__((sda));
 extern f32 g_angle_limit_radians;
 extern f32 level_get_water_height(void);
-extern void *part_spawn_ripple(void *, void *, u32, f32, f32);
-extern int weapon_select_aim_target(void *, s32, s32, s32, f32, f32);
+extern int weapon_select_aim_target(void *, s32, f32, f32, s32, s32);
 
 /* Applies incoming damage to the linked group or this object's timer, updates its
    animation and effects, and adjusts the nearby-object reaction and height.
@@ -28,7 +30,9 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
 {
     u8 pos[16] __attribute__((aligned(16)));
     SwampMonsterArmVars *state = moby->pvars;
-    u8 *attacker, *hit_record, *linked;
+    Impact *attacker;
+    TargetInfo *hit_record;
+    u8 *linked;
     Moby *group_member;
     u16 *member_list;
     f32 damage, push_strength;
@@ -45,7 +49,7 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
             if (state->body_index != -1) {
                 state->rest_delay = 240;
                 if (moby->group != MOBY_NO_GROUP) {
-                    class_id = *(u16 *)(*(u8 **)(attacker + 0x20) + 0xAA);
+                    class_id = *(u16 *)(*(u8 **)(&attacker->source) + 0xAA);
                     hit_duration = (class_id == 0xCE4 /* moby class 3300 */ || class_id == 0xCE5 /* moby class 3301 */) ? 60 : 0;
                     for (member_list = g_group_list_table[moby->group];
                          moby->group != MOBY_NO_GROUP && moby->group <= g_swamp_monster_thresholds[0] && member_list &&
@@ -55,11 +59,11 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
                             break;
                         hit_record = moby_get_target_info(group_member);
                         if (hit_record) {
-                            *(u16 *)(hit_record + 6) = hit_duration;
+                            hit_record->hit_timer = hit_duration;
                             *(f32 *)hit_record -= damage;
-                            hit_record[0x17] = state->info.hit_kind;
-                            *(s32 *)(hit_record + 0x18) = (s32)state->info.attacker;
-                            *(u16 *)(hit_record + 0x1C) = *(u16 *)&state->info.attack_time;
+                            hit_record->hit_kind = state->info.hit_kind;
+                            hit_record->attacker = (s32)state->info.attacker;
+                            hit_record->attack_time = *(u16 *)&state->info.attack_time;
                         }
                         group_member->hit_slot = 0xFF;
                     }
@@ -89,8 +93,8 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
                 moby_set_state(moby, 0, 7);
             } else {
                 ignores_hit = 0;
-                if (attacker && *(u8 **)(attacker + 0x20))
-                    ignores_hit = *(short *)(*(u8 **)(attacker + 0x20) + 0xAA) == 0x47 /* moby class 71 */;
+                if (attacker && *(u8 **)(&attacker->source))
+                    ignores_hit = *(short *)(*(u8 **)(&attacker->source) + 0xAA) == 0x47 /* moby class 71 */;
                 if (!ignores_hit) {
                     if (1.0f <= damage) {
                         swamp_monster_release_attack_slot(moby);
@@ -112,7 +116,7 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
                         if (0.20000002f < push_strength)
                             push_strength = 0.20000002f;
                         vec_scale_to_length(state->push, state->push, push_strength);
-                        state->unk_0A8 = 0;
+                        state->push[2] = 0;
                     }
                 }
             }
@@ -129,7 +133,7 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
         particle_color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
         part_spawn_ripple(&pos, g_water_l01_height, particle_color, damage, 12000.0f);
     }
-    weapon_select_aim_target(moby, state->aim_target, 0, moby->behavior < 5, 0.0f, 0.0f);
+    weapon_select_aim_target(moby, state->aim_target, 0.0f, 0.0f, 0, moby->behavior < 5);
     other_state = moby->in_view;
     if (other_state && fast_vec_dist(moby->position, g_camera_l01_position) < 48.0f) {
         moby_update_ground_check(moby);

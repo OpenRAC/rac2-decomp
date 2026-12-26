@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 extern float g_boss_spark_spawn_record __attribute__((sda));
 extern float g_boss_spark_jitter __attribute__((sda));
@@ -12,7 +13,6 @@ extern float g_boss_spark_height_offset __attribute__((sda));
 extern float g_boss_spark_away_speed __attribute__((sda));
 extern int g_moby_l02_pool;
 extern float g_camera_l02_position[4];
-extern void *enemy_spawn_record(void *, void *, void *, int, int);
 
 /* Spawns a spray of sparks at joint 4 of the boss's part, pushed away from the hero. */
 void boss_spawn_joint_sparks_pal(Moby *self) {

@@ -1,4 +1,4 @@
-/* func_L00_003A8670 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections -g). */
+/* beam_spawn_particle in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections -g). */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"

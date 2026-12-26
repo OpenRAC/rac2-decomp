@@ -13,11 +13,11 @@
  * saves $s0..$s4 and $ra in TImode slots (`sq` in 16-byte slots, descending
  * order), so it is built with the -mastra-quad-saves profile like the rest of
  * the allocator family (src/core/libc/malloc.c, 00115C90.c, 00116360.c).
- * RAC2 addresses: D_001341E8 is __malloc_av_ (its bin 0's fd, the top chunk, at
- * +8), D_00134600 sbrk_base and D_00134618 sbrked_mem. The lock/unlock pair is
- * func_00116300/func_00116360, MORECORE is the _sbrk_r wrapper func_00115C90,
- * and the two 64-bit expressions come out as calls to libgcc's func_00121B20
- * (__divdi3) and func_00121AB8 (__muldi3). */
+ * RAC2 addresses: g_malloc_arena is __malloc_av_ (its bin 0's fd, the top chunk, at
+ * +8), g_malloc_sbrk_base sbrk_base and g_malloc_sbrked_mem sbrked_mem. The lock/unlock pair is
+ * malloc_lock_acquire/malloc_lock_release, MORECORE is the _sbrk_r wrapper sbrk_reentrant,
+ * and the two 64-bit expressions come out as calls to libgcc's __udivdi3
+ * (__divdi3) and __muldi3 (__muldi3). */
 
 struct _reent;
 
@@ -42,7 +42,7 @@ extern s64 __muldi3(s64, s64);
 #define SIZE_SZ               4
 #define MINSIZE               16
 #define malloc_getpagesize    4096
-#define MORECORE(x)           func_00115C90(ptr, (x))
+#define MORECORE(x)           sbrk_reentrant(ptr, (x))
 #define MORECORE_FAILURE      ((void *)-1)
 #define chunksize(p)          ((p)->size & ~(SIZE_SZ - 1))
 #define set_head(p, s)        ((p)->size = (s))
@@ -51,8 +51,8 @@ extern s64 __muldi3(s64, s64);
 #define bin_at(i) ((struct malloc_chunk *)((u8 *)&(av_[2 * (i) + 2]) - 2 * SIZE_SZ))
 #define top       (bin_at(0)->fd)
 
-#define sbrk_base  (D_00134600[0])
-#define sbrked_mem (D_00134618[0])
+#define sbrk_base  (g_malloc_sbrk_base[0])
+#define sbrked_mem (g_malloc_sbrked_mem[0])
 
 /* Hands unused memory at the end of the heap back to the system. */
 s32 malloc_trim_reentrant(struct _reent *ptr, u32 pad) {

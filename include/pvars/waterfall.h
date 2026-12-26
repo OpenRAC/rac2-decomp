@@ -2,6 +2,7 @@
 #define PVARS_WATERFALL_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

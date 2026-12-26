@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/animation.h"
-/* func_L08_003CDF98: the hero-NPC state machine shared by Tabora, Dobbo and Grelbin
+/* glider_flight_update: the hero-NPC state machine shared by Tabora, Dobbo and Grelbin
  * (levels 08, 09, 19), dispatched on moby byte 0x20 over the NPC block at moby+0x68.
  * Own unit: -G8 for the $gp tuning constants, -g for the nop pairs before div.s,
  * -frac2-qcopy for the 16-byte copies, -ffast-math for case 10's min.s.
@@ -17,6 +17,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/particle.h"
 
 /* $gp-relative tuning constants (retail reads them as one-instruction gp loads). */
 extern float g_vehicle_df8_step __attribute__((sda));
@@ -75,11 +76,9 @@ extern u8 g_level_flag_byte_2;
 typedef struct { u8 bytes[0x80]; } TargetCDF98;
 extern TargetCDF98 *g_collision_box_table;
 
-extern int func_001163B0(void);
 extern void STUB_printf(void *, ...);
-extern void StepAngleTowardTarget(void *, int, float, float);
-/* Interleaved: each register bank keeps the order of the definition in 002BDCE8.c. */
-extern void *SpawnSpinningSparkParticle(void *, int, void *, float, float, int, int, float, float);
+/* Interleaved: each register bank keeps the order of the definition in spawn_spinning_spark_particle.c. */
+extern void *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 extern void cam_update_aim_values(void *, void *);
 extern void hero_move_with_mount_to_transform(void *, void *);
 extern void hero_save_transform_snap_object(void *, void *);
@@ -101,7 +100,7 @@ void glider_flight_update(Moby *obj)
         struct { Vec4 velocity, point, joint; } v;
     } scratch;
     VehicleHandleVars *d;
-    u8 *particle;
+    Particle *particle;
     int i, joint_index, checkpoint_index;
     float amount;
 
@@ -575,10 +574,9 @@ void glider_flight_update(Moby *obj)
                     amount = 0.0f;
                     if (obj->state >= 7)
                         amount = 0.07f;
-                    particle = SpawnSpinningSparkParticle(&scratch.v.point, 2, &scratch.v.velocity, amount, 0.5f, 0x0E7F7F7F, 0, 1.01f,
-                                      math_random_float_range(24000.0f, 35000.0f));
+                    particle = SpawnSpinningSparkParticle(&scratch.v.point, amount, 0.5f, 1.01f, 2, &scratch.v.velocity, math_random_float_range(24000.0f, 35000.0f), 0x0E7F7F7F, 0);
                     if (particle != 0)
-                        particle[8] = func_001163B0();
+                        particle->spin = rand();
                 }
             }
             slot = (s32 *)(d->effects);

@@ -3,8 +3,10 @@
 #include "pvars/timed_ground_actor.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/moby.h"
+#include "game/render.h"
 #include "game/audio.h"
+#include "game/moby.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartDrawVars {
@@ -17,7 +19,7 @@ typedef struct PartDrawVars {
     /* 0x78 */ s32 unk_78;
 } PartDrawVars;
 
-/* Functions of 0032EB28.c whose retail body reaches its resident object through $gp
+/* Functions of part_spawn_spark_burst_2.c whose retail body reaches its resident object through $gp
    (`addiu $v0,$gp,-0x16C8`). A file named *-g8.c is built with -G8 (config/cflags.txt),
    which is what makes the compiler emit that form. */
 
@@ -38,7 +40,6 @@ void object_init_action_table_b(void *object) {
 }
 
 extern float g_screen_element_scale_y __attribute__((sda));
-extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
 
 /* Draws a screen element at its stored place and size, unless it is switched off. */
 void sprite_draw(UiSprite *object)
@@ -55,9 +56,8 @@ void sprite_draw(UiSprite *object)
                  second[0], second[1] * g_screen_element_scale_y, *object->frame);
 }
 
-extern void gfx_append_vu1_preset_c(void);
 extern void gfx_draw_shockwave_ring(void *);
-extern void part_draw_spinning_billboard_pair(void *, void *, int, float);
+extern void part_draw_spinning_billboard_pair(float, void *, void *, int);
 extern float g_ring_effect_draw_limit __attribute__((sda));
 /* Draws the ring effect while it is small and draws its trail while it is active. */
 void part_draw_ring_effect_and_trail(Moby *owner)
@@ -68,7 +68,7 @@ void part_draw_ring_effect_and_trail(Moby *owner)
     if (data->unk_64 < g_ring_effect_draw_limit)
         gfx_draw_shockwave_ring(owner);
     if (data->unk_78)
-        part_draw_spinning_billboard_pair(data->origin, data->unk_40, 0, 0.2f);
+        part_draw_spinning_billboard_pair(0.2f, data->origin, data->unk_40, 0);
 }
 
 extern int g_game_time;
@@ -97,7 +97,7 @@ void moby_push_nearby_away(Moby *object)
 }
 
 extern float g_stick_length;
-/* The retail reaches 0x1B284C twice: through lui/lwc1 (D_001B284C) and through
+/* The retail reaches 0x1B284C twice: through lui/lwc1 (g_stick_length) and through
    $gp+0x385C (ref_L00_0032FEA8_00).  The compiler picks one form per symbol. */
 extern float g_stick_length_sda __attribute__((sda));
 extern int g_vehicle_steer_active_flag;
@@ -137,7 +137,7 @@ void vehicle_update_speed_and_move(Moby *object)
     vehicle_settle_on_ground(object);
 }
 
-/* func_00335DC0: the retail reaches its three globals through $gp (the int at $gp+0x3710 and
+/* gfx_set_scale_mode_values: the retail reaches its three globals through $gp (the int at $gp+0x3710 and
    the float at $gp+0x3718) and through lui/addiu (the float at 0x1B2704), so the unit is the
    -G8 one.  The three live in the level's data, at an address that differs from level to
    level, so they are named without an address. */
@@ -145,7 +145,7 @@ extern int g_screen_element_pal_mode __attribute__((sda));
 extern float g_screen_element_scale_x;
 extern float g_screen_element_scale_y_sda __attribute__((sda));
 
-/* func_00331718 reaches four of its globals through $gp, so it belongs in this unit.
+/* snd_play_on_threshold_crossing reaches four of its globals through $gp, so it belongs in this unit.
    The float at the same address is reached twice under two names: once through $gp
    (ref_L00_00331718_03) and once through lui/lwc1 (ref_L00_00331718_04).
 

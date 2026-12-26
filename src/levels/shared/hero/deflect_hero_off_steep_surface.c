@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "vector_math.h"
+#include "game/collision.h"
 #include "game/camera.h"
 #include "game/gameplay.h"
 
@@ -27,7 +28,6 @@ extern CollisionHit g_collision_result;
 /* Called as (vector, flag, x, y, z); declared with the flag last so the EE passes the
  * floats in f12-f14 and the flag in a1. */
 extern void hero_build_relative_point(Vec4f *, float, float, float, int);
-extern int CollLine(Vec4f *, Vec4f *, int, s32, int);
 
 /* While the hero moves, casts two short rays ahead of it (along its velocity, or along
  * the direction at +0x0 when nearly still or when forced): one from a point at the mode's

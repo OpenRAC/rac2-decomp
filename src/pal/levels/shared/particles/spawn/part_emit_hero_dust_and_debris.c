@@ -3,8 +3,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
-extern unsigned char *part_spawn_ripple(Vec4 *, float *, int, float, float);
 extern unsigned char *part_spawn_water_drop_pal(Vec4 *, Vec4 *, int, int);
 
 /* Emit ground dust and scattered debris around the resident player's position. */

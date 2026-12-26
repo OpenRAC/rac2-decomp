@@ -1,5 +1,5 @@
-/* func_PAL_L00_003BC098, the PAL copy of func_L00_003B84F0: the same C. */
-/* Draws a beam from the position in D_L00_001AFD78's state object, four quads per segment, and
+/* target_tether_draw_beam_pal, the PAL copy of target_tether_draw_beam: the same C. */
+/* Draws a beam from the position in g_target_lock_aim_state's state object, four quads per segment, and
  * tracks its length: it grows towards the target moby while the hero holds one of its buttonMask
  * buttons and shrinks otherwise.
  *
@@ -43,7 +43,6 @@ typedef struct {
     long long q80;
     long long q88;
 } Packet;
-
 
 
 extern int g_target_lock_disabled __attribute__((sda));

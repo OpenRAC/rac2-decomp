@@ -3,9 +3,9 @@
 #include "pvars/linked3840.h"
 #include "vector_math.h"
 #include "game/math.h"
-extern int coll_process_hit(void *,int,void *,int,float);
+#include "game/moby.h"
+extern int coll_process_hit(void *, float, int, void *, int);
 extern void *func_001153D4(void *,void *,unsigned int);
-extern void moby_queue_hit_default_push(void *,void *,int,void *,float);
 extern u8 *g_impact_l12_moby_list[];
 
 /* Tests nearby objects against a rectangle in the object's local frame. */
@@ -17,7 +17,7 @@ void coll_push_out_of_rectangle(Moby *object,Linked3840Vars *dimensions) {
     radius=max*0.5f;
     qzero_nc(searchPosition);searchPosition[2]=radius;
     matrix_mul_vec3(searchPosition,searchPosition,rotation);FastVecAdd(searchPosition,searchPosition,object->position);
-    count=coll_process_hit(searchPosition,16,object,0,radius);
+    count=coll_process_hit(searchPosition, radius, 16, object, 0);
     if(count) {
         u8 *list[count];
         func_001153D4(list,g_impact_l12_moby_list,count*sizeof(void *));
@@ -33,7 +33,7 @@ void coll_push_out_of_rectangle(Moby *object,Linked3840Vars *dimensions) {
                 contactPosition[1]=0;
                 matrix_mul_vec3(contactPosition,contactPosition,rotation);FastVecAdd(contactPosition,contactPosition,object->position);
                 {
-                    int hits=coll_process_hit(contactPosition,16,object,0,0.7f);
+                    int hits=coll_process_hit(contactPosition, 0.7f, 16, object, 0);
                     int j;
                     for(j=0;j<hits;j++) {
                         if(g_impact_l12_moby_list[j]==candidate) moby_queue_hit_default_push(candidate,object,0x10001,contactPosition,1.0f);

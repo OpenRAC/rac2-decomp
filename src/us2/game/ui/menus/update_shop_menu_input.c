@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/ui.h"
 
 
 /* Resident record reached through a fixed core symbol: the retail body keeps
@@ -13,7 +14,6 @@
 #ifndef RAC2_T_RESIDENT138180_F2144BF3D
 #define RAC2_T_RESIDENT138180_F2144BF3D
 #endif
-
 
 
 /* Applies the current cutscene camera key and returns its flag byte. */
@@ -30,21 +30,20 @@ typedef struct {
     int base;
     TocFile files[0];
 } Toc;
-#define TOC_002F5D40 ((Toc *)D_0014B540)
+#define TOC_002F5D40 ((Toc *)g_copy_setup_data)
 
 
 #undef TOC_002F5D40
 
 
-/* Plays the current FMV (D_001B220C, set up by func_002F5E20). With no stream it shows the
+/* Plays the current FMV (g_movie_size, set up by mpeg_begin_movie_playback). With no stream it shows the
    message and ends the movie state. Otherwise it uploads the two movie textures into display
    slot 2, sets the slot's TEX0 word, waits for the sound streams to idle, then decodes frames into
    the two 64-aligned buffers until the stream or the scripted frame list ends, loading each
    chunk's sector and size from the table of contents. Finally it restores the texture, clears
    the slot and either chains the next scene or returns to the game. */
 typedef unsigned long long U64_5FB8;
-extern void resident_msg_box_init_short_alt(int, int);
-/* func_002F6510: the copied records have the measured 0xE0-byte extent. */
+/* GetSelectedShopItemPrice: the copied records have the measured 0xE0-byte extent. */
 typedef union {
     VecQuad raw[14];
     struct { char prefix[0x80]; int value; char tail[0x5C]; } fields;
@@ -54,10 +53,9 @@ typedef struct { char pad[0x140]; int rows[96][4]; int count; } F73StateType;
 extern F73StateType D_0021F240_rows __asm__("D_0021F240");
 
 
-/* 0x40-byte block that func_002DE990 saves and restores whole. */
+/* 0x40-byte block that level_restart_keep_progress saves and restores whole. */
 typedef struct { char pad0[0x20]; short level; char pad22[0x1E]; } Settings;
 extern Settings g_player_bolts MACRO_ADDR;
-extern void resident_msg_box_init_short_alt(int, int);
 
 extern int g_shop_right_hold_timer, g_shop_left_hold_timer;
 extern int g_shop_prev_buttons __attribute__((sda));
@@ -177,5 +175,3 @@ finish:
 }
 
 extern void UpdateShopMenuInput_us2(void);
-
-

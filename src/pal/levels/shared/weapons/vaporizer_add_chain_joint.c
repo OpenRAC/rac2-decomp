@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-/* func_PAL_L00_003F9B90, the PAL copy of func_L00_003F5750: the same C, where 0.016666668f becomes
+/* vaporizer_add_chain_joint_pal, the PAL copy of vaporizer_add_chain_joint: the same C, where 0.016666668f becomes
    0.020000001f. */
 #include "pvars/vaporizer_bolt.h"
 #include "structs/moby.h"
@@ -26,7 +26,7 @@ typedef struct {
 } L00Joint;
 
 /* Places one joint of a table entry's chain at `position`: its angle, length and two
-   rates come from level tuning values, then func_L00_003F5870 lays out its offset and
+   rates come from level tuning values, then vaporizer_set_chain_joint_offset lays out its offset and
    the entry's joint count advances. The record offset is computed once and added to the
    reloaded chain pointer at every store, as retail's addu order shows. */
 void vaporizer_add_chain_joint_pal(Moby *object, char *position)

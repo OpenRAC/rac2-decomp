@@ -1,12 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
-extern void func_00282CC0_17(char *dst, char *src, char *vec);
-extern int FastDecTimer(short *);
 extern int color_decrease_alpha(void *, int);
-extern void part_kill(void *);
 
-/* func_PAL_002C5C18, the PAL copy of func_002C4F08: the same C, where the 0.003f
+/* part_update_dragged_falling_pal, the PAL copy of part_update_dragged_falling: the same C, where the 0.003f
    fall becomes 0.0043200003f (scaled by 36/25) and the decay above 1.0f is scaled by 1.2f. */
 void part_update_dragged_falling_pal(char *self)
 {
@@ -15,7 +14,7 @@ void part_update_dragged_falling_pal(char *self)
     float f;
 
     *(unsigned char *)(self + 8) = *(unsigned char *)(self + 8) + *(unsigned char *)(motion + 0x12);
-    func_00282CC0_17(self + 0x10, self + 0x10, motion);
+    FastVecAdd(self + 0x10, self + 0x10, motion);
     *(float *)(motion + 8) = *(float *)(motion + 8) - 0.0043200003f;
     len = vec_length_xy(motion);
     f = (len * 9.7000002861022949218750e-01f - 1.0f) * 1.2f + 1.0f;

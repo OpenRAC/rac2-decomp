@@ -1,4 +1,4 @@
-/* func_PAL_003122D0, the PAL copy of func_00310E98: the same C, where rename func_00312600 becomes func_PAL_00313A70; rename func_003120C8 becomes func_PAL_00313538; rename func_00311F70 becomes func_PAL_003133E0; wrap func_002A7878(5.0f, 15.0f) (({e}) * 5.0f + 2.0f) * 0.16; wrap func_002A7878(5.0f, 15.0f) (({e}) * 5.0f + 2.0f) * 0.16. */
+/* crate_update_pal, the PAL copy of CrateUpdate: the same C, where rename UpdateCrateStackMotion becomes UpdateCrateStackMotion_pal; rename DestroyCrate becomes DestroyCrate_pal; rename crate_drop_loot becomes crate_drop_loot_pal; wrap math_random_float_range(5.0f, 15.0f) (({e}) * 5.0f + 2.0f) * 0.16; wrap math_random_float_range(5.0f, 15.0f) (({e}) * 5.0f + 2.0f) * 0.16. */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -9,7 +9,7 @@
 #include "game/collision.h"
 #include "game/audio.h"
 
-/* func_PAL_003122D0: per-frame update of a crate, after RAC1's crate_update
+/* crate_update_pal: per-frame update of a crate, after RAC1's crate_update
  * (OpenRAC/rac1-decomp, src/overlays/shared/morphoray_chicken_and_drones.c, GPL-3.0).
  * States: 0 initialize, 1 process hits, 2 class-change cooldown, 3 broken, 4 reactivation delay,
  * 5 detonation countdown, 6 wait to respawn. */
@@ -20,7 +20,7 @@ typedef struct {
     int collision;              /* 0x10 */
 } CrateClass;
 
-/* The hit message func_002A9640 returns. */
+/* The hit message moby_get_hit returns. */
 typedef struct {
     char pad00[0x24];
     int flags;                  /* 0x24: 0x1000000 a touch, 0x20000 detonates at once */
@@ -44,7 +44,7 @@ typedef struct {
     int fA8;                    /* 0xA8 */
     int flags;                  /* 0xAC: 0xC runs the stack motion, clear bit 0 attaches to the ground */
     char padB0[4];
-    int frame;                  /* 0xB4: D_001B1688 when last updated */
+    int frame;                  /* 0xB4: g_game_time when last updated */
     long long savedColor;       /* 0xB8 */
     char padC0[6];
     short fC6;                  /* 0xC6 */

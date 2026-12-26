@@ -1,7 +1,10 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
-/* func_L11_004580E8 (2,476 bytes, Joba level 11 only). Own unit:
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/render.h"
+/* joba_shot_update (2,476 bytes, Joba level 11 only). Own unit:
  * -O2 -G8 -ffunction-sections -g -frac2-sched-call-addr-float -frac2-la-float-vars-last
  * (config/cflags.txt). Case 0 stores its floats in retail's order (0x4C gravity, then 0x20,
  * 0x28, 0x2C, 0x30, 0x50 limit, 0x54 0.1f). -frac2-sched-call-addr-float keeps a call's
@@ -16,19 +19,15 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 
-extern float IntToFloat(int),math_random_float_range(float,float),vec_length_xy(void *),FastAddRotations(float,float),vec_distance_squared_xy(void *,void *);
-extern int math_random_int_below(int),CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),flag_set_first_pending(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
-extern void *moby_get_hit(void *,unsigned int,int);
-extern int moby_turn_toward_target_and_step(void *,void *,float);
-extern void moby_set_state(void *,int,int),FastVecAdd(void *,void *,void *),vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float),reflect_vector(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),part_init_effect_record(void *,void *,int,float);
-extern void gfx_add_draw_callback_third(void (*)(void *),void *);
-extern int coll_process_hit(float,void *,int,void *,void *);
+extern float vec_distance_squared_xy(void *,void *);
+extern intCollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),flag_set_first_pending(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
+extern void reflect_vector(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),part_init_effect_record(void *,void *,int,float);
+extern int coll_process_hit(void *, float, int, void *, void *);
 typedef struct { int unused; int mode; short unused8; u8 alpha, duration; } ParticleAttributes;
 typedef struct { char unused[10]; s16 lifetime; char unused12[20]; ParticleAttributes attributes; } Particle;
-extern Particle *SpawnSpinningSparkParticle(void *,int,float,float,float,void *,unsigned,int,float);
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned, int);
 extern char *arena_get_center_point(void *);
-extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-extern void moby_set_controller_speed_limits(void *,float,float,float,float);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void joba_shot_spawn_smoke(void *);
 extern CollisionHit g_collision_l11_result;
 /* Whether the moby hit belongs to the same class as this one's owner. */
@@ -88,9 +87,8 @@ void joba_shot_update(Moby *moby) {
     {
     int life=120,mode=2,alpha=127;
     float scale=45000;
-    Particle *particle=SpawnSpinningSparkParticle(scratch.v.b,n,0.025f,1,1,axis,0x80808080,0,
-      ({float lifetime=(float)pvars->lifetime/f;
-        lifetime*scale+5000;}));
+    Particle *particle=SpawnSpinningSparkParticle(scratch.v.b, 0.025f, 1, 1, n, axis, ({float lifetime=(float)pvars->lifetime/f;
+        lifetime*scale+5000;}), 0x80808080, 0);
     if(particle) {ParticleAttributes *attributes;particle->lifetime=life;attributes=&particle->attributes;attributes->mode=mode;attributes->alpha=alpha;attributes->duration=(u8)particle->lifetime;}
     }
    }
@@ -145,10 +143,10 @@ void joba_shot_update(Moby *moby) {
  }
  case 6:
   if(flag_set_first_pending(moby)) {
-   SpawnExplosion(moby->position,1,10,10,2,20,60,1,g_joba_shot_explosion_size,0,1,1,0,0);
+   SpawnExplosion(moby->position, g_joba_shot_explosion_size, 1, 10, 10, 2, 20, 60, 1, 1, 1, 0, 0, 0);
    PlayMobySound(0,0,moby);part_init_effect_record(scratch.damage,moby,0x810001,pvars->damage);
    scratch.damage[24]=2;scratch.damage[25]=1;*(u16 *)(scratch.damage+26)=(u16)moby->oclass;
-   coll_process_hit(g_joba_shot_hit_damage,moby->position,16,moby,scratch.damage);
+   coll_process_hit(moby->position, g_joba_shot_hit_damage, 16, moby, scratch.damage);
    moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);
   if(snd_is_voice_playing_for_owner(moby,pvars->sound)) {
    int sound=pvars->sound;if(sound!=-1){voice=VOICE_ROW(sound);if((char *)voice->voice.moby==moby&&voice->voice.state)snd_stop_voice(sound);}

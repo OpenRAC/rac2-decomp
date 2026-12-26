@@ -2,10 +2,13 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/audio.h"
-/* func_PAL_L19_00425AE0, the PAL copy of func_L19_004203F0: the same C, where func_L19_00423270
-   becomes func_PAL_L19_004289C0; func_002A96A0 becomes func_PAL_002AA108; func_002AB800 becomes
-   func_PAL_002AC290; func_002AB8C0 becomes func_PAL_002AC3C0; 1.0f / 6.0f becomes 0.20000002f;
-   0.15f becomes 0.18f; func_002B0A68 becomes func_PAL_002B15D8. */
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/math.h"
+/* UpdateBreakablePickupSpawner_pal, the PAL copy of UpdateBreakablePickupSpawner: the same C, where EmitGrelbinGlowSprites
+   becomes EmitGrelbinGlowSprites_pal; moby_update_aim_target_strength becomes moby_update_aim_target_strength_pal; gfx_start_color_fade becomes
+   gfx_start_color_fade_pal; gfx_update_color_fade becomes gfx_update_color_fade_pal; 1.0f / 6.0f becomes 0.20000002f;
+   0.15f becomes 0.18f; part_spawn_masked_debris becomes part_spawn_masked_debris_pal. */
 #include "pvars/breakable_pickup_spawner.h"
 #include "pvars/homing_collectible.h"
 #include "structs/moby.h"
@@ -14,15 +17,10 @@ extern struct { char pad[0x464]; u8 state[0]; } g_trigger_active_table;
 extern int g_current_map_index SDATA(D_001A79F0);
 extern int g_moby_default_word __attribute__((sda));
 extern char g_hit_matrix_buf[];
-extern void DeleteMoby(void *);
-extern int moby_is_in_selected_zone(void *);
-extern int CollLine(void *, void *, int, void *, void *);
-extern void mat_align_to_dir(void *, void *, void *), moby_set_state(void *, int, int), EmitGrelbinGlowSprites_pal(void *);
-extern void *moby_get_hit(void *, int, int);
-extern float moby_update_aim_target_strength_pal(void *, void *), IntToFloat(int);
-extern void gfx_start_color_fade_pal(void *, void *), anim_start_immediate(void *, int, int), gfx_update_color_fade_pal(void *, void *);
+extern void EmitGrelbinGlowSprites_pal(void *);
+extern float moby_update_aim_target_strength_pal(void *, void *);
+extern void gfx_start_color_fade_pal(void *, void *), gfx_update_color_fade_pal(void *, void *);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, int);
-extern void func_002A0F48(void *), moby_copy_hero_light(void *);
 /* Remove the object when its persistence state says so; otherwise apply hit damage
  * and spawn object kind 0x1266 when health runs out. */
 void UpdateBreakablePickupSpawner_pal(Moby *moby)
@@ -71,7 +69,7 @@ void UpdateBreakablePickupSpawner_pal(Moby *moby)
    drop_moby->alpha=0x50;drop_moby->flags|=0x800;
    drop_moby->scale=drop_moby->pclass->scale*0.65f;
    drop_moby->update_dist=255;drop_moby->draw_dist=255;drop_moby->in_view=1;drop_moby->state=0;drop_moby->command=0;
-   qcopy(drop_moby->position,moby->position);func_002A0F48(drop_moby);moby_copy_hero_light(drop_moby);PlayMobySound(3,0,moby);((HomingCollectibleVars *)drop_moby->pvars)->linked=moby;
+   qcopy(drop_moby->position,moby->position);refresh_moby_spatial_bounds(drop_moby);moby_copy_hero_light(drop_moby);PlayMobySound(3,0,moby);((HomingCollectibleVars *)drop_moby->pvars)->linked=moby;
   }
   moby->state=2;moby->flags=(moby->flags|0x41)&0xefff;moby->collision=0;
  }

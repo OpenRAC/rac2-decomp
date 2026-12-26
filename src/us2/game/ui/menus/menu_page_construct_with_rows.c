@@ -5,7 +5,7 @@
 #include "game/particles.h"
 #include "game/text.h"
 
-/* func_US2_003493E0, the USA v2.00 copy of func_003486A8: the same C, with the moved fields, 88-byte
+/* choice_list_init_us2, the USA v2.00 copy of choice_list_init: the same C, with the moved fields, 88-byte
    rows and the row store at +0x54. Its own unit for the template's flags.
 
    As in the template, the labels' addresses are recomputed at each use and the spill slots follow
@@ -16,7 +16,6 @@
    pseudo in the later blocks. position_of() brings the pseudo count to 145 at `*&menu`. */
 extern void label_init_us2(void *, void *, void *);
 extern void menu_set_word_4bc_us2(u8 *, int);
-extern void label_set_text(void *, int);
 extern int menu_choice_list_update_widgets_us2(void *, int);
 extern UiState *g_ui[] __attribute__((sda));
 extern char g_choice_list_backdrop_desc[];

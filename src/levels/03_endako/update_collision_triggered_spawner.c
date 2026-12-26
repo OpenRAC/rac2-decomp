@@ -9,6 +9,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/camera.h"
 
 typedef struct {
     u8 header[0x464];
@@ -24,12 +25,8 @@ extern char g_vec4_offset_table[] SDATA(D_L03_001B0470);
 extern int g_current_map_index MACRO_ADDR;
 extern int g_frame_l03_counter;
 extern void cam_moby_init_tracking(char *, int, int, void *, void *, u8, float);
-extern void part_spawn_masked_debris(char *, int, void *, u8, float, float, float, float);
+extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, u8);
 extern void trash_can_debris_update(char *);
-extern int math_random_int_below(int), cam_moby_update(char *);
-extern char *cam_moby_create(char *, int, int, int, void *, void *, void *, u8, float, float);
-extern float FastSin(float), FastVecDot(void *, void *), FastVecLength(void *);
-extern float math_random_signed_float_range(float, float), math_random_float_range(float, float), math_random_angle(void);
 /* Initializes the triggered motion, sheds debris while moving, and emits the
  * final twenty-object burst when the collision magnitude reaches its threshold. */
 /* Per-frame update of moby class 2481 (Trash Can). */
@@ -132,7 +129,7 @@ void UpdateCollisionTriggeredSpawner(Moby *obj)
         obj->collision = 0;
         obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & ~0x1000;
         mat_get_euler_angles(obj->rot_rows, obj->rot);
-        part_spawn_masked_debris(obj, 0x1FF, g_effect_descriptor_default, 255, 3.0f, 5.0f, 5.0f, 10.0f);
+        part_spawn_masked_debris(obj, 0x1FF, g_effect_descriptor_default, 3.0f, 5.0f, 5.0f, 10.0f, 255);
         *(VecQuad *)target = 0;
         target[2] = 0.5f;
         matrix_mul_vec3(target, target, obj->rot_rows);

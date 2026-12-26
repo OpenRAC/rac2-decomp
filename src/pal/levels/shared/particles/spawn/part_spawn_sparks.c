@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-/* func_PAL_L00_003EE450, the PAL copy of func_L00_003EA188: the same C, where the lifetime 60 becomes 50, 1/60 becomes 0.020000001f and the brightness is scaled by 1.44. */
+/* part_spawn_sparks_pal, the PAL copy of part_spawn_sparks: the same C, where the lifetime 60 becomes 50, 1/60 becomes 0.020000001f and the brightness is scaled by 1.44. */
 #include "structs/hero.h"
 #include "structs/vector.h"
 

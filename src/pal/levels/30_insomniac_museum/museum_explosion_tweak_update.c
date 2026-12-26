@@ -24,10 +24,6 @@ extern char g_str_tweak_flag_label_c[];
 /* Spawns an explosion object at a position, aims it at the player, shakes the screen if close, then starts the particle burst (PAL version). */
 char *museum_explosion_spawn_pal(void *, float, int, int, int, int, int, int, int, int, int, int);
 
-/* func_L30_00413528 is defined in L30_00413528.c. */
-
-/* func_L30_004135A0 is defined in L30_004135A0-g8.c. */
-
 
 /* Updates a museum explosion test spot: with both buttons pressed in its zone it opens a tweak menu, and every 45 frames it spawns an explosion with the tweaked values (PAL version). */
 void museum_explosion_tweak_update_pal(char *obj) {

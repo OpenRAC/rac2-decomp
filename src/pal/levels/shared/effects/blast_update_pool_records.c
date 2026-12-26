@@ -1,4 +1,4 @@
-/* func_PAL_L00_003F4A00, the PAL copy of func_L00_003F0680: the same C, where the frame
+/* blast_update_pool_records_pal, the PAL copy of blast_update_pool_records: the same C, where the frame
    counts 30, 55 and 38 become 25, 46 and 32 and the random duration is scaled for 50 Hz.
    -fno-rerun-loop-opt: the scale's divisor 6 stays in the loop. The first loop pass rejects
    it (threshold 60 * life 3 < 183 insns); a second pass would hoist it into a saved register. */

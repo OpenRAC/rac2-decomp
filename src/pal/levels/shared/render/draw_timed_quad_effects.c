@@ -1,29 +1,25 @@
-/* func_PAL_L00_003B7BB8, the PAL copy of func_L00_003B4198: the same C, where rename func_L00_003B4560 becomes func_PAL_L00_003B7FC0; scale age; scale D_L00_001AF8E0 - 30; rewrap D_L00_001AF8E0. */
+/* draw_timed_quad_effects_pal, the PAL copy of DrawTimedQuadEffects: the same C, where rename MeshDrawFourSigns becomes mesh_draw_four_signs_pal; scale age; scale g_effect_lifetime_frames - 30; rewrap g_effect_lifetime_frames. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/effect.h"
 #include "game/render.h"
 
 
 /* A quadword vector: .q moves all four floats at once. */
 
-/* A textured quad as func_00280B90 draws it (func_00281DE8 fills the same layout). */
+/* A textured quad as draw_world_quad draws it (gfx_init_quad_packet_state fills the same layout). */
 typedef struct {
     Vec4 corners[4];          /* 0x00 */
     u32 colors[4];              /* 0x40: one per corner */
     float uv[4][2];             /* 0x50: u, v per corner */
     u64 f70;                    /* 0x70 */
-    u64 tex0;                   /* 0x78: from func_0027C878 */
+    u64 tex0;                   /* 0x78: from GetEffectTextureDescriptor */
     u64 tex1;                   /* 0x80 */
     u64 alpha;                  /* 0x88: GS ALPHA blend (0x48 additive, 0x44 normal) */
 } EffectQuad;
 
-/* The effect's instance data. */
-typedef struct {
-    u8 pad00[8];
-    short age;                  /* 0x08: frames since the effect started */
-} EffectVars;
 
 typedef struct {
     int f00;
@@ -61,7 +57,7 @@ extern void mesh_draw_four_signs_pal(Moby *moby, float fade);
 extern void jitter_trail_draw(void);
 
 /* Draws the active rings, growing and fading with age, and a flickering core quad, all
-   facing D_L00_001B8DC0; the effect fades out over the last 30 frames of its life. */
+   facing g_camera_l00_position; the effect fades out over the last 30 frames of its life. */
 void draw_timed_quad_effects_pal(Moby *moby)
 {
     EffectQuad quad;
@@ -81,7 +77,7 @@ void draw_timed_quad_effects_pal(Moby *moby)
     EffectVars *vars = moby->pvars;
 
     if (moby->state != 2) {
-        age = vars->age;
+        age = (*(s16 *)(&vars->unk_08));
         if (age >= (((int)(g_effect_lifetime_frames - 30) * 5 + 2) / 6))
             fade = IntToFloat((((int)(g_effect_lifetime_frames) * 5 + 2) / 6) - age) / IntToFloat(25);
         else
@@ -100,7 +96,7 @@ void draw_timed_quad_effects_pal(Moby *moby)
         quad.uv[3][0] = 1.0f;
         quad.uv[3][1] = 1.0f;
 
-        /* A matrix facing D_L00_001B8DC0, placed at the moby. */
+        /* A matrix facing g_camera_l00_position, placed at the moby. */
         FastVecSub(billboard, &g_camera_l00_position, moby->position);
         vec_scale_to_length(billboard, billboard, 1.0f);
         billboard[3].q = (*(VecQuad *)moby->position);

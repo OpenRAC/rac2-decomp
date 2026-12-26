@@ -9,6 +9,8 @@
 #include "game/camera.h"
 #include "game/save.h"
 #include "game/audio.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 
 /* A path: point count, then the points. */
@@ -77,11 +79,7 @@ extern float g_scene_vector[4] __attribute__((sda));
 extern char g_request_l00_queue[];
 extern char g_str_aranos_launch_message[];
 
-extern int cam_is_trigger_ready(int);
-extern void SpawnEquipmentPieces(void *);
-extern void part_init_effect_table(int);
 extern void STUB_printf(const char *, ...);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void gfx_draw_object_multi_pass(void *);
 extern void SnapMobyListToParent(void *);
 

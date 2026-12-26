@@ -4,9 +4,9 @@
 #include "game/render.h"
 #include "game/moby.h"
 
-/* func_PAL_0033A9B0, the PAL copy of func_00338AD8: the same panel, where the text lines are drawn
+/* text_panel_draw_pal, the PAL copy of text_panel_draw: the same panel, where the text lines are drawn
    in every mode (USA only in mode 1), at the offsets of the panel's mode, with the scaled text call
-   and the scale of func_PAL_0033A598.
+   and the scale of text_panel_mode_scale_pal.
    Bordered text panel: background box, six border pieces, then the text lines.
    The border offsets are per-program records (ref_ names); 0x1D0 is a float field.
    Retail reaches the offset table's x column through $gp and its y column as an absolute address,

@@ -1,4 +1,5 @@
 #include "common.h"
+
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -28,7 +29,7 @@ extern s8 *g_packet_chain_last_tag;
 extern s8 *g_packet_chain_first_tag;
 extern s32 g_vram_frame_base;
 extern s32 g_vram_cursor;
-extern void func_0029D0E0(s8 *);
+extern void flush_pending_texture_uploads(s8 *);
 extern s32 gfx_append_vu1_preset_a(void);
 
 /* Links the render packet buffers together into one chain and restores the buffer mark. */
@@ -44,7 +45,7 @@ void gfx_link_packet_chain(void) {
     (*(s8 **)((s8 *)(first_tag) + (4))) = g_dma_packet_cursor;
     (*(s32 *)((s8 *)(g_packet_chain_first_tag) + (8))) = 0;
     (*(s32 *)((s8 *)(g_packet_chain_first_tag) + (0xC))) = 0;
-    func_0029D0E0(first_tag);
+    flush_pending_texture_uploads(first_tag);
     (void) gfx_append_vu1_preset_a();
     (*(s32 *)((s8 *)(g_dma_packet_cursor) + (0))) = tag_word;
     (*(s8 **)((s8 *)(g_dma_packet_cursor) + (4))) = g_packet_chain_first_tag + 0x10;

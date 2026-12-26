@@ -1,14 +1,13 @@
 #include "common.h"
 #include "pvars/robot_guard.h"
 #include "structs/moby.h"
-
+#include "game/moby.h"
 
 
 extern s32 g_moby_list_start __attribute__((sda));
 extern s32 g_hero_l12_lock_flag __attribute__((sda));
 extern u8 g_path_shooter_state[];
 extern u8 g_path_zone_table[];
-extern void func_L12_0031E1D0(s32, s32, s32);
 
 /* Tries to take the shared attack slot for this group so only one member attacks at a time. */
 void group_try_claim_attack_slot_pal(s32 moby_addr) {
@@ -31,7 +30,7 @@ void group_try_claim_attack_slot_pal(s32 moby_addr) {
             }
         }
     }
-    func_L12_0031E1D0(moby, 0xF, 5);
+    moby_set_state(moby, 0xF, 5);
     {
         s32 i = ((s32)moby - g_moby_list_start) >> 8;
 
@@ -39,4 +38,3 @@ void group_try_claim_attack_slot_pal(s32 moby_addr) {
         *(s32 *)((u32)vars->attacker_slot) = i;
     }
 }
-

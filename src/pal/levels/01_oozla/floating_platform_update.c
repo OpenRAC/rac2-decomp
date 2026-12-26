@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* func_PAL_L01_003DDDE8, the PAL copy of func_L01_003D98E0: the same C at 50 Hz, with the attached-object test moved ahead of the switch and widened. */
+/* floating_platform_update_pal, the PAL copy of UpdateFloatingPlatform: the same C at 50 Hz, with the attached-object test moved ahead of the switch and widened. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -21,7 +21,6 @@ typedef struct FloatingPlatformUpdateVars {
 typedef float Vec[4] __attribute__((aligned(16)));
 extern float level_get_water_height_pal(void);
 extern void STUB_printf(const char *, ...);
-extern float math_approach_with_velocity(float *position, float target, float *velocity, float acceleration, float damping, float limit, int direction);
 extern void platform_sink_when_hit_pal(void *);
 extern u8 *g_moby_l01_table __attribute__((sda));
 typedef struct {

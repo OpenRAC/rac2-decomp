@@ -1,14 +1,12 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
 #include "pvars/homing_helper.h"
 #include "structs/moby.h"
 
-extern void func_306630(char *dst, char *src, char *src2);
-extern void func_306660(char *dst, char *src, char *src2);
-extern char *func_379CA0(char *object);
-extern int func_2F6C50(char *a0, char *a1, int a2, char *a3, int a4);
-extern void func_329960(char *object, int a1, char *out);
-extern void func_37AC80(float value);
+extern void hero_apply_damage_pal(float value);
 extern char g_collision_l05_result[];
 extern char g_camera_l05_state[];
 
@@ -24,10 +22,10 @@ void feltzin_helper_check_hit_attach_pal(Moby *object, char *arg1)
     char *hit_result;
     int hit_object;
 
-    target_rec = func_379CA0(vars->target_slot);
-    func_329960(object, 0, buf);
-    func_306660(buf2, buf, object->position);
-    if (func_2F6C50(arg1, buf, 0, object, 0) == 0)
+    target_rec = moby_get_motion_data(vars->target_slot);
+    moby_transform_joint_to_world(object, 0, buf);
+    FastVecSub(buf2, buf, object->position);
+    if (CollLine(arg1, buf, 0, object, 0) == 0)
         return;
     hit_result = g_collision_l05_result;
     hit_object = *(int *)(hit_result + 0x18);
@@ -35,8 +33,8 @@ void feltzin_helper_check_hit_attach_pal(Moby *object, char *arg1)
         return;
     if (hit_object != *(int *)(target_rec + 0x120))
         return;
-    func_306630(object->position, buf2, hit_result + 0x20);
-    func_37AC80(2.0f);
+    FastVecAdd(object->position, buf2, hit_result + 0x20);
+    hero_apply_damage_pal(2.0f);
     {
         char *hero_state = g_camera_l05_state;
 
@@ -46,4 +44,3 @@ void feltzin_helper_check_hit_attach_pal(Moby *object, char *arg1)
     }
     object->state = 4;
 }
-

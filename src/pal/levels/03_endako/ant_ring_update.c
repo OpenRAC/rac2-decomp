@@ -20,18 +20,6 @@ extern u8   g_unused_byte_b;
 extern u8   g_unused_byte_e;
 extern u8 *D_L03_001B2A1C_tbl[] __asm__("D_L03_001B2A1C") __attribute__((sda));
 
-/* func_L03_003C8660 is matched in its own unit, src/levels/03_endako/moby_start_fall_state.c (-frac2-qcopy). */
-
-/* func_L03_003C8698 is defined in L03_003C8698.c. */
-
-/* func_L03_003CA938 lives in the -G8 sibling L03_00399230-g8.c. */
-
-
-/* func_L03_003CAD78 is defined in L03_003CAD78-g8.c. */
-
-/* func_L03_003CB398 is defined in L03_003CB398-g8.c. */
-
-/* func_L03_003CBC40 is defined in L03_003CBC40-g8.c. */
 
 /* Picks the actor's next motion slot: case 0 draws a random turn rate, case 1
    re-checks the 0x70-stride table entry before refreshing the aim. */
@@ -61,5 +49,3 @@ void ant_ring_update_pal(char *moby)
     }
     }
 }
-
-

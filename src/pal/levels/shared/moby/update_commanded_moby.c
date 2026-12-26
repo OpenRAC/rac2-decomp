@@ -8,7 +8,7 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/text.h"
-/* func_PAL_L03_003C70B8, the PAL copy of func_L03_003C3220: the same C, where D_001A7390, D_L03_001AFEFC and the tilt timer
+/* update_commanded_moby_pal, the PAL copy of UpdateCommandedMoby: the same C, where g_frame_counter, g_bot_frame_threshold and the tilt timer
    are scaled to 50 Hz and the frame counts and turn_step are PAL's literals. */
 typedef struct { u16 count, padding; u32 tick, flags; } ChallengeProgress;
 extern ChallengeProgress g_subtitle_history[];
@@ -110,7 +110,6 @@ extern u8 *moby_find_nearest_pickup_target(u8 *);
 extern u8 *moby_find_nearest_tilt_target(u8 *);
 extern u8 *moby_find_nearest_entity_a(u8 *);
 extern void moby_compute_point_ahead_unit(void *, void *);
-extern void moby_compute_opposite_points(void *, void *, void *);
 extern void mat_compute_side_step_offset(void *, void *, void *);
 extern void moby_compute_point_ahead_scaled(void *, void *);
 extern int group_is_state_word_matching(void *);

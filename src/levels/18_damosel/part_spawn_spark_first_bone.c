@@ -4,8 +4,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/render.h"
-
-/* func_L18_003FB620 is in L18_003FB620-particles.c (-G32 settings record). */
+#include "game/math.h"
 
 extern int g_spark_local_offset __attribute__((sda));
 extern int g_spark_l18_quad_color __attribute__((sda));
@@ -51,13 +50,6 @@ void part_spawn_spark_second_bone(Moby *moby, s32 bone_index) {
 }
 
 
-extern void func_00308DE0(void *arg0, void *arg1, void *arg2);
-extern void func_003088F0(void *arg0, void *arg1, void *arg2);
-extern void func_00308920(void *arg0, void *arg1, void *arg2);
-extern void func_00308BD8(void *arg0, void *arg1, float arg2);
-extern float func_003089E0(void *arg0, void *arg1);
-extern s32 func_00337AD8(s32 arg0, s32 arg1, float arg2);
-extern void func_00340828(void *arg0, s32 arg1, float arg2, float arg3);
 extern int g_beam_l18_color_2 __attribute__((sda));
 extern float g_beam_l18_width_end __attribute__((sda));
 extern float g_beam_l18_width_start __attribute__((sda));
@@ -89,14 +81,14 @@ void gfx_draw_beam_from_bone_point(Moby *moby, s32 bone_index) {
     u8 *bone_pos = buf + 0x10;
 
     moby_transform_joint_point(*(s32 *)(moby->pvars + 0x7C4), bone_index, bone_pos);
-    func_00308DE0(buf, g_beam_local_offset, bone_pos);
-    func_003088F0(buf, buf, buf + 0x40);
-    func_00308920(buf + 0x50, g_beam_target_vec, buf);
-    func_00308BD8(buf + 0x50, buf + 0x50, 1.0f);
+    transform_vector(buf, g_beam_local_offset, bone_pos);
+    FastVecAdd(buf, buf, buf + 0x40);
+    FastVecSub(buf + 0x50, g_beam_target_vec, buf);
+    vec_scale_to_length(buf + 0x50, buf + 0x50, 1.0f);
     qcopy(buf + 0x60, bone_pos);
-    distance = func_003089E0(buf + 0x50, buf + 0x60);
+    distance = FastVecDot(buf + 0x50, buf + 0x60);
     if (g_beam_l18_max_distance_2 < distance) {
-        func_00340828(buf, func_00337AD8(g_beam_l18_color_2 & 0xFFFFFF,
+        gfx_l00_draw_billboard_quad(buf, math_lerp_int_fraction(g_beam_l18_color_2 & 0xFFFFFF,
                                          g_beam_l18_color_2, distance * distance),
                       g_beam_l18_width_start, g_beam_l18_width_end);
     }
@@ -110,14 +102,14 @@ void gfx_draw_beam_from_offset(Moby *moby, void *local_offset) {
     u8 *base_pos = moby->rot_rows;
     float distance;
     matrix_mul_vec3(buf, local_offset, base_pos);
-    func_003088F0(buf, moby->position, buf);
+    FastVecAdd(buf, moby->position, buf);
     dir = buf + 0x10;
-    func_00308920(dir, g_beam_target_vec, buf);
-    func_00308BD8(dir, dir, 1.0f);
-    func_00308BD8(buf + 0x20, base_pos, -1.0f);
-    distance = func_003089E0(dir, buf + 0x20);
+    FastVecSub(dir, g_beam_target_vec, buf);
+    vec_scale_to_length(dir, dir, 1.0f);
+    vec_scale_to_length(buf + 0x20, base_pos, -1.0f);
+    distance = FastVecDot(dir, buf + 0x20);
     if (g_beam_l18_max_distance < distance) {
-        func_00340828(buf, func_00337AD8(g_beam_l18_color & 0xFFFFFF,
+        gfx_l00_draw_billboard_quad(buf, math_lerp_int_fraction(g_beam_l18_color & 0xFFFFFF,
                                          g_beam_l18_color, distance * distance),
                       g_beam_length_param, g_beam_width_param);
     }

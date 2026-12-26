@@ -52,4 +52,3 @@ void hit_effect_update_pal(Moby *moby)
         part_spawn_velocity_particle(position, direction, 0x2F4F7F7F, math_random_int_range(3,6), 500000.0f);
     }
 }
-

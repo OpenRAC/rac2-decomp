@@ -12,7 +12,7 @@ extern int g_level_enable_flag __attribute__((sda));
 
 /* Word-wrapping FontPrint: draws text inside the box (x, y, width, height), moving a word
  * that would cross the right edge to the next 16-pixel line, and returns the height used.
- * Bytes 8..15 select a palette color, as in FontPrint (func_0027F2A8). */
+ * Bytes 8..15 select a palette color, as in FontPrint (text_draw_line). */
 int FontPrintWrapped(int x, int y, int width, int height, u64 color, u8 *text, int count,
                       u64 texture, L05Glyph *font)
 {

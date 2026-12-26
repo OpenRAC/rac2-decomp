@@ -1,17 +1,13 @@
 #include "common.h"
-/* func_US2_L15_00432858, the v2.00 copy of func_L15_00430B30: the same C, and on the first pass it also deletes D_L15_001B1584 and D_L15_001B1588 when their field 0x34 is set. */
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/hero.h"
+/* gorn_stage_materials_apply_us2, the v2.00 copy of ApplyGornStageMaterials: the same C, and on the first pass it also deletes g_gorn_path_first_node and g_gorn_path_next_node when their field 0x34 is set. */
 
-extern void music_Unpause(void);
-extern void entry_init_all_registered(void);
-extern void hero_set_state_value_a(s32 a0);
-extern u8 **level_get_object_list(void);
-extern s32 level_get_saved_value(void);
-extern void entry_spawn_list_objects_with_flag(u8 *a0, s32 a1);
-extern void moby_scatter_group_on_radius(u8 *a0, u8 *a1, f32 f12);
-extern void moby_set_group_random_push(u8 *a0, u8 *a1, f32 f12);
 extern void gorn_finish_challenge_stage(u8 *a0, s32 a1);
 
-extern void DeleteMoby(u8 *a0);
 
 extern s32 g_cutscene_l15_started_flag __attribute__((sda));
 extern u8 *g_gorn_path_first_node __attribute__((sda));

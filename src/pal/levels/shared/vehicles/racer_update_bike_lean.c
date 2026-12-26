@@ -1,22 +1,22 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+
 
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern float func_L00_002EE290(void *);
+extern float vector_length_sq(void *);
 extern float math_approach_with_velocity(void *, void *, float, float, float, float, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void func_PAL_002A0F68(void *);
-extern void func_002A0F48(void *);
 extern void *moby_spawn_at_parent_pose(void *, int, float);
 extern int vec_apply_scaled_value(void *, float);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void bike_animate_boost_flame_streak(void *);
 extern void *part_spawn_object_following_effect(void *, void *, unsigned int, float, int, int, float, int, int, int);
-extern float func_L00_002EE290(void *);
+extern float vector_length_sq(void *);
 extern void emit_trail_effects_pal(void *, void *, void *, float);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 
 /* Leans the bike into its turns, keeps its child (rider) moby posed on it, and draws the boost flame and the race-item effect. */
 void racer_update_bike_lean_pal(Moby *moby, EnemyHoverbikeVars *vars)
@@ -53,7 +53,7 @@ void racer_update_bike_lean_pal(Moby *moby, EnemyHoverbikeVars *vars)
         *(VecQuad *)vars->child->rot = *(VecQuad *)moby->rot;
         ((unsigned char *)vars->child)[0x30] = 0;
         func_PAL_002A0F68((void *)vars->child);
-        func_002A0F48((void *)vars->child);
+        refresh_moby_spatial_bounds((void *)vars->child);
         vars->child->flags |= 6;
     } else vars->child = moby_spawn_at_parent_pose(moby, 0x8ef, 0.25f);
     if (((unsigned char *)vars->target)[0xbc] == 5) {
@@ -66,7 +66,7 @@ void racer_update_bike_lean_pal(Moby *moby, EnemyHoverbikeVars *vars)
     }
     if (vars->near_hero) {
         FastVecSub(point, vars->target->position, moby->position);
-        if (func_L00_002EE290(point) < 100.0f) {
+        if (vector_length_sq(point) < 100.0f) {
             *(VecQuad *)(point) = *(VecQuad *)moby->position;
             point[2] -= 0.25f;
             *(VecQuad *)(end) = *(VecQuad *)moby->position;
@@ -74,5 +74,3 @@ void racer_update_bike_lean_pal(Moby *moby, EnemyHoverbikeVars *vars)
         }
     }
 }
-
-

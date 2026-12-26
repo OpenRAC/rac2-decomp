@@ -2,6 +2,7 @@
 #define PVARS_DOBBO_ORBIT_HOMING_SHOT_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

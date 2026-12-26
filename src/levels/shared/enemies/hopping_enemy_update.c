@@ -5,6 +5,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #include "structs/moby.h"
 #include "pvars/hopping_enemy.h"
@@ -16,13 +17,11 @@ extern float g_hopping_enemy_random_range[] __attribute__((sda));
 extern float D_L12_001B21C8_gp[] SDATA(D_L12_001B21C8);
 extern int g_frame_l12_counter[] __attribute__((sda));
 extern void hopping_enemy_init_react(void *);
-extern int FastDecTimer(void *);
 extern void hopping_enemy_play_death_blast(void *);
 extern int moby_step_shared_movement(void *,void *,int);
 extern void moby_turn_toward_target_limited(void *);
-extern int coll_test_hit_at_bone(void *,int,int,int,int,int,float,float,float);
-extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
-extern void part_spawn_falling_puff(void *);
+extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void hopping_enemy_tick_timers(void *);
 extern void pulsing_group_update(void *);
 
@@ -190,7 +189,7 @@ void hopping_enemy_update(Moby *moby) {
             if (moby->next_seq!=8) anim_start_blended(moby,8,2,10);
         }
         moby_start_effect_from_entry(moby,vars->hero_yaw);
-        if (math_is_value_within_step(moby,13.0f)) coll_test_hit_at_bone(moby,1,0x4000001,0,1,0,0.75f,(float)vars->info.damage,1.0f);
+        if (math_is_value_within_step(moby,13.0f)) coll_test_hit_at_bone(moby, 1, 0.75f, (float)vars->info.damage, 0x4000001, 1.0f, 0, 1, 0);
         if (moby->anim_flags&2) moby_set_state(moby,HOPPING_ENEMY_CHASES,-1);
         break;
     case HOPPING_ENEMY_KNOCKED:
@@ -201,7 +200,7 @@ void hopping_enemy_update(Moby *moby) {
         vec_scale_to_length(&vec,vars->move.velocity,1.0f);
         moby_step_shared_movement(moby,&vec,0);
         part_spawn_falling_puff(moby);
-        coll_sweep_from_object(moby,moby->position,0x4000000,0,1,0,0.6f,(float)vars->info.damage,1.0f);
+        coll_sweep_from_object(moby, moby->position, 0.6f, 0x4000000, (float)vars->info.damage, 1.0f, 0, 1, 0);
         if (vars->move.ground_height>=moby->position[2]) {
             if (vars->sees_hero==1) moby_set_state(moby,HOPPING_ENEMY_NOTICES,HOPPING_ENEMY_FIGHTS);
             else moby_set_state(moby,HOPPING_ENEMY_STROLLS,HOPPING_ENEMY_IS_CALM);

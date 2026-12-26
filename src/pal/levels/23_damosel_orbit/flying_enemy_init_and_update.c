@@ -101,7 +101,6 @@ extern s32 g_flying_enemy_active_flag __attribute__((sda));
 extern s32 g_enemy_relocate_count;
 extern s32 g_enemy_effect_param;
 extern u8 g_camera_l23_position[];
-extern Moby *CreateMoby(s32);
 extern void moby_reset_idle_clear_links(Moby *);
 extern void enemy_relocate_near_hero_pal(Moby *);
 extern int moby_apply_damage_to_object_pal(Moby *, void *, s32);

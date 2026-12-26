@@ -30,8 +30,8 @@ typedef struct PathMoverVars {
 } PathMoverVars;
 
 
-/* The func_L02_003F17B0 reset for the level-11 mover: the same turn rates, its own state
-   layout, and the path follower (func_002B3380) restarted in place of the two child
+/* The actor_revive reset for the level-11 mover: the same turn rates, its own state
+   layout, and the path follower (part_spawn_damage_debris) restarted in place of the two child
    slots. */
 void path_mover_reset(Moby *moby, int mode) {
     PathMoverVars *state = moby->pvars;

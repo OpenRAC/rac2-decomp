@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Buffered tty write: bytes are staged in a 128-byte buffer and written
-   through func_0011B1E8 (the Deci2 tty write) whenever it fills, or at once
+   through tty_write_via_deci2 (the Deci2 tty write) whenever it fills, or at once
    when FLUSH is 1. */
 extern char g_tty_write_buffer_b[];
 

@@ -14,7 +14,6 @@
 extern u8 g_moby_group_flags[][16];
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 *g_path_l11_table[];
-extern void glow_flicker_update(u8 *, void *, s32);
 
 /* Moves the entity along its path, managing its effect and sound during state changes. */
 void UpdateJobaPathFollower(Moby *object) {
@@ -45,13 +44,13 @@ void UpdateJobaPathFollower(Moby *object) {
             *(f32 *)(state->camera) = 10.0f;
             *(s16 *)(state->camera + 0x1A) = 1;
             *(s32 *)(state->camera + 0x3C) = 1;
-            (*(u8 **)((u8 *)state + 0x68))[0x18] = 1;
+            (*(u8 **)(&state->camera))[0x18] = 1;
             {
                 u8 *record = state->camera + 0x20;
                 *(VecQuad *)(record) = *(VecQuad *)object->rot_rows;
                 vec_scale_to_length(record, record, -1.0f);
             }
-            (*(u8 **)((u8 *)state + 0x68))[0x1E] = 1;
+            (*(u8 **)(&state->camera))[0x1E] = 1;
             object->state = 1;
             if (g_moby_group_flags[g_current_map_index[0]][object->mission] & 0x80) {
                 u8 *path;
@@ -181,6 +180,6 @@ void UpdateJobaPathFollower(Moby *object) {
         }
     }
     FastVecSub(delta, position, previous);
-    moby_ride_from_poses((u8 *)state + 0x20, delta, rotation, rotation);
-    glow_flicker_update(object, (u8 *)state + 0x74, object->command);
+    moby_ride_from_poses(state->pad_20, delta, rotation, rotation);
+    glow_flicker_update(object, state->pad_74, object->command);
 }

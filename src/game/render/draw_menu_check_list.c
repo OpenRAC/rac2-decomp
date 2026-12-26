@@ -20,7 +20,6 @@ extern int g_pause_menu_busy_flag __attribute__((sda));
 extern int g_menu_flag_b __attribute__((sda));
 extern int g_map_overlay_state[];
 extern void SetupGifPaging(int);
-extern void DrawMenuCheckBox(int, int, int);
 
 /* Draws a titled list of the active entries, each with a check box showing its bit in the mask;
    the selected row is highlighted and scrolled into view. Returns 2. */

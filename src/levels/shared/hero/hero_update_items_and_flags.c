@@ -3,7 +3,6 @@
 #include "game/hero.h"
 
 extern void SpawnHeroItemMobies(void);
-extern void update_hero_item_mobys(char *);
 extern void level_fade_glow_colors(void);
 extern void hero_update_item_glow(void);
 

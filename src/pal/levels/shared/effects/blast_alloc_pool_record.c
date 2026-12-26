@@ -1,4 +1,6 @@
-/* func_PAL_L00_003F4518, the PAL copy of func_L00_003F0198: the same C. */
+#include "names.h"
+#include "game/math.h"
+/* blast_alloc_pool_record_pal, the PAL copy of blast_alloc_pool_record: the same C. */
 /* Takes a free record from the 128-byte pool, counts it against its owner, and fills it in one of
  * three ways by kind.
  *
@@ -10,7 +12,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_PAL_L00_003F4518: the 320-record pool of 128-byte records, owned through their last word. */
+/* blast_alloc_pool_record_pal: the 320-record pool of 128-byte records, owned through their last word. */
 typedef struct {
     Vec4 position, velocity;
     float gravity, strength, randomA, randomB, angularSpeed, phase;
@@ -20,7 +22,6 @@ typedef struct {
     char *owner;
 } PoolRecord;
 extern PoolRecord *g_blast_l00_pool_2 __attribute__((sda));
-extern int func_001163B0(void);
 
 PoolRecord *blast_alloc_pool_record_pal(char *owner, int kind, Vec4 *position, float angle) {
     Vec4 direction, offset;
@@ -63,7 +64,7 @@ PoolRecord *blast_alloc_pool_record_pal(char *owner, int kind, Vec4 *position, f
         slot->owner = owner;
         (*(int *)(owner + 0x38))++;
         slot->lifetime = slot->maximumLife = math_random_int_range(95, 127);
-        slot->mode = func_001163B0() % 2 + 1;
+        slot->mode = rand() % 2 + 1;
         slot->kind = kind;
         if (kind == 0) {
             int shade;

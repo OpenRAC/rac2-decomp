@@ -10,7 +10,6 @@
 #include "game/ui.h"
 #include "game/save.h"
 
-extern void level_apply_index_for_key(int);
 extern unsigned char g_action_flag, g_cheats;
 extern int g_object_state_flags_e NOT_SDA;
 extern unsigned char g_level_event_flag_c NOT_SDA;

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L06_00405FA8, the PAL copy of func_L06_00402230: the same C with the spawn delay scale
+/* part_emit_rings_pal, the PAL copy of part_emit_rings: the same C with the spawn delay scale
    1/60 becomes 0x3CA3D70B, one ulp above 1/50, written 0.020000001f; the callee is PAL's
-   func_PAL_L06_00469110. */
+   part_spawn_spark_moby_pal. */
 #include "structs/moby.h"
 
 extern char *part_spawn_spark_moby_pal(char *moby, float *position, float *velocity,

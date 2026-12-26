@@ -2,6 +2,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "pvars/minirocket_tube.h"
 #include "structs/weapon_row.h"
@@ -9,10 +10,6 @@
 #include "structs/hero.h"
 #include "structs/hit_info.h"
 extern char *part_spawn_spinning_spark_pal(float, void *, float, float, int, void *, float, unsigned int, int);
-
-/* func_L00_003A2C60 is defined in L00_003A2C60-g8.c. */
-
-/* func_L00_003A2EE0 is defined in L00_003A2EE0-g8.c. */
 
 
 /* Emit layered sparks while the object's effect timer remains active. */
@@ -78,7 +75,6 @@ void EmitLayeredSparks_pal(Moby *moby)
 
 
 extern char g_default_vector[] __attribute__((sda));
-extern void func_0029FCC0_1(int a, int b, void *c);
 extern void *projectile_spawn_targeted(int a, void *b, int c, char *d, float e, float f, float g, float h);
 
 /* Runs one helper over the object and a stack buffer, then builds a second call from the object's field 104 sub-object - its field 24 as a float, the constants 2.0f/5.0f/0.6f and a bound data address - and stores the object into field 184 of the returned pointer when it is non-null. */
@@ -89,7 +85,7 @@ void weapon_spawn_muzzle_effect_pal(Moby *moby)
     Moby *effect;
 
     vars = (int)moby->pvars;
-    func_0029FCC0_1(moby, 0, buf);
+    moby_transform_joint_to_world(moby, 0, buf);
     effect = projectile_spawn_targeted(moby, buf, vars->target, g_default_vector, vars->turn_rate, 2.0f, 5.0f, 0.6f);
     if (effect != 0) {
         *(int *)&effect->parent = moby;
@@ -103,7 +99,6 @@ typedef struct {
     unsigned char pad_01C[4];
     float vector_20[4];
 } L00AimState;
-extern int CollLine(void *,void *,int,void *,void *);
 extern char *spark_trail_create_pal(char *, char *, char *, int);
 extern int StartAttachedEffect_pal(int, int, char *);
 extern unsigned char g_ray_weapon_index;
@@ -148,5 +143,3 @@ int beam_trace_and_apply_damage_pal(char *shooter, char *ray_start, char *ray_en
     }
     return ret;
 }
-
-

@@ -40,4 +40,3 @@ int path_puzzle_select_node_from_stick(Moby *moby) {
     if (selected != -1) { vars->selected = selected; return 1; }
     return 0;
 }
-

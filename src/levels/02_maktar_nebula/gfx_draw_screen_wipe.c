@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "game/render.h"
 
+
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarGfxDraw2Vars {
     /* 0x00 */ u8 pad_00[0x124];
@@ -18,12 +19,12 @@ extern s32 g_screen_wipe_margin __attribute__((sda));
 extern short g_screen_adjust_offsets[];
 extern float IntToFloat(short);
 
-/* Draws the transition overlay. The height at +0x124 of the object's state drops by D_L02_001B14F8;
-   func_00283CE0 turns it into a ratio, which is divided by the screen height (D_001A6480[0xA9]) and
+/* Draws the transition overlay. The height at +0x124 of the object's state drops by g_screen_wipe_height_step;
+   IntToFloat turns it into a ratio, which is divided by the screen height (g_screen_adjust_offsets[0xA9]) and
    squared, and scales the alpha byte of two colours. The first colour fills the screen
-   D_L02_001B14F4 times under one blend mode; D_L02_001B14EC fills the band down to the height; a
-   0x20 by 0x20 sprite (func_0027C878(0x10)) in the second colour is drawn over its lower edge,
-   D_L02_001B1508 wider on each side and at most D_L02_001B1500 tall. Built with -g
+   g_screen_wipe_band_count times under one blend mode; g_screen_wipe_fill_color fills the band down to the height; a
+   0x20 by 0x20 sprite (GetEffectTextureDescriptor(0x10)) in the second colour is drawn over its lower edge,
+   g_screen_wipe_margin wider on each side and at most g_screen_wipe_max_band_height tall. Built with -g
    (config/cflags.txt): retail has two nops in front of the division, which the assembler puts after
    a line label, so the division is a statement of its own. */
 /* Draws a screen-wipe transition that fades the screen and slides a band down it. */

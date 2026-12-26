@@ -10,7 +10,6 @@ extern float g_cam_clamp_segment_low __attribute__((sda));
 extern float g_cam_clamp_segment_high __attribute__((sda));
 extern int g_cam_clamp_segment_steps __attribute__((sda));
 extern char g_hero_l00_position[];
-extern float FastVecLength(void *), IntToFloat(int);
 
 /* Samples expanding collision spheres along a camera segment. A collision
    projects the contact onto that segment and shortens the requested endpoint. */

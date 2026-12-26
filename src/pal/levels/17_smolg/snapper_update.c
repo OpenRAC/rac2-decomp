@@ -11,18 +11,15 @@
 #include "game/collision.h"
 #include "game/particles.h"
 
-/* func_PAL_L17_003EB968, the PAL copy of func_L17_003E7068: the same C at 50 Hz. Frame counts
+/* snapper_update_pal, the PAL copy of snapper_update: the same C at 50 Hz. Frame counts
  * become literals or (x * 5 + 2) / 6, rates per frame are multiplied by 6/5. It has a unit of its
  * own for the template's two flags (config/cflags.txt). The scaled limit at vars + 0x738 no longer
  * lets the jump thread past the second test, so the template's goto is gone here. */
 typedef union { u8 b[0x2000]; s8 c[0x2000]; s16 h[0x1000]; u16 uh[0x1000]; s32 i[0x800]; u32 u[0x800]; f32 f[0x800]; void *p[0x800]; } UView;
 extern void STUB_printf(const char *, ...);
-extern int CollLine(void *, void *, int, void *, int);
-extern int FastDecTimer(short *);
 extern void SetDeathBits_pal(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_test_hit_at_bone(float, float, float, void *, int, int, int, int, int);
-extern void StepAngleTowardTarget(void *, int, float, float);
 extern int moby_step_controller_pal(void *, void *, float);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
 extern int coll_find_clear_side_point(void *, void *, void *, int, float, float);

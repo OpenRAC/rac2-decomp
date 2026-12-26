@@ -1,4 +1,4 @@
-/* func_PAL_L04_00407940, the PAL copy of func_L04_00403530: the same C for 50 Hz, with the per-frame speeds scaled by 6/5 and the frame counts by 5/6. */
+/* UpdateRouteFollowerPace_pal, the PAL copy of UpdateRouteFollowerPace: the same C for 50 Hz, with the per-frame speeds scaled by 6/5 and the frame counts by 5/6. */
 #include "common.h"
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"

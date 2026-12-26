@@ -6,6 +6,10 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/save.h"
 typedef struct Sub_15D0 {
     char pad0[0x8];
     signed char f8;
@@ -147,7 +151,7 @@ typedef struct Vars_15D0 {
 } Vars_15D0;
 extern int g_space_ship_difficulty __attribute__((sda)), g_space_ship_difficulty_threshold_b __attribute__((sda)), g_space_ship_difficulty_threshold_a __attribute__((sda));
 extern int g_space_ship_timer __attribute__((sda)), g_space_ship_active_flag __attribute__((sda)), g_lane_check_index __attribute__((sda));
-extern struct Obj_15D0 *g_player_ship_moby __attribute__((sda)); /* D_L22_001AF314 in level 22 */
+extern struct Obj_15D0 *g_player_ship_moby __attribute__((sda)); /* g_space_ship_owner_moby in level 22 */
 extern struct Obj_15D0 *g_space_ship_target_moby __attribute__((sda));
 extern float g_space_ship_part_scale_b __attribute__((sda)), g_space_ship_part_scale_a __attribute__((sda));
 extern int g_lane_slot_list[5] __attribute__((sda));
@@ -160,16 +164,10 @@ extern char g_ship_pickup_table[], g_camera_l22_position[];
 extern char g_ship_init_params_template[] MACRO_ADDR;
 extern char *g_ship_slot_array_start, *g_ship_slot_array_end;
 extern void anim_choose_next(void *);
-extern void func_001163A0(unsigned int);
 extern void lane_build_connection_masks(void *),pickup_spawn_initial(char *);
-extern char *CreateMoby(int);
-extern void level_store_value_pair(void *,void *);
 extern int level_call_helper_return_true(void);
 extern int DrawSpaceCombatHud(void);
-extern void moby_update_ground_check(void *),func_002A0F48(void *);
-extern void gravity_get_up_direction(void *,void *,int), vec_negate_and_forward(void *,void *,int);
-extern int moby_apply_damage_to_object(void *,void *,int);
-extern void moby_set_state(void *,int,int), cancel_hero_item_animation(void), release_moby_animation_slot(void *,void *);
+extern void func_002A0F48(void *);
 
 /* Sets the record up on the first update (health scaled by difficulty, the object table
    scan, then the tuning block) and keeps the three child objects in step. The tuning
@@ -199,7 +197,7 @@ full_health:
 health_done:
         cam_reset_entry(vars->f46C);
         g_space_ship_timer = 1;
-        func_001163A0(T1_COUNT);
+        srand(T1_COUNT);
         vars->f4EC=1;
         g_flying_enemy_spawn_count=0; g_space_ship_pickup_slots=g_ship_pickup_table;
         g_flying_enemy_spawn_blocked=0;
@@ -294,7 +292,7 @@ health_done:
         vars->f448->f78=moby->f78;
         vars->f448->f31=1;
         part=vars->f448; part->f2C=part->f24->f24*g_space_ship_part_scale_a;
-        func_002A0F48(vars->f448);
+        refresh_moby_spatial_bounds(vars->f448);
     }
     gravity_get_up_direction((char *)moby+0x10,(char *)vars+0x200,0); vec_negate_and_forward((char *)moby+0xC0,(char *)vars+0x200,0); moby_apply_damage_to_object(moby,(char *)vars+0x60,0);
     moby->f2C=moby->f24->f24*g_space_ship_part_scale_b;

@@ -55,19 +55,11 @@ typedef struct {
 
 extern s32 *g_path_zone_table[];
 
-extern f32 func_002F2950(f32, f32);
-
-extern void func_002A0F48(void *);
-
 
 extern void helper_push_objects(Moby *);
 
-extern void func_326F10(void *, void *, s32, s32);
-
 
 /* A pointer table of level-12 data, reached absolutely (out of the $gp window). */
-
-/* func_L12_0041BDF8 is matched in L12_0041BDF8-rc2.c. */
 
 
 /* Returns 1 as soon as one of the two bound sub-objects carries a live state word. */
@@ -94,7 +86,7 @@ s32 helper_has_live_object(u8 *moby)
     return 0;
 }
 
-/* --- func_L12_0041A698 (52 B) ------------------------------------------------------ */
+/* --- path_is_at_last_point (52 B) ------------------------------------------------------ */
 
 /* Tells whether the object has reached the last point of its path. */
 s32 path_is_at_last_point(Moby *self)
@@ -104,7 +96,7 @@ s32 path_is_at_last_point(Moby *self)
     return (vars->f220 ^ (u32)(*g_path_zone_table[vars->f110] - 1)) < 1;
 }
 
-/* --- func_L12_00416390 (88 B) ------------------------------------------------------ */
+/* --- slow_spinning_update (88 B) ------------------------------------------------------ */
 
 /* Turns the object a little more each frame so it spins slowly. */
 f32 slow_spinning_update(Obj390 *self)
@@ -114,10 +106,10 @@ f32 slow_spinning_update(Obj390 *self)
         self->f30 = 0x20;
         self->f32 = 0x20;
     }
-    return self->fF8 = func_002F2950(self->fF8, 0.017453294f);
+    return self->fF8 = FastAddRotations(self->fF8, 0.017453294f);
 }
 
-/* --- func_L12_0041BDA8 (68 B) ------------------------------------------------------ */
+/* --- helper_clear_states (68 B) ------------------------------------------------------ */
 
 /* Clears the state word of the object's two helper objects. */
 void helper_clear_states(Moby *moby)
@@ -136,7 +128,7 @@ void helper_clear_states(Moby *moby)
     }
 }
 
-/* func_L12_0041BDF8 (104 B) and func_L12_0041BE60 (120 B): best attempt reaches every
+/* beam_restore_child_collision (104 B) and helper_has_live_object (120 B): best attempt reaches every
    instruction but one — the retail keeps the incoming pointer in $a1 (a copy of $a0 at
    entry) and mine folds it onto $a0.  Left as markers; both attempts are in the wave's
    drafts/ directory. */
@@ -162,7 +154,7 @@ void guard_reattach_helpers(Moby *guard)
         return;
     for (i = 0; i < 2; i++) {
         if (moby->f2F0[i] != 0) {
-            func_326F10(moby->f2F8, moby->f2F0[i], i, (i ^ 1) ? 0 : 6);
+            moby_copy_joint_transform_to_object(moby->f2F8, moby->f2F0[i], i, (i ^ 1) ? 0 : 6);
             if (guard->in_view != 0) {
                 moby->f2F0[i]->f34 = moby->f2F0[i]->f34 & 0xFFFE;
                 moby->f2F0[i]->f31 = 1;
@@ -175,24 +167,6 @@ void guard_reattach_helpers(Moby *guard)
     }
 }
 
-
-/* func_L12_00414C60 is in L12_00414C60-g8.c. */
-
-/* func_L12_00414EB8 is in L12_004149B8-effects-g8.c. */
-
-/* func_L12_004163E8 is in L12_004163E8-g8.c. */
-
-/* func_L12_00417690 is in L12_004149B8-f7-g8.c. */
-
-/* func_L12_00417CA8 is in L12_00417CA8-g16.c. */
-
-/* func_L12_00418418 is defined in L12_00418418-g8.c. */
-
-/* func_L12_00418D20 is in L12_00418D20-g16.c. */
-
-/* func_L12_004190A8 is in L12_004190A8-g8.c. */
-
-/* func_L12_00419D68 is matched in its own unit, L12_00419D68.c. */
 
 /* Puts the object back at its saved spot, switches it to state 2 and starts animation 8. */
 void moby_reset_to_saved_position(Moby *self)
@@ -213,13 +187,7 @@ void moby_reset_to_saved_position(Moby *self)
         anim_start_blended(self, 8, 0, 1);
 }
 
-/* func_L12_0041A790 is matched in L12_0041A790-g8.c. */
-
-/* func_L12_0041AEF0 is in L12_0041AEF0-g8.c. */
-
-/* func_L12_0041B2A8 is in L12_0041B2A8-g8.c. */
-
-/* --- func_L12_0041BED8 (176 B) ----------------------------------------------------- */
+/* --- helper_push_objects (176 B) ----------------------------------------------------- */
 
 /* Pushes each of the object's two helper objects along a little and updates their size every
    frame. */
@@ -236,18 +204,9 @@ void helper_push_objects(Moby *self)
             f32 size;
 
             vec_scale_to_length((f32 *)(*slot + 0xD0), *slot + 0xD0, scale);
-            func_002A0F48(*slot);
+            refresh_moby_spatial_bounds(*slot);
             size = *(f32 *)(*(u8 **)(*slot + 0x24) + 0x3C);
             *(f32 *)(*slot + 0xC) = size + size;
         }
     }
 }
-
-
-/* func_L12_0041CF10 is in L12_0041CF10-g8.c. */
-
-/* func_L12_0041D3B0 is in L12_0041D3B0-g8.c. */
-
-/* func_L12_0041D808 is in L12_0041D808-g8.c. */
-
-/* func_L12_0041DDA8 is in L12_0041DDA8-g8.c. */

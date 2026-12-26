@@ -1,13 +1,15 @@
 #include "common.h"
 #include "structs/music.h"
 #include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
-extern void snd_start_music_stream_no_loop(int,int,int),snd_queue_music_transition_stream(int,int,int),snd_start_music_stream(int,int,int);
+extern void snd_queue_music_transition_stream(int,int,int),snd_start_music_stream(int,int,int);
 extern int snd_start_music_transition(int,int,int,int);
 extern void snd_play_stream_by_id(int,int,int,int);
 extern void snd_set_sound_params_cb(int,int,int,int,int,int,void (*)(int,long),long);
-extern void request_store_result_once(int,long),snd_ContinueVAGStream(int),snd_update_music_channel(void *);
-extern int snd_CheckLoadInProgress(int),load_start_disc_read(int,int,int);
+extern void request_store_result_once(int,long),snd_update_music_channel(void *);
+extern int load_start_disc_read(int,int,int);
 extern void STUB_printf(void *);
 extern char g_str_music_update_message_a[],g_str_music_update_message_b[],g_str_music_callback_message[];
 /* Runs the music system once per frame: starts and swaps tracks, fades between them, updates the three channels and continues disc reads. */

@@ -1,21 +1,14 @@
 #include "common.h"
+#include "structs/mob_list.h"
 #include "structs/moby.h"
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/render.h"
 
-typedef struct {
-    u8 pad00[0x30];
-    s32 mode;
-    u8 pad34[0x44 - 0x34];
-    s16 count;
-    u8 pad46[0x18C - 0x46];
-    Moby *mobs[1];
-} MobList;
 
 extern MobList ref_L11_0030F060_00;
 
-/* sda in this -G0 unit gives the bare-symbol load, as in func_US2_L14_00305238. */
+/* sda in this -G0 unit gives the bare-symbol load, as in level_process_mob_list_us2. */
 extern int g_current_map_index __attribute__((sda));
 
 
@@ -24,9 +17,9 @@ extern void UpdateEquipmentPieces_us2(void *);
 
 extern void level_start_progress_cue(void *);
 
-/* func_US2_L11_0030FC28, the USA v2.00 copy of func_L11_0030F060: the same C, where the 0xFA0 mobs' call
-   is skipped in game state 0x33, func_002E64A0 becomes func_US2_002E72D8, and the mob pointer is read as
-   base + i * 4 + 0x18C rather than ref_L11_0030F060_00.mobs[i], as in func_US2_L14_00305238. */
+/* moby_update_list_flags_us2, the USA v2.00 copy of moby_update_list_flags: the same C, where the 0xFA0 mobs' call
+   is skipped in game state 0x33, UpdateEquipmentPieces becomes UpdateEquipmentPieces_us2, and the mob pointer is read as
+   base + i * 4 + 0x18C rather than ref_L11_0030F060_00.mobs[i], as in level_process_mob_list_us2. */
 void moby_update_list_flags_us2(void) {
     int i;
 

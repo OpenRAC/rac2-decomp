@@ -2,10 +2,11 @@
 #include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+
 extern void moby_probe_ground(char *, char *);
 extern float math_facing_angle_from_vector(char *, float *, const void *);
 extern float vec_get_vertical_offset(char *, char *, char *);
-extern void vec_add_transformed_point(float, float, float, char *, char *);
+extern void vec_add_transformed_point(char *, char *, float, float, float);
 extern char g_creature_ground_ref_pos[] MACRO_ADDR;
 
 /* Probes the ground under a creature and updates its grounded and airborne frame counters. Sets
@@ -45,7 +46,7 @@ void creature_resolve_ground_coll(Moby *moby, MoveController *state, char *targe
     if (height <= state->ground_height + 0.005f) {
         vec_get_vertical_offset(moby, state->velocity, 0);
         if (snap_to_ground != 0)
-            vec_add_transformed_point(0.0f, 0.0f, state->ground_height - height, moby, position);
+            vec_add_transformed_point(moby, position, 0.0f, 0.0f, state->ground_height - height);
         state->air_frames = 0;
         state->ground_frames += 1;
     } else if (state->ground_height + state->max_step_down <= height) {

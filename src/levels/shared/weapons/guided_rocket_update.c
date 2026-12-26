@@ -17,41 +17,16 @@
 #include "game/collision.h"
 #include "game/render.h"
 
-/* the level-class table entry, 0xE0 bytes */
-typedef struct {
-    u8 pad0[4];
-    u8 upgraded;
-    u8 pad5[0x4B];
-    f32 speed;
-    u8 pad54[0x1C];
-    f32 damage;
-    u8 pad74[0x6C];
-} LevelClass;
 
 /* the collision query's result */
 
-/* the query passed to func_002761F8 */
-typedef struct {
-    f32 v[4];
-    char *moby;
-    s32 mask;
-    s8 b18;
-    s8 b19;
-    u16 source_class;
-    f32 damage;
-    s32 i20;
-} CollQuery;
 
 extern CollisionHit g_collision_result __attribute__((aligned(16)));
 extern char g_camera_l00_position[];
 extern f32 g_guided_rocket_turn_rate __attribute__((sda));
 
-extern int FastDecTimer(void *);
-extern char *SelectBestTargetInCone(void *, void *, int *, float, float, int, int, int,
-                           float, float, float, int, int);
-extern int CollLine(void *, void *, int, void *, void *);
+extern char *SelectBestTargetInCone(void *, void *, float, float, int *, int, int, int, float, float, float, int, int);
 extern void part_l00_spawn_hit_sparks(void *, int, int);
-extern int StartAttachedEffect(char *, int, int);
 extern char *guided_rocket_create(int, void *, int, int, int, int);
 extern float missile_steer_toward_target(char *, void *, void *);
 extern void ref_L00_0041CB80_00(void *, void *);
@@ -66,7 +41,7 @@ void guided_rocket_update(Moby *rocket)
     f32 previous_position[4] __attribute__((aligned(16)));
     f32 vec_a[4] __attribute__((aligned(16)));
     f32 vec_b[4] __attribute__((aligned(16)));
-    CollQuery hit_query __attribute__((aligned(16)));
+    HitInfo hit_query __attribute__((aligned(16)));
     f32 jitter_offset[4] __attribute__((aligned(16)));
     f32 side_offset[4] __attribute__((aligned(16)));
     f32 mat[16] __attribute__((aligned(16)));
@@ -79,12 +54,12 @@ void guided_rocket_update(Moby *rocket)
     char *flags;
     Moby *target;
     Moby *split_rocket;
-    char *split_vars;
+    GuidedRocketVars *split_vars;
     float *info;
     float *target_health;
     float *target_info;
     float damage;
-    LevelClass *weapon;
+    WeaponRow *weapon;
     int max_bounces;
     u64 state_bits;
     u64 state_bits2;
@@ -138,8 +113,7 @@ void guided_rocket_update(Moby *rocket)
             if (info != 0 && *(u8 *)((char *)info + 0x20) != 0xFE && *(u8 *)((char *)info + 0x20) != 0xFD) {
                 vars->info = info;
             } else {
-                vars->info = SelectBestTargetInCone(rocket->position, vars, &found, 3.14159298f, 3.14159298f, 0, 0, 0,
-                                                     12.0f, 3.14159298f, 3.14159298f, 1, 0);
+                vars->info = SelectBestTargetInCone(rocket->position, vars, 3.14159298f, 3.14159298f, &found, 0, 0, 0, 12.0f, 3.14159298f, 3.14159298f, 1, 0);
             }
             if (vars->info != 0) {
                 vars->is_controlled = 0;
@@ -178,15 +152,15 @@ void guided_rocket_update(Moby *rocket)
             }
         }
         part_steer_effect_direction(vars->effect_slot, vars, 0);
-        hit_query.mask = 0x10000;
-        hit_query.moby = rocket;
-        hit_query.i20 = 1;
+        hit_query.flags = 0x10000;
+        hit_query.source = rocket;
+        hit_query.has_push = 1;
         hit_query.damage = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->damage;
-        qcopy(hit_query.v, vars);
-        vec_scale_to_length(hit_query.v, hit_query.v, 1.0f);
-        hit_query.b18 = 1;
-        hit_query.v[3] = HIT_PUSH_MARK;
-        hit_query.b19 = 1;
+        qcopy(hit_query.push.f, vars);
+        vec_scale_to_length(hit_query.push.f, hit_query.push.f, 1.0f);
+        hit_query.kind = 1;
+        hit_query.push.f[3] = HIT_PUSH_MARK;
+        hit_query.strength = 1;
         hit_query.source_class = (u16)rocket->oclass;
         FastVecAdd(rocket->position, rocket->position, vars);
         if (rocket->position[0] < 2.0f || rocket->position[0] > 1021.0f
@@ -235,7 +209,7 @@ void guided_rocket_update(Moby *rocket)
                     PlayMobySound(2, 0, rocket);
                 }
                 if ((char *)g_collision_result.moby == vars->info) {
-                    weapon = (LevelClass *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]];
+                    weapon = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]];
                     damage = weapon->damage;
                     if (info != 0 && info[0] <= damage) {
                         vars->info = 0;
@@ -298,8 +272,8 @@ void guided_rocket_update(Moby *rocket)
                                 }
                             }
                         }
-                        if (*(int *)(split_vars + 0x30) >= 0) {
-                            split_trail_record = slots + *(int *)(split_vars + 0x30) * 0x150;
+                        if (split_vars->trail_index >= 0) {
+                            split_trail_record = slots + split_vars->trail_index * 0x150;
                             for (j2 = 0; j2 < *(int *)(split_trail_record + 0x148); j2++) {
                                 split_follower = ((char **)(split_trail_record + 0x120))[j2];
                                 if (split_follower != 0) {

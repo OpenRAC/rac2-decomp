@@ -1,9 +1,10 @@
-/* func_PAL_L02_00405E88, the PAL copy of func_L02_00401530: the same C with the 270-frame count
+/* part_spawn_trail_effect_moby_pal, the PAL copy of part_spawn_trail_effect_moby: the same C with the 270-frame count
    becomes 225. */
 #include "common.h"
 #include "pvars/projectile3.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 
 typedef struct SpawnHeader {
@@ -15,8 +16,6 @@ typedef struct SpawnHeader {
     u16 kind;
 } SpawnHeader;
 
-
-extern void func_002A0F48(void *);
 
 /* Creates a projectile trail moby with the given position, velocity and settings (PAL: 225 frames). */
 char *part_spawn_trail_effect_moby_pal(VecQuad *position, VecQuad *velocity, VecQuad *target, unsigned char count_min,
@@ -43,7 +42,7 @@ char *part_spawn_trail_effect_moby_pal(VecQuad *position, VecQuad *velocity, Vec
         vars->unk_68 = unk_param;
         vars->damage = damage;
         vars->approach_rate = approach_rate;
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }

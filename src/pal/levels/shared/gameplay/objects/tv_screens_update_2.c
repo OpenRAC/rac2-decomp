@@ -24,8 +24,8 @@
  */
 #include "structs/moby.h"
 
-/* func_PAL_L07_0040E120, the PAL copy of func_L07_00409300: the same C, where both float
- * arguments are scaled by 6/5 and case 1 first leaves when D_001A79F0 (the current area) is 0x33. */
+/* tv_l07_screens_update_pal, the PAL copy of tv_l07_screens_update: the same C, where both float
+ * arguments are scaled by 6/5 and case 1 first leaves when g_current_map_index (the current area) is 0x33. */
 
 extern s32 g_current_map_index MACRO_ADDR;
 extern s32 ref_L07_00409300_00 __attribute__((sda));

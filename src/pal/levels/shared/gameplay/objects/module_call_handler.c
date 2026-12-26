@@ -11,4 +11,3 @@ void module_l00_call_handler_pal(void)
     if (value != 0)
         sub_object_get_value_first(value + 0x36F28);
 }
-

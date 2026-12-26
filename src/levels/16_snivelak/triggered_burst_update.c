@@ -1,13 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-#include "game/moby.h"
+#include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
-#include "vector_math.h"
+#include "game/moby.h"
+
 
 extern char g_particle_template[] __attribute__((sda));
-extern void part_spawn_masked_debris(f32, f32, f32, f32, char *, s32, char *, s32);
+extern void part_spawn_masked_debris(char *, s32, char *, f32, f32, f32, f32, s32);
 extern void part_spawn_scaled_bolts(char *, s32, f32);
 extern void part_l01_spawn_spark_burst(f32, f32, f32, char *, char *, s32, u32, s32);
 
@@ -25,7 +26,7 @@ void triggered_l16_burst_update(Moby *self) {
         self->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        part_spawn_masked_debris(1.0f, 3.0f, 3.0f, 7.0f, self, 0x5F, g_particle_template, 255);
+        part_spawn_masked_debris(self, 0x5F, g_particle_template, 1.0f, 3.0f, 3.0f, 7.0f, 255);
         PlayMobySound(0, 0, self);
         part_spawn_scaled_bolts(self, 1, 0.0f);
         *(VecQuad *)direction = 0;

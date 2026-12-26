@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/moby.h"
 
 #include "pvars/projectile3.h"
 #include "structs/moby.h"
@@ -18,7 +19,6 @@ extern u8   g_unused_byte_d;
 extern u8   g_unused_byte_b;
 extern u8   g_unused_byte_e;
 extern u8 *D_L03_001B2A1C_tbl[] __asm__("D_L03_001B2A1C") __attribute__((sda));
-extern void func_002A0F48(void *);
 
 /* Spawns a kind-0xB1B object owned by OWNER at POSITION: opaque, a 0.015 rate, its state
    taking the two vectors, the three floats (in reverse order), a 0x10E word and the
@@ -47,9 +47,7 @@ u8 *object_spawn_and_init_pal(char *owner, void *position, void *first, void *se
         state->unk_68 = y;
         state->damage = x;
         state->life = 0xE1;
-        func_002A0F48(object);
+        refresh_moby_spatial_bounds(object);
     }
     return object;
 }
-
-

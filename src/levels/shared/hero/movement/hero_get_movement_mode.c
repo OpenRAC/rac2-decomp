@@ -2,6 +2,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/camera.h"
+#include "vector_math.h"
 
 
 typedef struct {
@@ -26,23 +27,6 @@ extern s32 D_L00_001A8FF4_1 __attribute__((sda));
 #ifndef RAC2_T_FAMILYC94396F4STATE_FC94396F4
 #define RAC2_T_FAMILYC94396F4STATE_FC94396F4
 #endif
-
-
-extern void func_00282F20_6(u8 *buffer, u8 *table, f32 parameter);
-
-extern void cam_set_view_space_vector_length(u8 *buffer, Vec3f *source, f32 zero);
-
-
-extern void func_00282CC0_16(Vec3f *destination,
-                    Vec3f *source, u8 *buffer);
-
-extern float func_00283180_1(float v);
-
-extern float func_00283198_1(float v);
-
-extern void func_002830C0_2(void *p, void *q, char *data);
-
-extern void func_00282CC0_2(void *p, void *q, char *data);
 
 
 /* Measured partial layouts; original type and game roles are unknown. */
@@ -73,22 +57,22 @@ void hero_apply_mode_transform(Vec3f *destination,
         destination->z = source->z - parameter;
         return;
     case HERO_GRAVITY_OPPOSITE_GROUND_NORMAL:
-        func_00282F20_6(first, g_hero.ground_normal, -parameter);
+        vec_scale_to_length(first, g_hero.ground_normal, -parameter);
         cam_set_view_space_vector_length(second, source, 0.0f);
         cam_set_view_space_height(destination, destination, 0.0f);
-        func_00282CC0_16(destination, destination, second);
-        func_00282CC0_16(destination, destination, first);
+        FastVecAdd(destination, destination, second);
+        FastVecAdd(destination, destination, first);
         return;
     case HERO_GRAVITY_TOWARD_REFERENCE_POINT:
         if (g_hero.state.current == 58 && g_hero.air_frames == 0) {
-            func_00282F20_6(first, g_hero.ground_normal, -parameter);
+            vec_scale_to_length(first, g_hero.ground_normal, -parameter);
         } else {
-            func_00282F20_6(first, g_hero.gravity_dir, parameter);
+            vec_scale_to_length(first, g_hero.gravity_dir, parameter);
         }
         cam_set_view_space_vector_length(second, source, 0.0f);
         cam_set_view_space_height(destination, destination, 0.0f);
-        func_00282CC0_16(destination, destination, second);
-        func_00282CC0_16(destination, destination, first);
+        FastVecAdd(destination, destination, second);
+        FastVecAdd(destination, destination, first);
         return;
     default:
         return;
@@ -98,30 +82,25 @@ void hero_apply_mode_transform(Vec3f *destination,
 /* Fills a three-float record from two helper results scaled by a factor and a third float argument, then runs a setup routine on the record with a bound data root and, when the flag argument is non-zero, a second routine with that root plus 128. */
 void hero_build_relative_offset(float *p, int flag, float scale, float value, float height)
 {
-    p[0] = func_00283180_1(value) * scale;
-    p[1] = func_00283198_1(value) * scale;
+    p[0] = FastCos(value) * scale;
+    p[1] = FastSin(value) * scale;
     p[2] = height;
-    func_002830C0_2(p, p, &g_hero);
+    transform_vector(p, p, &g_hero);
     if (flag != 0)
-        func_00282CC0_2(p, p, g_hero.motion.pos);
+        FastVecAdd(p, p, g_hero.motion.pos);
 }
 
-extern void func_2EE0D0(void *dst);
-
-extern void func_2EE5D8(void *p, void *q, char *data);
-
-extern void func_2EE108(void *p, void *q, char *data);
 
 /* Runs the record setup on the three-float destination, fills it from the three float arguments, then binds it to the resident root and, when the flag argument is non-zero, to that root plus 128. */
 void hero_build_relative_point(float *p, int flag, float x, float y, float z)
 {
-    func_2EE0D0(p);
+    vec_clear_128(p);
     p[0] = x;
     p[1] = y;
     p[2] = z;
-    func_2EE5D8(p, p, &g_hero);
+    transform_vector(p, p, &g_hero);
     if (flag != 0)
-        func_2EE108(p, p, g_hero.motion.pos);
+        FastVecAdd(p, p, g_hero.motion.pos);
 }
 
 /* Applies the shared destination/source transform with the opposite amount. */

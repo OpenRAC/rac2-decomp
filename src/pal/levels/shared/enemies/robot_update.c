@@ -1,12 +1,19 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "game/audio.h"
-#include "game/gameplay.h"
 #include "game/collision.h"
-/* func_PAL_L02_003F639C, the PAL copy of func_00322CC0: the same C at 50 Hz, where frame counts become
- * (x * 5 + 2) / 6 (func_002A7820 results at run time, literals such as animation blends in place), per-frame
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/render.h"
+
+extern f32 ApproachValue(void *value, float target, float step);
+extern float FastDiffRots(float, float);
+extern void euler_rotation_basis(void *, void *);
+extern int fast_dec_word_timer(void *);
+extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
+    float maximum);
+/* robot_l02_update_pal, the PAL copy of robot_update: the same C at 50 Hz, where frame counts become
+ * (x * 5 + 2) / 6 (math_random_int_range results at run time, literals such as animation blends in place), per-frame
  * rates become x * 6 / 5 (and x * 36 / 25 for accelerations), and PAL's own callees take their names.
  */
 #include "structs/voice.h"
@@ -89,7 +96,6 @@ extern int path_follow_nodes_pal(char *, u32);
 extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int moby_step_controller_pal(char *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
-extern void gfx_add_draw_callback_first(void (*)(char *), char *);
 extern void enemy_record_position_trail(char *);
 extern void robot_draw_trails(char *);
 extern void group_enemy_update_turn_joints_pal(char *);

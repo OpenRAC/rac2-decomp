@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "pvars/space_ship.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AnimStartSlotVars {
@@ -25,15 +26,15 @@ extern u8 g_music_stream_state[];
 /* Starts the animation in the given slot on an object, unless another one is already running, and sets its timer. (PAL: 50 Hz timings) */
 void anim_start_slot_pal(Moby *moby, int slot) {
     Moby *state = g_music_stream_state;
-    AnimStartSlotVars *vars = moby->pvars;
+    SpaceShipVars *vars = moby->pvars;
     int bit;
     if ((int)state->pvars != 0) return;
     if ((int)state->pclass != -1) return;
-    if (slot == vars->slot) return;
+    if (slot == vars->unk_4E8) return;
     bit = 1 << slot;
     { u8 *entry = (u8 *)vars + slot * 4; *(int *)&state->pclass = (*(int *)(entry + 0x480) & 0x3fff) + 2000; }
     *(int *)&state->next = 0;
-    vars->slot = slot;
+    vars->unk_4E8 = slot;
     vars->unk_4E4 = 1500;
     vars->unk_4E0 |= bit;
 }
@@ -48,7 +49,7 @@ extern void anim_start_free_slot_in_range(u8 *a0, int a1, int a2);
  * The mask lives in the controller at +0x4E0 of the object at +0x68.
  */
 void anim_start_free_slot_in_range_pal(Moby *moby, int first, int last) {
-    AnimStartVars *vars = moby->pvars;
+    SpaceShipVars *vars = moby->pvars;
     int count;
     int offset;
     int i;
@@ -75,4 +76,3 @@ void anim_start_free_slot_in_range_pal(Moby *moby, int first, int last) {
     }
     anim_start_slot(moby, first + offset);
 }
-

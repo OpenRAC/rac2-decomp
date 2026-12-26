@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
-/* func_PAL_L11_0044B820, the PAL copy of func_L11_00445DF8: the same C, where scale ref_L11_00445DF8_04 + func_002A77E0(ref_L11_00445DF8_04). */
+/* joba_boss_start_random_action_pal, the PAL copy of joba_boss_start_random_action: the same C, where scale ref_L11_00445DF8_04 + math_random_int_below(ref_L11_00445DF8_04). */
 #include "pvars/joba_arena.h"
 #include "structs/music.h"
 #include "structs/moby.h"

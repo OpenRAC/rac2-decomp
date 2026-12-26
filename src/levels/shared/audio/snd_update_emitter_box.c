@@ -5,7 +5,6 @@
 /* Clamp the listener position to the emitter box and update its sound slot. */
 #include "structs/voice.h"
 extern char D_L00_001B8C80_1[];
-extern void func_00282CC0_4(char *, char *, char *);
 extern char (*g_slot_table)[32] __attribute__((section(".sdata")));
 /* Updates a box-shaped sound emitter: the sound plays from the point of the box nearest the
    listener (the listener's own position when inside), measured in the box's local space where
@@ -31,7 +30,7 @@ void snd_update_emitter_box(char *emitter)
         if (local_position[2] > 1.0f) local_position[2] = 1.0f;
         else if (local_position[2] < -1.0f) local_position[2] = -1.0f;
         matrix_mul_vec3((char *)sound_position, (char *)local_position, emitter + 0x10);
-        func_00282CC0_4((char *)sound_position, (char *)sound_position, emitter + 0x40);
+        FastVecAdd((char *)sound_position, (char *)sound_position, emitter + 0x40);
     }
     slot_data = VOICE_ROW(params[4]);
     if (*(unsigned char *)(g_slot_table[params[0]] + 0x18)) play_flags = 12;

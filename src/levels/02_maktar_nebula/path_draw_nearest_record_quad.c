@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 
 /* Known prefix only; no complete game-object extent is inferred. */
@@ -12,7 +13,6 @@ extern L02_State g_mob_list;
 extern unsigned short **g_record_lists __attribute__((sda));
 extern u8 *g_record_table __attribute__((sda));
 extern float g_path_quad_vectors[] MACRO_ADDR;
-extern void DrawQuadWithRotatedUVs(void *, int, int, int, int);
 /* Draws a glowing quad on the nearest path record while two timed windows are active, using a fixed target point for each window. */
 void path_draw_nearest_record_quad(Moby *moby) {
     u8 *vars = moby->pvars;

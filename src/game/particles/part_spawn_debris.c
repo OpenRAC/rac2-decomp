@@ -1,3 +1,5 @@
+#include "names.h"
+#include "game/math.h"
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
 #include "common.h"
 #include "structs/particle.h"
@@ -6,7 +8,6 @@
 #include "vector_math.h"
 
 
-extern int func_001163B0(void); /* rand */
 extern u8 *g_part_tex_burst_ember_table; /* 8 pictures */
 
 /* Spawns a burst that flashes and throws pieces, or one such piece (enum BurstMode). A piece flies off nearly
@@ -25,9 +26,9 @@ Particle *part_spawn_debris(VecQuad *position, u8 mode, u8 flash_frames, u8 burs
         particle->draw_range = PARTICLE_DRAW_RANGE(0.0f, 7);
         particle->shape = 0;
         particle->blend = PARTICLE_BLENDS;
-        particle->texture = g_part_tex_burst_ember_table[func_001163B0() & 7];
+        particle->texture = g_part_tex_burst_ember_table[rand() & 7];
         particle->size = PARTICLE_SIZE_ONE * 0.1f;
-        particle->spin = func_001163B0();
+        particle->spin = rand();
         burst->mode = mode;
         burst->burst_frames = burst_frames;
         burst->piece_count = piece_count;
@@ -48,7 +49,7 @@ Particle *part_spawn_debris(VecQuad *position, u8 mode, u8 flash_frames, u8 burs
             vec_build_spherical_offset(burst, speed, yaw,
                                        math_random_float_range(1.3439037f /* 77 degrees */, 1.7976893f /* 103 */));
             particle->size = PARTICLE_SIZE_ONE * 0.2f;
-            burst->alpha = (func_001163B0() & 31) + 16;
+            burst->alpha = (rand() & 31) + 16;
             particle->color = (burst->alpha << 24) | 0x808080;
             particle->timer = piece_life;
             burst->phase = BURST_PIECE;

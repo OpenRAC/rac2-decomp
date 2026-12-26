@@ -11,8 +11,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/impact.h"
 
-extern f32 math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
+extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
 /* Paired absolute views of the same small-data floats. */
 extern float D_L03_001B0AE0_1[] MACRO_ADDR;
@@ -50,7 +51,7 @@ void swaying_floater_update(Moby *obj)
         obj->next_seq = 1;
         vars->angle = math_random_angle();
         vars->angle_2 = math_random_angle();
-        *(float *)((char *)vars + 0x18) =
+        *(float *)(((u8 *)vars) + 0x18) =
             math_random_signed_float_range(g_floater_sway_range_a, D_L03_001B0AE0_1[1]) * 0.0002908882452175021f;
         vars->second_speed =
             math_random_signed_float_range(g_floater_sway_range_b, D_L03_001B0AE8_1[1]) * 0.0002908882452175021f;
@@ -74,9 +75,9 @@ void swaying_floater_update(Moby *obj)
         FastVecScale(obj->position, matrix + 0x10, g_floater_matrix_scale);
         FastVecAdd(obj->position, obj->position, vars);
         if (!vars->is_still) {
-            char *hit = moby_get_hit(obj, 0x4010000, 0);
+            Impact *hit = moby_get_hit(obj, 0x4010000, 0);
             if (hit) {
-                qcopy(vars->drift, hit + 0x10);
+                qcopy(vars->drift, hit->push);
                 moby_set_state(obj, 2, -1);
             }
         }
@@ -85,8 +86,7 @@ void swaying_floater_update(Moby *obj)
             angle = FastAddRotations(fast_arc_tan(*(float *)(hero + 0x80) - obj->position[0],
                                             *(float *)(hero + 0x84) - obj->position[1]),
                               1.5707964f);
-            math_approach_target_with_direction_mode(&obj->rot[2], (char *)vars + 0x34, 0, angle, vars->accel,
-                          vars->accel, vars->max_speed);
+            math_approach_target_with_direction_mode(&obj->rot[2], angle, vars->pad_34, vars->accel, vars->accel, vars->max_speed, 0);
             angle = fast_arc_tan(vec_distance_xy(g_hero.motion.pos, obj->position),
                               obj->position[2] - *(float *)(hero + 0x88)) * 0.63661975f;
             if (angle > 1.0f)
@@ -122,7 +122,7 @@ void swaying_floater_update(Moby *obj)
         break;
 
     case 3: {
-        char *effect;
+        Impact *effect;
 
         PlayMobySound(0, 0, obj);
         effect = moby_l00_spawn_child(obj, 0x113D, obj->update_dist);

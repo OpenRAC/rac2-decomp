@@ -2,9 +2,9 @@
 #include "structs.h"
 
 /* sceIpuStopDMA: request the IPU-in (D4/toIPU) DMA channel to stop
- * (func_00130B18(1)), save its MADR/TADR/QWC/CHCR into env[0..3], wait for
+ * (ipu_write_in_dma_control(1)), save its MADR/TADR/QWC/CHCR into env[0..3], wait for
  * the IPU's queued-command count (IPU_CTRL bits 4-7) to drain, stop the
- * IPU-out (D3/fromIPU) channel (func_00130AB0(0)) and save its
+ * IPU-out (D3/fromIPU) channel (ipu_write_out_dma_control(0)) and save its
  * MADR/QWC/CHCR plus IPU_BP and IPU_CTRL into env[4..8]. */
 extern void ipu_write_in_dma_control(unsigned int);
 

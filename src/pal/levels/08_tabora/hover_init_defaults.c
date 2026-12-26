@@ -2,12 +2,12 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void moby_update_ground_probe(char *);
-extern float coll_point_depth_in_volumes(void *, int, int, int, int);
 extern float coll_find_ground_height_floor(void *, float, float, float);
 extern void *puff_spawn_linked_child(void *);
 extern void STUB_printf(void *, int, int, int);

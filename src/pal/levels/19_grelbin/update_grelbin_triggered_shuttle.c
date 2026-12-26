@@ -1,8 +1,12 @@
 #include "common.h"
-#include "game/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-#include "vector_math.h"
+#include "game/render.h"
+
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
 #include "pvars/grelbin_triggered_shuttle.h"
 #include "structs/voice.h"
@@ -12,11 +16,8 @@ extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 *g_moby_l19_array[] __attribute__((sda));
 extern float g_particle_effect_template[] MACRO_ADDR;
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void gfx_draw_beam_along_heading(void *);
 extern void make_hit_descriptor(float, void *, void *, int, void *);
-extern int CollLine(void *, void *, int, void *, void *);
 extern u16 *g_group_ptr_table[];
 extern u8 *g_moby_l19_array[] __attribute__((sda));
 extern s32 g_max_l19_group_index[] __attribute__((sda));
@@ -88,4 +89,3 @@ void UpdateGrelbinTriggeredShuttle_pal(Moby *moby)
         CollLine(moby->position, offset, 0, moby, query);
     }
 }
-

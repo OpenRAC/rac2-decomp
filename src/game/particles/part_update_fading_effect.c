@@ -145,9 +145,7 @@ extern u8 g_language;
 extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern u8 g_help_unlocked_flags[] MACRO_ADDR;
 
-extern int request_begin_slot(int index, int mode, int arg_a, int arg_b, int flag);
 extern void hud_play_sound_effect(char *text);
-extern char *strcpy(char *to, const char *from);
 extern char *strstr(const char *text, const char *part);
 extern int sprintf(char *out, const char *format, ...);
 

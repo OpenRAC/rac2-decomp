@@ -14,4 +14,3 @@ void meter_set_max_health_pal(UiMeter *owner, int value)
     }
     owner->max_health = value;
 }
-

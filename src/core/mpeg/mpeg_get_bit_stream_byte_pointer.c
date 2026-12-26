@@ -11,4 +11,3 @@ unsigned int mpeg_get_bit_stream_byte_pointer(unsigned int *stream, int bit_pos)
   }
   return addr;
 }
-

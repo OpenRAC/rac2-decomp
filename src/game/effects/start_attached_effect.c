@@ -1,16 +1,14 @@
 #include "common.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-/* func_0032D758: start an attached effect on an object, in the first free slot of the level's
-   effect table. Its own unit because the slot array has its real type here, where 00327038.c
-   only has an opaque search view of it. D_001A7A80 is reached by an unsplit lui/addiu pair. */
+/* StartAttachedEffect: start an attached effect on an object, in the first free slot of the level's
+   effect table. Its own unit because the slot array has its real type here, where hero_check_hit_by_object.c
+   only has an opaque search view of it. g_movie_seen_flags is reached by an unsplit lui/addiu pair. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 
 /* Declarations */
 extern s32 part_find_effect_slot_by_object(void *object);
-/* func_0032D758's effect type rows, kind flags and per-bank effect parameters. */
-typedef struct { int active; unsigned char type; char pad[0x47]; short kind; char tail[0x92]; } EffectType;
 extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
 typedef struct { float scale; int ticks; char pad[8]; } EffectParams;
 extern EffectParams g_effect_params_table[2][119];
@@ -28,10 +26,10 @@ extern EffectSlot g_health_l00_drain_slots[];
    14, 17, 18 or 53. */
 static __inline__ int EffectAlternate(int kind)
 {
-    EffectType *type = (EffectType *)&g_weapon_table[g_item_slot_to_record[kind]].is_weapon;
-    if (type->active) {
-        if (type->type == 2) return 1;
-        if (type->type == 1) {
+    WeaponRow *type = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[kind]].is_weapon;
+    if (type->is_weapon) {
+        if (type->level == 2) return 1;
+        if (type->level == 1) {
             int selected = 0;
             switch (kind) {
             case 12: case 14: case 17: case 18: case 53: selected = 1; break;
@@ -45,9 +43,9 @@ static __inline__ int EffectAlternate(int kind)
 /* Returns 1 if the item's record is active and is of type 3. */
 static __inline__ int EffectThird(int kind)
 {
-    EffectType *type = (EffectType *)&g_weapon_table[g_item_slot_to_record[kind]].is_weapon;
+    WeaponRow *type = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[kind]].is_weapon;
     int result = 0;
-    if (type->active) result = type->type == 3;
+    if (type->is_weapon) result = type->level == 3;
     return result;
 }
 

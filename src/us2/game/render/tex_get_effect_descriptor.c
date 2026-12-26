@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_US2_0027CED8, the USA v2.00 copy of func_0027C878: the same C, where the entry has u8 width and
+/* tex_get_effect_descriptor_us2, the USA v2.00 copy of GetEffectTextureDescriptor: the same C, where the entry has u8 width and
  * height at 0xC/0xD and an s16 format at 0xE, and the allocator stops past 0x3FF000. Measured notes:
  * - base is reused as the second upload pointer. That makes it global, so local-alloc serves height_bits
  *   before texel and retail's a2/a3 follow; base takes texel's register by preference, and count falls to t0.

@@ -1,4 +1,5 @@
 #include "common.h"
+
 /* Two bursts of particles, some moby and camera helpers, and the widgets that menus are made of. */
 #include "structs/ui_pal.h"
 #include "structs/particle.h"
@@ -57,5 +58,3 @@ enum {
 /* ---- Bars ---- */
 
 /* ---- Icons: one more cell ---- */
-
-

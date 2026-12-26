@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -7,24 +9,14 @@
 
 extern void func_0032F620(int, int, int);
 
-/* func_L13_0041B670 is in L13_0041B670-g16.c (-G16). */
-
 /* Plays the resident message for the sub-object's state; states 2..4 and the
    out-of-range case repeat the default message in their own block. */
 
-/* func_L13_0041BAE0 is in L13_0041BAE0-ring.c (-G32). */
 
-/* func_L13_0041FBE0 is in L13_0041FBE0-g64.c (-G64). */
-
-
-/* func_L13_00438D88 is in L13_00438D88.c (-g). */
-
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) PathPoint;
-typedef struct { int count; int reserved[3]; PathPoint point[0]; } CameraPath;
+typedef struct { int count; int reserved[3]; Vec4A point[0]; } CameraPath;
 extern char *g_cam_settings_table[] __attribute__((sda));
 extern char *g_camera_path_source;
 extern CameraPath *g_guard_path_table[];
-extern int find_nearest_path_point(void *, void *, void *, int *, float *, int, float, float, float);
 extern void cam_path_init(char *);
 
 /* Starts the path camera: copies the current camera view, measures the path segments and checks which way the player faces along the path. */

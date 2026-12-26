@@ -5,7 +5,6 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-extern void part_spawn_spark_effect(Vec4 *, void *, float);
 
 /* Joint branches and velocity copy follow RAC1 emit_hero_randomized_motion_effects
  * in overlays/shared/hero_idle_and_animation.c (OpenRAC/rac1-decomp, GPL-3.0). */

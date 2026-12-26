@@ -11,7 +11,6 @@ extern float g_grulch_frame_scalar __attribute__((sda));
 typedef struct { char pad[0x18]; void *object; } Contact;
 extern Contact g_collision_l17_result;
 extern char g_rotation_template_quad[];
-extern float fast_arc_tan(float,float), FastAddRotations(float,float);
 extern void MobySpringTurn(void *,void *,float,float,float,float), coll_probe_ahead_of_moby_pal(void *,void *);
 extern void mat_build_axis_angle_rotation(void *,void *,float);
 

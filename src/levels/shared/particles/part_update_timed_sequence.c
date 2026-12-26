@@ -22,6 +22,7 @@
  * SOFTWARE.
  */
 #include "structs/timed_sequence.h"
+#include "pvars/damosel_group_trigger.h"
 
 typedef f32 Vec4[4];
 
@@ -44,25 +45,25 @@ void part_update_timed_sequence(Moby *moby)
     s32 scene;
     s32 hold_frames;
     s32 intro_frames;
-    TimedSequence *sequence;
+    DamoselGroupTriggerVars *sequence;
 
     sequence = moby->pvars;
-    frame = sequence->frame;
-    scene = sequence->scene;
+    frame = sequence->is_active;
+    scene = sequence->chosen;
     intro_frames = g_timed_sequence_intro_frames[scene];
     hold_frames = g_timed_sequence_hold_frames[scene];
 
     if ((intro_frames + hold_frames) < frame) {
-        sequence->frame = 0;
+        sequence->is_active = 0;
         ref_L18_003F9EF0_08(0, frame);
         ref_L18_003F9EF0_04(0);
-        sequence->scene = -1;
+        sequence->chosen = -1;
         return;
     }
     if (intro_frames < frame) {
         ref_L18_003F9EF0_07(1, 0);
     }
-    ref_L18_003F9EF0_05(((Vec4 *)ref_L18_003F9EF0_00)[sequence->scene]);
-    ref_L18_003F9EF0_06(((Vec4 *)ref_L18_003F9EF0_01)[sequence->scene]);
-    sequence->frame++;
+    ref_L18_003F9EF0_05(((Vec4 *)ref_L18_003F9EF0_00)[sequence->chosen]);
+    ref_L18_003F9EF0_06(((Vec4 *)ref_L18_003F9EF0_01)[sequence->chosen]);
+    sequence->is_active++;
 }

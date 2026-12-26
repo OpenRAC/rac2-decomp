@@ -3,6 +3,7 @@
 #include "game/particles.h"
 #include "game/text.h"
 
+
 extern int *ui_use_cell(int, int);
 extern void label_init(void *, void *, void *);
 extern void label_set_alignment(void *, int);
@@ -19,7 +20,7 @@ extern UiState *g_ui;
    at +0x1C8, then names and tints three sprites ("0", "1", "2" at +0x0, +0x4C, +0x98), three more
    named "3" (+0xE4, +0x130, +0x17C), three texts (Title +0x1D8, Exit +0x268, Sel +0x220) and two
    map sprites (MapSpr +0x2B0, MapPlanetSpr +0x2EC), sets their strings and places them with
-   func_0033B540. The three sprite loops keep their own counters (i, j, k): sharing one counter
+   map_screen_update_layout. The three sprite loops keep their own counters (i, j, k): sharing one counter
    keeps the loop-invariant high half of the "3" name out of a register. */
 void map_screen_init_us2(UiMapScreen *self, UiPool *owner)
 {

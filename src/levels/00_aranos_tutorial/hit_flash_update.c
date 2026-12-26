@@ -4,10 +4,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
+#include "game/moby.h"
 
-extern void moby_set_state(void *,int,int),DeleteMoby(void *);
-extern char *moby_get_hit(void *,int,int);
-extern void FastVecScale(void *,void *,float),FastVecSub(void *,void *,void *),FastVecAdd(void *,void *,void *);
 extern int g_hit_flash_piece_param SDATA(D_L00_001B1370);
 extern char g_hit_flash_piece_table_b[8] SDATA(D_L00_001B1368);
 extern char g_hit_flash_piece_table_a[8] SDATA(D_L00_001B1360);

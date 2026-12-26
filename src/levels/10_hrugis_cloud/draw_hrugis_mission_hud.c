@@ -7,7 +7,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-/* func_L10_00421790 (DrawHrugisMissionHud): the Hrugis Cloud mission HUD. The mission text for the
+/* DrawHrugisMissionHud (DrawHrugisMissionHud): the Hrugis Cloud mission HUD. The mission text for the
    current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites.
 
    Every text and sprite label y goes through label_y, the HUD label idiom (see its comment). Its tests
@@ -73,11 +73,9 @@ extern HudWeapon g_reward_slot_table[];
 extern void DrawFadingHudIconPairs(s32, s32, s32, s32);
 extern s32 sprintf(char *, char *, ...);
 extern s32 hrugis_take_boss_flag_a(void), hrugis_take_boss_flag_b(void);
-extern int level_l00_call_module_handler_with_arg_9(char *, s32);
 extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
 /* (sprite, x, y, color, scale, angle): the EE passes the integer and float arguments in their own
    register banks. */
-extern void module_l00_call_handler_2(void), hud_draw_object_markers(void);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)

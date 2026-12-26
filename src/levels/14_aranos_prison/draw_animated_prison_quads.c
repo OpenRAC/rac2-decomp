@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/world_quad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -6,17 +7,9 @@
 #include "game/math.h"
 typedef struct { char pad[0x20]; float rate[4]; unsigned int start[4]; unsigned int end[4]; int timer[4]; float angle[4]; } PrisonVisualState;
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
-extern float math_wrap_angle_full_turn(float);
 extern void part_draw_spark_quads(void *);
 
 extern char g_tether_l14_origin_vec[];
-typedef struct {
-    float pos[4][4];
-    int color[4];
-    float uv[4][2];
-    long long mode;
-    char pad[24];
-} PrisonQuad;
 extern float g_spark_quad_progress[32], g_spark_quad_angles[32];
 
 /* Draws the pulse effect: a glowing center quad, two fading rotating quads and the sparks. */
@@ -54,7 +47,7 @@ void DrawAnimatedPrisonQuads(Moby *self)
 void part_draw_spark_quads(void *owner)
 {
     Moby *object = owner;
-    PrisonQuad q;
+    WorldQuad q;
     float right[4], rotated[4], delta[4], axis[4];
     char *state = object->pvars;
     int i, j, color, corners = 4, reg = 0x47, mode = 5, alpha = 128;
@@ -65,7 +58,7 @@ void part_draw_spark_quads(void *owner)
         if (g_spark_quad_progress[i]>1.0f) { g_spark_quad_progress[i]=0; g_spark_quad_angles[i]=math_random_float_range(-1.57079637f,1.57079637f); }
     }
     gfx_init_quad_packet_state(&q,*(int *)(state+0xb0),1,alpha);
-    q.mode=mode;
+    q.clamp=mode;
     q.uv[0][0]=0; q.uv[0][1]=0; q.uv[1][0]=0; q.uv[1][1]=1;
     q.uv[2][0]=1; q.uv[2][1]=0; q.uv[3][0]=1; q.uv[3][1]=1;
     FastVecSub(right,g_tether_l14_origin_vec,object->position);
@@ -74,7 +67,7 @@ void part_draw_spark_quads(void *owner)
     for (i = 0; i < 32; i++) {
         if (*(float *)(state+0xac)<g_spark_quad_progress[i]) color=*(int *)(state+0x98);
         else color=FastTweenColor(*(int *)(state+0x94),*(int *)(state+0x98),g_spark_quad_progress[i]/ *(float *)(state+0xac));
-        q.color[0]=q.color[1]=q.color[2]=q.color[3]=color;
+        q.colors[0]=q.colors[1]=q.colors[2]=q.colors[3]=color;
         math_apply_axis_rotation_to_quat(rotated,axis,right,g_spark_quad_angles[i]);
         FastVecCross(delta,right,rotated);
         vec_scale_to_length(delta,delta,*(float *)(state+0xb4)*(1.0f-g_spark_quad_progress[i]));
@@ -82,18 +75,18 @@ void part_draw_spark_quads(void *owner)
         if (scale>1.0f) scale=1.0f;
         VU1_addGSregister(reg,testOn);
         for (j = 0; j < corners; j++) {
-            qcopy(q.pos[j],object->position);
-            if (j>=2) FastVecAdd(q.pos[j],q.pos[j],delta);
-            else FastVecSub(q.pos[j],q.pos[j],delta);
+            qcopy(q.corners[j],object->position);
+            if (j>=2) FastVecAdd(q.corners[j],q.corners[j],delta);
+            else FastVecSub(q.corners[j],q.corners[j],delta);
             if (!(j&1)) {
                 vec_scale_to_length(rotated,rotated,*(float *)(state+0x80)*(1.0f-scale));
-                FastVecAdd(q.pos[j],q.pos[j],rotated);
+                FastVecAdd(q.corners[j],q.corners[j],rotated);
             } else {
                 vec_scale_to_length(rotated,rotated,*(float *)(state+0x80));
-                FastVecAdd(q.pos[j],q.pos[j],rotated);
-                q.color[j]=*(int *)(state+0xc);
+                FastVecAdd(q.corners[j],q.corners[j],rotated);
+                q.colors[j]=*(int *)(state+0xc);
             }
-            FastVecAdd(q.pos[j],q.pos[j],right);
+            FastVecAdd(q.corners[j],q.corners[j],right);
         }
         draw_world_quad(&q,0,0);
     }

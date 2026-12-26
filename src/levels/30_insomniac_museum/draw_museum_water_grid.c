@@ -23,8 +23,8 @@ extern float g_museum_water_reflect_uv[24][24][2];
 extern unsigned char g_museum_water_brightness[24][24];
 extern void UpdateMuseumWaterGridOptics(void *);
 
-/* Draw the 24-by-24 grid twice as quads: once with the coordinates in D_L30_00236760 and once,
-   raised by D_L30_001AEBF0 and blended by the packed GS ALPHA value, with those in D_L30_00237960. */
+/* Draw the 24-by-24 grid twice as quads: once with the coordinates in g_museum_water_refract_uv and once,
+   raised by g_museum_water_height_raise and blended by the packed GS ALPHA value, with those in g_museum_water_reflect_uv. */
 void DrawMuseumWaterGrid(Moby *obj)
 {
     GridQuad q;

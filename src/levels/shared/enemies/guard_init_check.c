@@ -6,11 +6,21 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/collision.h"
 #include "game/animation.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
+extern float FastArcSin(float);
+extern int fast_bsphere_check(void *, float);
+extern int fast_dec_word_timer(void *);
+extern void math_approach_target_with_braking(void *value, float target, float accel, float brake, float limit);
+extern void multiply_matrix3x3(void *, void *, void *);
+extern void quaternion_to_rotation_basis(void *, void *);
+extern void vec_add_transformed_point(void *, void *, float, float, float);
+extern void vec_clamp_length(void *vector, float max_length);
+extern float vec_get_horizontal_offset_length(void *object, void *vector, void *matrix);
+extern float vec_get_vertical_offset(void *object, void *vector, void *matrix);
 
 typedef struct {
     char pad0[0xC4];
@@ -39,14 +49,9 @@ typedef struct SpawnState {
 } SpawnState;
 
 
-extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
-
 extern void moby_rotate_toward_dir(char *a0, char *a1, char *a2);
 
 extern int ref_L13_0040A480_00(void *);
-
-
-extern int CollLine(void *, void *, int, void *, int);
 
 
 extern char g_collision_l13_result[];
@@ -130,13 +135,10 @@ void moby_rotate_away_from_dir(void *self, void *base, void *arg)
     moby_rotate_toward_dir(self, tmp, arg);
 }
 
-/* func_L13_004095F8 lives in L13_004095F8.c. */
-
 extern int func_L13_004094C0(char *, char *);
 
 extern void func_003357C8(char *, char *, int, int);
 
-extern int creature_move_along_ground(char *, char *);
 
 extern float func_002F8938(char *, char *);
 
@@ -312,8 +314,6 @@ void creature_push_from_walls(Moby *obj, MoveController *data, char *target, cha
     FastVecSub(data->last_step, obj->position, &old);
 }
 
-/* func_L13_0040A0A0 is defined in L13_0040A0A0.c. */
-
 
 extern float func_0032E870(char *, void *, char *);
 
@@ -324,9 +324,6 @@ extern void func_002F8FA0(void *, void *);
 extern void func_002F92E8(char *, char *, void *);
 
 extern float func_002F86B0(float);
-
-
-/* func_L13_0040A3B0 is matched in L13_0040A3B0.c (built with -frac2-zero-ti-barrier). */
 
 
 /* Turns an object to face the hero. */
@@ -408,19 +405,19 @@ void guard_alert_nearby(u8 *object)
 /* Decides who wins a rock-paper-scissors round: 1 if this one wins, 0 if it loses, 2 for a draw. */
 s32 rps_judge_round(Moby *object)
 {
-    L13EntState *vars = object->pvars;
-    Moby *entity = g_object_table_base + (vars->f2C0 << 8);
+    GuardAltVars *vars = object->pvars;
+    Moby *entity = g_object_table_base + (vars->rps_opponent << 8);
     s32 kind = entity->oclass;
     s32 mine, other;
 
     if (kind == 0xEA3) {
-        mine = vars->f2C4;
+        mine = vars->rps_hand;
         other = ((L13EntState *)((u8 *)entity->pvars))->f2CC;
     } else if (kind == 0xEA4) {
-        mine = vars->f2C4;
+        mine = vars->rps_hand;
         other = ((L13EntState *)((u8 *)entity->pvars))->f2C4;
     } else {
-        other = vars->f2C4;
+        other = vars->rps_hand;
         mine = other;
     }
     if (mine == other)
@@ -539,7 +536,7 @@ void guard_alt_update_hit_timer(Moby *object)
 }
 
 /* Raises the +0x24C flag of each entity of kind 0xEA3 or 0xEA4 in the object's group, tested one
-   by one as in func_L13_0040A540. */
+   by one as in guard_alert_nearby. */
 /* Tells the nearby rock-paper-scissors creatures in the same group that this one was hit. */
 void guard_alt_alert_nearby(u8 *object)
 {
@@ -565,10 +562,6 @@ void guard_alt_alert_nearby(u8 *object)
         }
     }
 }
-
-/* func_L13_0040D930 is in L13_0040D930-g8.c. */
-
-/* func_L13_0040DC20 is defined in L13_0040DC20-g8.c. */
 
 
 /* Creates a flash effect at a position, sized and coloured by the arguments, and shakes the camera if it is close. */
@@ -638,9 +631,3 @@ char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, in
     }
     return object;
 }
-
-
-/* func_L13_00412C18 is matched in L13_00412C18-g8.c. */
-
-
-/* func_L13_0041AD00 is matched in L13_0041AD00-g8.c. */

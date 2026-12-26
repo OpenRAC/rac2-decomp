@@ -5,12 +5,13 @@
 #include "game/audio.h"
 #include "game/moby.h"
 
-/* func_L20_0039D880 sheds damage effects as health falls below each threshold (compare
-   func_002B3380). Its unit is built with -g: retail has the two nops -g leaves before the
+
+/* SpawnHealthThresholdEffects sheds damage effects as health falls below each threshold (compare
+   part_spawn_damage_debris). Its unit is built with -g: retail has the two nops -g leaves before the
    div.s. The final copy uses qcopy (the retail materialises both transfer addresses). */
 
 extern void *cam_moby_create(void *, int, int, int, void *, void *, void *, float, float, int);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void moby_fade_out_update(unsigned char *);
 extern char g_hero_l20_extra_state[];
 
@@ -70,7 +71,7 @@ void SpawnHealthThresholdEffects(Moby *self) {
             state->child_254 = 0;
             qcopy(buf, self->position);
             buf[2] += 1.0f;
-            SpawnExplosion(buf, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 0.5f, 20.0f, 1, 0, 0, 0);
+            SpawnExplosion(buf, 0.5f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 1, 0, 0, 0, 20.0f);
         }
     }
 }

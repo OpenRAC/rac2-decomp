@@ -7,6 +7,7 @@
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/ui.h"
+#include "structs/moby_blocks.h"
 
 extern int ref_L00_00312060_01;
 
@@ -88,7 +89,7 @@ ASM_FUNC("asm/game", func_002A1130);
 ASM_FUNC("asm/game", func_002A1378);
 
 /* Original assembly: 32 trapping add/addi/sub, $at as a working register, and no return:
-   it leaves by jumps, like func_002A1130. */
+   it leaves by jumps, like evaluate_moby_anim_pose. */
 ASM_FUNC("asm/game", func_002A1490);
 
 ASM_FUNC("asm/game", func_002A1738);
@@ -139,7 +140,6 @@ extern int g_hero_health_percent;
 extern void moby_count_kill_or_event(Moby *, int);
 extern void STUB_printf(char *, int, int, int);
 extern int stat_scale_by_nibble_lookup(char *, int, int);
-extern void hud_meter_show(int);
 extern void moby_spawn_bolt_pickups(Moby *, int, int, int, int, int, float);
 
 /* Gives out the reward when an enemy or crate is destroyed: counts the kill, works out the bolts and scatters them. */
@@ -148,7 +148,7 @@ void SetDeathBits(Moby *moby, int flags, int arg)
     int multiplier;
     int slot, bonus, reward, extra, i, j, total;
     unsigned short count;
-    char *info;
+    TargetInfo *info;
     float bolts;
     int dropflags;
     if (moby->uid < 0 || (moby->bolt_source & 0x80)) return;
@@ -175,7 +175,7 @@ void SetDeathBits(Moby *moby, int flags, int arg)
             else reward = stat_scale_by_nibble_lookup(g_reward_scale_table_a, (short)count, moby->uid);
         }
         info = moby_get_target_info(moby);
-        if (info && (unsigned char)info[0x17] != 255) {
+        if (info && (unsigned char)info->hit_kind != 255) {
             if (slot >= 0) {
                 total = 0;
                 for (i = 0; i < 56; i++) total += g_reward_weight_table[slot][i];
@@ -183,7 +183,7 @@ void SetDeathBits(Moby *moby, int flags, int arg)
                     for (j = 0; j < 56; j++) g_help_entry_state[j] += g_reward_weight_table[slot][j] * (reward + bonus) / total;
                 }
                 g_reward_moby_slots[slot] = 0;
-            } else g_help_entry_state[(unsigned char)info[0x17]] += reward + bonus;
+            } else g_help_entry_state[(unsigned char)info->hit_kind] += reward + bonus;
         }
         g_player_stats.reserve -= bonus;
         g_player_stats.earned += reward + bonus;
@@ -248,8 +248,6 @@ typedef struct {
     unsigned char *anims[1];
 } Model;
 
-extern int moby_alloc_object_slot(void *);
-extern void func_002A2450(void *, int);
 extern VecQuad ref_L00_002A7470_00[];
 
 /* Starts an animation on an object, blending into it over some frames, or switching at once if there are none. */
@@ -273,7 +271,7 @@ void anim_start_blended(Moby *object, int animation, int frame, int rate)
         *(unsigned int *)((unsigned char *)object + 0x54) != 0) {
         slot = moby_alloc_object_slot(object);
         if (slot >= 0) {
-            func_002A2450(object, slot | 0x300);
+            capture_moby_blend_pose(object, slot | 0x300);
             qcopy(&ref_L00_002A7470_00[slot], object->unk_80);
             if (object->seq != 0xFF)
                 object->unk_A9 = object->seq;
@@ -293,11 +291,6 @@ void anim_start_blended(Moby *object, int animation, int frame, int rate)
     object->loop_sound = (((Model *)object->pclass))->anims[animation][0x11];
 }
 
-typedef struct {
-    unsigned char pad0[0x8E];
-    unsigned short count;
-    unsigned char pad90[0x50];
-} Class;
 
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern int g_item_ammo_counts[];
@@ -311,14 +304,14 @@ int PickAmmoDropItem(int unused, int *out)
     int sum = 0;
     int total = 0;
     int pick;
-    Class *cls;
+    WeaponRow *cls;
 
     for (i = 0; i < 0x38; i++) {
         if (g_item_owned_flags[i] != 0) {
-            cls = (Class *)&g_weapon_table[g_item_slot_to_record[i]].is_weapon;
-            if (cls->count != 0 && i != 0x1F && i != 0x3D && i != 0x2D && i != 0x4D) {
+            cls = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[i]].is_weapon;
+            if (cls->max_ammo != 0 && i != 0x1F && i != 0x3D && i != 0x2D && i != 0x4D) {
                 total++;
-                if (g_item_ammo_counts[i] < cls->count)
+                if (g_item_ammo_counts[i] < cls->max_ammo)
                     sum++;
             }
         }
@@ -327,8 +320,8 @@ int PickAmmoDropItem(int unused, int *out)
         pick = math_random_int_below(sum);
         for (j = 0; j < 0x38; j++) {
             if (g_item_owned_flags[j] != 0) {
-                cls = (Class *)&g_weapon_table[g_item_slot_to_record[j]].is_weapon;
-                if (cls->count != 0 && g_item_ammo_counts[j] < cls->count && j != 0x1F && j != 0x3D) {
+                cls = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[j]].is_weapon;
+                if (cls->max_ammo != 0 && g_item_ammo_counts[j] < cls->max_ammo && j != 0x1F && j != 0x3D) {
                     if (pick == 0) {
                         *out = j;
                         break;
@@ -341,8 +334,8 @@ int PickAmmoDropItem(int unused, int *out)
         pick = math_random_int_below(total);
         for (k = 0; k < 0x38; k++) {
             if (g_item_owned_flags[k] != 0) {
-                cls = (Class *)&g_weapon_table[g_item_slot_to_record[k]].is_weapon;
-                if (cls->count != 0 && k != 0x1F && k != 0x3D && k != 0x2D && k != 0x4D) {
+                cls = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[k]].is_weapon;
+                if (cls->max_ammo != 0 && k != 0x1F && k != 0x3D && k != 0x2D && k != 0x4D) {
                     if (pick == 0) {
                         *out = k;
                         break;

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 
-/* func_US2_003377B0, the v2.00 relative of func_003369A8: the same C, with the fields 0x48-0x54 added. */
+/* label_init_us2, the v2.00 relative of label_init: the same C, with the fields 0x48-0x54 added. */
 
 extern void widget_init(void *);
 extern unsigned char g_font_glyphs_small[];

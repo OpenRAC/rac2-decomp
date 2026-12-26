@@ -1,5 +1,6 @@
 #include "common.h"
-/* func_L00_00368F58 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -g). */
+
+/* gfx_update_frame_time_scales in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -g). */
 
 extern float g_frame_time_divisor;
 

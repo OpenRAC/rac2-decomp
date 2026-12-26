@@ -12,8 +12,6 @@ extern u8 *g_moby_pool_base[] __attribute__((sda));
 extern void hrugis_beam_init(u8 *);
 extern void DrawHrugisBeamEffect(u8 *);
 extern void moby_l00_update_empty_3(void);
-extern void level_append_object(u8 *, void *, int, int);
-extern f32 func_00309B38(f32, f32);
 
 /* Update of the beam moby. It starts up, then each frame it follows a joint of its target
    moby, slowly turns around its own axis and draws the beam. */
@@ -47,7 +45,7 @@ void hrugis_beam_update(Moby *moby) {
         forward = moby->rot_rows;
         right = moby->rot_rows[1];
         *(int *)(moby_get_motion_data(moby) + 0x14C) = 0;
-        angle = func_00309B38(vars->angle, 0.011635531f);
+        angle = FastAddRotations(vars->angle, 0.011635531f);
         target = g_moby_pool_base[0] + (vars->linked_moby << 8);
         vars->angle = angle;
         moby_transform_joint_point(target, vars->joint_index, joint_matrix);

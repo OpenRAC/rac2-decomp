@@ -6,7 +6,6 @@
 
 extern void SetupGifPaging(s32);
 extern void DrawMenuNavigationFramesAndLabels(s32, s32);
-extern void gfx_draw_scaled_object_two_axes(s32, s32, f32, f32, f32, f32, f32);
 extern UiState *g_ui;
 extern s32 g_screen_width;
 extern f32 g_menu_alpha_scale;
@@ -20,7 +19,7 @@ extern s32 g_hud_mode;
 
 /* A HUD coordinate scaled for the display and rounded to a whole pixel. The display-mode
    test has no effect on the result, but it is real: its load and compare go at flow2,
-   after allocation, which leaves the saved but unused $s1 (as func_00326A10). */
+   after allocation, which leaves the saved but unused $s1 (as hud_draw_timer_a). */
 static __inline__ s32 hud_coord(f32 value, f32 scale, f32 half, s32 active)
 {
     f32 scaled = scale * value + half;

@@ -4,10 +4,8 @@
 #include "game/render.h"
 #include "game/text.h"
 
-extern void gfx_disable_screen_flag(void),gfx_enable_screen_flag(void);
 extern int label_get_width(void *);
 extern void label_draw_pal(void *);
-extern void label_set_text(void *,int);
 typedef struct {unsigned int first,second;} MenuColors;
 
 /* Draws the option list rows with their text, highlight boxes and selection colors. (PAL) */

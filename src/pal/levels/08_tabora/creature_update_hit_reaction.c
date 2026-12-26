@@ -39,4 +39,3 @@ void creature_update_hit_reaction_pal(Moby *moby) {
     }
     creature_release_sounds(moby);
 }
-

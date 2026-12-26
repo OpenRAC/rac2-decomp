@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 #include <stdarg.h>
 
 typedef struct {
@@ -25,19 +26,15 @@ extern char r1_D_00156100[];
 
 extern SifRpcData r1_D_00156900_d __asm__("r1_D_00156900");
 
-extern int r1_func_0011D960(void);
 
            /* DI */
-extern void r1_func_0011D9A8(void);
 
           /* EI */
 extern void r1_func_0011A780(void);
 
           /* sceSifInitCmd */
-extern int r1_func_00118E70(int);
 
             /* sceSifGetReg */
-extern int r1_func_00118E60(int, int);
 
        /* sceSifSetReg */
 extern void sif_rpc_finish_request(char *);

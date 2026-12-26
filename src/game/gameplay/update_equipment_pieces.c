@@ -3,7 +3,8 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
-/* func_002E64A0 in its own unit (flags in config/cflags.txt: -O2 -G32 -Wa,-G32 -ffunction-sections):
+#include "game/moby.h"
+/* UpdateEquipmentPieces in its own unit (flags in config/cflags.txt: -O2 -G32 -Wa,-G32 -ffunction-sections):
  * the 16-byte vectors below are reached through $gp. The third copy's source stays a block-scoped
  * pointer: its longer lifetime is what makes loop hoist it with the two stack addresses.
  */
@@ -31,14 +32,6 @@ extern char g_controller_params_c[16] __attribute__((sda)), g_controller_params_
 extern char g_controller_params_e[16] __attribute__((sda)), g_controller_params_f[16] __attribute__((sda));
 extern char g_controller_params_g[16] __attribute__((sda));
 
-
-extern void SpawnEquipmentPieces(void *);
-extern void moby_init_controller_params(void *, void *, int, int, void *, void *, void *, void *, void *, void *, void *);
-extern int CollLine(void *, void *, int, int, int);
-extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern void moby_transform_joint_point(void *, int, void *), moby_transform_joint_to_world(void *, int, void *);
-extern void matrix_mul_vec3(void *, void *, void *), mat_get_euler_angles(void *, void *), func_002A10E8(void *);
-extern void moby_ride_from_poses(void *, void *, void *, void *), moby_update_sway(void *, void *, void *);
 
 /* Spawns the equipment pieces if needed, then makes each piece follow the base object. */
 void UpdateEquipmentPieces(Moby *object)
@@ -124,7 +117,7 @@ void UpdateEquipmentPieces(Moby *object)
             qcopy(g_equipment_pieces[i]->position, delta);
         }
         mat_get_euler_angles(g_equipment_pieces[i]->rot_rows, g_equipment_pieces[i]->rot);
-        func_002A10E8(g_equipment_pieces[i]);
+        refresh_moby_spatial_bounds_from_basis(g_equipment_pieces[i]);
         {
             char *state = g_equipment_pieces[i]->pvars;
             FastVecSub(delta, g_equipment_pieces[i]->position, old);

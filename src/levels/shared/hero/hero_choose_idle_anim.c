@@ -1,7 +1,8 @@
 #include "common.h"
 #include "game/hero.h"
 #include "vector_math.h"
-/* func_L00_002CA4E0: picks a weighted idle choice for the hero.
+#include "game/collision.h"
+/* hero_choose_idle_anim: picks a weighted idle choice for the hero.
  * Built with -fno-rerun-loop-opt: one loop pass leaves -1 inside the first loop (retail
  * keeps the origin pointer in $fp), and the count-down sum loop gives retail's order.
  * The group around `draw = value` ends cse1's block after the call, so the sampling
@@ -21,7 +22,6 @@ typedef struct {
 } ChoiceRecord;
 extern ChoiceRecord g_hero_idle_choice_table[4];
 extern int g_hero_idle_block_flag;
-extern int CollLine(void *, void *, int, void *, int);
 
 /* Randomly decides whether the hero plays an idle animation, and which one. Rarer ones are
  * weighted lower, and some are only allowed in certain places. */

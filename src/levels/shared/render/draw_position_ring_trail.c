@@ -3,12 +3,13 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "pvars/lava_gun.h"
 
 /* The trail drawn behind an object: three textured layers along the 35-entry
- * position ring at D_L00_001B144C. */
+ * position ring at g_lava_gun_ring_entries. */
 
 
-/* A strip packet handed to func_00280B90. */
+/* A strip packet handed to draw_world_quad. */
 typedef struct {
     Vec4 v[4];
     int color[4];
@@ -44,13 +45,13 @@ extern void ref_L00_0041B1B8_00(void *packet);
 void DrawPositionRingTrail(Moby *self, float width)
 {
     TrailPacket core, streak, glow;
-    /* func_002830C0 consumes all four consecutive columns. */
+    /* transform_vector consumes all four consecutive columns. */
     Vec4 basis[4], narrowOffset, wideOffset, first, second;
-    TrailState *state = self->pvars;
+    LavaGunVars *state = self->pvars;
     int index, next;
     float half;
 
-    if (state->count == 0) {
+    if (state->ring_count == 0) {
         return;
     }
 
@@ -81,36 +82,36 @@ void DrawPositionRingTrail(Moby *self, float width)
     wideOffset.f[2] = narrowOffset.f[2] * 6.0f;
     ref_L00_0041B1B8_00(&core);
 
-    core.uv[0] = state->u;
-    core.uv[1] = state->v;
-    core.uv[2] = state->u;
-    core.uv[3] = state->v + 1.0f;
-    core.uv[4] = state->u + 1.0f;
-    core.uv[5] = state->v;
-    core.uv[6] = state->u + 1.0f;
-    core.uv[7] = state->v + 1.0f;
+    core.uv[0] = state->unk_58;
+    core.uv[1] = state->unk_5C;
+    core.uv[2] = state->unk_58;
+    core.uv[3] = state->unk_5C + 1.0f;
+    core.uv[4] = state->unk_58 + 1.0f;
+    core.uv[5] = state->unk_5C;
+    core.uv[6] = state->unk_58 + 1.0f;
+    core.uv[7] = state->unk_5C + 1.0f;
 
-    streak.uv[0] = state->u;
+    streak.uv[0] = state->unk_58;
     streak.uv[1] = 0.0f;
-    streak.uv[2] = state->u;
+    streak.uv[2] = state->unk_58;
     streak.uv[3] = 1.0f;
-    streak.uv[4] = state->u + 1.0f;
+    streak.uv[4] = state->unk_58 + 1.0f;
     streak.uv[5] = 0.0f;
-    streak.uv[6] = state->u + 1.0f;
+    streak.uv[6] = state->unk_58 + 1.0f;
     streak.uv[7] = 1.0f;
 
-    glow.uv[0] = state->u;
+    glow.uv[0] = state->unk_58;
     glow.uv[1] = 0.0f;
-    glow.uv[2] = state->u;
+    glow.uv[2] = state->unk_58;
     glow.uv[3] = 1.0f;
-    glow.uv[4] = state->u + 1.0f;
+    glow.uv[4] = state->unk_58 + 1.0f;
     glow.uv[5] = 0.0f;
-    glow.uv[6] = state->u + 1.0f;
+    glow.uv[6] = state->unk_58 + 1.0f;
     glow.uv[7] = 1.0f;
 
     /* Basis at the trail's head. */
-    qcopy_nc(&first, &state->position);
-    index = state->index;
+    qcopy_nc(&first, &state->pad_00);
+    index = state->ring_head;
     qcopy_nc(&second, &g_lava_gun_ring_entries[index].position);
     FastVecSub(basis, &second, &first);
     vec_scale_to_length(basis, basis, 1.0f);
@@ -135,7 +136,7 @@ void DrawPositionRingTrail(Moby *self, float width)
     {
         int i;
 
-        for (i = 1; i < state->count; i++) {
+        for (i = 1; i < state->ring_count; i++) {
             core.v[2].q = (VecQuad)narrowOffset.q;
             FastVecScale(&core.v[3], &core.v[2], -1.0f);
             glow.v[2].q = (VecQuad)wideOffset.q;

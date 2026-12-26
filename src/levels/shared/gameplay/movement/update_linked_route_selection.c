@@ -59,7 +59,6 @@ extern s32 g_racer_route_race_index __attribute__((sda));
 extern RouteFlags g_race_challenge_table[];
 
 /* The EE ABI assigns the float and integer argument banks independently. */
-extern f32 func_L00_002EE290(void *);
 
 /* Selects linked routes near the object and returns completed routes to the main route. */
 void UpdateLinkedRouteSelection(Moby *object)
@@ -130,7 +129,7 @@ void UpdateLinkedRouteSelection(Moby *object)
             if (state->links[i] != -1) {
                 route = g_route_path_table[state->links[i]];
                 FastVecSub(delta, route->point0, state->pos);
-                if (func_L00_002EE290(delta) < 25.0f) {
+                if (vector_length_sq(delta) < 25.0f) {
                     if (math_random_int_below(2) == 0)
                         state->route = route;
                     else
@@ -143,7 +142,7 @@ void UpdateLinkedRouteSelection(Moby *object)
                 if (state->altLinks[i] != -1) {
                     route = g_route_path_table[state->altLinks[i]];
                     FastVecSub(delta, route->point0, state->pos);
-                    if (func_L00_002EE290(delta) < 25.0f) {
+                    if (vector_length_sq(delta) < 25.0f) {
                         if (math_random_int_below(2) == 0)
                             state->route = route;
                         else

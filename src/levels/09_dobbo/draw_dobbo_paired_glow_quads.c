@@ -16,7 +16,6 @@ typedef struct {
 } GlowPacket;
 extern Vec4 g_sound_slot_origins[][4], g_sound_slot_target_positions[], g_glow_corner_table[4] __attribute__((sda));
 extern Vec4 g_camera_l09_position[];
-extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 
 /* Draws the flickering glow at both ends of a beam, each with a bright core and a larger soft halo. */
 void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)

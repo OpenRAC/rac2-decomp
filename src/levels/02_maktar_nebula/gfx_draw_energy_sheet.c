@@ -1,14 +1,15 @@
 #include "common.h"
+#include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
-/* func_L02_003EB258 is a unit of its own: it needs the quadword-copy profile with its barrier,
+/* gfx_draw_energy_sheet is a unit of its own: it needs the quadword-copy profile with its barrier,
    -mno-split-addresses for the unsplit lui+lw and la pairs, and -g, which places the nops around
    the div.s (config/cflags.txt).
 
-   D_L02_001B0DA8 is one table of four colors and D_L02_001B0D68 one table of U,V pairs. Retail's
+   g_energy_sheet_colors is one table of four colors and g_energy_sheet_uv_table one table of U,V pairs. Retail's
    assembler used $gp only at offset 0, so sym+N came out as lui+lw or lui+addiu; ours would use
-   $gp for sym+N too, hence the second names D_L02_001B0DAC and D_L02_001B0D6C.
+   $gp for sym+N too, hence the second names g_energy_sheet_tints and g_energy_sheet_uv_second.
 
    `tint` is a real pseudo: it is not allocated, and reload substitutes the symbol at each use, so
    it leaves no code of its own. The compiler still hoists its set into the loop preheader, where
@@ -27,12 +28,6 @@ typedef struct MaktarGfxDrawVars {
     /* 0x1C */ f32 unk_1C;
 } MaktarGfxDrawVars;
 
-typedef struct {
-    float vertex[4][4];
-    unsigned int color[4];
-    float uv[4][2];
-    unsigned long long state[4];
-} SurfacePacket __attribute__((aligned(16)));
 extern int g_energy_sheet_textures[2] __attribute__((sda));
 extern float g_energy_sheet_uv_table[][2] SDATA(D_L02_001B0D68);
 extern float g_energy_sheet_uv_second[][2] __attribute__((sda));
@@ -43,7 +38,7 @@ extern char *g_matrix_l02_record_table;
 /* Draws a glowing energy sheet made of thin slices, with its colors blending
    between two tints. */
 void gfx_draw_energy_sheet(Moby *actor) {
-    SurfacePacket packet[2];
+    WorldQuad packet[2];
     typedef struct { float weights[2]; } BlendWeights;
     BlendWeights blend;
     BlendWeights calculated __attribute__((aligned(16)));
@@ -74,16 +69,16 @@ void gfx_draw_energy_sheet(Moby *actor) {
         packet[1].uv[i][0] = g_energy_sheet_uv_table[i+4][0] + state->unk_18;
         packet[1].uv[i][1] = g_energy_sheet_uv_second[i+4][0];
         tint = g_energy_sheet_tints;
-        packet[0].color[i] = FastTweenColor(g_energy_sheet_colors, tint[0], blend.weights[0]);
-        packet[1].color[i] = FastTweenColor(tint[1], tint[2], blend.weights[1]);
+        packet[0].colors[i] = FastTweenColor(g_energy_sheet_colors, tint[0], blend.weights[0]);
+        packet[1].colors[i] = FastTweenColor(tint[1], tint[2], blend.weights[1]);
         if (state->unk_1C < 1.0f) {
-            packet[0].color[i] = FastTweenColor(packet[0].color[i] & mask, packet[0].color[i], state->unk_1C);
-            packet[1].color[i] = FastTweenColor(packet[1].color[i] & mask, packet[1].color[i], state->unk_1C);
+            packet[0].colors[i] = FastTweenColor(packet[0].colors[i] & mask, packet[0].colors[i], state->unk_1C);
+            packet[1].colors[i] = FastTweenColor(packet[1].colors[i] & mask, packet[1].colors[i], state->unk_1C);
         }
         qcopy(vertex, normal);
         if (i >= 2) *(float *)vertex = -1.0f; else *(float *)vertex = 1.0f;
         *(float *)(vertex + 4) = (i & 1) ? -1.0f : step + -1.0f;
-        qcopy(packet[1].vertex[i], normal);
+        qcopy(packet[1].corners[i], normal);
         if (i >= 2) *(float *)(vertex + 0x90) = -1.0f; else *(float *)(vertex + 0x90) = 1.0f;
         *(float *)(vertex + 0x94) = (i & 1) ? -1.0f : step + -1.0f;
     }

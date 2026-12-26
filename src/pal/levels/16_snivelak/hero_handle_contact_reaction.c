@@ -1,4 +1,4 @@
-/* func_PAL_L16_002B30E8, the PAL copy of func_L16_002B3250: the same C, where rename func_L00_0037E5F0 becomes func_PAL_L00_00381328; rename func_L16_002C0BC8 becomes func_PAL_L16_002C0CB0; rename func_L00_002A4EF8 becomes func_PAL_L00_002A4D58. */
+/* hero_handle_contact_reaction_pal, the PAL copy of hero_handle_contact_reaction: the same C, where rename fade_reduce_value becomes fade_reduce_value_pal; rename hero_l16_set_move_state becomes hero_l16_set_move_state_pal; rename AdjustPlayerHealth becomes AdjustPlayerHealth_pal. */
 /* Apply a validated contact impulse to the player. */
 #include "common.h"
 #include "structs/impact.h"
@@ -36,7 +36,6 @@ extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
 extern float fade_reduce_value_pal(float);
-extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 hero_l16_set_move_state_pal(unsigned long, unsigned long);
 extern void AdjustPlayerHealth_pal(s32);
 

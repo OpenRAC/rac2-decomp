@@ -2,18 +2,20 @@
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+
+extern float moby_get_anim_value(struct Moby *moby);
+extern int moby_is_in_special_class_range(struct Moby *moby);
+extern void *moby_spawn_scaled_effect(void *data, float scale);
 extern void part_spawn_sparks_around_moby(void *, void *, void *);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern float coll_get_ground_height_under_object(void *);
-extern int math_solve_quadratic(float *, float *, float, float, float);
-extern float MobySpringTurn(void *, void *, float, float, float, float);
-extern int coll_process_hit(float, void *, int, void *, void *);
-extern void moby_queue_hit(void *, float, int, int, void *, void *);
+extern float MobySpringTurn(void *, float, void *, float, float, float);
+extern int coll_process_hit(void *, float, int, void *, void *);
+extern void moby_queue_hit(void *, int, int, void *, void *, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern int coll_test_point(void *, float, int, void *);
+extern int coll_test_point(void *, int, void *, float);
 extern int *g_candidate_list[];
 extern Vec4 g_trace_start_pos, g_trace_hit_info;
 /* Adapted from OpenRAC/rac1-decomp (GPL-3.0),
@@ -136,7 +138,7 @@ int knockback_step(Moby *moby, Knockback *knock) {
         flags |= 0x40;
     }
     if (!(knock->flags & 4)) {
-        MobySpringTurn(moby, &knock->turn_velocity, knock->yaw, 0.02f, 0.3f, knock->turn_max);
+        MobySpringTurn(moby, knock->yaw, &knock->turn_velocity, 0.02f, 0.3f, knock->turn_max);
     }
 
     i = 0;
@@ -146,13 +148,13 @@ int knockback_step(Moby *moby, Knockback *knock) {
     qcopy(end_pos, moby->position);
     end_pos[2] = end_pos[2] + knock->height;
     FastVecAdd(sweep_end, end_pos, knock->velocity);
-    count = coll_process_hit(IntToFloat(knock->radius) * 0.0010742187732830644f, sweep_end, 16, moby, 0);
+    count = coll_process_hit(sweep_end, IntToFloat(knock->radius) * 0.0010742187732830644f, 16, moby, 0);
     if (i < count) {
         int **list_ptr = g_candidate_list;
         int remaining = count;
         do {
             if (moby_is_in_special_class_range(*list_ptr) != 0) {
-                moby_queue_hit((char *)*list_ptr, 1.0f, (int)moby, 0x10000, moby->position, knock->velocity);
+                moby_queue_hit((char *)*list_ptr, (int)moby, 0x10000, moby->position, knock->velocity, 1.0f);
             }
             list_ptr++;
         } while (--remaining != 0);
@@ -164,7 +166,7 @@ int knockback_step(Moby *moby, Knockback *knock) {
         CollLine(start_pos, end_pos, 36, moby, 0);
         qcopy(end_pos, &g_trace_start_pos);
     }
-    if (coll_test_point(end_pos, IntToFloat(knock->radius) * unit_scale, 36, moby) != 0) {
+    if (coll_test_point(end_pos, 36, moby, IntToFloat(knock->radius) * unit_scale) != 0) {
         flags |= 2;
         hit = &g_trace_hit_info;
         qcopy(moby->position, hit);

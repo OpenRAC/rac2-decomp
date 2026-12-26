@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
 extern unsigned short *g_spawn_list_table[];
 extern char *g_feltzin_target_mobys;
 extern char *g_feltzin_enemy_table;
@@ -12,13 +14,6 @@ struct CountListCE {
     int list[1];
 };
 extern struct CountListCE g_feltzin_challenge_state;
-extern float func_332C18(void);
-extern void func_33B330(void *, float, float, float);
-extern void func_306630(void *, void *, void *);
-extern void func_306660(void *, void *, void *);
-extern void func_306AD8(void *, void *, void *);
-extern void func_3068F8(void *, void *, float);
-extern int func_338168(void *, int);
 /* Places every moby in this moby's group at a random point `radius` units from `center`. A point
    that lands inside one of the challenge's listed cuboids is pushed out of it; if it is still
    inside one, the group moby itself is moved to that cuboid's position. */
@@ -35,21 +30,21 @@ void moby_scatter_group_on_radius(Moby *moby, void *center, float radius)
     entry = g_spawn_list_table[moby->group];
     do {
         member_index = *entry & 0x7fff;
-        angle_a = func_332C18();
-        angle_b = func_332C18();
-        func_33B330(offset, radius, angle_a, angle_b);
-        func_306630(g_feltzin_target_mobys + member_index * 256 + 0x10, offset, center);
+        angle_a = math_random_angle();
+        angle_b = math_random_angle();
+        vec_build_spherical_offset(offset, radius, angle_a, angle_b);
+        FastVecAdd(g_feltzin_target_mobys + member_index * 256 + 0x10, offset, center);
         for (i = 0; i < g_feltzin_challenge_state.count; i++) {
-            if (func_338168(g_feltzin_target_mobys + member_index * 256 + 0x10, g_feltzin_challenge_state.list[i])) {
+            if (coll_is_point_inside_unit_sphere(g_feltzin_target_mobys + member_index * 256 + 0x10, g_feltzin_challenge_state.list[i])) {
                 cuboid = g_feltzin_enemy_table + g_feltzin_challenge_state.list[i] * 128;
-                func_306660(local_offset, ref_L05_0037CEE0_0 + member_index * 256 + 0x10, cuboid + 0x30);
+                FastVecSub(local_offset, ref_L05_0037CEE0_0 + member_index * 256 + 0x10, cuboid + 0x30);
                 local_offset[3] = 0;
-                func_306AD8(pushed_offset, local_offset, cuboid + 0x40);
-                func_3068F8(pushed_offset, pushed_offset, 1.05f);
-                func_306AD8(pushed_offset, pushed_offset, cuboid);
-                func_306630(g_feltzin_target_mobys + member_index * 256 + 0x10, pushed_offset, cuboid + 0x30);
+                matrix_mul_vec3(pushed_offset, local_offset, cuboid + 0x40);
+                vec_scale_to_length(pushed_offset, pushed_offset, 1.05f);
+                matrix_mul_vec3(pushed_offset, pushed_offset, cuboid);
+                FastVecAdd(g_feltzin_target_mobys + member_index * 256 + 0x10, pushed_offset, cuboid + 0x30);
                 for (j = 0; j < g_feltzin_challenge_state.count; j++)
-                    if (func_338168(g_feltzin_target_mobys + member_index * 256 + 0x10, g_feltzin_challenge_state.list[j]))
+                    if (coll_is_point_inside_unit_sphere(g_feltzin_target_mobys + member_index * 256 + 0x10, g_feltzin_challenge_state.list[j]))
                         qcopy(moby->position, ref_L05_0037CEE0_1 + g_feltzin_challenge_state.list[j] * 128 + 0x30);
             }
         }

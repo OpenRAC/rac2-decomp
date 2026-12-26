@@ -1,15 +1,21 @@
 #include "common.h"
-#include "game/moby.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/audio.h"
 #include "game/animation.h"
+#include "game/audio.h"
 #include "game/collision.h"
-/* func_00322CC0: boot + 6 levels (00, 02, 07, 11, 14, 26).
- * D_001A8BB0 is reached through the assembler's address macro (MACRO_ADDR): the entry read
+#include "game/gameplay.h"
+#include "game/moby.h"
+
+extern f32 ApproachValue(void *value, float target, float step);
+extern float FastDiffRots(float, float);
+extern void euler_rotation_basis(void *, void *);
+extern int fast_dec_word_timer(void *);
+extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
+    float maximum);
+/* robot_update: boot + 6 levels (00, 02, 07, 11, 14, 26).
+ * g_current_game_mode is reached through the assembler's address macro (MACRO_ADDR): the entry read
  * at the join expands to lui/lw in flow, and reorg's copy of it in the state-2 branch's delay
- * slot is the $gp form.  func_0032C700 returns a pointer (void *).
+ * slot is the $gp form.  SpawnExplosion returns a pointer (void *).
  */
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -22,10 +28,10 @@ extern u32 g_path_table[];
 extern char g_str_robot_debug[];
 
 extern int group_enemy_init_update(char *);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
-extern int coll_sweep_from_object(char *, char *, int, int, int, int, float, float, float);
-extern void part_spawn_explosion_with_sparks(char *, char *, float, float, int);
+extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
+extern void part_spawn_explosion_with_sparks(char *, char *, int, float, float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern void STUB_printf(const char *, ...);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
@@ -197,7 +203,7 @@ void robot_update(Moby *self)
             v[2] = 0.75f;
             matrix_mul_vec3(v, v, self->rot_rows);
             FastVecAdd(v, v, self->position);
-            SpawnExplosion(v, 0, 5, 5, 5, 0, 0, 0, 0.5f, 20.0f, 1, 0, 0, 0);
+            SpawnExplosion(v, 0.5f, 0, 5, 5, 5, 0, 0, 0, 1, 0, 0, 0, 20.0f);
 
 
             vec_scale_to_length(w, vars->reaction.velocity, 0.050000004f);
@@ -222,14 +228,14 @@ void robot_update(Moby *self)
                 vars->may_fight = 1;
         }
         if (vars->falls_away != 0)
-            coll_sweep_from_object(self, self->position, 0x10000, 0, 1, 0, 0.9f, 0.1f, 1.0f);
+            coll_sweep_from_object(self, self->position, 0.9f, 0x10000, 0.1f, 1.0f, 0, 1, 0);
         break;
     }
     case ROBOT_FALLS_AWAY:
         moby_dispatch_action_by_kind(self, &vars->reaction);
         if ((self->anim_flags & MOBY_ANIM_ENDED) || self->position[2] < 100.0f) {
             group_destroy_attached_parts(self, vars->blades);
-            part_spawn_explosion_with_sparks(self, self->position, 0.5f, 13.0f, -1);
+            part_spawn_explosion_with_sparks(self, self->position, -1, 0.5f, 13.0f);
             SetDeathBits(self, 0, 3);
             DeleteMoby(self);
             return;

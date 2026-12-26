@@ -1,8 +1,8 @@
 #include "common.h"
+#include "game/math.h"
 
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
-extern int FastDecTimer(short *p);
 
 /* Counts frames the hover creature has been following, ticks its timers, and eases its target height (PAL version). */
 void hover_update_follow_counters_pal(char *moby_in)
@@ -28,4 +28,3 @@ void hover_update_follow_counters_pal(char *moby_in)
         moby->shadow_light = 0;
     }
 }
-

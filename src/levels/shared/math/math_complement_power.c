@@ -4,8 +4,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/render.h"
 #include "game/gameplay.h"
+#include "game/save.h"
+
+extern void gfx_project_world_point_to_screen(void *screen_out, void *world_pos);
 
 #define RAC2_T_V4_F36D8A248
 #define RAC2_T_M4_F36D8A248
@@ -17,15 +19,15 @@ typedef struct {
     Vec4f r[4];
 } M4;
 
-extern void func_00283410_3(M4 *, Vec4f *);
+extern void euler_to_matrix(M4 *, Vec4f *);
 
 #ifndef RAC2_T_V4TI_F36D8A248
 #define RAC2_T_V4TI_F36D8A248
 #endif
 
-extern void func_00283788_2(M4 *, M4 *, Vec4f *);
+extern void multiply_matrix(M4 *, M4 *, Vec4f *);
 
-extern void func_002AB6D8_2(M4 *, Vec4f *);
+extern void mat_get_euler_angles(M4 *, Vec4f *);
 
 typedef int BatchA_A06_s32;
 
@@ -62,41 +64,26 @@ typedef struct {
     u8 tail[3];
 } GornRecordWrite64;
 
-extern float func_00283BE0_4(float x, float y);
 
-extern float func_00283180_7(float x);
-
-extern float func_00283B98_7(float x, float y);
-
-extern float func_00283180_5(float x);
-
-extern float func_00283BE0_2(float a, float b);
-
-extern float func_00283B98_5(float a, float b);
-
-extern void func_00283410_3(M4 *, Vec4f *);
-
-extern void func_00283788_2(M4 *, M4 *, Vec4f *);
-
-extern void func_002AB6D8_2(M4 *, Vec4f *);
+extern float fast_subtract_rotations(float a, float b);
 
 
-extern void func_0029F338_3(void *object);
+extern void euler_to_matrix(M4 *, Vec4f *);
+
+extern void multiply_matrix(M4 *, M4 *, Vec4f *);
+
+extern void mat_get_euler_angles(M4 *, Vec4f *);
+
+
+extern void DeleteMoby(void *object);
 
 extern u8 g_level_slot_table;
 
 extern s32 g_double_buffer_index __attribute__((sda));
 
-extern f32 func_00283198_4(f32);
-
-extern f32 func_00283B98_4(f32, f32);
-
-extern int func_00283D38_2(s32, s32, f32);
 
 extern void moby_update_ground_check(void);
 
-
-extern int func_002EF250(float);
 
 extern int moby_is_in_special_class_range(char *);
 
@@ -121,7 +108,6 @@ extern void resident_msg_box_init_localized(void);
 
 extern unsigned char g_game_flag_table[];
 
-extern int func_L00_003269F0(void);
 
 #ifndef RAC2_T_V4_F36D8A248
 #endif
@@ -149,18 +135,16 @@ f32 math_complement_power(f32 amount, s32 steps) {
     return 1.0f - power;
 }
 
-/* func_L00_0031AA28 is defined in L00_0031AA28-curve.c. */
-
 /* Blends a value toward a target: helper(second,first) halved, scaled by (1 - helper(third*pi)); the first argument and that product go to a two-float helper whose float result is returned. */
 float math_blend_scalar_toward_target(float from, float to, float phase)
 {
     float diff;
     float wave;
 
-    diff = func_00283BE0_4(to, from);
-    wave = func_00283180_7(phase * 3.1415927f);
+    diff = fast_subtract_rotations(to, from);
+    wave = FastCos(phase * 3.1415927f);
     diff = diff * 0.5f;
-    return func_00283B98_7(from, diff * (1.0f - wave));
+    return FastAddRotations(from, diff * (1.0f - wave));
 }
 
 /* Blends between two vectors: at a phase of zero the first vector is copied, at one the
@@ -175,7 +159,7 @@ void math_blend_vector_sine_ease(VecQuad *result, VecQuad *from, VecQuad *to, fl
     } else if (phase == 1.0f) {
         *(volatile VecQuad *)result = *(VecQuad *)to;
     } else {
-        weight = (1.0f - func_00283180_5(phase * 3.1415927f)) * 0.5f;
+        weight = (1.0f - FastCos(phase * 3.1415927f)) * 0.5f;
         FastVecSub(delta, to, from);
         FastVecScale(delta, delta, weight);
         FastVecAdd(result, from, delta);
@@ -187,17 +171,12 @@ void math_blend_vec3_sine_ease(float *result, float *from, float *to, float phas
 {
     float weight;
 
-    weight = (1.0f - func_00283180_5(phase * 3.1415927f)) * 0.5f;
-    result[0] = func_00283B98_5(from[0], func_00283BE0_2(to[0], from[0]) * weight);
-    result[1] = func_00283B98_5(from[1], func_00283BE0_2(to[1], from[1]) * weight);
-    result[2] = func_00283B98_5(from[2], func_00283BE0_2(to[2], from[2]) * weight);
+    weight = (1.0f - FastCos(phase * 3.1415927f)) * 0.5f;
+    result[0] = FastAddRotations(from[0], fast_subtract_rotations(to[0], from[0]) * weight);
+    result[1] = FastAddRotations(from[1], fast_subtract_rotations(to[1], from[1]) * weight);
+    result[2] = FastAddRotations(from[2], fast_subtract_rotations(to[2], from[2]) * weight);
 }
 
-
-/* func_L00_0031B9F8 is matched in L00_0031B9F8.c (built with -g). */
-
-
-/* func_L00_0031BDC0 is defined in L00_0031BDC0.c. */
 
 /* True only when the pending object exists and its inner flag is set. */
 s32 level_has_pending_inner_flag(char *object) {
@@ -206,8 +185,6 @@ s32 level_has_pending_inner_flag(char *object) {
     return 0;
 }
 
-
-/* func_L00_0031C3D0 is built in its own unit. */
 
 /* Calls the engine routine that resets the shared effect state. */
 void part_reset_state(void)
@@ -224,10 +201,8 @@ int math_lerp_int_fraction(int from, int to, float fraction)
 
 /* Moves a whole number part of the way toward another one. */
 int math_lerp_int(int from, int to, float fraction) {
-    return from + func_002EF250((float)(to - from) * fraction);
+    return from + FloatToInt((float)(to - from) * fraction);
 }
-
-/* func_L00_0031D670 is defined in L00_0031D670.c. */
 
 
 /* Blends three components of a vector into a second one: for every component that is
@@ -275,16 +250,9 @@ int moby_is_ammo(Moby *moby) {
     return *(const signed short *)&moby->oclass == MOBY_CLASS_AMMO;
 }
 
-/* func_L00_003200F8 is defined in L00_003200F8.c. */
 
-
-/* func_L00_003206B8 only matches when this unit is built -G8 (its object table load comes
-   out of $gp there), so its body lives in L00_00316F60-g8.c. */
-
-
-/* Defined in L00_00320B70.c. */
-
-/* func_L00_00321878 is defined in L00_00321878-g8.c. */
+/* coll_point_inside_record_volume only matches when this unit is built -G8 (its object table load comes
+   out of $gp there), so its body lives in level_clear_counter_list.c. */
 
 
 /* builds two 64-byte blocks from a 3-float vector and from a vector inside the caller object, combines them, then scales one block again from the same source vector */
@@ -295,10 +263,10 @@ void mat_apply_offset_to_object(Moby *object, f32 x, f32 y, f32 z) {
     offset.x = x;
     offset.y = y;
     offset.z = z;
-    func_00283410_3(&offsetMatrix, &offset);
-    func_00283410_3(&objectMatrix, (Vec4f *)(object->rot));
-    func_00283788_2(&objectMatrix, &objectMatrix, &offsetMatrix);
-    func_002AB6D8_2(&objectMatrix, (Vec4f *)(object->rot));
+    euler_to_matrix(&offsetMatrix, &offset);
+    euler_to_matrix(&objectMatrix, (Vec4f *)(object->rot));
+    multiply_matrix(&objectMatrix, &objectMatrix, &offsetMatrix);
+    mat_get_euler_angles(&objectMatrix, (Vec4f *)(object->rot));
 }
 
 /* A06-inline-init-40 freshly exact-verified under family reservation */
@@ -349,10 +317,6 @@ void moby_trail_add_copy(List *list, int color, int slot, float weight)
     list->count = list->count + 1;
 }
 
-/* func_L00_00322428 is defined in L00_00322428-g8.c. */
-
-/* func_L00_00322BE0 is defined in L00_00322BE0.c. */
-
 /* When active field 0x14C is nonzero, iterate the slots beginning at 0x120 using count 0x148, call the bound helper for each non-null slot, clear each processed slot, and reset the active field. Original game role is unknown. */
 void moby_trail_end(SmallSlotReset128Owner *owner)
 {
@@ -360,7 +324,7 @@ void moby_trail_end(SmallSlotReset128Owner *owner)
     if (owner->active_14c != 0) {
         for (i = 0; i < owner->count_148; ++i) {
             if (owner->slots_120[i] != 0) {
-                func_0029F338_3(owner->slots_120[i]);
+                DeleteMoby(owner->slots_120[i]);
                 owner->slots_120[i] = 0;
             }
         }
@@ -368,10 +332,6 @@ void moby_trail_end(SmallSlotReset128Owner *owner)
     }
 }
 
-
-/* func_L00_00323448 is defined in L00_00323448-g8.c. */
-
-/* func_L00_00323958 is defined in L00_00316F60-g8.c. */
 
 /* Write a payload pointer in the first selector/key record before the list terminator */
 void level_set_record_payload_by_key(GornRecordWrite64 *entry, u32 wantedSelector,
@@ -406,7 +366,7 @@ void gfx_world_point_to_pixels(void *worldPos, int *outX, int *outY) {
     *outY = FloatToInt(((*(f32 *)(screenPos + 4)) - (f32)g_screen_offset_y) * 0.0625f);
 }
 
-/* func_L00_00324120 (three-way state test) is a near miss:
+/* hero_is_current_selected_id (three-way state test) is a near miss:
    nonmatching/levels/func_L00_00324120.c */
 /* Tells if the given id is the current selected one in the player state. */
 s32 hero_is_current_selected_id(s32 id) {
@@ -456,10 +416,8 @@ void moby_forward_position_call(Moby *object, void *output, int mode)
     gravity_get_up_direction(object->position, (char *)output, mode);
 }
 
-/* func_L00_003252C8 (flag-routed handler, reads the caller's a1) is a near miss:
+/* vec_clear_or_compute (flag-routed handler, reads the caller's a1) is a near miss:
    nonmatching/levels/func_L00_003252C8.c */
-/* func_L00_003252C8 is matched in L00_003252C8.c (built with -mno-split-addresses). */
-
 /* Calls the flag-routed handler on an object's inner data. */
 void moby_call_handler_on_inner_data(u8 *object)
 {
@@ -483,10 +441,10 @@ void vec_negate_and_forward(void *dest, void *vec, void *other) {
 
 /* stores a wrapped angle back into the caller field and forwards its [0,1] rescaled value (x*0.5+0.5) with two pointer arguments to a second callee */
 int math_update_angle_and_blend(f32 *angle, s32 argA, s32 argB, f32 delta) {
-    f32 sineValue = func_00283198_4(angle[0]);
+    f32 sineValue = FastSin(angle[0]);
     f32 ratio = sineValue * 0.5f + 0.5f;
-    angle[0] = func_00283B98_4(angle[0], delta);
-    func_00283D38_2(argA, argB, ratio);
+    angle[0] = FastAddRotations(angle[0], delta);
+    FastTweenColor(argA, argB, ratio);
 }
 
 /* Updates an angle and stores the result in an object. */
@@ -501,17 +459,13 @@ void part_reset_effects(void)
     resident_msg_box_init_localized();
 }
 
-/* func_L00_003263D0 is in L00_003263D0.c: its qcopy needs common.h. */
-
-/* Defined in L00_00326620.c. */
-
-/* func_L00_003266D8 is built in its own unit. */
+/* SpawnTintedEffects is in spawn_tinted_effects.c: its qcopy needs common.h. */
 
 /* Adds to a counter if enough room is left, and tells if it worked. */
 int level_try_spend_counter(int amount) {
     unsigned char *counters;
 
-    if (func_L00_003269F0() < amount)
+    if (save_count_filled_slots() < amount)
         return 0;
     counters = g_game_flag_table;
     counters[0x90] = counters[0x90] + amount;
@@ -528,13 +482,6 @@ void moby_set_flag_bit(Moby *object, int enable) {
         object->pending_flags &= 0xFB;
 }
 
-/* func_L00_00329520 is in L00_00329520.c. */
-
-
-/* func_L00_00329E90 is in L00_00329E90.c: its counter is declared differently there. */
-
-/* func_L00_00329FF0 is defined in L00_00329FF0-g.c. */
-
 
 /* Clears every entry in a big table of slots so each one is empty. */
 void level_clear_slot_table(void) {
@@ -548,9 +495,3 @@ void level_clear_slot_table(void) {
         slot += 0xA430;
     } while ((s32)slot < (s32)limit);
 }
-
-/* func_L00_0032A1A8 is matched in L00_0032A1A8.c (built with -frac2-qcopy). */
-
-/* func_L00_0032A258 is matched in L00_0032A258-g8.c (built with -G8). */
-
-/* func_L00_0032A530 is matched in L00_0032A530-g.c (built with -g; its qcopy needs common.h). */

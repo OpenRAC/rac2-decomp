@@ -5,12 +5,17 @@
 #include "structs/hero.h"
 #include "pvars/leviathan.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/camera.h"
-#include "game/particles.h"
-#include "game/animation.h"
+#include "game/collision.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/animation.h"
 #include "game/audio.h"
+#include "game/camera.h"
+#include "game/render.h"
+
+extern struct Particle *part_spawn_fading_drift(void *position, void *velocity, int life, int color, int spin_speed,
+    int start_alpha, int end_alpha, float start_size, float end_size, float gravity, int picture);
+extern void part_spawn_random_direction_effect(void *, float, float);
 
 extern char g_particle_effect_template[] MACRO_ADDR;
 extern char g_hit_position_vec[], g_hero_l19_state_block[];
@@ -25,15 +30,9 @@ extern int g_active_yeti_count __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_nibble_table[];
 extern int leviathan_update_helper(void *);
-extern int FastDecTimer(void *);
 extern void SetDeathBits_us2(void *,int,int);
 extern int math_is_value_within_step_us2(void *,float);
-extern void func_002A0F48(void *);
-extern void gfx_add_draw_callback_first(void (*)(void *),void *);
 extern void leviathan_draw_charge_flash(void *), part_emit_beam_muzzle_glow(void *), DrawGrelbinBeamEffect(void *);
-extern float math_random_signed_float_range(float,float), math_random_float_range(float,float);
-extern void make_hit_descriptor(void *,void *,int,void *,float);
-extern int CollLine(void *,void *,int,void *,void *);
 extern void moby_tick_timers_age(void *);
 
 /* Updates the Arctic Leviathan every frame. It turns toward its target, walks, fires and bursts in turn, and blows apart when it is destroyed. */
@@ -160,7 +159,7 @@ void leviathan_update_us2(Moby *moby)
                 spawnedActor->state=0; spawnedActor->command=0;
                 qcopy(spawnedActor->position,vars->child->position);
                 spawnedActor->position[2]+=1.0f;
-                func_002A0F48(spawnedActor);moby_copy_hero_light(spawnedActor);
+                refresh_moby_spatial_bounds(spawnedActor);moby_copy_hero_light(spawnedActor);
                 childState=spawnedActor->pvars; childState->anim_speed=0.1f;
                 anim_start_blended(spawnedActor,1,0,20);
                 spawnedActor->anim_speed=childState->anim_speed+childState->anim_speed;spawnedActor->state=2;

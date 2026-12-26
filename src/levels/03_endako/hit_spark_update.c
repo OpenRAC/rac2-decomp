@@ -4,10 +4,9 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-extern float FastCos(float), FastSin(float);
 extern int g_hit_spark_init_flag __attribute__((sda));
 extern char g_hit_spark_piece_params_c[8] __attribute__((sda)), g_hit_spark_piece_params_b[8] __attribute__((sda)), g_hit_spark_piece_params_a[8] __attribute__((sda));
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern float g_hit_spark_threshold;
 extern char g_camera_pose_buffer[];
 extern int g_hero_allowed_mode, g_hit_spark_timer;
@@ -54,7 +53,7 @@ void hit_spark_update(Moby *moby)
             } while (i >= 0);
         }
         part_explode_object_into_pieces(moby, g_hit_spark_piece_params_c, g_hit_spark_piece_params_b, g_hit_spark_piece_params_a, 65535, 0, -1, 6, 65535, 255, 0);
-        SpawnExplosion(position, 0, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 0.5f, 20);
+        SpawnExplosion(position, 0.5f, 0, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20);
         DeleteMoby(moby);
         break;
     }

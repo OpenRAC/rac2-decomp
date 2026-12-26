@@ -4,15 +4,17 @@
 #include "structs/pad.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/save.h"
+#include "game/ui.h"
 
 /*
  * Disassembled at 0x002cd220
  * Signature: int FUN_002cd220(void)
  * Behavior:
  *   - Saves RA on stack
- *   - Calls func_0027C540(0)
- *   - Calls func_0029C138()
- *   - Calls func_0027C660()
+ *   - Calls SetupGifPaging(0)
+ *   - Calls resident_choice_list_draw()
+ *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
  */
@@ -24,13 +26,13 @@ void SetupGifPaging(long);
 void DoGifPaging(void);
 
 /* 
- * Function: func_002D2EE0
+ * Function: helpdesk_page_draw
  * 
  * Disassembly summary:
  * - Saves return address on stack
- * - Calls func_0027C540(0) (with zero argument)
- * - Calls func_0029C7A0()
- * - Calls func_0027C660()
+ * - Calls SetupGifPaging(0) (with zero argument)
+ * - Calls resident_helpdesk_screen_draw()
+ * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
  *
@@ -47,11 +49,6 @@ extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 
 
-/* func_002D5570 is matched in 002D5540-g8.c (-G8 small data). */
-
-/* func_002D55E0 uses small data in 002D5540-g8.c. */
-
-
 extern int g_menu_input_flags;
 
 
@@ -59,10 +56,8 @@ extern int g_current_map_index __attribute__((sda));
 extern volatile unsigned char g_mission_active_flag __attribute__((sda));
 extern int g_selected_map_index;
 extern int g_map_overlay_state[];
-extern void menu_set_pause_scale_inverse(float);
 extern int ref_US2_002D65D8_00(void);
 extern int ref_US2_002D65D8_01(void);
-extern int request_begin_slot(int, int, int, int, int);
 extern int info_panel_update_call_us2(int);
 
 /* Reads the buttons on the page-select menu: cancel closes, confirm picks the highlighted page and plays a sound or starts the change. */
@@ -100,5 +95,3 @@ int planet_info_update_us2(void)
 finish:
     return result;
 }
-
-

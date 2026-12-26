@@ -1,4 +1,4 @@
-/* Contact response (the level-19 copy of func_L11_002CB130's routine): pushes the hero along the contact direction. */
+/* Contact response (the level-19 copy of hero_handle_contact_hit's routine): pushes the hero along the contact direction. */
 #include "common.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
@@ -35,7 +35,6 @@ extern s32 g_hero_l19_busy_flag __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
-extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 hero_l19_set_move_state_us2(s32, s32);
 extern void AdjustPlayerHealth_us2(s32);
 

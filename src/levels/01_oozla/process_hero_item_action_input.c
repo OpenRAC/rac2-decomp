@@ -11,6 +11,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/camera.h"
+#include "game/collision.h"
 
 /* A measured resident view, not a claim about the full allocation size. */
 typedef struct ActionView {
@@ -94,7 +95,6 @@ extern int g_menu_choice_table[] __attribute__((sda));
 extern int g_hero_action_timer __attribute__((sda));
 extern char g_hero_anim_timing_table[][44];
 extern WeaponRow g_weapon_l01_table[];
-extern int CollLine(void *, void *, int, char *, void *);
 
 /* Field views retain the measured resident layout without asserting its extent. */
 

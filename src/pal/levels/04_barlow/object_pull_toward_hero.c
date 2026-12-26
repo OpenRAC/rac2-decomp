@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_PAL_L04_00453220, the PAL copy of func_L04_0044D860: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; scale D_L04_001B1898. */
+/* object_pull_toward_hero_pal, the PAL copy of object_pull_toward_hero: the same C, where rename anim_start_blended becomes anim_start_blended_pal; scale g_pull_decay_value. */
 
 extern u8 g_pull_anim_index;
 extern u8 *g_hero_l04_moby;

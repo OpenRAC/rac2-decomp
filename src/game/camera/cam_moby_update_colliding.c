@@ -1,9 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
-#include "game/math.h"
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CamMoby2Vars {
@@ -15,7 +16,7 @@ typedef struct CamMoby2Vars {
 
 extern void path_apply_move_step_copy(void *);
 extern int moby_push_away_from_hit(void *);
-extern void vec_scale_to_length(float, void *, void *);
+extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern void coll_clamp_movement_vector(void *, void *, void *);
 extern float FastVecDot(void *, void *);
@@ -41,7 +42,7 @@ int cam_moby_update_colliding(Moby *object)
     path_apply_move_step_copy(object);
     if (moby_push_away_from_hit(object)) {
         orientation = (char *)state + 0x10;
-        vec_scale_to_length(1.0f, g_coll_hit_normal, g_coll_hit_normal);
+        vec_scale_to_length(g_coll_hit_normal, g_coll_hit_normal, 1.0f);
         FastVecCross(delta, g_coll_hit_normal, state);
         coll_clamp_movement_vector(object, orientation, delta);
         gravity_get_up_direction(object->position, direction, 1);
@@ -50,12 +51,12 @@ int cam_moby_update_colliding(Moby *object)
             step = distance * 0.5f;
             if (math_fabs(step) < 0.033333335f)
                 step = 0.0f;
-            vec_scale_to_length(distance + step, scaled, g_coll_hit_normal);
+            vec_scale_to_length(scaled, g_coll_hit_normal, distance + step);
             FastVecSub(state, state, scaled);
             if (step == 0.0f) {
                 length = FastVecLength(state);
                 ApproachValue(&length, 0.033333335f, 0.0019444445f);
-                vec_scale_to_length(length, state, state);
+                vec_scale_to_length(state, state, length);
                 FastVecCross(correction, state, g_coll_hit_normal);
                 factor = FastVecLength(correction) * -0.5f;
                 factor /= state->unk_2C;

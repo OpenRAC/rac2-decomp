@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 
+
 extern s32 coll_find_outside_edge_index(void *, void *, s32);
 extern float math_closest_point_on_segment(void *, char *, char *, void *);
 

@@ -4,8 +4,8 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/camera.h"
 extern char g_camera_l00_state[];
-extern void cam_compute_aim_angles(float *, float *, float *, float *, float *, float *);
 
 /* Rebuilds the camera look-at data from the hero's current view. */
 void cam_rebuild_look_at_from_hero(void)

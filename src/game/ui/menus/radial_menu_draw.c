@@ -4,6 +4,7 @@
 #include "game/moby.h"
 #include "game/text.h"
 
+
 /* Draws the active menu, including eight widgets of each virtual-draw layout.
  * This unit disables GCSE to retain the two loops' separate cursor setup. */
 extern int g_menu_input_flags[];

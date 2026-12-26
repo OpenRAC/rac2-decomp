@@ -1,9 +1,10 @@
-/* func_L00_003F5F90: store a fresh trail sample in the source's slot (sibling of func_L00_003A8E28). */
+/* vaporizer_bolt_start_trail_sample: store a fresh trail sample in the source's slot (sibling of trail_store_sample). */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
+
 
 typedef struct {
     Vec4 pos;            /* 0x00 */

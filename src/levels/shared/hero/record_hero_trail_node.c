@@ -2,7 +2,7 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 
-/* Small-data unit of func_L00_003B0DA0. Its flags (config/cflags.txt) are its own:
+/* Small-data unit of RecordHeroTrailNode. Its flags (config/cflags.txt) are its own:
    -frac2-hazard-labels keeps the k loop's guard label on the padding before the first
    division, and -frac2-gcse-unsplit-edges lets PRE set the node table's %hi once, at the
    end of the entry block, so both later uses rematerialize it. */

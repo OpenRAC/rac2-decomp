@@ -22,7 +22,7 @@ extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
 extern f32 g_effect_spawner_seconds __attribute__((sda));
 
 
-extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
+extern char *SpawnExplosion(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
 
 
 extern s32 g_hit_burst_piece_param __attribute__((sda));
@@ -91,8 +91,7 @@ void hit_l17_burst_update(Moby *moby)
     case 2:
         part_explode_object_into_pieces(moby, &g_hit_burst_piece_table_c, &g_hit_burst_piece_table_b, &g_hit_burst_piece_table_a,
                           0xFFFF, 0, g_hit_burst_piece_param, 0, 0xFFFF, 0xFF, 0);
-        SpawnExplosion((int)moby->position, 0, 12, 10, 10, 10, 0, 0,
-                      moby->scale * 10.0f, 20.0f, 1, 0, 0, 0);
+        SpawnExplosion((int)moby->position, moby->scale * 10.0f, 0, 12, 10, 10, 10, 0, 0, 1, 0, 0, 0, 20.0f);
         DeleteMoby(moby);
         break;
     }
@@ -102,7 +101,7 @@ void hit_l17_burst_update(Moby *moby)
 extern char *g_moby_l17_pool __attribute__((sda));
 
 
-/* The 0x30-byte record func_L04_0033CB88 fills with its defaults. */
+/* The 0x30-byte record MoveCtl_Init fills with its defaults. */
 typedef struct {
     s32 i00;
     f32 f04;
@@ -113,8 +112,8 @@ typedef struct {
     u8 pad28[8];
 } L17Timer;
 
-/* The object's state record, as far as func_L17_003E41A8 uses it. Its stores are struct
-   members, so the sda float D_L17_001B0CA8 (a fixed scalar) is read ahead of them. */
+/* The object's state record, as far as grulch_init_state_check_hits uses it. Its stores are struct
+   members, so the sda float g_grulch_frame_scalar (a fixed scalar) is read ahead of them. */
 typedef struct {
     u8 pad000[0x28];
     u8 b28;
@@ -196,7 +195,7 @@ extern u8 g_tether_origin_pos[];
 extern char g_str_returned_null[]; /* "returned null\n" */
 extern void MoveCtl_Init(void *);
 extern void moby_l17_set_group_alert_flag(void *);
-extern int weapon_select_aim_target(void *, int, int, int, float, float);
+extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void STUB_printf(void *, ...);
 
 /* Sets the state record up on the first update (the tuning block in field order), then
@@ -290,7 +289,7 @@ void grulch_init_state_check_hits(Moby *obj)
         }
         moby_l17_set_group_alert_flag(obj);
     }
-    vars->h404 = weapon_select_aim_target(obj, -1, 0, 0, 15.0f, 3.0f);
+    vars->h404 = weapon_select_aim_target(obj, -1, 15.0f, 3.0f, 0, 0);
     target = vars->target;
     if (!target) {
         STUB_printf(g_str_returned_null);
@@ -317,20 +316,20 @@ extern u8 *g_path_l17_table[];
 
 extern s32 hero_l13_set_move_state(s32, s32);
 
-/* func_L17_0041EAA8's state record. */
+/* target_pad_update's state record. */
 typedef struct {
-    s32 group;                  /* 0x0: handed to func_L00_00429020 once, then -1 */
+    s32 group;                  /* 0x0: handed to cam_lock_entry once, then -1 */
     f32 phase;                  /* 0x4: colour pulse angle */
     s32 cuboid;                 /* 0x8: IsPointInCuboid index, negative for none */
-    s32 linked;                 /* 0xC: 0x100-byte record at D_L17_001B2C1C, -1 for none */
+    s32 linked;                 /* 0xC: 0x100-byte record at g_moby_l17_pool, -1 for none */
     f32 speed;                  /* 0x10: given to the player block when nonzero */
 } L17PadVars;
 
 /* Pulses the object's colour. While the player block's target is this object it shows
    the lit colour and sets the player's status and speed; the first time (group set, id
-   not collected, save nibble still zero) it also hands its group to func_L00_00429020,
-   counts the id in its save nibble and passes the linked record to func_L00_003294F0.
-   With the player inside its cuboid in mode 0x82 it calls func_L13_002CEF00(6, 1). */
+   not collected, save nibble still zero) it also hands its group to cam_lock_entry,
+   counts the id in its save nibble and passes the linked record to moby_set_flag_bit.
+   With the player inside its cuboid in mode 0x82 it calls hero_l13_set_move_state(6, 1). */
 /* A glowing pad that pulses its colour and reacts when the player targets it. */
 void target_pad_update(Moby *obj)
 {
@@ -393,9 +392,9 @@ void target_pad_update(Moby *obj)
         hero_l13_set_move_state(HERO_STATE_FALL, 1);
 }
 
-/* func_L17_00420E08's state record. */
+/* switch_l17_update's state record. */
 typedef struct {
-    s32 path;                   /* 0x0: index into D_L17_001FE880, -1 for none */
+    s32 path;                   /* 0x0: index into g_path_l17_table, -1 for none */
     f32 marker;                 /* 0x4: point w values equal to it are cleared */
     s32 trigger;                /* 0x8: nonzero activates the object as well */
     f32 phase;                  /* 0xC: colour pulse angle */
@@ -405,7 +404,7 @@ typedef struct {
 typedef struct { u8 header[0x10]; f32 x, y, z, w; } L17PathPoint;
 
 /* Starts at a random phase and goes straight to the active state when its level flag
-   (D_0019B2E8, bit 0x80) is set; otherwise it pulses its grey until the player block
+   (g_moby_group_flags, bit 0x80) is set; otherwise it pulses its grey until the player block
    targets it in state 0 or, with the trigger set, the flag becomes set. Activating sets
    the lit colour, plays sound 0 (from state 1 only) and clears the w of every point of
    its path that equals the marker. */

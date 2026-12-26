@@ -6,6 +6,7 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "pvars/crate_drop_loot.h"
 
 typedef Moby CrateMoby;
 
@@ -38,15 +39,13 @@ extern char *g_turret_target_moby;
 extern char *part_spawn_flash(char *pos, int spin, int color, float spread, float low, float high,
                            float accel, float size);
 extern void part_spawn_masked_debris(char *self, int mask, float *arg2, float, float, float, float, unsigned char);
-extern char *SpawnExplosion(void *position, int flash, int n0, int n1, int n2, int n3, int n4,
-                           int orient, float size, float distance, int mode, int extra, int flags,
-                           char *owner);
+extern char *SpawnExplosion(void *position, float size, int flash, int n0, int n1, int n2, int n3, int n4, int orient, int mode, int extra, int flags, char *owner, float distance);
 
 /* Destroys a crate: sounds, unlinks it from its stack, spawns debris and the bolts it drops. */
 void DestroyCrate(Moby *self, int explode, CrateHit *hit)
 {
     float position[4], direction[4], velocity[4];
-    CrateVars *vars = self->pvars;
+    CrateDropLootVars *vars = self->pvars;
     Moby *p;
     int i, amount, kind;
 
@@ -134,9 +133,9 @@ void DestroyCrate(Moby *self, int explode, CrateHit *hit)
     self->command = 15;
     self->collision = 0;
     if (explode) {
-        vars->burstFrame = 1;
+        vars->burst_frame = 1;
         vec_scale_to_length(velocity, self->rot_rows[2], 0.5f);
         FastVecAdd(velocity, velocity, self->position);
-        SpawnExplosion(velocity, 0, 10, 10, 10, 10, 15, 0, 1.0f, 0.0f, 0, 0, 0, 0);
+        SpawnExplosion(velocity, 1.0f, 0, 10, 10, 10, 10, 15, 0, 0, 0, 0, 0, 0.0f);
     }
 }

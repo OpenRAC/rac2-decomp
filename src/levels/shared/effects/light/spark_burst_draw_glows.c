@@ -3,6 +3,7 @@
 #include "game/math.h"
 #include "game/render.h"
 
+
 /* The private data of the object, as far as this file uses it. */
 typedef struct SparkBurstVars {
     /* 0x00 */ u8 pad_00[0x10];
@@ -16,7 +17,7 @@ typedef struct SparkBurstVars {
 extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern float math_random_float_range(float, float);
-extern unsigned int FastTweenColor(int, float, int);
+extern unsigned int FastTweenColor(int, int, float);
 extern float math_random_angle(void);
 extern int g_spark_glow_color_a_start __attribute__((sda));
 extern int g_spark_glow_color_a_end[] NOT_SDA;
@@ -41,19 +42,19 @@ void spark_burst_draw_glows(Moby *object)
     lerp_vector(b, state->unk_20, b, factor);
     lerp_vector(position, a, b, state->unk_4C);
     fraction = math_random_float_range(0.0f, 1.0f);
-    color = FastTweenColor(g_spark_glow_color_a_start, fraction, g_spark_glow_color_a_end[0]);
+    color = FastTweenColor(g_spark_glow_color_a_start, g_spark_glow_color_a_end[0], fraction);
     angle = math_random_angle();
     gfx_draw_billboard_quad(position, 0x31, color, 1, 1.0f, 0.0f, angle);
     fraction = math_random_float_range(0.0f, 1.0f);
-    color = FastTweenColor(g_spark_glow_color_b_start[0], fraction, g_spark_glow_color_b_end[0]);
+    color = FastTweenColor(g_spark_glow_color_b_start[0], g_spark_glow_color_b_end[0], fraction);
     angle = math_random_angle();
     gfx_draw_billboard_quad(position, 0x31, color, 1, 0.6f, 0.0f, angle);
     fraction = math_random_float_range(0.0f, 1.0f);
-    color = FastTweenColor(g_spark_glow_color_c_start[0], fraction, g_spark_glow_color_c_end[0]);
+    color = FastTweenColor(g_spark_glow_color_c_start[0], g_spark_glow_color_c_end[0], fraction);
     angle = math_random_angle();
     gfx_draw_billboard_quad(position, 0xb, color, 1, 1.4f, 0.0f, angle);
     fraction = math_random_float_range(0.0f, 1.0f);
-    color = FastTweenColor(g_spark_glow_color_d_start[0], fraction, g_spark_glow_color_d_end[0]);
+    color = FastTweenColor(g_spark_glow_color_d_start[0], g_spark_glow_color_d_end[0], fraction);
     angle = math_random_angle();
     gfx_draw_billboard_quad(position, 0xb, color, 1, 0.9f, 0.0f, angle);
 }

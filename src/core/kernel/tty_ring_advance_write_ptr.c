@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 typedef struct {
     unsigned short len;
@@ -19,7 +20,7 @@ typedef struct {
     volatile int busy;
     char *wbuf;
     char *rbuf;
-    struct TtyRing *queue;  /* func_0011BAC8's input ring */
+    struct TtyRing *queue;  /* tty_ring_init's input ring */
 } TtyHandlerState;
 
 extern int r1_func_0011A690(const char *, ...);
@@ -64,9 +65,6 @@ extern u8 r1_D_00154B80[];
 
 extern s32 r1_func_00119768(s32, s32);
 
-extern s32 r1_func_0011D960();
-
-extern void r1_func_0011D9A8();
 
 extern void r1_func_00119798(s32);
 

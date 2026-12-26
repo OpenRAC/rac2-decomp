@@ -6,13 +6,12 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "game/particles.h"
+#include "game/moby.h"
+#include "game/save.h"
 
-extern int request_begin_slot(int, int, int, int, int);
 extern unsigned int ref_L00_0036F480_00(void);
-extern u8 *func_002A08A0(void);
+extern u8 *build_resident_visibility_list(void);
 extern u8 *g_moby_l00_list_head __attribute__((sda));
-extern void func_002A05A8(char *);
-extern void func_002A0F48(void *);
 extern void UpdateObjectPreviewSequence(void);
 extern u32 g_save_menu_flags __attribute__((sda));
 extern int g_level_game_mode __attribute__((sda));
@@ -34,7 +33,7 @@ void moby_update_level_objects_us2(void)
         return;
     game_reset_frame_counters();
     UpdateSoundVoices();
-    g_moby_l00_list_head = head = func_002A08A0();
+    g_moby_l00_list_head = head = build_resident_visibility_list();
     object = (Moby *)head;
     if (object != 0) {
         while (object != 0) {
@@ -43,12 +42,12 @@ void moby_update_level_objects_us2(void)
                 if (id == 0xDC1 /* moby class 3521 */) {
                     object->update(object);
                     if ((object->flags & 4) == 0)
-                        func_002A0F48(object);
+                        refresh_moby_spatial_bounds(object);
                 } else if (id == MOBY_CLASS_SYNTHENOID || id == MOBY_CLASS_KILONOID
                            || id == 0x259 /* moby class 601 */
                            || id == MOBY_CLASS_SHIELD_CHARGER || id == MOBY_CLASS_TESLA_BARRIER) {
-                    func_002A05A8((char *)object);
-                    func_002A0F48(object);
+                    MobyAnimAdvance((char *)object);
+                    refresh_moby_spatial_bounds(object);
                 }
             }
             object = object->next;
@@ -62,4 +61,3 @@ void moby_update_level_objects_us2(void)
     part_update_all();
     game_update_idle_frame_counters();
 }
-

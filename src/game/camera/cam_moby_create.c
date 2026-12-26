@@ -6,8 +6,6 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
-extern void func_002A10E8(void *);
-extern void func_002A05A8(void *);
 extern void cam_moby_init_tracking(void *, int, int, void *, void *, float, unsigned char);
 extern void moby_fade_out_update(void);
 
@@ -43,7 +41,7 @@ char *cam_moby_create(Moby *parent, int mode, int type, int index,
                 (parent->scale /
                  parent->pclass->scale);
         }
-        func_002A10E8(obj);
+        refresh_moby_spatial_bounds_from_basis(obj);
         obj->flags = (obj->flags | 0x100) & ~0x20;
         if (parent && (parent->flags & 0x800))
             obj->flags |= 0x800;
@@ -61,7 +59,7 @@ char *cam_moby_create(Moby *parent, int mode, int type, int index,
             update_moby_animation_state(obj);
             *(int *)&obj->anim_speed = 0;
             *(int *)&obj->anim_time = 0;
-            func_002A05A8(obj);
+            MobyAnimAdvance(obj);
         }
         cam_moby_init_tracking(obj, mode, index, target, vector, speed, tag);
         if (obj->parts_left & 0x8000) {

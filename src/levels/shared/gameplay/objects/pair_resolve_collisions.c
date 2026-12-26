@@ -3,10 +3,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
 
 extern float g_pair_game_collision_radius __attribute__((sda));
-extern float FastVecLength(void *),FastVecDot(void *,void *);
-extern void FastVecScale(void *,void *,float),reflect_vector(void *,void *,void *);
+extern void reflect_vector(void *,void *,void *);
 extern void pair_game_wrap_coordinates(float *,float *);
 extern void part_l00_spawn_explosion_particles(void *,void *);
 typedef struct {

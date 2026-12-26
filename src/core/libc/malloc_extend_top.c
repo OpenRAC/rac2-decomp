@@ -59,7 +59,7 @@ extern void *sbrk_reentrant(void *, unsigned int);
 
 extern void FreeReentrant(void *, void *);
 
-#define MORECORE(reent, size) func_00115C90(reent, (size))
+#define MORECORE(reent, size) sbrk_reentrant(reent, (size))
 
 /* Grows the heap by asking the system for more memory when malloc runs out. */
 void func_00116460(void *reent_ptr, INTERNAL_SIZE_T nb) {

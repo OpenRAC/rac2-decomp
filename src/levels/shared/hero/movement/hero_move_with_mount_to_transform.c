@@ -2,7 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void func_002A0F48(char *);
+#include "game/moby.h"
 /* The caller deliberately supplies source even though this callee reloads it. */
 extern void hero_copy_mount_transform_to_object(char *, VecQuad *);
 
@@ -17,7 +17,7 @@ void hero_move_with_mount_to_transform(char *context, VecQuad *source)
     if (actor != 0) {
         *(VecQuad *)actor->position = transform[0];
         *(VecQuad *)actor->rot = transform[1];
-        func_002A0F48(actor);
+        refresh_moby_spatial_bounds(actor);
     }
     hero_copy_mount_transform_to_object(context, source);
 }

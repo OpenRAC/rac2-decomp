@@ -1,7 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/particles.h"
-/* func_PAL_L01_003DE970, the PAL copy of func_L01_003DA3F0: the same C at 50 Hz, with the frame
+
+/* part_l01_spawn_explosion_particles_pal, the PAL copy of part_l01_spawn_explosion_particles: the same C at 50 Hz, with the frame
  * constants rescaled and the particle lifetimes passed through the 5/6 scale. */
 #include "pvars/falling_object2852.h"
 #include "structs/moby.h"
@@ -27,7 +28,6 @@ extern float g_explosion_vel_scale __attribute__((sda));
 extern float g_explosion_accel_scale __attribute__((sda));
 extern float g_explosion_spread_max __attribute__((sda));
 extern float g_explosion_particle_size __attribute__((sda));
-extern float FastCos(float), FastSin(float);
 extern void SpawnExplosionEffects(void *,void *,int,int,int,int,int,int,int,int,int, int, float, float,float, float,float, float,float);
 /* Emits randomized particle trails, then the owner's explosion effect. */
 void part_l01_spawn_explosion_particles_pal(Moby *moby, void *direction)

@@ -7,7 +7,7 @@
 #include "game/hero.h"
 #include "game/audio.h"
 
-/* func_L00_003D3DE0 has a unit of its own: the four-slot table at gp+0x12C0 is a 16-byte
+/* kilonoid_spawn has a unit of its own: the four-slot table at gp+0x12C0 is a 16-byte
  * small-data object (-G16), and its three-row copy loop keeps retail's upward counter
  * only without the second loop pass (-fno-rerun-loop-opt, config/cflags.txt). */
 extern char *g_kilonoid_slots[4] __attribute__((sda));

@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "game/render.h"
 
+
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaHudDrawVars {
     /* 0x00 */ u8 pad_00[0x1F4];
@@ -18,7 +19,7 @@ extern s32 g_fade_bar_margin __attribute__((sda));
 extern short g_screen_adjust_offsets[];
 extern float IntToFloat(short);
 
-/* Same body as func_L02_004002E0, with this function's own callees. */
+/* Same body as gfx_draw_screen_wipe, with this function's own callees. */
 /* Draws a full-screen fade and a sweeping bar that follow a countdown timer. */
 void hud_draw_fade_bar(Moby *moby) {
     JobaHudDrawVars *state = moby->pvars;

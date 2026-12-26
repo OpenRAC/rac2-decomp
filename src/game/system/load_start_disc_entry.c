@@ -1,9 +1,10 @@
 #include "common.h"
+#include "game/gameplay.h"
 /* Carried from rac3-decomp (src/boot_elf/text/39AC98.c, func_0039AC98) with rac2's
    offsets; the source's volatile stores are plain here. Starts loading entry A0 of the
-   table in D_0014B540 when the load slot (D_001A9330) is free: records the entry, A1 and
-   A2 in the slot, and asks func_002B7BC0 for the entry's second part (with func_00294180
-   as the callback) when it has one and A3 is 0, else for its first part (func_00294130).
+   table in g_copy_setup_data when the load slot (g_load_slot_index) is free: records the entry, A1 and
+   A2 in the slot, and asks load_start_disc_read_with_callback for the entry's second part (with load_continue_stream
+   as the callback) when it has one and A3 is 0, else for its first part (load_release_class_cache_slot).
    0 when the entry is empty or the slot busy. */
 
 
@@ -31,7 +32,6 @@ extern LoadOwners g_load_slots;
 extern s32 g_load_slot_index __attribute__((sda));
 extern s32 g_load_slot_record[] __attribute__((sda));
 extern s32 load_start_disc_read_with_callback();
-extern void load_release_class_cache_slot();
 extern void load_continue_stream();
 
 /* Starts loading entry `entry_index` of the disc table into `dest` if no load is in progress,

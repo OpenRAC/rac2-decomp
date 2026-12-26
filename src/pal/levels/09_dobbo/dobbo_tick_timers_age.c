@@ -1,11 +1,11 @@
 #include "common.h"
-/* func_PAL_L09_00408090, the PAL copy of func_L09_004031D8: the same C, where D_L09_001B13C0 is read as
+#include "game/math.h"
+/* dobbo_tick_timers_age_pal, the PAL copy of dobbo_tick_timers_age: the same C, where g_dobbo_timer_value is read as
    a word and scaled to 50 Hz, both in the test and in the store to 0x26C. */
 #include "pvars/dobbo_path_enemy.h"
 #include "structs/moby.h"
 
 extern s32 g_dobbo_timer_value __attribute__((sda));
-extern void func_2EA110(char *p);
 
 /* Ticks the object's two timers and its age counter, refilling the timers when needed (PAL: 50 Hz timings). */
 void dobbo_tick_timers_age_pal(char *moby) {
@@ -18,8 +18,8 @@ void dobbo_tick_timers_age_pal(char *moby) {
         vars->dobbo_timer = ((s32)(g_dobbo_timer_value) * 5 + 2) / 6;
         vars->was_hit = 0;
     }
-    func_2EA110(&vars->dobbo_timer);
-    func_2EA110(&vars->timer_26E);
+    FastDecTimer(&vars->dobbo_timer);
+    FastDecTimer(&vars->timer_26E);
     age = self->state_time;
     if (age < 0xFFFF) {
         self->state_time = age + 1;

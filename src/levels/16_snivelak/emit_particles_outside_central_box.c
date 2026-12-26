@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-/* func_L16_003F5708 has a unit of its own: retail reads the particle colours and lifetime bounds
+/* EmitParticlesOutsideCentralBox has a unit of its own: retail reads the particle colours and lifetime bounds
    through bare absolute `lui $r ; lw $r,%lo($r)` pairs that never sit in a delay slot, yet builds
    the size table's address with `addiu $v1,$gp,...` and adds the scaled index to it in a register.
    -mno-split-addresses gives the first form but folds the table into the load; the default split
@@ -20,7 +20,7 @@ extern int g_burst_color_a_start __attribute__((sda));     /* first colour pair 
 extern int g_burst_color_a_end[] __attribute__((sda));
 extern int g_burst_color_b_start[] __attribute__((sda));   /* second colour pair */
 extern int g_burst_color_b_end[] __attribute__((sda));
-extern float g_burst_size_table[2] __attribute__((sda)); /* sizes, picked by func_002A77E0(2) */
+extern float g_burst_size_table[2] __attribute__((sda)); /* sizes, picked by math_random_int_below(2) */
 extern int g_burst_trail_flags __attribute__((sda));
 extern int g_burst_index_max __attribute__((sda));
 extern int g_burst_lifetime_min[] __attribute__((sda));   /* lifetime bounds */

@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
-extern int CollLine(void *, void *, void *, void *, void *);
+#include "game/collision.h"
 
 
 /* Moves two points along two paths in small steps and checks each pair of positions for a hit. Returns 1 as soon as one is found. */

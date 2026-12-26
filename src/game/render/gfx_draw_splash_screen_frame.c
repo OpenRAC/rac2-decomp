@@ -4,8 +4,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
-#include "game/camera.h"
 #include "game/text.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TargetSeekerVars {
@@ -39,7 +39,7 @@ extern void DrawTexturedQuad(int x, int y, int width, int height,
 
 
 extern int Camera_ActivationCheckPriority(char *, char *);
-extern int func_002A6640(void *, float *, int *);
+extern int find_sphere_around_point(void *, float *, int *);
 
 /* Family 34e74db3063e7a24 — 108 bytes, 2 placements (18_damosel, 6_notak).
    Same shape as be569dc253cd5555: walk the resident function-pointer table at
@@ -51,9 +51,7 @@ extern int g_delayed_call_count __attribute__((sda));
 extern void (*g_delayed_call_list[])(void);
 
 
-extern float func_00283BE0_3(float, float);
-
-extern float func_00282C48_5(float);
+extern float fast_subtract_rotations(float, float);
 
 
 typedef struct {u8 prefix[0x190];u8 *object;} NativeObjectRefView;
@@ -62,13 +60,6 @@ extern NativeObjectRefView g_hero_object_ref;
 
 extern void func_00282CF0_9(float *p);
 
-extern float func_00282E20_4(float *p);
-
-extern float func_00283248_7(float a, float b);
-
-extern float func_00283BE0_5(float a, float b);
-
-extern float func_00282DF0_3(float *p);
 
 extern void Fdb046c5d_FUN_002742E8(void *);
 
@@ -106,8 +97,6 @@ extern void SubmitBufferedDmaChain(void);
 extern void gfx_wait_for_dma_status_bits(int);
 extern int gfx_wait_paths_idle(int, int);
 extern int sceGsSyncV(int);
-
-/* func_0026EA00 is in 0026EA00-splash.c. */
 
 extern void gfx_install_dma_handlers(void);
 extern void gfx_append_draw_list_header(void);
@@ -168,7 +157,7 @@ void math_shuffle_three_indices(int *first, int *second, int *third) {
 
 typedef struct { char b[8]; } CdClock;
 extern int sceCdReadClock(CdClock *);
-extern void func_001163A0(unsigned int);
+extern void srand(unsigned int);
 /* Seeds the random generator from the disc clock, then fills a table of 24 tile numbers with shuffled values. */
 void menu_fill_shuffled_tile_table(unsigned short *out)
 {
@@ -182,7 +171,7 @@ void menu_fill_shuffled_tile_table(unsigned short *out)
     seed *= (unsigned char)clock.b[2] + 1;
     seed *= (unsigned char)clock.b[5] + 1;
     seed *= (unsigned char)clock.b[6] + 1;
-    func_001163A0(seed);
+    srand(seed);
     math_shuffle_three_indices(&first, &second, &third);
     out[0x20/2] = out[0x08/2] = (unsigned short)first + 0xb9;
     out[0x28/2] = out[0x10/2] = (unsigned short)second + 0xb9;
@@ -215,8 +204,6 @@ void menu_fill_shuffled_tile_table(unsigned short *out)
     out[0x2a/2] = out[0x0a/2];
     out[0x2e/2] = out[0x0e/2];
 }
-
-/* func_0026EDE8 is in 0026EA00-loader.c. */
 
 /* Empty stub that returns zero. */
 unsigned int stub_empty(void)
@@ -391,8 +378,6 @@ void stub_empty_31(void)
 {
 }
 
-/* func_0026F810 is in 0026EA00-actuator.c (jump table and float pool). */
-
 
 extern int gfx_wait_paths_idle(int, int);
 
@@ -428,7 +413,6 @@ typedef struct {
 } PifHeader;
 
 extern void FastMemSet(void *, int, int);
-extern int func_00126288(GsLoadImage *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
 
 /* Uploads a paletted PIF image to GS memory, palette at cbp and pixels at tbp, in the PSMT8H
@@ -452,7 +436,7 @@ void LoadPifAsPSMT8H(char *pifData, unsigned long long *out, int tbp, int cbp)
     tex.th = log2dim(pif->h);
     tex.image = (char *)pif + (tex.clutSize + 0x20);
     tex.imageSize = pif->w * pif->h;
-    func_00126288(&load_image, clut_block, 1, pif->psm, 0, 0, 16, 16);
+    sceGsSetDefLoadImage(&load_image, clut_block, 1, pif->psm, 0, 0, 16, 16);
     FlushCache(0);
     sceGsExecLoadImage(&load_image, tex.clut);
     gfx_wait_paths_idle(0, 0);
@@ -461,7 +445,7 @@ void LoadPifAsPSMT8H(char *pifData, unsigned long long *out, int tbp, int cbp)
         tex.tbw = 1;
     }
     tex.tbp = tbp >> 8;
-    func_00126288(&load_image, tex.tbp, tex.tbw, 0x1B, 0, 0, pif->w, pif->h);
+    sceGsSetDefLoadImage(&load_image, tex.tbp, tex.tbw, 0x1B, 0, 0, pif->w, pif->h);
     FlushCache(0);
     sceGsExecLoadImage(&load_image, tex.image);
     gfx_wait_paths_idle(0, 0);
@@ -640,7 +624,7 @@ float math_step_spring_damper_stored(char *velocity, float current, float target
     float change;
     float negative_limit;
 
-    error = func_00283BE0_3(target, current);
+    error = fast_subtract_rotations(target, current);
     new_velocity = *(float *)velocity;
     change = spring * error - damping * new_velocity;
     new_velocity = new_velocity + change;
@@ -656,10 +640,10 @@ float math_step_spring_damper_stored(char *velocity, float current, float target
         }
     }
 
-    if (func_00282C48_5(error) < *(float *)velocity) {
-        *(float *)velocity = func_00282C48_5(error);
-    } else if (*(float *)velocity < -func_00282C48_5(error)) {
-        *(float *)velocity = -func_00282C48_5(error);
+    if (math_fabs(error) < *(float *)velocity) {
+        *(float *)velocity = math_fabs(error);
+    } else if (*(float *)velocity < -math_fabs(error)) {
+        *(float *)velocity = -math_fabs(error);
     }
 
     return FastAddRotations(current, *(float *)velocity);
@@ -701,10 +685,6 @@ void moby_call_handler_second(char *object) {
     if (callback != 0)
         callback(object);
 }
-
-/* func_00270598 is in 00270598.c. */
-
-/* func_00270838 is in 00270838-g8.c. */
 
 /* Calls the fourth handler for an object, based on its type. */
 void moby_call_handler_fourth(char *object) {
@@ -771,24 +751,6 @@ void cam_compute_aim_angles(float *angles, float *point, float *center, float *f
     angles[2] = FastVecLength(offset);
 }
 
-/* func_00270D50 is defined separately in 00270D50.c. */
-
-/* func_00270E30 uses the quadword-copy profile in 0026EA00-qcopy.c. */
-
-/* func_00270EA8 uses the quadword-copy profile in 0026EA00-qcopy.c. */
-
-/* func_00270EE0 is in 00270EE0-qcopy.c. */
-
-/* func_002712D8 is in 002712D8.c. */
-
-/* func_002718B8 uses the quadword-copy profile in 0026EA00-qcopy.c. */
-
-/* func_00271958 is in 00271958-g8.c. */
-
-/* func_00271B90 is in 00271B90.c. */
-
-/* func_00271FD8 is in 00271FD8-g8.c. */
-
 
 /* Advances the shared scalar towards the stored target and updates its timer. */
 typedef struct {
@@ -846,8 +808,6 @@ void cam_update_second_scalar_transition(void)
     }
 }
 
-/* func_00272CB0 is in 0026EA00-target.c (-g for its nop pair before div.s). */
-
 /* Writes the heading (angle of y over x), the elevation and the length of a vector to out[0] to
    out[2], and returns 0. The vector comes from a first helper call, probably the difference of
    two points passed on from the caller. */
@@ -857,13 +817,13 @@ int cam_compute_direction_angles(float *angles)
     float heading;
 
     func_00282CF0_9(direction);
-    angles[1] = func_00283248_7(func_00282E20_4(direction), direction[2]);
+    angles[1] = fast_arc_tan(vec_length_xy(direction), direction[2]);
 
-    heading = func_00283248_7(direction[0], direction[1]);
-    func_00283BE0_5(heading, angles[0]);
+    heading = fast_arc_tan(direction[0], direction[1]);
+    fast_subtract_rotations(heading, angles[0]);
     angles[0] = heading;
 
-    angles[2] = func_00282DF0_3(direction);
+    angles[2] = FastVecLength(direction);
 
     return 0;
 }
@@ -952,7 +912,7 @@ extern CameraEnvironmentRegion g_camera_env_regions[];
 #define MACRO_ADDR __attribute__((section(".sdata")))
 #endif
 extern FogPresetView g_fog_color MACRO_ADDR;
-extern int func_002A6640(void *, float *, int *);
+extern int find_sphere_around_point(void *, float *, int *);
 
 /* Arithmetic follows RAC1's update_camera_environment_from_regions,
    src/game/effects.c (Lombyte/OpenRAC, GPL-3.0). */
@@ -970,7 +930,7 @@ void gfx_blend_fog_from_cam_region(void *position)
     unsigned int red, green;
     unsigned int positive_red, negative_red, positive_green, negative_green, positive_blue, negative_blue;
 
-    if (func_002A6640(position, &blend, &region_index) == 0)
+    if (find_sphere_around_point(position, &blend, &region_index) == 0)
         return;
     region = &g_camera_env_regions[region_index];
     if (!(region->flags & 2))
@@ -996,10 +956,6 @@ void gfx_blend_fog_from_cam_region(void *position)
     g_fog_color.f[2] = 255.0f - (region->positive_value_start * blend + region->negative_value_start * inverse_blend) * 255.0f;
     g_fog_color.f[3] = 255.0f - (region->positive_value_end * blend + region->negative_value_end * inverse_blend) * 255.0f;
 }
-
-/* func_00273730 is in 00273730.c. */
-
-/* func_00273978 is in 00273978.c. */
 
 
 /* Updates a moby that moves toward a target and starts a sound or effect when it hits something. */
@@ -1046,5 +1002,3 @@ int target_seeker_update(Moby *obj)
         Fdb046c5d_FUN_002E5F00(effectHandle, (char *)vars + 0x20);
     return 0;
 }
-
-/* func_00273E98 is defined in 00273E98.c. */

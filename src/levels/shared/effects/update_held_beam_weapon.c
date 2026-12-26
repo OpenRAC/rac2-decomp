@@ -9,14 +9,16 @@
 #include "structs/pad.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/audio.h"
-#include "game/render.h"
 #include "game/gameplay.h"
-#include "game/animation.h"
 #include "game/math.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/audio.h"
 #include "game/camera.h"
 #include "game/hero.h"
-#include "game/moby.h"
+#include "game/render.h"
+
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 
 typedef struct { unsigned char pad[0x38]; int sound; unsigned char tail[4]; } UpdateArc;
 typedef struct { unsigned char pad[0x30]; int active; unsigned char tail[0xC]; } UpdatePoint;
@@ -30,16 +32,9 @@ extern unsigned char *g_update_arc_list __attribute__((sda));
 extern unsigned char *g_update_beam_list __attribute__((sda));
 extern int g_hero_l07_lock_flag;
 extern int g_game_l07_mode_state;
-extern unsigned char *mem_align_up_sixteen_alt(void *);
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
-extern int coll_process_hit(float, void *, int, void *, int);
-extern void make_hit_descriptor(void *, void *, int, float, void *);
-extern int StartAttachedEffect(void *, int, void *);
+extern int coll_process_hit(void *, float, int, void *, int);
+extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern s32 hero_l07_set_move_state(int, int);
-extern void AppendVectorRingEntry(void *, void *, void *, int);
-extern void lava_gun_update_blobs(void *);
-extern void lava_gun_update_ring_entries(void *);
-extern void part_l00_update_effect_slots_2(void *);
 extern void ref_L07_00416510_00(void);
 
 
@@ -116,7 +111,7 @@ void UpdateHeldBeamWeapon(Moby *object)
         if (!snd_is_voice_playing_for_owner(object, data->handle))
             data->handle = PlayMobySound(0, 4, object);
         if (object->next_seq != 2) anim_start_blended(object, 2, 0, 0);
-        count = coll_process_hit(0.5f, data, 16, object, 0);
+        count = coll_process_hit(data, 0.5f, 16, object, 0);
         if (count > 0) {
             int remaining;
             targets = g_hit_object_list;
@@ -126,8 +121,7 @@ void UpdateHeldBeamWeapon(Moby *object)
                     FastVecSub(&delta, *targets + 0x10, object->position);
                     vec_scale_to_length(&delta, &delta, 1.0f);
                     vec_scale_to_length(&request, &request, 1.0f);
-                    make_hit_descriptor(&request, object, 0x910000,
-                        (&g_weapon_l07_table[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage, &delta);
+                    make_hit_descriptor(&request, object, 0x910000, &delta, (&g_weapon_l07_table[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage);
                     request.push.q = delta.q;
                     request.has_push = 1;
                     request.push.f[3] = HIT_PUSH_MARK;

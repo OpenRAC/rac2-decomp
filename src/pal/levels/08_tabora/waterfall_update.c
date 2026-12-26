@@ -4,7 +4,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-/* func_PAL_L08_003D0B88, the PAL copy of func_L08_003CCD80: the same C, where wrap D_L08_001AFF58 (({e}) * 1.2f); wrap D_L08_001AFF34 (({e}) * 1.2f); wrap D_L08_001AFF34 (({e}) * 1.2f). */
+/* waterfall_update_pal, the PAL copy of UpdateWaterfall: the same C, where wrap g_waterfall_drift_param (({e}) * 1.2f); wrap g_waterfall_level_step (({e}) * 1.2f); wrap g_waterfall_level_step (({e}) * 1.2f). */
 
 #define FIELD(base, T, offset) (((struct { u8 pad[offset]; T value; } *)(base))->value)
 
@@ -58,9 +58,7 @@ extern int g_waterfall_trail_param_e __attribute__((sda));
 extern float moby_get_height(int);
 extern int moby_is_linked_switched_on(int);
 extern void *waterfall_spawn_piece(void *, int, short, int, int, unsigned char, unsigned char);
-extern void offset_moby_class_point_pairs(void *, int, int);
 extern void water_stop_effect(float, float, float, float);
-extern void *part_spawn_ripple(void *, int, int, float, float);
 
 /* Waterfall: opens and closes with its linked switch, spins its texture, and sprays mist and drops while flowing (PAL: 50 Hz timings). */
 void waterfall_update_pal(Moby *object) {

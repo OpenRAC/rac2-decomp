@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
-/* func_PAL_L17_003C7A80, the PAL copy of func_L17_003C3C50: the same C, where the periods
+/* triggered_anchor_mover_update_pal, the PAL copy of UpdateTriggeredAnchorMover: the same C, where the periods
    D * 60 become the 50 Hz (D * 300 + 2) / 6 and the cooldown 30 becomes 25.
    Built with -G8 and -frac2-gcse-unsplit-edges: gcse inserts the zero vector's shared %hi at
    the end of the speed test's block, as GCC 2.95 does, instead of splitting the edge to
@@ -39,7 +39,7 @@ void triggered_anchor_mover_update_pal(Moby *obj)
 {
     struct { Vec4 old, delta, probe1, probe2; } frame;
     MotionState *vars = obj->pvars;
-    char *target;
+    Moby *target;
     MotionAnchor *anchor;
 
     frame.old.q = *(VecQuad *)obj->position;
@@ -59,8 +59,8 @@ void triggered_anchor_mover_update_pal(Moby *obj)
     case 1:
         if (vars->source0 != -1 && vars->destination0 != -1) {
             target = g_moby_l17_pool + (vars->source0 << 8);
-            if (!target || (unsigned char)target[0x20] == 254 || (unsigned char)target[0x20] == 253
-                || (unsigned char)target[0x20] == vars->activeState) {
+            if (!target || (unsigned char)target->state == 254 || (unsigned char)target->state == 253
+                || (unsigned char)target->state == vars->activeState) {
                 vars->timer = 0;
                 vars->direction = 0;
                 obj->state = 2;
@@ -69,8 +69,8 @@ void triggered_anchor_mover_update_pal(Moby *obj)
         }
         if (vars->destination0 == -1 && vars->source1 != -1 && vars->destination1 != -1) {
             target = g_moby_l17_pool + (vars->source1 << 8);
-            if (!target || (unsigned char)target[0x20] == 254 || (unsigned char)target[0x20] == 253
-                || (unsigned char)target[0x20] == vars->activeState) {
+            if (!target || (unsigned char)target->state == 254 || (unsigned char)target->state == 253
+                || (unsigned char)target->state == vars->activeState) {
                 vars->timer = 0;
                 vars->direction = 1;
                 obj->state = 2;

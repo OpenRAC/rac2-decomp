@@ -1,4 +1,7 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/moby.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,8 +12,8 @@ extern char g_camera_l04_state[] NOT_SDA;
 extern int g_current_lap, g_race_time_ticks;
 extern int g_race_progress_counter __attribute__((sda));
 extern char *g_race_bike_child_moby __attribute__((sda));
-extern void racer_release_sound_handles(char *,char *),racer_reset_state(char *,int),hoverbike_init_race_course(char *);
-extern void hero_reset_position_and_direction(void *,void *,int,int),DeleteMoby(char *);
+extern void hoverbike_init_race_course(char *);
+extern voidDeleteMoby(char *);
 extern void part_refresh_active_records(char *),racer_activate_linked(char *),level_store_value_pair_us2(int,int);
 
 /* Puts the race back at the start: moves the controller to its start spot, clears the race counters and hides or shows the racers (USA v2.00). */

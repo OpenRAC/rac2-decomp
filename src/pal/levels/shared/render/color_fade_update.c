@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -6,15 +7,9 @@
 #include "pvars/color.h"
 #include "structs/moby.h"
 
-typedef struct {
-    char pad_000[0x140];
-    float x_140;
-    float y_144;
-    float z_148;
-} Aimvec_F0b10;
-extern Aimvec_F0b10 g_camera_l00_state;
-extern Aimvec_F0b10 g_camera_l00_state;
-extern void func_L00_0036EF68(char *, int, int, int);
+extern CameraShake g_camera_l00_state;
+extern CameraShake g_camera_l00_state;
+extern void set_shrub_color(char *, int, int, int);
 extern void ref_L00_003F3160_00(void *, void *);
 extern void gfx_draw_lit_group_points(char *);
 extern int g_tie_group_count __attribute__((sda));
@@ -26,7 +21,7 @@ extern unsigned char *g_tie_table __attribute__((sda));
    angle and flag words. State 0 arms it: an index outside the group table releases the object;
    otherwise the two angles are turned into radians, the byte triples are packed into the words
    at +0x14, +0x18, +0x30 and +0x34, and the object is handed to the binder with
-   func_L00_003F3518 as its handler (state 2), or parked in state 1 when the word at +0x1C is set.
+   gfx_draw_lit_group_points as its handler (state 2), or parked in state 1 when the word at +0x1C is set.
    State 1 steps the angle at +0xC and eases the colour at +0x10 towards one of the two packed
    colours; when it changed, its three bytes go to every entity of the group's id list. State 2
    re-binds the handler. The two stores of the byte at +0x30 sit in the arms of the select: the
@@ -82,7 +77,7 @@ void color_l00_fade_update_pal(Moby *obj)
         return;
     case 1:
         if (vars->cuboid_index != -1) {
-            if (IsPointInCuboid(&g_camera_l00_state.x_140, vars->cuboid_index) == 0)
+            if (IsPointInCuboid(&g_camera_l00_state.position[0], vars->cuboid_index) == 0)
                 return;
         }
         angle = FastAddRotations(vars->angle, vars->angle_speed);
@@ -106,13 +101,12 @@ void color_l00_fade_update_pal(Moby *obj)
         for (; group_list != 0 && ((short)group_list[-1] >= 0 || group_list == g_level_reloc_record[vars->group]) &&
                (tie = g_tie_table + ((*group_list & 0x7FFF) << 5)) != 0;
              group_list++)
-            func_L00_0036EF68((char *)tie, r, g, b);
+            set_shrub_color((char *)tie, r, g, b);
         return;
     case 2:
         if (vars->cuboid_index == -1 ||
-            IsPointInCuboid(&g_camera_l00_state.x_140, vars->cuboid_index) != 0)
+            IsPointInCuboid(&g_camera_l00_state.position[0], vars->cuboid_index) != 0)
             ref_L00_003F3160_00((void *)gfx_draw_lit_group_points, obj);
         return;
     }
 }
-

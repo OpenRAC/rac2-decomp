@@ -3,9 +3,8 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/math.h"
 
-extern int FastDecTimer(unsigned short *);
-extern float math_spring_float_to_goal(unsigned char *, unsigned char *, float, float, float, float);
 
 /* Feeds the sub-object two measured channel ramps, then, only in state 1 and
    only while the sub-object's halfword 0x3D4 is live, stamps it 0x104 and
@@ -29,4 +28,3 @@ void sub_object_update_turn_ramps_pal(unsigned char *moby) {
     math_spring_float_to_goal(&self->rot[2], &vars->yaw_speed, vars->yaw_goal, 0.003f, 0.2f,
                   0.02f);
 }
-

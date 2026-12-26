@@ -9,10 +9,10 @@
 #include "game/hero.h"
 #include "vector_math.h"
 
-/* func_L11_00472E10: per-frame update of a Joba moby tied to a save-data nibble.
-   On its first frame it may call func_L00_002B9D60 with a fixed position; within 32 units
-   of the hero it keeps a func_L00_0035F5A0 slot (level 11 only), otherwise frees it. When
-   func_002B38B8 is true, its level flag is set or its nibble is non-zero, it frees its
+/* collectible_spot_update: per-frame update of a Joba moby tied to a save-data nibble.
+   On its first frame it may call hero_reset_position_and_direction with a fixed position; within 32 units
+   of the hero it keeps a snd_start_in_slot slot (level 11 only), otherwise frees it. When
+   flag_is_third_pending_set is true, its level flag is set or its nibble is non-zero, it frees its
    eight child mobys, increments the 3-bit nibble (saturating at 7), releases the slot
    and removes itself.
    Built -O2 -G8 in its own unit. The child loop is a plain index loop over the state

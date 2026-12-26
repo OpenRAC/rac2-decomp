@@ -1,32 +1,30 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/camera.h"
 #include "game/hero.h"
 #include "game/math.h"
-#include "game/gameplay.h"
-#include "game/animation.h"
-#include "game/camera.h"
-#include "game/audio.h"
-#include "game/moby.h"
-/* func_US2_L00_003FF2E4, the USA v2.00 copy of func_L00_003FDE48: the same C, where the repeat
+
+/* bouncer_update_us2, the USA v2.00 copy of bouncer_update: the same C, where the repeat
    timer moves from vars + 0x20 to a global, and a new bouncer clears that timer only when it
    lies outside the current entry's period, instead of always clearing it. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "pvars/bouncer.h"
 extern u8 g_bouncer_weapon_index[];
 extern int g_game_l00_mode;
 extern int g_bouncer_timer;
-typedef struct { char pad00[0x54]; float rate; char pad58[0xE0 - 0x58]; } AimEntry;
 extern s32 hero_l00_set_move_state_us2(int a0, int a1);
-extern void moby_compute_offset_point(char *, char *);
 extern void CalculateAimedLaunchVelocity(float, float, float, float, void *, void *, void *, void *);
 extern int coll_trace_projectile_to_impact(float, void *, void *, void *, void *, void *, int *, int *);
-extern void part_spawn_muzzle_spark_burst(void *, void *, void *);
-extern int bouncer_spawn_debris(int, int, int);
 struct RumbleWave;
 extern struct RumbleWave g_bouncer_rumble_waves;
 extern void ref_L00_003FDE48_00(void *, void *);
-extern void moby_draw_attached_effect(void *);
 
 /* Coordinate the multi-bouncer interaction and its repeat/cooldown timers. */
 
@@ -44,9 +42,9 @@ typedef struct {
 void bouncer_update_us2(Moby *bouncer) {
     float origin[4];
     float aim[4];
-    AimEntry *limit_entry;
-    AimEntry *entry;
-    AimState *vars = bouncer->pvars;
+    WeaponRow *limit_entry;
+    WeaponRow *entry;
+    BouncerVars *vars = bouncer->pvars;
     char *target;
     s32 target_data;
     int allowed;
@@ -56,10 +54,10 @@ void bouncer_update_us2(Moby *bouncer) {
 
     if (bouncer->state == 0) {
         bouncer->state = 1;
-        limit_entry = (AimEntry *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
-        period = 1.0f / limit_entry->rate;
+        limit_entry = (WeaponRow *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
+        period = 1.0f / limit_entry->shots_per_second;
         if (period < g_timer_remaining || g_timer_remaining < 0.0f) g_timer_remaining = 0.0f;
-        vars->repeat = 0;
+        vars->timer = 0;
         vars->handle = -1;
         g_bouncer_timer = 20;
     }
@@ -77,11 +75,11 @@ void bouncer_update_us2(Moby *bouncer) {
     }
     else g_hero.weapon_cooldown = 40;
     CalculateAimedLaunchVelocity(1.6f, 10.0f, 0.25f, 0.004055555909872055f, aim, origin, target, 0);
-    vars->f24 = coll_trace_projectile_to_impact(0.004055555909872055f, origin, aim, vars, vars->f10, bouncer, 0, 0);
+    vars->will_hit = coll_trace_projectile_to_impact(0.004055555909872055f, origin, aim, vars, vars->owner, bouncer, 0, 0);
     was_running = g_timer_remaining > 0.0f;
     fast_dec_float_timer(&g_timer_remaining);
     if (was_running && g_timer_remaining <= 0.0f && get_ammo(-1)) PlayMobySound(3, 0, bouncer);
-    if (vars->repeat != 0 && fast_dec_word_timer(&vars->repeat)) cancel_hero_item_animation();
+    if (vars->timer != 0 && fast_dec_word_timer(&vars->timer)) cancel_hero_item_animation();
     if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1)) {
         PlayMobySound(1, 0, bouncer);
         g_bouncer_timer = 20;
@@ -95,7 +93,7 @@ void bouncer_update_us2(Moby *bouncer) {
             anim_start_blended_with_flags(bouncer, 2, 0, 2, 0);
             bouncer_spawn_debris((int)bouncer, (int)origin, (int)aim);
             start_equipped_item_animation();
-            vars->repeat = 16;
+            vars->timer = 16;
             vars->handle = actuator_play_waves(&g_bouncer_rumble_waves);
         }
         if (!(g_pad_state.held & g_hero.items[0].button_mask) || !get_ammo(-1) || g_hero.item_anim_active == 0) {
@@ -105,8 +103,8 @@ void bouncer_update_us2(Moby *bouncer) {
                 vars->handle = -1;
             }
         }
-        entry = (AimEntry *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
-        g_timer_remaining = 1.0f / entry->rate;
+        entry = (WeaponRow *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
+        g_timer_remaining = 1.0f / entry->shots_per_second;
     }
     ref_L00_003FDE48_00(moby_draw_attached_effect, bouncer);
 }

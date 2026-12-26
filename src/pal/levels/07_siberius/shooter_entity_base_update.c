@@ -2,17 +2,16 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/collision.h"
-/* func_PAL_L07_003EAC48, the PAL copy of func_L07_003E69B8: the same C, where the two values
+#include "game/gameplay.h"
+/* shooter_entity_base_update_pal, the PAL copy of shooter_entity_base_update: the same C, where the two values
    stored at +0x132 and +0x134 are read as ints and take the 50 Hz scale. */
 #include "pvars/siberius_entity_actions.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/impact.h"
 extern void anim_start_blended_pal(void *,int,int,int);
-extern int CollLine(void *,void *,int,void *,void *);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern int weapon_select_aim_target(void *,int,float,float,int,int);
-extern void func_L07_003EA2D8(void *,void *,int,int);
-extern void func_L07_003EA498(void *,void *);
 extern void entity_set_group_alert_b(void *);
 extern void entity_spawn_death_effects_pal(void *);
 extern float g_shooter_turn_rate __attribute__((sda));
@@ -28,7 +27,7 @@ int shooter_entity_base_update_pal(Moby *moby)
     float from[4] __attribute__((aligned(16)));
     float to[4] __attribute__((aligned(16)));
     SiberiusEntityActionsVars *vars=moby->pvars;
-    char *effect_slot;
+    Impact *effect_slot;
     float turn;
     if (!moby->state) {
         vars->info.look_range=FloatToInt(15.0f);
@@ -52,7 +51,7 @@ int shooter_entity_base_update_pal(Moby *moby)
         vars->move.weave_min_frames=((s32)(g_shooter_timer_init) * 5 + 2) / 6;
         vars->move.weave_max_frames=((s32)(g_shooter_timer_table[0]) * 5 + 2) / 6;
         vars->info.morph=1;
-        func_L07_003EA2D8(moby,&vars->first_blade,0,2);
+        enemy_spawn_child_parts(moby,&vars->first_blade,0,2);
         if (moby->position[2]>*(float *)(((char *)&g_cutscene_l07_active_flag) + 0x28)) {
             vars->needed_cutscene=1;
             moby->update_dist=255;
@@ -82,8 +81,8 @@ int shooter_entity_base_update_pal(Moby *moby)
         moby->shadow_range=22;
     }
     effect_slot=moby_get_hit(moby,0x10000,0);
-    if (effect_slot && *(char **)(effect_slot+0x20) && fast_vec_dist(*(char **)(effect_slot+0x20)+0x10,moby->position)<32.0f) {
-        qcopy(from,*(char **)(effect_slot+0x20)+0x10);
+    if (effect_slot && *(char **)(&effect_slot->source) && fast_vec_dist(*(char **)(&effect_slot->source)+0x10,moby->position)<32.0f) {
+        qcopy(from,*(char **)(&effect_slot->source)+0x10);
         from[2]+=0.5f;
         qcopy(to,moby->position);
         to[2]+=0.5f;
@@ -99,7 +98,7 @@ int shooter_entity_base_update_pal(Moby *moby)
     }
     if (vars->info.morph==2) {
         if ((unsigned char *)&vars->first_blade)
-            func_L07_003EA498(moby,&vars->first_blade);
+            group_destroy_attached_parts(moby,&vars->first_blade);
         return 1;
     }
     *(int *)((unsigned char *)vars + 0x2D4)=weapon_select_aim_target(moby,vars->unk_2B0,vars->unk_2B4,0,0,0);

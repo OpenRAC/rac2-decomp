@@ -18,32 +18,20 @@ void menu_clear_confirm_pending(void) {
     g_menu_confirm_pending = 0;
 }
 
-/* 0xE0-byte slots of the table at D_00239BA0; f4A and f4C link the slots. */
-typedef struct {
-    int f00;
-    char pad04[0x46];
-    short next;
-    short prev;
-    char pad4E[0x1E];
-    int f6C;
-    char pad70[0x1E];
-    unsigned short f8E;
-    char pad90[0x50];
-} Slot;
 extern int g_help_entry_state[];
 extern int g_item_ammo_counts[];
 
-/* The second lookup re-reads D_00139568[index], which cc1 forwards from the stored value. With
+/* The second lookup re-reads g_item_slot_to_record[index], which cc1 forwards from the stored value. With
    a cast on v instead, index and the link swap $a2/$a3 and the second mult moves ahead of the
    store. */
 /* Moves an index to the next entry in its chain and raises its saved values to match that entry. */
 void menu_advance_chain_entry(int index)
 {
-    Slot *s = (Slot *)&g_weapon_table[g_item_slot_to_record[index]].is_weapon;
-    short v = s->next;
+    WeaponRow *s = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[index]].is_weapon;
+    short v = s->next_row;
     if (v == 0) return;
     {
-        int x = s->f6C;
+        int x = s->xp_next;
         if (x >= 0) {
             x <<= 5;
             if (g_help_entry_state[index] < x) g_help_entry_state[index] = x;

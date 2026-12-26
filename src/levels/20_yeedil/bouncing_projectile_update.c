@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -34,14 +35,11 @@ typedef struct CountedBounceVars {
 
 extern unsigned char g_bouncing_weapon_index;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_bounce_projectile_model __attribute__((sda));
 extern int g_ripple_surface __attribute__((sda)), g_ripple_surface_data __attribute__((sda));
-extern Collision g_collision_contact;
+extern CollisionHit g_collision_contact;
 extern WeaponRow g_weapon_l20_table[];
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 
 
 /* Moves a falling, bouncing object each frame and reacts when it hits something. When it lands on the ground it throws out a spray of small bits. */
@@ -112,15 +110,15 @@ void bouncing_l20_projectile_update(Moby *moby) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_collision_contact;
+            CollisionHit *collision = &g_collision_contact;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     reread = &g_collision_contact;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_bounce_projectile_model || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
@@ -130,7 +128,7 @@ void bouncing_l20_projectile_update(Moby *moby) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     moby->command = 1;
                     qcopy(moby->position, &collision->point);
                     reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -158,7 +156,7 @@ void counted_bounce_projectile_update(Moby *moby) {
     CountedBounceVars *vars = moby->pvars;
     char *position = moby->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -185,13 +183,13 @@ void counted_bounce_projectile_update(Moby *moby) {
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         collision = &g_collision_contact;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 reread = &g_collision_contact;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_bounce_projectile_model || model->oclass == 0x336) {
                     moby->command = 1;
                     {
@@ -206,7 +204,7 @@ void counted_bounce_projectile_update(Moby *moby) {
             }
         } else {
             collision = &g_collision_contact;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 moby->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, vars, &collision->normal);

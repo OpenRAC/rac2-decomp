@@ -11,13 +11,12 @@
 extern void part_spawn_radial_emitters(char *);
 extern void part_spawn_debris_pieces(char *);
 extern void object_ring_spin_update(char *);
-extern char *part_spawn_shockwave_burst(char *, int, int, int, int, int, int, int, int, int, int, float);
 extern int g_machine_hit_counter;
 extern int g_machine_hit_flag[] __attribute__((sda));
 /* This word is written through GP in state 0 and absolutely in state 4. */
 extern int D_L06_001B3758_gp SDATA(D_L06_001B3758);
 extern int g_machine_destroyed_flag;
-/* 32-byte flag table, also scanned by func_002B0E90. */
+/* 32-byte flag table, also scanned by save_count_nonzero_flags. */
 extern unsigned char g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
 typedef struct {
     char pad[0x160];

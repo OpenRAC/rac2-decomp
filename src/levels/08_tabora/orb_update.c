@@ -4,6 +4,10 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "game/audio.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
 extern char g_moby_group_flags[];
 extern char g_moby_nibble_table[];
 extern u8 g_moby_state_flags[] MACRO_ADDR;
@@ -14,11 +18,7 @@ extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_orb_update_flag __attribute__((sda));
 extern float g_orb_pickup_distance __attribute__((sda)), g_orb_fly_speed_near __attribute__((sda)), g_orb_fly_speed_far __attribute__((sda));
 extern float g_orb_ease_rate __attribute__((sda)), g_orb_reset_value __attribute__((sda)), g_orb_shrink_rate __attribute__((sda));
-extern void moby_set_state(void *,int,int), anim_start_blended(void *,int,int,int);
 extern void gfx_draw_glowing_spark_rings(void *);
-extern float vec_distance_xy(void *,void *), vec_length_xy(void *);
-extern void FastVecSub(void *,void *,void *), clamp_vector_length(void *,void *,float), FastVecAdd(void *,void *,void *);
-extern void DeleteMoby(void *), msg_box_show_short_text_id(int, int);
 extern int level_get_saved_count(void);
 /* Collectible that waits until the hero is close, then flies to the hero, shrinks, and is collected with a sound and a saved flag. */
 void orb_update(Moby *moby) {

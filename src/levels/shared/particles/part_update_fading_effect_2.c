@@ -11,12 +11,10 @@
 #include "vector_math.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
-#include "game/math.h"
 
-typedef union {
-    VecQuad q;
-    float f[4];
-} Vector;
+extern void FastMemSet(void *, int, int);
+extern void vec_transform_or_copy(void *dest, void *source);
+
 
 /* ---- Particles ---- */
 
@@ -24,20 +22,6 @@ typedef union {
  * KEPT: these are the shared helpers by other linker names, which are part of the object. The
  * comment gives the name in the headers.
  */
-extern int func_00282978_1(void *timer); /* FastDecTimer */
-extern int func_00282978_3(void *timer); /* FastDecTimer */
-extern int func_00282978_11(void *timer); /* FastDecTimer */
-extern void func_002B9180_1(void *particle); /* part_kill */
-extern void func_002B9180_6(void *particle); /* part_kill */
-extern void func_002B9180_17(void *particle); /* part_kill */
-extern void func_00282CC0_1(void *out, void *a, void *b); /* FastVecAdd */
-extern void func_00282CC0_13(void *out, void *a, void *b); /* FastVecAdd */
-extern void func_00282D30_13(void *out, void *vector, float scale); /* FastVecScale */
-extern int func_00283CF0_2(float value); /* FloatToInt */
-extern int func_00283D38_1(int from, int to, float amount); /* FastTweenColor */
-extern float func_002A7878_3(float low, float high); /* math_random_float_range */
-extern void func_00300190_1(void *out, void *position); /* vec_transform_or_copy */
-extern float func_00282C48_4(float value); /* math_fabs */
 
 /* Turns a vector along with what the hero stands on (assumed). */
 
@@ -49,8 +33,8 @@ void part_l00_update_fading_effect_2(Particle *particle)
     int color;
     int alpha;
 
-    if (func_00282978_1(&particle->timer) != 0) {
-        func_002B9180_1(particle);
+    if (FastDecTimer(&particle->timer) != 0) {
+        part_kill(particle);
         return;
     }
     fall = (FadingFall *)particle->data;
@@ -61,7 +45,7 @@ void part_l00_update_fading_effect_2(Particle *particle)
     velocity[1] = fall->velocity[1];
     velocity[2] = fall->velocity[2];
     velocity[3] = 0.0f;
-    func_00282CC0_1(particle->position, particle->position, velocity);
+    FastVecAdd(particle->position, particle->position, velocity);
     fall->velocity[2] -= fall->gravity;
     particle->spin += fall->spin_speed;
     particle->size += fall->size_rate;
@@ -70,8 +54,8 @@ void part_l00_update_fading_effect_2(Particle *particle)
 /* Removes a particle when its life runs out. */
 void part_remove_finished_effect(Particle *particle)
 {
-    if (func_00282978_11(&particle->timer)) {
-        func_002B9180_17(particle);
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
     }
 }
 
@@ -83,8 +67,8 @@ void part_l00_update_fading_effect_3(Particle *particle)
     int color;
     int alpha;
 
-    if (func_00282978_1(&particle->timer) != 0) {
-        func_002B9180_1(particle);
+    if (FastDecTimer(&particle->timer) != 0) {
+        part_kill(particle);
         return;
     }
     fall = (FadingFall *)particle->data;
@@ -95,7 +79,7 @@ void part_l00_update_fading_effect_3(Particle *particle)
     velocity[1] = fall->velocity[1];
     velocity[2] = fall->velocity[2];
     velocity[3] = 0.0f;
-    func_00282CC0_1(particle->position, particle->position, velocity);
+    FastVecAdd(particle->position, particle->position, velocity);
     fall->velocity[2] -= fall->gravity;
     particle->spin += fall->spin_speed;
     particle->size += fall->size_rate;
@@ -113,18 +97,18 @@ void part_update_growing_effect(Particle *particle)
     life = IntToFloat(data->life);
     left = left / life;
     full_alpha = IntToFloat(data->alpha);
-    alpha = func_00283CF0_2(full_alpha * left);
-    color = func_00283D38_1(0, data->color, left * 0.5f);
+    alpha = FloatToInt(full_alpha * left);
+    color = FastTweenColor(0, data->color, left * 0.5f);
     particle->spin++;
-    growth = func_002A7878_3(0.004f, 0.012f);
+    growth = math_random_float_range(0.004f, 0.012f);
     particle->size += growth * PARTICLE_SIZE_ONE;
-    func_00282CC0_13(position, position, data->velocity);
-    func_00282D30_13(data->velocity, data->velocity, 0.99f);
-    func_00300190_1(position, position);
+    FastVecAdd(position, position, data->velocity);
+    FastVecScale(data->velocity, data->velocity, 0.99f);
+    vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(data->velocity, data->velocity);
     particle->color = color | (alpha << 24);
-    if (func_00282978_3(&particle->timer) != 0) {
-        func_002B9180_6(particle);
+    if (FastDecTimer(&particle->timer) != 0) {
+        part_kill(particle);
     }
 }
 
@@ -134,11 +118,11 @@ void part_update_growing_effect(Particle *particle)
 typedef struct {
     int count;
     int unk_04[3];
-    Vector points[0]; /* count of them */
+    Vec4 points[0]; /* count of them */
 } Path;
 
 /* KEPT: the head of a path is as long as one point; path->points[i] compiles to another order. */
-#define PATH_POINT(path, i) (((const Vector *)(path))[(i) + 1])
+#define PATH_POINT(path, i) (((const Vec4 *)(path))[(i) + 1])
 
 #define VERY_FAR 1000000000.0f
 
@@ -177,7 +161,7 @@ float vec_measure_distance_with_height(void *a, void *b, float max_height)
     if (0.0f < max_height) {
         z_a = point_a[2];
         z_b = point_b[2];
-        if (func_00282C48_4(z_a - z_b) < max_height) {
+        if (math_fabs(z_a - z_b) < max_height) {
             return vec_distance_xy(point_a, point_b);
         }
     }
@@ -185,20 +169,20 @@ float vec_measure_distance_with_height(void *a, void *b, float max_height)
 }
 
 /* Moves a point along a path; returns whether it came to the end. */
-extern int Spline_AdvanceByDistance(const Path *path, Vector *point, int *index, float *offset, float distance,
+extern int Spline_AdvanceByDistance(const Path *path, Vec4 *point, int *index, float *offset, float distance,
                                     int wrap);
 /* Gives the nearest place on a piece of a path, and returns how far it is. */
-extern float ProjectPointOntoSegment(Vector *out, const Vector *point, const Vector *start, const Vector *end,
+extern float ProjectPointOntoSegment(Vec4 *out, const Vec4 *point, const Vec4 *start, const Vec4 *end,
                                      float max_height);
 
 /* Find the nearby path segment and the projected position on that segment.
  * Counterpart of rac1-decomp's find_nearest_path_point (moby_ground_collision.c). */
 /* It first looks every step units along the path and returns 0 when nothing is within range, then looks closely around
    the best place. index and offset say where on the path the result is. */
-int find_nearest_path_point(const Path *path, const Vector *point, Vector *out, int *index, float *offset, int wrap,
+int find_nearest_path_point(const Path *path, const Vec4 *point, Vec4 *out, int *index, float *offset, int wrap,
                             float range, float step, float max_height)
 {
-    Vector current, a, b, candidate;
+    Vec4 current, a, b, candidate;
     int scan_index = 0;
     float scan_offset = 0.0f;
     int left, right;
@@ -356,31 +340,11 @@ extern int g_level_reset_value;
 extern int D_L00_001A904C_3 __attribute__((sda)); /* linker name; the address of the module, 0: not loaded (assumed) */
 
 extern int item_screen_get_selected_text(int grid);
-extern void *tab_screen_get_selected_value(int tabs); /* a text */
-extern MenuEntry *tab_screen_get_selected_entry(int tabs);
 extern int list_page_get_selected_record(int page); /* a MenuEntry * */
 extern int list_menu_get_selected_record(int list); /* a MenuEntry * */
 
 extern void SetupGifPaging(long arg);
 /* KEPT: the same two by other linker names, which are part of the object. */
-extern void func_0027C540_1(long arg); /* SetupGifPaging */
-extern void func_0027C540_2(long arg); /* SetupGifPaging */
-extern void func_0027C540_3(long arg); /* SetupGifPaging */
-extern void func_0027C540_4(long arg); /* SetupGifPaging */
-extern void func_0027C540_5(long arg); /* SetupGifPaging */
-extern void func_0027C540_6(long arg); /* SetupGifPaging */
-extern void func_0027C540_7(long arg); /* SetupGifPaging */
-extern void func_0027C540_8(long arg); /* SetupGifPaging */
-extern void func_0027C540_9(long arg); /* SetupGifPaging */
-extern void func_0027C660_1(void); /* DoGifPaging */
-extern void func_0027C660_2(void); /* DoGifPaging */
-extern void func_0027C660_3(void); /* DoGifPaging */
-extern void func_0027C660_4(void); /* DoGifPaging */
-extern void func_0027C660_5(void); /* DoGifPaging */
-extern void func_0027C660_6(void); /* DoGifPaging */
-extern void func_0027C660_7(void); /* DoGifPaging */
-extern void func_0027C660_8(void); /* DoGifPaging */
-extern void func_0027C660_9(void); /* DoGifPaging */
 
 /* These call into the module: they draw a part of the menu, */
 extern void module_l00_call_handler_4(void);
@@ -439,18 +403,18 @@ int return_l00_zero_2(void)
 /* Draws a part of the menu. Returns 0. */
 int level_l00_run_setup_return_zero(void)
 {
-    func_0027C540_2(0);
+    SetupGifPaging(0);
     module_l00_call_handler_4();
-    func_0027C660_2();
+    DoGifPaging();
     return 0;
 }
 
 /* Draws a part of the menu. Returns 0. */
 unsigned long long level_l00_run_setup_return_zero_long(void)
 {
-    func_0027C540_9(0);
+    SetupGifPaging(0);
     module_l00_call_handler_6();
-    func_0027C660_9();
+    DoGifPaging();
     return 0;
 }
 
@@ -487,9 +451,9 @@ int level_l00_store_table_entry_in_object(MenuWidget *widget)
 /* Draws a part of the menu. Returns 0. */
 long long level_l00_run_setup_return_zero_long_2(void)
 {
-    func_0027C540_7(0);
+    SetupGifPaging(0);
     module_l00_call_handler_11();
-    func_0027C660_7();
+    DoGifPaging();
     return 0;
 }
 
@@ -616,18 +580,18 @@ done:
 /* Draws a part of the menu. Returns 0. */
 int level_l00_run_setup_return_zero_4(void)
 {
-    func_0027C540_6(0);
+    SetupGifPaging(0);
     module_l00_call_handler_16();
-    func_0027C660_6();
+    DoGifPaging();
     return 0;
 }
 
 /* Draws a part of the menu. Returns 0. */
 unsigned long long level_l00_run_setup_return_zero_long_3(void)
 {
-    func_0027C540_3(0);
+    SetupGifPaging(0);
     module_l00_call_handler_17();
-    func_0027C660_3();
+    DoGifPaging();
     return 0;
 }
 
@@ -662,9 +626,9 @@ done:
 /* Draws a part of the menu. Returns 0. */
 unsigned long long level_l00_run_setup_return_zero_long_4(void)
 {
-    func_0027C540_4(0);
+    SetupGifPaging(0);
     module_l00_call_handler_18();
-    func_0027C660_4();
+    DoGifPaging();
     return 0;
 }
 
@@ -819,9 +783,9 @@ done:
 /* Draws a part of the menu. Returns 0. */
 long setup_l00_run_three_return_zero(void)
 {
-    func_0027C540_5(0);
+    SetupGifPaging(0);
     level_l00_call_module_handler_2();
-    func_0027C660_5();
+    DoGifPaging();
     return 0;
 }
 
@@ -865,9 +829,9 @@ done:
 /* Draws a part of the menu. Returns 0. */
 unsigned long long setup_l00_run_three_return_zero_2(void)
 {
-    func_0027C540_8(0);
+    SetupGifPaging(0);
     level_l00_call_module_handler_3();
-    func_0027C660_8();
+    DoGifPaging();
     return 0;
 }
 
@@ -906,9 +870,9 @@ int input_l00_update_return_zero_2(void)
 /* Draws a part of the menu. Returns 0. */
 long long setup_l00_run_three_return_zero_4(void)
 {
-    func_0027C540_1(0);
+    SetupGifPaging(0);
     menu_draw_module_prompts();
-    func_0027C660_1();
+    DoGifPaging();
     return 0;
 }
 

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 struct DriftParameters {
     float velocity[3];
@@ -18,8 +19,6 @@ struct DriftParticle {
     float position[4];
     struct DriftParameters parameters;
 };
-extern int FastDecTimer(char *);
-extern void part_kill(char *);
 
 /* Default game profile matches US and US2 in all 28 placements (612 bytes).
  * This particle view covers the complete 0x40-byte direct-access prefix.
@@ -76,5 +75,3 @@ void part_update_drift_pal(struct DriftParticle *particle)
         } else part_kill((char *)particle);
     }
 }
-
-

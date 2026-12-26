@@ -1,6 +1,7 @@
 /* Family F7: one body per level (L02, L05, L06, L10, L11, L12, L13, L15, L18, L22, L23), the
    same opcodes in each. Built with -malign-loops=2 (config/cflags.txt): see the print below. */
 #include "common.h"
+#include "pvars/item_trigger.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
@@ -9,16 +10,6 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/hero.h"
-
-typedef struct {
-    int cuboid;                                                                                                              /* 0x0 */
-    int launch_pose;                                                                                                         /* 0x4 */
-    unsigned char request_list;                                                                                              /* 0x8 */
-    signed char item;                                                                                                        /* 0x9 */
-    unsigned char armed;                                                                                                     /* 0xA */
-    signed char count;                                                                                                       /* 0xB */
-    union { int word; signed char low; struct { char pad[1]; unsigned char quiet; char pad2; unsigned char had; } b; } tail; /* 0xC */
-} TriggerVars;
 
 
 extern void STUB_printf(const char *, ...);
@@ -39,7 +30,7 @@ extern char g_str_l00_trigger_zone_debug[];
 /* Waits for the player to enter the trigger zone, checks the required items, and fires the linked actions. */
 void trigger_l00_zone_update(Moby *moby)
 {
-    TriggerVars *vars = moby->pvars;
+    ItemTriggerVars *vars = moby->pvars;
     int changed, i, missing, fail;
     int changed_on_exit;
 
@@ -54,12 +45,12 @@ void trigger_l00_zone_update(Moby *moby)
         }
         moby_set_state(moby, 1, -1);
     case 1:
-        if (vars->armed == 0 && flag_is_third_pending_set(moby) == 0 && moby->command == 0)
+        if (vars->is_on == 0 && flag_is_third_pending_set(moby) == 0 && moby->command == 0)
             break;
-        vars->armed = 1;
+        vars->is_on = 1;
         moby_set_state(moby, 2, -1);
     case 2:
-        if (vars->armed == 0) {
+        if (vars->is_on == 0) {
             moby_set_state(moby, 1, -1);
             break;
         }
@@ -80,7 +71,7 @@ void trigger_l00_zone_update(Moby *moby)
                 int request = g_zone_trigger_lists_by_map[g_current_map_index][vars->request_list][i];
 
                 missing = 0;
-                if (vars->tail.b.quiet == 0) {
+                if (vars->tail.b.repeats == 0) {
                     int bit = 1 << (request & 0x1F);
                     if (g_request_flag_table[(unsigned int)request >> 2] & bit)
                         continue;
@@ -101,11 +92,11 @@ void trigger_l00_zone_update(Moby *moby)
                 STUB_printf(g_str_l00_zone_trigger_debug, g_current_map_index, vars->request_list);
         } while (0);
         if (fail != 0) {
-            vars->tail.b.had = 0;
+            vars->tail.b.has_request = 0;
             moby_set_state(moby, 4, -1);
             break;
         }
-        vars->tail.b.had = 1;
+        vars->tail.b.has_request = 1;
         req_launch_queued(g_request_l00_queue);
         if (g_frame_l00_counter < 5 || (g_current_map_index == 6 && vars->request_list == 0))
             game_set_slowdown_factor();
@@ -113,8 +104,8 @@ void trigger_l00_zone_update(Moby *moby)
         break;
     case 3:
         if (game_is_either_mode_two() == 0) {
-            if (vars->launch_pose != -1) {
-                char *pose = g_aranos_launch_poses + (vars->launch_pose << 7);
+            if (vars->link != -1) {
+                char *pose = g_aranos_launch_poses + (vars->link << 7);
                 hero_reset_position_and_direction(pose + 0x30, pose + 0x70, 0, 1);
             }
             moby_set_state(moby, 4, -1);
@@ -137,15 +128,15 @@ void trigger_l00_zone_update(Moby *moby)
             changed = 1;
         }
         if (vars->count != 0 && (vars->tail.word & 0xFFFF0000)) {
-            if (vars->launch_pose != -1) {
-                char *pose = g_aranos_launch_poses + (vars->launch_pose << 7);
+            if (vars->link != -1) {
+                char *pose = g_aranos_launch_poses + (vars->link << 7);
                 level_capture_checkpoint_state(pose + 0x30, pose + 0x70);
             } else
                 level_capture_checkpoint_state(((char *)moby->position), ((char *)moby->rot));
         }
         if (vars->tail.low != -1)
             data_set_small_value_and_refresh(vars->tail.low, 1);
-        else if (changed != 0 || vars->tail.b.had != 0)
+        else if (changed != 0 || vars->tail.b.has_request != 0)
             MemcardSave(0, -1);
         break;
     case 4:
@@ -161,15 +152,15 @@ void trigger_l00_zone_update(Moby *moby)
             changed_on_exit = 1;
         }
         if (vars->count > 0 && (vars->tail.word & 0xFFFF0000)) {
-            if (vars->launch_pose != -1) {
-                char *pose = g_aranos_launch_poses + (vars->launch_pose << 7);
+            if (vars->link != -1) {
+                char *pose = g_aranos_launch_poses + (vars->link << 7);
                 level_capture_checkpoint_state(pose + 0x30, pose + 0x70);
             } else
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         }
         if (vars->tail.low != -1)
             data_set_small_value_and_refresh(vars->tail.low, 1);
-        else if ((changed_on_exit != 0 || vars->tail.b.had != 0) && vars->count != vars->tail.low)
+        else if ((changed_on_exit != 0 || vars->tail.b.has_request != 0) && vars->count != vars->tail.low)
             MemcardSave(0, -1);
         DeleteMoby(moby);
         break;

@@ -10,6 +10,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/ui.h"
 
 typedef struct { char pad[0x10]; VecQuad position; } EffectObject;
 
@@ -18,7 +19,6 @@ extern char *part_spawn_drifting_2(void *, void *, int);
 extern int moby_place_at_collision_point_mirror(void *, void *);
 extern void hero_check_under_falling_object(void *);
 extern void part_spawn_ground_impact_effect(void *);
-extern int SampleSurfaceHeightMap(void *, void *, float, float, float);
 extern void part_emit_spark_burst(void *);
 extern void moby_do_nothing(void);
 

@@ -5,6 +5,8 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct WupashMobyTickVars {
@@ -12,20 +14,6 @@ typedef struct WupashMobyTickVars {
     /* 0x04 */ u8 pad_04[0xC];
     /* 0x10 */ void *effect_link;
 } WupashMobyTickVars;
-
-/* func_L25_003752D8, func_L25_00376FE0 and func_L25_00377608 live in the sibling
-   small-data unit (L25_00373ED0-g8.c): their loop counts are read through $gp. */
-
-
-/* func_L25_0040CDA0 is in L25_00373ED0-mission-g8.c. */
-
-/* func_L25_0040D208 is in L25_00373ED0-hud-g8.c. */
-
-
-extern char *part_spawn_shockwave_burst(void *a0, void *a1, int a2, int a3, int a4, int a5, int a6, int a7,
-                              int a8, int a9, int a10, float f12);
-
-extern void space_drop_random_bonus(char *a0, int a1, int a2);
 
 
 /* The moby's death timer: it ticks the stored time down and, once it reaches zero,
@@ -70,5 +58,3 @@ int moby_tick_death_timer(Moby *objectMoby, int flag)
     }
     return ret;
 }
-
-/* func_L25_0040DE40 is defined in L25_00373ED0-fade-g8.c. */

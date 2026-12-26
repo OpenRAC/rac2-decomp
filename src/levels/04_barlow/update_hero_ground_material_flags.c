@@ -20,7 +20,7 @@ void UpdateHeroGroundMaterialFlags(void)
     g_hero.magnet_mode = 0;
     if (g_hero.tilt_disabled) return;
     /* Retained eligibility calculation from the corresponding common input
-     * handler, func_L00_002ACA08. Its result is unused in this reduced variant;
+     * handler, hero_process_action_command. Its result is unused in this reduced variant;
      * the compiler retains the groundedFrames read found in retail. */
     {
         int active = 0;
@@ -57,4 +57,3 @@ void UpdateHeroGroundMaterialFlags(void)
         (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS))
         hero_l04_set_move_state(HERO_STATE_FREEZE_IN_WATER, 1);
 }
-

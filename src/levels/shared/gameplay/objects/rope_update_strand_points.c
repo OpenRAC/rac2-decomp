@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "pvars/timed_effect.h"
 
 extern Vec4 g_rope_strand_points[][16];
 
@@ -38,13 +39,13 @@ extern Vec4 g_random_vector_table[];
 void rope_update_strand_points(Moby *object)
 {
     Vec4 toward, relative, blended, tangent, radial, jitter;
-    RopeState *state = object->pvars;
+    TimedEffectVars *state = object->pvars;
     int row, column;
     float segmentLength, vertical, phase, angle, magnitude;
 
-    state->phaseA = FastAddRotations(state->phaseA, state->rate);
-    state->phaseB = FastAddRotations(state->phaseB, state->rate);
-    state->cycle += state->cycleRate;
+    state->phase_a = FastAddRotations(state->phase_a, state->rate);
+    state->phase_b = FastAddRotations(state->phase_b, state->rate);
+    state->cycle += state->cycle_rate;
     if (state->cycle > 1.0f)
         state->cycle -= 1.0f;
     for (row = 0; row < 4; row++) {
@@ -52,18 +53,18 @@ void rope_update_strand_points(Moby *object)
             Vec4 *source = (Vec4 *)g_path_l03_entry_table[state->groups[row]];
             int limit = state->count;
             for (column = 0; column < limit; column++)
-                qcopy_nc(&g_rope_strand_points[state->pool + row][column], &source[column + 1]);
+                qcopy_nc(&g_rope_strand_points[state->burst_count + row][column], &source[column + 1]);
             if (state->flags & 8) {
                 float distance, strength;
-                FastVecSub(&toward, (g_hero.motion.pos), state->center);
+                FastVecSub(&toward, (g_hero.motion.pos), state->origin);
                 distance = FastVecLength(&toward);
                 vec_scale_to_length(&toward, &toward, 1.1f);
                 if (!(distance > state->radius + 1.1f)) {
                     strength = 1.0f - (distance - 1.1f) / state->radius;
                     for (column = 0; column < state->count; column++) {
                         float length, amount;
-                        qcopy(&relative, &g_rope_strand_points[state->pool + row][column]);
-                        FastVecSub(&relative, &relative, state->center);
+                        qcopy(&relative, &g_rope_strand_points[state->burst_count + row][column]);
+                        FastVecSub(&relative, &relative, state->origin);
                         length = FastVecLength(&relative);
                         if (length > 1.1f)
                             length = 1.1f;
@@ -72,7 +73,7 @@ void rope_update_strand_points(Moby *object)
                         FastVecScale(&blended, &toward, amount);
                         FastVecScale(&relative, &relative, 1.0f - amount);
                         FastVecAdd(&blended, &blended, &relative);
-                        FastVecAdd(&g_rope_strand_points[state->pool + row][column], &blended, state->center);
+                        FastVecAdd(&g_rope_strand_points[state->burst_count + row][column], &blended, state->origin);
                     }
                 }
             }
@@ -100,43 +101,43 @@ void rope_update_strand_points(Moby *object)
             }
             for (column = 0; column < state->count; column++) {
                 vec_scale_to_length(&radial, &tangent, (float)column / ((float)state->count - 0.5f));
-                qcopy_nc(&g_rope_strand_points[state->pool + row][column], &radial);
-                FastVecAdd(&g_rope_strand_points[state->pool + row][column], &g_rope_strand_points[state->pool + row][column], state->center);
+                qcopy_nc(&g_rope_strand_points[state->burst_count + row][column], &radial);
+                FastVecAdd(&g_rope_strand_points[state->burst_count + row][column], &g_rope_strand_points[state->burst_count + row][column], state->origin);
             }
         }
     }
-    FastVecSub(&tangent, &(*(Vec4 *)((unsigned int)g_rope_strand_points + ((state->pool) * 256 + (1) * 16))),
-                             &(*(Vec4 *)((unsigned int)g_rope_strand_points + ((state->pool) * 256 + (0) * 16))));
+    FastVecSub(&tangent, &(*(Vec4 *)((unsigned int)g_rope_strand_points + ((state->burst_count) * 256 + (1) * 16))),
+                             &(*(Vec4 *)((unsigned int)g_rope_strand_points + ((state->burst_count) * 256 + (0) * 16))));
     segmentLength = FastVecLength(&tangent);
     for (column = 0; column < state->count; column++) {
         vertical = 0.0f;
         phase = 0.0f;
         if (!(state->flags & 0x40))
-            FastVecScale(&jitter, &g_random_vector_table[column], state->jitterScale * segmentLength);
+            FastVecScale(&jitter, &g_random_vector_table[column], state->jitter_scale * segmentLength);
         if (!(state->flags & 0x80)) {
-            float firstPhase = math_wrap_angle_to_pi(state->phaseA + (float)column * -1.780236005783081f);
+            float firstPhase = math_wrap_angle_to_pi(state->phase_a + (float)column * -1.780236005783081f);
             float first = state->amplitude * FastSin(firstPhase);
-            phase = math_wrap_angle_to_pi(state->phaseB + (float)column * -1.5184365510940552f);
+            phase = math_wrap_angle_to_pi(state->phase_b + (float)column * -1.5184365510940552f);
             vertical = segmentLength * (first * FastSin(phase));
         }
         if (!(state->flags & 0x100)) {
             angle = FastAddRotations(fast_arc_tan(tangent.f[0], tangent.f[1]), 1.5707964897155762f);
-            magnitude = segmentLength * state->swayScale * FastCos(phase);
+            magnitude = segmentLength * state->sway_scale * FastCos(phase);
             radial.f[0] = FastCos(angle) * magnitude;
             radial.f[1] = FastSin(angle) * magnitude;
             radial.f[2] = 0.0f;
         }
         for (row = 0; row < 4; row++) {
-            qcopy_nc(&g_rope_strand_points[state->pool + row + 4][column], &g_rope_strand_points[state->pool + row][column]);
+            qcopy_nc(&g_rope_strand_points[state->burst_count + row + 4][column], &g_rope_strand_points[state->burst_count + row][column]);
             if (column != 0 && column != state->count - 1) {
                 if (!(state->flags & 0x40)) {
-                    FastVecAdd(&g_rope_strand_points[state->pool + row + 4][column], &g_rope_strand_points[state->pool + row + 4][column], &jitter);
-                    FastVecAdd(&g_rope_strand_points[state->pool + row][column], &g_rope_strand_points[state->pool + row][column], &jitter);
+                    FastVecAdd(&g_rope_strand_points[state->burst_count + row + 4][column], &g_rope_strand_points[state->burst_count + row + 4][column], &jitter);
+                    FastVecAdd(&g_rope_strand_points[state->burst_count + row][column], &g_rope_strand_points[state->burst_count + row][column], &jitter);
                 }
                 if (!(state->flags & 0x80))
-                    g_rope_strand_points[state->pool + row + 4][column].f[2] += vertical;
+                    g_rope_strand_points[state->burst_count + row + 4][column].f[2] += vertical;
                 if (!(state->flags & 0x100))
-                    FastVecAdd(&g_rope_strand_points[state->pool + row + 4][column], &g_rope_strand_points[state->pool + row + 4][column], &radial);
+                    FastVecAdd(&g_rope_strand_points[state->burst_count + row + 4][column], &g_rope_strand_points[state->burst_count + row + 4][column], &radial);
             }
         }
     }

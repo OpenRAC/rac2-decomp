@@ -3,6 +3,7 @@
 #include "game/math.h"
 
 #include "structs/moby.h"
+#include "pvars/grulch.h"
 extern s32 g_path_l17_table[];
 extern s32 func_31B160(s32);
 extern f32 func_2EF0B0(s32, s32);
@@ -25,7 +26,7 @@ typedef struct {
    that has an entity, stopping at the first that has none. */
 void grulch_activate_group_members_pal(Moby *obj)
 {
-    L17GroupState *state = obj->pvars;
+    GrulchVars *state = obj->pvars;
     u16 *group_ids;
     u8 *entity;
 
@@ -36,8 +37,6 @@ void grulch_activate_group_members_pal(Moby *obj)
         entity = D_L17_001B2C1C_base[0] + ((*group_ids & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        state->mode = 0x3E;
+        state->timer_440 = 0x3E;
     }
 }
-
-

@@ -10,6 +10,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/render.h"
 
 /* Weapon-definition fields used by the ammo pickup (0xE0 bytes per entry). */
 typedef struct {
@@ -56,7 +57,6 @@ extern int g_ground_check_inhibit;
 
 /* The weapon definition of pickup-table slot i, and the hero state. */
 
-extern unsigned int stub_empty_7(int, int);
 extern void msg_box_show_localized(int, int, int);
 extern int spheres_intersect(void *, void *);
 

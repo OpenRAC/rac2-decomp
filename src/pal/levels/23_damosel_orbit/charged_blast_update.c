@@ -1,16 +1,23 @@
-/* func_PAL_L23_003C1280, the PAL copy of func_L23_003BDA20: the same C, where the 50 Hz counts
+/* charged_blast_update_pal, the PAL copy of UpdateChargedBlast: the same C, where the 50 Hz counts
    (6, 50, 5, 45, 20 become 5, 42, 4, 37, 17) and rates (1/30, 2/3, 1/3, 0.4, 1/60 become 1/25.33, 0.8, 0.4, 0.28, 1/50)
-   change, the ctx+0x50 motion scale 1.0 becomes 1.2, and func_002BCB00, func_L22_003398B8, func_L08_0034A078 and
-   func_0032C700 become PAL's func_PAL_002BD790, func_PAL_L22_0033BBB0, func_PAL_L08_0034C4A8 and func_PAL_L00_003FB330. */
+   change, the ctx+0x50 motion scale 1.0 becomes 1.2, and part_spawn_spark, part_spawn_homing_trail, part_spawn_short_lived and
+   SpawnExplosion become PAL's part_spawn_spark_pal, part_spawn_homing_trail_pal, part_spawn_short_lived_pal and SpawnExplosion_pal. */
 #include "common.h"
+#include "structs/point_light.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/collision.h"
 #include "game/gameplay.h"
-#include "game/particles.h"
+#include "game/render.h"
+
+extern void part_spawn_random_direction_effect(void *, float, float);
+extern void multiply_matrix3x3(void *, void *, void *);
+extern void quaternion_to_rotation_basis(void *, void *);
+extern void vec_negate_and_forward(void *, void *, int);
 /* Retail state update, reconstructed from USA v1.01 level 23. */
 extern char *g_shot_hero_slot __attribute__((sda)), *g_shot_default_slot __attribute__((sda));
 extern int g_shot_hero_voice __attribute__((sda)), g_shot_alt_voice __attribute__((sda));
@@ -21,21 +28,13 @@ extern int g_hero_special_mode MACRO_ADDR, g_charged_shot_flag MACRO_ADDR;
 typedef struct { int enabled; unsigned int color; unsigned long long command; } ScreenEffect;
 extern ScreenEffect g_screen_effect MACRO_ADDR;
 extern int g_frame_l23_counter MACRO_ADDR;
-typedef struct { float size, secondary, unknown[2]; float position[3], radius; } Effect;
-extern Effect g_light_effect_table[];
+extern PointLight g_light_effect_table[];
 extern char g_hit_l23_moby_list[], g_zero_l23_vec[] MACRO_ADDR;
 extern float g_arena_surface_offset MACRO_ADDR, g_boss_knockback_force MACRO_ADDR;
 extern unsigned char *g_spark_color_ptr __attribute__((nosda));
-extern int FloatToInt(float), math_random_int_range(int,int), math_random_int_below(int);
-extern float math_random_float_range(float,float), FastCos(float), FastSin(float), square_root(float);
-extern void vec_scale_to_length(void *,void *,float), FastVecScale(void *,void *,float);
-extern void add_vectors(void *,void *,void *), FastVecAdd(void *,void *,void *), FastVecSub(void *,void *,void *);
 extern void part_spawn_homing_trail_pal(int,void *,void *), part_spawn_glow_record(void *,int,int,int,int,float,float);
 extern int gfx_add_point_light(void *,float,float,int);
-extern void snd_stop_voice(int), DeleteMoby(char *), gfx_free_point_light(int);
-extern void gravity_get_up_direction(void *,void *,int), vec_negate_and_forward(void *,void *,int);
-extern void quaternion_to_rotation_basis(void *,void *), multiply_matrix3x3(void *,void *,void *);
-extern float FastVecLength(void *),FastVecDot(void *,void *),fast_vec_dist(void *,void *),gravity_get_center_distance(void *);
+extern void DeleteMoby(char *);
 extern void vec_turn_toward_target(void *,void *,void *,void *,float,float,float,void *,float,void *);
 extern int coll_process_hit(void *,int,void *,int,float);
 extern void moby_queue_knockback_for_nodes(void *,void *,void *,int,int,int,int,int,float,float,float);
@@ -87,7 +86,7 @@ void charged_blast_update_pal(Moby *moby) {
                 g_screen_effect.color=(g_screen_effect.color&0xFFFF00)|(alpha<<24);
             } else g_screen_effect.color |= 0xFF000000;
             if(*(short *)((u8 *)vars + 0x2C)!=-1) {
-                Effect *effects=g_light_effect_table; char *lights,*light;
+                PointLight *effects=g_light_effect_table; char *lights,*light;
                 effects[*(short *)((u8 *)vars + 0x2C)].position[0]=moby->position[0];
                 effects[*(short *)((u8 *)vars + 0x2C)].position[1]=moby->position[1];
                 effects[*(short *)((u8 *)vars + 0x2C)].position[2]=moby->position[2];
@@ -97,11 +96,11 @@ void charged_blast_update_pal(Moby *moby) {
                 lights=(char *)effects->position; light=lights+*(short *)((u8 *)vars + 0x2C)*32;
                 r=math_random_int_range(15,47)&255;g=math_random_int_range(47,63)&255;b=math_random_int_range(63,127)&255;
                 part_spawn_glow_record(light,r,g,b,17,intensity*840000.0f,0.0f);
-                effects[*(short *)((u8 *)vars + 0x2C)].size=math_random_float_range(effects[*(short *)((u8 *)vars + 0x2C)].size*0.8f,effects[*(short *)((u8 *)vars + 0x2C)].radius*2.0f*0.14285715f);
-                size=effects[*(short *)((u8 *)vars + 0x2C)].size;
+                effects[*(short *)((u8 *)vars + 0x2C)].red=math_random_float_range(effects[*(short *)((u8 *)vars + 0x2C)].red*0.8f,effects[*(short *)((u8 *)vars + 0x2C)].radius*2.0f*0.14285715f);
+                size=effects[*(short *)((u8 *)vars + 0x2C)].red;
                 {
-                    float secondary=effects[*(short *)((u8 *)vars + 0x2C)].secondary*0.8f;
-                    effects[*(short *)((u8 *)vars + 0x2C)].secondary=math_random_float_range(secondary>size?size:secondary,size);
+                    float secondary=effects[*(short *)((u8 *)vars + 0x2C)].green*0.8f;
+                    effects[*(short *)((u8 *)vars + 0x2C)].green=math_random_float_range(secondary>size?size:secondary,size);
                 }
             } else if(!(g_frame_l23_counter&3)) *(short *)((u8 *)vars + 0x2C)=gfx_add_point_light(moby->position,0.0f,0.0f,0);
         } else {
@@ -144,7 +143,7 @@ void charged_blast_update_pal(Moby *moby) {
         }
         *(VecQuad *)vars=frame.motion.q;
         if(*(short *)((u8 *)vars + 0x2C)!=-1) {
-            Effect *effects=g_light_effect_table;
+            PointLight *effects=g_light_effect_table;
             effects[*(short *)((u8 *)vars + 0x2C)].radius*=0.27999997f;
             if(effects[*(short *)((u8 *)vars + 0x2C)].radius<0.0001f) {gfx_free_point_light(*(short *)((u8 *)vars + 0x2C));*(short *)((u8 *)vars + 0x2C)=-1;}
         }

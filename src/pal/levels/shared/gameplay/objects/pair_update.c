@@ -2,8 +2,13 @@
 #include "pvars/pair_game.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/save.h"
 
-/* func_PAL_L00_003B9E80: the PAL copy of func_L00_003B63D8 (src/levels/shared/gameplay/objects/pair_update.c),
+/* pair_game_update_pal: the PAL copy of pair_game_update (src/levels/shared/gameplay/objects/pair_update.c),
    with its rates and frame counts for 50 Hz: a 60 Hz count n becomes (n * 5 + 2) / 6 (the
    >= 91 test is >= 76, and the closing limit is converted), and the 1/15 and 1/3600 rates
    are 0.08 and 0.0004.
@@ -12,7 +17,7 @@
    is stored. Retail allocates the counter as if that copy were kept and tied to it: the counter
    takes $v1 ahead of the divisor 6 and the limit. Built with -frac2-keep-user-copies, which keeps
    the copy through cse and combine (tools/compiler/transformers/keep_user_copies.py); the copy
-   then costs no instruction. func_PAL_L09_0040FD68 has the same counter copy. */
+   then costs no instruction. sliding_l09_door_update_pal has the same counter copy. */
 typedef union {VecQuad q;float v[4];} Vector;
 
 /* Measured camera prefix: its position precedes the three-row basis. */
@@ -31,14 +36,10 @@ extern float g_hero_scalar_transition_value;
 extern CameraBasisPrefix g_camera_l00_position;
 extern float g_pair_game_update_pull __attribute__((sda));
 extern int g_pair_game_timer_limit __attribute__((sda));
-extern void moby_set_state(unsigned char *,unsigned char,int),DeleteMoby(void *);
-extern int request_begin_slot(int,int,int,int,unsigned char *),request_end_slot(int,int);
 extern int InitializePairedObjects(void *);
 extern void UpdatePairedObjects(void *),moby_update_same_class(void *),part_spawn_camera_sparkles(void *),pair_game_spawn_background_particles(void *);
-extern void pair_game_draw_scores(void *),gfx_add_draw_callback_first(DrawCallback_r002E6CF0,void *),pair_game_destroy_objects(NODE *);
-extern float ApproachValue(float *,float,float);
-extern void euler_rotation_basis(float *,float *),matrix_from_basis_rows(void *,void *),FastVecSub(void *,void *,void *),matrix_mul_vec3(void *,void *,void *);
-extern void pair_game_wrap_coordinates(float *,float *),pair_game_apply_centre_pull(float,float,float,float *,float *),FastVecAdd(void *,void *,void *),vec_scale_to_length(void *,void *,float);
+extern void pair_game_draw_scores(void *),pair_game_destroy_objects(NODE *);
+extern void pair_game_wrap_coordinates(float *,float *),pair_game_apply_centre_pull(float,float,float,float *,float *);
 extern void part_spawn_two_colored_sparkles(unsigned char *,void *);
 extern int coll_sweep_from_object(void *,float *,float,int,float,float,int,int,int);
 /* Runs the two-ship minigame object and its shots. It starts the game, updates the scene, and moves

@@ -1,10 +1,12 @@
-/* func_L00_003A5DC0: trace a beam and apply distance-scaled damage at its contact point. */
+/* beam_trace_and_apply_damage: trace a beam and apply distance-scaled damage at its contact point. */
 #include "common.h"
 #include "structs/hit_info.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 
 typedef struct {
     unsigned char pad_000[0x18];
@@ -14,9 +16,7 @@ typedef struct {
 } L00AimState;
 
 
-extern int CollLine(void *,void *,int,void *,void *);
 extern char *spark_trail_create(char *, char *, char *, int);
-extern int StartAttachedEffect(int, int, char *);
 extern unsigned char g_ray_weapon_index;
 extern L00AimState g_collision_result;
 

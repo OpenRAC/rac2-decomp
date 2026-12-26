@@ -3,7 +3,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
-/* func_L04_0044D428: its own -G8 unit with -frac2-zero-ti-por (the stack clear of
+/* barlow_enemy_update_movement: its own -G8 unit with -frac2-zero-ti-por (the stack clear of
  * the ground angles keeps retail's por + sq). */
 #include "structs/vector.h"
 
@@ -12,7 +12,7 @@ extern u8 g_probe_hit[];
 extern VecQuad g_scratch_direction_quad;
 /* RAC1's counterpart MobySpringTurn (func_L00_002592B0, same body: clamp, spring
  * step, add to the moby's heading) returns void; no RAC2 caller uses a result. */
-extern void MobySpringTurn(void *, float *, f32, f32, f32, f32);
+extern void MobySpringTurn(void *, f32, float *, f32, f32, f32);
 extern void coll_probe_ahead_of_moby(void *, void *);
 extern void mat_build_axis_angle_rotation(void *, void *, f32);
 
@@ -40,7 +40,7 @@ void barlow_enemy_update_movement(D428Object *object) {
         heading = fast_arc_tan(data->target[0] - object->position[0],
                                data->target[1] - object->position[1]);
         heading = FastAddRotations(heading, data->heading);
-        MobySpringTurn(object, &data->turn, heading, 0.05f, 0.3f, 0.10471977293491364f);
+        MobySpringTurn(object, heading, &data->turn, 0.05f, 0.3f, 0.10471977293491364f);
         data->steps = FloatToInt(g_barlow_enemy_move_time * 1024.0f);
         data->time = g_barlow_enemy_move_time;
         coll_probe_ahead_of_moby(object, &data->steps);
@@ -50,7 +50,7 @@ void barlow_enemy_update_movement(D428Object *object) {
         heading = fast_arc_tan(data->target[0] - object->position[0],
                                data->target[1] - object->position[1]);
         heading = FastAddRotations(heading, data->heading);
-        MobySpringTurn(object, &data->turn, heading, 0.05f, 0.3f, 0.10471977293491364f);
+        MobySpringTurn(object, heading, &data->turn, 0.05f, 0.3f, 0.10471977293491364f);
     }
     if (data->ground) {
         angles.q = 0;

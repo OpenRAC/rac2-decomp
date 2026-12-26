@@ -2,6 +2,7 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 
 typedef struct {
@@ -16,7 +17,6 @@ typedef struct {
     char *vars;
 } MobyView;
 
-extern int part_alloc_effect_slot(MobyView *object, VecQuad *src, float x, float y, float z);
 
 /* Creates a moby of class 3755 at the given position and fills in its start vector, direction and owner. */
 MobyView *projectile_create(int owner, VecQuad *pos, void *target_pos, VecQuad *start_vec)

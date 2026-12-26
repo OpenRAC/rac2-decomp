@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 extern int g_menu_mode __attribute__((sda));
 extern int g_level_return_value __attribute__((sda));
@@ -9,14 +10,13 @@ int level_get_return_value_pal(void) {
 }
 
 
-/* func_PAL_L00_0030BA80, the PAL copy of func_00298BB8: the same C, unchanged. */
+/* save_build_file_names_pal, the PAL copy of save_build_file_names: the same C, unchanged. */
 extern unsigned char g_save_name_source[];
 extern unsigned char g_save_name_title[];
 extern unsigned char g_save_name_header[];
 extern unsigned char g_save_name_icon[];
 extern unsigned char g_save_name_data[];
 extern unsigned char g_save_name_format[];
-extern char *strncpy(void *, int, int);
 
 /* Builds the save file names from the disc's region code and serial characters. */
 void save_build_file_names_pal(unsigned char *source)

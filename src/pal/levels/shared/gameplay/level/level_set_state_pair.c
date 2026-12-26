@@ -15,4 +15,3 @@ int level_set_game_state_pair_pal(int value_a, int value_b, unsigned int index)
     }
     return 0;
 }
-

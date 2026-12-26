@@ -3,8 +3,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
-extern float math_random_angle(void),math_random_float_range(float,float),FastCos(float),FastSin(float);
-extern void func_002A0F48(char *);
+#include "game/moby.h"
 typedef struct L01DebrisHeader {
     char pad[0x20];
     unsigned char initialized;
@@ -77,7 +76,7 @@ char *debris_l01_spawn_piece(Moby *parent,int kind,void *position,void *rotation
             temp[3]*=magnitude;
             qcopy(((char *)vars)+0x20,temp);
         } else qcopy(((char *)vars)+0x20,dimensions);
-        func_002A0F48(piece);
+        refresh_moby_spatial_bounds(piece);
     }
     return piece;
 }

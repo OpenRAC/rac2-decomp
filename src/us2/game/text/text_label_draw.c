@@ -8,9 +8,9 @@ extern u64 tex_get_effect_descriptor_us2(int);
 extern void text_draw_scaled_us2(float, float, u64, u8 *, int, float, u64, u8 *);
 extern float text_fit_scale_to_width_us2(u8 *, int, int, float);
 
-/* func_US2_003378A0, the USA v2.00 copy of func_00336A78: the same C with a new start, which sets
-   the mode word func_0027F110/func_0027F120 write from +0x54, and with +0x48 set stores the
-   fitted scale of func_US2_002804C0 and turns it into a vertical offset for the text. */
+/* label_draw_us2, the USA v2.00 copy of label_draw: the same C with a new start, which sets
+   the mode word gfx_enable_screen_flag/gfx_disable_screen_flag write from +0x54, and with +0x48 set stores the
+   fitted scale of text_fit_scale_to_width_us2 and turns it into a vertical offset for the text. */
 /* Draws a text label widget, aligned left, centered or right, with the optional fitted-scale offset (v2.00 copy). */
 void label_draw_us2(UiLabel *widget)
 {

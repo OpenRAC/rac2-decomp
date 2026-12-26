@@ -1,13 +1,13 @@
-/* func_L03_003F6BA8: needs -g (nop pairs before div.s) and -fmove-all-movables (loop.c must hoist the edge constant 2, or combine folds the movz into a shift). */
+/* gfx_draw_beam_quad_packets: needs -g (nop pairs before div.s) and -fmove-all-movables (loop.c must hoist the edge constant 2, or combine folds the movz into a shift). */
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/gameplay.h"
 
 typedef struct QuadPacket { VecQuad vertices[4]; int colors[4]; float uv[4][2]; long state70, state78, state80, state88; } QuadPacket;
-extern void FillQuadPacket(QuadPacket *, int, int, float (*)[2], VecQuad *, int);
 extern int g_beam_l03_quad_texture_a SDATA(D_L03_001B1108);
 extern int g_beam_l03_quad_texture_b __attribute__((sda));
 extern int g_beam_quad_mode_a SDATA(D_L03_001B1138);

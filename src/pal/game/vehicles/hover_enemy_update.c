@@ -1,9 +1,15 @@
 #include "common.h"
-#include "game/math.h"
+#include "vector_math.h"
+#include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
-#include "game/collision.h"
-#include "vector_math.h"
+#include "game/render.h"
+
+extern int IsPointInCuboid(void *point, int cuboid_index);
+extern void euler_rotation_basis(void *, void *);
+extern int fast_dec_word_timer(void *);
+extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
+    float maximum);
 
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -12,9 +18,7 @@
 #include "structs/vector.h"
 
 extern int g_spark_slot_pool MACRO_ADDR;
-extern int FloatToInt(float), math_random_int_range(int, int);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int CollLine(void *, void *, int, void *, int);
 extern void moby_set_state(void *, int, int), anim_start_blended_pal(void *, int, int, int);
 extern float g_coll_ground_height;
 extern char g_default_effect_vector[16] MACRO_ADDR;
@@ -22,7 +26,6 @@ extern u8 *g_moby_pool_start MACRO_ADDR;
 
 extern char g_str_hover_enemy_debug[];
 extern void STUB_printf(const char *, ...);
-extern void gfx_register_overlay_draw_callback(void (*)(char *), char *);
 extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
 extern void SetDeathBits_pal(void *, int, int);
@@ -33,8 +36,6 @@ extern int math_is_value_within_step_pal(void *, float);
 extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, int, float, float, float);
 extern void path_sample_position(void *, int, void *, void *, int, float);
 extern void hover_enemy_update_body_group_pal(char *);
-extern void hover_enemy_draw_effects(char *);
-extern void hover_enemy_tick_timers(char *);
 extern int group_claim_lead_token(char *);
 extern int group_pass_lead_token(char *);
 extern int group_is_moby_member(unsigned char *);
@@ -42,11 +43,10 @@ extern int moby_is_target_outside_turn_limit(char *, float);
 extern void moby_turn_toward_target(char *);
 extern void *part_spawn_spinning_effect_moby_pal(char *, void *, void *, int, int, float);
 extern void moby_wobble(float, float, char *, char *, float, char *);
-extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern char *g_path_table[];
 extern int moby_dispatch_action_by_kind_pal(char *, char *);
 
-/* func_PAL_003198A4, the PAL copy of func_00318340: the same C, with the 50 Hz values and scales. */
+/* hover_enemy_update_pal, the PAL copy of hover_enemy_update: the same C, with the 50 Hz values and scales. */
 void hover_enemy_update_pal(Moby *obj)
 {
     f32 muzzle_pos[4] __attribute__((aligned(16)));
@@ -428,9 +428,6 @@ void hover_enemy_update_pal(Moby *obj)
     gfx_register_overlay_draw_callback(hover_enemy_draw_effects, obj);
 }
 
-/* func_00318340 is in 00318340.c. */
-/* func_00319780 is in 00319780-g8.c. */
-
 /* Sets up the hovering enemy the first time it runs: speeds, sizes, start position and first animation (PAL: 50 Hz timings). */
 void hover_enemy_init_pal(Moby *self)
 {
@@ -503,4 +500,3 @@ void hover_enemy_init_pal(Moby *self)
         if (self->next_seq!=11) anim_start_blended_pal(self,11,0,0);
     }
 }
-

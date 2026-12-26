@@ -6,7 +6,7 @@
 
 extern f32 g_moby_hit_radius_scale __attribute__((sda));
 
-/* Same body as func_L03_0042B930, with this function's own callees. */
+/* Same body as entity_age_and_blend, with this function's own callees. */
 /* Moves and turns a falling piece of debris (moby class 1086), makes it fall faster each frame, and removes it when its time runs out (PAL: 50 Hz gravity). */
 void falling_l00_debris_update_pal(Moby *object) {
     FallingDebrisVars *vars = object->pvars;

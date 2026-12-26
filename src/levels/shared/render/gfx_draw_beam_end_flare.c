@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
@@ -12,9 +13,7 @@ typedef struct GfxDraw6Vars {
 } GfxDraw6Vars;
 
 extern void ref_L02_00422BB8_00(char *);
-/* Observed target prefix: retail addresses its position at base + 0x140. */
-typedef struct { u8 reserved[0x140]; float position[4]; } FlareTargetView;
-extern FlareTargetView g_camera_l02_state __attribute__((nosda));
+extern CameraShake g_camera_l02_state __attribute__((nosda));
 extern u32 g_beam_spark_color __attribute__((sda));
 
 /* Submit one billboarding flare at the object's current endpoint. */

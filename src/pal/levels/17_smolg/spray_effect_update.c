@@ -13,9 +13,9 @@ extern void *part_spawn_object_following_effect(void *, char *, s32, s32, float,
 extern void part_explode_object_into_pieces_pal(char *, s32 *, s32 *, s32 *, s32, s32, s32, s32, s32, s32, s32);
 extern char *SpawnExplosion_pal(void *, s32, s32, s32, float, float, s32, s32, s32, s32, s32, s32, s32, s32);
 
-/* The func_L20_00449178 three-state effect for level 17: the start point is taken from the
-   object (func_L17_00326F38) and the closing spray is sized by the object's scale.
-   func_L00_0032A258 is void here: a value-returning prototype moves the 0xFFFF
+/* The triggered_l20_burst_update_2 three-state effect for level 17: the start point is taken from the
+   object (vec_local_to_world) and the closing spray is sized by the object's scale.
+   part_explode_object_into_pieces is void here: a value-returning prototype moves the 0xFFFF
    argument's load. */
 /* Runs a three-step effect: starts a glow, waits for it to finish, then sprays a burst and removes the object. */
 void spray_effect_update_pal(Moby *object)

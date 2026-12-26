@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "game/collision.h"
 #include "vector_math.h"
 
@@ -48,7 +49,6 @@ char *spark_effect_spawn_pal(VecQuad *position, int kind, char *parent)
 
 extern unsigned char *part_l00_spawn_spinning_pal(void *, void *, int);
 extern char g_default_vector[] __attribute__((sda));
-typedef struct { char pad[0x140]; float x, y; } CameraHead;
 extern void part_spawn_drifting_particles(char *);
 
 /* Spawns 25 particles around the object, each drifting away from the camera at a random angle. */
@@ -60,8 +60,8 @@ void part_spawn_drifting_particles_pal(Moby *object)
     int i;
 
     for (i = 24; i >= 0; i--) {
-        heading = fast_arc_tan(((CameraHead *)g_camera_l00_state)->x - object->position[0],
-                                ((CameraHead *)g_camera_l00_state)->y - object->position[1]);
+        heading = fast_arc_tan(((CameraShake *)g_camera_l00_state)->position[0] - object->position[0],
+                                ((CameraShake *)g_camera_l00_state)->position[1] - object->position[1]);
         speed = math_random_signed_float_range(1.0f, 2.0f);
         FloatToInt(speed);
         spawn[0] = object->position[0] + math_random_signed_float_range(-0.25f, 0.25f);
@@ -76,5 +76,3 @@ void part_spawn_drifting_particles_pal(Moby *object)
         part_l00_spawn_spinning_pal(spawn, g_default_vector, 250);
     }
 }
-
-

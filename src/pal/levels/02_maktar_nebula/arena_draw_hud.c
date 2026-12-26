@@ -1,19 +1,19 @@
 #include "common.h"
-#include "game/text.h"
-#include "game/render.h"
-#include "game/gameplay.h"
+#include "structs/font_window.h"
 #include "vector_math.h"
-/* func_PAL_L02_004030B4: the PAL copy of v2.00's func_US2_L02_003FFEDC
- * (src/us2/levels/02_maktar_nebula/arena_draw_challenge_hud.c), itself the v2.00 copy of func_L02_003FE8B8, the
+#include "game/text.h"
+#include "game/gameplay.h"
+
+extern void VU1_addGSregister(u32 final_word, u64 value);
+extern void gfx_append_draw_list_packet_c(void);
+/* arena_draw_hud_pal: the PAL copy of v2.00's arena_draw_challenge_hud_us2
+ * (src/us2/levels/02_maktar_nebula/arena_draw_challenge_hud.c), itself the v2.00 copy of DrawMaktarChallengeHud, the
  * level's six-box HUD. The same C, flags and helpers, with PAL's text ids, and its countdowns read
  * the 50 Hz frame counter: seconds are frames / 50 (v2.00: / 60). As in v2.00, the r70 title's
- * routine is picked by func_PAL_L02_00402928, and the r70 and rB0 boxes come from two-row tables
+ * routine is picked by pal_language_at_least_two, and the r70 and rB0 boxes come from two-row tables
  * indexed by it. */
 #include "structs/moby.h"
 
-typedef struct {
-    u16 w[12];
-} Rect;
 
 extern s32 g_arena_menu_base[] __attribute__((sda));
 extern f32 g_hud_label_scale;
@@ -82,19 +82,18 @@ extern s32 g_hud_label_color_b __attribute__((sda));
 extern int pal_language_at_least_two(void);
 extern void gfx_draw_scaled_object_two_axes(char *, f32, s32, f32, f32, f32, f32);
 extern void hud_draw_boss_health_bar(f32);
-extern s32 func_001157AC(char *);
 extern s32 sprintf(char *, char *, ...);
 
-#define LBL0(id, c, xv, yv, a1, a2, a3, H, A) { char *ls = func_00336D50(D_L02_001A904C[0] + ofs, id); func_00300A00(ls, xv, c, (f32)label_y(ls, (f32)(yv), D_L02_001B3E04, H, A), a1, a2, a3); }
-#define LBL4(id, c, xv, yv, a1, a2, a3, H, A) { char *ls = func_00336D50(D_L02_001A904C[0] + ofs, id); func_00300A00(ls, xv, c, (f32)label_y4(ls, (f32)(yv), D_L02_001B3E04, H, A), a1, a2, a3); }
+#define LBL0(id, c, xv, yv, a1, a2, a3, H, A) { char *ls = image_table_find(g_arena_menu_base[0] + ofs, id); gfx_draw_scaled_object_two_axes(ls, xv, c, (f32)label_y(ls, (f32)(yv), g_hud_label_scale, H, A), a1, a2, a3); }
+#define LBL4(id, c, xv, yv, a1, a2, a3, H, A) { char *ls = image_table_find(g_arena_menu_base[0] + ofs, id); gfx_draw_scaled_object_two_axes(ls, xv, c, (f32)label_y4(ls, (f32)(yv), g_hud_label_scale, H, A), a1, a2, a3); }
 #define TITLE(B, A) \
-        LBL0(0x4C, D_L02_001B1424, D_L02_001B1410, D_L02_001B1414, -1.0f, D_L02_001B1404, 0.0f, half, B); \
-        LBL0(0x4D, D_L02_001B1420, D_L02_001B1410, D_L02_001B1414, -1.0f, D_L02_001B1404, 0.0f, half, A)
+        LBL0(0x4C, g_hud_label_color_b, g_hud_label_d_float0, g_hud_label_d_float1, -1.0f, g_hud_label_unit_float, 0.0f, half, B); \
+        LBL0(0x4D, g_hud_label_color_a, g_hud_label_d_float0, g_hud_label_d_float1, -1.0f, g_hud_label_unit_float, 0.0f, half, A)
 #define LABEL(B, A) \
-        LBL0(0x4C, D_L02_001B1424, D_L02_001B1408, D_L02_001B140C, D_L02_001B1404, 1.0f, 0.0f, half, B); \
-        LBL0(0x4D, D_L02_001B1420, D_L02_001B1408, D_L02_001B140C, D_L02_001B1404, 1.0f, 0.0f, half, A)
+        LBL0(0x4C, g_hud_label_color_b, g_hud_label_c_float0, g_hud_label_c_float1, g_hud_label_unit_float, 1.0f, 0.0f, half, B); \
+        LBL0(0x4D, g_hud_label_color_a, g_hud_label_c_float0, g_hud_label_c_float1, g_hud_label_unit_float, 1.0f, 0.0f, half, A)
 #define LABEL50(A) \
-        LBL4(0x50, D_L02_001B1420, D_L02_001B13FC, D_L02_001B1400, D_L02_001B1404, 1.0f, 0.0f, half, A)
+        LBL4(0x50, g_hud_label_color_a, g_hud_label_b_word0, g_hud_label_b_word1, g_hud_label_unit_float, 1.0f, 0.0f, half, A)
 #define SUM() \
             sum = 0; \
             for (obj = data + 0x90, i = 5; i >= 0; i--, obj += 4) { \
@@ -102,9 +101,9 @@ extern s32 sprintf(char *, char *, ...);
             }
 #define DRAW(fn, r, s) \
             str = (s); \
-            fn((r), D_L02_001B1358, str, func_001157AC(str))
+            fn((r), g_hud_text_color, str, strlen(str))
 #define DRAWBUF(fn, r) \
-            { s32 c = D_L02_001B1358; s32 n = func_001157AC(buf); fn((r), c, buf, n); }
+            { s32 c = g_hud_text_color; s32 n = strlen(buf); fn((r), c, buf, n); }
 #define sprintf_n func_00115DA8
 
 extern int g_hud_l02_mode;
@@ -162,12 +161,12 @@ static __inline__ int hud_coord(float value, float scale, float half, int active
 void arena_draw_hud_pal(Moby *moby)
 {
     char buf[0x40];
-    Rect r50;
-    Rect r70;
-    Rect r90;
-    Rect rB0;
-    Rect rD0;
-    Rect rF0;
+    FontWindow r50;
+    FontWindow r70;
+    FontWindow r90;
+    FontWindow rB0;
+    FontWindow rD0;
+    FontWindow rF0;
     u8 *data;
     u8 *obj;
     u8 *pv;
@@ -239,9 +238,9 @@ void arena_draw_hud_pal(Moby *moby)
         DRAWBUF(text_draw_window_large, &r50);
         str = GetLocalizedString(0xE86);
         if (pal_language_at_least_two()) {
-            text_draw_window_medium(&r70, g_hud_text_color, str, func_001157AC(str));
+            text_draw_window_medium(&r70, g_hud_text_color, str, strlen(str));
         } else {
-            text_draw_window_small(&r70, g_hud_text_color, str, func_001157AC(str));
+            text_draw_window_small(&r70, g_hud_text_color, str, strlen(str));
         }
     } else if (*(s16 *)(data + 0x120) == 5) {
         s32 ofs = 0x8710;
@@ -255,9 +254,9 @@ void arena_draw_hud_pal(Moby *moby)
         DRAWBUF(text_draw_window_large, &r50);
         str = GetLocalizedString(0xE86);
         if (pal_language_at_least_two()) {
-            text_draw_window_medium(&r70, g_hud_text_color, str, func_001157AC(str));
+            text_draw_window_medium(&r70, g_hud_text_color, str, strlen(str));
         } else {
-            text_draw_window_small(&r70, g_hud_text_color, str, func_001157AC(str));
+            text_draw_window_small(&r70, g_hud_text_color, str, strlen(str));
         }
     } else if (*(s16 *)(data + 0x120) == 0xC) {
         s32 ofs = 0x8710;

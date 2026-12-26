@@ -1,5 +1,14 @@
 #include "common.h"
-/* func_PAL_L18_0044C9C0, the PAL copy of func_L18_00447128: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_0032D758 becomes func_PAL_0032F0B8; rename func_L18_002E0070 becomes func_PAL_L18_002E01E0; rename func_L00_0041A5C0 becomes func_PAL_L00_0041F868; rename func_L00_0041BAE8 becomes func_PAL_L00_00420D90; lit 10.0f becomes 12.0f. */
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/render.h"
+
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+/* lava_l18_gun_update_pal, the PAL copy of lava_l18_gun_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename hero_l18_set_move_state becomes hero_l18_set_move_state_pal; rename lava_gun_update_blobs becomes lava_gun_update_blobs_pal; rename part_l00_update_effect_slots_2 becomes part_l00_update_effect_slots_2_pal; lit 10.0f becomes 12.0f. */
 #include "pvars/damosel_lava_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -9,13 +18,6 @@
 #include "structs/pad.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/audio.h"
-#include "game/gameplay.h"
-#include "game/math.h"
-#include "game/animation.h"
-#include "game/camera.h"
-#include "game/hero.h"
-#include "game/moby.h"
 
 extern u8 g_sound_state[], g_item_slot_to_record[];
 extern WeaponRow g_weapon_l18_table[];
@@ -33,19 +35,13 @@ extern u8 *g_lava_gun_slot_body __attribute__((sda));
 extern u8 *g_lava_gun_buffer_b __attribute__((sda));
 extern u8 *g_nearby_hit_targets[];
 extern int g_hero_l18_busy_flag, g_game_l18_mode_state;
-extern void effect_slot_free(int);
-extern unsigned char *mem_align_up_sixteen_alt(void *);
-extern float math_spring_float_to_goal(void *, void *, float, float, float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_process_hit(float, void *, int, void *, int);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern int StartAttachedEffect_pal(void *, int, void *);
 extern s32 hero_l18_set_move_state_pal(int, int);
-extern void AppendVectorRingEntry(void *, void *, void *, int);
 extern void lava_gun_update_blobs_pal(void *);
-extern void lava_gun_update_ring_entries(void *);
 extern void part_l00_update_effect_slots_2_pal(void *);
-extern void gfx_add_draw_callback_third(void (*)(char *), void *);
 extern void lava_gun_draw_shot(char *);
 
 /* Updates the lava gun: spends ammo, damages what the flame touches, and draws the shot (PAL: 50 Hz timings). */

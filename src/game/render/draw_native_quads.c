@@ -61,8 +61,8 @@ extern VecQuad g_native_quad_gif_tag SDATA(ref_00300AA8_06);
 extern volatile unsigned int * volatile g_dma_packet_cursor;
 extern volatile unsigned int *nativeQueue SDATA(D_001B22A8);
 extern void gfx_begin_packet_chain(void);
-extern void func_0029D258(void *, void *, int, int);
-extern void func_0029D398(void *, void *, int, u32, int);
+extern void draw_native_quad_vertices(void *, void *, int, int);
+extern void draw_packed_native_quad_vertices(void *, void *, int, u32, int);
 
 /* Upload referenced textures, transform the native vertices and submit each quad. */
 void DrawNativeQuads(char *object, float x, float y, int flags, float frame, float *transform)
@@ -134,8 +134,8 @@ void DrawNativeQuads(char *object, float x, float y, int flags, float frame, flo
     /* PS2 scratchpad identity matrix and expanded skinning records. */
     set_identity_matrix((float *)0x70001fc0);
     if (header->frameCount) anim_build_bone_pose((NativeSpawnHeader *)header,(char *)0x70002000,frame);
-    if (!header->packed) func_0029D258(header->vertices,matrix,header->vertexCount,flags);
-    else func_0029D398(header->vertices,matrix,header->vertexCount,header->tint,flags);
+    if (!header->packed) draw_native_quad_vertices(header->vertices,matrix,header->vertexCount,flags);
+    else draw_packed_native_quad_vertices(header->vertices,matrix,header->vertexCount,header->tint,flags);
     scratch=(ScratchVertex *)0x70000000;
     command=0x80000004cc007ffbULL;
     quad=header->quads;

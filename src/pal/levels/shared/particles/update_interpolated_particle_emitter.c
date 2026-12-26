@@ -1,6 +1,10 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 #include "pvars/interpolated_particle_emitter.h"
 #include "structs/moby.h"
@@ -8,16 +12,10 @@
 extern int g_hero_l03_mode;
 extern char g_effect_descriptor_default[] __attribute__((sda)), g_collision_start_point[], g_sound_state[];
 extern float g_vars_drift_rate_a __attribute__((sda)), g_vars_drift_rate_b __attribute__((sda));
-extern void DeleteMoby(void *);
-extern int moby_transform_point_and_rotation_by_parent(void *,void *,void *,void *,void *,void *);
-extern void FastVecSub(void *,void *,void *),vec_transform_by_object_or_given(void *,void *,void *,int);
-extern void lerp_vector(void *,void *,void *,float),FastVecAdd(void *,void *,void *);
-extern void moby_set_state(void *,int,int),make_hit_descriptor(void *,void *,int,void *,float);
-extern int CollLine(void *,void *,int,void *,void *);
-extern float math_random_angle(void),math_random_float_range(float,float),FastCos(float),FastSin(float);
-extern void part_spawn_emitter_pair_pal(void *,void *,void *),vec_random_direction(void *,float,float);
-extern int math_random_int_below(int),PlayMobySound(int,int,void *),fast_dec_word_timer(void *);
-extern void snd_stop_voice(int),gfx_add_draw_callback_first(void *,void *),gfx_l03_draw_glowing_beam(void *);
+
+extern void part_spawn_emitter_pair_pal(void *,void *,void *);
+extern intPlayMobySound(int,int,void *),fast_dec_word_timer(void *);
+extern void gfx_add_draw_callback_first(void *,void *),gfx_l03_draw_glowing_beam(void *);
 
 /* Interpolates the emitter position, keeps it relative to its attachment,
  * emits particles while active, and releases its sound and object after fading. */

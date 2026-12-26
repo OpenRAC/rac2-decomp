@@ -126,4 +126,3 @@ int hud_update_record_timers_pal(int run_handlers)
     } while ((int)record < (int)record_end);
     return count;
 }
-

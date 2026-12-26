@@ -8,4 +8,3 @@ void moby_try_alloc_enter_state2_pal(void *moby) {
     if (PadPressedWithin(16, 50, 0))
         moby_set_state(moby, 2, -1);
 }
-

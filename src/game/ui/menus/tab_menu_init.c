@@ -1,7 +1,8 @@
 #include "common.h"
+#include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/text.h"
-#include "game/gameplay.h"
+
 /* SPDX-License-Identifier: MIT
  * MIT License
  *

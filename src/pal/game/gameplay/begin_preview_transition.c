@@ -5,7 +5,7 @@
 #include "enums/item_id.h"
 #include "vector_math.h"
 
-/* func_PAL_00300130, the PAL copy of func_002FF0D8: the same C, where the
+/* BeginPreviewTransition_pal, the PAL copy of BeginPreviewTransition: the same C, where the
    transition's length is scaled to 50 Hz and read as the int it is. A unit of
    its own: it is built with -g, whose line label before the division keeps
    the two padding nops retail has in front of div.s. */

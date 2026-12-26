@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 extern int sceDmaPutEnv(void *);
 
@@ -24,13 +25,9 @@ extern unsigned char r1_D_00153540[];
 
 extern sceDmaEnv r1_D_00159AD8;
 
-extern int r1_func_0011D960(void);
-
-extern void r1_func_0011D9A8(void);
 
 extern int sceDmaPause(void *);
 
-extern s32 r1_func_00118C90(int);
 
 extern int r1_D_00132EAC;
 
@@ -38,9 +35,6 @@ extern char r1_D_00159B00[];
 
 extern char r1_D_0015B0C0[];
 
-extern int r1_func_0011B4C8();
-
-extern int r1_func_00118CC0(int);
 
 extern char r1_D_00159BB0[];
 
@@ -153,12 +147,7 @@ typedef struct {
     void *serve;
 } SifRpcClientData;
 
-extern int r1_func_00118C70(void *);
 extern int r1_func_00123F30(int, int *, int *);
-extern int r1_func_00118CB0(int);
-extern void r1_func_0011AE20(int);
-extern int r1_func_0011B2F8(void *, int, int);
-extern void r1_func_0011A6C8(char *);
 extern char r1_D_00159B80[];
 extern char r1_D_00153550[];
 extern char r1_D_00153568[];
@@ -219,7 +208,7 @@ int sceMcInit(void) {
 
 /* rac1-decomp src/core/001236F0.c: func_001238B0 */
 /* sceMcOpen(port, slot, fname, mode) (libmc): same RPC-wrapper shape as
-   sceMcDelete (func_00128068) but with the flags/mode argument stored to
+   sceMcDelete (sceMcDelete) but with the flags/mode argument stored to
    the descriptor's +0x8 word instead of a hardcoded 0, and RPC command 2. */
 /* Opens a file on a memory card and returns a request handle, or a negative error. */
 int sceMcOpen(int port, int slot, int fname_addr, int mode) {

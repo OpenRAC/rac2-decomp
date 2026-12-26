@@ -1,22 +1,20 @@
 #include "common.h"
-#include "game/ui.h"
 #include "game/hero.h"
+#include "game/audio.h"
+#include "game/ui.h"
 
-extern void func_L00_00430948_1(char *p, float x, float y);
 
-extern int func_002E5E58_1(int a, int b, int c);
+extern void mem_store_two_floats_through_cell(float x, float y, char *p);
+
 
 extern volatile unsigned char g_option_toggle_b __attribute__((sda));
 
 
 void* menu_init_two_sub_objects(void* param_1);
 
-extern int func_0033AB50_1(int);
 
-extern unsigned long long func_00347EA0_1(unsigned long long);
+extern unsigned long long option_list_construct(unsigned long long);
 
-
-extern void item_list_reset(unsigned char *owner);
 
 extern char *cam_init_object_table_a(char *p);
 
@@ -32,10 +30,10 @@ int menu_update_two_part_flags_a(char *page, int buttons)
 
     prompt_bar_update(page + 8);
     position = *(float **)(page + 0x2AC);
-    func_L00_00430948_1(page + 8, position[0], position[1]);
+    mem_store_two_floats_through_cell(position[0], position[1], page + 8);
 
     if ((buttons & 0x40) && *(int *)(page + 0x2A8) == 0) {
-        int discarded = func_002E5E58_1(4, 0, 0);
+        int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
         g_option_toggle_b = (g_option_toggle_b < 1);
     }
@@ -59,10 +57,10 @@ int menu_update_two_part_flags_b(char *page, int buttons)
 
     prompt_bar_update(page + 8);
     position = *(float **)(page + 0x2AC);
-    func_L00_00430948_1(page + 8, position[0], position[1]);
+    mem_store_two_floats_through_cell(position[0], position[1], page + 8);
 
     if ((buttons & 0x40) && *(int *)(page + 0x2A8) == 0) {
-        int discarded = func_002E5E58_1(4, 0, 0);
+        int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
         g_option_toggle_b = (g_option_toggle_b < 1);
     }
@@ -86,10 +84,10 @@ int menu_update_two_part_flags_c(char *page, int buttons)
 
     prompt_bar_update(page + 8);
     position = *(float **)(page + 0x2AC);
-    func_L00_00430948_1(page + 8, position[0], position[1]);
+    mem_store_two_floats_through_cell(position[0], position[1], page + 8);
 
     if ((buttons & 0x40) && *(int *)(page + 0x2A8) == 0) {
-        int discarded = func_002E5E58_1(4, 0, 0);
+        int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
         g_option_toggle_b = (g_option_toggle_b < 1);
     }
@@ -100,19 +98,16 @@ int menu_update_two_part_flags_c(char *page, int buttons)
 /* Initialize the owner subviews at 8 and 0x 2B 0, then return the supplied owner pointer. */
 void* menu_init_two_sub_objects(void* menu)
 {
-  func_0033AB50_1((int)menu + 8);
-  func_00347EA0_1((int)menu + 0x2b0);
+  prompt_bar_construct((int)menu + 8);
+  option_list_construct((int)menu + 0x2b0);
   return menu;
 }
 
 
-extern void func_430480(void *);
-extern void func_42C290(void *);
-
 /* Visits both sub-objects, then hands back the same pointer. */
 char *menu_visit_two_sub_objects(char *menu) {
-    func_430480(menu + 0x8);
-    func_42C290(menu + 0x2B0);
+    prompt_bar_construct(menu + 0x8);
+    cam_init_object_table_d(menu + 0x2B0);
     return menu;
 }
 
@@ -283,7 +278,7 @@ unsigned long stub_l00_return_arg_3(unsigned long value)
   return value;
 }
 
-/* The fixed resident address func_L00_004450C0 forwards. */
+/* The fixed resident address load_forward_resident_address forwards. */
 extern char g_str_forward_resident_name[];
 
 extern void func_2A48F0(void *a0, void *a1);

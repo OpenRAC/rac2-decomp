@@ -4,7 +4,8 @@
 #include "structs/moby.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
-/* func_PAL_L00_002B3000, the PAL copy of func_L00_002B30E8: the same C. */
+#include "game/moby.h"
+/* hero_record_play_counters_pal, the PAL copy of hero_record_play_counters: the same C. */
 
 extern int g_pad_pressed_flags[];
 #ifndef RAC2_T_ROW_F3392E4BC
@@ -33,16 +34,13 @@ extern void hero_clear_speeds(void);
 
 
 extern int g_ring_animation_counter[] __attribute__((sda)), g_frame_l00_counter[] __attribute__((sda));
-extern Moby *CreateMoby(int);
 /* calls three measured no-argument functions in sequence */
-#define ITEM_DEF(id) (&D_L00_00262570[D_00139568[id]])
+#define ITEM_DEF(id) (&g_weapon_l00_table[g_item_slot_to_record[id]])
 
 /* Spawns the mobys for the hero's equipped item slots, releasing disabled slots. */
 #undef ITEM_DEF
 
 /* Nested 3x3 sweep over two rows-of-four arrays: sums the results of calling the same routine with the difference of each of the nine element pairs, returns the sum. */
-/* func_L00_002B0528 is in L00_002B0528-g8.c. */
-
 
 /* The level's own dispatch table: 31 absolute code addresses, five of them (the cases
  * 14, 26, 27, 43 and 44) pointing at the arm that writes the two shorts and the rest at
@@ -62,13 +60,9 @@ extern int g_ring_animation_counter[] __attribute__((sda));
  * block's word at +0x1500 is set and its mode at +0x1248 is not 10. */
 void UpdateHeroSlotCallbacks(void);
 
-/* func_L00_002B2200 is in L00_002B2200-g8.c. */
-
 /* Reset the hero update state, install the requested mode and object, and update the mode-one counters. */
 /* Zeroes a 16-byte global block, calls a setup helper, runs a per-slot reset helper over seven 16-byte units of a global table, then clears three word fields of a block 256 bytes below the table base. */
 /* dispatch on the second integer argument: each arm runs a pair of sub-calls passing the first argument twice, the second call also forwarding the float argument */
-/* func_L00_002B2CC8 is in L00_002B2CC8-interact.c. */
-
 
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_play_counter_total[] __attribute__((sda));
@@ -79,9 +73,9 @@ extern int g_play_counters[][16];
 extern void level_clear_entry_top_bits(void);
 
 /* Bumps the current level's counter and a global total, runs a helper, then for a valid slot at 0x22C6 bumps a
- * per-level per-slot counter (only once the counter at D_L00_001B19C8 reaches 900, or 1800 in modes 0x74 and 0x79,
+ * per-level per-slot counter (only once the counter at g_frame_l00_counter reaches 900, or 1800 in modes 0x74 and 0x79,
  * and while the slot's 0x80 flag is clear) and a 16-entry counter; always bumps the per-slot counter, calls
- * func_0027D330(0x10) and sets the byte at 0x22C1. */
+ * FadeToBlack(0x10) and sets the byte at 0x22C1. */
 void hero_record_play_counters_pal(void)
 {
     int threshold;
@@ -112,12 +106,6 @@ void hero_record_play_counters_pal(void)
 /* tests the signed short identifier at offset 0xaa of a nonnull object against 71 */
 extern int g_pad_pressed_flags[];
 
-/* func_L00_002B32F8 is in L00_002B32F8-hero.c. */
-
-/* func_L00_002B35A0 is in L00_002B35A0.c. */
-
-/* func_L00_002B36E0 is in L00_002B36E0-hero.c. */
-
 /* Test whether a scalar lies below a plane within its configured depth, rejecting unordered values */
 /* clears the two floats at the head of the window block; the second store is the one the
    scheduler parks in the jr delay slot, so it is written second */
@@ -125,23 +113,4 @@ void hero_clear_speeds(void);
 
 /* builds one 64-byte block from a 3-float vector of the incoming scalars and another from a static table record one element in, combines them, then scales the result again from that record */
 /* Fills a two-float scratch buffer from one region of a fixed global, passes it with three forwarded floats and an out-parameter to another callee, stores the returned float back into the global, then feeds that out value to a final callee. */
-/* func_L00_002B3F68 is in L00_002B3F68.c. */
-
-/* func_L00_002B4308 is in L00_002B4308.c. */
-
-/* func_L00_002B4458 is in L00_002AFBC0-surface.c. */
-
-/* func_L00_002B47A8 is in L00_002AFBC0-vectors.c. */
-
-/* func_L00_002B5250 is in L00_002AFBC0-snap.c. */
-
-/* func_L00_002B5B60 is in L00_002B5B60-motion.c. */
-
 /* scales four 16-byte records of a static table in place by a scalar, then multiplies one float field of a later record by the same scalar */
-/* func_L00_002B6198 is in L00_002AFBC0-velocity.c. */
-
-/* func_L00_002B6560 is in L00_002B6560.c. */
-
-/* func_L00_002B75A0 is in L00_002AFBC0-target.c. */
-
-/* func_L00_002B7718 is in L00_002B7718-g8.c. */

@@ -4,8 +4,6 @@
 #include "game/audio.h"
 
 #include "structs/moby.h"
-extern float math_random_signed_float_range(float,float),math_random_float_range(float,float);
-extern float FastAddRotations(float,float),FastCos(float),FastSin(float);
 extern void *cam_moby_create_pal(void *,int,int,int,void *,void *,void *,int,float,float);
 extern struct {char pad[0x158];float angle;} g_active_camera __attribute__((nosda));
 extern float g_debris_param __attribute__((sda));

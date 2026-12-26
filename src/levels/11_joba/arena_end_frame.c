@@ -8,6 +8,9 @@
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/collision.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 /* Dispatches an indexed polygon query through the already integrated helper. */
 typedef struct { s32 field00; u8 remainder[12]; } JobaPolygonHeaderView;
@@ -24,9 +27,6 @@ typedef struct {
 
 /* bumps the 0xFFFF-saturated counter, then starts the state's timer and reports the object */
 extern u8 g_moby_l11_script_data_2[];
-extern void func_300150(void *);
-extern void func_2F8AD0(void *, void *);
-extern void func_31F338(void);
 
 /* Counts one more frame for the arena and starts its timer. */
 void arena_end_frame(Moby *obj) {
@@ -35,13 +35,12 @@ void arena_end_frame(Moby *obj) {
     if (*counter <= 0xFFFE) {
         *counter = *counter + 1;
     }
-    func_300150(&state->action_delay);
-    func_2F8AD0(g_moby_l11_script_data_2, obj);
-    func_31F338();
+    fast_dec_word_timer(&state->action_delay);
+    gfx_add_draw_callback_first(g_moby_l11_script_data_2, obj);
+    module_l00_call_handler_2();
 }
 
 /* clears the state's six-word block and its counters, then restarts the object */
-extern void func_32C9E0();
 
 /* Clears the arena's counters and slots so a new challenge can start. */
 void arena_reset_state(Moby *obj) {
@@ -57,15 +56,10 @@ void arena_reset_state(Moby *obj) {
     }
     state->spawn_slot = 0;
     state->target = 0;
-    func_32C9E0(obj, 1, -1);
+    moby_set_state(obj, 1, -1);
     state->previous = 1.0f;
     state->camera_guide = 0;
 }
-
-/* func_L11_00440238 lives in L11_00440238-g8.c (its source unit has the retail small-data view). */
-/* func_L11_00440360 is in L11_0043E1A0-g.c. */
-
-/* func_L11_00440790 lives in L11_00440238-g8.c (its source unit has the retail small-data view). */
 
 /* Finds the class entry the identifier names and hands it to that class's handler. */
 extern u8 *g_group_id_lists[];
@@ -113,8 +107,6 @@ u8 *arena_activate_boss_of_class(Moby *obj, s32 id) {
     } while (*(s16 *)cursor++ >= 0);
     return 0;
 }
-
-/* func_L11_00440970 lives in the sibling small-data unit (L11_0043E1A0-g8.c). */
 
 /* Hands a target point to the first free class-0xD37 moby (state 1) in this moby's
    group: records the caller as its owner, places it at the target facing -pi/2, sets
@@ -220,12 +212,9 @@ s32 arena_add_fighter_to_squad(Moby *obj, Moby *other)
 }
 
 
-/* func_L11_00440E18 lives in the sibling small-data unit (L11_0043E1A0-g8.c). */
-
 /* Walks the state's 0x120 slots in order and renews each live entry through the two shared helpers. */
-extern s32 func_417238(s32);
 
-extern void func_4172E8(s32);
+extern void moby_reset_scale_switch_state3(s32);
 
 /* Refreshes every squad slot that is in use. */
 void arena_refresh_squad_slots(Moby *obj) {
@@ -236,15 +225,15 @@ void arena_refresh_squad_slots(Moby *obj) {
         if (slot[0] == 0) {
             continue;
         }
-        if (func_417238(slot[0]) == 0) {
+        if (moby_has_any_child_slot_used(slot[0]) == 0) {
             continue;
         }
-        func_4172E8(slot[0]);
+        moby_reset_scale_switch_state3(slot[0]);
     }
 }
 
 /* Clears the state's 0x120 slot table once every live entry has been accepted. */
-extern s32 func_417270(s32);
+extern s32 moby_is_state_two_no_children(s32);
 
 /* Empties all squad slots once every squad is finished. */
 void arena_clear_squad_slots_when_done(Moby *obj) {
@@ -256,7 +245,7 @@ void arena_clear_squad_slots_when_done(Moby *obj) {
         if (slot[0] == 0) {
             continue;
         }
-        if (func_417270(slot[0]) != 0) {
+        if (moby_is_state_two_no_children(slot[0]) != 0) {
             continue;
         }
         accepted = 0;
@@ -347,7 +336,7 @@ void arena_run_member_handlers(Moby *obj)
     } while (*(s16 *)cursor++ >= 0);
 }
 
-/* func_L11_00441350 lives below, after the id-list macros it uses. */
+/* arena_mark_nearest_fighters_to_attack lives below, after the id-list macros it uses. */
 
 
 /* arms the one-shot flag block when it is idle and the state agrees */
@@ -441,25 +430,25 @@ void arena_add_waiting_fighter(Moby *object, s32 class_id) {
     }
 }
 
-/* Each group word of the object's state names an id list in D_L11_001FC420: halfwords whose low
-   15 bits index the 256-byte records of D_L11_001B359C, the last one with its sign bit set. A
+/* Each group word of the object's state names an id list in g_group_id_lists: halfwords whose low
+   15 bits index the 256-byte records of g_moby_l11_table, the last one with its sign bit set. A
    walk stops when the group word (re-read after every callback) is 0xFF or above the limit
-   kept at D_L11_001B35B8. */
+   kept at g_tribe_group_limit. */
 extern s32 g_tribe_group_limit[] __attribute__((sda));
 
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(p, off) \
-    for (p = (u16 *)D_L11_001FC420[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
+    for (p = (u16 *)g_group_id_lists[GROUP(off)]; \
+         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= g_tribe_group_limit[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_group_id_lists[GROUP(off)]); \
          p++)
 
 extern s16 moby_get_vars_counter(u8 *);
 extern void moby_set_vars_counter_to_1(u8 *);
 extern void moby_clear_vars_counter(u8 *);
 
-/* Counts the entities of the object's group (state word 0xC8) for which func_L02_004024A0
-   holds, then sets (func_L02_004024B0) or clears (func_L02_004024C0) entities until the count
+/* Counts the entities of the object's group (state word 0xC8) for which moby_get_vars_counter
+   holds, then sets (moby_set_vars_counter_to_1) or clears (moby_clear_vars_counter) entities until the count
    equals the second argument. */
 /* Switches fighters in the first group on or off until the wanted number are active. */
 void arena_set_group_a_active_count(Moby *object, s32 count) {
@@ -505,8 +494,8 @@ void arena_set_group_a_active_count(Moby *object, s32 count) {
 extern void moby_set_busy_flag(u8 *);
 extern void moby_clear_busy_flag(u8 *);
 
-/* Counts the entities of the object's group (state word 0xCC) for which func_L02_003D7300
-   holds, then sets (func_L02_003D7310) or clears (func_L02_003D7320) entities until the count
+/* Counts the entities of the object's group (state word 0xCC) for which moby_get_busy_flag
+   holds, then sets (moby_set_busy_flag) or clears (moby_clear_busy_flag) entities until the count
    equals the second argument. */
 /* Switches fighters in the second group on or off until the wanted number are active. */
 void arena_set_group_b_active_count(Moby *object, s32 count) {
@@ -552,9 +541,9 @@ void arena_set_group_b_active_count(Moby *object, s32 count) {
 
 /* Over the entities of the object's group (state word 0xC0): first resets the "armed" halfword
    (1 -> 0) of the state of every entity of the four measured classes and reports its class to
-   func_L11_00441978. Then, twice: picks the entity of those classes (state byte not 0xFE or 0xFD
-   and at least 4, halfword not 1) that func_L02_002F21C0 puts nearest to D_00189EA0, and arms
-   its halfword when func_L11_00441868 consumes the class's counter. */
+   arena_add_waiting_fighter. Then, twice: picks the entity of those classes (state byte not 0xFE or 0xFD
+   and at least 4, halfword not 1) that vec_distance_squared_xy puts nearest to g_hero_position, and arms
+   its halfword when arena_consume_waiting_fighter consumes the class's counter. */
 /* Marks the fighters nearest to the player as the next ones to attack. */
 void arena_mark_nearest_fighters_to_attack(Moby *object) {
     u8 *state = object->pvars;
@@ -669,14 +658,11 @@ void arena_mark_nearest_fighters_to_attack(Moby *object) {
     }
 }
 
-/* func_L11_00441FB8 lives in L11_00441FB8.c. */
-
 extern s32 arena_is_target_outside(u8 *, u8 *, s32);
 extern void security_robot_kill(u8 *, s32, s32);
 extern s32 drone_is_state_at_least_four(u8 *);
-extern void part_queue_moby_for_glow(u8 *, s32, void (*)(u8 *));
 
-/* Hands every entity of the object's group (state word 0xC0) that the shared test func_L11_00441FB8
+/* Hands every entity of the object's group (state word 0xC0) that the shared test arena_is_target_outside
    accepts, and whose state byte is not 0xFE, 0xFD or below 3, to the handler of its class (the
    halfword at +0xAA); then runs the test once more on the entity g_hero holds at +0x2290. */
 /* Lets every fighter that is inside the arena act, and checks the player too. */
@@ -733,14 +719,12 @@ void arena_update_fighters_inside(Moby *object) {
         hero_record_play_counters();
 }
 
-/* func_L11_004423F8 lives in the sibling small-data unit (L11_0043E1A0-g8.c). */
+/* arena_reset_encounter is defined in its dedicated source unit. */
 
-/* func_L11_004425C8 is defined in its dedicated source unit. */
-
-/* func_L11_00442B60 is defined in its dedicated source unit. */
+/* arena_is_entity_far_in_direction is defined in its dedicated source unit. */
 
 
-/* Runs func_L02_003A6F78 on every entity of the object's two groups (state words 0x178 and
+/* Runs moby_finish_release_child on every entity of the object's two groups (state words 0x178 and
    0x174); an empty group, or a group word of 0xFF, ends the function. */
 /* Runs the same helper on every member of the two spawn point groups. */
 void arena_release_spawn_groups(Moby *object) {
@@ -777,14 +761,8 @@ void arena_release_spawn_groups(Moby *object) {
     }
 }
 
-/* func_L11_00442E38 lives in the sibling small-data unit (L11_0043E1A0-g8.c). */
-
-/* func_L11_00443380 and func_L11_004433D8 live in the sibling small-data unit
-   (L11_0043E1A0-g8.c): they reach the level's globals through $gp. */
-
-/* func_L11_00443498 is in L11_00443498-g8.c. */
-
-/* func_L11_00443940 is in L11_00443940-g8.c. */
+/* arena_start_intro_script and arena_update_intro_script live in the sibling small-data unit
+   (arena_is_wave_complete.c): they reach the level's globals through $gp. */
 
 /* maps the class index to its measured identifier */
 extern u32 g_level_l11_word_table[];
@@ -833,24 +811,13 @@ def:
     return 0x2F66;
 }
 
-/* func_L11_00443D78 is in L11_00443D78-g8.c. */
-
-/* func_L11_00444400 is in L11_00444400-g8.c. */
-
-/* func_L11_004456A0 is in L11_004456A0-g8.c. */
-
-/* func_L11_00445990 is defined in L11_00445990-g8.c ($gp accesses). */
-
-/* func_L11_00445B30 is defined in L11_00445B30-g-g8.c. */
-
-
 
 /* Claims the shared call slot for the state entry the caller's class identifier
    selects, unless the slot is already busy or waiting. */
 
 /* Starts a voice line for the arena. Returns 1 if the line could be started. */
 s32 arena_queue_voice_line(Moby *obj, s32 idx) {
-    u8 *state = obj->pvars;
+    JobaArenaVars *state = obj->pvars;
     s32 line_value;
 
     if ((u32)idx >= 0x27) {
@@ -883,10 +850,6 @@ s32 arena_queue_voice_line(Moby *obj, s32 idx) {
 fail:
     return 0;
 }
-/* func_L11_00445DF8 is defined in L11_00445DF8-g8.c ($gp accesses). */
-
-/* func_L11_00446020 lives in L11_00446020-g8.c. */
-
 /* hands the state's 0x1C4 field to the shared helper, after the caller's argument */
 
 /* Tells whether a point is inside the arena's inner zone. */

@@ -1,10 +1,10 @@
 #include "common.h"
+#include "pvars/pair_game.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
-typedef struct { char *children[2]; char pad08[8]; VecQuad positions[2]; VecQuad velocity[2]; char pad50[0x18]; int seed; } PairState;
 extern VecQuad g_pair_game_effect_sources[2] SDATA(D_L00_001AFA70);
 extern VecQuad g_pair_game_effect_positions[2] SDATA(D_L00_001AFA50);
 extern float g_pair_game_effect_rates[2] __attribute__((sda));
@@ -20,12 +20,12 @@ int InitializePairedObjects(Moby *moby)
     int *material;
     float *scale,*rate;
 
-    PairState *pvars=moby->pvars;
+    PairGameVars *pvars=moby->pvars;
     char **child_slot;
     VecQuad *position_out,*velocity;
     child_slot=pvars->children;
-    velocity=pvars->velocity;
-    pvars->seed=math_random_int_below(255);
+    velocity=pvars->velocities;
+    pvars->delay=math_random_int_below(255);
     material=g_pair_game_effect_materials;
     scale=g_pair_game_effect_scales;
     rate=g_pair_game_effect_rates;

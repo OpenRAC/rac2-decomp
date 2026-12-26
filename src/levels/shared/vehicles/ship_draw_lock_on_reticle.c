@@ -18,7 +18,6 @@ typedef struct ShipDrawVars {
 
 extern void gfx_convert_float_pair_bias_coords(void *,int *,int *,int);
 extern void DrawSpriteRing(u8,u8,float,float,float,float,u8,u8);
-extern float IntToFloat(int),FastAddRotations(float,float);
 extern int ref_L05_00444B20_00(int,int,void *,int);
 extern void ref_L05_00444B20_01(int);
 extern int g_lock_on_reticle_enabled[];

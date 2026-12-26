@@ -6,12 +6,13 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "game/math.h"
 
-/* func_PAL_L23_003C3B70, the PAL copy of func_L23_003C02C8: the same C, where both 0x26E timer stores
- * take the 50 Hz scale, the speed step becomes 1/50 and the fourth argument of func_PAL_L23_003C3868
- * is 3. A unit of its own: it reads $gp data (D_L23_001AFA50, D_L23_001AFA54).
+/* path_following_update_pal, the PAL copy of UpdatePathFollowing: the same C, where both 0x26E timer stores
+ * take the 50 Hz scale, the speed step becomes 1/50 and the fourth argument of moby_play_anim_and_link_pal
+ * is 3. A unit of its own: it reads $gp data (g_enemy_probe_length, g_enemy_timer_base).
  * The probe's 0x326 store is a struct member at a varying address, which alias analysis keeps
- * apart from the fixed scalar D_L23_001AFA50, so the probe length loads straight into $f12. */
+ * apart from the fixed scalar g_enemy_probe_length, so the probe length loads straight into $f12. */
 
 typedef struct { u64 first,last; } L23PathLinks;
 extern float g_enemy_probe_length __attribute__((sda));
@@ -23,12 +24,9 @@ extern L23PathLinks g_path_end_masks[];
 extern void mothership_project_point_onto_surface(char *,float);
 extern int IsPathClear(void *,void *,void *);
 extern int enemy_probe_ahead_point_pal(void *);
-extern int CollLine(void *,void *,int,void *,void *);
 extern void moby_play_anim_and_link_pal(char *,int,int,int,int,float);
-extern int FastDecTimer(s16 *);
 extern void SelectNearestPathNode(void *,int);
 extern void path_choose_next_piece(char *,u64,int,int);
-extern int moby_copy_vector_to_child(char *,VecQuad *);
 extern void enemy_snap_to_ground_pal(char *,int);
 /* Moves an enemy toward its target: dodges obstacles ahead, otherwise follows the path nodes toward the target and steers the moby and its child. (PAL) */
 void path_following_update_pal(Moby *moby)

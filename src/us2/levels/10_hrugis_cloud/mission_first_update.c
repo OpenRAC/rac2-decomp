@@ -5,10 +5,10 @@
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/math.h"
-/* func_US2_L10_00425CD8 and func_US2_L10_00425F48, the v2.00 copies of func_L10_00424028 and
- * func_L10_00424290: the same C, plus destroying the two path markers func_US2_L10_00426260 may
- * have left behind (as func_US2_L10_00426130 does). func_US2_L10_00425CD8 also drops the
- * D_L10_001B1390 / func_L10_00425888 / func_0029B3E0 block and calls func_002AD7B8 first.
+/* mission_first_update_us2 and mission_second_update_us2, the v2.00 copies of mission_first_update and
+ * mission_second_update: the same C, plus destroying the two path markers gate_course_update_us2 may
+ * have left behind (as mission_third_update_us2 does). mission_first_update_us2 also drops the
+ * g_mission_completion_counts / mission_store_completion_counts / MemcardSave block and calls moby_mark_flag_and_append_to_list first.
  * Their own unit for -G8. */
 #include "pvars/hrugis_finish_mission_reward.h"
 #include "structs/moby.h"

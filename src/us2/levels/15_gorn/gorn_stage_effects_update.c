@@ -1,4 +1,4 @@
-/* func_US2_L15_00316058, the USA v2.00 copy of func_L15_00315428: the same C, plus a level test (0x33) before the
+/* gorn_stage_effects_update_us2, the USA v2.00 copy of UpdateGornStageEffects: the same C, plus a level test (0x33) before the
  * 0xFA0 effect. */
 #include "common.h"
 #include "structs/moby.h"
@@ -27,7 +27,6 @@ extern char g_cutscene_particle_vel_a[16] SDATA(D_L15_001A9420);
 extern char g_cutscene_particle_vel_b[16] SDATA(D_L15_001A9430);
 extern char g_cutscene_particle_vel_c[16] SDATA(D_L15_001A9440);
 extern void UpdateEquipmentPieces_us2(void *);
-extern char *part_spawn_shockwave_burst(void *, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Updates the Gorn stage objects and emits the scripted effects (USA v2.00: skips the 0xFA0 effect on map 0x33). */
 void gorn_stage_effects_update_us2(void)

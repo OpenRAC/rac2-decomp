@@ -3,10 +3,13 @@
 #include "structs/moby.h"
 #include "pvars/gorn_ship.h"
 #include "structs/vector.h"
-#include "game/moby.h"
 #include "vector_math.h"
-#include "game/math.h"
+#include "structs/flight_motion.h"
+#include "game/collision.h"
+#include "game/moby.h"
 #include "game/audio.h"
+#include "game/math.h"
+
 
 extern char *g_path_l15_table[];
 extern char *g_moby_base __attribute__((sda));
@@ -20,8 +23,6 @@ typedef struct GornOwner {
 extern char g_ship_route_points[];
 extern char *g_line_hit_result[];
 extern int g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
-extern char *SpawnFreeLevelObjectById(int, int);
-extern int CollLine(void *, void *, int, void *, int);
 /* Returns a pointer (src/levels/shared/particles/part_reset_emitter_slot_effect.c); this caller ignores it, but the
    call must still set $v0 for local-alloc to give the joint-table base $v0. */
 extern char *part_spawn_shockwave_burst(void *, int, int, float, int, int, int, int, int, int, int, int);
@@ -36,7 +37,8 @@ void gorn_ship_update_flight(Moby *object, int flag) {
     float up[4], point[4], matrix[16];
     GornShipVars *vars = object->pvars;
     GornOwner *owner;
-    char *shot_vars, *route;
+    FlightMotion *shot_vars;
+    char *route;
     Moby *shot;
     VoicePoolRow *entry;
     int i, j, route_index, parts_left, sound;
@@ -53,16 +55,16 @@ void gorn_ship_update_flight(Moby *object, int flag) {
             FastVecAdd(point, point, object->position);
             shot = SpawnFreeLevelObjectById(0x957 /* moby class 2391 */, 1);
             if (shot) {
-                shot_vars = (char *)moby_get_motion_data((unsigned char *)shot);
+                shot_vars = moby_get_motion_data((unsigned char *)shot);
                 qcopy_nc(shot->position, point);
                 vec_scale_to_length(shot->rot_rows, object->rot_rows[1], vars->gun_side ? -1.0f : 1.0f);
-                qcopy_nc(shot_vars + 0x90, shot->rot_rows);
+                qcopy_nc(shot_vars->velocity, shot->rot_rows);
                 FastVecCross(shot->rot_rows[1], shot->rot_rows, up);
                 vec_scale_to_length(shot->rot_rows[1], shot->rot_rows[1], 1.0f);
                 FastVecCross(shot->rot_rows[2], shot->rot_rows[1], shot->rot_rows);
-                FastVecScale(shot_vars + 0x60, shot->rot_rows, 10.0f);
-                FastVecAdd(shot_vars + 0x60, shot->position, shot_vars + 0x60);
-                *(int *)(shot_vars + 0x130) = 500;
+                FastVecScale(shot_vars->goal, shot->rot_rows, 10.0f);
+                FastVecAdd(shot_vars->goal, shot->position, shot_vars->goal);
+                shot_vars->state_timer = 500;
             }
         }
         vars->gun_side ^= 1;

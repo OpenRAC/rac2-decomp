@@ -2,9 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
-/* func_L08_0032F898 sits in its own unit: it needs common.h's quadword helpers, which the
-   parent file L08_002D90C8.c does not include. */
+/* SelectNearestListedMoby sits in its own unit: it needs common.h's quadword helpers, which the
+   parent file moby_set_ease_target_height.c does not include. */
 
 
 /* A moby index list (count in element 0) and the moby array base: retail reads both
@@ -12,13 +13,12 @@
 extern short g_active_moby_indices[] __attribute__((sda));
 extern char *g_moby_array[] __attribute__((sda));
 
-extern int func_L08_0032E920(void *, int, int, int, int);
 
 /* Picks the listed moby of class 0xCB, 0x76C or 0xEB0 in state 3 nearest to input+0x10
-   and closer than `minimum`; one at or beyond `limit` must also pass func_L08_0032E920.
+   and closer than `minimum`; one at or beyond `limit` must also pass coll_test_point_against_shapes.
    The starting candidate is the pointer at g_hero.moby, dropped (result 2) when the
    state word is 0x18, the mode word is 0x6F, or the point at g_hero.motion.pos fails
-   func_L08_0032E920 and lies beyond `limit`. Writes the choice, its position, its +0xF0
+   coll_test_point_against_shapes and lies beyond `limit`. Writes the choice, its position, its +0xF0
    vector and two more vectors to `out` (or clears them) and returns 0 (none), 1 (a
    listed moby) or 2 (the starting candidate dropped). */
 /* Finds the closest decoy or sheep target near a point so the hero can lock on to it, and fills in the target data. Returns 0 for no target, 1 for a new target, 2 for dropping the current one. */
@@ -31,7 +31,7 @@ int SelectNearestListedMoby(Moby *center, char *out_data, int plane_list_index, 
     if (g_hero.state.control_mode == HERO_MODE_CUTSCENE || g_hero.state.current == HERO_STATE_STAND_STILL) {
         selected = 0;
         result = 2;
-    } else if (!func_L08_0032E920(g_hero.motion.pos, plane_list_index, corner_box_index, face_box_index, edge_box_index)) {
+    } else if (!coll_test_point_against_shapes(g_hero.motion.pos, plane_list_index, corner_box_index, face_box_index, edge_box_index)) {
         if (limit < vec_distance_xy(center->position, g_hero.motion.pos)) {
             selected = 0;
             result = 2;
@@ -48,7 +48,7 @@ int SelectNearestListedMoby(Moby *center, char *out_data, int plane_list_index, 
             if (minimum <= distance)
                 valid = 0;
             else if (!(distance < limit)) {
-                if (!func_L08_0032E920(object->position, plane_list_index, corner_box_index, face_box_index, edge_box_index))
+                if (!coll_test_point_against_shapes(object->position, plane_list_index, corner_box_index, face_box_index, edge_box_index))
                     valid = 0;
             }
             if (valid) {

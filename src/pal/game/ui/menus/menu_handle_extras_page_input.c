@@ -2,11 +2,12 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/ui.h"
-/* func_PAL_002D1120, the PAL copy of func_002D01D0: the same C, with four slots in place of
+#include "game/save.h"
+/* movies_page_update_pal, the PAL copy of movies_page_update: the same C, with four slots in place of
    five (the 0xBF slot is gone, so the switch becomes a ladder and each arm folds its
-   D_001ABA08 index to a constant) and the menu's slot field skipping the removed one.
-   Compiled at -G32 like the original (config/cflags.txt). D_001A7478 is read absolute
-   (lui/lw) and written through $gp, so it has a plain name and an sda name; D_001ABA08
+   g_extras_page_unlocked index to a constant) and the menu's slot field skipping the removed one.
+   Compiled at -G32 like the original (config/cflags.txt). g_loader_state_word is read absolute
+   (lui/lw) and written through $gp, so it has a plain name and an sda name; g_extras_page_unlocked
    has both forms too: absolute at a constant index, $gp for its base. */
 #include "structs/menu.h"
 #include "structs/pad.h"
@@ -17,7 +18,6 @@ typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; in
 extern int g_extras_page_cursor __attribute__((sda));
 extern short g_sequence_active_flag[];
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
-typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 
 extern int g_extras_page_unlocked[4];
 extern int D_001ABA08_gp[] SDATA(D_001ABA08);
@@ -26,8 +26,7 @@ extern int g_extras_menu_page;
 extern int g_loader_state_word;
 extern int g_page_cinematics[];
 extern char g_loader_movie[];
-extern int request_begin_slot(int, int, int, int, int);
-extern MenuFields g_extras_page_fields;
+extern MenuGrid g_extras_page_fields;
 extern FlagTarget *g_extras_page_flag_targets[];
 typedef struct { char p00[8]; int f08; char p0c[8]; int f14; int f18; char pad[0xE4]; int f100; int f104; char pad2[0x38]; int f140; } GameObj;
 
@@ -100,16 +99,16 @@ int movies_page_update_pal(void)
                 snd_play_from_global_bank(sound, 0, 0);
         }
         if (g_extras_page_cursor >= 2)
-            ((MenuFields *)&g_extras_page_fields)->f58 = g_extras_page_cursor + 1;
+            ((MenuGrid *)&g_extras_page_fields)->right = g_extras_page_cursor + 1;
         else
-            ((MenuFields *)&g_extras_page_fields)->f58 = g_extras_page_cursor;
+            ((MenuGrid *)&g_extras_page_fields)->right = g_extras_page_cursor;
         if (D_001ABA08_gp[g_extras_page_cursor] != 0) {
             if (old_cursor == g_extras_page_cursor) {
                 if (g_sequence_active_flag[0] == 0) {
-                    MenuFields *menu = &g_extras_page_fields;
-                    if (menu->f50 == old_cursor && menu->f44 == 2) {
+                    MenuGrid *menu = &g_extras_page_fields;
+                    if (menu->down == old_cursor && menu->cols == 2) {
                         g_extras_page_flag_targets[0]->flags &= -5;
-                    } else if (menu->f54 == old_cursor && menu->f44 == 4) {
+                    } else if (menu->left == old_cursor && menu->cols == 4) {
                         g_extras_page_flag_targets[0]->flags &= -5;
                     }
                 }

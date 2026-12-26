@@ -4,8 +4,9 @@
 #include "structs/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/render.h"
 
-/* func_PAL_L14_003E96D8, the PAL copy of func_L14_003E5218: the same C, where both ring heights
+/* moby_set_child_fade_colors_pal, the PAL copy of moby_set_child_fade_colors: the same C, where both ring heights
  * take the 50 Hz scale. */
 void moby_set_child_fade_colors_pal(Moby *moby) {
     KeyedGroupVars *vars = moby->pvars;
@@ -14,38 +15,36 @@ void moby_set_child_fade_colors_pal(Moby *moby) {
         int height_a = ((short *)vars)[ring_index];
         int height_b = ((short *)vars)[(ring_index + 1) % 8];
         Moby *child;
-        char *child_vars;
+        KeyedGroupVars *child_vars;
         int green;
         child = (void *)vars->child_28;
         if (child) {
             child_vars = child->pvars;
-            *(int *)(child_vars + 0x14) = *(s16 *)&vars->timer - ((s32)(height_a) * 5 + 2) / 6;
-            *(int *)(child_vars + 0x18) = ((s32)(height_a) * 5 + 2) / 6 - ((s32)(height_b) * 5 + 2) / 6;
+            *(int *)(&child_vars->timer) = *(s16 *)&vars->timer - ((s32)(height_a) * 5 + 2) / 6;
+            child_vars->key = ((s32)(height_a) * 5 + 2) / 6 - ((s32)(height_b) * 5 + 2) / 6;
             green = (vars->green_bits_42 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x30) = *(int *)(child_vars + 0x38) = (vars->blue_a << 16) | green | vars->red_a;
+            child_vars->linked = child_vars->next_key = (vars->blue_a << 16) | green | vars->red_a;
             green = (vars->green_bits_48 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x34) = *(int *)(child_vars + 0x3C) = (vars->blue_b << 16) | green | vars->red_b;
-            *(float *)(child_vars + 0xC) = 1.0f;
+            child_vars->wrap_count = child_vars->member = (vars->blue_b << 16) | green | vars->red_b;
+            *(float *)(&child_vars->pad_00[12]) = 1.0f;
         }
         child = (void *)vars->child_2C;
         if (child) {
             child_vars = child->pvars;
-            *(int *)(child_vars + 0x14) = *(s16 *)&vars->timer - ((s32)(height_a) * 5 + 2) / 6;
-            *(int *)(child_vars + 0x18) = ((s32)(height_a) * 5 + 2) / 6 - ((s32)(height_b) * 5 + 2) / 6;
+            *(int *)(&child_vars->timer) = *(s16 *)&vars->timer - ((s32)(height_a) * 5 + 2) / 6;
+            child_vars->key = ((s32)(height_a) * 5 + 2) / 6 - ((s32)(height_b) * 5 + 2) / 6;
             green = (vars->green_bits_42 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x30) = *(int *)(child_vars + 0x38) = (vars->blue_a << 16) | green | vars->red_a;
+            child_vars->linked = child_vars->next_key = (vars->blue_a << 16) | green | vars->red_a;
             green = (vars->green_bits_48 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x34) = *(int *)(child_vars + 0x3C) = (vars->blue_b << 16) | green | vars->red_b;
-            *(float *)(child_vars + 0xC) = 1.0f;
+            child_vars->wrap_count = child_vars->member = (vars->blue_b << 16) | green | vars->red_b;
+            *(float *)(&child_vars->pad_00[12]) = 1.0f;
         }
     }
 }
 
-extern void gfx_set_clamped_view_distance(float);
-extern void gfx_add_draw_callback_third(void (*f)(char *), char *arg);
 extern void moby_draw_fading_quads(char *);
 
-/* func_PAL_L14_003F53E4, the PAL copy of func_L14_003F0D50: the same C, where both scroll
+/* scrolling_l14_texture_update_pal, the PAL copy of scrolling_l14_texture_update: the same C, where both scroll
  * speeds are scaled by 1.2f for 50 Hz. */
 void scrolling_l14_texture_update_pal(Moby *moby) {
     char *moby_copy = moby;

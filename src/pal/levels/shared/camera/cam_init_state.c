@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L05_00447F28, the PAL copy of func_L05_00441D40: the same C, where 0.016666668f becomes
+#include "game/render.h"
+/* cam_init_state_pal, the PAL copy of cam_init_state: the same C, where 0.016666668f becomes
    0.020000001f. */
 #include "structs/moby.h"
 
@@ -25,7 +26,6 @@ extern float g_cam_chase_goal_rate __attribute__((sda));
 extern int g_ship_horizontal_input_ramp __attribute__((sda));
 extern int g_ship_vertical_input_ramp __attribute__((sda));
 extern void cam_load_entry_vectors(void *a0);
-extern void gfx_set_clamped_view_distance(float a0);
 extern void space_explosion_clear_slots(void);
 extern void ship_save_settings(void);
 

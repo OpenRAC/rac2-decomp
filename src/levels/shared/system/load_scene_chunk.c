@@ -2,15 +2,12 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/render.h"
-extern void snd_start_music_stream_no_loop();
+#include "game/math.h"
 extern void level_update_object_visibility();
 extern void ReloadSoundBank();
 extern void tutorial_reset_record_values();
-extern void gfx_reset_record_list();
-extern void func_002F0468();
 extern void level_relocate_header_blocks();
 extern void initialize_tfrag_render_data();
-extern int fast_decompress();
 extern void level_flush_table_entry_offsets();
 extern void gfx_configure_screen_effect();
 extern int g_tutorial_points[];
@@ -72,7 +69,7 @@ void load_scene_chunk(int index, int argument)
             i++;
         }
         *p = 0xffff;
-        func_002F0468((void *)0x70003000);
+        LightTfrags((void *)0x70003000);
     }
     gfx_reset_record_list();
     tutorial_reset_record_values();

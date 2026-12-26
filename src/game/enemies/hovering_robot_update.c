@@ -1,16 +1,21 @@
 #include "common.h"
-#include "game/moby.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/audio.h"
-#include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/audio.h"
 #include "game/collision.h"
-/* func_00320550 (boot; 4,424 bytes, entry 0x3205A0): family F28, the same body as func_L00_003D54B0 (L00, L07),
- * written from func_00322CC0 (src/game/enemies/robot_update.c).
- * D_001A8BB0's slot is reached through the address macro (MACRO_ADDR): lui/lw in flow,
- * $gp in delay slots.  The func_00322690 table is an sda incomplete array.
- * func_0032C700 returns a pointer: a value-returning call sets $v0, which gives sched2
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/render.h"
+
+extern float FastDiffRots(float, float);
+extern void euler_rotation_basis(void *, void *);
+extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
+    float maximum);
+/* hovering_robot_update (boot; 4,424 bytes, entry 0x3205A0): family F28, the same body as flying_l00_enemy_update (L00, L07),
+ * written from robot_update (src/game/enemies/robot_update.c).
+ * g_current_game_mode's slot is reached through the address macro (MACRO_ADDR): lui/lw in flow,
+ * $gp in delay slots.  The part_spawn_joint_hit_effects table is an sda incomplete array.
+ * SpawnExplosion returns a pointer: a value-returning call sets $v0, which gives sched2
  * retail's `li.s $f12; li $v0,1; li.s $f13` before it.
  */
 #include "structs/voice.h"
@@ -23,13 +28,12 @@ extern char g_default_effect_vector[] __attribute__((sda));
 extern char g_str_hovering_robot_debug[];
 
 extern int robot_init_check_health(char *);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void robot_spawn_death_debris(void *);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern void STUB_printf(const char *, ...);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern void part_spawn_joint_hit_effects(float, char *, void *, int);
-extern void gfx_register_overlay_draw_callback(void (*)(char *), char *);
+extern void part_spawn_joint_hit_effects(char *, void *, int, float);
 extern void robot_draw_joint_flash(char *);
 extern void robot_update_timers_limbs(char *);
 extern void robot_draw_glow_effects(char *);
@@ -158,7 +162,7 @@ void hovering_robot_update(Moby *self)
             self->collision = 0;
             matrix_mul_vec3(v, v, self->rot_rows);
             FastVecAdd(v, v, self->position);
-            SpawnExplosion(v, 0, 5, 5, 5, 0, 0, 0, 0.5f, 20.0f, 1, 0, 0, 0);
+            SpawnExplosion(v, 0.5f, 0, 5, 5, 5, 0, 0, 0, 1, 0, 0, 0, 20.0f);
             robot_spawn_death_debris(self);
             SetDeathBits(self, 0, 3);
             DeleteMoby(self);
@@ -327,7 +331,7 @@ void hovering_robot_update(Moby *self)
                                         target->position[1] - self->position[1]));
         }
         if (self->seq == 0x1C)
-            part_spawn_joint_hit_effects(vars->flame_damage, self, g_default_effect_vector, 4);
+            part_spawn_joint_hit_effects(self, g_default_effect_vector, 4, vars->flame_damage);
         break;
     case ROBOT_ATTACKS: {
         Moby *target;

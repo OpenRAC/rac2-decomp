@@ -12,13 +12,16 @@
 #include "game/text.h"
 #include "game/math.h"
 #include "game/animation.h"
+#include "pvars/aimed_projectile_launcher.h"
+#include "pvars/projectile_launcher.h"
+#include "pvars/spark_particle.h"
+#include "pvars/tether_fin_piece.h"
+#include "game/gameplay.h"
 
 
 /* ---- The random bubble ---- */
 
 /* KEPT: the linker names of retail for these helpers. */
-extern void func_00282D30_7(void *out, void *vector, float scale); /* FastVecScale */
-extern float func_002A7878_1(float low, float high); /* math_random_float_range */
 
 /* One time in five, spawns a bubble at the moby that flies with a quarter of its velocity. */
 void part_spawn_random_bubble(Moby *moby)
@@ -31,8 +34,8 @@ void part_spawn_random_bubble(Moby *moby)
         return;
     }
     surface_z = coll_get_ground_height_at_position(moby->position, velocity);
-    func_00282D30_7(velocity, moby_velocity, 0.25f);
-    part_spawn_bubble(moby->position, velocity, func_002A7878_1(0.05f, 0.1f) * 210000.0f /* PARTICLE_SIZE_ONE */,
+    FastVecScale(velocity, moby_velocity, 0.25f);
+    part_spawn_bubble(moby->position, velocity, math_random_float_range(0.05f, 0.1f) * 210000.0f /* PARTICLE_SIZE_ONE */,
                       surface_z);
 }
 
@@ -56,7 +59,6 @@ typedef struct {
 #define SPARK_SHEDS 1
 
 extern SparkColors g_spark_particle_colors;
-extern int FastDecTimer(void *timer);
 
 /* Updates a spark that falls while it turns and sheds small coloured ones. It shrinks in the last quarter of its life,
    and is deleted when that is over or when it leaves the map. */
@@ -64,10 +66,10 @@ void spark_particle_update(Moby *moby)
 {
     SparkColors colors;
     Vec4 velocity, random;
-    DriftingSparkVars *vars = moby->pvars;
+    SparkParticleVars *vars = moby->pvars;
     int sheds = 1;
 
-    if (vars->sheds_half != 0) {
+    if (vars->mode != 0) {
         if (math_random_int_below(2)) {
             sheds = 0;
         }
@@ -99,10 +101,10 @@ void spark_particle_update(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    if (vars->timer < vars->life / 4) {
+    if (vars->timer < vars->unk_1A / 4) {
         float frames_left = IntToFloat(vars->timer);
 
-        moby->scale = vars->scale * frames_left / IntToFloat(vars->life / 4);
+        moby->scale = vars->scale * frames_left / IntToFloat(vars->unk_1A / 4);
     }
     if (FastDecTimer(&vars->timer)) {
         DeleteMoby(moby);
@@ -151,7 +153,6 @@ extern int g_light_distance_param __attribute__((section(".sdata")));
 extern int g_light_scale_second __attribute__((section(".sdata")));
 extern int D_18C0A0; /* 0x2280 in the hero's record; its meaning is not known */
 extern int g_hero_ledge_move_flag;
-extern Moby *func_0029EFD0_1(int oclass); /* CreateMoby. KEPT: retail's linker name. */
 extern void cam_pick_state_from_hero_turn(int value);
 extern void level_restore_lighting(Moby *moby, int mode);
 extern void level_clear_second_table_entry(void);
@@ -159,7 +160,7 @@ extern void level_clear_second_table_entry(void);
 /* Creates the hidden holder of a tether (moby class 167) for an owner. Returns it, or 0. */
 Moby *tether_create_holder(void *owner)
 {
-    Moby *moby = func_0029EFD0_1(0xA7 /* moby class 167 */);
+    Moby *moby = CreateMoby(0xA7 /* moby class 167 */);
     HolderVars *vars;
 
     if (moby != 0) {
@@ -242,25 +243,17 @@ typedef struct {
 #define FIN_PHASE_STEP 0xC0
 
 /* KEPT: the linker names of retail for these helpers. What each one is comes from its use here (assumed). */
-extern void func_310440(void *moby); /* DeleteMoby */
-extern void func_310838(void *pclass, int part, int delta); /* moves the texture of the class */
-extern float func_31A7C0(float low, float high); /* math_random_float_range */
-extern float func_31F1C8(float value); /* makes a turn from the size */
-extern float func_2EF0F8(float a, float b); /* FastAddRotations */
-extern void func_312D18(Moby *moby); /* the last step of the update */
-extern void func_002A10E8(Moby *moby); /* these two set up a new moby (assumed) */
-extern void func_002A0F48(Moby *moby);
 
 /* Updates a fin piece: it is hidden when its owner is and deleted with it. Its texture moves, its size flickers and it
    turns. */
 void tether_fin_piece_update(Moby *moby)
 {
-    FinVars *vars = moby->pvars;
+    TetherFinPieceVars *vars = moby->pvars;
     Moby *owner = vars->owner;
     u8 owner_state = owner->state;
 
     if ((owner_state == 0) || ((owner_state & 0xF0) == 0xF0)) {
-        func_310440(moby);
+        DeleteMoby(moby);
         return;
     }
     if (owner != 0) {
@@ -288,18 +281,18 @@ void tether_fin_piece_update(Moby *moby)
             delta = FIN_PHASE_ONE - FIN_PHASE_STEP;
             vars->phase = phase + (FIN_PHASE_ONE - FIN_PHASE_STEP);
         }
-        func_310838(moby->pclass, 0, delta);
+        offset_moby_class_point_pairs(moby->pclass, 0, delta);
     }
-    moby->scale = moby->pclass->scale * vars->size * func_31A7C0(0.5f, 1.0f);
-    moby->rot[1] = func_2EF0F8(moby->rot[1], func_31F1C8(vars->size));
-    func_312D18(moby);
+    moby->scale = moby->pclass->scale * vars->size * math_random_float_range(0.5f, 1.0f);
+    moby->rot[1] = FastAddRotations(moby->rot[1], math_wrap_angle_to_pi(vars->size));
+    refresh_moby_spatial_bounds_from_basis(moby);
 }
 
 /* Creates a fin piece (moby class 179) that points the way its owner does. Returns it, or 0. */
 Moby *tether_create_fin_piece(Moby *owner_arg)
 {
     Moby *owner = owner_arg;
-    Moby *moby = func_0029EFD0_1(0xB3 /* moby class 179 */);
+    Moby *moby = CreateMoby(0xB3 /* moby class 179 */);
 
     if (moby != 0) {
         FinVars *vars = moby->pvars;
@@ -315,8 +308,8 @@ Moby *tether_create_fin_piece(Moby *owner_arg)
         *(VecQuad *)moby->rot_rows[0] = *(VecQuad *)owner->rot_rows[0];
         *(VecQuad *)moby->rot_rows[1] = *(VecQuad *)owner->rot_rows[1];
         *(VecQuad *)moby->rot_rows[2] = *(VecQuad *)owner->rot_rows[2];
-        func_002A10E8(moby);
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds_from_basis(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }
@@ -361,15 +354,9 @@ extern unsigned int g_pad_pressed_flags;
 extern QuerySettings g_fin_query_settings;
 extern void CalculateAimedLaunchVelocity(void *out, void *from, void *target, float a3, float speed, float a5,
                                          float gravity, void *a7);
-extern int coll_trace_projectile_to_impact(void *from, void *velocity, void *point, void *normal, void *moby, int a5,
-                                           int a6, float gravity);
-extern Moby *SelectBestTargetInCone(void *position, void *axis, int *found_count, void *a3, int a4, int a5,
-                                    float yaw_limit, float pitch_limit, float range, float a9, float a10, int a11,
-                                    void *settings);
+extern Moby *SelectBestTargetInCone(void *position, void *axis, float yaw_limit, float pitch_limit, int *found_count, void *a3, int a4, int a5, float range, float a9, float a10, int a11, void *settings);
 extern Moby *part_l00_spawn_spinning_debris(f32 *position, f32 *velocity); /* the thrown bomb (assumed) */
 extern Moby *decoy_create_projectile(f32 *position, f32 *velocity);
-extern void part_draw_spinning_billboard_pair(float scale, void *position, void *normal, int *colors);
-extern void func_002FDBD8_1(float scale, void *position, void *normal, int *colors); /* the same */
 /* KEPT: retail's linker names. Both have a function called later to draw the moby (assumed). */
 extern void ref_L00_00397E60_00(void *draw, void *moby);
 extern void ref_L00_0039D110_00(void *draw, void *moby);
@@ -380,7 +367,7 @@ extern void decoy_glove_draw_projectile(Moby *moby);
    frames later, and it is ready again 10 frames after that. */
 void UpdateAimedProjectileLauncher(Moby *moby)
 {
-    GloveVars *vars = moby->pvars;
+    AimedProjectileLauncherVars *vars = moby->pvars;
     f32 position[4];
     QuerySettings settings;
     f32 velocity[4];
@@ -390,12 +377,11 @@ void UpdateAimedProjectileLauncher(Moby *moby)
 
     moby_transform_joint_to_world(moby, 0, position);
     settings = g_fin_query_settings;
-    target = SelectBestTargetInCone(moby->position, (g_hero.facing), &found_count, 0, 0, 0, ANGLE_22_5, ANGLE_45,
-                                    11.1f, 0.0f, 0.0f, 0, &settings);
+    target = SelectBestTargetInCone(moby->position, (g_hero.facing), ANGLE_22_5, ANGLE_45, &found_count, 0, 0, 0, 11.1f, 0.0f, 0.0f, 0, &settings);
     CalculateAimedLaunchVelocity(velocity, position, target, 1.5f, g_hero.state.current == THROW_STATE ? 11.0f : 10.0f,
                                  0.16666667f, THROW_GRAVITY, 0);
     is_ready = 1;
-    vars->has_target = coll_trace_projectile_to_impact(position, velocity, vars->target_point, vars->target_normal,
+    vars->unk_24 = coll_trace_projectile_to_impact(position, velocity, vars->pad_00, vars->unk_10,
                                                        moby, 0, 0, THROW_GRAVITY);
     if (g_hero.state.current == THROW_STATE) {
         if (!fast_dec_word_timer((s32 *)&g_hero.weapon_cooldown)) {
@@ -407,7 +393,7 @@ void UpdateAimedProjectileLauncher(Moby *moby)
     switch (moby->state) {
     case GLOVE_STARTS:
         moby->state = GLOVE_WAITS;
-        vars->has_target = 0;
+        vars->unk_24 = 0;
         /* fall through */
     case GLOVE_WAITS:
         if (((g_pad_state.held & g_hero.items[0].button_mask) == 0) || g_hero.item_use_locked
@@ -456,7 +442,7 @@ void bomb_glove_draw_projectile(Moby *moby)
    frames later, and it is ready again 10 frames after that. */
 void UpdateProjectileLauncher(Moby *moby)
 {
-    GloveVars *vars = moby->pvars;
+    ProjectileLauncherVars *vars = moby->pvars;
     f32 position[4], velocity[4];
     int is_ready;
 
@@ -464,7 +450,7 @@ void UpdateProjectileLauncher(Moby *moby)
     CalculateAimedLaunchVelocity(velocity, position, 0, 1.5f, g_hero.state.current == THROW_STATE ? 11.0f : 5.0f,
                                  0.16666667f, THROW_GRAVITY, 0);
     is_ready = 1;
-    vars->has_target = coll_trace_projectile_to_impact(position, velocity, vars->target_point, vars->target_normal,
+    vars->unk_24 = coll_trace_projectile_to_impact(position, velocity, vars->pad_00, vars->unk_10,
                                                        moby, 0, 0, THROW_GRAVITY);
     if (g_hero.state.current == THROW_STATE) {
         if (!fast_dec_word_timer((s32 *)&g_hero.weapon_cooldown)) {
@@ -476,7 +462,7 @@ void UpdateProjectileLauncher(Moby *moby)
     switch (moby->state) {
     case GLOVE_STARTS:
         moby->state = GLOVE_WAITS;
-        vars->has_target = 0;
+        vars->unk_24 = 0;
         /* fall through */
     case GLOVE_WAITS:
         if (((g_pad_pressed_flags & g_hero.items[0].button_mask) == 0) || g_hero.item_use_locked
@@ -515,7 +501,7 @@ void decoy_glove_draw_projectile(Moby *moby)
     GloveVars *vars = moby->pvars;
 
     if (vars->has_target != 0) {
-        func_002FDBD8_1(1.0f, vars->target_point, vars->target_normal, 0);
+        part_draw_spinning_billboard_pair(1.0f, vars->target_point, vars->target_normal, 0);
     }
 }
 

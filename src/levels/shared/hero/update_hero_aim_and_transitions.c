@@ -3,8 +3,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
-#include "game/hero.h"
+#include "vector_math.h"
+#include "game/collision.h"
 #include "game/camera.h"
+#include "game/hero.h"
+
 
 typedef struct {
     char matrix[0x100];
@@ -50,17 +53,12 @@ extern float g_aim_rate_scale_a __attribute__((sda)), g_aim_rate_scale_b __attri
 extern float g_aim_correction_scale __attribute__((sda)), g_aim_damping_scale __attribute__((sda));
 extern int hero_get_camera_params(float *, float *, float *);
 extern void hero_update_camera_block(void), UpdateHeroHeldObject(void);
-extern float FastVecLength(void *), vec_length_xy(void *), fast_arc_tan(float,float);
-extern void vec_scale_to_length(void *,void *,float), matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *), FastVecSub(void *,void *,void *);
-extern int CollLine(void *,void *,int,int,int);
-extern float fast_vec_dist(void *,void *), math_fabs(float), FastVecDot(void *,void *);
-extern float fast_subtract_rotations(float,float),FastAddRotations(float,float);
+extern float fast_subtract_rotations(float,float);
 /* EE argument banks are independent: target is $f12, output is $a0,
  * followed by the three $f13-$f15 rates/limit arguments. */
 extern void math_approach_target_with_braking(float target, float *output, float rate, float acceleration, float limit);
 extern f32 ApproachValue(float *,float,float);
-extern void vec_build_spherical_offset(void *,float,float,float), mat_build_rotation_from_angles(void *,void *);
+extern void mat_build_rotation_from_angles(void *,void *);
 /* Update the hero aim direction, collision-sensitive turn rates, and aim transitions. */
 void UpdateHeroAimAndTransitions(void)
 {

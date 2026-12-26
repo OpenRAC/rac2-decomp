@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "game/ui.h"
+#include "game/math.h"
 
-extern float math_eval_cubic_hermite(float, float, float, float, float);
 /* Moves an animation forward or backward, finds the two keyframes around its position and blends between them. At the end it stops, repeats or reverses. */
 void keyframes_update(UiKeyframes *anim, int advance)
 {

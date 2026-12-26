@@ -4,8 +4,8 @@
 #include "game/audio.h"
 #include "game/hero.h"
 #include "game/text.h"
-/* func_US2_L10_00426130, the v2.00 copy of func_L10_00424448: the same C, plus destroying the two
- * path markers func_US2_L10_00426260 may have left behind. Its own unit for -G8. */
+/* mission_third_update_us2, the v2.00 copy of mission_third_update: the same C, plus destroying the two
+ * path markers gate_course_update_us2 may have left behind. Its own unit for -G8. */
 
 extern int g_mission_initialized __attribute__((sda));
 typedef struct { char pad[0x34]; unsigned short flags; } GateObject;

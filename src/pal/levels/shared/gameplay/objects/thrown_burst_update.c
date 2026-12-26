@@ -3,6 +3,9 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/particles.h"
 
 #include "structs/music.h"
 #include "structs/moby.h"
@@ -30,13 +33,9 @@ extern int g_thrown_burst_initialized __attribute__((sda));
 typedef struct { char pad[0x34]; int owner; char tail[8]; } ParticleRecord;
 extern ParticleRecord g_spark_records[100];
 extern char g_coll_hit_position[0x30];
-extern float FastAddRotations(float, float), fast_vec_dist(void *, void *);
-extern void part_claim_spark_record(void *), SpawnObjectParticle_pal(void *, void *, float);
-extern int moby_place_at_collision_point(void *, void *);
-extern void hero_check_hit_by_object(void *);
-extern float math_random_angle(void), math_random_float_range(float, float);
+extern void SpawnObjectParticle_pal(void *, void *, float);
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
-extern void DeleteMoby(void *), part_update_orbiting_sparks_pal(void *), part_update_object_particles(void *);
+extern void part_update_orbiting_sparks_pal(void *);
 extern void DrawObjectSpriteEffects_pal(void);
 
 /* Updates a thrown ball-like object: it flies and falls, bursts into sparks when it hits something, then fades away and is deleted (PAL). */

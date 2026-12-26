@@ -13,9 +13,7 @@
 extern char g_effect_color_table[] __attribute__((sda));
 extern float g_yeedil_grab_turn_scale SDATA(D_L20_001B2124);
 
-extern void vec_transform_by_object_or_given(void *, void *, void *, int);
-extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int,
-                          int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void moby_raise_state_to_eight(void *);
 extern void moby_raise_state_to_eight_copy(void *);
 
@@ -51,10 +49,10 @@ int yeedil_boss_update_grab(Moby *obj) {
     state->grab_turn =
         FastAddRotations(state->grab_turn, g_yeedil_grab_turn_scale * (rate * 0.000290888245f));
     FastVecAdd(&pos, obj->rot_rows, obj->position);
-    coll_sweep_from_object(obj, &pos, 0x10008, 3.0f, (float)state->info.damage, 2.0f, 0, 1, 0);
+    coll_sweep_from_object(obj, &pos, 3.0f, 0x10008, (float)state->info.damage, 2.0f, 0, 1, 0);
     qcopy(&pos, obj->position);
     pos.f[2] += 5.0f;
-    coll_sweep_from_object(obj, &pos, 0x10000, 5.5f, 50.0f, 2.0f, 0, 1, 0);
+    coll_sweep_from_object(obj, &pos, 5.5f, 0x10000, 50.0f, 2.0f, 0, 1, 0);
     other = (void *)state->move.wall_moby;
     if (other) {
         if (other->oclass == MOBY_CLASS_MINITURRET) {

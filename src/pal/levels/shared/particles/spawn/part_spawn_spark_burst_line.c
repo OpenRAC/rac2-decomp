@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
-/* func_PAL_L02_002F1100, the PAL copy of func_L02_002EFB60: the same C, where the gravity factor 0.00027777778f
+/* part_spawn_spark_burst_line_pal, the PAL copy of part_spawn_spark_burst_line: the same C, where the gravity factor 0.00027777778f
    becomes 0.00040000002f and the three colour arguments are scaled for 50 Hz. Needs -frac2-sticky-volatile-refs
    (reorg stops at the copy's volatile asm); see docs/build/compiler-notes.md. */
 #include "structs/vector.h"

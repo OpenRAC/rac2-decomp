@@ -1,14 +1,11 @@
 /* Hrugis Cloud and Gorn variant of the colored polyline ribbon renderer (placed in levels 10 and 15).
- * It has its own unit because L10_0037D200.c declares the function with another prototype for its caller. */
+ * It has its own unit because status_any_record_nonzero.c declares the function with another prototype for its caller. */
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/render.h"
 typedef struct { Vec4 vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } RibbonPacket;
 extern char g_view_origin_vec[];
-extern u64 GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int), VU1_addGSregister(int, u64);
-extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *), FastVecScale(void *, void *, float);
 /* Draws the ribbon (texture 14) and its camera-facing halo (texture 16) along
  * the point chain. Each colour carries its own alpha and fades to the bare
  * colour at both ends. The EE ABI independently orders integer and FP
@@ -45,7 +42,7 @@ void DrawHrugisRibbon(Vec4 *points, u32 alpha, u32 outerAlpha, float coreWidth, 
     FastVecAdd(core.vertex, points, &normal);
     FastVecSub(&core.vertex[1], points, &normal);
     for (i = 1; i < count - 1; i++) {
-        /* The core loop declares its own zero constant, as in func_L00_003D37E8. */
+        /* The core loop declares its own zero constant, as in DrawScrollingRibbonWithFadedEnds. */
         float coreZero = 0.0f;
 
         FastVecSub(&eye, points + i, g_view_origin_vec);

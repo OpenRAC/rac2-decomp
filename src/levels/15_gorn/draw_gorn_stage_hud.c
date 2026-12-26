@@ -7,8 +7,8 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-/* func_L15_0042E1B0 (DrawGornStageHud): the Gorn stage HUD, ported from func_L10_00421790
-   (L10_00421790-g8.c). The mission text for the current stage, the ship's health and ammo bars,
+/* DrawGornStageHud (DrawGornStageHud): the Gorn stage HUD, ported from DrawHrugisMissionHud
+   (draw_hrugis_mission_hud.c). The mission text for the current stage, the ship's health and ammo bars,
    the weapon icons and the three corner sprites.
 
    Every text and sprite label y goes through label_y, the HUD label idiom (see its comment). Its tests
@@ -74,7 +74,6 @@ extern s32 sprintf(char *, char *, ...);
 extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
 /* (sprite, x, y, color, scale, angle): the EE passes the integer and float arguments in their own
    register banks. */
-extern void module_l00_call_handler_2(void), hud_draw_object_markers(void);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)

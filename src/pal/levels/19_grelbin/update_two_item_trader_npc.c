@@ -2,15 +2,16 @@
 #include "enums/cheat.h"
 #include "pvars/two_item_trader_npc.h"
 #include "structs/moby.h"
-#include "game/gameplay.h"
-#include "game/moby.h"
-#include "game/hero.h"
-#include "game/save.h"
 #include "vector_math.h"
-#include "game/audio.h"
+#include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/save.h"
 
-/* func_PAL_L19_00430C78, the PAL copy of func_L19_0042B058: the same C, where the text ids move to 0x132E-0x1334,
+
+/* UpdateTwoItemTraderNpc_pal, the PAL copy of UpdateTwoItemTraderNpc: the same C, where the text ids move to 0x132E-0x1334,
    the timers scale to 50 Hz, the two final speeds scale by 1.44, and the price is taken after the movie (states 3
    and 6) instead of at the purchase (states 2 and 5). */
 extern int g_hero_l19_mode[] __attribute__((sda));
@@ -19,7 +20,6 @@ extern u8 g_cheats[] __attribute__((sda));
 extern int text_sum_subtitle_lengths(void);
 extern void moby_glow_all_same_class(void *);
 extern void text_print_localized_formatted(int, ...);
-extern void level_apply_index_for_key(void *);
 extern int subtitle_request_voice_line(int, int);
 
 extern int g_frame_l19_counter[] __attribute__((sda));

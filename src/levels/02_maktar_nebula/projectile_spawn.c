@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 
-/* func_L02_004216F0 is a unit of its own: it needs the opt-in quadword-copy profile and its
+/* projectile_l02_spawn is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it;
    -g gives the two nops retail has before its `div.s` (a -g unit's line labels). */

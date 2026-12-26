@@ -15,7 +15,6 @@ extern unsigned int help_find_record_marker_by_class(unsigned int);
 extern void hud_draw_sprite_subpixel_no_color(int, int, int, int, int, int);
 
 extern MenuSystem g_menu_system;
-typedef struct { unsigned char pad[4]; unsigned char purchased; unsigned char pad05[7]; int slot; unsigned char pad10[0x3C-0x10]; unsigned short icon; unsigned char pad3E[224-0x3E]; } GridItem;
 extern void menu_row_icon_draw(char *, short *, int, int, int, int);
 
 /* Draws a grid of item icons with a pulsing frame on the highlighted one. */
@@ -29,7 +28,7 @@ int DrawMenuItemGrid(char *object)
     int index, column, x, state, bottom, right;
     int texture;
     unsigned long colour, pulse;
-    GridItem *entry;
+    WeaponRow *entry;
     VU1_addGSregister(66, 0x8000000044ULL);
     VU1_addGSregister(71, 11);
     SetupGifPaging(0);
@@ -71,13 +70,13 @@ int DrawMenuItemGrid(char *object)
             state = 0;
             if (record[2] == 0 ? *(g_item_owned_flags + record[3]) : *(g_game_flag_table + record[3])) {
                 if ((unsigned short)record[2] == 0) {
-                    entry = (GridItem *)&g_weapon_table[g_item_slot_to_record[record[3]]].is_weapon;
+                    entry = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[record[3]]].is_weapon;
                     state = 0;
                     if (g_menu_system.equipped[entry->slot] == record[3])
                         state = ((*(int *)(object + 0x30) ^ 1) & 1) << 2;
                     if (state == 0) {
                         int owned = 3;
-                        if (!entry->purchased) owned = 0;
+                        if (!entry->level) owned = 0;
                         state = owned;
                     }
                     if (g_menu_system.head_is_locked && (*(int *)(object + 0x30) & 8)) state = 2;

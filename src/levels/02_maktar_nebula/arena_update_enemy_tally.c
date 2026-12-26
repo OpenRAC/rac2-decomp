@@ -26,12 +26,12 @@ extern void actor_pick_idle_message(char *, s32, f32, f32);
    0xFD or 1 and that are of one of six kinds, and sums a float of their private data (+0x20; for
    the first four kinds only when it is positive, and then it also counts them). The count, the sum
    and the hero's value at +0x24CC are kept at +0x60, +0x64 and +0x68; the amount each of them
-   dropped by since the last call is handed to func_L02_00400720 (a drop of the hero's value also
+   dropped by since the last call is handed to actor_pick_idle_message (a drop of the hero's value also
    starts effect 0x17) and added to the int, float and float fields of the record that the index
    at +0x11C names in the four 16-byte records at the start of the state. A weighted sum over the
    four records (1 for the current one down to 1/4 for the oldest, the three fields scaled by
-   D_L02_001B121C, 1218 and 1220) goes to +0x6C; when the timer at +0x11E has run out the index
-   steps, the new record is cleared and the timer is reloaded from D_L02_001B1214.
+   g_arena_tally_count_weight, 1218 and 1220) goes to +0x6C; when the timer at +0x11E has run out the index
+   steps, the new record is cleared and the timer is reloaded from g_arena_tally_reload_time.
 
    The unit is built with -g (config/cflags.txt) for the single `nop` retail has in front of the
    weight division: the assembler pads a `div.s` that follows a -g line label by two nops when

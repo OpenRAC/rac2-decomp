@@ -66,4 +66,3 @@ void DrawObjectSpriteEffects_pal(Moby *obj)
     gfx_draw_facing_sprite_near_cam(obj->position, 0x103080, math_random_int_range(0x20, 0x40), 0.225f, 0.0f, 0xB, 2, 0.31f);
     DrawAndReleaseObjectParticles(obj);
 }
-

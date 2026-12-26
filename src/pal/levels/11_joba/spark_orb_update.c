@@ -2,6 +2,8 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 #include "pvars/joba_spark_orb.h"
 #include "structs/moby.h"
@@ -12,11 +14,9 @@ extern const P1078 g_spark_orb_table_a, g_spark_orb_table_b;
 extern const V1078 g_spark_orb_bounds[2];
 extern void gfx_draw_orbiting_sparks(char *);
 extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
-extern void gfx_add_draw_callback_third(void (*)(char *),void *);
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,int,int,int,int,int,int);
 extern void part_l00_spawn_spark_burst_pal(void *,void *,float,void *,float,int,int,float,float,float);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
-extern void part_kill(int);
 
 /* Per-frame update of the Joba spark orb: a ball of sparks circles it until it is hit, then it blows into pieces and sparks (PAL: 50 Hz timings). */
 void spark_orb_update_pal(Moby *moby) {

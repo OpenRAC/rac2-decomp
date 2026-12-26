@@ -1,4 +1,4 @@
-/* func_PAL_L08_003C9330, the PAL copy of func_L08_003C5940: the same C, where the message ids
+/* hud_draw_health_gauge_pal, the PAL copy of hud_draw_health_gauge: the same C, where the message ids
  * 0x2F55-0x2F59 become 0xE7A-0xE7E, the hit timer's length is scaled to 50 Hz, the counter is set
  * just before its loop, and the 1/60 frame step becomes 1/50. */
 #include "common.h"
@@ -8,6 +8,7 @@
 #include "game/render.h"
 #include "game/text.h"
 #include "game/math.h"
+#include "game/ui.h"
 
 typedef struct {
     float position[4];
@@ -52,11 +53,6 @@ extern unsigned g_hud_gauge_values[];
 extern char g_str_gauge_limit_format[];
 extern int sprintf(char *, const char *, ...);
 extern double __extendsfdf2(float);
-extern int FastDecTimer(void *);
-extern float FastCos(float), FastSin(float);
-extern float math_square(float), math_ease_out_quad(float);
-extern void AppendSubpixelTexturedScreenQuad(float, float, float, float, int, int, int, int, unsigned long, unsigned long);
-extern void DrawCenteredScaledText(int, int, u64, u8 *, int, float);
 
 static __inline__ unsigned long PackGaugeFlag(unsigned long flags, unsigned char value, int shift)
 {

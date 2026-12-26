@@ -3,7 +3,7 @@
 #include "vector_math.h"
 /* Copies the quad at +0x10 and the three quads at +0xC0 of a into b with the approved
    qcopy helper, then, when the word at +4 of b's state is set, hands b's +0xD0 vector (as
-   both arguments) and -1.0f to func_00282D30. */
+   both arguments) and -1.0f to FastVecScale. */
 #include "structs/vector.h"
 
 /* Copies the owner's position and turn onto a part object, and flips one axis if the part is the mirrored one. */

@@ -3,20 +3,21 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 
-/* func_PAL_L03_003E6CA8, the PAL copy of func_L03_003E26C8: the same C, where the starting timer
+/* path_puzzle_init_pal, the PAL copy of InitializePathPuzzle: the same C, where the starting timer
    is a word scaled to 50 Hz and set last, with the length cleared first. The function reads the
    starting timer through $gp, and its float tests branch to the label on the mtc1 hazard nop:
    a -G8 unit of its own with -frac2-hazard-labels. */
 
 
-/* The path record at +0x68 of the puzzle object (the fields func_L03_003E21B0 and
-   func_L03_003E2EC8 use from +0x50 on). */
+/* The path record at +0x68 of the puzzle object (the fields UpdateTimedPathPuzzle and
+   UpdateChoicePath use from +0x50 on). */
 typedef struct {
     u8 order[16];   /* the nodes walked, by path length */
     u8 visited[16];
-    u8 path[16];    /* the generated path (func_L03_003E2968) */
-    u8 facing[16];  /* per path length, the neighbour turned to the front (func_L03_003E3018) */
+    u8 path[16];    /* the generated path (path_puzzle_generate_route) */
+    u8 facing[16];  /* per path length, the neighbour turned to the front (ComputePathPuzzleTurn) */
     u8 choices[16]; /* the neighbours that can be taken next, 255-terminated */
     s16 current;
     s16 next;
@@ -36,16 +37,14 @@ extern Vec4f g_puzzle_node_directions[14];
 extern int g_path_puzzle_adjacency[14][6];
 extern int g_path_puzzle_duration __attribute__((sda));
 extern f32 g_puzzle_rotation_quat[4] __attribute__((sda));
-extern void func_001163A0(unsigned int);
 extern void path_puzzle_generate_route(u8 *);
 extern void SelectPathStepNodes(u8 *);
 extern void choice_list_build(u8 *);
-extern void path_puzzle_choose_next_node(u8 *);
 
 /* Sets the fourteen node vectors to unit length and lists in each node's row of the shared
    six-entry neighbour table the nodes whose direction is close to its own (dot product above
    0.5, or above -0.1 when none of the node's components is zero); then sets the orientation
-   from the angles at +0xF0, builds the path (func_L03_003E2968, func_L03_003E2C08) and the
+   from the angles at +0xF0, builds the path (path_puzzle_generate_route, SelectPathStepNodes) and the
    choice list, and starts the walk at node 0 with the starting timer. */
 void path_puzzle_init_pal(Moby *moby) {
     PuzzlePath *path = moby->pvars;
@@ -84,7 +83,7 @@ void path_puzzle_init_pal(Moby *moby) {
 
     mat_get_euler_angles(rotation, position);
     mat_build_rotation_from_angles(g_puzzle_rotation_quat, position);
-    func_001163A0(path->sound);
+    srand(path->sound);
     path_puzzle_generate_route(moby);
     SelectPathStepNodes(moby);
     choice_list_build(moby);

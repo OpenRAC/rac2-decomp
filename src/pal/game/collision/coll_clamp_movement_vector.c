@@ -3,8 +3,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_PAL_00274928, the PAL copy of func_00274A88: the same C. */
-/* func_PAL_00274928 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
+/* coll_clamp_movement_vector_pal, the PAL copy of coll_clamp_movement_vector: the same C. */
+/* coll_clamp_movement_vector_pal in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 
 
 void coll_clamp_movement_vector_pal(void *unused, float *output, const VecQuad *input)

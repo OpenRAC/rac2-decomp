@@ -1,15 +1,18 @@
-/* func_PAL_L20_00312A28, the PAL copy of func_L20_00310E38: the same C, where each level timer
+/* level_script_update_pal, the PAL copy of level_script_update: the same C, where each level timer
  * takes the 5/6 scale at its use, 0x37 becomes 0x2E and 0x46 becomes 0x3A. The 0xFA0 test takes
- * USA v2.00's `D_001A79F0 != 0x33` and `wanted`. */
+ * USA v2.00's `g_current_map_index != 0x33` and `wanted`. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/hero.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "game/render.h"
+
 
 /* Measured level-state prefix; no full allocation size is inferred. */
 typedef struct {
@@ -59,10 +62,6 @@ extern int g_level_script_upper_b __attribute__((sda));
 extern Vec4 g_level_script_offset_vec SDATA(D_L20_001A9420);
 extern int g_level_script_flags[] __attribute__((sda));
 extern void anim_start_startup_animations(void *);
-extern void InitializeBoltPointChain(void *);
-extern void beam_update_chain_points(void *);
-extern void gfx_add_draw_callback_third(void (*)(void *),void *);
-extern void EmitScaledObjectParticles(void *);
 extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
 
 /* Runs the Yeedil level script each frame. It tweaks some objects in the level and moves the camera for the cutscene steps. (PAL: 50 Hz timings) */

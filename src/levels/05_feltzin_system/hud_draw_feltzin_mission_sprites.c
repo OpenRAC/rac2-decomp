@@ -3,11 +3,12 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/render.h"
 
-/* func_L05_00421B98: draws the Feltzin HUD's two sprite pairs, the timed sprite pair (fading in for
+/* hud_draw_feltzin_mission_sprites: draws the Feltzin HUD's two sprite pairs, the timed sprite pair (fading in for
    its first frames and out for its last ones, drawn in full with the countdown icon and the frame
-   count in between) and two more sprite pairs. The same code as func_L10_00424CD0,
-   func_L15_00431590 and func_L25_0040DE40, with this level's data.
+   count in between) and two more sprite pairs. The same code as DrawFadingHudIconPairs,
+   gorn_hud_draw_sprites and hud_draw_fading_icon_pairs, with this level's data.
 
    Every sprite and text label y goes through label_y, the HUD label idiom (see its comment). Its
    tests have no effect on the result and leave no instruction, but retail shows them: after each y
@@ -38,7 +39,6 @@ extern s32 g_label_mode;
 extern Block g_feltzin_hud_color;
 extern char g_str_feltzin_map_label[] MACRO_ADDR;
 
-extern void gfx_draw_scaled_object_two_axes(void *, s32, f32, f32, f32, f32, f32);
 extern s32 sprintf(char *, char *, ...);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
@@ -76,9 +76,9 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 #define HUD_SPRITE(id, color, X, Y, a, b, c)                                                        \
     {                                                                                               \
         f32 x;                                                                                      \
-        sprite = func_00336D50(D_L05_001A904C + 0x8710, id);                                       \
+        sprite = image_table_find(g_feltzin_mission_data + 0x8710, id);                                       \
         x = (f32)(X);                                                                               \
-        func_00300A00(sprite, color, x, (f32)label_y(sprite, (f32)(Y), D_L05_001B2D84, 0.5f, 1), a, \
+        gfx_draw_scaled_object_two_axes(sprite, color, x, (f32)label_y(sprite, (f32)(Y), g_screen_l05_scale, 0.5f, 1), a, \
                       b, c);                                                                        \
     }
 

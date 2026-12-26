@@ -2,12 +2,12 @@
 #include "structs/vector.h"
 #include "game/gameplay.h"
 
-/* func_00284268: sets up the anti-aliased frame-buffer state D_001A6480 and writes its seven
+/* SetupFS_AA_buffer: sets up the anti-aliased frame-buffer state D_001A6480 and writes its seven
  * strip and sprite packet loops (adapted from RAC1 framebuf.c, SetupFS_AA_buffer). A unit of its
  * own for -fno-rerun-loop-opt and -frac2-no-extra-increment-givs (config/cflags.txt): every loop
  * advances its cursor several times per iteration and retail keeps each increment, as GCC 2.95's
  * strength reduction does, where this tree's default turns all but the last into givs
- * (docs/build/compiler-notes.md). The two D_001A6860 loops index q[n] with n++ after each store, so
+ * (docs/build/compiler-notes.md). The two g_dma_strip_packet_second loops index q[n] with n++ after each store, so
  * the cursor is a reduced giv of n whose init comes last in the pre-header; the other five use
  * *p++. */
 

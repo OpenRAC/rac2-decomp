@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/hero.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -51,33 +52,32 @@ typedef struct {
 
 extern u8 g_sound_state[];
 extern MoverTarget *g_swamp_patrol_positions __attribute__((sda));
-extern void glow_flicker_update(void *, void *, int);
 
 #define CLEAR_SOUND() { \
     int id = state->sound; \
     if (id != -1) { \
-        u8 *slot = D_00188660 + id * 0x70; \
+        u8 *slot = g_sound_state + id * 0x70; \
         if (*(MoverObject **)(slot + 0x88) == object && slot[0x74]) \
-            func_002E59F8(id); \
+            snd_stop_voice(id); \
     } \
     state->sound = -1; \
 }
 
 #define KEEP_SOUND() { \
-    u8 *slot = D_00188660 + state->sound * 0x70; \
+    u8 *slot = g_sound_state + state->sound * 0x70; \
     if (*(MoverObject **)(slot + 0x88) != object || !slot[0x74]) \
-        state->sound = func_002E5DA0(0, 4, object, 0x9EA); \
+        state->sound = snd_play_from_class_bank(0, 4, object, 0x9EA); \
 }
 
 #define INTERPOLATE() { \
-    weight = 1.0f - func_00283180(state->t * 3.1415927f); \
+    weight = 1.0f - FastCos(state->t * 3.1415927f); \
     weight *= 0.5f; \
-    func_00282CF0(delta, D_L01_001B264C[state->target].pos, state->homePos); \
-    func_00282D30(delta, delta, weight); \
-    func_00282CC0(object->pos, state->homePos, delta); \
-    object->rot[2] = func_002AA150(state->homeRot[2], D_L01_001B264C[state->target].rot[2], weight); \
-    object->rot[1] = func_002AA150(state->homeRot[1], D_L01_001B264C[state->target].rot[1], weight); \
-    object->rot[0] = func_002AA150(state->homeRot[0], D_L01_001B264C[state->target].rot[0], weight); \
+    FastVecSub(delta, g_swamp_patrol_positions[state->target].pos, state->homePos); \
+    FastVecScale(delta, delta, weight); \
+    FastVecAdd(object->pos, state->homePos, delta); \
+    object->rot[2] = math_move_angle_toward_target(state->homeRot[2], g_swamp_patrol_positions[state->target].rot[2], weight); \
+    object->rot[1] = math_move_angle_toward_target(state->homeRot[1], g_swamp_patrol_positions[state->target].rot[1], weight); \
+    object->rot[0] = math_move_angle_toward_target(state->homeRot[0], g_swamp_patrol_positions[state->target].rot[0], weight); \
 }
 
 /* Moves a platform between its home spot and a target spot. It waits, glides there, waits again and glides back, with a sound while it moves. */

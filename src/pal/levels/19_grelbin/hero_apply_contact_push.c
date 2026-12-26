@@ -33,10 +33,8 @@ extern s32 g_hero_l19_busy_flag __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 extern float fade_reduce_value_pal(float);
-extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 hero_l19_set_move_state_pal(s32, s32);
 extern void AdjustPlayerHealth_pal(s32);
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Applies a contact push to the hero from the moby it touches: checks it may push, then knocks the hero back or hurts it (PAL: 50 Hz speeds). */
 s32 hero_l19_apply_contact_push_pal(s32 apply) {
@@ -161,7 +159,7 @@ s32 hero_l19_apply_contact_push_pal(s32 apply) {
 }
 
 
-/* func_PAL_L19_002B6160, the PAL copy of func_L19_002B6278: the same C, where the
+/* hero_l19_update_speed_targets_pal, the PAL copy of hero_l19_update_speed_targets: the same C, where the
    ramp step 0.02f becomes 0.024f and the last call's 0.02f, 0.3f and 0.06666667f become
    0.028800001f, 0.43200004f and 0.080000006f. */
 void hero_l19_update_speed_targets_pal(void) {

@@ -1,9 +1,10 @@
 #include "common.h"
 #include "structs/ui.h"
-#include "game/text.h"
-#include "game/particles.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/text.h"
+
 
 extern int *ui_use_cell(int, int);
 extern void label_init(void *, void *, void *);
@@ -172,7 +173,7 @@ typedef struct { char pad[8]; short n; void (*fn)(char *); } Vtable;
    position (the radius at +0x204 scales the cosine and the sine of the entry's angle), and for the
    selected entry the cursor sprite and its label. A mode (the ints from +0x1B8) of 1 gives the
    sprite the tint 0x80808080 instead of the entry's own colour; a mode of 2 clears the flag given
-   to func_00335E68 and keeps the cursor from being moved and labelled.
+   to widget_set_visible and keeps the cursor from being moved and labelled.
    ENTRY_0033A6D8 is entry i of the array that starts at self + 0. `one` holds the 1 of the mode
    test in a register of its own: written as a bare 1 in the comparison, the constant is not
    hoisted out of the loop. The pointer to the modes is assigned where it is first used, and the
@@ -245,7 +246,7 @@ extern int g_prompt_bar_slot_colors[2] __attribute__((sda));
 /* Constructor of a gadget made of five sprite slots (76 bytes each from +0xC, switched on by the
    five shorts of LIST, which are also kept at +0x188) and three 72-byte sprites at +0x198, +0x1E0
    and +0x228, each with an 8-byte offset beside it at +0x278, +0x280 and +0x288.  The blank name
-   is D_001ADC88; the slot loop reaches it as D_001ADC80 + 8 and the three sprites through the
+   is g_circle_menu_icon_data; the slot loop reaches it as g_circle_menu_header_data + 8 and the three sprites through the
    spent list pointer, which keeps the compiler from hoisting it across the loop. */
 void prompt_bar_init(UiPromptBar *object, UiPool *owner, short *list)
 {

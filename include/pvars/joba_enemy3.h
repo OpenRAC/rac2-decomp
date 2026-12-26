@@ -19,7 +19,7 @@ typedef struct JobaEnemy3Vars {
     /* 0x260 */ f32 spin[4];
     /* 0x270 */ s32 target;
     /* 0x274 */ f32 angle;
-    /* 0x278 */ u8 pad_278[0x4];
+    /* 0x278 */ s32 group;
     /* 0x27C */ s32 unk_27C;
     /* 0x280 */ s16 unk_280;
     /* 0x282 */ s16 is_dying;

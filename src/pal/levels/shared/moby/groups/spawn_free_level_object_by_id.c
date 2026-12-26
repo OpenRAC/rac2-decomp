@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "game/moby.h"
+#include "structs/flight_motion.h"
 
 extern int g_level_object_count __attribute__((sda));
 extern char *g_feltzin_target_mobys;
@@ -24,8 +25,8 @@ char *SpawnFreeLevelObjectById_pal(int id, int flag)
             entry = (short *)list;
             do {
                 unsigned int offset = (*entry & 0x7FFF) << 8;
-                char *v = (char *)moby_get_motion_data(g_feltzin_target_mobys + offset);
-                if (v != 0 && *(int *)(v + 0x110) == 0) {
+                FlightMotion *v = moby_get_motion_data(g_feltzin_target_mobys + offset);
+                if (v != 0 && v->is_active == 0) {
                     spawned = g_feltzin_target_mobys + offset;
                     moby_init_spawned_sub_object_pal(spawned, flag);
                     break;

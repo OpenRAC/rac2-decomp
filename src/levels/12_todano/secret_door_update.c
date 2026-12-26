@@ -3,9 +3,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "game/audio.h"
 
 
 extern u8 *g_moby_list_start MACRO_ADDR;
@@ -14,7 +14,7 @@ extern void FastVecAdd(void *, void *, void *);
 
 extern char g_hero_prev_position[];
 extern float vec_distance_xy(void *, void *);
-extern void FastVecScale(float, void *, void *);
+extern void FastVecScale(void *, void *, float);
 
 /* Slides the door open while the hero or buddy is near its switch, and closes it again a moment after they leave. */
 void secret_door_update(Moby *self)
@@ -46,7 +46,7 @@ void secret_door_update(Moby *self)
             vec[0] = 1.0f;
             vec[2] = 3.0f;
             matrix_mul_vec3(vec, vec, self->rot_rows);
-            FastVecScale(vars->open_amount, vec, vec);
+            FastVecScale(vec, vec, vars->open_amount);
             FastVecAdd(self->position, vars->closed_position, vec);
             if (vars->frames % 120 == 0)
                 PlayMobySound(0, 0, (s32)self);

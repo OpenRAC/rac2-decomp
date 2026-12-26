@@ -3,6 +3,8 @@
 #include "game/save.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShipVars {
@@ -13,9 +15,6 @@ typedef struct ShipVars {
 } ShipVars;
 
 extern void *ship_find_lock_target(void *,void *,void *);
-extern float FastVecLength(void *),FastVecDot(void *,void *);
-extern float FastArcSin(float),math_fabs(float);
-extern int CollLine(void *,void *,int,void *,int);
 extern char g_spawn_entry_table[];
 extern int g_ship_lock_duration_alt __attribute__((sda)),g_ship_lock_duration_normal __attribute__((sda));
 extern float g_ship_lock_angle_limit __attribute__((sda));

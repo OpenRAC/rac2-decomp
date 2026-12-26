@@ -5,15 +5,15 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/render.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 
 extern void anim_start_blended(u8 *a0, u32 a1, u32 a2, u32 a3);
 
-extern void joint_turn_update(u8 *a0, void *a1, f32 f12, f32 f13, s32 a2);
+extern void joint_turn_update(u8 *a0, void *a1, s32 a2, f32 f12, f32 f13);
 
-extern void joint_turn_set_cheat_scale(u8 *a0, void *a1, f32 f12, s32 a2, s32 a3);
+extern void joint_turn_set_cheat_scale(u8 *a0, void *a1, s32 a2, s32 a3, f32 f12);
 
 extern void *g_group_id_lists[];
 
@@ -24,14 +24,9 @@ extern void saur_beast_draw_beam_quad(u8 *a0, f32 *a1);
 
 extern void saur_beast_draw_beam_quad_overlay(u8 *a0, f32 *a1);
 
-/* func_L11_00425F10 lives in L11_00425F10-g-g8.c (-G8 -g: it reaches level globals
-   through $gp and needs the -g line labels before its divisions). */
+extern f32 math_approach_target_with_direction_mode(void *, f32, void *, f32, f32, f32, int);
 
-/* func_L11_004295A0 lives in L11_00425F10-g8.c (it reaches level globals through $gp). */
-
-extern f32 math_approach_target_with_direction_mode(void *, f32, f32, f32, f32, void *, int);
-
-/* Same body as func_L04_00450D50, with this function's own callees. */
+/* Same body as enemy_walk_toward_target, with this function's own callees. */
 /* Walks the object toward a target point while turning to face it. Returns 1 once it has arrived or has been stuck too long. */
 int saur_beast_walk_to_target(Moby *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
     f32 delta[4], displacement[4], destination[4];
@@ -47,14 +42,14 @@ int saur_beast_walk_to_target(Moby *object, void *target, f32 desiredHeading, f3
         int collision = data->collision;
         angle = 0.0f;
         ComputeRegionRouteHeading(object->position, target, &angle, data->route_nodes, collision, &data->route_node, &data->route_next, margin, 0.4f);
-        math_approach_target_with_direction_mode(&object->rot[2], angle, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, &data->brake, 0);
+        math_approach_target_with_direction_mode(&object->rot[2], angle, &data->brake, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, 0);
         if (FastDiffRots(object->rot[2], angle) < 0.523598849773407f) {
             math_step_value_toward_target(&frameSpeed, &data->walk_speed, distance, acceleration, acceleration, speed * 0.01666666753590107f);
         } else {
             data->walk_speed = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, 0.006981317885220051f, 0.2f, 0.20943954586982727f, &data->brake, 0);
+        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, &data->brake, 0.006981317885220051f, 0.2f, 0.20943954586982727f, 0);
         ApproachValue(&data->walk_speed, 0.0f, acceleration);
         if (data->walk_speed == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < 0.0872664749622345f) {
             data->brake = 0.0f;
@@ -72,7 +67,7 @@ int saur_beast_walk_to_target(Moby *object, void *target, f32 desiredHeading, f3
     return done;
 }
 
-/* Same preparation as func_L11_00431D50 with the class setup on 0x260 and a two-stage
+/* Same preparation as saur_beast_step_timer_clear_flags with the class setup on 0x260 and a two-stage
    animation seeded on 0x2A0. */
 /* Prepares the object for its next action and starts a short two-part animation. */
 void saur_beast_prepare_two_stage_anim(Moby *moby) {
@@ -83,8 +78,8 @@ void saur_beast_prepare_two_stage_anim(Moby *moby) {
     FastDecTimer(&vars->info.hit_timer);
     if (moby->state_time <= 0xFFFE)
         (moby->state_time)++;
-    joint_turn_update(moby, &vars->joint4_turn, 0.03f, 0.3f, 4);
-    joint_turn_set_cheat_scale(moby, &vars->joint4_turn, 3.5f, 4, 1);
+    joint_turn_update(moby, &vars->joint4_turn, 4, 0.03f, 0.3f);
+    joint_turn_set_cheat_scale(moby, &vars->joint4_turn, 4, 1, 3.5f);
 }
 
 /* Finds the Joba Tribesman and the other group member in the object's id list and alerts them; the tribesman also counts a kill when this object's health is gone. */
@@ -122,7 +117,7 @@ void MarkGroupClassCF5CF6Members(Moby *object) {
 
 extern char g_camera_l11_position[];
 extern float func_002A7878_range(float, float) __asm__("func_002A7878");
-extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Emits paired particles with opposite spin and randomized velocities. */
 void part_l11_spawn_paired_sparks(float *pos, int count) {
@@ -150,9 +145,9 @@ void part_l11_spawn_paired_sparks(float *pos, int count) {
         pos[0] += math_random_signed_float_range(0, 0.15f);
         pos[1] += math_random_signed_float_range(0, 0.15f);
         pos[2] += math_random_signed_float_range(0, 0.15f);
-        particle = part_spawn_ground_effect(origin, 60, size * 0.1f, size, 0x7F207F7F, 0, sign, velocity, 0, 0.002f);
+        particle = part_spawn_ground_effect(origin, 60, size * 0.1f, size, 0x7F207F7F, 0, sign, velocity, 0.002f, 0);
         if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
-        particle = part_spawn_ground_effect(origin, 60, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
+        particle = part_spawn_ground_effect(origin, 60, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0.002f, 0);
         if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
@@ -170,8 +165,6 @@ void anim_play_on_self_and_owner(Moby *moby, u32 self_anim, u32 owner_anim, u32 
     }
 }
 
-/* func_L11_00431860 lives in L11_00431860-g8.c. */
-
 /* Runs the class setup on the sub-record, unmarks two state halfwords and steps the timer. */
 void saur_beast_step_timer_clear_flags(Moby *moby) {
     SaurBeastVars *vars = moby->pvars;
@@ -182,9 +175,6 @@ void saur_beast_step_timer_clear_flags(Moby *moby) {
     if (moby->state_time <= 0xFFFE)
         (moby->state_time)++;
 }
-
-/* func_L11_00431DB0 lives in L11_00425F10-g8.c (it reaches D_L11_001B359C
-   through $gp). */
 
 /* Builds the object's follow vector from the renderer's position, offsets its height and
    hands it to the two transform helpers. */
@@ -208,4 +198,3 @@ void saur_beast_draw_beam(u8 *moby) {
     saur_beast_draw_beam_quad(self, follow_pos);
     saur_beast_draw_beam_quad_overlay(self, follow_pos);
 }
-

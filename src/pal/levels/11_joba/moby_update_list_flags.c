@@ -1,28 +1,20 @@
 #include "common.h"
+#include "structs/mob_list.h"
 #include "structs/moby.h"
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/render.h"
 
 
-typedef struct {
-    unsigned char pad00[0x30];
-    int mode;
-    unsigned char pad34[0x44 - 0x34];
-    short count;
-    unsigned char pad46[0x18C - 0x46];
-    Moby *mobs[1];
-} MobList;
-
 extern MobList ref_L11_0030F060_00;
 extern int g_current_map_index __attribute__((sda));
 extern void update_equipment_pieces_pal(void *);
 extern void level_start_progress_cue(void *);
 
-/* func_PAL_L11_00310B38, the PAL copy of func_L11_0030F060: the same C, where the 0xFA0 mob's call
+/* moby_update_list_flags_pal, the PAL copy of moby_update_list_flags: the same C, where the 0xFA0 mob's call
    is skipped in game state 0x33 and its float argument 0.0610865355f becomes 0.07330384f (6/5 for 50 Hz).
    Walks the level's list of mobs; when the game state is 0xB and the list's word at +0x30 is 2 it
-   queues func_L11_0030ED58. */
+   queues level_start_progress_cue. */
 void moby_update_list_flags_pal(void) {
     int i;
 

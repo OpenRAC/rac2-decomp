@@ -1,9 +1,11 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-/* func_PAL_L00_003CA9E0, the PAL copy of func_L00_003C6B98: the same C, where the spark timers get
+#include "game/collision.h"
+/* lightning_l00_beam_update_pal, the PAL copy of lightning_l00_beam_update: the same C, where the spark timers get
  * the 50 Hz scale, the spawn step and its reach are scaled by 1.2f, the spawn lifetime drops from 30
  * to 25 and the per-frame 1/60 becomes 1/50. Spill slots follow gcse's expression-table order, which
  * depends on the insn count at gcse and on i's pseudo number: the locals' initialisers and the
@@ -14,12 +16,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; Vec4 normal; char rest[0x30]; } Collision;
 typedef struct { int c[5]; } Colors;
 
 extern Colors g_lightning_beam_colors NOT_SDA;
 
-extern Collision g_collision_result;
+extern CollisionHit g_collision_result;
 extern float g_default_vector;
 extern unsigned char *g_lightning_particle_bytes[];
 extern signed char g_lightning_spark_alpha;
@@ -66,7 +67,6 @@ extern void DrawBeamRingAndRailEffects_pal();
 extern void ref_L00_003C6B98_00(void *, void *);
 extern Particle *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 extern Particle *part_spawn_owned_particle(float, float, void *, int, int, int, int, void *, int);
-extern int CollLine(void *, void *, int, void *, void *);
 
 void lightning_l00_beam_update_pal(Moby *moby)
 {
@@ -101,13 +101,13 @@ void lightning_l00_beam_update_pal(Moby *moby)
     if ((void *)beam_state->owner == 0) {
         qcopy(work_vec, beam_state);
         while (CollLine(work_vec, beam_end, 0x14, g_hero.moby, 0)) {
-            Collision *col;
+            CollisionHit *col;
             char *hit;
             if (++tries >= 7) break;
             col = &g_collision_result;
-            if (g_collision_result.hit != 0 && (*(short *)(g_collision_result.hit + 0xAA) == 0xE7D || *(short *)(g_collision_result.hit + 0xAA) == 0xEB0)) {
-                disabled[n++] = g_collision_result.hit;
-                *(int *)(g_collision_result.hit + 0x98) = 0;
+            if (g_collision_result.moby != 0 && (*(short *)(g_collision_result.moby + 0xAA) == 0xE7D || *(short *)(g_collision_result.moby + 0xAA) == 0xEB0)) {
+                disabled[n++] = g_collision_result.moby;
+                *(int *)(g_collision_result.moby + 0x98) = 0;
                 if (n < 128) {
                     qcopy(work_vec, &g_collision_result.point);
                     continue;

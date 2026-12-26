@@ -5,10 +5,12 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/moby.h"
-/* func_L05_0037A5F8: the HUD markers drawn over level objects (in levels 05, 10, 15, 25).
+#include "game/ui.h"
+/* hud_draw_object_markers: the HUD markers drawn over level objects (in levels 05, 10, 15, 25).
  * Own unit for -frac2-zero-ti-por (the rotation clear keeps its por + sq to 0($sp)). */
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "structs/flight_motion.h"
 extern float g_hud_marker_x __attribute__((sda));
 extern float g_hud_marker_y __attribute__((sda));
 extern float g_hud_marker_size __attribute__((sda));
@@ -22,7 +24,6 @@ extern u8 *g_level_object_list[] NOT_SDA;
 extern u16 *g_spawn_list_table[];
 extern u8 *g_feltzin_target_mobys[] MACRO_ADDR;
 extern CameraSystem g_camera_l05_position;
-extern void AppendSubpixelTexturedScreenQuad(float,float,float,float,int,int,int,int,u64,u64);
 extern int g_label_mode;
 /* The HUD label idiom, as in src/levels/15_gorn/gorn_hud_draw_sprites.c. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
@@ -68,7 +69,7 @@ void hud_draw_object_markers(void)
     float offset[4],rotation[4],rotate[12],view[12];
     float distance,x,y,scale,radius;
     u64 texture,color,color2;
-    u8 *state;
+    FlightMotion *state;
     Moby *object;
     u16 *list,*nextList;
     int i,alpha,c,ty;
@@ -83,8 +84,8 @@ void hud_draw_object_markers(void)
         list = nextList;
         do {
             object = g_feltzin_target_mobys[0]+((*list&0x7FFF)<<8);
-            state = (u8 *)moby_get_motion_data(object);
-            if (*(int *)(state+0x110) && *(int *)(state+0x14C)) {
+            state = moby_get_motion_data(object);
+            if (state->is_active && state->shows_marker) {
                 distance = fast_vec_dist(g_camera_l05_position.to_view[0],object->position);
                 if (distance <= 128.0f) {
                     radius = g_marker_default_radius;
@@ -100,18 +101,18 @@ void hud_draw_object_markers(void)
                     matrix_mul_vec3(offset,offset,rotate);
                     alpha = FloatToInt(math_ease_out_quad(1.0f-distance*0.0078125f)*128.0f);
                     distance = offset[2]*0.125f+g_hud_marker_size*0.5f;
-                    if (*(int *)(state+0x158)) { alpha=128; distance=g_hud_marker_size*0.5f; }
+                    if (state->has_big_marker) { alpha=128; distance=g_hud_marker_size*0.5f; }
                     if (distance > g_hud_marker_size+g_hud_marker_size) distance=g_hud_marker_size+g_hud_marker_size;
                     else if (distance < 0.0f) distance=0.0f;
                     x = offset[0]+g_hud_marker_x;
                     ty = label_y((void *)alpha, g_hud_marker_y-offset[1], g_screen_l05_scale[0], 0.5f, 1);
                     y = (float)ty;
-                    c = *(s32 *)(state+0x150);
+                    c = state->marker_value;
                     c |= alpha<<24;
                     color = c;
                     texture = GetEffectTextureDescriptor(g_marker_texture_id);
                     AppendSubpixelTexturedScreenQuad(x,y,distance,distance,0,0,g_hud_marker_u,g_marker_quad_v_end,color,texture);
-                } else if (*(int *)(state+0x158)) {
+                } else if (state->has_big_marker) {
                     *(VecQuad *)rotation = 0;
                     rotation[2] = 1.5707964f;
                     y = g_marker_default_radius;
@@ -128,7 +129,7 @@ void hud_draw_object_markers(void)
                     x = offset[0]+g_hud_marker_x;
                     ty = label_y(state, g_hud_marker_y-offset[1], g_screen_l05_scale[0], 0.5f, 1);
                     y = (float)ty;
-                    c = *(s32 *)(state+0x150);
+                    c = state->marker_value;
                     c |= alpha<<24;
                     color2 = c;
                     texture = GetEffectTextureDescriptor(g_marker_texture_id);

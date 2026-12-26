@@ -2,7 +2,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_L00_004239A8 needs -G8 for the $gp-relative bias constant. The bias is a read-only
+
+/* cam_follow_probe_collision needs -G8 for the $gp-relative bias constant. The bias is a read-only
  * tuning value: retail schedules its load across the preceding halfword store, which only an
  * unchanging (const) read allows. */
 

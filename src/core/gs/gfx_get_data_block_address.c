@@ -7,4 +7,3 @@ void *gfx_get_data_block_address(void)
 {
     return &g_gfx_data_block;
 }
-

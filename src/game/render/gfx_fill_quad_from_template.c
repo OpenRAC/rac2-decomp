@@ -11,7 +11,7 @@ typedef struct {
 } Block;
 #endif
 
-/* The 240-byte record func_0031A340 builds: a scaled matrix, a colour, the
+/* The 240-byte record gfx_draw_facing_glow_quad builds: a scaled matrix, a colour, the
    looked-up handle, the fixed fields and the two computed vectors. */
 #ifndef RAC2_T_LOC_0031A340
 #define RAC2_T_LOC_0031A340
@@ -63,7 +63,7 @@ typedef struct {
 } Loc;
 #endif
 
-/* Fills the record func_0031A340 builds: the four template blocks with their second
+/* Fills the record gfx_draw_facing_glow_quad builds: the four template blocks with their second
    and third components doubled, then the fixed fields. */
 void gfx_fill_quad_from_template(Loc *p)
 {

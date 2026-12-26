@@ -2,13 +2,15 @@
 #include "pvars/yeedil_homing_shot.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "game/collision.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
-/* func_L20_0044AE58: mode 0 steers the velocity (0xF0..0xF8), moves by an interpolated
- * step with a contact test and emits particles; mode 1 calls func_002A8C28 and
- * func_0032C700 at the position and removes the object (func_0029F338).  Every other
+
+/* homing_l20_shot_update: mode 0 steers the velocity (0xF0..0xF8), moves by an interpolated
+ * step with a contact test and emits particles; mode 1 calls coll_sweep_from_object and
+ * SpawnExplosion at the position and removes the object (DeleteMoby).  Every other
  * mode, mode 0 included, ends with the common callback.
  * Built -G8: the body reaches level data through $gp.
  *
@@ -26,16 +28,12 @@ extern float g_homing_shot_radius __attribute__((sda));
 extern int g_homing_shot_trail_param __attribute__((sda));
 
 
-extern void *part_spawn_gravity_fade(void *, void *, float, float, float, int, int, int, int, int,
-                           int);
+extern void *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
 
-extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int, int);
+extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
 
-extern char *SpawnExplosion(void *a0, int a1, int a2, int a3, int a4, int a5, int a6,
-                          int a7, float f12, float f13, int s1, int s2, int s3,
-                          int s4);
+extern char *SpawnExplosion(void *a0, float f12, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int s1, int s2, int s3, int s4, float f13);
 
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 
 extern void part_spawn_two_glow_effects(void *);
 
@@ -84,16 +82,13 @@ void homing_l20_shot_update(Moby *moby) {
         vec_clear_128(spark_scratch);
         start_size = math_random_float_range(2.5f, 3.0f) * 210000.0f;
         end_size = math_random_float_range(0.2f, 0.4f) * 210000.0f;
-        part_spawn_gravity_fade(moby->position, spark_velocity, start_size, end_size, 0.0f, 0xF,
-                      g_homing_shot_trail_param, 3, 0x50, 0, 0);
+        part_spawn_gravity_fade(moby->position, spark_velocity, 0xF, g_homing_shot_trail_param, 3, 0x50, 0, start_size, end_size, 0.0f, 0);
     } break;
     case 1: {
         char *base;
         base = moby->position;
-        coll_sweep_from_object(moby, base, 0x10001, 0, 3.0f, state->power,
-                      1.0f, 1, 0);
-        SpawnExplosion(base, 1, 0xA, 0xA, 0xA, 0xA, 0xA, 0, 2.0f, 20.0f, mode,
-                      mode, 0, 0);
+        coll_sweep_from_object(moby, base, 3.0f, 0x10001, state->power, 1.0f, 0, 1, 0);
+        SpawnExplosion(base, 2.0f, 1, 0xA, 0xA, 0xA, 0xA, 0xA, 0, mode, mode, 0, 0, 20.0f);
         DeleteMoby(moby);
         return;
     }

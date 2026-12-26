@@ -7,6 +7,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 
 extern char *g_moby_instance_table;
@@ -16,10 +17,8 @@ extern int g_beam_done_flag __attribute__((sda));
 extern int g_beam_age_limit __attribute__((sda));
 extern int g_beam_blocked_flag __attribute__((sda));
 extern void start_vendor_beam_pulse_pal(void *);
-extern int FastDecTimer(void *);
 extern void streak_effect_update(void *);
 extern void gfx_draw_electric_beam(void *);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 
 static __inline__ void clear_link(SnivelakLightningBeamVars *state)
 {
@@ -37,7 +36,7 @@ static __inline__ void clear_link(SnivelakLightningBeamVars *state)
     }
 }
 
-/* func_PAL_L16_003AD850, the PAL copy of func_L16_003AA108: the same C, with the 50 Hz scale on the two timers. */
+/* lightning_l16_beam_update_pal, the PAL copy of lightning_l16_beam_update: the same C, with the 50 Hz scale on the two timers. */
 /* Advances the object's timed activation states and maintains its linked effect. */
 void lightning_l16_beam_update_pal(Moby *object)
 {

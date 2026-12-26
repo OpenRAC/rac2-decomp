@@ -7,7 +7,7 @@
 typedef struct { char pad[0x1c0]; u64 held; } InputC3;
 typedef struct { char pad[0x14]; u8 *owner; int next; char pad1[0xec-0x1c]; int mode; char pad2[0x134-0xf0]; int active; } CtxC3;
 
-/* func_US2_002DD0F8, the USA v2.00 copy of func_002DC3C8 (src/game/text/update_timed_text_pages.c): the same
+/* UpdateTimedTextPages_us2, the USA v2.00 copy of UpdateTimedTextPages (src/game/text/update_timed_text_pages.c): the same
  * C with v2.00's text ids, each 0xB8 above v1.01's. Its callable entry is 8 bytes in, as in
  * USA v1.01 (FUNCTION_ENTRY_OFFSETS). */
 

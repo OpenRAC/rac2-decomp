@@ -1,6 +1,7 @@
 #include "common.h"
-#include "game/particles.h"
 #include "game/ui.h"
+#include "game/particles.h"
+
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -27,7 +28,6 @@
 #include "structs/ui.h"
 
 extern char *GetLocalizedString();
-extern void label_set_text();
 extern void bar_set_max();
 extern void bar_set_value();
 extern void bar_set_unk_38();

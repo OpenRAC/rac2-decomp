@@ -1,19 +1,19 @@
 #include "common.h"
+#include "structs/glow_rings.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 
 /* Glow ring: four pulsing sprites along the actor's facing (no lift). */
 extern unsigned char g_glow_ring_effect_away_point[];
-extern void *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 
-typedef struct { float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 /* Draws four fading sprites in a row just beyond the object on the line from a reference point
    (probably the camera), 0.1 units apart. Each sprite's angle advances at its own rate and wraps
    at 255, and its color pulses as its own countdown from 255 runs. */
 void glow_ring_effect_update(Moby *object)
 {
-    GlowState *state = object->pvars;
+    GlowRings *state = object->pvars;
     float sprite_position[4];
     float sprite_step[4];
     int i;
@@ -24,18 +24,18 @@ void glow_ring_effect_update(Moby *object)
     FastVecAdd(sprite_position, sprite_position, object->position);
 
     for (i = 0; i < 4; i++) {
-        float v = state->phase[i] + state->rate[i];
+        float v = state->spin[i] + state->spin_speed[i];
         void *color;
-        state->phase[i] = v;
+        state->spin[i] = v;
         if (v >= 255.0f)
-            state->phase[i] = v - 255.0f;
+            state->spin[i] = v - 255.0f;
         else if (v <= 0.0f)
-            state->phase[i] = v + 255.0f;
-        if (fast_dec_word_timer(&state->alpha[i]))
-            state->alpha[i] = 0xFF;
-        v = math_fabs(0.5f - IntToFloat(0xFF - state->alpha[i]) * 0.0039215689f);
+            state->spin[i] = v + 255.0f;
+        if (fast_dec_word_timer(&state->timer[i]))
+            state->timer[i] = 0xFF;
+        v = math_fabs(0.5f - IntToFloat(0xFF - state->timer[i]) * 0.0039215689f);
         color = FastTweenColor(0x4040FFFF, 0x1040FFFF, v);
-        part_spawn_fading(sprite_position, color, FloatToInt(state->phase[i]) & 0xFF, 0x35, 1, 2, 0, state->size[i]);
+        part_spawn_fading(sprite_position, color, FloatToInt(state->spin[i]) & 0xFF, 0x35, 1, 2, 0, state->size[i]);
         FastVecAdd(sprite_position, sprite_position, sprite_step);
     }
 }

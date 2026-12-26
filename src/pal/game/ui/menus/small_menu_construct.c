@@ -13,20 +13,16 @@ extern char *func_L00_0042BFF8_5(u8 *);
 
 extern char *func_L00_0042C290_6(u8 *);
 
-extern unsigned long long func_00347EA0_1(u8 *);
+extern unsigned long long option_list_construct(u8 *);
 
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
-extern void *bar_construct(void *);
-extern void *icon_construct(void *);
-/* func_0033F218 is in 0033F030-radial-g8.c. */
-
 
 /* Sets words 20 and 21 of an item grid descriptor to their defaults, 0 and 1. */
 static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
 
 
-/* func_003407F8 follows the menu types below. */
+/* quick_select_screen_add_item follows the menu types below. */
 
 
 /* a menu's table entry: ten bytes, the value a signed short at offset six */
@@ -45,8 +41,6 @@ typedef struct {
    0x8000 and 0x2000 the column and 0x40 asks for the entry's value, which is then kept
    in the state. The page moves compare against a variable, so that the compiler keeps
    the -1 in a register, as the retail code does. */
-extern void *bar_construct(void *);
-extern void *icon_construct(void *);
 /* Sets up the six parts of a small menu and returns it. */
 u8 *small_grid_construct_pal(UiSmallGrid *self)
 {
@@ -58,8 +52,6 @@ u8 *small_grid_construct_pal(UiSmallGrid *self)
     icon_construct(&self->icon);
     return self;
 }
-
-/* func_00340D68 is in 0033F030-grid-g8.c. */
 
 /* Moves the selection of a menu grid and keeps the selected entry's value at
    0x214: the buttons 0x1000 and 0x4000 step the row (0x208, wrapping at the row
@@ -115,7 +107,7 @@ u8 *tab_screen_construct_pal(UiTabScreen *self) {
     func_L00_0042BAD0_6(&self->cursor);
     func_L00_0042BFF8_5(&self->icon);
     func_L00_0042C290_6(&self->title);
-    func_00347EA0_1(&self->list);
+    option_list_construct(&self->list);
     return self;
 }
 
@@ -127,8 +119,3 @@ void tab_screen_set_tables_pal(UiTabScreen *self, s32 first, s32 second, s32 thi
 /* Measured target: byte-identical across all 27 levels. */
 /* Turns the menu on or off by storing a flag. */
 void tab_screen_set_enabled_pal(UiTabScreen *self, s32 value) { self->enabled = value; }
-
-
-/* func_00341610 is in 0033F030-g8.c (it reaches small data through $gp). */
-
-

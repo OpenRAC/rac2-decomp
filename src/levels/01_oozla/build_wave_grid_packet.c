@@ -1,11 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 extern void gfx_draw_animated_water_background(void), gfx_finish_wave_grid_packet(void);
-extern float FastCos(float), FastSin(float), FastAddRotations(float, float);
-extern void FastVecCross(float *, float *, float *), vec_scale_to_length(float *, float *, float);
-extern float FastVecDot(float *, float *);
-extern u32 FastTweenColor(unsigned int, unsigned int, float);
 extern int g_oozla_intro_stage;
 extern float g_water_phase_scale_a __attribute__((sda)), g_water_phase_scale_b __attribute__((sda));
 extern int g_water_phase_period_a __attribute__((sda)), g_water_phase_period_b __attribute__((sda));
@@ -24,7 +21,7 @@ extern VecQuad g_water_quad_a __attribute__((sda));
 extern VecQuad g_water_quad_b MACRO_ADDR, g_water_quad_c MACRO_ADDR, g_water_quad_d MACRO_ADDR;
 extern VecQuad g_water_quad_e __attribute__((sda)), g_water_quad_f __attribute__((sda));
 extern VecQuad g_water_quad_g __attribute__((sda)), g_water_quad_h __attribute__((sda));
-#define APPEND_QUAD(value) { cursor[offset] = (value); offset += 1; D_L01_001B2CC8[0] = (unsigned char *)(cursor + offset); }
+#define APPEND_QUAD(value) { cursor[offset] = (value); offset += 1; g_water_packet_headers[0] = (unsigned char *)(cursor + offset); }
 /* Builds the animated water wave grid. It works out the height and shading of each grid point, then writes the draw packet. */
 void BuildWaveGridPacket(void)
 {

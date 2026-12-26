@@ -1,12 +1,16 @@
-/* func_PAL_L00_002C3250, the PAL copy of func_L00_002C30B0: the same C, where func_L00_002B9380
-   becomes func_PAL_L00_002B92F0; 0.0016666668f becomes 0.002f; 120 becomes 100; 0.016666668f
-   becomes 0.020000001f; func_L00_002C3838 becomes func_PAL_L00_002C39D8; func_L00_002B30E8 becomes
-   func_PAL_L00_002B3000. */
+/* hero_l00_update_timers_pal, the PAL copy of hero_l00_update_timers: the same C, where hero_ease_lean_to_upright
+   becomes hero_ease_lean_to_upright_pal; 0.0016666668f becomes 0.002f; 120 becomes 100; 0.016666668f
+   becomes 0.020000001f; hero_update_landing_slide becomes hero_update_landing_slide_pal; hero_record_play_counters becomes
+   hero_record_play_counters_pal. */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/camera.h"
 
 extern int g_frame_l00_counter;
 
@@ -16,14 +20,7 @@ extern unsigned char g_hero_l00_timer_records[];
 extern int D_L00_001A8F00_abs __asm__("D_L00_001A8F00");
 extern float g_hero_scalar_transition_value, g_hero_second_scalar_transition_value;
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
-extern void hero_ease_lean_to_upright_pal(void), hero_queue_glow_draw_routine(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
-extern int FastDecTimer(void *), fast_dec_word_timer(void *);
-extern int moby_is_in_special_class_range(void *), math_random_int_below(int);
-extern void FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float);
-extern void moby_queue_hit(void *, int, int, void *, void *, float);
-extern void FastVecAdd(void *, void *, void *), FastVecScale(void *, void *, float);
-extern float cam_get_view_space_height(void *), FastVecLength(void *);
-extern void hero_build_relative_point(void *, int, float, float, float), hero_apply_mode_transform_reversed(void *, void *, float);
+extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
 
 /* Corresponds to RAC1 update_hero_timers_and_reach_state in
  * src/overlays/shared/hero_vehicle_and_collision.c. */

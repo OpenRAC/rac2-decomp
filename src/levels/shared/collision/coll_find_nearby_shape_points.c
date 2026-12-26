@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/ui.h"
 
-/* func_L00_00420388 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections -g). */
+/* coll_find_nearby_shape_points in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections -g). */
 
-extern char *FindIntersectingGridPrimitive(VecQuad *, float);
 extern char *g_collision_sphere_table;
 extern char g_collision_position[];
 /* Checks whether a point is close to a level collision shape and, if so, records two points on the line from its center. */

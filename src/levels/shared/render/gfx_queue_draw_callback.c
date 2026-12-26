@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,13 +7,14 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/particles.h"
-#include "game/gameplay.h"
-#include "game/animation.h"
-#include "game/ui.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
 #include "game/audio.h"
+#include "game/particles.h"
+#include "game/ui.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ThrownProjectile2Vars {
@@ -33,15 +35,12 @@ typedef struct BouncingProjectile2Vars {
 } BouncingProjectile2Vars;
 
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_thrown_l08_ignored_update_func __attribute__((sda));
 extern int g_thrown_l08_ripple_patches __attribute__((sda)), g_thrown_l08_ripple_patch_count __attribute__((sda));
-extern Collision g_thrown_l08_coll_result;
+extern CollisionHit g_thrown_l08_coll_result;
 extern WeaponRow g_thrown_l08_weapon_table[];
 extern void ref_L08_0039DBE8_06(void *);
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 extern char *moby_spawn_scaled_effect(void *, float);
 extern void effect_slot_free(int);
 extern void ref_L08_0039DBE8_05(void *, void *, void *);
@@ -74,7 +73,7 @@ typedef struct {
 } MobyView;
 
 extern void *SpawnJointFollowParticle(void *, float, int, int, int);
-extern void func_002A0F48(void *);
+extern void refresh_moby_spatial_bounds(void *);
 
 
 extern f32 g_saved_hold_float;
@@ -112,7 +111,7 @@ extern void FontPrintScaled(float, float, u64, u8 *, int, float, u64, u8 *);
 extern u8 g_font_print_data[];
 
 /* Scaled FontPrintCenter: x is moved left by half the scaled text width, then
- * the text is drawn with font texture 1. func_0027F640 is declared with its
+ * the text is drawn with font texture 1. FontPrintScaled is declared with its
  * integer and float parameters interleaved; each register bank keeps its
  * order, and the interleaving sets the order of the argument moves. */
 void DrawCenteredScaledText(int x, int y, u64 color, u8 *text, int length, float scale) {
@@ -131,7 +130,6 @@ void hero_set_saved_float_and_update(void) {
     UpdateViewContext();
 }
 
-extern void LoadPackSingleTexture();
 extern void gfx_send_gs_register_packet();
 extern void load_copy_header_relocate_pointers();
 extern u8 g_screen_update_index;
@@ -224,7 +222,7 @@ void moby_set_flags_by_index(s32 index, s32 hide_mode, s32 active_mode, s32 coll
     moby_set_visibility_flags(g_moby_array + (index << 8), hide_mode, active_mode, collision_mode);
 }
 
-/* Runs func_L08_00328B80 on every object named by entry a0 of the 0x1FB660 table: a u16
+/* Runs moby_set_flags_by_index on every object named by entry a0 of the 0x1FB660 table: a u16
    list whose low 15 bits select the object and whose high bit ends the walk. The list
    pointer is read under two names (the guard keeps the fresh load, the walk needs a
    callee-saved register across the call). */
@@ -327,8 +325,6 @@ s32 part_fill_effect_record(Moby *owner, s32 value_a, s32 value_b, u8 *out, f32 
     return 1;
 }
 
-/* func_L08_00339220 lives in L08_002F2D10-g.c. */
-
 extern void text_expand_number_template(s32, s32, void *);
 
 /* The float varargs entry: 2.95.3 spills $a2-$a3, $t0-$t3 (eight bytes each)
@@ -338,11 +334,6 @@ void thread_call_var_args_worker(s32 first, s32 second, ...) {
     text_expand_number_template(first, second, (char *)__builtin_next_arg(second) - 0x30);
 }
 
-
-/* func_L08_00363320 is in L08_00363320-g8.c. */
-
-
-/* func_L08_00389B68 is in L08_00389B68-narrowsave.c. */
 
 /* Moves a thrown projectile each frame, checks what it hits, and bounces it or sets it off. */
 void thrown_l08_projectile_update(Moby *moby) {
@@ -412,15 +403,15 @@ void thrown_l08_projectile_update(Moby *moby) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_thrown_l08_coll_result;
+            CollisionHit *collision = &g_thrown_l08_coll_result;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     reread = &g_thrown_l08_coll_result;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_thrown_l08_ignored_update_func || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
@@ -430,7 +421,7 @@ void thrown_l08_projectile_update(Moby *moby) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     moby->command = 1;
                     qcopy(moby->position, &collision->point);
                     reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -452,7 +443,7 @@ void thrown_l08_projectile_update(Moby *moby) {
 
 extern unsigned char g_bouncing_weapon_index;
 extern WeaponRow g_bouncing_l08_weapon_table[];
-extern Collision g_bouncing_l08_coll_result;
+extern CollisionHit g_bouncing_l08_coll_result;
 extern int g_bouncing_l08_ignored_update_func __attribute__((sda));
 extern void ref_L08_0039E000_03(void *);
 extern void ref_L08_0039E000_04(void *, void *, void *);
@@ -467,7 +458,7 @@ void bouncing_l08_projectile_update(Moby *moby) {
     BouncingProjectile2Vars *vars = moby->pvars;
     char *position = moby->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -494,13 +485,13 @@ void bouncing_l08_projectile_update(Moby *moby) {
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         collision = &g_bouncing_l08_coll_result;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 reread = &g_bouncing_l08_coll_result;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_bouncing_l08_ignored_update_func || model->oclass == 0x336) {
                     moby->command = 1;
                     {
@@ -515,7 +506,7 @@ void bouncing_l08_projectile_update(Moby *moby) {
             }
         } else {
             collision = &g_bouncing_l08_coll_result;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 moby->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -577,13 +568,12 @@ MobyView *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int lifet
         moby->b23 = 0x40;
         SpawnJointFollowParticle(moby, 400000.0f, 0x2F7F4F4F, trail_lifetime, -1);
         SpawnJointFollowParticle(moby, 160000.0f, 0x4F7F7F7F, trail_lifetime, -1);
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }
 
 extern Vec4 g_bolt_effect_bounds_center, g_bolt_effect_hit_point, g_bolt_effect_hit_normal;
-extern int FastDecTimer(short *);
 extern void DeleteMoby(void *);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern int coll_process_hit(void *, float, int, void *, void *);
@@ -652,10 +642,6 @@ destroy:
     DeleteMoby(moby);
 }
 
-/* Defined in L08_003C5940-g8.c. */
-
-/* Defined in L08_003C63F0-g8.c. */
-
 
 extern void *part_spawn_owned_effect(void *, void *);
 
@@ -680,18 +666,5 @@ void UpdateAttachedChildObjects(Moby *moby) {
     }
 }
 
-/* func_L08_003C67B8 lives in L08_002F2D10-emit-g8.c. */
 
-/* func_L08_003C6AB0 is in L08_003C6AB0-g8.c. */
-
-
-/* func_L08_003CD488 lives in the -g8 sibling file (it reads the level's scalars
-   through $gp). */
-
-extern void func_002A0F48();
-
-/* func_L08_003CD600 and func_L08_003CD6C8 are matched in L08_003CD600-qcopy.c. */
-
-/* Defined in L08_003CD648.c. */
-
-
+extern void refresh_moby_spatial_bounds();

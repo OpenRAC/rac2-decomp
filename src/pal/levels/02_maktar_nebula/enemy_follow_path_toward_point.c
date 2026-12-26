@@ -14,4 +14,3 @@ int enemy_follow_path_toward_point_pal(Moby *self, int target_point) {
     moby_step_controller(self, target_point, heading);
     return result;
 }
-

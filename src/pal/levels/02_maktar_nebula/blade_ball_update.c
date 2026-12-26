@@ -1,5 +1,7 @@
-/* func_PAL_L02_00410A1C, the PAL copy of func_L02_0040BE08: the same C with the 50 Hz literals and
- * PAL's own callees, where func_002C2210's size argument is D_L02_001B1948 * 1.44f and its 60 becomes 50. */
+#include "names.h"
+#include "game/render.h"
+/* blade_ball_update_pal, the PAL copy of blade_ball_update: the same C with the 50 Hz literals and
+ * PAL's own callees, where part_spawn_ground_effect's size argument is g_blade_ball_ground_effect_param * 1.44f and its 60 becomes 50. */
 #include "common.h"
 #include "pvars/blade_ball.h"
 #include "structs/moby.h"
@@ -23,7 +25,6 @@ extern float g_blade_ball_up_speed_min __attribute__((sda));
 extern float g_blade_ball_up_speed_max __attribute__((sda));
 extern float g_blade_ball_ground_effect_param __attribute__((sda));
 extern void blade_ball_update_common_pal(u8 *);
-extern s32 CollLine(void *, void *, s32, void *, s32);
 extern s32 coll_sweep_from_object(void *, void *, u32, float, float, float, s32, s32, s32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern void moby_set_anim_type_three_pal(void *, s32, s32);
@@ -31,9 +32,8 @@ extern void blade_ball_explode_pal(u8 *);
 extern char *arena_get_camera_point(char *);
 extern s32 arena_get_state_word(char *);
 extern int moby_l01_turn_toward_target_pal(char *, char *);
-extern void func_002A677C(void *);
 extern s32 moby_turn_toward_target_and_step_pal(char *, float *, float);
-/* The second GPR is a bone index, consumed by func_0029FCC0. */
+/* The second GPR is a bone index, consumed by moby_transform_joint_to_world. */
 extern s32 coll_test_hit_at_bone(float, float, float, void *, s32, s32, s32, s32, s32);
 extern void *part_spawn_ground_effect(float, float, float, void *, s32, u32, s32, s32, float *, s32);
 extern void blade_ball_update_hit_reaction(u8 *);
@@ -140,7 +140,7 @@ void blade_ball_update_pal(Moby *object)
                 }
                 if (state->closest >= *(s32 *)path - 6 && state->speed >= 0.120000005f)
                     state->speed -= 0.0036000002f;
-                func_002A677C(object);
+                light_moby_from_zones(object);
                 moby_turn_toward_target_and_step_pal((char *)object, point.f, state->swerve);
                 math_step_value_toward_target(&object->position[2], &state->move.velocity[2], state->height, 0.004f, 0.004f, 0.20000002f);
             }

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/music.h"
 
-/* func_US2_00289840, the USA v2.00 copy of func_00288E18: the same C, plus two tests of the
+/* subtitle_request_voice_line_us2, the USA v2.00 copy of subtitle_request_voice_line: the same C, plus two tests of the
  * game state and the frame counter before the selection is taken. */
 typedef struct { int active; char reserved04[0x20]; int key; int selection; char reserved2C[0x14]; int value40; int value44; } SelectorState;
 typedef struct { unsigned short key; char reserved02[10]; } SelectorRow;

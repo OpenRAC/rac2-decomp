@@ -4,6 +4,12 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/hero.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/particles.h"
 typedef struct {
     char *owner;
     float speed;
@@ -22,15 +28,9 @@ extern int g_cinematic_phase_flag[] __attribute__((sda)), g_visibomb_phase_flag[
 extern int g_hero_locked_flag;
 extern float g_visibomb_min_speed __attribute__((sda));
 extern float g_hero_l00_position[4];
-extern char *moby_get_ride(u8 *);
-extern void visibomb_start_view(void *), func_002A0F48(void *);
+extern void visibomb_start_view(void *);
 extern char *cam_follow_create(void *);
-extern void FastMemSet(void *, int, int), AttachManipulator(u8 *, u32, u8 *);
 extern char *tether_create_fin_piece(char *);
-extern void moby_copy_hero_light(u8 *);
-extern int PlayMobySound(int, int, char *), CollLine(void *, void *, int, void *, int), ForceClaimNotice(int, int, int);
-extern void gravity_get_up_direction(char *, char *, int), FastVecCross(void *, void *, void *), vec_scale_to_length(void *, void *, float);
-extern int part_alloc_effect_slot(void *, int, float, float, float);
 /* Creates the active tether actor and its attachments, inheriting the hero's support frame. */
 char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitch) {
     Moby *actor = CreateMoby(MOBY_CLASS_VISIBOMB_MISSILE);
@@ -69,7 +69,7 @@ char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitc
         state->field44 = 0.4f;
         state->lifetime = 3000;
         visibomb_start_view(actor);
-        func_002A0F48(actor);
+        refresh_moby_spatial_bounds(actor);
         {
             char *attachment = cam_follow_create(actor);
             state->attachment = attachment;

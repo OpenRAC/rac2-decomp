@@ -4,46 +4,47 @@
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "pvars/hoverbike_racer.h"
 
 /* Starts and updates the racer's two engine sounds, changing their volume and pitch as it speeds up. */
-void racer_update_engine_sounds(Moby *racer, unsigned char *vars)
+void racer_update_engine_sounds(Moby *racer, HoverbikeRacerVars *vars)
 {
     float elapsed, amount, original;
-    if (*(int *)(vars + 0x32c) && fast_dec_word_timer(vars + 0x324)) {
-        int handle = *(int *)(vars + 0x328);
+    if (vars->scrape_sound && fast_dec_word_timer(&vars->scrape_frames)) {
+        int handle = vars->scrape_voice;
         if (handle != -1) {
             VoicePoolRow *record = VOICE_ROW(handle);
             if (record->voice.moby == racer && record->voice.state)
                 snd_stop_voice(handle);
         }
-        *(int *)(vars + 0x32c) = 0;
-        *(int *)(vars + 0x328) = -1;
-        *(int *)(vars + 0x324) = 0;
+        vars->scrape_sound = 0;
+        vars->scrape_voice = -1;
+        vars->scrape_frames = 0;
     }
-    elapsed = *(float *)(vars + 0x30c) + *(float *)(vars + 0x27c) - 0.050000004f;
+    elapsed = vars->speed + vars->boost_speed - 0.050000004f;
     if (elapsed < 0.0f) elapsed = 0.0f;
-    if (!snd_is_voice_playing_for_owner(racer, *(int *)(vars + 0x330))) {
+    if (!snd_is_voice_playing_for_owner(racer, vars->sound)) {
         if ((racer->state) == 3)
-            *(int *)(vars + 0x330) = PlayMobySound(20, 5, racer);
+            vars->sound = PlayMobySound(20, 5, racer);
         else
-            *(int *)(vars + 0x330) = PlayMobySound(0, 5, racer);
+            vars->sound = PlayMobySound(0, 5, racer);
     }
-    if (!snd_is_voice_playing_for_owner(racer, *(int *)(vars + 0x334))) {
+    if (!snd_is_voice_playing_for_owner(racer, vars->unk_334)) {
         if ((racer->state) == 3)
-            *(int *)(vars + 0x334) = PlayMobySound(21, 5, racer);
+            vars->unk_334 = PlayMobySound(21, 5, racer);
         else
-            *(int *)(vars + 0x334) = PlayMobySound(1, 5, racer);
+            vars->unk_334 = PlayMobySound(1, 5, racer);
     }
-    if (snd_is_voice_playing_for_owner(racer, *(int *)(vars + 0x330))) {
+    if (snd_is_voice_playing_for_owner(racer, vars->sound)) {
         amount = elapsed * 3.0f;
         if (amount > 1.0f) amount = 1.0f;
         amount = 1.0f - amount;
-        snd_set_slot_field(*(int *)(vars + 0x330), FloatToInt(IntToFloat(1024) * amount));
+        snd_set_slot_field(vars->sound, FloatToInt(IntToFloat(1024) * amount));
         amount = elapsed * 3.0f;
         if (amount > 1.0f) amount = 1.0f;
-        snd_set_voice_pitch_bend(*(int *)(vars + 0x330), FloatToInt(amount * 2816.0f));
+        snd_set_voice_pitch_bend(vars->sound, FloatToInt(amount * 2816.0f));
     }
-    if (snd_is_voice_playing_for_owner(racer, *(int *)(vars + 0x334))) {
+    if (snd_is_voice_playing_for_owner(racer, vars->unk_334)) {
         float limit;
         /* Same line on purpose: under -g a line note between the load and the
          * division adds a second nop. */
@@ -56,8 +57,8 @@ void racer_update_engine_sounds(Moby *racer, unsigned char *vars)
             amount -= limit;
             amount = (1.0f - amount) * 0.8f + 0.2f;
         }
-        snd_set_slot_field(*(int *)(vars + 0x334), FloatToInt(IntToFloat(1024) * amount));
+        snd_set_slot_field(vars->unk_334, FloatToInt(IntToFloat(1024) * amount));
         amount = (1.0f - original) * -2816.0f;
-        snd_set_voice_pitch_bend(*(int *)(vars + 0x334), FloatToInt(amount));
+        snd_set_voice_pitch_bend(vars->unk_334, FloatToInt(amount));
     }
 }

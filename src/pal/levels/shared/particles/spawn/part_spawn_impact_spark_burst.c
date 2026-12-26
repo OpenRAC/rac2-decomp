@@ -12,7 +12,7 @@ extern void *part_spawn_cloud_pal(float *out, float *dir, int a, int b, unsigned
                            float fa, float fb, float fc, float fd, float fe);
 extern char g_camera_l00_position[];
 
-/* Twenty times over: take the angle of the constant vector at D_L00_001B8DC0 and the point,
+/* Twenty times over: take the angle of the constant vector at g_camera_l00_position and the point,
    scale the hero facing direction by a random small amount, spawn a particle at the point
    jittered by a random amount on each axis and fill the new record's fields, then spawn a
    second particle along a random direction with a random magnitude; the original game role
@@ -67,7 +67,7 @@ void part_l00_spawn_impact_spark_burst_pal(float *origin)
 }
 
 
-/* Twenty rounds: take the angle of the constant vector at D_L00_001B8DC0 and the point,
+/* Twenty rounds: take the angle of the constant vector at g_camera_l00_position and the point,
    build a direction from a random step and a random magnitude, jitter the point by a
    random small amount on each axis and hand the result to the spawn helper with
    210000.0f, 500.0f, 1.0f, 0.0f and 1.0f; the original game role is unknown. */
@@ -102,4 +102,3 @@ void part_spawn_small_spark_burst_pal(float *origin)
                       math_random_float_range(0.05f, 0.2f) * speed, 500.0f, 1.0f, 0.0f, 1.0f);
     }
 }
-

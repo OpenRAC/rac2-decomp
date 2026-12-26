@@ -11,9 +11,9 @@ typedef struct DrawSegmentedBeamVars {
     /* 0x28 */ f32 unk_28;
 } DrawSegmentedBeamVars;
 
-/* func_L07_003F4CC0 (DrawSegmentedBeam) reads its parameters through $gp and
+/* DrawSegmentedBeam (DrawSegmentedBeam) reads its parameters through $gp and
    needs -g, so it has a -G8 -g unit of its own (config/cflags.txt).
-   D_L07_001B0EC8[], D_L07_001B0EBC[], D_L07_001B0EAC[] and D_L07_001B0ED4[] are
+   g_beam_width_pair[], g_beam_depth_pair[], g_beam_color_pair[] and g_beam_edge_color_pair[] are
    incomplete sda arrays: retail reads [0] through $gp and [1] (or the whole
    word) through lui. */
 

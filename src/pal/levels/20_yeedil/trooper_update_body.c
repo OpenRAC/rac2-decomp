@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/moby.h"
 
 #include "pvars/yeedil_trooper.h"
 #include "structs/moby.h"
@@ -10,7 +11,6 @@ extern void SpawnHealthThresholdEffects_pal(char *);
 extern void trooper_count_closer_mates(char *);
 extern float math_approach_target_with_direction_mode(char *, char *, float, float, float, float, int);
 extern f32 func_00303270(f32, f32);
-extern s32 path_check_entry_for_moby(char *, s32);
 
 /* Updates the trooper every frame: its body parts, its aim at the player, and its age counter. */
 void trooper_update_body_pal(char *moby_arg) {
@@ -39,5 +39,3 @@ void trooper_update_body_pal(char *moby_arg) {
         moby->state_time = age + 1;
     }
 }
-
-

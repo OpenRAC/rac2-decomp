@@ -2,7 +2,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/moby.h"
-/* func_L00_002D9D98: selects the default camera and copies its position and target. */
+/* cam_reset_default: selects the default camera and copies its position and target. */
 typedef struct {
     char pad0[0x140];
     union { VecQuad q; float f[4]; } position;

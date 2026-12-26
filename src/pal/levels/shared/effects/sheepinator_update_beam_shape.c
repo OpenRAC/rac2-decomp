@@ -1,11 +1,13 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-/* func_PAL_L00_0040AB80, the PAL copy of func_L00_00406150: the same C, where the spark timers get
+#include "game/collision.h"
+/* sheepinator_update_beam_shape_pal, the PAL copy of sheepinator_update_beam_shape: the same C, where the spark timers get
  * the 50 Hz scale, the spawn step and its reach are scaled by 1.2f, the spawn lifetime drops from 30
- * to 25 and the per-frame 1/60 becomes 1/50. Twin of func_PAL_L00_003CA9E0. Spill slots follow gcse's
+ * to 25 and the per-frame 1/60 becomes 1/50. Twin of lightning_l00_beam_update_pal. Spill slots follow gcse's
  * expression-table order, which depends on the insn count at gcse and on i's pseudo number: the
  * locals' initialisers and the function-scope declarations of color, count, a and b are part of
  * that. The spawn copies use qcopy_nc: the call that follows reads the copied vector itself. */
@@ -14,12 +16,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; Vec4 normal; char rest[0x30]; } Collision;
 typedef struct { int c[5]; } Colors;
 
 extern Colors g_sheepinator_beam_colors NOT_SDA;
 
-extern Collision g_collision_result;
+extern CollisionHit g_collision_result;
 extern float g_default_vector;
 extern unsigned char *g_lightning_particle_bytes[];
 extern signed char g_sheepinator_beam_byte_param;
@@ -66,7 +67,6 @@ extern void scrolling_ring_mesh_draw_pal();
 extern void ref_L00_00406150_00(void *, void *);
 extern Particle *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 extern Particle *part_spawn_owned_particle(float, float, void *, int, int, int, int, void *, int);
-extern int CollLine(void *, void *, int, void *, void *);
 
 /* Moves and bends the Sheepinator beam toward its target, adds sparks along it, and moves three travelling sparks. (PAL: 50 Hz timings) */
 void sheepinator_update_beam_shape_pal(Moby *moby)
@@ -102,13 +102,13 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
     if ((void *)state->owner == 0) {
         qcopy(scratch_a, state);
         while (CollLine(scratch_a, beam_end, 0x14, g_hero.moby, 0)) {
-            Collision *col;
+            CollisionHit *col;
             char *hit;
             if (++tries >= 7) break;
             col = &g_collision_result;
-            if (g_collision_result.hit != 0 && (*(short *)(g_collision_result.hit + 0xAA) == 0xE7D || *(short *)(g_collision_result.hit + 0xAA) == 0xEB0)) {
-                disabled[n++] = g_collision_result.hit;
-                *(int *)(g_collision_result.hit + 0x98) = 0;
+            if (g_collision_result.moby != 0 && (*(short *)(g_collision_result.moby + 0xAA) == 0xE7D || *(short *)(g_collision_result.moby + 0xAA) == 0xEB0)) {
+                disabled[n++] = g_collision_result.moby;
+                *(int *)(g_collision_result.moby + 0x98) = 0;
                 if (n < 128) {
                     qcopy(scratch_a, &g_collision_result.point);
                     continue;

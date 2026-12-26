@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/moby.h"
 #include "vector_math.h"
-/* func_PAL_L03_00422F18, the PAL copy of func_L03_0041DAD0: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_L03_0041E240 becomes func_PAL_L03_00423688. */
+/* rivet_bot_init_check_hit_pal, the PAL copy of rivet_bot_init_check_hit: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename rivet_bot_mark_stream becomes rivet_bot_mark_stream_pal. */
 #include "pvars/endako_path_actor.h"
 #include "structs/moby.h"
 

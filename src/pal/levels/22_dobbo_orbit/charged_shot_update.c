@@ -1,9 +1,10 @@
-/* func_PAL_L22_003BCCAC, the PAL copy of func_L22_003B9450: the same C, where (all 50 Hz values)
+/* charged_shot_update_pal, the PAL copy of charged_shot_update: the same C, where (all 50 Hz values)
    the charge divisor 0.033333335f becomes 0.039473683f, the light argument 20 becomes 17,
    0.33333334f becomes 0.40000004f, the launch 0.6666667f becomes 0.8000001f, vars+0x50's 1.0f becomes 1.2f,
    the >=6 test becomes >=5, 0.39999998f becomes 0.27999997f, the 50 limit and countdown become 42,
    the >5 clamp becomes >4, 0.016666668f becomes 0.020000001f and the 45 argument becomes 37. */
 #include "common.h"
+#include "structs/point_light.h"
 #include "structs/particle.h"
 #include "pvars/charged_shot.h"
 #include "structs/moby.h"
@@ -11,8 +12,14 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/collision.h"
 #include "game/gameplay.h"
-#include "game/particles.h"
+#include "game/render.h"
+
+extern void part_spawn_random_direction_effect(void *, float, float);
+extern void multiply_matrix3x3(void *, void *, void *);
+extern void quaternion_to_rotation_basis(void *, void *);
+extern void vec_negate_and_forward(void *, void *, int);
 /* Retail state update, reconstructed from USA v1.01 level 22. */
 extern char *g_player_slot_flag_hero __attribute__((sda)), *g_player_slot_flag_other __attribute__((sda));
 extern int g_charge_voice_player __attribute__((sda)), g_charge_voice_other __attribute__((sda));
@@ -23,21 +30,13 @@ extern int g_hero_flag_a MACRO_ADDR, g_charged_shot_active MACRO_ADDR;
 typedef struct { int enabled; unsigned int color; unsigned long long command; } ScreenEffect;
 extern ScreenEffect g_charged_shot_screen_effect MACRO_ADDR;
 extern int g_frame_l22_counter MACRO_ADDR;
-typedef struct { float size, secondary, unknown[2]; float position[3], radius; } Effect;
-extern Effect g_effect_l22_light_table[];
+extern PointLight g_effect_l22_light_table[];
 extern char g_hit_l22_moby_list[], g_effect_position_params[] MACRO_ADDR;
 extern float g_planet_radius MACRO_ADDR, g_space_ship_param_z MACRO_ADDR;
 extern unsigned char *g_spark_texture __attribute__((nosda));
-extern int FloatToInt(float), math_random_int_range(int,int), math_random_int_below(int);
-extern float math_random_float_range(float,float), FastCos(float), FastSin(float), square_root(float);
-extern void vec_scale_to_length(void *,void *,float), FastVecScale(void *,void *,float);
-extern void add_vectors(void *,void *,void *), FastVecAdd(void *,void *,void *), FastVecSub(void *,void *,void *);
 extern void part_spawn_homing_trail_pal(int,void *,void *), part_spawn_glow_record(void *,int,int,int,int,float,float);
 extern int gfx_add_point_light(void *,float,float,int);
-extern void snd_stop_voice(int), DeleteMoby(char *), gfx_free_point_light(int);
-extern void gravity_get_up_direction(void *,void *,int), vec_negate_and_forward(void *,void *,int);
-extern void quaternion_to_rotation_basis(void *,void *), multiply_matrix3x3(void *,void *,void *);
-extern float FastVecLength(void *),FastVecDot(void *,void *),fast_vec_dist(void *,void *),gravity_get_center_distance(void *);
+extern void DeleteMoby(char *);
 extern void vec_turn_toward_target(void *,void *,void *,void *,float,float,float,void *,float,void *);
 extern int coll_process_hit(void *,int,void *,int,float);
 extern void moby_queue_knockback_for_nodes(void *,void *,void *,int,int,int,int,int,float,float,float);
@@ -88,7 +87,7 @@ void charged_shot_update_pal(Moby *moby) {
                 g_charged_shot_screen_effect.color=(g_charged_shot_screen_effect.color&0xFFFF00)|(alpha<<24);
             } else g_charged_shot_screen_effect.color |= 0xFF000000;
             if(vars->light!=-1) {
-                Effect *effects=g_effect_l22_light_table; char *lights,*light;
+                PointLight *effects=g_effect_l22_light_table; char *lights,*light;
                 effects[vars->light].position[0]=moby->position[0];
                 effects[vars->light].position[1]=moby->position[1];
                 effects[vars->light].position[2]=moby->position[2];
@@ -98,11 +97,11 @@ void charged_shot_update_pal(Moby *moby) {
                 lights=(char *)effects->position; light=lights+vars->light*32;
                 r=math_random_int_range(15,47)&255;g=math_random_int_range(47,63)&255;b=math_random_int_range(63,127)&255;
                 part_spawn_glow_record(light,r,g,b,17,intensity*840000.0f,0.0f);
-                effects[vars->light].size=math_random_float_range(effects[vars->light].size*0.8f,effects[vars->light].radius*2.0f*0.14285715f);
-                size=effects[vars->light].size;
+                effects[vars->light].red=math_random_float_range(effects[vars->light].red*0.8f,effects[vars->light].radius*2.0f*0.14285715f);
+                size=effects[vars->light].red;
                 {
-                    float secondary=effects[vars->light].secondary*0.8f;
-                    effects[vars->light].secondary=math_random_float_range(secondary>size?size:secondary,size);
+                    float secondary=effects[vars->light].green*0.8f;
+                    effects[vars->light].green=math_random_float_range(secondary>size?size:secondary,size);
                 }
             } else if(!(g_frame_l22_counter&3)) vars->light=gfx_add_point_light(moby->position,0.0f,0.0f,0);
         } else {
@@ -145,7 +144,7 @@ void charged_shot_update_pal(Moby *moby) {
         }
         *(VecQuad *)vars->velocity=frame.motion.q;
         if(vars->light!=-1) {
-            Effect *effects=g_effect_l22_light_table;
+            PointLight *effects=g_effect_l22_light_table;
             effects[vars->light].radius*=0.27999997f;
             if(effects[vars->light].radius<0.0001f) {gfx_free_point_light(vars->light);vars->light=-1;}
         }

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
 
 extern void UpdateItemStatusHud(void *);
-extern void hud_update_subobject_primary(int);
 extern void text_panel_update_mode(int);
 extern void resident_update_bolt_counter(void);
 
@@ -31,4 +31,3 @@ void hud_update_subobject_alt_us2(UiHudParts *hud)
   text_panel_draw_scaled(&hud->help_box);
   return;
 }
-

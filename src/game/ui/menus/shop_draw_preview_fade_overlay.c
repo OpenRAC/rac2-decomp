@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 
-/* State of the object preview (see 002FC8D0.c). */
+/* State of the object preview (see gfx_copy_image_to_gs_blocks.c). */
 typedef struct {
     short s00;
     short frames;

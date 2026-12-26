@@ -4,28 +4,26 @@
 #include "game/text.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 
-extern void func_00336320_1(char *a);
-extern void func_00336A78_1(char *a);
+extern void label_draw_us2(char *a);
 
 /* early-returns when a 32-bit field is zero, otherwise calls one helper four times and another three times with fixed byte offsets off the argument pointer. */
 void mission_screen_draw_parts_us2(UiMissionScreen *a0)
 {
     if (a0->enabled == 0)
         return;
-    func_00336320_1(a0->sprites);
-    func_00336320_1(&a0->sprites[1]);
-    func_00336320_1(&a0->sprites[2]);
-    func_00336320_1(&a0->sprites[3]);
-    func_00336A78_1(a0->labels);
-    func_00336A78_1(&a0->labels[1]);
-    func_00336A78_1(&a0->labels[2]);
+    sprite_draw(a0->sprites);
+    sprite_draw(&a0->sprites[1]);
+    sprite_draw(&a0->sprites[2]);
+    sprite_draw(&a0->sprites[3]);
+    label_draw_us2(a0->labels);
+    label_draw_us2(&a0->labels[1]);
+    label_draw_us2(&a0->labels[2]);
 }
 
 char *popup_construct_us2(UiPopup *object)
 {
-    extern int prompt_bar_construct(void *);
-    extern void *sprite_construct(void *);
     prompt_bar_construct(&object->prompts);
     sprite_construct(&object->highlight);
     return object;
@@ -34,7 +32,6 @@ char *popup_construct_us2(UiPopup *object)
 
 void popup_set_flag_on_us2(UiPopup *a0) {s32 v=1;a0->flag=v;}
 
-extern void prompt_bar_set_texts_enabled(unsigned char *owner, int value);
 
 void popup_set_box_value_us2(UiPopup *owner, int value)
 {
@@ -44,15 +41,14 @@ void popup_set_box_value_us2(UiPopup *owner, int value)
 /* Measured target: byte-identical across all 27 levels. */
 void popup_set_row_us2(UiPopup *a0, s32 a1) { a0->row = a1; }
 
-extern char *func_00288FB8_3(int);
 
 /* Calls a one-argument helper three times with three fixed small integers, passes the three results and a pointer plus 8 to a four-argument helper, calls a two-argument helper with the same address and 0.0f, then clears the word at offset 764. */
 void popup_init_texts_hidden_us2(UiPopup *p)
 {
-    int first = func_00288FB8_3(11316);
-    int second = func_00288FB8_3(11314);
+    int first = GetLocalizedString(11316);
+    int second = GetLocalizedString(11314);
 
-    prompt_bar_set_texts(&p->prompts, first, second, func_00288FB8_3(11237));
+    prompt_bar_set_texts(&p->prompts, first, second, GetLocalizedString(11237));
     prompt_bar_set_spacing(&p->prompts, 0.0f);
     p->unk_2FC = 0;
 }
@@ -118,14 +114,13 @@ char *list_screen_construct_us2(UiListScreen *object)
     return object;
 }
 
-/* func_US2_0033AF70, the USA v2.00 copy of func_00339F28: the same C, where the widgets moved
+/* list_screen_layout_us2, the USA v2.00 copy of list_screen_layout: the same C, where the widgets moved
    and the scale is read from its global at each call instead of a local copy. */
 
 typedef struct {
     float x, y;
 } Point2;
 
-extern void label_set_text(void *, int);
 extern Point2 g_list_screen_title_pos, g_list_screen_list_pos, g_list_screen_prev_pos, g_list_screen_next_pos;
 extern Point2 g_list_screen_scale __attribute__((sda));
 /* Two views of one object: retail reads .x through $gp and .y through its absolute macro form. */
@@ -221,4 +216,3 @@ void list_screen_draw_us2(UiListScreen *object)
     F8ad956d6_FUN_00336A78(&s0->labels[7]);
     F8ad956d6_FUN_00336A78(&s0->labels[8]);
 }
-

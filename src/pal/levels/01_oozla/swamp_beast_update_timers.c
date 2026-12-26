@@ -28,5 +28,3 @@ void swamp_beast_update_timers_pal(Moby *moby) {
     fast_dec_word_timer(&state->timer_334);
     value_set_and_smooth_pal(moby, &state->joint6_turn, 6, 1, 4.0f);
 }
-
-

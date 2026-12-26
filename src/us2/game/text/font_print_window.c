@@ -1,14 +1,14 @@
 #include "common.h"
+#include "game/render.h"
+#include "game/text.h"
 
 extern int g_screen_flag_enabled __attribute__((nosda));
 extern int g_text_color_table[8] __attribute__((sda));
-extern int measure_text_width(u8 *, int, u8 *);
 extern void text_draw_scaled_us2(float, float, u64, u8 *, int, float, u64, u8 *);
 extern int g_current_game_mode __attribute__((section(".sdata")));
 extern int g_text_flag_enabled __attribute__((sda));
 extern int g_screen_width __attribute__((nosda));
 extern int g_screen_height __attribute__((nosda));
-extern void gfx_set_scissor_clamped(int, int, int, int);
 
 struct FontWindow {
     short y_min, y_max, x_min, x_max, x_anchor, y_start;
@@ -17,7 +17,7 @@ struct FontWindow {
     short x_sub, y_sub;
 };
 
-/* func_US2_00280550, the v2.00 scaled FontPrintWindow; adapted from RAC1 draw.c
+/* FontPrintWindow_us2, the v2.00 scaled FontPrintWindow; adapted from RAC1 draw.c
  * FontPrintWindow (GPL-3.0). It is func_0027FC70 with a scale passed to the text
  * printer, 80 lines instead of 32, a colour code read at the wrap point, and
  * window flag 0x10 to skip both func_002FC620 calls. */

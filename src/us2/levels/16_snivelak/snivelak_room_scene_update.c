@@ -3,13 +3,14 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/gameplay.h"
 #include "game/math.h"
-#include "game/particles.h"
+#include "game/moby.h"
 
-/* func_US2_L16_002F6CE0, the USA v2.00 copy of func_L16_002F60B8: the same C and the same unit
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+
+/* snivelak_room_scene_update_us2, the USA v2.00 copy of snivelak_room_scene_update: the same C and the same unit
    flags (-G8, the quadword copy profile, gcse on), where the first loop's last test also skips
    level 0x33. Holding class 4000 in a local gives its constant a longer life, so loop's first
    pass still hoists it before the object pointer's giv; the 0x33 misses that pass's threshold

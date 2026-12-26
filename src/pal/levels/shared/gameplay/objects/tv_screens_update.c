@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* func_PAL_L01_00416484, the PAL copy of func_L01_004110E0: the same C, where both float
- * arguments are scaled by 6/5 and case 1 first leaves when D_001A79F0 (the current area) is 0x33. */
+/* tv_l01_l01_screens_update_pal, the PAL copy of tv_l01_screens_update: the same C, where both float
+ * arguments are scaled by 6/5 and case 1 first leaves when g_current_map_index (the current area) is 0x33. */
 #include "structs/moby.h"
 
 extern s32 g_current_map_index MACRO_ADDR;

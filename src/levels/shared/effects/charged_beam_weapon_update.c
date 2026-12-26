@@ -33,16 +33,13 @@ typedef struct {
     char tail[16];
 } BeamOscillator;
 extern BeamOscillator g_beam_oscillator_table[4];
-typedef struct { char prefix[0x54]; float rate; char tail[0x88]; } WeaponEntry;
-extern float math_random_signed_float_range(float, float), math_random_float_range(float, float);
-extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float, float, float);
+extern void hud_add_moby_marker(void *, float, unsigned int, int, int, float, int, float, int);
 extern int effect_is_count_two(void);
 extern void *effect_spawn_moby(char *, char *, char *, char *);
 extern void weapon_draw_beam_network(void *);
-/* The binder: func_L00_002E6EF8 in 23 programs, its twin func_L08_002F2D10 in levels 08, 09,
+/* The binder: gfx_add_draw_callback_third in 23 programs, its twin gfx_queue_draw_callback in levels 08, 09,
    19 and 30, so the call carries a name without an address. */
 extern void ref_L00_003A0F30_00(void (*)(void *), void *);
-extern float FastAddRotations(float, float), FastSin(float), FastCos(float);
 
 /* Initialize the beam oscillators and update the weapon's charge cycle. */
 void charged_beam_weapon_update(Moby *moby)
@@ -109,7 +106,7 @@ void charged_beam_weapon_update(Moby *moby)
             color = 0x600000FF;
         else
             color = 0x600FFF0F;
-        hud_add_moby_marker(moby, color, 0, 0x26, -1, 4, 1.0f, 0.0f, 90.0f);
+        hud_add_moby_marker(moby, 1.0f, color, 0, 0x26, 0.0f, -1, 90.0f, 4);
     }
     if (fast_dec_float_timer(state) && ready && !g_hero.item_use_locked && ((unsigned int)g_pad_state.held &g_hero.items[0].button_mask) &&
         !effect_is_count_two() && g_hero.items[0].ready_frames > 22) {
@@ -120,20 +117,20 @@ void charged_beam_weapon_update(Moby *moby)
                 float cooldown;
                 switch (g_charged_beam_phase) {
                 case 0: {
-                    WeaponEntry *weapon;
+                    WeaponRow *weapon;
                     int index;
                     g_charged_beam_phase = 1;
                     state->charge = g_charge_minimum;
-                    weapon = (WeaponEntry *)&g_weapon_l00_table[g_charged_beam_weapon_index[0]].is_weapon;
-                    cooldown = 1.0f / weapon->rate;
+                    weapon = (WeaponRow *)&g_weapon_l00_table[g_charged_beam_weapon_index[0]].is_weapon;
+                    cooldown = 1.0f / weapon->shots_per_second;
                     break;
                 }
                 case 2: {
-                    WeaponEntry *weapon;
+                    WeaponRow *weapon;
                     int index;
                     g_charged_beam_phase = 1;
-                    weapon = (WeaponEntry *)&g_weapon_l00_table[g_charged_beam_weapon_index[0]].is_weapon;
-                    cooldown = 1.0f / weapon->rate;
+                    weapon = (WeaponRow *)&g_weapon_l00_table[g_charged_beam_weapon_index[0]].is_weapon;
+                    cooldown = 1.0f / weapon->shots_per_second;
                     break;
                 }
                 default:

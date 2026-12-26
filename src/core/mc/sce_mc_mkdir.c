@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 extern int r1_D_00132EA8;
 
 extern int sceMcOpen(int, int, int, int);
 
-extern s32 r1_func_00118C90(int);
 
 extern int r1_D_00132EAC;
 
@@ -15,9 +15,6 @@ extern int r1_D_00159B80;
 
 extern char r1_D_0015B0C0[];
 
-extern int r1_func_0011B4C8();
-
-extern int r1_func_00118CC0(int);
 
 extern void mc_copy_read_edge_bytes(void *);
 
@@ -32,7 +29,7 @@ int sceMcMkdir(int port, int slot, int dir_name) {
 }
 
 /* rac1-decomp src/core/001236F0.c: func_00123A10 */
-/* RPC 3 on the client r1_D_00159B00, in func_00127630's shape: -100 with
+/* RPC 3 on the client r1_D_00159B00, in sceMcMkdir's shape: -100 with
    no server bound, -200 when the semaphore wait fails. */
 /* Closes an open memory card file. */
 int sceMcClose(int fd) {

@@ -4,17 +4,19 @@
 #include "game/moby.h"
 #include "game/ui.h"
 #include "game/save.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 extern u8 *g_moby_record_base __attribute__((sda));
 extern u8 *g_entity_id_lists[];
-extern void part_start_record_effect_by_index(s32, s32);
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
 extern s32 g_object_group_count[] __attribute__((sda));
 
 /* Raises the two flags, sets the entity up from the state's words 0x58 and 0x5C, runs the two
- * boot steps with 13 (func_002AD860 returns a value that the caller drops; declaring it that way
+ * boot steps with 13 (moby_handle_request_slot_state returns a value that the caller drops; declaring it that way
  * is what fixes the register choice of the table address), then hands every entity of the
- * state's group (word 0x80) to func_0029F338 and ends with func_0029B3E0(0, -1). */
+ * state's group (word 0x80) to DeleteMoby and ends with MemcardSave(0, -1). */
 void endako_boss_start_area_objects_pal(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
     u16 *id_ptr;
@@ -38,11 +40,8 @@ void endako_boss_start_area_objects_pal(Moby *entity) {
 }
 
 
-extern void func_320318(void *entity, void *target);
+extern void gfx_update_color_fade_pal(void *entity, void *target);
 extern u32 func_31CFF8(void *a, void *b, u32 c);
-extern float func_2F0148(int a);
-extern void func_2FD088(int a, int b, float f);
-extern void func_2E77F0(void *fn, void *entity);
 extern void endako_boss_move_along_path(u8 *entity);
 extern void endako_boss_update_attachment(u8 *entity);
 extern void endako_boss_ease_view_angle(u8 *entity);
@@ -57,20 +56,18 @@ void endako_boss_update_helpers_pal(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
     u32 timer;
 
-    func_320318(entity, (u8 *)state + 0x70);
+    gfx_update_color_fade_pal(entity, (u8 *)state + 0x70);
     endako_boss_move_along_path(entity);
     endako_boss_ease_view_angle(entity);
     endako_boss_blend_parts(entity);
     endako_wake_objects_low_counters(entity);
     endako_boss_update_attachment(entity);
     if (entity->behavior >= 2)
-        func_2FD088(5, 0, state->info.health / func_2F0148(state->info.max_health));
+        hud_start_overlay(5, 0, state->info.health / IntToFloat(state->info.max_health));
     if (state->shot_count != 0)
-        func_2E77F0(endako_boss_draw_target_markers, entity);
+        gfx_add_draw_callback_first(endako_boss_draw_target_markers, entity);
     if (entity->in_view != 0)
-        func_2E77F0(gfx_draw_beam_quad_packets, entity);
+        gfx_add_draw_callback_first(gfx_draw_beam_quad_packets, entity);
     timer = entity->state_time;
     if (timer <= 0xFFFE) entity->state_time = (u16)(timer + 1);
 }
-
-

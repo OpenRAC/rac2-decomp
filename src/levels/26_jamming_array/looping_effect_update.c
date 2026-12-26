@@ -10,9 +10,6 @@ typedef struct {
     int c;
     int d;
 } Quad;
-extern void moby_init_controller_params(char *, char *, char *, char *, char *, char *, char *, char *,
-                          char *, char *, char *);
-extern void moby_update_sway(char *, char *, int);
 
 
 void looping_effect_update(char *moby_arg) {
@@ -38,4 +35,3 @@ void looping_effect_update(char *moby_arg) {
         break;
     }
 }
-

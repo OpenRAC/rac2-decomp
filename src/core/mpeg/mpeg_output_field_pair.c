@@ -4,10 +4,10 @@
 /* _dispRefImageField, the field-picture twin of _dispRefImage: adapted from
    Lombyte (GPL-3.0) src/sdk/library/disprefimagefield.c. The unit saves $s0..$s6
    and $ra in 16-byte slots while the stores stay `sd`, the same profile as the
-   neighbouring func_0012D808, so it is built with `sdk -O2 -g2 -gstabs`.
-   Lombyte's names map to RAC2 as: _getPtsDtsFlags = func_0012DAC0,
-   _isOutSizeOK = func_0012D768, _cpr8 = func_0012D808,
-   _csc_storeRefImage = func_0012E608, mpeg_finish_reference_image = func_0012DA98. */
+   neighbouring mpeg_copy_picture_to_screen, so it is built with `sdk -O2 -g2 -gstabs`.
+   Lombyte's names map to RAC2 as: _getPtsDtsFlags = mpeg_get_pts_dts_flags,
+   _isOutSizeOK = mpeg_check_picture_fits_heap, _cpr8 = mpeg_copy_picture_to_screen,
+   _csc_storeRefImage = mpeg_store_reference_image, mpeg_finish_reference_image = mpeg_finish_reference_image. */
 
 struct MpegPictureBuffer {
     u8 pad0[0x10];

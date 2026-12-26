@@ -4,13 +4,16 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/hero.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/damosel_robot.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct DamoselRobotVars {
+typedef struct OldRobot {
     /* 0x00 */ u8 pad_00[0x20];
     /* 0x20 */ f32 unk_20;
     /* 0x24 */ s16 unk_24;
@@ -47,14 +50,13 @@ typedef struct DamoselRobotVars {
     /* 0x764 */ s16 unk_764;
     /* 0x766 */ u8 pad_766[0x6];
     /* 0x76C */ s16 unk_76C;
-} DamoselRobotVars;
+} OldRobot;
 
 extern void func_3F7CD8(s32);
 extern void func_3F7EF8(s32);
-extern void func_3F80A0(s32);
-extern void func_3F8A98(s32);
-extern void func_3F8C08(s32);
-extern s32 func_001163B0(void);
+extern void robot_update_behavior_pal(s32);
+extern void enemy_update_movement_pal(s32);
+extern void enemy_update_body_parts_pal(s32);
 extern u8 *g_orbiting_effect_type_table;
 
 /* Per-frame update of a small flying robot enemy: sets it up on the first frame, then runs its movement, attack and hit checks. (PAL version) */
@@ -69,15 +71,14 @@ void robot_l18_update_pal(Moby *moby)
     if (mode == 1)
         return;
     func_3F7EF8(moby);
-    func_3F80A0(moby);
-    func_3F8A98(moby);
-    func_3F8C08(moby);
+    robot_update_behavior_pal(moby);
+    enemy_update_movement_pal(moby);
+    enemy_update_body_parts_pal(moby);
 }
 
 extern u16 g_two_step_trigger_flag;
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern void protopet_reset_to_start_anim(u8 *);
 
 /* Sets up the robot enemy: its speeds, turning and bounce values, a random spin direction and its starting behaviour. (PAL version) */
 void robot_init_pal(Moby *object) {
@@ -85,40 +86,40 @@ void robot_init_pal(Moby *object) {
     float rate, spin;
 
     ((u8 *)state)[0x70] = 9;
-    state->unk_A8 = 4;
-    state->unk_90 = 0.8f;
-    state->unk_94 = 0.9f;
-    state->unk_9C = 0.4f;
-    if (state->unk_24 == 0) {
-        state->unk_24 = 16;
-        state->unk_20 = 16;
+    state->reaction.behavior = 4;
+    state->reaction.radius = 0.8f;
+    state->reaction.height = 0.9f;
+    state->reaction.bounce = 0.4f;
+    if (state->info.max_health == 0) {
+        state->info.max_health = 16;
+        state->info.health = 16;
     }
     ((u8 *)state)[0x28] = 3;
-    state->unk_144 = 0.25f;
-    state->unk_110 = 0.8f;
-    state->unk_13C = 0.008f;
-    state->unk_114 = 0.5f;
-    state->unk_118 = 0.5f;
-    state->unk_11C = 2.0f;
-    state->unk_120 = 1.5707964897155762f;
+    state->move.arrive_distance = 0.25f;
+    state->move.radius = 0.8f;
+    state->move.gravity = 0.008f;
+    state->move.clearance = 0.5f;
+    state->move.max_step_up = 0.5f;
+    state->move.max_step_down = 2.0f;
+    state->move.max_slope = 1.5707964897155762f;
     moby_set_controller_speed_limits(object, 0.0048f, 0.120000005f,
                   0.005026549f, 0.25132746f);
-    state->unk_158 = (u8 *)state + 0x680;
-    state->unk_15C = (u8 *)state + 0x600;
+    state->move.body_turns[0] = &state->first_turn;
+    state->move.body_turns[1] = &state->second_turn;
     rate = math_random_float_range(5.0f, 20.0f);
     if (math_random_int_below(2) != 0)
         spin = rate * -0.01745329424738884f;
     else
         spin = rate * 0.01745329424738884f;
     state->turn_speed = spin;
-    state->unk_14C = state->unk_718;
-    if (state->unk_71C != -1)
-        state->unk_730 = path_build_route_nodes(object,
-            state->unk_71C, (u8 *)state + 0x200, 0x20);
-    state->unk_76C = math_random_int_below(2);
-    state->unk_72C = math_random_float_range(5.0f, 7.0f);
+    state->move.area_path = state->area_path;
+    if (state->route_path != -1)
+        state->route_node_count = path_build_route_nodes(object,
+            state->route_path, state->route_nodes, 0x20);
+    state->patrols_backwards = math_random_int_below(2);
+    state->attack_range = math_random_float_range(5.0f, 7.0f);
     object->parts_left |= 1 << math_random_int_below(6);
-    switch (state->unk_764) {
+    switch (state->start_mode) {
     case 1:
         protopet_reset_to_start_anim(object);
         break;
@@ -137,14 +138,14 @@ extern char g_robot_draw_callback[];
 /* Handles hits on the robot enemy: damages or ignores the thing it touched, destroys it if it falls too low, and draws its shadow. (PAL version) */
 void robot_handle_hits_pal(Moby *moby)
 {
-    DamoselRobotVars *vars = moby->pvars;
+    OldRobot *vars = moby->pvars;
     Impact *hit = moby_get_hit(moby, 0x10000, 1);
     int old_state;
     float position[4] __attribute__((aligned(16)));
     float temp[4] __attribute__((aligned(16)));
     float zero[4] __attribute__((aligned(16)));
     if (hit && hit->source) {
-        int class_id = *(short *)(*(char **)((char *)hit + 0x20) + 0xAA);
+        int class_id = *(short *)(*(char **)(&hit->source) + 0xAA);
         if (class_id == MOBY_CLASS_PROTOPET) {
             if (moby->in_view) hit->damage = 4.0f;
             else hit->damage = 0;

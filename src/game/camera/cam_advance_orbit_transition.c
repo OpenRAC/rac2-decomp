@@ -3,18 +3,13 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/camera.h"
 typedef struct {float v[4];} Vec;
 typedef struct {Vec basis[3]; Vec pos;} Camera;
 typedef struct {float yaw,pitch,dist; int frames_left; float inv_frames; int frames; char pad[8]; Vec fwd,up,rot,pos,saved_rot;} CamBlendOrbit;
 extern unsigned char g_camera_mode_state[];
 extern Vec g_camera_eye_state[];
 extern Vec g_camera_basis_vectors[];
-extern void cam_compute_aim_angles(float*,void*,void*,void*,void*,void*);
-extern float fast_subtract_rotations(float,float), FastAddRotations(float,float);
-extern void FastVecScale(void*,void*,float), FastVecSub(void*,void*,void*);
-extern float FastVecDot(void*,void*), FastVecLength(void*), FastArcSin(float), math_fabs(float);
-extern void math_build_axis_angle_quat(void*,void*,float), vec_rotate_by_quaternion(void*,void*,void*);
-extern void quaternion_to_rotation_basis(void*,void*), mat_transform_via_copy(void*,void*), FastVecAdd(void*,void*,void*);
 /* Adapted from RAC1 advance_alternate_camera_transition, GPL-3.0. */
 /* Moves the camera around an orbit toward its goal each frame; returns 1 when the move is finished. */
 int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {

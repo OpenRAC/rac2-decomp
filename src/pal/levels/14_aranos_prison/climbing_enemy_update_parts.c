@@ -29,4 +29,3 @@ void climbing_enemy_update_parts_pal(Moby *moby) {
     }
     value_set_and_smooth_pal(moby, &vars->joint7_turn, 7, 1, 2.0f);
 }
-

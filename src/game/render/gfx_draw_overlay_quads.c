@@ -182,7 +182,6 @@ typedef struct State {
 extern State g_scene_playback_state;
 extern Moby *g_scene_class_zero_moby __attribute__((sda));
 
-extern int fast_decompress(int, int);
 
 /* Creates a moby for every part of a model record and links the parts to the model data. */
 void moby_spawn_model_parts(void)

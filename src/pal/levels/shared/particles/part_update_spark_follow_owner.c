@@ -2,8 +2,8 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 
-extern void part_kill(void *);
 extern int g_current_game_mode;
 typedef struct {
     float vx, vy, vz;    
@@ -11,9 +11,8 @@ typedef struct {
     float ox, oy, oz;    
     int *rec;            
 } SparkMotion_C4D18;
-extern int FastDecTimer(short *);
 
-/* The velocity decays by 0.98 per frame. While D_001A8BB0 is clear the spark
+/* The velocity decays by 0.98 per frame. While g_current_game_mode is clear the spark
    follows its owner (its offset moved by the velocity, then rotated by the
    owner's matrix at 0xC0) and dies with it; otherwise it drifts. */
 void part_update_spark_follow_owner_pal(char *self)

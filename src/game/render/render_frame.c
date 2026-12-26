@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/text.h"
 #include "game/ui.h"
+#include "game/moby.h"
 
 /* Incomplete-array views: the macro form (lui plus low half in ordinary flow, one $gp
    instruction in a delay slot), which is how retail reaches these resident words. */
@@ -40,20 +41,16 @@ extern void append_dma_tag(int);
 extern void gfx_draw_screen_tint_step(void *);
 extern double __extendsfdf2(float);
 extern int sprintf(char *, char *, ...);
-extern void func_002F0468(void *);
 extern void shrub_process_render_data(void *);
-extern void moby_update_watched_objects(void);
 extern void vis_update_by_mode(void);
 extern void level_init_rendering(void);
 extern void gfx_begin_render_frame(void);
 extern void gfx_draw_level_render_passes(void);
-extern void gfx_append_vu1_preset_c(void);
 extern void gfx_run_early_draw_callbacks(void);
 extern void gfx_append_vu1_preset_b(void);
 extern void gfx_begin_render_setup(void);
 extern void gfx_run_late_draw_callbacks(void);
 extern void gfx_render_object_preview_to_texture(void);
-extern void tex_upload_main_textures(void);
 extern void gfx_run_world_draw_callbacks(void);
 extern void DrawLensFlare(void);
 extern void DrawLightQuads(void);
@@ -64,13 +61,11 @@ extern void gfx_run_final_draw_callbacks(void);
 extern void hud_draw_reticle_and_markers(void);
 extern void gfx_queue_first_strip_packet(void);
 extern void DrawLetterboxBars(void);
-extern void level_run_callbacks_and_draw(void);
-extern void hud_update_record_handlers(void);
 extern void DrawSubtitleBox(void);
 extern void DrawSubtitles(void);
 extern void gfx_draw_screen_stripe_effect(void);
 extern void PatchTfragGifs(void);
-extern void func_002F3E78(void);
+extern void LightTies(void);
 extern void gfx_apply_object_row_overrides(void);
 extern void patch_shrub_gifs(void);
 
@@ -201,12 +196,12 @@ void RenderFrame(void)
     g_tick_time_scale[0] = ticks * (g_is_pal_video[0] ? (1.0f / 11520.0f) : (1.0f / 9600.0f));
     gfx_wait_for_dma_status_bits(2);
     if (g_render_layer_flags[0] & 2) {
-        func_002F0468(g_tfrag_patch_input);
+        LightTfrags(g_tfrag_patch_input);
         PatchTfragGifs();
     }
     gfx_wait_for_dma_status_bits(4);
     if (g_render_layer_flags[0] & 4) {
-        func_002F3E78();
+        LightTies();
         gfx_apply_object_row_overrides();
     }
     gfx_wait_for_dma_status_bits(8);

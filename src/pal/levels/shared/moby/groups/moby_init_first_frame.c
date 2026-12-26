@@ -24,4 +24,3 @@ void moby_init_first_frame_pal(char *object)
 
     o->scale = o->pclass->scale * 0.8f;
 }
-

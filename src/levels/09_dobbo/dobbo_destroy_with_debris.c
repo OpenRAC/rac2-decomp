@@ -7,7 +7,7 @@
 #include "game/audio.h"
 #include "game/particles.h"
 
-extern void part_spawn_masked_debris(char *, int, float *,unsigned char,float, float,float, float);
+extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
 
 /* Blows the object up: plays a sound, throws pieces away from the hero and removes the object. */
 void dobbo_destroy_with_debris(Moby *object)
@@ -26,6 +26,6 @@ void dobbo_destroy_with_debris(Moby *object)
     FastVecSub(&impulse, origin, g_hero.motion.pos);
     impulse.f[2] = zero;
     vec_scale_to_length(&impulse, &impulse, 0.10000001f);
-    part_spawn_masked_debris(object, 0x1F, impulse.f, 255, 3.0f, 6.0f, 3.0f, 6.0f);
+    part_spawn_masked_debris(object, 0x1F, impulse.f, 3.0f, 6.0f, 3.0f, 6.0f, 255);
     DeleteMoby(object);
 }

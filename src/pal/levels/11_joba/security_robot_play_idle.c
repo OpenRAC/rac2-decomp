@@ -7,8 +7,6 @@
 #include "structs/hero.h"
 #include "pvars/security_robot.h"
 #include "structs/vector.h"
-extern void func_32C9E0();
-extern void func_32C700();
 extern s32 func_441868(s32 a0, s32 a1);
 extern s32 func_33C800(char *a0, s32 a1, s32 a2, s32 a3, float f12, float f13);
 
@@ -16,13 +14,13 @@ extern s32 func_33C800(char *a0, s32 a1, s32 a2, s32 a3, float f12, float f13);
 void security_robot_play_idle_pal(Moby *object)
 {
     if (((SecurityRobotVars *)object->pvars)->child != 0) {
-        func_32C9E0(object, 4, 2);
+        moby_set_state(object, 4, 2);
         if (object->next_seq != 0)
-            func_32C700(object, 0, 0, 0x8);
+            anim_start_blended_pal(object, 0, 0, 0x8);
     } else {
-        func_32C9E0(object, 5, 2);
+        moby_set_state(object, 5, 2);
         if (object->next_seq != 1)
-            func_32C700(object, 1, 0, 0x8);
+            anim_start_blended_pal(object, 1, 0, 0x8);
     }
 }
 
@@ -74,4 +72,3 @@ int security_robot_try_start_attack_pal(Moby *object)
     }
     return 0;
 }
-

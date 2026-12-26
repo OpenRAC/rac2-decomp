@@ -1,23 +1,20 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-/* func_PAL_003192E0, the PAL copy of func_00317D78: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_003181E0 becomes func_PAL_00319748. */
+/* flyer_init_check_death_pal, the PAL copy of flyer_init_check_death: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename flyer_alert_group_on_death becomes flyer_alert_group_on_death_pal. */
 #include "pvars/path_walker.h"
 #include "structs/moby.h"
 
-/* In its own unit: level 00's copy calls func_L00_003BAAD0 where the boot calls
-   func_PAL_00319748, so that callee must stay an external here. */
+/* In its own unit: level 00's copy calls heavy_lancer_update where the boot calls
+   flyer_alert_group_on_death_pal, so that callee must stay an external here. */
 
 #ifndef RAC2_T_STATE_001B5200
 #define RAC2_T_STATE_001B5200
-typedef struct {
-    char pad_000[0x140];
-    float pos[3];
-} State;
 #endif
 
-extern State g_active_camera;
+extern CameraShake g_active_camera;
 extern short *g_moby_group_lists[];
 extern u8 *g_moby_pool_start MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;
@@ -82,7 +79,7 @@ int flyer_init_check_death_pal(Moby *self)
         moby_set_state(self, 2, 0);
         if (self->next_seq) anim_start_blended_pal(self, 0, 0, 0);
     }
-    if (self->in_view && fast_vec_dist(self->position, g_active_camera.pos) < 48.0f) {
+    if (self->in_view && fast_vec_dist(self->position, g_active_camera.position) < 48.0f) {
         moby_update_ground_check(self); self->shadow_range = 45;
     }
     is_dead = (unsigned char)*(char *)&data->info.morph == 2;
@@ -95,9 +92,9 @@ int flyer_init_check_death_pal(Moby *self)
                 do {
                     other = g_moby_pool_start + ((*list & 0x7FFF) << 8);
                     if (other->oclass == 0x99C) {
-                        char *other_data = other->pvars;
-                        if (!*(int *)(other_data + 0x2AC)) {
-                            *(int *)(other_data + 0x2AC) = 1;
+                        PathWalkerVars *other_data = other->pvars;
+                        if (!other_data->can_attack) {
+                            other_data->can_attack = 1;
                             break;
                         }
                     }

@@ -3,14 +3,13 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* func_PAL_L18_00435E70, the PAL copy of func_L18_00430E58: the same C, where frame counts
+/* extermibot_update_states_pal, the PAL copy of extermibot_update_states: the same C, where frame counts
  * are rescaled to 50 Hz, the per-frame rates rise (x6/5, x36/25) and nine callees take PAL names. */
 #include "pvars/extermibot.h"
 #include "structs/moby.h"
 
 extern u8 *g_waypoint_table MACRO_ADDR;
 
-extern int FastDecTimer(void *);
 extern void SetDeathBits_pal(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_test_hit_at_bone(void *, float, float, int, int, float, int, int, int);

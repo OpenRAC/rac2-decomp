@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/tumbling_piece.h"
 #include "pvars/megarocket_cannon.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
@@ -7,6 +8,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+
 
 typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
@@ -23,11 +25,6 @@ typedef struct SpawnState {
     int flags, control, kind, red, green, blue, enabled, extra;
 } SpawnState;
 
-
-
-extern int func_00282978_5(char *handle);
-
-extern void func_0029F338_2(char *object);
 
 #ifndef RAC2_T_NODE16_F23626AD8
 #define RAC2_T_NODE16_F23626AD8
@@ -83,10 +80,6 @@ typedef struct ObjectView {
 
 extern void set_moby_color(Node24 *a, unsigned char b, unsigned char c, unsigned char d);
 
-extern void func_00282CF0_9(char *local, char *first, char *second);
-
-extern void func_00282CC0_15(char *target, char *first, char *local);
-
 
 extern void lightning_arcs_update_owned(char *a0);
 
@@ -96,25 +89,6 @@ extern char g_tracked_target_records[];
 #define RAC2_T_VEC16_FC936841D
 #endif
 
-/* func_L00_004096B0 is defined in L00_004096B0-sweep-g8.c. */
-
-/* func_L00_00409E48 is defined in L00_004096B0-g8.c. */
-
-/* func_L00_0040A4A8 is defined in L00_0040A4A8.c. */
-
-
-/* func_L00_0040B098 is defined in L00_0040B098.c. */
-
-/* func_L00_0040B2C0 is defined in L00_0040B2C0-flags-g8.c. */
-
-
-/* func_L00_0040BA30 is defined in L00_0040BA30-g8.c. */
-
-/* func_L00_0040C7D8 is defined in L00_0040C7D8-g8.c. */
-
-/* func_L00_0040CCA0 is in L00_0040CCA0.c. */
-
-/* func_L00_0040D058 is defined in L00_0040D058-ribbon.c. */
 
 /* Creates a glowing flare effect facing the camera at a position, with the given size and colour. It also gives the camera a small shake when the flare is close. */
 char *flare_spawn(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
@@ -191,20 +165,12 @@ void flare_update(Moby *object)
 {
     char *handle = object->pvars;
 
-    if (func_00282978_5(handle) == 0)
-        func_00282978_5(handle + 4);
+    if (FastDecTimer(handle) == 0)
+        FastDecTimer(handle + 4);
     else
-        func_0029F338_2(object);
+        DeleteMoby(object);
 }
 
-/* func_L00_0040DF58 is in L00_0040DF58-g8.c. */
-
-/* func_L00_0040F6A0 is in L00_0040F6A0-g16.c. */
-
-/* func_L00_00410178 is defined in L00_00410178.c. */
-
-
-/* func_L00_00410690 is defined in L00_00410690-g64.c. */
 
 /* Reads the halfword at +0x1A of the object's node and grades it: 4 at or above 90, 3 above 60,
    2 above 30, else 1. The two lower bounds stay in variables, which is what keeps them in
@@ -212,7 +178,7 @@ void flare_update(Moby *object)
 /* Turns the object's charge level into a grade from 1 (low) to 4 (full). */
 int weapon_get_charge_grade(Moby *object)
 {
-    int value = ((MegarocketCannonVars *)object->pvars)->unk_1A;
+    int value = ((MegarocketCannonVars *)object->pvars)->charge;
     int upper = 0x3C;
     int lower = 0x1E;
     int result = 1;
@@ -226,14 +192,10 @@ int weapon_get_charge_grade(Moby *object)
     return result;
 }
 
-/* func_L00_00410888 is defined in L00_00410888-g8.c. */
-
 /* Does nothing. Several object classes use it as an empty update. */
 void moby_update_empty_alt(void)
 {
 }
-
-/* func_L00_00410D20 is defined in L00_00410D20.c. */
 
 /* Calls a helper with a referenced node and three identity bytes of the object, then copies those bytes into a linked record when a node flag bit is set and the record exists with a non-zero leading short. */
 /* Applies the slot's colour to its target, and copies it into the target's linked record when that record allows it. */
@@ -258,8 +220,6 @@ void target_apply_slot_color(ObjectView *slot)
     record->b6 = value;
 }
 
-
-/* func_L00_004115E8 is defined in L00_004096B0-g8.c. */
 
 /* Walks the thirty records of the level's block and, for every record whose +0x18 pointer is
    set, folds it into a sixteen-byte buffer: the record's own transform, then the scale of its
@@ -292,83 +252,83 @@ void tracked_target_offsets_update(char *moby)
 
 
 extern char g_tumbling_piece_records[];
-extern float FastCos(float), FastSin(float), IntToFloat(int);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void part_emit_spark_particle_pairs(void *, int, int);
 /* Moves each of this object's 48 flying pieces toward its target. When a piece arrives it hits the target with damage and sparks, and the piece is freed. */
 void tumbling_pieces_update(Moby *moby)
 {
     VecQuad offset_vec[1];
     char hit_event[48];
-    char *record, *active_record, *link_data, *current_pos, *start_pos;
+    char *link_data, *current_pos, *start_pos;
+    TumblingPiece *active_record;
+    TumblingPiece *record;
     int i;
     float fraction, amount;
     for (i = 0; i < 48; i++) {
         record = g_tumbling_piece_records + i * 0xd0;
-        if (*(char **)(record + 0xac) != moby) continue;
-        current_pos = record + 0x20;
-        qcopy(current_pos, record + 0x40);
-        if (*(char **)(record + 0xb4)) {
-            link_data = moby_get_target_info(*(char **)(record + 0xb4));
+        if (record->owner != moby) continue;
+        current_pos = record->start;
+        qcopy(current_pos, record->start_offset);
+        if (record->start_moby) {
+            link_data = moby_get_target_info(record->start_moby);
             if (link_data) {
-                gravity_get_up_direction(*(char **)(record + 0xb4) + 0x10, offset_vec, 1);
+                gravity_get_up_direction(*(char **)(&record->start_moby) + 0x10, offset_vec, 1);
                 FastVecScale(offset_vec, offset_vec, *(float *)(link_data + 0x10));
-                FastVecAdd(offset_vec, offset_vec, *(char **)(record + 0xb4) + 0x10);
+                FastVecAdd(offset_vec, offset_vec, *(char **)(&record->start_moby) + 0x10);
                 FastVecAdd(current_pos, offset_vec, current_pos);
-            } else qcopy(current_pos, *(char **)(record + 0xb4) + 0x10);
+            } else qcopy(current_pos, *(char **)(&record->start_moby) + 0x10);
         }
-        if (*(int *)(record + 0xb8)) {
-            *(float *)(record + 0x60) = FastAddRotations(*(float *)(record + 0x60), *(float *)(record + 0x6C) * 100.0f);
-            *(float *)(record + 0x64) = FastAddRotations(*(float *)(record + 0x64), *(float *)(record + 0x70) * 100.0f);
-            *(float *)(record + 0x68) = FastAddRotations(*(float *)(record + 0x68), *(float *)(record + 0x74) * 100.0f);
-            *(float *)(record + 0x84) = FastAddRotations(*(float *)(record + 0x84), *(float *)(record + 0x90) * 100.0f);
-            *(float *)(record + 0x88) = FastAddRotations(*(float *)(record + 0x88), *(float *)(record + 0x94) * 100.0f);
-            *(float *)(record + 0x8C) = FastAddRotations(*(float *)(record + 0x8C), *(float *)(record + 0x98) * 100.0f);
+        if (record->time_left) {
+            record->angle_a[0] = FastAddRotations(record->angle_a[0], record->turn_a[0] * 100.0f);
+            record->angle_a[1] = FastAddRotations(record->angle_a[1], record->turn_a[1] * 100.0f);
+            record->angle_a[2] = FastAddRotations(record->angle_a[2], record->turn_a[2] * 100.0f);
+            record->angle_b[0] = FastAddRotations(record->angle_b[0], record->turn_b[0] * 100.0f);
+            record->angle_b[1] = FastAddRotations(record->angle_b[1], record->turn_b[1] * 100.0f);
+            record->angle_b[2] = FastAddRotations(record->angle_b[2], record->turn_b[2] * 100.0f);
         } else {
-            *(float *)(record + 0x60) = FastAddRotations(*(float *)(record + 0x60), *(float *)(record + 0x6C));
-            *(float *)(record + 0x64) = FastAddRotations(*(float *)(record + 0x64), *(float *)(record + 0x70));
-            *(float *)(record + 0x68) = FastAddRotations(*(float *)(record + 0x68), *(float *)(record + 0x74));
-            *(float *)(record + 0x84) = FastAddRotations(*(float *)(record + 0x84), *(float *)(record + 0x90));
-            *(float *)(record + 0x88) = FastAddRotations(*(float *)(record + 0x88), *(float *)(record + 0x94));
-            *(float *)(record + 0x8C) = FastAddRotations(*(float *)(record + 0x8C), *(float *)(record + 0x98));
+            record->angle_a[0] = FastAddRotations(record->angle_a[0], record->turn_a[0]);
+            record->angle_a[1] = FastAddRotations(record->angle_a[1], record->turn_a[1]);
+            record->angle_a[2] = FastAddRotations(record->angle_a[2], record->turn_a[2]);
+            record->angle_b[0] = FastAddRotations(record->angle_b[0], record->turn_b[0]);
+            record->angle_b[1] = FastAddRotations(record->angle_b[1], record->turn_b[1]);
+            record->angle_b[2] = FastAddRotations(record->angle_b[2], record->turn_b[2]);
         }
-        *(float *)(record + 0) = FastCos(*(float *)(record + 0x60)) * *(float *)(record + 0x78);
-        *(float *)(record + 4) = FastSin(*(float *)(record + 0x64)) * *(float *)(record + 0x7C);
-        *(float *)(record + 8) = -FastSin(*(float *)(record + 0x68)) * *(float *)(record + 0x80);
-        *(float *)(record + 0x10) = FastCos(*(float *)(record + 0x84)) * *(float *)(record + 0x9C);
-        *(float *)(record + 0x14) = FastSin(*(float *)(record + 0x88)) * *(float *)(record + 0xA0);
-        *(float *)(record + 0x18) = -FastSin(*(float *)(record + 0x8C)) * *(float *)(record + 0xA4);
-        qcopy(record + 0x30, record + 0x50);
-        if (*(char **)(record + 0xb0)) {
-            link_data = moby_get_target_info(*(char **)(record + 0xb0));
+        record->target_wobble[0] = FastCos(record->angle_a[0]) * record->radius_a[0];
+        record->target_wobble[1] = FastSin(record->angle_a[1]) * record->radius_a[1];
+        record->target_wobble[2] = -FastSin(record->angle_a[2]) * record->radius_a[2];
+        record->start_wobble[0] = FastCos(record->angle_b[0]) * record->radius_b[0];
+        record->start_wobble[1] = FastSin(record->angle_b[1]) * record->radius_b[1];
+        record->start_wobble[2] = -FastSin(record->angle_b[2]) * record->radius_b[2];
+        qcopy(record->position, record->target_offset);
+        if (record->target) {
+            link_data = moby_get_target_info(record->target);
             if (link_data) {
-                gravity_get_up_direction(*(char **)(record + 0xb0) + 0x10, offset_vec, 1);
+                gravity_get_up_direction(*(char **)(&record->target) + 0x10, offset_vec, 1);
                 FastVecScale(offset_vec, offset_vec, *(float *)(link_data + 0x10));
-                FastVecAdd(offset_vec, offset_vec, *(char **)(record + 0xb0) + 0x10);
-                FastVecAdd(record + 0x30, offset_vec, record + 0x30);
-            } else qcopy(record + 0x30, *(char **)(record + 0xb0) + 0x10);
+                FastVecAdd(offset_vec, offset_vec, *(char **)(&record->target) + 0x10);
+                FastVecAdd(record->position, offset_vec, record->position);
+            } else qcopy(record->position, *(char **)(&record->target) + 0x10);
         }
-        current_pos = record + 0x30;
+        current_pos = record->position;
         active_record = record;
-        fraction = IntToFloat(*(int *)(active_record + 0xb8));
-        fraction /= IntToFloat(*(int *)(active_record + 0xbc));
-        start_pos = active_record + 0x20;
+        fraction = IntToFloat(active_record->time_left);
+        fraction /= IntToFloat(active_record->flight_time);
+        start_pos = active_record->start;
         lerp_vector(current_pos, start_pos, current_pos, 1.0f - fraction);
-        if (!fast_dec_word_timer(active_record + 0xb8)) continue;
-        if (*(int *)(*(char **)(active_record + 0xb0) + 0x98) && !*(int *)(active_record + 0xc0) && *(int *)(active_record + 0xc4)) {
+        if (!fast_dec_word_timer(&active_record->time_left)) continue;
+        if (*(int *)(*(char **)((char *)active_record + 0xb0) + 0x98) && !active_record->has_hit && active_record->can_hit) {
             FastVecSub(offset_vec, current_pos, start_pos);
             vec_scale_to_length(offset_vec, offset_vec, 0.033333335f);
-            amount = *(float *)(active_record + 0xc8);
-            *(int *)&moby->parent = *(int *)(*(char **)(active_record + 0xcc) + 0x20);
+            amount = active_record->damage;
+            *(int *)&moby->parent = *(int *)(*(char **)((char *)active_record + 0xcc) + 0x20);
             make_hit_descriptor(hit_event, moby, 0x210000, offset_vec, amount);
             hit_event[0x18] = 5;
             hit_event[0x19] = 3;
             *(short *)(hit_event + 0x1a) = moby->oclass;
-            QueueMobyImpact(*(char **)(active_record + 0xb0), hit_event);
-            *(int *)(active_record + 0xc0) = 1;
+            QueueMobyImpact(active_record->target, hit_event);
+            active_record->has_hit = 1;
             part_emit_spark_particle_pairs(current_pos, 10, 1);
         }
-        if (fast_dec_word_timer(active_record + 0xa8)) *(int *)(active_record + 0xac) = 0;
+        if (fast_dec_word_timer(&active_record->linger)) active_record->owner = 0;
     }
 }
 
@@ -404,18 +364,12 @@ void effect_reset_record(WorldQuad *record)
     record->corners[3][3] = 1.0f;
 }
 
-/* func_L00_00412110 is defined in L00_00412110.c. */
-
-/* func_L00_00412230 is defined in x-qcopy.c. */
-
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
 /* Works out the next point of a curve from the two points before it. */
 void curve_extend_from_two_points(Vec4f *points, int index)
 {
     char delta[16];
 
-    func_00282CF0_9(delta, (char *)&points[index - 2], (char *)&points[index - 3]);
-    func_00282CC0_15((char *)&points[index - 1], (char *)&points[index - 2], delta);
+    FastVecSub(delta, (char *)&points[index - 2], (char *)&points[index - 3]);
+    FastVecAdd((char *)&points[index - 1], (char *)&points[index - 2], delta);
 }
-
-/* func_L00_00412470 is defined in L00_00412470.c. */

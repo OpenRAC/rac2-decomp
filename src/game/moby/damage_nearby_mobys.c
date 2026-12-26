@@ -8,15 +8,14 @@
 #include "enums/item_id.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
 /* The thresholds live in small data, so this unit is built with -G8 (and -ffast-math for the
    min.s); they differ from program to program, so they carry no level. */
 extern int ref_L00_00327B40_00 __attribute__((sda));
 extern float ref_L00_00327B40_01 __attribute__((sda));
 extern int g_nearby_mobys[];
-extern int coll_process_hit(void *, int, void *, int, float);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern int StartAttachedEffect(void *, int, int);
+extern int coll_process_hit(void *, float, int, void *, int);
 
 
 /* Pushes every object within range (the smaller of the state's radius and a global one) away
@@ -43,7 +42,7 @@ void DamageNearbyMobys(Moby *self)
     if (state->spider_bot_state < ref_L00_00327B40_00 - 20)
         return;
     radius = state->body_radius < ref_L00_00327B40_01 ? state->body_radius : ref_L00_00327B40_01;
-    count = coll_process_hit(self->position, 0, self, 0, radius);
+    count = coll_process_hit(self->position, radius, 0, self, 0);
     if (count > 0) {
         list = g_nearby_mobys;
         remaining = count;

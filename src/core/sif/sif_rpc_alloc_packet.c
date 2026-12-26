@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 #include <stdarg.h>
 
-extern int r1_func_0011D960(void);
 
            /* DI */
-extern void r1_func_0011D9A8(void);
 
        /* sceSifSetReg */
 extern void sif_rpc_finish_request(char *);
@@ -16,9 +15,9 @@ extern void sif_rpc_finish_request(char *);
  * call) runs the client's end callback, 0x80000009 (RPC bind) copies the
  * server, buff and cbuff back into it. Then, whatever the id was,
  * iSignalSema the client's semaphore if it has one, free its packet
- * (func_0011D1E8) and clear the pointer. Exact under both compilers.
+ * (sif_rpc_free_packet) and clear the pointer. Exact under both compilers.
  *
- * Two levers (build-sn/try/func_0011D238/RESULT.md):
+ * Two levers (build-sn/try/sif_rpc_finish_request/RESULT.md):
  *  - Retail's dispatch is gcc's case-node decision tree rooted at
  *    0x8000000A, which a two-case switch never builds (at two nodes it
  *    stays a chain). The switch has a third case above 0x8000000A that
@@ -31,7 +30,6 @@ extern void sif_rpc_finish_request(char *);
  *    -fstrict-aliasing drops the reload after the 0x80000009 stores, but
  *    2.95.3 keeps that reload.)
  */
-extern int r1_func_00118CA0(int);
 
 extern void sif_rpc_handle_read_data(void *, void *);
 
@@ -57,23 +55,16 @@ typedef struct {
 
 extern char r1_D_00156900[];
 
-extern int r1_func_00118C70(void *);
 
    /* CreateSema */
-extern void r1_func_00118C80(int);
 
      /* DeleteSema */
-extern int r1_func_00118CB0(int);
 
 typedef signed int s32_1B4C8;
 
-extern s32_1B4C8 r1_func_00118C70();
-
-extern s32_1B4C8 r1_func_00118CB0();
 
 extern s32_1B4C8 sceSifSendCmd();
 
-extern s32 r1_func_00118CB0(s32);
 
 extern int sceSifBindRpc(void *, int, int);
 
@@ -217,11 +208,11 @@ void sif_rpc_finish_request(char *request) {
 /* rac1-decomp src/core/00119D88.c: func_0011B198 */
 /* _request_rdata (libkernl.a:sifrpc.o): the sifcmd system handler for
    SIF_CMD_RPC_RDATA (0x8000000c). Grabs a free response packet
-   (func_0011D208 = _rpc_get_fpacket), copies the requester's pkt_addr
+   (sif_rpc_get_next_response_packet = _rpc_get_fpacket), copies the requester's pkt_addr
    and recvbuf pointer (rdata's words 5 and 7) into the response, tags
    the response SIF_CMD_RPC_RDATA (word 8), then forwards the
    requester's src/dest/size (words 8/9/10) to the IOP as
-   isceSifSendCmd(SIF_CMD_RPC_END, ...) (func_0011CD60). Void: the
+   isceSifSendCmd(SIF_CMD_RPC_END, ...) (isceSifSendCmd). Void: the
    trailing call is a tail jump. Both copied fields have to be read into
    their own locals before either store: that is what puts pkt_addr in
    $a1 and recvbuf in $a0, matching retail (any other shape -- inline
@@ -260,20 +251,20 @@ void *sif_rpc_find_server_by_id(int key, void *data_table) {
 /* rac1-decomp src/core/00119D88.c: func_0011B248 */
 /* _request_bind (libkernl.a:sifrpc.o): the sifcmd system handler for
    SIF_CMD_RPC_BIND (0x80000009). Grabs a free response packet
-   (func_0011D208 = _rpc_get_fpacket), copies the requester's pkt_addr
+   (sif_rpc_get_next_response_packet = _rpc_get_fpacket), copies the requester's pkt_addr
    and cd (bind's words 5 and 7) into it, tags it SIF_CMD_RPC_BIND,
    looks up the requested service id (bind's word 8, search_svdata =
-   func_0011D350) and fills in the server/buf/cbuf fields (words 9-11)
+   sif_rpc_find_server_by_id) and fills in the server/buf/cbuf fields (words 9-11)
    from it if found, zeroing them otherwise, then forwards to the IOP as
-   isceSifSendCmd(SIF_CMD_RPC_END, ...) (func_0011CD60). Matches
+   isceSifSendCmd(SIF_CMD_RPC_END, ...) (isceSifSendCmd). Matches
    ps2sdk's _request_bind field-for-field (sifrpc.c).
 
    Two shapes mattered: pkt_addr and cd need their own locals declared
    in that order (pkt_addr first) even though cd is stored first --
-   reversed, the two loads swap registers (func_0011D2F0's lever again);
+   reversed, the two loads swap registers (sif_rpc_handle_read_data's lever again);
    and the not-found case has to be the `if` arm, sd-found the `else`
    (retail branches on `sd == 0` being false, i.e. `bnel`; writing the
-   found case first inverts the branch, as in func_0011D590). */
+   found case first inverts the branch, as in sif_rpc_handle_call). */
 /* Answers a bind request from the IOP by looking up the server and sending its details back. */
 void sif_rpc_handle_bind(void *bind, void *data) {
     int *request = (int *)bind;
@@ -363,7 +354,7 @@ int sceSifBindRpc(void *client_arg, int service_id, int mode) {
    copied fields (pkt_addr, client) need their own locals, both declared
    right there (not hoisted to the top, which pulls their loads into the
    queue-splice code) and both declared before either store -- the same
-   allocator lever as func_0011D2F0 -- or the pair's load/store order
+   allocator lever as sif_rpc_handle_read_data -- or the pair's load/store order
    swaps or its two registers trade places. */
 /* Adds an incoming call request to its server queue and wakes the server thread. */
 void sif_rpc_handle_call(void *request, void *data) {
@@ -395,11 +386,7 @@ void sif_rpc_handle_call(void *request, void *data) {
     r1_func_00119678(base[0]);
 }
 
-extern void r1_func_0011AD70(void *addr, s32 size);
 extern char r1_D_00156900[];
-extern int r1_func_00118C70(void *);   /* CreateSema */
-extern void r1_func_00118C80(int);     /* DeleteSema */
-extern int r1_func_00118CB0(int);      /* WaitSema */
 typedef unsigned char u8_1B4C8;
 struct SifRpcClient_1B4C8
 {
@@ -426,9 +413,7 @@ struct SifRpcPacket_1B4C8 {
     s32_1B4C8 server;
 };
 extern u8_1B4C8 r1_D_00156900_1B4C8[] __asm__("r1_D_00156900");
-extern s32_1B4C8 r1_func_00118C70();
 extern s32_1B4C8 r1_func_00118C80_1B4C8() __asm__("r1_func_00118C80");
-extern s32_1B4C8 r1_func_00118CB0();
 extern s32_1B4C8 r1_func_0011AFE8_1B4C8() __asm__("r1_func_0011AFE8");
 extern s32_1B4C8 r1_func_0011B090_1B4C8() __asm__("r1_func_0011B090");
 extern s32_1B4C8 r1_func_0011ABC8();
@@ -546,4 +531,3 @@ int sif_rpc_is_handle_valid(void *handle_ptr) {
     }
     return 1;
 }
-

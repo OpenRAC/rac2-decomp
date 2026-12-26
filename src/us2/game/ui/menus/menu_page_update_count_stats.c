@@ -86,4 +86,3 @@ int subtitles_page_draw_us2(void) {
     DoGifPaging();
     return 0;
 }
-

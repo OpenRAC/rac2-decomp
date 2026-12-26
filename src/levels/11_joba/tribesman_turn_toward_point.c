@@ -5,8 +5,10 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/render.h"
+#include "game/animation.h"
 
-extern f32 math_approach_target_with_direction_mode(char *, f32, f32, f32, f32, char *, int);
+extern f32 math_approach_target_with_direction_mode(char *, f32, char *, f32, f32, f32, int);
 
 /* Turns the object toward the point the caller names: it measures the angle between the
    object's own direction and that point, keeps the two angles it stores in its state, and
@@ -33,16 +35,14 @@ int tribesman_turn_toward_point(Moby *object, char *point, f32 value, f32 rate, 
         targetAngle = 0.0f;
         ComputeRegionRouteHeading(object->position, (int)point, &targetAngle, vars->route_nodes, nodeIndex, &vars->route_node,
                           &vars->route_next, extra, 0.4f);
-        math_approach_target_with_direction_mode(&object->rot[2], targetAngle, 0.006981317885220051f,
-                      0.0034906589426100254f, 0.20943954586982727f, &vars->brake, 0);
+        math_approach_target_with_direction_mode(&object->rot[2], targetAngle, &vars->brake, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, 0);
         if (FastDiffRots(object->rot[2], targetAngle) < 0.52359885f) {
             math_step_value_toward_target(&speedOut, &vars->walk_speed, distance, stepRate, stepRate, rate * 0.01666666753590107f);
         } else {
             vars->walk_speed = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(&object->rot[2], value, 0.006981317885220051f, 0.2f,
-                      0.20943954586982727f, &vars->brake, 0);
+        math_approach_target_with_direction_mode(&object->rot[2], value, &vars->brake, 0.006981317885220051f, 0.2f, 0.20943954586982727f, 0);
         ApproachValue(&vars->walk_speed, 0.0f, stepRate);
         if (vars->walk_speed == 0.0f) {
             if (FastDiffRots(object->rot[2], value) < 0.0872664749622345f) {
@@ -65,23 +65,19 @@ int tribesman_turn_toward_point(Moby *object, char *point, f32 value, f32 rate, 
     return result;
 }
 
-extern void func_003315A0(char *object, char *p);
-extern void func_00300180(char *p);
-extern void func_003357E0(char *object, char *p, int kind, float f12, float f13);
-extern void func_00338398(char *object, char *p, int kind, int a3, float f12);
 
 /* re-arms the object's two guard nodes and restarts its measurement window */
 void tribesman_rearm_guard_nodes(Moby *object)
 {
     JobaTribesmanVars *vars = object->pvars;
 
-    func_003315A0(object, (char *)vars + 0x50);
-    func_00300180(&vars->attack_delay);
-    func_00300180(&vars->info.hit_timer);
+    gfx_update_color_fade(object, (char *)vars + 0x50);
+    FastDecTimer(&vars->attack_delay);
+    FastDecTimer(&vars->info.hit_timer);
     if (object->state_time <= 0xFFFE)
         object->state_time = object->state_time + 1;
-    func_003357E0(object, &vars->joint4_turn, 4, 0.03f, 0.3f);
-    func_00338398(object, &vars->joint4_turn, 4, 1, 3.5f);
+    joint_turn_update(object, &vars->joint4_turn, 4, 0.03f, 0.3f);
+    joint_turn_set_cheat_scale(object, &vars->joint4_turn, 4, 1, 3.5f);
 }
 
 extern s16 *g_group_id_lists[];
@@ -126,13 +122,12 @@ void tribesman_alert_group(Moby *object)
     } while (*cursor++ >= 0);
 }
 
-extern char *func_0032F000(char *cursor, int a1, int a2);
 
 /* ticks the object's clock down by the rate the linked node states */
 int tribesman_tick_linked_clock(Moby *object)
 {
     TribeFighterVars *vars = object->pvars;
-    char *node = func_0032F000((void *)vars->child_280, 0x10000, 0);
+    char *node = moby_get_hit((void *)vars->child_280, 0x10000, 0);
 
     if (node != 0) {
         vars->info.health = vars->info.health - *(float *)(node + 0x2C);

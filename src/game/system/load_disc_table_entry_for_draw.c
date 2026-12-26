@@ -2,11 +2,11 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 /* Carried from rac3-decomp (src/boot_elf/text/398A48.c, func_00398F98): the same
-   instructions with rac2's offsets. Selects entry N of the table in D_0014B540: records N
-   at +0x18 of D_00152C00, calls func_002FC3C0(1), hands the entry's offset (plus the base
-   at +0x3E24) and size to func_002B7C80 for the handle in D_001BAF30, writes the three
-   64-bit words of D_001C4DC0 (the GS values at +0x38 of D_00152C00, then two constants)
-   and passes them on with func_002934F8. */
+   instructions with rac2's offsets. Selects entry N of the table in g_copy_setup_data: records N
+   at +0x18 of g_hero_moby_default, calls gfx_wait_for_dma_status_bits(1), hands the entry's offset (plus the base
+   at +0x3E24) and size to load_read_disc_with_pause for the handle in g_disc_table_handles, writes the three
+   64-bit words of g_tex_draw_packets (the GS values at +0x38 of g_hero_moby_default, then two constants)
+   and passes them on with tex_relocate_block. */
 
 
 typedef struct {

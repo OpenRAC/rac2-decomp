@@ -69,4 +69,3 @@ int save_question_draw_us2(PromptMenuPrefix *menu)
     DoGifPaging();
     return 2;
 }
-

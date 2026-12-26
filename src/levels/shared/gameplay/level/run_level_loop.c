@@ -1,12 +1,15 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/audio.h"
-#include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/save.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "game/gameplay.h"
-#include "vector_math.h"
-/* func_L00_002A3B88 (RunLevelLoop): clears level state, restores its settings and services frames
- * until loading ends. A -G8 unit of its own. In the loop header the plain `sd` of D_001A7200 and
+#include "game/text.h"
+#include "game/ui.h"
+
+/* RunLevelLoop (RunLevelLoop): clears level state, restores its settings and services frames
+ * until loading ends. A -G8 unit of its own. In the loop header the plain `sd` of g_timer_base_count and
  * then the volatile T1_COUNT (0x10000800) clear come just before the first jal; the compiler's
  * default set-side volatile rule (GCC 2.95's) leaves that slot empty, as retail does, where the
  * EE tree's rule fills it with the clear of the frame accumulator (docs/build/compiler-notes.md).
@@ -24,13 +27,6 @@ typedef struct {
     short pending, reset, ready, announce, reserved2e;
     int output;
 } SoundSettings;
-typedef struct {
-    int active;
-    unsigned char channel;
-    char reserved05[15];
-    int sound;
-    char reserved18[200];
-} WeaponResource __attribute__((aligned(16)));
 typedef struct {
     unsigned short visits, reserved;
     unsigned int maximum, visited;
@@ -74,35 +70,31 @@ extern unsigned char g_map_occlusion_data[];
 /* The callees' prototypes, as their definitions in src/ declare them. */
 extern void STUB_printf(const char *, ...);
 extern void gfx_reset_buffer_slot_table(void), level_init_systems(void);
-extern void tex_load_pack_to_vram(int), LoadPackSingleTexture(int), LoadDiscTableTexture(int), load_disc_table_entry_for_draw(int);
+extern void tex_load_pack_to_vram(int), LoadDiscTableTexture(int);
 extern int LoadLevelArchiveResources(int, int);
 extern void map_setup_screen(void), InitializeHudSlotsAndBuffers(void), level_init_callbacks(void);
 extern void menu_reset_slots(void);
-extern int request_begin_slot(int, int, int, int, unsigned char *);
-extern void FadeToBlack(int), snd_start_music_stream_no_loop(int, int, int), music_Pause(int);
 extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
-extern void mode_apply_pending_change(void), music_Unpause(void);
+extern void mode_apply_pending_change(void);
 extern void gfx_process_screen_copy_regions(void), SubmitBufferedDmaChain(void), gfx_swap_packet_buffer(void);
 extern void PutDrawBufferSmall(void), gfx_append_gs_packet_tag_b(void), gfx_append_draw_list_header(void);
-extern void pad_poll_ports(void), level_update_game_frame_input(void), gfx_set_draw_mode_and_render(void);
+extern void level_update_game_frame_input(void), gfx_set_draw_mode_and_render(void);
 extern void moby_update_level_objects(void), gfx_reset_screen_overlay(void);
 extern void level_run_frame_update_chain(void), gfx_clear_screen_and_render(void);
 extern void mpeg_play_movie(void), cutscene_update_frame(void), gfx_render_frame_all_layers(void), DrawLetterboxBars(void);
 extern void menu_update_pause(void), gfx_call_engine_routine_zero(void), UpdateModalState(void), gfx_render_frame_extra_layers(void);
-extern void UpdatePurchaseMenuAndPreview(void), shop_draw_purchase_menu_scene(void), transition_draw_background(void);
-extern int UpdatePlaybackScene(void);
+extern void UpdatePurchaseMenuAndPreview(void), shop_draw_purchase_menu_scene(void);
 extern int level_call_helper_d(void), level_call_helper_e(void);
-extern void raise_kernel_trap(void), level_decrement_counter_clamped(void), actuator_update(void);
-extern void mc_update_state(void), map_update_state_machine(void), SetupGifPaging(int);
+extern void level_decrement_counter_clamped(void), actuator_update(void);
+extern void SetupGifPaging(int);
 extern void VU1_addGSregister(unsigned int, unsigned long long);
 /* Retail returns the full 64-bit texture descriptor in v0. */
 extern unsigned long long GetFrameTexture(int);
-extern void DrawRotatedSprite(int, int, long long, float, float, float, float, float);
-extern void DoGifPaging(void), gfx_wait_for_dma_status_bits(unsigned long);
+extern void DrawRotatedSprite(float, float, float, float, float, int, int, long long);
+extern void gfx_wait_for_dma_status_bits(unsigned long);
 extern int sceGsSyncV(int);
 extern void counter_count_calls_bump(void), ResetGsRegistersPr(void), gfx_reset_packet_buffer(void);
-extern void snd_release_command_batches(void), snd_clear_all_voices(void), snd_wait_for_music_idle(void), subtitle_clear_state(void);
-extern void pad_reset_input_state(int), map_fill_buffer(void *), RunLevelTransition(void);
+extern void pad_reset_input_state(int), RunLevelTransition(void);
 
 /* Clears level state, restores its settings and services frames until loading ends. */
 void RunLevelLoop(void)
@@ -276,7 +268,7 @@ void RunLevelLoop(void)
                 VU1_addGSregister(71, 0x2004bULL);
                 hud_draw_sprite(GetIconFrame(0x755d, 0), 425, 250, 64, 64, 128);
                 angle = ((float)(g_ring_animation_counter[0] % period) * -6.2831854820251465f) / (float)period;
-                DrawRotatedSprite(64, 64, GetFrameTexture(GetIconFrame(0x755d, 1)), 7312.0f, 4512.0f, spriteSize, spriteSize, angle);
+                DrawRotatedSprite(7312.0f, 4512.0f, spriteSize, spriteSize, angle, 64, 64, GetFrameTexture(GetIconFrame(0x755d, 1)));
                 DoGifPaging();
                 if (g_save_menu_screen == 2) g_memcard_input_latch[0] = 0;
             }

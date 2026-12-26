@@ -3,9 +3,9 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 
-/* func_US2_002CAC28, the v2.00 copy of func_002C9CF8: the same C, plus a flag at 0x1F4. The flag is
-   cleared unless func_US2_002B5B30() is 4 and func_002857B0() is 8, it skips func_00132AF8,
-   func_002B72E8 and func_00132028 while set, and it is cleared again at the end. */
+/* menu_init_pause_state_us2, the v2.00 copy of menu_init_pause_state: the same C, plus a flag at 0x1F4. The flag is
+   cleared unless mode_get_global_value_a_us2() is 4 and menu_get_mode() is 8, it skips snd_PauseAllSoundsInGroup,
+   music_Pause and snd_Pump while set, and it is cleared again at the end. */
 
 extern char g_menu_system[];
 

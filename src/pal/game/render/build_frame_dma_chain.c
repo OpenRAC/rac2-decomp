@@ -10,8 +10,8 @@ extern int g_scene_playback_state[];
 extern void iFlushCache(int);
 
 /* Starts a DMA chain at packet: two ref tags sent through VIF DIRECT (9 quadwords from
-   the screen context + 0xC0, 0x25 from D_001A6AF0), counts the frame at D_001B8840 + 0x34,
-   lets one of two builders append, then ends the chain and hands it to func_0011AED0.
+   the screen context + 0xC0, 0x25 from g_dma_screen_packet), counts the frame at g_scene_playback_state + 0x34,
+   lets one of two builders append, then ends the chain and hands it to iFlushCache.
    The cursor is an integer address, so each word stored through it may alias it and it
    is read again before every store. */
 void BuildFrameDmaChain_pal(unsigned int *packet)
@@ -36,4 +36,3 @@ void BuildFrameDmaChain_pal(unsigned int *packet)
     g_dma_packet_cursor += 0x10;
     iFlushCache(0);
 }
-

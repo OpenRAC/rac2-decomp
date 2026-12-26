@@ -17,7 +17,7 @@ extern short g_screen_adjust_offsets[];
 extern unsigned long g_screen_fade_texture_desc[] __attribute__((sda));
 
 /* Per-frame screen fade of the object: while it is in state 2 (and stays there
-   after func_PAL_0032DB00) the white overlay fades in over 60 frames, otherwise it
+   after DrawQuadFaces_pal) the white overlay fades in over 60 frames, otherwise it
    fades out after frame 105 over 15 frames. */
 void gfx_update_screen_fade_pal(Moby *object)
 {

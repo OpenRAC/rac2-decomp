@@ -1,7 +1,6 @@
 #include "common.h"
 #include "game/render.h"
 #include "game/gameplay.h"
-extern int func_00126288(void *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(void *, void *);
 
 typedef struct {
@@ -24,7 +23,7 @@ void tex_upload_queued_blocks(UploadQueue *queue)
 
     gfx_wait_for_dma_status_bits(1);
     for (i = 0; i < queue->count; i++) {
-        func_00126288(buffer, queue->slots[i].value, 1, 0, 0, 0, 0x10, 0x10);
+        sceGsSetDefLoadImage(buffer, queue->slots[i].value, 1, 0, 0, 0, 0x10, 0x10);
         FlushCache(0);
         sceGsExecLoadImage(buffer, queue->blocks[i]);
         gfx_wait_paths_idle(0, 0);

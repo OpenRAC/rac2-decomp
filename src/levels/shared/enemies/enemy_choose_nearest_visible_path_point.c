@@ -10,9 +10,11 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/particles.h"
+#include "game/render.h"
+#include "game/animation.h"
+#include "game/collision.h"
 
-extern void vec_transform_and_set_height(void *, void *, void *, int, float);
-extern void part_spawn_masked_debris(void *, int, void *, int, float, float, float, float);
+extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 
 
 typedef struct L12Settings {
@@ -31,14 +33,8 @@ extern void func_331870();
 extern void func_32F848();
 extern void func_32F978(f32);
 
-extern void func_L12_00322AF8(void *, void *);
 extern void trigger_apply_settings_to_object();
-extern void func_L12_0031E1D0(void *, s32, s32);
-extern void func_L12_002F15C8(void *);
-extern void func_L12_00326948(void *, void *, s32, f32, f32);
-extern void func_L12_003296A8(void *, void *, s32, s32, f32);
 
-extern int CollLine(void *, void *, int, int, int);
 
 /* Picks which path point the enemy should walk to next: the one it is on, the nearest one, or the nearest one it can see. */
 void enemy_choose_nearest_visible_path_point(Moby *moby) {
@@ -99,10 +95,6 @@ void enemy_choose_nearest_visible_path_point(Moby *moby) {
     }
 }
 
-/* func_L12_003E1EE8 is defined in L12_003E1EE8-g8.c. */
-
-/* func_L12_003E20F0 is defined in L12_003E20F0-g8.c. */
-
 /* Tries to take the shared attack slot for this group so only one member attacks at a time. */
 void group_try_claim_attack_slot(Moby *moby) {
     Moby *self = moby;
@@ -124,7 +116,7 @@ void group_try_claim_attack_slot(Moby *moby) {
             }
         }
     }
-    func_L12_0031E1D0(self, 0xF, 5);
+    moby_set_state(self, 0xF, 5);
     {
         s32 selfIndex = ((s32)self - g_moby_list_start) >> 8;
 
@@ -140,10 +132,6 @@ void group_release_attack_slot(Moby *moby) {
     if (*slot == (((s32)moby - g_moby_list_start) >> 8))
         *slot = -1;
 }
-
-/* func_L12_003E2460 is defined in L12_003E2460-g8.c. */
-
-/* func_L12_003E3A88 is defined in L12_003E3A88-g8.c. */
 
 /* Turns two of the object's flags on or off, and sets its colour/direction bytes, from the settings given by a trigger. */
 void trigger_apply_settings_to_object(int index, L12Settings *settings, int enable) {
@@ -203,20 +191,10 @@ void trigger_apply_settings_to_group(s32 a0, s32 settings, s32 groupId, s32 enab
     }
 }
 
-/* func_L12_00407DE8 is defined in L12_00407DE8-qcopy.c. */
-
-/* func_L12_00408050 is defined in L12_00408050-g8.c. */
-
-
-/* func_L12_00419E40 is defined in L12_00419E40.c. */
-
-/* func_L12_0041A2B8 is defined in L12_0041A2B8-g8.c. */
-
-/* func_L12_0041A460 is defined in L12_0041A460.c. */
 
 /* Updates the enemy's timers and counts up its age, stopping at the maximum. */
 void enemy_tick_timers_age(Moby *moby) {
-    func_L12_00322AF8(moby, ((u8 *)((PathEnemyVars *)moby->pvars) + 0x50));
+    gfx_update_color_fade(moby, ((u8 *)((PathEnemyVars *)moby->pvars) + 0x50));
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
 }
@@ -245,24 +223,18 @@ void tourist_increment_counters(s32 groupId) {
     } while (*ids++ >= 0);
 }
 
-/* func_L12_00424078 is defined in L12_00424078-g8.c. */
-
-/* func_L12_00426C08 is defined in L12_00426C08-g8.c. */
-
-/* func_L12_004277F0 is defined in L12_004277F0-g8.c. */
-
 
 /* Counts down the enemy's timers, ages it, and updates its glow effects. */
 void hopping_enemy_tick_timers(Moby *moby) {
     Moby *self = moby;
     HoppingEnemyVars *vars = self->pvars;
 
-    func_L12_002F15C8(&vars->alert_timer);
-    func_L12_002F15C8(&vars->idle_timer);
+    FastDecTimer(&vars->alert_timer);
+    FastDecTimer(&vars->idle_timer);
     if (self->state_time <= 0xFFFE)
         self->state_time = self->state_time + 1;
-    func_L12_00326948(self, &vars->head_turn, 0, 0.03f, 0.3f);
-    func_L12_003296A8(self, &vars->head_turn, 0, 1, 1.8f);
+    joint_turn_update(self, &vars->head_turn, 0, 0.03f, 0.3f);
+    joint_turn_set_cheat_scale(self, &vars->head_turn, 0, 1, 1.8f);
 }
 
 /* Wakes up every hopping enemy in the object's group by setting its alert flag. */
@@ -307,15 +279,6 @@ void hopping_enemy_play_death_blast(Moby *obj) {
     vec_transform_and_set_height(obj, dir, dir, 0, 0.0f);
     vec_scale_to_length(dir, dir, 0.10000000894069672f);
     color = g_hero_l12_lock_flag ? math_random_int_below(0xFF) : 0xFF;
-    part_spawn_masked_debris(obj, color & 0x1F, dir, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+    part_spawn_masked_debris(obj, color & 0x1F, dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     DeleteMoby(obj);
 }
-
-/* func_L12_00428040 is defined in L12_003E1CB0-g8.c (it reads the group count through $gp). */
-
-/* func_L12_004281D8 is defined in L12_003E1CB0-g8.c (it reads the colour pair through $gp). */
-
-/* func_L12_00429A50 is defined in L12_00429A50-g8.c. */
-
-/* func_L12_00429D60 is defined in L12_003E1CB0-g8.c. */
-

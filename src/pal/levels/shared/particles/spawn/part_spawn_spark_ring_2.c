@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
 
 struct ParticleSettings {
     int *colors;
@@ -15,8 +17,6 @@ extern float g_spark_ring_rise_min __attribute__((sda));
 extern float g_spark_ring_rise_max __attribute__((sda));
 extern u32 g_spark_l11_puff_color __attribute__((sda));
 extern struct ParticleSettings g_spark_ring_particle_settings __attribute__((sda));
-extern void *enemy_spawn_record(void *, void *, void *, void *, int);
-extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, float, float, float, int);
 
 /* Spawns a ring of sparks and puffs around a position, spread evenly in angle with random speeds (PAL: 50 Hz speeds). */
 void part_l11_spawn_spark_ring_pal(void *position, int count) {

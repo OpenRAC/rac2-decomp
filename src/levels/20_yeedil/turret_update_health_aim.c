@@ -12,7 +12,7 @@
 extern float g_turret_health_aim_scale __attribute__((sda));
 
 
-extern int weapon_select_aim_target(char *, int, void *, int, float, float);
+extern int weapon_select_aim_target(char *, int, float, float, void *, int);
 
 extern void turret_death_burst(char *);
 
@@ -69,7 +69,7 @@ void turret_update_health_aim(Moby *moby) {
         return;
     }
     }
-    weapon_select_aim_target(moby, state->aim_target, 0, 0, 1024.0f, 37.0f);
+    weapon_select_aim_target(moby, state->aim_target, 1024.0f, 37.0f, 0, 0);
     if ((u32)state->aim.moby != 0) {
         return;
     }

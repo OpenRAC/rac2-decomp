@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/moby.h"
 
 
 /* Moby.pvars of a fragment. */
@@ -16,7 +17,6 @@ typedef struct {
     /* 0x38 */ f32 gravity;
 } FragmentVars;
 
-extern void func_002A0F48(Moby *moby);
 
 /* Spawns a fragment of a class that flies off, with the size and light of the moby it comes from. A life, velocity,
    spin or bounding sphere of 0 gets a value by itself. */
@@ -83,7 +83,7 @@ Moby *part_spawn_flying_fragment(Moby *source, int oclass, VecQuad *position, vo
         } else {
             qcopy(vars->bsphere, bsphere);
         }
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }

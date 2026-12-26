@@ -61,4 +61,3 @@ int title_options_page_update_us2(void)
     }
     return result;
 }
-

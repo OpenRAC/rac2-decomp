@@ -11,8 +11,6 @@
 #include "game/camera.h"
 #include "game/audio.h"
 
-/* func_L13_002D5ED8 is in the sibling file L13_002D5ED8-decider.c (its own profile). */
-
 #ifndef RAC2_T_TABLE_389848
 #define RAC2_T_TABLE_389848
 typedef struct {
@@ -56,8 +54,8 @@ extern void ref_L13_0038C1B8_00(int, int);
 
 /* The state byte at +0x20 drives the work: state 0 clears the flag at +0x30 and moves the
  * object to state 1, state 1 walks the sixty-four entries of the table at +0x68 in two
- * halves of thirty-two, and any other state does nothing.  D_00189EA0 is the pointer the
- * entry test hands to func_002ACBC8, and the map selection block g_hero sits 0x80
+ * halves of thirty-two, and any other state does nothing.  g_hero_position is the pointer the
+ * entry test hands to IsPointInCuboid, and the map selection block g_hero sits 0x80
  * before it. */
 /* Checks the listed objects each frame and sends the hero into a new state when the hero reaches one of them. */
 void trigger_list_check_hero(Moby *moby)
@@ -173,7 +171,7 @@ void levitator_l13_pad_update(Moby *moby)
     }
 }
 
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 typedef struct {
     unsigned char pad0[0x20];
@@ -213,7 +211,7 @@ void enemy_update_explode(Moby *moby)
         FastVecAdd(explosion_pos, offset_axis_d0, explosion_pos);
         vec_scale_to_length(offset_axis_c0, moby->rot_rows, 1.5f);
         FastVecAdd(explosion_pos, offset_axis_c0, explosion_pos);
-        SpawnExplosion(explosion_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.75f, 20.0f, 1, 0, 0, 0);
+        SpawnExplosion(explosion_pos, 0.75f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 0, 0, 0, 20.0f);
         DeleteMoby(moby);
     }
 }

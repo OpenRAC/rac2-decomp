@@ -13,7 +13,9 @@ typedef struct GadgetronHoundVars {
     /* 0x050 */ ColorFade fade;
     /* 0x060 */ HitReaction reaction;
     /* 0x110 */ WanderState wander;
-    /* 0x140 */ u8 pad_140[0xE0];
+    /* 0x140 */ u8 pad_140[0xC0];
+    /* 0x200 */ void *unk_200;
+    /* 0x204 */ u8 pad_204[0x1C];
     /* 0x220 */ f32 fall_speed;
     /* 0x224 */ u8 pad_224[0xC];
     /* 0x230 */ f32 full_scale;
@@ -21,7 +23,8 @@ typedef struct GadgetronHoundVars {
     /* 0x240 */ AimTarget aim;
     /* 0x260 */ JointTurn joint1_turn;
     /* 0x2E0 */ f32 hero_position[4];
-    /* 0x2F0 */ u8 pad_2F0[0x8];
+    /* 0x2F0 */ u8 pad_2F0[0x4];
+    /* 0x2F4 */ f32 unk_2F4;
     /* 0x2F8 */ f32 bark_period;
     /* 0x2FC */ s32 bark_delay;
     /* 0x300 */ s16 jump_delay;
@@ -34,7 +37,8 @@ typedef struct GadgetronHoundVars {
     /* 0x314 */ f32 delay;
     /* 0x318 */ s32 look_delay;
     /* 0x31C */ s32 timer_31C;
-    /* 0x320 */ u8 pad_320[0x8];
+    /* 0x320 */ s32 unk_320;
+    /* 0x324 */ s32 unk_324;
     /* 0x328 */ s32 linked_moby;
     /* 0x32C */ s32 linked_moby_2;
     /* 0x330 */ f32 damage;

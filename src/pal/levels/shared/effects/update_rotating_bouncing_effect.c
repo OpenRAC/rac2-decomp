@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 
-/* func_PAL_L00_003E1488, the PAL copy of func_L00_003DD2B8: the same C, where 10.0f becomes
+/* UpdateRotatingBouncingEffect_pal, the PAL copy of UpdateRotatingBouncingEffect: the same C, where 10.0f becomes
    8.666667f and 12.8f becomes 14.76923f. */
 
 extern int ref_L00_003DD2B8_00(void *);

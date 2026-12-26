@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AlignVehicleToGroundProbesVars {
@@ -11,7 +12,7 @@ typedef struct AlignVehicleToGroundProbesVars {
     /* 0x60 */ s32 unk_60;
 } AlignVehicleToGroundProbesVars;
 
-/* func_L00_00401668 needs -g (the division keeps its line label, retail's nop
+/* AlignVehicleToGroundProbes needs -g (the division keeps its line label, retail's nop
    pair) on top of the -G8 small data, so it has a unit of its own. */
 
 /* Retail copies the eight probe indices from this table into its stack frame.
@@ -28,15 +29,13 @@ extern int g_global_object_flag;
 extern float g_spider_bot_probe_distance __attribute__((sda));
 extern float g_spider_bot_angle_scale __attribute__((sda));
 extern float g_spider_bot_ground_lerp_rate __attribute__((sda));
-extern int CollLine(void *, void *, int, void *, int);
-extern float FastSin(float), FastCos(float);
 
 /* Casts the eight ground probes in a fixed order. A hit on a surface that
-   func_00300540 accepts sets states 9/10 instead; otherwise the hit point
-   (D_L00_001BF220) is kept when its normal (D_L00_001BF240) passes the slope test
-   or D_L00_001B2C14 is set. Then turns the orientation matrix (+0xC0) so its
+   weapon_get_group accepts sets states 9/10 instead; otherwise the hit point
+   (g_hero_l00_position) is kept when its normal (g_hero_l00_velocity) passes the slope test
+   or g_global_object_flag is set. Then turns the orientation matrix (+0xC0) so its
    third row (+0xE0) follows the mean normal of the kept points and eases
-   the position (+0x10) toward their centre along D_L00_001B2C00. Without any
+   the position (+0x10) toward their centre along g_global_object_vector. Without any
    hit it sets state 4 and a velocity along the first row. */
 /* Tests the ground under the Turret Spider Bot, tilts it to match the slope and keeps it on the floor. If there is no ground it starts to fall. */
 void AlignVehicleToGroundProbes(Moby *object)

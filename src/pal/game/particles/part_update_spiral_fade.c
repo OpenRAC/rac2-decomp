@@ -1,5 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 #include "structs/vector.h"
 typedef struct Sub {
@@ -30,10 +33,7 @@ typedef struct Fr {
     VecQuad m2;
     VecQuad pad;
 } Fr;
-extern void moby_transform_joint_to_world(s8 *, s32, f32 *);
 extern f32 mat_get_product_element(f32 *, s8 *, f32 *, s32);
-extern s32 FastDecTimer(s8 *);
-extern void part_kill(Obj *);
 
 /* Updates a particle that bounces around a joint and fades in and out, dying when it passes behind the joint's plane (PAL: 50 Hz timings). */
 void part_update_spiral_fade_pal(Obj *o)

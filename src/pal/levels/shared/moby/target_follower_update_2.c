@@ -2,8 +2,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* func_PAL_L08_0043B2AC, the PAL copy of func_L08_004356B8: the same C, where both
-   `vars+0x18` steps become `D_L08_001B1F90 * 1.2f` and 0.00029088825f becomes 0.0003490659f. */
+/* target_l08_follower_update_pal, the PAL copy of target_l08_follower_update: the same C, where both
+   `vars+0x18` steps become `g_follower_scale_step * 1.2f` and 0.00029088825f becomes 0.0003490659f. */
 #include "pvars/target_follower.h"
 #include "structs/moby.h"
 

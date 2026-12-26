@@ -8,6 +8,7 @@
 #include "pvars/breakable_object_alt.h"
 #include "pvars/wake_actors.h"
 #include "structs/moby.h"
+#include "structs/impact.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct NotakObjectStartVars {
@@ -112,7 +113,7 @@ extern void anim_start_blended_pal(char *, int, int, int);
 void wake_actors_trigger_update_pal(Moby *obj)
 {
     WakeActorsVars *data;
-    char *hit;
+    Impact *hit;
     short *list, *cursor;
     Moby *target;
     char *state;
@@ -121,8 +122,8 @@ void wake_actors_trigger_update_pal(Moby *obj)
         obj->state = 1;
     }
     data = obj->pvars;
-    hit = (char *)moby_get_hit((char *)obj, 0x10000, 0);
-    if (hit && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5) {
+    hit = moby_get_hit((char *)obj, 0x10000, 0);
+    if (hit && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5) {
         if (data->first_group == 255) { part_emit_spark_burst_remove_pal((char *)obj); return; }
         {
             list = g_group_l06_id_lists[data->first_group];
@@ -174,4 +175,3 @@ void wake_actors_trigger_update_pal(Moby *obj)
     }
     obj->hit_slot = MOBY_NO_HIT;
 }
-

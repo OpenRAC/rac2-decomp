@@ -1,6 +1,8 @@
-/* func_US2_002ECAC8, the USA v2.00 copy of func_002EBC70: the same C, where rename func_00298F00 becomes func_US2_00299CF0; rename func_002EB1E0 becomes func_US2_002EC038; rename func_0027BD70 becomes func_US2_0027C3D0. */
+/* PlayBonusReelWithGameLoop_us2, the USA v2.00 copy of PlayBonusReelWithGameLoop: the same C, where rename mc_update_state becomes mc_update_state_us2; rename cutscene_update_scripted_actors becomes cutscene_update_scripted_actors_us2; rename RenderFrame becomes RenderFrame_us2. */
 #include "common.h"
 #include "game/render.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 /* One frame of the level transition loop: it re-links the queued entries to
    their predecessor, runs the frame's call sequence, and repeats while the
@@ -24,10 +26,7 @@ extern int D_001B1598_GP SDATA(D_001B1598);
 extern int D_001A8BB0_GP SDATA(D_001A8BB0);
 
 extern void cutscene_start_scripted(void);
-extern void gfx_queue_second_strip_packet(void);
 extern void mc_update_state_us2(void);
-extern void moby_update_watched_objects(void);
-extern void pad_poll_ports(void);
 extern int cutscene_update_scripted_actors_us2(void);
 extern void RenderFrame_us2(void);
 extern int sceGsSyncV(int);
@@ -85,4 +84,3 @@ int PlayBonusReelWithGameLoop_us2(int unused)
     cutscene_end_scripted();
     return value;
 }
-

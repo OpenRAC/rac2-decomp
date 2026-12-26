@@ -3,11 +3,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/hero.h"
 
 /* Spawns class 0xA77, copies its position and initializes its travel vector. */
 
-
-extern f32 weapon_compute_shot_launch_speed(char *a0, char *a1, s32 a2, f32 f12, f32 f13);
 
 extern f32 g_bomb_velocity_scale __attribute__((sda));
 

@@ -1,20 +1,20 @@
 #include "common.h"
-#include "game/text.h"
-#include "game/render.h"
-#include "game/gameplay.h"
+#include "structs/font_window.h"
 #include "vector_math.h"
-/* func_L11_00444400: draws the level's six HUD text boxes (layout table scaled by D_L11_001B3E04
+#include "game/text.h"
+#include "game/gameplay.h"
+
+extern void VU1_addGSregister(u32 final_word, u64 value);
+extern void gfx_append_draw_list_packet_c(void);
+/* joba_hud_draw_challenge: draws the level's six HUD text boxes (layout table scaled by g_hud_label_y_param
  * and rounded), then per mode (data + 0x1F0 == 5, 9, 8, 12, else) the titles, the time or count
- * through sprintf (func_00115DA8), and the boss bar (func_L02_003FE768).
+ * through sprintf (sprintf), and the boss bar (hud_draw_boss_health_bar).
  * one/k2/k3 are set-once label_y actives and three/three2/three3 set-once box constants; plain &r90
  * lets gcse keep the rectangle in $s5. The label_y/label_y4/hud_coord dead-test helpers, set-once
- * constant locals and func_00300A00's bank-preserving argument order are allowed by owner rulings
+ * constant locals and gfx_draw_scaled_object_two_axes's bank-preserving argument order are allowed by owner rulings
  * (2026-11-08/09). */
 #include "structs/moby.h"
 
-typedef struct {
-    u16 w[12];
-} Rect;
 
 typedef struct {
     u8 pad[0xB0];
@@ -88,20 +88,19 @@ extern s32 g_challenge_label_color_b __attribute__((sda));
 
 extern void gfx_draw_scaled_object_two_axes(char *, f32, s32, f32, f32, f32, f32);
 extern void hud_draw_boss_health_bar(f32);
-extern s32 func_001157AC(char *);
 extern s32 sprintf(char *, char *, ...);
 
 extern s32 g_hud_coord_mode;
-#define LBL(id, c, xv, yv, a1, a2, a3, A) { char *ls = (char *)func_00336D50(D_L11_001A904C[0] + ofs, id); func_00300A00(ls, xv, c, (f32)label_y(ls, (yv), D_L11_001B3E04, half, A), a1, a2, a3); }
-#define LBL4(id, c, xv, yv, a1, a2, a3, A) { char *ls = (char *)func_00336D50(D_L11_001A904C[0] + ofs, id); func_00300A00(ls, xv, c, (f32)label_y4(ls, (yv), D_L11_001B3E04, half, A), a1, a2, a3); }
+#define LBL(id, c, xv, yv, a1, a2, a3, A) { char *ls = (char *)image_table_find(g_help_prompt_table[0] + ofs, id); gfx_draw_scaled_object_two_axes(ls, xv, c, (f32)label_y(ls, (yv), g_hud_label_y_param, half, A), a1, a2, a3); }
+#define LBL4(id, c, xv, yv, a1, a2, a3, A) { char *ls = (char *)image_table_find(g_help_prompt_table[0] + ofs, id); gfx_draw_scaled_object_two_axes(ls, xv, c, (f32)label_y4(ls, (yv), g_hud_label_y_param, half, A), a1, a2, a3); }
 #define TITLE(A2, A) \
-        LBL(0x4C, D_L11_001B17E4, D_L11_001B17D0, D_L11_001B17D4, -1.0f, D_L11_001B17C4, 0.0f, A2); \
-        LBL(0x4D, D_L11_001B17E0, D_L11_001B17D0, D_L11_001B17D4, -1.0f, D_L11_001B17C4, 0.0f, A)
+        LBL(0x4C, g_challenge_label_color_b, g_challenge_label_c_x, g_challenge_label_c_y, -1.0f, g_challenge_label_scale, 0.0f, A2); \
+        LBL(0x4D, g_challenge_label_color_a, g_challenge_label_c_x, g_challenge_label_c_y, -1.0f, g_challenge_label_scale, 0.0f, A)
 #define LABEL(A2, A) \
-        LBL(0x4C, D_L11_001B17E4, D_L11_001B17C8, D_L11_001B17CC, D_L11_001B17C4, 1.0f, 0.0f, A2); \
-        LBL(0x4D, D_L11_001B17E0, D_L11_001B17C8, D_L11_001B17CC, D_L11_001B17C4, 1.0f, 0.0f, A)
+        LBL(0x4C, g_challenge_label_color_b, g_challenge_label_b_x, g_challenge_label_b_y, g_challenge_label_scale, 1.0f, 0.0f, A2); \
+        LBL(0x4D, g_challenge_label_color_a, g_challenge_label_b_x, g_challenge_label_b_y, g_challenge_label_scale, 1.0f, 0.0f, A)
 #define LABEL50(A) \
-        LBL4(0x50, D_L11_001B17E0, D_L11_001B17BC, D_L11_001B17C0, D_L11_001B17C4, 1.0f, 0.0f, A)
+        LBL4(0x50, g_challenge_label_color_a, g_challenge_label_a_x, g_challenge_label_a_y, g_challenge_label_scale, 1.0f, 0.0f, A)
 #define SUM() \
             sum = 0; \
             for (obj = data + 0x100, i = 7; i >= 0; i--, obj += 4) { \
@@ -109,9 +108,9 @@ extern s32 g_hud_coord_mode;
             }
 #define DRAW(fn, r, s) \
             str = (s); \
-            fn((r), D_L11_001B1718, str, func_001157AC(str))
+            fn((r), g_challenge_hud_text_color, str, strlen(str))
 #define DRAWBUF(fn, r) \
-            { s32 c = D_L11_001B1718; s32 n = func_001157AC(buf); fn((r), c, buf, n); }
+            { s32 c = g_challenge_hud_text_color; s32 n = strlen(buf); fn((r), c, buf, n); }
 #define sprintf_n func_00115DA8
 
 /* Returns value * scale + half truncated to a whole screen coordinate. The handle and the mode
@@ -171,12 +170,12 @@ static __inline__ int hud_coord(float value, float scale, float half)
 void joba_hud_draw_challenge(Moby *moby)
 {
     char buf[0x40];
-    Rect count_window;
-    Rect count_label_window;
-    Rect time_window;
-    Rect time_label_window;
-    Rect wave_label_window;
-    Rect wave_window;
+    FontWindow count_window;
+    FontWindow count_label_window;
+    FontWindow time_window;
+    FontWindow time_label_window;
+    FontWindow wave_label_window;
+    FontWindow wave_window;
     u8 *data;
     u8 *obj;
     u8 *boss_pvars;

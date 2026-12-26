@@ -6,14 +6,14 @@
 #include "game/ui.h"
 #include "game/math.h"
 
-/* func_PAL_L05_00422CA8: the PAL copy of v2.00's func_US2_L05_0041F478
- * (src/us2/levels/05_feltzin_system/draw_feltzin_combat_hud.c), itself the v2.00 copy of func_L05_0041DF58, the
+/* draw_feltzin_combat_hud_pal: the PAL copy of v2.00's DrawFeltzinCombatHud_us2
+ * (src/us2/levels/05_feltzin_system/draw_feltzin_combat_hud.c), itself the v2.00 copy of DrawFeltzinCombatHud, the
  * Feltzin System mission HUD. The same C and flags, with PAL's text ids, a blink period of 4 frames
- * (v2.00: 5) and PAL's func_PAL_L05_00328198 and func_PAL_0029C7F0 for v2.00's own two callees. */
+ * (v2.00: 5) and PAL's level_set_counter_plus_one_pal and menu_draw_top_panel_pal for v2.00's own two callees. */
 
-/* func_L05_0041DF58 (DrawFeltzinMissionHud): the Feltzin System mission HUD. The mission text for
+/* DrawFeltzinCombatHud (DrawFeltzinMissionHud): the Feltzin System mission HUD. The mission text for
    the current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites.
-   Ported from the matched func_L10_00421790 (L10_00421790-g8.c), the same routine for Hrugis Cloud.
+   Ported from the matched DrawHrugisMissionHud (draw_hrugis_mission_hud.c), the same routine for Hrugis Cloud.
 
    Every text and sprite label y goes through label_y, the HUD label idiom (dead-test helper, allowed
    by owner ruling). Case 1's second label passes the stage global, which is 1 in that case, as
@@ -81,7 +81,7 @@ extern void hud_draw_feltzin_mission_sprites(s32, s32, s32, s32);
 extern s32 sprintf(char *, char *, ...);
 extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
 extern void level_set_counter_plus_one_pal(s32);
-extern void menu_draw_top_panel_pal(void), hud_draw_object_markers(void);
+extern void menu_draw_top_panel_pal(void);
 
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {

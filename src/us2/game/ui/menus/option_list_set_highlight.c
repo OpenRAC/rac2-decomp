@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 
-/* func_US2_00348E20, the USA v2.00 copy of func_L00_0043DA18: the same C. */
+/* option_list_set_highlight_us2, the USA v2.00 copy of owner_set_word: the same C. */
 
 void* menu_init_two_sub_objects(void* param_1);
 
@@ -42,7 +42,7 @@ void option_list_set_highlight_us2(UiOptionList *param_1, unsigned int param_2)
 /* Disassembly: jr ra; move v0,a0 (MIPS delay slot) */
 /* Compiled with: -O2 -G0 -ffunction-sections */
 
-/* The fixed resident address func_L00_004450C0 forwards. */
+/* The fixed resident address load_forward_resident_address forwards. */
 /* Passes a fixed resident address, and the argument, on to the callee. */
 /* Return the constant signed integer one. */
 /* Returns the constant integer 1. Matches FUN_0012F940 disassembly and decompilation. */

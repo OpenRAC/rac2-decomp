@@ -1,14 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/flight_motion.h"
+#include "game/gameplay.h"
+
 
 extern unsigned int g_equipment_bits __attribute__((sda));
 extern int g_spawn_entry_table[];
 
-/* func_L05_003008C0 is defined in L05_003008C0-quad.c. */
-
-/* func_L05_00302CE8 is defined in L05_00302CE8-g8.c. */
-
-extern int func_002FEF40(int);
+extern int GetEffectTextureDescriptor(int);
 
 typedef struct L05Glyph L05Glyph;
 extern int FontPrintWrapped(int, int, int, int, unsigned long long, unsigned char *, int,
@@ -20,7 +19,7 @@ extern L05Glyph g_font_glyph_table[];
 int text_print_wrapped_default(int x, int y, int width, int height, unsigned long long color,
                       unsigned char *text, int count)
 {
-    int step = func_002FEF40(2);
+    int step = GetEffectTextureDescriptor(2);
 
     return FontPrintWrapped(x, y, width, height, color, text, count, step, g_font_glyph_table);
 }
@@ -36,24 +35,8 @@ void level_store_pair_with_increment(int first, int second) {
     pair[0x10] = first;
 }
 
-/* func_L05_00324DB8 is defined in L05_003008C0-g8.c (this unit has no $gp access for it). */
 
-
-
-
-
-
-
-
-/* func_L05_0033D3A0 is in L05_003008C0-reaction-g8.c. */
-
-
-
-
-/* func_L05_00352B28 lives in L05_00352B28.c:
-   its grouped vector copy and debug division labels need a per-file profile. */
-
-/* Fills the slot table from the hero's equipment bits (the word func_002E6178 reads).
+/* Fills the slot table from the hero's equipment bits (the word SpawnEquipmentPieces reads).
  * The table holds 15 entries of 0x28 bytes; each bit group sets the +0x00 and +0x18
  * words of a few entries; bits 7-8, 10-11 and 14-15 are read as two-bit fields. */
 void InitSlotFlagsFromEquipment(void)
@@ -168,15 +151,12 @@ void InitSlotFlagsFromEquipment(void)
     g_spawn_entry_table[0x130/4] = 1;
 }
 
-/* func_L05_00379B60 is defined in L05_00379B60-g8.c. */
-
-extern char *moby_get_motion_data(int, int);
 
 /* Finds an object's state and stores a value in it. */
 void level_set_object_state_field(int objectId, int value) {
-    char *state = moby_get_motion_data(objectId, value);
+    FlightMotion *state = moby_get_motion_data(objectId, value);
     if (state != 0)
-        *(int *)(state + 0x150) = value;
+        state->marker_value = value;
 }
 
 extern int g_level_object_list[];
@@ -185,8 +165,6 @@ extern int g_level_object_list[];
 int *level_get_object_list(void) {
     return g_level_object_list;
 }
-
-/* func_L05_00379ED0 is defined in L05_003008C0-g8.c (this unit has no $gp access for it). */
 
 extern int g_feltzin_challenge_state[];
 
@@ -227,10 +205,6 @@ void level_clear_object_records(void) {
     } while (i >= 0);
 }
 
-/* func_L05_00379FA0 is defined in L05_00379FA0-qcopy.c. */
-
-/* func_L05_0037A218 is defined in L05_0037A218-g8.c. */
-
 
 typedef struct L05Slot40 {
     int state;      /* 0x00 */
@@ -243,8 +217,6 @@ typedef struct L05Slot40 {
 
 extern L05Slot40 g_slot_value_table[];
 
-extern int func_L05_0037AAC8(int index);
-
 
 /* Takes a step off the stored value, never below zero. */
 void slot_subtract_value_clamped(int index, int step)
@@ -252,7 +224,7 @@ void slot_subtract_value_clamped(int index, int step)
     int slot = slot_find_active_in_chain(index);
 
     if (slot < 0)
-        slot = func_L05_0037AAC8(index);
+        slot = table_find_last_used_entry(index);
     g_slot_value_table[slot].value -= step;
     if (g_slot_value_table[slot].value <= 0)
         g_slot_value_table[slot].value = 0;
@@ -264,18 +236,11 @@ void slot_add_value_clamped(int index, int step)
     int slot = slot_find_active_in_chain(index);
 
     if (slot < 0)
-        slot = func_L05_0037AAC8(index);
+        slot = table_find_last_used_entry(index);
     g_slot_value_table[slot].value += step;
     if (g_slot_value_table[slot].limit < g_slot_value_table[slot].value)
         g_slot_value_table[slot].value = g_slot_value_table[slot].limit;
 }
-
-/* func_L05_0037AC00 is matched in its own unit, src/levels/shared/hero/hero_get_shield_value.c (default flags). */
-
-/* func_L05_0037AC40 is matched in its own unit, src/levels/shared/hero/hero_get_shield_limit.c (default flags). */
-
-/* func_L05_0037AC80 lives in L05_0037AC80.c:
-   its state and damage flow are kept in a separate unit. */
 
 /* Add an argument to the stored value and clamp it into [8, 15]. */
 /* Adds to the stored value and keeps it between 8 and 15. */
@@ -301,18 +266,18 @@ float hero_get_clamped_stat(void) {
 }
 
 
-extern char *func_L05_00379CA0(char *);
+extern char *moby_get_motion_data(char *);
 
-extern void func_L05_0037B838(char *);
+extern void moby_release_motion_slot(char *);
 
 /* Hand the object over, then clear its action state and step the shared counter. */
 void moby_reset_action_state(Moby *moby)
 {
-    char *state = func_L05_00379CA0(moby);
+    char *state = moby_get_motion_data(moby);
 
     if (state == 0)
         return;
-    func_L05_0037B838(moby);
+    moby_release_motion_slot(moby);
     moby->draw_dist = 0;
     moby->flags = moby->flags | (MOBY_HIDDEN | MOBY_NO_UPDATE);
     moby->update_dist = 0;

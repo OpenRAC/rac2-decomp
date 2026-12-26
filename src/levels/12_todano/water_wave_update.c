@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/water_wave.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -13,6 +14,7 @@
 #include "game/collision.h"
 #include "game/ui.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FallingSparkVars {
@@ -42,20 +44,14 @@ extern float g_water_wave_position[4] __attribute__((aligned(16), sda));
 extern float g_water_wave_speed_min SDATA(D_L12_001AEF4C);
 extern float g_water_wave_speed_max SDATA(D_L12_001AEF50);
 extern void gfx_draw_water_wave_strips(void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 
 extern unsigned char g_bouncing_weapon_index;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_shard_model_id __attribute__((sda));
 extern int g_water_l12_ripple_state __attribute__((sda)), g_water_l12_ripple_param __attribute__((sda));
-extern Collision g_collision_l12_result;
+extern CollisionHit g_collision_l12_result;
 extern WeaponRow g_weapon_l12_table[];
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
-extern void effect_slot_free(int);
 
 
 extern char *g_trail_slice_state;
@@ -63,22 +59,6 @@ extern char *g_trail_slice_state;
 extern float g_scene_tuning_floats;
 
 extern float g_scene_tuning_float_extra;
-
-/* func_L12_002CF7B0 is in the sibling file L12_002CF7B0-decider.c (its own profile). */
-
-/* func_L12_002FFF88 is in the sibling file L12_002CF7B0-g8.c: it reads a
-   small-data global through $gp. */
-
-/* func_L12_00300410 is in the sibling file L12_00300410-g8.c. */
-
-/* func_L12_0035A838 is defined in L12_0035A838-g8.c (it reads its list through $gp). */
-
-/* func_L12_00388038 is in the sibling file L12_002CF7B0-g8.c: its body
-   reads a small-data global through $gp. */
-
-/* func_L12_00388090 is defined in L12_00388090-flags-g8.c. */
-
-/* func_L12_00389988 is defined in L12_00389988-g64.c. */
 
 /* Moby class 4944 update. Slowly shifts four wave offsets back and forth so the water surface
    drawing ripples, and drops the drawing when the hero gets close. */
@@ -149,8 +129,6 @@ void water_wave_update(Moby *object)
 }
 
 
-/* func_L12_00389F80 uses small data in L12_002CF7B0-g8.c. */
-
 /* Moves a falling spark one step, checks what it hits, and sprays small bits when it lands. */
 void falling_spark_update(Moby *obj) {
     struct {
@@ -219,15 +197,15 @@ void falling_spark_update(Moby *obj) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_collision_l12_result;
+            CollisionHit *collision = &g_collision_l12_result;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     reread = &g_collision_l12_result;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_shard_model_id || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
@@ -237,7 +215,7 @@ void falling_spark_update(Moby *obj) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     obj->command = 1;
                     qcopy(obj->position, &collision->point);
                     reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -266,7 +244,7 @@ void thrown_shard_update(Moby *obj) {
     ThrownShardVars *vars = obj->pvars;
     char *position = obj->position;
     Moby *hit_moby;
-    Collision *hit_info;
+    CollisionHit *hit_info;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -293,13 +271,13 @@ void thrown_shard_update(Moby *obj) {
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         hit_info = &g_collision_l12_result;
-        hit_moby = hit_info->hit;
+        hit_moby = hit_info->moby;
         if (hit_moby) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit_moby != g_hero.moby && hit_moby->oclass != 0xC0) || vars->timer < 0x122) {
                 reread = &g_collision_l12_result;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_shard_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
@@ -314,7 +292,7 @@ void thrown_shard_update(Moby *obj) {
             }
         } else {
             hit_info = &g_collision_l12_result;
-            if (hit_info->count > 0) {
+            if (hit_info->surface > 0) {
                 obj->command = 1;
                 qcopy(position, &hit_info->point);
                 reflect_vector(&frame.velocity, vars, &hit_info->normal);

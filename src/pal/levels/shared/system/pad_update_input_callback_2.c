@@ -11,10 +11,6 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 
-typedef union {
-    VecQuad q;
-    float f[4];
-} Vector;
 
 /* ---- Particles ---- */
 
@@ -52,8 +48,6 @@ extern int g_menu_input_flags; /* the pressed buttons */
 
 extern void SetupGifPaging(long arg);
 /* KEPT: the same two by other linker names, which are part of the object. */
-extern void func_0027C540_4(long arg); /* SetupGifPaging */
-extern void func_0027C660_4(void); /* DoGifPaging */
 
 /* These call into the module: they draw a part of the menu, */
 extern void module_l00_call_handler_18(void);
@@ -104,9 +98,9 @@ done:
 /* Draws a part of the menu. Returns 0. */
 unsigned long long level_l00_run_setup_return_zero_long_4_pal(void)
 {
-    func_0027C540_4(0);
+    SetupGifPaging(0);
     module_l00_call_handler_18();
-    func_0027C660_4();
+    DoGifPaging();
     return 0;
 }
 
@@ -222,5 +216,3 @@ int level_l00_run_setup_return_zero_7_pal(void)
 }
 
 /* ---- Small helpers ---- */
-
-

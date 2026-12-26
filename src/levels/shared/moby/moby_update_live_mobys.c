@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/moby.h"
 /* Links the live entries of the object table into the update list, then runs
    each live object: animation unless flag 0x40 is set, its update hook
    (call_hook, as in RAC1's update_visible_resident_objects), and bounds refresh
@@ -9,8 +10,6 @@ extern int g_target_l00_list __attribute__((nosda));
 extern char *g_moby_l00_list_head;
 extern char *D_L00_001B1EA8_1 __attribute__((sda));
 extern char *g_moby_array_base;
-extern void func_002A05A8(void *object);
-extern void func_002A0F48(void *object);
 
 /* Updates every live object in the table each frame. */
 void moby_update_live_mobys(void)
@@ -37,10 +36,10 @@ void moby_update_live_mobys(void)
     while (object != 0) {
         if ((signed char)object->state >= 0) {
             if ((object->flags & MOBY_NO_ANIM) == 0)
-                func_002A05A8(object);
+                MobyAnimAdvance(object);
             call_hook(object->update, object);
             if ((object->flags & MOBY_NO_BOUNDS) == 0)
-                func_002A0F48(object);
+                refresh_moby_spatial_bounds(object);
         }
         object = object->next;
     }

@@ -1,4 +1,4 @@
-/* func_PAL_L11_0043E660, the PAL copy of func_L11_004390D0: the same C, where expr 0.016666668f becomes 0.020000001f; expr 0.0055555557f becomes 0.008f; rename func_3739C0 becomes func_002E59F8. */
+/* chain_creature_follow_path_pal, the PAL copy of chain_creature_follow_path: the same C, where expr 0.016666668f becomes 0.020000001f; expr 0.0055555557f becomes 0.008f; rename func_3739C0 becomes snd_stop_voice. */
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -22,12 +22,6 @@ typedef struct RotorPath {
 /* A rotor moby, and each 256-byte record of the level's table has the same layout. */
 extern RotorPath *g_path_l11_table[];
 
-/* func_L11_00432628 is defined in L11_00432628-dust.c. */
-
-/* func_L11_00434580 lives in L11_00434580-g-g8.c. */
-
-/* func_L11_00434580 is defined in L11_00432628-g8.c. */
-
 /* Spawns a class 0xD1B moby: its position is the first vector of its own state, which then
    takes the vectors at a (at +0x00) and b (at +0x20) and the float f (at +0x3C). */
 /* Hands two reads of the state's quadword to the two measured stage helpers. */
@@ -36,26 +30,13 @@ extern char g_camera_l11_position[];
 
 /* Five-stage mover driven by the parent's state byte: when the parent reaches 2 it starts its
    sound and moves out along its +0xE0 direction over half a turn (pi/120 a frame); when the
-   parent leaves 2 it does the same back, only while D_00189EA0 is more than 6 away, and at a
+   parent leaves 2 it does the same back, only while g_hero_position is more than 6 away, and at a
    full turn returns to its saved position and waits again. */
-/* func_L11_00435600 is defined in L11_00435600-g8.c. */
-
-/* func_L11_00436350 is defined in L11_00436350-g8.c. */
-
 /* Re-arms the measured stage guard, then clears it. */
-/* Same body as func_L02_003F16F0, with this function's own callees. */
-extern void func_002A05A8(char *);
-
-extern void func_002A05A8(char *);
+/* Same body as actor_update_loop_effect, with this function's own callees. */
 
 
 /* Retires the measured stage-46 record: clears the guard, drops the effect and re-tags the object. */
-/* func_L11_00436B78 is defined in L11_00436B78-flags.c. */
-
-/* func_L11_00436F80 is defined in L11_00436F80.c. */
-
-/* func_L11_004375B8 is defined in L11_004375B8.c. */
-
 extern void IntegrateVerletChain(void *obj);
 extern void chain_creature_update_segments(void *obj);
 extern void chain_creature_update_linked(void *obj);
@@ -68,8 +49,6 @@ extern void chain_creature_update_linked(void *obj);
    from its old position plus a small downward pull, and the old position takes the point's
    previous value. The damping blends 0.97 to 0.98 with the count at 0x378. */
 void IntegrateVerletChain(void *object);
-
-/* func_L11_00437FD0 lives in L11_00437FD0.c. */
 
 /* Lays the thirteen chain points out from the object's position: the step starts as the
    reversed first basis axis, each segment takes its length from the twelve floats at 0x2F0,
@@ -85,8 +64,6 @@ void chain_creature_update_segments(void *object);
 
 /* Updates the single record selected by the state index at 0x358. */
 void chain_creature_update_linked(void *object);
-
-/* func_L11_00438880 lives in L11_00438880-g-g8.c. */
 
 /* Clears the two 16-bit flags at 0x374/0x376 of the object held at 0x68. */
 
@@ -147,31 +124,18 @@ int chain_creature_follow_path_pal(Moby *object)
     return 1;
 }
 
-/* func_L11_004393D8 is defined in L11_00432628-g8.c (it reaches D_L11_001B12C4
-   through $gp). */
-
-/* func_L11_004395C8: attempt kept in drafts (112 bytes, expected 116). */
-/* func_L11_004395C8 is defined in L11_00432628-g8.c (this unit has no $gp access for it). */
-
-/* func_L11_00439640 is defined in L11_00432628-burst-g8.c. */
-
-/* func_L11_00439950 is defined in L11_00432628-reset-g64.c. */
-
+/* rotor_tick_timers: attempt kept in drafts (112 bytes, expected 116). */
 
 extern RotorPath *g_path_l11_table[];
 
 /* Releases the object's measured slot and clears the six flags of its record. */
 /* Picks the measured 3/4 code from the counter at 0x364 of the object at 0x68. */
-/* func_L11_00439DD0 is defined in L11_00439DD0-g8.c. */
-
 extern void drone_kill_with_effects(char *);
 extern char g_camera_l11_position[];
 
 extern void func_32E480(char *p, char *q, int a, float b, float c, float d, int e, int f, int g);
 
 /* Bumps the 16-bit counter at 0x96 while it is under the measured ceiling, then re-arms. */
-/* func_L11_0043A680 is defined in L11_0043A680-g8.c. */
-
 /* True when the byte at 0x20 is above the measured small-id range. */
 /* Spawns the object's jitter effect while its flag byte is set, then retires the state. */
 void drone_kill_with_effects(char *obj);
@@ -179,7 +143,4 @@ void drone_kill_with_effects(char *obj);
 /* Places out at src plus dist along the heading from src to out's old position, the heading
    and the distance each jittered at random; z comes from src. */
 /* Maps the measured selector onto its small index. */
-/* func_L11_0043E090 is defined in L11_0043E090.c. */
-
 /* Maps the measured selector onto its large index. */
-/* func_L11_0043E108 is defined in L11_0043E108.c. */

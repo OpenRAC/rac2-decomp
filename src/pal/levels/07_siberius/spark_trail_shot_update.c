@@ -1,27 +1,16 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/collision.h"
 
-/* func_PAL_L07_003F85AC, the PAL copy of func_L07_003F3E80: the same C, where the step scale
-   0.0166667f becomes 0.020000001f, 0.00029088825f becomes 0.0003490659f, the 301 frame limit
-   becomes 251, `size` takes the 50 Hz scale and the particle call is func_PAL_002C23B8.
-   Like the template it needs -frac2-hazard-labels with -G8: retail keeps the case-1 join label
-   on the mtc1 -> mul.s hazard nop. */
-typedef union { s32 q __attribute__((mode(TI))); f32 f[4]; } Vector;
-extern void set_vector_unit_z(void *), FastVecCross(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *), vec_set_direction_with_complement(void *, void *, f32);
-extern void quaternion_to_rotation_basis(void *, void *), multiply_matrix3x3(void *, void *, void *);
-extern f32 FastVecLength(void *), math_random_signed_float_range(f32, f32), math_random_float_range(f32, f32);
-extern s32 math_random_int_range(s32, s32), FloatToInt(f32), CollLine(void *, void *, s32, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32), lerp_vector(void *, void *, void *, f32);
 extern void *part_spawn_cloud_pal(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern void moby_set_state(void *, s32, s32), DeleteMoby(int);
-extern s32 flag_set_first_pending(void *), moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 extern void UpdateCollisionRing_pal(u8 *);
-extern void gfx_add_draw_callback_first(void (*)(u8 *), u8 *);
 extern u8 g_hit_position[];
 extern f32 g_trail_axis_turn_rate __attribute__((sda)), g_trail_growth_rate __attribute__((sda));
 extern f32 g_trail_growth_limit __attribute__((sda)), g_trail_fade_rate __attribute__((sda));
@@ -45,9 +34,9 @@ typedef struct {
    hitting something it turns into a growing, fading burst that is then removed (PAL: 50 Hz timings). */
 void spark_trail_shot_update_pal(Moby *moby)
 {
-    Vector axis, up, direction;
+    Vec4 axis, up, direction;
     f32 rotation[12];
-    Vector previous_position, displacement, origin, point, velocity, speed;
+    Vec4 previous_position, displacement, origin, point, velocity, speed;
     f32 magnitude, life, step;
     SiberiusTrailState *trail = moby->pvars;
     s32 i, size, count;

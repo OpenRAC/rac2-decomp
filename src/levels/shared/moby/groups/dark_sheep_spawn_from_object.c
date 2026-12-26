@@ -7,11 +7,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-typedef struct {
-    u8 pad00[4];
-    u8 f4;
-    u8 pad05[0xE0 - 5];
-} Weapon;
 
 typedef struct {
     u8 pad00[0x10];
@@ -45,10 +40,7 @@ extern s32 g_hero_action_blocked_flag[] __attribute__((sda));
 extern s32 g_hero_locked_flag[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
 
-extern Moby *CreateMoby(int);
-extern void func_002A0F48(void *);
 extern short g_dark_sheep_moby_index_list[] __attribute__((sda));
-extern void AddMobyToIndexList(void *, short *, short);
 
 /* Spawn class 0xEB0, initialize its timer and weapon-dependent rate,
    transfer the source link state, and add it to the short-index list. */
@@ -58,7 +50,7 @@ Moby *dark_sheep_spawn_from_object(Moby *self) {
     Moby *m;
     Vars *vars;
     Link *link;
-    Weapon *w;
+    WeaponRow *w;
     f32 rate;
 
     m = CreateMoby(MOBY_CLASS_DARK_SHEEP);
@@ -85,9 +77,9 @@ Moby *dark_sheep_spawn_from_object(Moby *self) {
         vars->f78 = 0;
         m->state = 4;
         m->collision = ((Class *)m->pclass)->f10;
-        w = (Weapon *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
+        w = (WeaponRow *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
         rate = 1.0f;
-        if (w->f4 != 0) {
+        if (w->level != 0) {
             rate = 4.0f;
         }
         vars->rate = rate;
@@ -102,7 +94,7 @@ Moby *dark_sheep_spawn_from_object(Moby *self) {
             DeleteMoby(self);
         }
         AddMobyToIndexList(m, g_dark_sheep_moby_index_list, 31);
-        func_002A0F48(m);
+        refresh_moby_spatial_bounds(m);
     }
     return m;
 }

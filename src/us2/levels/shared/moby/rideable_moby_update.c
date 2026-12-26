@@ -1,5 +1,5 @@
-/* func_US2_L08_003C7F00, the USA v2.00 copy of func_L08_003C6AB0: the same C, where rename func_L08_002D2ED8 becomes func_US2_L08_002D31F8. */
-/* func_US2_L08_003C7F00: the update of a rideable moby (levels 8, 19 and 30): a pvars block at moby+0x68, a seven-entry
+/* RideableMobyUpdate_us2, the USA v2.00 copy of RideableMobyUpdate: the same C, where rename hero_l08_set_move_state becomes hero_l08_set_move_state_us2. */
+/* RideableMobyUpdate_us2: the update of a rideable moby (levels 8, 19 and 30): a pvars block at moby+0x68, a seven-entry
  * state switch on moby+0x20, then a byte state on pvars+0x8A when the level flag is 8.
  *
  * What fixes the bytes:
@@ -22,11 +22,19 @@
 #include "structs/pad.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/moby.h"
-#include "game/render.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
+#include "game/render.h"
+
+extern void DeleteMoby(void *object);
+extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float,
+    int, float, int, int, int, int, int);
+extern void *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
+extern void moby_store_position_in_pvars(struct Moby *moby, void *source);
+extern void moby_update_ground_check(struct Moby *moby);
+extern void moby_wobble(struct Moby *moby_words, void *tilt_phase, struct Moby *turn_phase, float amplitude,
+    float tilt_step, float turn_step);
 
 typedef union { VecQuad q; f32 f[4]; } RideVector __attribute__((aligned(16)));
 /* The initializer writes through +0x20; consumers also transport +0x24.
@@ -108,9 +116,8 @@ typedef struct {
     RideVector rot;
 } RideMoby;
 
-extern f32 func_002A0558(void *, void *);
+extern f32 moby_bounds_distance(void *, void *);
 extern s32 hero_l08_set_move_state_us2(s32, s32);
-extern int FastDecTimer(void *);
 extern void moby_mark_nearby_creatures_active(char *);
 extern void hero_read_aim_input_values(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *);
 extern void make_hit_descriptor(f32, void *, void *, s32, void *);
@@ -317,7 +324,7 @@ void RideableMobyUpdate_us2(RideMoby *moby)
                 break;
             }
         }
-        if (func_002A0558(moby, g_hero.moby) < g_hover_hero_distance_limit
+        if (moby_bounds_distance(moby, g_hero.moby) < g_hover_hero_distance_limit
             && g_hero.state.current != HERO_STATE_RIDE) {
             s32 t = TryClaimNotice(7, 0x12ea, 1) != 0;
             if (g_pad_state.pressed & PAD_TRIANGLE) {

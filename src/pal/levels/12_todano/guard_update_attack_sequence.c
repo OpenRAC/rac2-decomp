@@ -2,6 +2,7 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/math.h"
 
 #include "pvars/guard.h"
 #include "structs/moby.h"
@@ -9,7 +10,6 @@ extern s32 g_guard_attack_sequence_value __attribute__((sda));
 extern s32 path_is_entry_reachable_pal(void *, s32);
 extern void guard_switch_animation_pal(void *, s32, s32, s32);
 extern s32 path_toggle_handle_cache(void *);
-extern s32 func_001163B0(void);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 
 /* Runs the guard's attack animation sequence. When one animation finishes it picks the next,
@@ -50,7 +50,7 @@ void guard_update_attack_sequence_pal(Moby *self)
         case 6:
             path_toggle_handle_cache(self);
             if(self->anim_flags&MOBY_ANIM_ENDED) {
-                s32 side=func_001163B0()&1;
+                s32 side=rand()&1;
                 guard_switch_animation_pal(self,side,0,math_random_int_range(10,20));
                 moby_set_state(self,5,-1);
             }

@@ -2,14 +2,16 @@
 #include "pvars/museum_exhibit_selector.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "game/moby.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 
 extern int g_museum_selector_flag __attribute__((sda));
 extern struct { char pad[0x24]; int pending; char gap[0x40]; int busy; short timer; char gap2[4]; unsigned short mode; } g_music_state;
 extern int g_pad_held_flags NOT_SDA;
-extern int museum_find_active_exhibit_entry(void *),museum_start_exhibit_entry_timer(void *),museum_schedule_next_exhibit_entry(void *),IsPointInCuboid(void *,int);
+extern int museum_find_active_exhibit_entry(void *),museum_start_exhibit_entry_timer(void *),museum_schedule_next_exhibit_entry(void *);
 extern void gfx_queue_draw_callback(void *,void *),museum_draw_selected_exhibit_entry(char *);
 /* Updates the museum exhibit selector (moby class 4878). It finds an active entry, shows it, and steps through the show and wait states. */
 void museum_exhibit_selector_update(Moby *obj) {

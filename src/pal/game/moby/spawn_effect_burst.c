@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_0030F2B0, the PAL copy of func_0030DE88: the same C, where 15 becomes 12 (the 50 Hz scale of a
+/* spawn_effect_burst_pal, the PAL copy of SpawnEffectBurst: the same C, where 15 becomes 12 (the 50 Hz scale of a
  * count), the spread is multiplied by 1.2 (6/5, per-frame speed at 50 Hz), and 0.3f is written in the product. */
 #include "structs/hero.h"
 #include "structs/vector.h"

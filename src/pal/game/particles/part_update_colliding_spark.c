@@ -1,14 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "structs/vector.h"
-extern int CollLine(void *, void *, int, void *, void *);
 void part_kill(void *);
 int FastDecTimer(short *);
-extern int CollLine(void *, void *, int, void *, void *);
 extern char g_coll_hit_position[];
-
-/* func_002C38E0 is in the -G8 sibling. */
 
 /* Advances a spark, stops it on collision, and decays its RGBA channels. */
 void part_update_colliding_spark_pal(char *p) {

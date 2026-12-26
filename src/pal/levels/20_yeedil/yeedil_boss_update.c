@@ -7,23 +7,20 @@
 #include "game/text.h"
 #include "game/collision.h"
 #include "game/render.h"
-/* func_PAL_L20_00445F90, the PAL copy of func_L20_00440598: the same C, where frame counts and rates
+#include "game/save.h"
+#include "game/ui.h"
+/* yeedil_boss_update_pal, the PAL copy of yeedil_boss_update: the same C, where frame counts and rates
    are scaled for 50 Hz, the text ids 0x325E and 0x3210 become 0x1B2C and 0x1122, and callees take
    their PAL names. */
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/hero.h"
-extern void menu_set_size_limits(int, int);
-extern void settings_store_four(int, int, int, int);
 extern void SetDeathBits_pal(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_sweep_from_object(void *, void *, s32, s32, s32, s32, f32, f32, f32);
-extern void StepAngleTowardTarget(float *, int, f32, f32);
 extern s32 math_is_value_within_step_pal(u8 *, f32);
-extern int request_begin_slot(int, int, int, int, int);
 extern void part_spawn_growing_puff_pal(char *, char *, int, int, int, float);
 extern void hero_record_play_counters_pal(void);
-extern void level_clear_first_table_entry(void);
 extern void cutscene_start_scene(void);
 extern void trooper_destroy_parts(char *arg0);
 extern void electric_orb_set_position_mode_pal(char *arg0, char *arg1, int arg2);
@@ -87,7 +84,7 @@ extern u8 g_request_l20_queue[];
 extern s32 g_level_mode[];
 extern s32 g_yeedil_boss_words[];
 extern s8 g_effect_color_table[] __attribute__((sda));
-/* Lane 3 of the D_L20_001B2100 vector, read absolutely. */
+/* Lane 3 of the g_yeedil_boss_vectors vector, read absolutely. */
 extern f32 g_yeedil_boss_vector_tail[] MACRO_ADDR;
 
 /* Runs the main Yeedil enemy each frame (moby class 4576). It walks, throws things and shoots at the hero, calls in helpers, and plays the scripted end of the fight. (PAL) */

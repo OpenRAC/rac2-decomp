@@ -1,19 +1,18 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "game/ui.h"
+#include "game/render.h"
 
 extern char *g_ui[] __attribute__((sda));
 extern int g_mission_select_enabled __attribute__((sda));
 extern char g_mission_menu_field __attribute__((sda));
 extern char g_mission_circle_menu __attribute__((sda));
 extern char g_mission_menu_items[];
-extern int stub_empty_24(void), stub_empty_24(void);
 extern void mission_select_reset_us2(void), mission_menu_refresh_items_us2(void);
 extern void menu_set_field_144(void *, int);
 extern void circle_menu_init_entries_us2(void *,void *,void *);
 extern void circle_menu_set_radius_us2(void *,float);
 extern void circle_menu_set_selection_us2(void *,int);
-extern int stub_empty_23(void), stub_empty_23(void);
 
 extern int ref_US2_0029C818_00(void), ref_US2_0029C818_00(void);
 extern int ref_US2_0029C818_01(void), ref_US2_0029C818_01(void);
@@ -105,7 +104,7 @@ void resident_menus_update_us2(void)
     }
 }
 
-/* func_US2_0029CCB8, the v2.00 copy of func_0029BEB8: the same C with one more test and the menu's new offset. */
+/* mission_select_draw_us2, the v2.00 copy of resident_circle_menu_draw: the same C with one more test and the menu's new offset. */
 extern int g_mission_menu_depth __attribute__((sda));
 extern int g_notice_owner;
 extern void circle_menu_draw_us2(void *);
@@ -115,8 +114,8 @@ void mission_select_draw_us2(void) {
         circle_menu_draw_us2(g_ui[0] + 0x3F7B0);
 }
 
-/* func_US2_0029CD18, the v2.00 copy of func_0029BF08: the callback tables at their new offsets,
-   a menu test before them and the camera scale moved out to func_US2_0029CC48. */
+/* resident_menus_draw_us2, the v2.00 copy of level_run_callbacks_and_draw: the callback tables at their new offsets,
+   a menu test before them and the camera scale moved out to hud_draw_scaled_us2. */
 extern int g_current_map_index[] __attribute__((sda));
 extern void hud_update_letterbox_bars(void);
 extern void hud_draw_scaled_us2(void);

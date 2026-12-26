@@ -3,9 +3,9 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-/* func_PAL_L08_003DC0D0, the PAL copy of func_L08_003D7FB8: the same C at 50 Hz, where 0.016666668f
+/* part_spawn_yellow_spark_burst_pal, the PAL copy of part_spawn_yellow_spark_burst: the same C at 50 Hz, where 0.016666668f
    becomes 0.020000001f, 0.16666667f becomes 0.2f, 0.0083333338f becomes 0.010000001f, 10 and 30 go
-   through the 50 Hz scale and the func_002A7878(15.0f, 75.0f) value goes through its float form.
+   through the 50 Hz scale and the math_random_float_range(15.0f, 75.0f) value goes through its float form.
 
    Retail hoists 5.0f out of the inner loop but not 2.0f, 0.16666667f or -1. The inner body's w, v and
    u leave in the first loop pass, in retail's order, so 5.0f goes first in the second pass, and

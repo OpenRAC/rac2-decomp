@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* func_PAL_L02_003ED620, the PAL copy of func_L02_003E91F0: the same C, where wrap D_L02_001B0CAC (({e}) * 1.2f). */
+/* tether_animate_strands_pal, the PAL copy of tether_animate_strands: the same C, where wrap g_tether_toward_scale (({e}) * 1.2f). */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -18,10 +18,6 @@ extern int g_tether_l02_ground_effect_color __attribute__((sda));
 extern float g_tether_strand_points[2][20][4];
 extern float g_tether_strand_prev_heights[20], g_tether_strand_sideways[20][4], g_tether_strand_heights[20];
 extern char g_zero_l02_vector[] __attribute__((sda));
-extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
-extern float IntToFloat(int), math_wrap_angle_to_pi(float), FastSin(float), FastCos(float), math_random_signed_float_range(float, float);
-extern float fast_arc_tan(float, float), math_random_float_range(float, float);
-extern int math_random_int_range(int, int), math_random_int_below(int);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 typedef struct {
     char pad[0x20];

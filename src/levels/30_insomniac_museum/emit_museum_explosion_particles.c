@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+
 typedef struct {
     short life, initialLife, duration, pad;
     float inner, outer, strength, scale;
@@ -19,7 +20,7 @@ extern struct { char pad[0x140]; float position[4]; } g_camera_l30_state;
 extern char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
 extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
 extern char *part_spawn_trail_2(void *, void *, int, float);
-extern char *part_spawn_shockwave_ring(void *, void *, void *, int, float, int, int, int, int);
+extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, int, int, float);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
 /* Spawns all the particles of a museum explosion: flash, sparks, smoke, debris and a shock ring. */
@@ -135,7 +136,7 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         *(VecQuad *)velocity = 0;
         velocity[2] = state->scale*(2.0f/15.0f);
         *(VecQuad *)particle_pos = *(VecQuad *)velocity;
-        part_spawn_shockwave_ring(moby,moby->position,particle_pos,16,state->scale*3.5f,(unsigned char)state->color,(unsigned char)(state->color>>8),(unsigned char)(state->color>>16),45);
+        part_spawn_shockwave_ring(moby, moby->position, particle_pos, 16, (unsigned char)state->color, (unsigned char)(state->color>>8), (unsigned char)(state->color>>16), 45, state->scale*3.5f);
     }
     SpawnExplosionEffects(moby,g_particle_spawn_template,moby->position,0.0f,0.0f,0,0,0,0.0f,0.0f,9.0f,0.0f,-1,state->scale*20.0f,0,0,-1,0,0x810001);
     sign = 1;

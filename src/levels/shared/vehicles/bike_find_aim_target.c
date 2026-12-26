@@ -2,8 +2,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/collision.h"
 extern unsigned char *g_moby_list[];
-extern int CollLine(void *, void *, int, void *, int);
 
 /* Looks through the moby list for the nearest visible enemy or bomb in front of the shooter and returns it with the angles to aim at it. */
 unsigned char *bike_find_aim_target(Moby *shooter, VecQuad *origin, VecQuad *direction, float *yaw, float *pitch, float *height, float angle, float range)

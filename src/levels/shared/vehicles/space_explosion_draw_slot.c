@@ -2,20 +2,17 @@
 #include "pvars/space_explosion.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/math.h"
+
 
 extern void part_reset_emitter_slot_effect(char *);
-extern float func_003067D8(void *,void *);
-extern void func_003719A8(int,int,void *,int);
-extern int func_003062A0(void *);
-extern void func_003068F8(void *,void *,float),func_00306630(void *,void *,void *);
-extern float func_00332B50(float,float),func_00332C18(void);
-extern int func_00332AF8(int,int),func_00332AB8(int);
-extern char *func_00347040(void *,int,float,void *,int,int,float,float,float);
-extern char *func_00346748(void *,void *);
-extern void func_0033B330(void *,float,float,float);
-extern int func_00336380(int,int);
-extern char *func_00345D48(void *,void *,int,int,int,int,int,int,int,float);
-extern void func_002FF698(void *,void *),DrawAnimatedMeshAndGlowEffect(void);
+extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
+extern int gfx_swap_packed_color_channels(int,int);
+extern char *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
+extern void gfx_add_draw_callback_third(void *,void *),DrawAnimatedMeshAndGlowEffect(void);
 extern int g_effect_timers[] __attribute__((sda));
 extern char g_camera_l05_position[],g_unit_dir_vec[],g_emitter_group_positions[];
 extern float g_effect_scale_base __attribute__((sda));
@@ -32,13 +29,13 @@ void space_explosion_draw_slot(Moby *moby)
  if (moby->state==0) {
   part_reset_emitter_slot_effect(moby);moby->state=1;
   timers[pvars->slot]=5;
-  if(func_003067D8(moby->position,g_camera_l05_position)>200.0f) pvars->detail_step=4;
-  else if(func_003067D8(moby->position,g_camera_l05_position)>100.0f) pvars->detail_step=2;
-  else if(func_003067D8(moby->position,g_camera_l05_position)>25.0f) pvars->detail_step=1;
-  else if(func_003067D8(moby->position,g_camera_l05_position)>0.0f) pvars->detail_step=0.5f;
-  func_003719A8(10,0,moby,0xFBF);
+  if(fast_vec_dist(moby->position,g_camera_l05_position)>200.0f) pvars->detail_step=4;
+  else if(fast_vec_dist(moby->position,g_camera_l05_position)>100.0f) pvars->detail_step=2;
+  else if(fast_vec_dist(moby->position,g_camera_l05_position)>25.0f) pvars->detail_step=1;
+  else if(fast_vec_dist(moby->position,g_camera_l05_position)>0.0f) pvars->detail_step=0.5f;
+  snd_play_from_class_bank(10,0,moby,0xFBF);
  }
- if(!func_003062A0(&g_effect_timers[pvars->slot]) && !pvars->is_done) {
+ if(!fast_dec_word_timer(&g_effect_timers[pvars->slot]) && !pvars->is_done) {
   int i;
   void *small_ptr=&small,*position_ptr=&particle_position;
   for(i=0;i<4;i++) {
@@ -48,22 +45,22 @@ void space_explosion_draw_slot(Moby *moby)
    scale=g_effect_scale_base*8.0f;
    qcopy(&point,g_emitter_group_positions+pvars->slot*64+i*16);
    point.f[0]+=0.1f;
-   func_003068F8(small_ptr,g_unit_dir_vec,0.20000002f);
-   func_003068F8(&offset,g_unit_dir_vec,0.5f);
-   func_00306630(&point,&point,&offset);
+   vec_scale_to_length(small_ptr,g_unit_dir_vec,0.20000002f);
+   vec_scale_to_length(&offset,g_unit_dir_vec,0.5f);
+   FastVecAdd(&point,&point,&offset);
    scale*=3.0f;
    lim=10.0f;
    for(j=0;(float)j<(lim=10.0f);j++) {
     particle_position.f[0]=point.f[0];particle_position.f[1]=point.f[1];particle_position.f[2]=point.f[2];
-    particle_velocity.f[0]=(func_00332B50(0,0.1f)+ -0.05f)*pvars->detail_step;
-    particle_velocity.f[1]=(func_00332B50(0,0.1f)+ -0.05f)*pvars->detail_step;
-    particle_velocity.f[2]=(func_00332B50(0,0.1f)+ -0.05f)*pvars->detail_step;
-    duration=func_00332AF8(-3,3);
-    particle=func_00347040(position_ptr,duration,0,&particle_velocity,0x7F204080,0,1,1.02f,scale*210000.0f);
+    particle_velocity.f[0]=(math_random_float_range(0,0.1f)+ -0.05f)*pvars->detail_step;
+    particle_velocity.f[1]=(math_random_float_range(0,0.1f)+ -0.05f)*pvars->detail_step;
+    particle_velocity.f[2]=(math_random_float_range(0,0.1f)+ -0.05f)*pvars->detail_step;
+    duration=math_random_int_range(-3,3);
+    particle=SpawnSpinningSparkParticle(position_ptr, 0, 1, 1.02f, duration, &particle_velocity, scale*210000.0f, 0x7F204080, 0);
     if(particle) {
      particle_data=particle+0x20;
      *(unsigned short *)(particle+0xA)=100;
-     *(unsigned char *)(particle+8)=func_00332AB8(255);
+     *(unsigned char *)(particle+8)=math_random_int_below(255);
      *(unsigned char *)(particle+3)=0x48;
      *(int *)(particle_data+4)=2;*(unsigned char *)(particle_data+0xA)=127;
      *(unsigned char *)(particle_data+0xB)=*(unsigned char *)(particle+0xA);
@@ -75,28 +72,28 @@ void space_explosion_draw_slot(Moby *moby)
    for(k=0;k<10;k++) {
     char *particle,*particle_data;
     float lim;
-    point.f[0]=func_00332B50(-0.3f,0.3f)*pvars->detail_step;
-    point.f[1]=func_00332B50(-0.3f,0.3f)*pvars->detail_step;
-    point.f[2]=func_00332B50(-0.3f,0.3f)*pvars->detail_step;point.f[3]=0;
-    particle=func_00346748(moby->position,&point);
+    point.f[0]=math_random_float_range(-0.3f,0.3f)*pvars->detail_step;
+    point.f[1]=math_random_float_range(-0.3f,0.3f)*pvars->detail_step;
+    point.f[2]=math_random_float_range(-0.3f,0.3f)*pvars->detail_step;point.f[3]=0;
+    particle=part_spawn_streak_effect(moby->position,&point);
     if(particle) {
      particle_data=particle+0x30;
-     func_003068F8(&point,&point,1.0f);func_00306630(particle+0x10,moby->position,&point);
+     vec_scale_to_length(&point,&point,1.0f);FastVecAdd(particle+0x10,moby->position,&point);
      qcopy(particle+0x20,moby->position);
      *(float *)(particle_data+0xC)=1;*(float *)(particle+0x1C)=0.05f;*(float *)(particle+0x2C)=0.25f;
     }
    }
    for(k=0;k<10;k++) {
     char *particle;
-    angle_a=func_00332C18();angle_b=func_00332C18();
-    func_0033B330(&point,func_00332B50(7,10.5f)*(pvars->detail_step*0.016666668f),angle_b,angle_a);
+    angle_a=math_random_angle();angle_b=math_random_angle();
+    vec_build_spherical_offset(&point,math_random_float_range(7,10.5f)*(pvars->detail_step*0.016666668f),angle_b,angle_a);
     point.f[2]+=0.050000004f;
-    color1=func_00336380(0x4F007FFF,0);color2=func_00336380(0x1F00007F,0);
-    duration=func_00332AF8(60,120);
-    particle=func_00345D48(moby->position,&point,color1,color2,duration,1,-1,-1,0,40000.0f);
+    color1=gfx_swap_packed_color_channels(0x4F007FFF,0);color2=gfx_swap_packed_color_channels(0x1F00007F,0);
+    duration=math_random_int_range(60,120);
+    particle=part_spawn_spark(moby->position, &point, color1, color2, 40000.0f, duration, 1, -1, -1, 0);
     if(particle) *(int *)(particle+0x2C)=0;
    }
   }
  }
- func_002FF698(DrawAnimatedMeshAndGlowEffect,moby);
+ gfx_add_draw_callback_third(DrawAnimatedMeshAndGlowEffect,moby);
 }

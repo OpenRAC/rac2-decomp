@@ -1,6 +1,6 @@
 #include "common.h"
-/* func_PAL_L11_004460C0, the PAL copy of func_L11_00440868: the same C with the callee is PAL's
-   func_PAL_L11_003F72D0. */
+/* arena_activate_boss_of_class_pal, the PAL copy of arena_activate_boss_of_class: the same C with the callee is PAL's
+   joba_rail_reset_pal. */
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
 

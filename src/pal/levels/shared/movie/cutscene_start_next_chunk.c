@@ -1,11 +1,12 @@
 #include "common.h"
 #include "game/audio.h"
 
+
 extern int load_start_disc_read(int value, char *target);
 extern int g_tutorial_probe_context[];
 extern int g_copy_setup_data[];
 
-/* Same body as func_L00_003046D0: compares two words of a 332-byte-stride table and calls the
+/* Same body as load_queue_level_data_chunk: compares two words of a 332-byte-stride table and calls the
  * two helpers when the entry ahead is greater; returns 1. */
 int cutscene_start_next_chunk_pal(int index)
 {
@@ -26,4 +27,3 @@ int cutscene_start_next_chunk_pal(int index)
     }
     return 1;
 }
-

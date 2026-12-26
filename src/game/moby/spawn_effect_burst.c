@@ -8,7 +8,7 @@
 extern float g_beam_particle_speed __attribute__((sda));
 
 extern int beam_get_glow_color(void);
-extern void *part_spawn_ground_effect(void *, float, float, s32, s32, s32, s32, void *, float, s32);
+extern void *part_spawn_ground_effect(void *, s32, float, float, s32, s32, s32, void *, float, s32);
 
 /* Sprays a burst of small coloured spark particles from just in front of the object. */
 void SpawnEffectBurst(Moby *moby, int count)
@@ -35,8 +35,8 @@ void SpawnEffectBurst(Moby *moby, int count)
         size = math_random_float_range(0.2f, 0.6f);
         life = size * inner;
         colour = beam_get_glow_color() | 0x7F000000;
-        part_spawn_ground_effect(&origin, life, size, 0xF, colour, 0, spin, &velocity, 0.0f, 0);
+        part_spawn_ground_effect(&origin, 0xF, life, size, colour, 0, spin, &velocity, 0.0f, 0);
         colour = 0x307F7F7F;
-        part_spawn_ground_effect(&origin, size * 0.15f, size * 0.5f, 0xF, colour, 0, -spin, &velocity, 0.0f, 0);
+        part_spawn_ground_effect(&origin, 0xF, size * 0.15f, size * 0.5f, colour, 0, -spin, &velocity, 0.0f, 0);
     }
 }

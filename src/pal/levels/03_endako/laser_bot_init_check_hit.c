@@ -4,11 +4,11 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/animation.h"
-/* func_PAL_L03_00423F28, the PAL copy of func_L03_0041EAE0: the same C, where 0.00027777778f
-   becomes 0.00040000002f; 0.016666668f becomes 0.020000001f; func_002B0ED8 becomes
-   func_PAL_002B1A50; func_0032C700 becomes func_PAL_L00_003FB330; 0.06666667f becomes
-   0.080000006f; func_002B0A68 becomes func_PAL_002B15D8; func_002B0A18 becomes func_PAL_002B1588;
-   func_002A6C58 becomes func_PAL_002A7650. */
+/* laser_bot_init_check_hit_pal, the PAL copy of laser_bot_init_check_hit: the same C, where 0.00027777778f
+   becomes 0.00040000002f; 0.016666668f becomes 0.020000001f; moby_apply_damage_to_object becomes
+   moby_apply_damage_to_object_pal; SpawnExplosion becomes SpawnExplosion_pal; 0.06666667f becomes
+   0.080000006f; part_spawn_masked_debris becomes part_spawn_masked_debris_pal; msg_box_show_short_text_id becomes value_set_entry_by_index_pal;
+   SetDeathBits becomes SetDeathBits_pal. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"

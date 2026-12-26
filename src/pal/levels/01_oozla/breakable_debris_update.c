@@ -1,15 +1,14 @@
 #include "common.h"
 #include "game/moby.h"
 #include "game/audio.h"
-/* func_PAL_L01_003C00F0, the PAL copy of func_L01_003BC540: the same C, where func_L01_003BCA38
-   becomes func_PAL_L01_003C05E8; func_002A6C58 becomes func_PAL_002A7650; func_002A7470 becomes
-   func_PAL_002A7E68. */
+#include "vector_math.h"
+/* breakable_l01_debris_update_pal, the PAL copy of breakable_l01_debris_update: the same C, where debris_l01_spawn_piece
+   becomes debris_l01_spawn_piece_pal; SetDeathBits becomes SetDeathBits_pal; anim_start_blended becomes
+   anim_start_blended_pal. */
 #include "pvars/breakable_debris.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern float math_random_float_range(float, float), math_random_angle(void), FastAddRotations(float, float);
-extern void vec_scale_to_length(void *, void *, float), FastVecAdd(void *, void *, void *);
 extern void *breakable_spawn_copy(void *, void *);
 extern void SetDeathBits_pal(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);

@@ -9,6 +9,7 @@
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/audio.h"
+#include "game/hero.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShieldDomeVars {
@@ -126,12 +127,9 @@ extern unsigned char *g_linked_record_table __attribute__((sda));
 extern unsigned char *g_route_path_table[];
 extern void moby_start_timed_effect(unsigned char *, unsigned char *);
 extern int moby_count_slot_objects_find_free(unsigned char *, unsigned char *);
-extern int FastDecTimer(short *);
-extern int FindHeroOrMobyTarget(void *, void *, void *, int, void *, int, float);
-extern float weapon_compute_shot_launch_speed(void *, void *, int, float, float);
 extern unsigned char *SpawnChildMoby(void *, void *);
 extern void *level_build_spawn_record(void *, void *, void *, void *, void *, void *, int, int, int);
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 typedef struct {
     char pad0[0x20];
@@ -150,7 +148,7 @@ typedef struct {
     char pad83;
     int group;
     char pad88[8];
-    int targets[4]; /* indices into D_L04_001B25CC, -1 for an empty slot */
+    int targets[4]; /* indices into g_linked_record_table, -1 for an empty slot */
     char padA0[0x50];
     VecQuad goal;
     char pad100[0x30];
@@ -237,7 +235,7 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
         if (vars->nearest) {
             int i;
             best = 100000.0f;
-            /* Read through an int-pointer view, as in func_L06_003F3800;
+            /* Read through an int-pointer view, as in SpawnerMobyUpdate;
              * vars->targets[i] here gives different registers and stack slots. */
             for (i = 0; i < 4; i++) {
                 int id = ((int *)(vars->targets))[i];
@@ -319,7 +317,7 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
         break;
     }
     case 2:
-        SpawnExplosion(moby->position, 0, 25, 20, 20, 20, 20, 0, 1, 0, 0, 0, 0.75f, 20.0f);
+        SpawnExplosion(moby->position, 0.75f, 0, 25, 20, 20, 20, 20, 0, 1, 0, 0, 0, 20.0f);
         vars->speed = 0;
         PlayMobySound(1, 0, moby);
         SetDeathBits(moby, 0, 3);

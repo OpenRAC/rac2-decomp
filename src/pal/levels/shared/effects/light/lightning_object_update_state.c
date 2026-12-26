@@ -5,6 +5,7 @@
 
 #include "pvars/flying_enemy3987.h"
 #include "structs/moby.h"
+#include "structs/flight_motion.h"
 extern void SpawnSpaceProjectile(float, float, float, void *, int, int, int, float, int, int, int);
 
 /* Kills the object: the type at 0x20 picks the effect, and the hit state at 0x268
@@ -13,11 +14,11 @@ void lightning_object_update_state_pal(void *moby)
 {
     Moby *self = moby;
     FlyingEnemy3987Vars *vars = self->pvars;
-    void *motion = moby_get_motion_data(self);
+    FlightMotion *motion = moby_get_motion_data(self);
 
     if (motion == 0)
         return;
-    if (*(int *)((char *)motion + 0x120) == 0)
+    if (motion->target == 0)
         return;
     if (vars->delay != 0)
         return;

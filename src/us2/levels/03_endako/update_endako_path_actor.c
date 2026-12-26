@@ -1,27 +1,22 @@
 #include "common.h"
 #include "game/particles.h"
 #include "game/audio.h"
-/* func_US2_L03_0041E914, the USA v2.00 copy of func_L03_0041D258: the same C, where case 5 of the
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+/* UpdateEndakoPathActor_us2, the USA v2.00 copy of UpdateEndakoPathActor: the same C, where case 5 of the
    second switch clears the s16 fields state+0x356 and state+0x354 in two places: inside the
-   func_002B3868 test, and in a new `if (entity[0x60] & 2)` before the 12.0f test. */
+   flag_set_first_pending test, and in a new `if (entity[0x60] & 2)` before the 12.0f test. */
 #include "pvars/endako_path_actor.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern f32 ApproachValue(void *, float, float);
 extern void rivet_bot_init_check_hit(void *), rivet_bot_move_along_path(void *), part_fire_blend_particles(void *);
-extern int flag_set_second_pending(void *), flag_set_first_pending(void *);
-extern int math_random_int_range(int, int), FastDecTimer(void *);
-extern void moby_set_state(void *, int, int), anim_start_blended(void *, int, int, int);
-extern float vec_distance_xy(void *, void *), fast_arc_tan(float, float), math_random_float_range(float, float), math_random_signed_float_range(float, float);
-extern int moby_dispatch_action_by_kind(void *, void *), math_is_value_within_step(void *, float);
-extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float);
-extern void part_spawn_effect_burst(void *, int, int, int, int, int, int, void *);
-extern void snd_stop_voice(int), SetDeathBits(void *, int, int), DeleteMoby(void *);
 /* Integer and FP arguments retain their independent EE register-bank order. */
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
-extern void moby_compute_local_point(void *, void *, float, float, float);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern char *trail_projectile_spawn(void *, void *, void *, int);
 extern u8 g_sound_l03_slot_table[];

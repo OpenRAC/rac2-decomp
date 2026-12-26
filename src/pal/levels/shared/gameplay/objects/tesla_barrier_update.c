@@ -5,14 +5,16 @@
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-#include "game/audio.h"
-#include "game/moby.h"
-#include "game/particles.h"
+#include "structs/moby_blocks.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 #include "game/render.h"
 
-/* func_PAL_L00_003C7B10, the PAL copy of func_L00_003C3D90: the same C, where the timer reload and the
+
+/* tesla_barrier_update_pal, the PAL copy of tesla_barrier_update: the same C, where the timer reload and the
    ratio's divisor, the particle id, the lock timer and the ribbon timer take the 50 Hz scale
    ((x) * 5 + 2) / 6, and the upgrade threshold 23 becomes 19.
    Per-frame update of an electric-arc effect moby (both oclass 0xA5C and 0x1192):
@@ -20,7 +22,6 @@
    Its own unit for -G8, -g (the nop pair before the ratio's div.s) and -frac2-mult-add-no-flatten (the
    ribbon point givs); flags in config/cflags.txt. */
 extern int g_game_l00_mode;
-typedef struct { char pad0[4]; unsigned char active; char pad5[0x6b]; float strength; char pad74[0x6c]; } WeaponEntry;
 typedef struct { char pad[0xb4]; int changed; } ChangedState;
 extern ChangedState g_help_entry_state;
 extern char g_camera_l00_position[];
@@ -30,7 +31,7 @@ extern EffectVector D_L00_00240080_1[][10];
 extern int g_tesla_barrier_effects[] MACRO_ADDR;
 extern int g_tesla_barrier_timers[] MACRO_ADDR;
 /* Ribbon state, one short per ribbon in three parallel arrays (as upstream's L25 tether declares
-   its D_L25_001B2948/2950/2958): respawn timer, fade and the timer's starting value. */
+   its g_lock_l25_on_tether_respawn_timers/2950/2958): respawn timer, fade and the timer's starting value. */
 extern short g_tesla_ribbon_ids[] MACRO_ADDR;
 extern short g_electric_ribbon_alphas[] MACRO_ADDR;
 extern short g_electric_ribbon_lengths[] MACRO_ADDR;
@@ -52,7 +53,7 @@ extern int g_tesla_sound_id_min __attribute__((sda));
 extern int g_tesla_sound_id_max __attribute__((sda));
 extern float g_tesla_effect_size __attribute__((sda));
 extern int g_tesla_effect_color __attribute__((sda));
-/* Ribbon spread: D_L00_001AFF7C in most levels, 0x001AFF80 in 00_aranos_tutorial. */
+/* Ribbon spread: g_ribbon_spread in most levels, 0x001AFF80 in 00_aranos_tutorial. */
 extern float g_tesla_ribbon_spread __attribute__((sda));
 extern void fade_tick_timer(void);
 extern unsigned char *CreateTrailOwnerMoby_pal(int);
@@ -62,10 +63,8 @@ extern float math_fabs(float);
 extern int FloatToInt(float);
 extern float IntToFloat(int);
 extern int FastTweenColor(float,int,int);
-extern int FastDecTimer(void *);
 extern void FastVecScale(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
-extern void moby_transform_joint_to_world(void *,int,void *);
 extern int math_random_int_range(int,int);
 extern float math_random_angle(void);
 extern void vec_build_spherical_offset(void *,float,float,float);
@@ -188,23 +187,23 @@ void tesla_barrier_update_pal(Moby *self)
             HitInfo packet;
             float scaled[4],output[4];
             int p;
-            WeaponEntry *weapon=(WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_SHIELD_CHARGER]].is_weapon;
+            WeaponRow *weapon=(WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_SHIELD_CHARGER]].is_weapon;
             packet.flags=65536;
             packet.has_push=1;
             packet.push.f[3]=HIT_PUSH_MARK;
             packet.kind=3;
-            packet.damage=weapon->strength;
+            packet.damage=weapon->damage;
             packet.strength=2;
             packet.source_class=self->oclass;
             packet.source=self;
             for(p=0;p<count;p++) {
                 Moby *object=g_area_hit_targets[p];
-                float *health=0;
+                TargetInfo *health=0;
                 if(!object->in_view || !object || object->state==0xfe || object->state==0xfd || !object->pclass || ((MobyInfo *)object->pclass)->category!=5) continue;
                 health=moby_get_target_info(object);
                 if(health) {
-                    if(health[0]<=0) continue;
-                    FastVecScale(scaled,self->rot_rows[2],health[4]);
+                    if(health->health<=0) continue;
+                    FastVecScale(scaled,self->rot_rows[2],health->aim_height);
                     FastVecAdd(position,object->position,scaled);
                 } else qcopy(position,object->position);
                 FastVecSub(&packet,position,self->position);
@@ -220,11 +219,11 @@ void tesla_barrier_update_pal(Moby *self)
     if(!g_game_l00_mode && slot && self->oclass==0x1192 && !ctx->lock && !g_hero.item_use_locked && g_hero.items[0].ready_frames>=19) {
         int hits=coll_process_hit(self->position,1,g_hero.moby,0,g_tesla_hit_damage);
         if(hits) for(j=0;j<hits;j++) {
-            float *health=0;
+            TargetInfo *health=0;
             int freeSlot;
             if(!g_area_hit_targets[j]->in_view || !g_area_hit_targets[j] || g_area_hit_targets[j]->state==0xfe || g_area_hit_targets[j]->state==0xfd || !g_area_hit_targets[j]->pclass || ((MobyInfo *)g_area_hit_targets[j]->pclass)->category!=5) continue;
             health=moby_get_target_info(g_area_hit_targets[j]);
-            if(health && health[0]<=0) continue;
+            if(health && health->health<=0) continue;
             freeSlot=-1;
             /* ctx->targets[k] through the byte offset k << 2: retail forms ctx + (k << 2) first. */
             for(k=0;k<4 && g_area_hit_targets[j]!=((Moby **)((char *)ctx+(k<<2)))[8];k++) {

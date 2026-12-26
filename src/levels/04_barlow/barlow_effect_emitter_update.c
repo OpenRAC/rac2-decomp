@@ -7,9 +7,8 @@
 #include "game/particles.h"
 #include "game/math.h"
 
-extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, int, float, float);
-extern void SpawnParticleBurst(void *, void *, void *, void *, void *, int, unsigned char);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern char *part_spawn_object_following_effect(void *, void *, unsigned int, float, int, int, float, int, int, int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern float g_barlow_emitter_pieces_a[] SDATA(D_L04_001B1830);
 extern float g_barlow_emitter_pieces_b[] SDATA(D_L04_001B1828);
 extern float g_barlow_emitter_pieces_c[] SDATA(D_L04_001B1820);
@@ -25,8 +24,7 @@ void barlow_effect_emitter_update(Moby *object)
     switch (object->state) {
     case 0:
         FastVecScale(&velocity, &velocity, object->scale);
-        state->child = part_spawn_object_following_effect(&velocity, object, 0x40208080, -1, 1, -1, 0, -1,
-                                                object->scale * 5250000.0f, object->scale * 15.0f);
+        state->child = part_spawn_object_following_effect(&velocity, object, 0x40208080, object->scale * 5250000.0f, -1, 1, object->scale * 15.0f, -1, 0, -1);
         moby_set_state(object, 1, -1);
         break;
     case 1:
@@ -47,8 +45,7 @@ void barlow_effect_emitter_update(Moby *object)
         max_offset.f[2] = 4.0f;
         SpawnParticleBurst(object, &lower, &upper, &min_offset, &max_offset, 45, 0);
         vec_local_offset_to_world(object, &velocity, -21.5f, 0.0f, 0.0f);
-        SpawnExplosion(object->position, 0, 25, 20, 20, 20, 45, 1,
-                     object->scale * 5.0f, 20.0f, 1, 1, 0, 0);
+        SpawnExplosion(object->position, object->scale * 5.0f, 0, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
         DeleteMoby(object);
         break;
     }

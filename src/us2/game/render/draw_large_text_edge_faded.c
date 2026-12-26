@@ -3,7 +3,7 @@
 #include "game/render.h"
 #include "vector_math.h"
 
-/* func_US2_002FA630, the USA v2.00 copy of func_002F97A0: the same C, where characters 0x80..0xa7
+/* draw_large_text_edge_faded_us2, the USA v2.00 copy of draw_large_text_edge_faded: the same C, where characters 0x80..0xa7
    draw their entry 0x40 later first, in addition to the normal glyph that follows, instead of
    in its place. */
 typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; VecQuad saved; } Shop;

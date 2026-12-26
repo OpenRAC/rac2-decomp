@@ -22,4 +22,3 @@ void hero_start_linked_object_anim_pal(int anim_key, int blend_arg, float speed)
         anim_start_blended(base->linked_moby, 0, 0, 6);
     }
 }
-

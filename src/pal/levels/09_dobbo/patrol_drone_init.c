@@ -1,6 +1,7 @@
 #include "common.h"
-#include "game/audio.h"
 #include "vector_math.h"
+#include "game/audio.h"
+
 
 #include "pvars/patrol_drone.h"
 #include "structs/voice.h"

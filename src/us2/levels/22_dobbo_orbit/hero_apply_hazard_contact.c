@@ -30,7 +30,6 @@ extern Entry g_hazard_l22_contact_table[];
 extern s32 g_hero_l22_mode_state __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
-extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 hero_l22_set_move_state_us2(s32, s32);
 extern void AdjustPlayerHealth_us2(s32);
 extern void player_slot_clear_object(u8 *);
@@ -169,4 +168,3 @@ s32 hero_l22_apply_hazard_contact_us2(s32 apply_push) {
     FastVecAdd((VecQuad *)g_hero.motion.displacement, (VecQuad *)g_hero.motion.displacement, &vec);
     return 1;
 }
-

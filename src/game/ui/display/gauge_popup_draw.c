@@ -3,7 +3,7 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "game/render.h"
-/* func_002900B8 (1,388 bytes, 28 places): a HUD panel with two scale bars and three text rows.
+/* gauge_popup_draw (1,388 bytes, 28 places): a HUD panel with two scale bars and three text rows.
  * Own unit: -O2 -G8 -fno-expensive-optimizations -ffunction-sections -frac2-keep-block-order
  * -frac2-cse2-keep-multi-set-reg -frac2-cse-arg-hard-reg -frac2-reload-cse-branch-to-next
  * (config/cflags.txt; docs/build/compiler-notes.md). Case 0 keeps the scale as in cases 1/2,
@@ -37,7 +37,6 @@ extern Subtitle g_subtitle_state;
 extern Hud g_view_params;
 extern float g_hud_scale[] __attribute__((sda));
 extern int g_gauge_popup_state __attribute__((sda));
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 
 extern int g_hud_mode;
 /* Returns `value` times `scale` plus `half`, truncated to a whole number. The tests that follow

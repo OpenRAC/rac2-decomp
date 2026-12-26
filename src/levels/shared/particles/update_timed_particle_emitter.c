@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/timed_particle_emitter.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
@@ -6,25 +7,13 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
 
 
 #define DEGREE 0.017453294f
 #define PER_SECOND 0.016666668f /* 1 / 60 */
 
-/* The emitter's own data, as far as this file reads it. */
-typedef struct {
-    /* 0x00 */ f32 angles[6]; /* of the glows that draw_moby_glow_sprites draws (assumed) */
-    /* 0x18 */ f32 ground_height;
-    /* 0x1C */ s16 timer;
-    /* 0x1E */ s16 effect_timer; /* counts down from g_effect_timer_limit */
-    /* 0x20 */ u8 unk_20[4];
-    /* 0x24 */ f32 timer_scale; /* effect_timer * this: 1 to 0 (assumed) */
-    /* 0x28 */ u8 unk_28[0xC];
-    /* 0x34 */ s16 timer_3;
-    /* 0x36 */ u8 unk_36[0xA];
-    /* 0x40 */ s32 timer_4;
-} TimedEmitter;
 
 extern void cam_update_screen_fade(void);
 extern void gfx_register_final_draw_callback(void *draw, void *moby);
@@ -33,9 +22,7 @@ extern void draw_moby_glow_sprites(void);
 extern void *part_spawn_spinning_particle(void *position, void *velocity, unsigned color_start, unsigned color_end,
                                           float size, int life, int, int, int, int, float);
 /* KEPT: two floats come first, which sets up the arguments in retail's order. */
-extern Particle *SpawnSpinningSparkParticle(float jitter, float min_growth, void *position, int spin_speed,
-                                            void *velocity, unsigned color, int position_w, float max_growth,
-                                            float size);
+extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float min_growth, float max_growth, int spin_speed, void *velocity, float size, unsigned color, int position_w);
 extern f32 g_default_vector[] __attribute__((sda));
 extern float g_effect_spin_speed_a __attribute__((sda)); /* these four: degrees per frame */
 extern float g_effect_spin_speed_b __attribute__((sda));
@@ -55,7 +42,7 @@ extern float g_glow_radius_min __attribute__((sda));
    it, and sparks spin where its glow meets the ground. */
 void UpdateTimedParticleEmitter(Moby *moby)
 {
-    TimedEmitter *emitter = moby->pvars;
+    TimedParticleEmitterVars *emitter = moby->pvars;
     float a[4], b[4], c[4], spark_position[4], line_end[4], line_step[4];
     float time_left, height_above_ground, radius, ground_height, ratio;
     Particle *spark;
@@ -63,16 +50,16 @@ void UpdateTimedParticleEmitter(Moby *moby)
 
     vec_transform_or_copy(moby->position, moby->position);
     cam_update_screen_fade();
-    emitter->angles[0] = FastAddRotations(emitter->angles[0], g_effect_spin_speed_a * DEGREE);
-    emitter->angles[1] = FastAddRotations(emitter->angles[1], g_effect_spin_speed_b * DEGREE);
-    emitter->angles[2] = FastAddRotations(emitter->angles[2], 0.0043633236f /* a quarter of a degree */);
-    emitter->angles[3] = FastAddRotations(emitter->angles[3], -0.0043633236f);
-    emitter->angles[4] = FastAddRotations(emitter->angles[4], g_effect_spin_speed_c * DEGREE);
-    emitter->angles[5] = FastAddRotations(emitter->angles[5], g_effect_spin_speed_d * DEGREE);
-    FastDecTimer(&emitter->effect_timer);
-    FastDecTimer(&emitter->timer_3);
-    fast_dec_word_timer(&emitter->timer_4);
-    if (FastDecTimer(&emitter->timer) && (emitter->effect_timer == 0)) {
+    emitter->angles = FastAddRotations(emitter->angles, g_effect_spin_speed_a * DEGREE);
+    emitter->unk_04 = FastAddRotations(emitter->unk_04, g_effect_spin_speed_b * DEGREE);
+    emitter->unk_08 = FastAddRotations(emitter->unk_08, 0.0043633236f /* a quarter of a degree */);
+    emitter->unk_0C = FastAddRotations(emitter->unk_0C, -0.0043633236f);
+    emitter->unk_10 = FastAddRotations(emitter->unk_10, g_effect_spin_speed_c * DEGREE);
+    emitter->unk_14 = FastAddRotations(emitter->unk_14, g_effect_spin_speed_d * DEGREE);
+    FastDecTimer(&emitter->second_time);
+    FastDecTimer(&emitter->near_time);
+    fast_dec_word_timer(&emitter->shake_time);
+    if (FastDecTimer(&emitter->first_time) && (emitter->second_time == 0)) {
         if (!g_screen_fade_timer) {
             DeleteMoby(moby);
         }
@@ -82,7 +69,7 @@ void UpdateTimedParticleEmitter(Moby *moby)
     gfx_register_final_draw_callback((void *)draw_moby_glow_sprites, moby);
 
     /* In the first frames: 20 trails in random directions, each 15 to 80 degrees off the moby's own. */
-    if (emitter->effect_timer >= g_effect_timer_limit - 6) {
+    if (emitter->second_time >= g_effect_timer_limit - 6) {
         float per_second = PER_SECOND;
 
         for (i = 0; i < 20; i++) {
@@ -103,7 +90,7 @@ void UpdateTimedParticleEmitter(Moby *moby)
     }
 
     /* While the timer is 13 to 39: smoke from behind the moby. */
-    if ((unsigned)((unsigned short)emitter->effect_timer - 13) < 27) {
+    if ((unsigned)((unsigned short)emitter->second_time - 13) < 27) {
         float pitch, yaw, size;
 
         pitch = math_random_float_range(-0.9599312f, -1.3962636f); /* 55 to 80 degrees */
@@ -121,11 +108,11 @@ void UpdateTimedParticleEmitter(Moby *moby)
     }
 
     /* A row of sparks across the glow, just above the ground. */
-    time_left = IntToFloat(emitter->effect_timer);
-    radius = (g_glow_radius_min + (g_glow_radius_max - g_glow_radius_min) * (time_left * emitter->timer_scale)) * 1.5f;
-    ground_height = emitter->ground_height;
+    time_left = IntToFloat(emitter->second_time);
+    radius = (g_glow_radius_min + (g_glow_radius_max - g_glow_radius_min) * (time_left * emitter->second_rate)) * 1.5f;
+    ground_height = emitter->height;
     height_above_ground = moby->position[2] - ground_height;
-    if ((height_above_ground > 0.0f) && (height_above_ground < radius) && (emitter->effect_timer >= 26)) {
+    if ((height_above_ground > 0.0f) && (height_above_ground < radius) && (emitter->second_time >= 26)) {
         float half_width;
 
         ratio = height_above_ground / radius;
@@ -155,8 +142,7 @@ void UpdateTimedParticleEmitter(Moby *moby)
                 spin_speed = -spin_speed;
             }
             size = math_random_float_range(0.2f, 1.5f) * PARTICLE_SIZE_ONE;
-            spark = SpawnSpinningSparkParticle(0.3f, 1.0f, spark_position, spin_speed, g_default_vector, 0x7F204080, 1,
-                                               0.9f, size);
+            spark = SpawnSpinningSparkParticle(spark_position, 0.3f, 1.0f, 0.9f, spin_speed, g_default_vector, size, 0x7F204080, 1);
             FastVecAdd(spark_position, spark_position, line_step);
             if (spark) {
                 FadingPuff *puff = (FadingPuff *)spark->data;

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
 
-extern void func_00350808_1(int value);
+extern void mpeg_start_dma4(int value);
 
 extern void mpeg_start_dma3(int value);
 
@@ -12,7 +12,7 @@ int mpeg_save_ipu_dma_state(int *vibuf)
 {
     WaitSema(vibuf[16]);
     vibuf[17] = 0;
-    func_00350808_1(5);
+    mpeg_start_dma4(5);
     vibuf[7] = ((int)D4_MADR);
     vibuf[8] = ((int)D4_TADR);
     vibuf[9] = ((int)D4_QWC);
@@ -53,7 +53,7 @@ struct ipu_fifo {
     int saved;
 };
 
-/* restores the saved IPU and DMA channel 3/4 registers (the inverse of func_00350DC8) after rewinding
+/* restores the saved IPU and DMA channel 3/4 registers (the inverse of mpeg_save_ipu_dma_state) after rewinding
    the channel 4 address past the bytes the IPU still holds, wrapping inside the ring buffer; each of the
    two ring-index tests is written with its % twice because retail keeps one divide but a zero check
    per use */
@@ -129,7 +129,7 @@ int mpeg_restore_ipu_dma_state(struct ipu_fifo *vibuf)
     D4_TADR = tadr;
     D4_QWC = qwc;
     if (vibuf->count != 0)
-        func_00350808_1(chcr);
+        mpeg_start_dma4(chcr);
     IPU_CTRL = vibuf->ipu_ctrl;
     vibuf->saved = 1;
     SignalSema(vibuf->intr);
@@ -140,7 +140,7 @@ extern void DeleteSema(int value);
 /* Stops DMA channel 4, clears its addresses and releases the buffer's semaphore. */
 int mpeg_vibuf_stop_dma(int *vibuf)
 {
-    func_00350808_1(5);
+    mpeg_start_dma4(5);
     D4_QWC = 0;
     D4_MADR = 0;
     D4_TADR = 0;

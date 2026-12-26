@@ -27,4 +27,3 @@ void UpdateJobaFourFramePoses(u8 *moby) {
         gfx_l00_draw_billboard_quad(buf, g_l11_billboard_quad_texture, g_l11_billboard_quad_widths[i], g_l11_billboard_quad_heights[i]);
     }
 }
-

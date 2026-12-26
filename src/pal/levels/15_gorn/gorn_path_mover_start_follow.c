@@ -3,6 +3,7 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
+#include "structs/flight_motion.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GornPathMoverStartFollowVars {
@@ -18,7 +19,7 @@ extern int g_path_pointer_table[];
 void gorn_path_mover_start_follow_pal(Moby *moby)
 {
     char *moby_pos = moby->position;
-    char *motion;
+    FlightMotion *motion;
     GornPathMoverStartFollowVars *vars;
     char *path_point;
     char *push_vec;
@@ -30,8 +31,8 @@ void gorn_path_mover_start_follow_pal(Moby *moby)
     vars->unk_26C = 1;
     qcopy(moby_pos, path_point + 0x10);
     follower_set_push_vector(moby, path_point + 0x20);
-    push_vec = motion + 0x90;
-    FastVecSub(push_vec, motion + 0x60, moby_pos);
+    push_vec = motion->velocity;
+    FastVecSub(push_vec, motion->goal, moby_pos);
     vec_scale_to_length(push_vec, push_vec, 0.10000001f);
-    *(int *)(motion + 0x130) = 1666667;
+    motion->state_timer = 1666667;
 }

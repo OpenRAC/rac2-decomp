@@ -2,7 +2,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
-/* func_PAL_L12_004221E8, the PAL copy of func_L12_0041CF10: the same C, where rename func_002B0A68 becomes func_PAL_002B15D8; rename func_L12_0041E8F8 becomes func_PAL_L12_00423C50; rename func_0032C700 becomes func_PAL_L00_003FB330; scale D_L12_001B1DA0 / 2; wrap D_L12_001B1DA0 (((int)({e}) * 5 + 2) / 6). */
+/* three_child_break_controller_update_pal, the PAL copy of three_child_break_controller_update: the same C, where rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename linked_moby_trigger_burst becomes linked_moby_trigger_burst_pal; rename SpawnExplosion becomes SpawnExplosion_pal; scale g_break_controller_duration / 2; wrap g_break_controller_duration (((int)({e}) * 5 + 2) / 6). */
 #include "structs/moby.h"
 
 extern int g_current_map_index __attribute__((sda));

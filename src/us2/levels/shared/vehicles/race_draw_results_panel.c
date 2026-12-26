@@ -1,19 +1,20 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/text.h"
 #include "game/gameplay.h"
-#include "vector_math.h"
-#include "game/render.h"
-/* func_US2_L04_0040C224 (placed in levels 04 and 11): the USA v2.00 race-challenge panel, the copy
-   of v1.01's func_L04_0040AD28. Plain C, built with -O2 -G8 -ffunction-sections -g in a unit of its
+
+extern void VU1_addGSregister(u32 final_word, u64 value);
+/* race_draw_results_panel_us2 (placed in levels 04 and 11): the USA v2.00 race-challenge panel, the copy
+   of v1.01's race_draw_results_panel. Plain C, built with -O2 -G8 -ffunction-sections -g in a unit of its
    own and no compiler switches. label_y and hud_coord are the owner-allowed dead-test helpers that
    keep retail's block boundaries after each conversion. Each title arm looks up its own string
    (jump2 cross-jumps the identical tails), one `label` carries every looked-up string the panel
-   draws, and `count` carries the pulsing tint from func_00283D38, then the clear count, then the
+   draws, and `count` carries the pulsing tint from FastTweenColor, then the clear count, then the
    time (reused locals).
 
    Against v1.01: the text ids are 0x16A lower, the clear count is clamped right after
-   func_L04_0040A1D0 returns, and the time is drawn with func_0027FB40 at center + 50 (v1.01:
-   func_0027FAA8 at center + 46). */
+   race_get_course_win_count returns, and the time is drawn with text_draw_centered_medium at center + 50 (v1.01:
+   text_draw_centered_small at center + 46). */
 #include "structs/moby.h"
 #include "structs/pad.h"
 extern int g_screen_width, g_is_pal_video;
@@ -31,10 +32,8 @@ extern int g_race_best_times_other[];
 typedef struct { int name, flags, rewards[3]; unsigned char reserved[44]; } RaceChallenge;
 extern RaceChallenge g_race_challenge_table[];
 extern char g_str_race_time_format_a[], g_str_race_time_format_b[], g_str_race_time_format_padded[], g_str_race_time_format_plain[];
-extern float FastSin(float), FastCos(float);
 extern void gfx_draw_scaled_object_two_axes(void *, float, unsigned int, float, float, float, float);
 extern int sprintf(char *, const char *, ...);
-extern int func_001157AC(const char *);
 extern int g_race_hud_mode;
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
@@ -93,11 +92,11 @@ static __inline__ int hud_coord1(float value, float scale, float half, int activ
     if (copy != 0) scaled = half;
     return result;
 }
-#define Y(v) hud_coord((float)(v), D_L04_001B2D44, 0.5f)
-#define TEXT(x,y,s) { char *str_ = (s); int row_ = label_y(str_, (float)(y), D_L04_001B2D44, 0.5f, 1); int len_ = func_001157AC(str_); func_0027FAA8(x,row_,0x80f0f0f0UL,str_,len_); }
-#define TEXTY(x,y,s) { char *str_ = (s); int row_ = hud_coord((float)(y), D_L04_001B2D44, 0.5f); int len_ = func_001157AC(str_); func_0027FAA8(x,row_,0x80f0f0f0UL,str_,len_); }
-#define CENTER(y,s) { char *str_ = (s); int row_ = label_y(str_, (float)(y), D_L04_001B2D44, 0.5f, 1); int len_ = func_001157AC(str_); func_0027FBD8(center,row_,0x80f0f0f0UL,str_,len_); }
-#define ROW(x,id) { int row_ = Y(286); char *str_ = func_00288FB8(id); func_0027F5B8(x,row_,0x80f0f0f0UL,str_,-1); }
+#define Y(v) hud_coord((float)(v), g_race_hud_layout_scale, 0.5f)
+#define TEXT(x,y,s) { char *str_ = (s); int row_ = label_y(str_, (float)(y), g_race_hud_layout_scale, 0.5f, 1); int len_ = strlen(str_); text_draw_centered_small(x,row_,0x80f0f0f0UL,str_,len_); }
+#define TEXTY(x,y,s) { char *str_ = (s); int row_ = hud_coord((float)(y), g_race_hud_layout_scale, 0.5f); int len_ = strlen(str_); text_draw_centered_small(x,row_,0x80f0f0f0UL,str_,len_); }
+#define CENTER(y,s) { char *str_ = (s); int row_ = label_y(str_, (float)(y), g_race_hud_layout_scale, 0.5f, 1); int len_ = strlen(str_); text_draw_centered_large(center,row_,0x80f0f0f0UL,str_,len_); }
+#define ROW(x,id) { int row_ = Y(286); char *str_ = GetLocalizedString(id); text_draw_medium(x,row_,0x80f0f0f0UL,str_,-1); }
 int race_draw_results_panel_us2(void)
 {
     char buffer[128];
@@ -148,12 +147,12 @@ int race_draw_results_panel_us2(void)
         g_water_camera[44] = sine / FastCos(projection_angle);
         UpdateViewContext();
     }
-    { int n_ = sprintf(buffer,GetLocalizedString(0x2e08),g_selected_race_index+1); int row_ = label_y3((void *)n_, 60.0f, g_race_hud_layout_scale, 0.5f, 1); int len_ = func_001157AC(buffer); text_draw_centered_large(center,row_,0x80f0f0f0UL,buffer,len_); }
+    { int n_ = sprintf(buffer,GetLocalizedString(0x2e08),g_selected_race_index+1); int row_ = label_y3((void *)n_, 60.0f, g_race_hud_layout_scale, 0.5f, 1); int len_ = strlen(buffer); text_draw_centered_large(center,row_,0x80f0f0f0UL,buffer,len_); }
     { int row_ = hud_coord1(286.0f, g_race_hud_layout_scale, 0.5f, one); char *str_ = GetLocalizedString(0x2dd6); text_draw_medium(119,row_,0x80f0f0f0UL,str_,-1); }
     ROW(356,0x2dd7);
     ROW(181,0x2dd5);
     ROW(279,0x2dd8);
-    { label = GetLocalizedString(g_race_challenge_table[g_selected_race_index].name); { int row_ = Y(110); int len_ = func_001157AC(label); text_draw_centered_small(center,row_,0x80f0f0f0UL,label,len_); } }
+    { label = GetLocalizedString(g_race_challenge_table[g_selected_race_index].name); { int row_ = Y(110); int len_ = strlen(label); text_draw_centered_small(center,row_,0x80f0f0f0UL,label,len_); } }
     shift = g_current_map_index == 11 ? 10 : 5;
     count = race_get_course_win_count(g_selected_race_index);
     if(count>=3) count=2;
@@ -170,7 +169,7 @@ int race_draw_results_panel_us2(void)
             else label=GetLocalizedString(0x2e32);
             TEXT(center,190-shift,label);
             if(g_race_challenge_table[g_selected_race_index].flags&2) { label=GetLocalizedString(0x2e5b); TEXT(center,210-shift,label) }
-        } else if(g_race_challenge_table[g_selected_race_index].flags&2) { label=GetLocalizedString(0x2e5b); { int row_ = label_y(label, (float)(190-shift), g_race_hud_layout_scale, 0.5f, 1); int len_ = func_001157AC(label); text_draw_centered_small(center,row_,0x80f0f0f0UL,label,len_); } } }
+        } else if(g_race_challenge_table[g_selected_race_index].flags&2) { label=GetLocalizedString(0x2e5b); { int row_ = label_y(label, (float)(190-shift), g_race_hud_layout_scale, 0.5f, 1); int len_ = strlen(label); text_draw_centered_small(center,row_,0x80f0f0f0UL,label,len_); } } }
         if(g_race_challenge_table[g_selected_race_index].rewards[count]) {
             char *fmt = g_str_race_time_format_a;
             char *str = GetLocalizedString(0x2e13);
@@ -186,7 +185,7 @@ int race_draw_results_panel_us2(void)
             x = 110;
             if (count / 60 % 60 < 10) sprintf(buffer,g_str_race_time_format_padded,GetLocalizedString(0x305e),count/3600%60,count/60%60,count/6%10);
             else sprintf(buffer,g_str_race_time_format_plain,GetLocalizedString(0x305e),count/3600%60,count/60%60,count/6%10);
-            { int col = center+50; char *str_ = buffer; int row_ = label_y(str_, (float)(shift+230), g_race_hud_layout_scale, 0.5f, 1); int len_ = func_001157AC(str_); text_draw_centered_medium(col,row_,0x80f0f0f0UL,str_,len_); }
+            { int col = center+50; char *str_ = buffer; int row_ = label_y(str_, (float)(shift+230), g_race_hud_layout_scale, 0.5f, 1); int len_ = strlen(str_); text_draw_centered_medium(col,row_,0x80f0f0f0UL,str_,len_); }
         }
             { int col = center-x;
             char *fmt = GetLocalizedString(0x2e14);
@@ -200,7 +199,7 @@ int race_draw_results_panel_us2(void)
             reward = g_race_challenge_table[g_selected_race_index].rewards[count];
             if(g_extras_unlocked_flag) reward*=10;
             sprintf(buffer,fmt,str,reward,GetLocalizedString(0x2df4)); }
-            { int row_ = label_y((void *)center, (float)(shift+210), g_race_hud_layout_scale, 0.5f, 1); int len_ = func_001157AC(buffer); text_draw_centered_small(center,row_,0x80f0f0f0UL,buffer,len_); }
+            { int row_ = label_y((void *)center, (float)(shift+210), g_race_hud_layout_scale, 0.5f, 1); int len_ = strlen(buffer); text_draw_centered_small(center,row_,0x80f0f0f0UL,buffer,len_); }
     }
     VU1_addGSregister(71,0x5360b);
     return 1;

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L00_00428C98, the PAL copy of func_L00_004237C8: the same C, where wrap D_L00_001B14B4 (({e}) * 1.2f). */
+/* cam_follow_constrain_distance_pal, the PAL copy of cam_follow_constrain_distance: the same C, where wrap g_cam_follow_distance_margin (({e}) * 1.2f). */
 #include "structs/hero.h"
 
 extern float g_stick_axis_x NOT_SDA;

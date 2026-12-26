@@ -1,23 +1,14 @@
 /* KEPT: built with -G8 for the settings below and with -g, which gives retail's order of the loops. */
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/math.h"
+#include "game/moby.h"
 
-/* The part of the active camera that this file uses. */
-typedef struct {
-    u8 unk_000[0x140];
-    /* 0x140 */ f32 position[4];
-    u8 unk_150[0x10];
-    /* 0x160 */ f32 shake_strength;
-    /* 0x164 */ s32 unk_164;
-    /* 0x168 */ s32 shake_time; /* in frames */
-    /* 0x16C */ s32 unk_16C;
-} CameraView;
 
 #define PER_FRAME 0.016666668f /* 1/60: from a speed in a second to one in a frame */
 #define PER_FRAME_TWICE 0.00027777778f /* 1/3600: the same for a gravity */
@@ -25,12 +16,12 @@ typedef struct {
 #define QUARTER_TURN 1.5707964897155762f
 #define SMOKE_TEXTURE_OFFSET 0xD4 /* entry 53 of the texture tables */
 
-extern CameraView g_active_camera;
+extern CameraShake g_active_camera;
 extern char g_part_tex_l00_by_type[];
 extern char g_default_effect_vector[] __attribute__((sda));
 extern void cam_set_zoom_effect(float distance);
-extern Particle *SpawnSpinningSparkParticle(void *position, float unk_a, float unk_b, float size_factor, float size, int spin_speed, void *velocity, int color, int unk_c);
-extern Particle *part_spawn_gravity_fade(void *position, void *velocity, int life, int color, int spin_speed, int start_alpha, int end_alpha, int position_w, float start_size, float end_size, float gravity);
+extern Particle *SpawnSpinningSparkParticle(void *position, float unk_a, float unk_b, float size_factor, int spin_speed, void *velocity, float size, int color, int unk_c);
+extern Particle *part_spawn_gravity_fade(void *position, void *velocity, int life, int color, int spin_speed, int start_alpha, int end_alpha, float start_size, float end_size, float gravity, int position_w);
 /* KEPT: the two spawners again, by other names and with their arguments in another order: retail sets up the float and
    the integer arguments in turns. The first is part_spawn_gravity_fade, the second SpawnSpinningSparkParticle. */
 extern Particle *func_002C65A0_layer(void *, void *, int, int, int, int, int,
@@ -73,9 +64,9 @@ void part_emit_blast_and_shake(Moby *moby)
     sphere[3] = 2;
     if (fast_bsphere_check(sphere, 48) == 1) {
         cam_set_zoom_effect(fast_vec_dist(moby->position, g_active_camera.position));
-        g_active_camera.unk_16C = 0;
-        g_active_camera.shake_time = 40;
-        g_active_camera.shake_strength = 0.1f;
+        g_active_camera.shake_timer = 0;
+        g_active_camera.shake_duration = 40;
+        g_active_camera.shake = 0.1f;
     }
     eye = g_active_camera.position;
     SpawnExplosionEffects(moby, g_default_effect_vector, moby->position, 0, 0, 0, 0, 0, 0, 0, 9, 0, -1, 20, 0, 0, -1, 0, 0x810001);
@@ -101,7 +92,7 @@ void part_emit_blast_and_shake(Moby *moby)
         pitch = math_random_signed_float_range(0, MAX_PITCH);
         yaw = math_random_signed_float_range(0, QUARTER_TURN);
         vec_build_spherical_offset(velocity, speed, FastAddRotations(angle, yaw), pitch);
-        particle = SpawnSpinningSparkParticle(position, 0, 1, 1.01f, g_blast_spark_size * PARTICLE_SIZE_ONE, spin_speed, velocity, g_blast_spark_param, 1);
+        particle = SpawnSpinningSparkParticle(position, 0, 1, 1.01f, spin_speed, velocity, g_blast_spark_size * PARTICLE_SIZE_ONE, g_blast_spark_param, 1);
         if (particle) {
             particle->timer = math_random_int_range(40, 70);
             particle->draw_range = FloatToInt(4) + 64;
@@ -133,12 +124,12 @@ void part_emit_blast_and_shake(Moby *moby)
         velocity[2] = 0;
         velocity[2] = math_random_float_range(g_blast_velocity_z_min, g_blast_velocity_z_max) * PER_FRAME;
         particle_size = size * PARTICLE_SIZE_ONE;
-        part_spawn_gravity_fade(position, velocity, life, 0x7F7F7F, spin, 127, 127, 1, particle_size, 2100, g_blast_fade_life_scale * PER_FRAME_TWICE);
+        part_spawn_gravity_fade(position, velocity, life, 0x7F7F7F, spin, 127, 127, particle_size, 2100, g_blast_fade_life_scale * PER_FRAME_TWICE, 1);
         other[0] = position[0] + math_random_signed_float_range(0, 0.01f);
         other[1] = position[1] + math_random_signed_float_range(0, 0.01f);
         other[2] = position[2] + math_random_signed_float_range(0, 0.01f);
         func_002C65A0_layer(other, velocity, life, 0x7F7F7F, -spin, 127, 127, particle_size, 2100, g_blast_fade_life_scale * PER_FRAME_TWICE, 1);
-        particle = part_spawn_gravity_fade(position, velocity, life, 0x202080, -(spin << 1), 48, 48, 1, size * 1260000 /* 6 * PARTICLE_SIZE_ONE */, 4200, g_blast_fade_life_scale * PER_FRAME_TWICE);
+        particle = part_spawn_gravity_fade(position, velocity, life, 0x202080, -(spin << 1), 48, 48, size * 1260000 /* 6 * PARTICLE_SIZE_ONE */, 4200, g_blast_fade_life_scale * PER_FRAME_TWICE, 1);
         if (particle) {
             particle->texture = **(char **)(definitions + SMOKE_TEXTURE_OFFSET);
         }

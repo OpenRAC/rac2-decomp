@@ -1,10 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/particles.h"
-/* func_PAL_L16_00412170, the PAL copy of func_L16_0040D258: the same C, where scale func_002A7820(18, 22); wrap func_002A7820(10, 15) (((int)({e}) * 5 + 2) / 6); wrap func_002A7820(10, 15) (((int)({e}) * 5 + 2) / 6); wrap func_002A7820(18, 22) (((int)({e}) * 5 + 2) / 6); wrap func_002A7820(20, 24) (((int)({e}) * 5 + 2) / 6); wrap func_002A7820(20, 24) (((int)({e}) * 5 + 2) / 6). */
+#include "game/moby.h"
+/* EmitSnivelakBoneParticles_pal, the PAL copy of EmitSnivelakBoneParticles: the same C, where scale math_random_int_range(18, 22); wrap math_random_int_range(10, 15) (((int)({e}) * 5 + 2) / 6); wrap math_random_int_range(10, 15) (((int)({e}) * 5 + 2) / 6); wrap math_random_int_range(18, 22) (((int)({e}) * 5 + 2) / 6); wrap math_random_int_range(20, 24) (((int)({e}) * 5 + 2) / 6); wrap math_random_int_range(20, 24) (((int)({e}) * 5 + 2) / 6). */
 #include "structs/vector.h"
 extern unsigned int g_frame_l16_counter MACRO_ADDR;
-extern void moby_transform_joint_to_world(void *, int, void *);
 
 /* Emits two particle layers from five bones, with velocity chosen by bone group. */
 void EmitSnivelakBoneParticles_pal(u8 *moby)

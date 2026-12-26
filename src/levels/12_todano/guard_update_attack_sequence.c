@@ -5,12 +5,12 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/animation.h"
+#include "game/math.h"
 extern s32 g_guard_attack_sequence_value __attribute__((sda));
 
 extern s32 path_is_entry_reachable(void *, s32);
 extern void guard_switch_animation(void *, s32, s32, s32);
 extern s32 path_toggle_handle_cache(void *);
-extern s32 func_001163B0(void);
 /* Runs the guard's attack animation sequence. When one animation finishes it picks the next,
    and it keeps the held partner object in the right pose. */
 void guard_update_attack_sequence(Moby *moby)
@@ -49,7 +49,7 @@ void guard_update_attack_sequence(Moby *moby)
         case 6:
             path_toggle_handle_cache(moby);
             if(moby->anim_flags&MOBY_ANIM_ENDED) {
-                s32 side=func_001163B0()&1;
+                s32 side=rand()&1;
                 guard_switch_animation(moby,side,0,math_random_int_range(10,20));
                 moby_set_state(moby,5,-1);
             }

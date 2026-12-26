@@ -4,10 +4,10 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 struct family_27f9_object;
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern void coll_move_resolve_collisions(char *, char *, void *, void *, char *);
 extern char *g_path_l09_table[];
 extern char g_default_particle_vec[] MACRO_ADDR;
 

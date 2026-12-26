@@ -1,5 +1,5 @@
-/* func_PAL_L00_00402D4C, the PAL copy of func_L00_003FE4C8: the same C, with the
- * timers scaled to 50 Hz, and the same function as func_PAL_L02_0042DE18. */
+/* tetrabomb_l00_gun_update_pal, the PAL copy of tetrabomb_gun_update: the same C, with the
+ * timers scaled to 50 Hz, and the same function as tetrabomb_l02_gun_update_pal. */
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -22,10 +22,8 @@ extern int g_tetrabomb_gun_delay_first __attribute__((sda));
 extern int g_tetrabomb_gun_delay_next __attribute__((sda));
 extern int g_tetrabomb_gun_repeat __attribute__((sda));
 extern int g_spread_shot_count __attribute__((sda));
-typedef struct { char pad00[0x54]; float rate; char pad58[0xE0 - 0x58]; } AimEntry;
 extern void tetrabomb_gun_init(char *);
 extern s32 hero_l00_set_move_state_pal(int, int);
-extern int FastDecTimer(s16 *);
 extern void cancel_hero_item_animation_pal(void);
 extern void start_equipped_item_animation_pal(void);
 /* The caller deliberately supplies a sixth GPR word (4) in the call slot;
@@ -42,7 +40,7 @@ typedef struct { float timer; s16 delay; s16 repeat; int index; int pad0C; char 
 void tetrabomb_l00_gun_update_pal(Moby *object) {
     float origin[4];
     float destination[4];
-    AimEntry *entry;
+    WeaponRow *entry;
     BeamState *state = object->pvars;
     char **list;
     Moby *member;
@@ -91,8 +89,8 @@ void tetrabomb_l00_gun_update_pal(Moby *object) {
             PlayMobySound(1, 0, object);
             g_tetrabomb_fire_held = 0;
         }
-        entry = (AimEntry *)&g_weapon_l00_table[g_hoverbomb_weapon_index[0]].is_weapon;
-        state->timer = 1.0f / entry->rate;
+        entry = (WeaponRow *)&g_weapon_l00_table[g_hoverbomb_weapon_index[0]].is_weapon;
+        state->timer = 1.0f / entry->shots_per_second;
     } else if (phase == 2) {
         if (!FastDecTimer(&state->delay)) return;
         weapon_compute_spread_shot_velocity_pal(object, destination, state->index, origin);

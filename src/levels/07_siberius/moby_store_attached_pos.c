@@ -2,8 +2,8 @@
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
 
 /* Stores a position for the object, adjusted by its parent part when it has one. */
 void moby_store_attached_pos(Moby *moby, u8 *in_pos)

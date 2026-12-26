@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 
-/* func_PAL_L09_0041FC4C, the PAL copy of func_L09_0041A700: the same C, where 0.10472f becomes 0.12566373f. */
+/* floor_l09_switch_update_pal, the PAL copy of floor_l09_switch_update: the same C, where 0.10472f becomes 0.12566373f. */
 
 
 extern int g_current_map_index __attribute__((sda));

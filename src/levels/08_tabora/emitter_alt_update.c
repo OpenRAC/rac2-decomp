@@ -5,7 +5,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 /* Second spawner state machine: waits for the player, then emits while its target is alive and
-   the level counter (D_L08_001B3AA0) is below 10. */
+   the level counter (g_active_emitter_count) is below 10. */
 
 #include "pvars/emitter_alt.h"
 #include "structs/moby.h"
@@ -14,8 +14,7 @@ extern s32 g_moby_array __attribute__((sda));
 extern f32 g_emitter_spawn_fraction __attribute__((sda));
 extern s32 g_active_emitter_count __attribute__((sda));
 extern char g_str_effect_name[] MACRO_ADDR;
-extern void part_spawn_masked_debris(char *a0, f32 f12, f32 f13, s32 a1, char *a2,
-                        f32 f14, f32 f15, s32 a3);
+extern void part_spawn_masked_debris(char *a0, s32 a1, char *a2, f32 f12, f32 f13, f32 f14, f32 f15, s32 a3);
 
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out. */
@@ -53,9 +52,9 @@ void emitter_alt_update(Moby *spawner) {
     case 2:
         if (spawner->in_view != 0 && g_emitter_spawn_fraction < 0.9f &&
             g_active_emitter_count < 10) {
-            part_spawn_masked_debris(spawner, 3.0f, 6.0f, 15, g_str_effect_name, 3.0f, 6.0f, 0xFF);
+            part_spawn_masked_debris(spawner, 15, g_str_effect_name, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         } else {
-            part_spawn_masked_debris(spawner, 3.0f, 6.0f, 1, g_str_effect_name, 3.0f, 6.0f, 0xFF);
+            part_spawn_masked_debris(spawner, 1, g_str_effect_name, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         }
         part_spawn_scaled_bolts(spawner, 1, 0.0f);
         PlayMobySound(0, 0, spawner);

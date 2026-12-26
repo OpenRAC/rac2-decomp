@@ -8,8 +8,8 @@
 #include "game/audio.h"
 #include "vector_math.h"
 
-/* func_PAL_L11_004791F0, the PAL copy of func_L11_00472E10: the same C, where func_L00_002B9D60
-   becomes func_PAL_L00_002B9CD8. */
+/* collectible_spot_update_pal, the PAL copy of collectible_spot_update: the same C, where hero_reset_position_and_direction
+   becomes hero_reset_position_and_direction_pal. */
 
 extern u8 g_focus_lock_flag;
 extern int g_current_map_index;

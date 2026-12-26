@@ -9,7 +9,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 
-/* func_PAL_L17_003C7F18, the PAL copy of func_L17_003C4090: the same C, where the frame
+/* bobbing_spinning_object_update_pal, the PAL copy of UpdateBobbingSpinningObject: the same C, where the frame
    counts become the 50 Hz (x * 300 + 2) / 6, the 60-frame flash cycle 50 and its 15-frame
    flash 12, and the per-frame angles grow by 6/5. */
 

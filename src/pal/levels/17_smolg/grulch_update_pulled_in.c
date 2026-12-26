@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_PAL_L17_003E90E8, the PAL copy of func_L17_003E48E0: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; scale D_L17_001B0CE4. */
+/* grulch_update_pulled_in_pal, the PAL copy of grulch_update_pulled_in: the same C, where rename anim_start_blended becomes anim_start_blended_pal; scale g_grulch_pull_decay. */
 
 extern u8 g_grulch_anim_index;
 extern u8 *g_grulch_target_hero;

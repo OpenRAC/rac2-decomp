@@ -33,16 +33,15 @@ extern float g_turret_turn_step __attribute__((sda));
 extern int g_frame_l20_counter __attribute__((sda));
 
 
-/* func_002A8C28 returns a value here: retail keeps $v0 live after the call,
+/* coll_sweep_from_object returns a value here: retail keeps $v0 live after the call,
    and only a non-void prototype gives the flag word $v1 instead of $v0. */
-extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int, int);
+extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
 
 
-extern float math_approach_target_with_direction_mode(char *a, char *b, int c, float d, float e, float f,
-                            float g);
+extern float math_approach_target_with_direction_mode(char *a, float d, char *b, float e, float f, float g, int c);
 
 
-extern int coll_process_hit(float f, char *a, int b, char *c, int d);
+extern int coll_process_hit(char *a, float f, int b, char *c, int d);
 
 extern void moby_local_to_world_point(char *arg0, char *arg1);
 
@@ -59,7 +58,7 @@ void turret_turn_toward_target(Moby *moby) {
     float heading;
 
     heading = fast_arc_tan(delta_x, delta_y);
-    math_approach_target_with_direction_mode(angles, &state->turn_velocity, 0, heading, small_step, small_step, turn_step);
+    math_approach_target_with_direction_mode(angles, heading, &state->turn_velocity, small_step, small_step, turn_step, 0);
     turn_step = turn_step * 4.0f;
     ApproachValue(moby->rot, state->yaw, turn_step);
     state->yaw = 0.0f;
@@ -74,19 +73,14 @@ void moby_vanish_with_effect(Moby *moby) {
     FastVecSub(&offset, g_camera_l20_position, moby->position);
     vec_scale_to_length(&offset, &offset, 1.0f);
     part_spawn_blast_effect_moby(moby, moby->position, &offset, moby->position[2] - 0.5f);
-    coll_sweep_from_object(moby, moby->position, 0x10000, 0, 6.0f, g_vanish_sweep_radius, 2.0f,
-                  1, 0);
+    coll_sweep_from_object(moby, moby->position, 6.0f, 0x10000, g_vanish_sweep_radius, 2.0f, 0, 1, 0);
     moby->collision = 0;
     moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
     moby_set_state(moby, 1, -1);
 }
 
-/* func_L20_0044A838 is defined in L20_0044A838-g8.c. */
 
-/* func_L20_00449BB0 is defined in L20_00449BB0-g8.c. */
-
-
-/* The moby fields func_L20_00449FD0 sets.  Written as casts of byte offsets, these four
+/* The moby fields yeedil_projectile_spawn sets.  Written as casts of byte offsets, these four
    accesses let the scheduler put the $gp scale load after the pVars load; as struct
    members they give retail's order.  The float/int/float parameter order follows the
    0x14/0x18/0x1C fields it fills (a0-a3 and $f12/$f13 are assigned as before). */
@@ -118,11 +112,3 @@ char *yeedil_projectile_spawn(char *source, char *position, char *direction, flo
     }
     return projectile;
 }
-
-/* func_L20_0044B100 is defined in L20_0044B100-g8.c. */
-
-/* func_L20_0044A658 is defined in L20_0044A658-g8.c. */
-
-/* func_L20_0044A8F0 is defined in L20_0044A8F0-g8.c. */
-
-/* func_L20_00449338 is defined in L20_00449338-g8.c. */

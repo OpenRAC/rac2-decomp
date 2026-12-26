@@ -10,4 +10,3 @@ void moby_aim_at_target_offset_pal(Moby *moby, char *target) {
     FastVecSub((float *)offset, (const float *)target, (const float *)(moby->position));
     coll_update_controller(moby, target, offset);
 }
-

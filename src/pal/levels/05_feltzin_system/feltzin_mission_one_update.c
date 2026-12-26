@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -8,14 +9,6 @@
 #include "game/text.h"
 #include "game/math.h"
 #include "game/save.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MissionOneVars {
-    /* 0x00 */ u8 pad_00[0x2C];
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x28];
-    /* 0x58 */ s32 timer;
-} MissionOneVars;
 
 
 extern int g_feltzin_challenge_active __attribute__((sda));
@@ -33,14 +26,14 @@ extern void ship_point_camera_at_target(void *, void *);
 extern void feltzin_mission_clamp_save_counts(void);
 extern void feltzin_mission_reward_update_pal(char *, int);
 
-/* func_PAL_L05_004262B0, the PAL copy of func_L05_00420A88: the same C, where the 25 frame timer
- * becomes 21 (25 at 50 Hz) and the timer arm also calls func_002AD7B8(6). */
+/* feltzin_mission_one_update_pal, the PAL copy of feltzin_mission_one_update: the same C, where the 25 frame timer
+ * becomes 21 (25 at 50 Hz) and the timer arm also calls moby_mark_flag_and_append_to_list(6). */
 void feltzin_mission_one_update_pal(Moby *actor)
 {
     Vec4 pos_a;
     Vec4 pos_b;
     Vec4 pos_c;
-    MissionOneVars *state = actor->pvars;
+    FeltzinChallengeVars *state = actor->pvars;
     char **object_list;
     int count;
     int saved_count2;
@@ -76,9 +69,9 @@ void feltzin_mission_one_update_pal(Moby *actor)
     if (g_feltzin_challenge_state[4] != 0 || g_feltzin_mission_index < 6)
         return;
     if (g_feltzin_challenge_state[5] <= 0) {
-        if (fast_dec_word_timer(&state->timer) == 0)
+        if (fast_dec_word_timer(&state->fifth) == 0)
             return;
-        state->timer = 100;
+        state->fifth = 100;
         ship_start_transition_pal(g_str_feltzin_transition_src, g_str_feltzin_transition_dest, 200);
         pos_a.q = 0;
         pos_b.q = 0;
@@ -112,8 +105,8 @@ void feltzin_mission_one_update_pal(Moby *actor)
             } while (--i != 0);
         }
     } else if (g_feltzin_no_challenge_flag != 0) {
-        if (fast_dec_word_timer(&state->timer) != 0) {
-            state->timer = 21;
+        if (fast_dec_word_timer(&state->fifth) != 0) {
+            state->fifth = 21;
             moby_mark_flag_and_append_to_list(6);
             g_feltzin_challenge_data++;
             feltzin_mission_clamp_save_counts();
@@ -125,7 +118,7 @@ void feltzin_mission_one_update_pal(Moby *actor)
             hero_set_state_value_c(1);
             moby_mark_flag_and_append_to_list(6);
         }
-    } else if (fast_dec_word_timer(&state->timer) != 0) {
+    } else if (fast_dec_word_timer(&state->fifth) != 0) {
         feltzin_mission_reward_update_pal(actor, 0);
     }
 }

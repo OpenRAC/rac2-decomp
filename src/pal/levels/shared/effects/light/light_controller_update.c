@@ -40,10 +40,8 @@ typedef struct Mtx {
     f32 axis[3][4];      
     f32 pos[4];          
 } Mtx;
-extern void vec_subtract_vec4(void *, void *, void *);
 extern f32 ComputePeriodicLightBlend(void *, f32);
-extern f32 math_smooth_step(f32);
-extern void func_L00_0036EF68(void *, int, int, int);
+extern void set_shrub_color(void *, int, int, int);
 extern void *part_spawn_effect_record(void *, int, float);
 extern s32 g_light_group_count __attribute__((sda));
 extern u16 **g_light_id_lists __attribute__((sda));
@@ -54,10 +52,10 @@ extern char g_camera_l04_position[];
 /* A light controller. State 0 checks its id list (released when the group is out of range or has
    no list), converts its record (bands scaled, colours packed, fade angles to radians, the three
    vectors copied and normalised) and falls into state 1. State 1 advances the clock and, when its
-   trigger is -1 or func_002ACBC8 holds for it, walks the group's id list: each matrix of
-   D_L04_001B2B5C within 32 units of the camera gets a blend from one of four modes (wave along
+   trigger is -1 or IsPointInCuboid holds for it, walks the group's id list: each matrix of
+   g_light_matrix_table within 32 units of the camera gets a blend from one of four modes (wave along
    a direction, distance, position phase, or a sweeping axis), the two packed colours are mixed by
-   it, the light record of D_L04_001B2B54 is recoloured (flag 1), and a glow facing the camera is
+   it, the light record of g_light_record_table is recoloured (flag 1), and a glow facing the camera is
    spawned (flag 2), faded by the angle between its offset and the view.
    It is a -g unit: the line label on the case 1 division is what makes the assembler pad it with
    the retail's nop. The sweep's thresholds are locals set at the head of their case, which is what
@@ -203,7 +201,7 @@ void light_controller_update_pal(Moby *self)
                 blue = (color >> 16) & 0xFF;
                 green = (color >> 8) & 0xFF;
                 red = color & 0xFF;
-                func_L00_0036EF68(light, red, green, blue);
+                set_shrub_color(light, red, green, blue);
             }
             if (st->flags & 2) {
                 fade = 1.0f;

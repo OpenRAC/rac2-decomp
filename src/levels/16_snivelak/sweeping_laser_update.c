@@ -1,26 +1,28 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "pvars/sweeping_laser.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/audio.h"
+#include "game/collision.h"
 #include "game/math.h"
+#include "game/audio.h"
+#include "game/render.h"
+
+extern void global_object_start(void *, int value);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
+extern void tracked_moby_set_state(int use_first_state, int slot_value);
 
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
-typedef struct { Quad16 vector; int owner,flags; unsigned char enabled,kind; unsigned short id; float distance; int active; } CollisionRequest;
-typedef struct { VecQuad beam; CollisionRequest request; VecQuad closest; } LaserWorkspace;
+typedef struct { VecQuad beam; HitInfo request; VecQuad closest; } LaserWorkspace;
 extern char *g_aim_target_moby;
 extern char *g_sweeping_laser_target_a MACRO_ADDR;
 extern char *g_sweeping_laser_target_b MACRO_ADDR;
 extern Quad16 g_particle_template MACRO_ADDR;
-extern float vec_spring_to_target(void *,void *,void *,float,float,float);
-extern void gfx_add_draw_callback_first(void (*)(void *),void *);
 extern void DrawBeamQuads(void *);
-extern void make_hit_descriptor(char *,int,int,float,Quad16 *);
-extern int CollLine(void *,void *,int,void *,void *);
+extern void make_hit_descriptor(char *, int, int, Quad16 *, float);
 /* Swings a laser beam between two points, plays its sound, and hurts whatever the beam touches. */
 void sweeping_laser_update(Moby *object)
 {
@@ -57,8 +59,8 @@ void sweeping_laser_update(Moby *object)
         break;
     }
     gfx_add_draw_callback_first(DrawBeamQuads,object);
-    make_hit_descriptor((char *)&local.request,(int)object,1,4.0f,&g_particle_template);
-    local.request.id=(u16)object->oclass;
+    make_hit_descriptor((char *)&local.request, (int)object, 1, &g_particle_template, 4.0f);
+    local.request.source_class=(u16)object->oclass;
     ((float *)&local.beam)[0]=FastCos(object->rot[2])*25.0f;
     ((float *)&local.beam)[1]=FastSin(object->rot[2])*25.0f;
     ((float *)&local.beam)[2]=0.0f;

@@ -208,5 +208,3 @@ void item_grid_draw_fourth_mode_us2(UiItemScreen *menu)
     desc[22] = 1;
     DrawItemGrid(desc);
 }
-
-

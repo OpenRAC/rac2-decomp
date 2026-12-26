@@ -3,8 +3,8 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "game/text.h"
-/* func_PAL_L10_00428D58, the PAL relative of func_L10_004235A0: the same reset with
-   the two counters of func_L10_00423698, and without removing the temporary objects. */
+/* mission_reset_counters_alt_pal, the PAL relative of mission_reset_counters: the same reset with
+   the two counters of mission_reset_counters_alt, and without removing the temporary objects. */
 typedef struct GornConfig { int words[10]; } GornConfig;
 extern char g_mission_state[];
 extern GornConfig g_reward_slot_table[];

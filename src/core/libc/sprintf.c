@@ -4,7 +4,7 @@
    -mastra-quad-saves profile. Variadic formatted print into a caller buffer:
    a local stdio-like FILE is filled with the buffer, INT_MAX as the write
    count and capacity, the 0x208 flag word and the object at +0x54, handed to
-   func_00118CC8 with the format and the register save area (two named
+   vfprintf_dispatch with the format and the register save area (two named
    arguments, so 0x30 of area sits below the stack arguments), and the
    advanced buffer pointer is terminated. */
 typedef struct File {

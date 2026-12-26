@@ -8,7 +8,8 @@
  * Its update: lightning_l16_beam_update.
  */
 typedef struct SnivelakLightningBeamVars {
-    /* 0x000 */ u8 pad_000[0x6];
+    /* 0x000 */ s32 index;
+    /* 0x004 */ u8 pad_004[0x2];
     /* 0x006 */ s16 starts_on;
     /* 0x008 */ s16 unk_008;
     /* 0x00A */ s16 unk_00A;
@@ -16,11 +17,16 @@ typedef struct SnivelakLightningBeamVars {
     /* 0x00E */ u8 pad_00E[0x2];
     /* 0x010 */ s16 timer;
     /* 0x012 */ s16 on_frames;
-    /* 0x014 */ u8 pad_014[0x610];
+    /* 0x014 */ s32 unk_014;
+    /* 0x018 */ u8 selected[8];
+    /* 0x020 */ u8 pad_020[0x600];
+    /* 0x620 */ s32 duration;
     /* 0x624 */ f32 unk_624;
     /* 0x628 */ s32 linked_moby;
     /* 0x62C */ s32 watched_group;
-    /* 0x630 */ u8 pad_630[0x30];
+    /* 0x630 */ u8 pad_630[0x20];
+    /* 0x650 */ f32 rotation[3];
+    /* 0x65C */ u8 pad_65C[0x4];
     /* 0x660 */ s32 cuboid_index;
     /* 0x664 */ void *sound;
     /* 0x668 */ void *voice_owner;

@@ -8,7 +8,7 @@ extern unsigned char g_oozla_intro_done __attribute__((nosda));
 extern int g_flying_path_mode MACRO_ADDR;
 extern void value_set_entry_by_index_pal(int, int);
 
-/* Once the level's mode word reaches 6 and the timer at D_L01_001AEC38 has run out, raises the
+/* Once the level's mode word reaches 6 and the timer at g_oozla_intro_timer has run out, raises the
    one-shot flag and starts the sequence (mode 2 first rearms the timer to 0x42). A fresh
    object (state 0) clears its byte at +0x30. */
 void oozla_intro_sequence_trigger_pal(Moby *moby) {

@@ -1,5 +1,5 @@
-/* func_PAL_L05_00432530, the PAL copy of func_L05_0042C928: the same C, where 0.00029088825f
-   becomes 0.0003490659f; func_L01_00397950 becomes func_PAL_L01_0039AD60. */
+/* pickup_spawn_if_not_taken_pal, the PAL copy of pickup_spawn_if_not_taken: the same C, where 0.00029088825f
+   becomes 0.0003490659f; moby_init_randomized_vars becomes moby_init_randomized_vars_pal. */
 #include "common.h"
 #include "pvars/spinning_collectible.h"
 #include "structs/moby.h"

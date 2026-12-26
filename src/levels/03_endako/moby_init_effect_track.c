@@ -3,6 +3,8 @@
 #include "structs/vector.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/particles.h"
 
 
 /* The state the actor's effect keeps: a 128-bit word, the actor, two words and
@@ -18,7 +20,7 @@ typedef struct {
 
 /* Four floats: the level's table of them at 0x29A8D0. */
 
-/* The frame of func_L03_003C8698: the state, the two corners it computes, the
+/* The frame of moby_init_effect_track: the state, the two corners it computes, the
    effect track and the copy of the actor's aim. */
 typedef struct {
     State st;
@@ -28,10 +30,7 @@ typedef struct {
     VecQuad q80;
 } Body;
 
-extern void part_init_effect_record(void *moby, void *a1, u32 a2, f32 a3);
-extern int coll_sweep_from_object(void *moby, void *a1, s32 a2, f32 a3, f32 a4, f32 a5,
-                          s32 a6, s32 a7, s32 a8);
-extern s32 CollLine(void *moby, void *a1, void *a2, void *a3, void *a4);
+extern int coll_sweep_from_object(void *moby, void *a1, f32 a3, s32 a2, f32 a4, f32 a5, s32 a6, s32 a7, s32 a8);
 extern Vec4f g_effect_track_vectors[];
 
 /* Seeds the actor's effect: the state, the aim, the effect track and then the
@@ -45,7 +44,7 @@ void moby_init_effect_track(Moby *moby)
     int i;
 
     part_init_effect_record(&b.st, moby, 0x10000, 2.0f);
-    coll_sweep_from_object(moby, aim, 0x10000, 1.25f, 100.0f, one, 0, 1, 0);
+    coll_sweep_from_object(moby, aim, 1.25f, 0x10000, 100.0f, one, 0, 1, 0);
     copy_matrix_rotation(b.v, moby->rot_rows);
     qcopy(&b.q80, aim);
     *(f32 *)((u8 *)&b.q80 + 12) = one;

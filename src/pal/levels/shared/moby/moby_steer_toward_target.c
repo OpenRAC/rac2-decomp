@@ -2,10 +2,14 @@
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/moby.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
+
+extern void math_approach_target_with_braking(void *value, float target, float accel, float brake, float limit);
+extern void vec_clamp_length(void *vector, float max_length);
+extern float vec_get_horizontal_offset_length(void *object, void *vector, void *matrix);
+extern float vec_get_vertical_offset(void *object, void *vector, void *matrix);
 
 extern float moby_aim_at_target(char *a0, void *a1, char *a2, int a3);
 #include "structs/vector.h"
@@ -67,4 +71,3 @@ void moby_l02_steer_toward_target_pal(Moby *object, MoveController *data, void *
         }
     }
 }
-

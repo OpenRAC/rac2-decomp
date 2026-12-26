@@ -8,6 +8,7 @@
 
 #include "structs/voice.h"
 #include "structs/hero.h"
+#include "pvars/path_hazard.h"
 typedef struct {
     int count;                   
     u8 pad04[0x10 - 0x04];
@@ -54,14 +55,14 @@ extern void part_spawn_scaled_bolts_pal(void *, int, float);
 /* Updates a path-linked hazard, its movement sound and its destruction effects. */
 void UpdatePathHazard_pal(Moby *moby)
 {
-    HazardVars *vars = moby->pvars;
+    PathHazardVars *vars = moby->pvars;
     int flash;
     int color;
 
-    vars->x20 = moby->oclass == 0x8AD ? g_hazard_var20_a : g_hazard_var20_b;
-    vars->x24 = moby->oclass == 0x8AD ? g_hazard_var24_a : g_hazard_var24_b;
-    vars->x28 = moby->oclass == 0x8AD ? g_hazard_var28_a : g_hazard_var28_b;
-    vars->x10 = moby->oclass == 0x8AD ? g_hazard_var10_a : g_hazard_var10_b;
+    vars->radius = moby->oclass == 0x8AD ? g_hazard_var20_a : g_hazard_var20_b;
+    vars->shorten = moby->oclass == 0x8AD ? g_hazard_var24_a : g_hazard_var24_b;
+    vars->phase_offset = moby->oclass == 0x8AD ? g_hazard_var28_a : g_hazard_var28_b;
+    vars->phase_speed = moby->oclass == 0x8AD ? g_hazard_var10_a : g_hazard_var10_b;
 
     flash = (g_flash_frame_counter + moby->uid) % 50 < 12;
     color = flash ? 0x80FFFFFF : 0x80404040;
@@ -108,13 +109,13 @@ void UpdatePathHazard_pal(Moby *moby)
                 vars->chain_span = IntToFloat(count);
             }
         }
-        vars->chain_time = vars->chain_span * 4.0f;
+        vars->phase = vars->chain_span * 4.0f;
         {
             HazardPath *path = g_path_l17_table[vars->path];
             path->length = fast_vec_dist(path->start, path->end);
         }
-        vars->x14 = 0;
-        vars->x18 = 0;
+        vars->pitch_velocity = 0;
+        vars->yaw_velocity = 0;
         if (vars->next != -1) {
             ((HazardVars *)D_L17_001B2C1C_1[0][vars->next].pvars)->parent = moby;
             vars->is_linked = 1;
@@ -150,8 +151,8 @@ void UpdatePathHazard_pal(Moby *moby)
         break;
     case 4:
         if (flag_set_first_pending(moby))
-            vars->timer = 4;
-        if (fast_dec_word_timer(&vars->timer))
+            vars->unk_30 = 4;
+        if (fast_dec_word_timer(&vars->unk_30))
             moby_set_state(moby, 5, -1);
         break;
     case 5:

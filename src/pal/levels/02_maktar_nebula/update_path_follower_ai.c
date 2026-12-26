@@ -1,5 +1,10 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 #include "game/hero.h"
+#include "game/moby.h"
+
 
 #include "pvars/path_follower_ai.h"
 #include "structs/moby.h"
@@ -13,14 +18,10 @@ extern float g_controller_scale __attribute__((sda)), g_controller_rotate_rate _
 extern float g_controller_speed_limit_b __attribute__((sda)), g_controller_spin_rate __attribute__((sda));
 extern int g_pulse_color_pair[2];
 extern int g_frame_l02_counter[] MACRO_ADDR;
-extern float fast_vec_dist(void *, void *), vec_distance_xy(void *, void *), FastVecDot(void *, void *), vec_length_xy(void *), fast_arc_tan(float, float), FastAddRotations(float, float);
-extern void moby_update_ground_check(char *), moby_set_state(u8 *, int, int), anim_start_blended_pal(char *, int, int, int);
-extern int flag_set_first_pending(u8 *), flag_is_third_pending_set(u8 *), math_random_int_below(int), moby_start_effect_from_entry(int, float);
-extern int path_build_route_nodes(void *, int, void *, int), path_find_route_node_containing_point(void *, void *, int, int *), enemy_follow_path_toward_point_pal(char *, int), IsPointInCuboid(void *, int), coll_test_point(void *, int, float, void *);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
+extern void anim_start_blended_pal(char *, int, int, int);
+extern int enemy_follow_path_toward_point_pal(char *, int), coll_test_point(void *, int, float, void *);
 extern void path_enemy_pick_patrol_point(char *, void *), path_enemy_refresh_timer_pal(char *);
 extern void pushable_moby_update_pal(char *, void *, float, float, float, int);
-extern void FastVecAdd(void *, void *, void *), vec_clear_128(VecQuad *), vec_set_length_xy(void *, void *, float), vec_scale_to_length(void *, void *, float), reflect_vector(void *, void *, void *), FastVecScale(void *, void *, float);
 typedef struct { int id; u8 gap[0xC]; Vec4 position; } L02_PathRef;
 typedef struct {
     u8 pad0[0x20]; float f20; u16 f24; u8 pad26[0xA]; float f30;

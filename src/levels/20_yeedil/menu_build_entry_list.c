@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_L20_0036AE68 is the level 20 copy of func_L00_00354DF8 (L00_002FC7A8-g8.c), with the
+/* menu_l20_build_entry_list is the level 20 copy of menu_fill_entries_from_item_list (menu_fill_entries_from_item_list.c), with the
  * level's own tables. Its catalogue entry starts at 0x0036AE78, after the previous body's
  * 16-byte tail (FUNCTION_ENTRY_OFFSETS); the word at 20:00292390 points there.
  */

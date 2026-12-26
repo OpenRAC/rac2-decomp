@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L00_003B7608, the PAL copy of func_L00_003B3C40: the same C, where rename func_002BDCE8 becomes func_PAL_002BE9A8; scale D_L00_001AF904; wrap D_L00_001AF908 / func_00283CE0(angle) (({e}) * 1.2f). */
+/* part_spawn_spark_burst_away_from_camera_pal, the PAL copy of part_spawn_spark_burst_away_from_camera: the same C, where rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; scale g_spark_burst_life; wrap g_spark_burst_depth / IntToFloat(angle) (({e}) * 1.2f). */
 #include "structs/vector.h"
 extern char *part_spawn_spinning_spark_pal(char *, float, float, float, float, int, char *, int, int);
 extern char g_camera_l00_position[];

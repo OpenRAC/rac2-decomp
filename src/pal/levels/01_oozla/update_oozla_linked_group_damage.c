@@ -1,10 +1,13 @@
 #include "common.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #include "pvars/swamp_monster_arm.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/impact.h"
+#include "structs/moby_blocks.h"
 
 extern void swamp_monster_release_attack_slot(u8 *);
 extern u8 *g_moby_l01_table;
@@ -19,7 +22,6 @@ extern void gfx_start_color_fade_pal(void *, void *);
 extern void gfx_update_color_fade_pal(void *, void *);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern f32 level_get_water_height_pal(void);
-extern void *part_spawn_ripple(void *, void *, u32, f32, f32);
 extern int weapon_select_aim_target(void *, s32, s32, s32, f32, f32);
 
 /* Applies incoming damage to the linked group or this object's timer, updates its
@@ -30,9 +32,10 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
 {
     u8 pos[16] __attribute__((aligned(16)));
     SwampMonsterArmVars *state = moby->pvars;
-    u8 *effect;
+    Impact *effect;
     Moby *entity;
-    u8 *record, *linked;
+    TargetInfo *record;
+    u8 *linked;
     u16 *group_entry;
     f32 damage, push_speed;
     s32 duration, kind, exempt;
@@ -48,7 +51,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
             if (state->body_index != -1) {
                 state->rest_delay = 200;
                 if (moby->group != MOBY_NO_GROUP) {
-                    cls = *(u16 *)(*(u8 **)(effect + 0x20) + 0xAA);
+                    cls = *(u16 *)(*(u8 **)(&effect->source) + 0xAA);
                     duration = (cls == 0xCE4 || cls == 0xCE5) ? 50 : 0;
                     for (group_entry = g_group_list_table[moby->group];
                          moby->group != MOBY_NO_GROUP && moby->group <= g_swamp_monster_thresholds[0] && group_entry &&
@@ -58,11 +61,11 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
                             break;
                         record = moby_get_target_info(entity);
                         if (record) {
-                            *(u16 *)(record + 6) = duration;
+                            record->hit_timer = duration;
                             *(f32 *)record -= damage;
-                            record[0x17] = state->info.hit_kind;
-                            *(s32 *)(record + 0x18) = (s32)state->info.attacker;
-                            *(u16 *)(record + 0x1C) = *(u16 *)&state->info.attack_time;
+                            record->hit_kind = state->info.hit_kind;
+                            record->attacker = (s32)state->info.attacker;
+                            record->attack_time = *(u16 *)&state->info.attack_time;
                         }
                         entity->hit_slot = MOBY_NO_HIT;
                     }
@@ -92,8 +95,8 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
                 moby_set_state(moby, 0, 7);
             } else {
                 exempt = 0;
-                if (effect && *(u8 **)(effect + 0x20))
-                    exempt = *(short *)(*(u8 **)(effect + 0x20) + 0xAA) == 0x47;
+                if (effect && *(u8 **)(&effect->source))
+                    exempt = *(short *)(*(u8 **)(&effect->source) + 0xAA) == 0x47;
                 if (!exempt) {
                     if (1.0f <= damage) {
                         swamp_monster_release_attack_slot(moby);
@@ -115,7 +118,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
                         if (0.24000001f < push_speed)
                             push_speed = 0.24000001f;
                         vec_scale_to_length(state->push, state->push, push_speed);
-                        state->unk_0A8 = 0;
+                        state->push[2] = 0;
                     }
                 }
             }

@@ -16,14 +16,6 @@ typedef struct SpawnState {
     int flags, control, kind, red, green, blue, enabled, extra;
 } SpawnState;
 
-/* func_L00_0040BA30 is defined in L00_0040BA30-g8.c. */
-
-/* func_L00_0040C7D8 is defined in L00_0040C7D8-g8.c. */
-
-/* func_L00_0040CCA0 is in L00_0040CCA0.c. */
-
-/* func_L00_0040D058 is defined in L00_0040D058-ribbon.c. */
-
 /* Creates a blue explosion effect (moby class 5023). It sets up the sizes and timers and shakes the camera when close (PAL: 50 Hz timings). */
 char *blue_explosion_spawn_pal(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
@@ -91,4 +83,3 @@ char *blue_explosion_spawn_pal(float size, char *position, int trigger, int kind
     }
     return object;
 }
-

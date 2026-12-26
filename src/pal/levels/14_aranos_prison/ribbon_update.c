@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -23,7 +24,6 @@ typedef struct {
 } RibbonOwnerState;
 extern void ResetBoltPointsToLine(void *self);
 extern void part_rebuild_lightning_bolt(void *self);
-extern void gfx_add_draw_callback_third(void (*callback)(char *), void *object);
 extern void gfx_draw_ribbon_pair_pal(char *object);
 extern int gfx_add_point_light(float *position, float range, float radius, int color);
 extern int g_ribbon_l14_segment_count __attribute__((sda));

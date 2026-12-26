@@ -26,11 +26,10 @@
  */
 #include "structs/ui_us2.h"
 
-/* func_PAL_0034D238, the PAL copy of func_0034B070: the same C, where the members after +0x100 move
+/* hud_construct_pal, the PAL copy of hud_construct: the same C, where the members after +0x100 move
  * and the spilled pointers take their stack slots in a different declaration order. */
 
 extern void *object_init_type_pointer();
-extern void *icon_construct();
 extern u8 *keyframes_construct();
 extern u8 *morph_construct();
 extern char *meter_construct();

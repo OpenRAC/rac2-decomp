@@ -9,7 +9,7 @@
 #include "game/collision.h"
 #include "game/particles.h"
 
-/* func_L00_00412FF8 reads its spawn counters through $gp, and func_L00_004173B0 its
+/* lightning_arc_spawn reads its spawn counters through $gp, and part_emit_spark_burst_at_moby its
  * spawn configurations, hence -G8. */
 
 extern int g_lightning_arc_counter __attribute__((sda));
@@ -46,7 +46,7 @@ char *lightning_arc_spawn(char *owner)
         if ((unsigned int)counter >= 4)
             g_lightning_arc_counter = 0;
         g_lightning_arc_counter = (g_lightning_arc_counter + 1) % 4;
-        vars->unk_24 = g_lightning_arc_value;
+        vars->color = g_lightning_arc_value;
         vars->child = owner;
         FastVecScale(offset, g_hero.moby->rot_rows[2], 0.75f);
         FastVecAdd(moby->position, ((char *)&g_hero + 0x90) - 0x10, offset);

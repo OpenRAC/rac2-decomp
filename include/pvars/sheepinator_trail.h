@@ -2,6 +2,7 @@
 #define PVARS_SHEEPINATOR_TRAIL_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

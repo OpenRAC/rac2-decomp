@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/moby.h"
 
 typedef struct {
     int value, displayChoice, selectionMask, requiredBits, unused;
@@ -24,7 +25,6 @@ extern PreviewDisplay g_preview_display;
 typedef struct { int selection; } PreviewSelection;
 extern PreviewSelection g_preview_selection __attribute__((sda));
 extern unsigned int g_equipment_bits;
-extern void func_002A0F48(void *);
 
 /* Lets the player move through the model preview list with left and right, turns the shown model toward a set angle (or by the stick) and highlights the matching part. */
 int ship_page_update(void)
@@ -128,7 +128,7 @@ default_rotation:
             (type == 7 && g_preview_choices[g_preview_selection.selection].selectionMask == 0xc000))
             gfx_pack_render_command_fields(preview_obj, color, 14, 14, 0);
         else gfx_pack_render_command_fields(preview_obj, 0x202020, 14, 14, 0);
-        func_002A0F48(preview_obj);
+        refresh_moby_spatial_bounds(preview_obj);
     }
     if (__builtin_fabs((double)dx) > 9.999999747378752e-05 ||
         __builtin_fabs((double)dy) > 9.999999747378752e-05)

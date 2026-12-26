@@ -28,7 +28,7 @@ extern void r1_func_00114438(void *, void *);
  * frame_rate_extension_n(2) + frame_rate_extension_d(5) (the last three
  * read and dropped). chroma_format must be 1 (4:2:0) and
  * profile_and_level_indication one of three literal bytes (0x48/0x58/
- * 0x44); either failing reports through func_00130288. Ends by folding
+ * 0x44); either failing reports through mpeg_report_error. Ends by folding
  * the extension bits into sequenceHeader's fields exactly as the
  * reference decoder's
  * `horizontal_size = (horizontal_size_extension<<12) | (horizontal_size&0xfff)`

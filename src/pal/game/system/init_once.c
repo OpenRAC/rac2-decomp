@@ -11,15 +11,13 @@ extern char g_free_memory_start[];
 extern int iop_send_block(int source, int destination, int length);
 extern void InitMemSlots(void);
 
-extern int func_00124418(void);
 extern int sceDmaReset(int);
 extern void gfx_update_display_mode_from_screen_type(void);
-extern void func_0029D050(void);
+extern void init_dma(void);
 extern void SetPalMode(int);
 extern void EnableCache(int);
 extern int sceGsSyncVCallback(int (*)(void));
 extern int timer_update_vsync_counters(void);
-extern void gfx_install_dma_handlers(void);
 extern int sceCdInit(int);
 extern int sce_cd_disk_ready(int);
 extern int sceSifRebootIop(char *);
@@ -27,7 +25,6 @@ extern int iop_is_reset_done(void);
 extern void STUB_printf(char *);
 extern void sceSifInitRpc(int);
 extern int iop_remote_cmd_bind_server(void);
-extern void func_0011F628(void);
 extern int iop_loadfile_reset_state(void);
 extern int sceCdMmode(int);
 extern int iop_file_reset_state(void);
@@ -41,13 +38,11 @@ extern int iop_remote_cmd_send1(int);
 extern void iop_init_remote_buffer_server(void);
 extern void pad_init_ports(void);
 extern void mc_show_message_on_problem(void);
-extern void gfx_init_view_context(void);
 extern void ResetSoundState(void);
 extern void InitFileLoadSystem(void);
 extern void load_clear_class_cache_table(void);
 extern int console_get_region_pal(void);
 extern int console_get_region(void);
-extern int func_00126288(void *, int, int, int, int, int, int, int);
 extern int sceGsExecLoadImage(void *, void *);
 extern void tex_load_pif_from_disc_table_pal(void);
 
@@ -85,12 +80,12 @@ void InitOnce_pal(void)
     int mode;
     int lang;
 
-    func_00124418();
+    sceGsResetPath();
     sceDmaReset(1);
     g_widescreen_flag[0] = 0;
     g_language_settings[1] = 0;
     gfx_update_display_mode_from_screen_type();
-    func_0029D050();
+    init_dma();
     SetPalMode(1);
     EnableCache(3);
     sceGsSyncVCallback(timer_update_vsync_counters);
@@ -110,7 +105,7 @@ void InitOnce_pal(void)
     sceSifInitRpc(0);
     DIntr();
     iop_remote_cmd_bind_server();
-    func_0011F628();
+    EIntr();
     iop_loadfile_reset_state();
     sceCdInit(0);
     sce_cd_disk_ready(0);
@@ -198,7 +193,7 @@ void InitOnce_pal(void)
         break;
     }
     FastMemSet(g_gs_transfer_buffer, 0x80808080, 0x100);
-    func_00126288(buffer, 0x3FFB, 1, 0, 0, 0, 8, 8);
+    sceGsSetDefLoadImage(buffer, 0x3FFB, 1, 0, 0, 0, 8, 8);
     FlushCache(0);
     sceGsExecLoadImage(buffer, g_gs_transfer_buffer);
     gfx_wait_paths_idle(0, 0);
@@ -224,4 +219,3 @@ void gfx_lighting_wrapper_pal(void)
   gfx_restore_draw_position();
   return;
 }
-

@@ -8,6 +8,7 @@
 #include "game/collision.h"
 #include "game/hero.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 
 extern char *g_path_l05_entry_table;
@@ -25,7 +26,6 @@ extern int g_ship_record_word __attribute__((sda));
 
 extern void ship_start_crash_recovery(void *);
 extern int hero_is_state_flag_set(void);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void part_spawn_impact_trail(void *);
 
 /* Sweeps the linked moby's movement in short steps, resolving contacts and

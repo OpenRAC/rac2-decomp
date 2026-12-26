@@ -2,9 +2,10 @@
 #include "structs/anchor_ring.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/render.h"
 #include "game/math.h"
-#include "game/particles.h"
+#include "game/render.h"
+
+extern struct Particle *part_spawn_bluish_fade(void *position, int life, int mode, int transforms);
 
 extern float g_anchor_particle_phase_steps[ANCHOR_COUNT] __attribute__((sda));
 extern float g_anchor_particle_radius_amplitude __attribute__((sda));

@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyCopyVars {
@@ -30,31 +31,8 @@ extern void func_0032B890(int, int, int);
 
 typedef struct { u8 *child; float speed,turn,height; } CaptureState;
 
-extern void func_0031E6A0(void *, int, int);
-extern int func_0031E770(int);
-extern void func_0031E3C0(void *, int, int, int);
-extern int func_002F1BE0(void *);
-extern float func_0031E808(float, float);
-extern int func_002F3158(float);
-
-extern void func_002F1F70(void *, void *, void *);
-extern void func_002F20A0(void *, void *, void *);
-extern void func_002F2270(void *, void *, float);
-extern float func_0031E8D0(void);
-
-/* func_L02_00410450 is defined in L02_00410450-controller-g8.c. */
-
-/* func_L02_00410D00 is defined in L02_00410D00-g8.c. */
-
-/* func_L02_00410E58 is defined in L02_00410E58.c. */
-
-/* func_L02_00410F68 is defined in L02_00410F68-g8.c. */
 
 /* Plays one of nine resident messages, chosen by the sub-object's state word. */
-/* func_L02_004114A0 is defined in L02_004114A0.c. */
-
-/* func_L02_00411530 is matched in L02_00411530.c (built with -frac2-hazard-labels). */
-
 /* True while the record's state byte still says 2. */
 int moby_is_state_two(Moby *object) {
     return object->state == 2;
@@ -131,8 +109,6 @@ void capture_lift_update(Moby *object)
     }
 }
 
-/* func_L02_00416720 is defined in L02_00410450-qcopy.c. */
-
 /* True when the record is in state 1 and its sub-object holds a cleared origin. */
 int moby_is_state_one_cleared_vars(Moby *object) {
     int result;
@@ -146,23 +122,17 @@ int moby_is_state_one_cleared_vars(Moby *object) {
     return result;
 }
 
-/* func_L02_00421860 is defined in L02_00421860-g8.c. */
-
-
-/* func_L02_00422270 is defined in L02_00422270-g8.c. */
 
 /* Rebuilds the sub-object's frame from the record's own transform. */
 void moby_rebuild_frame_from_transform(Moby *object) {
     MobyRebuildVars *vars = object->pvars;
     u8 *position = object->position;
 
-    func_002F1F70(vars, position, (u8 *)vars + 0x40);
-    func_002F20A0(vars, vars, position);
-    func_002F2270(vars, vars, 0.25f);
-    vars->unk_30 = func_0031E8D0();
+    FastVecAdd(vars, position, (u8 *)vars + 0x40);
+    FastVecCross(vars, vars, position);
+    vec_scale_to_length(vars, vars, 0.25f);
+    vars->unk_30 = math_random_angle();
 }
-
-/* func_L02_00422538 is defined in L02_00410450-g8.c (this unit has no $gp access for it). */
 
 extern void gfx_l02_draw_beam_strips(u8 *);
 extern void gfx_draw_beam_end_flare(u8 *);
@@ -180,12 +150,6 @@ void gfx_draw_beam_effect_passes(u8 *object) {
     } while (--i >= 0);
 }
 
-/* func_L02_00422720 is defined in L02_00422720-g8.c. */
-
-/* func_L02_00422BB8 is defined in L02_00422BB8-g8.c. */
-
-/* func_L02_00422D68 is defined in L02_00422D68-g8.c. */
-
 
 /* Restarts the record's resident effect once it has settled, picking the
    variant by the resident query and the record's own byte 0x43. */
@@ -194,17 +158,15 @@ void moby_start_idle_anim_variant(u8 *object) {
 
     if (self->state != 0)
         return;
-    func_0031E6A0(self, 1, -1);
-    if (func_0031E770(2) != 0) {
+    moby_set_state(self, 1, -1);
+    if (math_random_int_below(2) != 0) {
         if (self->next_seq != 0)
-            func_0031E3C0(self, 0, 0, 0xA);
+            anim_start_blended(self, 0, 0, 0xA);
     } else {
         if (self->next_seq != 1)
-            func_0031E3C0(self, 1, 0, 0xA);
+            anim_start_blended(self, 1, 0, 0xA);
     }
 }
-
-/* func_L02_0042EDD0 is matched in L02_0042EDD0-g8.c (built with -frac2-no-annulled-wide-stores -frac2-zero-ti-barrier). */
 
 
 /* Picks the evasive state the object should take while the resident timer runs. */
@@ -213,18 +175,18 @@ void moby_pick_evasive_anim_state(u8 *object) {
     HoveringObjectVars *vars = self->pvars;
     int nextMode;
 
-    if (func_002F1BE0(&vars->turn_delay) == 0)
+    if (FastDecTimer(&vars->turn_delay) == 0)
         return;
-    if (vars->is_idle != 0 || func_0031E808(0.0f, 1.0f) < 0.8f) {
+    if (vars->is_idle != 0 || math_random_float_range(0.0f, 1.0f) < 0.8f) {
         if (self->seq != 1)
             nextMode = 1;
         else
             nextMode = 2;
         if (self->next_seq != nextMode)
-            func_0031E3C0(self, nextMode, 0, 0x1E);
+            anim_start_blended(self, nextMode, 0, 0x1E);
     } else {
         if (self->next_seq != 0)
-            func_0031E3C0(self, 0, 0, 0x1E);
+            anim_start_blended(self, 0, 0, 0x1E);
     }
-    vars->turn_delay = func_002F3158(func_0031E808(135.0f, 225.0f));
+    vars->turn_delay = FloatToInt(math_random_float_range(135.0f, 225.0f));
 }

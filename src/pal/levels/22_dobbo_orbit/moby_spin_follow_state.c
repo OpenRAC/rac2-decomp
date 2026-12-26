@@ -19,4 +19,3 @@ void moby_l22_spin_follow_state_pal(Moby *object)
     gravity_get_up_direction(object->position, state + 0x10, 0);
     vec_negate_and_forward(object->rot_rows, state + 0x10, 0);
 }
-

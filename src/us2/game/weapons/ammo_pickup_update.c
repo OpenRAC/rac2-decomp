@@ -30,8 +30,6 @@ extern s32 g_ammo_pickup_time[] __attribute__((sda));
 extern s32 D_001B24A8_gp SDATA(D_001B24A8);
 extern u32 ref_US2_0030FAC0_00(s32, s32);
 extern void value_forward_three_args_us2(s32, s32, s32);
-extern f32 func_002A0558(void *, void *);
-extern s32 CollLine(void *, void *, s32, s32, s32);
 
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo. */
 void ammo_pickup_update_us2(Moby *object)
@@ -108,7 +106,7 @@ void ammo_pickup_update_us2(Moby *object)
             }
         } else {
             if (object->alpha<255) object->alpha++;
-            if (func_002A0558(object,((Hero *)&g_hero)->moby)<=-0.2f) {
+            if (moby_bounds_distance(object,((Hero *)&g_hero)->moby)<=-0.2f) {
                 object->state=3;
                 vars->delay=60;
             }
@@ -143,7 +141,7 @@ void ammo_pickup_update_us2(Moby *object)
         pulse=FloatToInt(factor*5.0f+5.0f)+10;
         ApproachValue(&alpha,(f32)pulse,4.0f);
         object->alpha=FloatToInt(alpha);
-        if (!(func_002A0558(object,g_hero.moby)>=0.0f)) {
+        if (!(moby_bounds_distance(object,g_hero.moby)>=0.0f)) {
             item=vars->sound_item;
             mapping=g_item_slot_to_record;
             counts=g_item_ammo_counts;

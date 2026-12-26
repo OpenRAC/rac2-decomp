@@ -1,20 +1,21 @@
-/* func_PAL_L22_003AF154, the PAL copy of func_L09_003A01D8: the same C, where the literals
+/* spark_projectile_update_pal, the PAL copy of projectile_update_trail_impact: the same C, where the literals
    0.10471977f, 0.016666668f and 1.6666667f become 0.12566373f, 0.020000001f and 2.0000002f, the
-   arguments 7 and 13 become 6 and 11, and func_002C16C0 and func_002ABBB8 become
-   func_PAL_002C23B8 and func_PAL_002AC718. */
+   arguments 7 and 13 become 6 and 11, and part_spawn_cloud and SpawnExplosionEffects become
+   part_spawn_cloud_pal and SpawnExplosionEffects_pal. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/particles.h"
 #include "game/collision.h"
+#include "game/math.h"
 #include "game/audio.h"
-#include "game/moby.h"
+#include "game/particles.h"
 
-/* func_PAL_L22_003AF154: a 16-byte vector with a whole-quadword view, and the 0x28-byte impact
-   request func_002A8C00 fills (attacker 0x10, flags 0x14, damage 0x1C, enabled 0x20 and the
+extern void DeleteMoby(void *object);
+
+/* spark_projectile_update_pal: a 16-byte vector with a whole-quadword view, and the 0x28-byte impact
+   request make_hit_descriptor fills (attacker 0x10, flags 0x14, damage 0x1C, enabled 0x20 and the
    direction copied from its last argument). */
 
 typedef struct {
@@ -37,11 +38,9 @@ extern float g_hero_busy_amount_a MACRO_ADDR;
 extern int g_frame_l09_counter MACRO_ADDR;
 extern u8 *g_collision_hit_object NOT_SDA;
 extern float g_default_particle_vec[] MACRO_ADDR;
-extern int func_001163B0(void);
 extern void *part_spawn_cloud_pal(void *position, void *velocity, int a2, int a3, int color, int t1,
                            float f12, float f13, float f14, float f15, float f16);
 extern void make_hit_descriptor(void *impact, int attacker, int flags, float damage, void *direction);
-extern int CollLine(void *from, void *to, int a2, void *object, Impact *impact);
 extern int coll_process_hit(void *position, int a1, void *target, Impact *impact,
                          float scale);
 extern void SpawnExplosionEffects_pal(void *owner, void *direction, void *position, float radius, float damage,
@@ -97,7 +96,7 @@ void spark_projectile_update_pal(Moby *object)
         matrix_mul_vec3(scratch.payload.effects.axis.f, scratch.payload.effects.axis.f, object->rot_rows);
         math_apply_axis_rotation_to_quat(scratch.payload.effects.axis.f, scratch.payload.effects.axis.f, object->rot_rows,
                       math_random_angle());
-        if (func_001163B0() & 1)
+        if (rand() & 1)
             part_spawn_trailing_spark(scratch.payload.effects.point.f, scratch.payload.effects.axis.f, 0x4F007FFF,
                           0x1FFFFFFF, 11, 1, 25000.0f);
     }
@@ -135,4 +134,3 @@ void spark_projectile_update_pal(Moby *object)
     } else
         qcopy(object->position, scratch.predicted);
 }
-

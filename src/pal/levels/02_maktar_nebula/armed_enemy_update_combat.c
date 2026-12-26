@@ -3,6 +3,13 @@
 #include "structs/hero.h"
 #include "pvars/armed_enemy.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/camera.h"
 /* The animation flag byte belongs to the incoming actor. All six measured
  * reads use this one field view, including the two snapshots taken before the
  * distance comparison even on its abandon path. This is a partial view, never
@@ -16,25 +23,20 @@ typedef struct { char pad[0x10]; Vec4f position; } ActorPosition;
 extern int g_armed_enemy_attack_counter __attribute__((sda));
 extern void armed_enemy_update_pal(char *), armed_enemy_return_to_idle_pal(char *), moby_start_anim_fast_pal(char *), moby_start_anim_slow_pal(char *), armed_enemy_finish_frame(char *), armed_enemy_update_attack_variant(char *);
 extern void armed_enemy_pick_point_near_target(char *, float *), armed_enemy_release_held_object_pal(char *, VecQuad *), enemy_release_effect_record(char *), moby_set_anim_type_three_pal(void *, int, int);
-extern int AimAtGroupEntityInConeL02_pal(char *), armed_enemy_try_close_attack_pal(char *), flag_set_first_pending(u8 *), flag_set_second_pending(u8 *), math_random_int_below(int), arena_get_state_word(char *), coll_point_inside_record_volume(void *, int), cam_hook_return_minus_one(char *);
+extern int AimAtGroupEntityInConeL02_pal(char *), armed_enemy_try_close_attack_pal(char *), arena_get_state_word(char *);
 extern char *arena_get_camera_point(char *);
-extern float fast_arc_tan(float, float), vec_distance_xy(void *, void *), FastDiffRots(float, float), moby_get_anim_value(char *);
 /* Retail forwards the final dot product in F0. */
 extern float vec_normalized_direction_dot(char *, char *);
-extern void moby_set_state(u8 *, int, int), anim_start_blended_pal(char *, int, int, int);
+extern void anim_start_blended_pal(char *, int, int, int);
 extern int moby_l01_turn_toward_target_pal(char *, char *);
 extern int moby_step_controller_pal(void *, void *, float);
 extern int moby_turn_toward_target_and_step_pal(char *, float *, float);
-extern void AttachManipulator(u8 *, u32, u8 *), FastMemSet(char *, int, int), vec_random_direction(float *, float, float);
 extern int moby_step_at_own_position_factor_pal(u8 *, float);
 extern int moby_step_at_own_position_pal(char *);
-extern unsigned long moby_dispatch_action_by_kind(void *, void *);
 /* This interleaving preserves the four integer and four FP argument banks. */
 extern void part_spawn_masked_debris_pal(char *, int, float *, float, float, float, float, u8);
-extern void part_queue_moby_for_glow(char *, int, void (*)(char *));
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 
-/* Matches func_L02_003D0408 with PAL addresses, symbols, and 50Hz constants. */
+/* Matches armed_enemy_update_combat with PAL addresses, symbols, and 50Hz constants. */
 void armed_enemy_update_combat_pal(Moby *self) {
     Vec4 target, scratch;
     ArmedEnemyVars *state;

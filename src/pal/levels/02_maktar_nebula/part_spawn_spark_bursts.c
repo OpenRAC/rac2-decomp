@@ -18,8 +18,8 @@ extern u32 g_spark_burst_c_color;
 extern s32 g_frame_l02_counter;
 
 
-/* func_PAL_L02_00406698, the PAL copy of func_L02_00401D38: the same C, where 1/60 becomes 1/50
-   and the three picks of func_002A7820 are scaled to 50 Hz. Retail shows no interblock motion in
+/* part_spawn_spark_bursts_pal, the PAL copy of part_spawn_spark_bursts: the same C, where 1/60 becomes 1/50
+   and the three picks of math_random_int_range are scaled to 50 Hz. Retail shows no interblock motion in
    this loop: i and p step in its last block, so this unit builds with -fno-sched-interblock and
    p steps at the end of the body. */
 void part_spawn_spark_bursts_pal(char *moby, char *base_velocity) {

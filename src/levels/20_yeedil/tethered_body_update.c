@@ -16,7 +16,7 @@ extern float g_tethered_body_param_b __attribute__((sda));
 extern float g_tethered_body_param_c __attribute__((sda));
 
 
-/* func_L01_0031AB20 takes two pointers, an int ($a2) and three floats ($f12-$f14).
+/* pushable_moby_update takes two pointers, an int ($a2) and three floats ($f12-$f14).
    The floats-then-int spelling follows the level 12 callers; the shared L01 caller
    spells it int-first, and the EE ABI makes the two equivalent. */
 

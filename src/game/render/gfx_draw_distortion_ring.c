@@ -12,16 +12,15 @@ typedef struct GfxDraw3Vars {
     /* 0x24 */ f32 unk_24;
 } GfxDraw3Vars;
 
-/* func_00327D50 is a unit of its own: it reads small data (-G8), and retail
+/* gfx_draw_distortion_ring is a unit of its own: it reads small data (-G8), and retail
    reloads its 16-byte clear as one register (the compiler's default since
-   ti_one_gpr.py). func_00327D08 in 00327038-g8.c calls it. */
+   ti_one_gpr.py). ring_update_if_below_threshold in ring_update_if_below_threshold.c calls it. */
 
 typedef struct { float x, y, z, w; } RenderVec __attribute__((aligned(16)));
 
-/* The 144-byte quad packet func_00280B90 draws: four vertices, their colours,
+/* The 144-byte quad packet draw_world_quad draws: four vertices, their colours,
    their UVs and four GS words. */
 
-extern void gfx_world_to_screen_unit(void *, float *, float *);
 extern RenderVec g_camera_eye_state;
 extern int g_distortion_ring_bits_base __attribute__((sda));
 extern int g_distortion_ring_bits_mid_a __attribute__((sda));
@@ -37,10 +36,10 @@ extern short g_distortion_ring_faces[][4][2];
 extern RenderVec g_distortion_ring_vertices[];
 extern float g_random_angle_pairs[][2];
 
-/* Draws the object's ring facing the camera (D_001B5340), scaled by its
+/* Draws the object's ring facing the camera (g_camera_eye_state), scaled by its
    state's size, with each corner's UV taken from its screen position and
    pushed along a rotating angle; the push weakens as the size nears
-   D_001B00F4. Then advances every angle. */
+   g_distortion_ring_duration. Then advances every angle. */
 void gfx_draw_distortion_ring(Moby *moby)
 {
     WorldQuad packet;

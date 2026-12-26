@@ -3,7 +3,6 @@
 #include "game/text.h"
 #include "game/render.h"
 
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern char *g_arena_menu_base;
 extern float g_hud_label_scale;
 extern int g_hud_l02_mode;

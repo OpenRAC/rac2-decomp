@@ -2,6 +2,7 @@
 #include "structs/ui.h"
 #include "game/particles.h"
 
+
 /* Constructs a menu grid: initializes its sprites, text, anchor and four-by-six selection. */
 extern unsigned int *widget_get_colors(void *);
 extern void *pool_alloc_cell(void *);

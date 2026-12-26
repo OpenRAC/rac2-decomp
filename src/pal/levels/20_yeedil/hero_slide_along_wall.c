@@ -1,7 +1,9 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
 #include "game/camera.h"
 #include "game/gameplay.h"
-#include "vector_math.h"
+
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -16,9 +18,8 @@ typedef struct {
     unsigned char pad20[0x20]; Vec4f normal;
 } ContactView;
 extern unsigned char g_collision_contact[];
-#define CONTACT ((ContactView *)D_L20_001C0400)
+#define CONTACT ((ContactView *)g_collision_contact)
 extern void hero_build_relative_point(float *, float, float, int, float);
-extern int CollLine(void *, void *, int, void *, void *);
 
 /* Checks for a wall in front of the hero and slides the hero along it instead of into it. (PAL version) */
 void hero_slide_along_wall_pal(int force)

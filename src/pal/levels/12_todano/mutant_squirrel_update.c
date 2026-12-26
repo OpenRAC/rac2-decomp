@@ -3,9 +3,9 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-/* func_PAL_L12_003E4E5C, the PAL copy of func_L12_003E0BF0: the same C, where every blend time 10
+/* mutant_squirrel_update_pal, the PAL copy of mutant_squirrel_update: the same C, where every blend time 10
  * becomes 8 and 20 becomes 17, the float pacing values take their 50 Hz forms, and the four timers from
- * func_002A7820 (three at +0x360, one at +0x362) are scaled by ((s32)(x) * 5 + 2) / 6 with their
+ * math_random_int_range (three at +0x360, one at +0x362) are scaled by ((s32)(x) * 5 + 2) / 6 with their
  * arguments unchanged. */
 #include "pvars/mutant_squirrel.h"
 #include "structs/moby.h"
@@ -19,12 +19,10 @@ extern float g_squirrel_vec[4] __attribute__((sda));
 extern void guard_creature_update_pal(u8 *);
 extern void joint_slots_reset_advance_pal(u8 *);
 extern void anim_start_blended_pal(u8 *,int,int,int);
-extern void moby_queue_hit(u8 *,u8 *,int,void *,void *,float);
 extern void SetDeathBits_pal(u8 *,int,int);
 extern int moby_l01_turn_toward_target_pal(u8 *,void *);
 extern int moby_step_controller_pal(u8 *,void *,float);
 extern void squirrel_alert_group(u8 *);
-extern void StepAngleTowardTarget(void *,int,float,float);
 extern int coll_test_hit_at_bone(u8 *,int,int,int,int,int,float,float,float);
 extern int moby_step_at_own_position_pal(u8 *);
 extern void sub_object_start_move_pal(void *,void *,void *,int);

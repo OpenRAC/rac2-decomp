@@ -1,14 +1,15 @@
-/* func_PAL_L12_0041E358, the PAL copy of func_L12_004190A8: the same C, where rename func_L12_00418D20 becomes func_PAL_L12_0041DFD0; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L12_003E0858 becomes func_PAL_L12_003E4AC8; rename func_002ABBB8 becomes func_PAL_002AC718; rename func_002A6C58 becomes func_PAL_002A7650. */
+/* UpdateTodanoPathDriver_pal, the PAL copy of UpdateTodanoPathDriver: the same C, where rename part_spawn_driver_spark_bursts becomes part_spawn_driver_spark_bursts_pal; rename anim_start_blended becomes anim_start_blended_pal; rename space_tourist_launch becomes space_tourist_launch_pal; rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename SetDeathBits becomes SetDeathBits_pal. */
 /* Path driver with child coordination, sound phases and pose oscillation. */
 #include "common.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/audio.h"
-#include "game/math.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
 #include "game/particles.h"
+
 
 typedef struct {
     u8 pad[0x50];
@@ -53,7 +54,7 @@ extern int path_is_at_last_point(void *);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void SetDeathBits_pal(void *,int,int);
 
-#define SOUND_ENTRY(index) ((DriverSound *)((s32)D_00188660 + (index) * 0x70))
+#define SOUND_ENTRY(index) ((DriverSound *)((s32)g_sound_state + (index) * 0x70))
 #define SOUND_LIVE(index) (SOUND_ENTRY(index)->owner == self && SOUND_ENTRY(index)->active)
 static __inline__ void driver_clear_sound(Moby *self, DriverState *state)
 {

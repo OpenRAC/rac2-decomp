@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L00_00388038, the PAL copy of func_L00_003851A0: the same C, where scale func_002A7820(D_L00_001AEE90, D_L00_001AEE94). */
+/* part_spawn_goal_score_pal, the PAL copy of part_spawn_goal_score: the same C, where scale math_random_int_range(g_goal_score_state_min, g_goal_score_state_max). */
 
 extern void *part_spawn_hero_relative(void *, void *, unsigned int, int, int, int, float);
 extern int g_goal_score_particle_count SDATA(D_L00_001AEE68);
@@ -33,4 +33,3 @@ extern int g_goal_hit_state_min SDATA(D_L00_001AEE38);
 extern float g_goal_hit_speed_min SDATA(D_L00_001AEE10);
 extern float g_goal_hit_float_a SDATA(D_L00_001AEE20);
 extern unsigned int g_goal_hit_particle_table[4] SDATA(D_L00_001AEE28);
-

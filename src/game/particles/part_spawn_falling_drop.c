@@ -1,3 +1,5 @@
+#include "names.h"
+#include "game/math.h"
 /* KEPT: built with -G8 and the qcopy options (config/cflags.txt), for its small data and its 16-byte copies. */
 #include "common.h"
 #include "structs/particle.h"
@@ -9,7 +11,6 @@
 extern float g_frame_time_scale;
 /* KEPT: an array, so that its address is not taken from small data. */
 extern u8 *g_part_tex_falling_drop_table[];
-extern char func_001163B0(void); /* rand */
 
 /* Spawns a drop that falls to half a unit below its first height. It returns 0 when life is 0 or no particle is free,
    and more and more often when the game is short of frame time (assumed). */
@@ -43,7 +44,7 @@ Particle *part_spawn_falling_drop(float *position, void *velocity, int color, in
         particle->size = size;
         particle->blend = PARTICLE_BLENDS;
         particle->draw_range = draw_range;
-        particle->spin = func_001163B0();
+        particle->spin = rand();
         drop = (WaterDrop *)particle->data;
         textures = g_part_tex_falling_drop_table[0];
         /* Kind 3 looks like kind 0. */

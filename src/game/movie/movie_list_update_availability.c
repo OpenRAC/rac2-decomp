@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/ui.h"
 
-/* func_002D0F00: a -G8 unit, so a word load of a global gives the base and the value one
+/* cinematics_page_enter: a -G8 unit, so a word load of a global gives the base and the value one
  * register as retail does. The loop pointers are set up in the order whose schedule puts
  * the constant 1 before the destination, as retail has it. The clear address is an
  * integer sum so its operands come out in retail's order. */

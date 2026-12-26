@@ -1,9 +1,10 @@
-/* func_PAL_L00_00340E18, the PAL copy of func_L00_0033EA00: the same C, where rename func_002BCB00 becomes func_PAL_002BD790; scale func_002A7820(15,30). */
+/* part_update_spark_shedder_pal, the PAL copy of part_update_spark_shedder: the same C, where rename part_spawn_spark becomes part_spawn_spark_pal; scale math_random_int_range(15,30). */
 #include "common.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+
 extern void part_kill(void *);
 extern void *part_spawn_spark_pal(void *,void *,int,int,int,int,int,int,float,int);
 extern int g_frame_l00_counter MACRO_ADDR;

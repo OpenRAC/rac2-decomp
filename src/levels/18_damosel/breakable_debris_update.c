@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "structs/impact.h"
 extern int g_debris_piece_lifetime __attribute__((sda));
 extern int g_debris_piece_spread_range __attribute__((sda));
 extern int g_debris_piece_speed_range __attribute__((sda));
@@ -12,7 +13,8 @@ extern int g_debris_piece_offset __attribute__((sda));
 extern void *part_spawn_spark_moby(void *,void *,void *,int,float,float);
 /* Updates a breakable object (moby class 4486): when it is hit, it spawns a handful of debris pieces and disappears. */
 void breakable_l18_debris_update(Moby *moby) {
-    u8 *vars=moby->pvars, *hit;
+    u8 *vars=moby->pvars;
+    Impact *hit;
     int n, i;
     float point_a[4] __attribute__((aligned(16))), point_b[4] __attribute__((aligned(16)));
     float spread[4] __attribute__((aligned(16)));
@@ -24,8 +26,8 @@ void breakable_l18_debris_update(Moby *moby) {
             *(VecQuad *)spread=0;
             spread[0]=3.0f;
             spread[1]=3.0f;
-            *(float *)(hit+0x18)=0.75f;
-            FastVecScale(point_a,hit+0x10,math_random_float_range(6.0f,8.0f));
+            hit->push[2]=0.75f;
+            FastVecScale(point_a,hit->push,math_random_float_range(6.0f,8.0f));
             qcopy(point_b,point_a);
             FastVecSub(point_a,point_a,spread);
             FastVecAdd(point_b,point_b,spread);

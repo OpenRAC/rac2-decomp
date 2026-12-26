@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -53,7 +54,6 @@ void EmitHeroRandomizedMotionEffects_pal(int count, int sourceMode, int sparks) 
     }
 }
 
-extern int FastDecTimer(short *);
 extern void part_spawn_white_flash_pal(Vec4 *, Vec4 *, int, float);
 
 /* Timer-relative views and copy lifetimes follow RAC1 emit_hero_timed_effects

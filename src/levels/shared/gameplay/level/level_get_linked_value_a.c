@@ -15,5 +15,3 @@ int level_get_linked_value_b(void)
 {
     return ref_L05_00447F10_00;
 }
-
-

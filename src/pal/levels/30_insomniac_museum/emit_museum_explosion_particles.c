@@ -2,7 +2,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-/* func_PAL_L30_0041AC18, the PAL copy of func_L30_004158B0: the same C, where 1/60 becomes 0.02,
+
+/* EmitMuseumExplosionParticles_pal, the PAL copy of EmitMuseumExplosionParticles: the same C, where 1/60 becomes 0.02,
  * 1/30 becomes 0.04, 2/15 becomes 0.16, 0.0040555559 becomes 0.00584, the ring count 16 becomes 13
  * and particle lifetimes are scaled by 5/6. Each loop has its own counter and the two pairs count up. */
 #include "structs/moby.h"

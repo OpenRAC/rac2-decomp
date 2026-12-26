@@ -6,15 +6,16 @@
 #include "game/collision.h"
 #include "game/animation.h"
 #include "game/hero.h"
-/* func_L11_00453358: the Joba drone's state machine (patrol path, chase, grab, release, fall).
- * Own -G8 unit: the level gate D_L11_001A8FF4 and D_L11_001B1D40 are $gp-relative, and its jump
+#include "game/render.h"
+/* drone_update: the Joba drone's state machine (patrol path, chase, grab, release, fall).
+ * Own -G8 unit: the level gate g_hero_l11_input_blocked and g_drone_target_angle_a are $gp-relative, and its jump
  * table and float pool need a .rodata of their own.
  * The four spilled pointers (self+0x10, self+0xC0, self+0xF0, pv+0x1B0) are gcse reaching
  * registers; their stack slots follow gcse's hash-bucket order, which depends on the insn count
  * at gcse. The anim() and turn() helpers are inlined; written as helpers they give retail's count
  * (539 buckets) without changing any instruction.
  * Case 9's `height = 0.0f;` is the same construct as case 9 of the matched twin
- * func_L02_0040BE08: it keeps case 9's tail apart from case 13's in jump2's cross-jumping.
+ * blade_ball_update: it keeps case 9's tail apart from case 13's in jump2's cross-jumping.
  */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -74,14 +75,11 @@ extern f32 g_drone_target_angle_b;
 extern f32 g_drone_target_angle_c;
 extern u8 *g_path_l11_table[];
 
-extern int CollLine(void *, void *, int, void *, void *);
-extern void func_002A677C(void *);
-extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int, int);
-extern int coll_test_hit_at_bone(void *, int, int, float, float, float, int, int, int);
-extern char *part_spawn_ground_effect(void *, float, float, int, unsigned int, int, int, void *, float, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
+extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 extern u8 *arena_get_center_point(u8 *);
 extern int arena_is_point_in_polygon(u8 *, void *);
-extern void func_L11_00441A38(u8 *, int, int);
 extern void drone_launcher_update_state(u8 *);
 extern void drone_update_timer(u8 *);
 extern void drone_reset_to_idle(u8 *);
@@ -219,7 +217,7 @@ void drone_update(Moby *moby)
             }
             if (pvars->unk_1D4 >= *(s32 *)path - 6 && pvars->unk_1D8 >= 0.10000001f)
                 pvars->unk_1D8 = pvars->unk_1D8 - 0.0025f;
-            func_002A677C(moby);
+            light_moby_from_zones(moby);
             if (pvars->mode != 0) {
                 moby_aim_at_target_offset(moby, work_point);
             } else {
@@ -259,7 +257,7 @@ void drone_update(Moby *moby)
             moby->state_time = 0;
             moby_set_state(moby, 10, -1);
         }
-        coll_sweep_from_object(moby, moby->position, 1, 0.3f, (f32)((u8 *)pvars)[0x34], 1.0f, 0, 1, 0);
+        coll_sweep_from_object(moby, moby->position, 0.3f, 1, (f32)((u8 *)pvars)[0x34], 1.0f, 0, 1, 0);
         break;
     }
     case 9:
@@ -280,7 +278,7 @@ void drone_update(Moby *moby)
         }
         moby->anim_speed = 1.75f;
         for (k = 0; k < 4; k++)
-            coll_test_hit_at_bone(moby, k, 1, 0.5f, (f32)((u8 *)pvars)[0x34], 1.0f, 0, 1, 0);
+            coll_test_hit_at_bone(moby, k, 0.5f, (f32)((u8 *)pvars)[0x34], 1, 1.0f, 0, 1, 0);
         lim = 1.8f;
         if (lim <= fast_vec_dist(moby->position, g_hero.motion.pos)) {
             qcopy(work_point, target_position);
@@ -324,7 +322,7 @@ void drone_update(Moby *moby)
         }
         qcopy(work_point, moby->position);
         if (target_distance < 1.0f)
-            coll_sweep_from_object(moby, work_point, 1, 0.3f, (f32)((u8 *)pvars)[0x34], 1.0f, 0, 1, 0);
+            coll_sweep_from_object(moby, work_point, 0.3f, 1, (f32)((u8 *)pvars)[0x34], 1.0f, 0, 1, 0);
         break;
     case 13:
         qcopy_nc(work_point, moby->position);
@@ -333,14 +331,14 @@ void drone_update(Moby *moby)
         if (CollLine(work_point, moby->position, 0, moby, 0) == 0 && coll_test_point(moby->position, 4, moby, 0.3f) == 0 &&
             math_random_int_below(0x1E) != 0)
             break;
-        coll_sweep_from_object(moby, moby->position, 0x10000, 0.5f, (f32)((u8 *)pvars)[0x34], 1.0f, 0, 1, 0);
+        coll_sweep_from_object(moby, moby->position, 0.5f, 0x10000, (f32)((u8 *)pvars)[0x34], 1.0f, 0, 1, 0);
         if (pvars->unk_20 > 0.0f) {
             moby_set_state(moby, 8, 3);
             anim(moby, 0, 5);
         } else if (pvars->mode != 0 && math_random_int_below(2) == 0) {
             moby_set_state(moby, 14, -1);
         } else {
-            func_L11_00441A38(moby, 0, 1);
+            moby_set_anim_type_three(moby, 0, 1);
             drone_reset_to_idle(moby);
         }
         break;
@@ -373,7 +371,7 @@ void drone_update(Moby *moby)
         t = arena_get_center_point(moby->parent);
         if (moby->position[2] < *(f32 *)(t + 8) + 5.0f || math_random_int_below(0x1C2) == 0 ||
             moby->state_time >= 0x12D) {
-            func_L11_00441A38(moby, 0, -1);
+            moby_set_anim_type_three(moby, 0, -1);
             drone_reset_to_idle(moby);
         }
         break;
@@ -416,9 +414,9 @@ void drone_update(Moby *moby)
                 n--;
             vec_random_direction(work_vector, 0.0008333334f, 0.050000004f);
             work_vector[2] = math_random_float_range(1.0f, 5.0f) * 0.016666668f;
-            part_spawn_ground_effect(work_point, s * 0.1f, s, 0x3C, 0x7F007F7F, 0, n, work_vector, 0.002f, 0);
+            part_spawn_ground_effect(work_point, 0x3C, s * 0.1f, s, 0x7F007F7F, 0, n, work_vector, 0.002f, 0);
         }
     }
-    coll_sweep_from_object(moby, moby->position, 0x4000000, 0.8f, 5.0f, 1.0f, 0, 1, 0);
+    coll_sweep_from_object(moby, moby->position, 0.8f, 0x4000000, 5.0f, 1.0f, 0, 1, 0);
     drone_update_timer(moby);
 }

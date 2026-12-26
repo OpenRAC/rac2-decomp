@@ -1,18 +1,15 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
-extern void func_2F3A80(void *, void *, void *);
-extern void func_2F3AB0(void *, void *, void *);
-extern void func_2F3AF0(void *, void *, f32);
-extern s32 func_2F4BE0(f32);
-extern void *func_332F58(s32);
 
 /* A word read through $gp; USA v1.01 reads a halfword here. */
 extern s32 g_homing_trail_value __attribute__((sda));
 
-/* func_PAL_L22_0033BBB0, the PAL copy of func_L22_003398B8: the same C, where the halfword read
+/* part_spawn_homing_trail_pal, the PAL copy of part_spawn_homing_trail: the same C, where the halfword read
    becomes a word read scaled to 50 Hz. */
 void part_spawn_homing_trail_pal(u32 colour, Vector point, u8 *handle)
 {
@@ -22,18 +19,18 @@ void part_spawn_homing_trail_pal(u32 colour, Vector point, u8 *handle)
     u8 *record;
 
     *(VecQuad *)target = *(VecQuad *)point;
-    record = func_332F58(0x1F);
+    record = part_alloc(0x1F);
     if (record == 0)
         return;
-    func_2F3AB0(offset, target, handle + 0x10);
+    FastVecSub(offset, target, handle + 0x10);
     *(VecQuad *)step = *(VecQuad *)offset;
-    func_2F3AF0(step, step, 0.25f);
-    func_2F3A80(offset, handle + 0x10, step);
+    FastVecScale(step, step, 0.25f);
+    FastVecAdd(offset, handle + 0x10, step);
     *(VecQuad *)(record + 0x10) = *(VecQuad *)offset;
     *(VecQuad *)(record + 0x20) = *(VecQuad *)target;
     *(u32 *)(record + 0x4) = colour;
     *(u32 *)(record + 0xC) = colour & 0xFFFFFF;
-    record[0x9] = func_2F4BE0(4.0f) + 0x70;
+    record[0x9] = FloatToInt(4.0f) + 0x70;
     record[0x3] = 0x44;
     record[0x1] = 2;
     *(u16 *)(record + 0xA) = (g_homing_trail_value * 5 + 2) / 6;

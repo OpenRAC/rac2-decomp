@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/ui.h"
 /* Map screen setup: UI map coefficients, then load and unpack the level map.
  * Own unit for -G64 small data and the SN la-addend assembler option. */
 #include "enums/item_id.h"
@@ -28,8 +29,6 @@ extern char *g_map_scratch_buffer __attribute__((nosda));
 extern char g_str_map_gfx_alloc_name[], g_str_map_hud_alloc_name[];
 extern unsigned char g_map_occlusion_data[];
 extern int gfx_alloc_buffer_slot(void *, int, int, char *);
-extern int fast_decompress(void *, void *);
-extern void *hud_alloc_mem(int, int, char *, int);
 extern void map_decode_occlusion(char *, unsigned char *, int);
 extern void map_build_mask_bitmap(u8 *, u8 *, short *);
 

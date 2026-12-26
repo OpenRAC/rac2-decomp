@@ -3,6 +3,8 @@
 #include "structs/hero.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "pvars/space_ship.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AnimChooseVars {
@@ -20,25 +22,24 @@ extern Animation g_music_stream_state;
 extern int g_anim_choose_next_disabled __attribute__((sda));
 extern int g_frame_l22_counter;
 extern void anim_start_free_slot_in_range(void *,int,int), anim_start_slot(void *,int);
-extern int fast_dec_word_timer(void *),math_random_int_below(int);
 /* Chooses which animation the object should play next, based on its health, the player's state and a few level flags. */
 void anim_choose_next(Moby *obj) {
-    AnimChooseVars *ctl = obj->pvars;
-    float health_ratio = ctl->health_ratio / ctl->unk_24;
+    SpaceShipVars *ctl = obj->pvars;
+    float health_ratio = ctl->info.health / ctl->info.max_health;
     float seconds = g_hero.vehicle_hud_time * 0.00083333335f;
     if (g_anim_choose_next_disabled) return;
     if (g_frame_l22_counter && !(ctl->unk_4E0 & 0x1000000)) {
         ctl->unk_4E0 |= 0x1000000;
         anim_start_free_slot_in_range(obj,0,2);
     }
-    if (ctl->unk_344 && !(ctl->unk_4E0 & 0x800000))
+    if (ctl->has_new_goal && !(ctl->unk_4E0 & 0x800000))
         anim_start_slot(obj,23);
     if (g_hero.vehicle_hud_time == 0)
         anim_start_free_slot_in_range(obj,20,22);
     if (health_ratio < 0.25f && !(ctl->unk_4E0 & 0x80))
         anim_start_slot(obj,7);
     if (health_ratio > 0.02f && seconds > 0.04f) {
-        if (fast_dec_word_timer((u8 *)ctl + 0x4E4) && obj->in_view &&
+        if (fast_dec_word_timer(&ctl->unk_4E4) && obj->in_view &&
             vec_dist_squared(obj->position, g_hero.motion.pos) < 1600.0f)
             anim_start_free_slot_in_range(obj,3,6);
         if (g_hero.state.control_mode == HERO_MODE_HURT &&

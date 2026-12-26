@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/particles/keyframes.h"
 #include "vector_math.h"
+#include "pvars/space_ship.h"
 
 #define PER_SECOND (1.0f / 60.0f)
 
@@ -34,7 +35,7 @@ void part_spray_thruster(Moby *moby, int joint, int flip)
     /* KEPT: x, y and z together are the moby's rotation, used as one matrix. */
     float joint_position[4], x[4], y[4], z[4], origin[4], direction[4], velocity[4], position[4], first_offset[4],
           second_offset[4], pull[4];
-    ShipVars *vars = moby->pvars;
+    SpaceShipVars *vars = moby->pvars;
     float strength;
     int i;
 
@@ -45,7 +46,7 @@ void part_spray_thruster(Moby *moby, int joint, int flip)
     qcopy(origin, joint_position);
     qcopy(direction, moby->rot_rows[2]);
     /* BUG: FastVecLength takes one vector, so this is the whole speed. The speed along x was probably meant. */
-    strength = ((float (*)(void *, void *))FastVecLength)(vars->velocity, x);
+    strength = ((float (*)(void *, void *))FastVecLength)(vars->move.velocity, x);
     {
         float jitter = math_random_float_range(0.0f, 0.1f);
 

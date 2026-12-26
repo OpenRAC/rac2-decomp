@@ -12,15 +12,14 @@ extern float g_chainblade_throw_trajectory[] SDATA(D_L02_001B0190);
 extern float g_chainblade_chain_offset_a __attribute__((sda));
 extern float g_chainblade_chain_offset_b __attribute__((sda));
 extern float g_chainblade_ground_height;
-extern void func_002A10E8(char *);
 extern void chainblade_free_effect_trail(char *);
 extern char *chainblade_spawn_effect_trail(void *, void *, float);
 /* NOTE REVIEW: typed int/FP interleaving (AGENTS.md): each bank's order, the stack arguments and the return
- * match 0032C700-explosion.c. Floats-first is the order the matched callers L16_0041EE90-g8.c,
- * shared/L00_003AB388-hit.c, shared/L00_003F5390-g8.c and shared/L04_00402D90.c use; it puts the
+ * match spawn_explosion.c. Floats-first is the order the matched callers fragment_shockwave_update.c,
+ * shared/seeker_apply_projectile_hit.c, shared/apply_area_hit_or_emit_particles.c and shared/bike_animate_boost_flame_streak.c use; it puts the
  * size move ahead of the integer arguments, as retail schedules it. */
-extern char *SpawnExplosion(void *, float, float, int, int, int, int, int, int, int, int, int, int, char *);
-extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, char *, float);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 
 /* Plays the chain throw: five links fly out along the joint and back, and a hit effect fires at the impact point. Returns 1 when the links are out and 2 when the throw is over. */
 int chainblade_update_chain_throw(Moby *self, int joint) {
@@ -71,7 +70,7 @@ int chainblade_update_chain_throw(Moby *self, int joint) {
             }
             vec_scale_to_length(delta, direction, phase + *(float *)((char *)g_chainblade_throw_trajectory + trajectoryOffset));
             FastVecAdd(*slots + 0x10, origin, delta);
-            func_002A10E8(*slots);
+            refresh_moby_spatial_bounds_from_basis(*slots);
             if ((void *)state->child) chainblade_free_effect_trail((void *)state->child);
             vec_scale_to_length(offset, rotation + 8, g_chainblade_chain_offset_b);
             FastVecAdd(origin, ((char *)state->links) + 0x10, offset);
@@ -88,8 +87,8 @@ int chainblade_update_chain_throw(Moby *self, int joint) {
     if (elapsed > FloatToInt(outbound) + 6) return 1;
     elapsed = state->elapsed;
     if (elapsed > FloatToInt(outbound) + 1 && state->has_hit == 0) {
-        SpawnExplosion(impact, 0.5f, 20.0f, 0, 25, 20, 20, 20, 45, 0, 1, 0, 0, 0);
-        coll_sweep_from_object(self, impact, 0x10001, 0, 1, 0, 0.5f, (float)state->info.attack_damage[0], 1.0f);
+        SpawnExplosion(impact, 0.5f, 0, 25, 20, 20, 20, 45, 0, 1, 0, 0, 0, 20.0f);
+        coll_sweep_from_object(self, impact, 0.5f, 0x10001, (float)state->info.attack_damage[0], 1.0f, 0, 1, 0);
         state->has_hit = 1;
     }
     return 0;

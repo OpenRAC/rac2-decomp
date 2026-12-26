@@ -1,10 +1,9 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #include "structs/hero.h"
-extern int FastDecTimer(char *);
-extern void part_kill(char *);
 extern int g_game_time __attribute__((sda));
 extern char g_active_camera[];
 
@@ -52,5 +51,3 @@ void part_update_floating_dust_pal(char *p)
     *(unsigned char *)(p + 8) += *(unsigned char *)(d + 0x16);
     if (FastDecTimer(p + 10)) part_kill(p);
 }
-
-

@@ -1,9 +1,10 @@
-/* func_PAL_L00_003AC5A8, the PAL copy of func_L00_003A8E28: the same C, where the sample count is an int scaled to 50 Hz (flags in config/cflags.txt). */
+/* trail_store_sample_pal, the PAL copy of trail_store_sample: the same C, where the sample count is an int scaled to 50 Hz (flags in config/cflags.txt). */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
+
 
 typedef struct {
     Vec4 pos;            /* 0x00 */

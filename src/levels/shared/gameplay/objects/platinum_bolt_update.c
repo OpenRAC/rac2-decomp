@@ -6,6 +6,11 @@
 #include "game/audio.h"
 #include "game/save.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/animation.h"
+#include "game/particles.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_level_progress_flags[];
@@ -21,9 +26,8 @@ extern int g_sparkle_chance __attribute__((sda));
 extern int g_platinum_bolt_counter __attribute__((sda));
 extern int g_platinum_bolt_timer __attribute__((sda));
 extern int g_camera_lock_flag __attribute__((sda));
-extern void moby_init_randomized_vars(void*),part_draw_bolt_glow_rings(void*),part_spawn_sparkle_trail_above_ground(void*),teleporter_start_arrival(void*),cam_blend_moby_update(void*),bobbing_l01_moby_update(void*);
-extern void msg_box_show_short_text_id(int,int), DeleteMoby(void*), moby_set_state(void*,int,int), anim_start_blended(void*,int,int,int);
-extern void set_hero_animation(int,int,float),hero_reset_position_and_direction(void*,void*,int,int),cam_set_mode_state(int);
+extern void part_spawn_sparkle_trail_above_ground(void*),teleporter_start_arrival(void*),cam_blend_moby_update(void*),bobbing_l01_moby_update(void*);
+extern void cam_set_mode_state(int);
 
 /* Updates the Platinum Bolt: it floats and spins, throws off sparkles, and is collected when the hero touches it. */
 void platinum_bolt_update(Moby *moby)

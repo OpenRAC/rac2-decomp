@@ -13,31 +13,22 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/audio.h"
+#include "game/animation.h"
+#include "game/hero.h"
 
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
 
-extern void func_2CC1F0(void *a0);
-extern void func_30EA08(void *a0);
-extern void func_33B9B0(void *a0, s32 a1, s32 a2);
-extern void func_3317E8(void *a0);
-extern void func_340BB8(void *a0, void *a1);
-extern void func_345328(void *a0, void *a1, s32 a2, f32 f12, f32 f13);
-extern void func_348708(void *a0, void *a1, s32 a2, s32 a3, f32 f12);
 extern int func_34C4C8(void);
-extern void *func_33E6B0(void *a0, s32 a1, s32 a2);
 extern void func_40A090(int a0, u8 *a1, u8 *a2, u8 *a3, u8 *a4, u8 *a5);
 
-/* func_L04_00456628: the sda incomplete arrays keep retail's absolute macro loads
-   (lui into the destination register); D_001A7B00 is the inventory have-flag table. */
+/* barlow_item_pickup_trigger_update: the sda incomplete arrays keep retail's absolute macro loads
+   (lui into the destination register); g_inventory_have_flags is the inventory have-flag table. */
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_game_flag_table[];
 extern s32 g_game_tick_counter[] __attribute__((sda));
 extern u8 *g_linked_record_table[] __attribute__((sda));
-extern void func_2DFC18(void *a0, void *a1, s32 a2, s32 a3);
-extern s32 func_342228(void *a0, void *a1);
 
-extern float math_spring_float_to_goal(float *a0, float *a1, float f12, float f13, float f14, float f15);
 
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
@@ -58,7 +49,6 @@ extern u8 g_camera_l04_position[];
 extern int g_lens_l04_flare_base_size;
 extern ScreenExtent g_screen_width __attribute__((sda));
 
-/* Defined in L04_00422D40-qcopy.c. */
 /* Projects the flare object to the screen and draws its 14 sprites along the line
    through the screen centre, faded by distance and by how far off-centre it is
    (RAC1 draw_lens_flare). The base size is read through a pointer: retail
@@ -118,7 +108,6 @@ void gfx_l04_draw_lens_flare(Moby *object) {
     }
     g_lens_flare.intensity = 0.0f;
 }
-/* func_L04_00423258 is in L04_00423258-g8.c. */
 /* Counts the object's state up, easing its timer down while it is over the
    limit, and hands the level's recorder the object's channel when it runs out. */
 void barlow_lift_update(Moby *object) {
@@ -201,8 +190,6 @@ void linked_groups_toggle(Moby *object) {
     }
 }
 
-/* func_L04_00439870 is defined in L04_00422A00-g8.c (this unit's -G8 profile gives the
-   retail's address forms). */
 extern void func_40A090(int a0, u8 *a1, u8 *a2, u8 *a3, u8 *a4, u8 *a5);
 
 extern u8 g_barlow_l04_path_points_a[] __attribute__((sda));
@@ -262,23 +249,11 @@ void barlow_start_trigger_update(Moby *object) {
     if (object->state != 0)
         return;
     if (func_34C4C8() != 0) {
-        func_2CC1F0(&g_barlow_start_trigger_data);
+        STUB_printf(&g_barlow_start_trigger_data);
         g_barlow_trigger_started = 1;
-        func_33B9B0(object, 1, -1);
+        moby_set_state(object, 1, -1);
     }
 }
-/* func_L04_0044AAC8 is defined in L04_00422A00-g8.c (it reads small data through $gp). */
-/* func_L04_0044BC90 is defined in L04_0044BC90-g8.c. */
-
-/* Defined in L04_0044BC90-g8.c. */
-/* func_L04_0044C598 is in L04_0044C598-g8.c. */
-/* func_L04_0044D0C0 is in L04_0044D0C0-g8.c. */
-/* func_L04_0044D428 is in L04_0044D428-g8.c. */
-extern void func_30E9D8(void *a0);
-extern f32 func_30F468(f32 a, f32 b);
-extern f32 func_30FE88(f32 a, f32 b);
-extern f32 func_30FE40(f32 a, f32 b);
-
 /* Counts the object up, turns it towards the hero and keeps the turn inside
    a sixty degree limit, then hands the result to the frame helpers. */
 void enemy_turn_toward_hero(Moby *object) {
@@ -286,9 +261,9 @@ void enemy_turn_toward_hero(Moby *object) {
     Moby *target;
     f32 angle, negLimit, deltaX, deltaY, limit;
 
-    func_340BB8(object, (u8 *)vars + 0x50);
-    func_30E9D8(&vars->bark_delay);
-    func_30EA08(&vars->timer_302);
+    gfx_update_color_fade(object, (u8 *)vars + 0x50);
+    fast_dec_word_timer(&vars->bark_delay);
+    FastDecTimer(&vars->timer_302);
     if (object->state_time <= 0xFFFE)
         object->state_time = object->state_time + 1;
     if (object->behavior == 2) {
@@ -296,8 +271,8 @@ void enemy_turn_toward_hero(Moby *object) {
         deltaX = target->position[0] - object->position[0];
         deltaY = target->position[1] - object->position[1];
         limit = 1.047197699546814f;
-        angle = func_30F468(deltaX, deltaY);
-        angle = func_30FE88(angle, object->rot[2]);
+        angle = fast_arc_tan(deltaX, deltaY);
+        angle = fast_subtract_rotations(angle, object->rot[2]);
         if (limit < angle) {
             angle = limit;
         } else {
@@ -307,7 +282,7 @@ void enemy_turn_toward_hero(Moby *object) {
         }
         if (object->flags & 0x8000)
             angle = -angle;
-        angle = func_30FE40(angle, vars->joint1_turn.goal[2]);
+        angle = FastAddRotations(angle, vars->joint1_turn.goal[2]);
         vars->joint1_turn.goal[2] = angle;
         if (limit < angle) {
             vars->joint1_turn.goal[2] = limit;
@@ -317,14 +292,12 @@ void enemy_turn_toward_hero(Moby *object) {
                 vars->joint1_turn.goal[2] = negLimit;
         }
     }
-    func_348708(object, &vars->joint1_turn, 1, 1, 2.5f);
+    joint_turn_set_cheat_scale(object, &vars->joint1_turn, 1, 1, 2.5f);
 }
-/* Defined in L04_0044D860-g8.c. */
-
 /* subtracts the sub-structure's field from the owner's timer and reports it */
 int linked_part_consume_timer(Moby *object) {
     BarlowTribesmanVars *vars = object->pvars;
-    char *part = func_33E6B0((void *)vars->child_290, 0x10000, 0);
+    char *part = moby_get_hit((void *)vars->child_290, 0x10000, 0);
 
     if (part != 0) {
         vars->info.health -= *(f32 *)(part + 0x2C);
@@ -340,22 +313,21 @@ void linked_children_free(Moby *object) {
 
     child = (void *)vars->child_2AC;
     if (child != 0) {
-        func_3317E8(child);
+        DeleteMoby(child);
         vars->child_2AC = 0;
     }
     child = (void *)vars->child_288;
     if (child != 0) {
-        func_3317E8(child);
+        DeleteMoby(child);
         vars->child_288 = 0;
     }
     child = (void *)vars->child_290;
     if (child != 0) {
-        func_3317E8(child);
+        DeleteMoby(child);
         vars->child_290 = 0;
     }
 }
-/* Defined in L04_004502D0-g8.c. */
-extern f32 math_approach_target_with_direction_mode(void *, f32, f32, f32, f32, void *, int);
+extern f32 math_approach_target_with_direction_mode(void *, f32, void *, f32, f32, f32, int);
 
 /* Walks the object toward a target while turning to face it. Returns 1 when it has arrived and finished turning, or when it has been stuck for too long. */
 int enemy_walk_toward_target(Moby *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
@@ -372,14 +344,14 @@ int enemy_walk_toward_target(Moby *object, void *target, f32 desiredHeading, f32
         int collision = data->collision;
         angle = 0.0f;
         ComputeRegionRouteHeading(object->position, target, &angle, data->route_nodes, collision, &data->route_node, &data->route_next, margin, 0.4f);
-        math_approach_target_with_direction_mode(&object->rot[2], angle, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, &data->brake, 0);
+        math_approach_target_with_direction_mode(&object->rot[2], angle, &data->brake, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, 0);
         if (FastDiffRots(object->rot[2], angle) < 0.523598849773407f) {
             math_step_value_toward_target(&frameSpeed, &data->walk_speed, distance, acceleration, acceleration, speed * 0.01666666753590107f);
         } else {
             data->walk_speed = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, 0.006981317885220051f, 0.2f, 0.20943954586982727f, &data->brake, 0);
+        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, &data->brake, 0.006981317885220051f, 0.2f, 0.20943954586982727f, 0);
         ApproachValue(&data->walk_speed, 0.0f, acceleration);
         if (data->walk_speed == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < 0.0872664749622345f) {
             data->brake = 0.0f;
@@ -402,17 +374,17 @@ void enemy_tick_timers_blend(Moby *object) {
     char *vars = object->pvars;
     u16 age;
 
-    func_340BB8(object, vars + 0x50);
-    func_30EA08(vars + 0x270);
-    func_30EA08(vars + 0x272);
-    func_30EA08(vars + 0x26);
+    gfx_update_color_fade(object, vars + 0x50);
+    FastDecTimer(vars + 0x270);
+    FastDecTimer(vars + 0x272);
+    FastDecTimer(vars + 0x26);
     age = object->state_time;
     if (age <= 0xFFFE) {
         object->state_time = age + 1;
     }
     vars += 0x2C0;
-    func_345328(object, vars, 4, 0.03f, 0.3f);
-    func_348708(object, vars, 4, 1, 2.5f);
+    joint_turn_update(object, vars, 4, 0.03f, 0.3f);
+    joint_turn_set_cheat_scale(object, vars, 4, 1, 2.5f);
 }
 /* Starts the object's encounter state and, once it is running, hands the level's
    camera table the object's slot and asks the frame helpers to update it. */
@@ -438,9 +410,9 @@ void barlow_encounter_trigger_update(Moby *object) {
 }
 /* On the first update: with inventory item 0x1F owned, the byte at D_001395B8+0x12
    clear and the level counter D_L04_001B2008 below 5, passes the +0x30/+0x70 vectors
-   of the level record the object names to func_2DFC18 (RAC1's Hero_ResetToPosition
+   of the level record the object names to hero_reset_position_and_direction (RAC1's Hero_ResetToPosition
    call shape); with the item owned and that byte set, hands the object to
-   func_3317E8. Later, once func_342228 accepts the hero position (D_00189EA0) for
+   DeleteMoby. Later, once IsPointInCuboid accepts the hero position (g_hero_position) for
    the object's volume and the item is still owned, sets the byte and does the same. */
 void barlow_item_pickup_trigger_update(Moby *object) {
     BarlowItemPickupVars *vars = object->pvars;
@@ -448,9 +420,9 @@ void barlow_item_pickup_trigger_update(Moby *object) {
     if (object->state == 0) {
         if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] == 0 && g_game_tick_counter[0] < 5) {
             record = g_linked_record_table[0] + (vars->cuboid << 7);
-            func_2DFC18(record + 0x30, record + 0x70, 0, 1);
+            hero_reset_position_and_direction(record + 0x30, record + 0x70, 0, 1);
         } else if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] != 0) {
-            func_3317E8(object);
+            DeleteMoby(object);
             return;
         } else {
             object->state = 1;
@@ -458,10 +430,10 @@ void barlow_item_pickup_trigger_update(Moby *object) {
         object->update_dist = 0xFF;
     }
     if (object->state == 1) {
-        if (func_342228(g_hero.motion.pos, vars->volume) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->volume) != 0) {
             if (g_inventory_have_flags[0x1F] != 0) {
                 g_game_flag_table[0x12] = 1;
-                func_3317E8(object);
+                DeleteMoby(object);
             }
         }
     }

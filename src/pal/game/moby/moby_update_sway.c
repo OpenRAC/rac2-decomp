@@ -1,4 +1,4 @@
-/* func_PAL_002B5050 (1,248 bytes): the PAL copy of func_002B44C0 (src/game/moby/moby_update_sway.c),
+/* moby_update_sway_pal (1,248 bytes): the PAL copy of moby_update_sway (src/game/moby/moby_update_sway.c),
  * the camera sway update, with its kick interval for 50 Hz: 8 frames instead of 10.
  * Same unit flags as the v1.01 copy (config/cflags.txt); its qcopy_nc is allowed by the same
  * owner ruling of 13 November 2026.
@@ -32,7 +32,6 @@ typedef struct {
 } Sway;
 
 
-extern void vec_transform_by_object_or_given(char *, void *, void *, void *);
 extern void gravity_offset_object_position(char *, void *, void *, float);
 
 /* Sways a moby (such as a camera rig) with springs: pushes it toward a target or the hero, then applies the damped rotation and keeps its anchor point fixed (PAL: kick every 8 frames). */

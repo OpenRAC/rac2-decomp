@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "pvars/endako_boss.h"
 #include "structs/moby.h"
@@ -13,7 +14,6 @@ extern u8 g_item_slot_to_record[];
 extern s32 g_item_ammo_counts[];
 extern struct { u8 pad[0xE0]; } g_weapon_l03_table[];
 extern s16 *g_wake_object_lists[];
-extern void nanotech_crate_init(u8 *obj);
 
 /* Every 64th tick: when one of the 56 tracked entries is below a tenth of its limit, wakes the
    objects listed for the state that are in range. */

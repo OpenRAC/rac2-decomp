@@ -2,9 +2,10 @@
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
+
 
 extern Particle *part_alloc(int);
-extern int func_001163B0(void);
 extern unsigned char *g_spinning_particle_bytes;
 
 /* Spawns a spinning particle at position with the given velocity, colour and size. */
@@ -22,7 +23,7 @@ Particle *part_spawn_spinning_particle_pal(float life,float rotation,VecQuad *po
         if(flags!=-1) particle->blend=flags; else particle->blend=0x48;
         particle->shape=0;
         particle->size=life;
-        particle->spin=func_001163B0();
+        particle->spin=rand();
         if(texture==-1) particle->texture=*g_spinning_particle_bytes; else particle->texture=g_spinning_particle_bytes[texture];
         out=particle->data;
         particle->timer=size;

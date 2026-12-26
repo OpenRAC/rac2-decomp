@@ -22,4 +22,3 @@ int level_l00_call_module_handler_with_arg_11_us2(int argument)
         return popup_update_position(value + 0x3CEA0, argument);
     return 0;
 }
-

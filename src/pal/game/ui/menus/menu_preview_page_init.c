@@ -6,8 +6,6 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 
-extern void menu_stream_chunk_table_init(int);
-extern char *menu_stream_chunk_claim_free(int);
 extern void menu_clear_block_fields(void);
 extern void popup_set_flag_on(void *);
 extern volatile int g_menu_panel_active;

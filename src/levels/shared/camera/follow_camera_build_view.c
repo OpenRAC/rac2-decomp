@@ -8,8 +8,6 @@
 extern char g_camera_move_state[] NOT_SDA;
 extern float g_cam_vehicle_turn_divisor __attribute__((sda));
 
-extern int FastDecTimer(void *timer);
-
 
 /* Final placement of follow camera CAM's basis for the frame (RAC1: follow_camera_build_view).
    In target mode 0xB it looks along the hero; otherwise it builds the forward row from the

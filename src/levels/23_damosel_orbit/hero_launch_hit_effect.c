@@ -23,7 +23,7 @@ extern unsigned char *fast_shot_create_child(char *, char *, char *, int, float)
 
 /* Fills the stack vectors v.a, v.b, v.c and v.d from the table at g_hero, the owner's helper and a
    unit vector (0, 1, 0, 1) whose second float is negated when arg2 is set, scales v.d by
-   D_L23_001B370C / 60 and passes it with v.c and arg1 to func_L23_00429098; then calls func_002E5DA0.
+   g_mothership_hit_speed / 60 and passes it with v.c and arg1 to fast_shot_create_child; then calls snd_play_from_class_bank.
    The clear of v.c is retail's `sq $zero,0($reg)`, a scheduling barrier (-frac2-zero-ti-barrier): the 1.0f
    is made before it, as retail does, and the table base is one local, so that the `lw 0x2290` and the
    `addiu 0x80` share its register. */

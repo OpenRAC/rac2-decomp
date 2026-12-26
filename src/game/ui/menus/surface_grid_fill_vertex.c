@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "pvars/rise_fall_moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SurfaceGrid2Vars {
@@ -23,9 +24,9 @@ extern SurfaceSample g_surface_grid_samples[];
 /* Fills in one corner of a surface square with its position, colour and wobbling texture coordinates. */
 void surface_grid_fill_vertex(Moby *object, SurfacePacketView *packet, int column, int row, int vertex)
 {
-    SurfaceGrid2Vars *state = object->pvars;
+    RiseFallMobyVars *state = object->pvars;
     int cell = row * 8 + column;
-    int k = state->unk_40 * 64 + cell;
+    int k = state->surface * 64 + cell;
     Vec4f *destination = &packet->position[vertex];
     float u, v, sum, sum2;
     u32 shade, colour;
@@ -33,12 +34,12 @@ void surface_grid_fill_vertex(Moby *object, SurfacePacketView *packet, int colum
     destination->y = g_surface_grid_positions[k].y;
     destination->z = g_surface_grid_positions[k].z;
     destination->w = 1.0f;
-    if (~state->unk_4C & 0x40) {
+    if (~state->surface_flags & 0x40) {
         shade = (int)(g_surface_grid_samples[cell].height * 48.0f + 80.0f);
         colour = (shade << 8) | 0x80000000U;
         packet->color[vertex] = ((shade << 16) | colour) | 0x80;
     }
-    if (~state->unk_4C & 0x20) {
+    if (~state->surface_flags & 0x20) {
         u = (float)column * state->unk_28;
         packet->uv[vertex][0] = u;
         sum = SURFACE_NOISE(column, row) + SURFACE_NOISE(column + 1, row)
@@ -53,4 +54,3 @@ void surface_grid_fill_vertex(Moby *object, SurfacePacketView *packet, int colum
         packet->uv[vertex][1] = v + state->unk_2C * sum2;
     }
 }
-

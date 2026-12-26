@@ -17,6 +17,7 @@
 #include "game/text.h"
 #include "game/audio.h"
 #include "game/save.h"
+#include "game/animation.h"
 
 
 extern void moby_set_group_flags();
@@ -26,11 +27,6 @@ extern char *g_moby_record_table __attribute__((sda));
 
 extern char *D_L09_001FFFB560[];
 
-extern void func_2EA110(char *p);
-
-extern void func_31F500(char *a0, char *a1, s32 a2, f32 f12, f32 f13);
-
-extern void func_322578(char *a0, char *a1, s32 a2, s32 a3, f32 f12);
 
 extern void dobbo_apply_setting_by_index(char *a0, s32 a1, char *a2, s32 a3);
 
@@ -47,37 +43,11 @@ extern void dobbo_set_linked_state(s32 a0, u8 a1);
 
 extern char g_camera_matrix[];
 
-extern f32 func_2EA578(char *a0, char *a1);
-
-extern f32 func_2EA3E0(f32 x);
-
-extern void func_2EACD0(char *a0, char *a1);
 
 extern void dobbo_set_mode_flags(char *a0, s32 a1, s32 a2, s32 a3);
 
-extern float func_2EB5C0(int a0);
-extern int func_2EB698(float *a0, float f12);
-extern float func_316AC0(float lo, float hi);
-extern void func_30D8D0(char *a0, int a1, float *a2);
-extern char *func_32E560(float *a0, float *a1, int a2, int a3, int t0, int t1, int t2, int t3);
-extern int func_2EB5D0(float a);
 
-/* func_L09_0040AC48 is in L09_0040AC48-g8.c. */
-
-/* func_L09_0040B0C8 is defined in L09_003FEA48-g8.c (it reads small data through $gp). */
-
-/* func_L09_0041D650 is in L09_0041D650-g8.c. */
-
-/* func_L09_00421B80 is in L09_003FEA48-zp-g8.c. */
-
-extern int func_316A68(int a, int b);
-extern void func_316958(char *a0, int a1, int a2);
-extern int func_2EA0E0(char *p);
-extern void func_2E8450(char *a0, float *a1, float *a2, int a3, int a4, float f12, float f13, float f14, float f15, float f16);
-
-/* func_L09_003FEA48 is defined in L09_003FEA48-g8.c (this unit has no $gp access for it). */
-
-/* func_L09_003FEAE8 is defined in L09_003FEAE8-g8.c. */
+extern void part_l00_spawn_spark_burst(char *a0, float *a1, float f12, float *a2, float f13, int a3, int a4, float f14, float f15, float f16);
 
 /* Spawns red and white sparkle particles that float up from two joints of the object. */
 void part_spawn_joint_sparkles(Moby *obj) {
@@ -91,31 +61,27 @@ void part_spawn_joint_sparkles(Moby *obj) {
 
     qcopy(origin.f, obj->position);
     origin.f[3] = 6.0f;
-    if (func_2EB698(origin.f, func_2EB5C0(obj->draw_dist)) == -1)
+    if (fast_bsphere_check(origin.f, IntToFloat(obj->draw_dist)) == -1)
         return;
     for (i = 12; i < 14; i++) {
         drift.q = 0;
-        drift.f[2] = -(func_316AC0(3.5f, 4.5f) * 0.016666668f);
+        drift.f[2] = -(math_random_float_range(3.5f, 4.5f) * 0.016666668f);
         velocity.q = (VecQuad)drift.q;
         for (j = 0; j < 2; j++) {
-            func_30D8D0(obj, i, joint_pos.f);
-            joint_pos.f[2] += func_2EB5C0(j) * 0.015f + 0.5f;
+            moby_transform_joint_to_world(obj, i, joint_pos.f);
+            joint_pos.f[2] += IntToFloat(j) * 0.015f + 0.5f;
             if (j & 1)
-                particle = func_32E560(joint_pos.f, velocity.f, 0x77FF0000, 0x00FF0060, 0x13, 200, -100, 1);
+                particle = part_spawn_scaling(joint_pos.f, velocity.f, 0x77FF0000, 0x00FF0060, 0x13, 200, -100, 1);
             else
-                particle = func_32E560(joint_pos.f, velocity.f, 0x77FF0060, 0x00FF0000, 0x15, 300, -100, 1);
+                particle = part_spawn_scaling(joint_pos.f, velocity.f, 0x77FF0060, 0x00FF0000, 0x15, 300, -100, 1);
             if (particle)
-                particle[9] = ((obj->draw_dist >> 5) << 4) + func_2EB5D0(0.0f);
-            particle = func_32E560(joint_pos.f, velocity.f, 0x77FFFFFF, 0x00FF0000, 0xC, 100, -100, 1);
+                particle[9] = ((obj->draw_dist >> 5) << 4) + FloatToInt(0.0f);
+            particle = part_spawn_scaling(joint_pos.f, velocity.f, 0x77FFFFFF, 0x00FF0000, 0xC, 100, -100, 1);
             if (particle)
-                particle[9] = ((obj->draw_dist >> 5) << 4) + func_2EB5D0(0.0f);
+                particle[9] = ((obj->draw_dist >> 5) << 4) + FloatToInt(0.0f);
         }
     }
 }
-
-/* func_L09_003FEF00 is in L09_003FEA48-patrol-g8.c. */
-
-/* func_L09_00402D50 is in L09_00402D50-g8.c. */
 
 /* Level 09 helpers. */
 /* Tells every moby of class 3415 in the object's group to raise its alert flag. */
@@ -188,16 +154,12 @@ void dobbo_restore_saved_height(Moby *obj) {
     obj->position[2] = vars->start_z;
 }
 
-/* func_L09_00403270 reads small data through $gp, so it is defined in
-   L09_003FEA48-g8.c. */
+/* dobbo_update_large_release_record reads small data through $gp, so it is defined in
+   dobbo_start_fast_move_anim.c. */
 
-/* func_L09_00403700: 152 bytes, one register off - the loop's trip test compares
+/* part_spawn_bone_sparks: 152 bytes, one register off - the loop's trip test compares
    into $v0 where retail compares into $v1.  Deposited in
    nonmatching/levels/func_L09_00403700.c. */
-
-/* func_L09_00403798 is in L09_00403798-g8.c. */
-
-/* func_L09_00404C50 is in L09_00404C50-g8.c. */
 
 /* Moves the object toward a point, using one of two movement helpers depending on the mode. */
 int dobbo_move_toward_point(Moby *obj, char *dest, s32 mode) {
@@ -215,14 +177,14 @@ int dobbo_move_toward_point(Moby *obj, char *dest, s32 mode) {
 void dobbo_tick_timers_effects(Moby *obj) {
     WanderingVars *vars = obj->pvars;
     u16 frames;
-    func_2EA110(&vars->call_delay);
-    func_2EA110(&vars->idle_frames);
+    FastDecTimer(&vars->call_delay);
+    FastDecTimer(&vars->idle_frames);
     frames = obj->state_time;
     if (frames < 0xFFFF) {
         obj->state_time = frames + 1;
     }
-    func_31F500(obj, (char *)vars + 0x280, 0, 0.03f, 0.3f);
-    func_322578(obj, (char *)vars + 0x360, 0, 1, 1.5f);
+    joint_turn_update(obj, (char *)vars + 0x280, 0, 0.03f, 0.3f);
+    joint_turn_set_cheat_scale(obj, (char *)vars + 0x360, 0, 1, 1.5f);
 }
 
 /* Tells every moby of class 3472 in the object's group to raise its alert flag. */
@@ -249,14 +211,6 @@ void dobbo_alert_wandering_group(Moby *obj) {
         }
     } while (*(s16 *)list++ >= 0);
 }
-
-/* Defined in L09_004050E0.c. */
-
-/* func_L09_004052F8 is defined in L09_003FEA48-g8.c (it reads the group count through $gp). */
-
-/* func_L09_00405490 is defined in L09_003FEA48-g8.c (it reads small data through $gp). */
-
-/* func_L09_00405610 is defined in L09_00405610-g8.c (small data through $gp, and its own .rodata). */
 
 /* Sets the state byte of the linked object (a switch or door) with the given index. */
 void dobbo_set_linked_state(s32 moby_index, u8 new_state) {
@@ -288,7 +242,7 @@ void dobbo_activate_linked_if_valid(s32 moby_index) {
     moby_set_group_flags(moby_index);
 }
 
-/* func_L09_00406BF8: 112 bytes against retail's 108, one saved register too many.
+/* dobbo_check_hero_trigger: 112 bytes against retail's 108, one saved register too many.
    Deposited in nonmatching/levels/func_L09_00406BF8.c. */
 
 /* Marks the linked object as finished and clears the link. */
@@ -302,18 +256,12 @@ void dobbo_release_linked(Moby *obj) {
     vars->link_index = -1;
 }
 
-/* func_L09_00406CC0 is defined in L09_003FEA48-g8.c (it reads the object table through $gp). */
-
-/* func_L09_00406E78 is defined in L09_003FEA48-g8.c (it reads the object table through $gp). */
-
-/* func_L09_00406FC8 is in L09_00406FC8-g8.c. */
-
 /* Sets an entity's colour key, or hands an off-kind entity to the shared body. */
 void dobbo_apply_setting_linked(char *controller, Moby *target, s32 enable, s32 active_mode, s32 model_mode)
 {
     u8 byte_value;
     s16 cls;
-    char *target_vars;
+    WanderingVars *target_vars;
 
     if (target == 0) {
         return;
@@ -328,10 +276,10 @@ void dobbo_apply_setting_linked(char *controller, Moby *target, s32 enable, s32 
     cls = target->oclass;
     if (cls == MOBY_CLASS_MEGACORP_TROOPER_LEGS) {
         target_vars = target->pvars;
-        *(u8 *)(target_vars + 0x31C) = enable;
+        target_vars->pad_31C[0] = enable;
         byte_value = target->update_dist;
         if (byte_value != 0xFF) {
-            *(u8 *)(target_vars + 0x31E) = byte_value;
+            target_vars->pad_31C[2] = byte_value;
         }
         if (enable != 0) {
             target->update_dist = 0xFF;
@@ -379,9 +327,7 @@ void dobbo_apply_setting_group(char *controller, char *settings, s32 group, s32 
     } while (*(s16 *)list++ >= 0);
 }
 
-/* func_L09_004082D0 is in L09_004082D0.c. */
-
-/* func_L09_00408478 reads D_001A7AF8[k] and stores D_L09_001B25A0[2] as elements of sda arrays:
+/* UpdateDobboPaidOfferNpc reads g_item_owned_flags[k] and stores g_dobbo_setting_flags[2] as elements of sda arrays:
  * (mem (const (plus sym k))) is a two-word move, so these stay out of delay slots. */
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_dobbo_setting_flag_a[];
@@ -400,7 +346,6 @@ extern int g_dobbo_setting_flags[] __attribute__((sda));
 extern int g_dobbo_prices[];
 extern int g_dobbo_currency_limit_low, g_dobbo_currency_limit_high;
 extern void STUB_printf(char *, ...);
-extern void level_apply_index_for_key(char *);
 extern void record_add_or_update_entry(char *, int, char *, int, char *);
 /* Per-frame update of the bolt-trading character (moby class 3600): it talks to the hero, offers a deal for bolts, and takes the payment when he accepts. */
 void UpdateDobboPaidOfferNpc(Moby *obj)
@@ -622,10 +567,6 @@ void part_spawn_death_sparks(char *obj)
     }
 }
 
-/* func_L09_00409308 is in L09_00409308.c. */
-
-/* func_L09_0040A2E8 is in L09_0040A2E8-g8.c. */
-
 /* Gets a door ready to open: sets its starting slide values and picks which of its two halves moves first. */
 void door_init_slide_motion(char *obj) {
     Moby *self = obj;
@@ -636,9 +577,9 @@ void door_init_slide_motion(char *obj) {
     vars->unk_0C = 0;
     vars->unk_00 = 0.2f;
     vars->unk_04 = 0.2f;
-    func_2EACD0(rotation, self->rot);
-    angle_a = func_2EA3E0(func_2EA578(rotation, g_camera_matrix));
-    angle_b = func_2EA3E0(func_2EA578(self->rot_rows[1], g_camera_matrix));
+    euler_rotation_basis(rotation, self->rot);
+    angle_a = math_fabs(FastVecDot(rotation, g_camera_matrix));
+    angle_b = math_fabs(FastVecDot(self->rot_rows[1], g_camera_matrix));
     if (angle_b < angle_a) {
         vars->unk_14 = 1;
     } else {
@@ -651,11 +592,11 @@ void part_update_periodic_emitter(Moby *obj) {
     PartPeriodicEmitterVars *vars = obj->pvars;
     switch (obj->state) {
     case 0:
-        vars->delay = func_316A68(0, 0xF0);
-        func_316958(obj, 1, -1);
+        vars->delay = math_random_int_range(0, 0xF0);
+        moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (func_2EA0E0(vars)) {
+        if (fast_dec_word_timer(vars)) {
             if (obj->in_view) {
                 Vec4 a;
                 Vec4 b;
@@ -664,9 +605,9 @@ void part_update_periodic_emitter(Moby *obj) {
                 a.f[1] = -0.033333335f;
                 a.f[2] = 0.016666668f;
                 b.f[2] = 2.0f;
-                func_2E8450(obj, b.f, a.f, func_316A68(3, 7), 0, 0.0f, 0.033333335f, 0.7f, 15.0f, 1.0f);
+                part_l00_spawn_spark_burst(obj, b.f, 0.0f, a.f, 0.033333335f, math_random_int_range(3, 7), 0, 0.7f, 15.0f, 1.0f);
             }
-            vars->delay = func_316A68(0x78, 0xF0);
+            vars->delay = math_random_int_range(0x78, 0xF0);
         }
         break;
     }

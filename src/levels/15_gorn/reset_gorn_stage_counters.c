@@ -42,4 +42,3 @@ void ResetGornStageCounters(void)
     table_reset_working_values();
     level_clear_object_records();
 }
-

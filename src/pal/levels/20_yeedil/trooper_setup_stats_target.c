@@ -2,6 +2,7 @@
 #include "game/moby.h"
 
 #include "structs/moby.h"
+#include "structs/impact.h"
 extern float g_trooper_speed_scale __attribute__((sda));
 extern float g_trooper_turn_limit __attribute__((sda));
 extern float g_trooper_turn_accel __attribute__((sda));
@@ -53,7 +54,7 @@ typedef struct {
 /* Sets up the trooper stats and hit settings on its first frame, then handles damage and picks where to aim. */
 void trooper_setup_stats_target_pal(Moby *object) {
     State *st = object->pvars;
-    unsigned char *event;
+    Impact *event;
     unsigned char *target;
     void **child;
     int count;
@@ -101,7 +102,7 @@ void trooper_setup_stats_target_pal(Moby *object) {
         object->flags = (object->flags | 0x4000) & 0xFFFB;
     }
     event = moby_get_hit(object, 0x10000, 0);
-    if (event && *(unsigned char **)(event + 0x20) && *(short *)(*(unsigned char **)(event + 0x20) + 0xAA) == 0xD0F)
+    if (event && *(unsigned char **)(&event->source) && *(short *)(*(unsigned char **)(&event->source) + 0xAA) == 0xD0F)
         object->hit_slot = 255;
     moby_apply_damage_to_object_pal(object, &st->damage, 0);
     if (st->b2E == 2) {

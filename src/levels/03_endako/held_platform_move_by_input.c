@@ -9,12 +9,12 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "game/collision.h"
 
 extern float g_held_platform_turn_degrees __attribute__((sda)),g_held_platform_move_scale __attribute__((sda)),g_held_platform_other_move_scale __attribute__((sda)),g_held_platform_special_move_scale __attribute__((sda));
 extern float g_held_platform_clamp_scale __attribute__((sda)),g_held_platform_other_clamp_scale __attribute__((sda)),g_held_platform_special_clamp_scale __attribute__((sda));
 extern u8 g_held_platform_state_byte __attribute__((sda));
 extern float g_hero_l03_aux_state NOT_SDA, g_collision_hit_height NOT_SDA;
-extern int CollLine(void *,void *,int,void *,int);
 /* Moves the held platform for one frame: reads the player input, pushes the platform around and checks the ground below it. */
 void held_platform_move_by_input(Moby *moby)
 {

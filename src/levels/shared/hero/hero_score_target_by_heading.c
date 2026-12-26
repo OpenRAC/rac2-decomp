@@ -34,5 +34,3 @@ float hero_score_target_by_heading(Moby *object, float heading, float range, int
     else if (object && object->pclass && object->pclass->type==22) score += range * 0.8f;
     return score;
 }
-
-

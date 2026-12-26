@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 typedef struct { float f0,f4,f8,fC,f10,f14,f18; } MotionDefaults;
 extern MotionDefaults g_shooter_motion_defaults __attribute__((sda));
@@ -11,9 +12,7 @@ extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
 extern unsigned char g_trigger_l18_flags[][0x464];
 extern float path_get_entry_length(int);
-extern void moby_apply_pending_speed_limits(unsigned char *);
 extern void moby_release_shared_resource(unsigned char *);
-extern int func_001163B0(void);
 /* Sets up a new shooter enemy: speeds, turn rates, sight angles and starting state (idle, hidden or active). */
 int shooter_init(Moby *object)
 {
@@ -104,7 +103,7 @@ int shooter_init(Moby *object)
     case 0xed4 /* moby class 3796 */:
     case MOBY_CLASS_RECEIVER_BOT: state->part_kind=2; break;
     }
-    moby_start_or_forward_anim(object,func_001163B0()&1,0,1.0f);
+    moby_start_or_forward_anim(object,rand()&1,0,1.0f);
     if(state->waits_asleep!=0) {
         moby_set_state(object,0,1);
         *(int *)&object->anim_speed=0;

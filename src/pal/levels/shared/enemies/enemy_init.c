@@ -3,6 +3,7 @@
 #include "game/collision.h"
 #include "game/animation.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "pvars/chickenbot.h"
 #include "structs/moby.h"
@@ -96,7 +97,6 @@ void enemy_init_pal(Moby *obj) {
     if (vars->on_planet) gravity_get_up_direction(obj->position, vars->up, 0);
 }
 
-extern int FastDecTimer(void *);
 extern void value_set_and_smooth_pal(void *, void *, int, float, int);
 
 /* Clears the two angle words at +0x310 and +0x312 and counts up the +0x96 word, then runs the

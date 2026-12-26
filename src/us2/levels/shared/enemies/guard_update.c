@@ -5,6 +5,7 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "game/collision.h"
 
 #include "structs/moby.h"
 #include "pvars/guard.h"
@@ -22,12 +23,9 @@ extern char g_str_guard_msg_d[];
 extern char g_str_guard_msg_e[];
 extern void STUB_printf(void *);
 extern void SetDeathBits_us2(void *, int, int);
-extern int CollLine(void *, void *, int, void *, int);
 extern int math_is_value_within_step_us2(void *, float);
-extern int path_check_entry_for_moby(void *, int);
 extern int rps_judge(void *);
 extern int guard_init_check(void *);
-extern int creature_move_along_ground(char *, char *);
 extern int AdvancePathWaypoint(void *, void *);
 extern void moby_turn_toward_hero(void *);
 extern void guard_update_hit_timer(void *);

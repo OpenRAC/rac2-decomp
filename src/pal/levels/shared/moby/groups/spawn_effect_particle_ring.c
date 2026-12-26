@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L02_003CDF48, the PAL copy of func_L02_003CA0A8: the same C, where expr 0.016666668f becomes 0.020000001f; scale func_002A7820(D_L02_001AFFC8, D_L02_001AFFB8[0].alpha[1]). */
+/* spawn_effect_particle_ring_pal, the PAL copy of SpawnEffectParticleRing: the same C, where expr 0.016666668f becomes 0.020000001f; scale math_random_int_range(g_glow_alpha_min, g_glow_effect_params[0].alpha[1]). */
 
 struct Pair { float a, b; };
 /* The effect's tuning block: a member at its start is read as an absolute macro load, which is
@@ -18,7 +18,6 @@ extern int g_glow_alpha_min __attribute__((sda));
 extern int g_glow_color_start __attribute__((sda));
 extern float g_glow_size __attribute__((sda));
 extern struct Pair g_glow_range_pair NOT_SDA;
-extern float FastCos(float), FastSin(float), FastAddRotations(float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 
 /* Spawns the effect's burst: 32 pairs of particles in a ring around the object. */

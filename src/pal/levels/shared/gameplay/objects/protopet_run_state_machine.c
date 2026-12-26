@@ -6,7 +6,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 /*
- * func_PAL_L18_003F96E8 (levels 18, 19, 20), the PAL copy of func_L18_003F5650, built on its
+ * protopet_run_state_machine_pal (levels 18, 19, 20), the PAL copy of protopet_run_state_machine, built on its
  * own at -G16: the same C, with its frame counts and per-frame rates rescaled for 50 Hz. Cases
  * 12 and 13 share the function-scope `group`, as retail does: one pseudo, so both loops keep it
  * in $a1.
@@ -33,10 +33,8 @@ extern void func_PAL_002A0F68(void *);
 extern void SetDeathBits_pal(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-extern void moby_queue_hit(void *, void *, int, void *, void *, float);
 extern int moby_start_hit_reaction_pal(void *, void *, void *, int);
 extern int path_advance(void *, void *, int, s16 *, int, float);
-extern int moby_set_table_entry_byte(void *, int, int);
 extern void protopet_start_turn_toward_target(void *, void *);
 extern int protopet_is_action_finished_pal(void *);
 extern int protopet_is_near_pickup_ready(void *, void *);

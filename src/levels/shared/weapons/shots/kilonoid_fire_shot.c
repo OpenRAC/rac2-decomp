@@ -3,7 +3,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-/* func_L00_003D40D8 has a unit of its own: -g keeps retail's padding before its final div.s
+/* kilonoid_fire_shot has a unit of its own: -g keeps retail's padding before its final div.s
  * (config/cflags.txt). */
 extern int ref_L00_003D40D8_00(float *);
 extern int g_frame_l00_counter __attribute__((sda));
@@ -36,7 +36,7 @@ extern char *ref_L00_003D40D8_12(char *,float *,float *,int,float);
 extern int ref_L00_003D40D8_13(int,int,char *);
 extern void ref_L00_003D40D8_14(float *,char *,char *);
 extern float ref_L00_003D40D8_15(float,float);
-/* The state record of the moby func_L00_003D3DE0 spawns (its slot is at 0x38). */
+/* The state record of the moby kilonoid_spawn spawns (its slot is at 0x38). */
 typedef struct {
     char reserved[0x24];
     unsigned char alternate, shots;

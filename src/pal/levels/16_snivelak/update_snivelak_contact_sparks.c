@@ -8,6 +8,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateSnivelakContactSparks2Vars {
@@ -21,8 +22,8 @@ typedef struct UpdateSnivelakContactSparks2Vars {
     /* 0x1C */ f32 unk_1C;
 } UpdateSnivelakContactSparks2Vars;
 
-/* func_PAL_L16_0041D030, the PAL copy of func_L16_00417DB0: the same C, where both spin steps
-   scale by 1.2 for 50 Hz and the second func_002C2210 argument 15 becomes 12. */
+/* update_snivelak_contact_sparks_pal, the PAL copy of UpdateSnivelakContactSparks: the same C, where both spin steps
+   scale by 1.2 for 50 Hz and the second part_spawn_ground_effect argument 15 becomes 12. */
 
 typedef struct {
     VecQuad player, velocity, previous, point;
@@ -49,7 +50,6 @@ typedef struct SoundAnchor {
     char *owner;
 } SoundAnchor;
 
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void moby_draw_fading_quads(void *);
 /* The integer and FP argument banks retain their independent EE ABI order. */
 extern void *part_spawn_ground_effect(void *, int, unsigned int, float, float, int, int, void *, float, int);

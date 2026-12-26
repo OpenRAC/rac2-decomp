@@ -1,8 +1,9 @@
 #include "common.h"
 #include "game/gameplay.h"
-#include "game/audio.h"
 
-/* func_00132DF0, 736 bytes: 989snd's snd_SendIOPCommandNoWait (rac1's func_0012E820
+extern int snd_Pump(void);
+
+/* snd_SendIOPCommandNoWait, 736 bytes: 989snd's snd_SendIOPCommandNoWait (rac1's func_0012E820
    twin). A bare command goes out at once through the command RPC when nothing is
    queued or pending; otherwise it waits for room in the current batch, appends the
    command and its data, and records the callback for its reply. -G8 by the file

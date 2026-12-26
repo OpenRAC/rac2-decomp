@@ -1,4 +1,4 @@
-/* func_PAL_L00_0040FC40, the PAL copy of func_L00_0040B098: the same C, where rename func_002C16C0 becomes func_PAL_002C23B8; wrap life (((int)({e}) * 5 + 2) / 6). */
+/* line_particles_spawn_pal, the PAL copy of SpawnLineParticles: the same C, where rename part_spawn_cloud becomes part_spawn_cloud_pal; wrap life (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
 #include "structs/particle.h"
 #include "pvars/homing_shot3799.h"
@@ -6,10 +6,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 typedef struct { char pad[0x5c]; u8 *texture; } ParticleResources;
 extern ParticleResources g_part_tex_l00_by_type;
 extern u8 *part_spawn_cloud_pal(f32 *pos, f32 *sym, s32 a2, s32 a3, u32 color, s32 alpha, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16);
-extern s32 func_001163B0(void);
 
 /* Lays a line of grey particles from ORIGIN towards the object's position (+0x10), about
    0.4 units apart over the length at +0x18 of the object's state, each with a random spin,
@@ -47,7 +47,7 @@ void line_particles_spawn_pal(Moby *self, Vec4 *origin)
         FastVecScale((float *)&velocity, g_hero.gravity_dir, speed);
         life = math_random_int_range(30, 50);
         size = math_random_float_range(200.0f, 1000.0f);
-        if (func_001163B0() & 2) {
+        if (rand() & 2) {
             color = 0x404040;
             alpha = 0x50;
         } else {

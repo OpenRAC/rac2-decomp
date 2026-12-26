@@ -26,22 +26,22 @@
 #include "pvars/hud_display.h"
 #include "structs/moby.h"
 
-extern s32 __extendsfdf2(f32);
-extern s32 math_sqrt_with_errno(s64);
-extern s32 __muldf3(s32, s64);
-extern s32 __divdf3(s32, s32);
-extern f32 __truncdfsf2(s32);
+extern double __extendsfdf2(float value);
+extern double math_sqrt_with_errno(double value);
+extern double __muldf3(double a, double b);
+extern double __divdf3(double a, double b);
+extern float __truncdfsf2(double value);
 extern void ref_L19_0041C3D8_00(void *, s32, s32);
 
 /* On its first frame, works out a value from the object's turn and stores it in the object's data, then moves to state 1. */
 void moby_init_from_rotation(Moby *moby) {
     HudDisplayVars *vars;
-    s32 value;
+    double size;
 
     vars = (moby->pvars);
     if ((moby->state) == 0) {
-        value = __extendsfdf2((moby->bsphere[3]));
-        (vars->width) = __truncdfsf2(__divdf3(value, __muldf3(math_sqrt_with_errno((s64)0x8000 << 47), (s64)0x8120 << 47)));
+        size = __extendsfdf2(moby->bsphere[3]);
+        vars->width = __truncdfsf2(__divdf3(size, __muldf3(math_sqrt_with_errno(2.0), 1024.0)));
         ref_L19_0041C3D8_00(moby, 1, -1);
     }
 }

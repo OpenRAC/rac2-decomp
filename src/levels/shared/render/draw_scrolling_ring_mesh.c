@@ -21,7 +21,6 @@ extern char g_weapon_active_index[], g_camera_l00_position[];
 
 extern void DrawScrollingRibbonWithHalo(void *, int, int, int, float, float, float, int);
 extern void DrawLightningArcSparks(void *), DrawTwoPassCameraQuad(void *);
-extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *);
 
 typedef struct {
     float x, y, z, w;

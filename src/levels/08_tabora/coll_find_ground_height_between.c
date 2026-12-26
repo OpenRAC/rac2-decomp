@@ -1,6 +1,6 @@
 #include "common.h"
+#include "game/collision.h"
 
-extern s32 CollLine(void *first, void *second, s32 mode, void *object, s32 flags);
 extern float g_ground_height_result;
 
 /* Checks for ground between two heights above a point and returns a fixed height value if it hits, otherwise 0. */

@@ -1,16 +1,16 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/audio.h"
-/* func_L23_0041A3B8: Damosel effect trigger. Kind 0xF objects spawn the burst at
-   D_L23_001B3850 along the object's state direction and play sound 0x21; kinds 0x10 and
+/* mothership_fire_weapon: Damosel effect trigger. Kind 0xF objects spawn the burst at
+   g_mothership_shot_origin along the object's state direction and play sound 0x21; kinds 0x10 and
    0xC, once the timer threshold is reached and the blink mask is full, aim it at arg1 and
    play sound 0x1A (with the explosion) or 0x21. Returns 1 when the object was handled.
 
    The kind 0xF arm groups its effect in a nonempty one-pass statement, as current RAC1 game
    C does (docs/build/compiler-notes.md, source methods shared with RAC1): its loop notes keep the
-   `la` of D_L23_001B3850 ahead of the two frame-address arguments. func_L00_0035F5A0 returns
+   `la` of D_L23_001B3850 ahead of the two frame-address arguments. snd_start_in_slot returns
    int, as its matched definition does. -mno-split-addresses keeps retail's adjacent
-   lui/addiu pairs; D_L23_001B3850 is MACRO_ADDR so each use rematerializes its address. */
+   lui/addiu pairs; g_mothership_shot_origin is MACRO_ADDR so each use rematerializes its address. */
 
 #include "structs/moby.h"
 #include "pvars/mothership.h"
@@ -31,7 +31,7 @@ extern char *directed_shot_create(char *, char *, float *);
 extern unsigned char *flying_shot_create_child(char *, char *, char *, int, float);
 
 
-extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, char *);
+extern char *SpawnExplosion(char *, float, int, int, int, int, int, int, int, int, int, int, char *, float);
 
 extern void mothership_turn_joints(char *, float, float);
 
@@ -69,7 +69,7 @@ int mothership_fire_weapon(Moby *moby, char *target_pos) {
         FastVecSub((char *)vec, target_pos, g_mothership_shot_origin);
         vec_scale_to_length((char *)vec, (char *)vec, state->push_speed * 0.016666668f);
         flying_shot_create_child(moby, (char *)vec, g_mothership_shot_origin, 0, state->shot_damage);
-        SpawnExplosion(g_mothership_shot_origin, 0, 2, 3, 2, 2, 0xA, 0, 0.5f, 20.0f, 1, 1, 0, 0);
+        SpawnExplosion(g_mothership_shot_origin, 0.5f, 0, 2, 3, 2, 2, 0xA, 0, 1, 1, 0, 0, 20.0f);
         snd_start_in_slot(0x1A, 0, 0);
     } else {
         int m = state->blink_level_334;

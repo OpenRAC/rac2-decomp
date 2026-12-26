@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -14,6 +15,7 @@
 #include "structs/vector.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+#include "structs/moby_blocks.h"
 typedef struct {
     Moby *target;
     int lockTimer;
@@ -32,15 +34,13 @@ typedef struct {
     int chargeSound;
     int unknown34;
 } BlasterVars;
-typedef struct { u8 pad00[0x54]; float rate; u8 pad58[0x88]; } WeaponEntry;
-typedef struct { int unknown00[6]; Moby *hit; } CollisionResult;
 extern int g_item_ammo_counts[];
 extern u16 g_subtitle_history[];
 extern int g_game_l00_mode MACRO_ADDR;
 extern Vec4 g_megarocket_nozzle_offset __attribute__((sda));
 extern float g_camera_l00_position[];
 extern Moby *g_area_hit_targets[];
-extern CollisionResult g_collision_result;
+extern CollisionHit g_collision_result;
 extern WeaponRow g_weapon_table_2[];
 extern u8 g_megarocket_rumble_waves[];
 extern s32 hero_l00_set_move_state_pal(int, int);
@@ -142,14 +142,14 @@ void megarocket_cannon_update_pal(Moby *moby)
         }
     } else if (candidate == vars->candidate) {
         if (fast_dec_word_timer(&vars->candidateTimer)) {
-            float *health;
+            TargetInfo *health;
             vars->target = candidate;
             vars->lockTimer = 4;
             health = moby_get_target_info(candidate);
             if (health == 0)
                 vars->lockHeight = 0.1f;
             else
-                vars->lockHeight = health[4];
+                vars->lockHeight = health->aim_height;
         }
     } else {
         vars->candidateTimer = 4;
@@ -239,7 +239,7 @@ void megarocket_cannon_update_pal(Moby *moby)
                         if (!(*hp > 0.0f) && !moby_is_in_special_class_range(hit))
                             continue;
                         if (hit->pclass == 0 || hit->pclass->type != 5) {
-                            candidate = g_collision_result.hit;
+                            candidate = g_collision_result.moby;
                             vars->target = candidate;
                             break;
                         }
@@ -263,8 +263,8 @@ void megarocket_cannon_update_pal(Moby *moby)
             vars->sound = -1;
         }
         {
-            WeaponEntry *weapon = (WeaponEntry *)&g_weapon_table_2[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
-            vars->cooldown = 1.0f / weapon->rate;
+            WeaponRow *weapon = (WeaponRow *)&g_weapon_table_2[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
+            vars->cooldown = 1.0f / weapon->shots_per_second;
         }
     }
 

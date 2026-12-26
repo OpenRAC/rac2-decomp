@@ -1,7 +1,7 @@
 /*
  * Smolg level object update (USA v1.01, level 17 only): state machine on the object's
  * state byte (0x20) with a second dispatch on its mode byte (0x95).  In its own unit
- * because its symbol declarations differ from those in L17_003C7C70.c.
+ * because its symbol declarations differ from those in color_pulse_update.c.
  */
 
 #include "common.h"
@@ -32,10 +32,7 @@ extern void grulch_activate_group_members(char *);
 extern void grulch_turn_and_fall(char *);
 extern void grulch_update_animation(char *);
 extern int grulch_update_pulled_in(char *);
-extern int FastDecTimer(short *);
-extern void StepAngleTowardTarget(float *,int,float,float);
-extern int coll_sweep_from_object(char *,float,void *,int,float,float,int,int,int);
-extern float FastCos(float),FastSin(float);
+extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
 extern float MobySpringTurn(char *,float,float *,float,float,float);
 
 /* Updates a Grulch (moby class 2952): it wanders, notices the player, walks up, attacks and
@@ -237,7 +234,7 @@ restoreCollision:
             if(math_is_value_within_step(object,8.0f)) PlayMobySound(3,0,object);
             if(object->seq==6) {
                 if(math_is_value_within_step(object,10.0f)) {
-                    if(coll_sweep_from_object(object,1.0f,object->position,0x4000001,vars->damage,1.0f,0,1,0)>0) vars->has_hit=1;
+                    if(coll_sweep_from_object(object, object->position, 1.0f, 0x4000001, vars->damage, 1.0f, 0, 1, 0)>0) vars->has_hit=1;
                     else vars->has_hit=0;
                 } else if(object->seq==6 && ((object->anim_flags&MOBY_ANIM_ENDED) || math_is_value_within_step(object,11.0f))) {
                     if(vec_distance_xy(object->position,vars->target_408->position)>g_grulch_near_distance) {

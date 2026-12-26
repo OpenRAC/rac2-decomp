@@ -4,6 +4,10 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/collision.h"
 
 typedef struct PickupMoby PickupMoby;
 typedef struct {
@@ -39,7 +43,7 @@ extern char g_moby_group_flags[];
 /* Only the prefix is fixed here; collection entries continue after it. */
 typedef struct { u8 prefix[0x464]; u8 collected[0]; } BoltCollectionTable;
 extern BoltCollectionTable g_bolt_collection_table, g_bolt_collection_checkpoint;
-/* The 0x40-byte player-stat block is saved/restored by func_002DE990. */
+/* The 0x40-byte player-stat block is saved/restored by level_restart_keep_progress. */
 typedef struct { int bolts; u8 prefix[0x18]; int pendingBolts; u8 suffix[0x20]; } BoltPlayerStats;
 extern BoltPlayerStats g_player_bolts __attribute__((sda));
 typedef struct { PickupMoby *start, *end, *active; void *aux; } BoltMobyPool;
@@ -50,22 +54,10 @@ extern int g_current_map_index SDATA(D_001A79F0);
 extern float g_moby_scale_mult_a SDATA(D_001AE8B0), g_moby_scale_mult_b SDATA(D_001AE8B4);
 extern float g_moby_scale_mult_c SDATA(D_001AE8B8), g_moby_scale_mult_d SDATA(D_001AE8BC);
 extern float g_moby_scale_mult_e SDATA(D_001AE8C0), g_moby_scale_mult_f SDATA(D_001AE8C4), g_moby_scale_mult_g SDATA(D_001AE8C8);
-extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern int CollLine(void *,void *,int,int,int);
-extern float fast_arc_tan(float,float),vec_length_xy(void *),vec_distance_xy(void *,void *),FastVecLength(void *),math_fabs(float);
-extern char *moby_get_ride(void *);
-extern int moby_get_attachment_rotation_angles(void *,void *,void *,void *,void *,void *);
-extern float math_random_angle(void),math_random_float_range(float,float),IntToFloat(int);
-extern void moby_set_light_color(void *,void *),get_moby_color(void *,int *,int *,int *);
-extern void gfx_pack_render_command_fields(void *,int,int,int,int),set_moby_color(void *,int,int,int);
-extern void quaternion_to_rotation_basis(void *,void *),multiply_matrix3x3(void *,void *,void *),reflect_vector(void *,void *,void *);
-extern int coll_test_point(void *,int,void *,float),GetCollHitMaterial(void);
-extern void mat_get_euler_angles(void *,void *),mat_build_rotation_from_angles(void *,void *);
+
+extern void reflect_vector(void *,void *,void *);
 extern void bolt_pickup_update_anchor(void *,void *,int);
-extern void quaternion_nlerp(void *,void *,void *,float),lerp_vector(void *,void *,void *,float);
-extern int pickup_start_fly_to_target(void *,void *,float,float);
-extern void DeleteMoby(void *),part_spawn_trail_puff(void *,int),transform_vector(void *,void *,void *);
-extern void vec_clamp_length(void *,float), matrix_mul_vec3(void *,void *,void *), euler_rotation_basis(void *,void *);
+extern void part_spawn_trail_puff(void *,int);
 extern void CollectBolts(void *);
 
 /* Update a bolt pickup through initialization, falling, hopping, idle and collection. */

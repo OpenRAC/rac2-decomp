@@ -4,19 +4,15 @@
 #include "structs/vector.h"
 #include "game/hero.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 /* Quadword copies, the spelling that reaches lq/sq. */
-
-
-extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 
 
 extern int g_tether_l14_hit_result;
 
 extern char *g_effect_path_table[];
 
-
-/* func_L14_003F0E68 is built with -G8: see L14_003DE908-g8.c. */
 
 /* Follows a path: when the object is close to the current point it moves to the next (or previous) point, and returns 0 when the path ends. */
 s32 path_advance(Moby *self, char *point, s32 route, s16 *index, s32 reverse, f32 radius) {
@@ -37,5 +33,3 @@ s32 path_advance(Moby *self, char *point, s32 route, s16 *index, s32 reverse, f3
     }
     return 1;
 }
-
-

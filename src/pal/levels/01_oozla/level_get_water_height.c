@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_PAL_L01_003BEB40, the PAL copy of func_L01_003BAFB0: the same C. */
+/* level_get_water_height_pal, the PAL copy of level_get_water_height: the same C. */
 #include "structs/hero.h"
 
 extern float g_water_l01_height __attribute__((sda));
@@ -8,8 +8,6 @@ extern float g_water_l01_height __attribute__((sda));
 float level_get_water_height_pal(void) {
     return g_water_l01_height;
 }
-
-/* func_L01_003B57A8 is defined in L01_003835D8.c. */
 
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;

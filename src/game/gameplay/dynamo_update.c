@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,22 +11,21 @@
 #include "game/moby.h"
 
 
-/* One of the three 0xA0-byte effect slots of D_0022AA10, filled by func_00316400. */
+/* One of the three 0xA0-byte effect slots of g_pool_effect_slots, filled by AllocEffectSlot. */
 typedef struct {
     char pad0[0x8C];
     void *owner;                /* 0x8C: 0 for a free slot */
     char pad90[0x10];
 } PoolEffect;
 
-typedef struct { u16 count; u16 pad; u32 maximum; u32 levels; } Statistics;
 
-/* The launch record func_002A8E20 takes. */
+/* The launch record QueueMobyImpact takes. */
 
 /* The launcher's state. */
 typedef struct { char pad0[0x18]; char *target; } State;
 
 extern PoolEffect g_pool_effect_slots[3];
-extern Statistics g_statistics_table[];
+extern UsageStat g_statistics_table[];
 extern char g_dynamo_joint_position[] __attribute__((sda));
 extern char g_emitter_origin[] __attribute__((sda));
 extern char g_camera_eye_state[];
@@ -34,12 +34,10 @@ extern int g_pad_held_flags __attribute__((nosda));
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
 extern u8 g_dynamo_weapon_index __attribute__((nosda));
-/* One 0xE0-byte entry per weapon level. */
-typedef struct { char pad0[0x70]; float range; char pad74[0x6C]; } Level;
 
 
 extern char *FindNearestEligibleTarget(void *);
-extern void hud_add_moby_marker(float, float, float, void *, u32, void *, int, int, int);
+extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern void AllocEffectSlot(void *, char *, int);
 extern void UpdateEffectSlots(void *);
 extern void lock_on_draw_sprites(void *);
@@ -84,8 +82,7 @@ void dynamo_update(Moby *moby)
         if (state->target != 0) {
             distance = fast_vec_dist(g_camera_eye_state, state->target + 0x10) * 0.02f;
             qcopy(marker_position, state->target + 0x10);
-            hud_add_moby_marker(math_fabs(0.9f - distance * 0.65f), 0.0f, 90.0f, moby, 0xFF0FFF0F, marker_position, 0x26,
-                          -1, 4);
+            hud_add_moby_marker(moby, math_fabs(0.9f - distance * 0.65f), 0xFF0FFF0F, marker_position, 0x26, 0.0f, -1, 90.0f, 4);
             FastVecSub(to_target, state->target + 0x10, muzzle_position);
         }
         if (!(g_pad_held_flags & hero_bytes->items[0].button_mask))
@@ -101,7 +98,7 @@ void dynamo_update(Moby *moby)
         break;
     case 2: {
         Hero *player;
-        Level *level;
+        WeaponRow *level;
 
         if (!fast_dec_word_timer(&g_dynamo_launch_mode))
             break;
@@ -109,12 +106,12 @@ void dynamo_update(Moby *moby)
         *(int *)&player->anim_speed = 0;
         if (g_statistics_table[36].count < 0xFFFF)
             g_statistics_table[36].count++;
-        if (g_frame_counter > g_statistics_table[36].maximum)
-            g_statistics_table[36].maximum = g_frame_counter;
-        level = (Level *)&g_weapon_table[g_dynamo_weapon_index].is_weapon;
+        if (g_frame_counter > g_statistics_table[36].last_time)
+            g_statistics_table[36].last_time = g_frame_counter;
+        level = (WeaponRow *)&g_weapon_table[g_dynamo_weapon_index].is_weapon;
         hit.flags = 0x10000;
-        g_statistics_table[36].levels = g_statistics_table[36].levels | (1 << g_current_map_index) | 0x80000000;
-        hit.damage = level->range;
+        g_statistics_table[36].level_mask = g_statistics_table[36].level_mask | (1 << g_current_map_index) | 0x80000000;
+        hit.damage = level->damage;
         hit.has_push = 1;
         hit.source = moby;
         qcopy(&hit, to_target);

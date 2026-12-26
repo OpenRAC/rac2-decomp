@@ -5,6 +5,8 @@
 #include "game/text.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* Word +4 of the player-stat block is read at an offset from the block's name: that form never
    fills a delay slot, where a bare small-data name would. */
@@ -14,9 +16,7 @@ extern PlayerStatBlock g_player_bolts __attribute__((sda));
 extern int g_homing_pickup_target __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned short g_map_flag_word __attribute__((nosda));
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern void glow_l05_ring_draw_2(char *);
-extern int level_l00_call_module_handler_with_arg_9(int, int);
 
 /* Flies the object at the cached class-0xFBF moby. On arrival it plays a sound, bumps the
    player-stat counter and deletes itself; until then it keeps turning. */

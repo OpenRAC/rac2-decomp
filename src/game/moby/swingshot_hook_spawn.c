@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/moby.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -27,8 +28,6 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern void func_002A0F48();
-
 
 /* Creates the Swingshot hook at the owner's grip, remembers its owner and follow distance, and returns it. */
 s32 swingshot_hook_spawn(Moby *owner, f32 follow_distance) {
@@ -51,7 +50,7 @@ s32 swingshot_hook_spawn(Moby *owner, f32 follow_distance) {
         if ((hook->next_seq) != 0) {
             anim_start_blended(hook, 0, 0, 0xA);
         }
-        func_002A0F48(hook);
+        refresh_moby_spatial_bounds(hook);
         ((s8)hook->state) = 0;
         (hook->flags) = (hook->flags) | 4;
     }

@@ -6,17 +6,16 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/render.h"
-/* func_PAL_L05_0041E5C8, the PAL copy of func_L05_00419888: the same C, where rename func_L05_0041A218 becomes func_PAL_L05_0041EF70; rename func_L05_00419F10 becomes func_PAL_L05_0041EC50. */
+/* UpdateFeltzinProjectile_pal, the PAL copy of UpdateFeltzinProjectile: the same C, where rename stub_l05_empty becomes stub_l05_empty_pal; rename part_spawn_sprite_pair_burst becomes part_spawn_sprite_pair_burst_pal. */
 #include "pvars/feltzin_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 
-/* Same shape as func_L05_004260B8, on its own data slot and with its own tail. */
+/* Same shape as space_pickup_home_and_reward_a, on its own data slot and with its own tail. */
 /* Turns the object towards the global target and clamps its aim cone; a target within
    half a unit takes the fast path, the rest the slow one (an angle step and an update). */
 extern void stub_l05_empty_pal(void *);
-extern int CollLine(void *, void *, int, void *, void *);
 extern void part_spawn_sprite_pair_burst_pal(void *, int, u32, void *);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern void light_spot_add_nearby_object(void *);

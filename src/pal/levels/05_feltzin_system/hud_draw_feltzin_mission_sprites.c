@@ -3,8 +3,9 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/render.h"
 
-/* func_PAL_L05_004273C8: Feltzin HUD sprite drawing, ported from func_L05_00421B98 with PAL 50Hz timing (250-frame timer). */
+/* hud_draw_feltzin_mission_sprites_pal: Feltzin HUD sprite drawing, ported from hud_draw_feltzin_mission_sprites with PAL 50Hz timing (250-frame timer). */
 
 typedef struct { u8 bytes[16]; } Block;
 
@@ -27,7 +28,6 @@ extern s32 g_label_mode;
 extern Block g_feltzin_hud_color;
 extern char g_str_feltzin_map_label[] MACRO_ADDR;
 
-extern void gfx_draw_scaled_object_two_axes(void *, s32, f32, f32, f32, f32, f32);
 extern s32 sprintf(char *, char *, ...);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
@@ -62,9 +62,9 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 #define HUD_SPRITE(id, color, X, Y, a, b, c)                                                        \
     {                                                                                               \
         f32 x;                                                                                      \
-        sprite = func_00336D50(D_L05_001A904C + 0x8710, id);                                       \
+        sprite = image_table_find(g_feltzin_mission_data + 0x8710, id);                                       \
         x = (f32)(X);                                                                               \
-        func_00300A00(sprite, color, x, (f32)label_y(sprite, (f32)(Y), D_L05_001B2D84, 0.5f, 1), a, \
+        gfx_draw_scaled_object_two_axes(sprite, color, x, (f32)label_y(sprite, (f32)(Y), g_screen_l05_scale, 0.5f, 1), a, \
                       b, c);                                                                        \
     }
 

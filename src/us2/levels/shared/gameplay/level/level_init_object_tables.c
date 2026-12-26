@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 
-/* func_US2_L00_0037F858, the v2.00 copy of func_L00_0037E418: the same C, with five more calls. */
+/* level_init_object_tables_us2, the v2.00 copy of level_init_object_tables: the same C, with five more calls. */
 extern unsigned int D_L00_001B26B4_1;
 extern int g_fade_level[] __attribute__((sda));
 extern int g_active_tether_object __attribute__((sda));

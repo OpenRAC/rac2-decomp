@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/math.h"
+#include "game/particles.h"
 
-extern void part_kill(char *);
 
 /* Frees the particle record when it is finished, otherwise moves it and fades it (PAL: fade over 5 frames). */
 void part_update_fade_record_pal(u8 *object)
@@ -24,5 +24,3 @@ void part_update_fade_record_pal(u8 *object)
             | ((unsigned int)(*(s32 *)(extra) * 127 / 5) << 24);
     }
 }
-
-

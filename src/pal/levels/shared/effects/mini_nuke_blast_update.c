@@ -1,10 +1,14 @@
 #include "common.h"
-#include "game/math.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
-#include "game/save.h"
-#include "game/collision.h"
+#include "structs/camera_view.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/save.h"
+
+extern void DeleteMoby(void *object);
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+extern void *moby_get_target_info(struct Moby *moby);
 
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -14,8 +18,7 @@
 #include "enums/item_id.h"
 typedef float Vec4BF0[4] __attribute__((aligned(16)));
 extern WeaponRow g_weapon_l00_table[] __attribute__((nosda));
-typedef struct { char pad[0x160]; float amount; int unused, timer, state; } Camera4BF0;
-extern Camera4BF0 g_camera_l00_state;
+extern CameraShake g_camera_l00_state;
 extern char *g_blast_effect_records __attribute__((sda));
 extern char *g_blast_l00_pool;
 extern int *g_blast_l00_ripple_particles[] MACRO_ADDR;
@@ -76,9 +79,9 @@ void mini_nuke_blast_update_pal(Moby *object)
         qcopy(query,center);
         query[3]=2.0f;
         if(fast_bsphere_check(query,100.0f)!=-1) {
-            g_camera_l00_state.amount=0.45f;
-            g_camera_l00_state.timer=33;
-            g_camera_l00_state.state=0;
+            g_camera_l00_state.shake=0.45f;
+            g_camera_l00_state.shake_duration=33;
+            g_camera_l00_state.shake_timer=0;
         }
     }
     case 1: {

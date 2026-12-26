@@ -1,5 +1,5 @@
-/* func_PAL_0030E0E0, the PAL copy of func_0030CCD0: the same C, where D_L00_001AF384 is scaled by 1.2f, the second
- * arguments 15, 15 and 12 of func_002C2210 become 12, 12 and 10, and beam is declared before i, which puts i << 2 after
+/* beam_update_chain_points_pal, the PAL copy of beam_update_chain_points: the same C, where g_chain_tip_scale is scaled by 1.2f, the second
+ * arguments 15, 15 and 12 of part_spawn_ground_effect become 12, 12 and 10, and beam is declared before i, which puts i << 2 after
  * &beam->end in gcse's buckets and so swaps their spill slots. */
 #include "common.h"
 #include "structs/hero.h"

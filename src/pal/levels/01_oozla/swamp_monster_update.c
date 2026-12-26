@@ -4,7 +4,10 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
-/* func_PAL_L01_003C4878, the PAL copy of func_L01_003C09C0: the same C, with the 50 Hz rates and
+#include "game/collision.h"
+#include "game/hero.h"
+#include "game/particles.h"
+/* swamp_monster_update_pal, the PAL copy of swamp_monster_update: the same C, with the 50 Hz rates and
    the 50 Hz scale on one timer limit; state 4 gains a nearer-range retreat test, and state 5
    compares the range without the degrees-to-radians factor.
    (Oozla, 7,488 bytes): a moby update with an outer switch on the state byte
@@ -21,7 +24,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef union { u8 b[0x800]; s8 c[0x800]; s16 h[0x400]; u16 uh[0x400]; s32 i[0x200]; u32 u[0x200]; f32 f[0x200]; void *p[0x200]; } UView;
-extern int CollLine(void *,void *,int,void *,void *);
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
 extern void swamp_monster_update_hit_reaction(void);
 extern void swamp_monster_init_pal(void *);
@@ -35,18 +37,14 @@ extern void swamp_monster_hold_hero_pal(void *);
 extern u8 *moby_spawn_thrown_object(void *, void *, void *, float);
 extern void *SpawnGoldBolt_pal(void *, int, int, int);
 extern void update_camera_pose_trigger_pal(void *);
-extern int func_001163B0(void);
 #define NULL ((void *)0)
-extern void func_002A0F48(void *);
 extern void SetDeathBits_pal(void *, int, int);
-extern void part_init_effect_record(void *a0, int a1, int a2, float a3);
 extern s32 coll_test_hit_at_bone(void *, f32, f32, s32, s32, f32, s32, s32, s32);
 extern s32 math_is_value_within_step_pal(u8 *, f32);
 extern void hero_record_play_counters_pal(void);
 extern void hero_reset_position_and_direction_pal(int a0, int a1, int a2, int a3);
 extern void * cam_alloc_override_slot_pal(s32 size);
 extern void load_scene_chunk_pal(int, int);
-extern f32 weapon_compute_shot_launch_speed(f32 *a, f32 *b, f32 *out, f32 d, f32 e);
 extern s32 SetHeroMoveState_pal(s32 action, s32 animate);
 extern float level_get_water_height_pal(void);
 
@@ -353,7 +351,7 @@ block_72:
                 case 6:                             /* switch 4 */
                     moby->collision = (s32) moby->pclass->collision;
                     if ((distance_to_hero <= g_swamp_monster_range_c) && (turn_to_hero < (g_swamp_monster_aim_angle_near * 0.017453294f)) && (math_random_int_below(g_swamp_monster_attack_odds_a - 1) == 0) && (vars->near_attack_delay == 0)) {
-                        if ((g_swamp_monster_range_near < distance_to_hero) && (func_001163B0() & 1)) {
+                        if ((g_swamp_monster_range_near < distance_to_hero) && (rand() & 1)) {
                             swamp_monster_start_attack_b_pal(moby);
                         } else {
                             swamp_monster_start_claw_attack_pal(moby);
@@ -426,7 +424,7 @@ block_95:
                 moby->collision = (s32) moby->pclass->collision;
                 if ((distance_to_hero <= g_swamp_monster_range_near) && (turn_to_hero < (g_swamp_monster_aim_angle_near * 0.017453294f))) {
                     if ((math_random_int_below(g_swamp_monster_attack_odds_a - 1) == 0) && (vars->near_attack_delay == 0)) {
-                        if (func_001163B0() & 1) {
+                        if (rand() & 1) {
                             swamp_monster_start_claw_attack_pal(moby);
                         } else {
                             swamp_monster_start_attack_b_pal(moby);
@@ -506,7 +504,7 @@ block_112:
             break;
         case 3:                                     /* switch 5 */
             if ((anim_frame > 34.0f) && (anim_frame < 41.0f)) {
-                hit_flags = (func_001163B0() & 1) | 8;
+                hit_flags = (rand() & 1) | 8;
                 coll_test_hit_at_bone(moby, 2.2f, (f32) vars->info.damage, hit_flags, 1, 1.0f, 0, 1, 0);
             }
             break;
@@ -527,7 +525,7 @@ block_112:
 block_149:
                     if ((anim_frame > 17.0f) && (anim_frame < 19.0f)) {
                         moby->collision = (s32) moby->pclass->collision;
-                        hit_flags = (func_001163B0() & 1) | 0xC;
+                        hit_flags = (rand() & 1) | 0xC;
                         coll_test_hit_at_bone(moby, 2.0f, (f32) vars->info.attack_damage[0], hit_flags, 1, 1.0f, 0, 1, 0);
                     }
                 }
@@ -694,7 +692,7 @@ block_149:
             vec_scale_to_length(held_velocity, held_velocity, 2.5f);
             *(f32 *)(held_vars + 0x1C) = FastAddRotations(fast_arc_tan(*(f32 *)(held_vars + 0x10), *(f32 *)(held_vars + 0x14)), 3.1415927f);
             FastVecAdd(held_velocity, held_velocity, g_hero.motion.pos);
-            func_002A0F48(((u8 *)vars->grab_camera));
+            refresh_moby_spatial_bounds(((u8 *)vars->grab_camera));
             vars->target[3] = pull_progress;
         }
         held_moby = ((u8 *)vars->grab_camera);

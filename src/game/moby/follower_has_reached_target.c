@@ -1,16 +1,17 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
+
 
 extern char *moby_get_motion_data();
 
 extern int follower_get_state();
 
-extern float func_00282E48_4();
-
-extern int func_00282948_1();
 
 /* Append one 16-byte record to the level's queue at 0x226150 and submit it
-   through the DMA helper func_0011AFE0.  The four queue globals live in a
+   through the DMA helper sceSifSetDma.  The four queue globals live in a
    0x38-byte state block based at 0x1A7240; because they are reached with a
    constant offset from that base (a CONST address), cc1 gives the store a
    two-instruction length and refuses to drop it into the branch delay slot,
@@ -85,10 +86,10 @@ int follower_has_reached_target(int *owner)
         threshold = 8.0f;
 
     if (vars != 0) {
-        if (func_00282E48_4((char *)owner + 0x10, (char *)vars + 0x60) < threshold)
+        if (fast_vec_dist((char *)owner + 0x10, (char *)vars + 0x60) < threshold)
             result = follower_get_state(owner) != 8;
 
-        result = func_00282948_1((char *)vars + 0x130) != 0 ? 1 : result;
+        result = fast_dec_word_timer((char *)vars + 0x130) != 0 ? 1 : result;
     }
 
     return result;
@@ -177,8 +178,6 @@ int gfx_get_buffer_slot_record_count(unsigned int slot) {
 }
 
 
-/* func_002EF1E8 is in 002EEB00-g8.c. */
-
 /* shared native body of family 9328256ba62fe2c4 */
 /* Walks every terrain draw list and patches the drawing settings of each entry with the override values for its type. */
 void PatchTfragGifs(void)
@@ -204,8 +203,6 @@ void PatchTfragGifs(void)
     }
 }
 
-/* func_002EF3B0 is matched in its own unit, 002EF3B0.c. */
-
 ASM_FUNC("asm/game", func_002EF480);
 
 ASM_FUNC("asm/game", func_002F00A8);
@@ -224,9 +221,8 @@ ASM_FUNC("asm/game", func_002F0D00);
 void gfx_run_level_render_step(void)
 {
     extern int g_vram_cursor __attribute__((sda));
-    extern void func_002F3300(int);
-    extern void gfx_append_vu1_preset_a(void);
-    func_002F3300(g_vram_cursor);
+    extern void BuildTieTextureDma(int);
+    BuildTieTextureDma(g_vram_cursor);
     gfx_append_vu1_preset_a();
 }
 
@@ -250,8 +246,6 @@ void gfx_apply_object_row_overrides(void)
         selected++;
     }
 }
-
-/* func_002F0EF8 is in 002EEB00-flags.c (-mno-split-addresses). */
 
 
 ASM_FUNC("asm/game", func_002F1010);

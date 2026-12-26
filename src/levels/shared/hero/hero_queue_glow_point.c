@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-/* func_L00_002A7DE8 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
-extern void hero_queue_glow_draw_routine(void);
+#include "game/hero.h"
+/* hero_queue_glow_point in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 typedef struct {
     char pad[0x2080];
     VecQuad ring[8];

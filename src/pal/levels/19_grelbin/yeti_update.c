@@ -4,7 +4,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-/* func_PAL_L19_004205C8, the PAL copy of func_L19_0041B078: the same C, where rename func_L19_0041BFD0 becomes func_PAL_L19_00421568; rename func_002A7470 becomes func_PAL_002A7E68; rename func_002A6C58 becomes func_PAL_002A7650; rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_002AEB60 becomes func_PAL_002AF6C0; rename func_002B4FF0 becomes func_PAL_002B5BA8; rename func_L02_00331440 becomes func_PAL_L02_00333638; scale timer; scale func_002A7820(480,600). */
+/* yeti_update_pal, the PAL copy of yeti_update: the same C, where rename yeti_init_stats becomes yeti_init_stats_pal; rename anim_start_blended becomes anim_start_blended_pal; rename SetDeathBits becomes SetDeathBits_pal; rename moby_l01_turn_toward_target becomes moby_l01_turn_toward_target_pal; rename math_is_value_within_step becomes math_is_value_within_step_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal; rename moby_move_to_target_temp_limits becomes moby_move_to_target_temp_limits_pal; scale timer; scale math_random_int_range(480,600). */
 #include "pvars/yeti.h"
 #include "structs/hero.h"
 
@@ -32,12 +32,12 @@ typedef struct { char pad[0x34]; u16 flags; } GrelbinObjectFlags;
  * shares the animation 13 and 2 calls while leaving the animation 6 call alone. */
 #define PICK_FLEE_TARGET() { \
     qcopy(data+0x290,data+0x210); \
-    distance=func_002A7878(6.0f,8.0f); \
-    angle=func_002A7940(); \
-    func_002AF000(vec,distance,angle,0.0f); \
-    func_00282CC0(data+0x290,data+0x290,vec); \
-    { int timer=func_002A7820(580,600); int active=D_L19_001B1D20; \
-      I(data,0x230)=(((int)(timer) * 5 + 2) / 6); D_L19_001B1D20=active-1; } }
+    distance=math_random_float_range(6.0f,8.0f); \
+    angle=math_random_angle(); \
+    vec_build_spherical_offset(vec,distance,angle,0.0f); \
+    FastVecAdd(data+0x290,data+0x290,vec); \
+    { int timer=math_random_int_range(580,600); int active=g_active_yeti_count; \
+      I(data,0x230)=(((int)(timer) * 5 + 2) / 6); g_active_yeti_count=active-1; } }
 #define DISABLE_COLLISION() { B(obj,0x31)=1; H(obj)&=0xFFFE; I(obj,0x98)=I(*(char **)(obj+0x24),0x10); SOLID(); }
 
 /* Updates a Y.E.T.I. every frame. It waits in hiding, runs toward the player, and attacks up close or with a leap. It runs away to a new spot when it is hurt. (PAL: 50 Hz timings) */

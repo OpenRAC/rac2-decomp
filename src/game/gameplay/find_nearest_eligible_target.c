@@ -4,6 +4,7 @@
 #include "structs/collision.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/collision.h"
 
 /* The moby fields this unit reads. */
 
@@ -15,10 +16,9 @@ extern float g_nearest_search_range;                        /* the search range 
 extern char g_camera_eye_state[];                       /* the camera position */
 extern CollisionHit g_collision_hit;
 
-extern int CollLine(void *start, void *end, int, void *moby, int);
 
 /* Returns the moby of class 0xCB5 or 0x12EA nearest the hero, not in state 2, that the camera
- * can see: func_00283DB8 passes and the line from the camera hits nothing, or only the hero
+ * can see: fast_bsphere_check passes and the line from the camera hits nothing, or only the hero
  * or a 0xCB5 moby (or ends within 1.0 of a 0x12EA moby). */
 Moby *FindNearestEligibleTarget(Moby *self)
 {

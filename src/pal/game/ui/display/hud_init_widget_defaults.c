@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 
-/* func_PAL_00338688, the PAL copy of func_003369A8. */
+/* label_init_pal, the PAL copy of label_init. */
 extern void widget_init(void *);
 extern unsigned char g_font_glyphs_small[];
 

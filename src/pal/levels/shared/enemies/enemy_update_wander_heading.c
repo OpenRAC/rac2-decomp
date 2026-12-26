@@ -5,12 +5,11 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 
 extern int moby_l01_turn_toward_target_pal(char *, float *);
-extern void StepAngleTowardTarget(float *, int, float, float);
-extern int FastDecTimer(char *);
 
-/* Moves an enemy along a wandering heading: picks new headings now and then, steers back toward its home point when too far, and turns away from the hero when near (PAL). Hand-adapted from func_002AE8C0. */
+/* Moves an enemy along a wandering heading: picks new headings now and then, steers back toward its home point when too far, and turns away from the hero when near (PAL). Hand-adapted from moby_wander_around_home_point. */
 void enemy_update_wander_heading_pal(Moby *enemy, char *wander, char *context)
 {
     char *pos;

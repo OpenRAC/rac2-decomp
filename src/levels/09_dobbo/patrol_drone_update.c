@@ -5,13 +5,18 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
+#include "game/collision.h"
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-#include "game/collision.h"
-#include "game/particles.h"
+#include "game/moby.h"
+#include "game/render.h"
+
+extern int fast_bsphere_check(void *, float);
+extern void lerp_vector(void *, void *, void *, float);
+extern float math_wrap_angle_to_pi(float);
+extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
+    int has_trail, float size);
 
 /* The gate suppresses updates between its two height bands. */
 typedef struct {
@@ -44,12 +49,10 @@ extern void sub_object_ramp_channels(char *);
 extern void path_move_moby_smooth(char *);
 extern void sub_object_update_turn_ramps(char *);
 extern void moby_rebuild_frame_if_visible(char *);
-extern void gfx_queue_draw_callback(void (*)(char *), char *);
-extern int coll_process_hit(void *, int, int, int, float);
-extern int CollLine(void *, void *, int, int, int);
-extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
+extern int coll_process_hit(void *, float, int, int, int);
+extern float math_spring_float_to_goal(void *, void *, float, float, float, float);
 extern int find_nearest_path_point(void *, void *, void *, void *, void *, int, float, float, float);
-extern void part_spawn_masked_debris(void *, float, int, float, float, void *, float, int);
+extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
 /* State 1 patrols and picks a target (hero or classes 0xCB, 0x76C, 0xEB0), state 2 falls or lands,
@@ -123,8 +126,8 @@ void patrol_drone_update(Moby *obj)
             if (live) {
                 lerp_vector(a, data->last_target, data->aim_target, 0.5f);
                 qcopy(b, data->last_target);
-                count = coll_process_hit(a, 0, 0, 0, data->hit_radius * 0.48f);
-                if (!count) count = coll_process_hit(b, 0, 0, 0, data->hit_radius * 0.9f);
+                count = coll_process_hit(a, data->hit_radius * 0.48f, 0, 0, 0);
+                if (!count) count = coll_process_hit(b, data->hit_radius * 0.9f, 0, 0, 0);
                 if (count) {
                     for (i = 0; i < count; i++) {
                         Moby *candidate = g_impact_l09_moby_table[i];
@@ -209,8 +212,8 @@ void patrol_drone_update(Moby *obj)
                 step2 = FastSin(angle2) + 1.5f;
                 a[0] += FastSin(angle2);
                 a[1] += FastCos(angle2);
-                math_spring_float_to_goal(data->point, a[0], &data->velocity_x, step1 * 0.003f, 0.2f, 0.0f);
-                math_spring_float_to_goal(&data->point[1], a[1], &data->velocity_y, step2 * 0.003f, 0.2f, 0.0f);
+                math_spring_float_to_goal(data->point, &data->velocity_x, a[0], step1 * 0.003f, 0.2f, 0.0f);
+                math_spring_float_to_goal(&data->point[1], &data->velocity_y, a[1], step2 * 0.003f, 0.2f, 0.0f);
                 if (data->wall_path != -1) {
                     if (path_push_point_away(data->wall_path, data->point, data->point, data->hit_radius * 1.3f)) {
                         data->velocity_x = data->point[0] - previous[0];
@@ -286,7 +289,7 @@ void patrol_drone_update(Moby *obj)
             FastVecCross(b, g_hero.gravity_dir, a);
             math_apply_axis_rotation_to_quat(&data->spin_x, a, g_hero.gravity_dir, math_random_signed_float_range(0.698131799697876f, 1.2217305898666382f));
             data->spin_z = math_random_float_range(0.1f, 0.2f);
-            part_spawn_masked_debris(obj, 3.0f, 0x7F, 6.0f, 3.0f, g_default_particle_vec, 6.0f, 0xFF);
+            part_spawn_masked_debris(obj, 0x7F, g_default_particle_vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             obj->scale *= 0.1f;
             data->joint0_turn.scale = 10.0f;
             data->tumble_x = math_random_signed_float_range(0.0f, 0.0872664749622345f);

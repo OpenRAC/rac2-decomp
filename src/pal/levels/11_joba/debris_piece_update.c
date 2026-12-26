@@ -15,7 +15,6 @@ extern f32 g_ribbon_width_max __attribute__((sda));
 extern f32 g_ribbon_height_min __attribute__((sda));
 extern f32 g_ribbon_height_max __attribute__((sda));
 extern f32 g_ribbon_offset_scale __attribute__((sda));
-extern s32 func_001163B0(void);
 extern s32 g_debris_lifetime_base __attribute__((sda));
 extern f32 g_debris_l11_scale_factor __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
@@ -53,12 +52,6 @@ void debris_l11_piece_update_pal(u8 *object) {
     }
 }
 
-extern void func_002A0F48(void *moby);
-typedef struct {
-    u8 pad[4];
-    u8 enabled;
-    u8 rest[0xDB];
-} JobaChoice;
 typedef struct {
     f32 velocity[4];
     f32 random10;
@@ -73,7 +66,7 @@ typedef struct {
 extern u8 g_joba_choice_table[];
 
 /* Spawns a moby at POSITION pushed three frames along MOTION, with random swing and spin
-   rates, a random lifetime around D_L11_001AEC3C frames and the level's scale (doubled
+   rates, a random lifetime around g_debris_lifetime_base frames and the level's scale (doubled
    when the current selection record is enabled). */
 Moby *debris_l11_spawn_piece_pal(void *unused, f32 *position, f32 *motion) {
     Moby *obj = CreateMoby(0x1AC);
@@ -98,7 +91,7 @@ Moby *debris_l11_spawn_piece_pal(void *unused, f32 *position, f32 *motion) {
         obj->rot[0] = math_random_float_range(0.17453295f, 0.7853982448577881f);
         vars->swingRate = math_random_float_range(200.0f, 370.0f) * 0.0003490659f;
         vars->swingDir = -1;
-        if (func_001163B0() & 1) {
+        if (rand() & 1) {
             vars->swingDir = 1;
             obj->rot[1] = -obj->rot[1];
         }
@@ -109,10 +102,10 @@ Moby *debris_l11_spawn_piece_pal(void *unused, f32 *position, f32 *motion) {
         low = FloatToInt((f32)g_debris_lifetime_base * 0.7f);
         vars->lifetime = ((s32)(math_random_int_range(low, FloatToInt((f32)g_debris_lifetime_base * 1.2f))) * 5 + 2) / 6;
         obj->scale *= g_debris_l11_scale_factor;
-        if (((JobaChoice *)(g_joba_choice_table + g_sheepinator_weapon_index[0] * 0xE0))->enabled)
+        if (((WeaponRow *)(g_joba_choice_table + g_sheepinator_weapon_index[0] * 0xE0))->level)
             obj->scale += obj->scale;
         vars->minFall = math_random_float_range(-1.2f, -0.4f) * 0.020000001f;
-        func_002A0F48(obj);
+        refresh_moby_spatial_bounds(obj);
         moby_copy_hero_light(obj);
     }
     return obj;

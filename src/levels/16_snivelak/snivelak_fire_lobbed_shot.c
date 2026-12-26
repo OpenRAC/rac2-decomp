@@ -2,6 +2,7 @@
 #include "pvars/snivelak.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/hero.h"
 
 typedef float V4_F411d00[4] __attribute__((aligned(16)));
 
@@ -10,8 +11,7 @@ extern float g_snivelak_lobbed_launch_rate __attribute__((sda));
 extern float g_snivelak_lobbed_angle_min __attribute__((sda));
 extern float g_snivelak_lobbed_angle_max[];
 
-extern float weapon_compute_shot_launch_speed(void *, void *, s32, float, float);
-extern char *SpawnExplosion(void *, s32, s32, s32, float, float, s32, s32, s32, s32, s32, s32, s32, s32);
+extern char *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, float);
 extern char *part_spawn_spinning_fragment(s32, void *, void *, s32, float, float);
 
 /* Fires the object's spark: builds a short ray from its frame, tilts it by the resident angle and hands it to the effect spawner. */
@@ -34,6 +34,6 @@ void snivelak_fire_lobbed_shot(Moby *moby)
     velocity[2] = 0.0f;
     vec_scale_to_length(velocity, velocity, rate);
     velocity[2] = weapon_compute_shot_launch_speed(start, goal, 0, g_snivelak_lobbed_launch_rate * 0.016666668f, -angle);
-    SpawnExplosion(start, 0, 0x19, 0x14, 1.0f, 20.0f, 0x14, 0x14, 0x2D, 1, 1, 0, 0, 0);
+    SpawnExplosion(start, 1.0f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 0, 0, 0, 20.0f);
     part_spawn_spinning_fragment((s32)vars->body, start, velocity, 0, angle, (float)vars->info.attack_damage[1]);
 }

@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 typedef union {VecQuad q;float v[4];} Vector;
 typedef struct {Vector corners[4];u32 colors[4];Vector uv[2];u64 state[4];} SurfacePacket;
@@ -10,7 +11,6 @@ extern void mat_build_basis_from_vecs(void *,void *,void *);
 extern void moby_add_scaled_vec_to_offset(char *,float);
 extern void gfx_build_transformed_rows(void *,void *,float,float,float);
 extern void part_l03_init_effect_record(unsigned char *,int,int,int);
-extern void VU1_addGSregister(u32,u64),draw_world_quad(void *,void *,int);
 /* Draws a small textured quad at the object, picking a random texture scroll each frame. */
 void gfx_draw_scrolling_surface_quad(void *argument)
 {

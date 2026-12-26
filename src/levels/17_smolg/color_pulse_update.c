@@ -9,25 +9,19 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/text.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/animation.h"
+#include "game/collision.h"
 
 extern s32 g_path_l17_table[];
 
-extern void func_2EEAF8(s32);
-extern int func_2EEB28(s32);
-extern void func_320B58(s32, s32);
-extern void func_327E68(s32, s32, s32, s32, f32);
-extern s32 func_31B160(s32);
-extern f32 func_2EF0B0(s32, s32);
 
 extern s32 g_flash_frame_counter __attribute__((sda));
-extern s32 func_2F0108(u32, u32, f32);
 
 extern s32 g_moby_l17_pool __attribute__((sda));
 
 extern s32 g_aim_hit_result;
-extern s32 func_2DF570(s32, s32, s32, s32, s32);
-
-/* func_L17_003C7C70 is defined in L17_003C7C70-tilt-g8.c. */
 
 /* Slowly pulses the object between two colours (moby class 2363). */
 void color_pulse_update(Moby *moby)
@@ -37,7 +31,7 @@ void color_pulse_update(Moby *moby)
 
     if (ang > 3.1415927f)
         ang = ang - 6.2831855f;
-    moby->glow_color = func_2F0108(0x80464646u, 0x80828282u,
+    moby->glow_color = FastTweenColor(0x80464646u, 0x80828282u,
                                       (FastSin(ang) + 1.0f) * 0.5f);
 }
 
@@ -147,7 +141,7 @@ extern u16 *g_group_l17_member_table[];
 /* `sda` on an array of unknown size: cc1 emits the one-instruction load, which the assembler
    expands absolute (`lui $r` / `lw $r,%lo($r)`), as retail has it in this -G0 unit; the limit
    word is loaded in a branch delay slot, so there it becomes the `$gp` form. The pool base is
-   the word D_L17_001B2C1C declared above as an int, reached here as a pointer under a second
+   the word g_moby_l17_pool declared above as an int, reached here as a pointer under a second
    name. */
 extern u8 *D_L17_001B2C1C_base[] __asm__("D_L17_001B2C1C") __attribute__((sda));
 extern s32 g_max_l17_group_id[] __attribute__((sda));
@@ -163,7 +157,7 @@ typedef struct {
    that has an entity, stopping at the first that has none. */
 void grulch_activate_group_members(Moby *moby)
 {
-    L17GroupState *state = moby->pvars;
+    GrulchVars *state = moby->pvars;
     u16 *group_ids;
     u8 *entity;
 
@@ -174,7 +168,7 @@ void grulch_activate_group_members(Moby *moby)
         entity = D_L17_001B2C1C_base[0] + ((*group_ids & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        state->mode = 0x57;
+        state->timer_440 = 0x57;
     }
 }
 
@@ -182,18 +176,18 @@ void grulch_activate_group_members(Moby *moby)
 void grulch_update_animation(Moby *moby) {
     GrulchVars *vars = (s32)moby->pvars;
 
-    func_320B58(moby, (s32)vars + 0x50);
-    func_2EEAF8((int)&vars->bark_delay);
-    func_2EEB28((s32)vars + 0x402);
+    gfx_update_color_fade(moby, (s32)vars + 0x50);
+    fast_dec_word_timer((int)&vars->bark_delay);
+    FastDecTimer((s32)vars + 0x402);
     if (moby->state_time < 0xFFFF) {
         moby->state_time = moby->state_time + 1;
     }
-    func_327E68(moby, (s32)vars + 0x350, 1, 1, 2.5f);
+    joint_turn_set_cheat_scale(moby, (s32)vars + 0x350, 1, 1, 2.5f);
 }
 
 /* Claims the shared slot at state+0x720 for this object (index into the object array):
    taken when free or when its holder is in state 0xFE/0xFD, then in mode 1 handed to the
-   nearest candidate; returns 1 once this object holds it in mode 2. func_L17_003E6F20
+   nearest candidate; returns 1 once this object holds it in mode 2. grulch_release_slot
    releases it. */
 
 int ClaimNearestObjectSlot(Moby *object)
@@ -258,9 +252,9 @@ s32 grulch_pick_random_path_point(Moby *moby) {
     do {
         s32 offset;
 
-        point_index = func_31B160(point_count);
+        point_index = math_random_int_below(point_count);
         offset = (point_index << 4) + 0x10;
-        if (func_2EF0B0((int)moby->position, path + offset) > 3.0f) {
+        if (vec_distance_xy((int)moby->position, path + offset) > 3.0f) {
             return point_index;
         }
     } while (++attempts < 5);
@@ -271,18 +265,10 @@ s32 grulch_pick_random_path_point(Moby *moby) {
 s32 grulch_is_target_reachable(Moby *moby) {
     SnapperVars *vars = (s32)moby->pvars;
 
-    if (func_2DF570((int)moby->position, (int)vars->aim.position, 0, moby, 0) == 0)
+    if (CollLine((int)moby->position, (int)vars->aim.position, 0, moby, 0) == 0)
         return 1;
     return g_aim_hit_result == (s32)vars->aim.moby;
 }
-
-/* func_L17_003E8A58 is defined in L17_003E8A58-fighter-g8.c. */
-
-/* func_L17_00417DB0 is in L17_003C7C70-f7-g8.c. */
-
-/* func_L17_0041E208 is defined in L17_0041E208-g8.c. */
-
-/* func_L17_0041EAA8 is defined in L17_003C7C70-g8.c. */
 
 typedef struct { unsigned char pad[0x464]; unsigned char flags[0]; } PickupFlags;
 extern PickupFlags g_level_l17_save_state;
@@ -291,9 +277,7 @@ extern int g_current_map_index SDATA(D_001A79F0);
 typedef struct { unsigned char pad[0x20]; unsigned char state; unsigned char rest[0xDF]; } Entity;
 extern Entity *entity_base_ptr __asm__("D_L17_001B2C1C") __attribute__((sda));
 extern Entity *entity_base_gp SDATA(D_L17_001B2C1C);
-extern float FastAddRotations(float,float), math_random_float_range(float,float), math_random_angle(void), math_random_signed_float_range(float,float);
-extern void *part_spawn_ground_effect(void *,int,unsigned,int,int,void *,float,float,float,int);
-extern void moby_set_flag_bit(void *,int),moby_set_state(void *,int,int),DeleteMoby(void *),msg_box_show_short_text_id(int,int);
+extern void *part_spawn_ground_effect(void *, int, float, float, unsigned, int, int, void *, float, int);
 /* Spins and sparkles an uncollected pickup; when the player comes within 1.5 units it bumps the
    pickup's saved count and triggers its linked entity, and when inactive it removes itself once
    that entity dies. */
@@ -329,8 +313,8 @@ void UpdateProximityPickup(Moby *moby)
                         pos[0]+=math_random_signed_float_range(0.0f,0.15f);
                         pos[1]+=math_random_signed_float_range(0.0f,0.15f);
                         pos[2]+=math_random_signed_float_range(0.0f,0.15f);
-                        part_spawn_ground_effect(pos,3,0x208020ff,0,sign,vel,size*0.1f,size,0.006f,0);
-                        part_spawn_ground_effect(pos,3,0x20ffffff,1,-sign,vel,size*0.03f,size*0.3f,0.006f,0);
+                        part_spawn_ground_effect(pos, 3, size*0.1f, size, 0x208020ff, 0, sign, vel, 0.006f, 0);
+                        part_spawn_ground_effect(pos, 3, size*0.03f, size*0.3f, 0x20ffffff, 1, -sign, vel, 0.006f, 0);
                     } while(--pass>=0);
                     if(vec_distance_xy(position,g_hero.motion.pos)<1.5f) {
                         unsigned short pickupId;
@@ -374,13 +358,3 @@ remove_self:
         DeleteMoby(moby);
     }
 }
-
-/* func_L17_0041F180 is defined in L17_collision.c. */
-
-/* func_L17_0041F478 is defined in L17_003C7C70-link.c. */
-
-/* func_L17_00420758 is defined in L17_collision.c. */
-
-/* func_L17_00420A50 is defined in L17_00420A50-g8.c. */
-
-/* func_L17_00420E08 is defined in L17_003C7C70-g8.c. */

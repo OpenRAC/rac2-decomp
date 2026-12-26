@@ -2,7 +2,9 @@
 #include "game/save.h"
 #include "game/moby.h"
 #include "vector_math.h"
-/* func_PAL_L05_0044A970, the PAL copy of func_L05_004445E8: the same C, with the chosen limit scaled to 50 Hz. */
+#include "game/math.h"
+#include "game/collision.h"
+/* ship_update_target_lock_pal, the PAL copy of ship_update_target_lock: the same C, with the chosen limit scaled to 50 Hz. */
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -14,9 +16,6 @@ typedef struct ShipVars {
 } ShipVars;
 
 extern void *ship_find_lock_target(void *,void *,void *);
-extern float FastVecLength(void *),FastVecDot(void *,void *);
-extern float FastArcSin(float),math_fabs(float);
-extern int CollLine(void *,void *,int,void *,int);
 extern char g_spawn_entry_table[];
 extern int g_ship_lock_duration_alt __attribute__((sda)),g_ship_lock_duration_normal __attribute__((sda));
 extern float g_ship_lock_angle_limit __attribute__((sda));

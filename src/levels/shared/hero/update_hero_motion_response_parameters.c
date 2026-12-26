@@ -69,4 +69,3 @@ void UpdateHeroMotionResponseParameters(void)
         ((MotionPose *)g_hero_item_attach_records)->f1198 = turn * 0.87f;
     }
 }
-

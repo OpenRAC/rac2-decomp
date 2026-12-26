@@ -7,7 +7,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 
-/* func_PAL_00331CF0, the PAL copy of func_00330150: the same C without the
+/* SweepMobyArcProbe_pal, the PAL copy of SweepMobyArcProbe: the same C without the
    copy of the settings record, where the state word's 10 becomes 8. It reads two
    small-data constants $gp-relative, so it needs -G8. */
 
@@ -17,8 +17,6 @@ extern float g_vehicle_gravity_direction[4] __attribute__((sda));
 extern int g_vehicle_probe_skip;
 extern float g_coll_hit_point[4];
 extern CollisionHit g_collision_hit;
-extern float FastSin(float), FastCos(float);
-extern int CollLine(void *, void *, int, void *, int);
 
 /* Casts 32 rays over a quarter turn about the row at +0xE0, in the direction
    of the sign of the state's +0x58. Each hit adds its correction to a sum,

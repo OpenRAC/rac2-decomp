@@ -1,6 +1,12 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/save.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/text.h"
+#include "vector_math.h"
+#include "game/animation.h"
 
 #include "pvars/coin_gated.h"
 #include "structs/moby.h"
@@ -14,15 +20,8 @@ extern int g_player_bolts MACRO_ADDR;
 extern struct { int pad; int flag; } g_coin_door_flags MACRO_ADDR;
 extern struct { int normal, challenge; } g_coin_door_costs NOT_SDA;
 extern char *g_moby_l06_table;
-extern int IsPointInCuboid(char *,int);
-extern void moby_reset_vars_defaults(char *), level_apply_index_for_key(char *);
-extern void moby_set_state(char *,int,int), module_call_table_handler(int), text_print_localized_formatted(int,int,int);
-extern int game_is_either_mode_two(void), hero_is_reachable_for_count(char *,int,float);
-extern void hero_reset_position_and_direction(void *,void *,int,int), moby_set_byte_on_group(int,int), STUB_printf(char *);
-extern void moby_mark_flag_and_append_to_list(int), snd_play_indexed_us2(int), DeleteMoby(char *);
-extern int FastDecTimer(char *),fast_dec_word_timer(char *),math_random_int_range(int,int),FloatToInt(float);
-extern float math_random_float_range(float,float),vec_distance_xy(char *,char *),fast_arc_tan(float,float),FastDiffRots(float,float),FastVecLength(char *),FastAddRotations(float,float),fast_subtract_rotations(float,float),vec_length_xy(char *);
-extern void anim_start_blended(char *,int,int,int),vec_build_spherical_offset(char *,float,float,float),FastVecAdd(char *,char *,char *),FastVecSub(char *,char *,char *),joint_turn_update(char *,char *,int,float,float);
+extern void STUB_printf(char *);
+extern void snd_play_indexed_us2(int);
 static __inline__ void joint_step(char *obj,char *joint,int index,float speed,float limit)
 {
     joint_turn_update(obj,joint,index,speed,limit);

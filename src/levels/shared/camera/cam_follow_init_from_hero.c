@@ -16,11 +16,6 @@ typedef struct {
 #define RAC2_T_V4_F0FBA48D3
 #endif
 
-extern void func_00282CF0_2(void *b, void *c, void *d);
-
-
-extern float func_00282DB0_1(char *local, char *p);
-
 
 /* Sets up the follow camera from the hero's position and facing. It starts the camera just behind the hero. */
 void cam_follow_init_from_hero(CameraInitPrefix *camera)
@@ -55,7 +50,7 @@ void cam_follow_init_from_hero(CameraInitPrefix *camera)
     *quad_dest = *(VecQuad *)transform;
     near_point = camera_state + 0xB0;
     far_point = camera_state + 0xF0;
-    FastVecScale(camera_state + 0x70, back_direction, func_00282DB0_1(transform, back_direction));
+    FastVecScale(camera_state + 0x70, back_direction, FastVecDot(transform, back_direction));
     vec_clear_128(camera_state + 0xD0);
     vec_clear_128(camera_state + 0xE0);
     vec_clear_128(camera_state + 0x100);
@@ -65,7 +60,7 @@ void cam_follow_init_from_hero(CameraInitPrefix *camera)
     FastVecAdd(far_point, offset_buf, transform);
     quad_dest = (VecQuad *)(camera_state + 0xA0);
     *quad_dest = *(VecQuad *)far_point;
-    func_00282CF0_2(movement, &camera->bytes00[48], near_point);
+    FastVecSub(movement, &camera->bytes00[48], near_point);
     quad_dest = (VecQuad *)(camera_state + 0x170);
     *quad_dest = *(VecQuad *)movement;
     *(VecQuad *)camera_state = *(VecQuad *)((char *)camera + 0x30);

@@ -2,6 +2,9 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
@@ -37,8 +40,6 @@ extern int g_enemy_low_health_threshold __attribute__((sda));
 extern int g_enemy_flee_health_threshold __attribute__((sda));
 extern void flying_enemy_init_and_update(Moby_003BF9B0 *);
 extern int boss_is_fight_state_four(void),boss_pick_random_ready_attack(void);
-extern void moby_queue_hit_default_push(int,int,int,int,float);
-extern void moby_queue_hit(int,int,int,int,int,float);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
 extern u8 *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,void *);
 extern void moby_clear_selected(char *),moby_stop_effects(char *);
@@ -48,24 +49,13 @@ extern void child_update_orientation(char *),moby_tick_timers(char *);
 extern void gfx_draw_pulsing_beam(void *);
 extern void enemy_snap_to_ground(char *,int);
 extern void UpdatePathFollowing(u8 *);
-extern float moby_measure_step_angle(char *,VecQuad *,char *);
-extern float fast_vec_dist(void *,void *),FastVecLength(void *);
 extern int IsPathClear(void *,void *,void *);
 extern void mothership_project_point_onto_surface(char *,float);
-extern unsigned long moby_dispatch_action_by_kind(void *,SDataCallDispatchContext *);
-extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
 extern void stored_object_forward(int,int);
-extern int flag_set_first_pending(u8 *),flag_set_second_pending(u8 *);
-extern void moby_play_anim_and_link(char *,int,int,int,int,float);
 extern void hero_launch_hit_effect(char *,float,int,int);
-extern void moby_set_state(u8 *,s32,int);
-extern void gfx_add_draw_callback_first(void (*)(void *),void *);
-extern int moby_update_collision_controller(char *);
-extern int CollLine(void *,void *,int,void *,void *);
-extern float moby_get_anim_value(char *),math_random_float_range(float,float);
+extern float math_random_float_range(float,float);
 extern int math_is_value_within_step_us2(char *,float);
 extern void *ribbon_trail_create(u8 *,u8 *,u8 *,u8,u8,float,float,float,float,short,short,int,int,int,int,int);
-extern int actuator_play_pattern(unsigned int);
 
 /* Per-frame update of the boss-like enemy: checks the hero distance and facing, then runs its state machine (idle, chase, attack, charge, hurt) and finishes with the shared timers (USA v2.00). */
 void enemy_update_state_machine_us2(Moby *moby)

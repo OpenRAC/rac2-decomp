@@ -5,7 +5,6 @@
 
 #include "pvars/extermibot.h"
 #include "structs/moby.h"
-extern void func_002A0F48(u8 *);
 typedef struct { float value[16]; } __attribute__((packed)) InitValues;
 extern InitValues g_extermibot_part_init_values;
 
@@ -44,7 +43,7 @@ void extermibot_init_parts_pal(Moby *moby) {
         ((u8 *)s->target_7C0)[0x30] = moby->update_dist;
         s->target_7C0->draw_dist = (unsigned short)moby->draw_dist;
         s->target_7C0->light = moby->light;
-        func_002A0F48((u8 *)s->target_7C0);
+        refresh_moby_spatial_bounds((u8 *)s->target_7C0);
         s->target_7C0->collision = 0;
         moby_transform_joint_to_world((int)moby, 0, pos);
         qcopy_nc(s->target_7C0->position, pos);
@@ -68,7 +67,7 @@ void extermibot_init_parts_pal(Moby *moby) {
             ((u8 *)s->child_7C8)[0x30] = moby->update_dist;
             s->child_7C8->draw_dist = (unsigned short)moby->draw_dist;
             s->child_7C8->light = moby->light;
-            func_002A0F48((u8 *)s->child_7C8);
+            refresh_moby_spatial_bounds((u8 *)s->child_7C8);
             s->child_7C8->collision = 0;
 
             if (!s->cable_state) {

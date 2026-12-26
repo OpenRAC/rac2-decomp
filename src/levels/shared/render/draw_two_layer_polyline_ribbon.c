@@ -2,6 +2,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
+
 typedef struct {
     Vec4 point[4];
     unsigned int color[4];

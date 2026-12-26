@@ -1,12 +1,10 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-extern long r1_func_0012AAC8();
 
-extern long r1_func_0012AAC8(void *, int);
-
-/* The bitstream reader's state (func_0012E890 sets it up). */
+/* The bitstream reader's state (mpeg_init_bit_stream sets it up). */
 
 /* rac1-decomp src/core/0012A2F0.c: func_0012ABF8 */
 /* _sysbitJump (libmpeg bit.c): skip n bytes, then refill through

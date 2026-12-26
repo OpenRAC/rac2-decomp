@@ -5,7 +5,6 @@
 
 extern char g_scene_music_state[];
 extern short g_scene_reset_flag;
-extern void func_002B72E8_1();
 extern void level_transition_scene_start();
 
 /* One-shot init: raises an int flag, forces a state word outside {6,7} to 5, runs three calls, then clears a 16-bit global. */
@@ -18,7 +17,7 @@ void scene_reset_state_on_start_pal(void)
     if (p->health.hp <= 0) {
         p->health.hp = 1;
     }
-    func_002B72E8_1(0);
+    music_Pause(0);
 
     q = g_scene_music_state;
     v = *(unsigned short *)(q + 0x72);
@@ -30,4 +29,3 @@ void scene_reset_state_on_start_pal(void)
     level_transition_scene_start(0);
     g_scene_reset_flag = 0;
 }
-

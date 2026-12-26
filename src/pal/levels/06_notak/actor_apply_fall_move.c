@@ -4,7 +4,6 @@
 
 #include "pvars/moby4070.h"
 #include "structs/moby.h"
-extern int math_blend_scaled_count(char *, char *, int, int, float, float);
 
 /* Moves the object using its stored speed, pulls it down when it is high, and slows it after a bump (PAL: 50 Hz timings). */
 void actor_apply_fall_move_pal(Moby *moby, Moby4070Vars *vars, float f, float g, float h)
@@ -21,4 +20,3 @@ void actor_apply_fall_move_pal(Moby *moby, Moby4070Vars *vars, float f, float g,
         FastVecScale(q + 0xC0, q + 0xC0, 0.5f);
     }
 }
-

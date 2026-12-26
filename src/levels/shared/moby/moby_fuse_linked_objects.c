@@ -1,6 +1,7 @@
 #include "common.h"
-#include "game/math.h"
 #include "vector_math.h"
+#include "game/math.h"
+
 /* Fuse an object with up to three linked objects: record each link, its offset and
    relative angles in the inverse frame, then reset the object to the new pose.
    The object fields are written as expressions at each use. */

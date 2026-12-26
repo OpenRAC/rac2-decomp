@@ -22,4 +22,3 @@ int input_l00_update_return_zero_3_us2(void)
     module_l00_call_handler_with_arg_9(g_menu_input_flags);
     return 0;
 }
-

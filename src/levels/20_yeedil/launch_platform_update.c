@@ -6,18 +6,18 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/hero.h"
-/* func_L20_004451C0: the launch platform's update (the Yeedil twin of func_L18_0042FBC8).
+/* launch_platform_update: the launch platform's update (the Yeedil twin of UpdateGroupLauncher).
    Own unit, flags -O2 -G16 -ffunction-sections -Wa,-G16 (the -g16 precedent rows in
-   config/cflags.txt): the two 16-byte vectors D_L20_001B2290/D_L20_001B22A0 are reached
+   config/cflags.txt): the two 16-byte vectors g_launch_platform_spawn_offset/g_launch_platform_direction are reached
    through $gp (addiu $aN,$gp,..), which -G8 does not give a 16-byte object.
-   D_L20_001A8F20 is MACRO_ADDR, so its address is one `la` macro that the assembler
+   g_effect_color_table is MACRO_ADDR, so its address is one `la` macro that the assembler
    expands to an adjacent lui/addiu, after the other argument moves as in retail (with a
    split address the lui is scheduled first). */
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 
 extern float g_launch_platform_lift_max __attribute__((sda));
@@ -156,7 +156,7 @@ void launch_platform_update(Moby *self) {
             p->parent = self;
             s->spawnTimer = math_random_int_range(g_launch_platform_spawn_min, g_launch_platform_spawn_max);
         }
-        SpawnExplosion(self->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+        SpawnExplosion(self->position, 1.0f, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
         part_spawn_masked_debris(self, 0x1FF, g_effect_color_table, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         PlayMobySound(1, 0, self);
         SetDeathBits(self, 0, 3);

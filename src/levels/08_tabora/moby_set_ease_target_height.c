@@ -4,12 +4,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/particles.h"
 
-extern void func_2F9E60(void *, void *, f32);
-
-extern void func_2F9DF0(void *, void *, void *);
-
-extern f32 func_2F9FD0(void *, void *);
 
 extern int *g_path_list_table[];
 
@@ -43,13 +39,13 @@ f32 coll_box_corner_max_dist(char *point, char *basis, char *origin, f32 minimum
     f32 scaled[4];
     f32 distance;
 
-    func_2F9E60(scaled, basis, scaleX);
-    func_2F9DF0(corner, origin, scaled);
-    func_2F9E60(scaled, basis + 0x10, scaleY);
-    func_2F9DF0(corner, corner, scaled);
-    func_2F9E60(scaled, basis + 0x20, scaleZ);
-    func_2F9DF0(corner, corner, scaled);
-    distance = func_2F9FD0(point, corner);
+    FastVecScale(scaled, basis, scaleX);
+    FastVecAdd(corner, origin, scaled);
+    FastVecScale(scaled, basis + 0x10, scaleY);
+    FastVecAdd(corner, corner, scaled);
+    FastVecScale(scaled, basis + 0x20, scaleZ);
+    FastVecAdd(corner, corner, scaled);
+    distance = vec_distance_xy(point, corner);
     if (minimum < distance) minimum = distance;
     return minimum;
 }
@@ -124,16 +120,6 @@ float coll_point_depth_in_volumes(VecQuad *point, int planeListIndex, int corner
     return coll_box_max_depth_edges(&pointCopy, edgeBoxIndex, depth);
 }
 
-/* func_L08_0032F898 is defined in L08_0032F898.c. */
-
-/* func_L08_003CC750 is defined in L08_003CC750-g8.c. */
-
-/* func_L08_003CCC30 is defined in L08_003CCC30-qcopy.c. */
-
-/* func_L08_003CCD80 is defined in L08_003CCD80-g8.c. */
-
-/* func_L08_003CFE68 is in the sibling file L08_002D90C8-g8.c (it uses $gp addresses). */
-
 /* Starts the shared effect with the level effect table. */
 void water_start_effect(void) {
     render_water_grids(g_water_spawn_table_zero, 7);
@@ -151,29 +137,10 @@ void moby_attach_parts(Moby *object) {
     if (partList[1]) moby_transform_joint_to_world(object, 1, (char *)partList[1] + 0x10);
 }
 
-/* func_L08_003D00C8 is defined in L08_003D00C8-g8.c. */
-
-/* func_L08_003D0508 is defined in L08_003D0508-qcopy.c. */
-
-/* func_L08_003D2F50 is defined in L08_002D90C8-damage-g8.c. */
-
-/* func_L08_003D3EF8 is in the sibling file L08_002D90C8-g8.c (it uses $gp addresses). */
-
-extern f32 func_3279B8(void);
-
-extern f32 func_3278F0(f32, f32);
-
-extern int func_327898(int, int);
-
-extern f32 func_2FA3C8(f32);
-
-extern f32 func_2FA3E0(f32);
-
-extern void func_347A38(void *, int, int, f32, f32, int);
 
 /* five draws of a random point around the object: a random angle and radius,
    the object's own position added, and the height the driver reads as the
-   third component; each point goes to func_347A38 */
+   third component; each point goes to part_l01_spawn_glow */
 /* Throws out several small sparks from random points around the object. */
 void part_spawn_sparks_around(Moby *object) {
     f32 point[4];
@@ -187,20 +154,17 @@ void part_spawn_sparks_around(Moby *object) {
     i = 4;
     do {
         i--;
-        angle = func_3279B8();
-        radius = func_3278F0(0.0f, 0.8f);
-        speedMin = func_3278F0(0.0f, 3.5f);
-        speedMax = func_3278F0(3.5f, 8.7f);
-        lifetime = func_327898(100, 180);
-        point[0] = func_2FA3C8(angle) * radius;
-        yOffset = func_2FA3E0(angle) * radius;
+        angle = math_random_angle();
+        radius = math_random_float_range(0.0f, 0.8f);
+        speedMin = math_random_float_range(0.0f, 3.5f);
+        speedMax = math_random_float_range(3.5f, 8.7f);
+        lifetime = math_random_int_range(100, 180);
+        point[0] = FastCos(angle) * radius;
+        yOffset = FastSin(angle) * radius;
         point[2] = 0.0f;
         point[1] = yOffset;
-        func_2F9DF0(point, point, object->position);
+        FastVecAdd(point, point, object->position);
         point[2] = state->ground_z + 0.025f;
-        func_347A38(point, 0x38002028, 0x2020, speedMin, speedMax, lifetime);
+        part_l01_spawn_glow(point, 0x38002028, 0x2020, speedMin, speedMax, lifetime);
     } while (i >= 0);
 }
-
-/* func_L08_003D8290 is defined in L08_003D8290-qcopy.c. */
-

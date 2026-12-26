@@ -26,11 +26,11 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
     float distance = vec_distance_xy(self->position, target);
     float heading = fast_arc_tan(target[0] - self->position[0], target[1] - self->position[1]);
     float frame = moby_get_anim_value(self);
-    char *part = (char *)((((BrawlerLegsVars *)self->pvars)->body << 8) + g_moby_l02_pool);
-    int saved = *(int *)(part + 0x98);
+    BrawlerLegsVars *part = (char *)((((BrawlerLegsVars *)self->pvars)->body << 8) + g_moby_l02_pool);
+    int saved = part->move.body_turns[0];
     unsigned int mode;
     float speed;
-    *(int *)(part + 0x98) = 0;
+    part->move.body_turns[0] = 0;
     moby_set_controller_speed_limits(self, 0.0024f, 0.062000003f, 0.005026549f, 0.12566373f);
     mode = self->seq;
     switch (mode) {

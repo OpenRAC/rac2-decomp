@@ -7,6 +7,8 @@
 #include "game/save.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -65,14 +67,9 @@ extern float g_hero_scalar_transition_value __attribute__((sda));
 extern float g_scene_vector[4] __attribute__((sda));
 extern char g_request_l00_queue[];
 extern char g_str_aranos_launch_message[];
-extern int cam_is_trigger_ready(int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
-extern void SpawnEquipmentPieces(void *);
-extern void part_init_effect_table(int);
-extern LaunchMoby *CreateMoby(int);
 extern void STUB_printf(const char *, ...);
 extern void game_set_slowdown_factor_pal(void);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void gfx_draw_object_multi_pass(void *);
 extern void SnapMobyListToParent(void *);
 
@@ -202,4 +199,3 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
         }
     }
 }
-

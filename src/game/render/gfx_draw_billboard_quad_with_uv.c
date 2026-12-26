@@ -2,6 +2,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+
 typedef struct { u8 pad[0x70]; long f70, f78, f80, f88; } QuadPacket;
 extern void gfx_init_quad_packet_state(QuadPacket *, int, int, int);
 typedef struct {

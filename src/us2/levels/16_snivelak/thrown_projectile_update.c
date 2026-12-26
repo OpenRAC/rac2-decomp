@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/gameplay.h"
@@ -33,14 +34,11 @@ typedef struct BouncingL08ProjectileUpdateVars {
     /* 0x1C */ s32 unk_1C;
 } BouncingL08ProjectileUpdateVars;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern int g_thrown_l08_ignored_update_func __attribute__((sda));
 extern int g_thrown_l08_ripple_patches __attribute__((sda)), g_thrown_l08_ripple_patch_count __attribute__((sda));
-extern Collision g_thrown_l08_coll_result;
+extern CollisionHit g_thrown_l08_coll_result;
 extern WeaponRow g_thrown_l08_weapon_table[];
 extern void ref_L08_0039DBE8_06(void *);
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 extern void ref_L08_0039DBE8_05(void *, void *, void *);
 extern u8 g_font_print_data[];
 extern u8 g_screen_update_index;
@@ -49,7 +47,7 @@ extern u8 *g_moby_array_end __attribute__((sda));
 extern u8 *g_moby_array __attribute__((sda));
 extern u32 g_moby_l08_group_lists[];
 extern WeaponRow g_bouncing_l08_weapon_table[];
-extern Collision g_bouncing_l08_coll_result;
+extern CollisionHit g_bouncing_l08_coll_result;
 
 /* Thrown projectile (USA v2.00): flies along its arc, collides with the world and the hero, and
    explodes at the end of its lifetime. */
@@ -120,15 +118,15 @@ void thrown_l08_projectile_update_us2(Moby *moby) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_thrown_l08_coll_result;
+            CollisionHit *collision = &g_thrown_l08_coll_result;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != 0xC0) || vars->timer <= 0x121) {
                     reread = &g_thrown_l08_coll_result;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_thrown_l08_ignored_update_func || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
@@ -138,7 +136,7 @@ void thrown_l08_projectile_update_us2(Moby *moby) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     moby->command = 1;
                     qcopy(moby->position, &collision->point);
                     reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -174,7 +172,7 @@ void bouncing_l08_projectile_update_us2(Moby *moby) {
     BouncingL08ProjectileUpdateVars *vars = moby->pvars;
     char *position = moby->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -201,13 +199,13 @@ void bouncing_l08_projectile_update_us2(Moby *moby) {
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         collision = &g_bouncing_l08_coll_result;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != 0xC0) || vars->timer < 0x122) {
                 reread = &g_bouncing_l08_coll_result;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_bouncing_l08_ignored_update_func || model->oclass == 0x336) {
                     moby->command = 1;
                     {
@@ -222,7 +220,7 @@ void bouncing_l08_projectile_update_us2(Moby *moby) {
             }
         } else {
             collision = &g_bouncing_l08_coll_result;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 moby->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -242,5 +240,3 @@ void bouncing_l08_projectile_update_us2(Moby *moby) {
             ref_L08_0039E000_05(moby, &frame.velocity, &frame.normal);
     }
 }
-
-

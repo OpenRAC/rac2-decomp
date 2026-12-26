@@ -7,25 +7,6 @@
 #include "game/math.h"
 #include "game/text.h"
 
-/* A 4 x 6 item grid menu: the pad moves the cursor (sound 3, wrapping at the edges), the
-   widgets are placed from the menu's origin, and an owned entry under the cursor gets its
-   name and ammo text (current from D_00139688, maximum from its class record, as in
-   00288308.c and 00287E98.c). Cross on an owned entry plays sound 4, records it in
-   D_001F2880 and returns the cursor index; on any other entry it plays sound 5. Returns -1
-   otherwise. */
-typedef struct {
-    char pad0[4];
-    unsigned char byte04;       /* +0x04: set, the entry counts as owned */
-    char pad5;
-    short material;             /* +0x06 */
-    int name;                   /* +0x08: text id */
-    char pad0C[0x7C];
-    unsigned short usesAmmo;    /* +0x88 */
-    char pad8A[4];
-    unsigned short maxAmmo;     /* +0x8E */
-    char tail[0x50];
-} ItemRecord;
-
 
 extern int sprintf(char *, char *, ...);
 extern char g_shop_cursor_pos[], g_shop_item_pos_a[], g_shop_item_pos_b[], g_shop_item_pos_c[];
@@ -55,7 +36,7 @@ int weapon_screen_update(UiWeaponScreen *menu, int buttons)
     int selection, next_value;
     int *color;
     int entry, item, ammo, maxAmmo;
-    ItemRecord *record, *initialRecord;
+    WeaponRow *record, *initialRecord;
     char *text;
 
     if (buttons & 0x1000) {
@@ -105,8 +86,8 @@ int weapon_screen_update(UiWeaponScreen *menu, int buttons)
     if (selection >= 0) {
         entry = g_menu_item_table_first[selection][3];
         item = g_item_slot_to_record[entry];
-        initialRecord = (ItemRecord *)&g_weapon_table[item].is_weapon;
-        if (initialRecord->byte04) {
+        initialRecord = (WeaponRow *)&g_weapon_table[item].is_weapon;
+        if (initialRecord->level) {
             g_item_owned_flags[entry] = 1;
             g_help_unlocked_flags[entry] = 1;
         }
@@ -114,10 +95,10 @@ int weapon_screen_update(UiWeaponScreen *menu, int buttons)
             text = menu->ammo_text;
             g_selected_item_material = g_weapon_table[g_item_slot_to_record[entry]].unk_06;
             sprintf(((char *)&menu->name[0]), GetLocalizedString(g_weapon_table[g_item_slot_to_record[entry]].name_text));
-            record = (ItemRecord *)&g_weapon_table[g_item_slot_to_record[entry]].is_weapon;
+            record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[entry]].is_weapon;
             ammo = g_item_ammo_counts[entry];
-            maxAmmo = record->maxAmmo;
-            if (record->usesAmmo) {
+            maxAmmo = record->max_ammo;
+            if (record->round_price) {
                 text += sprintf(text, g_str_shop_label_format, GetLocalizedString(0x2DC9));
                 if (ammo < 1000)
                     text += sprintf(text, g_str_shop_ammo_format, ammo);

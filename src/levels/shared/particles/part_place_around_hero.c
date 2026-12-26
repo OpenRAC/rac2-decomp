@@ -5,7 +5,6 @@
 #include "vector_math.h"
 
 
-
 /* One of the things that are put around the hero. */
 typedef struct {
     /* 0x00 */ f32 position[4];

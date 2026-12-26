@@ -2,9 +2,11 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 
-#include "structs/moby.h"
 
-/* func_PAL_00314678, the PAL copy of func_00313210: the same C, where the frame counts
+#include "structs/moby.h"
+#include "pvars/nanotech_ball.h"
+
+/* emit_four_timed_particle_pairs_pal, the PAL copy of EmitFourTimedParticlePairs: the same C, where the frame counts
  * 49 and 255 become 41 and 212, the mix's scale follows, and the lifetime is scaled to
  * 50 Hz. */
 
@@ -62,8 +64,8 @@ int emit_four_timed_particle_pairs_pal(Moby *self)
     float step[4] __attribute__((aligned(16)));
     int count;
     int active = 0;
-    PairVars *vars = self->pvars;
-    short *timer = vars->timer;
+    NanotechBallVars *vars = self->pvars;
+    short *timer = vars->timers;
     int float_offset = 0;
     int timer_offset = 0;
     int span = 212;
@@ -93,7 +95,7 @@ int emit_four_timed_particle_pairs_pal(Moby *self)
                 ANGLE(float_offset) += 255.0f;
 
             mix = math_fabs(0.5f - IntToFloat(span - TIMER(timer_offset)) * 0.004716981f);
-            if (vars->altColors)
+            if (vars->uses_second_colors)
                 color = FastTweenColor(g_spark_color_b_from, g_spark_color_b_to, mix);
             else
                 color = FastTweenColor(g_spark_color_a_from, g_spark_color_a_to, mix);

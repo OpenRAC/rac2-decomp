@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
-/* func_PAL_L20_00448428, the PAL copy of func_L20_004429F0: the same C, where the
+/* yeedil_boss_spawn_minions_edge_pal, the PAL copy of yeedil_boss_spawn_minions_edge: the same C, where the
  * delay scale 60.0f becomes 50.0f, its base 1200 becomes 1000, and the spawn call
  * is PAL's own. */
 #include "structs/moby.h"

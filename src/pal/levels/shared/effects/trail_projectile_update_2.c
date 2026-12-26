@@ -1,5 +1,9 @@
 #include "common.h"
 #include "game/particles.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 
@@ -11,9 +15,8 @@ typedef struct TrailL03L03ProjectileUpdatePal2Vars {
     /* 0x18 */ s32 unk_18;
 } TrailL03L03ProjectileUpdatePal2Vars;
 
-extern void FastVecAdd(void *,void *,void *),FastVecScale(void *,void *,float),make_hit_descriptor(void *,u8 *,int,void *,float),moby_set_state(u8 *,u8,int),part_l00_spawn_spark_burst_3_pal(void *,int,int),vec_random_direction(float *,float,float),DeleteMoby(u8 *);
-extern int CollLine(void *,void *,int,int,void *),FastDecTimer(void *),math_random_int_below(int);
-extern float math_random_float_range(float,float);
+extern void part_l00_spawn_spark_burst_3_pal(void *,int,int);
+extern intFastDecTimer(void *);
 extern u8 g_effect_descriptor_default[] __attribute__((sda));
 extern u8 g_collision_start_point[];
 
@@ -45,5 +48,3 @@ void trail_l03_l03_projectile_update_pal_2(Moby *moby) {
  if(--vars->unk_12==-1)DeleteMoby(moby);break;
  }
 }
-
-

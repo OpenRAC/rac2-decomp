@@ -50,14 +50,10 @@ extern TurretObject *g_moby_l02_pool __attribute__((sda));
 extern int g_frame_l02_counter __attribute__((sda));
 extern float g_zero_l02_vector[4] __attribute__((sda));
 extern void func_PAL_002A0F68(char *);
-extern void func_002A0F48(char *);
-extern void func_002A10E8(char *);
 extern float math_approach_target_with_direction_mode(float *, float *, int, float, float, float, float);
-extern void moby_transform_joint_to_world(char *, int, char *);
-extern int FastDecTimer(short *);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern unsigned char *projectile_l02_spawn_pal(unsigned char *, int, unsigned char *, float);
-#define OBJ (D_L02_001B359C[self->vars->proxy_index])
+#define OBJ (g_moby_l02_pool[self->vars->proxy_index])
 #define PROXY ((unsigned char *)&OBJ)
 
 /* Update the attached object's colour, aim joints and muzzle emissions. */
@@ -87,8 +83,8 @@ void twin_muzzle_turret_update_pal(TurretObject *self)
     moby_transform_joint_point((char *)self, 0, (char *)owner_matrix);
     qcopy_nc(PROXY + 0x10, owner_matrix + 12);
     func_PAL_002A0F68((char *)PROXY);
-    func_002A0F48((char *)PROXY);
-    func_002A10E8((char *)PROXY);
+    refresh_moby_spatial_bounds((char *)PROXY);
+    refresh_moby_spatial_bounds_from_basis((char *)PROXY);
     if ((state->colour & 0xFFFFFF) != (state->target_colour & 0xFFFFFF)) {
         state->colour = math_lerp_int_fraction(state->old_colour,
                 state->target_colour, state->colour_fraction);

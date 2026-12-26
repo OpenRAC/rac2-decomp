@@ -1,18 +1,18 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 #include "game/save.h"
-#include "game/text.h"
 #include "game/render.h"
+#include "game/text.h"
 
-/* func_PAL_003469E8, the PAL copy of func_00344938: the same C with the PAL field offsets and string ids, where
- * the language byte D_PAL_001A7C3C picks string 0xAD3 for language 2, func_00336A78 is PAL's own func_PAL_00338770,
+
+/* item_screen_update_labels_pal, the PAL copy of item_screen_update_labels: the same C with the PAL field offsets and string ids, where
+ * the language byte g_pal_region_mode picks string 0xAD3 for language 2, label_draw is PAL's own label_draw_pal,
  * and cases 1 to 3 lose the 16.0f and pass an int local holding 0 instead of 0.0f. */
 
 extern void label_set_text(void *, char *);
 extern int sprintf(char *, const char *, ...);
 extern void label_set_alignment(void *, int);
 extern void label_draw_pal(void *);
-extern int save_get_baseline_count(void);
 extern float *widget_get_position(void *);
 extern void widget_set_position(void *, float, float, float, float);
 extern void widget_set_visible(void *, int);

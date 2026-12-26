@@ -1,4 +1,4 @@
-/* func_PAL_L04_00400108, the PAL copy of func_L04_003FBEF8: the same C. */
+/* DrawDomeEffect_pal, the PAL copy of DrawDomeEffect: the same C. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -6,12 +6,12 @@
 #include "game/math.h"
 #include "game/render.h"
 
-/* func_PAL_L04_00400108 has a unit of its own because it needs -g: retail pads its first
+/* DrawDomeEffect_pal has a unit of its own because it needs -g: retail pads its first
    division (lo's div.s) against the statement's line label, see the div.s floor in
    docs/build/compiler-notes.md. */
 
 
-/* The dome's state (L04_C678Vars in L04_003C8380.c): a height per band segment, then the
+/* The dome's state (L04_C678Vars in part_spawn_paired_sparks.c): a height per band segment, then the
    radius, the owner, the fade timer and the age the radius and heights are scaled by. */
 typedef struct {
     float heights[28];

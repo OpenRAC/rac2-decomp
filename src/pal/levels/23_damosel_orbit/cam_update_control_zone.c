@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "game/hero.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -60,7 +61,6 @@ extern f32 g_control_zone_aim_offset_b __attribute__((sda));
 extern f32 g_control_zone_tuning_deg __attribute__((sda));
 extern f32 g_control_zone_angle_deg __attribute__((sda));
 extern f32 g_control_zone_gravity_dist __attribute__((sda));
-extern f32 hero_find_collision_time(f32, f32, f32);
 
 /* Updates the camera while the hero is inside a control zone: picks the follow distance, height and turn speeds from the zone settings and the hero state (PAL). */
 void cam_update_control_zone_pal(MobyView *moby)

@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/render.h"
 /* Adapted from RAC1 draw_scrolling_ribbon_colored (OpenRAC, GPL-3.0). */
 extern int g_ribbon_l14_core_texture __attribute__((sda));
 extern int g_ribbon_l14_halo_texture __attribute__((sda));
@@ -9,9 +10,6 @@ extern int g_ribbon_l14_core_color __attribute__((sda));
 extern int g_ribbon_l14_halo_color __attribute__((sda));
 extern float g_ribbon_l14_uv_scroll __attribute__((sda));
 extern char g_tether_l14_origin_vec[];
-extern long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
-extern void VU1_addGSregister(int, long);
 typedef float RibbonVector[4] __attribute__((aligned(16)));
 typedef struct { float v[4]; } RibbonPoint;
 typedef struct {
@@ -38,7 +36,6 @@ typedef struct {
 
 extern void ResetBoltPointsToLine(void *self);
 extern void part_rebuild_lightning_bolt(void *self);
-extern void gfx_add_draw_callback_third(void (*callback)(char *), void *object);
 extern void gfx_draw_ribbon_pair(char *object);
 extern int gfx_add_point_light(float *position, float range, float radius, int color);
 

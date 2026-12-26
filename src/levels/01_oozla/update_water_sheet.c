@@ -5,11 +5,9 @@
 #include "structs/vector.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 extern float g_frame_delta_scale;
-extern void FastVecSub(void *,void *,void *),FastVecScale(void *,void *,float);
-extern float IntToFloat(int),FastSin(float);
-extern void gfx_add_draw_callback_second(void (*)(void *),void *);
 extern VecQuad g_ocean_origin_quad SDATA(D_L01_001B2FC0);
 extern u8 g_camera_l01_position[];
 extern u8 *g_swamp_patrol_positions;

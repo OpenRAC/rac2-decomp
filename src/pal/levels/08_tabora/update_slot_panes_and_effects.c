@@ -3,7 +3,9 @@
 #include "game/particles.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
-/* func_PAL_L08_0042ECD0, the PAL copy of func_L08_00429560: the same C, where rename func_L08_0034A078 becomes func_PAL_L08_0034C4A8. */
+#include "game/math.h"
+#include "game/collision.h"
+/* update_slot_panes_and_effects_pal, the PAL copy of update_slot_panes_and_effects: the same C, where rename part_spawn_short_lived becomes part_spawn_short_lived_pal. */
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern f32 g_slot_pane_matrices[3][4][4],g_slot_pane_points[6][20][4];
@@ -16,12 +18,6 @@ typedef struct { char pad[0x18]; char *owner; } BeamOwnerState;
 extern BeamOwnerState g_collision_l08_result;
 extern char g_effect_l08_light_table[];
 extern f32 g_ground_probe_height_offset __attribute__((sda)),g_beam_light_radius __attribute__((sda));
-extern void FastVecSub(void *,void *,void *),FastVecAdd(void *,void *,void *);
-extern void FastVecCross(void *,void *,void *),transform_vector(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *),vec_scale_to_length(void *,void *,f32),FastVecScale(void *,void *,f32);
-extern f32 FastVecLength(void *),FastAddRotations(f32,f32),fast_subtract_rotations(f32,f32),IntToFloat(s32);
-extern f32 coll_probe_ground_height_below(void *,s32,f32),math_wrap_angle_to_pi(f32),FastSin(f32),FastCos(f32);
-extern f32 math_random_float_range(f32,f32),math_random_signed_float_range(f32,f32);
 extern char *part_spawn_short_lived_pal(void *,void *,s32,s32);
 /* Per-frame update of one beam slot: lays out the two 20-point strips between the slot's ends
    (a sine wave and a noisy one on top of it), spawns sparks at both ends and keeps the two
@@ -39,7 +35,7 @@ extern char *part_spawn_short_lived_pal(void *,void *,s32,s32);
 void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
     f32 delta[4],point[4],step[4],basis[4][4],end_delta[4],end[4],velocity[4],temp[4];
     s32 first,second,i,j,k,light;
-    f32 spacing,previous,advance,height,half,angle_step,weight,wave,twist,sway,sway_sin,twist_cos,rand,first_t,second_t;
+    f32 spacing,previous,advance,height,half,angle_step,weight,wave,twist,sway,sway_sin,twist_cos,random,first_t,second_t;
     char *effect, *data, *start_light, *end_light;
     Moby *owner;
     f32 (*first_row)[4],(*second_row)[4];
@@ -109,21 +105,21 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
         sway=math_wrap_angle_to_pi(g_beam_sway_angles[index]+second_t*0.20944f);
         sway_sin=FastSin(sway)*0.5f;
         twist_cos=FastSin(twist);
-        rand=math_random_signed_float_range(0,0.2f);
+        random=math_random_signed_float_range(0,0.2f);
         (*second_row)[2]=g_slot_pane_points[first][k][2];
-        (*second_row)[2]=(*second_row)[2]+sway_sin*twist_cos+rand;
+        (*second_row)[2]=(*second_row)[2]+sway_sin*twist_cos+random;
         (*second_row)[1]=FastCos(twist)*0.3f;
         (*second_row)[3]=1;
         (*second_row)[0]=spacing*second_t;
         second_row++;
     }
-    rand=math_random_float_range(0.03f,0.12f);
+    random=math_random_float_range(0.03f,0.12f);
     *(VecQuad *)velocity=0;
     velocity[0]=1;
     velocity[3]=1;
     velocity[1]=math_random_float_range(-1,1);
     velocity[2]=math_random_float_range(-1,1);
-    vec_scale_to_length(velocity,velocity,rand);
+    vec_scale_to_length(velocity,velocity,random);
     matrix_mul_vec3(velocity,velocity,g_slot_pane_matrices[index]);
     part_spawn_short_lived_pal(g_slot_pane_matrices[index][3],velocity,127,g_beam_slot_key[index]);
     if(!math_random_int_below(3)){

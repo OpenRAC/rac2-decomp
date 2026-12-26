@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/animation.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AtHeightVars {
@@ -49,15 +50,6 @@ extern f32 g_probe_height_min __attribute__((sda));
 extern f32 g_probe_height_base __attribute__((sda));
 
 
-extern int FastDecTimer(void *);
-
-
-extern void joint_turn_set_cheat_scale(void *, void *, s32, s32, f32);
-
-
-extern s32 func_00337AD8(s32, s32, f32);
-
-
 /* Renews the state's 0x39A banner: resamples the 0x390 countdown, refreshes the two
    clearings and bumps the object's own 0x96 counter before the shared follow-up. */
 /* Asks the shared vertex probe for the object's 0x78 mask and places the resulting
@@ -65,7 +57,7 @@ extern s32 func_00337AD8(s32, s32, f32);
 void probe_place_at_height(Moby *obj) {
     AtHeightVars *state = obj->pvars;
     if (g_probe_threshold < state->unk_15C) {
-        s32 probe = func_00337AD8(obj->glow_color & 0xFFFFFF, obj->glow_color,
+        s32 probe = math_lerp_int_fraction(obj->glow_color & 0xFFFFFF, obj->glow_color,
                                   state->unk_15C);
         gfx_l00_draw_billboard_quad(obj->position, probe,
                           g_probe_height_min + g_probe_height_range * state->unk_158,

@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 typedef union { VecQuad bits;float f[4]; } Vector4;
 #define FIELD(type,p,off) (*(type *)((char *)(p)+(off)))
-extern void moby_init_child_from_parent(void *,void *),moby_set_state(u8 *,s32,s32);
 /* Creates a small copy of the owner's object type that flies off with the given velocity. */
 void door_spawn_debris_piece(u8 *owner,void *unused,Vector4 *velocity,s32 index)
 {

@@ -1,15 +1,18 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/audio.h"
-#include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/save.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "game/gameplay.h"
-#include "vector_math.h"
-/* func_PAL_L00_002A3988, the PAL copy of func_L00_002A3B88 (RunLevelLoop): the same C, where the
- * release's own callees take their func_PAL_ names, the D_L00_001B1680 reload 30 becomes 25, and
- * D_001A7390 is scaled to 50 Hz, ((s32)(x) * 5 + 2) / 6, in both maximum tests and their stores.
+#include "game/text.h"
+#include "game/ui.h"
+
+/* RunLevelLoop_pal, the PAL copy of RunLevelLoop (RunLevelLoop): the same C, where the
+ * release's own callees take their func_PAL_ names, the g_memcard_input_latch reload 30 becomes 25, and
+ * g_frame_counter is scaled to 50 Hz, ((s32)(x) * 5 + 2) / 6, in both maximum tests and their stores.
  * Clears level state, restores its settings and services frames until loading ends. A -G8 unit of
- * its own. In the loop header the plain `sd` of D_001A7200 and then the volatile T1_COUNT
+ * its own. In the loop header the plain `sd` of g_timer_base_count and then the volatile T1_COUNT
  * (0x10000800) clear come just before the first jal; the compiler's default set-side volatile rule
  * (GCC 2.95's) leaves that slot empty, as retail does, where the EE tree's rule fills it with the
  * clear of the frame accumulator (docs/COMPILER-NOTES.md).
@@ -27,13 +30,6 @@ typedef struct {
     short pending, reset, ready, announce, reserved2e;
     int output;
 } SoundSettings;
-typedef struct {
-    int active;
-    unsigned char channel;
-    char reserved05[15];
-    int sound;
-    char reserved18[200];
-} WeaponResource __attribute__((aligned(16)));
 typedef struct {
     unsigned short visits, reserved;
     unsigned int maximum, visited;
@@ -81,10 +77,8 @@ extern void tex_load_pack_to_vram_pal(int), LoadPackSingleTexture_pal(int), Load
 extern int LoadLevelArchiveResources_pal(int, int);
 extern void map_setup_screen_pal(void), InitializeHudSlotsAndBuffers(void), level_init_callbacks_pal(void);
 extern void menu_reset_slots(void);
-extern int request_begin_slot(int, int, int, int, unsigned char *);
-extern void FadeToBlack(int), snd_start_music_stream_no_loop(int, int, int), music_Pause(int);
 extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
-extern void mode_apply_pending_change_pal(void), music_Unpause(void);
+extern void mode_apply_pending_change_pal(void);
 extern short snd_pump_music_and_disc_read_pal(int);
 extern void gfx_process_screen_copy_regions(void), SubmitBufferedDmaChain(void), gfx_swap_packet_buffer(void);
 extern void PutDrawBufferSmall(void), gfx_append_gs_packet_tag_b(void), gfx_append_draw_list_header(void);
@@ -96,17 +90,16 @@ extern void menu_update_pause_pal(void), gfx_call_engine_routine_zero_pal(void),
 extern void update_purchase_menu_and_preview_pal(void), shop_draw_purchase_menu_scene_pal(void), transition_draw_background_pal(void);
 extern int update_playback_scene_pal(void);
 extern void level_call_seq_update_disc_player_pal(void), level_call_text_draw_screen_wipe_pal(void);
-extern void raise_kernel_trap(void), level_decrement_counter_clamped(void), actuator_update(void);
-extern void mc_update_state_pal(void), map_update_state_machine(void), SetupGifPaging(int);
+extern void level_decrement_counter_clamped(void), actuator_update(void);
+extern void mc_update_state_pal(void), SetupGifPaging(int);
 extern void VU1_addGSregister(unsigned int, unsigned long long);
 /* Retail returns the full 64-bit texture descriptor in v0. */
 extern unsigned long long GetFrameTexture(int);
 extern void DrawRotatedSprite(int, int, long long, float, float, float, float, float);
-extern void DoGifPaging(void), gfx_wait_for_dma_status_bits(unsigned long);
+extern void gfx_wait_for_dma_status_bits(unsigned long);
 extern int sceGsSyncV(int);
 extern void counter_count_calls_bump(void), ResetGsRegistersPr(void), gfx_reset_packet_buffer(void);
-extern void snd_release_command_batches(void), snd_clear_all_voices(void), snd_wait_for_music_idle(void), subtitle_clear_state(void);
-extern void pad_reset_input_state(int), map_fill_buffer(void *), RunLevelTransition_pal(void);
+extern void pad_reset_input_state(int), RunLevelTransition_pal(void);
 
 /* Clears level state, restores its settings and services frames until loading ends. */
 void RunLevelLoop_pal(void)

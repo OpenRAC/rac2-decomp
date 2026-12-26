@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-extern int r1_func_00118C70(void *);
 
 extern int r1_D_00130420;
 
@@ -77,7 +77,7 @@ ASM_FUNC("asm/core", func_0011F700);
 /* InitSystemCallTableAddress (libkernl.a:initsys.o): patches two kernel
    entry points found by scanning for known function bodies
    (FindAddress = r1_func_0011DA80, matching kCopy = r1_func_0011DA08 and a
-   second reference routine, func_0011F6C0) into the two descriptors of
+   second reference routine, mem_find_word) into the two descriptors of
    r1_D_00130410 (kFindAddress/r1_func_0011DB98, called once per descriptor),
    then records where the two scans converge (they start from the same
    base and offset by different constants, and are each advanced by 4

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/render.h"
-/* func_L04_00416E38 (levels 04 and 11): the menu box with its two labels. The box corners go
+/* menu_draw_box_two_labels (levels 04 and 11): the menu box with its two labels. The box corners go
    through menu_coord; the two label ys go through label_y, whose block end after each conversion
    gives retail's registers for x4 and y4. */
 

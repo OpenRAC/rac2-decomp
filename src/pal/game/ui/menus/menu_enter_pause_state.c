@@ -3,16 +3,16 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "vector_math.h"
-/* func_PAL_002CAEA0 (1,388 bytes), the PAL copy of func_002CA070 (src/game/ui/menus/menu_enter_pause_state.c):
- * the same C, plus a 0x30-byte copy of D_001B5340 + 0x230 into the pause state (+0x200).
- * func_002CA070 notes: the pause and cinema state machine. Prototype symbols (pause.cpp,
- * loaders.cpp) identify D_001F2840 as the pause state and D_00210A40 as the cinema controller.
+/* menu_enter_pause_state_pal (1,388 bytes), the PAL copy of menu_enter_pause_state (src/game/ui/menus/menu_enter_pause_state.c):
+ * the same C, plus a 0x30-byte copy of g_camera_eye_state + 0x230 into the pause state (+0x200).
+ * menu_enter_pause_state notes: the pause and cinema state machine. Prototype symbols (pause.cpp,
+ * loaders.cpp) identify g_menu_system as the pause state and g_pause_cinema_controller as the cinema controller.
  * Own unit: -O2 -G16 -Wa,-G16 -ffunction-sections -frac2-la-funcref-weight (config/cflags.txt).
- * - qzero_nc at the two camera clears (the fresh lui for D_001C2AD0 + 0x10).
- * - The screen size and frame-buffer reads are sym+offset reads of sda pairs, D_001A7340[1] and
- *   D_001A72D8[1]: a (const (plus sym off)) address has length 2, so reorg leaves the bnez slot
+ * - qzero_nc at the two camera clears (the fresh lui for g_pause_camera_state + 0x10).
+ * - The screen size and frame-buffer reads are sym+offset reads of sda pairs, g_screen_width[1] and
+ *   g_vram_fb_offset[1]: a (const (plus sym off)) address has length 2, so reorg leaves the bnez slot
  *   empty and gas expands the macro to lui/lw, as retail.
- * - The last loop: D_001A7398 as an sda incomplete array is one `la` insn, so the src giv has
+ * - The last loop: g_menu_choice_table as an sda incomplete array is one `la` insn, so the src giv has
  *   no %hi pseudo and dst takes $v1, the counter $a0, src $a1, as retail.
  * - Case 8 is written in its natural order (page, next, a, b, c, upd, init, init(0)). Its five
  *   block-local values (page, c, 0x18 and the two callbacks) get retail's registers with
@@ -79,13 +79,11 @@ extern u8 g_pause_camera_copy_vec[16] __attribute__((sda));
 extern u8 g_pause_camera_state[];
 extern u8 g_camera_eye_state[];
 
-extern void menu_set_pause_scale_inverse(float);
 extern void menu_draw_level_select_list(void);
 extern int RebuildLevelSelectAvailability(int);
 extern void menu_ring_list_step_forward(void *);
 extern void cam_reset_active_position(void);
 extern int sceGsSyncV(int);
-extern void menu_stream_chunk_table_init(int);
 extern void map_reset_cache_and_reload(void);
 extern void hud_unlink_bank_group(int);
 extern void LoadStashedHudBanks(int);

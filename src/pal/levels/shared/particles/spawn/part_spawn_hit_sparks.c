@@ -6,7 +6,7 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 
-/* func_PAL_L00_00423418, the PAL copy of func_L00_0041E168: the same C, where the particle life 60 becomes 50,
+/* part_l00_spawn_hit_sparks_pal, the PAL copy of part_l00_spawn_hit_sparks: the same C, where the particle life 60 becomes 50,
  * 1/60 becomes 0.02 and the last argument of both particle calls gains * 1.44f. */
 
 extern char g_camera_l00_position[];

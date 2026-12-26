@@ -36,7 +36,6 @@
  */
 
 
-
 struct _reent {
     int _errno;
 };

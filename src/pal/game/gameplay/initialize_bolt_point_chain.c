@@ -1,6 +1,7 @@
 #include "common.h"
-/* func_PAL_0030DEC0, the PAL copy of func_0030CAD0: the same C, where the D_001AF040 copy is scaled for 50 Hz
-   after the two stores of zero, and D_001B24A0 and D_001B24A4 trade sda and absolute access. */
+#include "vector_math.h"
+/* initialize_bolt_point_chain_pal, the PAL copy of InitializeBoltPointChain: the same C, where the g_beam_copy_value copy is scaled for 50 Hz
+   after the two stores of zero, and g_lock_on_state_word and g_lock_on_flag trade sda and absolute access. */
 #include "structs/moby.h"
 extern short g_lock_on_param_c[] MACRO_ADDR;
 extern short g_lock_on_param_d[] MACRO_ADDR;
@@ -11,8 +12,6 @@ extern short g_lock_on_param_b[] MACRO_ADDR;
 extern short g_lock_on_param_f[] MACRO_ADDR;
 extern short g_lock_on_param_g[] MACRO_ADDR;
 typedef struct { float f[4]; } __attribute__((aligned(16))) Vec;
-extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float), vec_clear_128(void *);
 extern int g_current_map_index, g_current_game_mode;
 extern Vec g_beam_level_params_first[], g_beam_level_params_second[];
 extern int g_beam_reset_flag __attribute__((sda));

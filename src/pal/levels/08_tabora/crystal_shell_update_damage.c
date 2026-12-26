@@ -1,6 +1,11 @@
 #include "common.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 #include "structs/moby.h"
 #include "pvars/crystal_shell.h"
@@ -10,22 +15,17 @@ extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_b;
 extern int g_current_map_index;
 extern int g_cutscene_l08_active_flag __attribute__((sda));
 extern float g_crystal_shell_speed __attribute__((sda)), g_crystal_shell_random_low __attribute__((sda)), g_crystal_shell_random_high __attribute__((sda));
-extern void moby_update_ground_check(void *), DeleteMoby(void *);
-extern int moby_is_in_selected_zone(void *),game_is_either_mode_two(void);
-extern float coll_probe_ground_height_below(void *,int,float),math_random_float_range(float,float),math_random_angle(void),IntToFloat(int);
-extern int FloatToInt(float),math_random_int_range(int,int);
-extern void moby_set_state(void *,int,int),gfx_draw_glowing_spark_rings_pal(void *);
-extern void *moby_get_hit(void *,int,int);
+extern int game_is_either_mode_two(void);
+extern void gfx_draw_glowing_spark_rings_pal(void *);
 extern float moby_update_aim_target_strength_pal(void *,void *);
-extern void gfx_start_color_fade_pal(void *,void *), gfx_update_color_fade_pal(void *,void *), anim_start_immediate(void *,int,int);
+extern void gfx_start_color_fade_pal(void *,void *), gfx_update_color_fade_pal(void *,void *);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
-extern void part_spawn_effect_burst(void *,int,int,int,int,int,int,void *);
-extern void func_002A0F48(void *),moby_copy_hero_light(void *),vec_build_spherical_offset(void *,float,float,float);
 extern s32 moby_spawn_spinning_object_pal(void *,void *,void *,float,float);
 
 /* Applies damage, updates hit effects, and spawns debris when health reaches zero. */
 void crystal_shell_update_damage_pal(Moby *o) {
-    char *p=(o->pvars), *hit, *spawn, *health, *effect;
+    CrystalShellVars *p=(o->pvars);
+    char *hit, *spawn, *health, *effect;
     float impact, z, angle, speed, t;
     int n, bits, sound;
     float at[4] __attribute__((aligned(16)));
@@ -53,7 +53,7 @@ void crystal_shell_update_damage_pal(Moby *o) {
     }
     if(!p)return;
     if((o->in_view))gfx_draw_glowing_spark_rings_pal(o);
-    health=((char *)&((CrystalShellVars *)p)->info.health);effect=p+0x50;
+    health=((char *)&((CrystalShellVars *)p)->info.health);effect=p->pad_50;
     hit=moby_get_hit(o,0x230000,0);
     impact=moby_update_aim_target_strength_pal(o,hit);
     if(impact>0) {
@@ -83,7 +83,7 @@ void crystal_shell_update_damage_pal(Moby *o) {
             (((Moby *)spawn)->in_view)=1;(((Moby *)spawn)->state)=0;
             (((Moby *)spawn)->command)=0;
             qcopy(((Moby *)spawn)->position,o->position);
-            func_002A0F48(spawn);moby_copy_hero_light(spawn);
+            refresh_moby_spatial_bounds(spawn);moby_copy_hero_light(spawn);
             (*(char * *)((char *)((((Moby *)spawn)->pvars))+4))=o;
             SpawnExplosionEffects_pal(o,at,target,0,0,20,6,32,6,4,3,2,-1,20,1,3,-1,0,0x810001);
             part_spawn_effect_burst(o,0x96D,3,0,0,0,0,g_str_effect_name);

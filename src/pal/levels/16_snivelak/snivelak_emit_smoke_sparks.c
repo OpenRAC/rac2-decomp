@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-/* func_PAL_L16_00412C28, the PAL copy of func_L16_0040DC70: the same C, with the tick at 50 Hz and both alphas scaled. */
+/* snivelak_emit_smoke_sparks_pal, the PAL copy of snivelak_emit_smoke_sparks: the same C, with the tick at 50 Hz and both alphas scaled. */
 #include "structs/vector.h"
 
 extern float g_smoke_spark_dir_min __attribute__((sda));
@@ -50,4 +50,3 @@ void snivelak_emit_smoke_sparks_pal(u8 *moby) {
   }
 
 }
-

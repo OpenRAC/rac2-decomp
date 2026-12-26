@@ -7,8 +7,8 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 
-/* func_PAL_L14_003E2AC0, the PAL copy of func_L14_003DE9B0 by way of USA v2.00's
- * func_US2_L14_003DFE88: case 0 also records the current angle at s + 0x1C and scales the
+/* swinging_glow_update_pal, the PAL copy of swinging_glow_update by way of USA v2.00's
+ * swinging_glow_update_us2: case 0 also records the current angle at s + 0x1C and scales the
  * turn speed by 1.2 for 50 Hz, and case 2 fades the colour by the angle left to turn. */
 
 /* Widen the packed high channels before combining the low channel, retaining

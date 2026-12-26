@@ -22,4 +22,3 @@ int level_l00_call_module_handler_with_arg_11_pal(int argument)
         return popup_update_position(value + 0x3CF50, argument);
     return 0;
 }
-

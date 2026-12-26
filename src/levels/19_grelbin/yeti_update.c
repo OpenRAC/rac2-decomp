@@ -13,7 +13,7 @@ extern int g_max_active_yetis __attribute__((sda));
 extern char *g_moby_l19_array __attribute__((sda));
 extern void *g_group_ptr_table[];
 extern int yeti_init_stats(void *);
-extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
+extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void moby_update_timers_attachment(void *);
 
 #define I(p,n) (*(int *)((p)+(n)))
@@ -26,12 +26,12 @@ typedef struct { char pad[0x34]; u16 flags; } GrelbinObjectFlags;
  * shares the animation 13 and 2 calls while leaving the animation 6 call alone. */
 #define PICK_FLEE_TARGET() { \
     qcopy(data+0x290,data+0x210); \
-    distance=func_002A7878(6.0f,8.0f); \
-    angle=func_002A7940(); \
-    func_002AF000(vec,distance,angle,0.0f); \
-    func_00282CC0(data+0x290,data+0x290,vec); \
-    { int timer=func_002A7820(580,600); int active=D_L19_001B1D20; \
-      I(data,0x230)=timer; D_L19_001B1D20=active-1; } }
+    distance=math_random_float_range(6.0f,8.0f); \
+    angle=math_random_angle(); \
+    vec_build_spherical_offset(vec,distance,angle,0.0f); \
+    FastVecAdd(data+0x290,data+0x290,vec); \
+    { int timer=math_random_int_range(580,600); int active=g_active_yeti_count; \
+      I(data,0x230)=timer; g_active_yeti_count=active-1; } }
 #define DISABLE_COLLISION() { B(obj,0x31)=1; H(obj)&=0xFFFE; I(obj,0x98)=I(*(char **)(obj+0x24),0x10); SOLID(); }
 
 /* Updates a Y.E.T.I. every frame. It waits in hiding, runs toward the player, and attacks up close or with a leap. It runs away to a new spot when it is hurt. */
@@ -156,7 +156,7 @@ void yeti_update(char *obj)
             if(math_random_int_below(5)) { if(B(obj,0x43)!=5) anim_start_blended(obj,5,0,10);moby_set_state(obj,17,-1); }
         }
         if(attackDistance<19.0f) {
-            coll_test_hit_at_bone(0.75f,(float)B(data,0x34),1.0f,obj,0,1,0,1,0);
+            coll_test_hit_at_bone(obj, 0, 0.75f, (float)B(data,0x34), 1, 1.0f, 0, 1, 0);
         }
         break;
     }
@@ -168,7 +168,7 @@ void yeti_update(char *obj)
             if(math_random_int_below(3)) {if(B(obj,0x43)!=5) anim_start_blended(obj,5,0,10);moby_set_state(obj,17,-1);}
         }
         if(moby_get_anim_value(obj)<14.0f) {
-            coll_test_hit_at_bone(0.75f,(float)B(data,0x34),1.0f,obj,0,1,0,1,0);
+            coll_test_hit_at_bone(obj, 0, 0.75f, (float)B(data,0x34), 1, 1.0f, 0, 1, 0);
         }
         break;
     case 17: {

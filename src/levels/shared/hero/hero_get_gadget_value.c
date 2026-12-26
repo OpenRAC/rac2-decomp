@@ -1,10 +1,11 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
+
 extern WeaponRow g_weapon_l03_table[];
 extern int hero_slot_item_id(int);
 
-/* func_L00_002A4E48 without the 0x1492 fallback: 0x51 or 0. */
+/* hero_get_weapon_or_form_id without the 0x1492 fallback: 0x51 or 0. */
 /* Looks up a number tied to the hero's current gadget, or gives 0x51 in one special mode and 0 otherwise. */
 int hero_get_gadget_value(char *object)
 {

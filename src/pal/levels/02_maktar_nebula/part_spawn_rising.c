@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 extern float g_rising_particle_jitter __attribute__((sda));
 extern float g_rising_particle_speed_min __attribute__((sda));
@@ -9,11 +10,10 @@ extern float g_rising_particle_height_offset __attribute__((sda));
 extern float g_rising_particle_push_length __attribute__((sda));
 extern char g_rising_particle_spawn_record[4] __attribute__((sda));
 extern char g_camera_l02_position[];
-extern void *enemy_spawn_record(void *, void *, void *, void *, int);
 
-/* Spawns count particles at the point raised by D_L02_001B0524 and pushed along the vector
-   from D_L02_001BA500, each with a random upward speed (a sixtieth of the range D_L02_001B051C ..
-   D_L02_001B0520) and the particle kind that func_002A77E0 picks for 2. */
+/* Spawns count particles at the point raised by g_rising_particle_height_offset and pushed along the vector
+   from g_camera_l02_position, each with a random upward speed (a sixtieth of the range g_rising_particle_speed_min ..
+   g_rising_particle_speed_max) and the particle kind that math_random_int_below picks for 2. */
 void part_spawn_rising_pal(char *point, int count) {
     float vel[4];
     float pos[4];

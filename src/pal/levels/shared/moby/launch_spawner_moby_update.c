@@ -4,7 +4,8 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/audio.h"
-/* func_PAL_L04_003F2028, the PAL copy of func_L04_003EE090: the same C, where the literals 5,
+#include "game/hero.h"
+/* LaunchSpawnerMobyUpdate_pal, the PAL copy of LaunchSpawnerMobyUpdate: the same C, where the literals 5,
  * 0.01, -0.00272222 and 60 become 4, 0.012, -0.00392 and 50, and p->delay is scaled to 50 Hz. The
  * timer's store moves ahead of p->fired++ so that the division guard precedes that store. */
 #include "structs/moby.h"
@@ -21,9 +22,6 @@ extern unsigned char *g_route_path_table[];
 extern void moby_start_timed_effect(unsigned char *, unsigned char *);
 extern int moby_count_slot_objects_find_free(unsigned char *, unsigned char *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int FastDecTimer(short *);
-extern int FindHeroOrMobyTarget(void *, void *, void *, int, void *, int, float);
-extern float weapon_compute_shot_launch_speed(void *, void *, int, float, float);
 extern unsigned char *SpawnChildMoby(void *, void *);
 extern void *level_build_spawn_record(void *, void *, void *, void *, void *, void *, int, int, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
@@ -46,7 +44,7 @@ typedef struct {
     char pad83;
     int group;
     char pad88[8];
-    int targets[4]; /* indices into D_L04_001B25CC, -1 for an empty slot */
+    int targets[4]; /* indices into g_linked_record_table, -1 for an empty slot */
     char padA0[0x50];
     VecQuad goal;
     char pad100[0x30];
@@ -132,7 +130,7 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
         if (vars->nearest) {
             int i;
             best = 100000.0f;
-            /* Read through an int-pointer view, as in func_L06_003F3800;
+            /* Read through an int-pointer view, as in SpawnerMobyUpdate;
              * vars->targets[i] here gives different registers and stack slots. */
             for (i = 0; i < 4; i++) {
                 int id = ((int *)(vars->targets))[i];

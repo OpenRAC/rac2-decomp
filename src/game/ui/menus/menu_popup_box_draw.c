@@ -3,15 +3,15 @@
 #include "structs/ui.h"
 #include "structs/pad.h"
 #include "game/ui.h"
-#include "game/text.h"
 #include "game/gameplay.h"
+#include "game/text.h"
+
 
 typedef struct { char reserved00[0x1C4]; int flags; } MenuGameState;
 typedef struct { short reserved00, key; int value; } MenuMessage;
 extern MenuSystem g_menu_system;
 extern UiState *g_ui[] __attribute__((sda));
 extern int resident_tab_screen_update_alt(int);
-extern char *tab_screen_get_selected_entry(void *);
 extern int g_popup_text_offset_x __attribute__((sda));
 extern int g_popup_text_offset_y;
 extern int g_popup_box_x __attribute__((sda));
@@ -20,19 +20,16 @@ extern int g_popup_right_text_offset_x __attribute__((sda));
 extern int g_popup_right_text_offset_y;
 extern float g_menu_alpha_scale;
 extern void SetupGifPaging(long);
-extern void gfx_draw_scaled_object(char *, int, float, float, float, float);
+extern void gfx_draw_scaled_object(char *, float, float, int, float, float);
 
 /* Draws a small pop-up menu box with three layered title images and two lines of text with button hints. */
 int moves_page_draw(void)
 {
     SetupGifPaging(0);
     if (g_ui[0] != 0) {
-        gfx_draw_scaled_object(image_table_find(g_ui[0]->images, 0x96), 0x60442D00,
-                      (float)g_popup_box_x, (float)g_popup_box_y, g_menu_alpha_scale, 0.0f);
-        gfx_draw_scaled_object(image_table_find(g_ui[0]->images, 0x97), 0x60241700,
-                      (float)g_popup_box_x, (float)g_popup_box_y, g_menu_alpha_scale, 0.0f);
-        gfx_draw_scaled_object(image_table_find(g_ui[0]->images, 0x98), 0x55F0C070,
-                      (float)g_popup_box_x, (float)g_popup_box_y, g_menu_alpha_scale, 0.0f);
+        gfx_draw_scaled_object(image_table_find(g_ui[0]->images, 0x96), (float)g_popup_box_x, (float)g_popup_box_y, 0x60442D00, g_menu_alpha_scale, 0.0f);
+        gfx_draw_scaled_object(image_table_find(g_ui[0]->images, 0x97), (float)g_popup_box_x, (float)g_popup_box_y, 0x60241700, g_menu_alpha_scale, 0.0f);
+        gfx_draw_scaled_object(image_table_find(g_ui[0]->images, 0x98), (float)g_popup_box_x, (float)g_popup_box_y, 0x55F0C070, g_menu_alpha_scale, 0.0f);
         text_draw_centered_small(g_popup_box_x + g_popup_text_offset_x, g_popup_box_y + g_popup_text_offset_y, 0x80F0F0F0,
                       GetLocalizedString(0x2D62), -1);
         text_draw_right_aligned_small(g_popup_box_x + g_popup_right_text_offset_x, g_popup_box_y + g_popup_right_text_offset_y, 0x80F0F0F0,

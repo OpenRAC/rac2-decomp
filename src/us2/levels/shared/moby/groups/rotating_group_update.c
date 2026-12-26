@@ -1,4 +1,4 @@
-/* func_US2_L16_003C404C, the USA v2.00 copy of func_L16_003C2C08: the same C, where strings
+/* rotating_group_update_us2, the USA v2.00 copy of moby_state_update: the same C, where strings
  * 0x2F3A/0x2F3B become 0x2DD0/0x2DD1, case 5 also tests *(int *)g_hero.health.hp, and two callees take v2.00's
  * names. */
 #include "common.h"
@@ -12,6 +12,7 @@
 #include "game/particles.h"
 #include "game/text.h"
 #include "game/hero.h"
+#include "game/render.h"
 typedef struct {
     int table_index; u8 pad04[12]; float origin[4];
     float angle, angular_speed; int counter, timer; u8 pad30[16];
@@ -43,7 +44,6 @@ extern float moby_get_linked_float(const u8 *);
 extern void part_spawn_spark_side(void *);
 extern int coll_sweep_from_object(u8 *,void *,int,int,int,int,float,float,float);
 extern int subtitle_request_voice_line_us2(int,int);
-extern void gfx_add_draw_callback_first(void (*)(void *),void *);
 extern void DrawRotatingGroupInstances(void *);
 extern void part_spawn_masked_debris(char *,int,float *,u8,float,float,float,float);
 extern int sprintf(char *,char *,...);

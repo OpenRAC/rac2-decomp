@@ -15,7 +15,7 @@
 extern float g_controller_velocity_limit __attribute__((sda));
 
 /* The float argument is the second declared parameter: that order fixes the instruction order of the call setup. */
-extern float math_approach_target_with_direction_mode(void *, float, void *, int, float, float, float);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
 /* Works out the speed of an object from its controller: it speeds up toward the target or slows down, and rises or falls with gravity. */
 void moby_update_controller_velocity(Moby *self, MoveController *ctl, void *target, float x)
@@ -25,7 +25,7 @@ void moby_update_controller_velocity(Moby *self, MoveController *ctl, void *targ
     float h, scale, dist, dot, len, len2, diff, g90;
 
     if (!(ctl->flags & 0x10))
-        math_approach_target_with_direction_mode(&self->rot[2], x, &ctl->turn_velocity, 0, ctl->turn_accel, ctl->turn_braking, ctl->max_turn_speed);
+        math_approach_target_with_direction_mode(&self->rot[2], x, &ctl->turn_velocity, ctl->turn_accel, ctl->turn_braking, ctl->max_turn_speed, 0);
     h = FastDiffRots(self->rot[2], x);
     if (!(ctl->flags & 0x10) && ctl->walk_angle < h) {
         vec_clear_128(local);

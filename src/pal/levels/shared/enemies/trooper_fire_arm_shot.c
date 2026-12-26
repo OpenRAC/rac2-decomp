@@ -3,14 +3,14 @@
 #include "pvars/trooper.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/math.h"
 
-/* func_PAL_L09_003FE118, the PAL copy of func_L09_003F9708: the same C, with the timer
+/* trooper_fire_arm_shot_pal, the PAL copy of trooper_fire_arm_shot: the same C, with the timer
    period scaled to 50 Hz and the per-frame steps at 0.02 and 0.04. */
 
 extern float g_trooper_arm_shot_speed __attribute__((sda));
 extern float g_trooper_attack_range __attribute__((sda));
 extern int g_trooper_anim_period __attribute__((sda));
-extern int FastDecTimer(void *);
 extern int enemy_check_line_of_sight(void *, int, int, int);
 extern char *moby_spawn_aimed_effect(void *, float, void *, void *);
 

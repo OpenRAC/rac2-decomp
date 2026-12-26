@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/particles.h"
 
 extern float g_beam_width_a __attribute__((sda));
 extern float g_beam_width_b __attribute__((sda));
@@ -39,7 +40,6 @@ extern float g_beam_l30_base_length_a __attribute__((sda));
 extern float g_beam_l30_base_length_b __attribute__((sda));
 extern char g_camera_l30_position[];
 extern float g_beam_length_params[];
-extern void part_reset_quad_record_c(void *);
 
 typedef struct {
     float vertices[4][4];

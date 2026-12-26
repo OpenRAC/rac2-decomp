@@ -5,6 +5,8 @@
 #include "game/moby.h"
 #include "game/text.h"
 #include "vector_math.h"
+#include "game/camera.h"
+#include "game/particles.h"
 
 #include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
@@ -42,20 +44,15 @@ extern GatePath *g_gate_l05_path_table[];
 extern u8 *g_feltzin_target_mobys;
 extern s32 g_current_map_index;
 extern u8 g_level_progress_flags[];
-extern s32 level_get_saved_value_b(u8 *a0);
 extern void UpdateFeltzinMissionReward_us2(u8 *actor, s32 mission);
 extern void feltzin_mission_handle_failure_us2(u8 *a0, s32 a1);
-extern void hero_add_clamped_stat(f32 a0);
-extern void effect_set_enabled(void *moby, s32 a1);
-extern void effect_set_color(void *moby, u32 color);
-extern char *pickup_spawn_if_not_taken(void *pos, s32 a1, s32 a2, s32 a3);
 
 /* Mission 3 of the Feltzin dispatcher: gates (class 0x114A) are spawned along the selected path,
    two at a time, each facing along the path. When the player's or the second tracked position's
    dot product with the current gate's forward axis turns positive (and differs from last frame's),
    a pass within 1.25 units of the gate scores, otherwise the miss count rises and the next gate
-   takes over. Twelve misses or func_L00_0042B730 fail the mission; once no gate is left, the
-   reward is paid through func_US2_L05_00422530. */
+   takes over. Twelve misses or level_get_saved_value_b fail the mission; once no gate is left, the
+   reward is paid through UpdateFeltzinMissionReward_us2. */
 void UpdateFeltzinGateCourse_us2(Moby *actor)
 {
     struct { Vec4 up, pos, toward, away; } v;

@@ -17,7 +17,7 @@
  * 16 and MALLOC_ALIGNMENT is 16 (the `#if MALLOC_ALIGN == 16` arm of the bin
  * scan, `idx < MAX_SMALLBIN`, is the one that is compiled in). HAVE_MMAP is 0
  * and DEBUG is off: the mmap arms and the check_* calls are not in the object.
- * Lock/unlock are func_00116300/func_00116360 and malloc_extend_top is
+ * Lock/unlock are malloc_lock_acquire/malloc_lock_release and malloc_extend_top is
  * func_00116460; the only global is the bin array 0x001341E8, whose bin 0 holds
  * the top chunk at +8, `binblocks` at +4 and last_remainder at +8. */
 
@@ -169,8 +169,8 @@ extern u32 g_malloc_arena[];
 #define clear_last_remainder \
   (last_remainder->fd = last_remainder->bk = last_remainder)
 
-#define MALLOC_LOCK   func_00116300(reent_ptr)
-#define MALLOC_UNLOCK func_00116360(reent_ptr)
+#define MALLOC_LOCK   malloc_lock_acquire(reent_ptr)
+#define MALLOC_UNLOCK malloc_lock_release(reent_ptr)
 #define malloc_extend_top(nb) func_00116460(reent_ptr, (nb))
 #define RCALL reent_ptr,
 

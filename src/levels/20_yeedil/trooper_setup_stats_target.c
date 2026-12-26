@@ -2,18 +2,19 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/animation.h"
+#include "structs/impact.h"
 
-/* This unit is built with -G8: func_L20_0039D340 reads four settings floats through $gp,
-   declared as separate sda scalars like the sibling units' D_L20_001AED00..0C. */
+/* This unit is built with -G8: trooper_setup_stats_target reads four settings floats through $gp,
+   declared as separate sda scalars like the sibling units' g_object_life_timer_scale..0C. */
 
 extern float g_trooper_speed_scale __attribute__((sda));
 extern float g_trooper_turn_limit __attribute__((sda));
 extern float g_trooper_turn_accel __attribute__((sda));
 extern float g_trooper_spin_speed __attribute__((sda));
 extern void moby_change_class_from_tables(void *, int);
-extern int weapon_select_aim_target(void *, int, int, int, float, float);
+extern int weapon_select_aim_target(void *, int, float, float, int, int);
 
-/* The block at state + 0x140 that func_002B0ED8 takes as its second argument. */
+/* The block at state + 0x140 that moby_apply_damage_to_object takes as its second argument. */
 typedef struct {
     char pad0[0x10];
     unsigned char b10, b11, b12;
@@ -59,7 +60,7 @@ typedef struct {
 /* Sets up the trooper stats and hit settings on its first frame, then handles damage and picks where to aim. */
 void trooper_setup_stats_target(Moby *object) {
     State *st = object->pvars;
-    unsigned char *event;
+    Impact *event;
     unsigned char *target;
     void **child;
     int count;
@@ -107,7 +108,7 @@ void trooper_setup_stats_target(Moby *object) {
         object->flags = (object->flags | 0x4000) & 0xFFFB;
     }
     event = moby_get_hit(object, 0x10000, 0);
-    if (event && *(unsigned char **)(event + 0x20) && *(short *)(*(unsigned char **)(event + 0x20) + 0xAA) == MOBY_CLASS_MEGACORP_TROOPER_LEGS)
+    if (event && *(unsigned char **)(&event->source) && *(short *)(*(unsigned char **)(&event->source) + 0xAA) == MOBY_CLASS_MEGACORP_TROOPER_LEGS)
         object->hit_slot = 255;
     moby_apply_damage_to_object(object, &st->damage, 0);
     if (st->b2E == 2) {
@@ -132,6 +133,6 @@ void trooper_setup_stats_target(Moby *object) {
         qcopy(&st->f1F0, target + 0x10);
         st->f1F0[2] += 0.5f;
     } else {
-        weapon_select_aim_target(object, st->i230, 0, 0, 128.0f, 0.0f);
+        weapon_select_aim_target(object, st->i230, 128.0f, 0.0f, 0, 0);
     }
 }

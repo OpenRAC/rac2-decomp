@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "pvars/joba_fighter.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -8,17 +9,21 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/render.h"
-#include "game/math.h"
 #include "game/particles.h"
+#include "game/animation.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-#include "game/animation.h"
+#include "game/math.h"
+#include "game/render.h"
+
+extern int moby_apply_damage_to_object(struct Moby *object, struct HitReaction *state, int special);
+extern void *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
+extern void moby_update_ground_check(struct Moby *moby);
 
 /* The actor object: position, stage and flags at fixed offsets, its state block behind `state`. */
 
-/* What func_002A9640 finds: the object that was hit, and a field cleared on it. */
+/* What moby_get_hit finds: the object that was hit, and a field cleared on it. */
 typedef struct {
     u8 pad00[0x20];
     Moby *object;
@@ -81,34 +86,30 @@ typedef struct {
     float fA4;
 } JobaRingState;
 
-extern int coll_process_hit(int, int, void *, int, float);
+extern int coll_process_hit(int, float, int, void *, int);
 extern void moby_queue_hit(void *, void *, int, float, float *, float *);
 extern Moby *g_damage_target_list[];
 extern char g_camera_l11_position[];
 
-extern void func_00282D30_2(char *dst, char *src, float scale);
-extern int coll_sweep_from_object(void *a0, void *a1, int a2, float f12, float f13, float f14,
-                          int a3, int t0, int t1);
+extern int coll_sweep_from_object(void *a0, void *a1, float f12, int a2, float f13, float f14, int a3, int t0, int t1);
 extern void gfx_l11_draw_beam_strips();
 extern void gfx_l11_draw_billboard_flare();
 extern void joba_effect_spawn_quad();
 
 
-extern void func_002A05A8(void *a0);
+extern void MobyAnimAdvance(void *a0);
 
 extern void arena_add_waiting_fighter(char *p, int id);
 
 extern int arena_consume_waiting_fighter(char *p, int id);
 
-extern int weapon_select_aim_target(void *a0, int a1, int a2, int a3, float f12, float f13);
 
-
-extern void func_002A0F48(void *a0);
+extern void refresh_moby_spatial_bounds(void *a0);
 
 
 extern u8 *hoverbike_bomb_spawn(u8 *, u8 *, u8 *, float);
 extern int g_l11_companion_record_index[] NOT_SDA __attribute__((sda));
-/* 64-byte records indexed by D_L11_001B089C[0]. */
+/* 64-byte records indexed by g_l11_companion_record_index[0]. */
 typedef struct { int unused; int flags; char pad[56]; } Entry61308;
 extern Entry61308 g_carrier_entry_table[];
 extern char *g_moby_l11_table[] NOT_SDA __attribute__((sda));
@@ -130,21 +131,11 @@ extern int g_arena_progress_level;
 extern void part_draw_billboard_sprite(char *a0, void *a1, void *a2, int a3, int t0, float f12,
                               float f13);
 
-/* The vector the aim helpers read, at 0x001BA780 in joba. */
-typedef struct {
-    char pad_000[0x140];
-    float x_140;
-    float y_144;
-    float z_148;
-} L11AimVector;
 
-extern L11AimVector g_camera_l11_state;
-
-extern void part_reset_quad_record_c(char *pkt);
+extern CameraShake g_camera_l11_state;
 
 
-extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int,
-                         int, int, int);
+extern char *SpawnExplosion(char *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 
 extern int moby_spawn_linked(char *, int, float, float);
@@ -153,10 +144,6 @@ extern int moby_spawn_linked(char *, int, float, float);
 extern void fighter_reset_to_idle(Moby *);
 extern void fighter_update_lock_on(Moby *);
 extern void joba_ring_effect_draw_sprites(void);
-
-/* func_L11_00453358 lives in L11_00453358-state-g8.c. */
-
-/* func_L11_00454508 lives in the sibling small-data unit (L11_00453358-g8.c). */
 
 /* Keeps the actor's timer going: re-arms its effect once a timer reaches zero, and counts the frames it has lived. */
 void drone_update_timer(Moby *moby)
@@ -178,10 +165,9 @@ void drone_update_timer(Moby *moby)
         moby->state_time = frame_count + 1;
 }
 
-extern void func_002A7750_4b60();
-extern int func_002B3BA8_4b60(void *, u32, float, float, int, int);
+extern int weapon_select_aim_target(void *, u32, float, float, int, int);
 
-/* Same body as func_L02_0040CF68, with this function's own callees. */
+/* Same body as blade_ball_update_targeting, with this function's own callees. */
 /* Checks whether the actor still has a target to lock on to, and sends it back to patrolling when it loses it. */
 void drone_update_lock_on(Moby *moby) {
     JobaDroneVars *vars = moby->pvars;
@@ -191,20 +177,20 @@ void drone_update_lock_on(Moby *moby) {
         *(s32 *)&vars->target = 0;
     } else {
         if (vars->unk_1EC == 1) {
-            vars->unk_1EA = func_002B3BA8_4b60(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
+            vars->unk_1EA = weapon_select_aim_target(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
             *(s32 *)&vars->target = (s32)vars->aim.moby;
         } else {
             if (moby->in_view != 0 && arena_consume_waiting_fighter(moby->parent, moby->oclass) != 0) {
                 vars->unk_1EC = 1;
-                vars->unk_1EA = func_002B3BA8_4b60(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
+                vars->unk_1EA = weapon_select_aim_target(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
                 *(s32 *)&vars->target = (s32)vars->aim.moby;
             } else {
                 vars->unk_1EC = 0;
                 if (moby->state == 0xB || moby->state == 8) {
                     if (vars->path != -1)
-                        func_002A7750_4b60(moby, 7, 3);
+                        moby_set_state(moby, 7, 3);
                     else
-                        func_002A7750_4b60(moby, 5, 2);
+                        moby_set_state(moby, 5, 2);
                 }
             }
         }
@@ -271,11 +257,11 @@ void drone_reset_to_idle(Moby *moby)
         arena_add_waiting_fighter(moby->parent, moby->oclass);
     }
     if (moby->in_view != 0) {
-        SpawnExplosion(moby->position, 0, 10, 30, 0, 10, 45, 1, 0.3f, 0.0f, 0, 0, 0, 0);
+        SpawnExplosion(moby->position, 0.3f, 0, 10, 30, 0, 10, 45, 1, 0, 0, 0, 0, 0.0f);
         snd_play_from_class_bank(0, 0, moby, 0xDF7);
     }
     anim_start_blended(moby, 0, 0, 3);
-    func_002A05A8(moby);
+    MobyAnimAdvance(moby);
     moby_set_state(moby, 1, 0);
     moby->flags = (moby->flags & 0xEFFF) | 0x47;
     moby->collision = 0;
@@ -283,8 +269,6 @@ void drone_reset_to_idle(Moby *moby)
     vars->unk_1EC = 0;
     *(int *)&vars->target = 0;
 }
-
-/* func_L11_00454F18 lives in L11_00454F18-g8.c. */
 
 /* Sets up the actor's tuning on its first stage, handles contacts while active, and runs the
    attack-state update. */
@@ -347,12 +331,11 @@ void fighter_count_frame_check_contact(Moby *moby)
 
     if (frame_count < 0xFFFF)
         moby->state_time = frame_count + 1;
-    coll_sweep_from_object(moby, moby->position, 0x4000000, 1.6f, 1.0f, 1.0f, 0, 1, 0);
+    coll_sweep_from_object(moby, moby->position, 1.6f, 0x4000000, 1.0f, 1.0f, 0, 1, 0);
 }
 
-extern int func_002B3BA8_6378(char *, int, float, float, int, int);
 
-/* Same body as func_L02_003F16F0, with this function's own callees. */
+/* Same body as actor_update_loop_effect, with this function's own callees. */
 /* Starts or stops the lock-on on the target depending on the object's state. */
 void fighter_update_lock_on(Moby *moby) {
     JobaFighterVars *state = moby->pvars;
@@ -364,14 +347,14 @@ void fighter_update_lock_on(Moby *moby) {
 
     if (state->is_awake == 1) {
         state->unk_254 =
-            func_002B3BA8_6378(moby, state->unk_24C, 100.0f, 100.0f, 0, 0);
+            weapon_select_aim_target(moby, state->unk_24C, 100.0f, 100.0f, 0, 0);
         state->target = (s32)state->aim.moby;
     } else {
         if (arena_consume_waiting_fighter((int)moby->parent, moby->oclass) == 0)
             goto done;
         state->is_awake = 1;
         state->unk_254 =
-            func_002B3BA8_6378(moby, state->unk_24C, 100.0f, 100.0f, 0, 0);
+            weapon_select_aim_target(moby, state->unk_24C, 100.0f, 100.0f, 0, 0);
         state->target = (s32)state->aim.moby;
     }
     return;
@@ -391,14 +374,14 @@ void fighter_reset_to_idle(Moby *moby)
     vars->is_awake = 0;
     vars->target = 0;
     anim_start_blended(moby, 0, 0, 3);
-    func_002A05A8(moby);
+    MobyAnimAdvance(moby);
     moby_set_state(moby, 1, 0);
     moby->collision = 0;
     moby->flags = (moby->flags & 0xEFFF) | 0x47;
     moby->in_view = 0;
 }
 
-/* Same body as func_L02_003F1A88, with this function's own callees. */
+/* Same body as actor_pick_approach_point, with this function's own callees. */
 /* Picks a random goal spot about eight units from the target and stores it. */
 void fighter_pick_goal_near_target(Moby *moby, char *target_pos) {
     JobaFighterVars *state;
@@ -415,10 +398,6 @@ void fighter_pick_goal_near_target(Moby *moby, char *target_pos) {
     state->goal[1] += radius * FastSin(angle);
 }
 
-/* func_L11_004566C0 lives in L11_00453358-aim-g8.c. */
-
-/* Defined in L11_00453358-retreat-g8.c. */
-
 /* Damages and knocks back every object within radius of the source, with separate damage,
    scale and lift for the player and for everything else. */
 void joba_damage_objects_in_radius(Moby *source, int kind, float radius, float playerDamage,
@@ -428,7 +407,7 @@ void joba_damage_objects_in_radius(Moby *source, int kind, float radius, float p
     float pos[4];           /* receives a copy of the target position that is not read again */
     float impulseStorage[4];
     float *impulse;
-    int count = coll_process_hit(kind, 0, source, 0, radius);
+    int count = coll_process_hit(kind, radius, 0, source, 0);
     Moby **entry;
     Hero *resident;
     int remaining;
@@ -528,8 +507,6 @@ void joba_ring_effect_update(Moby *obj)
     }
 }
 
-/* func_L11_00456EA0 lives in L11_00456EA0-g8.c. */
-
 extern void path_measure_segments(int, void *, void *, void *, void *, void *);
 extern char g_effect_path_origins_a[] __attribute__((sda));
 extern char g_effect_path_origins_b[] __attribute__((sda));
@@ -599,21 +576,13 @@ void joba_register_effect_tables(void) {
     path_measure_segments(2, g_effect_path_origins_j, g_effect_path_velocities_h, g_effect_path_durations_j, g_effect_path_starts_j, g_effect_path_total_j);
 }
 
-/* func_L11_004577F8 is defined in L11_00453358-curve.c. */
-
-/* func_L11_004580E8 is defined in L11_004580E8-fighter-g8.c. */
-
-/* func_L11_00458A98 is defined in L11_00453358-g8.c. */
-
-/* func_L11_00458C38 lives in L11_00458C38-g8.c. */
-
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
 void vec_l11_scale_four_2(char *vectors, float scale)
 {
-    func_00282D30_2(vectors, vectors, scale);
-    func_00282D30_2(vectors + 16, vectors + 16, scale);
-    func_00282D30_2(vectors + 32, vectors + 32, scale);
-    func_00282D30_2(vectors + 48, vectors + 48, scale);
+    FastVecScale(vectors, vectors, scale);
+    FastVecScale(vectors + 16, vectors + 16, scale);
+    FastVecScale(vectors + 32, vectors + 32, scale);
+    FastVecScale(vectors + 48, vectors + 48, scale);
 }
 
 /* Switches the object off: clears its flags and puts it in the idle state. */
@@ -623,10 +592,6 @@ void moby_disable_to_idle(Moby *moby)
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     moby_set_state(moby, 1, -1);
 }
-
-/* func_L11_00458F90 is defined in L11_00458F90-qcopy-barrier-g8.c. */
-
-/* func_L11_00459640 and func_L11_00459D48 live in the sibling small-data unit (L11_00453358-g8.c). */
 
 /* Runs the effect's two update steps, then spawns five more particle quads. */
 void joba_effect_update_particles(char *moby)
@@ -671,27 +636,13 @@ void gfx_init_square_packet(WorldQuad *packet)
     packet->corners[3][3] = 1.0f;
 }
 
-/* Defined in L11_00459F30-g8.c. */
-
-/* func_L11_0045A3C8 is defined in L11_0045A3C8-flags-g8.c. */
-
-/* func_L11_0045A578 lives in the sibling small-data unit (L11_00453358-g8.c). */
-
-/* Defined in L11_00453358-pulse.c. */
-
-/* func_L11_0045B6C8 is defined in L11_0045B6C8-g64.c. */
-
-/* func_L11_0045FA68 is in L11_0045FA68-g8.c. */
-
-/* func_L11_0045FDB0 is defined in L11_00453358-spawn-g8.c. */
-
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
 void vec_scale_four_alt(char *vectors, float scale)
 {
-    func_00282D30_2(vectors, vectors, scale);
-    func_00282D30_2(vectors + 16, vectors + 16, scale);
-    func_00282D30_2(vectors + 32, vectors + 32, scale);
-    func_00282D30_2(vectors + 48, vectors + 48, scale);
+    FastVecScale(vectors, vectors, scale);
+    FastVecScale(vectors + 16, vectors + 16, scale);
+    FastVecScale(vectors + 32, vectors + 32, scale);
+    FastVecScale(vectors + 48, vectors + 48, scale);
 }
 
 /* Builds a 144-byte packet, aims a quaternion at the level's vector from pos through three
@@ -719,14 +670,14 @@ void gfx_draw_aimed_packet(char *pos, int color_base, int alpha, char *texture, 
     *(long long *)(pkt + 120) = r;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l11_state.x_140 - *(float *)(pos + 0),
-                           g_camera_l11_state.y_144 - *(float *)(pos + 4));
-    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l11_state.x_140),
-                             g_camera_l11_state.z_148 - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l11_state.position[0] - *(float *)(pos + 0),
+                           g_camera_l11_state.position[1] - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l11_state.position[0]),
+                             g_camera_l11_state.position[2] - *(float *)(pos + 8));
     quat[0] = roll;
 
     euler_to_matrix(m, quat);
-    FastVecSub(off, &g_camera_l11_state.x_140, pos);
+    FastVecSub(off, &g_camera_l11_state.position[0], pos);
     vec_scale_to_length(off, off, offset_scale);
 
     m[12] = *(float *)(pos + 0) + off[0];
@@ -737,5 +688,3 @@ void gfx_draw_aimed_packet(char *pos, int color_base, int alpha, char *texture, 
     vec_scale_four_alt(pkt, scale);
     draw_world_quad(pkt, m, 0);
 }
-
-/* func_L11_00461308 lives in L11_00461308.c. */

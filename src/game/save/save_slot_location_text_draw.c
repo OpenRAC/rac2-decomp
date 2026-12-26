@@ -4,8 +4,8 @@
 #include "game/text.h"
 #include "game/gameplay.h"
 
-/* The save-info slots at D_001393E0, as in func_0029B0B0 (0029AE78.c): the entries start at 0x30.
- * The other fields' roles are unknown. D_00258D70 holds two ints per entry. */
+/* The save-info slots at g_memcard_state, as in FillSaveSlotInfo (memcard_get_data_size.c): the entries start at 0x30.
+ * The other fields' roles are unknown. g_menu_text_id_table holds two ints per entry. */
 
 
 extern MenuSystem g_menu_system;

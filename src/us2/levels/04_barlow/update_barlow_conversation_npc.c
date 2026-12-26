@@ -17,7 +17,6 @@ extern u8 g_request_l04_queue[];
 extern int g_game_l04_mode;
 extern int g_cutscene_flags[] __attribute__((sda));
 extern u8 g_cheats;
-extern void level_apply_index_for_key(int);
 extern u32 g_object_state_flags_a __attribute__((nosda));
 extern u8 g_level_event_flag_3;
 extern u8 g_bike_variant_flag __attribute__((nosda));

@@ -1,14 +1,15 @@
 #include "common.h"
 #include "structs/vector.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
-/* func_00312D58 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy). */
+
+/* moby_spawn_scaled_effect in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy). */
 
 
 extern void *CreateMoby(int id);
 extern void moby_copy_hero_light(void *object);
-extern void func_002A0F48(void *object);
+extern void refresh_moby_spatial_bounds(void *object);
 
 typedef struct {
     char pad0[0x10];
@@ -34,7 +35,7 @@ void *moby_spawn_scaled_effect(VecQuad *data, float scale)
         object->half32 = 0x40;
         object->data = *data;
         object->valueF8 = math_random_angle();
-        func_002A0F48(object);
+        refresh_moby_spatial_bounds(object);
     }
     return object;
 }

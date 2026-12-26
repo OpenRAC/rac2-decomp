@@ -1,19 +1,17 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-#include "vector_math.h"
+#include "game/render.h"
+
 
 #include "pvars/debris_piece2.h"
 #include "structs/moby.h"
 
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern int FastDecTimer(void *);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void part_l00_spawn_explosion_burst_pal(void *, void *, float, float, int);
 extern char *SpawnExplosion_pal(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
 extern int coll_test_point(void *, int, float, void *);
-extern void quaternion_to_matrix(void *, void *);
 extern float g_scratch_direction_quad[];
 extern void racer_draw_trail_pal(void *);
 
@@ -86,4 +84,3 @@ void debris_l04_piece_update_pal(Moby *moby)
         }
     }
 }
-

@@ -75,4 +75,3 @@ char *moby_spawn_large_explosion_pal(void *pos, int shake, int c20, int c24, int
     }
     return moby;
 }
-

@@ -4,7 +4,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_L02_003D4ED0 is a unit of its own: it needs the opt-in quadword-copy profile
+/* chainblade_step_follow_point is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
 
 

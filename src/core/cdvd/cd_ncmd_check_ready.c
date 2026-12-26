@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 extern int sceCdSyncS(int);
 
 extern int r1_D_001313E8;
 
-extern s32 r1_func_00118C90(int);
 
 typedef struct {
     char pad[0x24];
@@ -14,15 +14,9 @@ typedef struct {
 
 extern int r1_func_00120B28(void);
 
-extern int r1_func_00118CC0(int);
 
 extern int r1_func_00118BF0(int, void *);
 
-extern void r1_func_0011AE20(int);
-
-extern int r1_func_0011B2F8(void *, unsigned int, int);
-
-extern void r1_func_0011A6C8();
 
 extern int r1_D_001313DC;
 
@@ -254,15 +248,6 @@ int sceCdInit(int init_mode) {
 }
 
 
-
-
-
-
-
-
-
-
-
 struct sceSifRpcData {
     void *paddr; /* 0x0: packet in flight; released by _request_end */
     u32 pid; /* 0x4 */
@@ -298,19 +283,10 @@ extern u8 r1_D_00153090[];
 
 extern u8 r1_D_001530B0[];
 
-extern s32 r1_func_00118CC0();
-
 
 extern void r1_func_00120B28_21490() __asm__("r1_func_00120B28");
 
 extern s32 r1_func_00120FD0();
-
-extern s32 r1_func_0011B2F8();
-
-extern void r1_func_0011AE20();
-
-
-
 
 
 extern int r1_func_00120FD0();
@@ -373,26 +349,14 @@ s32 sce_cd_disk_ready(s32 mode) {
     return response;
 }
 
-extern int r1_func_00121040();
-
-extern void r1_func_0011AD70();
-
-extern void r1_func_0011AD70(void *, int);
 
 extern int r1_D_00132A00;
 
-extern int r1_func_00121040(int);
 
 extern int r1_D_001313EC;
 
 extern int r1_D_001313EC;
 
-
-extern s32 r1_func_00118C90();
-
-extern int r1_func_0011B4C8();
-
-extern s32 r1_func_0011B4C8();
 
 extern int r1_D_001325C0;
 
@@ -418,4 +382,3 @@ int sceCdMmode(int media_mode) {
     r1_func_00118C90(r1_D_001313EC);
     return result;
 }
-

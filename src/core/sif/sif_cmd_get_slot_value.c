@@ -1,12 +1,10 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 #include <stdarg.h>
 
 extern int r1_D_00155080[];
 
-extern void r1_func_001193F8(int);
-
-extern void r1_func_00118AD0(int, int);
 
 extern int r1_D_00154F54;
 
@@ -38,13 +36,11 @@ typedef struct {
 
 extern u32 r1_D_00154F60[];
 
-extern void r1_func_0011AD70(void *addr, s32 size);
 
 extern s32 r1_func_00118E20();
 
 extern s32 r1_func_00118E30();
 
-extern void r1_func_0011AD70(void *, s32);
 
 typedef signed int s32_1B4C8;
 
@@ -71,9 +67,6 @@ typedef struct {
     int *a7;
 } CmdData;
 typedef struct { char pad[0xC]; int pad2; void *u10; } CmdPkt;
-extern int r1_func_0011D960(void);
-extern void r1_func_0011D9A8(void);
-extern void r1_func_00118D80(int);
 extern void r1_func_00118E40(void);
 extern int r1_func_00118AB0(int, void *, int);
 extern void r1_func_00119460(int);
@@ -83,8 +76,6 @@ extern unsigned char r1_D_00154F00[];
 extern CmdData r1_D_00154F58;
 extern Hnd r1_D_00154F80[];
 extern CmdPkt r1_D_00154F40;
-extern int r1_func_00118E60(int, int);
-extern int r1_func_00118E70(int);
 extern void r1_func_0011A728(void *arg0, void *arg1);
 extern int r1_func_0011A748(void *arg0, void *arg1);
 extern s32_1B4C8 r1_func_0011ABC8();
@@ -159,7 +150,7 @@ void sceSifExitCmd(void) {
 
 /* rac1-decomp src/core/00119D88.c: func_0011AA38 */
 /* Sets slot arg0's two words: r1_D_00154F6C's for arg0 >= 0, r1_D_00154F64's
-   below. In func_0011CBC0's shape: reassigning arg0 to the table is what
+   below. In sif_cmd_remove_handler's shape: reassigning arg0 to the table is what
    puts the base in $a0, as in retail. */
 void sceSifAddCmdHandler(int cmd_id, int handler, int handler_data) {
     int offset = cmd_id << 3;
@@ -231,7 +222,7 @@ s32 _sceSifSendCmd(u32 packet, s32 mode, SifCmd *cmd, s32 size, u32 src, u32 dst
 
 /* rac1-decomp src/core/00119D88.c: func_0011ABC8 */
 /* sceSifSendCmd and isceSifSendCmd: forward to the common sender
-   func_0011CBE8 with the mode (0, or 1 from interrupt context) injected
+   _sceSifSendCmd with the mode (0, or 1 from interrupt context) injected
    as its second argument. EABI passes the first eight integer args in
    $4-$11, so this forwards seven of them.
 
@@ -256,4 +247,3 @@ int isceSifSendCmd(int cmd_id, int cmd, int size, int src, int dst, int dstSize)
 ASM_FUNC("asm/core", func_0011CDA0);
 
 ASM_FUNC("asm/core", func_0011CEC8);
-

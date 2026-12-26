@@ -62,15 +62,6 @@ extern int Fb77d67f1_FUN_00282948(char *p);
 
 extern void Fb77d67f1_FUN_002B9180(char *p);
 
-extern int func_00282978_4(char *p);
-
-extern void func_002B9180_8(char *p);
-
-extern int func_00283CF0_4(float f);
-
-extern void func_00282CC0_14(char *a, char *b, char *c);
-
-extern void func_00282D30_14(char *a, char *b, float f);
 
 extern int Fd1c348f5_FUN_00282978(char *p);
 
@@ -103,10 +94,6 @@ typedef struct {
 } OBJ;
 #endif
 
-extern void func_00282CC0_8(void *, void *, void *);
-
-
-extern void func_002B9180_4(void *);
 
 extern int Fc10c1216_FUN_00282978(char *);
 
@@ -143,14 +130,11 @@ typedef struct {
 } State;
 
 
-
 extern int g_current_map_index MACRO_ADDR;
 extern float g_particle_ground_vector[] MACRO_ADDR;
 
 extern unsigned char *g_fading_texture_indices;
 
-
-/* func_002BB838 uses the profile in 002BB838-qcopy.c. */
 
 extern unsigned char *g_color_blend_textures;
 
@@ -290,15 +274,11 @@ void music_remaining_time_callback(int value, long address)
     }
 }
 
-/* func_002B8108 is in 002B7E28-g8.c. */
-
 /* Clears the active flag and value of the first controller port state. */
 void pad_clear_port_state(void) {
     g_pad_state.hist_idx = 0;
     g_pad_state.hist_count = 0;
 }
-
-/* func_002B85F8 is in 002B7E28-g8.c. */
 
 /* Clears all the saved input values for a controller. */
 void ClearPadInput(u8 *pad) {
@@ -396,21 +376,16 @@ void part_update_fading_texture(Particle *particle)
 {
     int alpha = particle->timer * *(int *)((char *)particle + 0x20) / 27;
     particle->color = (particle->color & 0xFFFFFFu) | (alpha << 24);
-    if (func_00282978_4(&particle->timer)) {
-        func_002B9180_8(particle);
+    if (FastDecTimer(&particle->timer)) {
+        part_kill(particle);
     } else {
         particle->texture = g_fading_texture_indices[(27 - particle->timer) / 3];
     }
 }
 
-/* func_002BABE8 is in 002B7E28-g8.c (its global read uses the retail's one-register
-   `lui`/`lw` pair, which only a -G8 unit emits). */
-
 /* Does nothing. This particle kind needs no update. */
 void part_update_noop_a(void) {
 }
-
-/* func_002BAE50 is matched in its own unit, src/game/particles/part_spawn_scaling.c (default flags). */
 
 /* Changes the size of a particle over its life, slows it down, moves it and fades its colour. */
 void part_update_scaling(Particle *particle)
@@ -512,27 +487,23 @@ void part_update_sparkle(Particle *particle)
 
     fade_left = *(float *)(motion + 0x1C) + (-0.04f);
     *(float *)(motion + 0x1C) = fade_left;
-    if (fade_left <= 0.0f || func_00282978_4(&particle->timer) != 0) {
-        func_002B9180_8(particle);
+    if (fade_left <= 0.0f || FastDecTimer(&particle->timer) != 0) {
+        part_kill(particle);
         return;
     }
     particle->size = particle->size + 12000.0f;
     if (*(float *)(motion + 0x18) < 0.225f) {
         *(float *)(motion + 0x18) = *(float *)(motion + 0x18) + 0.0484f;
     }
-    blue = func_00283CF0_4(*(float *)(motion + 0x18) * 255.0f) & 0xff;
-    alpha = func_00283CF0_4(*(float *)(motion + 0x1C) * 255.0f);
+    blue = FloatToInt(*(float *)(motion + 0x18) * 255.0f) & 0xff;
+    alpha = FloatToInt(*(float *)(motion + 0x1C) * 255.0f);
     old_color = *(unsigned short *)((char *)particle + 4);
     particle->color = old_color | (blue << 16) | (alpha << 24);
-    func_00282CC0_14(particle->position, particle->position, motion);
-    func_00282D30_14(motion, motion, 0.9f);
+    FastVecAdd(particle->position, particle->position, motion);
+    FastVecScale(motion, motion, 0.9f);
     particle->spin = particle->spin - 1;
 }
 
-/* func_002BBCB0 is in 002BBCB0-g8-qcopy.c. */
-
-
-/* func_002BC508 is in 002BC508-g8.c. */
 
 /* Creates a flashing particle near a point. It spins in a random direction and grows each frame. */
 char *part_spawn_flash(char *pos, int spin, int color, float spread, float low, float high, float accel, float size)
@@ -599,12 +570,6 @@ void part_update_flash(Particle *particle)
     }
 }
 
-/* func_002BCB00 is defined in 002BCB00-zero-ti-barrier.c. */
-
-/* func_002BCC58 is in 002BCC58-g8.c. */
-
-
-/* func_002BD0D0 is in 002BD0D0-g8.c. */
 
 /* Does nothing. This particle kind needs no update. */
 void part_update_noop_b(void) {
@@ -659,26 +624,16 @@ void part_update_streak(Particle *particle)
         part_kill(particle);
 }
 
-/* func_002BDCE8 uses the qcopy profile in 002BDCE8.c. */
-
-/* func_002BDEB0 is in 002BDEB0.c. */
-
-
-/* func_002BE278 uses the quadword-copy profile in 002BE278-qcopy.c. */
-
-/* func_002BE400 uses the no-gcse profile in 002BE400.c. */
-
-/* func_002BE7E8 uses the quadword-copy profile in 002BE7E8-qcopy.c. */
 
 /* calls a three-argument helper on the sub-objects at +16 and +32, then packs ((v[6]*v[4])/v[5])<<24 into the low 24 bits of the word at +4 and conditionally calls a second helper on +48 before a final call. */
 /* Moves a particle and fades its colour in step with its timer. Removes it when it is done. */
 void part_update_color_ramp(s32 *particle) {
     s32 *motion = (s32 *)((char *)particle + 0x20);
     s32 *position = (s32 *)((char *)particle + 0x10);
-    func_00282CC0_8(position, position, motion);
+    FastVecAdd(position, position, motion);
     particle[1] = (particle[1] & 0x00ffffff) + ((motion[6] * motion[4] / motion[5]) << 24);
     if (fast_dec_word_timer((s32 *)((char *)particle + 0x30)) != 0) {
-        func_002B9180_4(particle);
+        part_kill(particle);
     }
 }
 
@@ -714,11 +669,6 @@ void part_update_glow_pulse(Particle *particle)
     particle->spin = (char)(motion[2] * 255.0f);
     Fc10c1216_FUN_00282CC0(particle->position, particle->position, (char *)(motion + 4));
 }
-
-/* func_002BEBC0 is in 002BEBC0-hazard-labels.c (retail keeps a branch label on its
-   mtc1 hazard nop, which only a -frac2-hazard-labels unit reproduces). */
-
-/* func_002BEE70 is in 002BEE70-g.c (it needs -g for its line notes' pre-division nops). */
 
 /* Makes a glow particle follow its parent object and pulse. Removes it when the parent is gone. */
 void part_update_following_glow(Particle *particle)

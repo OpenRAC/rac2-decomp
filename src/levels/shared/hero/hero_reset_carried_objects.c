@@ -1,14 +1,18 @@
-/* func_L02_002B5F50: func_L02_002B5F50 behind a reset of the hero's carried objects. */
+/* hero_reset_carried_objects: hero_reset_carried_objects behind a reset of the hero's carried objects. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "game/hero.h"
+#include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "game/ui.h"
 
-
-extern void menu_init_panel_layout(char *);
+extern void hero_clear_queued_anim(void);
+extern void hero_clear_tracked_slots(void);
+extern int hero_l00_set_move_state(int action, int animate);
+extern int weapon_wheel_draw(void *menu);
+extern void weapon_wheel_update_select(void *selector);
 
 
 extern char g_str_carried_object_a[];
@@ -16,12 +20,6 @@ extern char g_str_carried_object_a[];
 extern char g_str_carried_object_b[];
 
 extern int g_area_start_mode;
-
-
-extern int hud_set_slot_contents(int, int, void (*)(char *), void (*)(char *), int (*)(char *), int, int);
-
-
-extern int anim_copy_entry_data(char *a0, int a1, int a2, char *a3);
 
 
 /* Clears the hero's carried objects and state, then restores the normal setup. */

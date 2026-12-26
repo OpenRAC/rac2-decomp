@@ -1,20 +1,17 @@
 #include "common.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
-/* func_US2_002957C0 lives in 002957C0-map-setup-g64.c. */
-
-/* func_US2_00295D70, the v2.00 copy of func_002954C0: the same C with one added store,
-   D_001C4FA0[0x2B8 / 4] = e. */
+/* map_reset_cache_and_reload_us2, the v2.00 copy of map_reset_cache_and_reload: the same C with one added store,
+   g_map_overlay_state[0x2B8 / 4] = e. */
 extern unsigned char g_map_overlay_flag __attribute__((section(".sdata")));
 extern int g_current_map_index_small __attribute__((sda));
 extern int g_map_overlay_state[];
 
-extern void map_empty_stub(void);
 extern int g_menu_system[];
 extern void map_layout_markers(int, int);
 extern int gfx_send_buffer_slot_records(int, int, int, int);
-extern int gfx_upload_records_to_buffer_slot(int, int, int, int, int);
 
 /* resets the map's cache slots and reloads the current level's entry */
 typedef struct { int sector, size; } MapFile;

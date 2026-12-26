@@ -2,6 +2,10 @@
 #include "game/hero.h"
 #include "game/particles.h"
 #include "game/collision.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
 /* Per-frame level update: the resident block through a pointer, the tail through fresh
    pointers (retail re-derives them from the kept %hi), the mode word as a macro load. */
 
@@ -10,36 +14,9 @@
 extern int g_hero_l01_control_mode MACRO_ADDR;
 
 extern void hero_update_subsystems(void);
-extern void func_2C7CA8(void);
-extern void UpdateHeroInputAndHistory(void);
 extern void hero_read_input_command_flags(void);
 extern void hero_l01_update_state_transitions(void);
-extern void func_2C8628(void);
-extern void hero_clear_objects_flag_bit(void);
-extern void func_2AEB80(void);
-extern void func_2B9878(void);
-extern void UpdateHeroEasingTargetsAndPointEffects(void);
-extern void cam_update_blend_angles(void);
-extern void UpdateHeroPitchAndYawEasingTargets(void);
-extern void UpdateHeroAutoAimAngles(void);
-extern void UpdateHeroIdleRandomRotationTargets(void);
-extern void ClampHeroControlAndUpdateEffects(void);
-extern void UpdateHeroTiltPoseTargets(void);
-extern void func_2A7740(void);
-extern void func_2AB028(void);
-extern void hero_update_items_and_flags(void);
-extern void hero_update_lock_on_weapon_fire(void);
-extern void hero_play_voice_line_for_progress(void);
-extern void hero_update_items_frame(void);
-extern void func_2A9520(void);
-extern void func_2A9310(void);
-extern void hero_update_stat_trackers(void);
-extern void hero_check_targeting_triggers(void);
-extern void UpdateHeroAimAndTransitions(void);
-extern int hero_is_in_swing_or_grind_mode(void);
-extern void func_30F444(int a0);
 extern void weapon_update_equipped_effect(void);
-extern void func_2AB328(void);
 
 /* Runs one frame of the main game update: reads input, moves the hero and camera, and updates effects and menus. A shorter path is used when the game is in a special mode. */
 void game_update_frame(void) {
@@ -52,22 +29,22 @@ void game_update_frame(void) {
         hero_update_subsystems();
         return;
     }
-    func_2C7CA8();
+    AdvanceHeroAnimation();
     UpdateHeroInputAndHistory();
     hero_read_input_command_flags();
     ProbeLedgeGrab(&hero->motion, hero->motion.rot, hero->ledge_pull_pos);
     hero_l01_update_state_transitions();
     if (g_hero_l01_control_mode == 2 || g_hero_l01_control_mode == 6) {
         if (hero->hide_hero != 0)
-            func_2C8628();
+            hero_set_objects_flag_bit();
         else
             hero_clear_objects_flag_bit();
         return;
     }
-    func_2AEB80();
+    RebuildRegionObjectMembership();
     if (hero->vehicle_mode != HERO_AS_RATCHET)
         return;
-    func_2B9878();
+    UpdateDelayedSounds();
     UpdateHeroEasingTargetsAndPointEffects();
     cam_update_blend_angles();
     UpdateHeroPitchAndYawEasingTargets();
@@ -76,19 +53,19 @@ void game_update_frame(void) {
     ClampHeroControlAndUpdateEffects();
     UpdateHeroGlowAndExtraManipulators();
     UpdateHeroTiltPoseTargets();
-    func_2A7740();
-    func_2AB028();
+    attachment_update_all();
+    update_hero_moby();
     part_spawn_effect_from_record(0);
     hero_update_items_and_flags();
     hero_update_lock_on_weapon_fire();
     hero_play_voice_line_for_progress();
     hero_update_items_frame();
     if (hero->hide_hero != 0 || hero_is_action_allowed() != 0)
-        func_2C8628();
+        hero_set_objects_flag_bit();
     else
         hero_clear_objects_flag_bit();
-    func_2A9520();
-    func_2A9310();
+    gfx_fade_screen_effect();
+    ApplyHeroAxisScales();
     hero_update_stat_trackers();
     hero_update_collection_progress();
     hero_check_targeting_triggers();
@@ -101,8 +78,8 @@ void game_update_frame(void) {
     }
     {
         Hero *hero_block = &g_hero;
-        func_30F444((int)hero_block->moby);
+        light_moby_from_zones((int)hero_block->moby);
     }
     weapon_update_equipped_effect();
-    func_2AB328();
+    UpdateHeroMobyProbedHeightBounds();
 }

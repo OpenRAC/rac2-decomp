@@ -10,7 +10,7 @@ extern float g_particle_params_second[] SDATA(D_L05_001AFC70);
 extern float g_particle_params_third[] SDATA(D_L05_001AFC80);
 
 /* For each of two points in the object's frame, either side of it in Y, makes three copies of the
-   point and passes each to func_L00_0033C0D0 with a random speed. */
+   point and passes each to part_spawn_object_relative_particle with a random speed. */
 /* Leaves exhaust trail marks at two points on either side of the object. */
 void space_draw_exhaust_trails(Moby *moby)
 {

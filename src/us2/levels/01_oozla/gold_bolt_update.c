@@ -9,23 +9,14 @@
 #include "game/gameplay.h"
 #include "game/save.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "pvars/gold_bolt4688.h"
 typedef struct {
     f32 x, y, z, w;
 } Vec4f __attribute__((aligned(16)));
-typedef struct {
-    u8 pad0[0xC];
-    s16 unk_c;
-    u8 pad_e[2];
-    Vec4f home;
-    u8 pad20[0x60 - 0x20];
-    f32 unk60;
-    f32 unk64;
-    f32 unk68;
-    s32 timer;
-} GoldBoltVars;
 typedef struct {
     u8 pad0[0x24];
     f32 scale;
@@ -47,7 +38,6 @@ extern s32 g_camera_lock_flag MACRO_ADDR;
 extern s32 D_L01_001B1FA8_gp SDATA(D_L01_001B1FA8);
 extern void gold_bolt_glow_init(void *);
 extern void gfx_draw_glow_rings(void *);
-extern void part_spawn_sparkle_drift(void *);
 extern void gold_bolt_cam_update(void *);
 extern void bobbing_l01_moby_update_2(void *);
 extern void value_set_entry_by_index_us2(s32, s32);
@@ -57,7 +47,7 @@ extern void hero_reset_for_area_start(s32);
 /* Gold bolt update: idle spin, hero pickup check, pickup animation and camera, removal.
  * Adapted from RAC1's gold_bolt_update (GPL-3.0). */
 void GoldBoltUpdate_us2(Moby *moby) {
-    GoldBoltVars *vars = moby->pvars;
+    GoldBolt4688Vars *vars = moby->pvars;
     Hero *h;
     Vec4f at, look, at2, look2;
     s32 i;
@@ -68,14 +58,14 @@ void GoldBoltUpdate_us2(Moby *moby) {
             goto remove;
         }
         qcopy(&vars->home, (Vec4f *)moby->position);
-        vars->home.w = moby->rot[2];
+        vars->home[3] = moby->rot[2];
         moby->rot[0] = math_random_angle();
         moby->rot[1] = math_random_angle();
         moby->rot[2] = math_random_angle();
         moby->rot[3] = math_random_angle();
-        vars->unk68 = g_spin_rate_x * SPIN;
-        vars->unk64 = g_spin_rate_y * SPIN;
-        vars->unk60 = g_spin_rate_z * SPIN;
+        vars->unk_68 = g_spin_rate_x * SPIN;
+        vars->unk_64 = g_spin_rate_y * SPIN;
+        vars->unk_60 = g_spin_rate_z * SPIN;
         if (moby->draw_dist < 0x40) {
             moby->draw_dist = 0x40;
         }
@@ -104,7 +94,7 @@ void GoldBoltUpdate_us2(Moby *moby) {
         if (g_hero.vehicle_mode != 3 && g_hero.vehicle_mode != HERO_AS_RATCHET) {
             break;
         }
-        if (vars->unk_c != 0) {
+        if (vars->unk_0C != 0) {
             g_platinum_bolt_timer = 180;
             value_set_entry_by_index_us2(0x3315, -1);
             help_unlock_entry(50);
@@ -113,27 +103,27 @@ void GoldBoltUpdate_us2(Moby *moby) {
             DeleteMoby(moby);
             break;
         }
-        at.x = FastCos(vars->home.w) * 2.5f;
-        at.y = FastSin(vars->home.w) * 2.5f;
+        at.x = FastCos(vars->home[3]) * 2.5f;
+        at.y = FastSin(vars->home[3]) * 2.5f;
         at.z = 0.0f;
         FastVecAdd(&at, &at, &vars->home);
         vec_clear_128(&look);
-        look.z = FastAddRotations(vars->home.w, 3.141593f);
+        look.z = FastAddRotations(vars->home[3], 3.141593f);
         FadeToBlack(10);
         if (g_hero.vehicle_mode == 3) {
             hero_reset_for_area_start(0);
         }
         hero_reset_position_and_direction(&at, &look, 0x6F, 0);
         PlayMobySound(0, 0, moby);
-        at2.x = FastCos(vars->home.w) * 1.25f;
-        at2.y = FastSin(vars->home.w) * 1.25f;
+        at2.x = FastCos(vars->home[3]) * 1.25f;
+        at2.y = FastSin(vars->home[3]) * 1.25f;
         at2.z = 0.0f;
-        at2.x += FastCos(FastAddRotations(vars->home.w, 1.5707965f)) * 4.0f;
-        at2.y += FastSin(FastAddRotations(vars->home.w, 1.5707965f)) * 4.0f;
+        at2.x += FastCos(FastAddRotations(vars->home[3], 1.5707965f)) * 4.0f;
+        at2.y += FastSin(FastAddRotations(vars->home[3], 1.5707965f)) * 4.0f;
         FastVecAdd(&at2, &at2, &vars->home);
         at2.z += 1.0f;
         vec_clear_128(&look2);
-        look2.z = fast_subtract_rotations(vars->home.w, 1.5707965f);
+        look2.z = fast_subtract_rotations(vars->home[3], 1.5707965f);
         SetCamera5Pose(&at2, &look2, 1, 0, 0);
         object_copy_vector_to_selected(&at2);
         cam_set_state_rotation(&look2);
@@ -149,7 +139,7 @@ void GoldBoltUpdate_us2(Moby *moby) {
         g_hero.hide_item = 1;
         g_camera_lock_flag = 1;
         moby->state = 2;
-        vars->timer = 60;
+        (*(s32 *)((u8 *)vars + 0x6C)) = 60;
         break;
     case 2:
         g_cutscene_trigger_state.busy = 1;
@@ -176,7 +166,7 @@ void GoldBoltUpdate_us2(Moby *moby) {
         if (h->anim_flags & 2) {
             set_hero_animation(0, 0, 30.0f);
         }
-        if (moby->seq != 0 || !fast_dec_word_timer(&vars->timer)) {
+        if (moby->seq != 0 || !fast_dec_word_timer(&(*(s32 *)((u8 *)vars + 0x6C)))) {
             break;
         }
         g_platinum_bolt_timer = 180;

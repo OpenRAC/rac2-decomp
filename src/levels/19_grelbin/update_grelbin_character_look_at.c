@@ -10,6 +10,7 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/hero.h"
+#include "game/text.h"
 
 typedef struct { u8 prefix[0x30]; int field30,field34,field38,field3c,field40,field44; } L19UtilityQueueView;
 extern int g_frame_l19_counter[] __attribute__((sda));
@@ -20,9 +21,6 @@ extern u8 g_cheats[] __attribute__((sda));
 extern u32 g_glow_class_flags;
 extern L19UtilityQueueView g_request_l19_queue;
 extern void mystic_glow_all(void);
-extern int text_sum_subtitle_lengths(void);
-extern void level_apply_index_for_key(u8 *);
-extern int FastDecTimer(void *);
 
 /* Runs a talking character. It shows a short scripted message, then turns its head and body to look at the player or at random spots. */
 void UpdateGrelbinCharacterLookAt(Moby *moby)

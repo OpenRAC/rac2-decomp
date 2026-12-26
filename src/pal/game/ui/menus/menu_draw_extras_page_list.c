@@ -2,7 +2,8 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
-/* func_PAL_002D1488, the PAL copy of func_002D0568: the same C, with four slots in place
+#include "game/render.h"
+/* movies_page_draw_pal, the PAL copy of movies_page_draw: the same C, with four slots in place
    of five, three rows from y 290 spaced 24 apart and the other text ids. */
 #include "structs/ui_pal.h"
 
@@ -14,8 +15,6 @@ extern int g_extras_page_unlocked[] SDATA(D_001ABA08);
 extern short g_extras_page_text_ids[] MACRO_ADDR;
 extern float g_menu_alpha_scale;
 extern void SetupGifPaging(long);
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern int func_001157AC(char *);
 
 int movies_page_draw_pal(void)
 {
@@ -47,7 +46,7 @@ int movies_page_draw_pal(void)
             color = 0x30F0F0F0;
         else {
             color = 0x70F0F0F0;
-            menu_draw_text_highlight_frame(text_measure_width_medium(text, func_001157AC(text)), 0x70F0F0F0);
+            menu_draw_text_highlight_frame(text_measure_width_medium(text, strlen(text)), 0x70F0F0F0);
         }
         text_draw_centered_medium(g_screen_width / 2, y, color, text, -1);
     }

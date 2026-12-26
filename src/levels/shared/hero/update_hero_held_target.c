@@ -1,12 +1,12 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/pad.h"
-#include "game/animation.h"
 #include "vector_math.h"
-
-extern int func_L00_002D1DA0_1(int, void *, void *);
+#include "game/hero.h"
+#include "game/animation.h"
 
 
 extern unsigned char g_movie_seen_flags[] __attribute__((sda));
@@ -15,13 +15,7 @@ extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_camera_l00_state[];
 
-typedef struct {
-    unsigned short count;
-    unsigned short reserved;
-    unsigned int best;
-    unsigned int levels;
-} Statistics;
-extern Statistics g_progress_statistics[];
+extern UsageStat g_progress_statistics[];
 
 /* Typed call shape: the EE assigns the GPR and FP banks independently of this order. */
 extern char *SelectBestEligibleTarget(void *, float, float, float, float, int, int);
@@ -50,9 +44,9 @@ void UpdateHeroHeldTarget(void)
         *(int *)&hero->lock_target = 0;
         if (g_progress_statistics[36].count < 0xFFFF)
             g_progress_statistics[36].count++;
-        if (g_frame_counter > g_progress_statistics[36].best)
-            g_progress_statistics[36].best = g_frame_counter;
-        g_progress_statistics[36].levels = (g_progress_statistics[36].levels | (1u << g_current_map_index)) | 0x80000000u;
+        if (g_frame_counter > g_progress_statistics[36].last_time)
+            g_progress_statistics[36].last_time = g_frame_counter;
+        g_progress_statistics[36].level_mask = (g_progress_statistics[36].level_mask | (1u << g_current_map_index)) | 0x80000000u;
         return;
     }
     {
@@ -70,8 +64,6 @@ void UpdateHeroHeldTarget(void)
     }
 }
 
-
-/* func_L00_002CB3A8 is in the sibling file L00_002CB3A8-decider.c (its own profile). */
 
 /* loads two object pointers from fixed data, bails out when either is null or when the first object's byte 67 differs from 1, fills two stack ints through a helper, then applies a four-argument operation to each object with those ints */
 /* Switches the hero's two linked objects to the animation chosen for the current move. */
@@ -93,13 +85,9 @@ void hero_set_linked_objects_anim(void)
     if (firstObj->next_seq != 1)
         return;
 
-    if (func_L00_002D1DA0_1(0, animIds, animIds + 1) == 0)
+    if (hero_pick_linked_anim_pair(0, animIds, animIds + 1) == 0)
         return;
 
     anim_start_blended(firstObj, animIds[0], 0, 7);
     anim_start_blended(secondObj, animIds[1], 0, 7);
 }
-
-/* func_L00_002D1B70 is in the sibling file L00_002CAD90-g8.c (-G8). */
-
-

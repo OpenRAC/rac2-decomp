@@ -1,4 +1,4 @@
-/* func_PAL_L14_0042ED80, the PAL copy of func_L14_004295D0: the same C, with the rates scaled for 50 Hz. */
+/* enemy_update_common_pal, the PAL copy of enemy_update_common: the same C, with the rates scaled for 50 Hz. */
 #include "common.h"
 #include "pvars/climbing_enemy.h"
 #include "structs/moby.h"

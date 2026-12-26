@@ -1,8 +1,10 @@
 #include "common.h"
-#include "game/audio.h"
 #include "vector_math.h"
-/* func_PAL_L11_003E0D58, the PAL copy of func_L11_003DCEB0: the same C, where 0x79 becomes 0x65;
-   func_002ABBB8 becomes func_PAL_002AC718. */
+#include "game/collision.h"
+#include "game/audio.h"
+
+/* hoverbike_bomb_update_pal, the PAL copy of hoverbike_bomb_update: the same C, where 0x79 becomes 0x65;
+   SpawnExplosionEffects becomes SpawnExplosionEffects_pal. */
 #include "pvars/hoverbike_bomb.h"
 #include "structs/moby.h"
 
@@ -11,7 +13,6 @@ extern f32 g_bomb_velocity_scale __attribute__((sda));
 extern f32 g_bomb_explosion_size __attribute__((sda));
 extern u8 g_aim_position[];
 extern u8 g_identity_l11_matrix[] __attribute__((sda));
-extern s32 CollLine(void *, void *, s32, void *, s32);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void DeleteMoby(u8 *);
 extern void *moby_get_hit(void *, int, int);

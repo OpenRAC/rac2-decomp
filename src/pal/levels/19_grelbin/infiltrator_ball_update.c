@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 #include "game/save.h"
 #include "game/render.h"
-/* func_PAL_L19_003D6F70, the PAL copy of func_L19_003D2E38: the same C at 50 Hz, with the callees'
+/* infiltrator_ball_update_pal, the PAL copy of infiltrator_ball_update: the same C at 50 Hz, with the callees'
    PAL names, the frame counts and tuning values scaled by 5/6 and the per-frame steps by 6/5. */
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -31,14 +31,11 @@ extern int g_ball_counter_reset __attribute__((sda));
 extern int g_ball_counter_step __attribute__((sda));
 extern float g_ball_decay_rate __attribute__((sda));
 
-extern int FastDecTimer(void *);
 extern void DrawPathPuzzleHud_pal(void);
 extern void moby_set_flag_on(void *);
 extern void path_puzzle_init_pal(void *);
-extern void ComputePathPuzzleTurn(void *);
 extern void UpdateChoicePath(void *);
 extern void path_puzzle_animate_turn_pal(void *);
-extern void path_puzzle_choose_next_node(void *);
 extern void path_puzzle_update_glow_color_pal(void *);
 extern int path_puzzle_select_node_from_stick(void *);
 extern int subtitle_request_voice_line_pal(int, int);

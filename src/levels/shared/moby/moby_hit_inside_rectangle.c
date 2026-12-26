@@ -3,10 +3,10 @@
 #include "pvars/link_watcher.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/moby.h"
 
-extern int coll_process_hit(void *, int, void *, int, float);
+extern int coll_process_hit(void *, float, int, void *, int);
 extern void *func_001153D4(void *, const void *, unsigned int);
-extern void moby_queue_hit_default_push(void *, void *, int, void *, float);
 extern char *g_candidate_list[];
 
 /* Hits the nearby objects that touch a flat rectangle around this object. */
@@ -33,7 +33,7 @@ void moby_hit_inside_rectangle(Moby *object, LinkWatcherVars *params) {
     position = object->position;
     matrix_mul_vec3(center, center, matrix);
     FastVecAdd(center, center, position);
-    count = coll_process_hit(center, 0x10, object, 0, radius);
+    count = coll_process_hit(center, radius, 0x10, object, 0);
     if (!count)
         return;
     {
@@ -59,7 +59,7 @@ void moby_hit_inside_rectangle(Moby *object, LinkWatcherVars *params) {
             point[1] = 0;
             matrix_mul_vec3(point, point, matrix);
             FastVecAdd(point, point, object->position);
-            n = coll_process_hit(point, 0x10, object, 0, params->margin_x);
+            n = coll_process_hit(point, params->margin_x, 0x10, object, 0);
             {
                 int j;
                 for (j = 0; j < n; j++) {

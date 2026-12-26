@@ -1,4 +1,5 @@
 #include "names.h"
+
 /* The weapon animation id without the hero's 0x1492 alternative. Own unit:
    -frac2-gcse-unsplit-edges lets PRE hoist the hero's high half above the first test,
    while each block forms its own low half. */
@@ -45,7 +46,7 @@ extern int subtitle_request_voice_line(int, int);
 
 /* Subtitle trigger: when the hero stands in area (and not in exclude), queue the subtitle
    selection by mode: 0 once, 1 again after 1080 frames, 2 first only recorded then like 1,
-   3 unless already shown. Own unit, like func_L01_002A7248. The cases index the history table
+   3 unless already shown. Own unit, like hero_get_weapon_anim_id. The cases index the history table
    again instead of reusing entry: sharing the pointer changes the compiled code. */
 void TriggerSubtitleInCuboid(int key, int selection, int mode, int area, int exclude)
 {

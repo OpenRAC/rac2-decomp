@@ -12,13 +12,12 @@ typedef struct GfxDraw20Vars {
     /* 0x24 */ f32 unk_24;
 } GfxDraw20Vars;
 
-/* Level counterpart of func_00327D50; the vector clear takes one register,
+/* Level counterpart of gfx_draw_distortion_ring; the vector clear takes one register,
    as in the matched boot unit. */
 
 typedef struct { float x, y, z, w; } RenderVec __attribute__((aligned(16)));
 
 
-extern void gfx_world_to_screen_unit(void *, float *, float *);
 extern char g_camera_l00_position[];
 extern int g_ball_gs_flag_a __attribute__((sda));
 extern int g_ball_gs_flag_b __attribute__((sda));

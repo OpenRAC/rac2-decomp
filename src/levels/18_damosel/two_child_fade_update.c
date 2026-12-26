@@ -36,7 +36,7 @@ typedef struct DamoselObject {
     float angle;
     u8 padf8[8];
 } DamoselObject;
-#define CHILD(n) (s->child[(n)/4]+((DamoselObject *)D_L18_001B281C))
+#define CHILD(n) (s->child[(n)/4]+((DamoselObject *)g_moby_l18_table))
 #define ACTIVE(n) (((u8 *)CHILD(n)->data)[0x14])
 /* Updates a controller (moby class 3924) for two linked child objects: it fades its effect in while either child is active and fades it out again when one stops, with a sound while it changes. */
 void two_child_fade_update(DamoselObject *moby) {

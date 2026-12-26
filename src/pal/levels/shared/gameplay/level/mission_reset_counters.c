@@ -3,9 +3,9 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "game/text.h"
-/* func_PAL_L10_00428C8C, the PAL copy of func_L10_004235A0: the same C, where the callees func_L05_0037D6E8 and
-   func_L05_00445A98 become func_PAL_L05_0037FEB0 and func_PAL_L05_0044BEB8, and the two closing tests that free
-   D_L10_001B1400 and D_L10_001B1404 are gone. */
+/* mission_reset_counters_pal, the PAL copy of mission_reset_counters: the same C, where the callees table_reset_working_values and
+   ship_save_transform_state become table_reset_working_values_pal and ship_save_transform_state_pal, and the two closing tests that free
+   g_gate_first and g_gate_second are gone. */
 typedef struct GornConfig { int words[10]; } GornConfig;
 extern char g_mission_state[];
 extern GornConfig g_reward_slot_table[];

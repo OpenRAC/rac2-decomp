@@ -13,7 +13,7 @@ extern CamView g_camera_l00_state;
 
 extern void cam_set_target_and_weight(char *, void *, float, void *);
 
-/* func_PAL_L00_0042D540, the PAL copy of func_L00_00428000: the same C, where the smaller of the
+/* cam_follow_update_target_pal, the PAL copy of cam_follow_update_target: the same C, where the smaller of the
    hero's and partner's distances becomes the hero's distance alone. */
 
 /* Camera follow step for a target object: aims at a point offset from the target and

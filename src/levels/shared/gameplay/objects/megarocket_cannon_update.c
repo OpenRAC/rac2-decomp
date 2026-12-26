@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -16,6 +17,7 @@
 #include "game/camera.h"
 #include "game/particles.h"
 #include "game/text.h"
+#include "structs/moby_blocks.h"
 
 
 typedef struct {
@@ -37,8 +39,6 @@ typedef struct {
     int unknown34;
 } BlasterVars;
 
-typedef struct { u8 pad00[0x54]; float rate; u8 pad58[0x88]; } WeaponEntry;
-typedef struct { int unknown00[6]; Moby *hit; } CollisionResult;
 
 extern int g_item_ammo_counts[];
 extern u16 g_subtitle_history[];
@@ -46,7 +46,7 @@ extern int g_game_l00_mode MACRO_ADDR;
 extern Vec4 g_megarocket_nozzle_offset __attribute__((sda));
 extern float g_camera_l00_position[];
 extern Moby *g_area_hit_targets[];
-extern CollisionResult g_collision_result;
+extern CollisionHit g_collision_result;
 extern WeaponRow g_weapon_table_2[];
 extern u8 g_megarocket_rumble_waves[];
 
@@ -54,7 +54,7 @@ extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float,
 extern void ref_L00_0040F6A0_00(void (*)(Moby *), Moby *);
 extern void charge_draw_glow_sprites(Moby *);
 extern int weapon_get_charge_grade(Moby *);
-extern int coll_process_hit(float, void *, int, void *, void *);
+extern int coll_process_hit(void *, float, int, void *, void *);
 extern void SpawnOrientedParticleBursts(Moby *, int);
 extern void charge_shot_start_effect(Moby *, Vec4 *, int);
 extern void sequenced_child_spawn(Moby *, Vec4 *);
@@ -147,14 +147,14 @@ void megarocket_cannon_update(Moby *moby)
         }
     } else if (candidate == vars->candidate) {
         if (fast_dec_word_timer(&vars->candidateTimer)) {
-            float *health;
+            TargetInfo *health;
             vars->target = candidate;
             vars->lockTimer = 5;
             health = moby_get_target_info(candidate);
             if (health == 0)
                 vars->lockHeight = 0.1f;
             else
-                vars->lockHeight = health[4];
+                vars->lockHeight = health->aim_height;
         }
     } else {
         vars->candidateTimer = 5;
@@ -220,7 +220,7 @@ void megarocket_cannon_update(Moby *moby)
                 FastVecAdd(&work, &work, moby->position);
                 FastVecScale(&spark, moby->rot_rows, 0.275f);
                 FastVecAdd(&work, &work, &spark);
-                count = coll_process_hit(1.0f, &work, 1, g_hero.moby, 0);
+                count = coll_process_hit(&work, 1.0f, 1, g_hero.moby, 0);
                 if (count != 0) {
                     for (i = 0; i < count; i++) {
                         Moby *hit = g_area_hit_targets[i];
@@ -244,7 +244,7 @@ void megarocket_cannon_update(Moby *moby)
                         if (!(*hp > 0.0f) && !moby_is_in_special_class_range(hit))
                             continue;
                         if (hit->pclass == 0 || hit->pclass->type != 5) {
-                            candidate = g_collision_result.hit;
+                            candidate = g_collision_result.moby;
                             vars->target = candidate;
                             break;
                         }
@@ -268,8 +268,8 @@ void megarocket_cannon_update(Moby *moby)
             vars->sound = -1;
         }
         {
-            WeaponEntry *weapon = (WeaponEntry *)&g_weapon_table_2[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
-            vars->cooldown = 1.0f / weapon->rate;
+            WeaponRow *weapon = (WeaponRow *)&g_weapon_table_2[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
+            vars->cooldown = 1.0f / weapon->shots_per_second;
         }
     }
 

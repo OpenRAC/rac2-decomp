@@ -8,16 +8,12 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/particles.h"
 
 extern void snd_play_sound_vol_pan_pmpb(int, int, int, int, int, int, int, int);
-extern void func_002A0F48(void *);
-extern void func_002A10E8(void *);
 extern void scene_start_sequence_for_state_us2(void);
 extern char g_effect_record_table_2[];
-extern void part_init_effect_table(void *);
 extern void snd_StopAllSounds(void);
-extern int func_001163B0(void);
-extern void snd_UnloadBank(int);
 extern void scene_load_texture_block(void);
 extern int cam_set_from_selected_record(void);
 extern void UpdateEquipmentPieces_us2(int);
@@ -113,7 +109,7 @@ int transition_update_scene_us2(void)
                     ;
             }
             if (g_hero_moby_default.phase == 0) {
-                int random_step = ((func_001163B0() >> 16) % 3) + 1;
+                int random_step = ((rand() >> 16) % 3) + 1;
                 g_hero_moby_default.index = (g_hero_moby_default.index + random_step) & 3;
             } else {
                 g_hero_moby_default.index = 4;
@@ -220,7 +216,7 @@ after:
                                 ((MatrixEntity *)g_transition_effect_list[list_index])->basis[k].y = moby_matrix[k * 4 + 1];
                                 ((MatrixEntity *)g_transition_effect_list[list_index])->basis[k].z = moby_matrix[k * 4 + 2];
                             }
-                            func_002A10E8((void *)g_transition_effect_list[list_index]);
+                            refresh_moby_spatial_bounds_from_basis((void *)g_transition_effect_list[list_index]);
                             list_index = list_index + 1;
                         } while (g_transition_effect_list[list_index] != 0);
                     }
@@ -236,7 +232,7 @@ after:
                 actor->bounds_frame = 0xFF;
             }
         }
-        func_002A0F48(actor);
+        refresh_moby_spatial_bounds(actor);
         {
             char *definition = (char *)actor->pclass;
             actor->seq = *(unsigned char *)((u8 *)definition + 0xC) - 1;

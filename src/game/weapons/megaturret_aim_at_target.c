@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-/* func_003076F0: the motion pointer is a byte pointer (its scale is at +0x10), the child's
+/* megaturret_aim_at_target: the motion pointer is a byte pointer (its scale is at +0x10), the child's
  * entity is read once for the copy and the +0xE0 argument, and the copy is
  * qcopy(), so the buffer address is set up before the motion is saved. */
 #include "structs/moby.h"

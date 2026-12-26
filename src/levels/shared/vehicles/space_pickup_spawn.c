@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
-/* The -G8 sibling of L05_0037B6D0.c for func_L05_003CD1A8: the moby it remembers is reached
+#include "game/moby.h"
+/* The -G8 sibling of moby_start_movement_state.c for space_pickup_spawn: the moby it remembers is reached
    through $gp. The list walk stores that global directly: the field accesses are struct
    references, so loop.c may keep the global in a register for the loop (retail's movz, the
    hoisted 0xFBF and the single store after the loop). */
@@ -13,7 +14,6 @@ extern Moby *g_active_effect_moby __attribute__((sda));
 /* The head of the moby list. */
 extern Moby *g_moby_l05_list_head;
 
-extern Moby *CreateMoby(int);
 extern void space_pickup_init_glow(Moby *);
 
 /* Spawns a moby of class 0x946 at the caller's position with a random turn, remembers the

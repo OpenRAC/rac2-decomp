@@ -1,12 +1,13 @@
-/* func_PAL_L09_003B20E8, the PAL copy of func_L09_003AE8C8: the same C, where scale func_00283CF0(ticks). */
+/* projectile_l09_spawn_pal, the PAL copy of projectile_l09_spawn: the same C, where scale FloatToInt(ticks). */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/moby.h"
 
-/* func_PAL_L09_003B20E8 needs -g (its divisions keep their two-nop hazard pairs). */
+/* projectile_l09_spawn_pal needs -g (its divisions keep their two-nop hazard pairs). */
 
 
 /* The spawned projectile's state block (object + 0x68). */
@@ -24,7 +25,6 @@ typedef struct {
 
 extern float g_projectile_spawn_factor __attribute__((sda));
 extern void projectile_init_direction(char *);
-extern void func_002A0F48(char *);
 
 /* Integer arguments stay pos, owner, dir, a, b ($a0-$t0) and float arguments f, range, c, d
    ($f12-$f15); only the interleaving of the two banks is chosen. */
@@ -64,7 +64,7 @@ char *projectile_l09_spawn_pal(void *pos, char *owner, float f, float range, flo
         st->d = d;
         projectile_init_direction(obj);
         PlayMobySound(0, 0, obj);
-        func_002A0F48(obj);
+        refresh_moby_spatial_bounds(obj);
     }
     return obj;
 }

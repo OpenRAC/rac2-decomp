@@ -12,12 +12,11 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; char *ptr[0x980]; } HeroView;
-#define PAD ((HeroView *)D_00138180)
+#define PAD ((HeroView *)g_pad_state)
 extern float g_seeker_gun_speed_scale __attribute__((sda));
 extern float g_weapon_effect_scale NOT_SDA;
 extern int g_seeker_gun_fire_held;
 extern unsigned char g_seeker_weapon_index[];
-typedef struct { char prefix[0x54]; float fireRate; char tail[0x88]; } WeaponEntry;
 extern s32 hero_l00_set_move_state_pal(int, int);
 extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float, float, float);
 extern char *hero_fire_effect_from_facing_pal(void *, void *);
@@ -70,8 +69,8 @@ void seeker_gun_update_pal(Moby *moby)
             g_seeker_gun_fire_held = 0;
         }
         {
-            WeaponEntry *entry = (WeaponEntry *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
-            cooldown->charge = 1.0f / entry->fireRate;
+            WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
+            cooldown->charge = 1.0f / entry->shots_per_second;
         }
     }
 }

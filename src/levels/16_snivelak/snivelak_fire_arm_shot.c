@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/animation.h"
+#include "game/collision.h"
 
 extern u8 *g_snivelak_target __attribute__((sda));
 extern float g_snivelak_arm_spread_a __attribute__((sda));
@@ -12,7 +13,6 @@ extern float g_snivelak_arm_spread_b __attribute__((sda));
 extern float g_snivelak_arm_shot_radius __attribute__((sda));
 extern float g_snivelak_child_template[4] __attribute__((sda));
 extern u8 *snivelak_spawn_shot_from_matrix(void *, void *, s32);
-extern s32 CollLine(void *, void *, s32, void *, s32);
 
 /* Fires a shot from the boss's current arm toward the player with a small random spread, then switches to the other arm. */
 void snivelak_fire_arm_shot(Moby *moby)

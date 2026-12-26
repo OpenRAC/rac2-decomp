@@ -13,7 +13,6 @@ typedef struct {
     float one;
 } ParticleE3;
 extern ParticleE3 *g_glow_ring_entries __attribute__((section(".data")));
-extern int func_001163B0(void);
 /* Every frame, slowly turns the glow ring entries that belong to this object. When an entry's timer runs out it picks a new random direction. */
 void glow_ring_update_entries(char *object)
 {
@@ -33,11 +32,10 @@ void glow_ring_update_entries(char *object)
             p->direction[2] = math_random_float_range(-1.0f, 1.0f);
             p->zero = 0;
             p->duration = p->timer = math_random_int_range(20, 50);
-            p->sign = func_001163B0() & 1 ? -1.0f : 1.0f;
+            p->sign = rand() & 1 ? -1.0f : 1.0f;
             p->one = 1.0f;
             vec_scale_to_length(p, p, 1.0f);
             p->scale = math_random_float_range(0.7f, 0.9f);
         }
     }
 }
-

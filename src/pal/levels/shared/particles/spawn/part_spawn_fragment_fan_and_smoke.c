@@ -1,10 +1,11 @@
-/* func_PAL_L00_003A7A68, the PAL copy of func_L00_003A4480: the same C, where expr 0.016666668f becomes 0.020000001f; scale D_L00_001AF63C; rename func_002C16C0 becomes func_PAL_002C23B8. */
+/* part_spawn_fragment_fan_and_smoke_pal, the PAL copy of part_spawn_fragment_fan_and_smoke: the same C, where expr 0.016666668f becomes 0.020000001f; scale g_fragment_cloud_life; rename part_spawn_cloud becomes part_spawn_cloud_pal. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 
 extern float g_fragment_fan_angle __attribute__((sda));
@@ -18,7 +19,6 @@ extern float g_fragment_speed_max __attribute__((sda));
 extern float g_fragment_size_min __attribute__((sda));
 extern float g_fragment_size_max __attribute__((sda));
 extern float g_fragment_spawn_param_a __attribute__((sda));
-extern char *part_spawn_streak_effect(void *, void *);
 extern char *part_spawn_cloud_pal(void *, void *, unsigned int, int, int, int, float, float, float, float, float);
 
 /* Emit a rotating fan of fragments followed by smoke particles. */

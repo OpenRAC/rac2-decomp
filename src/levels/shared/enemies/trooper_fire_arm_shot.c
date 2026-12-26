@@ -3,13 +3,13 @@
 #include "pvars/trooper.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/math.h"
 
 extern float g_trooper_arm_shot_speed __attribute__((sda));
 extern float g_trooper_attack_range __attribute__((sda));
 extern int g_trooper_anim_period __attribute__((sda));
-extern int FastDecTimer(void *);
 extern int enemy_check_line_of_sight(void *, int, int, int);
-extern char *moby_spawn_aimed_effect(void *, float, void *, void *);
+extern char *moby_spawn_aimed_effect(void *, void *, float, void *);
 
 typedef struct { char gap[0x2F0]; char *parts[2]; } Parts9708;
 
@@ -52,7 +52,7 @@ void trooper_fire_arm_shot(Moby *obj)
             }
             vec_scale_to_length(dir, dir, g_trooper_arm_shot_speed * 0.016666668f);
             PlayMobySound(1, 0, state->torso);
-            moby_spawn_aimed_effect(obj, (float)state->info.damage, dir, pos);
+            moby_spawn_aimed_effect(obj, dir, (float)state->info.damage, pos);
         }
         return;
     }

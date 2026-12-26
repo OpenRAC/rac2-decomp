@@ -2,7 +2,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_PAL_L12_004226C8, the PAL copy of func_L12_0041D3B0: the same C, where rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_L12_0041E8F8 becomes func_PAL_L12_00423C50; scale D_L12_001B1DC0 / 2; wrap D_L12_001B1DC0 (((int)({e}) * 5 + 2) / 6). */
+/* UpdateThreeChildRiseController_pal, the PAL copy of UpdateThreeChildRiseController: the same C, where rename SpawnExplosion becomes SpawnExplosion_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename linked_moby_trigger_burst becomes linked_moby_trigger_burst_pal; scale g_break_child_duration / 2; wrap g_break_child_duration (((int)({e}) * 5 + 2) / 6). */
 #include "pvars/three_child_rise.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -21,7 +21,6 @@ extern void linked_moby_trigger_burst_pal(void *);
 /* Eight GPR inputs, four stack inputs and two FP inputs, in their EE ABI order. */
 extern void *SpawnExplosion_pal(void *, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, f32, f32);
-extern void vec_transform_and_set_height(void *, void *, void *, void *, f32);
 extern void part_spawn_masked_debris_pal(void *, s32, void *, u8, f32, f32, f32, f32);
 
 /* Waits for three linked mobys to be ready, lifts them, then blows up and leaves a burst of effects (PAL: 50 Hz timings). */

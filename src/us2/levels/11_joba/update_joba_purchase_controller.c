@@ -31,9 +31,7 @@ extern WeaponRow g_weapon_l11_table[];
 extern volatile int g_arena_script_flags[] MACRO_ADDR;
 extern int g_arena_state[] MACRO_ADDR;
 extern void moby_reset_matching_effects_alt(u8 *);
-extern void level_apply_index_for_key(int);
 extern void value_set_entry_by_index_us2(int, int);
-extern int FastDecTimer(void *);
 
 /* Updates the Shady Salesman (moby class 3733): he waits for the hero, offers an item for bolts, takes payment, and turns his head to watch the hero. (USA v2.00) */
 void UpdateJobaPurchaseController_us2(Moby *object) {

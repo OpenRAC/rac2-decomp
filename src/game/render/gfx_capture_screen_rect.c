@@ -1,9 +1,10 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
 /* lot10: privately byte-gated bodies. */
 extern s32 sceGsSetDefStoreImage(u8 *, s32, s32, s32, s32, s32, s32, s32);
 
-extern void FlushCache(s32);
 
 extern s32 sceGsExecStoreImage(u8 *, u8 *);
 
@@ -11,11 +12,9 @@ extern s32 g_vram_zbuffer_address[] __attribute__((sda));
 
 extern s32 g_screen_width[] __attribute__((sda));
 
-extern void gfx_wait_for_dma_status_bits(int);
 
 extern void func_00284000_1(void);
 
-extern void SetupFS_AA_buffer(int, int, int, int, int, int);
 
 /* Copies a rectangle of the screen picture into the given buffer. */
 void gfx_capture_screen_rect(s32 left, s32 top, s32 width, s32 height, u8 *destination) {

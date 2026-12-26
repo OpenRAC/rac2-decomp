@@ -1,17 +1,14 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_PAL_L10_0041C7A0, the PAL copy of func_L10_00417A38: the same C, where rename-macro func_002BDCE8 becomes func_PAL_002BE9A8; scale (func_00335200(1, 10)); scale func_00335200(40, 70); rename func_003091E8 becomes func_00283248; rename func_003352B8 becomes func_002A78D8; rename func_00335258 becomes func_002A7878; rename func_00309B38 becomes func_00283B98; rename func_0033D090 becomes func_002AF000; rename func_00348DA0 becomes func_PAL_002BE9A8; rename func_00335200 becomes func_002A7820; rename func_00309C90 becomes func_00283CF0; rename func_00309C80 becomes func_00283CE0. */
+/* part_spawn_dark_smoke_radius_pal, the PAL copy of part_spawn_dark_smoke_radius: the same C, where rename-macro SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; scale (func_00335200(1, 10)); scale func_00335200(40, 70); rename func_003091E8 becomes fast_arc_tan; rename func_003352B8 becomes math_random_signed_float_range; rename func_00335258 becomes math_random_float_range; rename func_00309B38 becomes FastAddRotations; rename func_0033D090 becomes vec_build_spherical_offset; rename func_00348DA0 becomes part_spawn_spinning_spark_pal; rename func_00335200 becomes math_random_int_range; rename func_00309C90 becomes FloatToInt; rename func_00309C80 becomes IntToFloat. */
 
-typedef struct HrugisEffectCamera {
-    char pad00[0x140];
-    float position[4];
-} HrugisEffectCamera;
 
-extern HrugisEffectCamera g_effect_camera;
+extern CameraPosition g_effect_camera;
 extern unsigned char *g_smoke_particle_colors;
 extern unsigned char *part_spawn_spinning_spark_pal(float, float, float, float,
                                     void *, int, void *, int, int);

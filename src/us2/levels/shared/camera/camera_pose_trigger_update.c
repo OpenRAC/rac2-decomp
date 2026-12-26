@@ -8,18 +8,18 @@
 #include "game/hero.h"
 #include "game/animation.h"
 
-/* func_US2_L01_00395620, the USA v2.00 copy of func_L01_00394240
-   (L01_002A7248-cam.c): the same C, plus two calls of this level's
-   ref_L01_00394240_02(0x6F, 1) (func_US2_L01_002BEEA8 in Oozla, a per-level
+/* camera_pose_trigger_update_us2, the USA v2.00 copy of UpdateCameraPoseTrigger
+   (update_camera_pose_trigger.c): the same C, plus two calls of this level's
+   ref_L01_00394240_02(0x6F, 1) (SetHeroMoveState_us2 in Oozla, a per-level
    function): after the second trigger's save-slot update and before the
    camera update in state 2. That function returns a value on every path
    (`daddu $v0,$zero,$zero` on its early exits), so it is declared int; the
    ignored result is what puts the lock flag in $v1 after the first call.
 
-   func_L01_00394240 has a unit of its own because it calls func_L01_00394148
-   with the moby, which that function's (void) definition in L01_002A7248.c
-   does not accept. func_L01_00394148 is this level's copy of the helper
-   func_L04_00423178(object), which tests kinds instead of the object's id, so
+   UpdateCameraPoseTrigger has a unit of its own because it calls cutscene_scale_big_heads
+   with the moby, which that function's (void) definition in hero_update_subsystems.c
+   does not accept. cutscene_scale_big_heads is this level's copy of the helper
+   moby_reset_matching_effects(object), which tests kinds instead of the object's id, so
    its parameter went unused. Retail still sets up the call: the move of the
    moby into $a0 takes the issue slot beside `sd $s3` and is deleted after
    scheduling ($a0 already holds it). That puts `li $s2,1` after `sd $s4`. */

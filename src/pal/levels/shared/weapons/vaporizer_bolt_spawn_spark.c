@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 
-/* func_PAL_L00_003FAD60, the PAL copy of func_L00_003F6900: the same C, where scale func_002A7820(D_L00_001B09C4, D_L00_001B09C8). */
+/* vaporizer_bolt_spawn_spark_pal, the PAL copy of vaporizer_bolt_spawn_spark: the same C, where scale math_random_int_range(g_vaporizer_spark_lifetime_min, g_vaporizer_spark_lifetime_max). */
 typedef struct {
     Vec4 position;
     short lifetime, active;

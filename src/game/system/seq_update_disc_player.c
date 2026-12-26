@@ -3,11 +3,11 @@
 #include "game/save.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
-/* func_00278FC0 is kept apart from 00274128.c because it calls func_00279988, which that
+/* seq_update_disc_player is kept apart from path_apply_move_step.c because it calls data_query_shared_block, which that
    unit defines but which only the boot program places: in the levels the call goes to each
    level's own copy, so it has to stay an external reference here. */
 
-/* Rows registered by func_00279790, ten words each, and the number in use. */
+/* Rows registered by table_set_slot_values, ten words each, and the number in use. */
 typedef struct {
     int key, first, last, frame, w4, w5, kind, count, w8, delay;
 } SeqRow;
@@ -47,7 +47,7 @@ extern int g_pad_held_flags;
 extern short g_sequence_active_flag;
 extern int g_screen_width __attribute__((sda));
 extern float g_screen_fade __attribute__((sda));
-/* The level's state word, a per-level external (see func_002799A8 in 00274128.c). */
+/* The level's state word, a per-level external (see data_advance_to_next_item_group in path_apply_move_step.c). */
 extern int g_level_sequence_state __attribute__((sda));
 extern void table_set_slot_values(int, int, int, int, int, int, int, int, int, int, unsigned);
 extern void load_relocate_data_table_offsets(void);

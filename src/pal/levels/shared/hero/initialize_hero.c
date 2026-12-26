@@ -1,11 +1,13 @@
-/* func_PAL_L00_002A4788, the PAL copy of func_L00_002A4928: the same C, where func_L00_002D5EB8
-   becomes func_PAL_L00_002D6408; 180 becomes 150; 300 becomes 250. */
+/* InitializeHero_pal, the PAL copy of InitializeHero: the same C, where hero_update_collection_progress
+   becomes hero_update_collection_progress_pal; 180 becomes 150; 300 becomes 250. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/collision.h"
+#include "game/hero.h"
 
 typedef union {
     unsigned char b[0x2540];
@@ -41,9 +43,6 @@ extern VecQuad g_camera_offset_vector[] __attribute__((sda));
 extern char g_hero_placement[];
 extern Record g_hero_item_attach_records[];
 
-extern int CollLine(void *, void *, int, void *, int);
-extern void hero_l00_update_ground_contact(void);
-extern void update_hero_moby(void);
 extern void anim_start_object_at_frame(int, int);
 extern void hero_update_collection_progress_pal(void);
 

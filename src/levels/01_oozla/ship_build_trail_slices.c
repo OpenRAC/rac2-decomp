@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/ui.h"
 
 extern int g_oozla_intro_stage __attribute__((sda));
 
@@ -17,8 +18,6 @@ extern void func_31BEC0(int, int);
 /* Fires the Oozla intro once the level's mode and counter allow it. */
 
 extern int g_level_group_index;
-
-extern void *tv_screen_find_nearest(float, float, float);
 
 
 extern char g_ship_trail_mesh[];

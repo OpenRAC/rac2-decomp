@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs.h"
-#include "game/gameplay.h"
+
+extern void *memset(void *, int, int);
 #include <stdarg.h>
 
 extern int r1_func_0011B2F8();

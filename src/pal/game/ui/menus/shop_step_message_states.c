@@ -25,8 +25,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-/* func_PAL_002FBEB4, the PAL copy of func_002FAE68: the same C, where each string pointer passed to
- * func_002F88D8 becomes a func_00288FB8(id) lookup (ids 0x1B72, 0x1B70, 0x1B71, 0x1B6F). */
+/* shop_step_message_states_pal, the PAL copy of shop_step_message_states: the same C, where each string pointer passed to
+ * shop_set_message_text becomes a GetLocalizedString(id) lookup (ids 0x1B72, 0x1B70, 0x1B71, 0x1B6F). */
 #include "structs/memcard.h"
 
 /* The resident table already holds the retail label addresses. The unused

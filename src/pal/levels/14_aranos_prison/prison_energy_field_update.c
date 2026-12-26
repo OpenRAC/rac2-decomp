@@ -1,4 +1,4 @@
-/* func_PAL_L14_003E6114, the PAL copy of func_L14_003E1E78: the same C, where each timer scales 5/6, written before
+/* prison_energy_field_update_pal, the PAL copy of UpdatePrisonEnergyField: the same C, where each timer scales 5/6, written before
    the emit timer, and the closing state clears flags ahead of requested. */
 #include "common.h"
 #include "structs/moby.h"
@@ -8,6 +8,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/hero.h"
+#include "game/render.h"
 
 typedef struct {
     char pad00[0x5C];
@@ -43,7 +44,6 @@ typedef struct {
     int animation;
 } FieldMob;
 
-extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern void moby_copy_pos_rot(void *, void *, void *);
 extern void moby_record_ride(void *, void *, void *);
 extern void moby_rebuild_matrix_scaled(void *);
@@ -173,4 +173,3 @@ void prison_energy_field_update_pal(FieldMob *self) {
         break;
     }
 }
-

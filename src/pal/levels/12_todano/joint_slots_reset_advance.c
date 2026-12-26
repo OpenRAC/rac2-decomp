@@ -10,7 +10,6 @@ extern u8 g_hero_prev_position[];
 extern u8 g_hero_l12_state_records[];
 extern s32 func_315148();
 extern s32 func_32D988();
-extern s32 FastDecTimer(void *arg0);
 extern void gfx_update_color_fade_pal(void *arg0, void *arg1);
 extern s32 func_3205F8(void *arg0, s32 arg1, s32 arg2);
 extern s32 func_364DF8(s32 arg0, s32 arg1, void *arg2);
@@ -39,4 +38,3 @@ void joint_slots_reset_advance_pal(Moby *moby) {
     joint_turn_update(moby, &vars->joint1_turn, 1, 0.0432f, 0.43200004f);
     joint_turn_update(moby, &vars->joint0_turn, 0, 0.0432f, 0.43200004f);
 }
-

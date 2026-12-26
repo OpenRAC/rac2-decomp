@@ -11,7 +11,7 @@ extern char g_destructible_burst_params_b[8] __attribute__((sda));
 extern char g_destructible_burst_params_a[8] __attribute__((sda));
 extern s32 g_destructible_burst_group_bit __attribute__((sda));
 extern Vec4f g_destructible_burst_points[];
-extern char *SpawnExplosion(char *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
+extern char *SpawnExplosion(char *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
 
 /* Alternates its hit color, then emits the three configured destruction bursts. */
 void destructible_burst_update(Moby *self) {
@@ -38,7 +38,7 @@ void destructible_burst_update(Moby *self) {
         part_explode_object_into_pieces(self, g_destructible_burst_params_c, g_destructible_burst_params_b, g_destructible_burst_params_a, 65535, 0, g_destructible_burst_group_bit, 0, 65535, 255, 0);
         for (i = 0; i < 3; i++) {
             vec_local_offset_to_world(self, pos, g_destructible_burst_points[i].x, g_destructible_burst_points[i].y, g_destructible_burst_points[i].z);
-            SpawnExplosion(pos, 0, 12, 12, 12, 12, 12, 0, 1, 0, 0, 0, self->scale, 20.0f);
+            SpawnExplosion(pos, self->scale, 0, 12, 12, 12, 12, 12, 0, 1, 0, 0, 0, 20.0f);
         }
         if (g_destructible_burst_group_bit >= 0) {
             self->parts_left = (1 << g_destructible_burst_group_bit) | 0x8000;

@@ -1,14 +1,14 @@
-/* func_US2_00287140, the USA v2.00 copy of func_00286738: the same C, where the mode 1 accept
- * path also runs when D_001A7424 & 0x600 and func_US2_00299960() hold, and clears those flags
- * with func_US2_00299968() before closing; the dialogs of modes 1, 9 and 10 close through the
- * exit helper func_US2_00287108() rather than func_002B4B70(0, 0), except case 20's last close.
+/* UpdateModalState_us2, the USA v2.00 copy of UpdateModalState: the same C, where the mode 1 accept
+ * path also runs when g_save_menu_flags & 0x600 and pending_request_get_us2() hold, and clears those flags
+ * with pending_request_take_us2() before closing; the dialogs of modes 1, 9 and 10 close through the
+ * exit helper menu_exit_overlay_us2() rather than request_end_slot(0, 0), except case 20's last close.
  * It needs its own unit: -O2 -G8 -ffunction-sections -frac2-zero-ti-por
- * (config/cflags.txt). D_001B17D0's sda declaration gives retail's repeated
- * lui/addiu; *(unsigned char *)g_hero.vehicle_mode, D_001F29A0 and D_001F2930 need absolute addressing;
- * D_001B1680 uses an incomplete sda view for its absolute store macro.
- * func_002AA548 returns float; func_0028B3D0 and func_002E4AC8 return int.
+ * (config/cflags.txt). g_camera_vector_scratch's sda declaration gives retail's repeated
+ * lui/addiu; *(unsigned char *)g_hero.vehicle_mode, g_message_panel_flags and g_save_packet_buffer need absolute addressing;
+ * g_small_data_value uses an incomplete sda view for its absolute store macro.
+ * math_step_value_toward_target returns float; hud_set_slot_contents and UpdateSoundVoices return int.
  * ref_00286738_00 is 0x1A8A44 in the boot and 0x1A8D94 in every level, where
- * func_L00_003A0C00 uses the name D_001A8A44 for a different word at 0x1A8A44.
+ * visibomb_missile_watcher_update uses the name g_visibomb_watcher_flag for a different word at 0x1A8A44.
  */
 
 #include "common.h"
@@ -22,6 +22,7 @@
 #include "game/audio.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
+#include "game/ui.h"
 
 /* Modal state observed by the menu and camera transition handlers. */
 typedef struct {
@@ -114,27 +115,21 @@ extern int g_modal_clear_flag __attribute__((sda));
 extern int g_modal_timer __attribute__((sda));
 extern int g_widescreen_flag;
 
-extern int request_begin_slot(int, int, int, int, unsigned char *);
 extern int flag_get_word(void);
 extern void flag_clear_word(void);
 extern int pending_request_get_us2(void);
 extern int pending_request_take_us2(void);
-extern void menu_clear_counter(void);
 extern int menu_is_known_screen_active(void);
 extern int menu_get_saved_value(void);
 extern void save_load_packet(int *);
 extern void menu_clear_confirm_pending(void);
 extern void menu_exit_overlay_us2(void);
-extern void load_data_and_setup_callback(void);
 extern void level_restart_keep_progress(int);
 extern void cam_update_follow_rotation(char *, int);
 extern void cam_offset_direction(char *);
 extern void cam_apply_roll(float *);
 extern void level_hook_hero_button_hold_timers(void);
 extern void hud_request_letterbox_bars(void);
-extern void menu_set_state_word_three(void);
-extern int hud_set_slot_contents(int, int, void (*)(unsigned char *), void (*)(), void (*)(), int, int);
-extern void menu_init_panel_layout(unsigned char *);
 extern void weapon_wheel_init(unsigned char *);
 extern void UpdateRadialMenuSelection();
 extern int DrawRadialSelectorPanel();
@@ -376,7 +371,7 @@ void UpdateModalState_us2(void)
         case 19:
             if (g_menu_panel_active && !g_message_panel_flags) {
                 /* Set once, unlike a shared pointer, so alias analysis knows its
-                 * base and the cancel arm's store has no tie to D_001A7424. The
+                 * base and the cancel arm's store has no tie to g_save_menu_flags. The
                  * accept body below merges with case 23's copy at jump2. */
                 ModalState *pickDialog = &g_modal_state;
                 if (pickDialog->inputDelay)

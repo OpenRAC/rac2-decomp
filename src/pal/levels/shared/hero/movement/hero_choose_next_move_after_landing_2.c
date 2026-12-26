@@ -7,7 +7,7 @@ extern unsigned int g_pad_pressed_flags[];
 extern void set_hero_animation_pal(int, int, float);
 extern int g_hero_landing_anim_id __attribute__((sda));
 
-/* Picks the hero's next move after landing: roll, hard landing, run or idle, depending on input, fall timer and speed (PAL). Hand-adapted from func_L00_002CA898. */
+/* Picks the hero's next move after landing: roll, hard landing, run or idle, depending on input, fall timer and speed (PAL). Hand-adapted from hero_choose_next_move_after_landing. */
 void hero_l01_choose_next_move_after_landing_pal(void)
 {
     g_hero.camera_id = HERO_CAMERA_FOLLOW;

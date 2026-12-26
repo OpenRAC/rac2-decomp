@@ -7,7 +7,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
-/* func_002D16C8 needs 20-byte menu table in small data (-G32) and quadword copy (-frac2-qcopy). */
+/* random_stuff_page_update needs 20-byte menu table in small data (-G32) and quadword copy (-frac2-qcopy). */
 
 
 extern MenuSystem g_menu_system;
@@ -16,8 +16,7 @@ extern int g_extras_menu_enabled_flags[5] __attribute__((sda));
 extern short g_sequence_active_flag[];
 extern int g_page_clanks_day[], g_page_paintings[], g_page_endorsements[];
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
-typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
-extern MenuFields g_extras_list_fields;
+extern MenuGrid g_extras_list_fields;
 extern FlagTarget *g_extras_list_flag_targets[];
 
 /* Handles input on the five-entry Extras page: opens a sub-page or spawns a special object for the chosen entry. */
@@ -82,14 +81,14 @@ int random_stuff_page_update(void)
             }
         }
         {
-            MenuFields *menu = &g_extras_list_fields;
-            menu->f58 = g_extras_menu_cursor;
+            MenuGrid *menu = &g_extras_list_fields;
+            menu->right = g_extras_menu_cursor;
             if (g_extras_menu_enabled_flags[g_extras_menu_cursor] != 0) {
                 if (oldCursor == g_extras_menu_cursor) {
                     if (g_sequence_active_flag[0] == 0) {
-                        if (menu->f50 == oldCursor && menu->f44 == 2) {
+                        if (menu->down == oldCursor && menu->cols == 2) {
                             g_extras_list_flag_targets[0]->flags &= -5;
-                        } else if (menu->f54 == oldCursor && menu->f44 == 4) {
+                        } else if (menu->left == oldCursor && menu->cols == 4) {
                             g_extras_list_flag_targets[0]->flags &= -5;
                         }
                     }

@@ -1,4 +1,4 @@
-/* func_US2_L16_002B3358, the USA v2.00 copy of func_L16_002B3250: the same C, where rename func_L16_002C0BC8 becomes func_US2_L16_002C0E50; rename func_L00_002A4EF8 becomes func_US2_L00_002A4EF8. */
+/* hero_handle_contact_reaction_us2, the USA v2.00 copy of hero_handle_contact_reaction: the same C, where rename hero_l16_set_move_state becomes hero_l16_set_move_state_us2; rename AdjustPlayerHealth becomes AdjustPlayerHealth_us2. */
 /* Apply a validated contact impulse to the player. */
 #include "common.h"
 #include "structs/impact.h"
@@ -35,7 +35,6 @@ extern s32 g_snivelak_state __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
-extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 hero_l16_set_move_state_us2(unsigned long, unsigned long);
 extern void AdjustPlayerHealth_us2(s32);
 

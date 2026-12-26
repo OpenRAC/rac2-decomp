@@ -13,8 +13,8 @@ typedef struct {
     float y;
 } EffectPair;
 
-/* Scans the four slot words at state+0x20; at the first one that is set and passes func_002ACBC8,
-   makes sure the pool record at state+0x14 exists and writes D_L14_001B17B8/BC into its first two
+/* Scans the four slot words at state+0x20; at the first one that is set and passes IsPointInCuboid,
+   makes sure the pool record at state+0x14 exists and writes g_searchlight_effect_x/BC into its first two
    floats. If none passes, frees the record. */
 void part_update_slot_triggered_record_pal(Moby *moby)
 {

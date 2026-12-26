@@ -1,4 +1,4 @@
-/* func_PAL_L00_003021B0: the level gameplay loader. It relocates the level file's
+/* LoadLevelData_pal: the level gameplay loader. It relocates the level file's
  * sections (ties, shrubs, mobys, moby groups, paths, occlusion) into the aligned level
  * heap and returns the heap cursor. RAC1 counterpart: load_level_gameplay
  * (rac1-decomp src/overlays/shared/level_gameplay_loading.c), whose source shapes
@@ -7,10 +7,10 @@
  * The section-8 records are copied by an explicit goto loop: a do loop has its four
  * cursor advances turned into address givs by this cc1 (docs/COMPILER-NOTES.md).
  *
- * The PAL copy of func_L00_00300618: the same C, where the moby and tie index table
- * is the last 64 KB below the second buffer (D_001B22A0[1] + D_001B22B0 - 0x10000)
- * instead of the pointer in D_L00_001B19F0, each of its two users has its own table
- * local (retail keeps them in different registers), and func_00272198 takes 7.0f.
+ * The PAL copy of LoadLevelData: the same C, where the moby and tie index table
+ * is the last 64 KB below the second buffer (g_packet_buffer_table[1] + g_packet_buffer_size - 0x10000)
+ * instead of the pointer in g_level_ushort_table, each of its two users has its own table
+ * local (retail keeps them in different registers), and cam_set_transition_frames takes 7.0f.
  */
 #include "common.h"
 #include "structs/voice.h"
@@ -24,11 +24,12 @@
 #include "game/text.h"
 #include "game/collision.h"
 #include "game/camera.h"
+#include "game/moby.h"
 
 
 #define ALIGN64_00618(p) ((char *)(((int)(p) + 0x3F) & 0xFFFFFFC0u))
 #define SECTION_00618(off) (hdr + ((int *)hdr)[(off) / 4])
-#define SAVE_CELL_00618(uid) D_0019B4A8[((uid) >> 1) + (D_001A79F0 << 10)]
+#define SAVE_CELL_00618(uid) g_moby_nibble_table[((uid) >> 1) + (g_current_map_index << 10)]
 
 typedef struct {
     char pad00[0xC];
@@ -298,16 +299,11 @@ extern char *g_level_blob_ptr MACRO_ADDR;
 extern int load_read_disc_with_pause_pal(void *, int, int);
 extern int fast_decompress_pal(void *, void *);
 extern void moby_clear_object_slots(void);
-extern void func_001163A0(int);
 extern void SetFrameTimingMode(int);
 extern void STUB_printf(const char *, ...);
-extern void func_002F0468(void *);
-extern float math_max_float(float, float);
 extern void shrub_process_render_data(void *);
 extern void resolve_lookup_record(void *);
-extern int level_get_difficulty_scaled(int);
 extern void moby_init_instance_pal(void *, int);
-extern void func_002A0F48(void *);
 extern void level_store_value_in_table_slot(void *, int);
 extern void counter_clear_group(void);
 extern void InitializeHero_pal(void);
@@ -346,7 +342,7 @@ char *LoadLevelData_pal(int reload)
     FastMemSet(g_camera_l00_state, 0, 0x410);
     FastMemSet(g_level_clear_area_a, 0, 0x180);
     moby_clear_object_slots();
-    func_001163A0(1234);
+    srand(1234);
     if (g_is_pal_video) {
         if (g_frame_rate_scale == 1.0f)
             SetFrameTimingMode(1);
@@ -493,12 +489,12 @@ char *LoadLevelData_pal(int reload)
                 i++;
             }
             *q = 0xFFFF;
-            func_002F0468((void *)0x70003000);
+            LightTfrags((void *)0x70003000);
         }
     }
     g_level_load_context.mark4C = heap;
 
-    /* section 0x10: the help text of the current language (D_001A7BB2[2]) */
+    /* section 0x10: the help text of the current language (g_option_toggle_b[2]) */
     if (((int *)hdr)[0x10 / 4]) {
         int lang = g_option_toggle_b[2] * 4;
         char *s = hdr + *(int *)(hdr + lang + 0x10);
@@ -1052,7 +1048,7 @@ char *LoadLevelData_pal(int reload)
                 m->h34 |= *(unsigned short *)p;
                 p += 4;
                 if (m->pClass)
-                    func_002A0F48(m);
+                    refresh_moby_spatial_bounds(m);
                 r = *(int *)p;
                 p += 4;
                 g = *(int *)p;
@@ -1467,7 +1463,7 @@ char *LoadLevelData_pal(int reload)
             m->h34 &= 0xFFFD;
             if (m->b63)
                 m->b63 = 8;
-            func_002A0F48(m);
+            refresh_moby_spatial_bounds(m);
             g_hero_moby_default.hero = m;
             level_store_value_in_table_slot(m, 0);
         }

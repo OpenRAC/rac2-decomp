@@ -28,23 +28,17 @@ typedef struct {
     int hit;                 
 } Slot;
 extern Slot g_spark_slot_records[];
-typedef struct {
-    char pad_00[0x74];
-    float f74;
-    char pad_78[0xE0 - 0x78];
-} Class;
-extern void make_hit_descriptor(void *packet, char *owner, int flags, void *direction, float amount);
 extern int StartAttachedEffect_pal(char *target, int kind, int value);
 extern void part_l00_spawn_spark_burst_2_pal(void *pos, void *direction, int count, unsigned int color);
-static inline Class *Class3BBB68At(int index)
+static inline WeaponRow *Class3BBB68At(int index)
 {
-    return (Class *)&g_weapon_l00_table[index].is_weapon;
+    return (WeaponRow *)&g_weapon_l00_table[index].is_weapon;
 }
 
 /* Steps every record the owner holds: refreshes its start from the owner, advances the two
    angle triples (faster while the approach timer runs), and while it has a target moves its
    position towards it. When the approach timer expires and the target is still live, it
-   sends one hit packet (func_002A8C00/func_002A8E20) and marks the record; when the life
+   sends one hit packet (make_hit_descriptor/QueueMobyImpact) and marks the record; when the life
    timer expires the record is released and the owner's count drops. */
 void effect_update_spark_slots_pal(Moby *owner)
 {
@@ -106,7 +100,7 @@ void effect_update_spark_slots_pal(Moby *owner)
         if (*(int *)(slot->target + 0x98) && !slot->hit) {
             FastVecSub((char *)v, (char *)&slot->pos, (char *)&slot->start);
             vec_scale_to_length(v, v, 0.040000003f);
-            make_hit_descriptor(&packet, owner, 0x210000, v, Class3BBB68At(g_item_slot_to_record[ITEM_PLASMA_COIL])->f74);
+            make_hit_descriptor(&packet, owner, 0x210000, v, Class3BBB68At(g_item_slot_to_record[ITEM_PLASMA_COIL])->damage_more[0]);
             packet.kind = 1;
             packet.mode = 3;
             packet.id = owner->oclass;

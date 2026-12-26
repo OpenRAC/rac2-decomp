@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-/* func_PAL_L00_002CB6A8, the PAL copy of func_L00_002CB2D8. */
+#include "game/math.h"
+/* hero_apply_pending_change_pal, the PAL copy of hero_apply_pending_change. */
 
 typedef struct {
     char pad0[0x174];
@@ -16,7 +17,6 @@ extern int g_current_item_slot __attribute__((section(".sdata")));
 extern int g_menu_choice_table __attribute__((section(".sdata")));
 extern unsigned int g_frame_counter __attribute__((section(".sdata")));
 extern int g_current_map_index __attribute__((section(".sdata")));
-extern int math_l00_return_argument_2(int);
 
 void hero_apply_pending_change_pal(void)
 {

@@ -1,4 +1,4 @@
-/* func_L00_003C5310: needs -frac2-sticky-volatile-refs (keeps the f20=f21 move after the final copy); see docs/build/compiler-notes.md. */
+/* gfx_draw_ribbon_strip: needs -frac2-sticky-volatile-refs (keeps the f20=f21 move after the final copy); see docs/build/compiler-notes.md. */
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"

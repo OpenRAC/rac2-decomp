@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
@@ -14,14 +15,6 @@
 #include "structs/vector.h"
 
 typedef struct {
-    char state[24];
-    char *object;
-    unsigned int detail;
-    Vec4 position;
-    Vec4 unk30;
-    Vec4 normal;
-} CollisionResult;
-typedef struct {
     Vec4 pos;
     char pad10[8];
     unsigned char kind;
@@ -32,15 +25,12 @@ typedef struct {
     char pad24[12];
 } HitInfo;
 extern unsigned char g_hit_scale_weapon_index __attribute__((nosda));
-extern CollisionResult g_collision_result;
+extern CollisionHit g_collision_result;
 extern struct { Vec4 position; Vec4 unk; Vec4 normal; } g_hero_l00_position;
 extern Vec4 g_hero_l00_velocity;
 extern float g_direction_step_scale __attribute__((sda));
 extern float g_default_vector;
-extern int func_001163B0(void);
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
-extern int CollLine(void *, void *, int, void *, void *);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int StartAttachedEffect_pal(void *, int, int);
 extern void EmitRingAndDirectionalParticles_pal(char *, int, void *, void *, float);
 extern unsigned char *part_spawn_accelerated_puff_pal(void *, void *, void *, float, int, int);
@@ -106,7 +96,7 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
             self->glow_color = ((c << 16) + (c << 8) + c) | 0x7F000000;
         }
         FastVecScale(&push, vars, -0.125f);
-        if (func_001163B0() % 10 == 0) {
+        if (rand() % 10 == 0) {
             vec_clear_128(a40);
             a30[0] = self->position[0] + math_random_float_range(-0.15f, 0.15f);
             a30[1] = self->position[1] + math_random_float_range(-0.15f, 0.15f);
@@ -125,8 +115,8 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
         else
             collision = coll_test_point(self->position, 0, self, 0.05f) != 0;
         if (collision) {
-            CollisionResult *col = &g_collision_result;
-            Moby *obj = col->object;
+            CollisionHit *col = &g_collision_result;
+            Moby *obj = col->moby;
             if (obj != 0) {
                 char *hero;
                 if ((*(long long *)&obj->update_dist & ((long long)0xA000 << 31)) && obj != (hero = g_hero.moby)
@@ -142,15 +132,15 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
                     hit.pos.f[3] = 5627.925f;
                     hit.count = 1;
                     hit.flag = 1;
-                    hit.type = *(unsigned short *)(col->object + 0xAA);
-                    QueueMobyImpact(col->object, &hit);
+                    hit.type = *(unsigned short *)(col->moby + 0xAA);
+                    QueueMobyImpact(col->moby, &hit);
                     }
-                    StartAttachedEffect_pal(col->object, 0x3F, (int)self->parent);
-                    *(VecQuad *)a40 = *(VecQuad *)(col->object + 0x10);
+                    StartAttachedEffect_pal(col->moby, 0x3F, (int)self->parent);
+                    *(VecQuad *)a40 = *(VecQuad *)(col->moby + 0x10);
                     a40[2] = a40[2] + 5.0f;
                     *(VecQuad *)a30 = *(VecQuad *)a40;
                     a30[2] = a30[2] - 10.0f;
-                    *(VecQuad *)self->position = (VecQuad)col->position.q;
+                    *(VecQuad *)self->position = (VecQuad)col->point.q;
                     self->state = 2;
                     self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                     *(VecQuad *)vars->hit_normal = (VecQuad)col->normal.q;
@@ -178,7 +168,7 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
                     }
                 }
             } else {
-                *(VecQuad *)self->position = (VecQuad)col->position.q;
+                *(VecQuad *)self->position = (VecQuad)col->point.q;
                 self->state = 2;
                 self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                 *(VecQuad *)vars->hit_normal = (VecQuad)col->normal.q;
@@ -209,7 +199,7 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
             FastVecCross(&hit, self->position, a40);
             vec_scale_to_length(&hit, &hit, 1.0f);
             math_apply_axis_rotation_to_quat(&hit, &hit, vars, math_random_angle());
-            part_spawn_accelerated_puff_pal(self->position, vars, &hit, math_random_float_range(0.010000001f, 0.060000002f), pick[func_001163B0() % 2], math_random_int_range(0x19, 0x2A));
+            part_spawn_accelerated_puff_pal(self->position, vars, &hit, math_random_float_range(0.010000001f, 0.060000002f), pick[rand() % 2], math_random_int_range(0x19, 0x2A));
             gfx_draw_directional_sprite(self->position, 0x103080, math_random_float_range(0.75f, 1.2f), math_random_int_range(0x3F, 0x5F), 0xB, 2, vars, math_random_angle());
             gfx_draw_directional_sprite(self->position, 0x103080, math_random_float_range(0.75f, 1.2f) * 0.75f, math_random_int_range(0x4F, 0x6F), 0xB, 2, vars, math_random_angle());
             gfx_draw_directional_sprite(self->position, 0x103080, math_random_float_range(0.75f, 1.2f) * 0.5f, math_random_int_range(0x5F, 0x7F), 0xB, 2, vars, math_random_angle());

@@ -1,5 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/camera.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,14 +16,7 @@ extern unsigned char g_sound_record_table_tail[];
 extern int D_L01_001A8F40_abs __asm__("D_L01_001A8F40");
 extern float g_hero_l01_reach_timer_b, g_hero_l01_reach_timer_a;
 extern unsigned char g_hero_reach_flag;
-extern void hero_ease_lean_to_upright_pal(void), hero_queue_glow_draw_routine(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
-extern int FastDecTimer(void *), fast_dec_word_timer(void *);
-extern int moby_is_in_special_class_range(void *), math_random_int_below(int);
-extern void FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float);
-extern void moby_queue_hit(void *, int, int, void *, void *, float);
-extern void FastVecAdd(void *, void *, void *), FastVecScale(void *, void *, float);
-extern float cam_get_view_space_height(void *), FastVecLength(void *);
-extern void hero_build_relative_point(void *, int, float, float, float), hero_apply_mode_transform_reversed(void *, void *, float);
+extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
 
 /* Corresponds to RAC1 update_hero_timers_and_reach_state in
  * src/overlays/shared/hero_vehicle_and_collision.c. */

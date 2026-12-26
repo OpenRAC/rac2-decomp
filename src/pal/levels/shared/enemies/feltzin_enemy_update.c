@@ -1,8 +1,9 @@
 #include "common.h"
-#include "game/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
 #include "game/audio.h"
 #include "game/math.h"
+
 
 #include "pvars/space_enemy.h"
 #include "structs/voice.h"
@@ -25,7 +26,6 @@ extern void level_append_object(char *, void *, int, int);
 extern void moby_l00_update_empty_3(void);
 extern void follower_l05_update_pal(char *);
 extern void moby_spawn_effect_after_guards_pal(Moby *);
-extern int moby_can_take_next_step(char *);
 extern int list_count_objects_matching_value(char *, int);
 extern void moby_l05_set_state_value(char *, int);
 extern void follower_start_wander_pal(char *);
@@ -105,10 +105,7 @@ void feltzin_enemy_update_pal(Moby *obj)
     }
 }
 
-extern char *func_379CA0(char *);
-extern void func_379FA0(char *, int, int, int, float, float, float, float, int, int, int);
-extern int func_332AB8(int);
-extern void func_3719A8(int, int, char *, int);
+extern void SpawnSpaceProjectile(char *, int, int, int, float, float, float, float, int, int, int);
 
 /* Spawns the object's effect after three guards, then runs the timer. */
 void moby_spawn_effect_after_guards_pal(Moby *object)
@@ -116,16 +113,15 @@ void moby_spawn_effect_after_guards_pal(Moby *object)
     SpaceEnemyVars *s1 = object->pvars;
     char *r;
 
-    r = func_379CA0(object);
+    r = moby_get_motion_data(object);
     if (r == 0)
         return;
     if (*(int *)(r + 0x120) == 0)
         return;
     if (s1->timer != 0)
         return;
-    func_379FA0(object, 0x60000090, 1, 0, 0.6f, 2.0f, 1.0f, 1.3f, 0, -1, 0);
-    if (func_332AB8(3) == 0)
-        func_3719A8(0, 0, object, 0x97C);
+    SpawnSpaceProjectile(object, 0x60000090, 1, 0, 0.6f, 2.0f, 1.0f, 1.3f, 0, -1, 0);
+    if (math_random_int_below(3) == 0)
+        snd_play_from_class_bank(0, 0, object, 0x97C);
     s1->timer = 0x32;
 }
-

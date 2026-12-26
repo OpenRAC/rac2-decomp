@@ -16,7 +16,6 @@ extern int g_pause_menu_busy_flag __attribute__((sda));
 extern int g_menu_flag_b __attribute__((sda));
 extern int g_map_overlay_state[];
 extern void SetupGifPaging(int);
-extern void DrawMenuCheckBox(int, int, int);
 
 /* Draws a checklist menu: a title, then one row of text per active entry with a check box, scrolling to keep the selected row in view. */
 int mission_list_draw_pal(Menu *menu)

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/save.h"
+#include "game/text.h"
 
 #include "structs/memcard.h"
 typedef struct { u8 pad[0x10]; u32 size; u8 pad14[0xC]; char name[0x20]; } McDirEntry;
@@ -45,10 +46,8 @@ extern int sceMcGetInfo(int port, int slot, int *type, int *free, int *format);
 extern int sceMcFormat(int, int);
 extern int sceMcUnformat(int, int);
 extern int sceMcGetDir(int, int, char *, int, int, void *);
-extern int func_00115544(const char *, const char *);
 extern int strncmp(const char *, const char *, int);
 extern int sprintf(char *, char *, ...);
-extern char *strcpy(char *, const char *);
 extern int sceMcOpen(int, int, char *, int);
 extern int sceMcRead(int fd, void *buf, int nbyte);
 extern int sceMcClose(int);
@@ -208,9 +207,9 @@ void mc_update_state_pal(void)
                     char *filename = (char *)((s32)g_memcard_dir_entries + i * 64 + 32);
                     s32 slot;
                     blocks += (entry->size + 1023U) >> 10;
-                    if (func_00115544(filename, g_str_save_icon_normal) == 0) icon0 = 1;
-                    if (func_00115544(filename, g_str_save_icon_copy) == 0) icon1 = 1;
-                    if (func_00115544(filename, g_str_save_icon_delete) == 0) icon2 = 1;
+                    if (strcmp(filename, g_str_save_icon_normal) == 0) icon0 = 1;
+                    if (strcmp(filename, g_str_save_icon_copy) == 0) icon1 = 1;
+                    if (strcmp(filename, g_str_save_icon_delete) == 0) icon2 = 1;
                     if (strncmp(filename, g_str_memcard_magic_a, 4) == 0 &&
                         strncmp(filename + 5, g_str_memcard_magic_b, 4) == 0) {
                         slot = (u8)entry->name[4] - '0';

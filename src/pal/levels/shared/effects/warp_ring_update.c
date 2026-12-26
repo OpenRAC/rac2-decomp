@@ -1,5 +1,5 @@
-/* func_PAL_L13_00420460, the PAL copy of func_L13_0041B670: the same C with 50 Hz rates, where mode 0 also resets
- * D_PAL_001B16F8 from D_001A7904, and the locked sound can come from D_PAL_001A7988 (as v2.00's func_US2_L30_0040D208).
+/* warp_ring_update_pal, the PAL copy of warp_ring_update: the same C with 50 Hz rates, where mode 0 also resets
+ * g_level_toggle_flag from g_arena_state_flag, and the locked sound can come from g_current_level_set (as v2.00's warp_ring_update_l30_us2).
  * Each sound keeps its own call: jump2 cross-jumps them. */
 #include "common.h"
 #include "structs/hero.h"
@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
 typedef struct { float acceleration, deceleration, speed; } MotionSettings_L13;
 typedef struct {
@@ -41,7 +42,6 @@ extern int g_level_toggle_flag __attribute__((sda));
 extern void warp_ring_show_message_pal(Ring_L13 *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern void DrawMobyRadiusRing(void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 
 /* Updates a warp ring: while the hero stands on it and presses the button, takes the hero
  * to the linked ring (PAL: 50 Hz rates). */

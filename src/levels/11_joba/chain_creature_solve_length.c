@@ -1,10 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_L11_00437FD0: four alternating constraint passes over the object's state
+/* chain_creature_solve_length: four alternating constraint passes over the object's state
  * (field 0x68): live points at 0x100..0x1CF (16-byte records), previous points at
  * 0x1D0..0x29F, twelve rest lengths at 0x2F0..0x31F. A forward pass walks links
  * 0..11 and a backward pass links 11..0. For each link, when object byte 0x20 >= 3
- * the point's Z is raised to the Z returned by func_L11_004417E8 (also written to
+ * the point's Z is raised to the Z returned by arena_get_center_point (also written to
  * the previous point); then delta = next - current is scaled by
  * length / (|delta| + length) - 0.5, subtracted from current and added to next.
  * After each pass object + 0x10 is copied over the first point again.

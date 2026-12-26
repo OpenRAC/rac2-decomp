@@ -1,4 +1,4 @@
-/* func_PAL_L00_003CF868, the PAL copy of func_L00_003CB980: the same C, where the lifetime 160
+/* SpawnParticlePoolMoby_pal, the PAL copy of SpawnParticlePoolMoby: the same C, where the lifetime 160
  * becomes 133, the timer 20 becomes 17 and the direction scale 1.0f becomes 1.2f, so the effect
  * call's 1.0f arguments are now their own constant. Separate -G8 unit: the pool counters are
  * read through $gp, and the position copies are 16-byte (TImode) assignments. Saving the position
@@ -10,6 +10,7 @@
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
 #include "game/gameplay.h"
 
 
@@ -56,16 +57,15 @@ extern int g_sheepinator_pool_initialized __attribute__((sda));
 extern L00PoolParticle *g_pool_particles MACRO_ADDR;
 extern L00PoolTrail *g_pool_trails MACRO_ADDR;
 extern int sheepinator_is_mode_four(void);
-extern Moby *CreateMoby(int);
 extern int part_alloc_effect_slot(void *, float, float, float, void *);
 extern void part_spawn_pool_particle(void *);
 
-/* Unless func_L00_003CBBD0 reports the table full, creates a 0xA9B moby at position, takes the
-   first free of the five D_L00_002472C0 slots for it and counts it in D_L00_001B0138. Its
+/* Unless sheepinator_is_mode_four reports the table full, creates a 0xA9B moby at position, takes the
+   first free of the five g_sheepinator_slot_table slots for it and counts it in g_sheepinator_record_count. Its
    effect slot is allocated with the moby moved to g_hero.motion.pos for the call. The first call
-   also carves the 64 particle records (D_L00_001B2AD4) and 12 trail records (D_L00_001B2AD8)
+   also carves the 64 particle records (g_pool_particles) and 12 trail records (g_pool_trails)
    out of the owner's pvars + 8 buffer and clears them; each call then seeds 20 particles
-   through func_L00_003CB538. */
+   through part_spawn_pool_particle. */
 Moby *SpawnParticlePoolMoby_pal(Moby *owner, int value, void *position, void *direction)
 {
     char saved[16] __attribute__((aligned(16)));

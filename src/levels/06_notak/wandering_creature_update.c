@@ -14,7 +14,7 @@ extern void notak_enemy_update(char *);
 extern void moby_l06_explode_and_remove(char *);
 extern int actor_set_glow_effect(char *, char *, int);
 extern void actor_aim_head_at_hero(char *);
-extern int coll_test_hit_at_bone(char *, int, int, int, int, int, float, float, float);
+extern int coll_test_hit_at_bone(char *, int, float, float, int, float, int, int, int);
 extern void actor_tick_timers_effects(char *);
 extern void marker_update_pulse(char *);
 
@@ -134,7 +134,7 @@ void wandering_l06_creature_update(Moby *obj)
             if (obj->next_seq!=8) anim_start_blended(obj,8,3,6);
         }
         moby_start_effect_from_entry(obj,vars->hit_angle);
-        if (math_is_value_within_step(obj,13.0f)) coll_test_hit_at_bone(obj,1,0x4000001,0,1,0,0.75f,(float)vars->info.damage,1.0f);
+        if (math_is_value_within_step(obj,13.0f)) coll_test_hit_at_bone(obj, 1, 0.75f, (float)vars->info.damage, 0x4000001, 1.0f, 0, 1, 0);
         if (obj->anim_flags&MOBY_ANIM_ENDED) moby_set_state(obj,6,-1);
         break;
     case 10:

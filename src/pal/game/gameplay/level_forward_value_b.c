@@ -33,4 +33,3 @@ int level_has_value_pair_pal(void) {
     }
     return 0;
 }
-

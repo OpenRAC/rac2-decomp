@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/math.h"
 
 typedef struct {
     char pad0[0x174];
@@ -15,7 +16,6 @@ extern int g_current_item_slot __attribute__((section(".sdata")));
 extern int g_menu_choice_table __attribute__((section(".sdata")));
 extern unsigned int g_frame_counter __attribute__((section(".sdata")));
 extern int g_current_map_index __attribute__((section(".sdata")));
-extern int math_l00_return_argument_2(int);
 
 /* Applies a pending hero change request: counts it in the statistics and switches the hero to the new value. */
 void hero_apply_pending_change(void)

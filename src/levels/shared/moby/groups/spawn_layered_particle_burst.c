@@ -14,7 +14,7 @@ typedef struct {
     union { short frames; unsigned char bytes[2]; } life;
 } ContactParticle;
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
-extern char *part_spawn_spark(void *, void *, int, int, int, int, int, int, int, float);
+extern char *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 
 /* Spawn layered particles and two falling streaks at the supplied position. */
 void SpawnLayeredParticleBurst(void *owner, void *position)
@@ -88,7 +88,7 @@ void SpawnLayeredParticleBurst(void *owner, void *position)
             firstColor = gfx_swap_packed_color_channels(0x4F007FFF, 0);
             secondColor = gfx_swap_packed_color_channels(0x1F00007F, 0);
             life = math_random_int_range(60, 120);
-            part_spawn_spark(position, scatter, firstColor, secondColor, life, 1, -1, -1, 0, scale * 40000.0f);
+            part_spawn_spark(position, scatter, firstColor, secondColor, scale * 40000.0f, life, 1, -1, -1, 0);
         }
     }
 }

@@ -1,4 +1,4 @@
-/* func_L02_00411D18 is a unit of its own: $s2 holds a TImode value, and retail saves it
+/* energy_gate_draw_effect is a unit of its own: $s2 holds a TImode value, and retail saves it
    with `sq` in a 16-byte slot below the 8-byte GPR saves (-frac2-wide-saves-below,
    docs/build/compiler-notes.md). The option keys on that mode, and the widened save mode
    carries over to later functions of a unit, so nothing else shares this file. */
@@ -39,7 +39,6 @@ extern const EffectQuad g_energy_gate_right_quad;
 extern u32 g_energy_gate_primary_packet_flags __attribute__((sda));
 extern u32 g_energy_gate_secondary_packet_flags __attribute__((sda));
 extern Vec4 g_camera_l02_position;
-extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
 
 /* Render seven related quads with scrolling UVs and two expanding wave pairs. */
 void energy_gate_draw_effect(Moby *object)

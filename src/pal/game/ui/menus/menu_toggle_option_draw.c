@@ -2,6 +2,7 @@
 #include "structs/ui_pal.h"
 #include "game/text.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
 extern UiState *g_ui;
 extern int g_screen_width, g_menu_toggle_option;
@@ -9,9 +10,7 @@ extern int g_toggle_option_title_y __attribute__((sda));
 extern float g_menu_alpha_scale;
 extern char g_str_menu_line_fmt[], g_str_localized_text_fmt[];
 extern void SetupGifPaging(long);
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern int sprintf(char *, char *, ...);
-extern int func_001157AC(char *);
 
 /* Draws an options menu screen with its title, a heading line and a line showing whether the setting is on or off, plus the button hints. (PAL) */
 int first_person_page_draw_pal(void)
@@ -38,10 +37,10 @@ int first_person_page_draw_pal(void)
 
     heading_format = g_str_menu_line_fmt;
     sprintf(text, heading_format, GetLocalizedString(0x1408));
-    text_draw_small(134, 186, 0x80F0F0F0UL, text, func_001157AC(text));
+    text_draw_small(134, 186, 0x80F0F0F0UL, text, strlen(text));
     option_format = g_str_localized_text_fmt;
     sprintf(text, option_format, GetLocalizedString(g_menu_toggle_option ? 0xBD7 : 0xBD8));
-    text_draw_centered_small(349, 186, 0x80F0F0F0UL, text, func_001157AC(text));
+    text_draw_centered_small(349, 186, 0x80F0F0F0UL, text, strlen(text));
     DoGifPaging();
     return 0;
 }

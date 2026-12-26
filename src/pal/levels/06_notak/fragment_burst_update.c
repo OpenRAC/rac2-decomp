@@ -5,6 +5,7 @@
 
 #include "pvars/fragment_burst.h"
 #include "structs/moby.h"
+#include "structs/impact.h"
 extern void part_spawn_debris_mask_pal(char *, int, void *, int, float, float, float, float);
 extern void part_spawn_scaled_bolts_pal(char *, int, float);
 
@@ -49,13 +50,13 @@ extern void flying_fragment_update_pal(unsigned char *);
    and six more in a loop, then clears the object's byte at 0xA8. */
 void debris_burst_on_hit_pal(Moby *moby)
 {
-    char *hit;
+    Impact *hit;
     char *piece;
     float local[3];
     int i;
 
-    hit = (char *)moby_get_hit(moby, 0x4010001, 0);
-    if (hit != 0 && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5) {
+    hit = moby_get_hit(moby, 0x4010001, 0);
+    if (hit != 0 && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5) {
         PlayMobySound(0, 0, moby);
         SpawnExplosionEffects_pal(moby, moby->position, 0, 10, 3, 9, -1, 1, 1, -1, 0, 0x810001,
                       0.0f, 0.0f, 4.0f, 2.0f, 9.0f, 0.0f, 15.0f);

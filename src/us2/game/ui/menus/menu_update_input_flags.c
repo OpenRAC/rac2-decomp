@@ -2,28 +2,20 @@
 #include "structs/menu.h"
 #include "structs/pad.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
 
 extern UiState *g_ui[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_menu_input_flags;
-typedef struct {
-    char reserved00[0x44];
-    int state;
-    char reserved48[0x8];
-    int handle;
-    int last;
-    int current;
-} MenuObject;
 typedef struct {
     char reserved00[0x10];
     int flags;
 } ToggleState;
 extern int g_menu_input_flags;
 extern short g_sequence_active_flag;
-extern MenuObject g_menu_cursor_object;
+extern MenuGrid g_menu_cursor_object;
 extern ToggleState *g_menu_flag_target;
 extern int resident_gadget_screen_update(int first, void *second);
-extern int menu_get_setting_value(void);
 
 /* Handles menu input and keeps the menu flags in step with the current selection. */
 int gadgets_page_update_us2(void)
@@ -46,14 +38,13 @@ int gadgets_page_update_us2(void)
     if (g_ui[0] != 0) {
         int second = menu_get_setting_value();
         if (first == second && g_sequence_active_flag == 0 &&
-            ((g_menu_cursor_object.handle == second && g_menu_cursor_object.state == 2) ||
-             (g_menu_cursor_object.last == second && g_menu_cursor_object.state == 4))) {
+            ((g_menu_cursor_object.down == second && g_menu_cursor_object.cols == 2) ||
+             (g_menu_cursor_object.left == second && g_menu_cursor_object.cols == 4))) {
             g_menu_flag_target->flags &= -5;
         } else {
             g_menu_flag_target->flags |= 4;
         }
-        g_menu_cursor_object.current = second;
+        g_menu_cursor_object.right = second;
     }
     return result;
 }
-

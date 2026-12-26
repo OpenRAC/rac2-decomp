@@ -3,6 +3,7 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 
+
 /* The type's own data, at Particle.data. */
 typedef struct {
     s32 *is_on; /* the glow lives while this is set, and clears it when it goes */
@@ -15,7 +16,7 @@ typedef struct {
 
 extern char g_camera_eye_state[];
 
-extern int color_tween(float, int, int);
+extern int color_tween(int, int, float);
 
 /* Updates a pulsing glow: it sits at a fixed point, a little towards the camera, and its brightness follows a wave.
    It goes when it is switched off, or after its time as soon as it is dark. */
@@ -47,7 +48,7 @@ void part_update_pulsing_light(Particle *particle)
         above_dark = wave - glow->dark_below;
         range = 1.0f - glow->dark_below;
         brightness = above_dark / range;
-        particle->color = color_tween(brightness, 0, glow->color);
+        particle->color = color_tween(0, glow->color, brightness);
     } else {
         particle->color = 0;
     }

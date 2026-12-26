@@ -1,9 +1,9 @@
 #include "common.h"
 #include "game/text.h"
 
-/* The single on-screen notice slot: D_001A8C64 is its owner (0 = free), D_001B1D48 the text id.
+/* The single on-screen notice slot: g_notice_owner is its owner (0 = free), g_notice_text_id the text id.
  * A global that is both read and written here is reached under two names (the `_1` alias for the
- * write), as retail keeps a separate absolute address for each access. D_001A8C60 is stored both
+ * write), as retail keeps a separate absolute address for each access. g_hero_style_state is stored both
  * $gp-relative and absolutely, so its `_1` name is the $gp view. */
 extern int g_notice_owner MACRO_ADDR;
 extern int g_notice_owner_store MACRO_ADDR;

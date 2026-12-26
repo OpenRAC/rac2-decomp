@@ -1,7 +1,11 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct Part2Vars {
@@ -59,30 +63,14 @@ extern void ref_L00_003E2E80_08(void *, int, int);
 extern float g_camera_l00_position[];
 
 
-
 extern void func_L00_003D6FB8_1(char *p);
-extern long long func_002E67A0_2(int id);
-extern float func_0031A888_1(void);
-extern void func_002EE178_1(char *dst, char *src, float scale);
 
-
-extern void func_00282D30_2(char *dst, char *src, float scale);
 
 extern void func_L00_003DC820_1(char *pkt);
 
-extern long long func_0027C878_1(char *p);
-
-extern float func_00283248_3(float x, float y);
-
-extern float func_00282E20_2(char *p);
-
-extern void func_00283410_3(float *matrix, float *quat);
-
-extern void func_00282F20_3(float *off, char *src, float scale);
 
 extern void func_L00_003DC8A8_1(char *pkt, float angle);
 
-extern void func_00280B90_1(char *pkt, float *matrix, int mode);
 
 extern void ref_L00_003E0F58_00(char *);
 
@@ -92,47 +80,13 @@ extern void func_L00_003E0CE8_1(char *pkt);
 
 extern void func_L00_003E0D70_1(char *pkt, float angle);
 
-extern long long func_002E67A0_1(char *p);
-
-extern float func_802EE7A8_1(float x, float y);
-
-extern float func_802EE2E8_1(char *p, float *v);
-
-extern void func_802EE970_1(float *matrix, float *quat);
-
-extern void func_802EE138_1(float *off, float *v, char *p);
-
-extern void func_802EE3D0_1(float *dst, float *src, float angle);
-
-extern void func_802EAC30_1(char *pkt, float *matrix, int mode);
 
 extern void func_L00_003DFF98_1(char *p);
 
 extern void func_L00_003E0020_1(char *p, float scale);
 
-/* The vector the aim helpers read, at 0x001B8C80. */
-typedef struct {
-    char pad_000[0x140];
-    float x_140;
-    float y_144;
-    float z_148;
-} L00AimVector;
 
-extern L00AimVector g_camera_l00_state;
-
-/* func_L00_003D37E8 lives in L00_003D37E8-ribbon-g8.c. */
-
-/* func_L00_003D3DE0 lives in L00_003D3DE0-g16.c. */
-
-
-/* func_L00_003D3FB0 lives in L00_003D3FB0-g8.c. */
-
-/* func_L00_003D40D8 lives in L00_003D40D8-g8.c. */
-
-/* func_L00_003D4548 is defined in L00_003D4548-g8.c. */
-
-
-
+extern CameraShake g_camera_l00_state;
 
 
 /* shared native body of family a04928c6 */
@@ -186,43 +140,43 @@ void gfx_draw_two_layer_glow_sprite(int unused, char *pos, int color, int first,
     *(int *)(pkt + 0x54) = 0;
     *(int *)(pkt + 0x58) = 0;
     *(int *)(pkt + 0x64) = 0;
-    r = func_002E67A0_2(11);
+    r = GetEffectTextureDescriptor(11);
     *(long long *)(pkt + 112) = 0;
     *(long long *)(pkt + 120) = r;
     *(long long *)(pkt + 128) = 0xFF9000000260LL;
     *(long long *)(pkt + 136) = 0x8000000048LL;
-    dx = g_camera_l00_state.x_140 - *(float *)pos;
-    dy = g_camera_l00_state.y_144 - *(float *)(pos + 4);
+    dx = g_camera_l00_state.position[0] - *(float *)pos;
+    dy = g_camera_l00_state.position[1] - *(float *)(pos + 4);
     *(int *)(pkt + 0x4C) = color + first;
     *(int *)(pkt + 0x48) = color + first;
     *(int *)(pkt + 0x44) = color + first;
     *(int *)(pkt + 0x40) = color + first;
     quat[3] = 0;
-    quat[2] = func_802EE7A8_1(dx, dy);
-    quat[1] = -func_802EE7A8_1(func_802EE2E8_1(pos, &g_camera_l00_state.x_140),
-                              g_camera_l00_state.z_148 - *(float *)(pos + 8));
-    quat[0] = func_0031A888_1();
-    func_802EE970_1(m, quat);
-    func_802EE138_1(off, &g_camera_l00_state.x_140, pos);
-    func_802EE3D0_1(off, off, 0.5f);
+    quat[2] = fast_arc_tan(dx, dy);
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.position[0]),
+                              g_camera_l00_state.position[2] - *(float *)(pos + 8));
+    quat[0] = math_random_angle();
+    euler_to_matrix(m, quat);
+    FastVecSub(off, &g_camera_l00_state.position[0], pos);
+    vec_scale_to_length(off, off, 0.5f);
     m[12] = *(float *)(pos) + off[0];
     m[13] = *(float *)(pos + 4) + off[1];
     m[14] = *(float *)(pos + 8) + off[2];
     m[15] = 1.0f;
-    func_002EE178_1(pkt, pkt, scale);
-    func_002EE178_1(pkt + 16, pkt + 16, scale);
-    func_002EE178_1(pkt + 32, pkt + 32, scale);
-    func_002EE178_1(pkt + 48, pkt + 48, scale);
-    func_802EAC30_1(pkt, m, 0);
+    FastVecScale(pkt, pkt, scale);
+    FastVecScale(pkt + 16, pkt + 16, scale);
+    FastVecScale(pkt + 32, pkt + 32, scale);
+    FastVecScale(pkt + 48, pkt + 48, scale);
+    draw_world_quad(pkt, m, 0);
     *(int *)(pkt + 0x4C) = color + second;
     *(int *)(pkt + 0x48) = color + second;
     *(int *)(pkt + 0x44) = color + second;
     *(int *)(pkt + 0x40) = color + second;
-    func_002EE178_1(pkt, pkt, 0.5f);
-    func_002EE178_1(pkt + 16, pkt + 16, 0.5f);
-    func_002EE178_1(pkt + 32, pkt + 32, 0.5f);
-    func_002EE178_1(pkt + 48, pkt + 48, 0.5f);
-    func_802EAC30_1(pkt, m, 0);
+    FastVecScale(pkt, pkt, 0.5f);
+    FastVecScale(pkt + 16, pkt + 16, 0.5f);
+    FastVecScale(pkt + 32, pkt + 32, 0.5f);
+    FastVecScale(pkt + 48, pkt + 48, 0.5f);
+    draw_world_quad(pkt, m, 0);
 }
 
 /* shared native body of family a04928c6 */
@@ -258,12 +212,6 @@ void gfx_init_large_sprite_packet_b(WorldQuad *packet)
 }
 
 
-
-
-/* func_L00_003DBF50 lives in L00_003D37E8-g8.c. */
-
-
-
 /* Starts a burst of particles from a point: probably 24 spread around the direction, then 24
    along it at increasing speeds. Stores the unit direction at the start of the moby's pvars. */
 void EmitRingAndDirectionalParticles(Moby *moby, int unused, char *pos, char *direction)
@@ -284,7 +232,7 @@ void EmitRingAndDirectionalParticles(Moby *moby, int unused, char *pos, char *di
     ref_L00_003DC3E0_04(unit_direction, direction, 0.0009765625f);
     ref_L00_003DC3E0_01(unit_direction, unit_direction, 1.0f);
     colors = g_ring_burst_particle_colors;
-    angle = func_0031A888_1();
+    angle = math_random_angle();
     i = 23;
     do {
         ref_L00_003DC3E0_06(rotated_spoke, spoke, direction, angle);
@@ -305,7 +253,6 @@ void EmitRingAndDirectionalParticles(Moby *moby, int unused, char *pos, char *di
 
 
 extern void gfx_draw_tapered_ribbon(float f12, float f13, float f14, void *pos, char *a1, int a2, int a3);
-extern int func_0031A768_1(int lo, int hi);
 extern void gfx_draw_camera_facing_sprite(char *pos, int a1, float fA, int a2, float fB, char *a3, int t0, float fC);
 extern void gfx_draw_directional_sprite(char *pos, int a1, int a2, float f12, float f13, char *a3, int t0,
                               char *src);
@@ -323,8 +270,8 @@ void part_l00_update_burst_effect(Moby *obj)
         pos = *(VecQuad *)obj->position;
         gfx_draw_tapered_ribbon(0.0f, 0.85f, 0.25f, &pos, (char *)vars + 0x10, 0x103080, 4);
         scale = obj->scale * 95.0f;
-        n = func_0031A768_1(0x5F, 0x6F) >> 2;
-        gfx_draw_camera_facing_sprite(obj->position, 0x103080, scale, n, func_0031A888_1(), (char *)0xB, 2, -1.0f);
+        n = math_random_int_range(0x5F, 0x6F) >> 2;
+        gfx_draw_camera_facing_sprite(obj->position, 0x103080, scale, n, math_random_angle(), (char *)0xB, 2, -1.0f);
         break;
     case 2:
         if (--vars->alpha <= 0)
@@ -376,10 +323,10 @@ void gfx_init_small_sprite_packet(WorldQuad *packet)
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
 void gfx_scale_sprite_packet_corners(char *packet, float scale)
 {
-    func_00282D30_2(packet, packet, scale);
-    func_00282D30_2(packet + 16, packet + 16, scale);
-    func_00282D30_2(packet + 32, packet + 32, scale);
-    func_00282D30_2(packet + 48, packet + 48, scale);
+    FastVecScale(packet, packet, scale);
+    FastVecScale(packet + 16, packet + 16, scale);
+    FastVecScale(packet + 32, packet + 32, scale);
+    FastVecScale(packet + 48, packet + 48, scale);
 }
 
 /* Builds a 144-byte packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
@@ -392,7 +339,7 @@ void gfx_draw_camera_facing_sprite(char *pos, int color_rgb, float scale, int al
     long long texture;
 
     func_L00_003DC820_1(packet);
-    texture = func_002E67A0_1(texture_id);
+    texture = GetEffectTextureDescriptor(texture_id);
 
     *(long long *)(packet + 136) = ((long long)blend_flags << 2) | 0x8000000040LL;
     *(long long *)(packet + 128) = 280993940374112LL;
@@ -404,15 +351,15 @@ void gfx_draw_camera_facing_sprite(char *pos, int color_rgb, float scale, int al
     *(long long *)(packet + 120) = texture;
 
     quat[3] = 0.0f;
-    quat[2] = func_802EE7A8_1(g_camera_l00_state.x_140 - *(float *)(pos + 0),
-                              g_camera_l00_state.y_144 - *(float *)(pos + 4));
-    quat[1] = -func_802EE7A8_1(func_802EE2E8_1(pos, &g_camera_l00_state.x_140),
-                               g_camera_l00_state.z_148 - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l00_state.position[0] - *(float *)(pos + 0),
+                              g_camera_l00_state.position[1] - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.position[0]),
+                               g_camera_l00_state.position[2] - *(float *)(pos + 8));
     quat[0] = roll;
 
-    func_802EE970_1(m, quat);
-    func_802EE138_1(off, &g_camera_l00_state.x_140, pos);
-    func_802EE3D0_1(off, off, offset_scale);
+    euler_to_matrix(m, quat);
+    FastVecSub(off, &g_camera_l00_state.position[0], pos);
+    vec_scale_to_length(off, off, offset_scale);
 
     m[12] = *(float *)(pos + 0) + off[0];
     m[13] = *(float *)(pos + 4) + off[1];
@@ -420,7 +367,7 @@ void gfx_draw_camera_facing_sprite(char *pos, int color_rgb, float scale, int al
     m[15] = 1.0f;
 
     func_L00_003DC8A8_1(packet, scale);
-    func_802EAC30_1(packet, m, 0);
+    draw_world_quad(packet, m, 0);
 }
 
 /* Builds a 144-byte packet, derives a quaternion from source floats through four float helpers, writes the last matrix row from a source point plus a computed offset, then dispatches the packet. */
@@ -434,7 +381,7 @@ void gfx_draw_directional_sprite(char *pos, int color_rgb, int alpha, float scal
     long long texture;
 
     func_L00_003DC820_1(packet);
-    texture = func_0027C878_1(texture_id);
+    texture = GetEffectTextureDescriptor(texture_id);
 
     *(int *)(packet + 0x4C) = color_rgb + (alpha << 24);
     *(int *)(packet + 0x48) = color_rgb + (alpha << 24);
@@ -446,12 +393,12 @@ void gfx_draw_directional_sprite(char *pos, int color_rgb, int alpha, float scal
     *(long long *)(packet + 136) = ((long long)blend_flags << 2) | 0x8000000040LL;
 
     quat[3] = 0.0f;
-    quat[2] = func_00283248_3(*(float *)(direction + 0), *(float *)(direction + 4));
-    quat[1] = -func_00283248_3(func_00282E20_2(direction), *(float *)(direction + 8));
+    quat[2] = fast_arc_tan(*(float *)(direction + 0), *(float *)(direction + 4));
+    quat[1] = -fast_arc_tan(vec_length_xy(direction), *(float *)(direction + 8));
     quat[0] = roll;
 
-    func_00283410_3(m, quat);
-    func_00282F20_3(off, direction, 0.025f);
+    euler_to_matrix(m, quat);
+    vec_scale_to_length(off, direction, 0.025f);
 
     m[12] = *(float *)(pos + 0) + off[0];
     m[13] = *(float *)(pos + 4) + off[1];
@@ -459,7 +406,7 @@ void gfx_draw_directional_sprite(char *pos, int color_rgb, int alpha, float scal
     m[15] = 1.0f;
 
     func_L00_003DC8A8_1(packet, scale);
-    func_00280B90_1(packet, m, 0);
+    draw_world_quad(packet, m, 0);
 }
 
 
@@ -554,19 +501,6 @@ void moby_activate_once(Moby *moby)
     }
 }
 
-/* func_L00_003DD6A8 lives in L00_003DD6A8-g8.c. */
-
-
-/* func_L00_003DE088 lives in L00_003DE088-g8.c. */
-
-
-/* func_L00_003DE490 is defined in L00_003DE490-basis-g8.c. */
-
-/* func_L00_003DE950 lives in L00_003DE950-g8.c. */
-
-
-/* func_L00_003DF710 lives in L00_003D37E8-g8.c. */
-
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 void gfx_init_small_sprite_packet_b(WorldQuad *packet)
@@ -602,10 +536,10 @@ void gfx_init_small_sprite_packet_b(WorldQuad *packet)
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
 void gfx_scale_sprite_packet_corners_b(char *packet, float scale)
 {
-    func_00282D30_2(packet, packet, scale);
-    func_00282D30_2(packet + 16, packet + 16, scale);
-    func_00282D30_2(packet + 32, packet + 32, scale);
-    func_00282D30_2(packet + 48, packet + 48, scale);
+    FastVecScale(packet, packet, scale);
+    FastVecScale(packet + 16, packet + 16, scale);
+    FastVecScale(packet + 32, packet + 32, scale);
+    FastVecScale(packet + 48, packet + 48, scale);
 }
 
 /* Builds a 144-byte packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
@@ -619,7 +553,7 @@ void gfx_draw_camera_facing_sprite_b(char *pos, int color_rgb, int alpha, char *
     long long texture;
 
     func_L00_003DFF98_1(packet);
-    texture = func_002E67A0_1(texture_id);
+    texture = GetEffectTextureDescriptor(texture_id);
 
     *(long long *)(packet + 136) = ((long long)blend_flags << 2) | 0x8000000040LL;
     *(long long *)(packet + 128) = 280993940374112LL;
@@ -631,15 +565,15 @@ void gfx_draw_camera_facing_sprite_b(char *pos, int color_rgb, int alpha, char *
     *(long long *)(packet + 120) = texture;
 
     quat[3] = 0.0f;
-    quat[2] = func_802EE7A8_1(g_camera_l00_state.x_140 - *(float *)(pos + 0),
-                              g_camera_l00_state.y_144 - *(float *)(pos + 4));
-    quat[1] = -func_802EE7A8_1(func_802EE2E8_1(pos, &g_camera_l00_state.x_140),
-                               g_camera_l00_state.z_148 - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l00_state.position[0] - *(float *)(pos + 0),
+                              g_camera_l00_state.position[1] - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.position[0]),
+                               g_camera_l00_state.position[2] - *(float *)(pos + 8));
     quat[0] = roll;
 
-    func_802EE970_1(m, quat);
-    func_802EE138_1(off, &g_camera_l00_state.x_140, pos);
-    func_802EE3D0_1(off, off, offset_scale);
+    euler_to_matrix(m, quat);
+    FastVecSub(off, &g_camera_l00_state.position[0], pos);
+    vec_scale_to_length(off, off, offset_scale);
 
     m[12] = *(float *)(pos + 0) + off[0];
     m[13] = *(float *)(pos + 4) + off[1];
@@ -647,7 +581,7 @@ void gfx_draw_camera_facing_sprite_b(char *pos, int color_rgb, int alpha, char *
     m[15] = 1.0f;
 
     func_L00_003E0020_1(packet, scale);
-    func_802EAC30_1(packet, m, 0);
+    draw_world_quad(packet, m, 0);
 }
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
@@ -684,10 +618,10 @@ void gfx_init_small_sprite_packet_c(WorldQuad *packet)
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
 void gfx_scale_sprite_packet_corners_c(char *packet, float scale)
 {
-    func_00282D30_2(packet, packet, scale);
-    func_00282D30_2(packet + 16, packet + 16, scale);
-    func_00282D30_2(packet + 32, packet + 32, scale);
-    func_00282D30_2(packet + 48, packet + 48, scale);
+    FastVecScale(packet, packet, scale);
+    FastVecScale(packet + 16, packet + 16, scale);
+    FastVecScale(packet + 32, packet + 32, scale);
+    FastVecScale(packet + 48, packet + 48, scale);
 }
 
 /* Builds a 144-byte packet, derives a quaternion from source floats through four float helpers, writes the last matrix row from a source point plus a computed offset, then dispatches the packet. */
@@ -701,7 +635,7 @@ void gfx_draw_directional_sprite_b(char *pos, int color_rgb, int alpha, char *te
     long long texture;
 
     func_L00_003E0CE8_1(packet);
-    texture = func_0027C878_1(texture_id);
+    texture = GetEffectTextureDescriptor(texture_id);
 
     *(int *)(packet + 0x4C) = color_rgb + (alpha << 24);
     *(int *)(packet + 0x48) = color_rgb + (alpha << 24);
@@ -713,12 +647,12 @@ void gfx_draw_directional_sprite_b(char *pos, int color_rgb, int alpha, char *te
     *(long long *)(packet + 136) = ((long long)blend_flags << 2) | 0x8000000040LL;
 
     quat[3] = 0.0f;
-    quat[2] = func_00283248_3(*(float *)(direction + 0), *(float *)(direction + 4));
-    quat[1] = -func_00283248_3(func_00282E20_2(direction), *(float *)(direction + 8));
+    quat[2] = fast_arc_tan(*(float *)(direction + 0), *(float *)(direction + 4));
+    quat[1] = -fast_arc_tan(vec_length_xy(direction), *(float *)(direction + 8));
     quat[0] = roll;
 
-    func_00283410_3(m, quat);
-    func_00282F20_3(off, direction, 0.025f);
+    euler_to_matrix(m, quat);
+    vec_scale_to_length(off, direction, 0.025f);
 
     m[12] = *(float *)(pos + 0) + off[0];
     m[13] = *(float *)(pos + 4) + off[1];
@@ -726,7 +660,7 @@ void gfx_draw_directional_sprite_b(char *pos, int color_rgb, int alpha, char *te
     m[15] = 1.0f;
 
     func_L00_003E0D70_1(packet, scale);
-    func_00280B90_1(packet, m, 0);
+    draw_world_quad(packet, m, 0);
 }
 
 /* Builds a 144-byte packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
@@ -740,7 +674,7 @@ void gfx_draw_camera_facing_sprite_c(char *pos, int color_rgb, int alpha, char *
     long long texture;
 
     ref_L00_003E0F58_00(packet);
-    texture = func_002E67A0_1(texture_id);
+    texture = GetEffectTextureDescriptor(texture_id);
 
     *(long long *)(packet + 136) = ((long long)blend_flags << 2) | 0x8000000040LL;
     *(long long *)(packet + 128) = 280993940374112LL;
@@ -752,15 +686,15 @@ void gfx_draw_camera_facing_sprite_c(char *pos, int color_rgb, int alpha, char *
     *(long long *)(packet + 120) = texture;
 
     quat[3] = 0.0f;
-    quat[2] = func_802EE7A8_1(g_camera_l00_state.x_140 - *(float *)(pos + 0),
-                              g_camera_l00_state.y_144 - *(float *)(pos + 4));
-    quat[1] = -func_802EE7A8_1(func_802EE2E8_1(pos, &g_camera_l00_state.x_140),
-                               g_camera_l00_state.z_148 - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l00_state.position[0] - *(float *)(pos + 0),
+                              g_camera_l00_state.position[1] - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.position[0]),
+                               g_camera_l00_state.position[2] - *(float *)(pos + 8));
     quat[0] = roll;
 
-    func_802EE970_1(m, quat);
-    func_802EE138_1(off, &g_camera_l00_state.x_140, pos);
-    func_802EE3D0_1(off, off, offset_scale);
+    euler_to_matrix(m, quat);
+    FastVecSub(off, &g_camera_l00_state.position[0], pos);
+    vec_scale_to_length(off, off, offset_scale);
 
     m[12] = *(float *)(pos + 0) + off[0];
     m[13] = *(float *)(pos + 4) + off[1];
@@ -768,11 +702,8 @@ void gfx_draw_camera_facing_sprite_c(char *pos, int color_rgb, int alpha, char *
     m[15] = 1.0f;
 
     ref_L00_003E0F58_01(packet, scale);
-    func_802EAC30_1(packet, m, 0);
+    draw_world_quad(packet, m, 0);
 }
-
-
-/* func_L00_003E2510 is defined in L00_003D37E8-missile.c. */
 
 
 /* A trail quad packet: four vertices, their colors and UVs, then the GS words. */

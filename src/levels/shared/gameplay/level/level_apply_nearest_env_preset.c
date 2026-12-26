@@ -3,6 +3,8 @@
 #include "structs/voice.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 extern int g_env_preset_count __attribute__((section(".sdata")));
 typedef struct {
@@ -19,9 +21,6 @@ extern EnvironmentPreset *g_env_preset_table __attribute__((section(".sdata")));
 extern unsigned char g_fog_color_r[] __attribute__((section(".sdata"))), g_fog_color_g[] __attribute__((section(".sdata"))), g_fog_color_b[] __attribute__((section(".sdata")));
 extern float g_fog_near __attribute__((section(".sdata"))), g_fog_far __attribute__((section(".sdata"))), g_fog_near_intensity __attribute__((section(".sdata")));
 extern float g_fog_far_intensity __attribute__((section(".sdata")));
-extern float func_L00_002EE290(void *);
-extern void func_L00_00312098(void *, int, int, int, int);
-extern void snd_start_music_stream_no_loop(int, int, int);
 
 /* Applies the nearest preset within range, including its music and fog settings. */
 void level_apply_nearest_env_preset(Moby *object)
@@ -37,7 +36,7 @@ void level_apply_nearest_env_preset(Moby *object)
             position[1] = row->y * 0.25f;
             position[2] = row->z * 0.25f;
             FastVecSub(delta, object->position, position);
-            d = func_L00_002EE290(delta);
+            d = vector_length_sq(delta);
             if (d < distance) {
                 distance = d;
                 best = i;
@@ -49,7 +48,7 @@ void level_apply_nearest_env_preset(Moby *object)
         return;
     {
         EnvironmentPreset *row = (EnvironmentPreset *)(best * 32 + (int)g_env_preset_table);
-        func_L00_00312098(object, ((row->b << 16) + (row->g << 8)) | row->r, 0, 0, 0);
+        gfx_pack_render_command_fields(object, ((row->b << 16) + (row->g << 8)) | row->r, 0, 0, 0);
     }
     *(int *)((char *)object + 0x38) = g_env_preset_table[best].objectValue;
     {

@@ -9,7 +9,6 @@
 #include "structs/moby.h"
 #include "pvars/siberius_ship.h"
 #include "structs/vector.h"
-extern void func_002A0F48(void *);
 typedef struct { f32 v[4]; } Vec;
 extern Vec g_ship_attach_offsets_left[2] __attribute__((sda));
 extern Vec g_ship_attach_offsets_right[2] __attribute__((sda));
@@ -21,11 +20,11 @@ void ship_update_attached_parts_pal(Moby *moby)
  f32 matrix[16],old_position[4],old_rotation[4],delta[4],rotation[4];
  SiberiusShipVars *vars=moby->pvars;
  Moby *child;
- u8 *child_vars;
+ SiberiusShipVars *child_vars;
  VoicePoolRow *sound_slot;
  s32 i,sound_id,side_index;
  Moby *attachment;
- u8 *created_vars;
+ SiberiusShipVars *created_vars;
  State *ship_state=(State *)vars;
  copy_matrix_rotation(matrix,moby->rot_rows);
  qcopy(matrix+12,moby->position);
@@ -38,8 +37,8 @@ void ship_update_attached_parts_pal(Moby *moby)
     moby_init_child_from_parent(child,moby);
     child->flags|=MOBY_HAS_BLOCKS | MOBY_OWN_MATRIX;
     created_vars=child->pvars;
-    *(u8 **)(created_vars+8)=created_vars+0x20;
-    *(u32 *)(created_vars+0x5c)|=2;
+    created_vars->blocks.ride=created_vars->pad_020;
+    created_vars->draw_flags|=2;
     euler_rotation_basis(child->rot_rows,child->rot);
    }
    ship_state->children[i]=child;
@@ -52,11 +51,11 @@ void ship_update_attached_parts_pal(Moby *moby)
    rotation[1]=ship_state->angles[i];
    euler_rotation_basis(child->rot_rows,rotation);
    multiply_matrix3x3(child->rot_rows,matrix,child->rot_rows);
-   func_002A0F48(child);
+   refresh_moby_spatial_bounds(child);
    child_vars=child->pvars;
    FastVecSub(delta,child->position,old_position);
    mat_get_euler_angles(child->rot_rows,child->rot);
-   moby_ride_from_poses(child_vars+0x20,delta,old_rotation,child->rot);
+   moby_ride_from_poses(child_vars->pad_020,delta,old_rotation,child->rot);
   }
  }
  attachment=vars->attachment;
@@ -90,6 +89,6 @@ void ship_update_attached_parts_pal(Moby *moby)
   old_position[2]=1.5707964f;
   euler_rotation_basis(attachment->rot_rows,old_position);
   multiply_matrix3x3(attachment->rot_rows,matrix,attachment->rot_rows);
-  func_002A0F48(attachment);
+  refresh_moby_spatial_bounds(attachment);
  }
 }

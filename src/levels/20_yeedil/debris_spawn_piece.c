@@ -6,9 +6,6 @@
 #include "game/moby.h"
 
 
-extern void func_002A0F48(void *);
-
-
 extern float g_debris_l20_scale_max __attribute__((nosda));
 extern float g_debris_l20_angle_max __attribute__((nosda));
 extern float g_debris_speed_max __attribute__((nosda));
@@ -33,7 +30,7 @@ char *debris_l20_spawn_piece(char *owner, char *position, char *rotation, char *
         qcopy(obj->position, position);
         qcopy(obj->rot, rotation);
         qcopy(state, velocity);
-        func_002A0F48(obj);
+        refresh_moby_spatial_bounds(obj);
         vec_random_direction((float *)state->spin, g_debris_l20_angle_min * 0.000290888245f,
                       g_debris_l20_angle_max * 0.000290888245f);
         f = math_random_float_range(g_debris_speed_min, g_debris_speed_max);

@@ -1,12 +1,13 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 #include "game/text.h"
+
 
 extern unsigned char g_option_flag_a __attribute__((sda));
 extern unsigned char g_option_flag_b __attribute__((sda));
 
-
-extern int Ffb202470_FUN_0033AB50(char *p);
 
 /* Destroys the prompt bar of the map screen page. (USA v2.00) */
 char *progressive_scan_screen_construct_us2(UiToggleScreen *object)
@@ -139,7 +140,6 @@ extern int prompt_bar_construct(int);
 /* Destroys the two-toggle menu's prompt bar and its two sub-objects. (USA v2.00) */
 char *sound_screen_construct_us2(UiSoundScreen *object)
 {
-    extern void *bar_construct(void *);
     prompt_bar_construct(&object->prompts);
     bar_construct(&object->first_bar);
     bar_construct(&object->second_bar);
@@ -158,8 +158,6 @@ extern SolTextPair g_toggle_menu_text_pair;
 extern char g_str_toggle_menu_format[];
 extern void prompt_bar_draw_us2(void *);
 extern int sprintf(char *, const char *, ...);
-
-/* func_0033D028 uses small data in 0033D028-g8.c. */
 
 /* Draws the audio menu: two volume bars and a toggle line, the selected row highlighted. (USA v2.00) */
 void sound_screen_draw_us2(UiSoundScreen *object)
@@ -252,9 +250,6 @@ char *controls_screen_construct_us2(UiToggleScreen *object)
 }
 
 
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-
 /* Destroys a two-toggle menu's prompt bar. (USA v2.00) */
 char *vibration_screen_construct_us2(UiToggleScreen *object)
 {
@@ -285,9 +280,6 @@ int vibration_screen_update_us2 (UiToggleScreen *object, int flags)
 }
 
 
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-
 /* Destroys a single-toggle menu's prompt bar. (USA v2.00) */
 char *single_toggle_d_construct_us2(UiToggleScreen *object)
 {
@@ -316,9 +308,6 @@ int single_toggle_d_update_us2 (UiToggleScreen *object, int flags)
 
   return (flags >> 6) & 1;
 }
-
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
 
 
 /* Destroys a single-toggle menu's prompt bar. (USA v2.00) */
@@ -413,7 +402,7 @@ void help_log_screen_draw_us2(UiHelpLogScreen *param_1) {
   prompt_bar_draw(&param_1->prompts);
 }
 
-extern int func_0033AB50_1(void *);
+extern void *prompt_bar_construct_us2(void *);
 extern char *cam_init_object_table_c(void *);
 extern char *cam_init_object_table_d(void *);
 extern char *cam_init_object_table_a(void *);
@@ -421,7 +410,7 @@ extern char *cam_init_object_table_a(void *);
 /* Calls twelve sub-object handlers in sequence, each with the object base plus a fixed byte offset (8, 684, 744, 816, 888, 960, 1040, 1112, 1184, 1256, 1328, 1400), then returns the object pointer. */
 char *planet_screen_construct_us2(UiPlanetScreen *object)
 {
-    func_0033AB50_1(&object->prompts);
+    prompt_bar_construct_us2(&object->prompts);
     cam_init_object_table_c(&object->icon);
     cam_init_object_table_d(&object->back_hint);
     cam_init_object_table_d(&object->title);
@@ -435,5 +424,3 @@ char *planet_screen_construct_us2(UiPlanetScreen *object)
     cam_init_object_table_d(&object->name_label);
     return object;
 }
-
-

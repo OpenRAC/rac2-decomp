@@ -8,6 +8,7 @@
 #include "game/moby.h"
 #include "game/ui.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 extern char g_hero[];
 
@@ -21,19 +22,10 @@ extern WeaponRow g_weapon_l22_table[];
 extern char g_pickup_entry_table[];
 
 
-extern void trail_reset_slots(void);
-
-
 /* Loads the level's tuning constants and starts the two subsystems. */
-/* func_L22_002A8B98 is defined in L22_002A8B98-init.c. */
 
-
-extern void hero_build_relative_point(void *, int, float, float, float);
 extern int g_pad_pressed_flags;
 extern int player_slot_has_object(void *);
-extern void *allocate_moby_animation_slot(void *, int);
-extern void initialize_moby_animation_blend(void *, void *, int, int, int, int);
-extern void moby_transform_joint_to_world(void *, int, void *);
 /* the two calls whose targets differ between levels 22 and 23 */
 extern void ref_L22_002AA678_00(void *, void *, int);
 extern void ref_L22_002AA678_01(void *, void *, int, int, int);
@@ -167,7 +159,6 @@ extern int g_pad_pressed_flags;
 
 extern void hero_l22_update_speed_targets(void);
 
-extern void func_002A677C(int a0);
 
 /* the three routines the tuning table points at; their places differ per level */
 extern void ref_L22_002B70F8_00(void);
@@ -221,7 +212,7 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
         *(f32 *)(heroInit + 0xC20) = 1.0f;
         *(f32 *)(heroInit + 0xC24) = 1.0f;
         hero_clear_queued_anim();
-        func_002A677C(*(int *)(heroInit + 0x2290));
+        light_moby_from_zones(*(int *)(heroInit + 0x2290));
         *(u16 *)(heroInit + 0x24F2) = (u16)entryId;
         switch (mode) {
         case 1:
@@ -238,8 +229,6 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
     hero_l22_set_move_state(entryId, 2);
 }
 
-
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Sets the hero's movement speed targets for the current mode and eases the current speeds toward them. */
 void hero_l22_update_speed_targets(void) {

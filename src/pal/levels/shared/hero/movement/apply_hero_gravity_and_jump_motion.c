@@ -1,19 +1,20 @@
 #include "common.h"
-#include "game/hero.h"
-#include "game/camera.h"
-#include "game/audio.h"
 #include "vector_math.h"
-#include "game/math.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "game/audio.h"
 #include "game/gameplay.h"
-/* func_PAL_L00_002B6488, the PAL copy of func_L00_002B6560: the same C, where scale p- becomes entries[p->index].duration. */
+#include "game/math.h"
+
+extern void hero_apply_mode_transform(int, int, float);
+extern int hero_slot_item_id(int index);
+/* ApplyHeroGravityAndJumpMotion_pal, the PAL copy of ApplyHeroGravityAndJumpMotion: the same C, where scale p- becomes entries[p->index].duration. */
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
 
-extern float cam_get_view_space_height(void *);
 /* The EE passes the three floats independently of the two integer arguments. */
 extern void hero_build_relative_point(void *, float, float, float, int);
-extern int CollLine(void *, void *, int, int, int);
 
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern int g_pad_pressed_flags[];

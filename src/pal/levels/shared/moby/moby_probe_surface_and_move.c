@@ -3,7 +3,7 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/math.h"
-/* func_PAL_L00_003E2820, the PAL copy of func_00327038: the same C. */
+/* moby_l00_probe_surface_and_move_pal, the PAL copy of moby_probe_surface_and_move: the same C. */
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -24,8 +24,6 @@ extern int g_surface_probe_skip;
 extern char g_collision_hit[32];
 extern float g_coll_hit_position[12], g_coll_hit_point[4];
 
-extern float IntToFloat(int), FastCos(float), FastSin(float);
-extern int CollLine(void *, void *, int, void *, int);
 
 /* The thirty-two-step probe of an object: sweeps a quarter turn, casting a
    line from a point offset along the world axis at each step, and moves the

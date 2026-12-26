@@ -1,7 +1,8 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/save.h"
-/* func_00298F00 (7,840 bytes, boot + 27 levels): the memory-card state machine, the same
+#include "game/text.h"
+/* mc_update_state (7,840 bytes, boot + 27 levels): the memory-card state machine, the same
  * engine routine as rac1-decomp's memcard_update_state grown to two cards and 28 states (rac1
  * used for reference only). Default -G0 profile, no cflags line. Matched by Opus big6, big11,
  * big14 and closer3.
@@ -13,18 +14,18 @@
  *   - Error chains: sched1 puts the last of a run of independent zero stores first, so the
  *     source order is state, cur, busy (state 3's chain is err, state, cur, busy), which makes
  *     the state-25 reset block the cross-jump target.
- *   - State 10/21 and state 23/8's func_0029B628 arm write state, then cur, so both cross-jump
+ *   - State 10/21 and state 23/8's save_reset_slot_ids arm write state, then cur, so both cross-jump
  *     onto 16/10's cur, state tail as in retail (a goto reset_state lands on the wrong one).
  *   - State 27 is if (result >= 0x2800) {...sub++} else sub = (sub/5+1)*5, then the shared
  *     state = 25; busy = 0; state 26's else is state = 25; sub = ...; busy = 0. Its flags go
  *     through a prev copy (prev | 0x80, prev | 0x81); the record advance is
  *     p + (((p[1] + 3) / 4) * 4 + 8).
- *   - The flags word is the player-stats word D_001A7A00[8] with D_001A7A00 an sda incomplete
+ *   - The flags word is the player-stats word g_player_stats[8] with g_player_stats an sda incomplete
  *     array: the (const (plus sym 0x20)) form keeps retail's unsplit lui $at store out of a
  *     delay slot (lead's ruling: one real name in its base-plus-offset form, not an alias).
- *   - func_00288970 returns int (0 / -1), which moves x340 into $v1 in 16/3 and 17.
+ *   - mem_compute_sized_offset returns int (0 / -1), which moves x340 into $v1 in 16/3 and 17.
  *   - 16/6-16/7: game_data_size + 8 + level_index * level_data_size, and finished_card set before the compare in 16/7.
- *   - 10/19: D_001A79F0 is an sda int (as in src/game/save/save_load_data_reset_menu.c); size before buf.
+ *   - 10/19: g_current_map_index is an sda int (as in src/game/save/save_load_data_reset_menu.c); size before buf.
  *   - The save size in 20/1 is game_data_size + level_data_size * 0x1C + 8, as in 10/19.
  */
 #include "structs/memcard.h"
@@ -79,10 +80,8 @@ extern int sceMcGetInfo(int port, int slot, int *type, int *free, int *format);
 extern int sceMcFormat(int, int);
 extern int sceMcUnformat(int, int);
 extern int sceMcGetDir(int, int, char *, int, int, void *);
-extern int func_00115544(const char *, const char *);
 extern int strncmp(const char *, const char *, int);
 extern int sprintf(char *, char *, ...);
-extern char *strcpy(char *, const char *);
 extern int sceMcOpen(int, int, char *, int);
 extern int sceMcRead(int fd, void *buf, int nbyte);
 extern int sceMcClose(int);
@@ -242,9 +241,9 @@ void mc_update_state(void)
                     char *filename = (char *)((s32)g_memcard_dir_entries + i * 64 + 32);
                     s32 slot;
                     blocks += (entry->size + 1023U) >> 10;
-                    if (func_00115544(filename, g_str_save_icon_normal) == 0) icon0 = 1;
-                    if (func_00115544(filename, g_str_save_icon_copy) == 0) icon1 = 1;
-                    if (func_00115544(filename, g_str_save_icon_delete) == 0) icon2 = 1;
+                    if (strcmp(filename, g_str_save_icon_normal) == 0) icon0 = 1;
+                    if (strcmp(filename, g_str_save_icon_copy) == 0) icon1 = 1;
+                    if (strcmp(filename, g_str_save_icon_delete) == 0) icon2 = 1;
                     if (strncmp(filename, g_str_memcard_magic_a, 4) == 0 &&
                         strncmp(filename + 5, g_str_memcard_magic_b, 4) == 0) {
                         slot = (u8)entry->name[4] - '0';

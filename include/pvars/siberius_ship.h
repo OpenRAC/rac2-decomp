@@ -15,7 +15,8 @@ typedef struct SiberiusShipVars {
     /* 0x05C */ s32 draw_flags;
     /* 0x060 */ u8 pad_060[0x30];
     /* 0x090 */ s32 pathid;
-    /* 0x094 */ u8 pad_094[0x30];
+    /* 0x094 */ s32 groups[3];
+    /* 0x0A0 */ u8 pad_0A0[0x24];
     /* 0x0C4 */ s32 linked_moby;
     /* 0x0C8 */ s32 checkpoint_index;
     /* 0x0CC */ s32 tie_group;
@@ -29,7 +30,10 @@ typedef struct SiberiusShipVars {
     /* 0x0F8 */ Moby *target_F8;
     /* 0x0FC */ void *lift_moby;
     /* 0x100 */ Moby *target_100;
-    /* 0x104 */ u8 pad_104[0x18];
+    /* 0x104 */ u8 pad_104[0xC];
+    /* 0x110 */ f32 unk_110;
+    /* 0x114 */ f32 unk_114;
+    /* 0x118 */ f32 unk_118;
     /* 0x11C */ f32 fly_height;
     /* 0x120 */ u8 pad_120[0x80];
     /* 0x1A0 */ f32 unk_1A0;
@@ -38,7 +42,7 @@ typedef struct SiberiusShipVars {
     /* 0x1AC */ s32 sound;
     /* 0x1B0 */ u8 pad_1B0[0x1500];
     /* 0x16B0 */ s32 unk_16B0;
-    /* 0x16B4 */ u8 pad_16B4[0x4];
+    /* 0x16B4 */ f32 unk_16B4;
     /* 0x16B8 */ f32 engine_scale;
     /* 0x16BC */ s32 unk_16BC;
     /* 0x16C0 */ void *attachment;

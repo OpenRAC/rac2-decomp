@@ -1,12 +1,9 @@
-/* func_L00_002B5A88 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
+/* hero_resolve_collision_with_rewind in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
 extern int func_L00_002B55F0_1(int);
-
-
-
 
 
 /* Keeps trying to fix the hero collision, stepping the hero back along its recent positions each time, up to 16 tries. */

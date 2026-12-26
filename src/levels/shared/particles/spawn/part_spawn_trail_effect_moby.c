@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 
 /* Moby.pvars of the class that is spawned here. */
@@ -21,7 +22,6 @@ typedef struct {
 
 #define TRAIL_EFFECT_CLASS 2906
 
-extern void func_002A0F48(Moby *moby);
 
 /* Spawns a moby at a position and fills in its pvars. It returns the moby, or 0 when there is no room. */
 Moby *part_spawn_trail_effect_moby(VecQuad *position, VecQuad *unk_00, VecQuad *unk_10, u8 unk_75, u8 unk_76, u8 unk_77,
@@ -47,7 +47,7 @@ Moby *part_spawn_trail_effect_moby(VecQuad *position, VecQuad *unk_00, VecQuad *
         vars->unk_68 = unk_68;
         vars->unk_6C = unk_6C;
         vars->unk_64 = unk_64;
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }

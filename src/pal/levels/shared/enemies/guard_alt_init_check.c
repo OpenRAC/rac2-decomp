@@ -83,4 +83,3 @@ int guard_alt_init_check_pal(Moby *moby) {
     }
     return 0;
 }
-

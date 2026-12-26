@@ -4,25 +4,18 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "game/collision.h"
+#include "game/math.h"
+
+extern void DeleteMoby(void *object);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
-typedef struct {
-    Quad16 direction;
-    int owner,flags;
-    u8 kind,active;
-    u16 oclass;
-    float damage;
-    int enabled;
-} L16Hit;
 extern float g_projectile_hit_normal[4];
 extern u8 *g_aim_target_moby;
-extern int coll_sweep_from_object(void *,float,float *,int,float,float,int,int,int);
-extern int CollLine(void *,void *,int,void *,void *);
-extern void make_hit_descriptor(char *,int,int,float,Quad16 *);
-extern int coll_process_hit(void *,int,void *,void *,float);
-extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,int,int,int,int,float,float);
+extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
+extern void make_hit_descriptor(char *, int, int, Quad16 *, float);
+extern int coll_process_hit(void *, float, int, void *, void *);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void ref_L16_00413850_00(void *);
 extern void ref_L16_00413850_01(void (*)(void *),void *);
 /* Projectile update: expires after 240 frames, rotates its velocity by a half-angle
@@ -34,14 +27,14 @@ extern void ref_L16_00413850_01(void (*)(void *),void *);
 void homing_l16_projectile_update(Moby *object)
 {
     float destination[4],backward[4],normal[4],quaternion[4],inverse[4],rotated[4],start[4],finish[4];
-    L16Hit hit;
+    HitInfo hit;
     float impact[4];
-    L16Hit blast;
+    HitInfo blast;
     HomingProjectileVars *state=object->pvars;
     float savedW,speed,angle;
     state->frames += 1;
     if (state->frames>240) {
-        coll_sweep_from_object(object,0.6f,object->position,0x10001,state->speed,0.0f,0,1,0);
+        coll_sweep_from_object(object, object->position, 0.6f, 0x10001, state->speed, 0.0f, 0, 1, 0);
         moby_set_state(object,1,-1);
     }
     switch (object->state) {
@@ -74,8 +67,8 @@ void homing_l16_projectile_update(Moby *object)
         FastVecScale(normal,normal,-1.0f);
         qcopy(object->rot_rows[2],normal);
         FastVecAdd(destination,object->position,state);
-        make_hit_descriptor((char *)&hit,(int)object,1,state->speed,(Quad16 *)state);
-        hit.oclass=(u16)object->oclass;
+        make_hit_descriptor((char *)&hit, (int)object, 1, (Quad16 *)state, state->speed);
+        hit.source_class=(u16)object->oclass;
         if (CollLine(object->position,destination,0,object,&hit) || coll_test_point(object->position,0,object,0.3f)) {
             if (g_aim_target_moby) {
                 if (g_aim_target_moby != (void *)state->owner) {
@@ -83,11 +76,11 @@ void homing_l16_projectile_update(Moby *object)
                     FastVecScale(impact,impact,1.5f);
                     impact[2]=1.0f;
                     impact[3]=HIT_PUSH_MARK;
-                    make_hit_descriptor((char *)&blast,(int)object,0x10001,state->speed,(Quad16 *)impact);
-                    blast.active=1;
-                    blast.oclass=(u16)object->oclass;
+                    make_hit_descriptor((char *)&blast, (int)object, 0x10001, (Quad16 *)impact, state->speed);
+                    blast.strength=1;
+                    blast.source_class=(u16)object->oclass;
                     blast.kind=0;
-                    coll_process_hit(object->position,0,object,&blast,0.6f);
+                    coll_process_hit(object->position, 0.6f, 0, object, &blast);
                     moby_set_state(object,1,-1);
                     return;
                 }
@@ -96,11 +89,11 @@ void homing_l16_projectile_update(Moby *object)
                 FastVecScale(impact,impact,3.0f);
                 impact[2]=1.0f;
                 impact[3]=HIT_PUSH_MARK;
-                make_hit_descriptor((char *)&blast,(int)object,0x10001,state->speed,(Quad16 *)impact);
-                blast.active=1;
-                blast.oclass=(u16)object->oclass;
+                make_hit_descriptor((char *)&blast, (int)object, 0x10001, (Quad16 *)impact, state->speed);
+                blast.strength=1;
+                blast.source_class=(u16)object->oclass;
                 blast.kind=0;
-                coll_process_hit(object->position,0,object,&blast,0.6f);
+                coll_process_hit(object->position, 0.6f, 0, object, &blast);
                 moby_set_state(object,1,-1);
                 return;
             }
@@ -110,7 +103,7 @@ void homing_l16_projectile_update(Moby *object)
     break;
     }
     case 1: {
-        SpawnExplosion(object->position,0,25,20,20,20,45,0,0,0,0,0,0.25f,20.0f);
+        SpawnExplosion(object->position, 0.25f, 0, 25, 20, 20, 20, 45, 0, 0, 0, 0, 0, 20.0f);
         DeleteMoby(object);
         return;
     }

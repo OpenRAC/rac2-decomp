@@ -1,7 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/render.h"
-/* func_L00_002EC970 (DrawTaperedBeam): draws two beams of quads, an inner and an outer one, along a
+#include "game/math.h"
+
+extern void draw_world_quad(void *, void *, int);
+extern void gfx_init_quad_packet_state(void *q, int font_id, int entry_index, int type_bits);
+/* DrawTaperedBeam (DrawTaperedBeam): draws two beams of quads, an inner and an outer one, along a
  * path of points, narrowing by 0.75 per segment. A unit of its own for -frac2-zero-ti-por.
  *
  * Two source details decide the four spill slots 0x19C..0x1A8, which gcse's PRE numbers in hash
@@ -19,7 +22,6 @@ typedef struct {
     unsigned long tag, tex, alpha, test;
 } Beam;
 
-extern int func_001163B0(void);
 extern char g_camera_l00_position[];
 
 /* Draws a camera-facing beam from `start` through a path of points as two layers of quads: an
@@ -47,7 +49,7 @@ void DrawTaperedBeam(Vec4 *start, Vec4 *points, unsigned int color, int index, f
     width = math_random_float_range(0.2f, 0.45f);
     inner_edge.f[2] = width;
     outer_edge.f[2] = width * 1.5f;
-    if (!(func_001163B0() & 1)) {
+    if (!(rand() & 1)) {
         inner_beam.uv[0] = u_offset; inner_beam.uv[1] = 0; inner_beam.uv[2] = u_offset; inner_beam.uv[3] = 1;
         inner_beam.uv[4] = u_step + u_offset; inner_beam.uv[5] = 0; inner_beam.uv[6] = u_step + u_offset; inner_beam.uv[7] = 1;
         outer_beam.uv[0] = u_offset; outer_beam.uv[1] = 0; outer_beam.uv[2] = u_offset; outer_beam.uv[3] = 1;
@@ -110,4 +112,3 @@ void DrawTaperedBeam(Vec4 *start, Vec4 *points, unsigned int color, int index, f
         draw_world_quad(&inner_beam, 0, 0); draw_world_quad(&outer_beam, 0, 0);
     }
 }
-

@@ -1,4 +1,4 @@
-/* func_PAL_L11_0045ED20, the PAL copy of func_L11_004590F0: the same C, where particle lifetime 60 becomes 50,
+/* beam_shot_update_pal, the PAL copy of beam_shot_update: the same C, where particle lifetime 60 becomes 50,
  * the fade length 16 and 15 becomes 13 and 12, and the particles' last argument is scaled by 1.44. */
 #include "common.h"
 #include "pvars/joba_beam_shot.h"
@@ -9,6 +9,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
 typedef struct { Vec4 previous,normal,start; HitInfo impact; } BeamQuery;
 typedef struct { u8 reserved[0x18]; u8 *other; u32 reserved1c; Vec4 position; } HitView;
@@ -16,11 +17,8 @@ extern HitView g_collision_l11_result __attribute__((nosda));
 extern float g_effect_size_min __attribute__((sda)),g_effect_size_max __attribute__((sda));
 extern float g_ground_effect_param __attribute__((sda));
 extern u32 g_ground_effect_kind_a __attribute__((sda)),g_ground_effect_kind_b __attribute__((sda));
-extern int CollLine(void *,void *,int,void *,int);
 extern void part_spray_smoke_and_sparks_pal(void *,int,int);
-extern void part_init_effect_record(char *,int,int,float);
 extern int coll_process_hit(void *,int,void *,void *,float);
-extern int func_001163B0(void);
 extern u8 *part_spawn_ground_effect(void *,int,u32,float,float,int,int,void *,int,float);
 extern void joba_effect_prepare_offsets_pal(u8 *);
 
@@ -90,7 +88,7 @@ void beam_shot_update_pal(Moby *moby)
     }
     if(vars->timer<13) {
         vars->progress=IntToFloat(vars->timer)/IntToFloat(12);
-        if(func_001163B0()%3==0) {
+        if(rand()%3==0) {
             int sign;
             float size;
             sign=math_random_int_below(2);if(sign==0)sign--;

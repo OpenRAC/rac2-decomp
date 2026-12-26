@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/collision.h"
 
 extern float g_enemy_snap_anim_blend __attribute__((sda));
 extern VecQuad g_coll_line_hit_point_2;
 extern void moby_play_anim_and_link_pal(char *arg0, int arg1, int arg2, int arg3, int arg4, float arg5);
 extern void mothership_project_point_onto_surface(VecQuad *, float);
-extern int CollLine(VecQuad *, VecQuad *, int, int, int);
 
 /* Starts the snap animation and, if asked, moves the moby down to the ground below it (moby is reused as the pointer to b, as retail does). (PAL) */
 void enemy_snap_to_ground_pal(Moby *moby, int snap) {

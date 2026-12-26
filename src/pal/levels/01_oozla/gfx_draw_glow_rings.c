@@ -2,12 +2,12 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/particles.h"
 
-/* func_PAL_L01_0041C0D8, the PAL copy of func_L01_00416C08: the same C, where 255 becomes 212 and 0.00392157f becomes 0.004716981f. */
+/* gfx_draw_glow_rings_pal, the PAL copy of gfx_draw_glow_rings: the same C, where 255 becomes 212 and 0.00392157f becomes 0.004716981f. */
 
 #include "pvars/gold_bolt4688.h"
 #include "structs/moby.h"
-extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
 extern char g_camera_l01_position[];
 extern int g_oozla_glow_ring_color_from __attribute__((sda));
 extern int g_oozla_glow_ring_color_to __attribute__((sda));

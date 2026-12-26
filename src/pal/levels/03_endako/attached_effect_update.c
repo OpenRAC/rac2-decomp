@@ -4,8 +4,8 @@
 #include "pvars/attached_effect.h"
 #include "structs/moby.h"
 
-extern void func_32C010();
-extern void func_32C328(char *a0, char *a1, s32 a2);
+extern void moby_init_controller_params_pal();
+extern void moby_update_sway_pal(char *a0, char *a1, s32 a2);
 extern s32  func_32AB10(char *a0);
 extern s32  func_360A80(s32 a0, s32 a1, char *a2);
 extern s32  func_312898(s32 a0, s32 a1, void *a2);
@@ -27,12 +27,11 @@ void attached_effect_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         vars->unk_05C |= 1;
-        func_32C010(moby, &vars->sway, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        moby_init_controller_params_pal(moby, &vars->sway, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        func_32C328(moby, &vars->sway, 0);
+        moby_update_sway_pal(moby, &vars->sway, 0);
         break;
     }
 }
-

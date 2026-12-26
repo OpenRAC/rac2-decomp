@@ -5,6 +5,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "game/render.h"
 
 
 extern int g_quad_l12_packet_texture_id __attribute__((sda));
@@ -29,7 +30,7 @@ typedef struct {
 /* 223 quads. */
 extern L12Corner g_barrier_corner_table[][4];
 
-/* The 144-byte packet func_00281DE8 starts and func_00280B90 submits. */
+/* The 144-byte packet gfx_init_quad_packet_state starts and draw_world_quad submits. */
 typedef struct {
     VecQuad v[4];
     int i[4];
@@ -37,10 +38,6 @@ typedef struct {
     u64 registers[4];
 } L12Buf;
 
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void draw_world_quad(void *, void *, int);
-extern void gfx_add_draw_callback_first(void (*callback)(u8 *), void *object);
-extern void gfx_add_draw_callback_third(void (*callback)(u8 *), void *object);
 
 /* Draws the water-like mesh twice with scrolling texture. */
 void DrawScrollingTwoPassQuadMesh(Moby *object)

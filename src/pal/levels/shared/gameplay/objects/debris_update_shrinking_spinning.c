@@ -3,8 +3,8 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/math.h"
 
-extern int FastDecTimer(short *);
 
 /* Shrinks, spins and fades the object over its life, then removes it (PAL: 50 Hz spin step). */
 void debris_update_shrinking_spinning_pal(Moby *object)

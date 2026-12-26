@@ -1,11 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_00303DA8 (116 bytes, boot and every level): asks the vector unit whether the
+#include "game/collision.h"
+/* coll_get_distance_if_in_field (116 bytes, boot and every level): asks the vector unit whether the
    object's position, moved by delta in z, is inside the field, and gives the distance to
    a fixed point when it is (9999.0f when not). The position is copied with qcopy; the
    object pointer is then passed again from its saved copy, as in retail. */
 
-extern int CollLine(void *a, void *b, int c, int d, int e);
 
 extern char ref_00303DA8_00[];
 

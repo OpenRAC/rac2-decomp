@@ -3,15 +3,16 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/camera.h"
-/* func_PAL_L25_00411898, the PAL copy of func_L25_0040CDA0: the same C, where rename func_00288E18 becomes func_PAL_00289730; rename func_0029B758 becomes func_PAL_0029C0F0; rename func_L05_00442828 becomes func_PAL_L05_00448A58; rename func_L25_003752D8 becomes func_PAL_L25_00377A28. */
-/* func_PAL_L25_00411898, the level's mission update (setup, timer, completion).
-   The function lives in its own small-data unit; its callees func_PAL_L25_00377A28, 00376FE0 and
-   00377608 are in L25_00373ED0-g8.c and really return void.
+#include "game/text.h"
+/* mission_timer_update_pal, the PAL copy of mission_timer_update: the same C, where rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal; rename level_store_value_pair becomes level_store_value_pair_pal; rename ship_start_transition becomes ship_start_transition_pal; rename level_offer_entries_ptr becomes level_offer_entries_ptr_pal. */
+/* mission_timer_update_pal, the level's mission update (setup, timer, completion).
+   The function lives in its own small-data unit; its callees level_offer_entries_ptr_pal, 00376FE0 and
+   00377608 are in level_offer_entries_ptr.c and really return void.
 
    The timer y passes through label_y, the HUD label idiom (see its comment, and
-   L25_00373ED0-fade-g8.c). Its tests leave no instruction but keep the 1 in $s2 and decide
+   hud_draw_fading_icon_pairs.c). Its tests leave no instruction but keep the 1 in $s2 and decide
    the registers of the later quadword clears. Case 1 sets active = 1 again before
-   func_L05_00379B60: retail sets $s2 there (addiu s2,zero,1 at +0x158). The countdown from six is
+   level_select_random_object: retail sets $s2 there (addiu s2,zero,1 at +0x158). The countdown from six is
    in retail too (its backward branch and padding). */
 #include "pvars/mission_timer.h"
 #include "structs/moby.h"
@@ -56,8 +57,6 @@ extern unsigned char g_mission_active_flag MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern int moby_tick_death_timer(char *,int);
 extern int subtitle_request_voice_line_pal(int,int);
-extern void level_select_random_object(void);
-extern void level_store_pair_with_increment(int,int);
 extern int DrawWupashCombatHud(void);
 extern void level_store_value_pair_pal(int,void *);
 extern void ship_start_transition_pal(void *,void *,int);

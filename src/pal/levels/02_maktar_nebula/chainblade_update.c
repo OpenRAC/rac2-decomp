@@ -1,9 +1,12 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/particles.h"
+#include "game/camera.h"
 
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
@@ -14,9 +17,8 @@ typedef struct {
     u8 reserved_00[0x18]; u8 enabled, count, kind; u8 reserved_1b[0x65]; u8 payload[1];
 } DispatchContext;
 typedef unsigned long DispatchFlags;
-typedef struct { u8 prefix[0x160]; float amount; int reserved164; int kind; int detail; } EffectTuning;
-extern EffectTuning g_camera_l02_state;
-#define EFFECT (&D_L02_001BA3C0)
+extern CameraShake g_camera_l02_state;
+#define EFFECT (&g_camera_l02_state)
 extern float g_chainblade_angle_step __attribute__((sda));
 extern float g_chainblade_landing_point[4];
 extern float arenaPosition[4] SDATA(D_L02_001B01B0);
@@ -27,7 +29,6 @@ extern int g_one_shot_flag;
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
 extern void chainblade_handle_hits_pal(char *);
 extern void chainblade_end_chain_throw(char *);
-extern int cam_hook_return_minus_one(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void chainblade_step_follow_point_pal(char *);
 extern void chainblade_steer_toward_pal(char *, Quadword *, float, float);
@@ -44,22 +45,20 @@ extern int chainblade_should_take_off_pal(char *);
 extern int chainblade_is_helper_ready(char *);
 extern void moby_set_anim_type_three_pal(void *, int, int);
 extern void value_set_entry_by_index_pal(int, int);
-extern void part_queue_moby_for_glow(char *, int, void (*)(char *));
 extern void chainblade_reset_to_idle(char *);
 extern int moby_step_at_own_position_factor_pal(u8 *, float);
 extern void chainblade_pick_wander_goal(char *);
-extern int FastDecTimer(short *);
 extern int chainblade_should_land_pal(char *);
 extern int chainblade_move_to_throw_position_pal(char *);
 extern void chainblade_start_chain_throw(char *, int);
 extern int chainblade_update_chain_throw_pal(char *, int);
 extern void chainblade_update_effects_timers_pal(char *);
-#define SET_MODE(m,r) func_002A7750((u8 *)self,(m),(r))
+#define SET_MODE(m,r) moby_set_state((u8 *)self,(m),(r))
 
 /* Drive the large Maktar sentry's locomotion and paired throw sequences. */
 void chainblade_update_pal(Moby *self)
 {
-    char *state=self->pvars;
+    ChainbladeVars *state=self->pvars;
     float target[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     float distance, yaw, frame, value, scale;
@@ -143,7 +142,7 @@ void chainblade_update_pal(Moby *self)
             moby_l01_turn_toward_target_pal(self,(char *)target);
         else chainblade_pick_idle_anim_pal(self,1);
         if ((self->seq==1 && frame>1.0f && frame<3.0f) || (frame>16.0f && frame<18.0f)) {
-            EFFECT->amount=0.05f; EFFECT->kind=21; EFFECT->detail=0;
+            EFFECT->shake=0.05f; EFFECT->shake_duration=21; EFFECT->shake_timer=0;
         }
         if (distance<9.0f && FastDiffRots(yaw,self->rot[2])<0.087266475f
                 && frame>3.0f && frame<15.0f) SET_MODE(7,1);
@@ -174,7 +173,7 @@ void chainblade_update_pal(Moby *self)
             events=moby_dispatch_action_by_kind(self,(void *)&((ChainbladeVars *)state)->reaction.fade.timer);
             if ((events&2)==2) if (chainblade_should_take_off_pal(self) || chainblade_is_helper_ready(self)) SET_MODE(19,1); else SET_MODE(6,1);
         } else if (frame>95.0f && frame<97.0f) {
-            EFFECT->amount=0.4f; EFFECT->kind=21; EFFECT->detail=0;
+            EFFECT->shake=0.4f; EFFECT->shake_duration=21; EFFECT->shake_timer=0;
         } else if (frame>110.0f) SET_MODE(9,-1);
         if (vec_distance_xy(self->position,arenaPosition)>18.0f)
             qcopy(self->position, position);
@@ -201,7 +200,7 @@ void chainblade_update_pal(Moby *self)
             *(Quadword *)position=*(Quadword *)((ChainbladeVars *)state)->waypoint;
             chainblade_steer_toward_pal(self,(Quadword *)position,yaw,0.0f);
         } else moby_step_at_own_position_factor_pal((u8 *)self,self->rot[2]);
-        if (self->anim_flags&2) { SET_MODE((*(short *)(state+0x324)),(*(short *)(state+0x326))); *(int *)&self->anim_speed=0; }
+        if (self->anim_flags&2) { SET_MODE((state->previous_state),(state->previous_behavior)); *(int *)&self->anim_speed=0; }
         break;
     case 11:
         if (flag_set_first_pending((u8 *)self)) {
@@ -342,7 +341,7 @@ void chainblade_update_pal(Moby *self)
             if (((ChainbladeVars *)state)->is_blocked) { anim_start_blended_pal(self,4,0,2); (((ChainbladeVars *)state)->reaction.phase)=0; SET_MODE(8,3); }
             else SET_MODE(6,1);
             if (self->seq==18 && frame>8.0f && frame<10.0f) {
-                EFFECT->amount=0.2f; EFFECT->kind=21; EFFECT->detail=0;
+                EFFECT->shake=0.2f; EFFECT->shake_duration=21; EFFECT->shake_timer=0;
             }
         }
         break;

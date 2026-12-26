@@ -2,11 +2,15 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/animation.h"
-/* func_L04_0044DB18: the Barlow beast state machine (10,064 bytes, US and US2;
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/collision.h"
+/* tribesman_l04_update: the Barlow beast state machine (10,064 bytes, US and US2;
  * absent from PAL). Both switches are written in retail case-body order. Callee
  * prototypes follow their matched callers: argument registers are loaded in
- * parameter order, so func_002A7EA0 takes its int after the four floats and
- * func_002A8C28 its three floats before the three ints, and func_002B60B0
+ * parameter order, so moby_move_over_ground takes its int after the four floats and
+ * coll_sweep_from_object its three floats before the three ints, and moby_set_controller_speed_limits
  * returns nothing (an unused return value moves local-alloc choices).
  */
 #include "pvars/barlow_tribesman.h"
@@ -22,34 +26,10 @@ extern u16 *g_moby_l04_group_lists[];
 extern u8 *g_moby_l04_pool __attribute__((sda));
 extern int g_tribesman_group_limit __attribute__((sda));
 extern int tribesman_update_common(u8 *);
-extern int flag_set_second_pending(u8 *);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern int math_random_int_range(int, int), math_random_int_below(int);
-extern void moby_set_state(u8 *, u8, int);
-extern float vec_distance_xy(void *, void *), fast_arc_tan(float, float);
-extern int path_set_follower_nodes(void *, void *, int, int);
-extern int moby_step_controller(void *, void *, float);
-extern u32 moby_dispatch_action_by_kind(void *, DispatchContext *);
-extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern void DeleteMoby(void *);
 extern int linked_part_consume_timer(char *);
-extern void func_002A0F48(void *), euler_rotation_basis(void *, void *);
-extern float moby_get_anim_value(char *), coll_probe_ground_height_below(void *, int, float);
-extern float FastCos(float), FastSin(float);
-extern void SetDeathBits(void *, int, int);
-extern void part_queue_moby_for_glow(void *, unsigned int, void (*)(void *));
-extern int moby_move_over_ground(void *, void *, void *, float, float, float, float, int);
-extern void enemy_update_wander_heading(void *, void *, void *);
-extern float fast_subtract_rotations(float, float), FastDiffRots(float, float);
-extern int flag_is_third_pending_set(u8 *), path_follow_nodes(char *, char *), moby_count_group_not_in_state(int, int);
-extern u8 *moby_find_linked_object(u8 *);
 struct family_27f9_object;
-extern float moby_turn_toward_position(struct family_27f9_object *, float *, float *, float, float, float);
-extern int moby_l01_turn_toward_target(char *, char *);
 extern int enemy_walk_toward_target(u8 *, void *, float, float, float, float);
-extern int moby_turn_toward_target_and_step(char *, float *, float);
-extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void enemy_tick_timers_blend(char *);
 
 /* Updates the beast's rider mode, route following and close-range action states. */
@@ -241,7 +221,7 @@ void tribesman_l04_update(Moby *object)
             if (!(void *)state->child_2AC) { DeleteMoby(object); return; }
             (((u8 *)(void *)state->child_2AC))[0x30] = object->update_dist; state->child_2AC->draw_dist = (u16)object->draw_dist;
             (((u8 *)(void *)state->child_2AC))[0x31] = 1; *(unsigned long *)(((u8 *)(void *)state->child_2AC) + 0x38) = object->light;
-            func_002A0F48((void *)state->child_2AC); state->child_2AC->collision = 0;
+            refresh_moby_spatial_bounds((void *)state->child_2AC); state->child_2AC->collision = 0;
             moby_copy_joint_transform_to_object(object, (void *)state->child_2AC, 3, 0);
             state->damage_taken = 1; object->rot[0] = 0; object->rot[1] = 0;
             euler_rotation_basis(object->rot_rows, object->rot);
@@ -596,10 +576,10 @@ void tribesman_l04_update(Moby *object)
                 target.f[0] = FastCos(object->rot[2]) * 0.5f;
                 target.f[1] = FastSin(object->rot[2]) * 0.5f; target.f[2] = 0;
                 FastVecAdd(&offset, &offset, &target);
-                coll_sweep_from_object(object, &offset, 0x04000001, 0.4f, state->touch_damage, 1.0f, 0, 1, 0);
+                coll_sweep_from_object(object, &offset, 0.4f, 0x04000001, state->touch_damage, 1.0f, 0, 1, 0);
                 target.f[0] = FastCos(object->rot[2]); target.f[1] = FastSin(object->rot[2]); target.f[2] = 0;
                 FastVecAdd(&offset, &offset, &target);
-                coll_sweep_from_object(object, &offset, 0x04000001, 0.4f, state->touch_damage, 1.0f, 0, 1, 0);
+                coll_sweep_from_object(object, &offset, 0.4f, 0x04000001, state->touch_damage, 1.0f, 0, 1, 0);
             }
             if (object->seq == 14 && distance < 10.0f) object->anim_speed = 0.65f;
             else object->anim_speed = 1.0f;

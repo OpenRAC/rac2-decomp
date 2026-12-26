@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TriggerSwitchVars {
@@ -11,11 +12,10 @@ typedef struct TriggerSwitchVars {
 extern s32 g_frame_l09_counter MACRO_ADDR;
 extern char g_dobbo_target_point[];
 extern char g_camera_l09_position[];
-extern s32 func_325E78(char *a0, s32 a1);
 extern void dobbo_apply_setting_group(char *a0, char *a1, s32 a2, s32 a3);
 extern void dobbo_apply_setting_by_index(char *a0, s32 a1, char *a2, s32 a3);
 
-/* Decides whether the object is on (state 0: any of its four ids passes func_325E78 against one
+/* Decides whether the object is on (state 0: any of its four ids passes coll_point_inside_region against one
    of two positions; state 1: always) and, when that changed or +0x20 is still clear, records it
    and passes it to the ids of both of its lists. */
 void trigger_switch_update(Moby *obj) {
@@ -41,7 +41,7 @@ void trigger_switch_update(Moby *obj) {
             for (i = 0; i < 4; i++) {
                 v = ((s32 *)vars)[i];
                 if (v != -1) {
-                    if (func_325E78((char *)&buf, v) != 0) {
+                    if (coll_point_inside_region((char *)&buf, v) != 0) {
                         flag = 1;
                         break;
                     }

@@ -11,8 +11,6 @@ extern char g_scene_music_state[];
 
 extern short g_scene_reset_flag;
 
-extern void func_002B72E8_1();
-
 
 extern void level_transition_scene_start();
 
@@ -36,7 +34,7 @@ void scene_reset_state_on_start(void)
     if (game_data->health.hp <= 0) {
         game_data->health.hp = 1;
     }
-    func_002B72E8_1(0);
+    music_Pause(0);
 
     transition_data = g_scene_music_state;
     state_value = *(unsigned short *)(transition_data + 0x72);
@@ -99,13 +97,6 @@ void scene_init_list(int level)
 }
 
 
-/* func_002E7248 is matched in its own unit, 002E7248-qcopy.c. */
-
-
-/* func_002E7570 is in 002E7018-qcopy.c (grouped lq/sq copies). */
-
-/* func_002E76C0 is in 002E76C0-g8.c. */
-
 extern unsigned int g_equipment_bits __attribute__((sda));
 extern void ship_spawn_engine_flame(void *, int, int);
 
@@ -118,11 +109,6 @@ void ship_draw_engine_flames(void *object)
         ship_spawn_engine_flame(object, index, 0);
 }
 
-
-/* func_002E7BC8 is in 002E7BC8-g8.c. */
-
-
-/* func_002E8190 is matched in 002E7018-g8.c (-G8 small data). */
 
 extern char *g_screen_height __attribute__((sda));
 extern unsigned long long g_fade_strip_packet __attribute__((sda));
@@ -143,13 +129,6 @@ void hud_draw_planet_name(int alpha)
     VU1_addGSregister(0x47, 0x5360BULL);
 }
 
-
-/* func_002E8368 is matched in 002E7018-transition-g8.c. */
-
-/* func_002E8BA8 is matched in 002E8BA8-g8.c. */
-
-
-/* func_002E9268 is in 002E9268.c. */
 
 extern short g_transition_mode;
 extern int g_render_layer_flags __attribute__((sda));
@@ -193,10 +172,8 @@ void load_run_async_and_wait(void *arg, int *status) {
     }
 }
 
-/* func_002EAB18 is in 002E7018-load.c (its views of D_00152C00 and D_001BAEC0 differ from this file's). */
 
-
-/* D_001B8840 is declared above func_002E7090 (List2E7090). */
+/* g_scene_playback_state is declared above scene_init_list (List2E7090). */
 extern char g_copy_setup_data[];
 
 /* Loads the data for one chunk of the current scene. */
@@ -215,24 +192,6 @@ int scene_load_chunk_data(int index)
     return 1;
 }
 
-/* func_002EB1E0 is matched in its own unit, 002EB1E0.c (-frac2-gcse-unsplit-edges). */
-
-
-/* func_002EB7E8 is in 002EB7E8-g8.c (-G8 small data). */
-
-/* func_002EBAA8 is in 002EBAA8-g8.c (-G8 small data). */
-
-
-/* func_002EBC70 is in 002EBC70-g8.c (-G8 small data). */
-
-/* func_002EBDF0 is matched in 002EBDF0-g8.c. */
-
-/* func_002EC1C0 is matched in 002E7018-g8.c (-G8 small data). */
-
-/* func_002EC408 is in 002EC408-g8.c (-G8 small data). */
-
-/* func_002ECB70 is matched in 002ECB70-g8.c (-G8 small data, -fno-gcse). */
-
 
 /* selects the level data bank when the resident context is in state 9 */
 void level_select_data_bank(void) {
@@ -243,4 +202,3 @@ void level_select_data_bank(void) {
   *(s32 *)(g_data_bank_object+0x68)=g_data_bank_context.bank[index];
  }
 }
-

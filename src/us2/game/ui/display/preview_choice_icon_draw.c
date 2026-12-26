@@ -12,8 +12,8 @@ typedef struct {
 extern PreviewChoice g_preview_choices[];
 
 /* Draws the icon of one preview choice as a 40x40 sprite that fades out away from the screen centre.
-   (USA v2.00 copy of func_002D3D88: the same C, without the display scaling.)
-   Original note: func_US2_002D4D38, the USA v2.00 copy of func_002D3D88: the same C, without the display scaling. */
+   (USA v2.00 copy of DrawPreviewChoiceIcon: the same C, without the display scaling.)
+   Original note: preview_choice_icon_draw_us2, the USA v2.00 copy of DrawPreviewChoiceIcon: the same C, without the display scaling. */
 void preview_choice_icon_draw_us2(int index, int x)
 {
     int colors[4];
@@ -46,6 +46,3 @@ void preview_choice_icon_draw_us2(int index, int x)
     colors[3] = colors[1] = right | base_color;
     hud_draw_sprite_gradient(texture, left, 334, 40, 40, colors);
 }
-
-/* func_US2_002D4ED8 lives in 002D4ED8-g8.c. */
-

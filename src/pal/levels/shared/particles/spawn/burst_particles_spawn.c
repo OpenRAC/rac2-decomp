@@ -1,13 +1,10 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
 
 extern char g_default_vector[] MACRO_ADDR;
-typedef struct {
-    char pad[0x140];
-    float position[4];
-} EffectCamera;
 extern char g_camera_l00_state[];
 typedef struct {
     char pad[0xD4];
@@ -35,7 +32,7 @@ typedef struct {
     Vec4 forward;
 } EffectBurstObject;
 
-/* func_PAL_L00_0041DBF0, the PAL copy of func_L00_00418A80: the same C, where the particle lifetimes take the
+/* burst_particles_spawn_pal, the PAL copy of SpawnBurstParticles: the same C, where the particle lifetimes take the
    50 Hz scale, the per-frame speeds and fades grow by 6/5 (0.0166667f becomes 0.02f, 0.00405556f becomes 0.00584f,
    0.133333f becomes 0.16f), the three counted groups keep their own counters, and the copied position is named
    before the first call (the longer life lets loop.c hoist it out of the one-pass loop, as retail does). */
@@ -82,8 +79,8 @@ void burst_particles_spawn_pal(char *object, char *unused)
             char *particle;
             float size, speed, angle, dir;
             int turn, life;
-            angle = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.f[0],
-                                   ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.f[1]);
+            angle = fast_arc_tan(((CameraPosition *)g_camera_l00_state)->position[0] - self->position.f[0],
+                                   ((CameraPosition *)g_camera_l00_state)->position[1] - self->position.f[1]);
             turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position.f[0] = self->position.f[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -107,8 +104,8 @@ void burst_particles_spawn_pal(char *object, char *unused)
         for (i = 0; i < state->largeCount; i++) {
             float size, speed, angle, dir;
             int turn, life;
-            angle = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.f[0],
-                                   ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.f[1]);
+            angle = fast_arc_tan(((CameraPosition *)g_camera_l00_state)->position[0] - self->position.f[0],
+                                   ((CameraPosition *)g_camera_l00_state)->position[1] - self->position.f[1]);
             turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position.f[0] = self->position.f[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -130,8 +127,8 @@ void burst_particles_spawn_pal(char *object, char *unused)
         for (i = 0; i < state->smallCount; i++) {
             float size, speed, angle, dir;
             int turn, life;
-            angle = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.f[0],
-                                   ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.f[1]);
+            angle = fast_arc_tan(((CameraPosition *)g_camera_l00_state)->position[0] - self->position.f[0],
+                                   ((CameraPosition *)g_camera_l00_state)->position[1] - self->position.f[1]);
             turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position.f[0] = self->position.f[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -154,8 +151,8 @@ void burst_particles_spawn_pal(char *object, char *unused)
         position.q = velocity.q;
         part_spawn_shockwave_ring(object, &self->position, &position, ((s32)(16) * 5 + 2) / 6, 0, 0, 255, 40, state->scale * 3.5f);
     }
-    heading = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.f[0],
-                           ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.f[1]);
+    heading = fast_arc_tan(((CameraPosition *)g_camera_l00_state)->position[0] - self->position.f[0],
+                           ((CameraPosition *)g_camera_l00_state)->position[1] - self->position.f[1]);
     sign = 1;
     for (i = 0; i < state->smokeCount; i++) {
         char *particle;

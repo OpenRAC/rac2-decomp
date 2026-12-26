@@ -26,4 +26,3 @@ int path_is_entry_reachable_pal(Moby *object, int index) {
     }
     return entry;
 }
-

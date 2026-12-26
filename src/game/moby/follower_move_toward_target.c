@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/flight_motion.h"
 
 typedef float AlignedVec4[4] __attribute__((aligned(16)));
 
@@ -16,7 +17,7 @@ extern void follower_load_tuning_for_state(char *);
 /* Moves a follower toward its target and keeps it at a good height, with a speed limit. */
 void follower_move_toward_target(Moby *owner)
 {
-    char *vars = moby_get_motion_data(owner);
+    FlightMotion *vars = moby_get_motion_data(owner);
     char *vel;
     char *pull;
     char *pos;
@@ -26,15 +27,15 @@ void follower_move_toward_target(Moby *owner)
     if (vars == 0)
         return;
     follower_load_tuning_for_state(owner);
-    vel = vars + 0xC0;
-    pull = vars + 0x80;
-    pos = vars + 0x90;
+    vel = vars->acceleration;
+    pull = vars->to_goal;
+    pos = vars->velocity;
     vec_clear_128(vel);
-    FastVecSub(pull, vars + 0x60, owner->position);
+    FastVecSub(pull, vars->goal, owner->position);
     vec_scale_to_length(temp, pull, g_follower_pull_speed);
     FastVecAdd(vel, temp, vel);
     qcopy(temp, pos);
-    height_err = (*(float *)(vars + 0x124) - g_follower_height_scale * 0.5f) / g_follower_height_scale;
+    height_err = (vars->speed - g_follower_height_scale * 0.5f) / g_follower_height_scale;
     scale = math_fabs(height_err);
     if (scale < g_follower_pull_speed)
         scale = g_follower_pull_speed;
@@ -48,6 +49,6 @@ void follower_move_toward_target(Moby *owner)
     scale = g_follower_pull_speed * g_follower_height_scale;
     if (scale < speed)
         vec_scale_to_length(vel, vel, scale);
-    qcopy(vars + 0xA0, pos);
+    qcopy(vars->last_velocity, pos);
     FastVecAdd(pos, vel, pos);
 }

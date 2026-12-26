@@ -15,4 +15,3 @@ int level_set_game_state_pair_us2(int first_value, int second_value, unsigned in
     }
     return 0;
 }
-

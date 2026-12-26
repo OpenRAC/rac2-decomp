@@ -6,14 +6,15 @@
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/math.h"
+#include "game/particles.h"
 
-/* func_US2_L20_00441208, the USA v2.00 copy of func_L20_0043FC70: the same C, where the arm
-   for reaching zero clears st + 0x280 and calls func_US2_002A7AA8 and func_L01_003E9CF8
+/* yeedil_small_enemy_init_damage_us2, the USA v2.00 copy of yeedil_small_enemy_init_damage: the same C, where the arm
+   for reaching zero clears st + 0x280 and calls SetDeathBits_us2 and part_queue_moby_for_glow
    instead of moving the object, and also sets obj + 0xA8 only there. */
 extern float g_yeedil_small_speed_b __attribute__((sda));
 extern float g_yeedil_small_accel_a __attribute__((sda));
 extern float g_level_shared_float;
-extern void SetDeathBits_us2(char *, int, int), part_queue_moby_for_glow(char *, int, void (*)(char *));
+extern void SetDeathBits_us2(char *, int, int);
 extern void moby_enter_state_six(char *);
 extern int weapon_select_aim_target(char *, int, void *, int, float, float);
 

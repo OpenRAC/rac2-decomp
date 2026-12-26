@@ -33,10 +33,8 @@ extern s32 g_hero_frozen_flag __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 extern float fade_reduce_value_pal(float);
-extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 hero_l18_set_move_state_pal(s32, s32);
 extern void AdjustPlayerHealth_pal(s32);
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Handles the hero touching a hit object: checks if the touch counts, then pushes the hero and picks the reaction animation (PAL: other timings). */
 s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
@@ -166,7 +164,7 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
 }
 
 
-/* func_PAL_L18_002D0738, the PAL copy of func_L18_002D0850: the same C, where the step 0.02f becomes
+/* hero_l18_update_speed_targets_pal, the PAL copy of hero_l18_update_speed_targets: the same C, where the step 0.02f becomes
    0.024f and the last call takes 0.0288f, 0.432f and 0.08f. */
 /* Sets the hero's movement speed targets for the current state and eases the current speeds toward them (PAL: 50 Hz step). */
 void hero_l18_update_speed_targets_pal(void) {

@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
 /* Spawns moby 0x5DA as a projectile fired by owner, aimed at target when there is one. */
 
@@ -32,12 +33,7 @@ typedef struct {
 } TargetState;
 
 
-extern Moby *CreateMoby(int);
-extern float math_random_float_range(float, float), math_random_signed_float_range(float, float), math_random_angle(void);
-extern int CollLine(void *, void *, int, void *, int);
 extern void moby_transform_offset_to_world(void *, void *);
-extern void func_002A0F48(void *), AddMobyToIndexList(void *, void *, int);
-extern int part_alloc_effect_slot(void *, int, float, float, float);
 
 extern int g_projectile_slot_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index NOT_SDA;
@@ -162,7 +158,7 @@ Moby *projectile_spawn_targeted(Moby *owner, char *pos, Moby *target, char *arg,
         }
 
         moby_transform_offset_to_world(projectile, g_projectile_offset_points + (data->material << 6));
-        func_002A0F48(projectile);
+        refresh_moby_spatial_bounds(projectile);
         AddMobyToIndexList(projectile, g_homing_moby_index_list, 31);
         projectile->scale *= 2.5f;
         data->sound = part_alloc_effect_slot(projectile, 0, 1.0f, 1.0f, 1.0f);

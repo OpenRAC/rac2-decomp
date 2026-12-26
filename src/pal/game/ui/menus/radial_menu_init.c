@@ -1,11 +1,12 @@
 #include "common.h"
 #include "structs/ui_pal.h"
-#include "game/particles.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
-/* func_PAL_00341208, the PAL copy of func_0033F218: the same C on PAL's larger text widgets, with
-   the last text fitted to a maximum width (func_PAL_00338770 reads both fields).
-   func_PAL_00341C18 returns int: its call is v0's next set, so sched2 issues the v0 pair last, after
+
+/* radial_menu_init_pal, the PAL copy of quick_select_screen_init: the same C on PAL's larger text widgets, with
+   the last text fitted to a maximum width (label_draw_pal reads both fields).
+   radial_menu_update_pal returns int: its call is v0's next set, so sched2 issues the v0 pair last, after
    the v1 pair, and the two stores come out in the opposite order to the source. */
 extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);

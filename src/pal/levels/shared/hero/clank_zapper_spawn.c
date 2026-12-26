@@ -1,8 +1,9 @@
-/* func_PAL_L00_00410418, the PAL copy of func_L00_0040B838: the same C, where D_L00_001B0FE4 is scaled for 50 Hz. */
+/* clank_zapper_spawn_pal, the PAL copy of clank_zapper_spawn: the same C, where g_clank_zapper_timer is scaled for 50 Hz. */
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
+
 
 typedef struct { char pad[0x10]; f32 f10; char pad14[0xA]; u16 flags; } Link;
 
@@ -23,7 +24,7 @@ extern s16 g_strand_timers[3];
 extern s16 g_strand_periods[3];
 extern Moby *CreateMoby(int);
 extern Link *moby_get_target_info(void *);
-extern void func_002A0F48(void *);
+extern void refresh_moby_spatial_bounds(void *);
 
 /* Creates a Clank Zapper at a position, attached to a parent object, with random spin. (PAL: 50 Hz timings) */
 Moby *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
@@ -79,7 +80,7 @@ Moby *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
             g_strand_periods[i] = 0x18;
         }
         zapper->state = 0;
-        func_002A0F48(zapper);
+        refresh_moby_spatial_bounds(zapper);
     }
     return zapper;
 }

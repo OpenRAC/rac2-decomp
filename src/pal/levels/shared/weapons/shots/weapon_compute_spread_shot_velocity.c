@@ -1,13 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
 
+
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
-typedef struct {
-    u8 pad00[0x50];
-    float scale;
-    u8 pad54[0xE0 - 0x54];
-} TableEntry;
 extern u8 g_hoverbomb_weapon_index[];
 extern u8 g_scratch_vec_secondary[];
 extern int g_spread_shot_count __attribute__((sda));
@@ -29,9 +25,9 @@ void weapon_compute_spread_shot_velocity_pal(u8 *obj, u8 *out, int mode, u8 *fla
 
     {
         int index = g_hoverbomb_weapon_index[0];
-        TableEntry *entry = (TableEntry *)&g_weapon_l00_table[index].is_weapon;
+        WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[index].is_weapon;
 
-        factor = entry->scale * 0.020000001f;
+        factor = entry->shot_speed * 0.020000001f;
     }
 
     if (hero->item_near_wall == 1) {

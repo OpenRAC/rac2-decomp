@@ -1,13 +1,18 @@
 #include "common.h"
 #include "structs/impact.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "game/audio.h"
-#include "game/gameplay.h"
 #include "game/collision.h"
-/* func_PAL_L07_003F0090, the PAL copy of func_L00_003D54B0: the same C, with rates per frame scaled by 6/5 (per frame
- * squared by 36/25), tick counts rescaled, and func_002A7820's timers through the 50 Hz scale.
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/render.h"
+
+extern float FastDiffRots(float, float);
+extern void euler_rotation_basis(void *, void *);
+extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
+    float maximum);
+/* flying_l07_l00_enemy_update_pal, the PAL copy of flying_l00_enemy_update: the same C, with rates per frame scaled by 6/5 (per frame
+ * squared by 36/25), tick counts rescaled, and math_random_int_range's timers through the 50 Hz scale.
  */
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -69,7 +74,6 @@ extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int moby_step_controller_pal(char *, void *, float);
 extern void part_spawn_joint_hit_effects_pal(float, char *, void *, int);
-extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern void robot_draw_joint_flash(char *);
 extern void robot_update_timers_limbs_pal(char *);
 extern void robot_draw_glow_effects(char *);

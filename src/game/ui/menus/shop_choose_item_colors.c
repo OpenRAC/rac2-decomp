@@ -3,16 +3,10 @@
 #include "enums/item_id.h"
 #include "game/gameplay.h"
 
-/* func_00336F20's two colour tables are 4 and 2 words at $gp (0x001ADAF8, 0x001ADB08 in the
-   boot; D_001ADB10 follows them), hence a unit of its own with -G16 and the assembler's -G16. */
 
-typedef struct {
-    int enabled;
-    unsigned char level;
-    unsigned char pad05[0x67];
-    int cost;
-    unsigned char pad70[0x70];
-} ItemRow;
+/* shop_choose_item_colors's two colour tables are 4 and 2 words at $gp (0x001ADAF8, 0x001ADB08 in the
+   boot; g_selected_item_material follows them), hence a unit of its own with -G16 and the assembler's -G16. */
+
 extern unsigned int g_item_level_colors[4] __attribute__((sda));
 extern unsigned int g_item_short_set_colors[2] __attribute__((sda));
 extern int menu_count_chain_entries_after_head(int);
@@ -74,8 +68,8 @@ void shop_choose_item_colors(int item, unsigned int *first, unsigned int *second
                 *second = 0x606600D8;
             }
         } else {
-            ItemRow *row = (ItemRow *)&g_weapon_table[g_item_slot_to_record[item]].is_weapon;
-            if (row->level == 0 && row->cost > 0) {
+            WeaponRow *row = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[item]].is_weapon;
+            if (row->level == 0 && row->xp_next > 0) {
                 *first = 0x6049C1FF;
                 *second = 0x60001EFF;
             }

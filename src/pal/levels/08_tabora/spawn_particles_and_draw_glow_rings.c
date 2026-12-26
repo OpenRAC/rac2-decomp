@@ -4,7 +4,7 @@
 #include "vector_math.h"
 
 
-/* Tuning words read by func_PAL_L08_003D7F30. */
+/* Tuning words read by spawn_particles_and_draw_glow_rings_pal. */
 extern float g_seesaw_spark_speed_min __attribute__((sda));
 extern float g_seesaw_spark_speed_max __attribute__((sda));
 extern float g_seesaw_step_speed_min __attribute__((sda));
@@ -25,7 +25,7 @@ extern char g_hero_position_vec[];
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
 
-/* func_PAL_L08_003D7F30, the PAL copy of func_L08_003D3EF8: the same C, where 1/60 becomes
+/* spawn_particles_and_draw_glow_rings_pal, the PAL copy of SpawnParticlesAndDrawGlowRings: the same C, where 1/60 becomes
    0.02 and the ring colour's frame phase takes the 50 Hz scale, so its 255 becomes 212 and
    1/255 becomes 1/212. The ring constants stay in the loop here: the scale makes it too long
    for loop.c to hoist them. Only the spacing, a local whose life spans the frame load, leaves. */

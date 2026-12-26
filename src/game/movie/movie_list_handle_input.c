@@ -5,19 +5,15 @@
 #include "game/audio.h"
 #include "game/ui.h"
 
-/* func_002D0930 in its own unit, a sibling of func_002D01D0: the cursor and the D_001A7478 write
-   go through $gp, so the file is compiled at -G32 (config/cflags.txt). */
-
 
 extern int g_movie_list_cursor __attribute__((sda));
 extern short g_sequence_active_flag[];
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
-typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 
 extern int D_001A7478_sda __attribute__((sda));
 extern int g_loader_state_word;
 extern char g_loader_movie[];
-extern MenuFields g_movie_menu_fields;
+extern MenuGrid g_movie_menu_fields;
 extern FlagTarget *g_movie_menu_flag_targets[];
 typedef struct { short f0; short text; short enabled; } MenuEntry;
 extern MenuEntry g_movie_entries[];
@@ -64,14 +60,14 @@ int cinematics_page_update(void)
                 snd_play_from_global_bank(5, 0, 0);
         }
         {
-            MenuFields *menu = &g_movie_menu_fields;
-            menu->f58 = g_movie_list_cursor;
+            MenuGrid *menu = &g_movie_menu_fields;
+            menu->right = g_movie_list_cursor;
             if (g_movie_entries[g_movie_list_cursor].enabled != 0) {
                 if (oldCursor == g_movie_list_cursor) {
                     if (g_sequence_active_flag[0] == 0) {
-                        if (menu->f50 == oldCursor && menu->f44 == 2) {
+                        if (menu->down == oldCursor && menu->cols == 2) {
                             g_movie_menu_flag_targets[0]->flags &= -5;
-                        } else if (menu->f54 == oldCursor && menu->f44 == 4) {
+                        } else if (menu->left == oldCursor && menu->cols == 4) {
                             g_movie_menu_flag_targets[0]->flags &= -5;
                         }
                     }

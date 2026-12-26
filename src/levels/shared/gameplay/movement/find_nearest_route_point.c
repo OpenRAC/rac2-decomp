@@ -12,7 +12,6 @@ typedef struct RacerFindVars {
 } RacerFindVars;
 
 
-extern s32 func_00342228(u8 *a0, s32 a1);
 extern void func_0030C948(u8 *a0, s32 a1, s32 a2, s32 a3);
 extern void func_0030ED98(u8 *a0, u8 *a1, u8 *a2);
 extern void func_0030F8B8(u8 *a0, u8 *a1);
@@ -37,7 +36,6 @@ typedef struct {
 } L04_RouteState;
 
 extern L04_Route *g_route_path_table[];
-extern float func_L00_002EE290(void *);
 extern float ProjectLinkedRouteDistance(void *, void *, int, int, int, int);
 
 extern u8 g_racer_trail_pool[];
@@ -59,7 +57,7 @@ void FindNearestRoutePoint(Moby *object, L04_RouteState *state, int *link, int *
     route = g_route_path_table[state->route];
     for (i = 0; i < route->count - 1; i++) {
         FastVecSub(delta, object->position, route->points[i]);
-        distance = func_L00_002EE290(delta);
+        distance = vector_length_sq(delta);
         if (distance < best) {
             *point = i;
             best = distance;
@@ -71,7 +69,7 @@ void FindNearestRoutePoint(Moby *object, L04_RouteState *state, int *link, int *
             route = g_route_path_table[state->links[i]];
             for (j = 0; j < route->count - 1; j++) {
                 FastVecSub(delta, object->position, route->points[j]);
-                distance = func_L00_002EE290(delta);
+                distance = vector_length_sq(delta);
                 if (distance < best) {
                     *point = j;
                     best = distance;
@@ -130,7 +128,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
                 (end < start && (boundary >= start || boundary < end))) {
                 for (j = 0; j < 5; j++) {
                     FastVecSub(delta, object->position, path->points[j]);
-                    dist = func_L00_002EE290(delta);
+                    dist = vector_length_sq(delta);
                     if (dist < best) {
                         best = dist;
                         *link = i;
@@ -149,7 +147,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
 
                     index = last - j;
                     FastVecSub(delta, object->position, path->points[index]);
-                    dist = func_L00_002EE290(delta);
+                    dist = vector_length_sq(delta);
                     if (dist < best) {
                         best = dist;
                         *link = i;
@@ -168,7 +166,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
                     index -= count;
             }
             FastVecSub(delta, object->position, base->points[index]);
-            dist = func_L00_002EE290(delta);
+            dist = vector_length_sq(delta);
             if (dist < best) {
                 best = dist;
                 *link = -1;
@@ -202,7 +200,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
                         j -= count;
                 }
                 FastVecSub(delta, object->position, base->points[j]);
-                dist = func_L00_002EE290(delta);
+                dist = vector_length_sq(delta);
                 if (dist < best) {
                     best = dist;
                     *link = -1;
@@ -219,7 +217,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
                         continue;
                     for (k = 0; k < 5; k++) {
                         FastVecSub(delta, object->position, other->points[k]);
-                        dist = func_L00_002EE290(delta);
+                        dist = vector_length_sq(delta);
                         if (dist < best) {
                             best = dist;
                             *link = l;
@@ -258,7 +256,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
                         j -= count;
                 }
                 FastVecSub(delta, object->position, other->points[j]);
-                dist = func_L00_002EE290(delta);
+                dist = vector_length_sq(delta);
                 if (dist < best) {
                     best = dist;
                     {
@@ -276,7 +274,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
             if (index >= base->count)
                 break;
             FastVecSub(delta, object->position, path->points[index]);
-            dist = func_L00_002EE290(delta);
+            dist = vector_length_sq(delta);
             if (dist < best) {
                 best = dist;
                 *point = index;
@@ -291,20 +289,18 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
 /* Scans the 0x20 slots at +0x110 of the state block for the first whose stored id the
    matcher accepts, and records its index in +0x270. */
 void racer_find_zone_slot(Moby *moby) {
-    RacerFindVars *vars = moby->pvars;
-    s32 *slot = (s32 *)((u8 *)vars + 0x110);
+    HoverbikeRacerVars *vars = moby->pvars;
+    s32 *slot = (s32 *)(vars->pad_110);
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
-        if (func_00342228(moby->position, *slot) != 0) {
-            vars->unk_270 = i;
+        if (IsPointInCuboid(moby->position, *slot) != 0) {
+            vars->node = i;
             return;
         }
         slot++;
     }
 }
-
-/* func_L04_00411298 is defined in L04_0040F8F0-hud-g8.c. */
 
 typedef struct RankState {
     u8 pad0[0xA2];
@@ -331,7 +327,8 @@ extern Moby *g_moby_l04_pool __attribute__((sda));
    struct field, which lets the scheduler issue that reload ahead of the slot reload. */
 void UpdateRacerRanks(Moby *object) {
     Moby *list[21], **out = list;
-    RankState *state, *p;
+    HoverbikeRacerVars *state;
+    RankState *p;
     Moby *obj;
     s32 *slot;
     s32 count = 0;
@@ -340,7 +337,7 @@ void UpdateRacerRanks(Moby *object) {
     T0_MODE = 0x81;
     T0_COUNT = 0;
     state = object->pvars;
-    slot = state->slots;
+    slot = state->slots_1E4;
     for (k = 0; k < 21; k++, slot++) {
         if (*slot != -1) {
             obj = &g_moby_l04_pool[*slot];
@@ -388,14 +385,10 @@ void math_step_angle_offset(Moby *moby, HoverbikeRacerVars *vars, float angleSte
     moby->rot[1] = newY;
 }
 
-/* func_L04_004135B8 is defined in L04_004135B8-g8.c. */
 
+/* trail_update_active_entries is a near miss: nonmatching/levels/func_L04_00415E28.c */
 
-/* func_L04_00414698 is defined in L04_00414698-g8.c. */
-
-/* func_L04_00415E28 is a near miss: nonmatching/levels/func_L04_00415E28.c */
-
-/* func_L04_00415EA8 is a near miss: nonmatching/levels/func_L04_00415EA8.c */
+/* trail_clear_by_owner is a near miss: nonmatching/levels/func_L04_00415EA8.c */
 
 /* Copies one quadword (16 bytes) from src to dst. */
 
@@ -449,11 +442,3 @@ void racer_start_trail(Moby *owner, f32 *pos, f32 *to, f32 *from)
         }
     }
 }
-
-/* func_L04_00416018 is defined in L04_0040F8F0-g8.c. */
-
-/* func_L04_004167B0 is defined in L04_0040F8F0-anim-g8.c. */
-
-/* func_L04_00416E38 is defined in L04_00416E38.c. */
-
-/* func_L04_00417028 is defined in L04_00417028.c. */

@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* func_L01_003C0408 (Oozla): steer a moby around its arena centre towards its target.
+/* swamp_monster_move_around_arena (Oozla): steer a moby around its arena centre towards its target.
    Each mode-1 branch stores the height itself and `return distance` follows the inner
    if/else, so the return-value copy is a block of its own: the scheduler cannot hoist
    it over the height store, the height temporary takes $f0 as in retail, and the

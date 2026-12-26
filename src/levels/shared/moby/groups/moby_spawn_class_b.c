@@ -2,15 +2,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 /* The parts of a moby this unit touches. */
 
-/* The moby of class 0xFBF, found once (D_L05_001B1500 in the USA release; PAL places it elsewhere). */
+/* The moby of class 0xFBF, found once (g_glow_ring_follow_moby in the USA release; PAL places it elsewhere). */
 extern Moby *g_feltzin_pickup_target_moby __attribute__((sda));
 /* The head of the moby list. */
 extern Moby *g_moby_l05_list_head;
 
-extern Moby *CreateMoby(int);
 extern void glow_l05_ring_init(Moby *);
 
 /* Spawns a moby of class 0x117D at the caller's position with a random turn, and sets up its state. */

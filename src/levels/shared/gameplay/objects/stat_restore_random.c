@@ -48,4 +48,3 @@ void stat_restore_random(Moby *obj)
         choice = (choice + 1) % 3;
     } while (choice != startChoice);
 }
-

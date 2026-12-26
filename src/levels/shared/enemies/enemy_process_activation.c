@@ -1,12 +1,12 @@
 #include "common.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "game/math.h"
 /* Applies trigger and timer commands to the object, its parent and its two linked parts. */
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "structs/hero.h"
 extern int trooper_legs_count_with_value(void *, int);
-extern int FastDecTimer(void *);
 extern void STUB_printf(const char *, ...);
 extern char g_str_enemy_activation_debug[];
 extern int g_frame_l09_counter[] __attribute__((sda));

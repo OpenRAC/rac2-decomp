@@ -4,13 +4,13 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_L02_003EAA68 is a unit of its own: it needs the opt-in quadword-copy profile with its
+/* swing_platform_init_group is a unit of its own: it needs the opt-in quadword-copy profile with its
    scheduling barrier and the clear's barrier (-frac2-qcopy -frac2-qcopy-barrier
    -frac2-zero-ti-barrier, config/cflags.txt). The zero clear at the top is retail's
    `sq $zero,0($sp)` followed at once by a reload of the group byte, and the entity's +0x10
    quadword reaches the +0x30 of its private data through register addresses; with the copy a
    barrier, retail's own statement order (copy, +0x3C, +0x28) keeps `state + 0x24` after the copy.
-   D_L02_001B359C and D_L02_001B35B8 are `sda` arrays of unknown size read as [0]: bare-symbol
+   g_moby_l02_pool and g_group_max_index are `sda` arrays of unknown size read as [0]: bare-symbol
    loads, and the `$gp` form in the delay slot of the first walk's `beq`. */
 
 
@@ -42,11 +42,11 @@ void swing_platform_init_group(Moby *actor) {
         if (entity == 0)
             break;
         if (entity->oclass == 0xAB0 /* moby class 2736 */) {
-            char *entityVars = entity->pvars;
+            MaktarNebulaSwingPlatformVars *entityVars = entity->pvars;
 
-            *(VecQuad *)(entityVars + 0x30) = *(VecQuad *)entity->position;
-            *(float *)(entityVars + 0x3C) = actor->rot[2];
-            *(char **)(entityVars + 0x28) = &state->value_24;
+            *(VecQuad *)(entityVars->unk_30) = *(VecQuad *)entity->position;
+            entityVars->unk_30[3] = actor->rot[2];
+            entityVars->unk_28 = &state->value_24;
             if (*(int *)entityVars != 0) {
                 if (first == 0) {
                     *(int *)entityVars = 2;

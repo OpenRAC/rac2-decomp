@@ -108,4 +108,3 @@ int SelectGroupMembersAndTarget_pal(Moby *owner, int slot) {
 fail:
     return 0;
 }
-

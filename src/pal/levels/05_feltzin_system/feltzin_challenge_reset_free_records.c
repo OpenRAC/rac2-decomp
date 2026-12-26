@@ -1,4 +1,9 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/text.h"
+#include "game/moby.h"
 extern int g_feltzin_challenge_state[];
 extern unsigned char g_ship_settings_byte_a;
 extern unsigned char g_ship_settings_byte_b;
@@ -23,17 +28,10 @@ extern int g_feltzin_controller_moby __attribute__((sda));
 extern int g_feltzin_record_a __attribute__((sda));
 extern int g_feltzin_record_b __attribute__((sda));
 extern int g_feltzin_menu_started __attribute__((sda));
-extern void func_379F28(int a0);
-extern void func_37D6E8(void);
-extern void func_379F68(void);
-extern void func_37B210(void);
-extern void func_379F18(int a0);
-extern int func_442860(void);
-extern void func_445A98(void);
-extern void func_328870(int a0);
+extern void table_reset_working_values_pal(void);
+extern void ship_save_transform_state_pal(void);
 typedef struct { int words[10]; } SpawnEntry;
 extern SpawnEntry g_spawn_entry_table[];
-extern int func_37AAC8(int a0);
 
 /* Same reset, plus the shutdown of the two cached records. */
 void feltzin_challenge_reset_free_records_pal(void)
@@ -41,8 +39,8 @@ void feltzin_challenge_reset_free_records_pal(void)
     char *challenge;
     int one = 1;
 
-    func_37B210();
-    func_379F18(1);
+    entry_init_all_registered();
+    hero_set_state_value_a(1);
     challenge = (char *)g_feltzin_challenge_state;
     *(int *)(challenge + 0x28) = 100;
     *(float *)(challenge + 0x30) = 8.0f;
@@ -52,20 +50,20 @@ void feltzin_challenge_reset_free_records_pal(void)
     *(int *)(challenge + 0x14) = 0;
     *(int *)(challenge + 0x2C) = one;
     g_feltzin_menu_started = 0;
-    func_379F28(0);
-    if (func_442860() != 0) {
+    hero_set_state_value_b(0);
+    if (cam_is_mode_active() != 0) {
         *(int *)(challenge + 0x2C) = 0;
         *(unsigned char *)(g_feltzin_controller_moby + 0x20) = one;
     }
-    func_37D6E8();
-    func_379F68();
-    func_445A98();
+    table_reset_working_values_pal();
+    level_clear_object_records();
+    ship_save_transform_state_pal();
     if (g_feltzin_record_a != 0) {
-        func_328870(g_feltzin_record_a);
+        DeleteMoby(g_feltzin_record_a);
         g_feltzin_record_a = 0;
     }
     if (g_feltzin_record_b != 0) {
-        func_328870(g_feltzin_record_b);
+        DeleteMoby(g_feltzin_record_b);
         g_feltzin_record_b = 0;
     }
     g_ship_settings_byte_a = g_feltzin_record_flag_a;
@@ -78,15 +76,15 @@ void feltzin_challenge_reset_free_records_pal(void)
     g_ship_settings_word = g_feltzin_record_word;
 }
 
-/* func_PAL_L05_00425518, the PAL copy of func_L05_0041FE98, with the shutdown test of func_PAL_L05_004253C8. */
+/* feltzin_challenge_shutdown_pal, the PAL copy of feltzin_challenge_shutdown, with the shutdown test of feltzin_challenge_reset_free_records_pal. */
 void feltzin_challenge_shutdown_pal(void)
 {
     char *challenge;
     int i;
     int one = 1;
 
-    func_37B210();
-    func_379F18(1);
+    entry_init_all_registered();
+    hero_set_state_value_a(1);
     challenge = (char *)g_feltzin_challenge_state;
     g_feltzin_menu_mode = -2;
     *(int *)(challenge + 0x10) = 0;
@@ -96,24 +94,24 @@ void feltzin_challenge_shutdown_pal(void)
     g_feltzin_challenge_active = 0;
     *(int *)(challenge + 0x14) = 0;
     *(int *)(challenge + 0x2C) = one;
-    i = func_37AAC8(6);
+    i = table_find_last_used_entry(6);
     g_feltzin_menu_started = 0;
     g_spawn_entry_table[i].words[5] = g_spawn_entry_table[i].words[4];
-    func_37D6E8();
-    func_379F68();
-    func_445A98();
+    table_reset_working_values_pal();
+    level_clear_object_records();
+    ship_save_transform_state_pal();
     *(float *)(challenge + 0x30) = 8.0f;
-    func_379F28(0);
-    if (func_442860() != 0) {
+    hero_set_state_value_b(0);
+    if (cam_is_mode_active() != 0) {
         *(int *)(challenge + 0x2C) = 0;
         *(unsigned char *)(g_feltzin_controller_moby + 0x20) = one;
     }
     if (g_feltzin_record_a != 0) {
-        func_328870(g_feltzin_record_a);
+        DeleteMoby(g_feltzin_record_a);
         g_feltzin_record_a = 0;
     }
     if (g_feltzin_record_b != 0) {
-        func_328870(g_feltzin_record_b);
+        DeleteMoby(g_feltzin_record_b);
         g_feltzin_record_b = 0;
     }
     g_ship_settings_byte_a = g_feltzin_record_flag_a;

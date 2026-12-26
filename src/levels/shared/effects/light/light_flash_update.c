@@ -4,13 +4,13 @@
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "game/math.h"
 
 
 typedef struct { char pad0[0xc]; short light; short timer; } FlashState;
 typedef struct { float color[4]; float position[4]; } LightRecord;
 
 extern LightRecord g_light_table[];
-extern int FastDecTimer(void *);
 
 /* Drives a short light flash from a countdown timer: while the timer is 13 or more the
    intensity ramps up as (15 - timer) / 3, below that it fades as timer / 12 (the three

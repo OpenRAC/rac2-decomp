@@ -1,14 +1,16 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/particles.h"
 #include "game/audio.h"
+#include "game/math.h"
+
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "structs/moby_blocks.h"
 extern int g_frame_l00_counter __attribute__((sda));
 extern float g_homing_param __attribute__((sda));
 extern float g_homing_yaw_degrees __attribute__((sda));
@@ -39,7 +41,7 @@ void synthenoid_fire_homing_shot_pal(Moby *self, State *state)
 {
     float pos[4], v[4], target[4], dir[4];
     Moby *obj;
-    char *bone;
+    TargetInfo *bone;
     Particle *part;
     int angle;
     float dot;
@@ -72,7 +74,7 @@ void synthenoid_fire_homing_shot_pal(Moby *self, State *state)
             qcopy_nc(target, obj->position);
             bone = moby_get_target_info(obj);
             if (bone)
-                target[2] += *(float *)(bone + 0x10);
+                target[2] += bone->aim_height;
             else
                 target[2] += g_homing_target_height_offset;
             angle = math_random_int_below(255);

@@ -5,14 +5,13 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "structs/moby_blocks.h"
+#include "game/math.h"
+#include "game/collision.h"
 extern int g_hero_locked_flag;
 extern float g_sheepinator_target_cone_angle __attribute__((sda)),g_sheepinator_beam_range __attribute__((sda));
 extern char *g_target_l00_list[],*g_hit_l00_result[];
 extern Vec4 g_hero_l00_position;
-extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern int CollLine(void *,void *,int,void *,void *);
-extern float fast_arc_tan(float,float),FastDiffRots(float,float),math_fabs(float),FastArcSin(float),IntToFloat(int);
-extern float vec_distance_xy(void *,void *),fast_vec_dist(void *,void *),FastVecDot(void *,void *),FastVecLength(void *);
 
 /* Target selection: the nearest visible candidate in front of the player within the aim cone. */
 /* Picks the best enemy for the Sheepinator beam to lock onto and sets the aiming angles toward it. */
@@ -22,7 +21,8 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
     SheepinatorVars *ctx=obj->pvars;
     char *selected;
     Moby *candidate;
-    char *definition,*hit;
+    TargetInfo *definition;
+    char *hit;
     Vec4 *pos; int index,accepted,visible;
     float best=g_sheepinator_beam_range,heading,elevation,delta,distance,dot,length,angle,radius;
     start->q=origin->q;
@@ -39,8 +39,8 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
         if (candidate->state==MOBY_DELETED || candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) continue;
         { Vec4 *t=&frame.target; pos=(Vec4 *)candidate->position; qcopy(t,pos); }
         definition=moby_get_target_info(candidate);
-        if(!definition || *(unsigned char *)(definition+0xE)==3) continue;
-        FastVecScale(&frame.aim,candidate->rot_rows[2],*(float *)(definition+0x10));
+        if(!definition || definition->morph==3) continue;
+        FastVecScale(&frame.aim,candidate->rot_rows[2],definition->aim_height);
         FastVecAdd(&frame.target,&frame.target,&frame.aim);
         if(!candidate || !candidate->pclass || candidate->pclass->type!=MOBY_TYPE_CREATURE) continue;
         accepted=0;
@@ -74,7 +74,7 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
         angle=fast_vec_dist(&frame.aim,&frame.target);
         angle=FastArcSin(angle/(distance+distance)); angle+=angle;
         if(g_sheepinator_target_cone_angle*0.017453294f<angle && (definition=moby_get_target_info(candidate))!=0) {
-            radius=IntToFloat((unsigned char)definition[10])*0.125f;
+            radius=IntToFloat((unsigned char)definition->radius)*0.125f;
             length=FastArcSin(radius/distance);
             if(radius<distance) { angle-=length; if(angle<0.0f) angle=0.0f; }
         }

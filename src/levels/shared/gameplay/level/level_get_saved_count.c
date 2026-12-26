@@ -8,7 +8,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-/* The one body of L08_003D3928.c whose retail bytes reach 8_tabora's data through $gp:
+/* The one body of update_nearest_target.c whose retail bytes reach 8_tabora's data through $gp:
    a store in ordinary flow, which only the small-data profile (-G8, from this file's
    name) reaches, as a one-instruction form.  The `sda` declaration is what makes cc1
    emit the bare symbol operand and the `.extern` the assembler needs. */
@@ -30,7 +30,7 @@ s32 level_get_saved_count(void)
 }
 
 
-/* The three 0x30-byte target records of L08_003D3928.c: [0] the tracked owner, [1] the
+/* The three 0x30-byte target records of update_nearest_target.c: [0] the tracked owner, [1] the
    nearest one seen this frame, [2] last frame's [1]. MACRO_ADDR keeps every field access
    one assembler macro and every address taken one unsplit `la`. */
 typedef struct {
@@ -45,7 +45,7 @@ typedef struct {
 
 extern L08Target g_lock_on_targets[3] MACRO_ADDR;
 
-/* A 0x40-byte pool entry from func_L00_002D70A0; its position vector is at 0x20. */
+/* A 0x40-byte pool entry from cam_alloc_override_slot; its position vector is at 0x20. */
 typedef struct {
     float x0;
     float x4;

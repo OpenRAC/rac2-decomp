@@ -64,10 +64,10 @@ int chainblade_should_land(Moby *self) {
     return 1;
 }
 
-/* Spawns the particle bursts of one joint (func_L02_003D46B8 calls it for joints 2 and 3, the
+/* Spawns the particle bursts of one joint (chainblade_update_effects_timers calls it for joints 2 and 3, the
  * second mirrored): the joint's position and matrix give the origin and the emission axis,
  * the length of the state's vector at +0x1B0 sets a 0..1 strength, and two offset points (the
- * first pulled horizontally towards D_L02_001BA500) emit D_L02_001B02B0 particles and a
+ * first pulled horizontally towards g_camera_l02_position) emit g_chainblade_burst_particle_count particles and a
  * strength-scaled number of particle pairs. The random term is an argument of each velocity
  * call, as in retail: hoisted into its own statement, the second loop's preheader copies swap
  * places. */

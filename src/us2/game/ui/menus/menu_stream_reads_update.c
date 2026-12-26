@@ -1,9 +1,9 @@
 #include "common.h"
 #include "game/gameplay.h"
 
-/* func_US2_002DBA70, the USA v2.00 copy of func_002DAD18: the same C, where the D_001A7BB4 % 5 index
-   becomes D_0025E0B0, the value func_US2_002D5C58 stores through the table D_US2_001ABAF0.
-   The stream block D_0014B540 seen as its two tables of five {start, length} reads. */
+/* controls_help_pictures_update_us2, the USA v2.00 copy of controls_help_pictures_update: the same C, where the g_language % 5 index
+   becomes g_menu_selection_input_state, the value controls_help_page_update_us2 stores through the table g_screen_mode_values.
+   The stream block g_copy_setup_data seen as its two tables of five {start, length} reads. */
 typedef struct {
     char reserved[0x44];
     int state;

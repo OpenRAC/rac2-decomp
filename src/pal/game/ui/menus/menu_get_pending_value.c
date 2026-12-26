@@ -15,4 +15,3 @@ int menu_take_pending_value_pal(void) {
     g_pending_value = 0;
     return value != 0;
 }
-

@@ -4,8 +4,8 @@
 #include "structs/hero.h"
 #include "game/moby.h"
 
-/* A 0x40-byte manipulator record bound by func_0029F978 (AttachManipulator): +1 is set once
-   it is attached, +0x20 holds the scale (the layout of GlowManipulator in L00_002A70F8-glow.c). */
+/* A 0x40-byte manipulator record bound by AttachManipulator (AttachManipulator): +1 is set once
+   it is attached, +0x20 holds the scale (the layout of GlowManipulator in update_moby_pulsing_glow_effects.c). */
 typedef struct {
     unsigned char pad0;
     unsigned char initialized;
@@ -25,7 +25,7 @@ extern void level_update_glow_objects(char *);
 /* Sets the two option-dependent scales, attaches manipulator 24 to the object (scaled 0.92, or
    0.97 of the first scale and the first scale itself) unless object kind 0xF6B, then either
    runs the one-shot spawn or attaches manipulators 22 and 23 at scale 0.01 and runs
-   func_L00_002D4C28. */
+   level_update_glow_objects. */
 /* Sets up the glow effects on a level object, either spawning the glow object or attaching the glow records and running the level update. */
 void level_setup_glow_effects(Moby *object, int spawn)
 {

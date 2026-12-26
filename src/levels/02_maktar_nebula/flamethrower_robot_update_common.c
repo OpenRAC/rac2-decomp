@@ -18,16 +18,13 @@
 #include "game/math.h"
 #include "game/camera.h"
 
-extern void object_reset_type_and_free(void);
 extern char g_mob_list[];
 extern void boss_draw_joint_glow_facing_cam(void *, int);
 extern void boss_draw_joint_glow(void *, int);
 extern void boss_draw_joint_four_glow(void *);
 extern void boss_draw_joint_four_glow_facing_cam(void *);
-extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
-extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void gfx_draw_two_layer_glow_sprite(void *, void *, float, int, int, int);
-extern void func_31E6A0(void *, int, int);
 extern char g_sound_l02_record_table[];
 extern void func_41F230(void *, int, int, int, int, int, int, int, int, int,
                         int, int, float, float);
@@ -39,26 +36,23 @@ extern void func_31E3C0(void *, int, int, int);
 extern void func_316220(void *);
 extern void func_366830(int);
 extern void func_3FC1B0(int, int);
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float,
-                          int, int, int, int);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
-extern void func_002A05A8(void *);
 extern void IncrementMaktarTypeCounter(void *, int);
 extern int arena_take_enemy_quota(void *, int);
 extern int weapon_select_aim_target(void *, u32, float, float, int, int);
 
 extern char g_camera_l02_position[];
 extern void flamethrower_robot_knock_out(Moby *);
-extern void func_002B60B0_1(void *, float, float, float, float);
 
 /* Sets up the actor and refreshes its three effect tracks. In state 0 it points the sub-object's
    record at +0x100, draws two byte values and a turn rate (15 to 40 degrees, negated half of the
    time) for +0x2D8, may set bit 0x8000 of the halfword at +0x34, fills the sub-object's tuning
-   floats and arms it (func_L02_0040B980). In every state it then, when the actor is shown (+0x31)
-   and within 24.0 of D_L02_001BA500, starts func_002A93B0, rebuilds the tracks at +0x290, +0x2A0
-   and +0x2B0 from the matrix func_0029FC20 returns, and, from state 3 on, clears the carried
-   record's word at +0x2C filtering by class, tests func_002B0ED8 against 5 and refreshes the
-   +0x2E0 handle. Retail passes the actor to func_002B60B0 (a0 is reloaded before the call), which
+   floats and arms it (flamethrower_robot_knock_out). In every state it then, when the actor is shown (+0x31)
+   and within 24.0 of g_camera_l02_position, starts moby_update_ground_check, rebuilds the tracks at +0x290, +0x2A0
+   and +0x2B0 from the matrix moby_transform_joint_point returns, and, from state 3 on, clears the carried
+   record's word at +0x2C filtering by class, tests moby_apply_damage_to_object against 5 and refreshes the
+   +0x2E0 handle. Retail passes the actor to moby_set_controller_speed_limits (a0 is reloaded before the call), which
    the four-float declaration at the top of the file leaves out: the second name carries the
    five-argument prototype. */
 /* Common per-frame work for the flamethrower robot: sets its starting values on the first frame, makes it glow when the player is close and checks what hit it. */
@@ -67,7 +61,7 @@ void flamethrower_robot_update_common(Moby *moby) {
     float matrix[16];
     float turnRate;
     u8 *glowPoint;
-    u8 *hitRecord;
+    Impact *hitRecord;
     u8 *hitOwner;
     short hitClass;
 
@@ -93,7 +87,7 @@ void flamethrower_robot_update_common(Moby *moby) {
         vars->move.max_slope = 1.5707965f;
         vars->move.walk_angle = 0.52359885f;
         vars->move.gravity = 0.0055555557f;
-        func_002B60B0_1(moby, 0.004444444552063942f, 0.13333334028720856f,
+        moby_set_controller_speed_limits(moby, 0.004444444552063942f, 0.13333334028720856f,
                         0.0011635529808700085f, 0.10471977293491364f);
         vars->info.weight = 3;
         flamethrower_robot_knock_out(moby);
@@ -116,11 +110,11 @@ void flamethrower_robot_update_common(Moby *moby) {
     if (moby->in_view != 0 && moby->state >= 3) {
         hitRecord = moby_get_hit(moby, 0x10000, 1);
         if (hitRecord != 0) {
-            hitOwner = *(u8 **)(hitRecord + 0x20);
+            hitOwner = *(u8 **)(&hitRecord->source);
             if (hitOwner != 0 && moby->in_view == 0) {
                 hitClass = *(short *)(hitOwner + 0xAA);
                 if (hitClass == 0xA03 /* moby class 2563 */ || hitClass == 0xB89 /* moby class 2953 */)
-                    *(int *)(hitRecord + 0x2C) = 0;
+                    *(int *)(&hitRecord->damage) = 0;
             }
         }
         if (moby_apply_damage_to_object(moby, &vars->reaction.fade.timer, 0) == 5) {
@@ -142,7 +136,7 @@ void flamethrower_robot_update_hit_effects(Moby *moby) {
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
     joint_turn_set_cheat_scale(moby, &vars->joint5_turn, 5, 1, 2.5f);
-    coll_sweep_from_object(moby, moby->position, 0x4000000, 1.3f, 1.0f, 1.0f, 0, 1, 0);
+    coll_sweep_from_object(moby, moby->position, 1.3f, 0x4000000, 1.0f, 1.0f, 0, 1, 0);
 }
 
 /* starts the three effect tracks of the actor */
@@ -196,15 +190,14 @@ void flamethrower_robot_knock_out(Moby *moby) {
     vars->was_hit = 0;
     *(u32 *)&vars->target = 0;
     if (moby->in_view) {
-        SpawnExplosion(moby->position, 0, 5, 5, 0x19, 0x14, 0xA, 1, 0.5f, 0.0f,
-                      1, 0, 0, 0);
+        SpawnExplosion(moby->position, 0.5f, 0, 5, 5, 0x19, 0x14, 0xA, 1, 1, 0, 0, 0, 0.0f);
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
         vec_random_direction(burstVelocity, 0.083333335816860199f, 0.11666667461395264f);
         FastVecAdd(burstVelocity, burstVelocity, vars->reaction.velocity);
         part_spawn_masked_debris(moby, 0xFF, burstVelocity, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     anim_start_blended(moby, 0, 0, 3);
-    func_002A05A8(moby);
+    MobyAnimAdvance(moby);
     moby_set_state(moby, 1, 0);
     moby->in_view = 0;
     moby->collision = 0;
@@ -212,8 +205,6 @@ void flamethrower_robot_knock_out(Moby *moby) {
 }
 
 /* sweeps the two effect tracks of the actor relative to a head position */
-/* func_L02_0040BAB8 is defined in L02_0040BAB8.c. */
-
 /* records the actor's two shot counters, then arms it */
 /* Remembers what the robot was doing, then makes it turn around. */
 void flamethrower_robot_save_state_turn(Moby *moby) {
@@ -221,12 +212,8 @@ void flamethrower_robot_save_state_turn(Moby *moby) {
 
     vars->previous_state = moby->state;
     vars->previous_behavior = moby->behavior;
-    func_31E6A0(moby, 6, 3);
+    moby_set_state(moby, 6, 3);
 }
-
-/* func_L02_0040BE08 is defined in L02_0040BE08-g8.c. */
-
-/* func_L02_0040CAF0 is defined in L02_0040CAF0-g8.c. */
 
 /* steps the actor's state machine, then raises its counter */
 /* Updates the blade ball's hit reaction and counts up its frame timer. */
@@ -248,8 +235,8 @@ void blade_ball_update_hit_reaction(Moby *moby) {
 }
 
 /* Updates the actor's halfword at +0x1B8: below kind 4 it only clears it and the word at +0x184;
-   while it is 1, or when the flag at +0x31 is set and func_L02_003FC0D0 agrees, it keeps it at 1
-   and calls func_002B3BA8 on the slot at +0x1B0; otherwise it clears it and, for kinds 8 and 0xB,
+   while it is 1, or when the flag at +0x31 is set and arena_take_enemy_quota agrees, it keeps it at 1
+   and calls weapon_select_aim_target on the slot at +0x1B0; otherwise it clears it and, for kinds 8 and 0xB,
    picks one of two states by the word at +0x180. */
 /* Checks whether the blade ball may chase its target. If not, it goes back to patrolling. */
 void blade_ball_update_targeting(Moby *moby) {
@@ -308,8 +295,8 @@ void blade_ball_wake(Moby *moby, int alertDelay) {
 }
 
 /* Lets go of the slot the actor holds (+0x19C) when that slot's record still names it and is live,
-   ends the state at +0x1B8 when it is 1 (func_L02_003FC1B0), starts the effect pair when the actor
-   is shown (+0x31), then clears the state and the shared fields as func_L02_0040B980 does. */
+   ends the state at +0x1B8 when it is 1 (IncrementMaktarTypeCounter), starts the effect pair when the actor
+   is shown (+0x31), then clears the state and the shared fields as flamethrower_robot_knock_out does. */
 /* Blows up the blade ball: stops its sound, plays the blast effect and puts it back in its idle state. */
 void blade_ball_explode(Moby *moby) {
     BladeBallVars *vars = moby->pvars;
@@ -327,13 +314,13 @@ void blade_ball_explode(Moby *moby) {
         IncrementMaktarTypeCounter(moby->parent, moby->oclass);
     }
     if (moby->in_view != 0) {
-        SpawnExplosion(moby->position, 0, 0xA, 0x1E, 0, 0xA, 0x2D, 1, 0.3f, 0.0f, 0, 0, 0, 0);
+        SpawnExplosion(moby->position, 0.3f, 0, 0xA, 0x1E, 0, 0xA, 0x2D, 1, 0, 0, 0, 0, 0.0f);
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
     }
     vars->was_hit = 0;
     *(s32 *)&vars->target = 0;
     anim_start_blended(moby, 0, 0, 3);
-    func_002A05A8(moby);
+    MobyAnimAdvance(moby);
     moby_set_state(moby, 1, 0);
     moby->in_view = 0;
     moby->collision = 0;
@@ -346,12 +333,12 @@ extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
 extern u8 g_message_queue[];
 
-/* Steps the actor by its kind byte (+0x20). Kind 0 hands it to func_0029F338 when it holds no
-   record at +0x68 and calls func_002A7750 with 1 otherwise. Kind 1 waits for D_001A7BCB and the
-   byte D_L02_001395B8[4] to be clear and func_002ACBC8 to accept the index at +0xC of the
-   record, then queues the messages 0x2D, 3 and 0x2E on D_L02_001C0700, sets the byte and calls
-   func_002A7750 with 2. Kind 2 runs func_002AD7B8 and func_002AF0A8 with 3 and calls
-   func_002A7750 with 3, unless func_002F5D10 answers yes. */
+/* Steps the actor by its kind byte (+0x20). Kind 0 hands it to DeleteMoby when it holds no
+   record at +0x68 and calls moby_set_state with 1 otherwise. Kind 1 waits for g_unlock_flag_c and the
+   byte g_message_sequence_flags[4] to be clear and IsPointInCuboid to accept the index at +0xC of the
+   record, then queues the messages 0x2D, 3 and 0x2E on g_message_queue, sets the byte and calls
+   moby_set_state with 2. Kind 2 runs moby_mark_flag_and_append_to_list and snd_play_indexed with 3 and calls
+   moby_set_state with 3, unless game_is_either_mode_two answers yes. */
 /* Waits for the player to reach a certain point, then plays a short series of messages once. */
 void message_sequence_update(Moby *moby) {
     MessageSequenceVars *state = moby->pvars;
@@ -384,25 +371,21 @@ void message_sequence_update(Moby *moby) {
     }
 }
 
-/* func_L02_00411750 is defined in L02_00411750-g8.c. */
-
-/* func_L02_00411D18 is defined in L02_00411D18.c. */
-
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u16 g_beam_emitter_id;
 extern void part_throw_front_sparks(Moby *);
 extern void DrawWavyBeamToTarget(u8 *);
 
-/* Steps the actor by its kind byte (+0x20). Kind 0 releases it (func_0029F338) when the table byte
-   of its owner (D_0019B2E8, indexed by the byte at +0xB0 and D_001A79F0) has bit 7 set; otherwise
+/* Steps the actor by its kind byte (+0x20). Kind 0 releases it (DeleteMoby) when the table byte
+   of its owner (g_moby_group_flags, indexed by the byte at +0xB0 and g_current_map_index) has bit 7 set; otherwise
    it takes twice the size at +0x24 of its type record, sets or clears bit 15 of its flags at +0x34
-   by func_002A77E0(2), starts state 1 and draws the block's two phases (+4 and +0x14) with
-   func_002A7940. Kind 1 keeps its slot record (the index at +0x18 of the block) alive, eases the
-   block's float at +0xC to 0 or 1 by whether func_00282E80 puts the actor farther than 64.0 from
-   D_L02_001BA500, registers func_L02_004129D0 while it is nonzero, and when the entity found by
-   func_002A9640 (a record whose halfword at +0xAA is 0x9C8) is within 5.0 starts state 2 and gives
-   the slot up. Kind 2 only runs the common tail, which steps the two phases (func_00283B98), puts
+   by math_random_int_below(2), starts state 1 and draws the block's two phases (+4 and +0x14) with
+   math_random_angle. Kind 1 keeps its slot record (the index at +0x18 of the block) alive, eases the
+   block's float at +0xC to 0 or 1 by whether vec_distance_xy puts the actor farther than 64.0 from
+   g_camera_l02_position, registers DrawWavyBeamToTarget while it is nonzero, and when the entity found by
+   moby_get_hit (a record whose halfword at +0xAA is 0x9C8) is within 5.0 starts state 2 and gives
+   the slot up. Kind 2 only runs the common tail, which steps the two phases (FastAddRotations), puts
    0.5 * sin(phase) + the base at +8 into the actor's float at +0x18 and runs the counter at +0x10
    down by 1/15, wrapping it into [-1, 1]. The first slot lookup is a separate block-local pointer
    from the one in the state-2 arm (retail keeps them in different registers). */
@@ -491,7 +474,7 @@ extern SparkRange g_spark_l02_range_2;
 extern SparkSizes g_spark_sizes;
 extern SparkColours g_spark_colours;
 extern SparkKinds g_spark_kinds;
-extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
+extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
 
 /* Throws two sparks from a point 1.5 in front of the actor (carried by the matrix at +0xC0, then
    moved to the position at +0x10): the first with a velocity drawn between the first two range
@@ -512,23 +495,13 @@ void part_throw_front_sparks(Moby *moby) {
     matrix_mul_vec3(front, front, moby->rot_rows);
     FastVecAdd(front, front, moby->position);
     vec_random_direction(velocity, range.f[0] * 0.016666668f, range.f[1] * 0.016666668f);
-    part_spawn_hero_relative(front, velocity, colours.i[0], (u8)math_random_int_range(kinds.b[0], kinds.b[1]),
-                  (u8)math_random_int_below(0xFF), 0, sizes.f[0]);
+    part_spawn_hero_relative(front, velocity, colours.i[0], sizes.f[0], (u8)math_random_int_range(kinds.b[0], kinds.b[1]), (u8)math_random_int_below(0xFF), 0);
     vec_clear_128(velocity);
     vec_random_direction(spot, 0.0f, 1.5f);
     FastVecAdd(spot, spot, front);
     velocity[2] = -(math_random_float_range(range.f[2], range.f[3]) * 0.016666668f);
-    part_spawn_hero_relative(spot, velocity, colours.i[1], (u8)math_random_int_range(kinds.b[2], kinds.b[3]),
-                  (u8)math_random_int_below(0xFF), 0, sizes.f[1]);
+    part_spawn_hero_relative(spot, velocity, colours.i[1], sizes.f[1], (u8)math_random_int_range(kinds.b[2], kinds.b[3]), (u8)math_random_int_below(0xFF), 0);
 }
-
-/* func_L02_004129D0 is defined in L02_004129D0.c. */
-
-/* func_L02_00413730 is defined in L02_00413730-g8.c. */
-
-/* func_L02_004216F0 is matched in L02_004216F0-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier -g). */
-
-/* func_L02_00423520 is matched in L02_00423520-g8.c (built with -frac2-zero-ti-por). */
 
 extern int g_spark_burst_colors_a[2] __attribute__((sda));
 extern int g_spark_burst_colors_b[2] __attribute__((sda));
@@ -587,8 +560,8 @@ extern const Pair g_spark_pod_sizes_a;
 extern const Pair g_spark_pod_sizes_b;
 extern const VecQuad g_spark_pod_colors[2];
 extern s32 g_hovering_object_count __attribute__((sda));
-extern void *part_spawn_object_following_effect(void *, void *, int, int, int, int, int, int, float, float);
-extern void SpawnTintedEffects(void *,void *,int,int,void *,u32,void *,float,float,float,float);
+extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
+extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, float, u32, float, void *);
 extern void part_throw_spark_fan(u8 *, float, float);
 
 /* A small object that waits to be hit. When it is hit it bursts with a flash and sparks, and then goes away. */
@@ -607,8 +580,8 @@ void spark_pod_update(Moby *moby) {
     case 0:
         *(VecQuad *)localOffset = 0;
         localOffset[2] = 4.0f;
-        part_spawn_object_following_effect(localOffset, moby, 0x28208080, -1, 0, -1, 0, 0x60, 409500.0f, 0.0f);
-        part_spawn_object_following_effect(localOffset, moby, 0x20208080, -1, 1, -1, 0, 0x60, 367500.0f, 0.75f);
+        part_spawn_object_following_effect(localOffset, moby, 0x28208080, 409500.0f, -1, 0, 0.0f, -1, 0, 0x60);
+        part_spawn_object_following_effect(localOffset, moby, 0x20208080, 367500.0f, -1, 1, 0.75f, -1, 0, 0x60);
         if (state->unbreakable != 0)
             g_hovering_object_count = g_hovering_object_count - 1;
         moby_set_state(moby, 1, -1);
@@ -637,16 +610,12 @@ void spark_pod_update(Moby *moby) {
         flashStep[1] = 0.050000004f;
         flashStep[2] = 0.025000002f;
         matrix_mul_vec3(flashStep, flashStep, moby->rot_rows);
-        SpawnTintedEffects(moby,flashPoint,4,1,flashStep,0x50404040,0,0.25f,5.0f,0.5f,1.0f);
+        SpawnTintedEffects(moby, flashPoint, 0.25f, 4, 1, flashStep, 5.0f, 0.5f, 0x50404040, 1.0f, 0);
         part_throw_spark_fan(moby, 0.016666668f, 0.23333335f);
         DeleteMoby(moby);
         break;
     }
 }
-
-/* func_L02_0042E680 is matched in L02_0042E680.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L02_0042E988 is defined in L02_0042E988-flags-g8.c. */
 
 /* restarts the shared effect object the level keeps at 0x1BE200 */
 /* Resets and re-arms the level's shared effect object so its effect starts again. */
@@ -689,15 +658,15 @@ typedef struct {
 } L02_Ent;
 
 /* Controller of the level's moving entity (state byte at +0x20; the words at +0x4 and +0xC of
-   its state name two entities of the table D_L02_001B359C). State 0 shows it (byte +0x30 = 0xFF),
-   clears the armed word at +0x8 and goes to state 1. State 1 follows D_L02_001A8F00: when it is 2
-   the mode of the level block D_L02_001BE200 decides. Mode 0 hands func_L02_003FFDB0 and the
-   handler at D_L02_004004D8 to the second entity and func_L02_004388A0 to itself, and once
-   (func_002A7470 resets the entity's mode first) pushes the first entity by -2 along its +0xD0
+   its state name two entities of the table g_moby_l02_pool). State 0 shows it (byte +0x30 = 0xFF),
+   clears the armed word at +0x8 and goes to state 1. State 1 follows g_arena_state_words: when it is 2
+   the mode of the level block g_mob_list decides. Mode 0 hands DrawRadialQuadEffect and the
+   handler at g_stage_draw_callback to the second entity and path_draw_nearest_record_quad to itself, and once
+   (anim_start_blended resets the entity's mode first) pushes the first entity by -2 along its +0xD0
    axis. Mode 1 hands the two handlers to the second entity. Mode 6 does that too, then sets that
    entity's float at +0x6C to 100.0 and its flag 2, writes the colour 0x40FF00EA to three words of
-   D_L02_00258800 and to the part at +0x198 of the block, and hands func_L02_00438B28 to itself.
-   With D_L02_001A8F00 not 2 it undoes the push (+2 along the axis) and clears the armed word. */
+   g_stage_controller_data and to the part at +0x198 of the block, and hands level_reset_effect_object to itself.
+   With g_arena_state_words not 2 it undoes the push (+2 along the axis) and clears the armed word. */
 /* Controller that switches a moving object and a nearby effect on or off depending on the current stage of the level. */
 void stage_controller_update(Moby *moby) {
     L02_CtlState *vars = moby->pvars;
@@ -762,8 +731,6 @@ void stage_controller_update(Moby *moby) {
     }
 }
 
-/* func_L02_00439CD8 is in L02_0040A4A8-f7-g8.c. */
-
 typedef struct { u8 pad[0x464]; u8 spent[1]; } L02_CellFlags;
 extern L02_CellFlags g_cell_flags;
 extern u8 g_moby_nibble_table[];
@@ -773,9 +740,9 @@ extern int g_current_map_index __attribute__((sda));
 extern char g_zero_l02_vector[] __attribute__((sda));
 
 /* A breakable placed in the world, numbered by the halfword at +0xB2. Whether it was broken before
-   is kept in D_0019B4A8 (one 1 KB table per planet, a 3-bit count in each nibble, the low bit of
+   is kept in g_moby_nibble_table (one 1 KB table per planet, a 3-bit count in each nibble, the low bit of
    the number picking the nibble) and in a flag byte of its own. State 0 releases it when either
-   says so, otherwise it goes to state 1. State 1 asks func_002A9640 what touches it: an actor of
+   says so, otherwise it goes to state 1. State 1 asks moby_get_hit what touches it: an actor of
    kind 0x9C8 breaks it (effect object 0xE43 started on it, the burst and the 0x3FFF ring, the
    count raised up to 7, the object released); with nothing there it only sets byte +0xA8 to 0xFF. */
 /* A breakable object. A player attack destroys it, and the game remembers how many times it has been broken. */
@@ -835,9 +802,8 @@ int return_minus_one(int unusedArg) {
     return -1;
 }
 
-extern void object_reset_type_and_free(void);
 
-/* Runs one engine routine (func_00335870) and does nothing else. */
+/* Runs one engine routine (object_reset_type_and_free) and does nothing else. */
 void engine_call_wrapper(void) {
     object_reset_type_and_free();
 }

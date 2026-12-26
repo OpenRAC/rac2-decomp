@@ -2,6 +2,7 @@
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,7 +11,6 @@ extern u8 *g_mothership_boss_moby __attribute__((sda));
 extern s32 g_charged_l23_blast_timer __attribute__((sda));
 extern float g_mothership_max_health;
 extern char g_hero_l23_state_block[];
-extern int FastDecTimer(u8 *);
 extern s32 mothership_is_attack_state(void);
 extern s32 mothership_is_held(void);
 extern void boss_start_fight_once_pal(void);
@@ -48,7 +48,7 @@ void boss_part_handle_hit_pal(Moby *moby) {
             vars->reaction.fade.color[0] = 0xFF;
             gfx_start_color_fade_pal(moby, &vars->reaction.fade.timer);
             part_l23_spawn_hit_sparks_pal(hit->source);
-            if (*(s16 *)(*(u8 **)((char *)hit + 0x20) + 0xAA) != 0x118F)
+            if (*(s16 *)(*(u8 **)(&hit->source) + 0xAA) != 0x118F)
                 vars->info.hit_timer = 0x11;
             if (moby->parts_left != 0) {
                 float health_ratio;

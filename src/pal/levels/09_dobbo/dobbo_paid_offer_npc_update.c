@@ -25,7 +25,6 @@ extern int g_dobbo_setting_flags[] __attribute__((sda));
 extern int g_dobbo_prices[];
 extern int g_dobbo_currency_limit_low, g_dobbo_currency_limit_high;
 extern void STUB_printf(char *, ...);
-extern void level_apply_index_for_key(char *);
 extern void hero_reset_position_and_direction_pal(char *, char *, int, int);
 extern void game_set_slowdown_factor_pal(void);
 extern void snd_play_indexed_pal(int);

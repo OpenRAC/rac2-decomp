@@ -4,6 +4,7 @@
 #include "game/text.h"
 #include "game/moby.h"
 #include "game/hero.h"
+#include "game/ui.h"
 
 
 extern f32 g_item_menu_first_offset_x __attribute__((sda));
@@ -26,9 +27,8 @@ extern f32 g_item_menu_fourth_offset_y;
 
 extern f32 g_item_menu_list_offset_y;
 
-extern void func_00335E38_2(void *a0, f32 a1, f32 a2, f32 a3, f32 a4);
 
-extern void stub_store_two_floats(void *a0, f32 a1, f32 a2);
+extern void stub_store_two_floats(f32 a1, f32 a2, void *a0);
 
 extern void item_list_screen_update_title(void *a0);
 
@@ -43,15 +43,15 @@ int item_list_screen_update(UiItemListScreen *self, int buttons)
     UiItemList *list = &self->list;
 
     position = self->position;
-    func_00335E38_2(&self->back, g_item_menu_first_offset_x + position[0], g_item_menu_first_offset_y + position[1], 0.0f, 0.0f);
+    widget_set_position(&self->back, g_item_menu_first_offset_x + position[0], g_item_menu_first_offset_y + position[1], 0.0f, 0.0f);
     position = self->position;
-    func_00335E38_2(&self->inner, g_item_menu_second_offset_x + position[0], g_item_menu_second_offset_y + position[1], 0.0f, 0.0f);
+    widget_set_position(&self->inner, g_item_menu_second_offset_x + position[0], g_item_menu_second_offset_y + position[1], 0.0f, 0.0f);
     position = self->position;
-    func_00335E38_2(&self->frame, g_item_menu_third_offset_x + position[0], g_item_menu_third_offset_y + position[1], 0.0f, 0.0f);
+    widget_set_position(&self->frame, g_item_menu_third_offset_x + position[0], g_item_menu_third_offset_y + position[1], 0.0f, 0.0f);
     position = self->position;
-    func_00335E38_2(&self->hint, g_item_menu_fourth_offset_x + position[0], g_item_menu_fourth_offset_y + position[1], 0.0f, 0.0f);
+    widget_set_position(&self->hint, g_item_menu_fourth_offset_x + position[0], g_item_menu_fourth_offset_y + position[1], 0.0f, 0.0f);
     position = self->position;
-    stub_store_two_floats(list, g_item_menu_list_offset_x + position[0], g_item_menu_list_offset_y + position[1]);
+    stub_store_two_floats(g_item_menu_list_offset_x + position[0], g_item_menu_list_offset_y + position[1], list);
     item_list_screen_update_title(self);
     item_list_screen_update_empty_label(self);
     return self->unk_1A0 = item_list_update(list, buttons);
@@ -59,7 +59,6 @@ int item_list_screen_update(UiItemListScreen *self, int buttons)
 
 
 extern void item_list_draw(void *a0);
-extern void label_set_text(void *a0, int a1);
 
 /* Draws the item menu: its frame, list, and the description of the selected item. */
 void item_list_screen_draw(UiItemListScreen *self)

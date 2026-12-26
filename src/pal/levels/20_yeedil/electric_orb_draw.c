@@ -10,4 +10,3 @@ void electric_orb_draw_pal(char *orb) {
     electric_orb_draw_ball(orb);
     electric_orb_update_trails(orb);
 }
-

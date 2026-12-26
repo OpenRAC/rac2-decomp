@@ -5,7 +5,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-/* func_L00_003EFA00 is a unit of its own: it needs the opt-in quadword-copy profile
+/* blast_run_effect_frame is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which gives retail's grouped
    `lq`/`sq` with register addresses for the 16-byte block copied out of the object. */
 

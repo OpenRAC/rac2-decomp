@@ -2,6 +2,7 @@
    hoist the hero's high half above the first test, while each block forms its own low half. */
 #include "include_asm.h"
 #include "names.h"
+
 typedef unsigned char u8; typedef short s16; typedef unsigned short u16; typedef int s32; typedef unsigned int u32; typedef float f32;
 typedef union { u8 b[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; } Hero;
 extern char g_hero[];

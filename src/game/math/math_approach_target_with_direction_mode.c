@@ -27,7 +27,6 @@
  * SOFTWARE.
  */
 
-extern void StepAngleTowardTarget(f32 *, s32, f32, f32);
 
 /* Moves a value toward a target using a speed that builds up and then brakes in time to
    stop on the target. Mode 2 lets it pick the shorter way around. */

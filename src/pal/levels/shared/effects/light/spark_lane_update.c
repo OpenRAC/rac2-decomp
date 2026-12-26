@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "pvars/spark_lane.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,10 +7,11 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/text.h"
+#include "game/render.h"
 
-/* func_PAL_L22_003CD550, the PAL copy of func_L22_003C9880: the same C, where the rate
+/* spark_lane_update_pal, the PAL copy of spark_lane_update: the same C, where the rate
  * becomes 1/50, the phase step 0.0003490659f, the 1080 window 900, and every read of the
- * clock D_001A7390 is scaled to 50 Hz.  The window test reads history[31].time after the
+ * clock g_frame_counter is scaled to 50 Hz.  The window test reads history[31].time after the
  * scaling (retail's load follows the division's zero check), not through a local. */
 extern float g_spark_rate_min[] __attribute__((sda));
 extern float g_spark_value_min[] __attribute__((sda));
@@ -20,16 +22,10 @@ extern float g_hero_action_float_param[] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 
-/* The per-subtitle history src/game/gameplay/subtitle_update_state_machine.c updates (12-byte rows). */
-typedef struct {
-    unsigned short count, pad;
-    unsigned int time, levels;
-} SubtitleHistory;
-extern SubtitleHistory g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 
 extern void spark_emit_random_pal(char *);
 extern void spark_lane_draw(u8 *);
-extern void gfx_add_draw_callback_first(void (*)(u8 *), void *);
 
 /* Per-frame update for moby class 2489: sets up four flickering lanes, reacts to the player being near, throws sparks and pulses its colour. (PAL: 50 Hz timings) */
 void spark_lane_update_pal(Moby *obj)
@@ -57,7 +53,7 @@ void spark_lane_update_pal(Moby *obj)
         break;
     case 1: {
         Hero *player;
-        SubtitleHistory *history;
+        UsageStat *history;
 
         if (fast_vec_dist(g_hero.motion.pos, obj->position) < 3.0f)
             g_hero_action_float_param[0] = vars->lane_speed;
@@ -77,16 +73,16 @@ void spark_lane_update_pal(Moby *obj)
                     /* each arm reads the clock itself: reorg merges the two
                      * reads into the branch's delay slot */
                     if ((unsigned short)count != 0) {
-                        if (((s32)g_frame_counter[0] * 5 + 2) / 6 - history[31].time > 900 || history[31].time == 0)
+                        if (((s32)g_frame_counter[0] * 5 + 2) / 6 - history[31].last_time > 900 || history[31].last_time == 0)
                             subtitle_request_voice_line(2504, 31);
-                        else if (history[31].time < ((s32)g_frame_counter[0] * 5 + 2) / 6)
-                            history[31].time = ((s32)g_frame_counter[0] * 5 + 2) / 6;
+                        else if (history[31].last_time < ((s32)g_frame_counter[0] * 5 + 2) / 6)
+                            history[31].last_time = ((s32)g_frame_counter[0] * 5 + 2) / 6;
                     } else {
                         history[31].count = count + 1;
-                        if (history[31].time < ((s32)g_frame_counter[0] * 5 + 2) / 6)
-                            history[31].time = ((s32)g_frame_counter[0] * 5 + 2) / 6;
-                        history[31].levels =
-                            (history[31].levels | (1 << g_current_map_index[0])) | 0x80000000;
+                        if (history[31].last_time < ((s32)g_frame_counter[0] * 5 + 2) / 6)
+                            history[31].last_time = ((s32)g_frame_counter[0] * 5 + 2) / 6;
+                        history[31].level_mask =
+                            (history[31].level_mask | (1 << g_current_map_index[0])) | 0x80000000;
                     }
                 }
             }
@@ -108,4 +104,3 @@ void spark_lane_update_pal(Moby *obj)
         obj->glow_color = FastTweenColor(D_L22_001AFF18_gp[0], g_spark_color_pair[1], pulse * pulse);
     }
 }
-

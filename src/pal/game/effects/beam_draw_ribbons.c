@@ -7,7 +7,7 @@ typedef struct BeamDrawRibbonsVars {
     /* 0x3E */ s16 unk_3E;
 } BeamDrawRibbonsVars;
 
-/* func_PAL_0030CE20, the PAL copy of func_0030BA38: the same C, where wrap ref_L00_0030BA38_01 (({e}) * 1.2f). */
+/* beam_draw_ribbons_pal, the PAL copy of beam_draw_ribbons: the same C, where wrap ref_L00_0030BA38_01 (({e}) * 1.2f). */
 
 extern void DrawBeamAndArcTwoPassQuads(void *, int, int, int, float, float, float);
 extern void beam_draw_anchor_glow(void *);

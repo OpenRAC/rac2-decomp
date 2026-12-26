@@ -4,7 +4,6 @@
 #include "game/gameplay.h"
 
 #include "structs/moby.h"
-extern float FastCos(float), FastSin(float);
 extern void *moby_spawn_bolt_pickup_pal(void *, void *, void *, int, int, int);
 extern int g_hit_spark_init_flag __attribute__((sda));
 extern char g_hit_spark_piece_params_c[8] __attribute__((sda)), g_hit_spark_piece_params_b[8] __attribute__((sda)), g_hit_spark_piece_params_a[8] __attribute__((sda));

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
 
 extern UiState *g_ui[] __attribute__((sda));
-extern void hud_update_subobject_primary(void *);
 
 /* Runs the level object update routine, if a level object is loaded. */
 void level_run_update_pal(void) {

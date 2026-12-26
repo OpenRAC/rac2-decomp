@@ -2,8 +2,9 @@
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "game/audio.h"
 #include "vector_math.h"
+#include "game/audio.h"
+
 
 extern u8 g_music_stream_state[];
 extern void DeleteMoby(void *);

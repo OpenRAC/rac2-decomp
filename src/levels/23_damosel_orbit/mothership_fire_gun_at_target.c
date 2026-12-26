@@ -8,7 +8,7 @@
 
 /* The quadword profile preserves the six aligned transfers. The effect-call
  * declaration interleaves typed integer/FP arguments while preserving each EE
- * register bank's order and the four stack words of func_L23_004256F0.
+ * register bank's order and the four stack words of ribbon_trail_create.
  */
 
 extern float g_gun_direction_scale __attribute__((sda));
@@ -37,8 +37,7 @@ extern short g_gun_shot_param_short_b __attribute__((sda));
 extern void mothership_project_point_onto_surface(char *, float);
 
 
-extern void *ribbon_trail_create(char *, float, char *, float, char *, float, unsigned char, float,
-                               unsigned char, short, short, int, int, int, int, int);
+extern void *ribbon_trail_create(char *, char *, char *, unsigned char, unsigned char, short, short, float, float, float, float, int, int, int, int, int);
 
 /* Fires a shot from the gun joint at the next target in the ring, starts the beam effect and plays its sound. */
 void mothership_fire_gun_at_target(Moby *moby) {
@@ -79,9 +78,7 @@ void mothership_fire_gun_at_target(Moby *moby) {
     FastVecScale(g_gun_aim_offset, moby->rot_rows[2], g_gun_direction_scale);
     FastVecAdd(g_gun_aim_offset, g_gun_aim_offset, p16);
     if (g_gun_trail_effect_a == 0)
-        g_gun_trail_effect_a = (int)ribbon_trail_create((char *)&g_gun_joint_position, 1.7f, moby, 1.9f, g_gun_aim_offset, 0.5f, 0x32,
-                                                g_gun_shot_param_float, 0x46, g_gun_shot_param_short_a, g_gun_shot_param_short_b,
-                                                0xF7F0F, 0x2F00, 1, -1, 1);
+        g_gun_trail_effect_a = (int)ribbon_trail_create((char *)&g_gun_joint_position, moby, g_gun_aim_offset, 0x32, 0x46, g_gun_shot_param_short_a, g_gun_shot_param_short_b, 1.7f, 1.9f, 0.5f, g_gun_shot_param_float, 0xF7F0F, 0x2F00, 1, -1, 1);
     moby_set_state(obj, 1, 0);
     PlayMobySound(4, 0, moby);
     g_boss_part_index = (g_boss_part_index + 1) % 25;

@@ -9,11 +9,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/moby_blocks.h"
 extern char g_camera_l00_position[];
-extern void func_002A0F48(void *);
 extern unsigned char g_kilonoid_weapon_index;
 extern char g_hero_l00_position[];
-extern int CollLine(void *, void *, int, void *, int);
 extern void moby_pulse_axis_scale(void *);
 
 /* Allocate a projectile and initialize its position, velocity and random phases. */
@@ -22,7 +21,7 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, Moby *target)
     Vec4 vec_a,vec_b,vec_c,vec_d;
     Moby *object = CreateMoby(0xCBB);
     HomingShotVars *state;
-    char *private_data;
+    TargetInfo *private_data;
     float speed;
     if (object) {
         object->update_dist = 255;
@@ -56,7 +55,7 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, Moby *target)
                     private_data=moby_get_target_info(target);
                     if(private_data) {
                         gravity_get_up_direction(target->position,&vec_b,1);
-                        FastVecScale((char *)&vec_b,(char *)&vec_b,*(float *)(private_data+0x10));
+                        FastVecScale((char *)&vec_b,(char *)&vec_b,private_data->aim_height);
                         FastVecAdd(&vec_a,&vec_a,&vec_b);
                     }
                     FastVecSub(state->velocity,&vec_a,position);
@@ -76,7 +75,7 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, Moby *target)
         state->target=target;
         if(target) {
             private_data=moby_get_target_info(target);
-            if(private_data) *(unsigned short *)(private_data+0x1E)|=0x80;
+            if(private_data) private_data->unk_1E|=0x80;
         }
         state->speed=0.0f;
         state->alpha=1.0f;
@@ -90,7 +89,7 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, Moby *target)
         state->angle=math_random_angle();
         state->angle_2=math_random_angle();
         state->angle_3=math_random_angle();
-        func_002A0F48(object);
+        refresh_moby_spatial_bounds(object);
     }
     return object;
 }

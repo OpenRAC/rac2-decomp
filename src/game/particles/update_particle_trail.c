@@ -9,8 +9,7 @@
 
 /* FastTweenColor */
 extern int g_game_time[] __attribute__((sda));
-extern void *part_spawn_spark(void *position, void *velocity, int color, int end_color, int life, int has_trail,
-                              int texture, int blend, int position_w, float size);
+extern void *part_spawn_spark(void *position, void *velocity, int color, int end_color, float size, int life, int has_trail, int texture, int blend, int position_w);
 
 /* Updates a spark that falls and changes its colour. One with a trail throws off a smaller spark in every second frame;
    in the others, and without a trail, it slows down. */
@@ -48,8 +47,7 @@ void UpdateParticleTrail(Particle *particle) {
         FastVecAdd(&velocity, &velocity, trail->velocity);
         FastVecScale(&velocity, &velocity, math_random_float_range(0.75f, 0.95f));
         life = math_random_int_range(15, 30);
-        part_spawn_spark(particle->position, &velocity, particle->color, trail->end_color, life, 0, particle->texture,
-                         particle->blend, FloatToInt(particle->position[3]), particle->size);
+        part_spawn_spark(particle->position, &velocity, particle->color, trail->end_color, particle->size, life, 0, particle->texture, particle->blend, FloatToInt(particle->position[3]));
     } else {
         FastVecScale(trail->velocity, trail->velocity, 0.96f);
     }

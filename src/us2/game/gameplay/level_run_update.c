@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
 
 extern UiState *g_ui[] __attribute__((sda));
-extern void hud_update_subobject_primary(void *);
 
 void level_run_update_us2(void) {
     if (g_ui[0] != 0)
@@ -20,12 +20,6 @@ void level_forward_draw_args_us2(int a0, int a1, int a2, int a3, int a4, int a5,
     if (value != 0)
         text_draw_framed_box((int *)(value + 0x36F28), a0, a1, a2, a3, a4, a5, a6, a7, a8, a9);
 }
-
-
-
-
-
-
 
 
 extern void hud_update_subsystems_us2(void *);
@@ -55,7 +49,6 @@ void resident_panel_call_a_us2(void) {
 }
 
 
-
 extern void weapon_screen_draw_us2(void *);
 
 /* Calls a resident menu panel function, if the resident data exists. */
@@ -72,6 +65,3 @@ void resident_panel_call_c_us2(void) {
     if (g_ui[0] != 0)
         gadget_screen_draw_us2(&g_ui[0]->gadget_screen);
 }
-
-
-

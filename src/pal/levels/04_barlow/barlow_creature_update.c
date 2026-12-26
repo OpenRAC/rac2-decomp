@@ -5,14 +5,24 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/moby.h"
+#include "structs/point_light.h"
+#include "game/collision.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/render.h"
 
-/* func_PAL_L04_003E61CC, the PAL copy of func_L04_003E2438: the same C at 50 Hz, where turn and move
-   rates grow by 36/25 or 6/5, timers and frame numbers become (x * 5 + 2) / 6, the func_002AEB60(arg0, 3.0f)
+extern void DeleteMoby(void *object);
+extern int moby_dispatch_action_by_kind(void *, void *);
+extern float moby_get_anim_value(struct Moby *moby);
+extern void moby_set_controller_speed_limits(void *object, float, float y, float z, float w);
+extern void moby_set_flag_bit(struct Moby *object, int enable);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
+extern float moby_turn_toward_position(void *object, void *target, void *value, float speed, float damping,
+    float limit);
+
+/* barlow_creature_update_pal, the PAL copy of barlow_creature_update: the same C at 50 Hz, where turn and move
+   rates grow by 36/25 or 6/5, timers and frame numbers become (x * 5 + 2) / 6, the math_is_value_within_step(arg0, 3.0f)
    test is a written-out frame window, and the random timers are scaled where they are stored.
    Its own -G8 unit with -frac2-hazard-labels, as the template; see the template for how the C was reached. */
 
@@ -31,7 +41,6 @@ extern void object_move_along_anim_sparks_pal(u8 *, void *);
 extern void SelectRandomOtherLiveSlot(u8 *);
 extern void anim_start_blended_pal(u8 *a0, u32 a1, u32 a2, u32 a3);
 extern void SetDeathBits_pal(u8 *, s32, s32);
-extern s32 FastDecTimer(void *);
 extern void moby_wander_around_home_point_pal(u8 *, void *, f32, f32);
 extern s32 path_follow_nodes_pal(u8 *, void *);
 extern s32 moby_l01_turn_toward_target_pal(u8 *, void *);
@@ -41,7 +50,6 @@ extern s32 coll_process_hit(void *, f32, s32, void *, void *);
 extern s32 moby_move_to_target_temp_limits_pal(u8 *, void *, f32, s32, f32, f32);
 extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, void *, f32, s32);
 extern s32 coll_test_hit_at_bone(void *, f32, f32, s32, s32, f32, s32, s32, s32);
-extern s32 CollLine(void *, void *, s32, void *, void *);
 extern void part_l04_spawn_paired_sparks_pal(void *, s32);
 extern s32 moby_step_controller_pal(u8 *, void *, f32);
 extern void barlow_creature_start_paired_anims(u8 *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
@@ -548,7 +556,7 @@ void barlow_creature_update_pal(Moby *moby) {
             if (FastDiffRots(moby->rot[2], fast_arc_tan(vars->aim.position[0] - moby->position[0],
                                                                  vars->aim.position[1] - moby->position[1])) < 0.78539824f) {
                 s32 light_id;
-                u8 *effect;
+                PointLight *effect;
 
                 moby_transform_joint_to_world(*(u32 *)(*(u8 **)(((u8 *)vars->target_moby) + 0x68) + 0x288), 0, hand_pos);
                 offset_vec[0] = FastCos(moby->rot[2]) * 0.1f;
@@ -564,17 +572,17 @@ void barlow_creature_update_pal(Moby *moby) {
                 vars->light_slot = light_id;
                 if (light_id >= 0) {
                     effect = g_creature_light_table + (light_id << 5);
-                    qcopy(effect + 0x10, vars->end_size);
-                    *(f32 *)(effect + 0x1C) = 5.0f;
-                    *(f32 *)(effect + 0) = 1.0f;
-                    *(f32 *)(effect + 4) = 0.0f;
-                    *(f32 *)(effect + 0x18) = *(f32 *)(effect + 0x18) + 1.0f;
-                    *(f32 *)(effect + 8) = 0.0f;
-                    *(f32 *)(effect + 0xC) = 0.0f;
+                    qcopy(effect->position, vars->end_size);
+                    effect->radius = 5.0f;
+                    effect->red = 1.0f;
+                    effect->green = 0.0f;
+                    effect->position[2] = effect->position[2] + 1.0f;
+                    effect->blue = 0.0f;
+                    effect->pad_0C = 0.0f;
                 }
             } else {
                 s32 light_id;
-                u8 *effect;
+                PointLight *effect;
 
                 moby_transform_joint_to_world(*(u32 *)(*(u8 **)(((u8 *)vars->target_moby) + 0x68) + 0x288), 0, hand_pos);
                 offset_vec[0] = FastCos(moby->rot[2]) * 0.1f;
@@ -594,13 +602,13 @@ void barlow_creature_update_pal(Moby *moby) {
                 vars->light_slot = light_id;
                 if (light_id >= 0) {
                     effect = g_creature_light_table + (light_id << 5);
-                    qcopy(effect + 0x10, vars->end_size);
-                    *(f32 *)(effect + 0x1C) = 5.0f;
-                    *(f32 *)(effect + 0) = 1.0f;
-                    *(f32 *)(effect + 4) = 0.0f;
-                    *(f32 *)(effect + 0x18) = *(f32 *)(effect + 0x18) + 1.0f;
-                    *(f32 *)(effect + 8) = 0.0f;
-                    *(f32 *)(effect + 0xC) = 0.0f;
+                    qcopy(effect->position, vars->end_size);
+                    effect->radius = 5.0f;
+                    effect->red = 1.0f;
+                    effect->green = 0.0f;
+                    effect->position[2] = effect->position[2] + 1.0f;
+                    effect->blue = 0.0f;
+                    effect->pad_0C = 0.0f;
                 }
             }
         }
@@ -633,7 +641,7 @@ void barlow_creature_update_pal(Moby *moby) {
                 if (moby->seq == 0xA) {
             u8 req[0x30] __attribute__((aligned(16)));
             f32 v30[4] __attribute__((aligned(16)));
-                                    u8 *effect;
+                                    PointLight *effect;
             f32 f, f3, f04, f4;
             s32 side;
 
@@ -667,13 +675,13 @@ void barlow_creature_update_pal(Moby *moby) {
             gfx_add_draw_callback_third(object_draw_linked_beam, moby);
             if (vars->light_slot >= 0) {
                 effect = g_creature_light_table + (vars->light_slot << 5);
-                qcopy(effect + 0x10, vars->beam_end);
-                *(f32 *)(effect + 0x1C) = 5.0f;
-                *(f32 *)(effect + 0) = 1.0f;
-                *(f32 *)(effect + 4) = 0.0f;
-                *(f32 *)(effect + 0x18) = *(f32 *)(effect + 0x18) + 1.0f;
-                *(f32 *)(effect + 8) = 0.0f;
-                *(f32 *)(effect + 0xC) = 0.0f;
+                qcopy(effect->position, vars->beam_end);
+                effect->radius = 5.0f;
+                effect->red = 1.0f;
+                effect->green = 0.0f;
+                effect->position[2] = effect->position[2] + 1.0f;
+                effect->blue = 0.0f;
+                effect->pad_0C = 0.0f;
             }
                 }
             }
@@ -684,7 +692,7 @@ void barlow_creature_update_pal(Moby *moby) {
                 u8 req[0x30] __attribute__((aligned(16)));
                 f32 v30[4] __attribute__((aligned(16)));
                 f32 v40[4] __attribute__((aligned(16)));
-                u8 *effect;
+                PointLight *effect;
                 f32 f, f4;
                 s32 side;
 
@@ -716,13 +724,13 @@ void barlow_creature_update_pal(Moby *moby) {
                 gfx_add_draw_callback_third(object_draw_linked_beam, moby);
                 if (vars->light_slot >= 0) {
                     effect = g_creature_light_table + (vars->light_slot << 5);
-                    qcopy(effect + 0x10, vars->beam_end);
-                    *(f32 *)(effect + 0x1C) = 5.0f;
-                    *(f32 *)(effect + 0) = 1.0f;
-                    *(f32 *)(effect + 4) = 0.0f;
-                    *(f32 *)(effect + 0x18) = *(f32 *)(effect + 0x18) + 1.0f;
-                    *(f32 *)(effect + 8) = 0.0f;
-                    *(f32 *)(effect + 0xC) = 0.0f;
+                    qcopy(effect->position, vars->beam_end);
+                    effect->radius = 5.0f;
+                    effect->red = 1.0f;
+                    effect->green = 0.0f;
+                    effect->position[2] = effect->position[2] + 1.0f;
+                    effect->blue = 0.0f;
+                    effect->pad_0C = 0.0f;
                 }
             } else if (vars->light_slot >= 0) {
                 gfx_free_point_light(vars->light_slot);

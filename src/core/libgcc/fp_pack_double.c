@@ -3,7 +3,7 @@
  * https://github.com/gcc-mirror/gcc/blob/17b916df3d859b72736d537f6c2a98b2d76decf8/gcc/config/fp-bit.c
  * RAC2 adaptation updated on 21 October 2026. This distribution uses the GPLv3
  * text in ../../LICENSE under the upstream "or later" permission.
- * The existing retained pack_d body is renamed func_00122630; measured layouts,
+ * The existing retained pack_d body is renamed fp_pack_double; measured layouts,
  * rounding operations and the local classification helpers are retained.
  * Preserve the original copyright, GPL permissions, exceptions and credits below.
  */

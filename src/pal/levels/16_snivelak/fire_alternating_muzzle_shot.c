@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "pvars/snivelak_turret.h"
 #include "structs/moby.h"
@@ -18,7 +19,6 @@ extern char g_camera_l16_position[];
 extern char *g_aim_target_moby __attribute__((nosda));
 extern char g_aim_target_position[];
 extern s32 coll_process_hit(char *, s32, char *, s32, f32);
-extern s32 CollLine(char *, char *, s32, char *, s32);
 extern char *SpawnEA7Moby_pal(char *, char *, char *, s32, f32);
 
 /* Once the refire timer runs out while a fire button is held: places the alternating muzzle

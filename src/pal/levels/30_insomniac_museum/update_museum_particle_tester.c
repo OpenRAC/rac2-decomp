@@ -3,11 +3,12 @@
 #include "pvars/museum_particle_tester.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
-#include "game/moby.h"
+#include "game/gameplay.h"
 #include "game/math.h"
-#include "game/particles.h"
+#include "game/moby.h"
+
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
@@ -32,7 +33,7 @@ extern char g_str_effect_angle_a[];
 extern char g_str_effect_angle_b[];
 typedef struct { char pad[0x4c]; short minimum, maximum; } MuseumParticleBounds;
 
-/* func_PAL_L30_0041DB3C, the PAL copy of func_L30_004186B0: the same C, where the third argument is scaled to 50 Hz
+/* UpdateMuseumParticleTester_pal, the PAL copy of UpdateMuseumParticleTester: the same C, where the third argument is scaled to 50 Hz
    and the colour is computed in a local before the call, so its first two loads come before the division. */
 /* Updates a museum particle test spot: it opens a tweak menu for the particle settings and spawns a particle at random intervals (PAL version). */
 void UpdateMuseumParticleTester_pal(Moby *obj) {
@@ -58,7 +59,7 @@ void UpdateMuseumParticleTester_pal(Moby *obj) {
     case 2:
         if (flag_set_first_pending(obj)) {
             vars->child = museum_tweak_menu_spawn(obj);
-            MuseumTweakMenuAddItem((void *)vars->child, (char *)vars + 0x00, g_str_effect_pos_x, 1, -1000, 1000);
+            MuseumTweakMenuAddItem((void *)vars->child, &vars->velocity_x, g_str_effect_pos_x, 1, -1000, 1000);
             MuseumTweakMenuAddItem((void *)vars->child, &vars->velocity_y, g_str_effect_pos_y, 1, -1000, 1000);
             MuseumTweakMenuAddItem((void *)vars->child, &vars->velocity_z, g_str_effect_pos_z, 1, -1000, 1000);
             MuseumTweakMenuAddItem((void *)vars->child, &vars->start_size, g_str_effect_scale, 0, 1, 1000);
@@ -73,8 +74,8 @@ void UpdateMuseumParticleTester_pal(Moby *obj) {
             MuseumTweakMenuAddItem((void *)vars->child, &vars->end_alpha, g_str_effect_gravity, 1, -1000, 1000);
             MuseumTweakMenuAddItem((void *)vars->child, &vars->unk_40, g_str_effect_particle_type, 0, 0, 103);
             MuseumTweakMenuAddItem((void *)vars->child, &vars->unk_44, g_str_effect_particle_frame, 0, 0, 20);
-            MuseumTweakMenuAddItem((void *)vars->child, (char *)vars + 0x4C, g_str_effect_angle_a, 3, 0, 1000);
-            MuseumTweakMenuAddItem((void *)vars->child, (char *)vars + 0x4E, g_str_effect_angle_b, 3, 0, 1000);
+            MuseumTweakMenuAddItem((void *)vars->child, vars->pad_4C, g_str_effect_angle_a, 3, 0, 1000);
+            MuseumTweakMenuAddItem((void *)vars->child, &vars->pad_4C[2], g_str_effect_angle_b, 3, 0, 1000);
         }
         ForceClaimNotice(1, 0, 1);
         if ((void *)vars->child == 0

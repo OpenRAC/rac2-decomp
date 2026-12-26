@@ -25,8 +25,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-/* func_PAL_002D5C20, the PAL copy of func_002D5048: the same C, where the D_001A7BB4 store goes
-   through the table D_PAL_001ABB58. */
+/* controls_help_page_update_pal, the PAL copy of controls_help_page_update: the same C, where the g_language store goes
+   through the table g_ui_value_table. */
 #include "structs/menu.h"
 #include "structs/pad.h"
 
@@ -40,7 +40,7 @@ typedef struct {
 extern MenuSystem g_menu_system;
 extern unsigned char g_language;
 extern int g_menu_selection_input_state __attribute__((nosda));
-/* PAL only: indexed by D_001A7BB4, which USA stores directly. Its extent is not established, so it
+/* PAL only: indexed by g_language, which USA stores directly. Its extent is not established, so it
    stays incomplete behind the GP view retail uses. */
 extern int g_ui_value_table[] SDATA(D_PAL_001ABB58);
 int controls_help_page_update_pal(int selection)

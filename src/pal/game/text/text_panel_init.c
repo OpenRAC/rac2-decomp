@@ -1,9 +1,10 @@
 #include "common.h"
 #include "structs/ui_pal.h"
-#include "game/particles.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 
-/* func_PAL_00339968, the PAL copy of func_00337C10: the same C, where template us2 func_US2_00338AB8. */
+
+/* text_panel_init_pal, the PAL copy of text_panel_init: the same C, where template us2 text_panel_init_us2. */
 
 extern int *widget_get_colors(void *);
 extern void widget_set_visible(void *, int);
@@ -12,10 +13,10 @@ extern char g_str_text_top_name[];
 extern UiState *g_ui[] __attribute__((sda));
 
 /* Initialises a text panel: clears its state and, when a pool is given, takes four 16-byte
-   cells from it with func_00336E40/func_00336DA8 (255,108 / colour 0x60442D00 / two cleared
+   cells from it with pool_alloc_cell/ui_use_cell (255,108 / colour 0x60442D00 / two cleared
    cells), then sets up the "aTxBrack" and "aTxTop" widgets at +0x10 and +0x5C with
-   D_001A8CFC[0] + 0x8710 and colour 0x55F0C070. The cleared cells store word 0 last, as in
-   func_00339078; the colour cell is cleared as floats before its integer colour is stored. */
+   g_ui[0] + 0x8710 and colour 0x55F0C070. The cleared cells store word 0 last, as in
+   mission_screen_init; the colour cell is cleared as floats before its integer colour is stored. */
 void text_panel_init_pal(UiTextBox *panel, UiPool *pool)
 {
     UiSprite *top;

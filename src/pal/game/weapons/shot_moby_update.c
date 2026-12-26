@@ -13,6 +13,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "structs/moby_blocks.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShotMobyVars {
@@ -38,7 +39,6 @@ extern char g_hero_l00_position[];
 extern int g_thrown_shot_initialized SDATA(D_L00_001B0134);
 extern void part_spawn_hit_sparks_pal(void *, int, int);
 extern int StartAttachedEffect_pal(void *, int, int);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void spark_spawn_targeted_pal(void *, void *, int);
 extern void part_spawn_spark_burst_pal(void *);
 extern void spark_destroy_moby_free_slot(void *);
@@ -46,7 +46,6 @@ extern void spark_update_targeted_pal(void *);
 extern void glow_ring_update_entries(void *);
 extern void ref_L00_003CA730_00(void *, void *);
 extern int coll_process_hit(void *, int, void *, int, float);
-extern int CollLine(void *, void *, int, void *, int);
 extern char *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, void *,
                            float, float, float, int, void *);
 
@@ -62,7 +61,7 @@ void shot_moby_update_pal(Moby *self)
     int count, i, j, n;
     ShotMobyVars *state = self->pvars;
     Moby *obj;
-    char *data;
+    TargetInfo *data;
 
     vec_transform_or_copy(self->position, self->position);
     switch (self->state) {
@@ -85,7 +84,7 @@ void shot_moby_update_pal(Moby *self)
             if (data) {
                 qcopy(self->position, obj->position);
                 gravity_get_dir_at_object(obj, temp.v, 1);
-                FastVecScale(temp.v, temp.v, *(float *)(data + 0x10));
+                FastVecScale(temp.v, temp.v, data->aim_height);
                 FastVecAdd(self->position, self->position, temp.v);
             }
             state->target = obj;

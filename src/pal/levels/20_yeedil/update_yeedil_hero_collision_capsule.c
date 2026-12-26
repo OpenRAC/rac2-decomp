@@ -1,23 +1,14 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
-/* func_PAL_L20_002C6358, the PAL copy of func_L20_002C63F0: the same C, where lit 0.024f becomes 0.0288f. */
+/* UpdateYeedilHeroCollisionCapsule_pal, the PAL copy of UpdateYeedilHeroCollisionCapsule: the same C, where lit 0.024f becomes 0.0288f. */
 #include "structs/hero.h"
 
 /* EE integer and FP argument banks retain their original order. */
 extern void UpdateYeedilHeroCollisionCapsule_pal(void);
 
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
-
-/* func_L20_002B7A48 is defined in L20_002B7A48-selector.c. */
 
 /*W23E*/
-
-/* func_L20_002B93E0 is defined in L20_002B7A48-g8.c (it reaches data through $gp). */
-
-/* func_L20_002C5A48 is defined in L20_002C5A48-qcopy.c (its copies need the grouped-copy profile). */
-
-/* func_L20_002C5D00 is defined in L20_002B7A48-g8.c (it reaches data through $gp). */
 
 /* Grows or shrinks the hero collision capsule toward the size its current pose needs. (PAL: faster approach rate) */
 void UpdateYeedilHeroCollisionCapsule_pal(void)
@@ -64,4 +55,3 @@ void UpdateYeedilHeroCollisionCapsule_pal(void)
                      g_hero.capsule_radius_target, 0.028800001f, 0.43200004f, 0.080000006f);
     }
 }
-

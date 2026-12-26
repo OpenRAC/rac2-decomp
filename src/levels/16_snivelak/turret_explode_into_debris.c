@@ -6,18 +6,10 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/particles.h"
+#include "game/camera.h"
+#include "game/audio.h"
 
-/* func_L16_004165B0 is defined in L16_004165B0-fx-g8.c. */
-
-extern void func_002E74B8(char *, char *, char *);
-extern void func_002E7788(char *, char *, f32);
-extern void func_003E9FF0(char *, char *, char *, f32);
-extern int func_00357288(s32, s32, char *);
-extern f32 func_002E73F8(f32);
-extern f32 func_00313F98(f32, f32);
-extern f32 func_00313F38(f32, f32);
-extern void func_002D4CC8(char *, s32, s32, s32, char *, char *, char *, s32, f32, f32);
-extern void func_003140C0(char *, f32, f32);
 extern char g_turret_debris_vectors[];
 
 /* lays the object's ten measurement points out along a ring and asks the engine to arm them */
@@ -29,17 +21,17 @@ void turret_explode_into_debris(Moby *moby) {
     s16 classId;
     s32 i;
 
-    func_002E74B8(buf0, g_turret_debris_vectors, moby->position);
-    func_002E7788(buf0, buf0, 1.0f);
-    func_003E9FF0(moby, moby->position, buf0, 0.0f);
-    func_00357288(0, 0, moby);
+    FastVecSub(buf0, g_turret_debris_vectors, moby->position);
+    vec_scale_to_length(buf0, buf0, 1.0f);
+    part_spawn_blast_effect_moby(moby, moby->position, buf0, 0.0f);
+    PlayMobySound(0, 0, moby);
     for (i = 0; i < 5; i++) {
-        func_003140C0(buf1, 0.0833333358168602f, 0.25f);
-        *(f32 *)(buf1 + 8) = func_002E73F8(*(f32 *)(buf1 + 8));
+        vec_random_direction(buf1, 0.0833333358168602f, 0.25f);
+        *(f32 *)(buf1 + 8) = math_fabs(*(f32 *)(buf1 + 8));
         classId = moby->oclass;
-        speed = func_00313F98(90.0f, 180.0f);
-        size = func_00313F38(10.0f, 20.0f);
-        func_002D4CC8(moby, 2, classId, i, moby->position, moby->rot, buf1, 0xFF, speed, size);
+        speed = math_random_signed_float_range(90.0f, 180.0f);
+        size = math_random_float_range(10.0f, 20.0f);
+        cam_moby_create(moby, 2, classId, i, moby->position, moby->rot, buf1, 0xFF, speed, size);
     }
 }
 
@@ -48,29 +40,13 @@ f32 turret_get_horizontal_speed(Moby *moby) {
     return *(f32 *)(moby->pvars + 0x78);
 }
 
-/* func_L16_00416EC8 uses its dedicated quadword-copy and G16 profile. */
-
-/* func_L16_00416FB0 is defined in L16_004165B0-aim-g8.c. */
-
-/* func_L16_00417210 is defined in L16_00417210-g8.c. */
+/* cam_update_turret_follow uses its dedicated quadword-copy and G16 profile. */
 
 /* the model index the object's data block points at */
 s32 turret_get_model_index(Moby *moby) {
     SnivelakTurretVars *vars = moby->pvars;
     return vars->target_index;
 }
-
-/* func_L16_00417798 is defined in L16_00417798-g8.c. */
-
-/* func_L16_00417990 is defined in L16_00417990-g8.c. */
-
-/* func_L16_00417DB0 is defined in L16_00417DB0.c. */
-
-/* func_L16_004189A0 is defined in L16_004189A0.c. */
-
-/* func_L16_00418E38 is defined in L16_004165B0-blend-g8.c. */
-
-/* func_L16_00419140 is defined in L16_00419140-g8.c. */
 
 extern void func_00315728(char *, char *, s32, char *, f32);
 extern void func_00315948(char *, char *);
@@ -130,21 +106,7 @@ void rotation_cycle_update(Moby *self) {
     }
 }
 
-/* func_L16_0041C990 is defined in L16_0041C990-g8.c. */
-
-/* func_L16_0041CF80 is defined in L16_0041CF80.c. */
-
-/* func_L16_0041E370 lives in L16_0041E370.c. */
-
-/* func_L16_0041ECF8 lives in L16_004165B0-g8.c (it takes the address of a $gp global). */
-
-/* func_L16_0041EE90 is defined in L16_0041EE90-g8.c. */
-
-extern void func_002E74B8(char *, char *, char *);
-extern s32 func_00313EE0(s32, s32);
-extern s32 func_00313EA0(s32);
-extern s32 func_003320E0(char *, char *, u32, u32, f32, u32, u32);
-extern s32 func_002E8648(f32);
+extern void *part_spawn_hero_relative(char *, char *, u32, f32, u32, u32, u32);
 
 /* spawns the level's score pickup effect for this object */
 void part_spawn_score_particle(Moby *moby) {
@@ -154,18 +116,11 @@ void part_spawn_score_particle(Moby *moby) {
     s32 color;
     s32 alpha;
 
-    func_002E74B8(buf, moby->position, vars);
-    color = func_00313EE0(3, 7) & 0xFF;
-    alpha = func_00313EA0(0xFF) & 0xFF;
-    particle = (char *)func_003320E0(buf, vars, 0x60006080, color, 2.5f, alpha, 0);
+    FastVecSub(buf, moby->position, vars);
+    color = math_random_int_range(3, 7) & 0xFF;
+    alpha = math_random_int_below(0xFF) & 0xFF;
+    particle = (char *)part_spawn_hero_relative(buf, vars, 0x60006080, 2.5f, color, alpha, 0);
     if (particle == 0)
         return;
-    particle[9] = (u8)(func_002E8648(4.0f) - 16);
+    particle[9] = (u8)(FloatToInt(4.0f) - 16);
 }
-
-/* func_L16_0041F1F0 lives in L16_0041F1F0.c. */
-
-/* func_L16_0041F360 is defined in L16_0041F360-g8.c. */
-
-/* func_L16_0041F360 is defined in L16_004165B0-ring-g8.c. */
-

@@ -72,4 +72,3 @@ void flamethrower_robot_knock_out_pal(Moby *moby) {
     moby->collision = 0;
     moby->flags = (moby->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
 }
-

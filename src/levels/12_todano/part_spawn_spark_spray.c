@@ -42,9 +42,9 @@ void part_l12_spawn_spark_spray(Moby *object,int positive)
         state[0xB]=first[0xA];
     }
     {
-        unsigned char *second=SpawnSpinningSparkParticle(position,0.1f,1.0f,0.9f,rotation,velocity,420000.0f,0xDF204080u,0);
+        Particle *second=SpawnSpinningSparkParticle(position,0.1f,1.0f,0.9f,rotation,velocity,420000.0f,0xDF204080u,0);
         if(second) {
-            unsigned char *state=second+0x20;
+            unsigned char *state=second->data;
             /* The retail second allocation updates the first header. */
             *(unsigned short *)(first+0xA)=10;
             first[9]=FloatToInt(4.0f)+0x70;

@@ -3,22 +3,22 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/gameplay.h"
-#include "game/camera.h"
-#include "game/animation.h"
 #include "game/ui.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
 #include "game/save.h"
+#include "game/text.h"
+
+extern void joint_turn_update(void *, void *, int, float, float);
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
 
 extern void gravity_get_up_direction(u8 *input, float *output, u64 mode);
 
-extern void func_002AFFD8_1(void *a, void *b, int c);
 
 extern void func_00282F20_14(float f, void *a, void *b);
 
-extern void func_00282CC0_35(char *target, char *first, char *local);
 
 extern int D_L00_001A8FF0_3 __attribute__((sda));
 
@@ -28,35 +28,11 @@ extern char g_camera_offset_vector[] __attribute__((sda));
 
 extern char g_gravity_center_point[] __attribute__((sda));
 
-extern float func_00282E48_1(char *a, char *b);
-
-
-extern void func_00282DD8_2(void *, void *, void *);
-
-extern void func_00282D30_12(void *, void *, float);
-
-extern float func_00282DF0_1(void *);
-
 
 extern void quaternion_to_rotation_basis(void *, void *);
 
 extern void multiply_matrix3x3(void *, void *, void *);
 
-extern void func_00282AB0_1(void *, void *, int);
-
-extern float func_00283CE0_2(int);
-
-extern float func_002A7940_1(void);
-
-extern float func_002A7878_3(float, float);
-
-extern float func_00283180_2(float);
-
-extern float func_00283198_4(float);
-
-extern void func_00283098_3(float *dst, float *src, char *table);
-
-extern void func_00282CC0_11(float *dst, float *src, float *arg);
 
 extern int D_L00_001A8FF0_1 __attribute__((sda));
 
@@ -84,9 +60,9 @@ void gravity_offset_position(void *position, float *result, float *base, float d
     if (D_L00_001A8FF0_3 == 0) {
         result[2] = base[2] - distance;
     } else {
-        func_002AFFD8_1(position, gravityDir, 0);
+        gravity_get_up_direction(position, gravityDir, 0);
         func_00282F20_14(distance, gravityDir, gravityDir);
-        func_00282CC0_35((char *)result, (char *)base, (char *)gravityDir);
+        FastVecAdd((char *)result, (char *)base, (char *)gravityDir);
     }
 }
 
@@ -94,8 +70,6 @@ void gravity_offset_position(void *position, float *result, float *base, float d
 void gravity_offset_object_position(Moby *object, float *result, float *base, float distance) {
     gravity_offset_position(object->position, result, base, distance);
 }
-
-/* func_002B0178 is defined in 002B0178.c. */
 
 
 /* Returns a scaled length when a global flag is set, otherwise refreshes a bound data object and forwards the raw helper result. */
@@ -105,9 +79,9 @@ float gravity_get_center_distance(char *position)
     float height;
 
     if (g_hero_action_blocked_flag == 0) {
-        height = func_00282E48_1(position, g_camera_offset_vector);
+        height = fast_vec_dist(position, g_camera_offset_vector);
     } else {
-        height = 100.0f - func_00282E48_1(position, g_gravity_center_point);
+        height = 100.0f - fast_vec_dist(position, g_gravity_center_point);
     }
     return height;
 }
@@ -131,14 +105,14 @@ void mat_align_to_dir(void *rotation, void *direction, void *outMatrix)
     float dot;
 
     vec_scale_to_length(seed, direction, 1.0f);
-    func_00282DD8_2(axis, seed, (char *)rotation + 0x20);
-    func_00282D30_12(axis, axis, 0.5f);
-    dot = func_00282DF0_1(axis);
+    FastVecCross(axis, seed, (char *)rotation + 0x20);
+    FastVecScale(axis, axis, 0.5f);
+    dot = FastVecLength(axis);
     axis[3] = -square_root(1.0f - dot * dot);
     quaternion_to_rotation_basis(axis, basis);
     multiply_matrix3x3(rotation, basis, rotation);
     if (outMatrix != 0)
-        func_00282AB0_1(outMatrix, basis, 48);
+        mem_copy_aligned(outMatrix, basis, 48);
 }
 
 
@@ -156,15 +130,12 @@ float vec_get_heading_angle(char *object, float *vector, char *extra)
 }
 
 
-/* func_002B0668 is defined in 002B00B0-effect-g8.c. */
-
-
 /* Calls one float-conversion helper on (a0 %% a1) and again on a1, then returns 2*pi times the quotient minus pi. */
 /* Turns a step number out of a total into an evenly spaced angle between minus pi and pi. */
 float math_get_even_angle(int index, int count)
 {
-    float part = func_00283CE0_2(index % count);
-    float whole = func_00283CE0_2(count);
+    float part = IntToFloat(index % count);
+    float whole = IntToFloat(count);
 
     return 2.0f * part * 3.1415927f / whole - 3.1415927f;
 }
@@ -182,7 +153,7 @@ int gfx_blend_colors_by_cycle(int index, int count, int colorA, int colorB)
 extern u8 g_cheat_big_head_enemies __attribute__((sda));
 
 /* Stores the third argument (or 1.0f) in the object's float at 0x70, and, when the fifth argument
-   is set and that float differs from the one at 0x20, calls func_002AEC48 with the object's two
+   is set and that float differs from the one at 0x20, calls joint_turn_update with the object's two
    first arguments, the fourth argument and the pair 0.03f, 0.3f. */
 /* Sets a value on an object and, if asked, starts a short smooth change when it differs from the old value. */
 void joint_turn_set_cheat_scale(void *owner, float *state, float value, int param, int startChange)
@@ -202,8 +173,6 @@ void joint_turn_set_cheat_scale(void *owner, float *state, float value, int para
 /* Looks up an entry by index and passes it on with one more value. */
 void msg_box_show_short_text_id(int first, int second)
 {
-    extern char *GetLocalizedString(int);
-    extern void resident_msg_box_init_short_alt(int, int);
     resident_msg_box_init_short_alt(GetLocalizedString(first), second);
 }
 
@@ -230,17 +199,17 @@ void part_spawn_masked_debris(Moby *moby, int partMask, float *baseVelocity,
     for (i = 0; i < 15; i++) {
         if (((partMask >> i) ^ 1) & 1)
             continue;
-        angle = func_002A7940_1();
-        speed = func_002A7878_3(speedMinXY, speedMaxXY) * (1.0f / 60.0f);
-        velocity[0] = func_00283180_2(angle) * speed;
-        velocity[1] = func_00283198_4(angle) * speed;
+        angle = math_random_angle();
+        speed = math_random_float_range(speedMinXY, speedMaxXY) * (1.0f / 60.0f);
+        velocity[0] = FastCos(angle) * speed;
+        velocity[1] = FastSin(angle) * speed;
         velocity[2] = 0.0f;
-        velocity[2] = func_002A7878_3(speedMinZ, speedMaxZ) * (1.0f / 60.0f);
+        velocity[2] = math_random_float_range(speedMinZ, speedMaxZ) * (1.0f / 60.0f);
         if (D_L00_001A8FF0_1 != 0)
-            func_00283098_3(velocity, velocity, moby->rot_rows);
-        func_00282CC0_11(velocity, velocity, baseVelocity);
-        randomA = func_002A7878_3(90.0f, 270.0f);
-        randomB = func_002A7878_3(10.0f, 20.0f);
+            matrix_mul_vec3(velocity, velocity, moby->rot_rows);
+        FastVecAdd(velocity, velocity, baseVelocity);
+        randomA = math_random_float_range(90.0f, 270.0f);
+        randomB = math_random_float_range(10.0f, 20.0f);
         cam_moby_create(moby, 2, moby->oclass, i, moby->position, moby->rot,
                 velocity, flags, randomA, randomB);
     }
@@ -319,8 +288,6 @@ int save_count_nonzero_flags(void)
     }
     return count;
 }
-
-/* func_002B1350 is defined in 002B00B0-reaction-g8.c. */
 
 /* Picks a random entry of the given kind from an owner's list and gives back its scaled values. */
 int moby_pick_random_matching(Moby *owner, int kind, int *outIndex,

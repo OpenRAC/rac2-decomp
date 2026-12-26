@@ -66,4 +66,3 @@ void warp_ring_trigger_update_pal(Moby *moby)
             moby->glow_color = alpha | 0x80000000;
     }
 }
-

@@ -1,7 +1,8 @@
 #include "common.h"
 #include "game/particles.h"
 #include "game/ui.h"
-/* func_PAL_00350258, the PAL copy of func_0034E070: the same C, where rename func_00336B90 becomes func_PAL_003388E8; rename func_0034B2C8 becomes func_PAL_0034D490; rename func_00337C10 becomes func_PAL_00339968; pad 0x1590 becomes 5552. */
+
+/* hud_parts_init_pal, the PAL copy of hud_parts_init: the same C, where rename bar_set_max becomes menu_set_word_40_pal; rename hud_init becomes hud_init_pal; rename text_panel_init becomes text_panel_init_pal; pad 0x1590 becomes 5552. */
 #include "structs/ui_pal.h"
 
 extern UiState *g_ui __attribute__((sda));

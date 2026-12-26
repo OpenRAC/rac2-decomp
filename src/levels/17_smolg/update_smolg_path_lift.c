@@ -12,7 +12,7 @@
 #include "game/math.h"
 
 
-/* A lift path of D_L17_001FE880. */
+/* A lift path of g_path_l17_table. */
 typedef struct {
     int count;                  /* 0x00 */
     u8 pad04[0x10 - 0x04];
@@ -26,7 +26,7 @@ typedef struct {
     u8 pad90[0x98 - 0x90];
     float verticalSpeed;        /* 0x98 */
     u8 pad9C[0xA4 - 0x9C];
-    int path;                   /* 0xA4: index in D_L17_001FE880 */
+    int path;                   /* 0xA4: index in g_path_l17_table */
     u8 padA8[0xAC - 0xA8];
     s16 atLast;                 /* 0xAC: nonzero at the last point; state 2 counts it down */
     u8 padAE[0xB4 - 0xAE];
@@ -34,9 +34,9 @@ typedef struct {
     u8 padB8[0xC8 - 0xB8];
     int point;                  /* 0xC8: the point it travels towards */
     int needsTrigger;           /* 0xCC: wait for trigger flag 4 before taking the hero */
-    int f0D0;                   /* 0xD0: path index of func_L17_003C3250 */
+    int f0D0;                   /* 0xD0: path index of platform_attach_path_to_lift */
     int hasRecord;              /* 0xD4 */
-    float *record;              /* 0xD8: from func_L00_002D70A0(5) while the hero rides */
+    float *record;              /* 0xD8: from cam_alloc_override_slot(5) while the hero rides */
     u8 padDC[0xE0 - 0xDC];
     Vec4 velocity;               /* 0xE0: movement per frame along the current segment */
 } LiftVars;
@@ -52,7 +52,6 @@ extern float g_lift_record_value_c __attribute__((sda));
 
 extern int hero_is_on_moby(void *);
 extern void platform_attach_path_to_lift(void *);
-extern int FastDecTimer(s16 *);
 
 /* Moves a lift between the first and the last point of its path: triangle
    starts it while the hero stands on it, it eases to the other end with its

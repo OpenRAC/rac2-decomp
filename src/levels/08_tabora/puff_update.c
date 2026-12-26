@@ -2,7 +2,7 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 
-extern void part_spawn_masked_debris(void *, int, void *, int, float, float, float, float);
+extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 
 typedef union {
     int q __attribute__((mode(TI)));
@@ -25,7 +25,7 @@ void puff_update(Moby *moby) {
     case 2:
         qzero(&puff);
         puff.f[2] = 0.15f;
-        part_spawn_masked_debris(moby, 0x7F, &puff, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+        part_spawn_masked_debris(moby, 0x7F, &puff, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         DeleteMoby(moby);
         break;
     }

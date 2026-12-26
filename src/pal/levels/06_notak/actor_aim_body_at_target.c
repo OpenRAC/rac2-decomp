@@ -2,13 +2,15 @@
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/render.h"
 #include "game/collision.h"
-#include "game/animation.h"
+#include "game/render.h"
 
-/* func_PAL_L06_004238A0, the PAL copy of func_L06_0041F558: the same C, where the three
-   func_002AA3A8 rates are scaled by 1.2f at build time and the two func_002AEC48 rates by
+extern float FastDiffRots(float, float);
+extern float fast_subtract_rotations(float, float);
+extern void joint_turn_update(void *, void *, int, float, float);
+
+/* actor_aim_body_at_target_pal, the PAL copy of actor_aim_body_at_target: the same C, where the three
+   math_spring_float_to_goal rates are scaled by 1.2f at build time and the two joint_turn_update rates by
    1.44f at run time. They stay in locals so that the product is not folded. */
 
 extern int FastDecTimer(char *);

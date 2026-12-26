@@ -1,4 +1,4 @@
-/* func_PAL_L12_0041D6B4, the PAL copy of func_L12_00418418: the same C, where 0.008333334f becomes
+/* gfx_draw_barrier_field_strips_pal, the PAL copy of gfx_draw_barrier_field_strips: the same C, where 0.008333334f becomes
  * 0.010000001f. */
 #include "common.h"
 #include "structs/moby.h"
@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/collision.h"
 
 typedef union { VecQuad q; struct { f32 x, y, z, w; } f; } V;
 typedef struct { V rows[8]; } Transform;
@@ -19,7 +20,7 @@ typedef struct {
 } Packet;
 
 typedef struct {
-    s32 transform;     /* 0x00: index into D_L12_001B2F8C[0] */
+    s32 transform;     /* 0x00: index into g_path_waypoint_table[0] */
     f32 phase;         /* 0x04 */
     u8 pad08[0x34 - 0x08];
     f32 position;      /* 0x34 */
@@ -44,8 +45,6 @@ extern u32 g_barrier_next_quad_color __attribute__((sda));
 extern V g_line_end_point;
 extern V g_hero_prev_position;
 
-extern f32 func_L00_002EE290(void *);
-extern s32 CollLine(void *, void *, s32, s32, s32);
 
 static __inline__ void CopyVector(V *dst, V *src)
 {
@@ -161,7 +160,7 @@ void gfx_draw_barrier_field_strips_pal(Moby *self)
         draw_world_quad(&quad, 0, 1);
         if (collision) {
             FastVecSub(&measure, &quad.v[2], &quad);
-            old_distance = func_L00_002EE290(&measure);
+            old_distance = vector_length_sq(&measure);
             CopyVector(&p2, &saved);
             vec_scale_to_length(quad.v, &cross, g_barrier_strip_half_width);
             vec_scale_to_length(&quad.v[1], &cross, -g_barrier_strip_half_width);
@@ -185,7 +184,7 @@ void gfx_draw_barrier_field_strips_pal(Moby *self)
             phase = next_phase - 1.0f;
         if (collision) {
             FastVecSub(&measure, &next, &quad);
-            if (old_distance <= func_L00_002EE290(&measure))
+            if (old_distance <= vector_length_sq(&measure))
                 continue;
         }
         draw_world_quad(&next, 0, 1);

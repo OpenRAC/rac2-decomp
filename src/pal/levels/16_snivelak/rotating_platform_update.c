@@ -76,4 +76,3 @@ void rotating_platform_update_pal(Moby *object)
     FastVecSub(&local.delta,object->position,&local.position);
     moby_ride_from_poses(&state->ride,&local.delta,&local.angles,object->rot);
 }
-

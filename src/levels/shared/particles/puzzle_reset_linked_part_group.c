@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "pvars/challenge_controller.h"
 
 /* What the group knows of its three kinds of parts: mobys, up to 20 of each. */
 typedef struct {
@@ -46,17 +47,17 @@ typedef struct {
 /* Sets a puzzle back to its start: its three kinds of parts, and a timer of one second. */
 void puzzle_reset_linked_part_group(Moby *moby)
 {
-    PuzzleGroup *group = moby->pvars;
+    ChallengeControllerVars *group = moby->pvars;
     Moby **lists;
     Moby **turning;
     Moby **spinning;
     int i;
     int j;
 
-    group->timer = 60;
+    group->wait_timer = 60;
     i = 0;
     if (group->list_count > 0) {
-        lists = group->lists;
+        lists = group->rotators;
         do {
             Moby *part = lists[i];
             ListPart *vars = part->pvars;
@@ -72,14 +73,14 @@ void puzzle_reset_linked_part_group(Moby *moby)
     }
     j = 0;
     if (group->turning_count > 0) {
-        turning = group->turning;
+        turning = group->gates;
         do {
             Moby *part = turning[j];
             TurningPart *vars = part->pvars;
             float turn;
 
             vars->unk_14 = 0;
-            group->unk_11C = 0;
+            group->completed = 0;
             turn = (float)group->turn_speed * (1.0f / 60.0f);
             vars->unk_0C = -1.0f;
             vars->turn = turn;
@@ -88,7 +89,7 @@ void puzzle_reset_linked_part_group(Moby *moby)
     }
     j = 0;
     if (group->spinning_count > 0) {
-        spinning = group->spinning;
+        spinning = group->platforms;
         do {
             Moby *part = spinning[j];
             SpinningPart *vars = part->pvars;

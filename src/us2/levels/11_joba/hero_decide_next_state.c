@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-/* func_L11_002DE9E0, Joba's hero state decider: func_L00_002CB3A8 (src/levels/shared)
+/* hero_decide_next_state, Joba's hero state decider: hero_l00_decide_state (src/levels/shared)
  * without the ledge-probe states 0x27..0x2A/0x3E, the states 0x30, 0x32..0x36, 0x72, 0x73 and
  * 0x7C and the transitions into them, case 0's crouch test and with its 0x24EF -> 0x82 exit.
  * Its own file for the decider profile in config/cflags.txt. */

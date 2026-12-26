@@ -8,17 +8,23 @@
  * Its update: UpdateHrugisController.
  */
 typedef struct HrugisFinishMissionRewardVars {
-    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x00 */ s32 index;
+    /* 0x04 */ u8 pad_04[0x20];
     /* 0x24 */ s32 linked_moby;
-    /* 0x28 */ u8 pad_28[0x4];
+    /* 0x28 */ s32 moby;
     /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x10];
+    /* 0x30 */ u8 pad_30[0x4];
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ u8 pad_38[0x8];
     /* 0x40 */ s32 timer_40;
-    /* 0x44 */ u8 pad_44[0x4];
+    /* 0x44 */ s32 unk_44;
     /* 0x48 */ s32 unk_48;
-    /* 0x4C */ u8 pad_4C[0xC];
+    /* 0x4C */ s32 unk_4C;
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ s32 unk_54;
     /* 0x58 */ s32 timer_58;
-    /* 0x5C */ u8 pad_5C[0x14];
+    /* 0x5C */ s32 unk_5C;
+    /* 0x60 */ u8 pad_60[0x10];
 } HrugisFinishMissionRewardVars;
 
 typedef char HrugisFinishMissionRewardVarsSizeCheck[(sizeof(HrugisFinishMissionRewardVars) == 0x70) ? 1 : -1];

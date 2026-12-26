@@ -4,6 +4,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 
+
 #define PAIR_TEXTURE 62
 
 extern Particle *part_spawn_fading(float *position, int color, int spin, int color_index, int unk_flag, int timer,

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 
+
 #include "structs/vector.h"
 typedef struct {
     VecQuad pos;
@@ -63,5 +64,3 @@ int vaporizer_bolt_update_trail_sample_pal(TrailActor *self)
     FastVecAdd(&slots[source->index].a, &slots[source->index].a, rot);
     return 1;
 }
-
-

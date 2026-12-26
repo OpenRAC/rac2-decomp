@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
-extern void func_002A0F48(char *);
 
 /* Sets up an object as a child of another: copies its position and rotation and links the two. */
 void moby_init_child_from_parent(Moby *child, Moby *parent)
@@ -14,7 +14,7 @@ void moby_init_child_from_parent(Moby *child, Moby *parent)
         qcopy(child->position, parent->position);
         qcopy(child->rot, parent->rot);
         *(long long *)&child->light = (long long)parent->light;
-        func_002A0F48(child);
+        refresh_moby_spatial_bounds(child);
     }
     child->flags &= ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS);
 }

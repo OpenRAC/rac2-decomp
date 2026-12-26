@@ -1,9 +1,10 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
 
 /* Update the four-mission selection menu and return a completed selection.
- * The four table entries are also read by func_0029B910's bounded loop. */
+ * The four table entries are also read by RefreshMissionMenuItems's bounded loop. */
 extern int g_mission_menu_depth __attribute__((sda)), g_mission_select_enabled __attribute__((sda)), g_mission_menu_result __attribute__((sda));
 extern int g_mission_menu_flag __attribute__((sda));
 extern int g_mission_menu_ids[4] __attribute__((sda));
@@ -13,7 +14,7 @@ extern char *D_001A8CFC_gp SDATA(D_001A8CFC);
 typedef struct { char pad[0x1C0]; int flags; int pad2[2]; int state; } MenuInput;
 extern void menu_update_mission_select_enable(void), RefreshMissionMenuItems(void);
 extern void circle_menu_position_label(void *), circle_menu_set_enabled(void *, int), circle_menu_set_selection(void *, int);
-extern int direction_list_update(void *, void *), table_find_last_used_entry(int);
+extern int direction_list_update(void *, void *);
 extern void direction_list_reset(void *);
 extern void circle_menu_set_entry_mode(char *, int, int);
 
@@ -30,8 +31,8 @@ typedef struct {
     int flag;                    /* +0x24 */
 } MissionRecord;
 
-/* Item of the mission selection menu (0x18 bytes); D_00256418 is the item
- * array func_0029BA58 hands to the menu at D_001A8CFC + 0x3F138. */
+/* Item of the mission selection menu (0x18 bytes); g_mission_menu_items is the item
+ * array menu_update_mission_select_enable hands to the menu at g_ui + 0x3F138. */
 typedef struct {
     int first;                   /* +0x00 */
     int second;                  /* +0x04 */
@@ -45,9 +46,9 @@ typedef struct {
 extern MissionRecord g_mission_records[];
 extern MissionMenuItem g_mission_menu_items[];
 
-/* Refresh the four mission menu items from the mission IDs in D_001A9AC8:
+/* Refresh the four mission menu items from the mission IDs in g_mission_menu_ids:
  * a known mission's item gets its count, id and color and is passed to
- * func_0033A9D0 with 0, an unknown one with 2. */
+ * circle_menu_set_entry_mode with 0, an unknown one with 2. */
 void RefreshMissionMenuItems(void) {
     int i;
     int *ids;

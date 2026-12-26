@@ -3,7 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_PAL_L00_00342480, the PAL copy of func_L00_0033FFB8: the same C, where scale lifetime / 2; wrap particle (((int)({e}) * 5 + 2) / 6); rewrap func_002A77E0(255); rewrap lifetime. */
+/* part_l00_spawn_spinning_pal, the PAL copy of part_l00_spawn_spinning: the same C, where scale lifetime / 2; wrap particle (((int)({e}) * 5 + 2) / 6); rewrap math_random_int_below(255); rewrap lifetime. */
 extern unsigned char *g_spinning_effect_byte;
 
 unsigned char *part_l00_spawn_spinning_pal(VecQuad *position, VecQuad *velocity, int lifetime) {

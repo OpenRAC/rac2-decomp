@@ -1,13 +1,16 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/audio.h"
-#include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/save.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "game/gameplay.h"
-#include "vector_math.h"
-/* func_US2_L00_002A3B88, the USA v2.00 copy of func_L00_002A3B88: the same C, where rename func_00292078 becomes func_US2_00292928; rename func_L00_00303990 becomes func_US2_L00_00304660; rename func_00294F10 becomes func_US2_002957C0; rename func_0029CD48 becomes func_US2_0029DB80; rename func_002B4C18 becomes func_US2_002B5B38; rename func_L00_0036F488 becomes func_US2_L00_003706F0; rename func_L00_002E6348 becomes func_US2_L00_002E6D60; rename func_L00_0037F7E8 becomes func_US2_L00_00380C50; rename func_L00_0037F790 becomes func_US2_L00_00380BF8; rename func_L00_002E6400 becomes func_US2_L00_002E6E18; rename func_002F5FB8 becomes func_US2_002F6E10; rename func_0027C480 becomes func_US2_0027CAE0; .... */
-/* func_US2_L00_002A3B88 (RunLevelLoop): clears level state, restores its settings and services frames
- * until loading ends. A -G8 unit of its own. In the loop header the plain `sd` of D_001A7200 and
+#include "game/text.h"
+#include "game/ui.h"
+
+/* RunLevelLoop_us2, the USA v2.00 copy of RunLevelLoop: the same C, where rename tex_load_pack_to_vram becomes tex_load_pack_to_vram_us2; rename LoadLevelArchiveResources becomes LoadLevelArchiveResources_us2; rename map_setup_screen becomes map_setup_screen_us2; rename level_init_callbacks becomes level_init_callbacks_us2; rename mode_apply_pending_change becomes mode_apply_pending_change_us2; rename level_update_game_frame_input becomes level_update_game_frame_input_us2; rename gfx_set_draw_mode_and_render becomes gfx_set_draw_mode_and_render_us2; rename moby_update_level_objects becomes moby_update_level_objects_us2; rename gfx_reset_screen_overlay becomes gfx_reset_screen_overlay_us2; rename gfx_clear_screen_and_render becomes gfx_clear_screen_and_render_us2; rename mpeg_play_movie becomes mpeg_play_movie_us2; rename gfx_render_frame_all_layers becomes gfx_render_frame_all_layers_us2; .... */
+/* RunLevelLoop_us2 (RunLevelLoop): clears level state, restores its settings and services frames
+ * until loading ends. A -G8 unit of its own. In the loop header the plain `sd` of g_timer_base_count and
  * then the volatile T1_COUNT (0x10000800) clear come just before the first jal; the compiler's
  * default set-side volatile rule (GCC 2.95's) leaves that slot empty, as retail does, where the
  * EE tree's rule fills it with the clear of the frame accumulator (docs/build/compiler-notes.md).
@@ -25,13 +28,6 @@ typedef struct {
     short pending, reset, ready, announce, reserved2e;
     int output;
 } SoundSettings;
-typedef struct {
-    int active;
-    unsigned char channel;
-    char reserved05[15];
-    int sound;
-    char reserved18[200];
-} WeaponResource __attribute__((aligned(16)));
 typedef struct {
     unsigned short visits, reserved;
     unsigned int maximum, visited;
@@ -75,17 +71,15 @@ extern unsigned char g_map_occlusion_data[];
 /* The callees' prototypes, as their definitions in src/ declare them. */
 extern void STUB_printf(const char *, ...);
 extern void gfx_reset_buffer_slot_table(void), level_init_systems(void);
-extern void tex_load_pack_to_vram_us2(int), LoadPackSingleTexture(int), LoadDiscTableTexture(int), load_disc_table_entry_for_draw(int);
+extern void tex_load_pack_to_vram_us2(int), LoadDiscTableTexture(int);
 extern int LoadLevelArchiveResources_us2(int, int);
 extern void map_setup_screen_us2(void), InitializeHudSlotsAndBuffers(void), level_init_callbacks_us2(void);
 extern void menu_reset_slots(void);
-extern int request_begin_slot(int, int, int, int, unsigned char *);
-extern void FadeToBlack(int), snd_start_music_stream_no_loop(int, int, int), music_Pause(int);
 extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
-extern void mode_apply_pending_change_us2(void), music_Unpause(void);
+extern void mode_apply_pending_change_us2(void);
 extern void gfx_process_screen_copy_regions(void), SubmitBufferedDmaChain(void), gfx_swap_packet_buffer(void);
 extern void PutDrawBufferSmall(void), gfx_append_gs_packet_tag_b(void), gfx_append_draw_list_header(void);
-extern void pad_poll_ports(void), level_update_game_frame_input_us2(void), gfx_set_draw_mode_and_render_us2(void);
+extern void level_update_game_frame_input_us2(void), gfx_set_draw_mode_and_render_us2(void);
 extern void moby_update_level_objects_us2(void), gfx_reset_screen_overlay_us2(void);
 extern void level_run_frame_update_chain(void), gfx_clear_screen_and_render_us2(void);
 extern void mpeg_play_movie_us2(void), cutscene_update_frame(void), gfx_render_frame_all_layers_us2(void), DrawLetterboxBars(void);
@@ -93,17 +87,16 @@ extern void menu_update_pause_us2(void), gfx_call_engine_routine_zero_us2(void),
 extern void shop_update_purchase_menu_and_preview_us2(void), shop_draw_purchase_menu_scene_us2(void), transition_draw_background_us2(void);
 extern int UpdatePlaybackScene_us2(void);
 extern int level_call_helper_d(void), level_call_helper_e(void);
-extern void raise_kernel_trap(void), level_decrement_counter_clamped(void), actuator_update(void);
-extern void mc_update_state_us2(void), map_update_state_machine(void), SetupGifPaging(int);
+extern void level_decrement_counter_clamped(void), actuator_update(void);
+extern void mc_update_state_us2(void), SetupGifPaging(int);
 extern void VU1_addGSregister(unsigned int, unsigned long long);
 /* Retail returns the full 64-bit texture descriptor in v0. */
 extern unsigned long long GetFrameTexture(int);
 extern void DrawRotatedSprite(int, int, long long, float, float, float, float, float);
-extern void DoGifPaging(void), gfx_wait_for_dma_status_bits(unsigned long);
+extern void gfx_wait_for_dma_status_bits(unsigned long);
 extern int sceGsSyncV(int);
 extern void counter_count_calls_bump(void), ResetGsRegistersPr(void), gfx_reset_packet_buffer(void);
-extern void snd_release_command_batches(void), snd_clear_all_voices(void), snd_wait_for_music_idle(void), subtitle_clear_state(void);
-extern void pad_reset_input_state(int), map_fill_buffer(void *), RunLevelTransition_us2(void);
+extern void pad_reset_input_state(int), RunLevelTransition_us2(void);
 
 /* Clears level state, restores its settings and services frames until loading ends. */
 void RunLevelLoop_us2(void)

@@ -30,16 +30,13 @@ extern unsigned short g_ball_counter_reset __attribute__((sda));
 extern unsigned short g_ball_counter_step __attribute__((sda));
 extern float g_ball_decay_rate __attribute__((sda));
 
-extern int FastDecTimer(void *);
 extern void DrawPathPuzzleHud(void);
 extern void moby_set_flag_on(void *);
-extern void func_L19_003D3358(void *);
-extern void func_L19_003D3CA8(void *);
-extern void func_L19_003D3B58(void *);
-extern void func_L19_003D4308(void *);
-extern void func_L19_003D40C0(void *);
-extern void func_L19_003D5218(void *);
-extern int func_L19_003D4490(void *);
+extern void InitializePathPuzzle(void *);
+extern void UpdateChoicePath(void *);
+extern void path_puzzle_animate_turn(void *);
+extern void path_puzzle_update_glow_color(void *);
+extern int path_puzzle_select_node_from_stick(void *);
 
 typedef struct {
     char pad[0x40];
@@ -70,9 +67,9 @@ void infiltrator_ball_update(Moby *moby)
     case 0:
         for (i = 0; i < 52; i++)
             snd_stop_voice(i);
-        func_L19_003D3358(moby);
+        InitializePathPuzzle(moby);
         moby->flags |= MOBY_OWN_MATRIX;
-        func_L19_003D3CA8(moby);
+        ComputePathPuzzleTurn(moby);
         moby_set_state(moby, g_current_map_index[0] == 11 ? 1 : 3, -1);
         break;
     case 1:
@@ -87,21 +84,21 @@ void infiltrator_ball_update(Moby *moby)
             moby_set_state(moby, 4, -1);
             break;
         }
-        if (func_L19_003D4490(moby)) {
+        if (path_puzzle_select_node_from_stick(moby)) {
             vars->field6a = 1;
-            func_L19_003D3B58(moby);
+            UpdateChoicePath(moby);
             PlayMobySound(4, 0, moby);
             moby_set_state(moby, 3, -1);
         }
         break;
     case 3:
-        func_L19_003D4308(moby);
+        path_puzzle_animate_turn(moby);
         if (vars->field56) {
             if (vars->field66 != -1) {
                 vars->field52 = (unsigned short)vars->field66;
                 vars->field66 = -1;
             } else {
-                func_L19_003D40C0(moby);
+                path_puzzle_choose_next_node(moby);
             }
             kind = vars->kind;
             kind ^= 255;
@@ -132,7 +129,7 @@ void infiltrator_ball_update(Moby *moby)
         if (vars->field56) {
             if (vars->field5c != vars->field50) {
                 vars->field52 = (unsigned short)vars->field5c;
-                func_L19_003D3B58(moby);
+                UpdateChoicePath(moby);
                 PlayMobySound(2, 0, moby);
             } else {
                 vars->field6a = 0;
@@ -141,7 +138,7 @@ void infiltrator_ball_update(Moby *moby)
                 moby_set_state(moby, 2, -1);
             }
         } else {
-            func_L19_003D4308(moby);
+            path_puzzle_animate_turn(moby);
         }
         break;
     case 5:
@@ -177,7 +174,7 @@ void infiltrator_ball_update(Moby *moby)
         }
         vars->sound = -1;
     }
-    func_L19_003D5218(moby);
+    path_puzzle_update_glow_color(moby);
     vars->field58 -= g_ball_decay_rate * (1.0f / 60.0f);
     if (vars->field58 < -1.0f)
         vars->field58 += 1.0f;

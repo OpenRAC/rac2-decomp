@@ -5,10 +5,11 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/math.h"
+#include "game/collision.h"
 #include "game/gameplay.h"
-#include "game/particles.h"
-extern int CollLine(void *, void *, int, void *, void *);
+#include "game/math.h"
+
+extern struct Particle *part_spawn_velocity_particle(void *position, void *velocity, int color, int life, float size);
 extern char g_spark_origin_quad[];
 extern char g_scratch_direction_quad[];
 extern char g_effect_default_params[] __attribute__((sda));
@@ -18,9 +19,9 @@ extern void moby_destroy_effects_with_burst_pal(void *, int);
 extern void DeleteMoby(void *);
 extern float cubic_hermite_scalar(float, float, float, float, float);
 
-/* func_PAL_L04_003FD4F8, the PAL copy of func_L04_003F9320: the same C, where the spark speed
+/* SpawnHomingShot_pal, the PAL copy of SpawnHomingShot: the same C, where the spark speed
  * range 0.05-0.1 becomes 0.06-0.12, the spark life 10-15 becomes 8-12, and the callee
- * func_L04_003F9C60 becomes func_PAL_L04_003FDE38. */
+ * moby_destroy_effects_with_burst becomes moby_destroy_effects_with_burst_pal. */
 
 /* Spawns a shot moby at pos heading along velocity. If the sweep from the owner to pos is
  * blocked, it bursts into sparks and is deleted at once; otherwise it gets 17 trail particles.

@@ -58,7 +58,6 @@ void pad_reset_input_state(int value)
 }
 
 
-
 /* The record at 0x88 of the second argument decides: arm it with the four
    sub-addresses and light bit 0x40 on the record's 0x94 word when it takes. */
 extern int ref_L00_00320DE0_00();

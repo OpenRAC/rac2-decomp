@@ -5,8 +5,6 @@
 extern void lightning_arcs_update_owned_pal(char *moby);
 extern char g_tracked_target_records[];
 
-/* func_L00_004115E8 is defined in L00_004096B0-g8.c. */
-
 /* Walks the thirty records of the level's block and, for every record whose +0x18 pointer is
    set, folds it into a sixteen-byte buffer: the record's own transform, then the scale of its
    +0x0C word, then its first three words added to the buffer. The block's address differs
@@ -35,4 +33,3 @@ void tracked_target_offsets_update_pal(char *moby)
     }
     lightning_arcs_update_owned_pal(owner);
 }
-

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 
+
 typedef struct {
     int key;
     int flags;

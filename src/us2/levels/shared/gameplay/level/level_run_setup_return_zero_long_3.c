@@ -1,16 +1,16 @@
 #include "common.h"
 #include "game/gameplay.h"
 
-void func_0027C540_3(long);
-void func_0027C660_3(void);
+void SetupGifPaging(long);
+void DoGifPaging(void);
 void module_l00_call_handler_17(void);
 
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
 unsigned long long level_l00_run_setup_return_zero_long_3_us2(void)
 {
-    func_0027C540_3(0);
+    SetupGifPaging(0);
     module_l00_call_handler_17();
-    func_0027C660_3();
+    DoGifPaging();
     return 0;
 }
 
@@ -49,16 +49,15 @@ return_value:
     return result;
 }
 
-extern void func_0027C540_4(long arg0);
+extern void SetupGifPaging(long arg0);
 extern void module_l00_call_handler_18(void);
-extern void func_0027C660_4(void);
 
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
 unsigned long long level_l00_run_setup_return_zero_long_4_us2(void)
 {
-    func_0027C540_4(0);
+    SetupGifPaging(0);
     module_l00_call_handler_18();
-    func_0027C660_4();
+    DoGifPaging();
     return 0;
 }
 
@@ -88,7 +87,6 @@ return_value:
     return result;
 }
 
-extern void SetupGifPaging(int a);
 extern void module_l00_call_handler_19(void);
 
 /* Sets up GIF paging, runs one level module handler, finishes paging and returns zero. */
@@ -99,4 +97,3 @@ int level_l00_run_setup_return_zero_5_us2(void)
     DoGifPaging();
     return 0;
 }
-

@@ -3,6 +3,7 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/moby.h"
 
 extern void ref_L00_00428560_00(char *);
 
@@ -31,24 +32,24 @@ extern char g_moby_init_table_a[4] __attribute__((sda));
 
 extern char g_moby_init_table_b[4] __attribute__((sda));
 
-extern void func_L00_0042B408(char *);
+extern void object_destroy_with_type(char *);
 
 /* Stores the first shared data pointer in the object and then runs its common setup. */
 void moby_init_with_table_a(char *object)
 {
     *(char **)object = g_moby_init_table_a;
-    func_L00_0042B408(object);
+    object_destroy_with_type(object);
 }
 
 /* Stores the second shared data pointer in the object and then runs its common setup. */
 void moby_init_with_table_b(char *object)
 {
     *(char **)object = g_moby_init_table_b;
-    func_L00_0042B408(object);
+    object_destroy_with_type(object);
 }
 
 /* The global this one writes sits at a different address from level to level, and it is
- * not the one func_L00_004272A0 reads in every level, so it takes a name of its own. */
+ * not the one level_get_saved_value reads in every level, so it takes a name of its own. */
 extern int ref_L00_00427290_00 __attribute__((sda));
 
 /* Turns on a flag that other code checks later. */
@@ -158,7 +159,6 @@ typedef struct {
 } Self;
 
 extern int tracked_moby_get_flag(void *);
-extern int tracked_moby_is_active(void);
 extern int global_object_is_busy(void);
 extern int global_object_get_flag(void);
 extern void vec_clear_or_compute(void *, void *);

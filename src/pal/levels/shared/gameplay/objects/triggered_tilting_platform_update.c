@@ -1,9 +1,12 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/gameplay.h"
-#include "game/math.h"
-/* func_PAL_L19_0041A8A4, the PAL copy of func_L19_00415598: the same C at 50 Hz, where per-frame
+#include "game/moby.h"
+
+extern void mat_transform_offset_two_matrices(void *source, void *result, void *origin, void *rotation_a,
+    void *rotation_b);
+extern float math_move_angle_toward_target(float angle, float target, float factor);
+/* triggered_tilting_platform_update_pal, the PAL copy of UpdateTriggeredTiltingPlatform: the same C at 50 Hz, where per-frame
  * rates become 6/5 larger, the spring constants 1.44 or 1.2 times larger and the duration 5/6. */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -33,10 +36,10 @@ extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int,
 #define ADVANCE_GATE() { \
     unsigned int gate_id = actor->packed_gate; \
     if (gate_id & 1) { \
-        u8 *gate = D_0019B4A8 + (((int)(gate_id << 16) >> 17) + D_001A79F0_gp * 0x400); \
+        u8 *gate = g_moby_nibble_table + (((int)(gate_id << 16) >> 17) + D_001A79F0_gp * 0x400); \
         if (((*gate >> 4) & 7) != 7) *gate += 0x10; \
     } else { \
-        u8 *gate = D_0019B4A8 + (((int)(gate_id << 16) >> 17) + D_001A79F0_gp * 0x400); \
+        u8 *gate = g_moby_nibble_table + (((int)(gate_id << 16) >> 17) + D_001A79F0_gp * 0x400); \
         if ((*gate & 7) != 7) ++*gate; \
     } \
 }

@@ -12,7 +12,7 @@ extern int g_group_max_index __attribute__((sda));
 /* Sets every entity of the object's group to state 1 with a 0xB4 timer. */
 void moby_set_group_state_timer_pal(unsigned char *owner) {
     unsigned short *q;
-    char *e;
+    Moby *e;
 
     if (owner[0x21] == 0xFF)
         return;
@@ -24,7 +24,7 @@ void moby_set_group_state_timer_pal(unsigned char *owner) {
         e = g_moby_l02_pool + ((*q & 0x7FFF) << 8);
         if (e == 0)
             break;
-        o = *(char **)(e + 0x68);
+        o = *(char **)(&e->pvars);
         *(unsigned short *)(o + 0x382) = 1;
         *(unsigned short *)(o + 0x386) = 0x96;
         q++;
@@ -47,4 +47,3 @@ int moby_run_entry_hook_by_mode_pal(Moby *a0, char *a1, int a2) {
         result = moby_turn_toward_target_and_step(a0, (float *)a1, *(float *)(p + 0x31C));
     return result;
 }
-

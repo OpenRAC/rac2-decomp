@@ -11,8 +11,6 @@ extern char *SpawnExplosion(void *a0, int a1, int a2, int a3, int a4, int a5, in
                           int s4);
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int, int);
 
-/* func_L20_00449FD0 is defined in L20_00449178-g8.c (this unit has no $gp access for it). */
-
 void projectile_explode_pal(Moby *moby, char *hit_kind) {
     SpawnExplosion(moby->position, 0, 5, 4, 4, 4, 7, 0, 0.333f, 20.0f, 0, 0, 0, 0);
     if (hit_kind != 0) {
@@ -22,14 +20,6 @@ void projectile_explode_pal(Moby *moby, char *hit_kind) {
     DeleteMoby(moby);
 }
 
-
-/* func_L20_0044A658 is defined in L20_00449178-g8.c (it reaches data through $gp). */
-
-/* func_L20_0044A838 is defined in L20_00449178-g8.c (this unit has no $gp access for it). */
-
-/* func_L20_0044A8F0 is defined in L20_00449178-g8.c (it reaches data through $gp). */
-
-/* func_L20_0044AA88 is defined in L20_00449178-g8.c (this unit has no $gp access for it). */
 
 void turret_death_burst_pal(Moby *moby) {
     union {
@@ -50,4 +40,3 @@ void turret_death_burst_pal(Moby *moby) {
         state->voice_index = -1;
     }
 }
-

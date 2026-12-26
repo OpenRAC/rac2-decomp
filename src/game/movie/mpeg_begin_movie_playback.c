@@ -40,7 +40,6 @@ extern s32  g_movie_mode;
 
 extern s32 g_movie_flag __attribute__((sda));
 extern s16 g_current_music_id[];
-extern void snd_set_reverb_ex(s32 a, s32 b, s32 c, s32 d, s32 e);
 
 /* Starts playing a movie: remembers where it is on the disc and fades out to begin it. */
 void mpeg_begin_movie_playback(s32 sector, s32 size, s32 file_entry, s32 mode, s32 flag)

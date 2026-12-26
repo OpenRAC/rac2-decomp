@@ -13,11 +13,11 @@ typedef struct { u8 pad[0x20]; f32 angle; u8 pad24[12]; u32 flags; } SpinnerStat
 /* Starts the homing bomb on its first update. After that it counts its fuse angle down and switches to state 3 when it runs out. */
 void homing_bomb_tick_fuse_pal(Moby *moby)
 {
-    SpinnerState *vars = moby->pvars;
+    HomingBombVars *vars = moby->pvars;
 
     if (moby->state == 0) {
         f32 scale;
-        vars->flags = 0;
+        vars->info.aim_height = 0;
         scale = g_bomb_scale;
         moby->scale = moby->pclass->scale * scale;
         moby_set_state(moby, 1, -1);
@@ -28,9 +28,9 @@ void homing_bomb_tick_fuse_pal(Moby *moby)
     {
         s32 id = moby_get_hit(moby, 0x10000, 0);
         f32 fuse_angle = moby_update_aim_target_strength_pal(moby, id);
-        ApproachValue(&vars->angle, 0.0f, fuse_angle);
+        ApproachValue(&vars->info.health, 0.0f, fuse_angle);
     }
-    if (vars->angle <= 0.0f)
+    if (vars->info.health <= 0.0f)
         moby_set_state(moby, 3, -1);
     moby->hit_slot = MOBY_NO_HIT;
 }

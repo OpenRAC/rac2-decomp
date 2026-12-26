@@ -2,6 +2,7 @@
 #define PVARS_KEYED_GROUP_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

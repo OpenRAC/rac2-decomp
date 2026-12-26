@@ -74,7 +74,7 @@ extern float g_camera_l23_position[];
 extern void gfx_init_quad_packet_block_copy(L23Quad *);
 
 
-/* Same body as func_L23_00428490, with this function's own callees. */
+/* Same body as gfx_l23_draw_glowing_beam, with this function's own callees. */
 extern void ref_L12_00408368_00(L23Quad *);
 /* Draws a glowing laser beam out of several flat strips, with a scrolling texture and a spinning glow at its end. */
 void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unused4, Moby *obj) {

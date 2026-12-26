@@ -1,14 +1,14 @@
 #include "common.h"
+#include "game/render.h"
+#include "game/text.h"
 
 extern int g_screen_flag_enabled __attribute__((nosda));
 extern int g_text_color_table[8] __attribute__((sda));
-extern int measure_text_width(u8 *, int, u8 *);
 extern void FontPrintScaled_pal(float, float, u64, u8 *, int, float, u64, u8 *);
 extern int g_current_game_mode __attribute__((section(".sdata")));
 extern int g_text_flag_enabled __attribute__((sda));
 extern int g_screen_width __attribute__((nosda));
 extern int g_screen_height __attribute__((nosda));
-extern void gfx_set_scissor_clamped(int, int, int, int);
 
 struct FontWindow {
     short y_min, y_max, x_min, x_max, x_anchor, y_start;

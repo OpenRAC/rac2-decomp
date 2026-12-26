@@ -4,17 +4,19 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 
-/* The impact record handed to QueueMobyImpact (func_002A8E20) and one of the 30 slots of the
-   level's attached-effect table (D_L00_002533B0): the effect's two colours, its pulse phase, the
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+extern void *moby_get_target_info(struct Moby *moby);
+
+/* The impact record handed to QueueMobyImpact (QueueMobyImpact) and one of the 30 slots of the
+   level's attached-effect table (g_health_l00_drain_slots): the effect's two colours, its pulse phase, the
    damage it deals each frame, the moby it is attached to, its owner and a hold counter. */
 typedef struct { int timer, first, second; float phase, damage; char *object; int owner, hold; } Slot;
 
 extern Slot g_health_l00_drain_slots[30];
-extern void make_hit_descriptor(void *, void *, int, float, void *);
+extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void part_copy_color_to_linked_record(void *);
 extern void ref_L00_003F87B0_00(void (*)(char *), char *);
 extern void SpawnHealthDrainSparks(char *);
@@ -23,7 +25,7 @@ extern void SpawnHealthDrainSparks(char *);
    and, when it runs out, sends a kill impact pointing back along the moby's facing. A slot whose
    moby is dead, gone or finished is released; otherwise the moby is tinted with the colour
    between the slot's two colours at the current pulse, unless the slot is on hold. Then it
-   schedules func_L00_003F9040 for the object. */
+   schedules SpawnHealthDrainSparks for the object. */
 void UpdateHealthDrainSlots(Moby *object)
 {
     Vec4 direction;
@@ -50,7 +52,7 @@ void UpdateHealthDrainSlots(Moby *object)
                     FastVecScale(&direction, record->object + 0xC0, -1.0f);
                     vec_scale_to_length(&impact, &impact, 0.0016666668f);
                     *(int *)&object->parent = record->owner;
-                    make_hit_descriptor(&impact, object, 0x810000, 0.001f, &direction);
+                    make_hit_descriptor(&impact, object, 0x810000, &direction, 0.001f);
                     impact.push.q = (VecQuad)direction.q;
                     impact.push.f[3] = HIT_PUSH_MARK;
                     impact.has_push = 1;

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
-/* func_L22_002D0C98, Dobbo orbit's and Damosel orbit's hero state decider, a member of func_L00_002CB3A8's family
+/* hero_update_actions, Dobbo orbit's and Damosel orbit's hero state decider, a member of hero_l00_decide_state's family
  * (src/levels/shared/hero/movement/hero_decide_state.c); drafted on branch match/compose-1
- * (nonmatching/levels/func_L22_002D0C98.c).  The probe loop is written as in func_L00_002CB3A8
+ * (nonmatching/levels/func_L22_002D0C98.c).  The probe loop is written as in hero_l00_decide_state
  * (see its header).  Its own file for the decider profile in config/cflags.txt. */
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -126,7 +126,7 @@ s32 nearest_rail_point(s8 *, void **, s128 *, void *, void *, s32 *, void *, s32
 
 extern char g_hero_tuning_block[];
 extern char g_camera_l22_state[];
-extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int, int);
+extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
 s32 player_slot_has_object(u32 a0);
 /* Per-frame update of the player: checks what the player is doing and moves it to the next
    action when buttons, hits or timers say so. */
@@ -2471,7 +2471,7 @@ void hero_update_actions(void) {
         if (g_hero.past_jump_apex != 0) {
             qcopy(point, g_hero.motion.pos);
             point[2] = point[2] - 1.5f;
-            coll_sweep_from_object(g_hero.moby, (char *)point, 0x90000, 0, 3.7f, 100.0f, 1.0f, 1, 0);
+            coll_sweep_from_object(g_hero.moby, (char *)point, 3.7f, 0x90000, 100.0f, 1.0f, 0, 1, 0);
         }
         takeoff_frame = g_hero.takeoff_frame;
         state_frames = g_hero.state_timer;
@@ -2546,7 +2546,7 @@ void hero_update_actions(void) {
         if (g_hero.past_jump_apex != 0) {
             qcopy(point, g_hero.motion.pos);
             point[2] = point[2] - 1.0f;
-            coll_sweep_from_object(g_hero.moby, (char *)point, 0x30000, 0, 3.5f, 2.0f, 1.0f, 1, 0);
+            coll_sweep_from_object(g_hero.moby, (char *)point, 3.5f, 0x30000, 2.0f, 1.0f, 0, 1, 0);
         }
         if ((g_hero.still_frames != 0) && (PadPressedWithin(0x40, 0xA, NULL) != 0)) {
             hero_l22_set_move_state(HERO_STATE_GIANT_CLANK_JUMP, 1);

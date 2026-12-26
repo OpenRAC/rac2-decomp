@@ -5,15 +5,14 @@
 #include "game/collision.h"
 #include "game/audio.h"
 #include "game/moby.h"
-/* func_PAL_L22_004010B8, the PAL copy of func_L22_003FC870: the same C at 50 Hz, where the 45-frame
+#include "game/particles.h"
+/* spin_shrink_update_pal, the PAL copy of spin_shrink_update: the same C at 50 Hz, where the 45-frame
    spin becomes 37 frames (46 becomes 38, 1/45 becomes 1/37), the rotation rates scale by 6/5 and
    ref_L22_003FC870_01 by 1.2. */
 #include "pvars/spin_shrink.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void part_kill(void *);
-extern int CollLine(void *, void *, int, int, int);
 extern f32 g_spin_shrink_spray_offset __attribute__((sda));
 extern f32 g_spin_shrink_spray_speed __attribute__((sda));
 extern int g_spin_shrink_spray_count __attribute__((sda));

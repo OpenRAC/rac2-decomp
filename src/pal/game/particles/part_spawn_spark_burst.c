@@ -55,4 +55,3 @@ void part_spawn_spark_burst_pal(Moby *moby)
 
     F5a19df7a_FUN_002FC560(0x47, 0x5360bUL);
 }
-

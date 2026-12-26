@@ -2,7 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-/* func_L03_003D20F8 (src/levels/03_endako/console_start_remote_view.c) in USA v2.00: the six resident
+/* console_remote_view_cleanup (src/levels/03_endako/console_start_remote_view.c) in USA v2.00: the six resident
    bytes it sets sit 8 bytes further on, written at their constant addresses (retail's
    lui $at,0x1A; sb form). */
 extern void func_2B8510(s32 a0);

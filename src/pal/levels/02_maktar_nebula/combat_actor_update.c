@@ -4,8 +4,10 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/math.h"
-/* func_PAL_L02_003F4D60, the PAL copy of func_L02_003F0798: the same C, where rename func_L02_003F1298 becomes func_PAL_L02_003F5860; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_L02_003FC248 becomes func_PAL_L02_004009A0; rename func_L02_003F18E8 becomes func_PAL_L02_003F5EB0; rename func_002B5278 becomes func_PAL_002B5E30; rename func_L02_003F1BA8 becomes func_PAL_L02_003F6170; rename func_002B4FF0 becomes func_PAL_002B5BA8; rename func_002B50E0 becomes func_PAL_002B5C98. */
-/* func_PAL_L02_003F4D60: the combat actor update (animation, steering and attack states).
+#include "game/render.h"
+#include "game/camera.h"
+/* combat_actor_update_pal, the PAL copy of combat_actor_update: the same C, where rename swaying_actor_update becomes swaying_actor_update_pal; rename anim_start_blended becomes anim_start_blended_pal; rename moby_l01_turn_toward_target becomes moby_l01_turn_toward_target_pal; rename moby_set_anim_type_three becomes moby_set_anim_type_three_pal; rename actor_tear_down becomes actor_tear_down_pal; rename moby_step_at_own_position_factor becomes moby_step_at_own_position_factor_pal; rename moby_turn_toward_nearby_enemy becomes moby_turn_toward_nearby_enemy_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal; rename moby_step_controller becomes moby_step_controller_pal. */
+/* combat_actor_update_pal: the combat actor update (animation, steering and attack states).
    Its own unit for -frac2-hazard-labels: two branches target the mtc1 hazard nop. */
 #include "pvars/combat_actor.h"
 #include "structs/moby.h"
@@ -23,9 +25,7 @@ extern int moby_turn_toward_nearby_enemy_pal(char *);
 extern char *arena_get_camera_point(char *);
 extern s32 arena_get_state_word(char *);
 extern void moby_set_anim_type_three_pal(char *, int, int);
-extern int cam_hook_return_minus_one(char *);
 extern int moby_l01_turn_toward_target_pal(char *, char *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void widget_submit_effects(char *);
 extern int moby_step_at_own_position_factor_pal(u8 *, float);
 extern int moby_turn_toward_target_and_step_pal(char *, float *, float);

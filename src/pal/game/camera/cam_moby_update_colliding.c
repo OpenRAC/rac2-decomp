@@ -1,8 +1,9 @@
 #include "common.h"
-#include "game/math.h"
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+
 
 #include "structs/moby.h"
 

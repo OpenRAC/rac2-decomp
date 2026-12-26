@@ -1,9 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-#include "game/math.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/hero.h"
+#include "game/ui.h"
+#include "game/math.h"
+
 
 typedef struct ResidentRenderTextureDefinition_04340 {
     s32 unk0; /* unused here; a word, so the record is 4-byte aligned */
@@ -179,9 +182,9 @@ extern void hud_set_bolt_counter(int value, int argument);
 
 extern int D_L00_001A904C_7 __attribute__((sda));
 
-extern int func_003387A0_1(int a, int b, int c);
+extern int msg_box_init_short(int a, int b, int c);
 
-extern int func_00338040_1(int a, int b, int c);
+extern int msg_box_init_long(int a, int b, int c);
 
 extern void level_clear_pending_pointer(int);
 
@@ -197,21 +200,16 @@ extern Slot08 g_moby_animation_slots[6];
 
 extern unsigned char g_moby_animation_buffers[];
 
-extern void func_00283658_1(char *a, char *b);
+extern void copy_matrix_rotation(char *a, char *b);
 
-extern void func_002A3F10_3(char *a, int b, int c, char *d);
+extern void get_moby_joint_matrices(char *a, int b, int c, char *d);
 
-extern void func_00283788_5(char *a, char *b, char *c);
-
-extern void func_00282D30_21(char *a, char *b, float c);
-
-extern void func_00282CC0_24(char *a, char *b, char *c);
 
 extern void gfx_flush_light_part_indices(unsigned long long);
 
 extern void CreatePointLight(unsigned long long);
 
-extern void func_002F0D00(void *, void *, int);
+extern void remove_light_from_tfrags(void *, void *, int);
 
 extern unsigned char g_effect_slot_records[] __attribute__((nosda));
 
@@ -255,41 +253,19 @@ extern void progressive_scan_screen_draw(int);
 
 extern void widescreen_screen_draw(int);
 
-extern int UpdateFourOptionMenuInput(int, int);
 
 extern int menu_handle_page_input_a(int, int);
 
 extern int menu_handle_page_input_b(int, int);
 
-extern int progressive_scan_screen_update(int, int);
-
-extern int widescreen_screen_update(int, int);
-
-extern int list_page_update(int, int);
-
-extern int sound_screen_update(int, int);
 
 extern int menu_update_two_part_flags_a(int, int);
 
 extern int list_menu_update(int, int);
 
-extern int small_list_menu_set_selected(int, int);
-
-extern int quick_select_screen_update(int, int);
 
 extern int popup_update_position(int, int);
 
-extern int list_screen_layout(int, int);
-
-extern int map_screen_update_layout(int, int);
-
-extern int planet_screen_update(int, int);
-
-extern int item_screen_update(int, int);
-
-extern int item_list_screen_update(int, int);
-
-extern int help_log_screen_update(int, int);
 
 extern int menu_handle_page_input_c(int, int);
 
@@ -307,9 +283,6 @@ extern int menu_handle_page_input_c(int, int);
 void level_do_nothing_stub(void)
 {
 }
-
-
-/* func_L00_002FC980 is defined in its own unit. */
 
 
 /* Sends the same 64-bit value to two sound or graphics helpers one after the other. */
@@ -333,7 +306,7 @@ void level_flush_table_entry_offsets(void)
         if (*(int *)(entry + 0x10) != 0 && *(int *)(entry + 0xC) != 0) {
             base = *(int *)(entry + 0xC);
             first = *(short *)(entry + 0x8);
-            func_002F0D00((void *)(base + (first << 1)),
+            remove_light_from_tfrags((void *)(base + (first << 1)),
                           (void *)(base + (first << 1) + (*(short *)(entry + 0xA) << 1)), i);
             *(short *)(entry + 0x8) = 0;
             *(short *)(entry + 0xA) = 0;
@@ -341,11 +314,6 @@ void level_flush_table_entry_offsets(void)
         entry += 0x30;
     }
 }
-
-/* func_L00_002FD480 is matched in its own unit, src/levels/shared/gameplay/level/level_load_quadword_block.c (-O2 -G8 -ffunction-sections -frac2-qcopy). */
-
-
-/* func_L00_002FE268 is defined in L00_002FC7A0-g8.c (-G8 small data). */
 
 
 /* Object render class: three LOD tables of 16-byte records, then 80-byte GS texture packets. */
@@ -675,10 +643,6 @@ void RegisterShrubRenderClass(ShrubRenderClass_04340 *render_class, ResidentRend
 }
 
 
-/* func_L00_00300090 is defined in L00_002FC7A0-00300090-g8.c (-G8 small data). */
-
-/* func_L00_00300378 is defined in L00_002FC7A0-g8.c. */
-
 /* Debug listing of moby class sizes: takes the 32-byte class records with a nonzero
    data offset as (class id, offset) pairs, turns each offset into the kilobytes up to
    the next one (the last up to end), sorts them largest first and prints each with
@@ -729,10 +693,6 @@ void level_do_nothing_stub_b(void)
 {
 }
 
-/* func_L00_00300618 is matched in L00_002FC7A0-00300618-g8.c (built with -G8). */
-
-/* func_L00_003032F0 is matched in L00_003032F0.c (built with -fno-gcse). */
-
 extern unsigned char g_tutorial_points[];
 
 extern int vec_fast_helper_f(void *, void *, void *);
@@ -760,12 +720,6 @@ int level_find_first_accepted_entry(unsigned char *object)
     return 0;
 }
 
-/* func_L00_00303418 lives in L00_00303418-sdata.c. */
-
-/* func_L00_00303530 is defined in its own unit. */
-
-/* func_L00_00303990 is defined in its own unit. */
-
 /* Reads the chunk at position index of the current level's sector offset table from disc and
    waits for it; an empty chunk (the next offset is not larger) is skipped. Always returns 1. */
 int load_queue_level_data_chunk(int index)
@@ -789,11 +743,6 @@ int load_queue_level_data_chunk(int index)
     }
     return 1;
 }
-
-/* func_L00_00304AE8 is defined in L00_002FC7A0-g8.c (-G8 small data). */
-
-
-/* func_L00_003080D0 is defined in its own unit. */
 
 
 extern int r1_func_L00_0024A798(int);
@@ -820,8 +769,6 @@ void level_clear_grid_bits_in_rect(int left, int top, int width, int height) {
         }
     }
 }
-
-/* func_L00_00308538 is defined in its own unit. */
 
 
 typedef union {
@@ -996,7 +943,7 @@ void module_l00_call_handler_3(void)
 
 /* The wrappers below dispatch to a handler the object table names: the object's base word lives
  * in a shared global, the handler for it at a fixed byte offset from that base. Same family as
- * the one in src/game/ui/menus/menu_resident_panels.c, which reads D_001A8CFC instead. */
+ * the one in src/game/ui/menus/menu_resident_panels.c, which reads g_ui instead. */
 
 /* The value-returning half of the same family: the handler is called with the object base,
  * the fixed byte offset added and the caller's argument, and its result is returned. */
@@ -1491,7 +1438,7 @@ int level_l00_call_module_handler_with_arg_9(int fallback, int extra)
     int value = D_L00_001A904C_7;
 
     if (value == 0) return fallback;
-    return func_003387A0_1(value + 0x36F28, fallback, extra);
+    return msg_box_init_short(value + 0x36F28, fallback, extra);
 }
 
 /* Reads a bound global word; when it is zero it returns its first argument, otherwise it calls a helper with that value plus a fixed base offset and both of its arguments. */
@@ -1500,7 +1447,7 @@ int level_l00_call_module_handler_with_arg_10(int fallback, int extra)
     int value = D_L00_001A904C_7;
 
     if (value == 0) return fallback;
-    return func_00338040_1(value + 0x36F28, fallback, extra);
+    return msg_box_init_long(value + 0x36F28, fallback, extra);
 }
 
 /* Reads a word from a shared global; when it is non-zero, calls a one-argument helper with that word plus a fixed byte offset. */
@@ -1616,8 +1563,6 @@ void release_moby_animation_slot(LvlSlotCtx *ctx, LvlSlotNode **handle)
     FastMemSet((char *)*handle, 0, 0x40);
     *handle = 0;
 }
-
-/* func_L00_00310D30 is defined in its own unit. */
 
 
 extern void mem_copy_aligned(void *target, void *base, int len);
@@ -1735,12 +1680,12 @@ void mat_transform_array(Moby *object, int count, int extra_arg, char *matrices)
     int i;
 
     scale = object->scale * 0.0009765625f;
-    func_00283658_1(buf, object->rot_rows);
-    func_002A3F10_3(object, count, extra_arg, matrices);
+    copy_matrix_rotation(buf, object->rot_rows);
+    get_moby_joint_matrices(object, count, extra_arg, matrices);
     for (i = 0; i < count; i++) {
-        func_00283788_5(matrices + i * 64, buf, matrices + i * 64);
-        func_00282D30_21(matrices + i * 64 + 48, matrices + i * 64 + 48, scale);
-        func_00282CC0_24(matrices + i * 64 + 48, matrices + i * 64 + 48, object->position);
+        multiply_matrix(matrices + i * 64, buf, matrices + i * 64);
+        FastVecScale(matrices + i * 64 + 48, matrices + i * 64 + 48, scale);
+        FastVecAdd(matrices + i * 64 + 48, matrices + i * 64 + 48, object->position);
     }
 }
 

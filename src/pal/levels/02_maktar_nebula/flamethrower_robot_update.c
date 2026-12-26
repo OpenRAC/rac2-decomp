@@ -1,4 +1,4 @@
-/* func_PAL_L02_0040F0C0, the PAL copy of func_L02_0040A4A8: the same C with 50 Hz values, and own unit
+/* flamethrower_l02_robot_update_pal, the PAL copy of flamethrower_l02_robot_update: the same C with 50 Hz values, and own unit
  * for the same -frac2-gcse-unsplit-edges. The velocity scale is 0.3f here, so the 0.3f hoisted from the
  * first particle loop is a copy of it. That loop counts up (loop.c reverses it): its counter is then set
  * after the hoisted copies, which sched needs to issue the copy first.
@@ -10,11 +10,14 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/gameplay.h"
+#include "game/camera.h"
 #include "game/collision.h"
-#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 typedef struct {
     u8 reserved_00[0x18]; u8 enabled; u8 count; u8 kind;
@@ -31,7 +34,6 @@ extern void flamethrower_robot_save_state_turn(u8 *);
 extern void moby_set_anim_type_three_pal(void *, s32, s32);
 extern void flamethrower_robot_knock_out_pal(u8 *);
 extern s32 arena_get_state_word(char *);
-extern s32 cam_hook_return_minus_one(char *);
 extern int moby_step_at_own_position_factor_pal(void *, float);
 extern s32 moby_turn_toward_target_and_step_pal(char *, float *, float);
 extern s32 moby_step_controller_pal(void *, void *, float);
@@ -40,7 +42,6 @@ extern s32 coll_sweep_from_object(void *, void *, float, u32, float, float, s32,
 extern void *part_spawn_cloud_pal(void *, void *, s32, s32, u32, s32, float, float, float, float, float);
 extern void flamethrower_robot_update_hit_effects(u8 *);
 extern void flamethrower_robot_draw_glow_trails(u8 *);
-extern void gfx_add_draw_callback_third(void (*)(u8 *), void *);
 
 /* Update the sentry's patrol, alert state and close-range flame effect. */
 void flamethrower_l02_robot_update_pal(Moby *object)

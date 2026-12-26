@@ -1,5 +1,6 @@
 #include "common.h"
 
+
 extern int menu_update_entry_states(int *);
 extern int menu_list_active_entries(unsigned int, unsigned int, unsigned int, int);
 extern int g_selected_map_index;

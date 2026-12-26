@@ -2,6 +2,7 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
+#include "pvars/gold_bolt4688.h"
 typedef struct {
     u8 pad0[0x18];
     f32 f18;
@@ -31,17 +32,17 @@ extern int g_class_random_range __attribute__((sda));
 /* Bobbing moby update: sizes the moby, bobs and spins it, redraws its glow rings and sometimes spawns a sparkle (PAL copy). */
 void bobbing_l01_moby_update_2_pal(Moby *moby)
 {
-    State *vars = moby->pvars;
+    GoldBolt4688Vars *vars = moby->pvars;
     float sine;
 
     moby->scale = ((Class *)moby->pclass)->f24 * g_class_float_scale;
 
     if (moby->state == 1) {
         sine = FastSin(moby->rot[3]);
-        moby->position[2] = vars->f18 + g_class_float_base + g_bobbing_amplitude * sine;
-        moby->rot[0] = FastAddRotations(moby->rot[0], vars->f68);
-        moby->rot[1] = FastAddRotations(moby->rot[1], vars->f64);
-        moby->rot[2] = FastAddRotations(moby->rot[2], vars->f60);
+        moby->position[2] = vars->home[2] + g_class_float_base + g_bobbing_amplitude * sine;
+        moby->rot[0] = FastAddRotations(moby->rot[0], vars->unk_68);
+        moby->rot[1] = FastAddRotations(moby->rot[1], vars->unk_64);
+        moby->rot[2] = FastAddRotations(moby->rot[2], vars->unk_60);
         moby->rot[3] = FastAddRotations(moby->rot[3], 0.0003490659f * g_class_rotation_scale);
     }
 
@@ -49,5 +50,3 @@ void bobbing_l01_moby_update_2_pal(Moby *moby)
     if (math_random_int_below(g_class_random_range) == 0)
         part_spawn_sparkle_drift_pal(moby);
 }
-
-

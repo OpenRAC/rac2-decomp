@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
+
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawRadialQuadEffectVars {
     /* 0x00 */ u8 pad_00[0xDC];
@@ -11,13 +12,10 @@ typedef struct DrawRadialQuadEffectVars {
 } DrawRadialQuadEffectVars;
 
 
-extern float IntToFloat(int), FastCos(float), FastSin(float), FastAddRotations(float, float);
-extern float math_random_float_range(float, float), math_random_angle(void);
 extern void *arena_get_camera_point(char *);
-extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void draw_world_quad(void *, int, int);
-extern void gfx_draw_aimed_effect_packet(void *, int, float, float, int, int, int);
+extern void gfx_draw_aimed_effect_packet(void *, int, float, int, float, int, int);
 extern float g_camera_l02_position[4];
 extern float g_spark_quad_uv_v_table[];
 extern float g_spark_alpha_max[];
@@ -100,11 +98,11 @@ void DrawRadialQuadEffect(Moby *actor) {
         halfSize=size*0.5f;
         kind=math_random_int_range(0x50, 0x60);
         alpha=math_random_angle();
-        gfx_draw_aimed_effect_packet(inner, g_spark_inner_effect_param, halfSize, alpha, kind, 0x31, 2);
+        gfx_draw_aimed_effect_packet(inner, g_spark_inner_effect_param, halfSize, kind, alpha, 0x31, 2);
         size*=0.7f;
         kind=math_random_int_range(8, 0x16);
         alpha=math_random_angle();
-        gfx_draw_aimed_effect_packet(inner, g_spark_outer_effect_param, size, alpha, kind, 0xB, 2);
+        gfx_draw_aimed_effect_packet(inner, g_spark_outer_effect_param, size, kind, alpha, 0xB, 2);
         angle=FastAddRotations(angle, step);
     }
     state->unk_E0+=g_spark_uv_scroll_step;

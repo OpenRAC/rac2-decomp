@@ -8,18 +8,14 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/audio.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/hero.h"
 
-typedef struct {
-    char pad[0x54];
-    float rate;
-    char rest[0x88];
-} Entry;
 extern char g_meteor_gun_muzzle[] __attribute__((sda));
 extern void meteor_gun_draw_glow(void);
-extern int fast_dec_word_timer(void *), fast_dec_float_timer(void *);
-extern int weapon_spend_ammo(int, int), get_ammo(int);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern void vec_clear_128(void *), matrix_mul_vec3(void *, void *, void *);
 extern char *projectile_spawn_small_pal(char *, int, void *, void *);
 extern void ref_L00_003EA540_00(void *, char *);
 
@@ -69,8 +65,8 @@ void meteor_gun_update_pal(Moby *self)
                 shot->parent = self;
             {
                 int selected = g_item_slot_to_record[ITEM_LAVA_GUN];
-                Entry *entry = (Entry *)&g_weapon_l00_table[selected].is_weapon;
-                *(float *)&vars->charge = 1.0f / entry->rate;
+                WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[selected].is_weapon;
+                *(float *)&vars->charge = 1.0f / entry->shots_per_second;
             }
         } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) &&
                    !get_ammo(-1) && !g_hero.item_use_locked) {

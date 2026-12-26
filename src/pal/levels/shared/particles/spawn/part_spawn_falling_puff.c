@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L07_003FB6B0, the PAL copy of func_L07_003F6F00: the same C, where scale func_002A7820(D_L07_001B1000, D_L07_001B1004); scale func_002A7820(D_L07_001B1008, D_L07_001B100C). */
+/* part_spawn_falling_puff_pal, the PAL copy of part_spawn_falling_puff: the same C, where scale math_random_int_range(g_puff_life_min_a, g_puff_life_max_a); scale math_random_int_range(g_puff_life_min_b, g_puff_life_max_b). */
 
 
 /* It returns the particle it spawns. Declared so, its call sets $v0, which ends the read of the
@@ -12,9 +12,9 @@ extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float)
 /* The burst's tuning words, one declaration per word: a word retail reads through $gp is `sda`
    (its .extern comes before this function); a word it reads bare (`lui`/`lw` in the destination,
    or `$at` for a float) is a plain extern, whose .extern only comes at the end of the file. The
-   fall-speed range at D_L07_001B0FE8 is one plain 8-byte object: cc1 counts the load of its
+   fall-speed range at g_puff_fall_speed_range is one plain 8-byte object: cc1 counts the load of its
    second word (a symbol plus an offset) as two instructions, so that load stays out of the delay
-   slot of func_002A7878's call and the first word's load fills it, in the $gp form the assembler
+   slot of math_random_float_range's call and the first word's load fills it, in the $gp form the assembler
    gives a slot. */
 extern f32 g_puff_fall_speed_range[2];
 extern f32 g_puff_size_a __attribute__((sda));
@@ -28,10 +28,10 @@ extern s32 g_puff_life_max_b;
 extern s32 g_puff_extra_count __attribute__((sda));
 
 /* Spawns a particle at the object's position (+0x10) with the first colour and size, then
-   D_L07_001B1010 more, each at a point from func_002A7A00 added to that position and falling at
-   a random speed from the range at D_L07_001B0FE8 (per frame at 60 Hz), with the second colour
-   and size. Each kind byte is random in a range (D_L07_001B1000 then D_L07_001B1008), the next
-   byte random up to 0xFF. The velocity goes to the first spawn before func_00282C88 clears it. */
+   g_puff_extra_count more, each at a point from vec_random_direction added to that position and falling at
+   a random speed from the range at g_puff_fall_speed_range (per frame at 60 Hz), with the second colour
+   and size. Each kind byte is random in a range (g_puff_life_min_a then g_puff_life_min_b), the next
+   byte random up to 0xFF. The velocity goes to the first spawn before vec_clear_128 clears it. */
 void part_spawn_falling_puff_pal(u8 *moby)
 {
     f32 vel[4];

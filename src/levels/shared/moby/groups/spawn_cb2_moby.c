@@ -6,7 +6,7 @@
 #include "enums/item_id.h"
 #include "game/hero.h"
 
-/* func_L00_003EB610 has a unit of its own, as its twin func_L00_003D3DE0 does: the four-slot
+/* SpawnCB2Moby has a unit of its own, as its twin kilonoid_spawn does: the four-slot
  * table is a 16-byte small-data object (-G16), and its three-row copy loop keeps retail's
  * upward counter only without the second loop pass (-fno-rerun-loop-opt, config/cflags.txt). */
 extern char *g_synthenoid_slots[4] __attribute__((sda));

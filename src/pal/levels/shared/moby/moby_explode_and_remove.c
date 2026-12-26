@@ -1,8 +1,9 @@
 #include "common.h"
-#include "game/math.h"
+#include "vector_math.h"
 #include "game/audio.h"
 #include "game/moby.h"
-#include "vector_math.h"
+
+extern void mat_get_euler_angles(void *source, void *angles);
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -41,4 +42,3 @@ void moby_l02_explode_and_remove_pal(Moby *object)
     part_spawn_masked_debris_pal(object, colour & 0x1F, impulse, 255, 3.0f, 6.0f, 3.0f, 6.0f);
     DeleteMoby(object);
 }
-

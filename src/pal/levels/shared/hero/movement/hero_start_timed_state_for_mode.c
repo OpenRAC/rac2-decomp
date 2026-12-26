@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 extern u8 g_hero_state_byte_view[];
 extern void *D_L00_002A00A0[31];
@@ -91,7 +92,6 @@ void UpdateHeroSlotCallbacks_pal(void)
 extern void cancel_hero_item_animation_pal(void);
 extern void UpdateHeroSlotCallbacks_pal(void);
 extern void hero_update_collision_capsule_pal(void);
-extern void func_002A677C(char *);
 extern int hero_l00_set_move_state_pal(int, int);
 extern int g_pad_pressed_flags[];
 extern char g_str_timed_state_text_a[];
@@ -139,7 +139,7 @@ void SetHeroMode_pal(int mode, int value, char *object)
             *(unsigned short *)(*(char **)(r + 0x2290) + 0x34) |= 6;
             *(float *)(r + 0xC24) = *(float *)(r + 0xC20) = 1.0f;
             hero_clear_queued_anim();
-            func_002A677C(*(char **)(r + 0x2290));
+            light_moby_from_zones(*(char **)(r + 0x2290));
             *(short *)(r + 0x24F2) = (short)value;
             if (mode == 1) {
                 *(short *)(r + 0x24D4) = *(short *)(r + 0x24CC);

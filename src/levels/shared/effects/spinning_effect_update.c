@@ -8,9 +8,8 @@
 #include "game/collision.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
-extern void part_kill(void *);
-extern int CollLine(void *, void *, int, int, int);
 extern f32 g_spinning_effect_spark_start_distance __attribute__((sda));
 extern f32 g_spinning_effect_spark_direction_scale __attribute__((sda));
 extern int g_spinning_effect_spark_count __attribute__((sda));

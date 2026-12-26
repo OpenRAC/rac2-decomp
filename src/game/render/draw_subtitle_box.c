@@ -2,8 +2,8 @@
 #include "game/text.h"
 #include "game/render.h"
 
-/* func_00289AA8, split from 00288D88.c: its jump table is this unit's only .rodata, and its
- * callee func_00289AA0 stays in 00288D88.c. Default -G0 profile, no cflags line. */
+/* DrawSubtitleBox, split from subtitle_empty_a.c: its jump table is this unit's only .rodata, and its
+ * callee subtitle_empty_b stays in subtitle_empty_a.c. Default -G0 profile, no cflags line. */
 
 typedef struct {
     unsigned char *text;
@@ -12,7 +12,7 @@ typedef struct {
     int unk0C;
 } SubtitleBoxEntry;
 
-/* The subtitle box state (func_00289020 seeds it: x 256, the half extents from the text). */
+/* The subtitle box state (subtitle_init_state seeds it: x 256, the half extents from the text). */
 typedef struct {
     int state, timer, halfWidth, halfHeight, x, y, boxHalfWidth, boxHalfHeight;
     int entry, pending, selection, unk2C, enabled, wait;
@@ -23,11 +23,11 @@ typedef struct {
 extern SubtitleBoxState g_subtitle_state;
 extern SubtitleBoxEntry *g_subtitle_entries[] __attribute__((sda));
 
-/* The settings block func_00298E08 copies. Retail reads its halfword at +4 and byte at +5 at
+/* The settings block save_load_game_data_reset_menu copies. Retail reads its halfword at +4 and byte at +5 at
  * an offset from the block (lui and a tied %lo load, never moved into a delay slot). */
 extern unsigned char g_is_pal_video[] __attribute__((sda));
-#define SUBTITLE_SETTING (*(unsigned short *)&D_001A7B90[4])
-#define SUBTITLE_BOX_SETTING (D_001A7B90[5])
+#define SUBTITLE_SETTING (*(unsigned short *)&g_is_pal_video[4])
+#define SUBTITLE_BOX_SETTING (g_is_pal_video[5])
 
 extern void hud_draw_box_frame(int alpha, int color, float top, float bottom, float left, float right);
 extern void subtitle_empty_b(void);

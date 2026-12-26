@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 #include "structs/moby.h"
 typedef struct {
@@ -12,15 +13,14 @@ typedef struct {
     char pad20[8];
     int index;
 } CloudWork;
-extern Moby *CreateMoby(int);
 extern char g_cloud_start_points[];
 extern Moby *g_cloud_boss_actor __attribute__((sda));
 extern Moby *g_cloud_object_list;
 
 /* Spawns one of three cloud classes (0x1315, 0x1328, 0x1327) at a random start point
-   from D_L10_002BABF0, jittered by +-5 on each axis, with a random orientation and
+   from g_cloud_start_points, jittered by +-5 on each axis, with a random orientation and
    timer. The first call also caches the last class-0xFBF object of the list in
-   D_L10_001B1780. Classes 0x1315 and 0x1327 get 1.5 times their class scale. */
+   g_cloud_boss_actor. Classes 0x1315 and 0x1327 get 1.5 times their class scale. */
 Moby *cloud_spawn_object_pal(int arg)
 {
     Moby *actor;

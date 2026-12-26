@@ -8,10 +8,10 @@ extern char g_global_object_vector[] __attribute__((section(".sdata")));
 extern float g_spider_bot_shadow_size __attribute__((sda));
 extern float g_spider_bot_probe_distance __attribute__((sda));
 
-/* Fills the eight-vector table D_L00_00254960 from the object's two axis rows
+/* Fills the eight-vector table g_spider_ground_probe_offsets from the object's two axis rows
    (+0xC0, +0xD0): entries 4-7 are row0, -row0, -row1, row1, entries 0-3 the
    four sums of a signed row0 and a signed row1. Every entry is then scaled,
-   moved to the object's position (+0x10) and offset by D_L00_001B2C00. Writing
+   moved to the object's position (+0x10) and offset by g_global_object_vector. Writing
    the table through `base` before the loop and through `out` in it keeps the
    two pointers apart, as retail's allocation needs. */
 /* Works out the eight points around the Turret Spider Bot that are used to test the ground below it. */

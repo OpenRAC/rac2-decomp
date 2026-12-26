@@ -10,7 +10,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 
-extern char *SpawnExplosion(void *, int, int, int, float, float, int, int, int, int, int, int, int, void *);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern u8 *g_moby_l18_table;
 extern void extermibot_destroy_piece_and_parts(u8 *);
 extern void extermibot_shrink_piece_and_parts(u8 *, int);
@@ -18,7 +18,7 @@ extern void extermibot_advance_piece_to_state(u8 *);
 extern void leader_start_moving(u8 *);
 extern void leader_steer(u8 *, int, int);
 extern int path_step_along_point(u8 *, void *, int, void *, int, float);
-extern void part_spawn_masked_debris(u8 *, int, void *, int, float, float, float, float);
+extern void part_spawn_masked_debris(u8 *, int, void *, float, float, float, float, int);
 extern int *g_path_l18_table[];
 
 typedef struct {
@@ -72,7 +72,7 @@ void leader_update(Moby *moby) {
         part_spawn_damage_debris(moby, vars->hit, &vars->health);
         if (vars->health <= 0.0f || vars->state == 2) {
             int i;
-            SpawnExplosion(moby->position, 1, 0x19, 20, 1.0f, 20.0f, 20, 20, 45, 1, 1, 1, 0, 0);
+            SpawnExplosion(moby->position, 1.0f, 1, 0x19, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
             for (i = 0; i < 6; i++) {
                 if (vars->piece_ids[i] != -1)
                     extermibot_destroy_piece_and_parts(g_moby_l18_table + (vars->piece_ids[i] << 8));
@@ -81,7 +81,7 @@ void leader_update(Moby *moby) {
                 ReleaseVoice(moby, vars);
             vec_random_direction(velocity, 0.10000000894069672f, 0.25f);
             FastVecAdd(velocity, velocity, vars->velocity);
-            part_spawn_masked_debris(moby, 63, velocity, 255, 3.0f, 6.0f, 3.0f, 6.0f);
+            part_spawn_masked_debris(moby, 63, velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             DeleteMoby(moby);
             return;
         }

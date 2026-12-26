@@ -4,12 +4,13 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 
-/* func_US2_002D4ED8, the v2.00 copy of func_002D3FA0: draws the preview menu (four logo
+/* ship_page_draw_us2, the v2.00 copy of ship_page_draw: draws the preview menu (four logo
    sprite layers, the frame rectangles and corners, the header text and the two rows of
-   choice icons, func_US2_002D4D38 for each unlocked choice either side of D_001ABA74), then
+   choice icons, preview_choice_icon_draw_us2 for each unlocked choice either side of g_preview_selection), then
    renders the preview model. v2.00 drops the display scaling of every coordinate, reads the
-   logo layers' scale from D_001B2688 and uses text 0x30A8/0x30A9 and 0x2BE5.
+   logo layers' scale from g_ui_float_params and uses text 0x30A8/0x30A9 and 0x2BE5.
 
    Each logo layer is drawn by the inline draw_logo: its inlined copies keep their own 1.0
    argument, rematerialised before each call as in retail, while the shared 0x8710 offset and
@@ -32,12 +33,9 @@ extern float g_ui_float_params[] __attribute__((sda));
 extern MenuCorners g_options_menu_corners;
 extern char g_str_scaled_object_format[];
 extern UiState *g_ui[] __attribute__((sda));
-extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
 extern int sprintf(char *, char *, ...);
 extern void preview_choice_icon_draw_us2(int, int);
-extern void DrawMobysSetup(void), mem_fill_scratch_area(void), mem_save_scratch_area(void);
-extern void tex_upload_object_textures(char *, int), mem_restore_scratch_area(void);
-extern void SetupGifPaging(int), DoGifPaging(void);
+extern void SetupGifPaging(int);
 
 static __inline__ void draw_logo(int id, int color, float zero)
 {

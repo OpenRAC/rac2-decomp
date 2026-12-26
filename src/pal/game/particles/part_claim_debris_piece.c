@@ -35,4 +35,3 @@ void part_claim_debris_piece_pal(void *owner)
         }
     }
 }
-

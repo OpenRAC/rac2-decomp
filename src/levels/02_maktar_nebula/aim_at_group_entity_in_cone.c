@@ -5,11 +5,11 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-/* func_L02_003D26B0, split out of L02_003D26B0.c: its unit needs -frac2-keep-block-order. The
+/* AimAtGroupEntityInConeL02, split out of chainblade_update_effects_timers.c: its unit needs -frac2-keep-block-order. The
  * list-pointer guard in front of the aim code is deleted by the compiler's null-pointer-check
  * pass (p was just dereferenced); without the block merge it leaves retail's CSE block boundary
  * there, which keeps the second saved copy of the target position (daddu of e + 0x10). The same
- * body, with a visibility test in front, is func_L11_00449C70. */
+ * body, with a visibility test in front, is AimAtGroupEntityInCone. */
 
 extern u16 *g_entity_group_lists[];
 extern u8 *D_L02_001B359C_1[] __attribute__((sda));

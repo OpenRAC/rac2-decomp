@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mob_list.h"
 #include "structs/hero.h"
 #include "pvars/boldan_linked_door.h"
 #include "pvars/boldan_progress_flags_from_triggers.h"
@@ -17,13 +18,7 @@
 #include "game/moby.h"
 #include "game/animation.h"
 
-extern f32 func_2F9748(f32, f32);
-extern s32 func_32A4D0(u8 *, s32);
 extern void func_31A718(u8 *);
-extern void func_3248E0(u8 *, s32, s32);
-extern void func_337400(s32, s32);
-extern s32 func_2AF870(u8 *);
-extern void func_327D00(f32 *, f32 *, f32, f32, f32, f32);
 extern char g_hero_position[];
 extern f32 g_hero_l13_height_limit __attribute__((sda));
 extern u32 g_object_table_base[] __attribute__((sda));
@@ -34,20 +29,12 @@ extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_moby_slot_table __attribute__((sda));
 extern u8 *D_L13_001B291C_2;
 
-typedef struct {
-    unsigned char pad00[0x30];
-    int mode;
-    unsigned char pad34[0x44 - 0x34];
-    short count;
-    unsigned char pad46[0x18C - 0x46];
-    Moby *mobs[1];
-} MobList;
 
 extern MobList ref_L13_00306F38_00;
 extern int g_current_map_index __attribute__((sda));
 typedef struct { unsigned char pad[0x7C]; short f7C; } ObjectView;
 
-/* Walks the level's list of mobs like func_L02_00300CE8; when the game state is 0xD and the
+/* Walks the level's list of mobs like level_update_moby_list_effects; when the game state is 0xD and the
    list's word at +0x30 is 0 or 1 it sets the 0x7C halfword of two of the list's objects. */
 /* Sets up the level's objects each load: shows some, runs setup on others, and prepares two special ones. */
 void boldan_init_level_objects(void) {
@@ -78,10 +65,7 @@ void boldan_init_level_objects(void) {
     }
 }
 
-/* func_L13_0035E890 is in ../shared/L13_0035E890-init-g8.c; v2.00/PAL also use it in Notak. */
-
-/* func_L13_0038C328 is in the -g8 sibling (L13_00306F38-g8.c): it addresses its
-   three globals through $gp. */
+/* menu_build_level_list is in ../shared/menu_build_level_list.c; v2.00/PAL also use it in Notak. */
 
 /* Toggles between two states each time the player enters a trigger box, calling a switch action each time. */
 void toggle_switch_trigger_boxes_update(Moby *moby) {
@@ -89,62 +73,52 @@ void toggle_switch_trigger_boxes_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         moby->update_dist = 0xFF;
-        func_3248E0(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (func_32A4D0(g_hero_position, vars->first_cuboid) != 0) {
-            func_337400(vars->first_group, vars->first_state);
-            func_3248E0(moby, 2, -1);
+        if (IsPointInCuboid(g_hero_position, vars->first_cuboid) != 0) {
+            script_queue_keyed_request(vars->first_group, vars->first_state);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (func_32A4D0(g_hero_position, vars->second_cuboid) != 0) {
-            func_337400(vars->second_group, vars->second_state);
-            func_3248E0(moby, 1, -1);
+        if (IsPointInCuboid(g_hero_position, vars->second_cuboid) != 0) {
+            script_queue_keyed_request(vars->second_group, vars->second_state);
+            moby_set_state(moby, 1, -1);
         }
         break;
     }
 }
 
-/* func_L13_00397600 is in L13_00397600.c. */
-
-/* func_L13_00397A18 is in L13_00397A18.c. */
-
 /* Spins the object a small step around its vertical axis each frame. */
 void moby_spin_yaw(Moby *moby) {
-    moby->rot[1] = func_2F9748(moby->rot[1], 0.017453296f);
+    moby->rot[1] = FastAddRotations(moby->rot[1], 0.017453296f);
 }
 
 /* Spins the object a small step around its vertical axis each frame. */
 void moby_spin_yaw_alt(Moby *moby) {
-    moby->rot[1] = func_2F9748(moby->rot[1], 0.017453296f);
+    moby->rot[1] = FastAddRotations(moby->rot[1], 0.017453296f);
 }
 
 /* Spins the object around its vertical axis each frame, a little faster. */
 void moby_spin_yaw_fast(Moby *moby) {
-    moby->rot[1] = func_2F9748(moby->rot[1], 0.029088825f);
+    moby->rot[1] = FastAddRotations(moby->rot[1], 0.029088825f);
 }
 
 /* Spins the object a small step around its vertical axis each frame. */
 void moby_spin_yaw_slow(Moby *moby) {
-    moby->rot[1] = func_2F9748(moby->rot[1], 0.017453296f);
+    moby->rot[1] = FastAddRotations(moby->rot[1], 0.017453296f);
 }
 
 /* Spins the object a small step around its vertical axis each frame. */
 void moby_spin_yaw_small(Moby *moby) {
-    moby->rot[1] = func_2F9748(moby->rot[1], 0.017453296f);
+    moby->rot[1] = FastAddRotations(moby->rot[1], 0.017453296f);
 }
 
-/* func_L13_003E8850 is in L13_003E8850.c. */
-
-/* func_L13_003EFD58 is in L13_003EFD58.c. */
-
-/* func_L13_003FE420 is in the -gate sibling. */
-
 /* The level's lift platform: it picks its next state from the neighbour it hangs on,
-   then drives the platform through it. func_002AAA00 takes two pointers, four floats
+   then drives the platform through it. math_approach_target_with_direction_mode takes two pointers, four floats
    (radians) and an integer, in that order. */
-extern f32 math_approach_target_with_direction_mode(void *, void *, f32, f32, f32, f32, s32);
+extern f32 math_approach_target_with_direction_mode(void *, f32, void *, f32, f32, f32, s32);
 
 /* Lift arm that tilts down when the player is near or presses the control, then slides back after a short wait. */
 void lift_arm_tilt_down_update(Moby *moby) {
@@ -173,10 +147,10 @@ void lift_arm_tilt_down_update(Moby *moby) {
     }
 
     if (moby->state == 1) {
-        math_approach_target_with_direction_mode(&moby->rot[2], &vars->turn_velocity, -0.78539824f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], -0.78539824f, &vars->turn_velocity, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
     }
     if (moby->state == 2) {
-        math_approach_target_with_direction_mode(&moby->rot[2], &vars->turn_velocity, -1.5707965f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], -1.5707965f, &vars->turn_velocity, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
     }
     if (moby->state == 4) {
         moby->state_time = moby->state_time + 1;
@@ -233,10 +207,10 @@ void lift_arm_tilt_up_update(Moby *moby) {
     }
 
     if (moby->state == 1) {
-        math_approach_target_with_direction_mode(&moby->rot[2], &vars->turn_velocity, 2.3561947345733643f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], 2.3561947345733643f, &vars->turn_velocity, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
     }
     if (moby->state == 2) {
-        math_approach_target_with_direction_mode(&moby->rot[2], &vars->turn_velocity, 1.5707965f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], 1.5707965f, &vars->turn_velocity, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
     }
     if (moby->state == 4) {
         moby->state_time = moby->state_time + 1;
@@ -266,19 +240,13 @@ void lift_arm_tilt_up_update(Moby *moby) {
     }
 }
 
-/* func_L13_004067F8 is in L13_004067F8-g8.c. */
-
 /* Sets a camera distance value depending on which of two trigger boxes the player is in. */
 void cam_set_value_from_trigger_boxes(Moby *moby) {
     CamValueFromTriggerBoxesVars *vars = moby->pvars;
     u8 *base = g_hero_position;
-    if (func_32A4D0(base, vars->low_cuboid) != 0) g_hero_l13_height_limit = 30.0f;
-    if (func_32A4D0(base, vars->high_cuboid) != 0) g_hero_l13_height_limit = 95.0f;
+    if (IsPointInCuboid(base, vars->low_cuboid) != 0) g_hero_l13_height_limit = 30.0f;
+    if (IsPointInCuboid(base, vars->high_cuboid) != 0) g_hero_l13_height_limit = 95.0f;
 }
-
-/* func_L13_0041BDA8 is in L13_0041BDA8.c. */
-
-/* func_L13_0041CD18 is in L13_00306F38-f7-g8.c. */
 
 /* The object's five states, state 0 to 4. The dispatch reads the level's own jump table
    (the five-word table in the level's data at 0x2ADD00); `cases` only keeps the labels alive. */
@@ -388,8 +356,6 @@ done:
     return;
 }
 
-/* func_L13_004230B0 is in L13_004230B0.c. */
-
 extern u8 g_game_flag_table[];
 
 /* Marks five progress flags when the player enters four trigger boxes or another object reaches a certain state. */
@@ -422,7 +388,7 @@ void boldan_set_progress_flags_from_triggers(Moby *moby) {
     }
 }
 
-/* func_L13_0042BE60: the catalogue entry starts 8 bytes before the body (a stray
+/* moby_init_flag_once: the catalogue entry starts 8 bytes before the body (a stray
    "addiu $sp,$sp,0x190 ; nop" tail). Not a function start — left as retail asm. */
 
 
@@ -448,8 +414,6 @@ void rising_l13_platform_update(Moby *moby) {
     }
 }
 
-extern s32 func_2AF870(u8 *);
-extern void func_327D00(f32 *, f32 *, f32, f32, f32, f32);
 extern u8 g_str_rising_platform_sound[];
 
 /* Waits for another object to reach its active state, then lifts this object up to its top height and starts a sound. */
@@ -465,11 +429,11 @@ void rising_platform_sound_update(Moby *moby) {
         u8 v = *((u8 *)g_object_table_base[0] + (vars->trigger_index << 8) + 0x20);
         if (v == 2) {
             moby->state = v;
-            func_2AF870(g_str_rising_platform_sound);
+            STUB_printf(g_str_rising_platform_sound);
         }
     }
     if (moby->state == 2) {
-        func_327D00(&moby->position[2], (f32 *)(&vars->rise_velocity), vars->goal_z,
+        math_step_value_toward_target(&moby->position[2], (f32 *)(&vars->rise_velocity), vars->goal_z,
                     0.0016666667f, 0.0016666667f, 0.200000018f);
     }
 }

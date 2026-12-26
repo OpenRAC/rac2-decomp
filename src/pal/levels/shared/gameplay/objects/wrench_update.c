@@ -16,13 +16,8 @@
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "structs/moby_blocks.h"
 
-typedef struct {
-    u8 pad0[0x70];
-    f32 f70;
-    f32 f74;
-    u8 pad78[0x68];
-} LevelClass;
 typedef struct {
     s32 i0;
     s32 i4;
@@ -31,16 +26,6 @@ typedef struct {
     s32 i20;
     u8 pad24[8];
 } CamMode;
-typedef struct {
-    f32 v[4];
-    char *moby;
-    s32 mask;
-    s8 b18;
-    s8 b19;
-    u16 h1A;
-    f32 f1C;
-    s32 i20;
-} CollQuery;
 extern CamMode g_hero_l00_action_table[];
 extern CollisionHit g_collision_result __attribute__((aligned(16)));
 extern char *g_area_hit_targets __attribute__((nosda));
@@ -51,16 +36,12 @@ extern void UpdateTrailStrips(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void weapon_sync_anim_to_hero_pal(char *);
 extern void vec_scale_by_angle_limit(char *);
-extern int CollLine(void *, void *, int, void *, void *);
 extern int moby_is_missing_or_class_502(char *);
 extern void part_spawn_weapon_impact_sparks_pal(char *);
-extern void moby_queue_hit(void *, void *, int, void *, void *, float);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int coll_sweep_segment_for_hit(char *, char *, char *, char *, void *, void *, int);
 extern int record_is_current_flag_set(void);
 extern int record_is_current_byte_one(void);
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern void mat_apply_offset_to_object(void *, float, float, float);
 extern void moby_trigger_nearby_response_pal(char *);
 extern void hero_set_anim_mode_pal(int);
 extern void part_l00_spawn_spark_pairs_pal(void *, int);
@@ -76,7 +57,7 @@ void wrench_update_pal(Moby *m)
     char *mode;
     char *pos;
     VoicePoolRow *snd;
-    float *r;
+    TargetInfo *r;
     float yaw;
     float diff;
     float lim;
@@ -87,7 +68,7 @@ void wrench_update_pal(Moby *m)
     float zf;
     float g;
     float top;
-    LevelClass *cls;
+    WeaponRow *cls;
     CamMode *cm;
     int ok;
     int found;
@@ -258,11 +239,11 @@ void wrench_update_pal(Moby *m)
             }
         }
         if (ok != 0) {
-            cls = (LevelClass *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_WRENCH]];
+            cls = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_WRENCH]];
             sc = 1.0f;
-            range = cls->f70;
+            range = cls->damage;
             if (g_hero.state.current == HERO_STATE_WRENCH_SLAM) {
-                range = cls->f74;
+                range = cls->damage_more[0];
                 sc = 1.55f;
             }
             vec[3][0] = FastCos(yaw);
@@ -272,15 +253,15 @@ void wrench_update_pal(Moby *m)
             vec_set_length_xy(vec[0], vec[0], sc);
             vec[0][2] = 1.0f;
             vec[0][3] = HIT_PUSH_MARK;
-            ((CollQuery *)vec[0])->b19 = 1;
-            ((CollQuery *)vec[0])->h1A = (u16)m->oclass;
-            ((CollQuery *)vec[0])->b18 = 0;
+            ((HitInfo *)vec[0])->strength = 1;
+            ((HitInfo *)vec[0])->source_class = (u16)m->oclass;
+            ((HitInfo *)vec[0])->kind = 0;
             if (g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
                 qzero_nc(vec[3]);
                 vec_add_transformed_point(g_hero.moby, vec[3], 1.0f, 0.0f, 1.0f);
             }
             if (coll_sweep_segment_for_hit(g_hero.wrench_handle, g_hero.wrench_tip, g_hero.last_wrench_handle, g_hero.last_wrench_tip,
-                                  g_hero.moby, (CollQuery *)vec[0], 5) != 0
+                                  g_hero.moby, (HitInfo *)vec[0], 5) != 0
                 && (char *)g_collision_result.moby != 0 && record_is_current_flag_set() == 0 && g_hero.wrench_hit_latch == 0
                 && ((char *)g_collision_result.moby == 0 || *(char **)((char *)g_collision_result.moby + 0x24) == 0
                     || *(s16 *)(*(char **)((char *)g_collision_result.moby + 0x24) + 0x46) != 0x14)) {
@@ -298,7 +279,7 @@ void wrench_update_pal(Moby *m)
             if (g_hero.state.current == HERO_STATE_WRENCH_SLAM) {
                 g = 0.47f;
             }
-            if (coll_process_hit(g, vec[4], 0, g_hero.moby, (CollQuery *)vec[0]) == 0) {
+            if (coll_process_hit(g, vec[4], 0, g_hero.moby, (HitInfo *)vec[0]) == 0) {
                 return;
             }
             if (g_area_hit_targets != 0 && *(char **)(g_area_hit_targets + 0x24) != 0
@@ -436,17 +417,17 @@ void wrench_update_pal(Moby *m)
             vec_add_transformed_point(g_hero.moby, vec[1], k, 0.0f, 1.0f);
         }
         vec[1][3] = HIT_PUSH_MARK;
-        ((CollQuery *)vec[1])->b19 = 1;
-        ((CollQuery *)vec[1])->h1A = *(u16 *)&g_hero.wrench_throw_flip + 1;
-        ((CollQuery *)vec[1])->b18 = 0;
+        ((HitInfo *)vec[1])->strength = 1;
+        ((HitInfo *)vec[1])->source_class = *(u16 *)&g_hero.wrench_throw_flip + 1;
+        ((HitInfo *)vec[1])->kind = 0;
         moby_transform_joint_to_world(m, 1, vec[5]);
-        if ((coll_process_hit(0.4f, vec[5], 0, g_hero.moby, (CollQuery *)vec[1]) != 0
-             || (moby_transform_joint_to_world(m, 0, vec[5]), coll_process_hit(0.4f, vec[5], 0, g_hero.moby, (CollQuery *)vec[1]) != 0))
+        if ((coll_process_hit(0.4f, vec[5], 0, g_hero.moby, (HitInfo *)vec[1]) != 0
+             || (moby_transform_joint_to_world(m, 0, vec[5]), coll_process_hit(0.4f, vec[5], 0, g_hero.moby, (HitInfo *)vec[1]) != 0))
             && g_hero.wrench_hit_latch == 0 && (char *)g_collision_result.moby != 0) {
             t3 = *(char **)((char *)g_collision_result.moby + 0x24);
             if (t3 == 0 || *(s16 *)(t3 + 0x46) != 0x14) {
                 r = moby_get_target_info((char *)g_collision_result.moby);
-                if (r == 0 || *(s16 *)((char *)r + 0x1C) == 0 || *(char **)((char *)r + 0x18) != m) {
+                if (r == 0 || r->attack_time == 0 || *(char **)(&r->attacker) != m) {
                     *(VecQuad *)vec[7] = *(VecQuad *)((char *)g_collision_result.moby + 0x10);
                     LerpVector4(vec[6], vec[5], vec[7], 0.5f);
                     part_l00_spawn_spark_pairs_pal(vec[6], 5);

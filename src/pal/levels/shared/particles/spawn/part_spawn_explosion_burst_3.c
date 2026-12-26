@@ -1,8 +1,9 @@
-/* func_PAL_L16_0040B0C8, the PAL copy of func_L16_00406550: the same C, where the emitter count
- * D_L16_001B1510 and every func_002A7820 lifetime take the 50 Hz scale, the per-frame floats grow
+/* part_l16_spawn_explosion_burst_pal, the PAL copy of part_l16_spawn_explosion_burst: the same C, where the emitter count
+ * g_explosion_l16_flash_life and every math_random_int_range lifetime take the 50 Hz scale, the per-frame floats grow
  * by 6/5 (0.0040555 by 36/25), 16 becomes 13, and the two fire loops count up.
  */
 #include "common.h"
+#include "structs/camera_view.h"
 #include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -12,14 +13,13 @@
 typedef int Quad __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
 
-typedef struct { u8 pad[0x140]; float target[4]; } CameraView;
 typedef struct { u8 pad[0xD4]; u8 *sparkColors; u8 pad2[0x98]; u8 *fireColors; } EffectTables;
 
 extern float g_explosion_l16_inner_scale __attribute__((sda));
 extern float g_explosion_l16_outer_scale __attribute__((sda));
 extern int g_explosion_l16_flash_life __attribute__((sda));
 extern float g_particle_template[4] MACRO_ADDR;
-extern CameraView g_camera_l16_state;
+extern CameraPosition g_camera_l16_state;
 extern EffectTables g_part_tex_l16_by_type;
 
 extern u8 *part_spawn_trail_2_pal(void *, void *, int, float);
@@ -59,7 +59,7 @@ void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
     for (nc = 0; nc < state->ring_count; nc++) {
         float heading, angle, size, speed;
         int lifetime, phase;
-        heading = fast_arc_tan(g_camera_l16_state.target[0] - object->position[0], g_camera_l16_state.target[1] - object->position[1]);
+        heading = fast_arc_tan(g_camera_l16_state.position[0] - object->position[0], g_camera_l16_state.position[1] - object->position[1]);
         phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         lifetime = math_random_int_range(30, 50);
         position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -83,7 +83,7 @@ void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
     for (ne = 0; ne < state->ring_size; ne++) {
         float heading, angle, size, speed;
         int lifetime, phase;
-        heading = fast_arc_tan(g_camera_l16_state.target[0] - object->position[0], g_camera_l16_state.target[1] - object->position[1]);
+        heading = fast_arc_tan(g_camera_l16_state.position[0] - object->position[0], g_camera_l16_state.position[1] - object->position[1]);
         phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         lifetime = math_random_int_range(30, 50);
         position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -102,7 +102,7 @@ void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
     for (ng = 0; ng < state->unk_28; ng++) {
         float heading, angle, size, speed;
         int lifetime, phase;
-        heading = fast_arc_tan(g_camera_l16_state.target[0] - object->position[0], g_camera_l16_state.target[1] - object->position[1]);
+        heading = fast_arc_tan(g_camera_l16_state.position[0] - object->position[0], g_camera_l16_state.position[1] - object->position[1]);
         phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         lifetime = math_random_int_range(30, 50);
         position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -138,7 +138,7 @@ void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
     }
     SpawnExplosionEffects_pal(object, g_particle_template, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, state->spread * 20.0f);
     sign = 1;
-    angle = fast_arc_tan(g_camera_l16_state.target[0] - object->position[0], g_camera_l16_state.target[1] - object->position[1]);
+    angle = fast_arc_tan(g_camera_l16_state.position[0] - object->position[0], g_camera_l16_state.position[1] - object->position[1]);
     for (nk = 0; nk < state->c2c; nk++) {
         float radius, roll, turn;
         position[0] = object->position[0] + math_random_signed_float_range(0.0f, 1.0f) * state->spread;

@@ -3,6 +3,14 @@
 #include "game/animation.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/collision.h"
 
 #include "structs/ui_us2.h"
 #include "pvars/spider_bot.h"
@@ -23,27 +31,14 @@ extern char *g_turret_target_moby[] MACRO_ADDR;
 extern char *g_camera_state_ptr[];
 extern char g_coll_hit_normal[], g_collision_hit[];
 extern float g_random_angle_pairs[][2];
-extern void moby_forward_position_call(char *, char *, int);
-extern void moby_get_facing_direction(char *, char *);
-extern int CollLine(char *, char *, int, char *, int);
-extern float math_random_angle(void), math_random_signed_float_range(float, float);
 extern void level_store_value_pair_us2(int, void (*)(void));
 extern void moby_call_setup_b(void), helper_set_active_flag(void);
 extern int hud_draw_timer(void);
-extern void part_steer_effect_direction(char *, char *, int);
-extern void vec_transform_or_copy(char *, char *), shop_trigger_current_state_effect(char *, char *);
-extern void vec_add_object_direction_scaled(char *, char *, float);
 extern s32 hero_l00_set_move_state_us2(int, int);
-extern void cam_switch_to_camera_27(char *, char *, char *);
 extern void pad_clamp_stick_to_vars_us2(char *), moby_steer_heading_to_target(char *), moby_move_with_friction(char *), moby_find_nearby_same_kind(char *);
 extern void snd_play_on_threshold_cross(void);
-extern int fast_dec_word_timer(char *), CollideSweptSphere(char *), weapon_get_group(int);
-extern char *part_spawn_blast_effect_moby(char *, char *, char *, float);
-extern void DamageNearbyMobys(char *), effect_slot_free(int), DeleteMoby(char *);
+extern void DamageNearbyMobys(char *);
 extern void gfx_register_final_draw_callback(void (*)(char *), char *), ring_update_if_below_threshold(char *);
-extern void mat_get_euler_angles(char *, char *);
-extern int moby_transform_point_and_rotation_by_parent(char *, char *, char *, char *, char *, char *);
-extern void euler_rotation_basis(char *, char *), part_queue_ground_shadow(char *, float);
 extern void ref_US2_L00_003DEAF8_00(void), helper_set_active_flag(void);
 extern int hud_draw_timer(void);
 

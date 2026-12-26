@@ -1,10 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
+extern void math_approach_target_with_braking(void *value, float target, float accel, float brake, float limit);
+extern void vec_clamp_length(void *vector, float max_length);
+extern float vec_get_horizontal_offset_length(void *object, void *vector, void *matrix);
+extern float vec_get_vertical_offset(void *object, void *vector, void *matrix);
 
 #include "structs/vector.h"
 extern float creature_turn_toward_target_pal(char *, char *, char *, int);
@@ -66,4 +70,3 @@ void creature_compute_motion_pal(Moby *object, char *data, void *target, VecQuad
         }
     }
 }
-

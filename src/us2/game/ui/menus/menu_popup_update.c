@@ -9,7 +9,6 @@ typedef struct { char reserved00[0x1C4]; int flags; } MenuGameState;
 typedef struct { short reserved00, key; int value; } MenuMessage;
 extern UiState *g_ui[] __attribute__((sda));
 extern int resident_tab_screen_update_alt(int);
-extern char *tab_screen_get_selected_entry(void *);
 
 /* Handles input for a pop-up menu: leaves at once if the game is in a special state, otherwise reports cancel or accept and sends the preview message. (USA v2.00) */
 int options_page_update_us2(void)

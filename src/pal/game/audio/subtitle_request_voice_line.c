@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/music.h"
 
-/* func_PAL_00289730, the PAL copy of func_00288E18: the same C, with the tests of D_001A8BB0 and
- * D_001B1688 added before the stores. */
+/* subtitle_request_voice_line_pal, the PAL copy of subtitle_request_voice_line: the same C, with the tests of g_current_game_mode and
+ * g_game_time added before the stores. */
 typedef struct { int active; char reserved04[0x20]; int key; int selection; char reserved2C[0x14]; int value40; int value44; } SelectorState;
 typedef struct { unsigned short key; char reserved02[10]; } SelectorRow;
 extern SelectorState g_voice_line_request;

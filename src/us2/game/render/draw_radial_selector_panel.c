@@ -4,9 +4,9 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/render.h"
-/* func_US2_0028DC24 (2,584 bytes): USA v2.00 release of the radial weapon-select panel
- * (v1.01 func_0028D1E8). Like PAL, it draws the panel at fixed coordinates and passes the
- * vertical scale to func_00300A00 instead of scaling each Y position. Own unit:
+/* DrawRadialSelectorPanel_us2 (2,584 bytes): USA v2.00 release of the radial weapon-select panel
+ * (v1.01 DrawRadialSelectorPanel). Like PAL, it draws the panel at fixed coordinates and passes the
+ * vertical scale to gfx_draw_scaled_object_two_axes instead of scaling each Y position. Own unit:
  * -O2 -G8 -ffunction-sections -frac2-loop-align-in-loop-only (config/cflags.txt).
  */
 #include "structs/ui_us2.h"
@@ -22,8 +22,6 @@ extern RadialItem **g_radial_menu_pages;
 extern int g_radial_menu_page_index __attribute__((sda));
 extern UiState *g_ui;
 extern float g_menu_alpha_scale;
-extern void gfx_draw_scaled_object_two_axes(char *,int,float,float,float,float,float);
-extern int func_001157AC(char *);
 
 static __inline__ void draw_background(char *texture, int color, float sx, float rot)
 {
@@ -154,7 +152,7 @@ int DrawRadialSelectorPanel_us2(unsigned char *panel)
         int id=labels.ids[selected_index];
         if (id==0x2DCA && g_weapon_wheel_slot_state[1]) id=0x2DCB;
         label=(char *)GetLocalizedString(id);
-        if (label && func_001157AC(label)) {
+        if (label && strlen(label)) {
             float alpha = text_amount * open_amount;
             color=FastTweenColor(0x00E0C0A0,0x80E0C0A0,alpha);
             previous=FastTweenColor(0,0x80000000,alpha);

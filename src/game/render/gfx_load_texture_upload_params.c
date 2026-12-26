@@ -35,7 +35,7 @@ void gfx_load_texture_upload_params(int *records, int count) {
 }
 
 /* The sky definition (RAC1 loaders.c: relocate_sky_definition): its GIF pages
-   and shells, reached through the current definition D_001B20C0. */
+   and shells, reached through the current definition g_sky_shell_definition. */
 typedef struct {
     long tag;
     short unk08;
@@ -71,7 +71,7 @@ extern SkyDef *g_sky_shell_definition __attribute__((section(".sdata")));
 /* Relocates the sky definition s just loaded (its pointers are offsets from s)
    and makes it the current one: the page table and the +0x14/+0x18/+0x1C blocks
    (+0x1C only when present), then each GIF page, whose four words are rewritten
-   in place as two 1/16 values, two func_00282A18 results and a cleared tag, then
+   in place as two 1/16 values, two log2dim results and a cleared tag, then
    each shell and the items in it. This unit has no strength reduction, so the
    item pointer retail walks is written out, set up behind the loop's guard. */
 void RelocateSkyDefinition(SkyDef *sky)

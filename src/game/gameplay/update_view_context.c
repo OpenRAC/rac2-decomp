@@ -2,6 +2,8 @@
  * src/game/draw.c, UpdateViewContext (GPL-3.0); RC2-specific conditions retained. */
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 typedef struct ViewP {
     s32 fog_color; s32 unk4; s32 unk8; s32 unkC;
@@ -25,8 +27,6 @@ typedef struct FogRegs2P { char pad[0x28]; int mul, max, far_int, near_int; } Fo
 extern FogRegs2P g_fog_regs_a, g_fog_regs_b;
 typedef struct FogPacketP { char pad[0x10]; int mul, far_int, near_int; char pad1c[0x44]; Vec4 constants[3]; char pad90[0x10]; int x, y; } FogPacketP;
 extern FogPacketP g_fog_packet;
-extern float FastCos(float), fast_arc_tan(float, float);
-extern void SetTfragDists(void), mem_copy_aligned(void *, const void *, int);
 
 /* Rebuild clip, fog, projection and renderer packet constants for the current view. */
 void UpdateViewContext(void) {

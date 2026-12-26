@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/render.h"
 #include "vector_math.h"
-/* func_L15_00437B68: draws the 100-quad grid in up to four height layers, the
+/* DrawScrollingGridLayers: draws the 100-quad grid in up to four height layers, the
  * u coordinates scrolling with the float at state+4.
  * Source forms the compiler's loop heuristics depend on:
  * - the two middle layers walk four cursors declared colors, v, u, vertex, so
@@ -11,6 +11,7 @@
  *   second local: that hoists -1 out of the corner loop but leaves the mask in. */
 
 #include "structs/moby.h"
+#include "pvars/backdrop.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawScrollingGridLayersVars {
@@ -31,7 +32,7 @@ extern int g_backdrop_fade_amount __attribute__((sda));
 void DrawScrollingGridLayers(Moby *object,int preview)
 {
     GornPacket packet;
-    DrawScrollingGridLayersVars *state;
+    BackdropVars *state;
     int i,corner,alpha,faded;
     int position_index,uv_index,color_index;
     unsigned int color;
@@ -48,15 +49,15 @@ void DrawScrollingGridLayers(Moby *object,int preview)
     packet.matrix[3].z=object->position[2];
     packet.matrix[3].w=1.0f;
     packet.color[0]=packet.color[1]=packet.color[2]=packet.color[3]=0x80808080;
-    state->unk_04-=0.00045f;
-    if (state->unk_04<=-8.0f) state->unk_04+=8.0f;
+    state->scroll_v-=0.00045f;
+    if (state->scroll_v<=-8.0f) state->scroll_v+=8.0f;
     if (preview) {
         for(i=0;i<121;i++) g_backdrop_vertex_table[i].z=300.0f;
         for(i=0;i<100;i++) {
             for(corner=0;corner<4;corner++) {
                 position_index=g_backdrop_corner_table[i][corner].position; uv_index=g_backdrop_corner_table[i][corner].uv; color_index=g_backdrop_corner_table[i][corner].color;
                 FastVecScale(&packet.vertex[corner],&g_backdrop_vertex_table[position_index],1.0f);
-                packet.uv[corner][0]=g_backdrop_uv_table[uv_index][0]+state->unk_04;
+                packet.uv[corner][0]=g_backdrop_uv_table[uv_index][0]+state->scroll_v;
                 packet.uv[corner][1]=g_backdrop_uv_table[uv_index][1];
                 packet.color[corner]=(g_backdrop_color_table[color_index]&0xFFFFFF)|0x7F000000;
             }
@@ -70,7 +71,7 @@ void DrawScrollingGridLayers(Moby *object,int preview)
         for(corner=0;corner<4;corner++) {
             position_index=g_backdrop_corner_table[i][corner].position; uv_index=g_backdrop_corner_table[i][corner].uv; color_index=g_backdrop_corner_table[i][corner].color;
             FastVecScale(vertex,&g_backdrop_vertex_table[position_index],1.0f);
-            *u=g_backdrop_uv_table[uv_index][0]+state->unk_04;
+            *u=g_backdrop_uv_table[uv_index][0]+state->scroll_v;
             *v=g_backdrop_uv_table[uv_index][1];
             *colors=g_backdrop_color_table[color_index];
             vertex++;u+=2;v+=2;colors++;
@@ -83,7 +84,7 @@ void DrawScrollingGridLayers(Moby *object,int preview)
         for(corner=0;corner<4;corner++) {
             position_index=g_backdrop_corner_table[i][corner].position; uv_index=g_backdrop_corner_table[i][corner].uv; color_index=g_backdrop_corner_table[i][corner].color;
             FastVecScale(vertex,&g_backdrop_vertex_table[position_index],1.0f);
-            *u=g_backdrop_uv_table[uv_index][0]+state->unk_04;
+            *u=g_backdrop_uv_table[uv_index][0]+state->scroll_v;
             *v=g_backdrop_uv_table[uv_index][1];
             *colors=g_backdrop_color_table[color_index];
             vertex++;u+=2;v+=2;colors++;
@@ -98,7 +99,7 @@ void DrawScrollingGridLayers(Moby *object,int preview)
                 position_index=g_backdrop_corner_table[i][corner].position; uv_index=g_backdrop_corner_table[i][corner].uv; color_index=g_backdrop_corner_table[i][corner].color;
                 positions=g_backdrop_vertex_table;
                 FastVecScale(&packet.vertex[corner],positions+position_index,1.0f);
-                packet.uv[corner][0]=g_backdrop_uv_table[uv_index][0]+state->unk_04;
+                packet.uv[corner][0]=g_backdrop_uv_table[uv_index][0]+state->scroll_v;
                 packet.uv[corner][1]=g_backdrop_uv_table[uv_index][1];
                 color=g_backdrop_color_table[color_index];
                 faded=((int)color>>24)-g_backdrop_fade_amount;

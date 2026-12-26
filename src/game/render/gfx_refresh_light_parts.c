@@ -1,8 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 #include "game/audio.h"
-#include "game/render.h"
+
+extern void gfx_wait_for_dma_status_bits(int);
+extern int gfx_wait_paths_idle(int, int);
+extern int load_is_class_cached(int value);
+extern void load_select_segment_update_world(int index);
 
 typedef struct { unsigned char count[4]; int groups, runs; } RenderHeader;
 extern int g_loader_memory[];
@@ -17,8 +22,6 @@ extern char g_tex_pack_data_buffer[];
 extern int g_particle_texture_table[];
 
 
-extern void load_release_class_cache_slot(int *, int);
-
 extern void build_indexed_resident_render_packet(void *, void *, int, int, int, int, int);
 
 extern void gfx_flush_light_part_indices(int);
@@ -26,7 +29,6 @@ extern void gfx_flush_light_part_indices(int);
 extern void CreatePointLight(int);
 
 typedef struct { long w[12]; } GsLoadImage __attribute__((aligned(16)));
-extern int func_00126288(GsLoadImage *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
 /* The disc table of contents: sectors are relative to base. */
 typedef struct { int sector, size, sector2, size2; } DiscPack;
@@ -57,14 +59,14 @@ extern int sceCdGetError(void);
 extern void snd_print_status(void);
 extern void snd_load_first_bank(void);
 extern void snd_load_bank_entry(int);
-/* The callee at 0x00132828 (the catalogue names it func_00132818). */
+/* The callee at 0x00132828 (the catalogue names it snd_ResolveBankXREFS). */
 /* As in RAC1: the disc wait-frame count, a flag set once the load has
    been stepped back, and a mode word that is 1 until then. */
 extern int g_cd_error_retry_count __attribute__((sda));
 extern int g_cd_error_seen __attribute__((sda));
 extern int g_load_read_mode __attribute__((sda));
 /* The level archive load: stage, busy flag and the two archive buffers
-   (archive0 is the level data D_001A7288 points at). */
+   (archive0 is the level data g_level_data_ptr points at). */
 typedef struct { int stage, busy, archive0, archive1; } ArchiveLoad;
 extern ArchiveLoad g_loader_archives __attribute__((sda));
 extern int g_archive_end_address;
@@ -103,8 +105,6 @@ extern int g_class_cache_count __attribute__((sda));
 extern int g_class_cache_sizes[];
 extern MobyClass *g_class_cache_objects[];
 extern unsigned char g_class_slot_lookup[];
-extern int fast_decompress(void *, void *);
-extern void load_register_class_cache_object(void *, void *, void *, int);
 extern int snd_send_cmd4a(void);
 extern int snd_send_cmd4b(void);
 extern void STUB_printf(const char *, ...);
@@ -183,16 +183,14 @@ void gfx_flush_light_part_indices(int index)
     }
 }
 
-/* func_00291850 is in 00291850.c. */
 
-
-/* Texture ranges: the particle renderer (func_002B9420) hands this table to
+/* Texture ranges: the particle renderer (part_draw_all) hands this table to
    the toSPR DMA channel; C only ever writes it. */
 typedef struct { int a, b; } TextureRange;
 extern volatile TextureRange g_texture_ranges[];
 
 /* Rebases the offset table of a loaded pack onto the copy of its data in
-   D_001F2740, then fills the texture range table from count four-word list
+   g_tex_pack_data_buffer, then fills the texture range table from count four-word list
    entries. */
 void tex_rebase_pack_fill_ranges(int *hdr, int base, int *list, int count)
 {
@@ -220,10 +218,6 @@ void tex_rebase_pack_fill_ranges(int *hdr, int base, int *list, int count)
     }
 }
 
-
-/* func_00291DE0 is matched in its own unit, 00291DE0.c. */
-
-/* func_00291EC0 is in 00291DE0.c. */
 
 /* Boot data words reached at their fixed addresses, which gives the retail
    code's absolute (lui) addressing. */
@@ -254,7 +248,7 @@ typedef struct {
    (at +0x20) and 8-bit image (at +0x420, width and height at +8 and +0xC)
    are uploaded to VRAM, the CLUT from the address in CLUT_VRAM and the
    image from the one in IMAGE_VRAM, and the record's TEX0 word is stored in
-   D_001A72A0. The pack's first part then replaces the buffer's contents.
+   g_tex_fill_table. The pack's first part then replaces the buffer's contents.
    The buffer, the count, the VRAM cursors and the flags are words addressed
    absolutely. */
 void tex_load_pack_to_vram(int pack)
@@ -300,7 +294,7 @@ void tex_load_pack_to_vram(int pack)
         record = (TextureRecord *)((char *)buffer + *cursor);
         clut_page = clut_vram >> 8;
         clut = record->clut;
-        func_00126288(&work, clut_page, 1, 0, 0, 0, 16, 16);
+        sceGsSetDefLoadImage(&work, clut_page, 1, 0, 0, 0, 16, 16);
         FlushCache(0);
         sceGsExecLoadImage(&work, clut);
         gfx_wait_paths_idle(0, 0);
@@ -310,7 +304,7 @@ void tex_load_pack_to_vram(int pack)
         if (tbw < 1)
             tbw = 1;
         image_page = image_vram >> 8;
-        func_00126288(&work, image_page, tbw, 0x1B, 0, 0, record->width, record->height);
+        sceGsSetDefLoadImage(&work, image_page, tbw, 0x1B, 0, 0, record->width, record->height);
         FlushCache(0);
         sceGsExecLoadImage(&work, record->pixels);
         gfx_wait_paths_idle(0, 0);
@@ -346,9 +340,6 @@ void tex_load_level_pack(void *level)
 }
 
 
-/* func_00292408 is in 00292408.c. */
-
-
 typedef struct { int off, size; } UploadPair;
 typedef struct { char p0[0x3e24]; int base; char p1[0x48f0-0x3e28]; UploadPair entries[1]; } UploadTable;
 extern UploadTable upload_table __asm__("D_0014B540");
@@ -360,9 +351,9 @@ extern int g_vram_clut_second[] __attribute__((sda));
 extern int g_vram_level_image_address[] __attribute__((sda));
 
 /* Reads entry index of the disc table into the free one of the two buffers at
-   D_001B22A0, uploads its 16x16 CLUT (at +0x20) and 8-bit image (at +0x420, width
-   and height at +8 and +0xC) to VRAM at the addresses in D_001A72F0 and D_001A7300,
-   and stores the image's GS TEX0 word and the index in D_00152C00. */
+   g_packet_buffer_table, uploads its 16x16 CLUT (at +0x20) and 8-bit image (at +0x420, width
+   and height at +8 and +0xC) to VRAM at the addresses in g_vram_clut_second and g_vram_level_image_address,
+   and stores the image's GS TEX0 word and the index in g_hero_moby_default. */
 void LoadDiscTableTexture(int index)
 {
     GsLoadImage packet;
@@ -380,7 +371,7 @@ void LoadDiscTableTexture(int index)
     clut = base + 0x20;
     table = &upload_table;
     load_read_disc_with_pause(base, table->entries[index].off + table->base, table->entries[index].size);
-    func_00126288(&packet, g_vram_clut_second[0] >> 8, 1, 0, 0, 0, 16, 16);
+    sceGsSetDefLoadImage(&packet, g_vram_clut_second[0] >> 8, 1, 0, 0, 0, 16, 16);
     FlushCache(0);
     sceGsExecLoadImage(&packet, clut);
     gfx_wait_paths_idle(0, 0);
@@ -388,7 +379,7 @@ void LoadDiscTableTexture(int index)
     width = *(int *)(base + 8) >> 6;
     if (width < 1)
         width = 1;
-    func_00126288(&packet, g_vram_level_image_address[0] >> 8, width, 27, 0, 0, *(short *)(base + 8), *(short *)(base + 0xC));
+    sceGsSetDefLoadImage(&packet, g_vram_level_image_address[0] >> 8, width, 27, 0, 0, *(short *)(base + 8), *(short *)(base + 0xC));
     FlushCache(0);
     sceGsExecLoadImage(&packet, base + 0x420);
     gfx_wait_paths_idle(0, 0);
@@ -407,10 +398,6 @@ void LoadDiscTableTexture(int index)
     }
 }
 
-/* func_00292888 is in 00292888-g8.c. */
-
-
-/* func_00292B88 is in 00292B88.c. */
 
 extern long r1_D_0019E7C0[];
 
@@ -470,8 +457,6 @@ void tex_build_packet_words(long *out, int lodK, int minFilter, int clampMode, i
         out[2] = 0;
     }
 }
-
-/* func_00293000 is in 00293000-g8.c. */
 
 /* Turns the offsets stored in one asset block into real addresses. */
 void relocate_asset_entry_pointers(int *table, int index){
@@ -535,11 +520,8 @@ void load_copy_header_relocate_pointers(u8 *dest, u8 *src) {
 }
 
 
-/* func_00293890 is in 00291758-g8.c. */
-
-
 /* RAC1 loaders.c: load_level_chunk_from_disc. Reads the level's data from the
-   disc table into the top of memory, below D_01FF7FF0; the ceiling is a linker
+   disc table into the top of memory, below g_load_memory_ceiling; the ceiling is a linker
    address, so alignment is applied after subtracting the read size. */
 int LoadLevelChunkFromDisc(void)
 {
@@ -700,7 +682,6 @@ typedef struct SegTable {
 extern SegTable g_scene_playback_part_table;
 extern int ref_00294070_01;
 extern int ref_00294070_02 __attribute__((sda));
-extern void load_relocate_world_object_parts(void);
 
 /* Copy one entry of the segment table into its current slot, let the world
    update run, then store the sum of the two counters there. */
@@ -716,7 +697,6 @@ void load_select_segment_update_world(int index)
 /* Clears the class cache table and marks all its slots as empty. */
 void load_clear_class_cache_table(void)
 {
-    extern void FastMemSet(unsigned int *, unsigned int, int);
     Table2 *table = &Fee2b87d1_D_00152CD0;
     int i;
     FastMemSet((unsigned int *)table, 0, 0x35840);
@@ -724,9 +704,6 @@ void load_clear_class_cache_table(void)
     for (i = 2; i >= 0; --i)
         table->slots[i] = -1;
 }
-
-
-/* func_00294130 is matched in 00291758-g8.c (-G8 small data). */
 
 
 extern s32 load_start_disc_entry(int, int, int, int);
@@ -778,11 +755,11 @@ s32 load_is_class_cached(s32 value) {
 /* Loads one cached moby class: an optional texture part (data[2], when
    data[3] is set), decompressed into the decode buffer and, when it is a
    16x16-CLUT 8-bit image, uploaded to VRAM; then the class itself (data[0]),
-   decompressed into the same buffer and prepared by func_00293890 with the
-   slot's one-entry material map and with D_001B1B40 set to the slot for the
+   decompressed into the same buffer and prepared by load_register_class_cache_object with the
+   slot's one-entry material map and with g_class_cache_count set to the slot for the
    call. The offsets in data are relative to slot index's disc sector. Each
    of the loaded class's 32-byte entries (count at +13, table at +0x28) then
-   gets 4 at +0x1C, and func_0026FEB8 prints the values of snd_send_cmd4a and
+   gets 4 at +0x1C, and STUB_printf prints the values of snd_send_cmd4a and
    snd_send_cmd4b. The image transfer and the material map share one buffer. */
 void load_cached_moby_class(int id, int index, int *data)
 {
@@ -800,7 +777,7 @@ void load_cached_moby_class(int id, int index, int *data)
             int tbw, width, offset;
             char *pixels;
 
-            func_00126288(&work.image, (g_vram_clut_third >> 8) + g_load_slots.clut_offset, 1, 0, 0, 0, 16, 16);
+            sceGsSetDefLoadImage(&work.image, (g_vram_clut_third >> 8) + g_load_slots.clut_offset, 1, 0, 0, 0, 16, 16);
             FlushCache(0);
             sceGsExecLoadImage(&work.image, g_decoded_image_buffer);
             gfx_wait_paths_idle(0, 0);
@@ -810,7 +787,7 @@ void load_cached_moby_class(int id, int index, int *data)
             pixels = g_decoded_pixels;
             if (tbw < 1)
                 tbw = 1;
-            func_00126288(&work.image, (g_vram_pixel_base + offset) >> 8, tbw, 0x1B, 0, 0, width, width);
+            sceGsSetDefLoadImage(&work.image, (g_vram_pixel_base + offset) >> 8, tbw, 0x1B, 0, 0, width, width);
             FlushCache(0);
             sceGsExecLoadImage(&work.image, pixels);
             gfx_wait_paths_idle(0, 0);
@@ -845,5 +822,3 @@ void load_cached_moby_class(int id, int index, int *data)
         STUB_printf(format, first, second);
     }
 }
-
-/* func_00294988 is in 00294988-g8.c. */

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs.h"
 
+
 extern s32 r1_func_00118C90(int);
 
 extern int r1_func_0011B6B8(void *);
@@ -114,7 +115,7 @@ void mc_copy_get_info_reply(int reply_addr) {
 /* rac1-decomp src/core/001236F0.c: func_00124068 */
 /* sceMcGetInfo-style RPC 1 (libmc): asks for the card type, free space
    and format state (each only when its result pointer is given); the
-   reply lands in r1_D_0015A000 and func_00127C68 copies it out. */
+   reply lands in r1_D_0015A000 and mc_copy_get_info_reply copies it out. */
 /* Asks the memory card for its type, free space and format state. */
 int sceMcGetInfo(int port, int slot, int *type, int *free, int *format) {
     int rpc_result;
@@ -160,7 +161,6 @@ int sceMcGetInfo(int port, int slot, int *type, int *free, int *format) {
 }
 
 
-
 /* rac1-decomp src/core/001236F0.c: func_00124410 */
 /* sceMcDelete(port, slot, fname): rejects a null/empty fname (SignalSema,
    return -210), else strncpy's it into the shared sifParamFname
@@ -168,7 +168,7 @@ int sceMcGetInfo(int port, int slot, int *type, int *free, int *format) {
    and force-terminates at the max length, then runs RPC 0xF (delete)
    through cd_base. Nonzero (queued) result SignalSemas and returns the
    handle; 0 records the command and returns 0 -- the same idiom as
-   func_00127888/sceMcRead. */
+   sceMcRead/sceMcRead. */
 /* Deletes a file on a memory card. */
 int sceMcDelete(int port, int slot, char *fname) {
     char *client = r1_D_00159B00;
@@ -237,7 +237,7 @@ int dbc_get_server_version(void) {
 /* rac1-decomp src/core/001236F0.c: func_00124650 */
 /* Bind the two IOP servers 0x80000900 and 0x8000091B (retrying with a
    busy wait; exit(-1) if binding fails), check the server version
-   (func_00128250: major 2), clear the 16-word table r1_D_0015B600 and read
+   (dbc_get_server_version: major 2), clear the 16-word table r1_D_0015B600 and read
    the configuration into r1_D_0015B580. Returns 1, or 0 on a version
    mismatch. */
 /* Connects to the controller servers, checks their version and sets up the shared tables. */

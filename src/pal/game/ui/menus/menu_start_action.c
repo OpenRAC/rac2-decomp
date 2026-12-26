@@ -3,6 +3,7 @@
 #include "structs/music.h"
 #include "game/gameplay.h"
 
+
 int menu_process_request_pal(short request, int param_2, int *param_3);
 
 /* Processes the request stored in a menu entry with a throwaway result slot (PAL). */

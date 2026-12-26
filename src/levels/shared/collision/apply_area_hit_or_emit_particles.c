@@ -12,8 +12,8 @@ extern WeaponRow g_weapon_l00_table[] __attribute__((nosda));
 extern int g_active_tether_object;
 
 extern char *g_area_hit_targets[] __attribute__((nosda));
-extern void *SpawnExplosion(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
-extern int coll_process_hit(void *, int, void *, void *, float);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
+extern int coll_process_hit(void *, float, int, void *, void *);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Apply the configured area hit, or emit eight pairs of particles around the impact.
@@ -31,8 +31,7 @@ void ApplyAreaHitOrEmitParticles(Moby *object, Vec4 *source)
 
     qcopy(&scratch.position, source);
     if (g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]].level) {
-        SpawnExplosion(object->position, 1.0f, 20.0f, 1, 0x28, 0x14, 0x1E, 0x28, 0x32, 1,
-                      1, 1, 0, g_active_tether_object);
+        SpawnExplosion(object->position, 1.0f, 1, 0x28, 0x14, 0x1E, 0x28, 0x32, 1, 1, 1, 0, g_active_tether_object, 20.0f);
         scratch.u.request.flags = 0x810000;
         scratch.u.request.has_push = 1;
         scratch.u.request.source = object;
@@ -43,7 +42,7 @@ void ApplyAreaHitOrEmitParticles(Moby *object, Vec4 *source)
         scratch.u.request.kind = 3;
         scratch.u.request.strength = 2;
         scratch.u.request.source_class = (u16)object->oclass;
-        count = coll_process_hit(&scratch.position, 1, g_hero.moby, &scratch.u.request, 2.0f);
+        count = coll_process_hit(&scratch.position, 2.0f, 1, g_hero.moby, &scratch.u.request);
         for (i = 0; i < count; i++)
             weapon_start_health_drain(g_area_hit_targets[i], 0x42, (int)object->parent);
     } else {

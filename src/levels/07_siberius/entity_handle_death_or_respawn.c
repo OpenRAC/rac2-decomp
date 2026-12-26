@@ -9,7 +9,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern void *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float, s32, s32, s32, s32);
+extern void *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, float);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern float g_death_explosion_scale __attribute__((sda));
 
@@ -42,7 +42,7 @@ void entity_handle_death_or_respawn(Moby *obj) {
     burst_pos.q = 0;
     burst_pos.f[2] = 0.5f;
     FastVecAdd(&burst_pos, &burst_pos, pos);
-    SpawnExplosion(&burst_pos, 0, 0, 0, 0, 0x14, 0x2D, 1, g_death_explosion_scale, 20.0f, 1, 0, 0, (s32)vars->platform);
+    SpawnExplosion(&burst_pos, g_death_explosion_scale, 0, 0, 0, 0, 0x14, 0x2D, 1, 1, 0, 0, (s32)vars->platform, 20.0f);
     FastVecSub(impulse, pos, g_hero.motion.pos);
     impulse[2] = 0.0f;
     vec_set_length_xy(impulse, impulse, 0.06666667f);

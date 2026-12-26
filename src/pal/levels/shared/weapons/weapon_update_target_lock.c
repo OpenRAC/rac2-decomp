@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
+
 
 #include "pvars/chopper.h"
 #include "structs/moby.h"
@@ -8,11 +10,8 @@
 
 extern int g_current_map_index MACRO_ADDR;
 extern Vec4 g_camera_l00_position;
-extern int FastDecTimer(void *);
 extern char *moby_get_target_info(unsigned char *);
-extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern unsigned char *moby_get_or_find_target(void *,void *,int,float,float,float,float,float);
-extern float fast_vec_dist(void *,void *),math_fabs(float);
 extern void hud_add_moby_marker(void *,unsigned int,void *,int,int,int,float,float,float);
 
 /* Looks for an enemy in front of the player and locks on to it, drawing a marker on the target.
@@ -23,8 +22,8 @@ void weapon_update_target_lock_pal(Moby *object)
     ChopperVars *context=object->pvars;
     unsigned char *target,*descriptor;
     float aperture,distance;
-    FastDecTimer(&context->timer_1E);
-    if(object->state==1 && !g_hero.item_mode && !g_hero.item_near_wall && !context->timer_1E) {
+    FastDecTimer(&context->release);
+    if(object->state==1 && !g_hero.item_mode && !g_hero.item_near_wall && !context->release) {
         FastVecScale(&projection,g_hero.moby->rot_rows[2],0.75f);
         FastVecAdd(&projection,(Vec4 *)g_hero.motion.pos,&projection);
         vec_build_spherical_offset(facing.f,1.0f,g_hero.held_pose_rot[2],g_hero.held_pose_rot[1]);
@@ -34,9 +33,9 @@ void weapon_update_target_lock_pal(Moby *object)
         target=moby_get_or_find_target(&projection,&facing,0,aperture,0.3490659f,30.0f,0.78539824f,0.6108653f);
         if(target) {
             if(target==(void *)context->target_18) {
-                if(FastDecTimer(&context->timer_1C)) {context->target_14=target;context->timer_1E=2;}
-            } else context->timer_1C=3;
-        } else {context->target_14=0;context->timer_1C=3;}
+                if(FastDecTimer(&context->acquire)) {context->target_14=target;context->release=2;}
+            } else context->acquire=3;
+        } else {context->target_14=0;context->acquire=3;}
         context->target_18=target;
     } else if(g_hero.item_mode) context->target_14=0;
     if((void *)context->target_14) {

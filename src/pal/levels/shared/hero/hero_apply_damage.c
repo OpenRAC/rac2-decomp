@@ -43,4 +43,3 @@ void hero_apply_damage_pal(float amount)
     }
     return;
 }
-

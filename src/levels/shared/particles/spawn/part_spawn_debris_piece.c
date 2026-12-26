@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "pvars/damosel_lava_gun.h"
 
 typedef struct __attribute__((packed)) {
     int values[2];
@@ -26,7 +27,7 @@ void part_spawn_debris_piece(Moby *moby, void *position, VecQuad *direction)
         VecQuad velocity;
         Pair choices;
     } temp;
-    DebrisVars *vars = moby->pvars;
+    DamoselLavaGunVars *vars = moby->pvars;
     float size;
     int *blend;
 
@@ -36,6 +37,6 @@ void part_spawn_debris_piece(Moby *moby, void *position, VecQuad *direction)
     blend = temp.choices.values;
     size = math_random_float_range(0.05f, 0.1f);
     blend += g_debris_piece_counter % 2;
-    CreateType6DObject(position, &temp.velocity, *blend, size * vars->scale * 0.1f);
+    CreateType6DObject(position, &temp.velocity, *blend, size * vars->stream_speed * 0.1f);
     g_debris_piece_counter += 1;
 }

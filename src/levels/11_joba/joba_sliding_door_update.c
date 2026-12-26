@@ -14,14 +14,14 @@ void joba_sliding_door_update(u8 *moby_arg) {
     f32 duration;
     Moby *moby = moby_arg;
     JobaSlidingDoorVars *vars = moby->pvars;
-    u8 *trigger_moby = g_moby_l11_table[0] + vars->linked_moby * 256;
+    Moby *trigger_moby = g_moby_l11_table[0] + vars->linked_moby * 256;
     if (g_moby_group_flags[g_current_map_index[0]][moby->mission] & 0x80) return;
     if (moby->state == 0) {
         if (moby->oclass == 0xB71 /* moby class 2929 */) vars->unk_5C |= 1;
         moby->state = 1;
     }
     if (moby->state == 1) {
-        if (IsPointInCuboid(trigger_moby + 0x10, vars->cuboid_index)) {
+        if (IsPointInCuboid(trigger_moby->position, vars->cuboid_index)) {
             u8 *sound_slot;
             moby->state = 2;
             sound_slot = g_sound_l11_slot_table + vars->sound * 0x70;
@@ -47,7 +47,7 @@ void joba_sliding_door_update(u8 *moby_arg) {
         }
     }
     if (moby->state == 3) {
-        if (!IsPointInCuboid(trigger_moby + 0x10, vars->cuboid_index)) {
+        if (!IsPointInCuboid(trigger_moby->position, vars->cuboid_index)) {
             u8 *sound_slot = g_sound_l11_slot_table + vars->sound * 0x70;
             if (*(u8 **)(sound_slot + 0x88) != moby || *(u8 *)(sound_slot + 0x74) == 0)
                 vars->sound = PlayMobySound(0, 4, moby);

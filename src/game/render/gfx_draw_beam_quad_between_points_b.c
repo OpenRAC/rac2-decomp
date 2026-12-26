@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "pvars/robot.h"
 
 typedef struct {
     VecQuad position[4];
@@ -26,13 +27,13 @@ extern char g_beam_quad_b_view_position[];
 void gfx_draw_beam_quad_between_points_b(Moby *moby)
 {
     Frame work;
-    char *pvars = moby->pvars;
+    HoveringRobotVars *pvars = moby->pvars;
     char *start_point;
     char *end_point;
 
     work.packet.texture = GetEffectTextureDescriptor(14);
-    end_point = pvars + 0x390;
-    start_point = pvars + 0x380;
+    end_point = pvars->glow_position;
+    start_point = pvars->drop_position;
     work.width_offset = 0;
     work.packet.mode = 0x0000ff9000000260UL;
     work.packet.registers = 0x0000008000000048UL;

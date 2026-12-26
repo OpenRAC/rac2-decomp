@@ -9,7 +9,7 @@ typedef struct {
     int second;
     int third;
 } Cell;
-#define L00_003781B0_X ((int)(D_L00_001B25E0 * 312.0f + 0.5f))
+#define L00_003781B0_X ((int)(g_menu_slide_scale * 312.0f + 0.5f))
 
 /* Draws the buy and back prompts of the selected item, using the red text when the player
    cannot pay. */

@@ -4,6 +4,8 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/hero.h"
 
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -92,16 +94,13 @@ extern void snivelak_fire_arm_shot_pal(u8 *);
 extern void path_pick_new_slot(u8 *, float, float);
 extern void snivelak_switch_fly_hover_state_pal(u8 *);
 extern void anim_start_blended_pal(u8 *, int, int, int);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void snivelak_draw_laser_beam_pal(void *);
 extern int coll_sweep_from_object(u8 *, void *, int, int, int, int, float, float, float);
 extern u8 *snivelak_spawn_rock_projectile_pal(u8 *, int);
 extern void snivelak_fire_lobbed_shot_pal(u8 *);
 extern int coll_is_behind_surface(u8 *);
 extern void snivelak_attach_child_to_parent_pose(u8 *, u8 *);
-extern float weapon_compute_shot_launch_speed(void *, void *, float *, float, float);
 extern void snivelak_launch_projectile_pal(u8 *, void *, float);
-extern float math_random_signed_float_range(float, float), math_random_float_range(float, float);
 extern char *part_spawn_blast_effect_moby_pal(u8 *, void *, void *, float);
 extern void transition_arm_shared(int, float, float);
 extern void SetMobyAndGroupsEnabled(u8 *, int);

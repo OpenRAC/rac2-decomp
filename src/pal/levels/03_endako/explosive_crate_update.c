@@ -9,6 +9,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/impact.h"
 extern s32 g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_nibble_table[];
 extern struct { char pad[0x464]; u8 flags[1]; } g_trigger_l03_flags;
@@ -24,7 +25,6 @@ typedef struct {
 } EffectState7E20;
 extern EffectState7E20 g_hero_l03_state_alias;
 extern void moby_init_effect_track(char *);
-extern s32 FastDecTimer(void *);
 extern int coll_sweep_from_object(char *,char *,s32,s32,s32,s32,f32,f32,f32);
 extern char *part_spawn_blast_effect_moby_pal(char *,char *,char *,f32);
 typedef struct {
@@ -70,10 +70,10 @@ void explosive_crate_update_pal(Moby *object)
                 moby_set_state(object,3,-1);
         }
         if (actor->oclass==0xCFC) {
-            char *effect=moby_get_hit(object,0x10001,0);
+            Impact *effect=moby_get_hit(object,0x10001,0);
             if (effect) {
                 moby_set_state(object,4,-1);
-                if (*(char **)(effect+0x20) && *(s16 *)(*(char **)(effect+0x20)+0xAA)==0xB85)
+                if (*(char **)(&effect->source) && *(s16 *)(*(char **)(&effect->source)+0xAA)==0xB85)
                     vars->delay=1;
                 else vars->delay=8;
             }

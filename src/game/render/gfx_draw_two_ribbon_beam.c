@@ -1,8 +1,10 @@
-/* func_00306318 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
+/* gfx_draw_two_ribbon_beam in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 #include "common.h"
+#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/moby.h"
+#include "game/math.h"
 
 typedef int EffectWord __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } EffectVector __attribute__((aligned(16)));
@@ -12,8 +14,6 @@ typedef struct {
     float uv[4][2];
     unsigned long primitive, texture, mode, registers;
 } EffectPacket;
-typedef struct { u8 prefix[0x140]; EffectVector position; } EffectCameraView;
-extern int func_001163B0(void);
 extern void gfx_init_effect_packet(char *);
 extern void gfx_init_effect_packet_2(char *);
 extern void gfx_draw_facing_glow_small(void *, float *);
@@ -21,7 +21,7 @@ extern void gfx_draw_facing_glow(void *, float *);
 extern void gfx_draw_facing_glow_2(void *, float *);
 #define EFFECT_COPY(destination, source) (*(EffectWord *)(destination) = *(EffectWord *)(source))
 
-extern EffectCameraView g_ribbon_beam_camera_view;
+extern CameraPosition g_ribbon_beam_camera_view;
 
 /* Construct two camera-facing ribbons with independently sized end caps. */
 void gfx_draw_two_ribbon_beam(char *owner, float *start, float *end)

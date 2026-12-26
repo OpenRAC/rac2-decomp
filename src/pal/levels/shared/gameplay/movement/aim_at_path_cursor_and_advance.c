@@ -39,4 +39,3 @@ s32 AimAtPathCursorAndAdvance_pal(char *moby_arg)
     }
     return 0;
 }
-

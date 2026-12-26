@@ -3,7 +3,8 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
-/* func_PAL_L19_00428CC0, the PAL copy of func_L19_00423548: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L19_00423270 becomes func_PAL_L19_004289C0; rename func_002B0A18 becomes func_PAL_002B1588; wrap *(float *)(*(u8 **)(object + 0x24) + 0x24) (({e}) * 1.2. */
+#include "game/text.h"
+/* UpdateHomingCollectible_pal, the PAL copy of UpdateHomingCollectible: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename EmitGrelbinGlowSprites becomes EmitGrelbinGlowSprites_pal; rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; wrap *(float *)(*(u8 **)(object + 0x24) + 0x24) (({e}) * 1.2. */
 #include "pvars/homing_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -22,7 +23,6 @@ extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_warp_triggered_flags[] MACRO_ADDR;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void EmitGrelbinGlowSprites_pal(void *);
-extern int text_sum_subtitle_lengths(void);
 extern void value_set_entry_by_index_pal(int, int);
 
 /* A pickup that floats until the hero is close, then flies to the hero, shrinks, and adds a bolt when it arrives. (PAL version) */

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/moby.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
@@ -7,7 +8,6 @@
 extern u16 *g_group_l20_id_lists[];
 extern char *g_group_l20_member_table;
 extern int g_group_count __attribute__((sda));
-extern void nanotech_crate_init(char *);
 extern char *glow_effect_create(char *, char *, int, int);
 
 /* Takes the first usable object of the enemy group, moves it to the given place and starts it with a small effect. Returns that object. (PAL) */

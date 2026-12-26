@@ -1,18 +1,8 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-extern int r1_func_0011D960(void);
-
-extern void r1_func_0011D9A8(void);
-
-extern void r1_func_00128560();
-
-extern void r1_func_0012BC78();
-
-extern long r1_func_0012AAC8();
-
-extern long r1_func_0012AAC8(void *, int);
 
 /* rac1-decomp src/core/0012A2F0.c: func_0012A2F0 */
 /* _doCSC (libmpeg). Stack-size probe #2: a 32-byte local (two 16-byte
@@ -45,12 +35,7 @@ void mpeg_send_data_to_ipu(void *decoder, unsigned int address, int block_count)
 
 ASM_FUNC("asm/core", func_0012E238);
 
-extern void r1_func_001193F8(int);
-extern void r1_func_00118AD0(int, int);
-extern int r1_func_0011D960(void);
-extern void r1_func_0011D9A8(void);
 extern void r1_func_0012C468_a(void *, void *) __asm__("r1_func_0012C468");
-extern void r1_func_0012BC78();
 extern int r1_func_00118AC0_2A558(int, void *, int, void *) __asm__("r1_func_00118AC0");
 extern void r1_func_00119460_2A558(int) __asm__("r1_func_00119460");
 extern void r1_func_0012A418_2A558(void) __asm__("r1_func_0012A418");
@@ -133,12 +118,6 @@ void mpeg_init_bit_stream(void *stream, int start_addr, int buffer_start, int bu
     r1_func_0012AAC8(stream, 0);
 }
 
-extern void r1_func_001193F8(int);
-extern void r1_func_00118AD0(int, int);
-extern int r1_func_0011D960(void);
-extern void r1_func_0011D9A8(void);
-extern void r1_func_00128560();
-extern void r1_func_0012BC78();
 extern void *r1_func_0012BC78_result(void *, int *) __asm__("r1_func_0012BC78");
 extern void *r1_func_00118AC0(int, void *, int, void *);
 extern void r1_func_00119460(int);

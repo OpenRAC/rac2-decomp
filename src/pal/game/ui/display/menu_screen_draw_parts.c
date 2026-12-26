@@ -62,8 +62,8 @@ char *gadget_screen_construct_pal(UiGadgetScreen *menu)
 }
 
 
-/* func_PAL_00347570, the PAL copy of func_00345490: the same C with the fields moved
- * and the text ids renumbered, plus the func_00336A30 calls, the two stores at 0x220 + 0x48 and the
+/* gadget_screen_init_pal, the PAL copy of gadget_screen_init: the same C with the fields moved
+ * and the text ids renumbered, plus the label_set_alignment calls, the two stores at 0x220 + 0x48 and the
  * 0.8 scale on the items at 0x310 and 0x2b8. */
 extern int *ui_use_cell(int, int);
 extern void label_init_pal(void *, void *, void *);

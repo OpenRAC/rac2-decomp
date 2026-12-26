@@ -5,6 +5,8 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/camera.h"
+#include "game/render.h"
+#include "game/save.h"
 /* Handles Joba class selection, confirmation, cancel and repeated directional input. */
 #include "pvars/joba_arena.h"
 #include "structs/weapon_row.h"
@@ -13,11 +15,8 @@
 #include "structs/pad.h"
 #include "enums/item_id.h"
 
-extern int mode_get_stack_top(void);
 extern int arena_get_challenge_flag_index(unsigned int);
-extern int request_begin_slot(int, int, int, int, u8 *);
 extern void arena_reset_encounter(u8 *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void joba_menu_draw_selection_panel(void *);
 extern int g_hud_flag_triple[3];
 
@@ -28,16 +27,11 @@ typedef struct {
     int field1c0, field1c4;
 } InputView;
 extern unsigned char g_item_slot_to_record[], g_game_flag_table[];
-typedef struct {
-    u8 pad[4];
-    u8 enabled;
-    u8 rest[0xdb];
-} MenuRecord;
 extern WeaponRow g_weapon_l11_table[];
-#define MENU ((MenuRecord *)D_L11_00279BA0)
+#define MENU ((WeaponRow *)g_weapon_l11_table)
 /* The class pointer table is addressed through gp. */
 extern int g_arena_challenge_table __attribute__((sda));
-#define TABLE ((int **)&D_L11_001B14F8)
+#define TABLE ((int **)&g_arena_challenge_table)
 
 /* Runs the Joba selection menu each frame: moves the highlight, confirms, cancels and hands back to the drawing. */
 void UpdateJobaClassSelectionMenu(Moby *object)
@@ -53,8 +47,8 @@ void UpdateJobaClassSelectionMenu(Moby *object)
                 if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i][2])]) continue;
                 if (i>=11 && !flag_is_byte_set()) continue;
                 if (i==8) {
-                    MenuRecord *choice = (MenuRecord *)&g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
-                    if (!choice->enabled) continue;
+                    WeaponRow *choice = (WeaponRow *)&g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                    if (!choice->level) continue;
                 }
                 state->selected_challenge=i;
                 state->timer_1EA=15;
@@ -71,8 +65,8 @@ void UpdateJobaClassSelectionMenu(Moby *object)
                 if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i][2])]) continue;
                 if (i>=11 && !flag_is_byte_set()) continue;
                 if (i==8) {
-                    MenuRecord *choice = (MenuRecord *)&g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
-                    if (!choice->enabled) continue;
+                    WeaponRow *choice = (WeaponRow *)&g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                    if (!choice->level) continue;
                 }
                 state->selected_challenge=i;
                 found=1;

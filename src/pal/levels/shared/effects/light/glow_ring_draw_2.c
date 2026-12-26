@@ -1,22 +1,22 @@
 #include "common.h"
+#include "structs/glow_rings.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 
-/* func_PAL_L05_0042C880, the PAL copy of func_L05_003CD598: the same C, where 0xFF becomes 0xD4;
+/* glow_l05_ring_draw_2_pal, the PAL copy of space_pickup_draw_red_glow: the same C, where 0xFF becomes 0xD4;
    0.0039215689f becomes 0.004716981f; 0x50FF4040 becomes 0x50204FFF; 0x10FF4040 becomes
    0x10204FFF. */
 extern unsigned char g_pickup_glow_away_point[];
 
 typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
-extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 
-typedef struct { float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 /* Advances the four glow sprites of an L05 ring and spawns a fading particle for each, tinted by its alpha (PAL: 50 Hz alpha scale). */
 void glow_l05_ring_draw_2_pal(Moby *object)
 {
-    GlowState *st = object->pvars;
+    GlowRings *st = object->pvars;
     float pos[4];
     float step[4];
     float origin[4];
@@ -30,19 +30,19 @@ void glow_l05_ring_draw_2_pal(Moby *object)
     FastVecAdd(pos, pos, origin);
 
     for (i = 0; i < 4; i++) {
-        float value = st->phase[i] + st->rate[i];
+        float value = st->spin[i] + st->spin_speed[i];
         void *color;
         Sprite *sprite;
-        st->phase[i] = value;
+        st->spin[i] = value;
         if (value >= 255.0f)
-            st->phase[i] = value - 255.0f;
+            st->spin[i] = value - 255.0f;
         else if (value <= 0.0f)
-            st->phase[i] = value + 255.0f;
-        if (fast_dec_word_timer(&st->alpha[i]))
-            st->alpha[i] = 0xD4;
-        value = math_fabs(0.5f - IntToFloat(0xD4 - st->alpha[i]) * 0.004716981f);
+            st->spin[i] = value + 255.0f;
+        if (fast_dec_word_timer(&st->timer[i]))
+            st->timer[i] = 0xD4;
+        value = math_fabs(0.5f - IntToFloat(0xD4 - st->timer[i]) * 0.004716981f);
         color = FastTweenColor(0x50204FFF, 0x10204FFF, value);
-        sprite = part_spawn_fading(pos, color, FloatToInt(st->phase[i]) & 0xFF, 0x35, 1, 2, 0, st->size[i]);
+        sprite = part_spawn_fading(pos, color, FloatToInt(st->spin[i]) & 0xFF, 0x35, 1, 2, 0, st->size[i]);
         if (sprite)
             sprite->fade = FloatToInt(1.0f) + 0x60;
         FastVecAdd(pos, pos, step);

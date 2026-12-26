@@ -3,12 +3,12 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
-/* func_L20_00449338: mode 0 records the start position, mode 1 waits for a trigger,
+/* rising_l20_platform_update: mode 0 records the start position, mode 1 waits for a trigger,
  * mode 2 moves z up by state[0x80] over state[0x84] updates, then mode 3.  An object
  * already triggered in mode 0 goes straight to the end position.  The trigger is flag
- * 0x80 of the object's entry (byte 0xB0) in the current level's row of D_0019B2E8, or
- * func_L00_00329520 on D_00189EA0 and index state[0x88].
- * Built -G8 (D_001A79F0 through $gp).  The entry byte is read at each use rather than
+ * 0x80 of the object's entry (byte 0xB0) in the current level's row of g_moby_group_flags, or
+ * coll_point_inside_region on g_hero_position and index state[0x88].
+ * Built -G8 (g_current_map_index through $gp).  The entry byte is read at each use rather than
  * kept in a variable: that is what gives the row sum retail's register. */
 #include "pvars/yeedil_rising_platform.h"
 #include "structs/moby.h"

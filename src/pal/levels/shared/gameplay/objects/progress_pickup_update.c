@@ -6,7 +6,7 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
-/* func_PAL_L02_003E5D6C, the PAL copy of func_L02_003E1A40: the same C at 50 Hz (timers, rates and fades rescaled, the particle life
+/* progress_pickup_update_pal, the PAL copy of progress_pickup_update: the same C at 50 Hz (timers, rates and fades rescaled, the particle life
    scaled by 5/6), with text ids 4893 and 4894. Built with -g: retail pads the division after the call with the line-label nop pair.
    Multi-stage switch: hero target clear keeps the candidate pointer a named local, read after its index. */
 #include "structs/music.h"
@@ -34,9 +34,7 @@ extern int g_pickup_color_b SDATA(D_L02_001B0788);
 extern int D_L02_001B0788_abs[] __asm__("D_L02_001B0788") __attribute__((sda));
 extern int g_frame_l02_counter[] __attribute__((sda));
 extern void DrawPulsingRingEffect(void *);
-extern float FastCos(float),FastSin(float);
 extern void *part_spawn_hero_relative(void *,void *,int,float,int,int,int);
-extern float vec_distance_xy(void *,void *),math_fabs(float);
 typedef struct {
     int other, first, second; char pad0[8]; int auxiliary;
     float angle, angle2, fade; char pad1[4]; int color0, color1, alpha;

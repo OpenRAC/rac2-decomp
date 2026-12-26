@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #include "pvars/moby4070.h"
 #include "structs/moby.h"
@@ -27,12 +28,8 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern float MobySpringTurn(void *, float, void *, float, float, float);
 extern void gfx_update_color_fade_pal(void *, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void *part_spawn_ripple(void *, void *, int, float, float);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 extern s32 hero_l00_set_move_state_pal(int, int);
 extern void moby_update_empty_alt(void *, void *, void *);
-extern int math_blend_scaled_count(void *, void *, int, int, float, float);
-extern int func_001163B0(void);
 extern int mine_fall_pal(void *, void *);
 extern int moby_find_nearest_target(void *, void *, float);
 extern void part_update_attached_scale(void *, int, void *, float);
@@ -135,7 +132,7 @@ void UpdateMoby4070_pal(Moby *self) {
             if (g_game_l06_frame_counter[0] % 45 == self->uid && math_random_int_below(2) == 0) {
                 RippleDisturb(g_ripple_l06_disturb_x, g_ripple_l06_disturb_y[0], 1, self->position[0], self->position[1], float_b, float_a);
             }
-            if (g_game_l06_frame_counter[0] % ((func_001163B0() & 7) + 0x14) == 0) {
+            if (g_game_l06_frame_counter[0] % ((rand() & 7) + 0x14) == 0) {
                 float_c = math_random_float_range(1.5f, 2.4000001f);
                 vec_head.f[0] += math_random_float_range(-0.150000006f, 0.150000006f);
                 vec_head.f[1] += math_random_float_range(-0.150000006f, 0.150000006f);
@@ -195,7 +192,7 @@ void UpdateMoby4070_pal(Moby *self) {
                 if (self->next_seq != 1) {
                     anim_start_blended_pal(self, 1, 0, 0xA);
                 }
-                vars->timer = func_001163B0() % 200 + 0x12C;
+                vars->timer = rand() % 200 + 0x12C;
                 vars->target_heading = math_random_angle();
                 self->state = 2;
             }
@@ -226,7 +223,7 @@ void UpdateMoby4070_pal(Moby *self) {
                     if (self->next_seq != 0) {
                         anim_start_blended_pal(self, 0, 0, 0xA);
                     }
-                    vars->timer = func_001163B0() % 120 + 0x3C;
+                    vars->timer = rand() % 120 + 0x3C;
                     self->state = 1;
                 }
             }
@@ -235,7 +232,7 @@ void UpdateMoby4070_pal(Moby *self) {
                 if (self->next_seq != 0) {
                     anim_start_blended_pal(self, 0, 0, 0xA);
                 }
-                vars->timer = func_001163B0() % 120 + 0x3C;
+                vars->timer = rand() % 120 + 0x3C;
                 self->state = 1;
             }
             if (hit.obj != NULL && hit.obj == g_hero.moby && actor_probe_hits_target(self, hit.obj, 1.5f) != 0) {
@@ -343,7 +340,7 @@ void UpdateMoby4070_pal(Moby *self) {
                 if (self->next_seq != 4) {
                     anim_start_blended_pal(self, 4, 0, 0xA);
                 }
-                vars->timer = func_001163B0() % 200 + 0x12C;
+                vars->timer = rand() % 200 + 0x12C;
                 vars->target_heading = math_random_angle();
                 self->state = 8;
             }
@@ -373,7 +370,7 @@ void UpdateMoby4070_pal(Moby *self) {
                     if (self->next_seq != 3) {
                         anim_start_blended_pal(self, 3, 0, 0xA);
                     }
-                    vars->timer = func_001163B0() % 120 + 0x3C;
+                    vars->timer = rand() % 120 + 0x3C;
                     self->state = 7;
                 }
             }
@@ -382,7 +379,7 @@ void UpdateMoby4070_pal(Moby *self) {
                 if (self->next_seq != 3) {
                     anim_start_blended_pal(self, 3, 0, 0xA);
                 }
-                vars->timer = func_001163B0() % 120 + 0x3C;
+                vars->timer = rand() % 120 + 0x3C;
                 self->state = 7;
             }
             vel_b = vars->drift;
@@ -425,7 +422,7 @@ void UpdateMoby4070_pal(Moby *self) {
                 if (self->next_seq != 4) {
                     anim_start_blended_pal(self, 4, 0, 0xA);
                 }
-                vars->timer = func_001163B0() % 200 + 0x12C;
+                vars->timer = rand() % 200 + 0x12C;
                 self->state = 8;
             }
             if (next_state != 0xFF) {

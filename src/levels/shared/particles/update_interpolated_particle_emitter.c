@@ -6,6 +6,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "game/collision.h"
 
 #define PER_SECOND (1.0f / 60.0f)
 
@@ -41,9 +42,6 @@ extern char g_effect_descriptor_default[] __attribute__((sda));
 extern char g_collision_start_point[]; /* where the last ray hit (assumed) */
 extern float g_vars_drift_rate_a __attribute__((sda)); /* these two: turns of the scroll per second */
 extern float g_vars_drift_rate_b __attribute__((sda));
-extern void vec_transform_by_object_or_given(void *moby, void *out, void *vector, int);
-extern void make_hit_descriptor(void *hit, void *source, int flags, void *vector, float damage);
-extern int CollLine(void *start, void *end, int, void *moby, void *hit);
 extern void part_spawn_emitter_pair(void *moby, void *position, void *velocity);
 extern void gfx_l03_draw_glowing_beam(void *moby);
 

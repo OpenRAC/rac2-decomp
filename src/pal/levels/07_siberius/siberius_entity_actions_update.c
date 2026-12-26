@@ -1,4 +1,4 @@
-/* func_PAL_L07_003EA44C, the PAL copy of func_L07_003E61E0: the same C, where the three
+/* siberius_entity_actions_update_pal, the PAL copy of UpdateSiberiusEntityActions: the same C, where the three
  * retimed 0x344 stores (480..600 and 580..600, twice) take PAL's 50 Hz scale. */
 #include "common.h"
 #include "structs/moby.h"

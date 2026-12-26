@@ -61,7 +61,6 @@ typedef struct {
 } HeroItemDefinition;
 extern HeroItemDefinition g_weapon_l00_table[];
 extern void SwitchCachedDiscAsset_pal(int);
-extern Moby *CreateMoby(int);
 extern char *tether_create_holder(int);
 extern int g_ring_animation_counter[] __attribute__((sda));
 
@@ -273,4 +272,3 @@ void SpawnHeroItemMobies_pal(void)
         }
     }
 }
-

@@ -7,7 +7,7 @@
 typedef struct { char pad[0x1c0]; u64 held; } InputC3;
 typedef struct { char pad[0x14]; u8 *owner; int next; char pad1[0xec-0x1c]; int mode; char pad2[0x134-0xf0]; int active; } CtxC3;
 
-/* func_PAL_002DD0C0, the PAL copy of func_002DC3C8 (src/game/text/update_timed_text_pages.c): the same C
+/* UpdateTimedTextPages_pal, the PAL copy of UpdateTimedTextPages (src/game/text/update_timed_text_pages.c): the same C
  * with the PAL text ids and 50 Hz page times (150, 200 and 250 frames for 180, 240 and 300).
  * Its callable entry is 8 bytes in, as in USA v1.01 (FUNCTION_ENTRY_OFFSETS). */
 

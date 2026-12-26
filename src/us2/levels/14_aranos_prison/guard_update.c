@@ -1,4 +1,4 @@
-/* func_US2_L14_00428BC0, the USA v2.00 copy of func_L14_004275E0: the same C, where rename func_002AEB60 becomes func_US2_002AF9C8. */
+/* guard_l14_update_us2, the USA v2.00 copy of guard_l14_update: the same C, where rename math_is_value_within_step becomes math_is_value_within_step_us2. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -7,6 +7,8 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosPrisonGuardVars {
@@ -51,19 +53,17 @@ typedef struct AranosPrisonGuardVars {
 
 extern float g_guard_frame_scale __attribute__((sda));
 extern float g_guard_alt_frame_scale __attribute__((sda));
-/* A float pair (lower, upper), read through two address forms as in func_L12_00426C08. */
+/* A float pair (lower, upper), read through two address forms as in hopping_enemy_update. */
 extern float g_guard_random_range[] __attribute__((sda));
 extern float D_L14_001B18B8_gp[] SDATA(D_L14_001B18B8);
 extern int g_frame_tick_counter[] __attribute__((sda));
 extern void guard_update_common(void *);
-extern int FastDecTimer(void *);
 extern void moby_l02_explode_and_remove(void *);
 extern int moby_run_entry_hook_by_mode(void *,void *,int);
 extern void turret_clamp_aim_yaw_pitch(void *);
 extern int math_is_value_within_step_us2(void *,float);
 extern int coll_test_hit_at_bone(void *,int,float,float,int,float,int,int,int);
 extern int coll_sweep_from_object(void *,void *,float,float,int,float,int,int,int);
-extern void part_spawn_falling_puff(void *);
 extern void moby_reset_turn_place(void *);
 extern void group_marker_update_pulse(void *);
 

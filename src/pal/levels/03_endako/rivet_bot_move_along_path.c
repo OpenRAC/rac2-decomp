@@ -64,5 +64,3 @@ void rivet_bot_move_along_path_pal(Moby *moby) {
     moby_l01_turn_toward_target_pal(moby, point);
     *(s32 *)&state->move.velocity[2] = 0;
 }
-
-

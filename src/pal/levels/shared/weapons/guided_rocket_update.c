@@ -18,32 +18,11 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 
-typedef struct {
-    u8 pad0[4];
-    u8 b4;
-    u8 pad5[0x4B];
-    f32 f50;
-    u8 pad54[0x1C];
-    f32 f70;
-    u8 pad74[0x6C];
-} LevelClass;
-typedef struct {
-    f32 v[4];
-    char *moby;
-    s32 mask;
-    s8 b18;
-    s8 b19;
-    u16 h1A;
-    f32 f1C;
-    s32 i20;
-} CollQuery;
 extern CollisionHit g_collision_result __attribute__((aligned(16)));
 extern char g_camera_l00_position[];
 extern f32 g_guided_rocket_turn_rate __attribute__((sda));
-extern int FastDecTimer(void *);
 extern char *SelectBestTargetInCone(void *, void *, int *, float, float, int, int, int,
                            float, float, float, int, int);
-extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_hit_sparks_pal(void *, int, int);
 extern int StartAttachedEffect_pal(char *, int, int);
 extern char *guided_rocket_create_pal(int, void *, int, int, int, int);
@@ -61,7 +40,7 @@ void guided_rocket_update_pal(Moby *rocket)
     f32 npos[4] __attribute__((aligned(16)));
     f32 vec_a[4] __attribute__((aligned(16)));
     f32 vec_b[4] __attribute__((aligned(16)));
-    CollQuery q __attribute__((aligned(16)));
+    HitInfo q __attribute__((aligned(16)));
     f32 c90[4] __attribute__((aligned(16)));
     f32 cA0[4] __attribute__((aligned(16)));
     f32 mat[16] __attribute__((aligned(16)));
@@ -74,12 +53,12 @@ void guided_rocket_update_pal(Moby *rocket)
     char *flags;
     Moby *target;
     Moby *split_rocket;
-    char *split_vars;
+    GuidedRocketVars *split_vars;
     float *info;
     float *target_health;
     float *target_info;
     float range;
-    LevelClass *cls;
+    WeaponRow *cls;
     int lim;
     u64 state_bits;
     u64 state_bits2;
@@ -173,16 +152,16 @@ void guided_rocket_update_pal(Moby *rocket)
             }
         }
         part_steer_effect_direction(vars->effect_slot, vars, 0);
-        q.mask = 0x10000;
-        q.moby = rocket;
-        q.i20 = 1;
-        q.f1C = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->damage;
-        qcopy(q.v, vars);
-        vec_scale_to_length(q.v, q.v, 1.0f);
-        q.b18 = 1;
-        q.v[3] = HIT_PUSH_MARK;
-        q.b19 = 1;
-        q.h1A = (u16)rocket->oclass;
+        q.flags = 0x10000;
+        q.source = rocket;
+        q.has_push = 1;
+        q.damage = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->damage;
+        qcopy(q.push.f, vars);
+        vec_scale_to_length(q.push.f, q.push.f, 1.0f);
+        q.kind = 1;
+        q.push.f[3] = HIT_PUSH_MARK;
+        q.strength = 1;
+        q.source_class = (u16)rocket->oclass;
         FastVecAdd(rocket->position, rocket->position, vars);
         if (rocket->position[0] < 2.0f || rocket->position[0] > 1021.0f
             || rocket->position[1] < 2.0f || rocket->position[1] > 1021.0f
@@ -230,8 +209,8 @@ void guided_rocket_update_pal(Moby *rocket)
                     PlayMobySound(2, 0, rocket);
                 }
                 if ((char *)g_collision_result.moby == vars->info) {
-                    cls = (LevelClass *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]];
-                    range = cls->f70;
+                    cls = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]];
+                    range = cls->damage;
                     if (info != 0 && info[0] <= range) {
                         vars->info = 0;
                         vars->wants_sparks = 1;
@@ -293,8 +272,8 @@ void guided_rocket_update_pal(Moby *rocket)
                                 }
                             }
                         }
-                        if (*(int *)(split_vars + 0x30) >= 0) {
-                            e2 = slots + *(int *)(split_vars + 0x30) * 0x150;
+                        if (split_vars->trail_index >= 0) {
+                            e2 = slots + split_vars->trail_index * 0x150;
                             for (j2 = 0; j2 < *(int *)(e2 + 0x148); j2++) {
                                 p2 = ((char **)(e2 + 0x120))[j2];
                                 if (p2 != 0) {

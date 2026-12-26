@@ -13,14 +13,8 @@
 #include "game/particles.h"
 #include "game/math.h"
 #include "game/collision.h"
+#include "game/render.h"
 
-extern void func_002A05A8(char *);
-
-
-extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
-
-
-extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 
 extern void chainblade_free_chain_links(Moby *);
 
@@ -46,20 +40,12 @@ extern void boss_draw_joint_four_glow_facing_cam(char *);
 
 extern void boss_draw_joint_glow(char *, int);
 
-extern void gfx_update_color_fade(char *, char *);
-
 
 extern void heavy_lancer_update(char *);
 
 extern char g_camera_l02_position;
 
 extern int g_moby_l02_pool __attribute__((sda));
-
-/* func_L02_003D26B0 is defined in L02_003D26B0-aim-g8.c. */
-
-/* func_L02_003D2DE0 is defined in L02_003D2DE0-g16.c. */
-
-/* func_L02_003D4308 is defined in L02_003D4308-g8.c. */
 
 /* Per-frame upkeep for the Chainblade: jet puffs while flying, glow drawing, timers, and a timer reset when it is the target. */
 void chainblade_update_effects_timers(Moby *self) {
@@ -83,8 +69,6 @@ void chainblade_update_effects_timers(Moby *self) {
     joint_turn_set_cheat_scale(self, &state->joint6_turn, 6, 1, 2.5f);
 }
 
-/* func_L02_003D47B0 is matched in L02_003D47B0-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
 /* Puts the Chainblade back to its idle pose: frees its chain links, plays the idle animation and clears the hit flags. */
 void chainblade_reset_to_idle(Moby *self) {
     ChainbladeVars *state = self->pvars;
@@ -93,7 +77,7 @@ void chainblade_reset_to_idle(Moby *self) {
         chainblade_free_chain_links(self);
     }
     anim_start_blended(self, 0, 0, 3);
-    func_002A05A8(self);
+    MobyAnimAdvance(self);
     moby_set_state(self, 1, 0);
     self->flags =
         (self->flags & 0xEFFF) | 3;
@@ -176,15 +160,9 @@ int chainblade_should_take_off(Moby *self) {
     return 1;
 }
 
-/* func_L02_003D4E00 is matched in L02_003D4E00-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
 
-/* func_L02_003D4ED0 is matched in L02_003D4ED0.c (built with -frac2-qcopy). */
+extern float math_approach_target_with_direction_mode(char *, float, char *, float, float, float, int);
 
-extern void func_321E78(char *, char *, float, float, float, float);
-
-extern void func_322330(char *, char *, float, float, float, float, int);
-
-extern void func_327620(char *, char *, char *, float, float, float);
 
 /* Steers the Chainblade smoothly towards a goal position, a heading and a tilt. */
 void chainblade_steer_toward(Moby *self, VecQuad *goal, float heading, float tilt) {
@@ -192,17 +170,13 @@ void chainblade_steer_toward(Moby *self, VecQuad *goal, float heading, float til
     VecQuad vec = *goal;
     float *v = (float *)&vec;
 
-    func_321E78(self->position, state->move.velocity, v[0], 0.025f, 0.025f, 1.5000001f);
-    func_321E78(&self->position[1], &state->move.velocity[1], v[1], 0.025f, 0.025f, 1.5000001f);
-    func_321E78(&self->position[2], (s32 *)&state->move.velocity[2], v[2], 0.025f, 0.025f, 1.5000001f);
-    func_322330(&self->rot[2], &state->move.turn_velocity, heading, 0.003490659f, 0.003490659f,
-                0.22107507f, 0);
-    func_322330(&self->rot[1], &state->pitch_velocity, tilt, state->move.turn_accel,
-                state->move.turn_braking, state->move.max_turn_speed, 0);
-    func_327620(self, &state->random_angle, &state->orbit_speed, 0.5f, 0.087266475f, -1.0f);
+    math_step_value_toward_target(self->position, state->move.velocity, v[0], 0.025f, 0.025f, 1.5000001f);
+    math_step_value_toward_target(&self->position[1], &state->move.velocity[1], v[1], 0.025f, 0.025f, 1.5000001f);
+    math_step_value_toward_target(&self->position[2], (s32 *)&state->move.velocity[2], v[2], 0.025f, 0.025f, 1.5000001f);
+    math_approach_target_with_direction_mode(&self->rot[2], heading, &state->move.turn_velocity, 0.003490659f, 0.003490659f, 0.22107507f, 0);
+    math_approach_target_with_direction_mode(&self->rot[1], tilt, &state->pitch_velocity, state->move.turn_accel, state->move.turn_braking, state->move.max_turn_speed, 0);
+    moby_bob(self, &state->random_angle, &state->orbit_speed, 0.5f, 0.087266475f, -1.0f);
 }
-
-/* func_L02_003D5118 is matched in L02_003D5118.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
 
 /* Creates the five chain link objects and prepares the two joint blocks they hang from. */
 void chainblade_spawn_chain_links(Moby *self) {
@@ -264,8 +238,6 @@ void chainblade_start_chain_throw(Moby *self, int side) {
     }
     state->elapsed = 0;
 }
-
-/* func_L02_003D5748 is defined in L02_003D5748-g8-dbg.c. */
 
 /* Ends the chain throw: frees the effect trail, hides the chain links and restores the joint settings. */
 void chainblade_end_chain_throw(Moby *self) {
@@ -329,9 +301,6 @@ void chainblade_free_chain_links(Moby *self) {
     FastMemSet(leftBlock, 0, 0x40);
 }
 
-/* func_L02_003D5CF0 is matched in L02_003D5CF0.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-extern void func_3366A8(char *);
 
 /* Frees every node of a linked effect trail, one after another. */
 void chainblade_free_effect_trail(char *node) {
@@ -340,13 +309,9 @@ void chainblade_free_effect_trail(char *node) {
     while (node != 0) {
         current = node;
         node = *(char **)(node + 0x34);
-        func_3366A8(current);
+        part_kill(current);
     }
 }
-
-/* func_L02_003D5E40 is matched in L02_003D5E40-g8.c. */
-
-/* func_L02_003D5F50 is defined in L02_003D26B0-g8.c. */
 
 /* Draws all the glow effects of the Chainblade for the current phase and animation. */
 void chainblade_draw_glows(char *self) {
@@ -370,27 +335,17 @@ void chainblade_draw_arm_glows(char *self) {
     chainblade_draw_joint_flares(self, 3, 1);
 }
 
-/* func_L02_003D6388 is matched in L02_003D6388-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
 /* Draws the glow flares at both blade joints. */
 void chainblade_draw_blade_flares(char *self) {
     chainblade_draw_joint_flare(self, 4);
     chainblade_draw_joint_flare(self, 5);
 }
 
-/* func_L02_003D6570 is matched in L02_003D6570-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L02_003D6690 is defined in L02_003D6690-helpers-g8.c. */
-
-/* func_L02_003D6A20 is matched in L02_003D6A20-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier -g). */
-
 /* Whether the object's variant byte is one of the later ones. */
 /* Tells if the Chainblade's state number is 3 or higher. */
 int chainblade_is_state_active(Moby *self) {
     return self->state >= 3;
 }
-
-/* func_L02_003D7330 is defined in L02_003D7330-g8.c. */
 
 
 extern void armed_enemy_setup(char *, int);
@@ -476,8 +431,6 @@ void chainblade_release_held_actors(Moby *self) {
     *(int *)&state->actor_18 = 0;
 }
 
-/* func_L02_003D91A0 is defined in L02_003D91A0.c. */
-
 /* Updates the turret's linked object each frame: animates it, copies its tint, draws effects and hides it when the camera is very close. */
 void turret_update_linked_object(Moby *self) {
     BrawlerLegsVars *state = self->pvars;
@@ -512,9 +465,7 @@ void turret_update_linked_object(Moby *self) {
 }
 
 
-extern void make_hit_descriptor(void *, char *, int, void *, float);
-
-extern int coll_process_hit(float, void *, int, char *, void *);
+extern int coll_process_hit(void *, float, int, char *, void *);
 
 typedef struct {
     char pad0[0x18];
@@ -527,10 +478,10 @@ typedef struct {
 /* Runs only while the state's target pointer (+0x240) is set.  The word at +0x98 of the object
    table entry the state selects (+0x244) is zeroed for the duration and put back at the end.
    Four rounds, for the joint pairs (1, 2), (3, 4), (5, 6) and (7, 8): the two joint positions
-   (func_0029FCC0), func_L00_0031BDC0 on them and the target's position, the offset from the
+   (moby_transform_joint_to_world), coll_project_point_on_segment on them and the target's position, the offset from the
    actor's position to its result, a vector made of the offset's first two floats turned a
-   quarter turn, scaled by func_00282D30 (2.0) and completed with 1.0 and HIT_PUSH_MARK, an effect
-   record started from it (func_002A8C00), and two func_00277F48 calls on that record (0.65 and
+   quarter turn, scaled by FastVecScale (2.0) and completed with 1.0 and HIT_PUSH_MARK, an effect
+   record started from it (make_hit_descriptor), and two coll_process_hit calls on that record (0.65 and
    0.95). */
 /* Fires four beam hits from pairs of joints at the target, each leaving a hit effect. */
 void turret_spawn_beam_hits(Moby *self) {
@@ -574,8 +525,8 @@ void turret_spawn_beam_hits(Moby *self) {
             rec.b18 = 0;
             rec.b19 = 1;
             rec.h1a = (u16)self->oclass;
-            coll_process_hit(0.65f, hit, 0, self, &rec);
-            coll_process_hit(0.95f, jointEnd, 0, self, &rec);
+            coll_process_hit(hit, 0.65f, 0, self, &rec);
+            coll_process_hit(jointEnd, 0.95f, 0, self, &rec);
         }
         *(int *)((((BrawlerLegsVars *)self->pvars)->body << 8) + g_moby_l02_pool + 0x98) = saved;
     }
@@ -603,15 +554,7 @@ void turret_update_linked_joints(Moby *self) {
                  (*(int *)(self->pvars + 0x244) << 8)));
 }
 
-/* func_L02_003DAE60 is matched in L02_003DAE60-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L02_003DAF90 uses its dedicated G16 vector unit. */
-
-/* func_L02_003DB030 is matched in L02_003DB030-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L02_003DB158 is matched in L02_003DB158-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L02_003DB200 is matched in L02_003DB200-g8.c (built with -frac2-zero-ti-por). */
+/* boss_draw_joint_four_glow uses its dedicated G16 vector unit. */
 
 /* Switches the object to state 7. */
 void moby_switch_to_state_seven(char *self) {

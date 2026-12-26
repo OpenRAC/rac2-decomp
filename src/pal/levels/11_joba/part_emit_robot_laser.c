@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L11_0044C6C0, the PAL copy of func_L11_00446C78: the same C, where expr 0.016666668f becomes 0.020000001f; wrap func_002A7820(D_L11_001B1918[0], D_L11_001B1918[1]) (((. */
+/* part_emit_robot_laser_pal, the PAL copy of part_emit_robot_laser: the same C, where expr 0.016666668f becomes 0.020000001f; wrap math_random_int_range(g_robot_laser_color_range[0], g_robot_laser_color_range[1]) (((. */
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
 
@@ -22,7 +22,7 @@ extern void *part_spawn_hero_relative(void *, void *, s32, float, s32, s32, s32)
 /* Advances four animation phases and emits particles around the referenced object.
    The bounds share their measured parameter block; offset reads retain the
    absolute form while the separate scalar scale bound uses small data.
-   func_002C3150 keeps the EE integer and FP argument banks in order. */
+   part_spawn_hero_relative keeps the EE integer and FP argument banks in order. */
 void part_emit_robot_laser_pal(Moby *object)
 {
     float position[4], velocity[4];

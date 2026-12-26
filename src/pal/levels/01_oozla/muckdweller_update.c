@@ -4,7 +4,8 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/collision.h"
-/* func_PAL_L01_003DF4D8, the PAL copy of func_L01_003DAE58: the same C at 50 Hz, with its frame counts,
+#include "game/hero.h"
+/* muckdweller_update_pal, the PAL copy of muckdweller_update: the same C at 50 Hz, with its frame counts,
    rates and accelerations rescaled and the random wait in state 3 scaled by 5/6. */
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
@@ -20,11 +21,8 @@ extern void moby_move_keeping_transform_alt_pal(void *, void *);
 extern s32 moby_move_keeping_transform_pal(void *, void *);
 extern void muckdweller_fire_spit_shot_pal(void *, s32);
 extern void part_spawn_puffs_around_point(void *, s32);
-extern s32 FastDecTimer(void *);
-extern s32 func_001163B0(void);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern void SetDeathBits_pal(void *, s32, s32);
-extern f32 weapon_compute_shot_launch_speed(void *, void *, void *, f32, f32);
 extern void MobySpringTurn(void *, f32, f32, f32, f32, void *);
 extern f32 math_approach_target_with_direction_mode(void *, f32, f32, f32, f32, void *, s32);
 extern int coll_test_hit_at_bone(void *, s32, s32, s32, s32, s32, f32, f32, f32);
@@ -152,8 +150,8 @@ void muckdweller_update_pal(Moby *moby)
                             anim_start_blended_pal(moby, 7, 0, math_random_int_range(7, 12));
                         moby_set_state(moby, 3, -1);
                     } else {
-                        if (moby->next_seq != (func_001163B0() & 1) + 2)
-                            anim_start_blended_pal(moby, (func_001163B0() & 1) + 2, 0, math_random_int_range(7, 12));
+                        if (moby->next_seq != (rand() & 1) + 2)
+                            anim_start_blended_pal(moby, (rand() & 1) + 2, 0, math_random_int_range(7, 12));
                         moby_set_state(moby, 5, -1);
                     }
                 } else {
@@ -163,12 +161,12 @@ void muckdweller_update_pal(Moby *moby)
                         break;
                     if (!state->timer_3D6 && state->linked_moby == -1) {
                         state->timer_3D8 = 100;
-                        if (moby->next_seq != (func_001163B0() & 1))
-                            anim_start_blended_pal(moby, func_001163B0() & 1, 0, 12);
+                        if (moby->next_seq != (rand() & 1))
+                            anim_start_blended_pal(moby, rand() & 1, 0, 12);
                         moby_set_state(moby, 1, 3);
                     } else if (!timer.value && state->linked_moby == -1) {
-                        if (moby->next_seq != (func_001163B0() & 1) + 4)
-                            anim_start_blended_pal(moby, (func_001163B0() & 1) | 4, 0, 12);
+                        if (moby->next_seq != (rand() & 1) + 4)
+                            anim_start_blended_pal(moby, (rand() & 1) | 4, 0, 12);
                         moby_set_state(moby, 1, 3);
                     }
                 }
@@ -211,8 +209,8 @@ void muckdweller_update_pal(Moby *moby)
             if (moby->anim_flags & 2) {
                 if (!state->timer_404 || vec_distance_xy(moby->position, g_hero.motion.pos) > 7) {
                     state->timer_3D8 = 50;
-                    if (moby->next_seq != (func_001163B0() & 1) + 4)
-                        anim_start_blended_pal(moby, (func_001163B0() & 1) | 4, 0, 12);
+                    if (moby->next_seq != (rand() & 1) + 4)
+                        anim_start_blended_pal(moby, (rand() & 1) | 4, 0, 12);
                     moby_set_state(moby, 1, 3);
                 }
             }
@@ -272,8 +270,8 @@ void muckdweller_update_pal(Moby *moby)
                 state->aim_target = state->path_c;
             state->timer_3D6 = 500;
             state->timer_3D8 = 25;
-            if (moby->next_seq != (func_001163B0() & 1) + 4)
-                anim_start_blended_pal(moby, (func_001163B0() & 1) | 4, 0, 12);
+            if (moby->next_seq != (rand() & 1) + 4)
+                anim_start_blended_pal(moby, (rand() & 1) | 4, 0, 12);
             moby_set_state(moby, 1, 3);
         }
         break;

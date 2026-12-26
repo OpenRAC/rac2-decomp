@@ -19,7 +19,7 @@ int beam_get_glow_color(void) {
         ? g_beam_glow_color_yeedil : g_beam_glow_color_default;
 }
 
-extern void DrawBeamAndArcTwoPassQuads(void *, int, int, int, float, float, float);
+extern void DrawBeamAndArcTwoPassQuads(void *, int, int, float, float, int, float);
 extern void beam_draw_anchor_glow(void *);
 
 /* The globals below are read through $gp (small data) or absolutely, and each of
@@ -55,24 +55,16 @@ void beam_draw_ribbons(Moby *object) {
     {
         char *first = g_beam_main_ribbon_points;
 
-        DrawBeamAndArcTwoPassQuads(first, g_beam_main_core_alpha, g_beam_main_halo_alpha,
-            unit->unk_3E, g_beam_main_normal_scale,
-            g_beam_main_halo_width, g_beam_main_halo_extend);
-        DrawBeamAndArcTwoPassQuads(first + 0x140, g_beam_outer_core_alpha, g_beam_outer_halo_alpha,
-            unit->unk_3E, g_beam_outer_normal_scale,
-            g_beam_outer_halo_width, g_beam_outer_halo_extend);
+        DrawBeamAndArcTwoPassQuads(first, g_beam_main_core_alpha, g_beam_main_halo_alpha, g_beam_main_normal_scale, g_beam_main_halo_width, unit->unk_3E, g_beam_main_halo_extend);
+        DrawBeamAndArcTwoPassQuads(first + 0x140, g_beam_outer_core_alpha, g_beam_outer_halo_alpha, g_beam_outer_normal_scale, g_beam_outer_halo_width, unit->unk_3E, g_beam_outer_halo_extend);
     }
     {
         char *second = g_beam_branch_points;
 
-        DrawBeamAndArcTwoPassQuads(second, g_beam_branch_alpha_0, g_beam_branch_alpha_0, 5,
-            g_beam_outer_normal_scale, g_beam_outer_halo_width, 0.2f);
-        DrawBeamAndArcTwoPassQuads(second + 0x50, g_beam_branch_alpha_1, g_beam_branch_alpha_1, 5,
-            g_beam_outer_normal_scale, g_beam_outer_halo_width, 0.2f);
-        DrawBeamAndArcTwoPassQuads(second + 0xA0, g_beam_branch_alpha_2, g_beam_branch_alpha_2, 5,
-            g_beam_outer_normal_scale, g_beam_outer_halo_width, 0.2f);
-        DrawBeamAndArcTwoPassQuads(second + 0xF0, g_beam_branch_alpha_3, g_beam_branch_alpha_3, 5,
-            g_beam_outer_normal_scale, g_beam_outer_halo_width, 0.2f);
+        DrawBeamAndArcTwoPassQuads(second, g_beam_branch_alpha_0, g_beam_branch_alpha_0, g_beam_outer_normal_scale, g_beam_outer_halo_width, 5, 0.2f);
+        DrawBeamAndArcTwoPassQuads(second + 0x50, g_beam_branch_alpha_1, g_beam_branch_alpha_1, g_beam_outer_normal_scale, g_beam_outer_halo_width, 5, 0.2f);
+        DrawBeamAndArcTwoPassQuads(second + 0xA0, g_beam_branch_alpha_2, g_beam_branch_alpha_2, g_beam_outer_normal_scale, g_beam_outer_halo_width, 5, 0.2f);
+        DrawBeamAndArcTwoPassQuads(second + 0xF0, g_beam_branch_alpha_3, g_beam_branch_alpha_3, g_beam_outer_normal_scale, g_beam_outer_halo_width, 5, 0.2f);
     }
     beam_draw_anchor_glow(object);
 }

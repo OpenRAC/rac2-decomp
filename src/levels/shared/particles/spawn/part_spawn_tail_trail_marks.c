@@ -5,7 +5,9 @@
 #include "structs/vector.h"
 #include "structs/particles/owner_following_spark.h"
 #include "vector_math.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_object_relative_particle(struct Moby *owner, void *position, void *velocity,
+    void *def, int adds);
 
 
 /* What the sparks of each mark share: each is a SparkDef. KEPT: s32, as the object holds a size of 4 for them. */

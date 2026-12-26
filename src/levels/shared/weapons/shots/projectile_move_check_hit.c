@@ -3,15 +3,14 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/collision.h"
 
-/* func_L00_00387370 is a unit of its own: the 16-byte block the level copies out of
+/* projectile_l00_move_check_hit is a unit of its own: the 16-byte block the level copies out of
    the object needs the opt-in grouped quadword-copy profile (-frac2-qcopy
    -frac2-qcopy-barrier, config/cflags.txt), which gives retail's grouped
    `lq $v0,0($s0) ; sq $v0,0($sp)` with the copy held before the call's argument
    moves, and the -G8 profile the level's small-data float is read through. */
 
-
-extern int CollLine(void *out, void *target, int size, void *owner, int mode);
 
 extern float g_projectile_hit_push_scale __attribute__((sda));
 

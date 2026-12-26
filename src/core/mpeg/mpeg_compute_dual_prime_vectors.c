@@ -2,8 +2,6 @@
 #include "structs/mpeg.h"
 
 
-
-
 /* Adapted mechanically from Lombyte src/sdk/library/dual_prime_vector.c.
  * Source last change f18ea57e965bf7e88630871cc3b230b05b07c587;
  * current upstream2c4452dd03f5f7ebb2868dbe073ccdb1afb27f61 has identical source.

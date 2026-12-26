@@ -7,41 +7,27 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "game/collision.h"
 
 #ifndef RAC2_T_V4_F0FBA48D3
 #define RAC2_T_V4_F0FBA48D3
 #endif
 
-extern void func_00282CF0_2(void *b, void *c, void *d);
-
-
-extern void func_00282CF0_2(void *b, void *c, void *p);
-
-
-extern void func_00282CF0_2(void *b, void *s, void *e);
 
 extern char D_L00_001BF220_1[];
 
 extern void func_00282CF0_7(char *local, char *data);
 
-extern float func_00282DB0_1(char *local, char *p);
 
 extern float g_follow_cam_lerp_factor __attribute__((sda));
 
-extern void func_00282CF0_4(float *out, char *a, char *b);
-
-
-extern void func_00282F20_3(float *out, float *in, float k);
 
 extern char *g_weapon_view_state;
 
-extern void func_00282CF0_8(char *dst, char *a, char *b);
 
 extern void follow_camera_turn_to_point(Camera *a0, char *a1, float t);
 
 extern float follow_camera_turn_to_direction(Camera *a0, char *a1, float t);
-
-/* func_L00_004224D0 is in L00_004224D0-main-g8.c (-G8, -frac2-qcopy). */
 
 typedef struct { Vec4f row[3]; } Matrix;
 typedef struct {
@@ -53,7 +39,6 @@ extern char *g_follow_camera_object;
 extern int g_cam_collision_line_mask MACRO_ADDR;
 extern Vec4f g_hero_l00_position;
 extern Vec4f g_camera_up_vector;
-extern int CollLine(void *, void *, unsigned int, void *, void *);
 
 /* Places the follow camera and rebuilds its direction vectors. When asked, it first moves the camera to its spot behind the hero, pulling it in if a wall is in the way. */
 void cam_follow_update_orientation(int reposition)
@@ -107,15 +92,10 @@ void cam_follow_update_orientation(int reposition)
     qcopy(object + 0x40, object);
 }
 
-/* func_L00_00423038 is in a separate compilation unit. */
+/* cam_follow_update_orientation is in a separate compilation unit. */
 
 
-/* func_L00_004233F8 is in L00_004233F8-g8.c. */
-
-
-/* func_L00_004237C8 is in a separate compilation unit. */
-
-/* func_L00_004239A8 is in L00_004239A8-g8.c. */
+/* cam_follow_constrain_distance is in a separate compilation unit. */
 
 /* Camera check that does nothing and always answers no. */
 int cam_check_noop(void)
@@ -134,16 +114,14 @@ void cam_compute_push_out(Camera *camera, void *result, void *point, void *direc
 
     movement = (void *)((int)movement + 176);
 
-    func_00282CF0_2(&delta, point, direction);
+    FastVecSub(&delta, point, direction);
     vec_scale_to_length(&scaled, &delta, push_amount);
     FastVecAdd(point, point, &scaled);
-    func_00282CF0_2(&to_goal, point, movement);
+    FastVecSub(&to_goal, point, movement);
     vec_scale_to_length(&to_goal, &to_goal, blend);
     FastVecAdd(&blended, movement, &to_goal);
-    func_00282CF0_2(result, &blended, original);
+    FastVecSub(result, &blended, original);
 }
-
-/* func_L00_00423CA8 is in L00_00423CA8-g8.c. */
 
 /* Returns 0 unless the second argument equals 1; then it takes a pointer out of the first argument's field at +112, adds 352 to it, passes a 16-byte stack buffer and a data symbol to one routine, passes the same buffer and the shifted pointer to a second routine that returns a float, and returns 1 only when that float is below zero. */
 int cam_is_step_behind_plane(int camera, int index)
@@ -157,14 +135,10 @@ int cam_is_step_behind_plane(int camera, int index)
     } else {
         movement_ptr = *(int *)(camera + 0x70) + 352;
         func_00282CF0_7(vec, D_L00_001BF220_1);
-        result = func_00282DB0_1(vec, (char *)movement_ptr) < 0.0f ? 1 : 0;
+        result = FastVecDot(vec, (char *)movement_ptr) < 0.0f ? 1 : 0;
     }
     return result;
 }
-
-/* func_L00_004240D8 is in L00_004240D8-g8-dbg.c. */
-
-/* func_L00_004243C0 is in L00_004243C0-g8-dbg.c. */
 
 extern char *g_follow_camera_object;
 
@@ -184,8 +158,6 @@ int cam_release_request_slot(int request)
     }
     return 0;
 }
-
-/* func_L00_00424978 is matched in L00_00424978.c (built with -mno-split-addresses). */
 
 /* Sets a new camera goal value and its speed, and can also set the current value straight away. */
 void follow_camera_set_distance(int also_set_current, float goal, float rate)
@@ -393,7 +365,7 @@ void follow_camera_turn_to_point(Camera *camera, char *target, float threshold)
 {
     char direction[16];
 
-    func_00282CF0_8(direction, target, ((char *)camera->state_buf) + 96);
+    FastVecSub(direction, target, ((char *)camera->state_buf) + 96);
     follow_camera_turn_to_direction(camera, direction, threshold);
 }
 
@@ -424,8 +396,6 @@ void follow_camera_turn_to_point_at(char *target, float strength, float threshol
 }
 
 
-/* func_L00_00425118 is in L00_00425118-g8.c. */
-
 /* Builds three vectors from an owner block, blends the stored value toward the closest of the sampled vector length and the stored reference gap, and writes the remaining gap back. */
 void follow_camera_keep_reach(Camera *camera)
 {
@@ -436,34 +406,30 @@ void follow_camera_keep_reach(Camera *camera)
     float reach, max_reach, current;
 
     if (state->keep_orbit <= 0) return;
-    func_00282CF0_4(offset, state, state->target.origin);
+    FastVecSub(offset, state, state->target.origin);
     lerp_vector((float *)movement, movement, (char *)offset, g_follow_cam_lerp_factor);
     reach = FastVecLength((float *)movement);
     max_reach = movement->distance;
     if (max_reach < reach) {
         reach = max_reach;
-        func_00282F20_3((float *)movement, (float *)movement, reach);
+        vec_scale_to_length((float *)movement, (float *)movement, reach);
         current = movement->distance;
     } else {
         float min_reach = max_reach - follow->pull_in;
         if (reach < min_reach) {
             reach = min_reach;
-            func_00282F20_3((float *)movement, (float *)movement, reach);
+            vec_scale_to_length((float *)movement, (float *)movement, reach);
         }
         current = movement->distance;
     }
     follow->pull_in = current - reach;
 }
 
-/* func_L00_00425560 is in L00_004224D0-follow-g8.c. */
-
-/* func_L00_00425A98 is in a separate compilation unit. */
-
-/* func_L00_00425CD0 is in L00_004224D0-g8.c (-G8). */
+/* cam_follow_get_ease_speeds is in a separate compilation unit. */
 
 /* Walks the 64x64 owner table and dispatches every type-5 entry of each populated block. */
-/* One 0x30-byte entry of a collision-grid cell (layout as in L00_002D7940-grid.c);
- * entries of type 5 carry an index into the 0x80-byte records at D_L00_001B1F94. */
+/* One 0x30-byte entry of a collision-grid cell (layout as in find_intersecting_grid_primitive.c);
+ * entries of type 5 carry an index into the 0x80-byte records at g_collision_sphere_table. */
 typedef struct GridCellEntry {
     unsigned char unknown_00[16];
     int type;
@@ -475,7 +441,7 @@ typedef struct GridCellEntry {
 extern char *g_collision_grid_data[] __attribute__((sda));
 extern char *g_collision_sphere_table[] __attribute__((sda));
 
-/* Visits every cell of the 64x64 collision grid and passes each type-5 entry's record to func_00282DF0. */
+/* Visits every cell of the 64x64 collision grid and passes each type-5 entry's record to FastVecLength. */
 void coll_visit_grid_entries(void)
 {
     int y, x, k;

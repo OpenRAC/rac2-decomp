@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
-/* func_PAL_L06_004351A8, the PAL copy of func_L06_00430C60: the same C, where the frame counter is
+/* skill_point_zone_update_pal, the PAL copy of skill_point_zone_update: the same C, where the frame counter is
    scaled to 50 Hz at each use and the limits become 900, 200 and 270000. */
 #include "pvars/skill_point_zone.h"
 #include "structs/moby.h"

@@ -2,6 +2,12 @@
 #include "structs/impact.h"
 #include "game/math.h"
 #include "game/collision.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
 
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -30,18 +36,11 @@ extern int g_snivelak_target, g_snivelak_turret_state;
 extern int g_snivelak_turret_timer __attribute__((sda));
 extern int g_turret_local_offset __attribute__((sda));
 extern float g_turret_angle_offset __attribute__((sda)), g_turret_hero_range __attribute__((sda));
-extern void DeleteMoby(char *), moby_set_state(char *, int, int);
-extern void matrix_mul_vec3(char *, char *, char *), FastVecAdd(char *, char *, char *);
 extern int subtitle_request_voice_line_us2(int, int);
-extern int flag_set_first_pending(char *), PlayMobySound(int, int, char *);
-extern void hero_reset_position_and_direction(char *, char *, int, int), SetCamera5Pose(char *, char *, int, int, int);
-extern float math_fabs(float), vec_distance_xy(char *, char *), fast_arc_tan(float, float), FastAddRotations(float, float), fast_subtract_rotations(float, float), FastDiffRots(float, float);
 extern f32 math_approach_target_with_direction_mode(float *, float *, float, float, float, float, int);
-extern void snd_stop_voice(int), turret_set_camera_matrices(char *), FireAlternatingMuzzleShot(char *), cam_update_turret_follow(char *), UpdateSnivelakSteering(char *), turret_reset_camera_state(char *), turret_explode_into_debris(char *);
+extern void turret_set_camera_matrices(char *), FireAlternatingMuzzleShot(char *), cam_update_turret_follow(char *), UpdateSnivelakSteering(char *), turret_reset_camera_state(char *), turret_explode_into_debris(char *);
 extern void hud_add_moby_marker(char *, unsigned, int, int, int, int, float, float, float);
-extern char *moby_get_hit(char *, int, int);
 extern void AdjustPlayerHealth_us2(int), module_l00_call_handler_with_arg_4_us2(int);
-extern int FloatToInt(float);
 
 /* Updates the turret the player can climb into: waiting, being used, aiming, firing and being destroyed (USA v2.00 copy). */
 void snivelak_turret_update_us2(Moby *self) {

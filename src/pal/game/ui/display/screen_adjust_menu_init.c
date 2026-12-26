@@ -3,8 +3,8 @@
 #include "game/audio.h"
 #include "game/ui.h"
 
+
 extern void *pool_alloc_cell (s32, s32);
-extern void *ui_use_cell (s32, s32);
 extern void prompt_bar_init_pal (s32, s32, const void *);
 extern char *GetLocalizedString (s32);
 extern void prompt_bar_set_texts_pal (s32, s32, s32, s32);

@@ -12,7 +12,6 @@
 extern char g_effect_color_table[] __attribute__((sda));
 extern float g_yeedil_grab_turn_scale SDATA(D_L20_001B2124);
 extern int moby_move_to_target_temp_limits_pal(void *, void *, int, float, float, float);
-extern void vec_transform_by_object_or_given(void *, void *, void *, int);
 extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int,
                           int);
 extern void moby_l00_raise_state_to_8(void *);

@@ -100,4 +100,3 @@ void rotating_bouncing_effect_update_pal(Moby *object)
         }
     }
 }
-

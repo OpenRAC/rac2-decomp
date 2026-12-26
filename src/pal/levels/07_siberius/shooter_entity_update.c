@@ -4,8 +4,8 @@
 #include "game/camera.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* func_PAL_L07_003EEC8C, the PAL copy of func_L07_003EA900: the same C, where the three
-   func_002A7820 timers take the 50 Hz scale, the tests 300, 31 and 121 become 250, 26 and 101,
+/* shooter_entity_update_pal, the PAL copy of shooter_entity_update: the same C, where the three
+   math_random_int_range timers take the 50 Hz scale, the tests 300, 31 and 121 become 250, 26 and 101,
    the animation arguments 20 and 15 become 17 and 12, the literals 0.33333334f, 0.1f and
    0.0055555557f become 0.40000004f, 0.120000005f and 0.008f, and nine callees take their PAL
    names. */

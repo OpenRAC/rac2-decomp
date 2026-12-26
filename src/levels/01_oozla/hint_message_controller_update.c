@@ -9,6 +9,7 @@
 #include "game/ui.h"
 #include "game/text.h"
 #include "game/audio.h"
+#include "game/moby.h"
 typedef struct {
     s32 area[7];
     u8 messageActive;
@@ -121,7 +122,6 @@ extern HintFlags g_game_flag_table;
 extern u8 *g_swamp_patrol_positions __attribute__((sda)), *g_moby_l01_table __attribute__((sda));
 extern Moby *g_hint_moby_list __attribute__((sda));
 extern u32 g_frame_counter MACRO_ADDR;
-extern s32 moby_is_state_one(void *);
 extern s32 level_get_table_entry_short(s32);
 extern void subtitle_begin_close(void);
 /* Each frame: tests the hero's position against the cuboids listed in the moby's pvars (IsPointInCuboid)

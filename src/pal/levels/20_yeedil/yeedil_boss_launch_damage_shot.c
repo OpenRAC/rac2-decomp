@@ -4,7 +4,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_PAL_L20_00449B08, the PAL copy of func_L20_00444088: the same C, where the 1/60 step
+/* yeedil_boss_launch_damage_shot_pal, the PAL copy of yeedil_boss_launch_damage_shot: the same C, where the 1/60 step
  * becomes 0.02, the integer argument takes the 50 Hz scale and the created child is returned. */
 
 extern float g_yeedil_shot_speed __attribute__((sda));

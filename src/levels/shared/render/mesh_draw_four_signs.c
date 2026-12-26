@@ -1,10 +1,12 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/particles.h"
-/* func_L00_003B4560 needs -G8 (sda reads) and -frac2-sticky-volatile-refs:
- * retail leaves the slot of `jal func_00280328` empty because reorg's forward
- * search stops at qcopy's volatile asm, as in func_L00_002A9460 and
- * func_L00_003C5310 (see tools/compiler/README.md).
+#include "game/render.h"
+#include "game/text.h"
+/* MeshDrawFourSigns needs -G8 (sda reads) and -frac2-sticky-volatile-refs:
+ * retail leaves the slot of `jal font_queue_vu_state` empty because reorg's forward
+ * search stops at qcopy's volatile asm, as in update_hero_moby and
+ * gfx_draw_ribbon_strip (see tools/compiler/README.md).
  */
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -17,9 +19,6 @@ extern Vec4 g_camera_l00_position NOT_SDA;
 extern float g_effect_mesh_vertices_a[][3], g_effect_mesh_vertices_b[][3];
 extern float g_effect_mesh_uvs_a[][2], g_effect_mesh_uvs_b[][2];
 extern u32 g_effect_mesh_colors_a[], g_effect_mesh_colors_b[];
-extern u64 GetEffectTextureDescriptor(int);
-extern void VU1_addGSregister(int,u64), font_queue_vu_state(void);
-extern void FastVecSub(void *,void *,void *), vec_scale_to_length(void *,void *,float), FastVecCross(void *,void *,void *), transform_vector(void *,void *,void *);
 /* Copies the x, y and z of a vector into a packed three-float point. */
 static inline void MeshStorePoint(Vec3f *point, Vec4 *value)
 {

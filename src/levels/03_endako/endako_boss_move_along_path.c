@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
-extern f32 math_approach_target_with_direction_mode(void *,void *,float,float,float,float,int);
+extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern u8 g_sound_l03_slot_table[] NOT_SDA;
 extern float g_endako_boss_path_approach_speed __attribute__((sda)), g_endako_boss_path_speed_target __attribute__((sda)), g_endako_boss_path_tilt_target __attribute__((sda));
 extern float g_endako_boss_path_step_rate __attribute__((sda)), g_endako_boss_path_tilt_scale __attribute__((sda)), g_endako_boss_path_turn_speed __attribute__((sda)), g_endako_boss_forced_behaviour __attribute__((sda));
@@ -77,7 +77,7 @@ void endako_boss_move_along_path(Moby *entity) {
     }
     rate=0.0017453294713050127f;
     if(entity->behavior==3) rate=0;
-    math_approach_target_with_direction_mode(&state->base_rotation[1],&state->base_tilt_velocity,tilt,rate,0.0017453294713050127f,0.20943955f,0);
-    math_approach_target_with_direction_mode(&state->base_rotation[2],&state->base_turn_velocity,target,rate,0.0017453294713050127f,0.20943955f,0);
+    math_approach_target_with_direction_mode(&state->base_rotation[1], tilt, &state->base_tilt_velocity, rate, 0.0017453294713050127f, 0.20943955f, 0);
+    math_approach_target_with_direction_mode(&state->base_rotation[2], target, &state->base_turn_velocity, rate, 0.0017453294713050127f, 0.20943955f, 0);
     qcopy(entity->rot,state->base_rotation);
 }

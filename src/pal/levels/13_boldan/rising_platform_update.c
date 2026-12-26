@@ -76,4 +76,3 @@ void rising_platform_sound_update_pal(Moby *moby) {
                     0.0024f, 0.0024f, 0.24000001f);
     }
 }
-

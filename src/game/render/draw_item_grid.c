@@ -9,7 +9,6 @@
 
 extern int widget_is_visible(void *);
 extern int icon_get_id(void *);
-extern void label_set_text(int, unsigned int);
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_item_slot_to_record[];
 extern unsigned char g_game_flag_table[];
@@ -49,7 +48,7 @@ typedef struct {
 } Grid;
 
 #define POSITION(node, step, base, col, row) \
-    func_00335E38(node, ((step)[0] * (float)(col) + (base)[0]) + grid->origin[0], \
+    widget_set_position(node, ((step)[0] * (float)(col) + (base)[0]) + grid->origin[0], \
                         ((step)[1] * (float)(row) + (base)[1]) + grid->origin[1], 0.0f, 0.0f)
 typedef struct {
     int reserved[2];
@@ -62,8 +61,8 @@ typedef struct {
     drawObject += vtable->adjustment; \
     vtable->draw(drawObject); \
 }
-#define WEAPON(item) (&D_00239BA0[D_00139568[item]])
-#define WEAPON_AT(item) ((GridWeapon *)((char *)D_00239BA0 + D_00139568[item] * size))
+#define WEAPON(item) (&g_weapon_table[g_item_slot_to_record[item]])
+#define WEAPON_AT(item) ((GridWeapon *)((char *)g_weapon_table + g_item_slot_to_record[item] * size))
 
 /* Draws the grid of weapons and items on the pause menu, with icons, the current choice, its name and a progress bar for each weapon. */
 void DrawItemGrid(Grid *grid)

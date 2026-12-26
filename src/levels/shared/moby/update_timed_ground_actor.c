@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/move_query.h"
 #include "pvars/timed_ground_actor.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,18 +15,12 @@
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "game/render.h"
+#include "game/camera.h"
+#include "game/save.h"
 
-typedef struct {
-    Vec4f start, end, velocity;
-    void *object;
-    void *ignore;
-    int ignoreCount;
-    float radius, friction, bounce;
-    int flags, mask, response, surface, gravity;
-    float maxTurn;
-} UpdateQuery;
 typedef union {
-    UpdateQuery query;
+    MoveQuery query;
     struct {
         Vec4f angles, adjusted, transform[4];
     } attachment;
@@ -55,20 +50,15 @@ extern int update_handle SDATA(D_L00_001B2C28);
 
 extern char *g_active_tether_object[] MACRO_ADDR;
 extern float g_ring_effect_angles[][2];
-extern int CollLine(void *, void *, int, void *, int);
-extern void level_store_value_pair(int, void (*)(void *));
 extern int spider_bot_draw_timer(void *);
 extern void ref_L00_003FFBA0_00(void);
 extern void linked_object_activate_data(void);
-extern void cam_switch_to_camera_27(void *, void *, void *);
 extern void pad_read_clamped_stick(void *), moby_steer_heading_to_aim(void *), vehicle_update_speed_and_move(void *);
 extern void nearby_typed_objects_notify(void *), snd_play_on_threshold_crossing(void);
 extern void QueueRadialMobyImpacts(void *);
-extern void effect_slot_free(int), manipulator_free(int), DeleteMoby(void *);
-extern void copy_matrix_rotation(void *, void *), mat_get_euler_angles(void *, void *);
-extern void euler_rotation_basis(void *, void *), vehicle_update_gun_aiming(void *);
+extern void vehicle_update_gun_aiming(void *);
 extern void gfx_register_final_draw_callback(void (*)(void *), void *);
-extern void func_L00_00401FF0(void *);
+extern void part_draw_ring_effect_and_trail(void *);
 
 /* Advances launch, grounded movement, falling and teardown states of a timed actor. */
 /* Updates the Turret Spider Bot (moby class 3705): it is launched, moves along the ground, falls, and is removed when its time runs out. */
@@ -203,9 +193,9 @@ void UpdateTimedGroundActor(Moby *obj)
         scratch.workspace.query.friction = 0.85f;
         scratch.workspace.query.bounce = 0.75f;
         scratch.workspace.query.response = 1;
-        scratch.workspace.query.object = obj;
-        scratch.workspace.query.ignore = 0;
-        scratch.workspace.query.ignoreCount = 0;
+        scratch.workspace.query.moby = obj;
+        scratch.workspace.query.ignored = 0;
+        scratch.workspace.query.ignored_count = 0;
         scratch.workspace.query.flags = 0;
         scratch.workspace.query.mask = 0;
         scratch.workspace.query.gravity = 0;
@@ -278,6 +268,6 @@ void UpdateTimedGroundActor(Moby *obj)
     }
     if ((unsigned int)((obj->state) - 2) < 2)
         vehicle_update_gun_aiming(obj);
-    gfx_register_final_draw_callback(func_L00_00401FF0, obj);
+    gfx_register_final_draw_callback(part_draw_ring_effect_and_trail, obj);
     part_queue_ground_shadow(obj, g_spider_bot_shadow_size);
 }

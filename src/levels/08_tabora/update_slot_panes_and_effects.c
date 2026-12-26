@@ -3,9 +3,15 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
-#include "game/particles.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+
+extern int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0_c, float red, float green,
+    float blue);
+extern void part_spawn_random_direction_effect(void *, float, float);
+extern struct Particle *part_spawn_short_lived(void *position, void *velocity, int max_alpha, struct Moby *owner);
 extern f32 g_slot_pane_matrices[3][4][4],g_slot_pane_points[6][20][4];
 extern f32 g_beam_targets[3][4] MACRO_ADDR;
 extern s32 g_beam_slot_state[3] MACRO_ADDR,g_beam_slot_key[3] MACRO_ADDR,g_beam_modes[3] MACRO_ADDR,g_beam_light_masks[3] MACRO_ADDR;
@@ -16,12 +22,6 @@ typedef struct { char pad[0x18]; char *owner; } BeamOwnerState;
 extern BeamOwnerState g_collision_l08_result;
 extern char g_effect_l08_light_table[];
 extern f32 g_ground_probe_height_offset __attribute__((sda)),g_beam_light_radius __attribute__((sda));
-extern void FastVecSub(void *,void *,void *),FastVecAdd(void *,void *,void *);
-extern void FastVecCross(void *,void *,void *),transform_vector(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *),vec_scale_to_length(void *,void *,f32),FastVecScale(void *,void *,f32);
-extern f32 FastVecLength(void *),FastAddRotations(f32,f32),fast_subtract_rotations(f32,f32),IntToFloat(s32);
-extern f32 coll_probe_ground_height_below(void *,s32,f32),math_wrap_angle_to_pi(f32),FastSin(f32),FastCos(f32);
-extern f32 math_random_float_range(f32,f32),math_random_signed_float_range(f32,f32);
 /* Per-frame update of one beam slot: lays out the two 20-point strips between the slot's ends
    (a sine wave and a noisy one on top of it), spawns sparks at both ends and keeps the two
    lights at the ends.  RAC1's counterpart is update_slot_panes_and_effects.

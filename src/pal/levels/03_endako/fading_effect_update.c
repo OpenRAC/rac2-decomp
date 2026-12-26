@@ -10,7 +10,6 @@ typedef struct FadingEffectUpdateVars {
 } FadingEffectUpdateVars;
 
 extern char g_barrel_entry_groups[];
-extern void moby_trail_add_copy(char *, s32, s32, float);
 
 /* Fading effect: sets up its entry group, lets it linger, then fades it out in steps of two and removes it (PAL). */
 void fading_effect_update_pal(Moby *moby)

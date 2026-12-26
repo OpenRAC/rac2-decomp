@@ -1,21 +1,24 @@
 #include "common.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/ui.h"
 /* Per-frame update of a Maktar Nebula object. State 0 sets up its timers; state 1 runs a
-   series of tests on its state record and two global records, calling func_0028A180,
-   func_PAL_00289730 and func_PAL_L01_002EBFB8 with the ids listed below.
+   series of tests on its state record and two global records, calling hud_queue_hint_message,
+   subtitle_request_voice_line_pal and trigger_subtitle_in_cuboid_pal with the ids listed below.
 
-   `base` is one local for the flags record and the first two blocks on D_0018C958. Holding
+   `base` is one local for the flags record and the first two blocks on g_subtitle_history. Holding
    several values gives it the references and live length that win $s0 over `s`; separate
    locals, or one local holding one address throughout, leave `s` in $s0.
 
-   func_PAL_L02_0040E800, the PAL copy of func_L02_00409D78: the same C, where every frame
-   count read from D_001A7390 is scaled to 50 Hz, ((s32)(x) * 5 + 2) / 6, including the
+   hint_trigger_update_pal, the PAL copy of hint_trigger_update: the same C, where every frame
+   count read from g_frame_counter is scaled to 50 Hz, ((s32)(x) * 5 + 2) / 6, including the
    values stored back, and the frame limits shrink to 5/6 (1080 to 900, 120 to 100, 1200 to
    1000, 180 to 150, 600 to 500, 3600 to 3000, 432000 to 360000, 42000 to 35000, 72000 to
    60000, 216000 to 180000; the 60 of the time1A8 test stays). Retail reads the counter through $gp (timer_sda) except in the
    countF0 and count152 blocks and the time1A8 test, which use the lui form: there it is the
-   plain scalar D_001A7390, whose fixed-scalar MEM lets sched1 lift the countF0 == 0 arm's
-   load above the countF0 store (an array element, D_001A7390[0], is in-struct and stays
+   plain scalar g_frame_counter, whose fixed-scalar MEM lets sched1 lift the countF0 == 0 arm's
+   load above the countF0 store (an array element, g_frame_counter[0], is in-struct and stays
    behind it). */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -87,11 +90,11 @@ extern char *g_moby_l02_pool MACRO_ADDR;
 extern char *objects_sda SDATA(D_L02_001B359C);
 extern char *g_matrix_l02_record_table MACRO_ADDR;
 extern int g_frame_l02_counter MACRO_ADDR;
-extern int level_get_table_entry_short(int),IsPointInCuboid(void *,int);
-extern void hud_queue_hint_message(int,int), trigger_subtitle_in_cuboid_pal(int,int,int,int,int);
+extern int level_get_table_entry_short(int);
+extern void trigger_subtitle_in_cuboid_pal(int,int,int,int,int);
 extern int subtitle_request_voice_line_pal(int,int);
-extern int arena_is_challenge_running(void *),fast_dec_word_timer(void *),chainblade_is_state_active(void *),flag_is_third_pending_set(void *);
-extern void state_set_flag_one(void),hero_reset_position_and_direction_pal(void *,void *,int,int);
+extern int arena_is_challenge_running(void *),chainblade_is_state_active(void *);
+extern void hero_reset_position_and_direction_pal(void *,void *,int,int);
 void hint_trigger_update_pal(Moby *moby) {
     HintState *s=moby->pvars;
 

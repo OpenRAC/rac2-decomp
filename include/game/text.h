@@ -10,6 +10,7 @@ struct UiLabel;
 struct UiPool;
 struct UiWidget;
 
+extern void FontPrintWindow(void *window, u64 color, void *string, int max_chars, u64 font_texture, void *glyphs);
 extern void FontSetWindow(void *window, int y_min, int y_max, int x_min, int x_max, int x_anchor, int y_start,
     int line_height, int flags);
 extern void *GetLocalizedString(int string_id);
@@ -24,13 +25,19 @@ extern void *image_table_find(void *table, int id);
 extern void label_draw(struct UiLabel *label);
 extern void level_clear_object_records(void);
 extern void *level_get_object_list(void);
+extern void level_store_pair_with_increment(int first, int second);
+extern int measure_text_width(void *text, int length, void *glyphs);
 extern void *pool_alloc_cell(struct UiPool *pool);
 extern void pool_free_cell(int, int);
+extern int strcmp(void *, void *);
+extern void *strcpy(void *, void *);
+extern int strlen(void *);
 extern void subtitle_clear_state(void);
 extern int subtitle_request_voice_line(int key, int selection);
 extern int text_draw_centered_large(int, int y, u64 style, void *text, int length);
 extern int text_draw_centered_medium(int, int y, u64 style, void *text, int length);
 extern int text_draw_centered_small(int, int y, u64 style, void *text, int length);
+extern void text_draw_coloured(int, int y, unsigned long colour, void *text, int length);
 extern void text_draw_line(int, int y, u64 color, void *text, int character_limit, u64 texture, void *metrics);
 extern void text_draw_medium(int, int y, u64 style, void *text, int length);
 extern void text_draw_right_aligned_medium(int, int y, u64 style, void *text, int length);
@@ -45,5 +52,6 @@ extern int text_measure_width_medium(void *text, int length);
 extern void text_print_localized_formatted(int, int, int);
 extern int text_print_wrapped_default(int, int y, int width, int height, unsigned long long color, void *text,
     int count);
+extern int text_sum_subtitle_lengths(void);
 
 #endif /* GAME_TEXT_H */

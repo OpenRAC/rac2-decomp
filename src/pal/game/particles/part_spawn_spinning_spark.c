@@ -1,10 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_002BE9A8, the PAL copy of func_002BDCE8: the same C, where 10 becomes 8, 30 becomes 25,
+#include "game/particles.h"
+/* part_spawn_spinning_spark_pal, the PAL copy of SpawnSpinningSparkParticle: the same C, where 10 becomes 8, 30 becomes 25,
    and the spin is multiplied by 1.2f, written out in each arm of its sign test. */
 #include "structs/vector.h"
 
-extern char *part_alloc(int);
 extern unsigned char *g_part_tex_trail;
 
 /* Spawns a spinning spark near position (jittered by up to jitter on each axis)

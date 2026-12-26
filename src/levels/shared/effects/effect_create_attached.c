@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/moby.h"
 
 
 #include "common.h"
@@ -25,12 +26,10 @@ struct SpawnObject {
     u8 unknown6C[0x84];
     VecQuad orientation;
 };
-extern SpawnObject *CreateMoby(s32);
-extern void func_002A0F48(void *);
 
 extern float g_attached_effect_scale __attribute__((sda));
 /* Installs the same aligned input vector in the owner and its attached state. */
-/* Same body as func_L08_00435600, with this function's own callees. */
+/* Same body as part_spawn_attached_effect, with this function's own callees. */
 /* Creates an effect object that follows the owner and starts at the given position. */
 SpawnObject *effect_create_attached(u8 *owner, VecQuad *position)
 {
@@ -47,7 +46,7 @@ SpawnObject *effect_create_attached(u8 *owner, VecQuad *position)
         qcopy(&state->position, position);
         qcopy(&object->position, position);
         state->timer = 0;
-        func_002A0F48(object);
+        refresh_moby_spatial_bounds(object);
     }
     return object;
 }

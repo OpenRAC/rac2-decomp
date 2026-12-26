@@ -4,7 +4,7 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/render.h"
-/* func_0028D1E8 (3,056 bytes, 28 places): the radial weapon-select panel. Own unit:
+/* DrawRadialSelectorPanel (3,056 bytes, 28 places): the radial weapon-select panel. Own unit:
  * -O2 -G8 -ffunction-sections -frac2-cse2-keep-const-vars -frac2-sched-barrier-anti
  * (config/cflags.txt; docs/build/compiler-notes.md). b1/b2 keep their own 0x8710 copies in
  * $s1/$s2 as retail, and the draw-1 argument copy issues before `lui $a1`. Owner standard of
@@ -23,8 +23,6 @@ extern RadialItem **g_radial_menu_pages;
 extern int g_radial_menu_page_index __attribute__((sda));
 extern UiState *g_ui;
 extern float g_hud_scale;
-extern void gfx_draw_scaled_object_two_axes(char *,int,float,float,float,float,float);
-extern int func_001157AC(char *);
 
 /* Draws one piece of the menu background at x 129, with y taken from `base_y` times the HUD
    scale, rounded by adding `rounding`, at horizontal and vertical scales `scale_x` and `scale_y`
@@ -166,7 +164,7 @@ int DrawRadialSelectorPanel(unsigned char *menu)
         int id=labels.ids[selected_slot];
         if (id==0x2F34 && g_weapon_wheel_slot_state[1]) id=0x2F35;
         label_text=(char *)GetLocalizedString(id);
-        if (label_text && func_001157AC(label_text)) {
+        if (label_text && strlen(label_text)) {
             float alpha = label_fade * open_fade;
             do {
                 color=FastTweenColor(0x00E0C0A0,0x80E0C0A0,alpha);

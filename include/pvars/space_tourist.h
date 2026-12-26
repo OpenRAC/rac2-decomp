@@ -13,9 +13,10 @@ typedef struct SpaceTouristVars {
     /* 0x050 */ ColorFade fade;
     /* 0x060 */ HitReaction reaction;
     /* 0x110 */ u8 route_nodes[0x400];
-    /* 0x510 */ u8 pad_510[0x4];
+    /* 0x510 */ s32 unk_510;
     /* 0x514 */ s32 route_target;
-    /* 0x518 */ u8 pad_518[0x28];
+    /* 0x518 */ s32 unk_518;
+    /* 0x51C */ u8 pad_51C[0x24];
     /* 0x540 */ s32 current_point;
     /* 0x544 */ s32 group_id;
     /* 0x548 */ s32 goal_index;

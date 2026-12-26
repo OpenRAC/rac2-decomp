@@ -2,8 +2,8 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/hero.h"
 #include "game/camera.h"
+#include "game/hero.h"
 
 
 extern char *SelectBestEligibleTarget(float, float, float, float, float *, int, int);

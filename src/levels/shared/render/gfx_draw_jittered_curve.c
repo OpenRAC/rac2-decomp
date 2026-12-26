@@ -3,7 +3,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* The renderer is func_0032BE30 at 23 places and func_L05_00398A38 at four. */
+/* The renderer is gfx_draw_beam_ribbon at 23 places and DrawScrollingTwoLayerRibbon at four. */
 extern void ref_L00_003F26C8_00(void *, int, void *, int);
 
 /* Builds a wobbly curve of 24 points between two end points, shakes each point by a small

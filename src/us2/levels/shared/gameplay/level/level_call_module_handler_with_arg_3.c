@@ -1,7 +1,7 @@
 #include "common.h"
+#include "game/audio.h"
 
 extern int D_L00_001A904C_2 __attribute__((sda));
-extern int sound_screen_update(int, int);
 
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int level_l00_call_module_handler_with_arg_3_us2(int argument)
@@ -20,4 +20,3 @@ void level_l00_call_module_handler_4_us2(void)
     if (value != 0)
         sound_screen_draw(value + 0x3DA78);
 }
-

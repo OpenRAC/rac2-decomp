@@ -5,13 +5,12 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/math.h"
 
 extern void aim_get_target_heading_distances(void *, void *, f32 *, f32 *, f32 *);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern f32 *arena_get_center_point(s32);
 extern f32 math_signed_triangle_area(void *, void *, void *);
-extern f32 FastCos(f32), FastSin(f32), IntToFloat(s32);
-extern void copy_matrix3x4(void *, void *), multiply_matrix3x3(void *, void *, void *);
 extern void mat_build_direction_roll(void *, void *, f32);
 extern void joba_enemy_return_state(void *), joba_enemy_choose_attack_state(void *), joba_enemy_enter_hit_reaction(void *);
 extern void joba_enemy_reset(void *), joba_enemy_set_counters_one(void *), joba_enemy_set_counters_two(void *), joba_enemy_clear_counters(void *);
@@ -43,10 +42,10 @@ static __inline__ unsigned long CounterPair(ArachnoidVars *state)
 {
     return state->hits_left;
 }
-/* func_PAL_L11_003F61F8, the PAL copy of func_L11_003F1F48: the same C, where the frame counts
+/* joba_enemy_update_state_machine_pal, the PAL copy of joba_enemy_update_state_machine: the same C, where the frame counts
    and rates are rescaled for 50 Hz. */
 /* State machine: self[0x20] picks the state and self[0xBC] holds the sub-state. Each state's
-   setup runs when func_002B3868 reports the object's first pending flag as newly set. */
+   setup runs when flag_set_first_pending reports the object's first pending flag as newly set. */
 void joba_enemy_update_state_machine_pal(Moby *self) {
     ArachnoidVars *state = self->pvars;
     u8 query[16] __attribute__((aligned(16)));

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/ui.h"
 
 /* The menu screen with the input, as a grid, a list or a save slot screen. */
 typedef struct {
@@ -27,7 +30,7 @@ typedef struct {
     MenuScreen *focus;
 } MenuPage;
 
-/* The menu system D_001F2840, as far as this file reads it. */
+/* The menu system g_menu_system, as far as this file reads it. */
 typedef struct {
     u8 pad000[0x14];
     MenuPage *current;
@@ -35,7 +38,7 @@ typedef struct {
     int age;
 } MenuSystem;
 
-/* The level map screen D_001C4FA0: the selected page and the preview texture. */
+/* The level map screen g_map_overlay_state: the selected page and the preview texture. */
 typedef struct {
     u8 pad000[0x230];
     int page;
@@ -46,7 +49,7 @@ typedef struct {
     u64 tex0;
 } LevelMap;
 
-/* The memory card state D_001393E0: the card type, the resource of each slot's save and
+/* The memory card state g_memcard_state: the card type, the resource of each slot's save and
  * the card's state. */
 typedef struct {
     int resource;
@@ -100,10 +103,8 @@ extern LevelMap g_map_overlay_state;
 extern MemoryCardState g_memcard_state;
 extern int g_stream_sector_base, g_stream_sector_base_alt;
 extern s16 g_sequence_active_flag;
-extern int menu_stream_chunk_get_size(int), menu_stream_chunk_set_latch(int), menu_stream_chunk_clear_latch(int);
-extern int load_start_disc_read(int, int, int), log2dim(int);
-extern void func_0029D0E0(void);
-extern int fast_decompress(void *, void *);
+extern int menu_stream_chunk_set_latch(int), menu_stream_chunk_clear_latch(int);
+extern void flush_pending_texture_uploads(void);
 extern u64 register_8bit_texture(int, int, void *, void *, int, int);
 
 /* Starts reading entry index into buffer (at its end when the entry is to be unpacked in
@@ -197,7 +198,7 @@ int menu_faded_picture_update(MenuStream *stream)
             logHeight = log2dim(image->height);
             g_map_overlay_state.tex0 = register_8bit_texture(logWidth, logHeight, clut, pixels,
                                             g_map_overlay_state.clutVram, g_map_overlay_state.imageVram);
-            func_0029D0E0();
+            flush_pending_texture_uploads();
             stream->frames = 0;
             stream->state = 2;
             return 0;

@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_L05_0042B2C0 (2128 bytes; Feltzin System and three more levels): the ring-strip builder.
+/* gfx_build_textured_ring_strip (2128 bytes; Feltzin System and three more levels): the ring-strip builder.
  * A FAKEMATCH unit (owner rulings of 13 and 14 November 2026; config/fakematch.tsv). The C is plain:
  * no volatile, no register pins. What is not the authors' is listed at each site:
  * - the order in which the first scheduling pass issues the instructions is given to the compiler

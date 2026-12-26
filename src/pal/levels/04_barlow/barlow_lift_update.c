@@ -15,7 +15,6 @@ extern u8 g_game_flag_table[];
 extern s32 g_game_tick_counter[] __attribute__((sda));
 extern u8 *g_linked_record_table[] __attribute__((sda));
 extern s32 func_342228(void *moby, void *a1);
-extern float math_spring_float_to_goal(float *moby, float *a1, float f12, float f13, float f14, float f15);
 extern u8 g_moby_group_flags[];
 extern u8 g_request_l04_queue[];
 extern u8 g_camera_l04_position[];
@@ -60,7 +59,6 @@ extern f32 func_30F468(f32 a, f32 b);
 extern f32 func_30FE88(f32 a, f32 b);
 extern f32 func_30FE40(f32 a, f32 b);
 
-/* func_L04_00423258 is in L04_00423258-g8.c. */
 /* Counts the object's state up, easing its timer down while it is over the
    limit, and hands the level's recorder the object's channel when it runs out. */
 void barlow_lift_update_pal(Moby *moby) {
@@ -86,4 +84,3 @@ void barlow_lift_update_pal(Moby *moby) {
         }
     }
 }
-

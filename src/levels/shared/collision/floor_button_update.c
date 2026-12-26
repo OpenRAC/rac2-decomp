@@ -8,7 +8,7 @@
 
 /* The button's instance data. */
 typedef struct {
-    int path;                   /* 0x00: index into D_L00_001FDA80, -1 for none */
+    int path;                   /* 0x00: index into g_launch_path_table, -1 for none */
     float tag;                  /* 0x04: the button clears the path points tagged with it */
     int byMission;              /* 0x08: also pressed once the moby's mission is complete */
     float phase;                /* 0x0C: glow pulse angle */

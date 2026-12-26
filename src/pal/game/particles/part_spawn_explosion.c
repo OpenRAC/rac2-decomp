@@ -86,4 +86,3 @@ char *part_spawn_explosion_pal(EffectVector *position, int flash, int n0, int n1
     }
     return object;
 }
-

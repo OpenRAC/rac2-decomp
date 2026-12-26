@@ -7,7 +7,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-/* func_PAL_L09_0040FD68: the PAL copy of func_L09_0040AC48 (src/levels/09_dobbo/sliding_door_update.c),
+/* sliding_l09_door_update_pal: the PAL copy of sliding_l09_door_update (src/levels/09_dobbo/sliding_door_update.c),
    a Dobbo door, with its rates and timings for 50 Hz: the 1/3600 rate is 0.0004, the 240-frame
    wait is 200, and case 3's timeout is ((open + hold) * 300 + 2) / 6 frames, v1.01's 60 Hz
    count converted as (n * 5 + 2) / 6.
@@ -17,7 +17,7 @@
    ahead of counter + 1, and its conversion is scheduled after the 1/6 constant, taking $f3
    ahead of 2.0f. Built with -frac2-keep-user-copies, which keeps the copy through cse and
    combine (tools/compiler/transformers/keep_user_copies.py); the copy then costs no instruction.
-   func_PAL_L00_003B9E80 has the same counter copy. */
+   pair_game_update_pal has the same counter copy. */
 extern void door_init_slide_motion(char *);
 extern void dobbo_update_spin_direction(char *);
 extern float g_door_slide_speed __attribute__((sda));

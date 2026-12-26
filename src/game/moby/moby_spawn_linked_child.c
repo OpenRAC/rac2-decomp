@@ -4,7 +4,7 @@
 #include "structs/vector.h"
 
 
-/* The func_L02_003A8770 spawn for a live owner: the child is bound to the owner and
+/* The moby_create_effect_at_position spawn for a live owner: the child is bound to the owner and
    starts at its position. */
 u8 *moby_spawn_linked_child(Moby *owner, int type) {
     Moby *object;

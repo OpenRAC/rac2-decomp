@@ -6,6 +6,8 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 extern int ref_L00_002A3B80_00;
 
@@ -49,9 +51,6 @@ extern VecQuad g_camera_offset_vector[] __attribute__((sda));
 extern char g_hero_placement[];
 extern Record g_hero_item_attach_records[];
 
-extern int CollLine(void *, void *, int, void *, int);
-extern void hero_l00_update_ground_contact(void);
-extern void update_hero_moby(void);
 extern void anim_start_object_at_frame(int, int);
 
 
@@ -128,7 +127,6 @@ void InitializeHero(void)
 }
 
 extern int g_current_map_index;
-extern void trail_reset_slots(void);
 /* Incomplete sda array: retail clears this word as `lui $at; sw` (compiler-notes.md). */
 extern int g_hero_aim_speed_start[] __attribute__((sda));
 
@@ -151,8 +149,6 @@ void hero_reset_to_idle(void)
     trail_reset_slots();
 }
 
-extern void func_002A1130(void *a0, int a1, int a2, int a3);
-
 
 /* walks one loaded entry of an owner's list and hands it to the vector routine when the
    tag bits are set, else to the count-driven copy, then polls and returns the caller's
@@ -166,7 +162,7 @@ int anim_copy_entry_data(Moby *source, int row_index, int entry_index, int dest)
     int entry = words[entry_index];
 
     if (entry & 0xF0000000)
-        func_002A1130(row + 0x1C + (*(unsigned char *)(row + 0x10) << 2) - -(*(unsigned char *)(row + 0x13) << 2), entry, dest, *(unsigned char *)(owner + 8));
+        evaluate_moby_anim_pose(row + 0x1C + (*(unsigned char *)(row + 0x10) << 2) - -(*(unsigned char *)(row + 0x13) << 2), entry, dest, *(unsigned char *)(owner + 8));
     else
         FastMemCopy(dest, entry, (*(short *)(entry + 6) + 1) << 4);
     FlushCache(0);

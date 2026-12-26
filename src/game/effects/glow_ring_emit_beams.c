@@ -8,7 +8,7 @@ typedef struct GlowRingVars {
     /* 0x18 */ f32 unk_18;
 } GlowRingVars;
 
-/* func_0031E560 in its own -g unit: the angle division carries the
+/* glow_ring_emit_beams in its own -g unit: the angle division carries the
    statement-boundary padding. */
 
 typedef struct {

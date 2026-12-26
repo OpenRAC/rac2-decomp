@@ -4,9 +4,10 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/animation.h"
-/* func_PAL_L09_00408690, the PAL copy of func_L09_00403798: the same C, where D_L09_001B13C0 is read as
-   a word and scaled to 50 Hz, the func_002A7470 blend times 5 and (in state 8 only) 20 scale, and the
-   floats passed to func_002B60B0 and func_00282F20 change. */
+#include "game/math.h"
+/* dobbo_path_enemy_update_pal, the PAL copy of dobbo_path_enemy_update: the same C, where g_dobbo_timer_value is read as
+   a word and scaled to 50 Hz, the anim_start_blended blend times 5 and (in state 8 only) 20 scale, and the
+   floats passed to moby_set_controller_speed_limits and vec_scale_to_length change. */
 #include "pvars/dobbo_path_enemy.h"
 #include "structs/moby.h"
 
@@ -33,10 +34,9 @@ extern void dobbo_update_large_release_record(char *);
 extern void dobbo_restore_saved_height(char *);
 extern void dobbo_alert_path_enemies(char *);
 /* The wrapper replaces the path index with its pointer and forwards the other
-   arguments to func_002C9828, then returns a status. */
+   arguments to path_sample_position, then returns a status. */
 extern int table_run_entry_by_index(int, int, char *, char *, int, float);
 extern void STUB_printf(char *, ...);
-extern void vec_transform_and_set_height(char *, void *, void *, void *, float);
 extern void part_spawn_masked_debris(char *, int, void *, u8, float, float, float, float);
 extern void dobbo_tick_timers_age_pal(char *);
 extern void dobbo_update_height_separation_pal(char *);

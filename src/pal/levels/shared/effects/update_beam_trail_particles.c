@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/render.h"
-/* func_PAL_L05_0041E068, the PAL copy of func_L05_00419370: the same C, where both effect lifetimes are scaled for 50 Hz. */
+/* UpdateBeamTrailParticles_pal, the PAL copy of UpdateBeamTrailParticles: the same C, where both effect lifetimes are scaled for 50 Hz. */
 #include "structs/moby.h"
 
 extern int g_current_map_index;

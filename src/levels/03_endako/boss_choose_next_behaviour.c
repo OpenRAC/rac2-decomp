@@ -3,10 +3,11 @@
 #include "pvars/scripted_light.h"
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
-#include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/animation.h"
+#include "game/moby.h"
+
+extern void joint_turn_update(void *, void *, int, float, float);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoEntityPrepareVars {
@@ -25,9 +26,9 @@ typedef struct EndakoEntityPrepareVars {
     /* 0x33C */ f32 unk_33C;
 } EndakoEntityPrepareVars;
 
-/* These bodies reach D_L03_001B2A1C with `lw $a2,0x3A2C($gp)`, which only a
+/* These bodies reach g_moby_record_base with `lw $a2,0x3A2C($gp)`, which only a
  * -G8 unit emits; the same symbol is reached with an absolute `lui`/`lw` pair
- * inside func_L03_003F66D8 and func_L03_0041D128, so those stay in the -G0 file. */
+ * inside endako_boss_process_group and sweeper_bot_reset_delays, so those stay in the -G0 file. */
 extern u8 *g_moby_record_base __attribute__((sda));
 
 /* The two words the entity's state is chosen by, both reached through $gp. */
@@ -36,10 +37,9 @@ extern u32 g_endako_boss_initial_timer __attribute__((sda));
 
 
 /* The engine's particle and light helpers, called with the level's own copies. */
-extern void vec_transform_by_object_or_given(void *entity, void *out, void *target, int a);
 extern u8 *SpawnSpinningSparkParticle(void *p, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
-extern void joint_turn_set_cheat_scale(void *entity, float *target, float f, int a, int b);
+extern void joint_turn_set_cheat_scale(void *entity, float *target, int a, int b, float f);
 
 /* The level's own float, reached through $gp. */
 extern float g_particle_fire_blend_scale __attribute__((sda));
@@ -110,7 +110,7 @@ void boss_choose_next_behaviour(Moby *moby) {
 }
 
 /* Walks the entity's stream, storing 1 at +0x2D6 of every record whose halfword
- * at +0xAA is 0xFFC.  Twin of func_L01_003B5290 (same file layout, level 1). */
+ * at +0xAA is 0xFFC.  Twin of swamp_beast_alert_group (same file layout, level 1). */
 void sweeper_bot_mark_stream(Moby *moby) {
     u8 *id_list;
     u8 *id_cursor;
@@ -230,7 +230,7 @@ void part_fire_blend_particles(Moby *moby) {
         particle2_data[0xB] = particle[0xA];
     }
     if (moby->in_view != 0)
-        joint_turn_set_cheat_scale(moby, (float *)(&vars->joint5_turn), 2.5f, 5, 1);
+        joint_turn_set_cheat_scale(moby, (float *)(&vars->joint5_turn), 5, 1, 2.5f);
 }
 
 /* If the moby is in state 9, vars+0x284 is not -1 and flag_is_third_pending_set() is false,
@@ -280,9 +280,7 @@ extern L03Block g_endako_state;
 /* The level's mode word, reached through $gp. */
 extern s32 g_hero_l03_mode __attribute__((sda));
 
-extern void func_3133D0(u8 *a0, s32 a1, s32 a2, s32 a3);
-extern s32 func_3240F0(u8 *a0);
-extern void func_324138(u8 *a0, s32 a1);
+extern void set_moby_color(u8 *a0, s32 a1, s32 a2, s32 a3);
 
 /* Per-frame update of a scripted light moby: when the level is in mode 2 it flashes a colour and follows a timed cutscene step. */
 void scripted_light_update(Moby *moby) {
@@ -323,14 +321,14 @@ void scripted_light_update(Moby *moby) {
                             green = 0xB0;
                             blue = 0xF0;
                         }
-                        func_3133D0(light, red, green, blue);
+                        set_moby_color(light, red, green, blue);
                         return;
                     }
                 }
                 if (g_endako_state.field34 < 0x44C) {
-                    vars->color = func_3240F0(light);
+                    vars->color = moby_pack_handle(light);
                 } else {
-                    func_324138(light, vars->color);
+                    moby_set_light_color(light, vars->color);
                 }
             }
         }

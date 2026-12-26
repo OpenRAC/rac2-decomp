@@ -6,24 +6,20 @@
 #include "vector_math.h"
 #include "game/camera.h"
 #include "game/audio.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 
 /* Interfaces as the call sites load them; ignored results stay unqualified.
- * Retail's call to func_L16_00404E40 loads a1, f12 and f13 although the callee
+ * Retail's call to path_follow_points loads a1, f12 and f13 although the callee
  * never reads them, so this caller declares the arguments it really passes. */
-extern int snivelak_boss_update(void *), flag_set_second_pending(void *);
-extern int math_random_int_range(int, int), FastDecTimer(short *);
-extern void anim_start_blended(void *, int, int, int), moby_set_state(void *, int, int);
-extern void SetDeathBits(void *, int, int), vec_random_direction(void *, float, float);
-extern float math_fabs(float), math_random_signed_float_range(float, float), math_random_float_range(float, float);
-extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-extern void moby_fade_out_update(void *), moby_copy_hero_light(void *), DeleteMoby(void *);
-extern void *part_create_flash(void *, int, int, int, int, int, int, int, float, int, int);
-extern int moby_start_effect_from_entry(int, float), path_check_entry_for_moby(char *, int);
+extern int snivelak_boss_update(void *);
+extern void moby_fade_out_update(void *);
+extern void *part_create_flash(float, void *, int, int, int, int, int, int, int, int, int);
 extern int path_follow_points(void *, void *, float, float);
-extern float fast_arc_tan(float, float), vec_distance_xy(void *, void *), FastDiffRots(float, float);
-extern float math_approach_target_with_direction_mode(float *, float *, float, float, float, float, int);
+extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, int);
 extern void *snivelak_spawn_aimed_shot(void *, void *, void *, int, float);
-extern int CollLine(void *, void *, int, void *, void *);
 extern void boss_turret_update(void *);
 extern float g_particle_template[4] __attribute__((sda));
 extern u8 *g_aim_target_moby NOT_SDA;
@@ -39,7 +35,7 @@ extern struct {
     int lifetime;
 } D_L16_001B99C0;
 
-/* Both destruction exits are written out. Sched2 still sees func_0029F338 in
+/* Both destruction exits are written out. Sched2 still sees DeleteMoby in
  * the debris block, and its extra dependence decides that block's order; jump2
  * then merges the exits, so the early-out branches into the debris tail. */
 void UpdateSnivelakAimingAndDebris(Moby *moby)
@@ -102,8 +98,8 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
                 child->update = moby_fade_out_update;
             }
             PlayMobySound(0, 0, moby);
-            part_create_flash(moby->position, 0, 15, 10, 10, 10, 15, 1, 2.0f, 1, 1);
-            part_create_flash(moby->position, 0, 15, 10, 10, 10, 15, 1, 1.0f, 1, 1);
+            part_create_flash(2.0f, moby->position, 0, 15, 10, 10, 10, 15, 1, 1, 1);
+            part_create_flash(1.0f, moby->position, 0, 15, 10, 10, 10, 15, 1, 1, 1);
             g_camera_l16_state.damping = 0.1f;
             g_camera_l16_state.lifetime = 90;
             g_camera_l16_state.strength = 0.2f;
@@ -167,8 +163,7 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
             pitchField3 = &moby->rot[1];
             pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
                 g_hero.moby->position[2] - moby->position[2]);
-            math_approach_target_with_direction_mode(pitchField3, (float *)(&state->pitch_velocity),
-                -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
+            math_approach_target_with_direction_mode(pitchField3, -pitch, (float *)(&state->pitch_velocity), 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
         }
         if (!math_is_value_within_step(moby, 1.5f)) break;
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
@@ -191,8 +186,7 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
         pitchField6 = &moby->rot[1];
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
             g_hero.moby->position[2] - moby->position[2]);
-        math_approach_target_with_direction_mode(pitchField6, (float *)(&state->pitch_velocity),
-            -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
+        math_approach_target_with_direction_mode(pitchField6, -pitch, (float *)(&state->pitch_velocity), 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
         if (!math_is_value_within_step(moby, 1.5f)) break;
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]);
@@ -224,8 +218,7 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
         pitchField7 = &moby->rot[1];
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
             g_hero.moby->position[2] - moby->position[2]);
-        math_approach_target_with_direction_mode(pitchField7, (float *)(&state->pitch_velocity),
-            -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
+        math_approach_target_with_direction_mode(pitchField7, -pitch, (float *)(&state->pitch_velocity), 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
         if (!math_is_value_within_step(moby, 1.5f)) break;
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]);
@@ -264,8 +257,7 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
         pitchField5 = &moby->rot[1];
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
             g_hero.moby->position[2] - moby->position[2]);
-        math_approach_target_with_direction_mode(pitchField5, (float *)(&state->pitch_velocity),
-            -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
+        math_approach_target_with_direction_mode(pitchField5, -pitch, (float *)(&state->pitch_velocity), 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
         if (!math_is_value_within_step(moby, 1.5f)) break;
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]);

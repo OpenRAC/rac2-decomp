@@ -13,8 +13,8 @@ extern char *g_hud_blink_moby __attribute__((sda));
 extern int g_kind_choosing_flag __attribute__((sda));
 extern int g_reward_active_flag __attribute__((sda));
 
-/* func_US2_L10_004251D0, the v2.00 copy of func_L10_00423698: the same C with the carried-object test
-   of func_L10_004235A0, the 0x2C store moved last, and without removing the two temporary objects. */
+/* mission_reset_counters_alt_us2, the v2.00 copy of mission_reset_counters_alt: the same C with the carried-object test
+   of mission_reset_counters, the 0x2C store moved last, and without removing the two temporary objects. */
 void mission_reset_counters_alt_us2(void) {
     char *state;
     int i;

@@ -2,6 +2,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "pvars/mutant_firefly.h"
 
 typedef struct Mount {
     u8 pad00[0x1D8];
@@ -21,17 +22,17 @@ extern f32 coll_get_ground_height_with_limit(void *, f32, f32, f32, f32);
 /* Works out the floor height under the moby and the ceiling height used to keep it above the player. */
 void moby_update_floor_and_ceiling_heights(Moby *moby)
 {
-    Mount *mount = moby->pvars;
+    MutantFireflyVars *mount = moby->pvars;
     f32 pos[4] __attribute__((aligned(16)));
     f32 top, hero_top;
     qcopy(pos, moby->position);
     if (moby->state == 0) {
-        mount->f224 = coll_get_ground_height_with_limit(pos, mount->f1D8 + 20.0f, mount->f1D8 - 10.0f, mount->f27C, mount->f288);
+        mount->lowest_z = coll_get_ground_height_with_limit(pos, mount->ground_point[2] + 20.0f, mount->ground_point[2] - 10.0f, mount->min_height, mount->ground_offset);
     } else {
-        mount->f224 = coll_get_ground_height_with_limit(pos, moby->position[2] + 2.0f, moby->position[2] - 10.0f, mount->f27C, mount->f288);
+        mount->lowest_z = coll_get_ground_height_with_limit(pos, moby->position[2] + 2.0f, moby->position[2] - 10.0f, mount->min_height, mount->ground_offset);
     }
-    if (mount->f224 < mount->f27C) mount->f224 = mount->f27C;
-    top = mount->f224 + 1.7f;
+    if (mount->lowest_z < mount->min_height) mount->lowest_z = mount->min_height;
+    top = mount->lowest_z + 1.7f;
     hero_top = g_hero.motion.pos[2] + 0.1f;
-    mount->f228 = top > hero_top ? top : hero_top;
+    mount->target_z = top > hero_top ? top : hero_top;
 }

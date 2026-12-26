@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/particles.h"
 typedef struct SUB {
     char pad0[0x17];
     unsigned char f17;
@@ -12,7 +13,6 @@ typedef struct OBJ {
 
 extern char g_effect_path_node_table[];
 
-extern void part_kill(void *);
 
 /* Removes the effect object tied to a trail point if it still belongs to that point. */
 void node_free_effect_object(int idx)

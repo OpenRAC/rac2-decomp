@@ -2,14 +2,16 @@
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/particles.h"
+#include "game/math.h"
 #include "game/gameplay.h"
+
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 #define HALF_TURN 3.1415927f
 #define PER_FRAME 0.016666668f /* 1 / 60: the speeds are in units a second */
 #define COLL_WATER 0 /* (rac1-decomp's meaning, assumed) */
 
-extern int func_001163B0(void); /* rand */
 extern int g_ring_l08_color_start SDATA(D_L08_001B1ADC);
 extern int g_ring_l08_color_end SDATA(D_L08_001B1AE0);
 extern int g_ring_l08_color_start_2 SDATA(D_L08_001B1B74);
@@ -72,7 +74,7 @@ void part_spawn_ring(Moby *moby, void *position, int count, float speed, float r
             out_frames = FloatToInt(math_random_float_range(g_ring_blue_min, g_ring_blue_max));
             particle = part_spawn_trail(place, start_velocity, end_velocity, start_color, end_color, in_frames,
                                         mid_frames, out_frames, -1);
-            if (particle && (func_001163B0() & 1)) {
+            if (particle && (rand() & 1)) {
                 particle->blend = PARTICLE_ADDS;
             }
         }

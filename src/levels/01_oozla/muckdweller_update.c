@@ -9,6 +9,7 @@
 #include "game/particles.h"
 #include "game/animation.h"
 #include "game/collision.h"
+#include "game/hero.h"
 
 extern void muckdweller_update_targeting(void *);
 extern void muckdweller_init(void *);
@@ -19,11 +20,9 @@ extern void moby_move_keeping_transform_alt(void *, void *);
 extern s32 moby_move_keeping_transform(void *, void *);
 extern void muckdweller_fire_spit_shot(void *, s32);
 extern void part_spawn_puffs_around_point(void *, s32);
-extern s32 func_001163B0(void);
-extern f32 weapon_compute_shot_launch_speed(void *, void *, void *, f32, f32);
-extern void MobySpringTurn(void *, f32, f32, f32, f32, void *);
-extern f32 math_approach_target_with_direction_mode(void *, f32, f32, f32, f32, void *, s32);
-extern int coll_test_hit_at_bone(void *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern void MobySpringTurn(void *, f32, void *, f32, f32, f32);
+extern f32 math_approach_target_with_direction_mode(void *, f32, void *, f32, f32, f32, s32);
+extern int coll_test_hit_at_bone(void *, s32, f32, f32, s32, f32, s32, s32, s32);
 extern u8 g_monster_vector_template[] MACRO_ADDR;
 
 /* A 16-bit struct stays in HImode, so a local copy loads with lhu and tests with sll. */
@@ -92,8 +91,7 @@ void muckdweller_update(Moby *obj)
         f32 distance;
 
         FastVecAdd(obj->position, obj->position, state->reaction.velocity);
-        MobySpringTurn(obj, fast_arc_tan(state->aim.position[0] - obj->position[0], state->aim.position[1] - obj->position[1]),
-                      state->move.turn_accel, state->move.braking, state->move.max_turn_speed * 2, &state->move.turn_velocity);
+        MobySpringTurn(obj, fast_arc_tan(state->aim.position[0] - obj->position[0], state->aim.position[1] - obj->position[1]), &state->move.turn_velocity, state->move.turn_accel, state->move.braking, state->move.max_turn_speed * 2);
         state->reaction.velocity[2] -= 0.005f;
         if (state->reaction.velocity[2] <= 0 && math_fabs(obj->position[2] - state->target_390[2]) < -state->reaction.velocity[2]) {
             obj->anim_speed = 1;
@@ -146,8 +144,8 @@ void muckdweller_update(Moby *obj)
                             anim_start_blended(obj, 7, 0, math_random_int_range(7, 12));
                         moby_set_state(obj, 3, -1);
                     } else {
-                        if (obj->next_seq != (func_001163B0() & 1) + 2)
-                            anim_start_blended(obj, (func_001163B0() & 1) + 2, 0, math_random_int_range(7, 12));
+                        if (obj->next_seq != (rand() & 1) + 2)
+                            anim_start_blended(obj, (rand() & 1) + 2, 0, math_random_int_range(7, 12));
                         moby_set_state(obj, 5, -1);
                     }
                 } else {
@@ -157,12 +155,12 @@ void muckdweller_update(Moby *obj)
                         break;
                     if (!state->timer_3D6 && state->linked_moby == -1) {
                         state->timer_3D8 = 120;
-                        if (obj->next_seq != (func_001163B0() & 1))
-                            anim_start_blended(obj, func_001163B0() & 1, 0, 12);
+                        if (obj->next_seq != (rand() & 1))
+                            anim_start_blended(obj, rand() & 1, 0, 12);
                         moby_set_state(obj, 1, 3);
                     } else if (!timer.value && state->linked_moby == -1) {
-                        if (obj->next_seq != (func_001163B0() & 1) + 4)
-                            anim_start_blended(obj, (func_001163B0() & 1) | 4, 0, 12);
+                        if (obj->next_seq != (rand() & 1) + 4)
+                            anim_start_blended(obj, (rand() & 1) | 4, 0, 12);
                         moby_set_state(obj, 1, 3);
                     }
                 }
@@ -205,15 +203,14 @@ void muckdweller_update(Moby *obj)
             if (obj->anim_flags & MOBY_ANIM_ENDED) {
                 if (!state->timer_404 || vec_distance_xy(obj->position, g_hero.motion.pos) > 7) {
                     state->timer_3D8 = 60;
-                    if (obj->next_seq != (func_001163B0() & 1) + 4)
-                        anim_start_blended(obj, (func_001163B0() & 1) | 4, 0, 12);
+                    if (obj->next_seq != (rand() & 1) + 4)
+                        anim_start_blended(obj, (rand() & 1) | 4, 0, 12);
                     moby_set_state(obj, 1, 3);
                 }
             }
             break;
         case 5:
-            MobySpringTurn(obj, fast_arc_tan(state->aim.position[0] - obj->position[0], state->aim.position[1] - obj->position[1]),
-                          state->move.turn_accel * 2, state->move.braking, state->move.max_turn_speed * 2, &state->move.turn_velocity);
+            MobySpringTurn(obj, fast_arc_tan(state->aim.position[0] - obj->position[0], state->aim.position[1] - obj->position[1]), &state->move.turn_velocity, state->move.turn_accel * 2, state->move.braking, state->move.max_turn_speed * 2);
             if (obj->anim_flags & MOBY_ANIM_ENDED) {
                 if (obj->next_seq != 7)
                     anim_start_blended(obj, 7, 0, math_random_int_range(7, 12));
@@ -228,11 +225,10 @@ void muckdweller_update(Moby *obj)
 
         distance = moby_get_anim_value(obj);
         target = (void *)state->aim.moby;
-        math_approach_target_with_direction_mode(&obj->rot[2], fast_arc_tan(target->position[0] - obj->position[0], target->position[1] - obj->position[1]),
-                      state->move.turn_accel, state->move.turn_braking, state->move.max_turn_speed, &state->move.turn_velocity, 0);
+        math_approach_target_with_direction_mode(&obj->rot[2], fast_arc_tan(target->position[0] - obj->position[0], target->position[1] - obj->position[1]), &state->move.turn_velocity, state->move.turn_accel, state->move.turn_braking, state->move.max_turn_speed, 0);
         if (obj->seq == 8 && distance >= 18 && distance <= 23) {
             obj->anim_speed = 0.4f;
-            coll_test_hit_at_bone(obj, 0, 0x4000001, 0, 1, 0, 0.2f, (f32)state->info.damage, 1);
+            coll_test_hit_at_bone(obj, 0, 0.2f, (f32)state->info.damage, 0x4000001, 1, 0, 1, 0);
             muckdweller_fire_spit_shot(obj, 0);
         } else {
             obj->anim_speed = 1;
@@ -266,8 +262,8 @@ void muckdweller_update(Moby *obj)
                 state->aim_target = state->path_c;
             state->timer_3D6 = 600;
             state->timer_3D8 = 30;
-            if (obj->next_seq != (func_001163B0() & 1) + 4)
-                anim_start_blended(obj, (func_001163B0() & 1) | 4, 0, 12);
+            if (obj->next_seq != (rand() & 1) + 4)
+                anim_start_blended(obj, (rand() & 1) | 4, 0, 12);
             moby_set_state(obj, 1, 3);
         }
         break;
@@ -307,10 +303,8 @@ void muckdweller_update(Moby *obj)
             pitch = 0.69813179969787597656f;
         else if (pitch < -0.69813179969787597656f)
             pitch = -0.69813179969787597656f;
-        math_approach_target_with_direction_mode(&obj->rot[1], angle, 0.0017453294713050127f, 0.0017453294713050127f,
-                      0.10471977293491363525f, &state->pitch_velocity, 0);
-        math_approach_target_with_direction_mode(obj->rot, pitch, 0.0017453294713050127f, 0.0017453294713050127f,
-                      0.10471977293491363525f, &state->yaw_velocity, 0);
+        math_approach_target_with_direction_mode(&obj->rot[1], angle, &state->pitch_velocity, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977293491363525f, 0);
+        math_approach_target_with_direction_mode(obj->rot, pitch, &state->yaw_velocity, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977293491363525f, 0);
     }
     muckdweller_tick_timers(obj);
 }

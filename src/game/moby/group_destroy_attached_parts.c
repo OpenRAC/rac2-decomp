@@ -1,8 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/render.h"
 
-/* -G8 unit for func_00325DA0, which reads D_001B1688 and D_001B1B5C absolutely and
-   D_001B1B78 through $gp (0031F210-g8.c declares D_001B1B5C sda). func_00325D30, its
+
+/* -G8 unit for group_sync_counter, which reads g_game_time and g_moby_pool_start absolutely and
+   g_moby_group_count through $gp (moby_move_with_friction.c declares g_moby_pool_start sda). group_destroy_attached_parts, its
    neighbour in retail, must stay in front of it: this cc1's combine does not reset
    mem_last_set before its nonzero-bits scan, so the previous function's last store or
    call leaves the group byte's first load unproven, and the loop test keeps retail's
@@ -28,7 +30,6 @@ extern char *g_moby_pool_start;
 extern int g_moby_group_count MACRO_ADDR;
 extern unsigned short *g_moby_group_lists[];
 extern void group_draw_joint_glows(char *);
-extern void gfx_register_overlay_draw_callback(void (*)(char *), char *);
 
 /* Copies a shared counter value to every member of the object's group that has the same kind. It then schedules the group's glow effects. */
 void group_sync_counter(unsigned char *object, int *field)

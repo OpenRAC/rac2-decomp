@@ -9,10 +9,10 @@ extern char g_gravity_direction[] __attribute__((section(".sdata")));
 extern float g_vehicle_probe_radius __attribute__((sda));
 extern float g_vehicle_probe_lift __attribute__((sda));
 
-/* Builds the eight-vector table D_0022AFA0 from the object's two axis rows
+/* Builds the eight-vector table g_vehicle_probe_vectors from the object's two axis rows
    (+0xC0, +0xD0): entries 4-7 are row0, -row0, -row1, row1, entries 0-3 the
    four sums of a signed row0 and a signed row1. Every entry is then scaled,
-   moved to the object's position (+0x10) and offset by D_001B27B0. The axis
+   moved to the object's position (+0x10) and offset by g_gravity_direction. The axis
    rows are written through `table` before the loop and the entries through
    `out` inside it; the two pointers must stay separate. */
 void BuildEightDirectionOffsets(Moby *object)

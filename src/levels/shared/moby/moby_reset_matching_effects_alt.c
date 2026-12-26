@@ -5,13 +5,12 @@
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/math.h"
+#include "game/render.h"
 
 
 extern u8 *g_moby_l04_group_lists[];
 extern u8 *g_moby_l04_pool __attribute__((sda));
 
-extern void gfx_world_point_to_pixels(void *input, int *out_x, int *out_y);
-extern int part_l00_alloc_effect_slot(s32 a0, u16 a1, u16 a2, s32 a3, s32 a4, s32 a5, f32 *a6);
 extern s32 g_screen_width __attribute__((sda));
 extern s32 g_screen_height;
 extern f32 g_race_float_extra __attribute__((sda));
@@ -38,9 +37,8 @@ extern u8 g_effect_reset_byte_b;
 extern f32 g_effect_scale_x;
 extern f32 g_effect_scale_y;
 extern f32 g_effect_scale_z;
-extern void func_3325E0(void *a0, void *a1, void *a2);
 
-/* func_L04_004389C0 reads D_001A79F0 through $gp; it is in
+/* barlow_linked_fade_out_update reads g_current_map_index through $gp; it is in
    src/levels/04_barlow/barlow_linked_fade_out_update.c. */
 
 /* The level's list of live objects: the count is at +0x44 and the entries at +0x18C. */
@@ -55,7 +53,7 @@ extern L04Base004 g_conversation_entry_list;
 
 /* Walks the level's list of objects and, for the one with the object's own id, asks the
    level's helper to clear it and sets the level's three timers. */
-/* Same body as func_L04_00439870, with this function's own callees. */
+/* Same body as conversation_clear_target_on_talk, with this function's own callees. */
 void moby_reset_matching_effects_alt(Moby *moby) {
     u32 *elem;
     s32 i;
@@ -66,7 +64,7 @@ void moby_reset_matching_effects_alt(Moby *moby) {
                 elem = g_conversation_entry_list.entries[i];
                 if (*(s16 *)((u8 *)elem + 0xAA) == moby->oclass) {
                     if (g_effect_reset_byte_b == 0) {
-                        func_3325E0(elem, 0, &g_effect_reset_byte_a);
+                        AttachManipulator(elem, 0, &g_effect_reset_byte_a);
                         g_effect_scale_x = 2.75f;
                         g_effect_scale_y = 2.75f;
                         g_effect_scale_z = 2.75f;

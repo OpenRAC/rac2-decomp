@@ -8,6 +8,8 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/hero.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 typedef struct {
     int tableIndex; u8 pad04[12]; float origin[4];
     float angle, angularSpeed; int counter, timer; u8 pad30[16];
@@ -37,15 +39,13 @@ extern u8 g_particle_template[] MACRO_ADDR;
 extern float g_camera_l16_position[4];
 extern float moby_get_linked_float(const u8 *);
 extern void part_spawn_spark_side(void *);
-extern int coll_sweep_from_object(u8 *,void *,int,int,int,int,float,float,float);
-extern void gfx_add_draw_callback_first(void (*)(void *),void *);
+extern int coll_sweep_from_object(u8 *, void *, float, int, float, float, int, int, int);
 extern void DrawRotatingGroupInstances(void *);
-extern void part_spawn_masked_debris(char *,int,float *,u8,float,float,float,float);
+extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, u8);
 extern int sprintf(char *,char *,...);
-extern int level_l00_call_module_handler_with_arg_9(char *,int);
 
 /* Object state machine: it moves along its direction as the level value from
- * func_L16_003960E8 rises, bursts once that value reaches 1 (effects, shake, a
+ * moby_get_linked_float rises, bursts once that value reaches 1 (effects, shake, a
  * formatted message with a count), then deletes itself when its timer runs out.
  * The idle colour pulses while the object is visible. */
 /* This is the update of the moby of class 2681. */
@@ -80,7 +80,7 @@ void moby_state_update(Moby *object)
             part_spawn_spark_side(object);
             vec_scale_to_length(point,object->rot_rows[2],g_moby_l16_push_scale*amount*(object->scale/ object->pclass->scale));
             FastVecAdd(object->position,state->origin,point);
-            if (amount<state->amount) coll_sweep_from_object(object,object->position,0x10000,0,1,0,2.1f,3.0f,1.0f);
+            if (amount<state->amount) coll_sweep_from_object(object, object->position, 2.1f, 0x10000, 3.0f, 1.0f, 0, 1, 0);
         }
         if (amount!=state->amount && amount!=1.0f && amount!=0.0f) {
             VoicePoolRow *playingSound = VOICE_ROW(state->sound);
@@ -116,7 +116,7 @@ void moby_state_update(Moby *object)
             vec_scale_to_length(point,object->rot_rows[2],-2.0f);
             vec_scale_to_length(step,object->rot_rows[2],5.0f);
             FastVecAdd(point,point,object->position);
-            coll_sweep_from_object(object,point,0x10000,0,1,0,6.0f,3.0f,1.0f);
+            coll_sweep_from_object(object, point, 6.0f, 0x10000, 3.0f, 1.0f, 0, 1, 0);
             PlayMobySound(1,0,(char *)object);
             for (i=0;i<2;i++) {
                 FastVecSub(normal,g_camera_l16_position,point);
@@ -130,7 +130,7 @@ void moby_state_update(Moby *object)
             g_camera_l16_state.duration=60;
             g_camera_l16_state.timer=0;
             mat_get_euler_angles(object->rot_rows,object->rot);
-            part_spawn_masked_debris((char *)object,0xFFF,(float *)g_particle_template,255,2.0f,4.0f,10.0f,20.0f);
+            part_spawn_masked_debris((char *)object, 0xFFF, (float *)g_particle_template, 2.0f, 4.0f, 10.0f, 20.0f, 255);
             state->counter=0;
             state->timer=180;
             state->flags=0;

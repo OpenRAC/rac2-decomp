@@ -7,13 +7,9 @@
 
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
-extern void *bar_construct(void *);
-extern void *icon_construct(void *);
-/* func_0033F218 is in 0033F030-radial-g8.c. */
 
-
-/* Fills func_00337210's 23-word descriptor in the order of func_00344F98, with the child at
-   o + 0x17C set up by func_00336390 just before f[10] takes it. */
+/* Fills DrawItemGrid's 23-word descriptor in the order of item_grid_draw_third_mode, with the child at
+   o + 0x17C set up by sprite_set_image just before f[10] takes it. */
 typedef struct { unsigned int lo; unsigned int hi; } Word2;
 extern const Word2 g_radial_info_left_word_pair_a;
 extern const Word2 g_radial_info_left_word_pair_b;
@@ -65,7 +61,7 @@ void quick_select_screen_draw_weapon_grid_us2(UiQuickSelectScreen *menu)
 }
 
 
-/* func_003407F8 follows the menu types below. */
+/* quick_select_screen_add_item follows the menu types below. */
 
 
 /* a menu's state: the selected entry's column and page, a flag and the entry's value */
@@ -75,10 +71,6 @@ void quick_select_screen_draw_weapon_grid_us2(UiQuickSelectScreen *menu)
    0x8000 and 0x2000 the column and 0x40 asks for the entry's value, which is then kept
    in the state. The page moves compare against a variable, so that the compiler keeps
    the -1 in a register, as the retail code does. */
-extern void *bar_construct(void *);
-extern void *icon_construct(void *);
-/* func_00340D68 is in 0033F030-grid-g8.c. */
-
 /* Moves the selection of a menu grid and keeps the selected entry's value at
    0x214: the buttons 0x1000 and 0x4000 step the row (0x208, wrapping at the row
    count at 0x210), 0x8000 and 0x2000 the column (0x204, wrapping at 0x20C). A
@@ -86,6 +78,3 @@ extern void *icon_construct(void *);
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
 /* stores three consecutive words; byte-identical across all 27 levels. */
 /* Measured target: byte-identical across all 27 levels. */
-/* func_00341610 is in 0033F030-g8.c (it reaches small data through $gp). */
-
-

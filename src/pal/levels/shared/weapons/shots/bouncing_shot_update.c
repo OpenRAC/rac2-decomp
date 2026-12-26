@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/move_query.h"
+#include "pvars/shot_spawn.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -28,14 +30,8 @@ extern float g_default_vector[4] MACRO_ADDR;
 
 
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern int StartAttachedEffect(void *, int, void *);
 extern void shot_spawn_fragments(void *);
 extern unsigned char g_bouncer_weapon_index[];
-typedef struct EffectPlayer {
-    unsigned char prefix[0x70];
-    float scale;
-    unsigned char suffix[0x6C];
-} EffectPlayer;
 extern void *g_area_hit_targets[];
 extern int g_hero_locked_flag[] MACRO_ADDR, g_hero_action_blocked_flag[] MACRO_ADDR;
 extern float g_bouncing_shot_query_scale __attribute__((sda));
@@ -48,46 +44,24 @@ extern int g_bouncing_shot_timer __attribute__((sda));
 extern char g_collision_position[];
 extern unsigned char g_bouncing_shot_excluded_ids[8] NOT_SDA;
 
-typedef struct EffectState {
-    Vec4 velocity, axis;
-    int timer, bounces, trail, charged, rotation;
-} EffectState;
-typedef struct SweepQuery {
-    Vec4 start, end, delta;
-    void *owner;
-    int *params;
-    int mode;
-    float radius, scale, extra;
-    int unk_48, unk_4C, unk_50, hit, unk_58;
-    float tolerance;
-} SweepQuery;
-typedef struct HitQuery {
-    float pos[3], radius;
-    void *owner;
-    unsigned flags;
-    unsigned char type, active;
-    unsigned short class_id;
-    float scale;
-    int enabled;
-} HitQuery;
 
 typedef struct EffectWorkspace {
     Vec4 normal, old;
     union { Vec4 point; int excluded[2]; } params;
     Vec4 tmp;
-    SweepQuery query;
-    HitQuery hit;
+    MoveQuery query;
+    HitInfo hit;
     Vec4 offset, step;
 } EffectWorkspace;
 
-/* func_PAL_L00_00403780, the PAL copy of func_L00_003FEEA0: the same C at 50 Hz, where the life 50
+/* bouncing_l00_shot_update_pal, the PAL copy of bouncing_l00_shot_update: the same C at 50 Hz, where the life 50
    becomes 42, the steps 0.0040555559f, 0.05235989f and 0.10471977f become 0.00584f, 0.062831864f and
    0.12566373f, the timer takes the 5/6 scale and the two per-frame factors (x - 1.0f) take 1.2f.
    The three initial values on result, kind and swept give gcse its 193 buckets: self + 0x10 then
    numbers ahead of the workspace's tmp, as retail's spill slots have them. */
 void bouncing_l00_shot_update_pal(Moby *self)
 {
-    EffectState *state = self->pvars;
+    ShotSpawnVars *state = self->pvars;
     EffectWorkspace work;
     int i, result = 0, kind = 0, swept = 0;
     float radius, extra, speed, scale;
@@ -100,7 +74,7 @@ void bouncing_l00_shot_update_pal(Moby *self)
     case 0:
         qcopy(work.old.f, self->position);
         FastVecAdd(self->position, self->position, state);
-        part_steer_effect_direction(state->rotation, state, 0);
+        part_steer_effect_direction(state->effect_slot, state, 0);
         vec_add_object_direction_scaled(self->position, state, 0.00584f);
         fast_dec_word_timer(&state->trail);
         if (state->trail) {
@@ -135,46 +109,46 @@ void bouncing_l00_shot_update_pal(Moby *self)
             extra = 0.0f;
         }
         radius = g_bouncing_shot_radius;
-        if (state->charged) {
+        if (state->mode) {
             radius = g_bouncing_shot_alt_radius;
         }
         qcopy(work.query.start.f, work.old.f);
         qcopy(work.query.end.f, self->position);
-        qcopy(work.query.delta.f, state);
-        work.query.params = work.params.excluded;
-        work.query.owner = self;
-        work.query.mode = 2;
+        qcopy(work.query.velocity.f, state);
+        work.query.ignored = work.params.excluded;
+        work.query.moby = self;
+        work.query.ignored_count = 2;
         work.query.radius = radius;
-        work.query.scale = (g_bouncing_shot_query_scale - 1.0f) * 1.2f + 1.0f;
-        work.query.extra = extra;
-        work.query.unk_48 = 0;
-        work.query.unk_4C = 0;
-        work.query.unk_58 = 0;
+        work.query.friction = (g_bouncing_shot_query_scale - 1.0f) * 1.2f + 1.0f;
+        work.query.bounce = extra;
+        work.query.flags = 0;
+        work.query.mask = 0;
+        work.query.gravity = 0;
         swept = CollideSweptSphere(&work.query);
-        kind = weapon_get_group(work.query.hit);
+        kind = weapon_get_group(work.query.surface);
         if (swept > 0 && (unsigned)(kind - 1) < 2) {
             shot_spawn_fragments(self);
             DeleteMoby(self);
             return;
         }
         qcopy(self->position, work.query.end.f);
-        qcopy(state, work.query.delta.f);
+        qcopy(state, work.query.velocity.f);
         vec_rotate_by_quaternion(self->rot_rows, self->rot_rows, state->axis.f);
         vec_rotate_by_quaternion(self->rot_rows[1], self->rot_rows[1], state->axis.f);
         vec_rotate_by_quaternion(self->rot_rows[2], self->rot_rows[2], state->axis.f);
-        work.hit.owner = self;
+        work.hit.source = self;
         work.hit.flags = 0x830000;
-        { EffectPlayer *entry = (EffectPlayer *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon; work.hit.scale = entry->scale; }
-        work.hit.enabled = 1;
-        qcopy(work.hit.pos, state);
-        vec_scale_to_length(work.hit.pos, work.hit.pos, 1.0f);
-        work.hit.type = 3;
-        work.hit.radius = HIT_PUSH_MARK;
-        work.hit.class_id = (u16)self->oclass;
-        work.hit.active = 1;
+        { WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon; work.hit.damage = entry->damage; }
+        work.hit.has_push = 1;
+        qcopy(work.hit.push.f, state);
+        vec_scale_to_length(work.hit.push.f, work.hit.push.f, 1.0f);
+        work.hit.kind = 3;
+        work.hit.push.f[3] = HIT_PUSH_MARK;
+        work.hit.source_class = (u16)self->oclass;
+        work.hit.strength = 1;
         result = coll_process_hit(self->position, 1, g_hero.moby, &work.hit, radius + 0.1f);
         if (result) {
-            if (state->charged) {
+            if (state->mode) {
                 if (result > 0) {
                     targets = g_area_hit_targets;
                     remaining = result;
@@ -208,9 +182,9 @@ void bouncing_l00_shot_update_pal(Moby *self)
             if (state->bounces >= 4) {
                 qcopy(self->position, g_collision_position);
                 self->state = 1;
-                state->timer = ((s32)(g_bouncing_shot_timer) * 5 + 2) / 6;
+                state->unk_20 = ((s32)(g_bouncing_shot_timer) * 5 + 2) / 6;
                 speed = g_bouncing_shot_fade_radius * 0.062831864f;
-                if (state->charged) {
+                if (state->mode) {
                     speed *= g_bouncing_shot_speed_scale;
                 }
                 moby_forward_position_call(self, work.offset.f, 1);
@@ -232,7 +206,7 @@ void bouncing_l00_shot_update_pal(Moby *self)
         scale = (g_bouncing_shot_scale - 1.0f) * 1.2f + 1.0f;
         state->axis.f[3] *= scale;
         FastVecScale(state, state, scale);
-        if (fast_dec_word_timer(&state->timer)) {
+        if (fast_dec_word_timer(&state->unk_20)) {
             shot_spawn_fragments(self);
             DeleteMoby(self);
             return;
@@ -240,7 +214,7 @@ void bouncing_l00_shot_update_pal(Moby *self)
         break;
     }
     fade_radius = g_bouncing_shot_fade_radius;
-    if (state->charged) {
+    if (state->mode) {
         fade_radius *= g_bouncing_shot_speed_scale;
     }
     if (g_hero_locked_flag[0] == 0 && g_hero_action_blocked_flag[0] == 0) {

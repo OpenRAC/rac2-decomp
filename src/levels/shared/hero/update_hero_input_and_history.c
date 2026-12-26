@@ -2,6 +2,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 typedef struct {
     char pad[0x1454];
@@ -31,13 +34,8 @@ typedef struct {
 } HeroFrame;
 
 
-extern void func_L00_002EDD78(void *);
 extern int hero_get_movement_mode(void);
-extern float func_L00_002EE268(void *);
 extern void hero_l00_update_state_machine(void);
-extern void func_L00_002EE970(void *, void *);
-extern void func_L00_002EE8E8(void *);
-extern void func_L00_002EEBF8(void *, void *);
 extern void hero_update_collision_capsule(void);
 extern void hero_probe_ground_and_ledge(void);
 extern void hero_l00_update_timers(void);
@@ -54,7 +52,7 @@ void UpdateHeroInputAndHistory(void)
         if (((TimerState *)(((char *)&g_hero + 0x2030) - 0x2030))->timer <= 0)
             ((TimerState *)(((char *)&g_hero + 0x2030) - 0x2030))->timer = 1;
     } else {
-        func_L00_002EDD78(((char *)&g_hero + 0x2030) - 0xbdc);
+        FastDecTimer(((char *)&g_hero + 0x2030) - 0xbdc);
     }
     p = ((HeroFrame *)&g_hero);
     if (p->state == 16)
@@ -67,7 +65,7 @@ void UpdateHeroInputAndHistory(void)
     }
     p->field270 = 0;
     p->raw_speed = hero_get_stick_magnitude();
-    if (func_L00_002EE268(&p->stick_x) < 0.25f) {
+    if (vec_length_xy(&p->stick_x) < 0.25f) {
         bits = g_pad_state.raw_held;
         {
             int right = (bits >> 13) & 1;
@@ -94,9 +92,9 @@ void UpdateHeroInputAndHistory(void)
     p->position_index = (p->position_index + 1) % 32;
     if (++p->position_count > 32)
         p->position_count = 32;
-    func_L00_002EE970(p, (char *)p + 0x90);
-    func_L00_002EE8E8((char *)p + 0x40);
-    func_L00_002EEBF8((char *)p + 0x40, p);
+    euler_to_matrix(p, (char *)p + 0x90);
+    set_identity_matrix((char *)p + 0x40);
+    matrix_from_basis_rows((char *)p + 0x40, p);
     hero_update_collision_capsule();
     hero_probe_ground_and_ledge();
     hero_l00_update_timers();

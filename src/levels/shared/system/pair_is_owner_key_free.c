@@ -1,8 +1,7 @@
 #include "common.h"
+#include "game/math.h"
 
 extern int D_L05_00231E40_1[][4];
-
-
 
 
 typedef struct {
@@ -15,7 +14,6 @@ extern u8 g_owner_key_table[];
 
 extern u8 g_fade_timer[];
 
-extern int fast_dec_word_timer(void *p);
 
 extern void moby_find_nearest_pool_entry(void);
 
@@ -90,8 +88,6 @@ void pair_clear_owner_key_entries(int key)
     }
 }
 
-/* func_L00_0037E418 is built with -G8: see L00_0037DD80-init-g8.c. */
-
 /* runs the three per-frame passes in the order the level expects */
 void level_run_per_frame_passes(void)
 {
@@ -99,7 +95,3 @@ void level_run_per_frame_passes(void)
     state_l00_apply_shared_reset_words_2();
     moby_find_nearest_pool_entry();
 }
-
-/* func_L00_0037E5F0 is built with -G8: see L00_0037DD80-g8.c. */
-
-/* func_L00_0037E640 is matched in L00_0037E640.c (built with -mno-split-addresses). */

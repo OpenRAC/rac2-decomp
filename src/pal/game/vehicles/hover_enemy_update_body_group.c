@@ -1,14 +1,16 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 #include "structs/moby.h"
 #include "pvars/hover_enemy.h"
 #include "structs/hero.h"
-extern void hover_enemy_init_pal(void *), moby_update_ground_check(void *), moby_transform_joint_point(void *,int,void *), vec_clear_128(void *), transform_vector(void *,void *,void *), FastVecAdd(void *,void *,void *), mat_get_euler_angles(void *,void *), moby_rotate_about_point(void *,void *,float,float,float), SetDeathBits_pal(void *,int,int), DeleteMoby(void *), hover_enemy_alert_group(void *), group_pick_nearest_target(void *);
+extern void hover_enemy_init_pal(void *), SetDeathBits_pal(void *,int,int), hover_enemy_alert_group(void *), group_pick_nearest_target(void *);
 extern int weapon_select_aim_target(void *,int,int,int,float,float);
-extern float fast_vec_dist(void *,void *),coll_probe_ground_height_below(void *,int,float);
-extern int moby_apply_damage_to_object_pal(void *,void *,int),CollLine(void *,void *,int,void *,int),moby_count_group_not_in_state(int,int);
-extern int group_pass_lead_token(void *);
+extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern char g_camera_eye_state[];
 extern char g_default_effect_vector[16] MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;

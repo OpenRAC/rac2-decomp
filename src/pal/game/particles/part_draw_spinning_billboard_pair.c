@@ -3,13 +3,13 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
-/* func_PAL_002FEC30, the PAL copy of func_002FDBD8: the same C. */
+/* part_draw_spinning_billboard_pair_pal, the PAL copy of part_draw_spinning_billboard_pair: the same C. */
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 
-/* func_PAL_002FEC30 (from 002FC8D0.c): two textured quads at ORIGIN, turned to face
+/* part_draw_spinning_billboard_pair_pal (from gfx_copy_image_to_gs_blocks.c): two textured quads at ORIGIN, turned to face
    DIRECTION and spun in opposite senses, drawn with textures 17 and 18.  Its own
-   -G8 unit, as for func_002FD828 and func_002FDF40. */
+   -G8 unit, as for SampleSurfaceHeightMap and CalculateAimedLaunchVelocity. */
 
 extern int ref_L00_002FDBD8_00;
 extern int g_billboard_pair_spin_ticks[] __attribute__((sda));

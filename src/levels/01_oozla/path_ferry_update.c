@@ -5,11 +5,15 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "game/moby.h"
-#include "game/animation.h"
-#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
 #include "game/camera.h"
-#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
+extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
+extern void joint_turn_update(void *, void *, int, float, float);
+extern void path_sample_position(void *path, int loop, void *out, void *angles, int flags, float t);
 
 struct RumbleWave;
 typedef struct {
@@ -43,31 +47,12 @@ extern struct RumbleWave g_ferry_rumble_waves_a;
 extern struct RumbleWave g_ferry_rumble_waves_b;
 extern struct RumbleWave g_ferry_rumble_waves_c;
 extern float level_get_water_height(void);
-extern int func_001163B0(void);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern float vec_length_xy(void *);
-extern float FastVecLength(void *);
-extern float fast_arc_tan(float, float);
-extern float FastCos(float), FastSin(float);
-extern float fast_subtract_rotations(float, float), FastDiffRots(float, float);
-extern int FloatToInt(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float math_move_angle_toward_target(float, float, float);
-extern float ApproachValue(float *, float, float);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
-extern float math_approach_target_with_direction_mode(float *, float, float *, int, float, float, float);
-extern void math_approach_target_with_braking(void *, float, float, float, float);
-extern void vec_clamp_length(float *, float), vec_add_random_offset(float *, float);
-extern void joint_turn_set_cheat_scale(void *, float *, float, int, int);
+extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, int);
+extern void joint_turn_set_cheat_scale(void *, float *, int, int, float);
 extern char *part_spawn_ripple(void *, float, float, void *, int);
 
 /* Real field accesses: the stores to these two fields must not order against the
- * scalar read of D_001A79F0 in state 1 (a fixed scalar cannot alias a member of a
+ * scalar read of g_current_map_index in state 1 (a fixed scalar cannot alias a member of a
  * structure at a varying address). */
 
 /* Runs a boat-like creature that carries the player along an outward path and a return path. It waits to be used, goes along the path with bubbles trailing, turns around and comes back. */
@@ -77,7 +62,8 @@ void path_ferry_update(Moby *object)
     OozlaPathFerryVars *context = object->pvars;
     char *outbound = g_path_l01_table[context->outbound_path];
     char *inbound = g_path_l01_table[context->inbound_path];
-    char *child, *other;
+    char *child;
+    Moby *other;
     Impact *hit;
     float surface;
     int i, index;
@@ -97,8 +83,8 @@ void path_ferry_update(Moby *object)
             context->water_z = object->position[2];
             *(int *)&context->child = 0;
             animation = object->next_seq;
-            if (animation != (func_001163B0() & 1)) {
-                index = func_001163B0() & 1;
+            if (animation != (rand() & 1)) {
+                index = rand() & 1;
                 anim_start_blended(object, index, 0, math_random_int_range(10, 20));
             }
             context->ride.flags |= 0x10;
@@ -245,8 +231,8 @@ void path_ferry_update(Moby *object)
         index = context->next_path;
         if (index != -1) {
             other = g_moby_l01_table + index*0x100;
-            if (vec_distance_xy(object->position, other+0x10) < context->stop_distance) {
-                qcopy(&target, other+0x10);
+            if (vec_distance_xy(object->position, other->position) < context->stop_distance) {
+                qcopy(&target, other->position);
                 target.f[3] = 12345.0f;
             }
         }
@@ -293,7 +279,7 @@ void path_ferry_update(Moby *object)
             }
         } else {
             if (object->next_seq) anim_start_blended(object, 0, 0, 10);
-            math_approach_target_with_direction_mode(&object->rot[2], yaw, (float *)(&context->turn_velocity), 0, 0.000387851f, 0.0003393696097191423f, 0.02617994323372841f);
+            math_approach_target_with_direction_mode(&object->rot[2], yaw, (float *)(&context->turn_velocity), 0.000387851f, 0.0003393696097191423f, 0.02617994323372841f, 0);
             if (FastDiffRots(object->rot[2], yaw) < 0.001f) {
                 object->hit_slot = MOBY_NO_HIT; object->state = object->state == 5 ? 6 : 2;
                 context->lookahead = 0.0f;
@@ -337,5 +323,5 @@ void path_ferry_update(Moby *object)
         FastVecSub(&direction, object->position, &old_position);
         if (surface-0.2f < object->position[2]) moby_ride_from_poses(&context->ride, &direction, object->rot, object->rot);
     }
-    joint_turn_set_cheat_scale(object, (float *)(&context->joint4_turn), 2.5f, 4, 1);
+    joint_turn_set_cheat_scale(object, (float *)(&context->joint4_turn), 4, 1, 2.5f);
 }

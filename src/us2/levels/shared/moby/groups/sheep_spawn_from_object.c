@@ -6,11 +6,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-typedef struct {
-    u8 pad00[4];
-    u8 f4;
-    u8 pad05[0xE0 - 5];
-} Weapon;
 
 typedef struct {
     u8 pad00[0x10];
@@ -44,18 +39,16 @@ extern s32 g_enemy_ai_frozen[] __attribute__((sda));
 extern s32 g_hero_height_zone_active[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
 
-extern Moby *CreateMoby(int);
-extern void func_002A0F48(void *);
 extern void sheep_add_to_active_list(void *);
 
-/* func_US2_L00_00404C18, the USA v2.00 copy of func_L00_00403730: the same C, where the flags test reads source and a link already in mode 2 also takes the mode-2 arm. */
+/* sheep_spawn_from_object_us2, the USA v2.00 copy of sheep_spawn_from_object: the same C, where the flags test reads source and a link already in mode 2 also takes the mode-2 arm. */
 /* Spawns moby 0xE7D at source's position: random scale, orientation copied from source's matrix or randomised, then starts it in state 4. */
 Moby *sheep_spawn_from_object_us2(Moby *source) {
     f32 mtx[16] __attribute__((aligned(16)));
     Moby *sheep;
     Vars *vars;
     Link *link;
-    Weapon *weapon;
+    WeaponRow *weapon;
     f32 rate;
 
     sheep = CreateMoby(MOBY_CLASS_SHEEP);
@@ -83,9 +76,9 @@ Moby *sheep_spawn_from_object_us2(Moby *source) {
         sheep->state = 4;
         sheep_add_to_active_list(sheep);
         sheep->collision = ((Class *)sheep->pclass)->f10;
-        weapon = (Weapon *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
+        weapon = (WeaponRow *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
         rate = 1.0f;
-        if (weapon->f4 != 0) {
+        if (weapon->level != 0) {
             rate = 4.0f;
         }
         vars->rate = rate;
@@ -100,7 +93,7 @@ Moby *sheep_spawn_from_object_us2(Moby *source) {
         } else {
             DeleteMoby(source);
         }
-        func_002A0F48(sheep);
+        refresh_moby_spatial_bounds(sheep);
     }
     return sheep;
 }

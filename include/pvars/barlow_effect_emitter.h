@@ -2,6 +2,7 @@
 #define PVARS_BARLOW_EFFECT_EMITTER_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

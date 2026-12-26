@@ -6,7 +6,7 @@ extern unsigned char *g_moby_array_end_sentinel[] __attribute__((sda));
 extern void goal_controller_update(void *);
 
 
-/* func_L00_00383B90 passes its object in a0; this handler does not read it. */
+/* goal_controller_update passes its object in a0; this handler does not read it. */
 /* Runs the update function of every live object of the same kind as the first one, plus every hover bomb. */
 void sheep_board_update_same_class(void *self)
 {

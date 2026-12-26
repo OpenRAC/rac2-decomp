@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/moby.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -23,7 +24,6 @@
  * SOFTWARE.
  */
 
-extern void moby_queue_hit(s32 target, s32 source, s32 flags, s32 position, s32 push, float damage);
 extern s8 g_default_effect_vector[];
 
 /* Queues a hit for a moby (moby_queue_hit) with the default push. */

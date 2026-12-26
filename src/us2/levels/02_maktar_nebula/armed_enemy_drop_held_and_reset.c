@@ -12,7 +12,7 @@ extern void armed_enemy_release_held_object(char *, VecQuad *);
 extern void enemy_release_effect_record(char *);
 extern void part_spawn_masked_debris(char *, int, char *, float, float, float, float, int);
 
-/* func_US2_L02_003D39E0, the USA v2.00 copy of func_L02_003D2488: the same C, plus clearing
+/* armed_enemy_drop_held_and_reset_us2, the USA v2.00 copy of armed_enemy_drop_held_and_reset: the same C, plus clearing
    bit 0x1000 of the halfword at +0x34. */
 void armed_enemy_drop_held_and_reset_us2(Moby *self, int flag1, int flag2) {
     ArmedEnemyVars *state = self->pvars;

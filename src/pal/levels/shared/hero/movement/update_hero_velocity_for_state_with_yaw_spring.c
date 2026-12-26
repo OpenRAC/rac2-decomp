@@ -1,8 +1,11 @@
 #include "common.h"
-#include "game/hero.h"
-#include "game/math.h"
-#include "game/camera.h"
 #include "vector_math.h"
+#include "game/camera.h"
+#include "game/hero.h"
+
+extern f32 ApproachValue(void *value, float target, float step);
+extern float FastDiffRots(float, float);
+extern float fast_subtract_rotations(float, float);
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -45,12 +48,10 @@ typedef struct DriveSettings {
 } DriveSettings;
 extern DriveSettings g_hero_l07_state_block;
 extern void hero_approach_velocity_pal(float);
-extern void cam_offset_point_by_side_direction(VecQuad *, VecQuad *, float);
-extern void cam_set_view_space_vector_length(void *, const void *, float);
 extern float math_approach_with_velocity(float *, float *, int, float, float, float, float);
 
 /* Update directional movement, including the state-44 yaw spring.
- * Shares the resident views and locomotion arms with func_L01_002B7360. */
+ * Shares the resident views and locomotion arms with UpdateHeroVelocityForState. */
 void UpdateHeroVelocityForStateWithYawSpring_pal(void)
 {
     union { VecQuad q; float f[3]; } local;
@@ -189,4 +190,3 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
         }
     }
 }
-

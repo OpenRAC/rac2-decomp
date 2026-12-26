@@ -11,6 +11,8 @@
 #include "game/text.h"
 #include "game/animation.h"
 #include "game/collision.h"
+#include "game/moby.h"
+#include "game/render.h"
 typedef struct {
     u8 reserved00[0x18]; u8 enabled, count, kind; u8 reserved1B[0x65]; u8 payload[1];
 } DispatchContext;
@@ -28,39 +30,23 @@ extern float g_bot_turn_limit_a __attribute__((sda));
 extern float g_bot_speed_limit_b __attribute__((sda));
 extern float g_bot_turn_limit_b __attribute__((sda));
 extern void UpdateCommandedMoby(u8 *);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern u32 moby_dispatch_action_by_kind(void *, DispatchContext *);
-extern void moby_set_state(u8 *, s32, s32);
 extern void moby_push_toward_target(u8 *, void *);
 extern void moby_turn_toward_move_direction(u8 *);
 extern void bot_update_head_tilt(u8 *);
 extern void moby_aim_body_toward_point(u8 *, void *);
-extern int route_check_points(u32, void *, void *);
 extern int bot_move_toward_waypoint(u8 *, int, int);
 extern int moby_count_teammates_by_side(u8 *, float *);
-extern float FastCos(float), FastSin(float), fast_arc_tan(float, float);
-extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
-extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float), matrix_mul_vec3(void *, void *, void *);
-extern int moby_start_effect_from_entry(int, float);
 extern int group_is_nearest_to_target(u8 *, u8 *);
-extern u32 moby_get_count_in_state_two(u8 *);
 extern void moby_decrement_count_and_finish(u8 *, u32);
-extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
-extern void DeleteMoby(void *);
 extern u8 *moby_find_nearest_tilt_target(u8 *);
 extern void entity_stun_in_front(u8 *, float);
-extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_test_hit_at_bone(float, float, float, void *, int, int, int, int, int);
-extern float moby_get_anim_value(char *);
-extern void route_set_node_enabled_flag(u32, u8 *, s32);
+extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern int group_is_state_word_matching(u8 *);
 extern u32 moby_check_against_stored_value(u8 *, u8 *);
 extern void moby_place_held_object(void *);
-extern void moby_set_height_offset(u8 *, float), moby_set_flag_bit(u8 *, int);
+extern void moby_set_height_offset(u8 *, float);
 extern int route_check_object_points(void *, void *, void *);
-extern void bot_update_timers_and_path(u8 *), func_002A677C(u8 *);
-extern int moby_step_at_own_position(char *);
+extern void bot_update_timers_and_path(u8 *);
 #define ANIM_FRAMES(off) (*(u8 *)(*(u8 **)(*(u8 **)((u8 *)object + 0x24) + (off)) + 0x10))
 
 
@@ -269,7 +255,7 @@ void bot_update(Moby *object)
             break;
         case 10:
             if (math_is_value_within_step((char *)object, 14.0f))
-                coll_test_hit_at_bone(0.3330000042915344f, 4.0f, 1.0f, object, 1, 0x10000, 0, 1, 0);
+                coll_test_hit_at_bone(object, 1, 0.3330000042915344f, 4.0f, 0x10000, 1.0f, 0, 1, 0);
             else if (object->anim_flags & MOBY_ANIM_ENDED) {
                 state->work_place = moby_find_nearest_tilt_target(object);
                 if (state->work_place) {
@@ -424,5 +410,5 @@ void bot_update(Moby *object)
         object->rot[0] = zero; object->rot[1] = zero; moby_step_at_own_position((char *)object);
     }
     bot_update_timers_and_path(object);
-    func_002A677C(object);
+    light_moby_from_zones(object);
 }

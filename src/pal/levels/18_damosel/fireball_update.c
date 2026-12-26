@@ -1,34 +1,31 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/collision.h"
-/* func_PAL_L18_0043C3F4, the PAL copy of func_L18_00437190: the same C at 50 Hz. The particle lifetime
+/* fireball_update_pal, the PAL copy of fireball_update: the same C at 50 Hz. The particle lifetime
    120 becomes 100, written in its arm; the tuning counts go through ((radius) * 5 + 2) / 6; the speed step
-   D_L18_001B1918 is scaled by 1.2f; 0.016666668f becomes 0.020000001f and the spin clamp follows.
-   func_002BDCE8 becomes func_PAL_002BE9A8, func_L18_00437BA8 becomes func_PAL_L18_0043CE90 and
-   func_002ABBB8 becomes func_PAL_002AC718. */
+   g_fireball_speed_scale is scaled by 1.2f; 0.016666668f becomes 0.020000001f and the spin clamp follows.
+   SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal, part_l18_spawn_ring_of_sparks becomes part_l18_spawn_ring_of_sparks_pal and
+   SpawnExplosionEffects becomes SpawnExplosionEffects_pal. */
 #include "pvars/fireball.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern int FastDecTimer(void *);
 typedef struct { int pad0; int flags; u8 pad8[2]; u8 alpha; u8 lifetime; } ParticleRender;
 typedef struct { u8 pad0[0xa]; s16 lifetime; u8 padc[0x14]; ParticleRender render; } Particle;
 extern Particle *part_spawn_spinning_spark_pal(void *,float,float,float,float,int,void *,int,int);
-extern int CollLine(void *,void *,int,void *,int);
 extern void part_l18_spawn_ring_of_sparks_pal(void *,int);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern int coll_process_hit(void *,int,void *,int,float);
-extern void moby_queue_hit(void *,void *,int,void *,void *,float);
 extern VecQuad g_default_quad MACRO_ADDR;
 extern u8 g_hero_ground_hit[];
 typedef union { u8 b[0x100]; s16 h[0x80]; u16 u[0x80]; s32 i[0x40]; float f[0x40]; u8 *p[0x40]; VecQuad q[0x10]; } ObjectView;
 #define OBJ ((ObjectView *)obj)
 #define STATE ((ObjectView *)st)
-typedef union { u8 b[0x60]; float f[0x18]; u8 *p[0x18]; VecQuad q[6]; } CollisionView;
 extern u8 *g_nearby_hit_targets[];
 extern float g_fireball_delta_vector[3];
 extern float g_fireball_collision_radius __attribute__((sda));
@@ -48,7 +45,7 @@ extern float g_fireball_radius __attribute__((sda));
 extern int g_fireball_ring_spark_count __attribute__((sda));
 static inline int same_group(FireballVars *st) {
     int valid=0;
-    if(((CollisionView *)g_hero_ground_hit)->p[6] && (u8 *)st->owner) valid=*(short *)((u8 *)(((CollisionView *)g_hero_ground_hit)->p[6]) + 0xaa)==st->owner->oclass;
+    if(((CollisionHit *)g_hero_ground_hit)->moby && (u8 *)st->owner) valid=*(short *)((u8 *)(((CollisionHit *)g_hero_ground_hit)->moby) + 0xaa)==st->owner->oclass;
     return valid;
 }
 static inline float clamp_speed(float speed, float low, float high) {
@@ -91,13 +88,13 @@ void fireball_update_pal(u8 *obj) {
             }
         }
         }
-        if(CollLine(obj+0x10,delta,0,obj,0) && !same_group(st)) qcopy(obj+0x10,&((CollisionView *)g_hero_ground_hit)->q[2]);
+        if(CollLine(obj+0x10,delta,0,obj,0) && !same_group(st)) qcopy(obj+0x10,&((CollisionHit *)g_hero_ground_hit)->point.q);
         else qcopy(obj+0x10,delta);
-        if(coll_test_point(obj+0x10,0,obj,g_fireball_collision_radius) && (obj[0x20]==0 || OBJ->f[0x6]-((CollisionView *)g_hero_ground_hit)->f[10]<0)) {
+        if(coll_test_point(obj+0x10,0,obj,g_fireball_collision_radius) && (obj[0x20]==0 || OBJ->f[0x6]-((CollisionHit *)g_hero_ground_hit)->point.f[2]<0)) {
             if(!same_group(st)) {
-                vec_scale_to_length((char *)pos,(char *)(u8 *)&((CollisionView *)g_hero_ground_hit)->q[4],g_fireball_collision_radius);
-                FastVecAdd((char *)obj+0x10,(char *)(u8 *)&((CollisionView *)g_hero_ground_hit)->q[2],(char *)pos);
-                reflect_vector(st->velocity,st->velocity,(u8 *)&((CollisionView *)g_hero_ground_hit)->q[4]);
+                vec_scale_to_length((char *)pos,(char *)(u8 *)&((CollisionHit *)g_hero_ground_hit)->normal.q,g_fireball_collision_radius);
+                FastVecAdd((char *)obj+0x10,(char *)(u8 *)&((CollisionHit *)g_hero_ground_hit)->point.q,(char *)pos);
+                reflect_vector(st->velocity,st->velocity,(u8 *)&((CollisionHit *)g_hero_ground_hit)->normal.q);
                 PlayMobySound(1,0,obj);
                 if (obj[0x20] == 0) {
                     moby_set_state(obj,1,-1);

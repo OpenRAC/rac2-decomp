@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs.h"
 
+
 typedef struct {
     u64 psize : 8;
     u64 dsize : 24;
@@ -94,7 +95,7 @@ extern int r1_func_0011D4E0(void);
 extern int r1_func_00118EB0(void);
 
 /* rac1-decomp src/core/0011D0D0.c: func_0011D0D0 */
-/* sceSifResetIop: like sceSifRebootIop (func_0011EED8) but with a caller
+/* sceSifResetIop: like sceSifRebootIop (sceSifRebootIop) but with a caller
    -supplied argument string and reboot mode. Adapted from Lombyte (GPL-3.0)
    for PAL. */
 s32 sceSifResetIop(const char *arg, s32 mode) {

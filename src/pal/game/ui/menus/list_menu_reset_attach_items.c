@@ -27,4 +27,3 @@ void option_list_init_pal(UiOptionList *object, UiPool *data)
     object->marks_selected = 0;
     object->marked_row = -1;
 }
-

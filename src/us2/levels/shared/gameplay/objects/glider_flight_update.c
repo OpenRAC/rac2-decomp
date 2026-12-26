@@ -6,8 +6,8 @@
 #include "game/hero.h"
 #include "game/audio.h"
 #include "game/animation.h"
-/* func_US2_L08_003CF3E8, the USA v2.00 copy of func_L08_003CDF98: the same C, where rename func_L08_002D2ED8 becomes func_US2_L08_002D31F8. */
-/* func_US2_L08_003CF3E8: the hero-NPC state machine shared by Tabora, Dobbo and Grelbin
+/* glider_flight_update_us2, the USA v2.00 copy of glider_flight_update: the same C, where rename hero_l08_set_move_state becomes hero_l08_set_move_state_us2. */
+/* glider_flight_update_us2: the hero-NPC state machine shared by Tabora, Dobbo and Grelbin
  * (levels 08, 09, 19), dispatched on moby byte 0x20 over the NPC block at moby+0x68.
  * Own unit: -G8 for the $gp tuning constants, -g for the nop pairs before div.s,
  * -frac2-qcopy for the 16-byte copies, -ffast-math for case 10's min.s.
@@ -18,6 +18,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/particle.h"
 
 /* $gp-relative tuning constants (retail reads them as one-instruction gp loads). */
 extern float g_vehicle_df8_step __attribute__((sda));
@@ -76,10 +77,8 @@ extern u8 g_level_flag_byte_2;
 typedef struct { u8 bytes[0x80]; } TargetCDF98;
 extern TargetCDF98 *g_collision_box_table;
 
-extern int func_001163B0(void);
 extern void STUB_printf(void *, ...);
-extern void StepAngleTowardTarget(void *, int, float, float);
-/* Interleaved: each register bank keeps the order of the definition in 002BDCE8.c. */
+/* Interleaved: each register bank keeps the order of the definition in spawn_spinning_spark_particle.c. */
 extern void *SpawnSpinningSparkParticle(void *, int, void *, float, float, int, int, float, float);
 extern int hero_l08_set_move_state_us2(int, int);
 extern void cam_update_aim_values(void *, void *);
@@ -102,7 +101,7 @@ void glider_flight_update_us2(Moby *obj)
         struct { Vec4 velocity, point, joint; } v;
     } scratch;
     VehicleHandleVars *d;
-    u8 *particle;
+    Particle *particle;
     int i, joint_index, id;
     float t;
 
@@ -567,7 +566,7 @@ void glider_flight_update_us2(Moby *obj)
                     particle = SpawnSpinningSparkParticle(&scratch.v.point, 2, &scratch.v.velocity, t, 0.5f, 0x0E7F7F7F, 0, 1.01f,
                                       math_random_float_range(24000.0f, 35000.0f));
                     if (particle != 0)
-                        particle[8] = func_001163B0();
+                        particle->spin = rand();
                 }
             }
             slot = (s32 *)(d->effects);

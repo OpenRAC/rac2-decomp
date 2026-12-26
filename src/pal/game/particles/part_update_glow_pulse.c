@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 extern int Fc10c1216_FUN_00282978(char *);
 extern void Fc10c1216_FUN_002B9180(char *);
@@ -39,13 +40,6 @@ void part_update_glow_pulse_pal(char *p)
     Fc10c1216_FUN_00282CC0(p + 16, p + 16, (char *)(q + 4));
 }
 
-
-extern void part_kill(char *);
-
-/* func_002BEBC0 is in 002BEBC0-hazard-labels.c (retail keeps a branch label on its
-   mtc1 hazard nop, which only a -frac2-hazard-labels unit reproduces). */
-
-/* func_002BEE70 is in 002BEE70-g.c (it needs -g for its line notes' pre-division nops). */
 
 /* Updates a glow that follows its parent particle, fading its colour and pulsing its alpha, and dies with the parent. */
 void part_update_following_glow_pal(char *o)
@@ -89,5 +83,3 @@ void part_update_following_glow_pal(char *o)
     *(char *)(o + 8) = FloatToInt(s[3] * 255.0f);
     *(float *)(o + 0xC) = (*(float **)(o + 0x20))[0xB] * 3e+06f + 50000.0f;
 }
-
-

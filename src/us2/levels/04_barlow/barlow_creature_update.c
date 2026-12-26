@@ -5,19 +5,22 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/gameplay.h"
+#include "structs/point_light.h"
+#include "game/collision.h"
 #include "game/math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/render.h"
-#include "game/animation.h"
 
-/* func_L04_003E2438: the level's state-machine update (switch on 0x95), twin of func_L11_0042F018.
+
+/* barlow_creature_update: the level's state-machine update (switch on 0x95), twin of saur_beast_update.
    Its own -G8 unit with -frac2-hazard-labels (retail keeps the branch label on the mtc1 hazard
    nop before the 9.0f compare). What it took:
    - the hero block through the HeroView union view; switch bodies in retail address order;
      addressed block locals scoped so their stack slots are reused as retail does;
-   - func_002C2210 declared with its float parameters interleaved
-     (pos, size, f, f, color, mode, flag, vector, f, counter) and func_00277F48 as
+   - part_spawn_ground_effect declared with its float parameters interleaved
+     (pos, size, f, f, color, mode, flag, vector, f, counter) and coll_process_hit as
      (pos, f, flag, obj, req): EABI passes floats in their own registers, so only the
      parameter order of the argument moves changes, and retail's order of those moves
      follows this prototype;
@@ -44,7 +47,6 @@ extern void moby_set_state(u8 *, s32, s32);
 extern s32 moby_dispatch_action_by_kind(u8 *, void *);
 extern void SetDeathBits_us2(u8 *, s32, s32);
 extern void DeleteMoby(void *);
-extern s32 FastDecTimer(void *);
 extern void moby_wander_around_home_point(u8 *, void *, f32, f32);
 extern f32 moby_turn_toward_position(u8 *, void *, void *, f32, f32, f32);
 extern s32 moby_l01_turn_toward_target(u8 *, void *);
@@ -57,7 +59,6 @@ extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, void
 extern s32 coll_test_hit_at_bone(void *, f32, f32, s32, s32, f32, s32, s32, s32);
 extern s32 math_is_value_within_step_us2(u8 *, f32);
 extern void moby_set_flag_bit(u8 *, s32);
-extern s32 CollLine(void *, void *, s32, void *, void *);
 extern void part_l04_spawn_paired_sparks(void *, s32);
 extern s32 moby_step_controller(u8 *, void *, f32);
 extern void barlow_creature_start_paired_anims(u8 *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
@@ -569,7 +570,7 @@ void barlow_creature_update_us2(Moby *moby) {
             if (FastDiffRots(moby->rot[2], fast_arc_tan(pvars->aim.position[0] - moby->position[0],
                                                                  pvars->aim.position[1] - moby->position[1])) < 0.78539824f) {
                 s32 light_slot;
-                u8 *light;
+                PointLight *light;
 
                 moby_transform_joint_to_world(*(u32 *)(*(u8 **)(((u8 *)pvars->target_moby) + 0x68) + 0x288), 0, muzzle_pos);
                 offset[0] = FastCos(moby->rot[2]) * 0.1f;
@@ -585,17 +586,17 @@ void barlow_creature_update_us2(Moby *moby) {
                 pvars->light_slot = light_slot;
                 if (light_slot >= 0) {
                     light = g_creature_light_table + (light_slot << 5);
-                    qcopy(light + 0x10, pvars->end_size);
-                    *(f32 *)(light + 0x1C) = 5.0f;
-                    *(f32 *)(light + 0) = 1.0f;
-                    *(f32 *)(light + 4) = 0.0f;
-                    *(f32 *)(light + 0x18) = *(f32 *)(light + 0x18) + 1.0f;
-                    *(f32 *)(light + 8) = 0.0f;
-                    *(f32 *)(light + 0xC) = 0.0f;
+                    qcopy(light->position, pvars->end_size);
+                    light->radius = 5.0f;
+                    light->red = 1.0f;
+                    light->green = 0.0f;
+                    light->position[2] = light->position[2] + 1.0f;
+                    light->blue = 0.0f;
+                    light->pad_0C = 0.0f;
                 }
             } else {
                 s32 light_slot;
-                u8 *light;
+                PointLight *light;
 
                 moby_transform_joint_to_world(*(u32 *)(*(u8 **)(((u8 *)pvars->target_moby) + 0x68) + 0x288), 0, muzzle_pos);
                 offset[0] = FastCos(moby->rot[2]) * 0.1f;
@@ -615,13 +616,13 @@ void barlow_creature_update_us2(Moby *moby) {
                 pvars->light_slot = light_slot;
                 if (light_slot >= 0) {
                     light = g_creature_light_table + (light_slot << 5);
-                    qcopy(light + 0x10, pvars->end_size);
-                    *(f32 *)(light + 0x1C) = 5.0f;
-                    *(f32 *)(light + 0) = 1.0f;
-                    *(f32 *)(light + 4) = 0.0f;
-                    *(f32 *)(light + 0x18) = *(f32 *)(light + 0x18) + 1.0f;
-                    *(f32 *)(light + 8) = 0.0f;
-                    *(f32 *)(light + 0xC) = 0.0f;
+                    qcopy(light->position, pvars->end_size);
+                    light->radius = 5.0f;
+                    light->red = 1.0f;
+                    light->green = 0.0f;
+                    light->position[2] = light->position[2] + 1.0f;
+                    light->blue = 0.0f;
+                    light->pad_0C = 0.0f;
                 }
             }
         }
@@ -654,7 +655,7 @@ void barlow_creature_update_us2(Moby *moby) {
                 if (moby->seq == 0xA) {
             u8 hit[0x30] __attribute__((aligned(16)));
             f32 temp_vec[4] __attribute__((aligned(16)));
-                                    u8 *light;
+                                    PointLight *light;
             f32 f, size_30pct, size_4pct, size_40pct;
             s32 spin;
 
@@ -688,13 +689,13 @@ void barlow_creature_update_us2(Moby *moby) {
             gfx_add_draw_callback_third(object_draw_linked_beam, moby);
             if (pvars->light_slot >= 0) {
                 light = g_creature_light_table + (pvars->light_slot << 5);
-                qcopy(light + 0x10, pvars->beam_end);
-                *(f32 *)(light + 0x1C) = 5.0f;
-                *(f32 *)(light + 0) = 1.0f;
-                *(f32 *)(light + 4) = 0.0f;
-                *(f32 *)(light + 0x18) = *(f32 *)(light + 0x18) + 1.0f;
-                *(f32 *)(light + 8) = 0.0f;
-                *(f32 *)(light + 0xC) = 0.0f;
+                qcopy(light->position, pvars->beam_end);
+                light->radius = 5.0f;
+                light->red = 1.0f;
+                light->green = 0.0f;
+                light->position[2] = light->position[2] + 1.0f;
+                light->blue = 0.0f;
+                light->pad_0C = 0.0f;
             }
                 }
             }
@@ -705,7 +706,7 @@ void barlow_creature_update_us2(Moby *moby) {
                 u8 hit[0x30] __attribute__((aligned(16)));
                 f32 temp_vec[4] __attribute__((aligned(16)));
                 f32 spark_pos[4] __attribute__((aligned(16)));
-                u8 *light;
+                PointLight *light;
                 f32 f, size_40pct;
                 s32 spin;
 
@@ -737,13 +738,13 @@ void barlow_creature_update_us2(Moby *moby) {
                 gfx_add_draw_callback_third(object_draw_linked_beam, moby);
                 if (pvars->light_slot >= 0) {
                     light = g_creature_light_table + (pvars->light_slot << 5);
-                    qcopy(light + 0x10, pvars->beam_end);
-                    *(f32 *)(light + 0x1C) = 5.0f;
-                    *(f32 *)(light + 0) = 1.0f;
-                    *(f32 *)(light + 4) = 0.0f;
-                    *(f32 *)(light + 0x18) = *(f32 *)(light + 0x18) + 1.0f;
-                    *(f32 *)(light + 8) = 0.0f;
-                    *(f32 *)(light + 0xC) = 0.0f;
+                    qcopy(light->position, pvars->beam_end);
+                    light->radius = 5.0f;
+                    light->red = 1.0f;
+                    light->green = 0.0f;
+                    light->position[2] = light->position[2] + 1.0f;
+                    light->blue = 0.0f;
+                    light->pad_0C = 0.0f;
                 }
             } else if (pvars->light_slot >= 0) {
                 gfx_free_point_light(pvars->light_slot);

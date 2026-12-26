@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/render.h"
-/* func_PAL_002ECB88, the PAL copy of func_002EBC70: the same C, where rename func_002EB7E8 becomes func_PAL_002EC700; rename func_00298F00 becomes func_PAL_00299898; rename func_002B9000 becomes func_PAL_002B9BB8; rename func_002EB1E0 becomes func_PAL_002EC0F8; rename func_0027BD70 becomes func_PAL_0027C258; rename func_002EBAA8 becomes func_PAL_002EC9C0. */
+#include "game/moby.h"
+/* PlayBonusReelWithGameLoop_pal, the PAL copy of PlayBonusReelWithGameLoop: the same C, where rename cutscene_start_scripted becomes cutscene_start_scripted_pal; rename mc_update_state becomes mc_update_state_pal; rename pad_poll_ports becomes pad_poll_ports_pal; rename cutscene_update_scripted_actors becomes cutscene_update_scripted_actors_pal; rename RenderFrame becomes RenderFrame_pal; rename cutscene_end_scripted becomes cutscene_end_scripted_pal. */
 
 /* One frame of the level transition loop: it re-links the queued entries to
    their predecessor, runs the frame's call sequence, and repeats while the
@@ -24,9 +25,7 @@ extern int D_001B1598_GP SDATA(D_001B1598);
 extern int D_001A8BB0_GP SDATA(D_001A8BB0);
 
 extern void cutscene_start_scripted_pal(void);
-extern void gfx_queue_second_strip_packet(void);
 extern void mc_update_state_pal(void);
-extern void moby_update_watched_objects(void);
 extern void pad_poll_ports_pal(void);
 extern int cutscene_update_scripted_actors_pal(void);
 extern void RenderFrame_pal(void);
@@ -85,4 +84,3 @@ int PlayBonusReelWithGameLoop_pal(int unused)
     cutscene_end_scripted_pal();
     return skipped;
 }
-

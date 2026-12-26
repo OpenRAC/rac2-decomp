@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "game/text.h"
 #include "game/particles.h"
-/* func_PAL_L04_0040B078, the PAL copy of func_L04_00406C00: the same C, where the time step 1/60 becomes 0.02 and the D_L04_001B06F0 period is scaled to 50 Hz. */
+/* water_draw_ripple_surface_pal, the PAL copy of water_draw_ripple_surface: the same C, where the time step 1/60 becomes 0.02 and the g_water_ripple_segment_count period is scaled to 50 Hz. */
 #include "structs/moby.h"
 typedef struct { float x, y; } WaveUV;
 typedef struct { WaveUV p[2]; } WaveRates;

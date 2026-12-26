@@ -1,9 +1,15 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
-/* func_PAL_L04_00412AA0, the PAL copy of func_L04_0040E460: the same C, where rename func_L04_0040C0C0 becomes func_PAL_L04_00410678. */
+#include "game/render.h"
+
+extern int GetFirstMobyInGroup(void *out, int group, int include_inactive, int only_inactive);
+extern int GetNextMobyInGroup(void *out_moby, struct Moby *moby, int include_inactive, int only_inactive);
+extern void moby_trail_end(void *owner);
+extern void moby_trail_start(void *target, struct MobyTrail *object);
+extern void moby_trail_update(int, int);
+/* racer_update_boost_pal, the PAL copy of racer_update_boost: the same C, where rename part_l04_spawn_burst becomes part_l04_spawn_burst_pal. */
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -37,7 +43,6 @@ typedef struct RacerVars {
 extern signed char *g_moby_l04_pool __attribute__((sda));
 extern void racer_release_sound_handles(int, unsigned char *);
 /* Integer and float arguments keep their order within each EE register bank. */
-extern float func_L00_002EE290(void *);
 extern int g_game_tick_counter[] __attribute__((sda));
 extern int g_pad_pressed_flags;
 extern float g_projection_scale_float;
@@ -57,16 +62,7 @@ extern BatchA_A04_u8 g_game_flag_table[];
    draws the effect with it. */
 void bike_animate_boost_flame_streak(void *arg0);
 
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void bike_animate_boost_flame_streak(void *);
-extern float func_L00_002EE290(void *);
-/* func_L04_004045E0 is in L04_00402D90-follower.c. */
-
-/* func_L04_00407078 is in L04_00402D90-debris.c. */
-
-/* func_L04_004073E8 is in L04_00402D90-trail.c. */
-
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 /* A04-table-select-76 freshly exact-verified under family reservation */
 BatchA_A04_u32 race_get_course_win_count(BatchA_A04_u8 *a0);
 
@@ -76,22 +72,18 @@ BatchA_A04_u32 race_get_course_win_count(BatchA_A04_u8 *a0);
 extern BatchA_A04_u8 *g_particle_record_pool __attribute__((sda));
 
 /* Sweeps the 0x800 packed 64-byte records, redrawing the four live kinds */
-/* func_L04_0040A628 is in L04_00402D90-racers-g8.c. */
-
-/* func_L04_0040A958 is in L04_00402D90-reset-g8.c. */
-
 extern signed char *g_moby_l04_pool __attribute__((sda));
 
 /* Retail reaches its record base off $gp (a small-data symbol), and the three
    state words at 0x48 of the record and of the indexed record. */
-/* func_L04_0040AC98 reaches its global off $gp, so its body lives in
-   L04_00402D90-g8.c. */
+/* race_set_state_flag_b reaches its global off $gp, so its body lives in
+   race_set_state_flags_a.c. */
 
-/* func_L04_0040ACA8 reaches one of its globals absolutely and another off $gp,
-   so its body lives in L04_00402D90-g8.c. */
+/* race_set_state_flags_c reaches one of its globals absolutely and another off $gp,
+   so its body lives in race_set_state_flags_a.c. */
 
-/* func_L04_0040BA68 reaches its small globals off $gp, so its body lives in
-   L04_00402D90-select-g8.c. */
+/* UpdateRaceSelectionMenu reaches its small globals off $gp, so its body lives in
+   update_race_selection_menu.c. */
 
 /* The EE assigns the point, parameter and mode to a0-a2, and the two
  * float arguments to f12-f13, independently of their C interleaving. */
@@ -207,7 +199,7 @@ void racer_update_boost_pal(Moby *moby)
             if (item->oclass == 0xa99) {
                 data = item->pvars;
                 FastVecSub(delta, item->position, moby->position);
-                if (*data == 0 && vars->unk_33C < 3 && func_L00_002EE290(delta) < 1.0f) {
+                if (*data == 0 && vars->unk_33C < 3 && vector_length_sq(delta) < 1.0f) {
                     ++vars->unk_33C;
                     if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0xa99);
                     part_l04_spawn_burst_pal((VecQuad *)item->position, (VecQuad *)vars->unk_290, 8, 0);
@@ -268,8 +260,3 @@ next:
         }
     }
 }
-
-/* func_L04_0040EC80 is in L04_00402D90-aim.c. */
-
-/* func_L04_0040EF50 is in L04_00402D90-g8.c. */
-

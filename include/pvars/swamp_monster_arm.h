@@ -12,19 +12,27 @@ typedef struct SwampMonsterArmVars {
     /* 0x020 */ TargetInfo info;
     /* 0x050 */ ColorFade fade;
     /* 0x060 */ AimTarget aim;
-    /* 0x080 */ u8 pad_080[0x20];
-    /* 0x0A0 */ f32 push[2];
-    /* 0x0A8 */ s32 unk_0A8;
-    /* 0x0AC */ u8 pad_0AC[0x4];
+    /* 0x080 */ f32 home[4];
+    /* 0x090 */ f32 goal[4]; /* where it moves to, inside its path */
+    /* 0x0A0 */ f32 push[4]; /* from the last hit */
     /* 0x0B0 */ s32 body_index;
-    /* 0x0B4 */ u8 pad_0B4[0x8];
+    /* 0x0B4 */ s32 splash_index; /* the moby that is at the arm's foot */
+    /* 0x0B8 */ s32 path_index;
     /* 0x0BC */ s32 attack_delay;
     /* 0x0C0 */ s32 rest_delay;
     /* 0x0C4 */ s32 timer_C4;
-    /* 0x0C8 */ u8 pad_0C8[0x10];
+    /* 0x0C8 */ s32 is_second_kind; /* it has other animations */
+    /* 0x0CC */ u8 turn[0x8]; /* the state of the turn helper */
+    /* 0x0D4 */ f32 start_height;
     /* 0x0D8 */ void *shared_delay;
     /* 0x0DC */ u8 is_first_frame;
-    /* 0x0DD */ u8 pad_0DD[0x13];
+    /* 0x0DD */ u8 is_turned_right;
+    /* 0x0DE */ u8 has_hit; /* in this swing */
+    /* 0x0DF */ u8 pad_0DF[0x1];
+    /* 0x0E0 */ s32 asleep_target;
+    /* 0x0E4 */ s32 drop_index; /* what it leaves behind; -1: nothing */
+    /* 0x0E8 */ s32 waiting_target;
+    /* 0x0EC */ s32 awake_target;
     /* 0x0F0 */ s32 aim_target;
     /* 0x0F4 */ u8 pad_0F4[0xC];
 } SwampMonsterArmVars;

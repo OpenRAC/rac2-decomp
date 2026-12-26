@@ -5,16 +5,26 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
+#include "structs/point_light.h"
+#include "game/collision.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 #include "game/particles.h"
 #include "game/render.h"
 
-/* func_PAL_L11_00434418, the PAL copy of func_L11_0042F018: the same C (see that unit for what it
+extern void DeleteMoby(void *object);
+extern int moby_dispatch_action_by_kind(void *, void *);
+extern float moby_get_anim_value(struct Moby *moby);
+extern void moby_set_controller_speed_limits(void *object, float, float y, float z, float w);
+extern void moby_set_flag_bit(struct Moby *object, int enable);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
+extern float moby_turn_toward_position(void *object, void *target, void *value, float speed, float damping,
+    float limit);
+
+/* saur_beast_update_pal, the PAL copy of saur_beast_update: the same C (see that unit for what it
    took), where frame counts become ((s32)(x) * 5 + 2) / 6, speeds gain 6/5 and accelerations 36/25,
-   and the func_002AEB60(arg0, 3.0f) call is replaced by a 2.8333335f..3.25f window on two
-   func_0029F530 calls. Its own -G8 unit with -frac2-hazard-labels, as USA's. */
+   and the math_is_value_within_step(arg0, 3.0f) call is replaced by a 2.8333335f..3.25f window on two
+   moby_get_anim_value calls. Its own -G8 unit with -frac2-hazard-labels, as USA's. */
 
 extern s32 g_enemy_freeze_flag[];
 extern s32 *g_path_l11_table[];
@@ -39,7 +49,6 @@ extern s32 coll_process_hit(void *, f32, s32, void *, void *);
 extern s32 moby_move_to_target_temp_limits_pal(u8 *, void *, f32, s32, f32, f32);
 extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, void *, f32, s32);
 extern s32 coll_test_hit_at_bone(void *, f32, f32, s32, s32, f32, s32, s32, s32);
-extern s32 CollLine(void *, void *, s32, void *, void *);
 extern void part_l04_spawn_paired_sparks_pal(void *, s32);
 extern s32 moby_step_controller_pal(u8 *, void *, f32);
 extern void anim_play_on_self_and_owner(u8 *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
@@ -542,7 +551,7 @@ void saur_beast_update_pal(Moby *moby) {
             if (FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                                  g_hero.motion.pos[1] - moby->position[1])) < 0.78539824f) {
                 s32 k;
-                u8 *l;
+                PointLight *l;
 
                 moby_transform_joint_to_world(*(u32 *)(*(u8 **)(((u8 *)vars->target) + 0x68) + 0x278), 0, v0);
                 v10[0] = FastCos(moby->rot[2]) * 0.1f;
@@ -558,17 +567,17 @@ void saur_beast_update_pal(Moby *moby) {
                 vars->light_slot = k;
                 if (k >= 0) {
                     l = g_turret_beam_table + (k << 5);
-                    qcopy(l + 0x10, vars->end_size);
-                    *(f32 *)(l + 0x1C) = 5.0f;
-                    *(f32 *)(l + 0) = 1.0f;
-                    *(f32 *)(l + 4) = 0.0f;
-                    *(f32 *)(l + 0x18) = *(f32 *)(l + 0x18) + 1.0f;
-                    *(f32 *)(l + 8) = 0.0f;
-                    *(f32 *)(l + 0xC) = 0.0f;
+                    qcopy(l->position, vars->end_size);
+                    l->radius = 5.0f;
+                    l->red = 1.0f;
+                    l->green = 0.0f;
+                    l->position[2] = l->position[2] + 1.0f;
+                    l->blue = 0.0f;
+                    l->pad_0C = 0.0f;
                 }
             } else {
                 s32 k;
-                u8 *l;
+                PointLight *l;
 
                 moby_transform_joint_to_world(*(u32 *)(*(u8 **)(((u8 *)vars->target) + 0x68) + 0x278), 0, v0);
                 v10[0] = FastCos(moby->rot[2]) * 0.1f;
@@ -588,13 +597,13 @@ void saur_beast_update_pal(Moby *moby) {
                 vars->light_slot = k;
                 if (k >= 0) {
                     l = g_turret_beam_table + (k << 5);
-                    qcopy(l + 0x10, vars->end_size);
-                    *(f32 *)(l + 0x1C) = 5.0f;
-                    *(f32 *)(l + 0) = 1.0f;
-                    *(f32 *)(l + 4) = 0.0f;
-                    *(f32 *)(l + 0x18) = *(f32 *)(l + 0x18) + 1.0f;
-                    *(f32 *)(l + 8) = 0.0f;
-                    *(f32 *)(l + 0xC) = 0.0f;
+                    qcopy(l->position, vars->end_size);
+                    l->radius = 5.0f;
+                    l->red = 1.0f;
+                    l->green = 0.0f;
+                    l->position[2] = l->position[2] + 1.0f;
+                    l->blue = 0.0f;
+                    l->pad_0C = 0.0f;
                 }
             }
         }
@@ -627,7 +636,7 @@ void saur_beast_update_pal(Moby *moby) {
                 if (moby->seq == 0xA) {
             u8 req[0x30] __attribute__((aligned(16)));
             f32 v30[4] __attribute__((aligned(16)));
-                                    u8 *l;
+                                    PointLight *l;
             f32 f, f3, f04, f4;
             s32 n;
 
@@ -661,13 +670,13 @@ void saur_beast_update_pal(Moby *moby) {
             gfx_add_draw_callback_first(saur_beast_draw_beam, moby);
             if (vars->light_slot >= 0) {
                 l = g_turret_beam_table + (vars->light_slot << 5);
-                qcopy(l + 0x10, vars->beam_step);
-                *(f32 *)(l + 0x1C) = 5.0f;
-                *(f32 *)(l + 0) = 1.0f;
-                *(f32 *)(l + 4) = 0.0f;
-                *(f32 *)(l + 0x18) = *(f32 *)(l + 0x18) + 1.0f;
-                *(f32 *)(l + 8) = 0.0f;
-                *(f32 *)(l + 0xC) = 0.0f;
+                qcopy(l->position, vars->beam_step);
+                l->radius = 5.0f;
+                l->red = 1.0f;
+                l->green = 0.0f;
+                l->position[2] = l->position[2] + 1.0f;
+                l->blue = 0.0f;
+                l->pad_0C = 0.0f;
             }
                 }
             }
@@ -678,7 +687,7 @@ void saur_beast_update_pal(Moby *moby) {
                 u8 req[0x30] __attribute__((aligned(16)));
                 f32 v30[4] __attribute__((aligned(16)));
                 f32 v40[4] __attribute__((aligned(16)));
-                u8 *l;
+                PointLight *l;
                 f32 f, f4;
                 s32 n;
 
@@ -710,13 +719,13 @@ void saur_beast_update_pal(Moby *moby) {
                 gfx_add_draw_callback_first(saur_beast_draw_beam, moby);
                 if (vars->light_slot >= 0) {
                     l = g_turret_beam_table + (vars->light_slot << 5);
-                    qcopy(l + 0x10, vars->beam_step);
-                    *(f32 *)(l + 0x1C) = 5.0f;
-                    *(f32 *)(l + 0) = 1.0f;
-                    *(f32 *)(l + 4) = 0.0f;
-                    *(f32 *)(l + 0x18) = *(f32 *)(l + 0x18) + 1.0f;
-                    *(f32 *)(l + 8) = 0.0f;
-                    *(f32 *)(l + 0xC) = 0.0f;
+                    qcopy(l->position, vars->beam_step);
+                    l->radius = 5.0f;
+                    l->red = 1.0f;
+                    l->green = 0.0f;
+                    l->position[2] = l->position[2] + 1.0f;
+                    l->blue = 0.0f;
+                    l->pad_0C = 0.0f;
                 }
             } else if (vars->light_slot >= 0) {
                 gfx_free_point_light(vars->light_slot);

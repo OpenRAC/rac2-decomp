@@ -6,16 +6,16 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/render.h"
+#include "game/collision.h"
 
 extern char g_aim_target_position[];
 extern f32 g_shockwave_growth_rate __attribute__((sda));
 extern f32 g_shockwave_radius_limit __attribute__((sda));
 extern void part_spawn_score_particle(char *);
-extern s32 CollLine(char *, char *, s32, s32, s32);
-extern char *SpawnExplosion(char *, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern int coll_sweep_from_object(char *, char *, f32, f32, u32, s32, s32, s32, f32);
+extern char *SpawnExplosion(char *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
+extern int coll_sweep_from_object(char *, char *, f32, u32, f32, f32, s32, s32, s32);
 extern void SweepAndDrawRibbonRing(char *);
-extern void gfx_add_draw_callback_first(void (*)(char *), char *);
 
 /* Moves a fragment until impact and runs its fading shock-wave effect. */
 void fragment_shockwave_update(Moby *self) {
@@ -39,14 +39,14 @@ void fragment_shockwave_update(Moby *self) {
     }
     case 1: {
         char *position = self->position;
-        SpawnExplosion(position, 1.0f, 20.0f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, 0);
-        coll_sweep_from_object(self, position, 2.0f, 6.0f, 0x10001, 0, 1, 0, 1.0f);
+        SpawnExplosion(position, 1.0f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, 0, 20.0f);
+        coll_sweep_from_object(self, position, 2.0f, 0x10001, 6.0f, 1.0f, 0, 1, 0);
         DeleteMoby(self);
         break;
     }
     case 2:
         if (flag_set_first_pending(self)) {
-            SpawnExplosion(self->position, 0.6660000085830688f, 20.0f, 0, 20, 15, 15, 15, 35, 1, 1, 0, 0, 0);
+            SpawnExplosion(self->position, 0.6660000085830688f, 0, 20, 15, 15, 15, 35, 1, 1, 0, 0, 0, 20.0f);
             self->collision = 0;
             self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             self->position[2] += 0.5f;

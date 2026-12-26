@@ -6,7 +6,6 @@
 
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void cam_set_view_space_vector_length(void *,void *,float);
 
 /* Approaches the requested velocity, increasing acceleration when reversing direction (PAL). */
 void hero_approach_velocity_pal(float rate) {

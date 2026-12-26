@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,7 +11,7 @@
 #include "game/render.h"
 #include "game/audio.h"
 
-/* func_PAL_L00_00390F48, the PAL copy of func_L00_0038DE70: the same C, where rename func_00308600 becomes func_PAL_003098C8; expr 0.016666668f becomes 0.020000001f; expr 0.16666667f becomes 0.20000002f; rename func_002A7878_1 becomes func_002A7878. */
+/* part_spawn_big_explosion_pal, the PAL copy of part_spawn_big_explosion: the same C, where rename part_spawn_spinning_debris becomes part_spawn_spinning_debris_pal; expr 0.016666668f becomes 0.020000001f; expr 0.16666667f becomes 0.20000002f; rename func_002A7878_1 becomes math_random_float_range. */
 
 typedef struct { int entry[6]; } V1306Table;
 typedef struct { VecQuad q[5]; } __attribute__((aligned(16))) V1306Packet;
@@ -18,14 +19,11 @@ typedef struct { char pad[4]; unsigned char flag; char mid[107]; float f70; char
 extern V1306Packet g_particle_packet_template;
 extern V1306Table g_big_explosion_table_a, g_big_explosion_table_b;
 extern char g_camera_l00_position[], g_area_hit_targets[];
-typedef struct { char pad[0x160]; float amount; int unused, duration, state; } V1439Camera;
-extern V1439Camera g_camera_l00_state;
+extern CameraShake g_camera_l00_state;
 extern int coll_process_hit(char *, int, char *, int, float);
 extern char *part_spawn_spinning_debris_pal(char *, char *, int, int, int);
 extern char *part_spawn_firework_spark(char *, char *, int, int, float, int, int, float, int, int);
 extern char *part_create_explosion(char *, char *, char *, int, int, int, int, int, float);
-extern void swap_color_channel_words(int *, int *, int *, int);
-extern char *moby_spawn_template_effect(void *, char *, int, void *);
 static inline V1306Material *V1306Current(void) { return (V1306Material *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
 #define V1306_FLAG (V1306Current()->flag != 0)
 
@@ -52,12 +50,12 @@ extern u32 g_state_reset_words_a[139];
 extern u32 g_state_reset_words_b[139];
 
 /* Level object-update walk: one pass over the object list the game exposes at
- * D_L00_001B1EA8, with a per-class dispatch. */
+ * g_moby_l00_list_head, with a per-class dispatch. */
 
 /* The empty method this call reaches sits in a different copy in each level
  * (the catalogue splits the identical bodies), so the callee takes a ref_ name:
  * its value is read from the retail bytes at every place. */
-extern u8 *func_002A08A0(void);
+extern u8 *build_resident_visibility_list(void);
 
 extern u8 *g_moby_l00_list_head __attribute__((sda));
 
@@ -68,8 +66,6 @@ extern u32 g_save_menu_flags __attribute__((sda));
  * bytes. The two adjacent flags stay one array so both sites keep the retail's
  * in-place absolute load, which the sda attribute selects. */
 extern u8 g_level_update_enable_flags[] __attribute__((sda));
-
-/* func_L00_0037FA90 is defined in L00_0037FA90-qcopy.c. */
 
 typedef struct {
     char *entry[64][4];
@@ -85,38 +81,16 @@ extern Pool g_moby_pool_entries;
  * The `sda` attribute (SYMBOL_REF_FLAG) suppresses gcc's HIGH/LO_SUM split: its
  * `lui`/`addiu` pair is one RTL insn, so the address stays in the single
  * callee-saved register that retail uses instead of taking an extra one. */
-/* func_L00_003825C8 is defined in L00_003825C8.c. */
-
-/* func_L00_00382910 is defined in L00_00382910.c. */
-
-/* func_L00_00382F28 is defined in L00_0037E898-g8.c. */
-
-/* func_L00_00384248 is defined in L00_0037E898-trail-g8.c. */
-
-/* func_L00_00384678 is defined in L00_00384678-g8.c. */
-
-/* func_L00_00384C20 is matched in L00_00384C20.c (built with -fno-strength-reduce). */
-
-/* func_L00_00384CA8 is defined in L00_00384CA8-qcopy.c. */
-
-/* func_L00_00387370 is defined in L00_00387370-g8-qcopy.c. */
-
-/* Family 6eb4f363e5305bed: seed body at func_L00_00387408. */
+/* Family 6eb4f363e5305bed: seed body at part_l00_spawn_object_effect_burst. */
 /* Update the owner vector using the two bound vector helpers, refresh the three saved source coordinates, and conditionally set the measured owner byte to 7; original game role is unknown. */
 /* Shared native body; original game role is unknown. */
 /* Clear the selected word in 100 records, reset 136 state words, and set the three trailing state words. */
 /* shared native body of family a04928c6 */
-/* func_L00_00388490 is defined in L00_00388490.c. */
-
-/* func_L00_00388790 is defined in L00_00388790-qcopy.c. */
-
-/* Family 6eb4f363e5305bed: seed body at func_L00_00387408. */
+/* Family 6eb4f363e5305bed: seed body at part_l00_spawn_object_effect_burst. */
 /* Update the owner vector using the two bound vector helpers, refresh the three saved source coordinates, and conditionally set the measured owner byte to 7; original game role is unknown. */
 /* Shared native body; original game role is unknown. */
 /* Reset two 64-word banks, eight trailing words, and three state words. The original game role is unknown. */
 /* shared native body of family a04928c6 */
-/* func_L00_0038AAD0 is defined in L00_0038AAD0.c. */
-
 extern void *g_hit_l00_result;
 
 extern void *ref_L00_0038B848_00(void *arg);
@@ -126,9 +100,9 @@ extern void *g_hit_l00_result;
 extern void *ref_L00_0038B848_00(void *arg);
 
 
-/* Walk the level's node list from D_L00_001B1EA8: each node's own measure is
- * compared with the limit (2.7, or 10.0 when D_001A7B2A is set); a node of kind
- * 0x13 is then handed to func_003022A0, any other node to its own handler. A mode
+/* Walk the level's node list from g_moby_l00_list_head: each node's own measure is
+ * compared with the limit (2.7, or 10.0 when g_hero_override_flag is set); a node of kind
+ * 0x13 is then handed to pickup_start_fly_to_target, any other node to its own handler. A mode
  * of 0xFE or 0xFD, or a null next pointer, ends the walk. */
 
 
@@ -237,12 +211,11 @@ void part_spawn_big_explosion_pal(Moby *object, char *direction, char *axis)
     object->command = 0;
     if (V1306_FLAG) PlayMobySound(0,0,object);
     else PlayMobySound(0,0,object);
-    { V1439Camera *camera = &g_camera_l00_state;
-    if (length < 20.0f) camera->amount = 0.4f - length * 0.0175f;
-    else camera->amount = 0.050000011920928955f;
+    { CameraShake *camera = &g_camera_l00_state;
+    if (length < 20.0f) camera->shake = 0.4f - length * 0.0175f;
+    else camera->shake = 0.050000011920928955f;
     }
-    g_camera_l00_state.duration=21;
-    g_camera_l00_state.state=0;
+    g_camera_l00_state.shake_duration=21;
+    g_camera_l00_state.shake_timer=0;
     moby_spawn_template_effect(&packet,object->position,0,0);
 }
-

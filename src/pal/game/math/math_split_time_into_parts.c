@@ -1,14 +1,13 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_002EE490, the PAL copy of func_002ED578: the same C, where expr 0.00027777778f becomes 0.00033333333f; lit 5.0f becomes 6.0f; rename func_00283CE0_6 becomes func_00283CE0; rename func_00283CF0_9 becomes func_00283CF0. */
+
+/* math_split_time_into_parts_pal, the PAL copy of math_split_time_into_parts: the same C, where expr 0.00027777778f becomes 0.00033333333f; lit 5.0f becomes 6.0f; rename func_00283CE0_6 becomes IntToFloat; rename func_00283CF0_9 becomes FloatToInt. */
 
 
-
-
-/* func_002EE6A8: owner ABI/declaration review retained. */
+/* follower_get_state: owner ABI/declaration review retained. */
 extern char *moby_get_motion_data(unsigned char *owner);
 
-/* func_002ED870: owner ABI/declaration review retained. */
+/* scene_get_state_word: owner ABI/declaration review retained. */
 /* Decomposes a float returned by a bound producer into hours, minutes and hundredths written through three pointer arguments, rounding each step with a bound helper and clamping the last field at 99. */
 int math_split_time_into_parts_pal(int value, int *out_hours, int *out_minutes, int *out_hundredths)
 {
@@ -35,11 +34,3 @@ int math_split_time_into_parts_pal(int value, int *out_hours, int *out_minutes, 
 }
 
 char *moby_get_motion_data(u8 *a0);
-
-/* func_002ED6B0 is in 002ED6B0.c: its call to func_002ED870 has to be an external one. */
-
-/* func_002EDA10 is in 002EDA10.c. */
-
-/* func_002EE000 is in 002ED578-g8.c. */
-
-/* func_002EE3B0 is in 002EE3B0-g8.c. */

@@ -1,4 +1,4 @@
-/* func_PAL_L02_004176A8, the PAL copy of func_L02_004129D0: the same C, where scale func_002A7820(kinds.b[2], kinds.b[3]). */
+/* beam_draw_wavy_to_target_pal, the PAL copy of DrawWavyBeamToTarget: the same C, where scale math_random_int_range(kinds.b[2], kinds.b[3]). */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -15,7 +15,7 @@ typedef struct BeamDrawWavyToTargetVars {
 } BeamDrawWavyToTargetVars;
 
 
-/* The resident tuning shared with func_L02_00412808 (see L02_0040A4A8.c): the spark spread and
+/* The resident tuning shared with part_throw_front_sparks (see flamethrower_robot_update_common.c): the spark spread and
    fall speed, the two spark sizes, the two spark colours and the two byte ranges of the spark
    kind; then the beam's two widths, its two layer bytes and its two colours. */
 typedef struct { float f[4]; } SparkRange;
@@ -38,13 +38,13 @@ extern s32 g_arena_state_words __attribute__((sda));
 
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 
-/* Draw callback that func_L02_004124A0 registers while the actor's fade (+0xC of its block at
+/* Draw callback that beam_emitter_update registers while the actor's fade (+0xC of its block at
    +0x68) is nonzero. A point 1.5 in front of the actor (matrix at +0xC0, position at +0x10) is
-   joined to the target record (D_L02_001B368C, indexed by the block's first word, +0x30) by 13
+   joined to the target record (g_matrix_l02_record_table, indexed by the block's first word, +0x30) by 13
    evenly spaced points; their z is displaced by sin(phase) * sin(j * pi / 13), the phase starting
    at the block's +0x14 and advancing by 2 * pi / 13 per point. The 13 points are drawn as a
-   two-layer ribbon (func_L00_002EBE88) with the two colours faded by +0xC, and while
-   D_L02_001A8F00 is zero a spark of the second kind is thrown from a random point on a random
+   two-layer ribbon (DrawTwoLayerPolylineRibbon) with the two colours faded by +0xC, and while
+   g_arena_state_words is zero a spark of the second kind is thrown from a random point on a random
    segment, falling at a speed drawn between the last two range words. */
 void beam_draw_wavy_to_target_pal(Moby *moby) {
     SparkRange range = g_spark_l02_range_2;

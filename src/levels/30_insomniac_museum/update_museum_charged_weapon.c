@@ -5,6 +5,10 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "game/particles.h"
 /* Museum weapon update: initializes its effect records, draws the aiming reticle,
  * advances the charge/recovery cycle and spawns a projectile toward a target.
  * The catalogue name retains the old entry; retail begins at 0x003E1E98.
@@ -13,8 +17,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "structs/moby_blocks.h"
 typedef struct { float f[4]; } __attribute__((aligned(16))) MuseumWeaponVec;
-typedef struct { char pad[0x50]; float speed; char tail[0x8C]; } MuseumWeaponMaterial;
 extern WeaponRow g_weapon_l30_table[];
 typedef struct { float values[18]; char pad[8]; MuseumWeaponVec a, b; char tail[16]; } MuseumWeaponEffect;
 extern MuseumWeaponEffect g_museum_weapon_effect_table[];
@@ -29,21 +33,10 @@ extern char *g_museum_candidate_table[];
 extern int g_museum_charge_state __attribute__((sda)), g_museum_charge_init_flag __attribute__((sda)), g_museum_charge_cooldown __attribute__((sda));
 extern char *g_museum_charge_particle_moby __attribute__((sda));
 extern float g_museum_charge_rate_up __attribute__((sda)), g_museum_charge_rate_down __attribute__((sda)), g_museum_charge_target __attribute__((sda)), g_museum_charge_boost __attribute__((sda)), g_museum_charge_max __attribute__((sda));
-extern void AttachManipulator(void *,int,void *);
-extern float math_random_signed_float_range(float,float), math_random_float_range(float,float);
-extern void vec_clear_128(void *), sheepinator_clear_records(void);
-extern int fast_dec_word_timer(void *), get_ammo(int);
-extern void hud_add_moby_marker(void *,unsigned int,float,void *,float,int,int,float,int);
-extern char *part_start_effect_in_front_of_hero(void *,int,float,float,float,float,float);
-extern char *moby_get_target_info(char *);
-extern void gravity_get_up_direction(void *,void *,int),moby_forward_position_call(void *,void *,int);
-extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *);
-extern float fast_vec_dist(void *,void *),math_fabs(float);
-extern int fast_dec_float_timer(void *),sheepinator_is_mode_four(void),weapon_spend_ammo(int,int);
-extern int coll_process_hit(void *,int,void *,int,float);
-extern char *SpawnParticlePoolMoby(void *,int,void *,void *);
+extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
+extern int sheepinator_is_mode_four(void),weapon_spend_ammo(int,int);
+extern int coll_process_hit(void *, float, int, void *, int);
 extern void gfx_queue_draw_callback(void *,void *),plasma_coil_draw_beams(void);
-extern float fast_subtract_rotations(float,float),FastSin(float),FastCos(float);
 typedef struct { float timer; int handle, anim, unknown; float charge, angle; char pad[8]; MuseumWeaponVec origin; float gap, sine, gap2, cosine; } MuseumWeaponVars;
 /* Updates the Plasma Coil weapon (moby class 3146, Plasma Coil): it draws the aiming reticle, charges and recovers, and fires a projectile at the target. */
 void UpdateMuseumChargedWeapon(Moby *obj) {
@@ -51,8 +44,8 @@ void UpdateMuseumChargedWeapon(Moby *obj) {
     int unused;
     Moby *hit = 0;
     MuseumWeaponVars *st = obj->pvars;
-    MuseumWeaponMaterial *material = (MuseumWeaponMaterial *)&g_weapon_l30_table[g_charged_beam_weapon_index].is_weapon;
-    float speed = material->speed * 0.016666668f;
+    WeaponRow *material = (WeaponRow *)&g_weapon_l30_table[g_charged_beam_weapon_index].is_weapon;
+    float speed = material->shot_speed * 0.016666668f;
     int i, enabled, count;
     switch (obj->state) {
     case 0: {
@@ -102,25 +95,25 @@ void UpdateMuseumChargedWeapon(Moby *obj) {
                 unsigned int color;
                 if (st->timer!=0 && get_ammo(-1)) color=0x600000FF;
                 else color=0x600FFF0F;
-                hud_add_moby_marker(obj,color,1,0,0,38,-1,90,4);
+                hud_add_moby_marker(obj, 1, color, 0, 38, 0, -1, 90, 4);
             }
         } else g_hero.weapon_cooldown=40;
         moby_transform_joint_to_world(obj,0,&origin);
         if (g_hero.aim_target) vec_compute_object_to_target(g_hero.aim_target,&origin,&velocity,speed);
         else hit=part_start_effect_in_front_of_hero(g_hero.facing,1,0.17453295f,0.17453295f,20,0.7853982448577881f,0.7853982448577881f);
         if (st->timer==0 && hit && get_ammo(-1)) {
-            char *extra;
+            TargetInfo *extra;
             /* The copy only writes target; no scalar local or source field aliases it. */
             qcopy_nc(&target,hit->position);
             extra=moby_get_target_info(hit);
             if (extra) {
                 gravity_get_up_direction(hit->position,&delta,1);
-                FastVecScale(&delta,&delta,*(float *)((u8 *)extra + 0x10));
+                FastVecScale(&delta,&delta,extra->aim_height);
                 FastVecAdd(&target,&delta,hit->position);
             }
             {
                 float scale=math_fabs(0.9f-fast_vec_dist(g_camera_l30_position,&target)*0.006666667f*0.65f);
-                hud_add_moby_marker(obj,0xFF0FFF0F,scale,&target,0,38,-1,90,4);
+                hud_add_moby_marker(obj, scale, 0xFF0FFF0F, &target, 38, 0, -1, 90, 4);
             }
         }
         if (fast_dec_float_timer(st) && !g_hero.item_use_locked) {
@@ -154,15 +147,15 @@ void UpdateMuseumChargedWeapon(Moby *obj) {
                 moby_transform_joint_to_world(obj,0,&target);
                 if (g_hero.item_near_wall==1) vec_scale_to_length(&velocity,obj->rot_rows[1],-speed);
                 else vec_scale_to_length(&velocity,g_hero.facing,speed);
-                count=coll_process_hit(&target,0,obj,0,1.0f);
+                count=coll_process_hit(&target, 1.0f, 0, obj, 0);
                 for(i=0;i<count;i++) {
                     Moby *candidate=g_museum_candidate_table[i];
-                    char *details=moby_get_target_info(candidate);
+                    TargetInfo *details=moby_get_target_info(candidate);
                     if (candidate==g_hero.moby || !(candidate->flags&MOBY_IS_TARGET) || candidate->oclass==0xC87 /* moby class 3207 */ || candidate->oclass==0xECC /* moby class 3788 */) continue;
                     qcopy(&point,candidate->position);
                     if (details) {
                         moby_forward_position_call(candidate,&delta,1);
-                        FastVecScale(&delta,&delta,*(float *)((u8 *)details + 0x10));
+                        FastVecScale(&delta,&delta,details->aim_height);
                         FastVecAdd(&point,&delta,&point);
                     }
                     FastVecSub(&velocity,&point,&target);
@@ -170,12 +163,12 @@ void UpdateMuseumChargedWeapon(Moby *obj) {
                     break;
                 }
                 if (hit) {
-                    char *extra;
+                    TargetInfo *extra;
                     qcopy(&delta,hit->position);
                     extra=moby_get_target_info(hit);
                     if (extra) {
                         gravity_get_up_direction(hit->position,&point,1);
-                        FastVecScale(&point,&point,*(float *)((u8 *)extra + 0x10));
+                        FastVecScale(&point,&point,extra->aim_height);
                         FastVecAdd(&delta,&point,hit->position);
                     }
                     FastVecSub(&velocity,&delta,&target);

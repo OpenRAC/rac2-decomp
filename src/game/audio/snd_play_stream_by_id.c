@@ -1,6 +1,3 @@
-/* func_002B6958 in its own unit: D_001AA170 is a 32-byte small-data record (its address comes
-   from $gp and its flags are read with lhu 0x1A), so the file is built with -G8 and the
-   assembler with -G32 (config/cflags.txt). */
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/music.h"
@@ -8,7 +5,7 @@
 
 typedef struct { int offset, size; } SoundEntry;
 
-/* The sound table of contents at D_0014B540, as far as this function shows it. */
+/* The sound table of contents at g_copy_setup_data, as far as this function shows it. */
 typedef struct {
     u8 pad0[0x2624];
     int base1;                  /* 0x2624: base of the 1000 and 6000 ranges */
@@ -103,7 +100,7 @@ void snd_play_stream_by_id(int id, int mode, void *object, int volume)
     g_music_state.secondary.object = object;
     g_music_state.secondary.slot = snd_find_free_voice(object);
 #ifdef OPENRAC_HOSTGEN
-    /* OpenRAC: func_002E5A50 returns 52 when no slot is free; retail then writes past the
+    /* OpenRAC: snd_find_free_voice returns 52 when no slot is free; retail then writes past the
        52 rows. The port takes it as no slot. */
     if (g_music_state.secondary.slot >= 52)
         g_music_state.secondary.slot = -1;

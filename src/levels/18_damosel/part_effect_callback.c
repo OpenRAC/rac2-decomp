@@ -11,6 +11,11 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 
 extern char g_water_l18_grid_data[];
@@ -21,24 +26,8 @@ extern float g_camera_l18_position[];
 extern int g_color_effect_freed_flag;
 
 
-extern s32 snd_is_voice_playing_for_owner(void *, s32);
-
-extern s32 PlayMobySound(s32, s32, void *);
-
-extern void *moby_get_hit(void *, s32, s32);
-
-extern float moby_update_aim_target_strength(void *, void *);
-
-
-extern void moby_set_state(void *, int, int);
-
-extern void snd_stop_voice(int);
-extern void DeleteMoby(void *);
-extern void cam_mode_noop(void *);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
-extern void SetDeathBits(void *, int, int);
-extern int func_001163B0(void);
-extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
+extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 typedef struct RibbonQuad { Vec4 position[4]; u32 color[4]; float uv[4][2]; u64 clear, texture, giftag, flags; } RibbonQuad;
 extern void effect_reset_record(void *);
@@ -70,12 +59,8 @@ void extermibot_update_arc_offsets(Moby *moby) {
 }
 
 
-extern int snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
-extern void snd_stop_voice(int);
-extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
-extern void make_hit_descriptor(void *,void *,int,void *,float);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 
-extern int CollLine(void *,void *,int,void *,void *);
 extern void part_spawn_large_spark_smoke(char *,int);
 
 extern struct { u8 pad[24];u8 *object;u8 pad1[4];float position[4] __attribute__((aligned(16))); } g_hero_ground_hit;
@@ -102,7 +87,7 @@ void extermibot_beam_update(Moby *moby) {
  /* Charging. */
  case 1:
   qcopy(vars->cable_start,start_point);qcopy(vars->cable_end,end_point);qcopy(vars->cable_target,end_point);qcopy(vars->cable_origin,start_point);
-  coll_sweep_from_object(moby,start_point,0x10001,0,1,0,0.2f,(float)vars->info.damage,1);
+  coll_sweep_from_object(moby, start_point, 0.2f, 0x10001, (float)vars->info.damage, 1, 0, 1, 0);
   if(vars->cable_frames>=6) {
    u8 *target=vars->cable_goal;
    u8 *amplitudes_b=vars->swing_sizes_b,*amplitudes_a=vars->swing_sizes_a,*angle_speeds_b=vars->swing_speeds_b,*angle_speeds_a=vars->swing_speeds_a;
@@ -121,7 +106,7 @@ void extermibot_beam_update(Moby *moby) {
  /* Shooting out toward the target point until it hits something or runs out of time. */
  case 2:
   qcopy(vars->cable_start,start_point);qcopy(vars->cable_target,end_point);
-  coll_sweep_from_object(moby,start_point,0x10001,0,1,0,0.2f,(float)vars->info.damage,1);
+  coll_sweep_from_object(moby, start_point, 0.2f, 0x10001, (float)vars->info.damage, 1, 0, 1, 0);
   if(vars->cable_frames<6) {
    progress=IntToFloat(vars->cable_frames)/IntToFloat(5);
    vars->cable_end[0]=start_point[0]+(vars->cable_goal[0]-start_point[0])*progress;
@@ -179,8 +164,6 @@ void extermibot_beam_update(Moby *moby) {
  }
  extermibot_update_arc_offsets(moby);
 }
-
-/* func_L18_00433B70 lives in L18_00433B70.c. */
 
 /* Draws a glowing lightning ribbon along a list of points, as a wide main strip with a thinner inner strip. */
 void gfx_l18_draw_lightning_ribbon(Vec4 *points, int count, int flags, u32 color0, u32 color1, float width, float scale) {
@@ -297,20 +280,20 @@ void part_spawn_large_spark_smoke(char *pos, int count) {
         point[0] += math_random_signed_float_range(0.0f, 0.15f);
         point[1] += math_random_signed_float_range(0.0f, 0.15f);
         point[2] += math_random_signed_float_range(0.0f, 0.15f);
-        if (!(func_001163B0() & 1)) {
+        if (!(rand() & 1)) {
             FastVecScale(velocity, velocity, 1.5f);
-            particle = part_spawn_ground_effect(point, 60, size * 0.35f, size, 0x7F800000, 0, sign, velocity, 0, 0.002f);
+            particle = part_spawn_ground_effect(point, 60, size * 0.35f, size, 0x7F800000, 0, sign, velocity, 0.002f, 0);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
-            particle = part_spawn_ground_effect(point, 60, size * 0.245f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
+            particle = part_spawn_ground_effect(point, 60, size * 0.245f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0.002f, 0);
         } else {
             FastVecSub(extra, g_camera_l18_position, point);
             vec_scale_to_length((char *)extra, (char *)extra, speed);
             FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
-            particle = part_spawn_ground_effect(point, 40, size * 2.05f, size, 0x7F800000, 0, sign, velocity, 0, 0.002f);
+            particle = part_spawn_ground_effect(point, 40, size * 2.05f, size, 0x7F800000, 0, sign, velocity, 0.002f, 0);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
-            particle = part_spawn_ground_effect(point, 40, size * 1.43500006f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
+            particle = part_spawn_ground_effect(point, 40, size * 1.43500006f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0.002f, 0);
         }
         if (particle)
             particle->draw_range = FloatToInt(4.0f) + 0x70;
@@ -363,46 +346,27 @@ void part_spawn_small_spark_smoke(char *pos, int count) {
         point[0] += math_random_signed_float_range(0.0f, 0.15f);
         point[1] += math_random_signed_float_range(0.0f, 0.15f);
         point[2] += math_random_signed_float_range(0.0f, 0.15f);
-        if (!(func_001163B0() & 1)) {
+        if (!(rand() & 1)) {
             FastVecScale(velocity, velocity, 1.5f);
-            particle = part_spawn_ground_effect(point, 60, size * 0.05f, size, 0x7F800000, 0, sign, velocity, 0, 0.002f);
+            particle = part_spawn_ground_effect(point, 60, size * 0.05f, size, 0x7F800000, 0, sign, velocity, 0.002f, 0);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
-            particle = part_spawn_ground_effect(point, 60, size * 0.035f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
+            particle = part_spawn_ground_effect(point, 60, size * 0.035f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0.002f, 0);
         } else {
             FastVecSub(extra, g_camera_l18_position, point);
             vec_scale_to_length((char *)extra, (char *)extra, speed);
             FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
-            particle = part_spawn_ground_effect(point, 40, size * 0.15f, size, 0x7F800000, 0, sign, velocity, 0, 0.002f);
+            particle = part_spawn_ground_effect(point, 40, size * 0.15f, size, 0x7F800000, 0, sign, velocity, 0.002f, 0);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
-            particle = part_spawn_ground_effect(point, 40, size * 0.105000004f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
+            particle = part_spawn_ground_effect(point, 40, size * 0.105000004f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0.002f, 0);
         }
         if (particle)
             particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
 
-/* func_L18_004354F8 is defined in L18_004354F8-g8.c. */
-
-/* func_L18_00435B10 is defined in L18_00435B10-g8.c. */
-
-/* func_L18_00436B80 is in L18_00433460-f7-g8.c. */
-
-/* func_L18_00437190 is defined in L18_00437190-g8.c. */
-
-/* func_L18_00439960 lives in L18_00437AA0.c. */
-
 extern int g_color_effect_freed_flag;
-
-
-extern s32 snd_is_voice_playing_for_owner(void *, s32);
-
-extern s32 PlayMobySound(s32, s32, void *);
-
-extern void *moby_get_hit(void *, s32, s32);
-
-extern float moby_update_aim_target_strength(void *, void *);
 
 
 /* A spinning target: it turns slowly, flashes and loses health when hit, and plays a sound while it is being hit. */
@@ -440,14 +404,6 @@ void spinning_target_update(Moby *obj) {
     }
 }
 
-/* func_L18_0043C258 lives in L18_0043C258-g8.c. */
-
-/* func_L18_0043C778 is defined in L18_0043C778-g64.c. */
-
-/* func_L18_0043CAF8 is defined in L18_0043CAF8-g8.c. */
-
-/* func_L18_0043F130 is defined in L18_0043F130-qcopy-barrier.c. */
-
 /* Works out a point on a smooth curve between two points, using the points before and after them to shape the curve. */
 void math_cubic_spline_point(float *out, float *start, float *end, float *before, float *after, float amount)
 {
@@ -481,19 +437,7 @@ void math_cubic_spline_point(float *out, float *start, float *end, float *before
     out[3] = 0.0f;
 }
 
-/* func_L18_0043FC70 is defined in L18_0043FC70-g8.c. */
-
-/* func_L18_00440718 is defined in L18_00440718-g8.c. */
-
-/* func_L18_00441050 is defined in L18_00441050-g8.c. */
-
-extern void snd_stop_voice(int);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-                         float, float, float, float, int, float, int, int, int, int, int);
-extern void vec_transform_and_set_height(void *, void *, void *, void *, float);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
-extern void SetDeathBits(void *, int, int), DeleteMoby(void *);
-extern void cam_mode_noop(void *);
 
 /* A destructible object that takes damage from most hits, flashes, and explodes when its health runs out. Hits from a Protopet or a fireball are ignored. */
 void destructible_object_update(Moby *object)
@@ -545,5 +489,3 @@ void destructible_object_update(Moby *object)
         break;
     }
 }
-
-/* func_L18_00447128 is defined in L18_00447128-g8.c. */

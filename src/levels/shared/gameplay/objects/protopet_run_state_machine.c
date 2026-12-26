@@ -7,7 +7,7 @@
 #include "game/animation.h"
 #include "game/math.h"
 /*
- * func_L18_003F5650 (levels 18, 19, 20), built on its own at -G16. Cases 12 and 13 share
+ * protopet_run_state_machine (levels 18, 19, 20), built on its own at -G16. Cases 12 and 13 share
  * the function-scope `grp`, as retail does: one pseudo, so both loops keep it in $a1.
  */
 #include "structs/moby.h"
@@ -27,13 +27,9 @@ extern s32 g_max_l18_group_index[] __attribute__((section(".sdata")));
 extern u8 *g_moby_l18_table[] __attribute__((section(".sdata")));
 extern s32 *g_path_l18_table[];
 
-extern int coll_process_hit(void *, int, void *, int, float);
-extern void func_002A05A8(void *);
-extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-extern void moby_queue_hit(void *, void *, int, void *, void *, float);
-extern int ApplyObjectReaction(void *, void *, void *, int);
+extern int coll_process_hit(void *, float, int, void *, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern int path_advance(void *, void *, int, s16 *, int, float);
-extern int moby_set_table_entry_byte(void *, int, int);
 extern void protopet_start_turn_toward_target(void *, void *);
 extern int protopet_is_action_finished(void *);
 extern int protopet_is_near_pickup_ready(void *, void *);
@@ -57,7 +53,7 @@ void protopet_run_state_machine(Moby *moby)
         if (flag_set_first_pending(moby) != 0) {
             vars->can_hop = 0;
             anim_start_blended(moby, 9, 0, 3);
-            func_002A05A8(moby);
+            MobyAnimAdvance(moby);
             moby->in_view = 1;
             moby->scale = 0.001f;
             moby->flags &= ~MOBY_HIDDEN;
@@ -81,7 +77,7 @@ void protopet_run_state_machine(Moby *moby)
         offset[2] = vars->move.clearance + vars->move.radius;
         *(VecQuad *)vec = *(VecQuad *)offset;
         FastVecAdd(point, moby->position, vec);
-        coll_sweep_from_object(moby, point, 0x4000000, 0, 1, 0, vars->move.radius + 0.2f, 10.0f, 1.0f);
+        coll_sweep_from_object(moby, point, vars->move.radius + 0.2f, 0x4000000, 10.0f, 1.0f, 0, 1, 0);
         break;
     case 2:
         if (flag_set_first_pending(moby) != 0) {
@@ -110,8 +106,7 @@ void protopet_run_state_machine(Moby *moby)
         offset[2] = vars->move.clearance + vars->move.radius;
         *(VecQuad *)vec = *(VecQuad *)offset;
         FastVecAdd(point, moby->position, vec);
-        coll_sweep_from_object(moby, point, 0x4000000, 0, 1, 0, vars->move.radius + vars->move.radius, 10.0f,
-                      1.0f);
+        coll_sweep_from_object(moby, point, vars->move.radius + vars->move.radius, 0x4000000, 10.0f, 1.0f, 0, 1, 0);
         if (moby->state_time >= 0xB) {
             vec_scale_to_length(offset, moby->rot_rows, 0.06666667f);
             offset[2] = 0.033333335f;
@@ -250,7 +245,7 @@ void protopet_run_state_machine(Moby *moby)
         }
         if (moby->seq == 5 && 10.0f < hero_distance && hero_distance < 17.0f) {
             moby_transform_joint_to_world(moby, 0, point);
-            count = coll_process_hit(point, 0, moby, 0, 0.2f);
+            count = coll_process_hit(point, 0.2f, 0, moby, 0);
             if (count != 0) {
                 for (i = 0; i < count; i++) {
                     Moby *other = g_nearby_hit_targets[i];
@@ -477,7 +472,7 @@ void protopet_run_state_machine(Moby *moby)
                     qcopy(point, pos);
                     point[2] = point[2] + (vars->move.clearance + vars->move.radius);
                     reach = vars->move.radius + 0.2f;
-                    coll_sweep_from_object(moby, point, 1, 0, 1, 0, reach, IntToFloat(g_player_stats[0]) * 0.25f, 1.0f);
+                    coll_sweep_from_object(moby, point, reach, 1, IntToFloat(g_player_stats[0]) * 0.25f, 1.0f, 0, 1, 0);
                     if (coll_test_point(point, 1, moby, vars->move.radius + 0.2f) != 0) {
                         hit = g_tether_l18_hit_result[0];
                         if (hit != 0 && hit->oclass != MOBY_CLASS_PROTOPET) {

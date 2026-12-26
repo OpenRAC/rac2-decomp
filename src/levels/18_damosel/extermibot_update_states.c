@@ -4,19 +4,18 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
-/* func_L18_00430E58: own unit for -frac2-keep-block-order (the class-switch default stays last)
+#include "game/hero.h"
+/* extermibot_update_states: own unit for -frac2-keep-block-order (the class-switch default stays last)
  * and -frac2-hazard-labels (case 9 branches to the hazard nop of a shared c.lt.s).
- * D_L18_001B290C is a MACRO_ADDR scalar (tied lui/lw); arms that end in a call repeat the
+ * g_waypoint_table is a MACRO_ADDR scalar (tied lui/lw); arms that end in a call repeat the
  * following store so the tails cross-jump as in retail. */
 #include "structs/moby.h"
 #include "pvars/extermibot.h"
 
 extern u8 *g_waypoint_table MACRO_ADDR;
 
-extern int FastDecTimer(void *);
-extern int coll_test_hit_at_bone(void *, float, float, int, int, float, int, int, int);
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern int hero_adjust_jump_speed_to_target(void *, float, float, float);
+extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void extermibot_set_aim_toward_point(void *, void *, int);
 extern int extermibot_is_position_short(void *, void *);
 extern float extermibot_get_position_length_offset(void *, void *);
@@ -343,7 +342,7 @@ void extermibot_update_states(Moby *self)
             extermibot_set_aim_toward_point(self, vars->aim.position, 1);
         frame = moby_get_anim_value(self);
         if (frame > 11.0f && frame < 17.0f)
-            coll_test_hit_at_bone(self, 0.8f, (float)vars->info.attack_damage[1], 2, 0x10001, 4.0f, 0, 1, 0);
+            coll_test_hit_at_bone(self, 2, 0.8f, (float)vars->info.attack_damage[1], 0x10001, 4.0f, 0, 1, 0);
         if (self->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(self, self->prev_state, -1);
         break;
@@ -360,7 +359,7 @@ void extermibot_update_states(Moby *self)
             extermibot_set_aim_toward_point(self, vars->aim.position, 1);
         frame = moby_get_anim_value(self);
         if (frame > 11.0f && frame < 17.0f)
-            coll_test_hit_at_bone(self, 0.8f, (float)vars->info.attack_damage[1], 2, 0x10001, 4.0f, 0, 1, 0);
+            coll_test_hit_at_bone(self, 2, 0.8f, (float)vars->info.attack_damage[1], 0x10001, 4.0f, 0, 1, 0);
         if (self->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(self, self->prev_state, -1);
         break;
@@ -409,7 +408,7 @@ void extermibot_update_states(Moby *self)
                 vars->timer_80A = 600;
             if ((void *)vars->target_7C0 != 0) {
                 moby_transform_joint_to_world(self, 0, vec);
-                SpawnExplosion(vec, 1, 10, 30, 0, 10, 45, 1, 0.5f, 20.0f, 0, 0, 0, 0);
+                SpawnExplosion(vec, 0.5f, 1, 10, 30, 0, 10, 45, 1, 0, 0, 0, 0, 20.0f);
                 DeleteMoby((void *)vars->target_7C0);
                 vars->target_7C0 = 0;
             }

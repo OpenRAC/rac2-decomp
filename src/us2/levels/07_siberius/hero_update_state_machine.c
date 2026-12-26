@@ -1,12 +1,16 @@
 #include "common.h"
-#include "game/math.h"
+#include "vector_math.h"
 #include "game/camera.h"
+#include "game/collision.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 #include "game/particles.h"
-#include "game/moby.h"
 #include "game/audio.h"
 #include "game/ui.h"
-#include "vector_math.h"
+
+extern int moby_is_in_special_class_range(struct Moby *moby);
+extern void moby_trail_start(void *target, struct MobyTrail *object);
+extern void moby_trail_update(int, int);
 
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -46,17 +50,10 @@ extern u8 g_level_unused_bytes_b[];
 extern Rec2C g_hero_state_info_table[];
 extern u8 g_level_data_buffer[];
 extern WeaponRow g_weapon_l16_table[];
-extern s32 CollLine(s32, s32, s32, s32, s32);
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
-extern s32 FastDecTimer(s32);
-extern void func_002A0F48(s32);
-extern s32 math_solve_quadratic(s32, s32, f32, f32, f32);
+extern void refresh_moby_spatial_bounds(s32);
 extern void make_hit_descriptor(s32, s32, s32, f32, s32);
 extern void moby_queue_hit(s32, s32, s32, s32, s32, f32);
-extern f32 math_spring_float_to_goal(s32, s32, f32, f32, f32, f32);
-extern f32 vec_spring_to_target(s32, s32, s32, f32, f32, f32);
-extern void StepAngleTowardTarget(s32, s32, f32, f32);
-extern f32 math_approach_with_velocity(s32, f32, s32, f32, f32, f32, s32);
 extern void pad_clamp_stick_to_unit_range(s32, s32, f32);
 extern float AdjustHeroAnimationSpeedForTargetFrame(f32, f32, f32, f32);
 extern void hero_start_pose_offset(f32, f32, f32);
@@ -94,13 +91,7 @@ extern void set_hero_animation(s32, s32, f32);
 extern void hero_apply_mode_transform(s32, s32, f32);
 extern void hero_build_relative_point(s32, s32, f32, f32, f32);
 extern void hero_apply_mode_transform_reversed(s32, s32, f32);
-extern void cam_offset_point_by_side_direction(s32, s32, f32);
-extern f32 cam_get_view_space_height(s32);
-extern void cam_set_view_space_vector_length(s32, s32, f32);
-extern s32 func_L00_002EE4D8(s32, s32, f32);
 extern void moby_trail_add_copy(s32, s32, s32, f32);
-extern s32 Spline_AdvanceByDistance(s32, s32, s32, s32, s32, f32);
-extern s32 find_nearest_path_point(s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern void UpdateHeroAimTarget(f32, f32, f32);
 extern s32 hero_get_weapon_anim_id(s32);
 extern void ClipHeroVelocityAgainstWall(s32);
@@ -611,7 +602,7 @@ void hero_l07_update_state_machine_us2(void) {
             (hero7C->freeze_moby->alpha) = 0U;
             int_51 = ((s32)hero7C->freeze_moby);
             (*(u16*)((s8 *)(int_51) + 0x34)) = (u16) ((*(u16*)((s8 *)(int_51) + 0x34)) | 0x800);
-            func_002A0F48(((s32)hero7C->freeze_moby));
+            refresh_moby_spatial_bounds(((s32)hero7C->freeze_moby));
             PlayMobySound(0, 0, ((s32)hero7C->freeze_moby));
             }
         }
@@ -625,10 +616,10 @@ void hero_l07_update_state_machine_us2(void) {
         ptr_18 = hero7C->moby;
         qcopy((u8 *)int_15 + 0x10, (u8 *)ptr_18 + 0x10);
         qcopy((u8 *)int_15 + 0xF0, (u8 *)ptr_18 + 0xF0);
-        func_002A0F48(int_15);
+        refresh_moby_spatial_bounds(int_15);
         }
         g_hero.motion.velocity[2] = 0.0f;
-        func_L00_002EE4D8((s32)g_hero.motion.velocity, (s32)g_hero.motion.velocity, vec_length_xy((s32)g_hero.motion.velocity) * 0.92f);
+        clamp_vec_length_xy((s32)g_hero.motion.velocity, (s32)g_hero.motion.velocity, vec_length_xy((s32)g_hero.motion.velocity) * 0.92f);
         hero_update_height_offset();
         break;
     case HERO_STATE_BIKE_85:                                      /* switch 1 */
@@ -1571,7 +1562,7 @@ void hero_l07_update_state_machine_us2(void) {
         ApproachValue((s32) &g_hero.fatal_fall_roll_rate, g_hero.pivot_rot_x_target, 0.0024240687f);
         ApproachValue((s32) &g_hero.fixed_pivot_rot_y, g_hero.fatal_fall_tumble_target_y, 0.0024240687f);
         hero_start_pose_offset(g_hero.fatal_fall_roll_rate, g_hero.fixed_pivot_rot_y, 0.0f);
-        func_L00_002EE4D8((s32) ptr_2, (s32) ptr_2, vec_length_xy((s32) ptr_2) * 0.9f);
+        clamp_vec_length_xy((s32) ptr_2, (s32) ptr_2, vec_length_xy((s32) ptr_2) * 0.9f);
         hero_apply_mode_transform((s32) ptr_2, (s32) ptr_2, g_hero.fall_state_gravity);
         if (cam_get_view_space_height((s32) ptr_2) < -0.8333334f) {
             cam_set_view_space_height((s32) ptr_2, (s32) ptr_2, -0.8333334f);

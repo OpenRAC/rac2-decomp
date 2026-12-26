@@ -7,7 +7,6 @@
 
 #include "structs/moby.h"
 #include "pvars/gorn_ship.h"
-extern void level_append_object(void *, void *, int, int);
 extern void gorn_ship_init_pal(char *);
 extern void gorn_ship_update_flight_pal(void *, int);
 extern void gorn_ships_reset_pal(void);

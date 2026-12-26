@@ -4,8 +4,9 @@
 #include "enums/item_id.h"
 #include "game/text.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
 
-/* func_PAL_L11_004495E8: the PAL copy of v2.00's func_US2_L11_004455E0
+/* joba_menu_draw_selection_panel_pal: the PAL copy of v2.00's joba_menu_draw_selection_panel_us2
  * (src/us2/levels/11_joba/joba_menu_draw_selection_panel.c), the Joba copy of the v2.00 menu panel. The same C,
  * flags and helpers, with PAL's text ids. The v2.00 notes follow.
  * Its loop label differs from the twin's in two ways. The label's y goes through hud_coord1, the
@@ -13,8 +14,7 @@
  * line's. With the full hud_coord the loop is three insns longer, loop.c keeps the constant 8 of
  * `i == 8` inside it, and the colour load is scheduled into the label's y. */
 extern void joba_menu_draw_help_prompts(char *,int);
-extern int arena_get_challenge_title_text_id(int), arena_get_challenge_flag_index(int), func_L11_00442958(int);
-extern int func_001157AC(char *);
+extern int arena_get_challenge_title_text_id(int), arena_get_challenge_flag_index(int);
 extern int sprintf(char *,char *,...);
 extern int pal_language_at_least_two(void);
 extern unsigned char g_language MACRO_ADDR;
@@ -54,7 +54,7 @@ extern int g_selection_panel_hint_b_y __attribute__((sda));
 extern int g_selection_panel_hint_b_color __attribute__((sda));
 extern int g_hud_coord_mode;
 #define SEL (*(short *)(state+0x1e8))
-/* Dead-test HUD coordinate helper (owner ruling 8 November 2026, as in L05_0037A5F8-g8.c). */
+/* Dead-test HUD coordinate helper (owner ruling 8 November 2026, as in hud_draw_object_markers.c). */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
     int mode = g_hud_coord_mode;
@@ -111,32 +111,32 @@ void joba_menu_draw_selection_panel_pal(Moby *object) {
     by=hud_coord((float)g_selection_panel_y, g_hud_label_y_param, 0.5f);
     bh=hud_coord((float)g_selection_panel_height, g_hud_label_y_param, 0.5f);
     FontSetWindow(box,bx,by,g_selection_panel_window_arg_a,g_selection_panel_window_arg_b,g_selection_panel_window_arg_d,bh,g_selection_panel_window_arg_c,3);
-    if(pal_language_at_least_two()) { c1=g_selection_panel_header_color; text_draw_window_small(box,c1,text,func_001157AC(text)); }
-    else { c1=g_selection_panel_header_color; text_draw_window_large(box,c1,text,func_001157AC(text)); }
+    if(pal_language_at_least_two()) { c1=g_selection_panel_header_color; text_draw_window_small(box,c1,text,strlen(text)); }
+    else { c1=g_selection_panel_header_color; text_draw_window_large(box,c1,text,strlen(text)); }
     if (SEL != 0 || g_game_flag_table[arena_get_challenge_flag_index(0)]) {
         if (SEL != 1 || g_game_flag_table[arena_get_challenge_flag_index(1)]) {
             {
-                text=((char *)GetLocalizedString(0xE69)); unit=((char *)GetLocalizedString(0xE83)); value=func_L11_00442958(SEL);
+                text=((char *)GetLocalizedString(0xE69)); unit=((char *)GetLocalizedString(0xE83)); value=moby_compute_scaled_entry_value(SEL);
                 if(value<10000) { sprintf(buffer,g_str_count_line_format,text,(u64)value,unit); str=buffer; }
                 else { sprintf(buffer,g_str_challenge_label_format,text,(u64)value); str=buffer; }
-                y2=hud_coord((float)g_selection_panel_value_y, g_hud_label_y_param, 0.5f); c2=g_selection_panel_value_color; text_draw_medium(g_selection_panel_value_x,y2,c2,str,func_001157AC(str));
+                y2=hud_coord((float)g_selection_panel_value_y, g_hud_label_y_param, 0.5f); c2=g_selection_panel_value_color; text_draw_medium(g_selection_panel_value_x,y2,c2,str,strlen(str));
             }
         }
     }
     if(g_game_flag_table[arena_get_challenge_flag_index(SEL)]) {
         text=((char *)GetLocalizedString(0xE63));
         sprintf(buffer,g_str_challenge_label_format,text,g_game_flag_table[arena_get_challenge_flag_index(SEL)]); str=buffer;
-        y3=(int)((float)g_selection_panel_count_y * g_hud_label_y_param + 0.5f); do { c3=g_selection_panel_count_color; } while(0); text_draw_medium(g_selection_panel_count_x,y3,c3,str,func_001157AC(str));
+        y3=(int)((float)g_selection_panel_count_y * g_hud_label_y_param + 0.5f); do { c3=g_selection_panel_count_color; } while(0); text_draw_medium(g_selection_panel_count_x,y3,c3,str,strlen(str));
     }
-    if(SEL!=0) { text=((char *)GetLocalizedString(0xE65)); h=0.5f; y4=hud_coord((float)g_selection_panel_prev_hint_y, g_hud_label_y_param, h); c4=g_selection_panel_prev_hint_color; text_draw_small(g_selection_panel_prev_hint_x,y4,c4,text,func_001157AC(text)); }
+    if(SEL!=0) { text=((char *)GetLocalizedString(0xE65)); h=0.5f; y4=hud_coord((float)g_selection_panel_prev_hint_y, g_hud_label_y_param, h); c4=g_selection_panel_prev_hint_color; text_draw_small(g_selection_panel_prev_hint_x,y4,c4,text,strlen(text)); }
     for(i=SEL+1;i<13;i++) {
         if(!g_game_flag_table[arena_get_challenge_flag_index(g_arena_challenge_table[i][2])]) continue;
         if(i>=11 && !flag_is_byte_set()) continue;
         if(i==8 && !(&g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
-        text=((char *)GetLocalizedString(0xE66)); x5=&g_selection_panel_next_hint_x[g_language]; h=0.5f; y5=hud_coord1((float)g_selection_panel_next_hint_y, g_hud_label_y_param, h); do { c5=g_selection_panel_next_hint_color; } while(0); text_draw_small(*x5,y5,c5,text,func_001157AC(text)); break;
+        text=((char *)GetLocalizedString(0xE66)); x5=&g_selection_panel_next_hint_x[g_language]; h=0.5f; y5=hud_coord1((float)g_selection_panel_next_hint_y, g_hud_label_y_param, h); do { c5=g_selection_panel_next_hint_color; } while(0); text_draw_small(*x5,y5,c5,text,strlen(text)); break;
     }
     half=0.5f;
-    text=((char *)GetLocalizedString(0xE64)); y6=hud_coord((float)g_selection_panel_hint_a_y, g_hud_label_y_param, half); c6=g_selection_panel_hint_a_color; text_draw_small(g_selection_panel_hint_a_x,y6,c6,text,func_001157AC(text));
-    text=((char *)GetLocalizedString(0xE67)); x7=&g_selection_panel_hint_b_x[g_language]; y7=label_y(x7, (float)g_selection_panel_hint_b_y, g_hud_label_y_param, half, 1); c7=g_selection_panel_hint_b_color; text_draw_small(*x7,y7,c7,text,func_001157AC(text));
-    text=((char *)GetLocalizedString(0xE68)); x8=&g_selection_panel_hint_c_x[g_language]; y8=hud_coord((float)g_selection_panel_hint_c_y, g_hud_label_y_param, half); c8=g_selection_panel_hint_c_color; text_draw_small(*x8,y8,c8,text,func_001157AC(text));
+    text=((char *)GetLocalizedString(0xE64)); y6=hud_coord((float)g_selection_panel_hint_a_y, g_hud_label_y_param, half); c6=g_selection_panel_hint_a_color; text_draw_small(g_selection_panel_hint_a_x,y6,c6,text,strlen(text));
+    text=((char *)GetLocalizedString(0xE67)); x7=&g_selection_panel_hint_b_x[g_language]; y7=label_y(x7, (float)g_selection_panel_hint_b_y, g_hud_label_y_param, half, 1); c7=g_selection_panel_hint_b_color; text_draw_small(*x7,y7,c7,text,strlen(text));
+    text=((char *)GetLocalizedString(0xE68)); x8=&g_selection_panel_hint_c_x[g_language]; y8=hud_coord((float)g_selection_panel_hint_c_y, g_hud_label_y_param, half); c8=g_selection_panel_hint_c_color; text_draw_small(*x8,y8,c8,text,strlen(text));
 }

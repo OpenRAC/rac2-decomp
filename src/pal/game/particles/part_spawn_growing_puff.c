@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 typedef struct {
     u8 dir[12];
@@ -24,8 +26,6 @@ typedef struct {
     Puff p;
 } Effect;
 extern u8 *g_part_tex_growing_puff_table[];
-extern Effect *part_alloc(int);
-extern int func_001163B0(void);
 
 /* Spawns a growing puff of smoke that starts small and grows to the given size over the given frames. */
 void part_spawn_growing_puff_pal(void *pos, void *dir, u32 color, s32 flags, s32 frames, f32 size) {
@@ -42,7 +42,7 @@ void part_spawn_growing_puff_pal(void *pos, void *dir, u32 color, s32 flags, s32
         e->f1 = 0;
         e->f3 = 0x44;
         e->size = size * 0.2f;
-        e->f8 = func_001163B0();
+        e->f8 = rand();
         e->f2 = *g_part_tex_growing_puff_table[0];
         e->frames = frames;
         p->frames = frames;

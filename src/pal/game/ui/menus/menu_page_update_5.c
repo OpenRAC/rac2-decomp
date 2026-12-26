@@ -91,4 +91,3 @@ int item_help_page_draw_pal(void) {
     DoGifPaging();
     return 0;
 }
-

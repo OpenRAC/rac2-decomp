@@ -2,6 +2,7 @@
 #include "structs/ui.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/ui.h"
 
 
 extern f32 g_tab_screen_first_x __attribute__((sda));
@@ -24,10 +25,6 @@ extern f32 g_tab_screen_fourth_y;
 
 extern f32 g_tab_screen_fifth_y;
 
-extern void func_00335E38_1(void *a0, f32 a1, f32 a2, f32 a3, f32 a4);
-
-extern void *func_00335E20_1(void *a0);
-
 
 extern void tab_screen_update_list(void *a0, int a1);
 
@@ -42,17 +39,17 @@ int tab_screen_update(UiTabScreen *self, int arg1)
     f32 *v;
 
     v = ((UiTabScreen *)self)->position;
-    func_00335E38_1(self, g_tab_screen_first_x + v[0], g_tab_screen_first_y + v[1], 0.0f, 0.0f);
+    widget_set_position(self, g_tab_screen_first_x + v[0], g_tab_screen_first_y + v[1], 0.0f, 0.0f);
     v = ((UiTabScreen *)self)->position;
-    func_00335E38_1(&((UiTabScreen *)self)->inner, g_tab_screen_third_x + v[0], g_tab_screen_third_y + v[1], 0.0f, 0.0f);
+    widget_set_position(&((UiTabScreen *)self)->inner, g_tab_screen_third_x + v[0], g_tab_screen_third_y + v[1], 0.0f, 0.0f);
     v = ((UiTabScreen *)self)->position;
-    func_00335E38_1(&((UiTabScreen *)self)->frame, g_tab_screen_second_x + v[0], g_tab_screen_second_y + v[1], 0.0f, 0.0f);
+    widget_set_position(&((UiTabScreen *)self)->frame, g_tab_screen_second_x + v[0], g_tab_screen_second_y + v[1], 0.0f, 0.0f);
     v = ((UiTabScreen *)self)->position;
-    func_00335E38_1(&((UiTabScreen *)self)->border, g_tab_screen_fourth_x + v[0], g_tab_screen_fourth_y + v[1], 0.0f, 0.0f);
+    widget_set_position(&((UiTabScreen *)self)->border, g_tab_screen_fourth_x + v[0], g_tab_screen_fourth_y + v[1], 0.0f, 0.0f);
     v = ((UiTabScreen *)self)->position;
-    func_00335E38_1(&((UiTabScreen *)self)->title, g_tab_screen_fifth_x + v[0], g_tab_screen_fifth_y + v[1], 0.0f, 0.0f);
+    widget_set_position(&((UiTabScreen *)self)->title, g_tab_screen_fifth_x + v[0], g_tab_screen_fifth_y + v[1], 0.0f, 0.0f);
 
-    *(int *)func_00335E20_1(&((UiTabScreen *)self)->cursor) = math_ping_pong_blend_values(0x60442D00, 0x70FFFEED, 20, 0, 0);
+    *(int *)widget_get_colors(&((UiTabScreen *)self)->cursor) = math_ping_pong_blend_values(0x60442D00, 0x70FFFEED, 20, 0, 0);
     tab_screen_update_list(self, arg1);
     tab_screen_position_cursor(self);
     ref_L00_003418C0_00(self);

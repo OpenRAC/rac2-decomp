@@ -7,7 +7,7 @@ extern char *g_route_polygons[];
 extern int g_route_node_count __attribute__((sda));
 extern int path_find_touching_polygon_corners(int, int, int *, int *);
 
-/* One route node, as struct RouteNode in L02_002B5F50.c: polygon index, four neighbour
+/* One route node, as struct RouteNode in vec_subtract_vec4.c: polygon index, four neighbour
    slots (0xFF = free), the portal edge of each, and the polygon's centre and radius. */
 typedef struct L02RegionLink {
     int index;

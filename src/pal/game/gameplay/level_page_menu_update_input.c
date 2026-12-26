@@ -37,7 +37,6 @@ extern int g_current_map_index __attribute__((sda));
 extern int g_vram_frame_base __attribute__((sda));
 extern char g_loader_movie[];
 
-extern int map_find_table_index(int);
 
 /* Handles buttons on the page list: moves between pages and rows, goes back, or opens the page's own screen. */
 int mission_list_update_pal(PageMenu *menu)

@@ -16,6 +16,7 @@
 #include "game/collision.h"
 #include "game/particles.h"
 #include "game/camera.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CleanUpVars {
@@ -42,11 +43,6 @@ typedef struct SnivelakDebrisPieceVars {
 
 extern void snivelak_find_closest_path_point(u8 *, u8 *);
 
-extern void func_2E74B8(void *, void *, void *);
-
-extern float func_2E7590(void *, void *);
-
-extern s32 func_313EA0(s32);
 
 extern void func_30AD48(void *, s32, void *);
 
@@ -55,16 +51,10 @@ extern float func_313F38(float, float);
 extern void func_41F1F0(void *, void *, void *, s32, float, float);
 
 
-extern void func_002A0F48(void *);
-
-
-extern void part_start_record_effect_by_index(s32, s32);
-
 extern u8 *g_beam_definition_table[] __attribute__((sda));
 extern u8 g_snivelak_boss_state;
 
 
-extern void snd_play_unplayed_voice_line(Moby *, s32, s32);
 extern void RequestVoiceLine(Moby *, s32);
 
 extern void snivelak_clean_up_arena_mobys(u8 *);
@@ -76,14 +66,6 @@ extern void moby_spin_group_entities(void *, float);
 
 extern void snivelak_sync_child(u8 *);
 
-
-extern void make_hit_descriptor(void *, u8 *, s32, void *, float);
-
-
-/* func_L16_00403900 is in L16_00403900-update-g8.c. */
-
-/* func_L16_00404A60 is in the sibling file L16_00403900-g8.c: its body
-   reaches the level's small-data floats through $gp. */
 
 extern u8 *g_path_l16_table[];
 
@@ -113,14 +95,6 @@ s32 path_follow_points(Moby *moby)
     return 0;
 }
 
-/* func_L16_00404F50 is defined in L16_00404F50.c. */
-
-/* func_L16_004050D8 is defined in L16_004050D8-helpers.c. */
-
-/* func_L16_00405488 is in L16_00405488-g8.c. */
-
-/* func_L16_0040C840 is in L16_0040C840-g8.c. */
-
 extern s32 g_frame_l16_counter MACRO_ADDR;
 extern void snivelak_emit_fire_burst(u8 *);
 extern void group_wake_members(Moby *);
@@ -128,9 +102,9 @@ extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern float g_camera_l16_position[];
 
 /* Object update: on the first frame (+0x20 still zero) sets the state's defaults and
-   rates; then, with +0x31 set and the object within 32 units of D_L16_001B9B00, runs
-   func_002A93B0 and sets +0x6F to 30; marks the group when func_002B0ED8 reports, and
-   runs func_002B3BA8 on the state's two slots, keeping the object's +0x18 across them. */
+   rates; then, with +0x31 set and the object within 32 units of g_camera_l16_position, runs
+   moby_update_ground_check and sets +0x6F to 30; marks the group when moby_apply_damage_to_object reports, and
+   runs weapon_select_aim_target on the state's two slots, keeping the object's +0x18 across them. */
 /* Updates a small enemy part each frame: sets it up on the first frame and wakes the group when hurt. */
 void small_enemy_part_update(Moby *moby)
 {
@@ -174,8 +148,6 @@ void small_enemy_part_update(Moby *moby)
     moby->position[2] = state->base_z;
 }
 
-/* func_L16_0040CF98 is defined in L16_00403900-g8.c. */
-
 extern u16 *g_group_l16_id_lists[];
 
 /* `sda` on an array of unknown size: cc1 emits the one-instruction load, which the assembler
@@ -207,12 +179,6 @@ void group_wake_members(Moby *moby)
     }
 }
 
-/* func_L16_0040D4E8 is compiled from L16_0040D4E8-g16.c. */
-
-/* func_L16_00410618 is in L16_00410618-g8.c. */
-
-/* func_L16_00410B88 is defined in L16_00403900-g8.c (this unit has no $gp access for it). */
-
 /* Copies the measured 32-bit field pair of the handle reached at 0x68 onto the second
    pair after the helper has prepared the object's second half. */
 /* Copies the position pair of the object once its second half is ready. */
@@ -225,8 +191,6 @@ void snivelak_copy_position_pair_after_setup(Moby *moby)
     vars->previous_220 = vars->next_target;
     vars->previous_224 = vars->neighbor_1F8;
 }
-
-/* func_L16_00410CC0 is defined in L16_00410CC0.c. */
 
 extern s32 turret_get_model_index(void *);
 
@@ -290,10 +254,6 @@ void path_pick_new_slot(Moby *moby)
     snivelak_find_closest_path_point(moby, state->point);
 }
 
-/* func_L16_00410FA8 is in L16_00410CC0.c. */
-
-/* func_L16_004110D0 is compiled from L16_004110D0-g8.c. */
-
 /* Moves the object up and down along a sine wave around its target height. */
 void moby_bob_along_sine_wave(Moby *moby)
 {
@@ -312,10 +272,6 @@ void moby_bob_along_sine_wave(Moby *moby)
                   0.0083333338f, 0.0027777778f, 0.16666667f);
     snivelak_emit_fire_burst(moby2);
 }
-
-/* func_L16_00411480 is defined in L16_00403900-g8.c. */
-
-/* func_L16_00411600 is in L16_00411600-qcopy.c. */
 
 /* Routes one transition request to the handle itself or to its first child, depending on
    the state word and on which of the two animation slots is current. */
@@ -340,23 +296,9 @@ void anim_play_on_self_or_child(Moby *moby, s32 animation, s32 duration, float f
         anim_start_blended(vars->body, 0, (s32)frame, duration);
 }
 
-/* func_L16_004117A8 is defined in L16_004117A8.c. */
-
-/* func_L16_00411900 is defined in L16_00411900-g8.c. */
-
-/* func_L16_00411B40 is defined in L16_00411B40-g16.c. */
-
-/* func_L16_00411D00 is defined in L16_00411D00-g8.c. */
-
-/* func_L16_00411F80 is defined in L16_00411F80.c. */
-
-/* func_L16_00412560 is defined in L16_00412560-g32.c. */
-
-/* func_L16_00412AF0 is defined in L16_00403900-g8.c (this unit has no $gp access for it). */
-
 
 extern int g_snivelak_anim_params[];
-extern void func_002A6170(void *);
+extern void STUB_printf(void *);
 
 /* Asks the engine to load voice line idx, from the first table below 20 and the second from 20 up,
    unless a load is active or pending or that line is already the current one. The arms are written
@@ -379,7 +321,7 @@ void RequestVoiceLine(Moby *moby, s32 idx)
                 voice->queued_volume = 0;
                 voice->queued_secondary_track = (line_key & 0x3FFF) + 0x7D0;
             }
-            func_002A6170(g_snivelak_anim_params);
+            STUB_printf(g_snivelak_anim_params);
             *(u8 *)((u8 *)vars + idx + 0x310) = 1;
             vars->voice_delay = 0x384;
             vars->last_voice_line = idx;
@@ -401,7 +343,7 @@ void snd_play_unplayed_voice_line(Moby *moby, s32 start, s32 end)
     if (end < start)
         return;
     span = end - start + 1;
-    pick = func_313EA0(span);
+    pick = math_random_int_below(span);
     for (i = 0; i < span; i++) {
         u8 *played = vars->speech_played;
 
@@ -473,16 +415,12 @@ void snivelak_clean_up_boss_and_free(Moby *moby) {
     DeleteMoby(moby);
 }
 
-/* func_L16_00412F48 is in L16_00412F48-g8.c. */
-
-/* func_L16_004130B0 is in L16_004130B0-qcopy.c. */
-
-extern int coll_sweep_from_object(void *, void *, s32, s32, s32, s32, float, float, float);
+extern int coll_sweep_from_object(void *, void *, float, s32, float, float, s32, s32, s32);
 
 /* State 0: moves by the state's velocity and frees itself when the state's timer (+0x30)
    runs out, unless +0x31 is set. State 2: moves, lowers the velocity's third component by
    +0x34, turns its basis by the state's rotation and ages; on a collision record, or past
-   90 frames when func_00277258 reports, it runs its impact effects toward D_L16_001B9B00,
+   90 frames when coll_test_point reports, it runs its impact effects toward g_camera_l16_position,
    spawns six particles and frees itself. */
 /* Moves a flying debris piece and makes it explode with particles when it hits something. */
 void debris_l16_piece_update(Moby *moby)
@@ -527,7 +465,7 @@ void debris_l16_piece_update(Moby *moby)
             angles = moby->rot;
             vec_scale_to_length(toward, toward, 1.0f);
             part_spawn_blast_effect_moby(moby, moby->position, toward, 0.0f);
-            coll_sweep_from_object(moby, moby->position, 0x10001, 0, 1, 0, 4.0f, 20.0f, 2.0f);
+            coll_sweep_from_object(moby, moby->position, 4.0f, 0x10001, 20.0f, 2.0f, 0, 1, 0);
             mat_get_euler_angles(basis, angles);
             for (i = 0; i < 6; i++) {
                 vec_random_direction(velocity, 0.0f, 0.33333334f);
@@ -552,12 +490,8 @@ s32 coll_is_behind_surface(Moby *moby)
     u8 *vars;
 
     vars = moby->pvars;
-    func_2E74B8(buf, vars + 0x10, moby->position);
-    if (func_2E7590(vars, buf) <= 0.0f)
+    FastVecSub(buf, vars + 0x10, moby->position);
+    if (FastVecDot(vars, buf) <= 0.0f)
         return 1;
     return 0;
 }
-
-/* func_L16_00413700 is in L16_00413700-qcopy.c. */
-
-/* func_L16_00413D10 is in L16_00413D10-g8.c. */

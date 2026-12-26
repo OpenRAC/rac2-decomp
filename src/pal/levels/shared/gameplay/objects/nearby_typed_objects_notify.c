@@ -1,9 +1,9 @@
 #include "common.h"
+#include "vector_math.h"
 extern int D_L00_001B19C8_1[] __attribute__((sda));
 extern char *D_L00_001B1EA8_1[] __attribute__((sda));
 extern float g_nearby_object_notify_range __attribute__((sda));
-extern float func_002EE2B0(char *a, char *b);
-extern void func_00381F80(char *a, char *b);
+extern int pickup_start_fly_if_idle_pal(char *a, char *b);
 
 /* walks the object list once the shared flag is set, stopping at either special state and
    otherwise acting on the entries whose handle reports type 0x13 */
@@ -23,7 +23,7 @@ void nearby_typed_objects_notify_pal(char *arg)
             return;
         if (o == 0 || *(int *)(o + 0x24) == 0 || *(short *)(*(int *)(o + 0x24) + 70) != 0x13)
             continue;
-        if (func_002EE2B0(o + 16, arg + 16) < g_nearby_object_notify_range)
-            func_00381F80(o, arg);
+        if (fast_vec_dist(o + 16, arg + 16) < g_nearby_object_notify_range)
+            pickup_start_fly_if_idle_pal(o, arg);
     }
 }

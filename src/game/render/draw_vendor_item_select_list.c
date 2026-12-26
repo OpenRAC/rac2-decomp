@@ -22,9 +22,9 @@ extern int g_is_pal_video MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR, g_screen_height MACRO_ADDR;
 extern unsigned int ui_get_item_color(int);
 extern int text_measure_width_small_scaled(char *,int,float);
-extern void draw_large_text_edge_faded(float,float,unsigned long,float,char *,int);
+extern void draw_large_text_edge_faded(unsigned long, char *, int, float, float, float);
 
-#define screen_y(y) ((int)(D_001B2280[0] * (y) + 0.5f) + (D_001A7B90 ? 4 : 0))
+#define screen_y(y) ((int)(g_pal_aspect_scale[0] * (y) + 0.5f) + (g_is_pal_video ? 4 : 0))
 
 /* Draws the scrolling row of item icons in the vendor menu, with a pulsing frame around the
    selected one and a label under items already owned or for sale. */
@@ -73,11 +73,11 @@ void DrawVendorItemSelectList(void)
             if (g_vendor_menu_state.rows[index].owned) {
                 char *text = GetLocalizedString(0x325f);
                 int tx = (text_measure_width_small_scaled(text,-1,0.75f) >> 1) - 25;
-                draw_large_text_edge_faded((float)(y - tx),(float)screen_y(366),0x80f0f0f0UL,0.75f,text,-1);
+                draw_large_text_edge_faded(0x80f0f0f0UL, text, -1, (float)(y - tx), (float)screen_y(366), 0.75f);
             } else if (g_vendor_menu_state.rows[index].kind == 1) {
                 char *text = GetLocalizedString(0x2dc9);
                 int tx = (text_measure_width_small_scaled(text,-1,0.75f) >> 1) - 25;
-                draw_large_text_edge_faded((float)(y - tx),(float)screen_y(366),0x80f0f0f0UL,0.75f,text,-1);
+                draw_large_text_edge_faded(0x80f0f0f0UL, text, -1, (float)(y - tx), (float)screen_y(366), 0.75f);
             }
         }
         i++;

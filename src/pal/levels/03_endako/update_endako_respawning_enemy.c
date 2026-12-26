@@ -1,4 +1,4 @@
-/* func_PAL_L03_004211B8, the PAL copy of func_L03_0041BE50: the same C, where frame counts become 5/6 of
+/* UpdateEndakoRespawningEnemy_pal, the PAL copy of UpdateEndakoRespawningEnemy: the same C, where frame counts become 5/6 of
    their value and the 0.1 vector scale becomes 0.12 for 50 Hz. */
 #include "common.h"
 #include "pvars/endako_respawning_enemy.h"
@@ -9,7 +9,9 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
 #include "game/math.h"
+
 
 extern float g_sweeper_bot_speed_fast SDATA(D_L03_001B1BA4) __attribute__((sda));
 extern float g_sweeper_bot_speed_slow SDATA(D_L03_001B1BA0) __attribute__((sda));
@@ -22,7 +24,7 @@ extern u8 g_effect_descriptor_default[] NOT_SDA __attribute__((sda));
 extern float D_L03_001B1B98_abs[] __asm__("D_L03_001B1B98") __attribute__((sda));
 extern int g_bot_hit_count;
 extern int g_bot_hit_flag[] __attribute__((sda));
-/* The 32 skill-point flags scanned by func_002B0E90. */
+/* The 32 skill-point flags scanned by save_count_nonzero_flags. */
 extern u8 g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
 /* The same path-table pointer is read absolutely and through GP. */
 extern u8 *g_linked_effect_records[] __attribute__((sda));
@@ -31,18 +33,14 @@ extern u8 *g_collision_hit_result NOT_SDA;
 extern void sweeper_bot_update_core_pal(void *);
 extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern int flag_set_second_pending(void *);
 extern int moby_dispatch_action_by_kind(void *,void *);
 extern void part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
 extern void part_spawn_masked_debris_pal(void *,int,void *,float,float,float,float,int);
 extern void value_set_entry_by_index_pal(int,int);
 extern void SetDeathBits_pal(void *,int,int);
 extern void DeleteMoby(void *);
-extern float math_random_float_range(float,float),math_random_angle(void),FastCos(float),FastSin(float);
-extern void path_clamp_move_to_area(void *,void *,void *,int,float);
-extern int flag_set_first_pending(void *),moby_l01_turn_toward_target_pal(void *,void *);
+extern int moby_l01_turn_toward_target_pal(void *,void *);
 extern int moby_start_effect_from_entry(void *,float);
-extern int fast_dec_word_timer(void *),flag_is_third_pending_set(void *);
 extern int enemy_aim_toward_target_pal(void *,void *,int,float,float,float);
 extern int moby_move_to_target_temp_limits_pal(void *,void *,int,float,float,float);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);

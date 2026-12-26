@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "game/ui.h"
+#include "game/animation.h"
 typedef struct { u8 pad[0x10]; u8 count; } Sub;
 typedef struct { u8 pad[0x48]; Sub *items[1]; } Tab;
 typedef struct {
@@ -13,7 +14,6 @@ typedef struct {
     int w58;
     int w5C;
 } ObjectView;
-extern int anim_copy_entry_data(void *a0, int a1, int a2, char *a3);
 extern char g_anim_entry_buffer[];
 
 /* Starts the object's animation at the given sequence and frame, ending one frame later or at the last frame. */

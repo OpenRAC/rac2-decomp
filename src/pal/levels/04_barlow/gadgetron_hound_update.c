@@ -6,12 +6,12 @@
 #include "game/particles.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-/* func_PAL_L04_00451F20, the PAL copy of func_L04_0044C598: the same C at 50 Hz. Timers and rates
+/* gadgetron_hound_update_pal, the PAL copy of gadgetron_hound_update: the same C at 50 Hz. Timers and rates
  * are rescaled, and the three random waits go from x*60 to (x*300+2)/6 frames.
  */
 /* Barlow moby state and movement update. The moby pool entries are 0x100
  * bytes; the array declaration preserves the measured small-data and absolute
- * references to its base. Integer and FP arguments to func_002A7CA0 retain their
+ * references to its base. Integer and FP arguments to MobySpringTurn retain their
  * order within each EE register bank.
  */
 #include "pvars/gadgetron_hound.h"
@@ -24,13 +24,11 @@ extern char *g_moby_l04_pool[] __attribute__((sda));
 extern float g_hound_chase_range __attribute__((sda)), g_hound_move_speed __attribute__((sda));
 extern void barlow_enemy_update_common_pal(char *);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern int FastDecTimer(short *);
 extern void SetDeathBits_pal(void *,int,int);
 extern void moby_wander_around_home_point_pal(void *,void *,float,float);
 extern float MobySpringTurn(void *,float,float *,float,float,float);
 extern int math_is_value_within_step_pal(char *,float);
 extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
-extern float FastCos(float), FastSin(float);
 extern int object_pull_toward_hero_pal(char *);
 extern void barlow_enemy_update_movement_pal(char *);
 extern void enemy_turn_toward_hero(u8 *);

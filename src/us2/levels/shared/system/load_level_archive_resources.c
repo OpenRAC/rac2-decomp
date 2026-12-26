@@ -7,6 +7,7 @@
 #include "enums/item_id.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/render.h"
 
 
 typedef union { unsigned char b[0x400]; short h[0x200]; unsigned short uh[0x200]; int i[0x100];
@@ -96,10 +97,7 @@ extern int fast_decompress_us2(void *, char *);
 extern void initialize_tfrag_render_data(char *, void *);
 extern void RelocateSkyDefinition(char *);
 extern void level_relocate_header_blocks(char *);
-extern void load_register_class_cache_object(char *, void *, void *, int);
 extern void PrintMobyClassSizes(void *, int, void *);
-extern void tex_build_draw_packets(int);
-extern void load_copy_header_relocate_pointers(Bank *, int);
 extern void gfx_send_gs_register_packet(int);
 extern void relocate_asset_entry_pointers(Bank *, int);
 extern void RegisterObjectRenderClass(char *, void *, void *, int);

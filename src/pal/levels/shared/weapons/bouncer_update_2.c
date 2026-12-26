@@ -26,15 +26,12 @@ extern u8 g_hoverbomb_weapon_index;
 extern u8 g_bouncer_weapon_index[];
 extern int g_game_l00_mode;
 extern int g_bouncer_timer;
-typedef struct { char pad00[0x54]; float rate; char pad58[0xE0 - 0x58]; } AimEntry;
 extern s32 hero_l00_set_move_state_pal(int a0, int a1);
 extern void cancel_hero_item_animation_pal(void);
 extern void start_equipped_item_animation_pal(void);
-extern void moby_compute_offset_point(char *, char *);
 extern void CalculateAimedLaunchVelocity(float, float, float, float, void *, void *, void *, void *);
 extern int coll_trace_projectile_to_impact_pal(float, void *, void *, void *, void *, void *, int *, int *);
 extern void part_spawn_muzzle_spark_burst_pal(void *, void *, void *);
-extern int bouncer_spawn_debris(int, int, int);
 struct RumbleWave;
 extern struct RumbleWave g_bouncer_rumble_waves;
 extern void ref_L00_003FDE48_00(void *, void *);
@@ -46,7 +43,7 @@ extern void moby_draw_attached_effect_pal(void *);
 void bouncer_l06_update_pal(Moby *object) {
     float origin[4];
     float aim[4];
-    AimEntry *entry;
+    WeaponRow *entry;
     BouncerL06UpdateVars *vars = object->pvars;
     char *target;
     s32 target_data;
@@ -103,8 +100,8 @@ void bouncer_l06_update_pal(Moby *object) {
                 vars->handle = -1;
             }
         }
-        entry = (AimEntry *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
-        vars->was_running = 1.0f / entry->rate;
+        entry = (WeaponRow *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
+        vars->was_running = 1.0f / entry->shots_per_second;
     }
     ref_L00_003FDE48_00(moby_draw_attached_effect_pal, object);
 }

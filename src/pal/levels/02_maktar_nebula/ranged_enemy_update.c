@@ -1,31 +1,30 @@
 #include "common.h"
-/* func_PAL_L02_003CEFD0, the PAL copy of func_L02_003CB0F0: the same C at 50 Hz: frame counts and rates
- * rescaled, and the func_002A7820 timers written ((s32)(x) * 5 + 2) / 6. */
+#include "structs/collision.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/collision.h"
+/* ranged_l02_enemy_update_pal, the PAL copy of ranged_l02_enemy_update: the same C at 50 Hz: frame counts and rates
+ * rescaled, and the math_random_int_range timers written ((s32)(x) * 5 + 2) / 6. */
 #include "pvars/ranged_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 struct L02NearObject;
 struct L02GroupObject;
-typedef struct { char pad[0x18]; char *hit; int count; } L02Collision;
-extern L02Collision g_collision_l02_result;
+extern CollisionHit g_collision_l02_result;
 extern char *g_route_polygons[];
 extern int g_frame_l02_counter[] __attribute__((sda));
 extern int linked_child_update_pal(char *), moby_compute_aligned_direction(char *, void *);
 extern void moby_update_glow_pulse_timers_pal(char *), turret_l02_aim_at_hero(char *), moby_set_random_spread_velocity(char *, void *), linked_effect_update(char *);
-extern void moby_delay_group_except_nearest(struct L02NearObject *), moby_randomize_group_timers_pal(struct L02GroupObject *), moby_teleport_to_new_pose(char *, void *, void *);
-extern u8 *moby_find_group_in_state_13(int);
-extern void DeleteMoby(void *), moby_set_state(u8 *, int, int), anim_start_blended_pal(char *, int, int, int), SetDeathBits_pal(char *, void *, int);
-extern int flag_set_first_pending(u8 *), flag_set_second_pending(u8 *), math_random_int_below(int), math_random_int_range(int, int), FastDecTimer(short *);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern void part_queue_moby_for_glow(char *, int, void (*)(char *));
+extern void moby_delay_group_except_nearest(struct L02NearObject *), moby_randomize_group_timers_pal(struct L02GroupObject *);
+extern void anim_start_blended_pal(char *, int, int, int), SetDeathBits_pal(char *, void *, int);
 /* The retail wrapper forwards B50E0's GPR flags. */
-extern int moby_l01_turn_toward_target_pal(char *, char *), moby_start_effect_from_entry(int, float), moby_move_to_target_temp_limits_pal(void *, void *, int, float, float, float), moby_check_target_point_from_offset(char *, void *);
-extern float fast_arc_tan(float, float), FastDiffRots(float, float), fast_vec_dist(void *, void *), vec_distance_xy(void *, void *), math_fabs(float), FastVecDot(void *, void *), moby_get_anim_value(char *);
-extern int CollLine(void *, void *, int, char *, void *), moby_is_in_special_class_range(char *), math_is_value_within_step_pal(char *, float), IsPointInCuboid(void *, int), path_follow_nodes_pal(char *, char *), coll_check_object_inside_polygon(u8 *);
+extern int moby_l01_turn_toward_target_pal(char *, char *), moby_move_to_target_temp_limits_pal(void *, void *, int, float, float, float);
+extern int math_is_value_within_step_pal(char *, float), path_follow_nodes_pal(char *, char *);
 extern int coll_test_hit_at_bone(float, float, float, void *, void *, int, int, int, int);
-extern void moby_transform_joint_point(char *, int, char *), FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float), FastVecScale(void *, void *, float);
 extern void *part_spawn_trail_effect_moby_pal(void *, void *, void *, float, float, float, int, int, int);
 /* Runs a ranged enemy's patrol, attack, group coordination and projectile states. */
 void ranged_l02_enemy_update_pal(Moby *self) {
@@ -35,7 +34,7 @@ void ranged_l02_enemy_update_pal(Moby *self) {
         struct { Vec4 frame[4], direction, origin; } relay;
     } work;
     char *state = self->pvars, *path, *other;
-    L02Collision *col;
+    CollisionHit *col;
     int flags;
     float angle, time, power;
 
@@ -175,9 +174,9 @@ void ranged_l02_enemy_update_pal(Moby *self) {
         if (!((RangedEnemyVars *)state)->timer_378 && self->state_time > 12) {
             moby_transform_joint_to_world(((RangedEnemyVars *)state)->attached_moby, 0, (char *)&work.aim.muzzle);
             contact = CollLine(&work.aim.muzzle, (Vec4 *)g_hero.motion.near_ground_point, 16, self, 0);
-            if (contact && g_collision_l02_result.hit && *(short *)(g_collision_l02_result.hit + 0xAA) == 0xC1B) { { moby_set_state((u8 *)self, 13, -1); break; } break; }
-            if (contact && (col = &g_collision_l02_result)->hit != g_hero.moby && !((RangedEnemyVars *)state)->timer_386) {
-                if (!col->hit || (!moby_is_in_special_class_range(col->hit) && (!*(char **)(col->hit + 0x24) || *(short *)(*(char **)(col->hit + 0x24) + 0x46) != 22))) break;
+            if (contact && g_collision_l02_result.moby && *(short *)(g_collision_l02_result.moby + 0xAA) == 0xC1B) { { moby_set_state((u8 *)self, 13, -1); break; } break; }
+            if (contact && (col = &g_collision_l02_result)->moby != g_hero.moby && !((RangedEnemyVars *)state)->timer_386) {
+                if (!col->moby || (!moby_is_in_special_class_range(col->moby) && (!*(char **)(col->moby + 0x24) || *(short *)(*(char **)(col->moby + 0x24) + 0x46) != 22))) break;
             }
             { moby_set_state((u8 *)self, 11, -1); break; }
         } else {
@@ -217,7 +216,7 @@ void ranged_l02_enemy_update_pal(Moby *self) {
         if (!(self->anim_flags & 2)) break;
         moby_transform_joint_to_world(((RangedEnemyVars *)state)->attached_moby, 0, (char *)&work.aim.muzzle);
         collision = CollLine(&work.aim.muzzle, (Vec4 *)g_hero.motion.near_ground_point, 0, self, 0);
-        if (FastDecTimer((short *)&((RangedEnemyVars *)state)->timer_380) || (collision && g_collision_l02_result.hit != g_hero.moby)) {
+        if (FastDecTimer((short *)&((RangedEnemyVars *)state)->timer_380) || (collision && g_collision_l02_result.moby != g_hero.moby)) {
             ((RangedEnemyVars *)state)->timer_378 += 12; { if (!math_random_int_below(3)) moby_set_state((u8 *)self, 12, -1); else moby_set_state((u8 *)self, 13, -1); break; }
         } else {
             angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);

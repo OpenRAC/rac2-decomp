@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/bouncing_debris2.h"
 #include "pvars/sweeping_laser.h"
 #include "structs/moby.h"
@@ -12,14 +13,14 @@
    no sibcall, the s32 return prototype determines v0 versus v1, and || chains
    with a shared exit. Measurements and evidence: docs/build/compiler-notes.md. */
 
-/* func_002A77E0 : random draw bounded by the argument */
-extern s32 func_001163B0(void);
+/* math_random_int_below : random draw bounded by the argument */
+extern s32 rand(void);
 
 extern f32 func_002A7940_5(void);
 
 extern f32 func_002A7878_10(f32, f32);
 
-extern void func_002AF000_2(s32, f32, f32, f32);
+extern void vec_build_spherical_offset(s32, f32, f32, f32);
 
 extern float Fc3394786_FUN_002A7940(void);
 
@@ -27,7 +28,7 @@ extern float Fc3394786_FUN_00283180(float);
 
 extern float Fc3394786_FUN_00283198(float);
 
-extern f32 func_00283180_3 (f32);
+extern f32 FastCos (f32);
 
 typedef struct family_27f9_object {
     unsigned char reserved[248];
@@ -113,17 +114,13 @@ extern float F8cb0f4c0_FUN_00282C48(float);
 #define RAC2_T_V4_FC6BD459E
 #endif
 
-extern void func_00282CF0_16(float *local, void *a1, void *a0);
 
-extern float func_00282DF0_4(float *local);
+extern float FastVecLength(float *local);
 
 extern void func_002AA198_2(void *a2, float r, float f1, float f2, float f3);
 
-extern void func_00282F20_12(float *local, float *local2, float v);
+extern void vec_scale_to_length(float *local, float *local2, float v);
 
-extern void func_00282CC0_32(void *a0, void *a0b, float *local);
-
-extern float func_00282C48_9(float t);
 
 /* Switches a moby to a new state, remembers the previous state and resets its state timer. */
 void moby_set_state(Moby *moby,s32 newState,s32 subState) {
@@ -144,31 +141,31 @@ f32 math_ease_out_quad(f32 t) {
 
 /* Returns a random whole number from 0 up to but not including the limit. */
 s32 math_random_int_below(s32 limit) {
-    return (func_001163B0() >> 16 & 0x7fff) % limit;
+    return (rand() >> 16 & 0x7fff) % limit;
 }
 
 /* Returns a random whole number between low and high, both included. */
 s32 math_random_int_range(s32 low, s32 high) {
-    return (func_001163B0() >> 16 & 0x7fff) % ((high - low) + 1) + low;
+    return (rand() >> 16 & 0x7fff) % ((high - low) + 1) + low;
 }
 
 /* Returns a random decimal number between low and high. */
 f32 math_random_float_range(f32 low, f32 high) {
-    s32 rand = func_001163B0();
-    return low + (f32)(rand >> 16 & 0x7FFF) * (high - low) * 3.0517578125e-05f;
+    s32 random = rand();
+    return low + (f32)(random >> 16 & 0x7FFF) * (high - low) * 3.0517578125e-05f;
 }
 
 /* Returns a random decimal number between low and high, randomly made negative half of the time. */
 f32 math_random_signed_float_range(f32 low, f32 high) {
-    s32 rand = func_001163B0();
-    f32 result = low + (f32)(rand >> 16 & 0xFFF) * (high - low) * 0.000244140625f;
-    if ((rand >> 16 & 1) != 0) result = -result;
+    s32 random = rand();
+    f32 result = low + (f32)(random >> 16 & 0xFFF) * (high - low) * 0.000244140625f;
+    if ((random >> 16 & 1) != 0) result = -result;
     return result;
 }
 
 /* Returns a random angle in radians, roughly between minus pi/2 and plus pi/2. */
 f32 math_random_angle(void) {
-    return (f32)((func_001163B0() >> 16 & 0xfff) - 0x800) * 0.0015339808f;
+    return (f32)((rand() >> 16 & 0xfff) - 0x800) * 0.0015339808f;
 }
 
 /* draws two bounded random angles and an interval random value from the two float arguments, then forwards the pointer, the interval draw and both angles to a fourth callee */
@@ -177,7 +174,7 @@ void part_spawn_random_direction_effect(s32 target, f32 low, f32 high) {
     f32 x = func_002A7940_5();
     f32 y = func_002A7940_5();
     f32 z = func_002A7878_10(low, high);
-    func_002AF000_2(target, z, x, y);
+    vec_build_spherical_offset(target, z, x, y);
 }
 
 /* Writes a random direction vector with a random length between low and high. */
@@ -252,7 +249,7 @@ f32 math_cosine_blend (f32 start, f32 end, f32 t)
     return start;
   if (t == 1.0f)
     return end;
-  weight = (1.0f - func_00283180_3 (t * 3.1415927f)) * 0.5f;
+  weight = (1.0f - FastCos (t * 3.1415927f)) * 0.5f;
   return start + (end - start) * weight;
 }
 
@@ -310,12 +307,6 @@ float moby_turn_toward_position(family_27f9_object *object, float *target, float
                                target[5] - ((float *)object)[5]);
     return MobySpringTurn(object, value, angle, speed, damping, limit);
 }
-
-
-/* func_002A7EA0 is in 002A7EA0.c. */
-
-
-/* func_002A8240 is defined in 002A8240.c. */
 
 
 extern unsigned short *g_moby_group_lists[];
@@ -474,49 +465,33 @@ void make_hit_descriptor(char *record, int valueA, int valueB, float scale, Quad
 }
 
 
-extern int coll_sweep_from_object(void *, float, float *, int, float, float, int, int, int);
+extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
 
 /* Reads the position of a bone on an object and uses it to run a hit test. */
 int coll_test_hit_at_bone(float x, float y, float z, void *object, int bone, int mode, int first, int second, int third)
 {
     float vector[4];
     moby_transform_joint_to_world(object, bone, vector);
-    return coll_sweep_from_object(object, x, vector, mode, y, z, first, second, third);
+    return coll_sweep_from_object(object, vector, x, mode, y, z, first, second, third);
 }
-
-
-typedef struct {
-    u8 pad0[0x10];
-    f32 pos[4];
-    s32 i20;
-    s32 flags;
-    u8 b28;
-    u8 b29;
-    unsigned short h2A;
-    f32 f2C;
-    s32 i30;
-    f32 f34;
-    u8 *owner;
-    s32 i3C;
-} L_A8E20Entry;
 
 
 extern void vec_clear_128(void *);
 extern s32 g_collision_hit[];
-extern L_A8E20Entry g_impact_queue[];
+extern Impact g_impact_queue[];
 
 /* Adds a hit effect to the queue for a moby, merging with its existing one if it is stronger. */
 void QueueMobyImpact(Moby *moby, HitInfo *request)
 {
     s32 idx = g_collision_hit[5];
     s32 flags = 0;
-    L_A8E20Entry *entry;
+    Impact *entry;
 
     if (moby->hit_slot != MOBY_NO_HIT) {
-        L_A8E20Entry *oldEntry = &g_impact_queue[moby->hit_slot];
+        Impact *oldEntry = &g_impact_queue[moby->hit_slot];
 
-        if (oldEntry->owner == moby) {
-            if (oldEntry->f2C > request->damage) {
+        if (oldEntry->target == moby) {
+            if (oldEntry->damage > request->damage) {
                 oldEntry->flags = oldEntry->flags | request->flags;
                 return;
             }
@@ -525,22 +500,20 @@ void QueueMobyImpact(Moby *moby, HitInfo *request)
     }
     entry = &g_impact_queue[idx];
     vec_clear_128(entry);
-    qcopy(g_impact_queue[idx].pos, request->push.f);
+    qcopy(g_impact_queue[idx].push, request->push.f);
     entry->flags = request->flags | flags;
-    entry->i20 = (s32)request->source;
-    entry->b28 = request->kind;
-    entry->b29 = request->strength;
-    entry->h2A = request->source_class;
-    entry->f2C = request->damage;
-    entry->f34 = request->second_damage;
-    entry->i30 = request->has_push;
-    entry->owner = moby;
-    entry->i3C = 0;
+    entry->source = (s32)request->source;
+    entry->kind = request->kind;
+    entry->strength = request->strength;
+    entry->source_class = request->source_class;
+    entry->damage = request->damage;
+    entry->second_damage = request->second_damage;
+    entry->has_push = request->has_push;
+    entry->target = moby;
+    entry->unk_3C = 0;
     moby->hit_slot = idx;
     g_collision_hit[5] = (idx + 1) & 0x3F;
 }
-
-/* func_002A8F70 is in 002A7750-records.c. */
 
 
 extern int g_surface_box_count __attribute__((sda));
@@ -584,8 +557,6 @@ void mat_build_rotation_from_angles(void *out, float *angles) {
     multiply_quaternions(out, rotX, rotY);
     multiply_quaternions(out, out, rotZ);
 }
-
-/* func_002A9288 uses the quadword-copy profile in 002A9288-qcopy.c. */
 
 extern int g_ground_check_inhibit[] __attribute__((sda));
 extern float g_coll_hit_position[];
@@ -765,8 +736,6 @@ void moby_queue_knockback_for_nodes(Moby *attacker, Vec4f *center, int *targets,
     }
 }
 
-/* func_002A99A0 is in 002A99A0.c. */
-
 
 /* Blends linearly between two numbers. */
 f32 math_lerp_float(f32 start, f32 end, f32 t) { return start + (end - start) * t; }
@@ -860,21 +829,19 @@ float vec_spring_to_target(void *pos, SweepingLaserVars *target, void *speed, fl
     float distance;
     float abs_distance;
 
-    func_00282CF0_16(delta, target, pos);
-    distance = func_00282DF0_4(delta);
+    FastVecSub(delta, target, pos);
+    distance = FastVecLength(delta);
     func_002AA198_2(speed, distance, acceleration, damping, max_speed);
-    func_00282F20_12(delta, delta, *(float *)speed);
-    func_00282CC0_32(pos, pos, delta);
+    vec_scale_to_length(delta, delta, *(float *)speed);
+    FastVecAdd(pos, pos, delta);
     distance = distance - *(float *)speed;
-    abs_distance = func_00282C48_9(distance);
+    abs_distance = math_fabs(distance);
     if (!(abs_distance < max_speed * 0.01f))
         return distance;
     *(VecQuad *)pos = *(VecQuad *)target->start_position;
     *(float *)speed = 0.0f;
     return *(float *)speed;
 }
-
-/* func_002AA548 is implemented in 002AA548.c. */
 
 extern float fast_subtract_rotations(float, float);
 extern float math_fabs(float);

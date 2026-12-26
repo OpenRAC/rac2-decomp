@@ -27,7 +27,6 @@ extern u8 g_hero_input_enabled __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 extern int hero_l11_set_move_state_us2(int, int);
-extern void hero_build_relative_point(float *, int, float, float, float);
 extern void AdjustPlayerHealth_us2(long);
 
 /* Checks whether the hero is being hit or pushed by something. If asked to apply it, it changes the hero state and knocks the hero away. (USA v2.00) */

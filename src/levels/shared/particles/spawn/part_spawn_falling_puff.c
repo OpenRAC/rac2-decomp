@@ -8,8 +8,7 @@
 
 /* KEPT: it is declared to return the particle: that ends the read of the random byte in $v0 before the arguments are
    set, as in retail. */
-extern void *part_spawn_hero_relative(void *position, void *velocity, int color, int life, int spin,
-                                      int follows_hero, float size);
+extern void *part_spawn_hero_relative(void *position, void *velocity, int color, float size, int life, int spin, int follows_hero);
 
 /* KEPT: a word that retail reads through $gp is `sda`, and one that it reads by its address is a plain extern. The
    fall speeds are one object of 8 bytes, which keeps the load of the second one out of a delay slot. */
@@ -33,18 +32,14 @@ void part_spawn_falling_puff(Moby *moby)
     s32 i;
 
     /* BUG: the first puff gets a velocity that is not set yet. */
-    part_spawn_hero_relative(moby->position, velocity, g_puff_color_a,
-                             (u8)math_random_int_range(g_puff_life_min_a, g_puff_life_max_a),
-                             (u8)math_random_int_below(0xFF), 0, g_puff_size_a);
+    part_spawn_hero_relative(moby->position, velocity, g_puff_color_a, g_puff_size_a, (u8)math_random_int_range(g_puff_life_min_a, g_puff_life_max_a), (u8)math_random_int_below(0xFF), 0);
     vec_clear_128(velocity);
     for (i = 0; i < g_puff_extra_count; i++) {
         vec_random_direction(position, 0.0f, 0.5f);
         FastVecAdd(position, position, moby->position);
         velocity[2] = -(math_random_float_range(g_puff_fall_speed_range[0], g_puff_fall_speed_range[1])
                         * 0.016666668f /* 1 / 60 */);
-        part_spawn_hero_relative(position, velocity, g_puff_color_b,
-                                 (u8)math_random_int_range(g_puff_life_min_b, g_puff_life_max_b),
-                                 (u8)math_random_int_below(0xFF), 0, g_puff_size_b);
+        part_spawn_hero_relative(position, velocity, g_puff_color_b, g_puff_size_b, (u8)math_random_int_range(g_puff_life_min_b, g_puff_life_max_b), (u8)math_random_int_below(0xFF), 0);
     }
 }
 

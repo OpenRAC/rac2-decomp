@@ -4,14 +4,14 @@
 
 /* Owner-reviewed Qwen backlog: observed operations, not recovered original object boundaries. */
 
-/* func_00285840: owner ABI/declaration review retained. */
-/* extern declaration for global variable referenced in func_00285840 */
+/* menu_get_saved_state: owner ABI/declaration review retained. */
+/* extern declaration for global variable referenced in menu_get_saved_state */
 extern unsigned int g_menu_saved_state;
 
-/* func_00285850: owner ABI/declaration review retained. */
+/* menu_get_second_value: owner ABI/declaration review retained. */
 extern unsigned int g_menu_second_value;
 
-/* func_002858B0: owner ABI/declaration review retained. */
+/* menu_set_setting: owner ABI/declaration review retained. */
 extern int g_menu_setting;
 
 /* Returns the saved menu state value. */
@@ -44,7 +44,3 @@ void menu_set_setting(int value)
 {
   g_menu_setting = value;
 }
-
-/* func_002859C8 is defined in 002859C8-panel-g8.c. */
-
-

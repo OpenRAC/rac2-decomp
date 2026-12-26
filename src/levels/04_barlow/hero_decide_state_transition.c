@@ -1,16 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
-/* func_L04_002EDBC8 (Barlow): the hero's state-transition decider, a 141-way switch on the
+/* hero_l04_decide_state_transition (Barlow): the hero's state-transition decider, a 141-way switch on the
    state at 0x2294 (jump table 0x002C7CD0; 18176 bytes, level 4 only).  One function: one
    prologue (frame 0xA0), one return.
 
-   Ported from Dobbo's func_L09_002C9738 (symbols renamed by aligning the retail listings),
-   with states 0x0 and the 0x2/0x2E/0x70 group taken from the func_L00_002CB3A8 draft (this
+   Ported from Dobbo's hero_l09_decide_state_transition (symbols renamed by aligning the retail listings),
+   with states 0x0 and the 0x2/0x2E/0x70 group taken from the hero_l00_decide_state draft (this
    level has their 0x1492/0x2E blocks), Grelbin's state 0x7C, and no 0x65/0x78/0x79.  This
    version has no state 0x27 (no 0x63C tests) and no 0x1495 test in 0x16.
    Case 0x2E's anim test reads 0x43 twice, `(43 == 0x37) || ((anim = 43) == f(0))`: cse
    shares the load and the copy into the saved register lands in the beq delay slot as in
-   retail.  Idioms behind the other spots: func_L19_002CAAB0's header.
+   retail.  Idioms behind the other spots: hero_l19_decide_state_transition's header.
 
    The unit's flags (config/cflags.txt): -G16 -Wa,-G16 for the 16-byte sda records,
    -frac2-zero-ti-por, -frac2-qcopy -frac2-qcopy-barrier for the 128-bit copies,

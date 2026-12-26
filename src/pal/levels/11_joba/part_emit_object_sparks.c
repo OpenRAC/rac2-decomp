@@ -13,7 +13,6 @@ typedef struct {
     V4_L11_447018 pos;
 } Spark;
 extern char *arena_get_center_point(char *);
-extern void *enemy_spawn_record(void *, void *, void *, s32, s32);
 extern s32 g_object_spark_chance __attribute__((sda));
 extern s32 g_object_spark_type_min __attribute__((sda));
 extern s32 g_object_spark_type_max __attribute__((sda));
@@ -49,7 +48,6 @@ void part_emit_object_sparks_pal(char *obj, s32 count)
     }
 }
 
-extern s32 FastDecTimer(void *);
 extern u16 g_timed_effect_duration __attribute__((sda));
 extern s32 g_timed_effect_chance __attribute__((sda));
 extern s32 g_level_global_word __attribute__((sda));

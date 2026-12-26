@@ -5,7 +5,8 @@
 #include "game/audio.h"
 #include "game/save.h"
 #include "game/moby.h"
-/* func_L02_003EA4E0: a Maktar platform's state handler (activation, swing, travel, release and
+#include "game/render.h"
+/* swing_platform_update: a Maktar platform's state handler (activation, swing, travel, release and
    the scrolling surface), a nine-state switch. The activation timer is read into one local that
    is incremented and stored while a copy keeps the old value for the test: retail's
    daddu copy / addiu. The usual `timer = field++` gives an andi 0xFFFF instead.
@@ -30,7 +31,6 @@ extern int swing_platform_is_leading(void *);
 extern int group_are_mobys_settled(void *);
 extern void group_reset_moby_hit_points(void *);
 extern int group_update_effect_mobys(void *, void *);
-extern void gfx_add_draw_callback_first(void (*)(char *), void *);
 extern void gfx_draw_energy_sheet(char *);
 typedef union { int i[0x20]; float f[0x20]; } PlatState;
 

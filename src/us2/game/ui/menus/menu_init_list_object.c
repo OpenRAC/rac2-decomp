@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
 
 extern UiState *g_ui[] __attribute__((sda));
 extern void tab_screen_set_enabled(void *, int);
 extern UiState *g_ui[] __attribute__((sda));
-extern void *tab_screen_get_selected_value(void *);
 extern UiState *g_ui[] __attribute__((sda));
 
 /* Sets up the menu list widget and hands the object its text-list pointer. */
@@ -27,4 +27,3 @@ int help_page_enter_us2(void)
     }
     return 0;
 }
-

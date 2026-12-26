@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game/audio.h"
-/* func_US2_L02_0038B3C0, the USA v2.00 copy of func_L02_00389F70: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
+/* one_shot_trigger_update_us2, the USA v2.00 copy of one_shot_trigger_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2. */
 
 /* One-shot trigger: on the first update it marks the object initialised; once the level's
    counter reaches 14 while the current level (0x1A79F0) is 16, it sets the resident flag at

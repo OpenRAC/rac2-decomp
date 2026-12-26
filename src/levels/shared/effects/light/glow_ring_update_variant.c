@@ -3,10 +3,11 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "pvars/race_item_box.h"
+#include "game/particles.h"
 
 /* Glow ring: four pulsing sprites along the actor's facing. */
 extern unsigned char g_glow_ring_view_origin[];
-extern void *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 
 typedef struct { char pad[0x10]; float phase[4]; float phase_step[4]; int timer[4]; float size[4]; } GlowState;
 /* Animates four pulsing sprites spaced along the line that runs through a point just above the
@@ -16,7 +17,7 @@ typedef struct { char pad[0x10]; float phase[4]; float phase_step[4]; int timer[
    bytes earlier in the pvars. */
 void glow_ring_update_variant(Moby *moby)
 {
-    GlowState *glow = moby->pvars;
+    RaceItemBoxVars *glow = moby->pvars;
     float sprite_pos[4];
     float sprite_step[4];
     float origin[4];
@@ -37,9 +38,9 @@ void glow_ring_update_variant(Moby *moby)
             glow->phase[i] = value - 255.0f;
         else if (value <= 0.0f)
             glow->phase[i] = value + 255.0f;
-        if (fast_dec_word_timer(&glow->timer[i]))
-            glow->timer[i] = 0xFF;
-        value = math_fabs(0.5f - IntToFloat(0xFF - glow->timer[i]) * 0.0039215689f);
+        if (fast_dec_word_timer(&glow->unk_30[i]))
+            glow->unk_30[i] = 0xFF;
+        value = math_fabs(0.5f - IntToFloat(0xFF - glow->unk_30[i]) * 0.0039215689f);
         color = FastTweenColor(0x4040FFFF, 0x1040FFFF, value);
         part_spawn_fading(sprite_pos, color, FloatToInt(glow->phase[i]) & 0xFF, 0x35, 1, 2, 0, glow->size[i]);
         FastVecAdd(sprite_pos, sprite_pos, sprite_step);

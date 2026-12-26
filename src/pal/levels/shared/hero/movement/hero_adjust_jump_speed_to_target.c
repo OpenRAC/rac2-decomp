@@ -3,11 +3,11 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/hero.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void coll_find_ground_below_object(void *, void *, float);
-extern int math_solve_quadratic(float *, float *, float, float, float);
 extern int g_frame_l07_counter __attribute__((sda));
 
 /* Tunes the speed of an object's jump so it lands at the right place. Returns 1 once the jump has ended. */

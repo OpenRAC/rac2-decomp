@@ -9,5 +9,3 @@ extern int g_level_init_flag_b __attribute__((sda));
 void level_clear_init_flag_b_us2(void) {
     g_level_init_flag_b = 0;
 }
-
-

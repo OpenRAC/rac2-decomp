@@ -4,10 +4,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/moby.h"
 
-extern int func_337518(int a0, char *a1, int a2);
 
-extern void func_42DF10(void *a0);
+extern void *cloud_spawn_object(void *a0);
 
 extern void *g_level_global_pointer __attribute__((sda));
 
@@ -21,7 +21,7 @@ extern float func_309B80(float f12, float f13);
 
 /* Checks a cloud object against a world test and returns true when it is blocked. */
 int cloud_check_object_blocked(int object) {
-    return func_337518(object, (char *)0x230000, 0) != 0;
+    return moby_get_hit(object, (char *)0x230000, 0) != 0;
 }
 
 /* Spawns the given number of cloud objects. */
@@ -31,7 +31,7 @@ void cloud_spawn_objects(int count, void *arg) {
     if (count > 0) {
         i = count;
         do {
-            func_42DF10(arg);
+            cloud_spawn_object(arg);
             i--;
         } while (i != 0);
     }
@@ -44,23 +44,6 @@ void *level_get_global_pointer(void) {
 
 extern char *g_cloud_object_list;
 extern void func_32AF78(void *a0);
-
-
-/* func_L10_00425798 is defined in L10_00425798-flags.c. */
-
-/* func_L10_00424028 is defined in L10_00424028-g8.c. */
-
-
-/* func_L10_00424528 is defined in L10_00424528-g8.c. */
-
-/* func_L10_00424CD0 is defined in L10_00424028-hud-g8.c. */
-
-/* func_L10_00425508 is defined in L10_00424028-reward-g8.c. */
-
-
-/* func_L10_00424448 is defined in L10_00424448-g8.c. */
-
-/* func_L10_0042B500 is defined in L10_00424028-cloud-g8.c. */
 
 
 /* Two-state update of a cloud body with a kind-0x11CD partner. State 0 sets the body up
@@ -104,16 +87,3 @@ void cloud_body_update(Moby *object)
         break;
     }
 }
-
-
-/* func_L10_0042BE20 is defined in L10_00424028-g8.c (this unit has no $gp access for it). */
-
-/* func_L10_0042BEE0 is in the sibling file L10_00424028-g8.c (it reads $gp data). */
-
-/* func_L10_0042DF10 is defined in L10_0042DF10-g8.c. */
-
-/* func_L10_0042E100 is defined in L10_0042E100-g16.c. */
-
-/* Defined in L10_0042E4D0.c. */
-
-/* func_L10_0042E660 is defined in L10_0042E660-g8.c. */

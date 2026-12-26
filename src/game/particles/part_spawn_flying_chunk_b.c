@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 
 /* Moby.pvars of the class that is spawned here (falling_chunk_update). */
@@ -18,7 +19,6 @@ typedef struct {
 #define CHUNK_CLASS 3032
 #define DEGREES_PER_SECOND 0.00029088825f /* radians each frame */
 
-extern void func_002A0F48(Moby *moby);
 
 /* Spawns a flying chunk of half its size that turns 180 to 360 degrees a second. It returns the moby, or 0 when there
    is no room. */
@@ -41,7 +41,7 @@ Moby *part_spawn_flying_chunk_b(Moby *owner, void *position, void *velocity)
         moby->draw_dist = always;
         moby->update_dist = always;
         moby->scale *= 0.5f;
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }

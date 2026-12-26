@@ -4,9 +4,9 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* func_PAL_L26_003DFB1C, the PAL copy of func_L26_003DB818: the same C, where the compare 300
- * becomes 250, all three func_002A7820 results stored at +0x220 are scaled to 50 Hz, the last
- * argument of func_PAL_002A7E68 goes 20 > 17 and 10 > 8, and func_00282F20's factor goes
+/* creature_update_pal, the PAL copy of creature_update: the same C, where the compare 300
+ * becomes 250, all three math_random_int_range results stored at +0x220 are scaled to 50 Hz, the last
+ * argument of anim_start_blended_pal goes 20 > 17 and 10 > 8, and vec_scale_to_length's factor goes
  * 0.083333336f > 0.10000001f. */
 #include "pvars/flying_creature.h"
 #include "structs/moby.h"

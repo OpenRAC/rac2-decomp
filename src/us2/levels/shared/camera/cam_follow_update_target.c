@@ -13,7 +13,7 @@ extern CamView g_camera_l00_state;
 
 extern void cam_set_target_and_weight(char *, void *, float, void *);
 
-/* func_US2_L00_00429510, the USA v2.00 copy of func_L00_00428000: the same C, where the smaller of
+/* cam_follow_update_target_us2, the USA v2.00 copy of cam_follow_update_target: the same C, where the smaller of
    the hero's and the partner's distances to the camera becomes the hero's distance alone. */
 /* Camera follow step for a target object: aims at a point offset from the target and
    adjusts the orbit by the hero's distance; returns 0 on the easing path, else 1. */

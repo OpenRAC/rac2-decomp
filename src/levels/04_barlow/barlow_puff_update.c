@@ -27,8 +27,3 @@ void barlow_puff_update(Moby *obj)
         DeleteMoby(obj);
     }
 }
-
-
-/* func_L04_00469800 lives in the sibling small-data unit (L04_0045C068-g8.c). */
-
-/* func_L04_0046E428 lives in L04_0046E428.c. */

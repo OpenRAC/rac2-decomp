@@ -7,14 +7,13 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/hero.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 
 extern char g_hero_prev_position[];
-extern int weapon_select_aim_target(void *, int, int, int, float, float);
-extern int FastDecTimer(void *);
-extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
+extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void STUB_printf(const char *, ...);
-extern int CollLine(void *, void *, int, int, int);
 extern char *g_path_zone_table[];
 extern char g_str_debug_robot_guard_init[];
 extern unsigned short g_robot_guard_init_value __attribute__((sda));
@@ -107,7 +106,7 @@ void robot_guard_init_update_state(Moby *obj) {
         else
             vars->hit_timer = 50;
     }
-    vars->sees_hero = weapon_select_aim_target(obj, vars->sleep_area, 0, 0, 6.0f, 0.0f);
+    vars->sees_hero = weapon_select_aim_target(obj, vars->sleep_area, 6.0f, 0.0f, 0, 0);
     *(int *)&vars->target = (int)vars->aim.moby;
     if (vars->aim.moby && vec_distance_xy(vars->aim.moby->position, obj->position) < 16.0f) {
         qcopy(pos, obj->position);

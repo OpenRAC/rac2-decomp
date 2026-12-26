@@ -137,9 +137,9 @@ extern u32 g_malloc_arena[];
 #define trim_threshold D_001345F0
 #define top_pad        D_001345F8
 
-#define MALLOC_LOCK   func_00116300(reent_ptr)
-#define MALLOC_UNLOCK func_00116360(reent_ptr)
-#define malloc_trim(pad) func_00117108(reent_ptr, (pad))
+#define MALLOC_LOCK   malloc_lock_acquire(reent_ptr)
+#define MALLOC_UNLOCK malloc_lock_release(reent_ptr)
+#define malloc_trim(pad) malloc_trim_reentrant(reent_ptr, (pad))
 #define RCALL reent_ptr,
 
 /* Gives a heap block back and joins it with free blocks next to it. */

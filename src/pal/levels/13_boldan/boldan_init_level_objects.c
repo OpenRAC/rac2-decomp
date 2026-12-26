@@ -1,22 +1,10 @@
 #include "common.h"
+#include "structs/mob_list.h"
 #include "structs/moby.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 
-/* func_PAL_L13_00308A88, the PAL copy of func_L13_00306F38: the same C, where the 0xFA0 mobs
-   are also skipped when the game state is 0x33 and the float argument is scaled 6/5 for 50 Hz.
-   The new test adds three insns to the loop. The count read through `list` takes two back, so
-   loop.c still hoists 0xFA0 on its first pass and 0x33 on its second, as retail does. */
-
-typedef struct {
-    unsigned char pad00[0x30];
-    int mode;
-    unsigned char pad34[0x44 - 0x34];
-    short count;
-    unsigned char pad46[0x18C - 0x46];
-    Moby *mobs[1];
-} MobList;
 
 extern MobList ref_L13_00306F38_00;
 extern int g_current_map_index __attribute__((sda));

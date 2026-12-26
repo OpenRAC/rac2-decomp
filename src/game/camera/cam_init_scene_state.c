@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/render.h"
 #include "game/audio.h"
-/* func_00278EB0 (204 bytes, boot + 27 levels): fills the D_001B7F80 block. The 0x60000
- * reset of D_001B22B0 is written before the coordinate stores; its constant then dies at the
+/* cam_init_scene_state (204 bytes, boot + 27 levels): fills the g_disc_player_seq_state block. The 0x60000
+ * reset of g_packet_buffer_size is written before the coordinate stores; its constant then dies at the
  * second coordinate's addition, which gives retail's order of the two additions. */
 extern int sceGsSyncV(int);
 extern int g_loader_memory[8];

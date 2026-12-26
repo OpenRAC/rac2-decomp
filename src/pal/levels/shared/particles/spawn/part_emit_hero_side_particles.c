@@ -77,5 +77,3 @@ void part_emit_hero_trail_spark_pal(int period, int threshold)
         g_hero.spray_count = math_random_int_below(period);
     }
 }
-
-

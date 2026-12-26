@@ -9,15 +9,11 @@ extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
 extern void STUB_printf(void *, int, int, int, int);
-extern void water_select_table_slot(void *, int, int);
 extern void func_002FD1B8_ripple(void *, int, int, float, float, float, float) __asm__("func_002FD1B8");
 extern char g_str_water_controller_fmt[];
 extern char *g_route_path_table[];
-extern u32 FastDecTimer(u8 *);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
-extern f32 math_approach_with_velocity(f32 *position, f32 target, f32 *velocity,
-                         f32 acceleration, f32 damping, f32 limit, s32 direction);
 typedef struct {
     u8 pad00[0x7A8];
     f32 unk_7A8;
@@ -30,7 +26,6 @@ typedef struct {
 } D00189E20;
 extern u32 g_part_tex_sparkle;
 extern u32 g_part_tex_streak;
-extern s32 func_001163B0(void);
 extern u8 *g_part_tex_joint_follow[];
 extern f32 g_water_texture_coords[];
 extern f32 g_water_base_texture_coords[];
@@ -38,7 +33,6 @@ extern s32 g_water_scroll_flags[];
 extern f32 func_30F3A0(f32 x);
 extern f32 func_30F3B8(f32 x);
 extern f32 func_30FE40(f32 a, f32 b);
-extern u32 FastDecTimer(u8 *ptr);
 extern f32 g_particle_speeds[];
 extern f32 g_particle_sizes[];
 extern f32 g_particle_uv_offsets[];

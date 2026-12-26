@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 extern void mpeg_report_error(void *, void *);
 
@@ -44,7 +45,6 @@ int mpeg_set_picture_size(void *size_info, int width, int height) {
     return 1;
 }
 
-extern void r1_func_0012C468();
 
 extern void r1_func_0012C990();
 
@@ -58,13 +58,9 @@ extern int r1_func_00128A58(void *, int);
 
 extern void r1_func_00128E68(void *);
 
-extern void r1_func_00128560(void *, unsigned int);
 
 extern char r1_D_001330C0[];
 
-extern void r1_func_0012C468(void *, void *);
-
-extern void r1_func_0012C468(void *, void *);
 
 extern void r1_func_00128590(void *);
 
@@ -203,7 +199,6 @@ void mpeg_init_seq(sceMpeg *mpeg) {
 }
 
 
-
 /* rac1-decomp src/core/0012AC80.c: func_001306D0 */
 void mpeg_fill_buffer_addresses(unsigned int *frame0, unsigned int *frame1, unsigned int *frame2, unsigned int *top0,
                    unsigned int *top1, unsigned int *top2, unsigned int *bottom0, unsigned int *bottom1,
@@ -224,10 +219,7 @@ void mpeg_fill_buffer_addresses(unsigned int *frame0, unsigned int *frame1, unsi
     *bottom2 = (half2 & 0xFFFFFFF) | 0x20000000;
 }
 
-extern int r1_func_0011D960(void);
-extern void r1_func_0011D9A8(void);
 extern void r1_func_00128590(void *);
-extern void r1_func_00128560(void *, unsigned int);
 extern void mpeg_load_default_quant_matrix(void *, int, int);
 
 /* rac1-decomp src/core/0012AC80.c: func_001307B0 */

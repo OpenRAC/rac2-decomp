@@ -1,13 +1,14 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
-#include "game/audio.h"
 #include "game/animation.h"
-/* func_US2_L08_00424F74, the USA v2.00 copy of func_L08_00423970: the same C, with a new test of game
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
+/* sandfly_update_us2, the USA v2.00 copy of sandfly_update: the same C, with a new test of game
    state 0x6F after the height gates, a new clear of the 0x34 bit on actors in state 4 and above, and
-   the destroy path calling func_US2_002A7AA8 for func_002A6C58, with flag 0x1000 when the 0x18A byte is 2. */
+   the destroy path calling SetDeathBits_us2 for SetDeathBits, with flag 0x1000 when the 0x18A byte is 2. */
 #include "pvars/sandfly.h"
 #include "structs/moby.h"
 

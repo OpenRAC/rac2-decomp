@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
-/* func_PAL_L12_0040CBA0, the PAL copy of func_L12_00408050: the same C with the two 15-frame
+/* blast_projectile_spawn_pal, the PAL copy of blast_projectile_spawn: the same C with the two 15-frame
    effect durations become 12. */
 #include "pvars/blast_projectile.h"
 #include "structs/moby.h"
@@ -13,7 +13,7 @@ extern s32 g_blast_ground_effect_type_a __attribute__((sda));
 extern s32 g_blast_ground_effect_type_b __attribute__((sda));
 extern u8 g_zero_l12_vec[] MACRO_ADDR;
 
-/* The func_L16_00413D10 spawner for the 0xEA5 object: places it at the position with the
+/* The snivelak_spawn_spark_projectile spawner for the 0xEA5 object: places it at the position with the
    velocity, hands it to its owner, and starts two particle bursts on it. The burst table is a
    MACRO_ADDR object, so its lui/addiu pair is emitted again for each call. */
 u8 *blast_projectile_spawn_pal(Moby *owner, VecQuad *velocity, VecQuad *position, float speed)

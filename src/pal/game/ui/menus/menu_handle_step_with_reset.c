@@ -1,9 +1,9 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 #include "structs/hero.h"
 extern int menu_send_request_pal(int, char *);
 extern char g_page_options[];
-extern void level_set_dependent_value(void);
 
 /* Handles one menu step with three cases: accept, ask another function, or run a reset (PAL). */
 int menu_handle_step_with_reset_pal(int mode)
@@ -16,7 +16,3 @@ int menu_handle_step_with_reset_pal(int mode)
     }
     return result;
 }
-
-
-
-

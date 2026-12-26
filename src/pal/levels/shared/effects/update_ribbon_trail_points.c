@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "pvars/ribbon_trail_points.h"
 #include "structs/moby.h"
@@ -13,7 +14,6 @@ extern char g_ribbon_row_table[];
 extern void ResetBoltPointsToLine(void *);
 extern void lightning_rebuild_bolt_points(char *);
 extern void draw_object_ribbon_pair_pal(char *);
-extern void gfx_add_draw_callback_third(void (*)(char *), void *);
 extern int gfx_add_point_light(void *, int, float, float);
 
 /* Advances the object's state and refreshes the last four points of its row in the level's

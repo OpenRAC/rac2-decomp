@@ -5,6 +5,7 @@
 #include "game/collision.h"
 #include "game/save.h"
 #include "vector_math.h"
+#include "game/audio.h"
 
 #include "pvars/snivelak.h"
 #include "structs/music.h"
@@ -73,7 +74,6 @@ void RequestVoiceLine_pal(Moby *moby, s32 idx)
     }
 }
 
-extern void snd_play_unplayed_voice_line(u8 *, s32, s32);
 extern void RequestVoiceLine_pal(Moby *, s32);
 
 /* Walks a rotating candidate index over the measured byte table until a free slot
@@ -174,7 +174,7 @@ extern char *cam_moby_create_pal(void *, s32, s32, s32, void *, void *, void *, 
 /* State 0: moves by the state's velocity and frees itself when the state's timer (+0x30)
    runs out, unless +0x31 is set. State 2: moves, lowers the velocity's third component by
    +0x34, turns its basis by the state's rotation and ages; on a collision record, or past
-   90 frames when func_00277258 reports, it runs its impact effects toward D_L16_001B9B00,
+   90 frames when coll_test_point reports, it runs its impact effects toward g_camera_l16_position,
    spawns six particles and frees itself. */
 void debris_l16_piece_update_pal(Moby *moby)
 {
@@ -233,4 +233,3 @@ void debris_l16_piece_update_pal(Moby *moby)
         break;
     }
 }
-

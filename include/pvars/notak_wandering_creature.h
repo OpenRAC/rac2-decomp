@@ -13,7 +13,9 @@ typedef struct NotakWanderingCreatureVars {
     /* 0x050 */ HitReaction reaction;
     /* 0x100 */ MoveController move;
     /* 0x1F0 */ AimTarget aim;
-    /* 0x210 */ u8 pad_210[0x50];
+    /* 0x210 */ u8 pad_210[0x10];
+    /* 0x220 */ f32 unk_220[4];
+    /* 0x230 */ u8 pad_230[0x30];
     /* 0x260 */ JointTurn joint0_turn;
     /* 0x2E0 */ f32 velocity_step[4];
     /* 0x2F0 */ f32 step[4];
@@ -25,7 +27,11 @@ typedef struct NotakWanderingCreatureVars {
     /* 0x318 */ u8 pad_318[0x4];
     /* 0x31C */ f32 group_side;
     /* 0x320 */ f32 hit_angle;
-    /* 0x324 */ u8 pad_324[0x1C];
+    /* 0x324 */ f32 scale;
+    /* 0x328 */ f32 angle;
+    /* 0x32C */ f32 blend;
+    /* 0x330 */ s32 stamp;
+    /* 0x334 */ u8 pad_334[0xC];
 } NotakWanderingCreatureVars;
 
 typedef char NotakWanderingCreatureVarsSizeCheck[(sizeof(NotakWanderingCreatureVars) == 0x340) ? 1 : -1];

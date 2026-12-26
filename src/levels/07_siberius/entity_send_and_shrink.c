@@ -2,9 +2,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
-
-
-extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
+#include "game/math.h"
 
 
 /* Sends an idle entity to a new spot and shrinks it to a tenth of its size, ready to be

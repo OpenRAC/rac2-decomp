@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/ui.h"
 
 extern int g_menu_level_choice;
 
@@ -8,8 +12,6 @@ void menu_clear_level_choice(void)
 {
     g_menu_level_choice = -1;
 }
-
-/* func_0029BCD8 is in 0029BCC8-g8.c. */
 
 extern UiState *g_ui;
 extern void hud_update_subobject_alt(void *);
@@ -30,8 +32,6 @@ void resident_circle_menu_draw(void) {
     if (g_mission_menu_depth != 0 && g_notice_owner == 0 && g_mission_select_enabled != 0 && g_ui != 0)
         circle_menu_draw(&g_ui->circle_menu);
 }
-
-/* func_0029BF08 is in 0029BCC8-g8.c. */
 
 /* Does nothing. */
 void menu_no_op_a(void) {
@@ -61,7 +61,6 @@ void resident_choice_list_draw(void) {
         choice_list_draw(&g_ui->choice_list);
 }
 
-extern int choice_list_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_choice_list_update(int value) {
@@ -122,7 +121,6 @@ void resident_mission_screen_draw_parts(void) {
         mission_screen_draw_parts(&g_ui->mission_screen);
 }
 
-extern int list_screen_layout(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_list_screen_layout(int value) {
@@ -147,7 +145,6 @@ void resident_map_screen_draw(void) {
         map_screen_draw(&g_ui->map_screen);
 }
 
-extern int map_screen_update_layout(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_map_screen_update_layout(int value) {
@@ -164,7 +161,6 @@ void resident_planet_screen_draw(void) {
         planet_screen_draw(&g_ui->planet_screen);
 }
 
-extern int planet_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_planet_screen_update(int value) {
@@ -181,7 +177,6 @@ void resident_item_screen_draw(void) {
         item_screen_draw(&g_ui->item_screen);
 }
 
-extern int item_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_item_screen_update(int value) {
@@ -228,7 +223,6 @@ void resident_item_list_screen_draw(void) {
         item_list_screen_draw(&g_ui->item_list_screen);
 }
 
-extern int item_list_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_item_list_screen_update(int value) {
@@ -245,7 +239,6 @@ void resident_help_log_screen_draw(void) {
         help_log_screen_draw(&g_ui->help_log_screen);
 }
 
-extern int help_log_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_help_log_screen_update(int value) {
@@ -271,7 +264,6 @@ int resident_controls_screen_update(int value) {
     return 0;
 }
 
-extern int UpdateFourOptionMenuInput(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_update_camera_screen_input(int value) {
@@ -322,7 +314,6 @@ void resident_subtitles_screen_draw(void) {
         subtitles_screen_draw(&g_ui->subtitles_screen);
 }
 
-extern int progressive_scan_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_progressive_scan_screen_update(int value) {
@@ -339,7 +330,6 @@ void resident_progressive_scan_screen_draw(void) {
         progressive_scan_screen_draw(&g_ui->progressive_scan_screen);
 }
 
-extern int widescreen_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_widescreen_screen_update(int value) {
@@ -356,7 +346,6 @@ void resident_widescreen_screen_draw(void) {
         widescreen_screen_draw(&g_ui->widescreen_screen);
 }
 
-extern int list_page_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_list_page_update(int value) {
@@ -373,7 +362,6 @@ void resident_list_page_draw(void) {
         list_page_draw(&g_ui->list_page);
 }
 
-extern int sound_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_sound_screen_update(int value) {
@@ -424,7 +412,6 @@ void resident_menu_draw_if_active_alt(void) {
         menu_draw_if_active(&g_ui->list_menu);
 }
 
-extern int small_list_menu_set_selected(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_list_menu_set_selection_alt(int value) {
@@ -466,7 +453,6 @@ void resident_hud_set_bolt_counter(int value) {
         hud_set_bolt_counter(&g_ui->hud.hud, value);
 }
 
-extern int quick_select_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_quick_select_screen_update(int value) {
@@ -515,14 +501,10 @@ void menu_apply_pal_scale_mode(void) {
     gfx_set_scale_mode_values(g_is_pal_video[0] != 0);
 }
 
-/* func_0029CD48 is in 0029CD48.c. */
-
 /* If the menu system exists and the game is not paused, turns something on and runs a follow-up setup step. */
 void menu_start_notice_if_unpaused(void)
 {
     extern int g_notice_owner;
-    extern int hud_update_record_timers(int);
-    extern void level_run_callbacks(void);
     if (g_ui != 0) {
         if (g_notice_owner == 0) {
             hud_update_record_timers(1);
@@ -530,8 +512,6 @@ void menu_start_notice_if_unpaused(void)
         }
     }
 }
-
-
 
 
 extern void popup_draw(void *);
@@ -593,7 +573,7 @@ typedef struct { int first, second, third, fourth; } ProgressBand;
 extern ProgressBand g_map_marker_table[];
 
 /* Progress-condition dispatcher. The retail dispatch reads the code-address table it
-   already has at D_0026CA90 (twelve entries, one per condition) and jumps through it;
+   already has at g_progress_condition_jumps (twelve entries, one per condition) and jumps through it;
    `cases` only keeps the labels alive. The bodies are laid out in the retail's order,
    which puts the ninth condition's bit test before the eighth one's table lookup. */
 /* Checks one kind of progress condition (a flag, a counter, a bit, or a callback) and returns whether it is true. */
@@ -638,9 +618,6 @@ not_met:
 }
 
 
-
-/* func_0029DC90 is in 0029DC90.c. */
-
 extern int g_subtitle_pending_word[];
 extern unsigned char g_menu_status_flag[];
 
@@ -652,7 +629,3 @@ int menu_test_negative_subtitle_pending(void) {
     }
     return 0;
 }
-
-/* func_0029DD30 is in 0029DD30.c. */
-
-/* func_0029DDC0 is in 0029DDC0.c. */

@@ -6,7 +6,7 @@
 #include "game/collision.h"
 #include "vector_math.h"
 
-/* Per-frame update of an object's controller record (func_L00_0032C638): runs at most once per
+/* Per-frame update of an object's controller record (moby_get_vars_word_18): runs at most once per
    frame counter value, keeps the record's previous result at +0x98, resets the record when a
    frame was skipped, then calls the three update steps with the object's inverse matrix.
    Built with -mno-split-addresses under -G0: the counter is small data, so only the copy reorg
@@ -17,7 +17,6 @@ extern void timer_update_ticks_per_frame(void);
 extern void moby_start_attachment(char *, char *);
 extern void coll_probe_ground_ahead(char *, char *);
 extern void moby_l02_steer_toward_target(char *, char *, void *, void *, void *, void *, void *);
-extern void coll_move_resolve_collisions(char *, char *, void *, void *, void *);
 extern void coll_update_ground_contact(char *, char *, void *, void *, void *);
 extern int g_frame_l02_counter __attribute__((sda));
 

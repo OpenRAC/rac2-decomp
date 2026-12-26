@@ -15,7 +15,9 @@ address when a marker or empty file has no reliable name.
 * include/game has one header for each system with the functions that many
   files call, and include/vector_math.h has the most common helpers. Include
   these instead of a new extern line. A file whose code only matches with
-  another prototype keeps its own.
+  another prototype keeps its own. A function has one order of its parameters
+  everywhere: floats go in registers of their own, so another order can match
+  too, but it only confuses the reader.
 
 # Game and level systems
 

@@ -1,7 +1,7 @@
 #include "common.h"
+#include "game/ui.h"
 
 extern int D_L00_001A904C_2 __attribute__((sda));
-extern int UpdateFourOptionMenuInput(int, int);
 
 /* Reads a bound global word; when it is non-zero it calls the object's handler with that value
  * plus a fixed base offset as the first argument and the function's own argument as the second,
@@ -75,7 +75,6 @@ void module_l00_call_handler_19_us2(void)
         subtitles_screen_draw(value + 0x3DDE8);
 }
 
-extern int progressive_scan_screen_update(int, int);
 
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int module_l00_call_handler_with_arg_20_us2(int argument)
@@ -99,7 +98,6 @@ void level_l00_call_module_handler_us2(void)
         progressive_scan_screen_draw(value + 0x3E0C8);
 }
 
-extern int widescreen_screen_update(int, int);
 
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int level_l00_call_module_handler_with_arg_us2(int argument)
@@ -122,4 +120,3 @@ void level_l00_call_module_handler_2_us2(void)
     if (value != 0)
         widescreen_screen_draw(value + 0x3E3A8);
 }
-

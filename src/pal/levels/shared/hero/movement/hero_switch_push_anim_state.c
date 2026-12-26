@@ -28,4 +28,3 @@ final_test:
             set_hero_animation_pal(0x40, 0, 8.0f);
     }
 }
-

@@ -3,7 +3,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 /*
- * func_L01_003801B8: draw callback of the light-beam moby (RAC1's draw_vendor_effects,
+ * DrawVendorEffects: draw callback of the light-beam moby (RAC1's draw_vendor_effects,
  * func_L00_002A62D0). Draws four scrolling-UV quads of the beam from the corner tables, then
  * a glow quad that grows and fades with D_L01_001AEF24.
  *
@@ -29,7 +29,6 @@ typedef struct {
     float uv[4][2];
 } BeamQuad;
 typedef float BeamVec[4] __attribute__((aligned(16)));
-typedef union { BeamVec f; VecQuad q; } BeamGlowCorner;
 
 extern char g_camera_l01_state[];
 extern float g_scroll_phase __attribute__((sda));
@@ -154,7 +153,7 @@ void DrawVendorEffects(Moby *moby)
         float positive_phase = phase;
         float high_z = phase * 1.4f + 1.1f;
         float low_z = high_z - 0.2f;
-        BeamGlowCorner glow_corners[4], t0 = { .q = 0 }, t1, t2, t3;
+        Vec4 glow_corners[4], t0 = { .q = 0 }, t1, t2, t3;
         float rz;
 
         t0.f[0] = negative_phase * (pvars->unk_90 * 1.2f);

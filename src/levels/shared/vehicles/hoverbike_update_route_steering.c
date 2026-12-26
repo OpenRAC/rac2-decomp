@@ -67,4 +67,3 @@ void hoverbike_update_route_steering(Moby *bike,RouteState1006 *state) {
  v[2]=0;
  add_vectors(out,state->routePos,v);
 }
-

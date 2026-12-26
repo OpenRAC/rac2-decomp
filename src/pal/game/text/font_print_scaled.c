@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-extern void VU1_addGSregister(unsigned int,unsigned long);
+#include "game/render.h"
 /* Adapted from RAC1 draw.c func_001F6668_r (GPL-3.0), the FontPrint counterpart. */
 struct Glyph_F6668 { u8 u,v; signed char top,adv; };
 extern int g_text_flag_enabled;
@@ -10,8 +10,8 @@ extern void EmitTexturedRectangle(float x, float y, float draw_width, float draw
                          int u, int v, int width, int height,
                          unsigned int *colors, u64 texture);
 
-/* func_PAL_0027FB48, the PAL copy of func_0027F640: the same C, with the func_002FC560 call that
-   USA's func_0027F2A8 makes before its loop. */
+/* FontPrintScaled_pal, the PAL copy of FontPrintScaled: the same C, with the VU1_addGSregister call that
+   USA's text_draw_line makes before its loop. */
 void FontPrintScaled_pal(float x, float y, u64 color, u8 *text, s32 character_limit, float scale,
                    u64 texture, u8 *metrics) {
     struct Glyph_F6668 *glyphs = (struct Glyph_F6668 *)metrics;

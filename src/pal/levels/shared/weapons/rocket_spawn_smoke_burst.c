@@ -44,4 +44,3 @@ void rocket_spawn_smoke_burst_pal(float *pos)
                       math_random_float_range(0.05f, 0.2f) * 210000.0f, 500.0f, 1.0f, 0.0f, 1.0f);
     } while (n >= 0);
 }
-

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "names.h"
 
+
 typedef int s32;
 
 typedef unsigned char u8;
@@ -29,7 +30,7 @@ extern s32 g_is_pal_video;
 
 extern s32 g_widescreen_flag __attribute__((sda));
 
-extern s32 func_00124418(void);
+extern s32 sceGsResetPath(void);
 
 extern void sceGsResetGraph(s32,s32,s32,s32);
 
@@ -104,8 +105,6 @@ int text_measure_width_small_scaled(u8 *text, int length, float scale) {
     return text_measure_width_scaled(text, length, g_font_glyphs_small, scale);
 }
 
-/* func_0027F2A8 is in 0027F128-font-g8.c. */
-
 extern u64 GetEffectTextureDescriptor(int);
 extern void text_draw_line(int, int, u64, u8 *, int, u64, u8 *);
 
@@ -124,24 +123,8 @@ void text_draw_medium(int x, int y, u64 style, u8 *text, int length)
 }
 
 
+/* FontPrintScaled -- see src/game/text/text_draw_line.c (built with -G8). */
 
-/* func_0027F640 -- see src/game/text/text_draw_line.c (built with -G8). */
-
-
-/* func_0027F980 is matched in 0027F980.c. */
-
-/* func_0027FA10 is matched in 0027F980.c. */
-
-
-
-/* func_0027FAA8 is matched in 0027F980.c. */
-
-/* func_0027FB40 is matched in 0027F980.c. */
-
-
-/* func_0027FBD8 is matched in 0027F980.c. */
-
-/* func_0027FC70 is matched in 0027F128-fpw-g8.c. */
 
 extern void FontPrintWindow(unsigned short *, u64, u8 *, int, u64, u8 *);
 
@@ -175,7 +158,7 @@ void FontSetWindow(unsigned short *window,s32 yMin,s32 yMax,s32 xMin,s32 xMax,s3
 }
 
 
-/* func_00280328 -- see src/game/text/font_queue_vu_state.c (built with -G8). */
+/* font_queue_vu_state -- see src/game/text/font_queue_vu_state.c (built with -G8). */
 
 /* Sets up the screen-copy draw state for a texture of the given size and brightness scale. */
 void gfx_setup_screen_copy_draw_state(int width, int height, int use_saved, float scale) {
@@ -210,7 +193,7 @@ void gfx_run_screen_effect_setup(void) {
     UpdateViewContext();
 }
 
-/* func_00280630 -- see src/game/text/text_clear_font_queue_buffer.c (built with -G8). */
+/* text_clear_font_queue_buffer -- see src/game/text/text_clear_font_queue_buffer.c (built with -G8). */
 
 /* The share of a region's pixels whose low 24 bits do not exceed the region's threshold. */
 void ComputeRegionThresholdRatio(u32 *pixels, int index) {
@@ -225,7 +208,7 @@ void ComputeRegionThresholdRatio(u32 *pixels, int index) {
     *(&g_screen_copy_regions[index])->result = (float)(total - count) / (float)total;
 }
 
-/* func_00280710 -- see src/game/render/gfx_process_screen_copy_regions.c (built with -G8). */
+/* gfx_process_screen_copy_regions -- see src/game/render/gfx_process_screen_copy_regions.c (built with -G8). */
 
 ASM_FUNC("asm/game", func_002808F8);
 
@@ -249,7 +232,7 @@ ASM_FUNC("asm/game", func_00281810);
 
 /* The draw packet's texture state and its flags.
 
-   D_00239B10 is a table of 20-byte entries. The first four words of an entry
+   g_quad_entry_table is a table of 20-byte entries. The first four words of an entry
    hold two bits of flags apiece, packed into the low half of the packet's
    64-bit flag word; the packet's own type goes in the top half. */
 typedef struct { int f0, f1, f2, f3, f4; } QuadEntry;
@@ -279,9 +262,6 @@ void gfx_init_quad_packet_state(QuadPacket *q, int fontId, int entryIndex, int t
     flags |= (long)typeBits << 32;
     q->f88 = flags;
 }
-
-
-/* func_00281EB8 lives in 00281EB8.c. */
 
 
 /* calls the measured callee with constants 0x47 and 0x513f1 */
@@ -362,7 +342,7 @@ ASM_FUNC("asm/game", func_00282C30);
 /* Returns the absolute value of a number. */
 f32 math_fabs(f32 value) { return __builtin_fabsf(value); }
 
-/* func_00282C50 (the float minimum) is matched in its own unit, src/game/math/math_fmin.c: it needs
+/* math_fmin (the float minimum) is matched in its own unit, src/game/math/math_fmin.c: it needs
    the -O1 -ffast-math profile. */
 
 ASM_FUNC("asm/game", func_00282C58);

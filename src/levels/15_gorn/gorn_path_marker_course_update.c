@@ -1,4 +1,4 @@
-/* func_L15_00430DF0: path-marker course step of a Gorn stage object. Its own unit:
+/* gorn_path_marker_course_update: path-marker course step of a Gorn stage object. Its own unit:
  * the $gp-relative state needs -G8, and retail clears the stack vector at 0($sp)
  * with a materialised por zero (-frac2-zero-ti-por). */
 #include "common.h"
@@ -7,6 +7,13 @@
 #include "structs/vector.h"
 #include "game/text.h"
 #include "game/audio.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/particles.h"
 
 typedef struct { int pointCount; int pad[3]; Vec4 point[1]; } PathRoute;
 typedef struct { char pad[0x2C]; int reset; char gap[8]; int route; } PathPhase;
@@ -17,14 +24,7 @@ extern char *g_moby_base MACRO_ADDR;
 extern Vec4 g_camera_l15_position NOT_SDA;
 extern int g_current_map_index;
 extern unsigned char g_level_progress_flags[];
-extern void music_Unpause(void), DeleteMoby(void *), entry_init_all_registered(void), hero_set_state_value_b(int), hero_set_state_value_a(int), entry_spawn_list_objects_with_flag(char *, int);
-extern int level_get_saved_value(void), level_get_saved_value_b(void *), fast_dec_word_timer(int *);
-extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *), vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *), fast_vec_dist(void *, void *);
 extern void gorn_finish_challenge_stage(void *, int), ResetGornStageCounters(void *);
-extern void hero_add_clamped_stat(float), effect_set_enabled(void *, int), effect_set_color(void *, unsigned int);
-extern int level_l00_call_module_handler_with_arg_9(void *, int);
-extern char *pickup_spawn_if_not_taken(void *, int, int, int);
 extern int g_cutscene_l15_started_flag __attribute__((sda));
 extern char * g_gorn_path_first_node __attribute__((sda));
 extern char * g_gorn_path_next_node __attribute__((sda));
@@ -35,7 +35,7 @@ extern int g_gorn_course_progress_flag __attribute__((sda));
 extern int g_gorn_course_marker_index __attribute__((sda));
 extern int g_gorn_course_miss_count __attribute__((sda));
 extern int g_gorn_path_waiting_flag __attribute__((sda));
-/* Retail reads this counter absolutely and writes the same address via $gp: D_L15_001B3698 through a second small-data declaration. */
+/* Retail reads this counter absolutely and writes the same address via $gp: g_gorn_course_timer through a second small-data declaration. */
 extern int D_L15_001B3698_1 __attribute__((sda));
 #define init D_L15_001B1534
 #define first D_L15_001B1584

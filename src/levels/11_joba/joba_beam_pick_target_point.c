@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaBeamPickVars {
@@ -13,10 +15,6 @@ typedef struct JobaBeamPickVars {
 
 /* EE argument-bank order: owner/index/point/force in a0..a3, range/height in f12/f13. */
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
-extern void FastVecSub(void *, const void *, const void *);
-extern float math_random_float_range(float, float), vec_dist_squared(const void *, const void *);
-extern void vec_add_random_offset(float *, float), vec_scale_to_length(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
 extern void *arena_get_center_point(void *);
 extern float g_joba_beam_target_params[] SDATA(D_L11_001B0590);
 extern float g_joba_orbit_radius[] SDATA(D_L11_001B0558);

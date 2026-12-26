@@ -34,7 +34,8 @@ void UpdateNotakSceneEffects(void)
 {
     Vector left, right, velocity, position, shift;
     Moby *ship;
-    Particle *first, *second, *spark;
+    Particle *first;
+    Particle *second, *spark;
     int i, rotation;
 
     anim_start_startup_animations();
@@ -76,7 +77,7 @@ void UpdateNotakSceneEffects(void)
         first->draw_range = FloatToInt(4.0f) + 0x70;
         tail->mode = 2;
         tail->tint = 0xDF;
-        tail->frame = (*(unsigned char *)((char *)first + 0xA));
+        tail->frame = (*(unsigned char *)(&first->timer));
     }
 
     second = SpawnSpinningSparkParticle(position, 0.1f, 1.0f, 0.9f, rotation, velocity, 315000.0f, 0xDF204080, 0);
@@ -86,7 +87,7 @@ void UpdateNotakSceneEffects(void)
         first->draw_range = FloatToInt(4.0f) + 0x70;
         tail->mode = 2;
         tail->tint = 0xDF;
-        tail->frame = (*(unsigned char *)((char *)first + 0xA));
+        tail->frame = (*(unsigned char *)(&first->timer));
     }
 
     spark = SpawnSpinningSparkParticle(position, 0.05f, 1.0f, 0.97f, 16, velocity, 210000.0f, 0xDFFFFFFF, 0);
@@ -97,7 +98,7 @@ void UpdateNotakSceneEffects(void)
         spark->spin = math_random_int_below(255);
         tail->mode = 2;
         tail->tint = 0xDF;
-        tail->frame = (*(unsigned char *)((char *)first + 0xA));
+        tail->frame = (*(unsigned char *)(&first->timer));
     }
 
     *(VecQuad *)shift = *(VecQuad *)ship->rot_rows[1];
@@ -111,7 +112,7 @@ void UpdateNotakSceneEffects(void)
         first->draw_range = FloatToInt(4.0f) + 0x70;
         tail->mode = 2;
         tail->tint = 0xDF;
-        tail->frame = (*(unsigned char *)((char *)first + 0xA));
+        tail->frame = (*(unsigned char *)(&first->timer));
     }
 
     second = SpawnSpinningSparkParticle(position, 0.1f, 1.0f, 0.9f, 16, velocity, 315000.0f, 0xDF204080, 0);
@@ -121,7 +122,7 @@ void UpdateNotakSceneEffects(void)
         first->draw_range = FloatToInt(4.0f) + 0x70;
         tail->mode = 2;
         tail->tint = 0xDF;
-        tail->frame = (*(unsigned char *)((char *)first + 0xA));
+        tail->frame = (*(unsigned char *)(&first->timer));
     }
 
     spark = SpawnSpinningSparkParticle(position, 0.05f, 1.0f, 0.97f, 16, velocity, 210000.0f, 0xDFFFFFFF, 0);
@@ -132,6 +133,6 @@ void UpdateNotakSceneEffects(void)
         spark->spin = math_random_int_below(255);
         tail->mode = 2;
         tail->tint = 0xDF;
-        tail->frame = (*(unsigned char *)((char *)first + 0xA));
+        tail->frame = (*(unsigned char *)(&first->timer));
     }
 }

@@ -6,7 +6,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-extern float MobySpringTurn(void *, float, float, float, float, void *);
+extern float MobySpringTurn(void *, float, void *, float, float, float);
 extern char g_effect_target_records[];
 
 /* Steps the follower's weight toward its goal and blends the state vectors; returns 1 on arrival. */
@@ -42,6 +42,6 @@ int actor_move_toward_goal(Moby *moby, float accel, float maxSpeed, float target
     FastVecScale(toGoal, toGoal, 1.0f - blend);
     FastVecAdd(velocity, velocity, toGoal);
     moby_move_and_collide(moby, velocity, 0, 0.0f, 1.5f, 0.0f);
-    MobySpringTurn(moby, targetYaw, 0.0005817765f, 0.0017453294713050127f, 0.03490659222006798f, &vars->turn_velocity);
+    MobySpringTurn(moby, targetYaw, &vars->turn_velocity, 0.0005817765f, 0.0017453294713050127f, 0.03490659222006798f);
     return done;
 }

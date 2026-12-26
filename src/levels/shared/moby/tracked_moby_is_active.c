@@ -10,8 +10,6 @@
 #include "game/particles.h"
 #include "game/render.h"
 
-/* func_L00_003DC2D0 is matched in its own unit, src/levels/shared/effects/effect_clear_finished_entry.c (default flags). */
-
 extern int g_spider_bot_moby __attribute__((sda));
 
 extern int g_tracked_moby_flag __attribute__((sda));
@@ -64,9 +62,8 @@ extern char *g_moby_l00_list_head[] __attribute__((sda));
 
 extern float g_same_kind_min_distance __attribute__((sda));
 
-extern float func_002EE2B0(char *a, char *b);
 
-extern void func_00381F80(char *a, char *b);
+extern int pickup_start_fly_if_idle(char *a, char *b);
 
 /* walks the object list once the shared flag is set, stopping at either tracked state and
    otherwise acting on the entries whose handle reports type 0x13 */
@@ -87,8 +84,8 @@ void moby_find_nearby_same_kind(char *target)
             return;
         if (entry == 0 || *(int *)(entry + 0x24) == 0 || *(short *)(*(int *)(entry + 0x24) + 70) != 0x13)
             continue;
-        if (func_002EE2B0(entry + 16, target + 16) < g_same_kind_min_distance)
-            func_00381F80(entry, target);
+        if (fast_vec_dist(entry + 16, target + 16) < g_same_kind_min_distance)
+            pickup_start_fly_if_idle(entry, target);
     }
 }
 
@@ -176,9 +173,7 @@ char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
     return object;
 }
 
-extern void make_hit_descriptor(void *, int, int, void *, float);
-extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_sweep_from_object(int, float, void *, int, float, float, int, int, int);
+extern int coll_sweep_from_object(int, void *, float, int, float, float, int, int, int);
 extern int moby_get_parent_transformed_point(void *, int, void *, void *);
 extern void part_spawn_bursts_at_moby(void *);
 extern int g_hit_l00_result NOT_SDA;
@@ -186,7 +181,7 @@ extern int g_small_projectile_particle_color __attribute__((sda));
 extern char g_default_vector[] MACRO_ADDR;
 
 /* state 0: advances the object by its data's velocity; a collision deals damage and destroys it unless
-   D_L00_001BF218 equals the data's type, otherwise it spawns three trail particles and grows its scale
+   g_hit_l00_result equals the data's type, otherwise it spawns three trail particles and grows its scale
    factor; state 1: spawns an explosion and deletes the object */
 /* Per-frame update of a small flying projectile. It moves, damages what it hits, leaves a smoke trail, and explodes when it hits something. */
 void small_projectile_update(Moby *object)
@@ -214,12 +209,12 @@ void small_projectile_update(Moby *object)
         if (CollLine(object->position, next, 0, object, query) || coll_test_point(object->position, 0, object, 0.3f)) {
             if (g_hit_l00_result) {
                 if (g_hit_l00_result != vars->owner) {
-                    coll_sweep_from_object(vars->owner, 0.3f, object->position, 0x10001, vars->damage, 0, 0, 1, 0);
+                    coll_sweep_from_object(vars->owner, object->position, 0.3f, 0x10001, vars->damage, 0, 0, 1, 0);
                     moby_set_state(object, 1, -1);
                     return;
                 }
             } else {
-                coll_sweep_from_object(vars->owner, 0.3f, object->position, 0x10001, vars->damage, 0, 0, 1, 0);
+                coll_sweep_from_object(vars->owner, object->position, 0.3f, 0x10001, vars->damage, 0, 0, 1, 0);
                 moby_set_state(object, 1, -1);
                 return;
             }

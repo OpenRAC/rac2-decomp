@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "game/moby.h"
 
 #include "pvars/looping_effect.h"
@@ -16,11 +17,7 @@ extern void moby_update_sway_pal(char *, char *, int);
 extern int subtitle_request_voice_line_pal(int, int);
 extern int g_hero_tether_enabled[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda)) NOT_SDA;
-typedef struct {
-    unsigned short count, pad;
-    unsigned int time, levels;
-} SubtitleHistory;
-extern SubtitleHistory g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern int g_frame_l26_counter[] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 
@@ -64,25 +61,25 @@ void looping_effect_update_pal(char *moby_arg) {
     }
 }
 
-/* func_PAL_L26_0040C130, the PAL copy of func_L26_004070F8: the same C, where 0x1A5E0 becomes
+/* jamming_array_update_subtitle_triggers_pal, the PAL copy of UpdateJammingArraySubtitleTriggers: the same C, where 0x1A5E0 becomes
    0x15F90, the frame counter is scaled to 50 Hz and 0x4B1 becomes 0x3E9. */
 void jamming_array_update_subtitle_triggers_pal(char *moby_arg) {
     Moby *moby = moby_arg;
-    char *vars = moby->pvars;
+    LoopingEffectVars *vars = moby->pvars;
     u8 kind = moby->state;
     unsigned int mask;
 
     switch (kind) {
     case 0:
         moby->update_dist = 0xFF;
-        *(int *)(vars + 0x4) = 0;
-        *(int *)(vars + 0x10) = 0;
+        vars->blocks.unk_04 = 0;
+        vars->blocks.reaction = 0;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (g_hero_tether_enabled[0] != 0) {
             if (g_level_state_block.f0 == 0 && g_level_state_block.f24 == -1) {
-                unsigned int flags = g_subtitle_history[28].levels;
+                unsigned int flags = g_subtitle_history[28].level_mask;
                 flags &= (unsigned int)kind << g_current_map_index[0];
                 if (flags == 0) {
                     subtitle_request_voice_line_pal(0x9C5, 0x1C);
@@ -93,7 +90,7 @@ void jamming_array_update_subtitle_triggers_pal(char *moby_arg) {
             0x15F90u <
                 (unsigned int)(((s32)(g_frame_counter[0]) * 5 + 2) / 6 - g_progress_statistics.f1a8)) {
             if (g_hero.state.current == HERO_STATE_IDLE && g_frame_l26_counter[0] >= 0x3E9) {
-                unsigned int flags = g_subtitle_history[12].levels;
+                unsigned int flags = g_subtitle_history[12].level_mask;
                 mask = 1u << g_current_map_index[0];
                 if ((flags & mask) == 0) {
                     subtitle_request_voice_line_pal(0x9B5, 0xC);

@@ -1,4 +1,4 @@
-/* func_PAL_00313538, the PAL copy of func_003120C8: the same C, where rename func_002BC768 becomes func_PAL_002BD400; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_0032C700 becomes func_PAL_0032DF28. */
+/* DestroyCrate_pal, the PAL copy of DestroyCrate: the same C, where rename part_spawn_flash becomes part_spawn_flash_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename SpawnExplosion becomes part_spawn_explosion_pal. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"

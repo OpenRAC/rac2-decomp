@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 
-/* -G8: the group-index bound D_L20_001B2FB8 is read through $gp. */
+/* -G8: the group-index bound g_group_count is read through $gp. */
 
 extern int g_group_count __attribute__((sda));
 extern char *g_group_l20_member_table;

@@ -61,11 +61,8 @@ void gfx_draw_thruster_glow_pal(Moby *object)
 }
 
 
-/* func_L05_00419F10 is defined in L05_00419F10-g8.c. */
-
 /* Does nothing. */
 void stub_l05_empty_pal(void)
 {
     char buf[0x20];
 }
-

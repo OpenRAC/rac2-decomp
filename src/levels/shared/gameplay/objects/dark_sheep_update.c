@@ -6,8 +6,8 @@
 #include "game/particles.h"
 #include "game/animation.h"
 #include "game/collision.h"
-/* func_L00_00407E38 has its own unit for -frac2-hazard-labels; it is the level
- * copy of func_00332658 (src/game/gameplay/creature_update_target_seeking.c). func_002A7CA0 is void here
+/* dark_sheep_update has its own unit for -frac2-hazard-labels; it is the level
+ * copy of creature_update_target_seeking (src/game/gameplay/creature_update_target_seeking.c). MobySpringTurn is void here
  * as it is there; the evidence for that is in that file's header. */
 #include "pvars/dark_sheep.h"
 #include "structs/moby.h"
@@ -17,10 +17,8 @@
 extern int g_active_tether_object;
 extern int g_hero_locked_flag, g_hero_action_blocked_flag;
 extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_result;
-extern void moby_explode_and_hurt_nearby(void *);
 extern void *FindBestTargetByReach(void *, float, float, float, float);
-extern void MobySpringTurn(float, void *, void *, float, float, float);
-extern int CollLine(void *, void *, int, void *, int);
+extern void MobySpringTurn(void *, float, void *, float, float, float);
 
 
 /* Updates a Dark Sheep (moby class 3760): it wanders, chases nearby targets, and is removed if it cannot move. */
@@ -86,7 +84,7 @@ void dark_sheep_update(Moby *object)
     case 8:
         target=(char *)state->target;
         choice=fast_arc_tan(target->position[0]-object->position[0],target->position[1]-object->position[1]);
-        MobySpringTurn(choice,object,&state->turn_velocity,0.00021816618391312659f,0.00043633236782625318f,0.017453296110033989f);
+        MobySpringTurn(object, choice, &state->turn_velocity, 0.00021816618391312659f, 0.00043633236782625318f, 0.017453296110033989f);
         vec_scale_to_length(offset,object->rot_rows,1.0f/24.0f);
         FastVecAdd(end,object->position,offset);
         if (!moby_move_over_ground(object,object->position,end,0.5f,0.6f,0.25f,0.52359885f,0)) moby_explode_and_hurt_nearby(object);
@@ -109,11 +107,11 @@ void dark_sheep_update(Moby *object)
             moby_set_state(object,1,-1);
             state->idle_delay=math_random_int_range(400,600);
         }
-        MobySpringTurn(FastAddRotations(object->rot[2],math_random_float_range(-30.0f,30.0f)*0.01745329424738884f),object,&state->turn_velocity,0.00014544412260875106f,0.00043633236782625318f,0.013089972f);
+        MobySpringTurn(object, FastAddRotations(object->rot[2],math_random_float_range(-30.0f,30.0f)*0.01745329424738884f), &state->turn_velocity, 0.00014544412260875106f, 0.00043633236782625318f, 0.013089972f);
         vec_scale_to_length(offset,object->rot_rows,1.0f/240.0f);
         FastVecAdd(end,object->position,offset);
         if (!moby_move_over_ground(object,object->position,end,0.1f,0.5f,0.25f,0.52359885f,0)) {
-            MobySpringTurn(FastAddRotations(object->rot[2],math_random_float_range(20.0f,135.0f)*0.01745329424738884f),object,&state->turn_velocity,0.000048481375415576622f,0.00043633236782625318f,0.013089972f);
+            MobySpringTurn(object, FastAddRotations(object->rot[2],math_random_float_range(20.0f,135.0f)*0.01745329424738884f), &state->turn_velocity, 0.000048481375415576622f, 0.00043633236782625318f, 0.013089972f);
         }
         break;
     case 2:
@@ -123,14 +121,14 @@ void dark_sheep_update(Moby *object)
         target=(char *)state->target;
         if (target) {
             choice=fast_arc_tan(target->position[0]-object->position[0],target->position[1]-object->position[1]);
-            MobySpringTurn(choice,object,&state->turn_velocity,0.00021816618391312659f,0.00043633236782625318f,0.017453296110033989f);
+            MobySpringTurn(object, choice, &state->turn_velocity, 0.00021816618391312659f, 0.00043633236782625318f, 0.017453296110033989f);
             vec_scale_to_length(offset,object->rot_rows,1.0f/24.0f);
             FastVecAdd(end,position,offset);
         }
         if (!moby_move_over_ground(object,position,end,0.5f,0.6f,0.25f,0.52359885f,0)) {
             moby_explode_and_hurt_nearby(object);
         } else if (FastDiffRots(angle,object->rot[2])>0.52359885f) {
-            MobySpringTurn(angle,object,&state->turn_velocity,0.00038785100332461298f,0.00043633236782625318f,0.013089972f);
+            MobySpringTurn(object, angle, &state->turn_velocity, 0.00038785100332461298f, 0.00043633236782625318f, 0.013089972f);
         }
         break;
     case 4:

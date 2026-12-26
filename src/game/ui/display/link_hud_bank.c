@@ -1,8 +1,8 @@
 #include "common.h"
 /* Carried from rac3-decomp (src/frontbin/38DED0.c, func_00392FD0): the same instructions.
-   Gives group N of the table at D_001B1888 its size (rounded up to 16) once: the
-   entries of the group in both entry lists (D_001B1898, D_001B1894) lose their top bit and
-   move up by it. func_0028AFE8 undoes it. */
+   Gives group N of the table at g_hud_group_size_table its size (rounded up to 16) once: the
+   entries of the group in both entry lists (g_hud_group_entries_b, g_hud_group_entries_a) lose their top bit and
+   move up by it. hud_unlink_bank_group undoes it. */
 
 
 typedef struct {

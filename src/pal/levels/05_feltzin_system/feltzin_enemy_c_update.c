@@ -1,18 +1,19 @@
 #include "common.h"
-#include "game/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
 #include "game/math.h"
 #include "game/render.h"
+
 
 #include "pvars/feltzin_enemy_c.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/flight_motion.h"
 
 extern void *state_get_stored_pointer_value(char *object);
 extern void level_append_object(char *object, int a1, int a2, int a3);
 extern void anim_start_blended_pal(char *object, int a1, int a2, int a3);
 extern void follower_l05_update_pal(char *object);
-extern int moby_can_take_next_step(char *object);
 extern void follower_start_wander_pal(char *object);
 extern void blast_call_helper_no_args(void);
 extern char g_beam_owned_records[];
@@ -29,11 +30,11 @@ extern void feltzin_enemy_init_position_fast_pal(char *obj);
 
 /* Per-frame update. On the first frame it initializes the object and, if state+0x264 is set, clears
    the owners of the 128 interpolation records; afterwards it points the record at moby state+0x260
-   and runs func_PAL_L05_00421BC0 unless func_00283DB8 returns -1 for the object's position. */
+   and runs tail_trail_spawn_burst_pal unless fast_bsphere_check returns -1 for the object's position. */
 void feltzin_enemy_c_update_pal(Moby *object)
 {
     FeltzinEnemyCVars *state = object->pvars;
-    Target05 *motion;
+    FlightMotion *motion;
     Vec4 buf;
 
     if (object->state == 0) {
@@ -61,8 +62,8 @@ void feltzin_enemy_c_update_pal(Moby *object)
         }
         return;
     }
-    motion = (Target05 *)moby_get_motion_data(object);
-    if (motion->mode == 0)
+    motion = moby_get_motion_data(object);
+    if (motion->is_active == 0)
         return;
     {
         int one = 1;
@@ -70,12 +71,12 @@ void feltzin_enemy_c_update_pal(Moby *object)
         follower_l05_update_pal(object);
         moby_process_collision_hit(object, 0, 0, 0);
         moby_check_player_in_view_and_range(object, one, 64.0f);
-        if (motion->mode == one) {
+        if (motion->is_active == one) {
             if (state->target != -1) {
-                motion->has_target = 1;
+                motion->wants_side_offset = 1;
                 motion->target = g_feltzin_target_mobys + state->target * 256;
             }
-            if (motion->x108 != 0 && motion->x104 != 0)
+            if (motion->is_on_screen != 0 && motion->sees_target != 0)
                 beam_fire_burst_pal(object);
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);

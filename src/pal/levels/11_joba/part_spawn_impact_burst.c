@@ -39,5 +39,3 @@ void part_l11_spawn_impact_burst_pal(float *pos, int count) {
         if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
-
-

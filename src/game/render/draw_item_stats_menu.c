@@ -3,6 +3,7 @@
 #include "game/text.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/gameplay.h"
 
 typedef struct {
     short ids[4];
@@ -24,11 +25,8 @@ extern int g_pad_menu_flags NOT_SDA;
 extern float g_menu_alpha_scale;
 extern int g_hud_mode;
 extern char g_str_menu_line_fmt[], g_str_menu_plain_text[], g_str_count_fmt[];
-extern void SetupGifPaging(long), DoGifPaging(void);
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
+extern void SetupGifPaging(long);
 extern int sprintf(char *, char *, ...);
-extern int func_001157AC(char *);
-extern void gfx_disable_screen_flag(void), gfx_enable_screen_flag(void);
 
 /* Draws the item details page: its name, description, four stat bars and the previous and next buttons. */
 int monsterpedia_page_draw(void)
@@ -52,10 +50,10 @@ int monsterpedia_page_draw(void)
 
     line_format = g_str_menu_line_fmt;
     sprintf(text, line_format, GetLocalizedString(0x31F6));
-    count = func_001157AC(text);
+    count = strlen(text);
     text_draw_medium(31, 184, 0x80F0F0F0ULL, text, count);
     sprintf(text, line_format, GetLocalizedString(0x31F7));
-    count = func_001157AC(text);
+    count = strlen(text);
     text_draw_medium(31, 201, 0x80F0F0F0ULL, text, count);
     text_draw_medium(429, 373, 0x80F0F0F0ULL, GetLocalizedString(0x2F42), -1);
     text_draw_centered_small(154, 26, 0x80F0F0F0ULL, GetLocalizedString(0x31C6), -1);
@@ -112,7 +110,7 @@ int monsterpedia_page_draw(void)
         text_draw_medium(156, 185, 0x80F0F0F0ULL, GetLocalizedString(g_item_menu_table[g_item_list_cursor].description), -1);
         if (g_item_menu_table[g_item_list_cursor].detail == -1) {
             sprintf(text, g_str_menu_plain_text);
-            count = func_001157AC(text);
+            count = strlen(text);
             text_draw_medium(156, 202, 0x80F0F0F0ULL, text, count);
         } else {
             text_draw_medium(156, 202, 0x80F0F0F0ULL, GetLocalizedString(g_item_menu_table[g_item_list_cursor].detail), -1);
@@ -120,7 +118,7 @@ int monsterpedia_page_draw(void)
         count = g_kill_event_counts[g_item_list_cursor][0];
         count_format = g_str_count_fmt;
         sprintf(text, count_format, count, GetLocalizedString(0x2F61));
-        count = func_001157AC(text);
+        count = strlen(text);
         text_draw_centered_medium(152, 228, 0x80F0F0F0ULL, text, count);
     }
     DoGifPaging();

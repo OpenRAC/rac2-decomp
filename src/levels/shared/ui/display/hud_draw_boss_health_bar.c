@@ -2,7 +2,7 @@
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_L02_003FE768: the boss health bar (shared by Maktar and Joba).
+/* hud_draw_boss_health_bar: the boss health bar (shared by Maktar and Joba).
  * Own -G8 unit. Each screen edge is rounded into t and converted in a one-pass group
  * (docs/build/compiler-notes.md, source methods shared with RAC1): the group's loop notes keep
  * the D_001A7B90 mode load after the conversions, as retail schedules it. Without the

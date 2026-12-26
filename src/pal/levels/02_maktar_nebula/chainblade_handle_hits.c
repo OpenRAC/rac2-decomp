@@ -58,7 +58,7 @@ void chainblade_handle_hits_pal(Moby *self) {
         if (damage) {
             if (self->state < 5 ||
                 (self->state == 10 && state->previous_state < 5))
-                *(int *)((char *)damage + 0x2C) = 0;
+                *(int *)(&damage->damage) = 0;
             {
                 Moby *source = damage->source;
                 if (source) {

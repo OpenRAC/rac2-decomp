@@ -1,10 +1,11 @@
 #include "common.h"
-#include "game/math.h"
-#include "game/particles.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+#include "game/particles.h"
+
 /* Second spawner state machine: waits for the player, then emits while its target is alive and
-   the level counter (D_L08_001B3AA0) is below 10. */
+   the level counter (g_active_emitter_count) is below 10. */
 
 #include "pvars/emitter_burst.h"
 #include "structs/moby.h"
@@ -15,11 +16,10 @@ extern s32 g_active_emitter_count __attribute__((sda));
 extern char g_str_effect_name[] MACRO_ADDR;
 extern char *moby_get_hit(s32 a, s32 b, s32 c);
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
-extern void part_spawn_masked_debris(char *a0, f32 f12, f32 f13, s32 a1, char *a2,
-                        f32 f14, f32 f15, s32 a3);
+extern void part_spawn_masked_debris(char *a0, s32 a1, char *a2, f32 f12, f32 f13, f32 f14, f32 f15, s32 a3);
 extern void DeleteMoby(char *a0);
 
-extern void SpawnExplosionEffects(char *,float,float,float,float,float,float,float,char *,void *,int,int,int,int,int,int,int,int,int);
+extern void SpawnExplosionEffects(char *, char *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out. */
 void emitter_burst_update(Moby *spawner) {
@@ -59,11 +59,10 @@ void emitter_burst_update(Moby *spawner) {
         vec_local_offset_to_world(spawner,v,0.0f,0.0f,3.0f);
         if (spawner->in_view != 0 && g_emitter_spawn_fraction < 0.9f &&
             g_active_emitter_count < 10) {
-            SpawnExplosionEffects(spawner,0.0f,0.0f,1.0f,0.5f,9.0f,spawner->scale*1.3f,15.0f,
-                         g_str_effect_name,v,10,3,16,-1,0,1,-1,0,0);
-            part_spawn_masked_debris(spawner, 3.0f, 6.0f, 15, g_str_effect_name, 3.0f, 6.0f, 0xFF);
+            SpawnExplosionEffects(spawner, g_str_effect_name, v, 0.0f, 0.0f, 10, 3, 16, 1.0f, 0.5f, 9.0f, spawner->scale*1.3f, -1, 15.0f, 0, 1, -1, 0, 0);
+            part_spawn_masked_debris(spawner, 15, g_str_effect_name, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         } else {
-            part_spawn_masked_debris(spawner, 3.0f, 6.0f, 1, g_str_effect_name, 3.0f, 6.0f, 0xFF);
+            part_spawn_masked_debris(spawner, 1, g_str_effect_name, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         }
         part_spawn_scaled_bolts(spawner, 1, 0.0f);
         PlayMobySound(0, 0, spawner);

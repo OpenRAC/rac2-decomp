@@ -1,11 +1,10 @@
 #include "common.h"
+#include "game/moby.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern s32 g_cam_effect_saved_value_b __attribute__((sda));
 extern s32 g_boss_camera_timer;
-extern void moby_queue_hit(void *,void *,s32,const VecQuad *,const float *,f32);
-extern void moby_queue_hit_default_push(void *,void *,s32,const VecQuad *,f32);
 
 /* Plays a camera or hero effect on a target, either with extra settings or without. (PAL: 50 Hz timer) */
 void cam_play_effect_on_target_pal(u8 *target,s32 flags,s32 duration,VecQuad *position,float *settings,s32 save)

@@ -1,7 +1,7 @@
-/* func_PAL_L03_003CAA68, the PAL copy of func_L03_003C6A28: the same C, where 0x27BE becomes
-   0x1310; 0x27A8 becomes 0x12FA; func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; func_0029B810
-   becomes func_PAL_0029C1A8; func_L03_0041F090 becomes func_PAL_L03_004244D8; func_0029B7C0
-   becomes func_PAL_0029C158. */
+/* camera_console_update_pal, the PAL copy of camera_console_update: the same C, where 0x27BE becomes
+   0x1310; 0x27A8 becomes 0x12FA; hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; level_clear_table_entry
+   becomes level_clear_table_entry_pal; entity_prepare_shot becomes entity_prepare_shot_pal; level_set_table_entry
+   becomes level_set_table_entry_pal. */
 #include "common.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -9,6 +9,7 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "vector_math.h"
+#include "game/hero.h"
 
 #include "pvars/endako_camera_console.h"
 #include "structs/moby.h"
@@ -33,7 +34,6 @@ typedef struct {
     char b1;           /* 0x3E9 */
 } AimState6A28;
 
-extern int hero_is_allowed_for_mode(int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern void camera_select_remote_view(char *, void *, void *);
 extern void console_start_remote_view(char *);
@@ -66,7 +66,7 @@ void camera_console_update_pal(Moby *moby)
             DeleteMoby(moby);
             break;
         }
-        vars->unk_030 = -1;
+        vars->current = -1;
         moby->collision = 0;
         moby->flags |= MOBY_HIDDEN;
         moby->in_view = 0;

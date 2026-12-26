@@ -8,7 +8,7 @@ typedef struct {
     PackedVector initial;
     PackedVector entries[0];
 } PackedTransformPacket;
-extern void func_L00_00316F60(unsigned char *);
+extern void compute_moby_joint_matrices_spr(unsigned char *);
 extern PackedVector pack_vector_s16(const void *, float);
 
 /* Adapted from RAC1 pack_pose in overlays/shared/hero_idle_and_animation.c
@@ -22,7 +22,7 @@ void PackPose(int *indices, PackedTransformPacket *out, unsigned char *baseline,
     int count, scales, positions, i, ordinal, firstBytes;
     if (!object) object = g_hero.moby;
     entry = (PackedVector *)(out + 1);
-    func_L00_00316F60(object);
+    compute_moby_joint_matrices_spr(object);
     out->initial = 0x7FFF000000000000UL;
     /* 0x70000000 is the EE scratchpad, not a level address. */
     count = 1;

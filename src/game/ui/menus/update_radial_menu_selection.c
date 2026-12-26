@@ -7,7 +7,6 @@
 #include "game/audio.h"
 #include "game/ui.h"
 
-extern void menu_set_state_word_three(void);
 extern void menu_advance_state_in_mode_seven(void);
 extern short g_weapon_wheel_slot_state, g_weapon_wheel_slot_six, g_weapon_wheel_slot_five, g_weapon_wheel_slot_seven;
 extern int g_radial_slot_count __attribute__((sda));

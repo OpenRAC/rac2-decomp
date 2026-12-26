@@ -4,11 +4,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/collision.h"
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers. */
 
-
-extern s32 CollLine(void *a, void *b, s32 c, void *d, s32 e);
 
 extern void moby_get_pos_rel_parent(u8 *a, void *b);
 

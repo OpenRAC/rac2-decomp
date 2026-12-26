@@ -2,11 +2,11 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
 extern char *g_path_l01_table[];
-extern int func_001163B0(void);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int g_oozla_intro_stage;
 typedef struct {
@@ -74,7 +74,7 @@ void mutant_firefly_init_pal(Moby *moby)
     state->glow_slot = -1;
     state->glow_level = 0.0f;
     *(int *)&state->spark_effect = 0;
-    moby->flags = moby->flags | (func_001163B0() & -0x8000);
+    moby->flags = moby->flags | (rand() & -0x8000);
     state->range = 0.0f;
     state->reaction.area_path = state->chase_path;
     state->aim_target = state->near_record;

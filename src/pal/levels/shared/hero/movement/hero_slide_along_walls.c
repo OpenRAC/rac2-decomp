@@ -1,12 +1,13 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
 #include "game/camera.h"
 #include "game/gameplay.h"
-#include "vector_math.h"
+
 
 #include "structs/hero.h"
 #include "structs/collision.h"
 extern void hero_build_relative_point(void *, float, float, float, int);
-extern int CollLine(void *, void *, int, void *, int);
 extern CollisionHit g_collision_l22_result;
 
 /* Checks ahead of the hero for walls and slides the hero's speed along them so it does not run into the wall (PAL). */
@@ -71,4 +72,3 @@ void hero_slide_along_walls_pal(int force) {
         }
     }
 }
-

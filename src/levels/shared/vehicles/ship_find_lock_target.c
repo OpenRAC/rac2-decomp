@@ -3,9 +3,9 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/collision.h"
 
 extern void gfx_convert_float_pair_bias_coords(void *, int *, int *, int);
-extern int CollLine(void *, void *, int, void *, void *);
 extern u8 *g_target_l05_list[];
 typedef struct { int object_class, screen_range; float world_range; } TargetRule;
 extern TargetRule g_lock_target_rules[];

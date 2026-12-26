@@ -2,11 +2,11 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* func_PAL_00334CB0, the PAL copy of func_00333048: the same C, where rename func_002BDBC0 becomes func_PAL_002BE880; rename func_002C7E28 becomes func_PAL_002C8BD0; rename func_0032C700 becomes func_PAL_0032DF28. */
-/* func_PAL_00334CB0: an explosion's sparks, pushed particles, ring effect and area hit.
- * In the hit loop the packet's vector is normalized before func_002A8C00 fills it, as
+/* moby_explode_and_hurt_nearby_pal, the PAL copy of moby_explode_and_hurt_nearby: the same C, where rename part_spawn_growing_puff becomes part_spawn_growing_puff_pal; rename part_spawn_floating_dust becomes part_spawn_floating_dust_pal; rename SpawnExplosion becomes part_spawn_explosion_pal. */
+/* moby_explode_and_hurt_nearby_pal: an explosion's sparks, pushed particles, ring effect and area hit.
+ * In the hit loop the packet's vector is normalized before make_hit_descriptor fills it, as
  * retail does at +0x36C: nothing writes sp+0x40 before that call (the slot is not shared),
- * and func_002A8C00 overwrites the whole vector from `direction` without reading it, so the
+ * and make_hit_descriptor overwrites the whole vector from `direction` without reading it, so the
  * normalize result is dead. Its own -G8 unit (default -O2 -G8 -ffunction-sections).
  */
 #include "structs/weapon_row.h"
@@ -14,15 +14,8 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 
-typedef struct {
-    int model;
-    unsigned char kind;
-    unsigned char pad05[0x47];
-    short f4C;
-    unsigned char pad4E[0x92];
-} ClassRecord;
 
-/* The hit description func_002A8E20 applies to a moby. */
+/* The hit description QueueMobyImpact applies to a moby. */
 typedef struct {
     float vector[4];
     char pad10[8];
@@ -44,17 +37,16 @@ extern void part_spawn_growing_puff_pal(void *, void *, int, int, int, float);
 extern unsigned char *part_spawn_floating_dust_pal(void *, void *, int);
 extern void *part_spawn_explosion_pal(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
 extern int coll_process_hit(void *, int, void *, int, float);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 
-/* The class slot table: D_00139568 maps a slot to its class record. */
+/* The class slot table: g_item_slot_to_record maps a slot to its class record. */
 static inline int func_00333048_kind(int index)
 {
-    ClassRecord *record = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[index]].is_weapon;
-    return record->model != 0 && record->kind == 3;
+    WeaponRow *record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[index]].is_weapon;
+    return record->is_weapon != 0 && record->level == 3;
 }
 
-/* func_PAL_00334CB0: thirty sparks around the moby, fifty particles pushed away from the
-   point at D_001B5200+0x140, a ring effect, then a hit on every moby in range. The ring prototype is
+/* moby_explode_and_hurt_nearby_pal: thirty sparks around the moby, fifty particles pushed away from the
+   point at g_active_camera+0x140, a ring effect, then a hit on every moby in range. The ring prototype is
    interleaved as (pointer, float, float, ints...): the EE passes the two floats in $f12/$f13
    either way, and this order gives retail's argument scheduling. */
 void moby_explode_and_hurt_nearby_pal(Moby *object)

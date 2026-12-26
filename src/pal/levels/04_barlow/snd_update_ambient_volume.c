@@ -72,4 +72,3 @@ void snd_update_ambient_volume_pal(unsigned char *moby)
         ambient->handle=-1;
     }
 }
-

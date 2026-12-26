@@ -1,6 +1,6 @@
 #include "common.h"
-/* func_PAL_L20_00449750, the PAL copy of func_L20_00443CF0: the same C with the callees are PAL's
-   func_PAL_L20_004495C0 and func_PAL_L20_00445B90. */
+/* group_activate_member_along_aim_pal, the PAL copy of group_activate_member_along_aim: the same C with the callees are PAL's
+   yeedil_boss_compute_shot_launch_pal and ActivateGroupMemberAt_pal. */
 #include "pvars/yeedil_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"

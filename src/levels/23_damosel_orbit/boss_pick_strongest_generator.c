@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
-/* func_L23_0041B968 is a unit of its own: it reads $gp (hence -g8), and it is built with
-   -mno-split-addresses, which keeps the threshold load as one `lwc1 $f2,D_L23_001B13CC` for
+/* boss_pick_strongest_generator is a unit of its own: it reads $gp (hence -g8), and it is built with
+   -mno-split-addresses, which keeps the threshold load as one `lwc1 $f2,g_mothership_hit_damage_floor` for
    the assembler to expand through $at, as retail has it. Measured on this body:
    - in the shared -g8 unit no declaration gives that form: plain and sda make the load
      $gp-relative, and nosda splits it (`lui $v0` + `lwc1`, scheduled a word early);

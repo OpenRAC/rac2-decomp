@@ -3,8 +3,7 @@
 #include "structs/vector.h"
 
 
-extern char *func_3224B0(int);
-extern void func_300D78(char *);
+extern void euler_rotation_basis(char *);
 
 /* Creates a linked object that follows a parent and a target. It returns 1 if the object
    was made. */
@@ -12,7 +11,7 @@ int moby_spawn_linked(char *parent_arg, char *target_arg, float value_a, float v
 {
     Moby *parent = parent_arg;
     char *target = target_arg;
-    Moby *child = func_3224B0(0x12B2);
+    Moby *child = CreateMoby(0x12B2);
     char *child_vars;
 
     if (child != 0) {
@@ -20,7 +19,7 @@ int moby_spawn_linked(char *parent_arg, char *target_arg, float value_a, float v
         child->update_dist = 0xFF;
         *(VecQuad *)child->position = *(VecQuad *)parent->position;
         *(VecQuad *)child->rot = *(VecQuad *)parent->rot;
-        func_300D78(child->rot_rows);
+        euler_rotation_basis(child->rot_rows);
         child_vars = child->pvars;
         *(int *)(child_vars + 0x10) = (int)parent;
         *(int *)(child_vars + 0x24) = (int)target;

@@ -2,13 +2,14 @@
 #include "pvars/tribe_fighter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-#include "game/moby.h"
 #include "vector_math.h"
-#include "game/render.h"
-#include "game/gameplay.h"
-#include "game/collision.h"
+#include "game/moby.h"
 #include "game/animation.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 #include "game/math.h"
+#include "game/render.h"
+
 
 extern void *g_group_id_lists[];
 
@@ -23,13 +24,10 @@ extern char g_str_jobian_lieutenant_debug[];
 extern char g_str_debug_lieutenant[];
 extern char g_camera_l11_position[];
 extern s32 g_enemy_spawn_enabled, g_tribe_group_limit, g_arena_progress_level;
-extern void func_002A0F48(void *);
-extern void func_002A05A8(void *);
-extern void func_002A10E8(void *);
-extern void part_spawn_explosion_with_sparks(void *, void *, f32, f32, s32);
+extern void part_spawn_explosion_with_sparks(void *, void *, s32, f32, f32);
 extern void part_l11_spawn_paired_sparks(void *, s32);
 extern void MarkGroupClassCF5CF6Members(void *);
-extern s32 hero_check_distance_zones(void *, void *, s32, s32, f32, f32, s32);
+extern s32 hero_check_distance_zones(void *, void *, s32, s32, s32, f32, f32);
 
 /* Initializes linked objects, updates damage, and releases children on removal. */
 s32 jobian_lieutenant_update(Moby *object) {
@@ -114,7 +112,7 @@ s32 jobian_lieutenant_update(Moby *object) {
                 if (!(void *)data->child_280) return 1;
                 (((u8 *)(void *)data->child_280))[0x30] = object->update_dist;
                 (((u8 *)(void *)data->child_280))[0x31] = 0;
-                func_002A0F48((void *)data->child_280);
+                refresh_moby_spatial_bounds((void *)data->child_280);
                 qcopy_nc(data->child_280->position, object->position);
                 data->child_280->position[2] += 0.75f;
                 data->child_278 = CreateMoby(0xFF9 /* moby class 4089 */);
@@ -123,7 +121,7 @@ s32 jobian_lieutenant_update(Moby *object) {
                 data->child_278->draw_dist = (u16)object->draw_dist;
                 (((u8 *)(void *)data->child_278))[0x31] = 1;
                 data->child_278->light = object->light;
-                func_002A0F48((void *)data->child_278);
+                refresh_moby_spatial_bounds((void *)data->child_278);
                 moby_copy_joint_transform_to_object(object, (void *)data->child_278, 1, 0);
                 data->has_shot = 0;
             } else {
@@ -157,7 +155,7 @@ s32 jobian_lieutenant_update(Moby *object) {
             data->child_29C->draw_dist = (u16)object->draw_dist;
             (((u8 *)(void *)data->child_29C))[0x31] = 1;
             data->child_29C->light = object->light;
-            func_002A0F48((void *)data->child_29C);
+            refresh_moby_spatial_bounds((void *)data->child_29C);
             data->child_29C->collision = 0;
             moby_copy_joint_transform_to_object(object, (void *)data->child_29C, 3, 0);
             data->child_278 = CreateMoby(0xFF9 /* moby class 4089 */);
@@ -166,7 +164,7 @@ s32 jobian_lieutenant_update(Moby *object) {
             data->child_278->draw_dist = (u16)object->draw_dist;
             (((u8 *)(void *)data->child_278))[0x31] = 1;
             data->child_278->light = object->light;
-            func_002A0F48((void *)data->child_278);
+            refresh_moby_spatial_bounds((void *)data->child_278);
             moby_copy_joint_transform_to_object(object, (void *)data->child_278, 2, 0);
         }
         qcopy_nc(data->target, object->position);
@@ -197,17 +195,17 @@ s32 jobian_lieutenant_update(Moby *object) {
     if ((void *)data->child_278) {
         moby_transform_joint_point(object, 2, vectors);
         qcopy_nc(data->child_278->position, vectors + 12);
-        func_002A05A8((void *)data->child_278);
-        func_002A0F48((void *)data->child_278);
+        MobyAnimAdvance((void *)data->child_278);
+        refresh_moby_spatial_bounds((void *)data->child_278);
         copy_matrix3x4(data->child_278->rot_rows, vectors);
         math_apply_axis_rotation_to_quat(data->child_278->rot_rows[1], data->child_278->rot_rows[1], data->child_278->rot_rows[2], 3.14159298f);
         mat_normalize_columns(data->child_278->rot_rows);
-        func_002A10E8((void *)data->child_278);
+        refresh_moby_spatial_bounds_from_basis((void *)data->child_278);
         data->child_278->flags |= 6;
     }
     if (data->info.health <= 1.0f) {
         if ((void *)data->child_29C) {
-            part_spawn_explosion_with_sparks(object, data->child_29C->position, 0.5f, 3.0f, -1);
+            part_spawn_explosion_with_sparks(object, data->child_29C->position, -1, 0.5f, 3.0f);
             DeleteMoby((void *)data->child_29C);
             data->child_29C = 0;
         }
@@ -233,7 +231,7 @@ s32 jobian_lieutenant_update(Moby *object) {
             data->reaction.spin[1] = 0.837758183f;
             *(s32 *)data->reaction.spin = 0;
             if ((void *)data->child_29C) {
-                part_spawn_explosion_with_sparks(object, data->child_29C->position, 0.5f, 3.0f, -1);
+                part_spawn_explosion_with_sparks(object, data->child_29C->position, -1, 0.5f, 3.0f);
                 DeleteMoby((void *)data->child_29C);
                 data->child_29C = 0;
             }
@@ -253,7 +251,7 @@ s32 jobian_lieutenant_update(Moby *object) {
             } while (*(s16 *)ids++ >= 0);
         }
     }
-    data->zone = hero_check_distance_zones(object, &data->zone_target, data->far_zone, data->near_zone, data->pos_override, data->near_distance, 0);
+    data->zone = hero_check_distance_zones(object, &data->zone_target, data->far_zone, data->near_zone, 0, data->pos_override, data->near_distance);
     if (object->behavior != 4) {
         f32 floor = coll_probe_ground_height_below(object->position, 0, 0.5f);
         object->position[2] -= 0.313333333f;
@@ -273,7 +271,7 @@ s32 jobian_lieutenant_update(Moby *object) {
             } while (*(s16 *)deathIds++ >= 0);
         }
         if ((void *)data->child_29C) {
-            part_spawn_explosion_with_sparks(object, data->child_29C->position, 0.5f, 3.0f, -1);
+            part_spawn_explosion_with_sparks(object, data->child_29C->position, -1, 0.5f, 3.0f);
             DeleteMoby((void *)data->child_29C);
             data->child_29C = 0;
         }

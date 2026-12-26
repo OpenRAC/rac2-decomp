@@ -1,9 +1,9 @@
 #include "common.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 #include "structs/vector.h"
-extern void moby_transform_joint_to_world(char *, int, void *);
 
 /* Throws red and white sparks out of the object as it dies (PAL: 50 Hz speeds). */
 void part_spawn_death_sparks_pal(char *obj)
@@ -25,6 +25,3 @@ void part_spawn_death_sparks_pal(char *obj)
         part_spawn_scaling(pos, vel, 0x77FFFFFF, 0xFF0000, 8, 80, -80, 1);
     }
 }
-
-
-/* func_PAL_L09_0040FD68 lives in L09_0040FD68-g8.c. */

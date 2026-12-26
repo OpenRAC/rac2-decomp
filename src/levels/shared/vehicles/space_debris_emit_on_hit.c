@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/math.h"
 extern float g_shot_reach_table[] SDATA(D_L05_001AFB68);
 extern int g_burst_kind_table[] SDATA(D_L05_001AFB80);
 extern int g_burst_inner_count_table[] SDATA(D_L05_001AFB98);
@@ -14,9 +15,8 @@ extern float g_burst_angle_rate __attribute__((sda));
 extern float g_burst_spread_scale __attribute__((sda));
 extern char g_camera_l05_position[];
 extern char *space_debris_spawn_piece(char *, void *, int);
-extern int func_001163B0(void);
-extern char *SpawnSpinningSparkParticle(void *, int, float, float, float, float, void *, int, int);
-/* Spawns three particle bursts at obj when func_002A9640 returns a record, unless the record is
+extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
+/* Spawns three particle bursts at obj when moby_get_hit returns a record, unless the record is
    type 1 and obj is class 0x956. Returns 1 if it spawned them. */
 /* Spawns flying pieces and sparks when the object is hit, and tells if a hit happened. */
 int space_debris_emit_on_hit(Moby *moby)
@@ -131,13 +131,13 @@ int space_debris_emit_on_hit(Moby *moby)
                     vec_build_spherical_offset(spark_velocity, spark_speed, angle_a, angle_b);
                     FastVecAdd(spark_velocity, spark_velocity, base_velocity);
                     spin = math_random_int_range(-3, 3);
-                    particle = SpawnSpinningSparkParticle(spawn_position, spin, 0.0f, 1.0f, 1.0f, spark_size * 210000.0f, spark_velocity, color, 0);
+                    particle = SpawnSpinningSparkParticle(spawn_position, 0.0f, 1.0f, 1.0f, spin, spark_velocity, spark_size * 210000.0f, color, 0);
                     if (particle) {
                         *(short *)(particle + 0xa) = 120;
                         particle_data = particle + 0x20;
                         particle[8] = math_random_int_below(255);
                         if ((unsigned short)((u16)moby->oclass - 0x953) < 3)
-                            particle[3] = (func_001163B0() & 1) ? 0x44 : 0x48;
+                            particle[3] = (rand() & 1) ? 0x44 : 0x48;
                         else
                             particle[3] = 0x44;
                         *(int *)(particle_data + 4) = 2;

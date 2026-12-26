@@ -6,8 +6,9 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/moby.h"
 
-/* Kept in its own -G8 unit: func_L00_003C3A70 reads and writes small data through $gp. */
+/* Kept in its own -G8 unit: CreateTrailOwnerMoby reads and writes small data through $gp. */
 
 
 extern char *g_trail_owner __attribute__((sda));
@@ -21,8 +22,6 @@ extern VecQuad g_trail_up_vectors MACRO_ADDR, g_trail_forward_vectors MACRO_ADDR
 extern float g_trail_effect_length __attribute__((sda));
 extern float g_electric_ribbon_alpha_scale __attribute__((sda));
 extern char g_effect_trail_histories[];
-extern int AllocateSoundVoice(void *, int, int, void *, int);
-extern unsigned char *CreateMoby(int);
 extern void fade_set_level(int);
 
 /* State block of the created object; only the fields used here. */

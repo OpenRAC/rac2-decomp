@@ -1,10 +1,12 @@
 #include "common.h"
-#include "game/particles.h"
 #include "vector_math.h"
+#include "game/animation.h"
 #include "game/gameplay.h"
-#include "game/text.h"
+#include "game/particles.h"
 #include "game/save.h"
-/* func_0034B2C8 (6,048 bytes, 28 places). Own unit:
+#include "game/text.h"
+
+/* hud_init (6,048 bytes, 28 places). Own unit:
  * -O2 -G0 -ffunction-sections -frac2-keep-float-pun-source -frac2-sched-store-clobbered-first.
  * The last two PRE copies before a call store $v1 first, then $s5 in the delay slot, as retail;
  * the switch orders such sched2 ties (docs/build/compiler-notes.md). Owner standard of
@@ -53,7 +55,6 @@ extern void meter_set_position(char *o, f32 x, f32 y);
 extern void keyframes_init(char *o, s32 arg);
 extern void keyframes_set_count(char *o, s32 n);
 extern void keyframes_set_key(char *o, s32 index, f32 weight, f32 x, f32 y, f32 z, f32 w);
-extern void keyframes_set_tangents(char *o, s32 n, f32 a, f32 b);
 extern void keyframes_set_target(char *o, void *v);
 extern void keyframes_set_loop(char *o, s32 v);
 extern void keyframes_set_setter(char *o, char *v);

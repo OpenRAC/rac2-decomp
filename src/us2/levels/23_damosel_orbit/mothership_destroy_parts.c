@@ -1,14 +1,14 @@
 #include "common.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/save.h"
 extern char *g_mothership_boss_moby __attribute__((sda));
 extern int g_boss_part_age_counter __attribute__((sda));
 extern unsigned char g_game_flag_table[];
-extern void level_store_value_pair(int, int);
-extern void level_set_dependent_value(void);
 
 /* Releases the five slot objects and the level object, then raises three flags. The flags are
  * written through a pointer set after the calls, as retail's `lui`/`addiu` base with the 0x88 and
- * 0xA1 displacements; written as D_001395B8[0xA1] and [0x88], the high half is hoisted into a
+ * 0xA1 displacements; written as g_game_flag_table[0xA1] and [0x88], the high half is hoisted into a
  * saved register (160 bytes). */
 void mothership_destroy_parts_us2(void) {
     char **p = (char **)(*(char **)(g_mothership_boss_moby + 0x68) + 0x358);

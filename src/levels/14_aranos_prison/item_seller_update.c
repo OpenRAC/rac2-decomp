@@ -8,14 +8,17 @@
 #include "game/hero.h"
 #include "game/save.h"
 #include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/text.h"
 
 
 extern u8 g_item_seller_busy MACRO_ADDR, g_item_seller_flags[] MACRO_ADDR, g_item_seller_done_flag MACRO_ADDR;
-#define D_001A7B29 D_001A7B28[1]
+#define g_item_seller_bought_flag g_item_seller_flags[1]
 extern u8 g_shop_flags[] MACRO_ADDR, g_cheats MACRO_ADDR;
-#define D_L14_001A7C8F D_L14_001A7C88[7]
+#define D_L14_001A7C8F g_shop_flags[7]
 extern s32 g_seller_state_words[] MACRO_ADDR;
-#define BUSY D_L14_001B22E4[1]
+#define BUSY g_seller_state_words[1]
 
 extern s32 g_pad_held_flags NOT_SDA;
 extern s32 g_player_bolts MACRO_ADDR; /* the player's bolts */
@@ -26,24 +29,11 @@ extern char g_request_flag_table[];
 typedef struct { char pad[0x28]; s32 lo; s32 hi; } PriceTable;
 extern PriceTable g_item_l14_price_table;
 extern s32 g_item_price_low NOT_SDA, g_item_price_high NOT_SDA;
-#define PRICE_LT(m) (D_L14_001A7C8F ? (m) < D_L14_0029187C : (m) < D_L14_00291878)
+#define PRICE_LT(m) (D_L14_001A7C8F ? (m) < g_item_price_high : (m) < g_item_price_low)
 
 
 extern void cutscene_scale_joint_of_class(s32, s32, s32, float);
 extern s8 *moby_get_or_create_linked(s32);
-extern void moby_set_state(s32, s32, s32);
-extern void moby_reset_vars_defaults(s32);
-extern void level_apply_index_for_key(s32);
-extern void module_call_table_handler(s32), text_print_localized_formatted(s32, s32, s32);
-extern void DeleteMoby(s32), moby_set_byte_on_group(s32, s32);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern float vec_distance_xy(s32, void *), fast_arc_tan(float, float), FastDiffRots(float, float);
-extern float FastVecLength(void *), FastAddRotations(float, float);
-extern void vec_build_spherical_offset(s32, float, float, float), FastVecAdd(s32, s32, s32);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
-extern void moby_copy_joint_transform_to_object(s32, s32, s32, s32);
 
 /* Eases one of the moby's joint nodes, identified by its data block and index, with the given
    speed and rate. */

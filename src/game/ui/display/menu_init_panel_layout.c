@@ -3,8 +3,6 @@
 #include "structs/hero.h"
 
 
-
-
 extern void weapon_menu_init_slots(void);
 
 /* authored C for independently verified level-native body */
@@ -16,12 +14,6 @@ void menu_init_panel_layout(u8 *panel) {
  *(u16 *)(panel+0x48)=0;*(u16 *)(panel+0x4a)=0;*(s32 *)(panel+0x70)=0;
 }
 
-/* func_0028C6D0 is defined in 0028BDB0-wheel-g8.c. */
-
-
-/* func_0028CCE0 is defined in 0028BDB0-radial-g8.c. */
-
-/* func_0028D1E8 is defined in 0028D1E8-radial-g8.c. */
 
 extern int hud_screen_position(void *, int *, int *);
 extern void hud_offset_element_for_slide(void *, int *, int *, int, int);
@@ -49,7 +41,6 @@ void menu_init_small_panel(char *panel) { extern void hud_init_counter_values(u8
 int hud_return_zero(void) {
     return 0;
 }
-
 
 
 /* The map's thirteen records, 0x90 bytes each: +0x04 flags, +0x14 handler,
@@ -131,5 +122,3 @@ int weapon_get_usable_selected(void)
     if (blocked) selected = 0;
     return selected;
 }
-
-/* func_0028E2A8 is defined in 0028BDB0-menu-g8.c. */

@@ -58,5 +58,3 @@ int map_page_buttons_draw_us2(int *menu)
     F70997ba9_FUN_0027C660();
     return 2;
 }
-
-

@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 extern void mpeg_wait_ipu_idle(void *);
 
-extern void r1_func_0012C468(void *, void *);
 
 extern int mpeg_read_bits(void *, int);
 
@@ -108,7 +108,7 @@ void mpeg_read_picture_display_extension(void *decoder_arg) {
 
 /* rac1-decomp src/core/00125630.c: func_001294A0 */
 /* copyrightExtension (libmpeg.a:mpc.o) -- ISO/IEC 13818-2 6.2.3.6: skip the
- * copyright_extension() fields with func_0012C878 (nextBit, "get n bits").
+ * copyright_extension() fields with mpeg_read_bits (nextBit, "get n bits").
  * Reference decoder (mpeg2decode gethdr.c copyright_extension()) assigns
  * each field to a local only used by its VERBOSE printf, which this port
  * drops entirely, so every nextBit's result is a dead store the compiler
@@ -136,7 +136,7 @@ void mpeg_skip_copyright_extension(void *decoder) {
  * the state; pick the target pointer by state (3 -> +0x1C0, 1 -> +0x1D0,
  * 2 -> +0x1E0, anything else -> +0x1C0 plus a r1_D_00153A60 report; the
  * field is a POINTER, the target of the final +0x28 write); then
- * r = func_0012B678(s), and if r, target->+0x28 = 1. Exact under both
+ * r = mpeg_decode_picture(s), and if r, target->+0x28 = 1. Exact under both
  * compilers.
  *
  * It is a `switch`, with the case bodies in the order 3, 1, 2, default.

@@ -6,6 +6,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 
+
 /* The private data of the object, as far as this file uses it. */
 typedef struct RenderRadialRingAndQuadVars {
     /* 0x00 */ u8 pad_00[0x10];

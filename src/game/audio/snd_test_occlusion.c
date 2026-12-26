@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/collision.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -25,7 +26,6 @@
  * SOFTWARE.
  */
 
-extern s32 CollLine();
 
 extern s8 g_camera_eye_state[];
 /* Tests whether something blocks the line between a sound and a listener point. */

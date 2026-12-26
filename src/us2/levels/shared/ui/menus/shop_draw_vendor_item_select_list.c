@@ -1,4 +1,4 @@
-/* func_US2_L00_00376D40, the v2.00 copy of func_002F9C80: the same C, where the bottom y 382
+/* shop_draw_vendor_item_select_list_us2, the v2.00 copy of DrawVendorItemSelectList: the same C, where the bottom y 382
  * becomes 388, the two text ids become 0x30f5 and 0x2c5f, and the text sits one unit further left. */
 #include "common.h"
 #include "structs/weapon_row.h"
@@ -26,7 +26,7 @@ extern unsigned int ui_get_item_color(int);
 extern int text_measure_width_first_font(char *,int,float);
 extern void draw_large_text_edge_faded_us2(float,float,unsigned long,float,char *,int);
 
-#define screen_y(y) ((int)(D_001B2280[0] * (y) + 0.5f) + (D_001A7B90 ? 4 : 0))
+#define screen_y(y) ((int)(g_pal_aspect_scale[0] * (y) + 0.5f) + (g_is_pal_video ? 4 : 0))
 
 /* Draws the vendor's scrolling list of items with their icons, fading at the edges, and the owned or sold-out label. */
 void shop_draw_vendor_item_select_list_us2(void)

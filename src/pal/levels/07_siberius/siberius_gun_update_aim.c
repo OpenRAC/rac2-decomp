@@ -9,7 +9,6 @@
 
 extern void ship_attach_parts(void *);
 extern void gfx_update_color_fade_pal(void *, void *);
-extern void vec_transform_by_object_or_given(void *, void *, void *, s32);
 extern void value_set_and_smooth_pal(void *, void *, s32, s32, f32);
 extern f32 g_gun_muzzle_offset[4] __attribute__((sda));
 extern f32 g_gun_aim_vector[4] __attribute__((sda));

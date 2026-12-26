@@ -4,9 +4,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/hero.h"
+#include "game/math.h"
 
 extern int g_frame_l03_counter;
-extern int FastDecTimer(short *);
 extern void *part_spawn_object_following_effect(float *, u8 *, int, int, int, int, int, int, float, float);
 extern void value_set_and_smooth_pal(void *, float *, float, int, int);
 

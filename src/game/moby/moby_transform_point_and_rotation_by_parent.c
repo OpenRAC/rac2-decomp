@@ -1,12 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
-#include "pvars/spark_burst2.h"
 #include "structs/vector.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
 
-/* func_002AD0E0 in its own unit: its early-out copies 128 bits through lq/sq
+/* moby_transform_point_and_rotation_by_parent in its own unit: its early-out copies 128 bits through lq/sq
    with both addresses in registers, which is the compiler's opt-in grouped
    copy (config/cflags.txt gives this file -frac2-qcopy), so the unit holds
    this function alone. */
@@ -17,13 +16,13 @@ typedef struct { char pad[64]; } Matrix64;
 
 /* Places the position a2 into a4 relative to the object a1 and its matrix
    target, and a3 into a5; without the object's target both are plain copies. */
-int moby_transform_point_and_rotation_by_parent(void *unused, Moby *object, SparkBurst2Vars *position, void *rotation, SparkBurst2Vars *outPosition, void *outRotation)
+int moby_transform_point_and_rotation_by_parent(void *unused, Moby *object, void *position, void *rotation, void *outPosition, void *outRotation)
 {
     Matrix64 targetMatrix, tempMatrix, sourceMatrix;
     char *target = (char *)moby_get_ride((unsigned char *)object);
 
     if (target == 0) {
-        *(VecQuad *)outPosition->last_position = *(VecQuad *)position->last_position;
+        *(VecQuad *)outPosition = *(VecQuad *)position;
         *(VecQuad *)outRotation = *(VecQuad *)rotation;
         return 0;
     }

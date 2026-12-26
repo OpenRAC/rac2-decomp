@@ -4,6 +4,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/collision.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BeamL02HazardUpdateVars {
@@ -18,13 +23,10 @@ typedef struct BeamL02HazardUpdateVars {
 
 extern int g_beam_hazard_initial_timer __attribute__((sda)), g_beam_hazard_timer_base __attribute__((sda)), g_beam_hazard_timer_extra __attribute__((sda)), g_beam_hazard_second_timer __attribute__((sda)), g_beam_hazard_reset_timer __attribute__((sda));
 extern float g_beam_hazard_height_offset __attribute__((sda)), g_beam_hazard_sweep_radius_start __attribute__((sda)), g_beam_hazard_sweep_radius_end __attribute__((sda));
-extern void euler_rotation_basis(void *,void *), moby_set_state(void *,int,int), gfx_add_draw_callback_third(void *,void *), moby_place_by_state(void *), part_spawn_twin_puffs_pal(void *), FastVecSub(void *,void *,void *), snd_stop_voice(int);
-extern int FastDecTimer(void *);
+extern void moby_place_by_state(void *), part_spawn_twin_puffs_pal(void *);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
-extern int fast_bsphere_check(void *,float),snd_is_voice_playing_for_owner(void *,int),snd_start_in_slot(int,int,void *);
-extern float vec_distance_squared_xy(void *,void *),FastVecLength(void *);
-/* func_PAL_L02_00406888, the PAL copy of func_L02_00401ED8: the same C, where the five timer32
-   values are scaled to 50 Hz and func_L02_00402300 is func_PAL_L02_00406D40. initial_timer is read
+/* beam_l02_hazard_update_pal, the PAL copy of beam_hazard_update: the same C, where the five timer32
+   values are scaled to 50 Hz and part_spawn_twin_puffs is part_spawn_twin_puffs_pal. initial_timer is read
    ahead of the stores and is a full int here: PAL loads it with lw and scales it at its store. */
 void beam_l02_hazard_update_pal(Moby *moby) {
     BeamL02HazardUpdateVars *vars; Vec4 point,a,b,c,d,e; float fraction; s32 initial_timer;

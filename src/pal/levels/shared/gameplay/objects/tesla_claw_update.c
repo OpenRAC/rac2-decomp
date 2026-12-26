@@ -1,7 +1,14 @@
 #include "common.h"
+#include "structs/point_light.h"
+#include "structs/usage_stat.h"
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/render.h"
 
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -9,7 +16,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
-typedef struct { u16 count; u16 pad; u32 maximum; u32 levels; } Statistics;
 typedef struct {
     Vec4 start, end;
     char *target;
@@ -22,21 +28,15 @@ typedef struct {
 } DualBeamState;
 extern float g_beam_damping_factor NOT_SDA;
 extern u8 g_tesla_claw_weapon_index[];
-typedef struct { float color[3]; float pad; float pos[3]; float radius; } Light;
-extern Light g_light_table[];
+extern PointLight g_light_table[];
 extern int g_tesla_claw_active __attribute__((sda)), g_tether_beam_cooldown __attribute__((sda));
 extern u32 g_frame_counter, g_current_map_index;
-extern Statistics g_statistics_table[], g_progress_statistics[];
-extern int fast_dec_word_timer(int *), FastDecTimer(short *);
+extern UsageStat g_statistics_table[], g_progress_statistics[];
 extern void hud_add_moby_marker(void *, u32, void *, int, int, int, float, float, float);
 extern s16 gfx_add_point_light(void *, int, float, float);
-extern int PlayMobySound(int, int, char *), snd_is_voice_playing_for_owner(void *, int);
-extern float fast_arc_tan(float, float), FastDiffRots(float, float), fast_vec_dist(void *, void *), IntToFloat(int);
-extern void gravity_get_up_direction(void *, void *, int), FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern void initialize_electric_water_bolt_effect_pal(char *), hero_l00_tether_beam_update_pal(char *), beam_draw_ribbons_pal(void *);
-extern void ref_L00_00392530_00(void (*)(void *), void *), snd_stop_voice(int);
-extern void start_equipped_item_animation_pal(void), cancel_hero_item_animation_pal(void), gfx_free_point_light(int);
+extern void ref_L00_00392530_00(void (*)(void *), void *);
+extern void start_equipped_item_animation_pal(void), cancel_hero_item_animation_pal(void);
 
 /* Maintains two beam targets, their acquisition delays, ammunition and the light/sound state. */
 void tesla_l00_claw_update_pal(Moby *actor) {
@@ -188,8 +188,8 @@ void tesla_l00_claw_update_pal(Moby *actor) {
         if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !g_hero.item_use_locked) {
             if (active) {
                 if (g_statistics_table[18].count < 0xFFFF) g_statistics_table[18].count++;
-                if (g_statistics_table[18].maximum < ((s32)g_frame_counter * 5 + 2) / 6) g_statistics_table[18].maximum = ((s32)g_frame_counter * 5 + 2) / 6;
-                g_statistics_table[18].levels = (g_statistics_table[18].levels | (1u << g_current_map_index)) | 0x80000000u;
+                if (g_statistics_table[18].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_statistics_table[18].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+                g_statistics_table[18].level_mask = (g_statistics_table[18].level_mask | (1u << g_current_map_index)) | 0x80000000u;
                 start_equipped_item_animation_pal();
                 actor->state = 3;
             } else {
@@ -208,8 +208,8 @@ void tesla_l00_claw_update_pal(Moby *actor) {
         if (g_hero.item_anim_frames > 58) {
             if (g_progress_statistics[26].count < 0xFFFF) g_progress_statistics[26].count++;
         }
-        if (g_progress_statistics[26].maximum < ((s32)g_frame_counter * 5 + 2) / 6) g_progress_statistics[26].maximum = ((s32)g_frame_counter * 5 + 2) / 6;
-        g_progress_statistics[26].levels = (g_progress_statistics[26].levels | (1u << g_current_map_index)) | 0x80000000u;
+        if (g_progress_statistics[26].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_progress_statistics[26].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+        g_progress_statistics[26].level_mask = (g_progress_statistics[26].level_mask | (1u << g_current_map_index)) | 0x80000000u;
         if (g_hero.item_anim_frames < 25) (g_hero.short_beam_count)++;
         else g_hero.short_beam_count = 0;
         beam->target = 0;
@@ -230,14 +230,14 @@ void tesla_l00_claw_update_pal(Moby *actor) {
         direction.f[0] = 2;
         direction.f[2] = 2;
         matrix_mul_vec3(&direction, &direction, g_hero.basis);
-        (g_light_table + beam->light)->pos[0] = g_hero.motion.pos[0] + direction.f[0];
-        (g_light_table + beam->light)->pos[1] = g_hero.motion.pos[1] + direction.f[1];
-        (g_light_table + beam->light)->pos[2] = g_hero.motion.pos[2] + direction.f[2];
+        (g_light_table + beam->light)->position[0] = g_hero.motion.pos[0] + direction.f[0];
+        (g_light_table + beam->light)->position[1] = g_hero.motion.pos[1] + direction.f[1];
+        (g_light_table + beam->light)->position[2] = g_hero.motion.pos[2] + direction.f[2];
         (g_light_table + beam->light)->radius = 7.5f;
         fade = IntToFloat(beam->fade) * 0.125f;
-        (g_light_table + beam->light)->color[2] = fade;
-        (g_light_table + beam->light)->color[1] = fade * 0.7f;
-        (g_light_table + beam->light)->color[0] = (g_light_table + beam->light)->color[1];
+        (g_light_table + beam->light)->blue = fade;
+        (g_light_table + beam->light)->green = fade * 0.7f;
+        (g_light_table + beam->light)->red = (g_light_table + beam->light)->green;
         if (stopping && beam->light != -1) {
             gfx_free_point_light(beam->light);
             beam->light = -1;

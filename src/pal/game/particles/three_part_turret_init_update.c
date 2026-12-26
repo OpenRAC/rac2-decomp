@@ -2,12 +2,12 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
-/* func_PAL_0031D2E8, the PAL copy of func_0031BCC8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50. */
+/* three_part_turret_init_update_pal, the PAL copy of three_part_turret_init_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal. */
 #include "pvars/three_part_turret.h"
 #include "structs/moby.h"
 
-/* -G8 unit for func_PAL_0031D2E8, which reads D_001B1B5C absolutely
-   (003173B0-g8.c declares it sda). */
+/* -G8 unit for three_part_turret_init_update_pal, which reads g_moby_pool_start absolutely
+   (spark_destroy_moby_free_slot.c declares it sda). */
 
 /* Notes for this match (USA v1.01 and v2.00, boot and level 00):
    - The tuning stores are written so sched1 keeps retail's order: stores whose
@@ -21,17 +21,15 @@
      gcse would insert them on the group loop's entry edges, and loop.c would no
      longer move the 0x264 exit block out of the loop.
    - The child's 0x38 field is stored as an array element (an in-struct store),
-     so the sda scalar D_001AFAF8 is read ahead of it. */
+     so the sda scalar g_turret_part_scale is read ahead of it. */
 
 extern void three_part_turret_alert_group(char *);
 extern unsigned short *g_moby_group_lists[];
 extern char *g_moby_pool_start;
-extern int CollLine(void *, void *, int, void *, int);
 extern char g_coll_hit_position[];
 extern void anim_start_blended_pal(void *, int, int, int);
 extern char *g_vec_record_table;
 extern float g_turret_part_scale __attribute__((sda));
-extern void func_002A0F48(void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern int g_moby_group_count __attribute__((sda));
 extern int hero_check_distance_zones(void *, int *, int, int, void *, float, float);
@@ -53,14 +51,14 @@ void three_part_turret_init_update_pal(Moby *self)
         data->unk_018 = ((char *)&data->unk_110);
         data->sound = 1;
         *(int *)&data->angle = 0;
-        data->unk_28C = 0;
-        data->unk_254 *= 0.01745329424738884f;
+        data->ticks = 0;
+        data->range *= 0.01745329424738884f;
         {
             char *spawn = (char *)data + 0x5A0;
             position = ((unsigned char *)self->position);
             qcopy(spawn, position);
         }
-        data->unk_294 = 0;
+        data->open = 0;
         data->unk_298 = 0;
         data->unk_090 = 0.5f;
         data->unk_094 = 0.5f;
@@ -96,12 +94,12 @@ void three_part_turret_init_update_pal(Moby *self)
         data->unk_21C = 5.0f;
         data->unk_220 = 10.0f;
         data->unk_028 = 3;
-        moby_transform_joint_to_world(self, 3, data->unk_350);
-        data->unk_350[2] += 20.0f;
+        moby_transform_joint_to_world(self, 3, &data->home);
+        data->home.f[2] += 20.0f;
         moby_transform_joint_to_world(self, 3, data->unk_360);
-        if (CollLine(data->unk_360, data->unk_350, 0, self, 0))
-            qcopy(data->unk_350, g_coll_hit_position);
-        if (data->unk_24C == 0 && data->unk_258 == -1) {
+        if (CollLine(data->unk_360, &data->home, 0, self, 0))
+            qcopy(&data->home, g_coll_hit_position);
+        if (data->unk_24C == 0 && data->path == -1) {
             self->position[2] = coll_probe_ground_height_below(position, 0, 0.5f);
             moby_set_state(self, 1, 0);
             if ((unsigned char)self->next_seq != 0) anim_start_blended_pal(self, 0, 0, 0);
@@ -109,9 +107,9 @@ void three_part_turret_init_update_pal(Moby *self)
             moby_set_state(self, 3, 2);
             if ((unsigned char)self->next_seq != 12) anim_start_blended_pal(self, 12, 0, 0);
         }
-        if (data->unk_258 != -1) {
+        if (data->path != -1) {
             moby_set_state(self, 2, 0);
-            qcopy(data->unk_350, g_vec_record_table + (data->unk_258 << 7) + 0x30);
+            qcopy(&data->home, g_vec_record_table + (data->path << 7) + 0x30);
             self->update_dist = 0x80;
         }
         data->target_270 = CreateMoby(0xAA2);
@@ -120,7 +118,7 @@ void three_part_turret_init_update_pal(Moby *self)
         ((char *)data->target_270)[0x31] = 1;
         ((long long *)(char *)data->target_270)[7] = (long long)self->light;
         data->target_270->scale *= g_turret_part_scale;
-        func_002A0F48((char *)data->target_270);
+        refresh_moby_spatial_bounds((char *)data->target_270);
         moby_copy_joint_transform_to_object(self, (char *)data->target_270, 0, 0);
         data->target_274 = CreateMoby(0xAA2);
         ((char *)data->target_274)[0x30] = self->update_dist;
@@ -128,7 +126,7 @@ void three_part_turret_init_update_pal(Moby *self)
         ((char *)data->target_274)[0x31] = 1;
         ((long long *)(char *)data->target_274)[7] = (long long)self->light;
         data->target_274->scale *= g_turret_part_scale;
-        func_002A0F48((char *)data->target_274);
+        refresh_moby_spatial_bounds((char *)data->target_274);
         moby_copy_joint_transform_to_object(self, (char *)data->target_274, 1, 0);
         data->target_278 = CreateMoby(0xAA2);
         ((char *)data->target_278)[0x30] = self->update_dist;
@@ -136,7 +134,7 @@ void three_part_turret_init_update_pal(Moby *self)
         ((char *)data->target_278)[0x31] = 1;
         ((long long *)(char *)data->target_278)[7] = (long long)self->light;
         data->target_278->scale *= g_turret_part_scale;
-        func_002A0F48((char *)data->target_278);
+        refresh_moby_spatial_bounds((char *)data->target_278);
         moby_copy_joint_transform_to_object(self, (char *)data->target_278, 2, 0);
     }
     old_position = (char *)data + 0x5A0;

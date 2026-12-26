@@ -1,6 +1,7 @@
 #include "common.h"
-#include "game/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
+
 
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 /* The fields of the spawned object and of its state that this function fills. */
 typedef struct {
@@ -15,7 +16,6 @@ typedef struct {
 } SpawnState;
 
 
-extern Moby *CreateMoby(int);
 extern float g_effect_time_scale __attribute__((sda));
 extern float g_effect_count_divisor __attribute__((sda));
 extern int g_effect_state_value __attribute__((sda));

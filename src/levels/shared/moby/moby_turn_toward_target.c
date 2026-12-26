@@ -6,20 +6,17 @@
 #include "game/particles.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* func_L00_003D5358 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections). */
+/* moby_l00_turn_toward_target in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections). */
 extern char g_drift_particle_desc_a __attribute__((sda));
 extern char g_drift_particle_desc_b __attribute__((sda));
 extern char g_drift_particle_desc_c __attribute__((sda));
-
-
-extern float math_approach_with_velocity(float *position, float target, float *velocity, float acceleration, float damping, float limit, int direction);
 
 
 extern float g_unused_level_float_a __attribute__((sda));
 extern float g_unused_level_float_b __attribute__((sda));
 extern float g_unused_level_float_c __attribute__((sda));
 extern float g_direction_step_scale __attribute__((sda));
-extern void CalculateAimedLaunchVelocity(void *velocity, void *position, int handle, int mode, float a, float b, float c, float d);
+extern void CalculateAimedLaunchVelocity(void *velocity, void *position, int handle, float a, float b, float c, float d, int mode);
 
 /* Turns the object toward a target point, easing its angle with the given speed, damping and limit. */
 void moby_l00_turn_toward_target(char *object, void *target, float *velocity, float acceleration, float damping, float limit)

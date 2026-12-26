@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 typedef struct { float f[4]; } BurstVector __attribute__((aligned(16)));
 typedef struct { int values[6]; } BurstPalette;
@@ -16,10 +18,8 @@ typedef struct {
 extern BurstPalette g_burst_palette_a[], g_burst_palette_b[];
 extern BurstFlashTemplate g_burst_flash_template[] __attribute__((aligned(16)));
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, int, int, float);
-extern void swap_color_channel_words(int *, int *, int *, int);
 extern char *part_spawn_shockwave_ring_pal(char *, char *, char *, float, int,
                           unsigned char, unsigned char, unsigned char, unsigned char);
-extern char *moby_spawn_template_effect(char *, void *, int, void *);
 
 /* Spawns a burst of firework sparks and, when there is a parent, two glows, then an optional flash (PAL). */
 void part_l00_spawn_explosion_burst_pal(char *parent, char *position, float scale, float flash)
@@ -70,4 +70,3 @@ void part_l00_spawn_explosion_burst_pal(char *parent, char *position, float scal
         moby_spawn_template_effect((char *)g_burst_flash_template, position, 0, 0);
     }
 }
-

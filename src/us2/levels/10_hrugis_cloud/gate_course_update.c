@@ -1,6 +1,6 @@
-/* func_US2_L10_00426260, the v2.00 course step of Hrugis Cloud's path markers: the same C as
- * func_US2_L15_00432BA8 with this level's state offsets, its extra func_L10_00425798 call and
- * func_L10_00424528's order in the second expiry arm. Its own unit: the $gp-relative state
+/* gate_course_update_us2, the v2.00 course step of Hrugis Cloud's path markers: the same C as
+ * gorn_path_course_update_us2 with this level's state offsets, its extra cloud_destroy_leftover_objects call and
+ * UpdateGateCourse's order in the second expiry arm. Its own unit: the $gp-relative state
  * needs -G8, and retail clears the stack vector at 0($sp) with a materialised por zero
  * (-frac2-zero-ti-por). */
 #include "common.h"
@@ -8,6 +8,13 @@
 #include "structs/vector.h"
 #include "game/text.h"
 #include "game/audio.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GateCourseUpdateVars {
@@ -27,15 +34,10 @@ extern char *g_moby_base_table MACRO_ADDR;
 extern Vec4 g_view_origin_vec NOT_SDA;
 extern int g_current_map_index;
 extern unsigned char g_level_progress_flags[];
-extern void music_Unpause(void), cloud_destroy_leftover_objects(void), DeleteMoby(void *), entry_init_all_registered(void), hero_set_state_value_b(int), hero_set_state_value_a(int), entry_spawn_list_objects_with_flag(char *, int);
-extern int level_get_saved_value(void), level_get_saved_value_b(void *), fast_dec_word_timer(int *);
-extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *), vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *), fast_vec_dist(void *, void *);
+extern void cloud_destroy_leftover_objects(void);
 extern void hrugis_finish_mission_reward_us2(void *, int), hrugis_reset_mission_state(void *);
 extern void pad_set_raw_input_value(unsigned int);
-extern void hero_add_clamped_stat(float), effect_set_enabled(void *, int), effect_set_color(void *, unsigned int);
 extern int level_l00_call_module_handler_with_arg_9_us2(void *, int);
-extern char *pickup_spawn_if_not_taken(void *, int, int, int);
 extern int g_mission_initialized __attribute__((sda));
 extern char * g_gate_first __attribute__((sda));
 extern char * g_gate_second __attribute__((sda));
@@ -46,7 +48,7 @@ extern int g_gate_scan_start_index __attribute__((sda));
 extern int g_gate_l10_path_index __attribute__((sda));
 extern int g_gate_frame_counter __attribute__((sda));
 extern int g_gate_search_flag __attribute__((sda));
-/* Retail reads this counter absolutely and writes the same address via $gp: D_L10_001B3550 through a second small-data declaration. */
+/* Retail reads this counter absolutely and writes the same address via $gp: g_mission_time_value through a second small-data declaration. */
 extern int D_L10_001B3550_1 __attribute__((sda));
 void gate_course_update_us2(Moby *self)
 {

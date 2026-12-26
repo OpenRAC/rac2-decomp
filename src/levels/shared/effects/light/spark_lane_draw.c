@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
+
 /* -mno-split-addresses keeps the absolute factor load inside the loop.
  * The interleaved placement-call prototype preserves both EE argument banks.
  */

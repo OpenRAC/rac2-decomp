@@ -22,7 +22,7 @@ typedef struct V2 {
     float y;
 } V2;
 extern V2 g_helper_hit_position;
-extern void func_37CB80(void *, void *, float, void *);
+extern void part_draw_spinning_billboard_pair_pal(void *, void *, float, void *);
 extern NODE *func_3100D8();
 
 /* Updates the helper object by testing its position, with an extra offset when one is set. (PAL) */
@@ -33,11 +33,10 @@ void helper_update_hit_test_pal(NODE *object)
     if (vars->f24 == 0)
         return;
     if (vars->f2C == 0) {
-        func_37CB80(vars, (char *)vars + 0x10, 1.0f, 0);
+        part_draw_spinning_billboard_pair_pal(vars, (char *)vars + 0x10, 1.0f, 0);
     } else {
         V2 offset = g_helper_hit_position;
 
-        func_37CB80(vars, (char *)vars + 0x10, 1.0f, &offset);
+        part_draw_spinning_billboard_pair_pal(vars, (char *)vars + 0x10, 1.0f, &offset);
     }
 }
-

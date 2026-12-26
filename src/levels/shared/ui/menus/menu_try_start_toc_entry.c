@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/render.h"
 /* Looks the object up in the 0x30 five-word entries at +0x4B40 of D_0014FB540; when it is
-   there and D_L00_001A9670 is -1, calls func_002FC3C0(1) and hands the object, the short at
-   D_00152CE4 and the argument to func_002946C0. Returns 0 only when the entry is found but
+   there and g_menu_toc_pending_entry is -1, calls gfx_wait_for_dma_status_bits(1) and hands the object, the short at
+   g_load_entry_index and the argument to load_cached_moby_class. Returns 0 only when the entry is found but
    the word is not -1. */
 typedef struct { char gap[0x4B40]; int entries[0x30 * 5]; } TocBase;
 

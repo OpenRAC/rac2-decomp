@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
+#include "game/render.h"
 
 
 /* The moby's own data, as far as this function reads it. */
@@ -15,8 +17,6 @@ typedef struct {
 
 #define ORANGE 0x103080
 
-extern void part_draw_glow_quad(void *position, int color);
-extern void DrawTaperedBeam(void *start, void *points, int color, int count, float u_offset, float u_step);
 
 /* Draws a small glow at a place 0.3 behind the moby's own, and a beam from there along its four points. */
 void part_spawn_glow_in_front(Moby *moby)

@@ -7,14 +7,12 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 
 extern float g_trail_projectile_trace_length __attribute__((sda));
 extern char g_effect_descriptor_default[] __attribute__((sda));
 extern CollisionHit g_hero_ground_collision;
-extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern int CollLine(void *, void *, int, void *, void *);
-extern void part_l00_spawn_spark_burst_3(void *, int, int);
-extern void StepAngleTowardTarget(void *, int, float, float);
 
 /* Advances the trail, resolves a collision, then settles and fades the object. */
 void trail_l03_projectile_update(Moby *moby)

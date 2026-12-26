@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
 
 extern s16 moby_get_vars_counter(char *);
 extern char *g_moby_l02_list_head __attribute__((sda));
-extern void explosion_effect_update(char *);
-extern void moby_explode_and_hurt_nearby(char *);
 extern void moby_copy_sub_byte_40_to_25(char *);
 extern void moby_copy_vars_byte_40_to_25(char *);
 extern void moby_raise_state_to_eight(char *);
@@ -13,7 +12,7 @@ extern void moby_raise_state_to_eight_copy(char *);
 extern void moby_release_slots_retire(char *);
 extern void fade_reduce_by_10000(char *);
 
-/* Walks the list of objects at D_L02_001B35A8 (linked through +0x28) and hands each one to the
+/* Walks the list of objects at g_moby_l02_list_head (linked through +0x28) and hands each one to the
    handler of its kind, the half-word at +0xAA. */
 void arena_notify_mobys_challenge_start_pal(void) {
     Moby *moby;
@@ -67,4 +66,3 @@ void arena_notify_mobys_challenge_start_pal(void) {
         }
     }
 }
-

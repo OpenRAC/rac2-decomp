@@ -6,10 +6,11 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "game/math.h"
 
-/* func_L23_003C02C8 is a unit of its own: it reads $gp data (D_L23_001AFA50, D_L23_001AFA54).
+/* UpdatePathFollowing is a unit of its own: it reads $gp data (g_enemy_probe_length, g_enemy_timer_base).
  * The probe's 0x326 store is a struct member at a varying address, which alias analysis keeps
- * apart from the fixed scalar D_L23_001AFA50, so the probe length loads straight into $f12. */
+ * apart from the fixed scalar g_enemy_probe_length, so the probe length loads straight into $f12. */
 
 typedef struct { u64 first,last; } L23PathLinks;
 extern float g_enemy_probe_length __attribute__((sda));
@@ -21,11 +22,8 @@ extern L23PathLinks g_path_end_masks[];
 extern void mothership_project_point_onto_surface(char *,float);
 extern int IsPathClear(void *,void *,void *);
 extern int enemy_probe_ahead_point(void *);
-extern int CollLine(void *,void *,int,void *,void *);
-extern int FastDecTimer(s16 *);
 extern void SelectNearestPathNode(void *,int);
 extern void path_choose_next_piece(char *,u64,int,int);
-extern int moby_copy_vector_to_child(char *,VecQuad *);
 extern void enemy_snap_to_ground(char *,int);
 /* Steers the enemy along its path nodes toward its target, dodging sideways when blocked and stopping to wait when it must. */
 void UpdatePathFollowing(Moby *object)

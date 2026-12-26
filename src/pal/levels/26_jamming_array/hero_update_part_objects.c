@@ -6,7 +6,9 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 typedef struct {
     char pad[0x30];
@@ -27,10 +29,10 @@ extern int g_part_kind_range[] __attribute__((sda));
 extern int D_L26_001A9430_gp SDATA(D_L26_001A9430);
 extern void update_equipment_pieces_pal(void *);
 
-/* func_PAL_L26_002FE890, the PAL copy of func_L26_002FCCC0: the same C, where the id 4000 call also
-   requires D_001A79F0 != 51, its angle and the particle velocity scale by 6/5, the timer limit is 217
-   and kind, duration and size take the 50 Hz scale. func_002E64A0 becomes func_PAL_002E7270. The
-   bounds after the first three are read at offsets from D_L26_001A9430 and -1 is passed directly:
+/* hero_update_part_objects_pal, the PAL copy of hero_update_part_objects: the same C, where the id 4000 call also
+   requires g_current_map_index != 51, its angle and the particle velocity scale by 6/5, the timer limit is 217
+   and kind, duration and size take the 50 Hz scale. UpdateEquipmentPieces becomes update_equipment_pieces_pal. The
+   bounds after the first three are read at offsets from g_part_kind_range and -1 is passed directly:
    the offset form keeps those absolute macro loads out of call delay slots, and a local for -1 moves
    the stack argument's store after the register moves. */
 void hero_update_part_objects_pal(void) {

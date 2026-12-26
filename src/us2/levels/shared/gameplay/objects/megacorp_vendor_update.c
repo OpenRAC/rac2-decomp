@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/save.h"
 
 #include "pvars/megacorp_vendor11.h"
 #include "structs/moby.h"
@@ -13,12 +14,10 @@ extern unsigned char g_pad_held_flags[];
 extern float g_vendor_glow_phase __attribute__((sda));
 extern float g_vendor_rotation_a __attribute__((sda));
 extern float g_vendor_rotation_b __attribute__((sda));
-extern void func_002A0F48(void *);
 extern void save_mark_matching_level_slots(void);
 extern void level_set_bit_in_flag_table(int, int);
 extern void ref_L01_003808C0_00(void *, void *);
 extern void DrawVendorEffects(void);
-extern int request_begin_slot(int, int, void *, int, char *);
 
 /* Runs a MegaCorp vendor pad: glows, spins its ring effect and lets Ratchet open the vendor menu when he stands close and presses the button (USA v2.00). */
 void megacorp_vendor_update_us2(Moby *moby) {
@@ -52,7 +51,7 @@ case 0:
         if(vars->bit==3) vars->child->position[2]-=30.0f;
         ((unsigned char *)vars->child)[0x63]=0x20;vars->glow=0;
         for(i=0;i<2;i++) AttachManipulator((unsigned char *)vars->child,i,(unsigned char *)vars+0x10+i*0x40);
-        func_002A0F48((unsigned char *)vars->child);
+        refresh_moby_spatial_bounds((unsigned char *)vars->child);
         break;
 case 1:
         if(vars->glow>0) vars->glow-=0.1f;
@@ -75,7 +74,7 @@ case 1:
         amplitude=vars->glow*child->pclass->scale*2.5f;
         g_vendor_rotation_b=phase;
         child->scale=amplitude;
-        func_002A0F48((unsigned char *)vars->child);
+        refresh_moby_spatial_bounds((unsigned char *)vars->child);
         break;
 case 2:
         if(vars->glow<1) vars->glow+=0.1f;
@@ -93,7 +92,7 @@ case 2:
             amplitude=vars->glow*child->pclass->scale*2.5f;
             g_vendor_rotation_b=phase;
             child->scale=amplitude;
-            func_002A0F48((unsigned char *)vars->child);
+            refresh_moby_spatial_bounds((unsigned char *)vars->child);
         }
         can_use=1;show=1;
         if(g_hero.state.control_mode!=HERO_MODE_IDLE && g_hero.state.current!=HERO_STATE_STOP && g_hero.state.control_mode!=HERO_MODE_RUN) {can_use=0;show=0;}
@@ -127,7 +126,7 @@ case 4:
         amplitude=vars->glow*child->pclass->scale*2.5f;
         g_vendor_rotation_b=phase;
         child->scale=amplitude;
-        func_002A0F48((unsigned char *)vars->child);
+        refresh_moby_spatial_bounds((unsigned char *)vars->child);
         break;
     }
 }

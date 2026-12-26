@@ -10,6 +10,7 @@
 #include "game/render.h"
 #include "game/collision.h"
 #include "game/hero.h"
+#include "game/save.h"
 /* EE argument banks are independent; the interleaved call declaration agrees
  * with the matched motion callers and preserves each bank's argument order. */
 #include "structs/voice.h"
@@ -47,11 +48,7 @@ extern u8 g_trigger_flag_tables[][0x464];
 extern u8 g_trigger_l18_flags[][0x464];
 extern u8 g_receiver_flag_buffer[];
 
-extern s32 FastDecTimer(void *);
-extern void level_store_value_pair(s32, void *);
-extern float math_approach_target_with_direction_mode(void *out, float, void *in, s32, float, float, float);
-extern s32 func_001163B0(void);
-extern s32 hero_adjust_jump_speed_to_target(void *, float, float, float);
+extern float math_approach_target_with_direction_mode(void *out, float, void *in, float, float, float, s32);
 extern void hero_attach_to_object(s32, s32, void *);
 extern float path_find_best_point_by_id(void *, void *, void *, s32, float);
 extern s32 hud_draw_timer_bar(void);
@@ -137,7 +134,7 @@ void receiver_bot_update(Moby *moby) {
             || (vars->target_was_bot != 0 && vars->target_is_bot == 0)
             || (vars->target_is_bot != 0 && ((u8 *)vars->aim.moby)[0xBC] == 0)) {
             vars->alert_timer = 0;
-            moby_start_or_forward_anim(moby, (func_001163B0() & 1) | 4, 0, 10.0f);
+            moby_start_or_forward_anim(moby, (rand() & 1) | 4, 0, 10.0f);
             moby_set_state(moby, RECEIVER_BOT_STANDS, RECEIVER_BOT_SLEEPS);
         } else if (vars->has_jump_slot == 0 && vars->jump_points != -1 && vars->jump_area != -1
                    && coll_point_inside_region(vars->aim.position, vars->jump_area) == 0
@@ -160,7 +157,7 @@ void receiver_bot_update(Moby *moby) {
                 moby_start_or_forward_anim(moby, 13, 0, 10.0f);
                 moby_set_state(moby, RECEIVER_BOT_UNDER_CONTROL, RECEIVER_BOT_IS_CONTROLLED);
             } else {
-                moby_start_or_forward_anim(moby, (func_001163B0() & 1) | 4, 0, 10.0f);
+                moby_start_or_forward_anim(moby, (rand() & 1) | 4, 0, 10.0f);
                 moby_set_state(moby, RECEIVER_BOT_MOVES, RECEIVER_BOT_FIGHTS);
             }
         }
@@ -257,10 +254,8 @@ void receiver_bot_update(Moby *moby) {
         vars->sound = snd_play_from_class_bank(9, 4, moby, MOBY_CLASS_RECEIVER_BOT);
     have:
         gfx_update_color_fade(moby, &vars->reaction.fade.timer);
-        math_approach_target_with_direction_mode(&moby->rot[2],
-                      fast_arc_tan(g_hero.motion.pos[0] - ((View *)moby)->f[0x10 / 4],
-                                    g_hero.motion.pos[1] - ((View *)moby)->f[0x14 / 4]),
-                      &vars->move.turn_velocity, 0, vars->move.turn_accel, vars->move.turn_braking, vars->move.max_turn_speed);
+        math_approach_target_with_direction_mode(&moby->rot[2], fast_arc_tan(g_hero.motion.pos[0] - ((View *)moby)->f[0x10 / 4],
+                                    g_hero.motion.pos[1] - ((View *)moby)->f[0x14 / 4]), &vars->move.turn_velocity, vars->move.turn_accel, vars->move.turn_braking, vars->move.max_turn_speed, 0);
         g_door_trigger_flags[1] = 1;
         qcopy(camera_pos, g_camera_l18_position);
         g_hero.invulnerable_frames = 5;
@@ -358,10 +353,8 @@ void receiver_bot_update(Moby *moby) {
         }
         break;
     case 3:
-        math_approach_target_with_direction_mode(&moby->rot[2],
-                      fast_arc_tan(g_hero.motion.pos[0] - ((View *)moby)->f[0x10 / 4],
-                                    g_hero.motion.pos[1] - ((View *)moby)->f[0x14 / 4]),
-                      &vars->move.turn_velocity, 0, vars->move.turn_accel, vars->move.turn_braking, vars->move.max_turn_speed);
+        math_approach_target_with_direction_mode(&moby->rot[2], fast_arc_tan(g_hero.motion.pos[0] - ((View *)moby)->f[0x10 / 4],
+                                    g_hero.motion.pos[1] - ((View *)moby)->f[0x14 / 4]), &vars->move.turn_velocity, vars->move.turn_accel, vars->move.turn_braking, vars->move.max_turn_speed, 0);
         if (((View *)moby)->b[0x60] & 2) {
             moby_start_or_forward_anim(moby, 2, 0, 10.0f);
             moby_set_state(moby, RECEIVER_BOT_MOVES, -1);

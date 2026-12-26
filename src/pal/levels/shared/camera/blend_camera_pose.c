@@ -1,7 +1,8 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/camera.h"
 #include "vector_math.h"
+#include "game/camera.h"
+#include "game/moby.h"
+
 
 #include "pvars/spinning_object.h"
 #include "structs/moby.h"

@@ -38,14 +38,10 @@ extern float g_snivelak_angle_rate __attribute__((sda));
 extern char g_camera_l16_position[];
 
 
-extern s32 FastDecTimer(void *);
-
-
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 
 
-extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float,
-                          s32, s32, s32, s32);
+extern char *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, float);
 
 extern char g_snivelak_voice_cues[] __attribute__((nosda));
 
@@ -56,10 +52,7 @@ extern char g_str_snivelak_voice_debug_b[] __attribute__((nosda));
 extern void STUB_printf(void *);
 
 
-extern void snd_play_unplayed_voice_line(void *, s32, s32);
-
-
-extern void gfx_draw_beam_quads_glows_alt(void *, s32, s32, s32, float, float, float, s32, void *);
+extern void gfx_draw_beam_quads_glows_alt(void *, s32, float, s32, float, float, s32, s32, void *);
 
 /* Raises the handle's measured flag, rebuilds the motion record from the level's
    pair of measured vectors and submits both halves of the sub-object. */
@@ -101,8 +94,6 @@ void snivelak_play_voice_cues(Moby *moby)
     fast_dec_word_timer(&vars->voice_delay);
 }
 
-/* func_L16_00413EC8 is defined in L16_00403900.c (this unit has no $gp access for it). */
-
 /* Two timed transitions of the same handle: the first drops the swung state once the
    measured clock passes the level's threshold, the second raises it below the other. */
 /* Switches the boss between a flying state and a hovering state depending on how high the hero is. */
@@ -132,8 +123,6 @@ void snivelak_switch_fly_hover_state(Moby *moby)
         }
     }
 }
-
-/* func_L16_0040DAE0 is defined in L16_00403900.c (this unit has no $gp access for it). */
 
 /* Arms the object the level has just spawned: the entry latch, the two measured speed
    ratios, the object's own timer, then the two children and the hero sensor. */
@@ -200,7 +189,7 @@ s32 snivelak_boss_update(Moby *moby)
 
         if (vars->reaction.own_class_damage != 0.0f
             && hit->source != 0
-            && moby->oclass == *(s16 *)(*(u8 **)((char *)hit + 0x20) + 0xAA))
+            && moby->oclass == *(s16 *)(*(u8 **)(&hit->source) + 0xAA))
             hit->damage = v * vars->reaction.own_class_damage;
         moby->hit_slot = MOBY_NO_HIT;
     }
@@ -230,8 +219,6 @@ extern float g_snivelak_camera_distance __attribute__((sda));
 extern float g_snivelak_camera_height __attribute__((sda));
 extern s32 g_frame_l16_counter[] __attribute__((sda));
 extern u8 *snivelak_spawn_rock_projectile(void *, s32);
-extern s32 moby_pack_handle(void *);
-extern void joint_turn_set_cheat_scale(void *, void *, s32, s32, float);
 extern float g_snivelak_shot_speed __attribute__((sda));
 extern u8 g_snivelak_shot_origin[] __attribute__((nosda));
 extern u8 g_turret_aim_vector[] __attribute__((nosda));

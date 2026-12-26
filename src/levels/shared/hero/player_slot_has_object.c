@@ -11,6 +11,7 @@
 #include "game/collision.h"
 #include "game/text.h"
 #include "game/particles.h"
+#include "game/moby.h"
 
 /* The resident global is an array here on purpose: with a scalar declaration
  * cc1 folds the load and reuses the destination as the address base, while the
@@ -48,17 +49,15 @@ s32 space_ship_is_aligned_with_target(Moby *moby) {
 }
 
 /* The four resident words sit at the level-22 addresses; in the other program that carries
- * func_L22_003B9358 they are elsewhere, so they take per-program names. */
-extern int g_player_slot_object_hero __attribute__((sda));   /* the level-22 word D_L22_001AFA08 */
+ * player_slot_clear_object they are elsewhere, so they take per-program names. */
+extern int g_player_slot_object_hero __attribute__((sda));   /* the level-22 word g_player_slot_flag_hero */
 
-extern int g_player_slot_voice_hero __attribute__((sda));   /* the level-22 word D_L22_001AFA00 */
+extern int g_player_slot_voice_hero __attribute__((sda));   /* the level-22 word g_charge_voice_player */
 
-extern int g_player_slot_object_other __attribute__((sda));   /* the level-22 word D_L22_001AFA0C */
+extern int g_player_slot_object_other __attribute__((sda));   /* the level-22 word g_player_slot_flag_other */
 
-extern int g_player_slot_voice_other __attribute__((sda));   /* the level-22 word D_L22_001AFA04 */
+extern int g_player_slot_voice_other __attribute__((sda));   /* the level-22 word g_charge_voice_other */
 
-
-extern void func_0029F338_22(char *object);
 
 extern int g_charged_shot_active;
 extern int g_charged_shot_screen_effect;
@@ -106,17 +105,16 @@ void player_slot_clear_object(u32 owner)
         if (light_index != -1)
             gfx_free_point_light(light_index);
     }
-    func_0029F338_22((char *)*slot);
+    DeleteMoby((char *)*slot);
     *slot = 0;
 }
 
-/* func_L22_003F54B8 sets up the motion that func_L22_003F5580 runs: the heading of the
+/* sway_start sets up the motion that sway_update_decaying runs: the heading of the
  * object's variables is a coin toss of +/- pi/2 added to the angle of the vector from the
- * object to a level point (after func_002AFDD8), the phase step is a rate in degrees per
+ * object to a level point (after vec_transform_by_object_or_given), the phase step is a rate in degrees per
  * second turned into radians per frame (pi / 180 / 60), and the amplitude is a level
  * value. The point and both values take per-program names.
  */
-extern void vec_transform_by_object_or_given(void *, void *, void *, int);
 
 typedef struct {
     u8 pad[0xB0];
@@ -133,19 +131,19 @@ extern f32 g_sway_start_amplitude __attribute__((sda));
 
 /* Starts a swaying motion by choosing a random side and setting the speed and size of the sway. */
 void sway_start(Moby *moby) {
-    SwayVars *pvars = moby->pvars;
+    BarrierPiecesVars *pvars = moby->pvars;
     f32 to_point[4];
 
     FastVecSub(to_point, g_sway_heading_target_pos, moby->position);
     vec_transform_by_object_or_given(moby, to_point, to_point, 0);
-    pvars->heading = math_random_int_below(2) ? 1.5707964f : -1.5707964f;
-    pvars->heading = FastAddRotations(pvars->heading, fast_arc_tan(to_point[0], to_point[1]));
-    pvars->phase_step = g_sway_speed_degrees * 0.000290888245f;
+    pvars->angle = math_random_int_below(2) ? 1.5707964f : -1.5707964f;
+    pvars->angle = FastAddRotations(pvars->angle, fast_arc_tan(to_point[0], to_point[1]));
+    pvars->turn_speed = g_sway_speed_degrees * 0.000290888245f;
     pvars->amplitude = g_sway_start_amplitude;
     pvars->phase = 0.0f;
 }
 
-/* func_L22_003F5580 is another function of this unit that reaches a level word through
+/* sway_update_decaying is another function of this unit that reaches a level word through
  * $gp; the scale factor it multiplies is at a different address in the other program that
  * carries the function, so it takes a per-program name.
  */
@@ -212,9 +210,9 @@ extern u8 *g_toggle_link_table_b;
 extern u8 *g_toggle_link_table_a;
 
 /* Switches the object on (+0xCC set) when its position (+0xE0) comes within a threshold of the
-   point func_002AFFD8 derives from D_L22_001B9C80 (func_00282DB0 measures it), and off when it
+   point gravity_get_up_direction derives from g_camera_l22_position (FastVecDot measures it), and off when it
    moves beyond it; the threshold is interpolated between two words by the index at +0x14
-   (divided by 14), the pair of words depending on D_L22_001A8F00 == 4. Only a change does
+   (divided by 14), the pair of words depending on g_hero_l22_mode_state == 4. Only a change does
    anything more: switching off clears bit 2 of byte +0x1E of every record of the id list at
    +0x10 and bit 0 of byte +0x16 of every record of the list at +0x16; switching on sets those
    bits (a list index below zero means no list). */
@@ -288,7 +286,7 @@ void moby_toggle_linked_by_distance(Moby *moby) {
     }
 }
 
-/* func_L22_003FC338: draws a pulsing ring around an object.  The 290-vertex
+/* gfx_draw_pulsing_ring: draws a pulsing ring around an object.  The 290-vertex
  * mesh is scaled, transformed by a basis built from the object's axis and
  * written to the shared vertex buffer as three strips; then 32 quads are drawn
  * from the ring's index table, the outer two corners pushed out by a factor. */

@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
 extern char *g_path_l17_table[];
 extern float g_platform_move_speed __attribute__((sda));
-extern int func_003221C8(void *, int);
-extern float func_002EF0B0(void *, void *);
-extern float func_002EF590(float, float);
 typedef struct {
     char pad[0x90];
     float cooldown;
@@ -24,19 +23,19 @@ void ride_platform_select_entry(Moby *self) {
     int i;
     for (i = 0; i < 5; i++) {
         if ((data->triggers[i] != -1 || data->current == i) &&
-            (func_003221C8(g_hero.motion.pos, data->triggers[i]) || data->current == i)) {
+            (IsPointInCuboid(g_hero.motion.pos, data->triggers[i]) || data->current == i)) {
             moby->collision = moby->pclass->collision;
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
             moby->collision = moby->pclass->collision;
             if (data->targets[i] != -1) {
                 target = g_path_l17_table[data->targets[i]];
                 qcopy(self->position, target + 0x10);
-                self->rot[2] = func_002EF590(*(float *)(target + 0x20) - self->position[0], *(float *)(target + 0x24) - self->position[1]);
+                self->rot[2] = fast_arc_tan(*(float *)(target + 0x20) - self->position[0], *(float *)(target + 0x24) - self->position[1]);
             } else if (data->fallback[i] != -1) {
-                if (func_002EF0B0(self->position, g_path_l17_table[data->fallback[i]] + 0x10) > 2.0f) {
+                if (vec_distance_xy(self->position, g_path_l17_table[data->fallback[i]] + 0x10) > 2.0f) {
                     target = g_path_l17_table[data->fallback[i]];
                     qcopy(self->position, target + 0x10);
-                    self->rot[2] = func_002EF590(*(float *)(target + 0x20) - self->position[0], *(float *)(target + 0x24) - self->position[1]);
+                    self->rot[2] = fast_arc_tan(*(float *)(target + 0x20) - self->position[0], *(float *)(target + 0x24) - self->position[1]);
                 }
             }
             moby->command = i;

@@ -2,6 +2,7 @@
 #define PVARS_FLYING_SHOT_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 
@@ -10,7 +11,7 @@ struct Moby;
  * Its update: flying_l23_shot_update.
  */
 typedef struct FlyingShotVars {
-    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x00 */ f32 dir[4];
     /* 0x10 */ struct Moby *parent;
     /* 0x14 */ f32 radius;
     /* 0x18 */ u8 pad_18[0x8];

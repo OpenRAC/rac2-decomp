@@ -6,7 +6,7 @@
 #include "game/audio.h"
 #include "game/animation.h"
 
-extern u8 *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
+extern u8 *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 /* Counts the object's fuse down. When it runs out the object explodes with a sound and effect and resets. */
 void fuse_tick_explode(Moby *moby)
 {
@@ -28,7 +28,7 @@ void fuse_tick_explode(Moby *moby)
         moby->flags = flags;
         qcopy(position, moby->position);
         position[2] += 0.5f;
-        SpawnExplosion(moby->position, 0, 0, 0, 0, 10, 20, 0, 1.0f, 20.0f, 1, 0, 0, 0);
+        SpawnExplosion(moby->position, 1.0f, 0, 0, 0, 0, 10, 20, 0, 1, 0, 0, 0, 20.0f);
         anim_start_immediate(moby, 2, 0);
     }
 }

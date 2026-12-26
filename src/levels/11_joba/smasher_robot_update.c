@@ -10,6 +10,7 @@
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/hero.h"
+#include "game/render.h"
 extern int g_enemy_ai_frozen;
 extern void smasher_robot_update_aim_and_init(char *);
 extern char *arena_get_center_point(int);
@@ -18,10 +19,8 @@ extern void smasher_robot_pick_wander_point(char *, void *);
 extern void smasher_robot_start_turn_around(char *);
 extern int enemy_aim_at_group_entity_in_cone_b(char *);
 extern int coll_test_hit_at_bone(char *, int, float, float, int, float, int, int, int);
-extern void gfx_add_draw_callback_first(void (*)(char *), char *);
 extern void joba_submit_scene_effect_params(char *);
 extern void smasher_robot_advance_arm_history(char *);
-extern int coll_check_move_to_point(char *, void *);
 extern void smasher_robot_deactivate(char *);
 extern void smasher_robot_finish_frame(char *);
 

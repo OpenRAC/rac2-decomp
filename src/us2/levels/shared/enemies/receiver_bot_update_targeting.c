@@ -28,7 +28,6 @@ extern int g_receiver_targeting_frames __attribute__((sda));
 extern float g_receiver_targeting_distance __attribute__((sda));
 extern float g_enemy_smooth_time;
 extern int shooter_init(void *);
-extern void moby_apply_pending_speed_limits(void *);
 extern void shooter_flag_group(void *,int);
 extern void SetDeathBits_us2(void *,int,int);
 extern void spawner_activate_nearest_enemy(void *);

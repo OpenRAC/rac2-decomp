@@ -1,4 +1,4 @@
-/* func_PAL_L18_00445BB0, the PAL copy of func_L18_00440718: the same C, where the timers and fades take the 50 Hz scale,
+/* parts_purchase_npc_update_pal, the PAL copy of UpdatePartsPurchaseNpc: the same C, where the timers and fades take the 50 Hz scale,
    the text ids become 0x132B to 0x132D, and the two blend calls take speed and blend times 1.44f. */
 #include "common.h"
 #include "structs/weapon_row.h"
@@ -9,6 +9,11 @@
 #include "game/hero.h"
 #include "game/text.h"
 #include "game/save.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/ui.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartsPurchaseNpcUpdateVars {
@@ -47,20 +52,6 @@ extern int g_game_l18_mode_state;
 extern int g_door_trigger_flags[] __attribute__((sda));
 extern u8 *g_waypoint_table, *g_moby_l18_table;
 
-extern void moby_reset_matching_effects(void *), moby_reset_vars_defaults(void *), level_apply_index_for_key(void *);
-extern void moby_set_state(void *, int, int);
-extern int IsPointInCuboid(void *, int), req_push_queue(void *, int);
-extern void text_print_localized_formatted(int, int, int), module_call_table_handler(int), moby_mark_table_entry_flagged(int);
-extern void help_unlock_entry(int), msg_box_show_short_text_id(int, int);
-extern int moby_handle_request_slot_state(int);
-extern void level_capture_checkpoint_state(void *, void *), DeleteMoby(void *);
-extern int fast_dec_word_timer(void *), FastDecTimer(void *), FloatToInt(float);
-extern float math_random_float_range(float, float), vec_distance_xy(void *, void *), fast_arc_tan(float, float);
-extern float FastDiffRots(float, float), FastVecLength(void *), FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
-extern void anim_start_blended(void *, int, int, int), vec_build_spherical_offset(void *, float, float, float);
-extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-extern void joint_turn_update(void *, void *, int, float, float);
 
 /* Parts shop keeper: sells the ship part for bolts once the hero holds the other parts, and looks about idly (PAL: 50 Hz timings). */
 void parts_purchase_npc_update_pal(Moby *obj)

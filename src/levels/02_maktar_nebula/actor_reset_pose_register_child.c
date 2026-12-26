@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarActorResetVars {
@@ -8,9 +11,6 @@ typedef struct MaktarActorResetVars {
     /* 0x370 */ void *linked_mobys;
 } MaktarActorResetVars;
 
-extern void moby_set_state(u8 *, u8, int), anim_start_immediate(s8 *, int, int);
-extern void moby_transform_joint_point(char *, int, char *), copy_matrix3x4(void *, void *);
-extern int moby_fuse_linked_objects(void *, void *, void *, void *, int);
 /* Resets the actor pose, restores its child and registers both together. */
 void actor_reset_pose_register_child(Moby *self, void *position) {
     VecQuad transform[4];

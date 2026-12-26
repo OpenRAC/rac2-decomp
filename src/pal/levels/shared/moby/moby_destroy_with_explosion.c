@@ -15,4 +15,3 @@ void moby_destroy_with_explosion_pal(Moby *object)
                   1.0f, 20.0f, 1, 1, 0, 0);
     DeleteMoby(object);
 }
-

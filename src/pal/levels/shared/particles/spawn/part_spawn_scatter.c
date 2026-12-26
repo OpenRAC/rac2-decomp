@@ -1,15 +1,12 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-/* func_PAL_L22_003A99D8, the PAL copy of func_L22_003A6640: the same C, where rename func_002BDCE8 becomes func_PAL_002BE9A8; scale (func_002A7820(1, 10)); scale two arguments; rewrap func_002A7820((((int)(D_L22_001AF374) * 5 + 2) / 6),D; rewrap 0x44; rewrap (particle != 0). */
+/* part_spawn_scatter_pal, the PAL copy of part_spawn_scatter: the same C, where rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; scale (math_random_int_range(1, 10)); scale two arguments; rewrap math_random_int_range((((int)(g_scatter_particle_value_min) * 5 + 2) / 6),D; rewrap 0x44; rewrap (particle != 0). */
 #include "structs/moby.h"
 
-typedef struct HrugisEffectCamera {
-    char pad00[0x140];
-    float position[4];
-} HrugisEffectCamera;
 
-extern HrugisEffectCamera g_camera_l22_state;
+extern CameraPosition g_camera_l22_state;
 extern int g_scatter_particle_value_min __attribute__((sda));
 extern int g_scatter_particle_value_max __attribute__((sda));
 extern unsigned char *part_spawn_spinning_spark_pal(float, float, float, float,

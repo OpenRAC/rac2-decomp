@@ -5,10 +5,9 @@
 #include "game/moby.h"
 #include "game/audio.h"
 
-extern u32 *func_0037BA88(u8 *arg0);
 extern s32 func_003351C0(s32 mode);
 extern s32 func_003737B8(s32 a, s32 b, u8 *c, s32 d);
-extern void func_0037CCB0(u8 *arg0, s32 a1);
+extern void moby_init_spawned_sub_object_pal(u8 *arg0, s32 a1);
 extern f32 func_00335320(void);
 extern u8 *func_0037B670(u8 *arg0);
 extern s32 func_003062A0(u8 *a0);
@@ -28,10 +27,10 @@ extern s32 g_unused_sda_word_b __attribute__((sda));
 /* Sets the Hrugis beam up: its state, flags, size and damage values (PAL copy of hrugis_beam_init). */
 void hrugis_beam_init_pal(Moby *moby) {
     HrugisBeamVars *vars = moby->pvars;
-    u8 *motion = (u8 *)func_0037BA88(moby);
+    u8 *motion = (u8 *)moby_get_motion_data(moby);
 
     *(s32 *)(motion + 0x148) = 2;
-    func_0037CCB0(moby, 1);
+    moby_init_spawned_sub_object_pal(moby, 1);
     vars->info.health = 2.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;
@@ -41,4 +40,3 @@ void hrugis_beam_init_pal(Moby *moby) {
     *(s32 *)(motion + 0x14C) = 0;
     moby->flags = moby->flags & ~MOBY_IS_TARGET;
 }
-

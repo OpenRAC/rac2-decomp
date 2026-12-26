@@ -8,7 +8,7 @@
 
 
 extern char g_area_hit_targets[];
-extern int coll_process_hit(float, void *, int, void *, int);
+extern int coll_process_hit(void *, float, int, void *, int);
 
 
 /* Each frame, tests a growing area in front of the weapon for a hit and applies damage, then removes the object after 15 frames. */
@@ -23,7 +23,7 @@ void weapon_update_hit_sweep(Moby *object)
     limit=(IntToFloat(table[globals[12]*0xE0+4]!=0)+1.0f)*3.0f-0.5f;
     amount=IntToFloat(object->command);
     amount=math_lerp_float(0.5f,limit,amount*0.06666667014360428f);
-    effect=coll_process_hit(amount, object->position, 0x10, object, 0);
+    effect=coll_process_hit(object->position, amount, 0x10, object, 0);
     local=*(VecQuad *)object->position;
     moby_queue_knockback_for_nodes(object,&local,g_area_hit_targets,effect,0,0x830000,2,1,*(float *)(table+globals[12]*0xE0+0x70),1.0f,1.0f);
     object->command++;

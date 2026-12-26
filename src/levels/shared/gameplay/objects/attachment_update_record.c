@@ -4,11 +4,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* func_L00_002A5048 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
+/* hero_ease_update in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 
-extern void *attachment_get_owner_by_kind(int);
-extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Update an active attachment's orientation/position and link or retire its record. */
 void hero_ease_update(HeroEase *node)

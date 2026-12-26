@@ -1,12 +1,13 @@
-/* func_L00_002C2DE8 (708 bytes, 27 places), in its own -G8 unit: the frame counter
- * D_L00_001B19C8 is one .sdata word, read as a lui/lw macro in ordinary flow and through $gp
+/* hero_probe_ground_and_ledge (708 bytes, 27 places), in its own -G8 unit: the frame counter
+ * g_frame_l00_counter is one .sdata word, read as a lui/lw macro in ordinary flow and through $gp
  * in a delay slot (the reload after the % 3 guard, docs/build/compiler-notes.md, "a division guard
  * ends the redundant-insn search"). */
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/collision.h"
+#include "game/moby.h"
+
 typedef struct {
     unsigned char pad0[0x18]; void *object;
     unsigned char pad1[4]; float hit_position[4];
@@ -18,7 +19,6 @@ extern int g_frame_l00_counter MACRO_ADDR;
 extern void ref_L00_002C2DE8_00(void);
 extern int hero_test_reach_blend(float *, float, float);
 extern void hero_build_relative_point(float *, float, float, int, float);
-extern int CollLine(void *, void *, int, void *, int);
 
 /* Every few frames, checks the ground and ledges around the hero and records what it finds,
  * such as a nearby target and whether there is room to step forward. */

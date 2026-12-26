@@ -5,12 +5,14 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/math.h"
+#include "structs/moby_blocks.h"
 #include "game/animation.h"
-#include "game/particles.h"
 #include "game/audio.h"
+#include "game/math.h"
 
-/* func_L00_003EB8E8 has a unit of its own for -g (the nop pair before div.s, config/cflags.txt)
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+
+/* UpdateAutoTargetFire has a unit of its own for -g (the nop pair before div.s, config/cflags.txt)
  * and its small-data tuning values (-G8). */
 extern int g_frame_l00_counter __attribute__((sda));
 extern float g_homing_param __attribute__((sda));
@@ -23,7 +25,7 @@ extern int g_game_l00_mode[] MACRO_ADDR;
 extern char g_cam_follow_matrix[];
 extern unsigned char *g_effect_param_pointer_b NOT_SDA;
 extern char g_default_vector[] __attribute__((sda));
-extern char *moby_get_or_find_target(void *, void *, int, float, float, float, float, float);
+extern char *moby_get_or_find_target(void *, void *, float, float, float, float, float, int);
 extern char *moby_get_target_info(char *);
 extern char *homing_l00_shot_spawn(void *, char *, char *);
 
@@ -47,7 +49,7 @@ void UpdateAutoTargetFire(Moby *moby, State *state)
 {
     float muzzle_position[4], to_player[4], target[4], shot_offset[4];
     Moby *found;
-    char *target_info;
+    TargetInfo *target_info;
     Particle *spark;
     int spark_rotation;
     float dot;
@@ -57,9 +59,7 @@ void UpdateAutoTargetFire(Moby *moby, State *state)
         return;
     moby_transform_joint_to_world(moby, 1, muzzle_position);
     state->phase ^= 1;
-    found = moby_get_or_find_target(muzzle_position, g_cam_follow_matrix, 0, g_homing_yaw_degrees * 0.01745329424738884f,
-                            g_homing_pitch_degrees * 0.01745329424738884f, g_homing_param,
-                            g_homing_yaw_degrees * 0.01745329424738884f, g_homing_pitch_degrees * 0.01745329424738884f);
+    found = moby_get_or_find_target(muzzle_position, g_cam_follow_matrix, g_homing_yaw_degrees * 0.01745329424738884f, g_homing_pitch_degrees * 0.01745329424738884f, g_homing_param, g_homing_yaw_degrees * 0.01745329424738884f, g_homing_pitch_degrees * 0.01745329424738884f, 0);
     if (found) {
         if ((found->oclass == MOBY_CLASS_RECEIVER_BOT || found->oclass == 0xEC0 /* moby class 3776 */ || found->oclass == 0xED4 /* moby class 3796 */) &&
             *(unsigned char *)(found->pvars + 0x3B1) == 255) {
@@ -80,7 +80,7 @@ void UpdateAutoTargetFire(Moby *moby, State *state)
             qcopy_nc(target, found->position);
             target_info = moby_get_target_info(found);
             if (target_info)
-                target[2] += *(float *)(target_info + 0x10);
+                target[2] += target_info->aim_height;
             else
                 target[2] += g_homing_target_height_offset;
             spark_rotation = math_random_int_below(255);

@@ -34,4 +34,3 @@ void part_l01_spawn_spark_burst_pal(float *position, float *matrix, int count, i
         }
     }
 }
-

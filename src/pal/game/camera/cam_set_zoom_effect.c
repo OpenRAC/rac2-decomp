@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
 
-/* func_PAL_00330020, the PAL copy of func_0032E4F0: the same C with the 50 Hz scale
+/* cam_set_zoom_effect_pal, the PAL copy of cam_set_zoom_effect: the same C with the 50 Hz scale
    on the copied count; the count is stored first and the block's stores come in another order. */
 typedef struct {
     unsigned char pad_000[0x218];

@@ -4,13 +4,14 @@
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/ui.h"
+#include "game/text.h"
 
 extern u8 g_save_baseline_count;
 extern u8 g_cheat_big_head_enemies __attribute__((sda));
 extern u8 g_item_enabled_flags[] __attribute__((sda));
 
 /* Stores the value (or 1.0f) in the object's float at 0x70, and, when the fifth argument
-   is set and that float differs from the one at 0x20, calls func_002AEC48 with the object's two
+   is set and that float differs from the one at 0x20, calls joint_turn_update with the object's two
    first arguments, the fourth argument and the pair 0.03f, 0.3f. */
 void value_set_and_smooth_pal(void *moby, float *vars, float value, int target, int update_flag)
 {
@@ -30,8 +31,6 @@ void value_set_and_smooth_pal(void *moby, float *vars, float value, int target, 
 /* Looks up a text string by number and passes it with a second value to the first menu panel (PAL). */
 void value_set_entry_by_index_pal(int first, int second)
 {
-    extern char *GetLocalizedString(int);
-    extern void resident_msg_box_init_short_alt(int, int);
     resident_msg_box_init_short_alt(GetLocalizedString(first), second);
 }
 
@@ -76,4 +75,3 @@ void part_spawn_masked_debris_pal(Moby *self, int mask, float *origin,
                 buf, flags, fa, fb);
     }
 }
-

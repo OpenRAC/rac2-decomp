@@ -5,6 +5,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/render.h"
 
 typedef struct { float u, v; } ScrollLayer;
 
@@ -21,10 +22,7 @@ extern float g_water_sheet_z MACRO_ADDR;
 extern float g_water_sheet_base_z MACRO_ADDR;
 extern int g_frame_l09_counter;
 
-extern float IntToFloat(int), FastSin(float);
 extern void water_sheet_draw(void *);
-extern void gfx_add_draw_callback_second(void (*)(void *), void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 
 /* Per-frame update of the water sheet object: scrolls the water textures with the hero movement, bobs the water height with a wave, and queues the water draw. */
 void water_sheet_update(Moby *object)

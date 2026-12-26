@@ -58,10 +58,3 @@ char *map_screen_construct_pal(UiMapScreen *object)
     F8b17817c_FUN_003366D0(&object->arrow);
     return object;
 }
-
-
-/* func_0033B170 is matched in 0033AE20-g8.c (-G8 small data). */
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-

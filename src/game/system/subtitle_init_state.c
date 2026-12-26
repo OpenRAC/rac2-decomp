@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/text.h"
+#include "game/audio.h"
 
 extern int g_current_game_mode;
 extern int g_hud_state __attribute__((section(".sdata")));
@@ -30,10 +32,6 @@ extern TextEntry *g_subtitle_entries;
 extern unsigned short g_subtitles_option;
 extern int g_screen_height;
 extern int g_is_pal_video;
-extern void func_2E5E58(int, int, int);
-extern void func_2802E0(unsigned short *, int, int, int, int, int, int, int, int);
-extern void func_280200(unsigned short *, long long, int, int);
-extern int func_1157AC(int);
 
 /* Seeds the subtitle renderer's state from the current text entry and its font metrics. */
 void subtitle_init_state(void)
@@ -45,10 +43,10 @@ void subtitle_init_state(void)
     g_subtitle_state.active = 1;
     g_subtitle_state.timer = 0;
     if (g_subtitles_option != 0)
-        func_2E5E58(0, 1, 0);
+        snd_play_from_global_bank(0, 1, 0);
     textId = g_subtitle_entries[g_subtitle_state.entryIndex].unk00;
-    func_2802E0(metrics, 0xF0, 0x1E0, 0x2C, 0x1D4, 0x100, 0x168, 0x10, 7);
-    func_280200(metrics, 0x80FFA888LL, textId, -1);
+    FontSetWindow(metrics, 0xF0, 0x1E0, 0x2C, 0x1D4, 0x100, 0x168, 0x10, 7);
+    text_draw_window_medium(metrics, 0x80FFA888LL, textId, -1);
     g_subtitle_state.halfWidth = ((short)metrics[6] >> 1) + 10;
     g_subtitle_state.halfHeight = ((short)metrics[7] >> 1) + 5;
     g_subtitle_state.x = 0x100;
@@ -57,7 +55,7 @@ void subtitle_init_state(void)
     g_subtitle_state.boxHalfHeight = 8;
     g_subtitle_state.unk48 = 0;
     if (textId != 0)
-        g_subtitle_state.unk48 = func_1157AC(textId) * 7;
+        g_subtitle_state.unk48 = strlen(textId) * 7;
     screenHeight = g_screen_height;
     g_subtitle_state.y = screenHeight - 0x3C;
     if (screenHeight - 0xC < g_subtitle_state.y + g_subtitle_state.halfHeight) {

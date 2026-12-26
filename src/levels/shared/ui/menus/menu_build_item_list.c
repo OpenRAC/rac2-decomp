@@ -1,5 +1,5 @@
 #include "common.h"
-/* Initialization-table relative of func_L00_00354DF8. The measured entry
+/* Initialization-table relative of menu_fill_entries_from_item_list. The measured entry
  * correction leaves the preceding function's tail in assembly. */
 
 typedef struct { unsigned short id, kind; void *callback; unsigned short value, pad; } InitEntry12;

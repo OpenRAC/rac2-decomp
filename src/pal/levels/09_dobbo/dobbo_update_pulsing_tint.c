@@ -34,11 +34,11 @@ extern u8 g_level_progress_flags[];
 extern u8 g_collection_progress_flags[] __attribute__((sda));
 
 /* Steps the object's pulse: the angle at +0x348 advances by 2*pi/30 through the resident angle
-   blend, its sine is mapped to 0..1 and kept at +0x34C, and the colour pair D_L09_001B1400 is
+   blend, its sine is mapped to 0..1 and kept at +0x34C, and the colour pair g_dobbo_tint_colors is
    blended by it into the object's word at +0x78. When the state's stamp (+0x350) differs from
-   D_L09_001B2388, every visible class-0xD90 entity of the object's group that is not in state
-   0xFE or 0xFD gets its point refreshed (func_0029FC20, selector 0) into its vector at +0x240
-   and the same stamp; then func_L09_00405490 is registered as the object's callback. */
+   g_frame_l09_counter, every visible class-0xD90 entity of the object's group that is not in state
+   0xFE or 0xFD gets its point refreshed (moby_transform_joint_point, selector 0) into its vector at +0x240
+   and the same stamp; then dobbo_draw_pulsing_glows is registered as the object's callback. */
 void dobbo_update_pulsing_tint_pal(Moby *moby) {
     WanderingVars *state = moby->pvars;
     ColorPair color = g_dobbo_tint_colors[0];

@@ -46,4 +46,3 @@ void level_init_callbacks_us2(void)
         ((SubBf *)(obj + 0x38000))->cb2 = hud_update_subsystems_call_us2;
     }
 }
-

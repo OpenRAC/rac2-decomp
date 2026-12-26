@@ -25,4 +25,3 @@ int load_chunk_part_from_disc_pal(int index)
     }
     return 1;
 }
-

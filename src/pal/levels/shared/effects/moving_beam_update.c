@@ -11,7 +11,6 @@
 extern void beam_l00_effect_update(char *);
 extern void beam_spawn_particle_pal(void *, int);
 extern int beam_test_segment_hit_pal(char *, void *);
-extern int FastDecTimer(void *);
 
 /* Advance a moving effect, clip its path and schedule its next update. */
 void moving_beam_update_pal(Moby *moby)

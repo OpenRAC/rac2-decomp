@@ -6,19 +6,23 @@
 #include "structs/camera_view.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
+#include "structs/flight_motion.h"
+#include "game/particles.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
 #include "game/math.h"
+#include "game/render.h"
+
+extern void DeleteMoby(void *object);
+extern unsigned int follower_get_state(void *owner);
+extern int moby_class_id_to_table_index(int class_id);
+extern void *moby_get_motion_data(struct Moby *);
 
 /* The gate's word at $gp-0x2B14 is a small index into a table of live sub-objects. */
 extern int g_level_random_object_index __attribute__((sda));
 
 extern char g_feltzin_challenge_state[];
 extern char g_level_object_list[];
-
-extern char *func_379CA0(char *object);
-extern int func_37CDB0(char *object);
 
 
 /* The reach table the object's id indexes, at $gp+0xB78. */
@@ -27,17 +31,17 @@ extern float g_shot_reach_table __attribute__((sda));
 extern int g_current_map_index;
 
 
-extern void SpawnSpaceProjectile(char *, int, int, int, float, float, float, float, int, int, int);
+extern void SpawnSpaceProjectile(char *, int, int, float, int, float, float, float, int, int, int);
 
 
 /* Returns 1 if the moby may act now: the challenge word at +0x2C is not 1, the moby has motion
    data that is not already busy, its class matches that of the current object-list entry, the
-   challenge counter at +0xC is below the limit at +0x20, and func_37CDB0 reports neither 3 nor
+   challenge counter at +0xC is below the limit at +0x20, and follower_get_state reports neither 3 nor
    0xD for it. */
 int moby_can_take_next_step(char *moby_arg)
 {
     Moby *moby = moby_arg;
-    char *motion = func_379CA0(moby_arg);
+    char *motion = moby_get_motion_data(moby_arg);
     char *challenge_state = g_feltzin_challenge_state;
     int can_step = 1;
 
@@ -51,9 +55,9 @@ int moby_can_take_next_step(char *moby_arg)
         return 0;
     if (*(int *)(challenge_state + 0xC) >= *(int *)(challenge_state + 0x20))
         return 0;
-    if (func_37CDB0(moby) == 3)
+    if (follower_get_state(moby) == 3)
         return 0;
-    if (func_37CDB0(moby) == 0xD)
+    if (follower_get_state(moby) == 0xD)
         can_step = 0;
     return can_step;
 }
@@ -100,20 +104,20 @@ void moby_randomize_reach_and_angles(Moby *moby_arg)
 void moby_spawn_effect_once(Moby *moby)
 {
     SpaceEnemyAndVars *pvars = moby->pvars;
-    char *motion;
+    FlightMotion *motion;
 
     motion = moby_get_motion_data(moby);
     if (motion == 0)
         return;
-    if (*(int *)(motion + 0x120) == 0)
+    if (motion->target == 0)
         return;
     if (pvars->fire_delay != 0)
         return;
     if (moby->state == 1) {
         if (g_current_map_index == 0xF)
-            SpawnSpaceProjectile(moby, 0x60008000, 1, 0, 0.6f, 2.0f, 1.0f, 1.0f, 0, -1, 0);
+            SpawnSpaceProjectile(moby, 0x60008000, 1, 0.6f, 0, 2.0f, 1.0f, 1.0f, 0, -1, 0);
         else
-            SpawnSpaceProjectile(moby, 0x60008000, 1, 0, 1.0f, 2.0f, 1.0f, 1.0f, 0, -1, 0);
+            SpawnSpaceProjectile(moby, 0x60008000, 1, 1.0f, 0, 2.0f, 1.0f, 1.0f, 0, -1, 0);
     }
     if (math_random_int_below(3) == 0)
         snd_play_from_class_bank(0, 0, moby, 0x957);
@@ -125,7 +129,7 @@ extern void space_apply_hit_record(char *, char *);
 extern CameraShake g_camera_l05_state;
 
 /* When the camera is within the object's reach and the object is not class 0x956, passes the
- * camera position to func_L05_003CFB90, calls func_002E5DA0 and starts a camera shake (weaker
+ * camera position to space_apply_hit_record, calls snd_play_from_class_bank and starts a camera shake (weaker
  * and shorter for class 0x955). The shake stores are the same in both arms; cross-jumping
  * shares them after scheduling. */
 void cam_shake_if_object_near(Moby *moby)
@@ -147,7 +151,7 @@ void cam_shake_if_object_near(Moby *moby)
     }
 }
 
-/* The twenty-four 0xB0-byte records at D_L05_00233560 (the layout L05_0037B6D0.c uses). */
+/* The twenty-four 0xB0-byte records at g_effect_records (the layout moby_start_movement_state.c uses). */
 typedef struct {
     float f[38];
     int timer;
@@ -158,7 +162,7 @@ typedef struct {
     int pad2;
 } Record;
 
-/* The hit record func_00277F48 submits (func_L05_00397F48 builds the same one). */
+/* The hit record coll_process_hit submits (SubmitFlightStateHitRecord builds the same one). */
 
 extern Record g_effect_records[24];
 extern char g_projectile_target_pos[];
@@ -172,11 +176,9 @@ extern int CollLine(void *, void *, int, void *, int);
 extern void space_debris_init_spin(void *, void *, int);
 extern void record_animate_owned(char *);
 extern void record_update_owned_effects(char *);
-extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern int coll_process_hit(void *, float, int, char *, void *);
 extern int coll_test_point(void *, float, int, void *);
 extern void SubmitFlightStateHitRecord(char *, char *, char *);
-extern char *part_spawn_shockwave_burst(char *, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Moves the projectile along its velocity, slowing it and spinning its two angles. When its life
    runs out or it leaves the 2..1021 box it releases all twenty-four records, bursts and removes

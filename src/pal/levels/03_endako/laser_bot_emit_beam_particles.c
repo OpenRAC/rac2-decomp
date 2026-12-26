@@ -2,8 +2,12 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/particles.h"
-/* func_PAL_L03_00424858, the PAL copy of func_L03_0041F410: the same C, where 0.016666668f becomes
+
+extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
+    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+/* laser_bot_emit_beam_particles_pal, the PAL copy of laser_bot_emit_beam_particles: the same C, where 0.016666668f becomes
  * 0.020000001f and the first random value is scaled to 50 Hz. The scale's extra insns keep loop.c from
  * hoisting 210000.0f on its own, so the loop's constants are locals, in retail's preheader order. */
 #include "structs/moby.h"

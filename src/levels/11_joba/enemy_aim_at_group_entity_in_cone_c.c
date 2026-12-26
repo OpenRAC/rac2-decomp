@@ -4,9 +4,10 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "pvars/joba_turret_enemy.h"
 
 /* Aims the object at the first entity of its target group that is in range and inside its
- * view cone and hands a turned aim point to func_L01_00321178. Returns 1 if one was found.
+ * view cone and hands a turned aim point to moby_l01_turn_toward_target. Returns 1 if one was found.
  *
  * The unit needs -frac2-zero-ti-por (the por/sq clear of the vector at 0($sp)) and
  * -frac2-keep-block-order. The list-pointer guard before the aim code is deleted by the
@@ -42,7 +43,7 @@ extern float g_enemy_aim_turn_deg_c __attribute__((sda));
 /* Finds a nearby target in front of the object and aims at it; returns 1 if one was found. */
 s32 enemy_aim_at_group_entity_in_cone_c(Moby *obj)
 {
-    AimState *state = obj->pvars;
+    JobaTurretEnemyVars *state = obj->pvars;
     float pos_copy[4];
     float aim_point[4];
     u16 *id_ptr;
@@ -83,10 +84,10 @@ s32 enemy_aim_at_group_entity_in_cone_c(Moby *obj)
         math_apply_axis_rotation_to_quat(aim_point, aim_point, ((unsigned char *)obj->rot_rows[2]),
                       fast_subtract_rotations(obj->rot[2], angle_to_entity) >= 0.0f ? -turn_angle : turn_angle);
         FastVecAdd(aim_point, aim_point, entity->position);
-        saved_value = state->f134;
-        state->f134 = 0.0001f;
+        saved_value = state->move.arrive_distance;
+        state->move.arrive_distance = 0.0001f;
         moby_l01_turn_toward_target(obj, aim_point);
-        state->f134 = saved_value;
+        state->move.arrive_distance = saved_value;
         return 1;
     }
     return 0;

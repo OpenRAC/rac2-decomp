@@ -97,4 +97,3 @@ void DrawHeroGlowQuads_pal(void)
         gfx_l00_draw_billboard_quad((g_hero.glow_pos[3]), g_hero.antenna_glow_color, g_hero.antenna_glow_size, 0.08f);
     }
 }
-

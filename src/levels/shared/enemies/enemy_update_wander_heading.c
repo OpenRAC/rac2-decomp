@@ -7,12 +7,10 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 
 
-extern void StepAngleTowardTarget(float *, int, float, float);
-extern int FastDecTimer(char *);
-
-/* Hand-adapted from func_002AE8C0. */
+/* Hand-adapted from moby_wander_around_home_point. */
 /* Moves a wandering enemy: picks a new heading when its timer runs out, turns away from walls and edges, and turns away from the hero when close. */
 void enemy_update_wander_heading(Moby *obj, WanderState *wander, MoveController *context)
 {

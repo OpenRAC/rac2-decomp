@@ -2,9 +2,9 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
-/* func_PAL_002DE710, the PAL copy of func_002DDA10 (src/game/render/draw_menu_check_box.c): the same C, where the empty
+/* save_slot_list_draw_pal, the PAL copy of save_slot_list_draw (src/game/render/draw_menu_check_box.c): the same C, where the empty
    slot's string is 0xE39, the date prints day first, and the score is printed plain and right-aligned through
-   func_0027FA10, with its thousands separators drawn over it one at a time: ',' or '.' chosen by the language
+   text_draw_right_aligned_medium, with its thousands separators drawn over it one at a time: ',' or '.' chosen by the language
    byte, none for language 2. Compiled with the template unit's flags (-O2 -G8 -ffunction-sections, from its -g8 name). */
 #include "structs/menu.h"
 
@@ -12,7 +12,7 @@ extern void SetupGifPaging(int);
 extern int g_save_menu_screen;
 extern MenuSystem g_menu_system;
 
-/* One save-slot summary row of the save context at D_001393E0 (28 bytes). */
+/* One save-slot summary row of the save context at g_memcard_state (28 bytes). */
 typedef struct {
     int state;              /* -1: empty slot */
     int score;
@@ -25,7 +25,7 @@ typedef struct {
 
 typedef struct {
     int head[12];
-    SaveRow records[4];     /* D_00139410 */
+    SaveRow records[4];     /* g_save_slot_rows */
     unsigned char gap[0x15C - 0xA0];
     int mode;
     int unknown160;
@@ -55,8 +55,8 @@ extern char g_str_save_slot_date_fmt[] NOT_SDA;
 extern char g_str_score_comma_format[] NOT_SDA; /* "," */
 extern char g_str_score_plain_format[] NOT_SDA; /* "." */
 
-/* The settings bytes at D_001A7BB0 (0x1A7C38 in PAL): [4] is the language, written by func_PAL_002914E0 as
-   D_001A7BB0[4] and read the same way by func_US2_002DE768 and func_PAL_0034FD60. The symbol-plus-offset
+/* The settings bytes at g_language_settings (0x1A7C38 in PAL): [4] is the language, written by InitOnce_pal as
+   g_language_settings[4] and read the same way by save_slot_list_draw_us2 and draw_bolt_counter_panel_pal. The symbol-plus-offset
    form is the unsplit two-word load, which reorg keeps out of the delay slot of the digit-count loop's
    first test, as retail does. */
 extern unsigned char g_language_settings[] __attribute__((sda));

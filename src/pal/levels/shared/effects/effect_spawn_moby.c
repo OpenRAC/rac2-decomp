@@ -6,7 +6,6 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern int part_alloc_effect_slot(void *a0, void *a1, float f12, float f13, float f14);
 extern unsigned int g_effect_moby_count __attribute__((sda));
 
 /* Creates the level's own object, fills the header the object carries, copies the two

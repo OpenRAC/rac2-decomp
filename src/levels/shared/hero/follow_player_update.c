@@ -10,6 +10,7 @@
 #include "game/moby.h"
 #include "game/text.h"
 #include "game/camera.h"
+#include "game/hero.h"
 
 typedef struct { char pad[0x168]; u16 sentinel; } HudResident;
 extern HudResident g_subtitle_history;
@@ -23,8 +24,6 @@ extern float g_follow_speed __attribute__((sda));
 extern float g_follow_speed_alt __attribute__((sda));
 extern float g_follow_ground_height __attribute__((sda));
 extern int moby_is_spot_free_of_blockers(char *);
-extern void vec_transform_by_object_or_given(char *,char *,char *,char *);
-extern s32 hero_l16_set_move_state(int,int);
 extern void cam_start_blend_to_target(char *);
 extern void hero_switch_push_anim_state(char *);
 extern void spinning_object_move_along_ground(char *);

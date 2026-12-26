@@ -13,7 +13,6 @@ extern void STUB_printf(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern int path_advance_index_and_move(void *,int);
 extern int path_start_moby_on_entry(void *,int,int);
-extern int path_get_entry_id(int);
 extern int path_steer_moby_to_nearest(void *,int);
 extern void moby_destroy_with_explosion_pal(void *);
 extern void moby_ease_turn_angles_pal(void *);

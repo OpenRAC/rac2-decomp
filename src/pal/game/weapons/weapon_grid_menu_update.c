@@ -5,15 +5,13 @@
 #include "structs/weapon_row.h"
 typedef struct { char p00[0x14]; char *owner; int value; char p1c[0x24]; int slots[4]; char p50[0xE4]; int fallback; char p138[0xC]; int wrap; int edge; char p14c[0xC]; int busy; } MenuRoot;
 typedef struct { char reserved[0x1C4]; int flags; } PadState;
-typedef struct GridMenu { char p00[0x30]; int flags; char p34[8]; int index; int rows; int cols; void *entries; struct GridMenu *up; struct GridMenu *down; void *left; void *right; } GridMenu;
 typedef struct { char p00[6]; short item; char p08[2]; } GridEntry;
-typedef struct { char p00[0xC]; int slot; char p10[0xD0]; } WeaponInfo;
 extern MenuSystem g_menu_system;
 extern PadState g_pad_state;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 
 /* Handles input for a weapon grid menu: moves the cursor between grids and equips or unequips the selected weapon on X (PAL). */
-int weapon_grid_menu_update_pal(GridMenu *menu)
+int weapon_grid_menu_update_pal(MenuGrid *menu)
 {
     int flags;
     int cols;
@@ -32,16 +30,16 @@ int weapon_grid_menu_update_pal(GridMenu *menu)
         return menu_go_back();
     }
     cols = menu->cols;
-    old = menu->index;
+    old = menu->selected_cell;
     rows = menu->rows;
     col = old % cols;
     row = old / cols;
     x = col;
     if (flags & 0x1000) {
         if (row != 0)
-            menu->index = old - cols;
+            menu->selected_cell = old - cols;
         else if (menu->up != 0) {
-            GridMenu *link = menu;
+            MenuGrid *link = menu;
             int skip;
             int lcols;
             int lrows;
@@ -73,15 +71,15 @@ int weapon_grid_menu_update_pal(GridMenu *menu)
                 else if (x < 0)
                     x = 0;
             }
-            link->index = (lrows - 1) * lcols + (x < lcols - 1 ? x : lcols - 1);
+            link->selected_cell = (lrows - 1) * lcols + (x < lcols - 1 ? x : lcols - 1);
         } else if (!(menu->flags & 0x8000))
-            menu->index = cols * (rows - 1) + old;
+            menu->selected_cell = cols * (rows - 1) + old;
     }
     if (g_pad_state.flags & 0x4000) {
         if (row + 1 < rows)
-            menu->index = menu->index + cols;
+            menu->selected_cell = menu->selected_cell + cols;
         else if (menu->down != 0) {
-            GridMenu *link = menu;
+            MenuGrid *link = menu;
             int skip;
             int lcols;
             do {
@@ -107,33 +105,33 @@ int weapon_grid_menu_update_pal(GridMenu *menu)
                 else if (x < 0)
                     x = 0;
             }
-            link->index = x < lcols - 1 ? x : lcols - 1;
+            link->selected_cell = x < lcols - 1 ? x : lcols - 1;
         } else if (!(menu->flags & 0x8000))
-            menu->index = menu->index - menu->cols * (menu->rows - 1);
+            menu->selected_cell = menu->selected_cell - menu->cols * (menu->rows - 1);
     }
     if (g_pad_state.flags & 0x8000) {
         if (x != 0)
-            menu->index = menu->index - 1;
+            menu->selected_cell = menu->selected_cell - 1;
         else if (menu->left != 0)
             g_menu_system.current->pending_focus = menu->left;
         else if (!(menu->flags & 0x8000))
         {
-            int index = menu->index - 1;
-            menu->index = index + menu->cols;
+            int index = menu->selected_cell - 1;
+            menu->selected_cell = index + menu->cols;
         }
     }
     if (g_pad_state.flags & 0x2000) {
         if (x + 1 < cols)
-            menu->index = menu->index + 1;
+            menu->selected_cell = menu->selected_cell + 1;
         else if (menu->right != 0)
             g_menu_system.current->pending_focus = menu->right;
         else if (!(menu->flags & 0x8000))
         {
-            int index = menu->index + 1;
-            menu->index = index - menu->cols;
+            int index = menu->selected_cell + 1;
+            menu->selected_cell = index - menu->cols;
         }
     }
-    if (menu->index != old || g_menu_system.current->pending_focus != 0)
+    if (menu->selected_cell != old || g_menu_system.current->pending_focus != 0)
         snd_play_menu_sound_if_enabled(1, 0x11);
     if (g_pad_state.flags & 0x40) {
         MenuSystem *root;
@@ -144,9 +142,9 @@ int weapon_grid_menu_update_pal(GridMenu *menu)
         root = &g_menu_system;
         if (root->select_cooldown != 0)
             return 0;
-        entry = (GridEntry *)menu->entries + menu->index;
+        entry = (GridEntry *)menu->cells + menu->selected_cell;
         if (entry->item != 0 && g_item_owned_flags[entry->item] != 0) {
-            WeaponInfo *info = (WeaponInfo *)&g_weapon_table[g_item_slot_to_record[entry->item]].is_weapon;
+            WeaponRow *info = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[entry->item]].is_weapon;
             slot = info->slot;
             snd_play_menu_sound_if_enabled(0, 0x11);
             root->select_cooldown = 10;

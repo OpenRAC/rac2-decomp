@@ -17,13 +17,13 @@ typedef struct TileTextureFadeDrawVars {
     /* 0x140 */ s32 unk_140;
 } TileTextureFadeDrawVars;
 
-/* func_PAL_L01_00397578, the PAL copy of func_L01_00394240 (L01_002A7248-cam.c): the same
+/* update_camera_pose_trigger_pal, the PAL copy of UpdateCameraPoseTrigger (update_camera_pose_trigger.c): the same
    C, where switching the camera on rescales its timer to 50 Hz, and the trigger taken
-   when D_001A79F0[0] is 19 and every frame of the running camera also call
-   func_PAL_L01_002BEC60(0x6F, 1)
+   when g_current_map_index[0] is 19 and every frame of the running camera also call
+   SetHeroMoveState_pal(0x6F, 1)
    (ref_PAL_L01_00397578_00: that function's copy in each level, which returns a value
-   nobody reads). As in USA, func_L01_00394148 is called with the moby although its
-   parameter went unused: it is this level's copy of func_L04_00423178(object), which
+   nobody reads). As in USA, cutscene_scale_big_heads is called with the moby although its
+   parameter went unused: it is this level's copy of moby_reset_matching_effects(object), which
    tests kinds instead of the object's id. Retail still sets up the call: the move of the
    moby into $a0 takes the issue slot beside `sd $s3` and is deleted after scheduling
    ($a0 already holds it). That puts `li $s2,1` after `sd $s4`. */
@@ -210,7 +210,7 @@ void tile_texture_fade_draw_pal(Moby *moby) {
     }
 }
 
-/* func_PAL_L01_0039AD60, the PAL copy of func_L01_00397950: the same stores, where the second loop
+/* moby_init_randomized_vars_pal, the PAL copy of moby_init_randomized_vars: the same stores, where the second loop
  * scales each value to 50 Hz and counts up. */
 void moby_init_randomized_vars_pal(Moby *moby) {
     s32 *base = moby->pvars;

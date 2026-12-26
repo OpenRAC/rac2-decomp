@@ -1,16 +1,16 @@
 #include "common.h"
 #include "game/math.h"
 #include "game/audio.h"
-/* func_US2_L09_003E46F8, the USA v2.00 copy of func_L09_003E3288: the same C, where rename func_002B0A18 becomes func_US2_002B1880; rename func_00288E18 becomes func_US2_00289840. */
+/* region_scan_objects_us2, the USA v2.00 copy of region_scan_objects: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2; rename subtitle_request_voice_line becomes subtitle_request_voice_line_us2. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
 
-/* func_L09_003FE3B0 and func_US2_L09_003E46F8 of L09_002F8BA0.c, in a unit of their own: retail's
+/* track_find_farthest_entry and region_scan_objects_us2 of mob_list_update_flags.c, in a unit of their own: retail's
    gcse ran on the unsplit flow graph here (-frac2-gcse-unsplit-edges, config/cflags.txt). With the
    critical edge from the peeled first comparison into the scan loop split, PRE puts the
    next-track-pointer add at the end of both peeled arms and the two successful-search exits no
-   longer cross-jump. In func_US2_L09_003E46F8, without the split, PRE puts the moby's state-byte load
+   longer cross-jump. In region_scan_objects_us2, without the split, PRE puts the moby's state-byte load
    at the end of the 0xD0F test, where the class is still live in $v0, so the byte takes $v1 as in
    retail; the split edge block would take it instead and leave the byte in $v0. */
 

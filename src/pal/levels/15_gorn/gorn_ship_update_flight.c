@@ -3,11 +3,13 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/gorn_ship.h"
 #include "structs/vector.h"
+#include "structs/flight_motion.h"
 extern char *g_path_l15_table[];
 extern char *g_moby_base __attribute__((sda));
 typedef struct GornOwner {
@@ -22,7 +24,6 @@ extern char *g_line_hit_result[];
 extern int g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
 extern char *SpawnFreeLevelObjectById_pal(int, int);
 extern void follower_l05_update_pal(void *);
-extern int CollLine(void *, void *, int, void *, int);
 extern char *moby_spawn_large_explosion_pal(void *, int, int, float, int, int, int, int, int, int, int, int);
 extern void gorn_ship_aim_parts(char *);
 extern void gorn_ship_fire_double_shot_pal(char *);
@@ -35,7 +36,8 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
     float up_vec[4], point[4], matrix[16];
     GornShipVars *state = object->pvars;
     GornOwner *owner;
-    char *spawn_motion, *route;
+    FlightMotion *spawn_motion;
+    char *route;
     VoicePoolRow *entry;
     Moby *spawn;
     int i, j, next_index, damage_level, sound;
@@ -52,16 +54,16 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
             FastVecAdd(point, point, object->position);
             spawn = SpawnFreeLevelObjectById_pal(0x957, 1);
             if (spawn) {
-                spawn_motion = (char *)moby_get_motion_data((unsigned char *)spawn);
+                spawn_motion = moby_get_motion_data((unsigned char *)spawn);
                 qcopy_nc(spawn->position, point);
                 vec_scale_to_length(spawn->rot_rows, object->rot_rows[1], state->gun_side ? -1.0f : 1.0f);
-                qcopy_nc(spawn_motion + 0x90, spawn->rot_rows);
+                qcopy_nc(spawn_motion->velocity, spawn->rot_rows);
                 FastVecCross(spawn->rot_rows[1], spawn->rot_rows, up_vec);
                 vec_scale_to_length(spawn->rot_rows[1], spawn->rot_rows[1], 1.0f);
                 FastVecCross(spawn->rot_rows[2], spawn->rot_rows[1], spawn->rot_rows);
-                FastVecScale(spawn_motion + 0x60, spawn->rot_rows, 10.0f);
-                FastVecAdd(spawn_motion + 0x60, spawn->position, spawn_motion + 0x60);
-                *(int *)(spawn_motion + 0x130) = 417;
+                FastVecScale(spawn_motion->goal, spawn->rot_rows, 10.0f);
+                FastVecAdd(spawn_motion->goal, spawn->position, spawn_motion->goal);
+                spawn_motion->state_timer = 417;
             }
         }
         state->gun_side ^= 1;
@@ -147,4 +149,3 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
         }
     }
 }
-

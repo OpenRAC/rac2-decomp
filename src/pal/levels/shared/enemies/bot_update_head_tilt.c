@@ -4,11 +4,11 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_PAL_L03_003C8BE8, the PAL copy of func_L03_003C4BD8: the same C, with the timers scaled
+/* bot_update_head_tilt_pal, the PAL copy of bot_update_head_tilt: the same C, with the timers scaled
    to 50 Hz. */
 
 
-/* The level's own copy of the object's tilt routine (func_L03_003C4A10), at another address
+/* The level's own copy of the object's tilt routine (moby_aim_body_toward_point), at another address
    in every level that has it. */
 extern void ref_L03_003C4BD8_00(unsigned char *, void *);
 

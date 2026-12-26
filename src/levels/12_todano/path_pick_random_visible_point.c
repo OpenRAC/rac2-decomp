@@ -4,11 +4,11 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/collision.h"
 
 extern s32 *g_path_zone_table[];
 extern f32 g_wanderer_min_sight_dist __attribute__((sda));
 
-extern s32 CollLine(void *from, void *to, s32 mode, void *self, s32 flags);
 
 /* Picks a random point of the object's list other than the current one (+0x2B0), up to 30
    tries. With LIMIT set, a point farther than the global range from the current target

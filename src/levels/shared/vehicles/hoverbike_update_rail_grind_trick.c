@@ -19,7 +19,7 @@ extern char g_hoverbike_trick_offset_vec[];
 extern void level_clear_leftover_flag(void *);
 /* The EE passes the float arguments in their own registers; listing the 0x22 ahead of the 0.0f
    keeps both banks in order and gives retail's argument setup. */
-extern void hud_add_moby_marker(void *, unsigned int, float, void *, int, float, int, float, int);
+extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
 extern float pad_read_float_history(int);
 extern unsigned char *homing_rocket_spawn(unsigned char *, float *, unsigned char *, float, float, float, float, float);
 
@@ -46,18 +46,18 @@ void hoverbike_update_rail_grind_trick(Moby *self, HoverbikeRacerVars *s)
     if (s->is_drifting != 0 && limit < s->drift_frames) {
         height = s->race_distance - *(float *)(*(u8 **)(s->leader + 0x68) + 0x11C);
         if (1.0f < height && height < 15.0f) {
-            if (s->has_crashed == 0 && math_fabs(s->steer) < 1.5707964f && s->unk_274 == 0
+            if (s->has_crashed == 0 && math_fabs(s->steer) < 1.5707964f && s->is_airborne == 0
                 && s->unk_4D8 == 0) {
-                s->lean = 0.0f;
+                s->route_point[0] = 0.0f;
                 s->unk_754 = 0;
                 s->combo = 0;
                 s->stick = -999.0f;
                 s->has_crashed = 1;
                 s->owner = s->leader;
-                if (math_random_float_range(s->lean, 1.0f) < 0.5f) {
-                    s->lean_target = -0.5f;
+                if (math_random_float_range(s->route_point[0], 1.0f) < 0.5f) {
+                    s->route_point[1] = -0.5f;
                 } else {
-                    s->lean_target = 0.5f;
+                    s->route_point[1] = 0.5f;
                 }
             }
         }
@@ -72,8 +72,8 @@ void hoverbike_update_rail_grind_trick(Moby *self, HoverbikeRacerVars *s)
     FastVecSub(delta, self->position, s->owner->position);
     height = s->race_distance - *(float *)(s->owner->pvars + 0x11C);
     if (s->combo < 5
-        && (height < 0.1f || FastVecDot(delta, delta) > 500.0f || math_fabs(s->lean_target) > 0.55f)) {
-        if (math_fabs(s->lean_target) > 0.55f) {
+        && (height < 0.1f || FastVecDot(delta, delta) > 500.0f || math_fabs(s->route_point[1]) > 0.55f)) {
+        if (math_fabs(s->route_point[1]) > 0.55f) {
             g_race_trick_state = 4;
         }
         s->has_crashed = 0;
@@ -132,7 +132,7 @@ void hoverbike_update_rail_grind_trick(Moby *self, HoverbikeRacerVars *s)
                     s->is_grinding += 2;
                 }
             } else {
-                turn = math_fabs(s->lean);
+                turn = math_fabs(s->route_point[0]);
                 if (s->turn_direction != 0) {
                     spin = turn + 0.55f;
                 } else {
@@ -142,10 +142,10 @@ void hoverbike_update_rail_grind_trick(Moby *self, HoverbikeRacerVars *s)
                 if (s->boost_slot < 15) {
                     lean += 0.1f;
                 }
-                s->lean = lean;
+                s->route_point[0] = lean;
                 if (math_fabs(lean) < 0.55f
                     && (g_pad_state.stick < 0.0f || (g_pad_state.held & 0x8000))) {
-                    s->lean = -s->lean;
+                    s->route_point[0] = -s->route_point[0];
                 }
             }
             s->boost_slot = -1;
@@ -159,11 +159,11 @@ void hoverbike_update_rail_grind_trick(Moby *self, HoverbikeRacerVars *s)
             s->boost_slot = -1;
         }
     }
-    ApproachValue((float *)&s->lean, 0.0f, 0.008333334f);
-    if (s->lean != 0.0f) {
-        ApproachValue((float *)&s->lean_target, s->lean, 0.031666666f);
+    ApproachValue((float *)&s->route_point[0], 0.0f, 0.008333334f);
+    if (s->route_point[0] != 0.0f) {
+        ApproachValue((float *)&s->route_point[1], s->route_point[0], 0.031666666f);
     } else {
-        ApproachValue((float *)&s->lean_target, s->lean, 0.008333334f);
+        ApproachValue((float *)&s->route_point[1], s->route_point[0], 0.008333334f);
     }
     if (s->combo >= 41) {
         float yaw, pitch;
@@ -184,7 +184,7 @@ void hoverbike_update_rail_grind_trick(Moby *self, HoverbikeRacerVars *s)
         homing_rocket_spawn((u8 *)s->owner, point, self, yaw, pitch, 0.0f, yaw, pitch);
         s->has_crashed = 2;
     }
-    FastVecScale(offset, g_hoverbike_trick_offset_vec, s->lean_target);
+    FastVecScale(offset, g_hoverbike_trick_offset_vec, s->route_point[1]);
     FastVecAdd(offset, offset, self->position);
     level_clear_leftover_flag(self);
     {
@@ -213,9 +213,9 @@ void hoverbike_update_rail_grind_trick(Moby *self, HoverbikeRacerVars *s)
         } else {
             limit = 0x800000FF;
         }
-        hud_add_moby_marker(self, limit, 2.0f, offset, 0x22, 0.0f, -1, 90.0f, 4);
+        hud_add_moby_marker(self, 2.0f, limit, offset, 0x22, 0.0f, -1, 90.0f, 4);
     }
-    if (s->lean_target == 0.0f && s->lean == 0.0f) {
+    if (s->route_point[1] == 0.0f && s->route_point[0] == 0.0f) {
         (s->combo)++;
     } else {
         s->combo = 0;

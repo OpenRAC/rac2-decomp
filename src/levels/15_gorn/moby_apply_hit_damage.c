@@ -4,6 +4,8 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 #include "structs/moby.h"
 
@@ -30,8 +32,6 @@ extern void func_803807B0(void);
 
 /* Publishes the level's frame budget: seeds the counters and points the stage at
    the record the factory returned, then runs the three stage hooks. */
-/* func_L15_0042FD40 is defined in L15_0042FD40-g8.c. */
-
 extern int g_challenge_completed_a __attribute__((sda));
 extern int g_challenge_completed_b;
 extern int g_challenge_completed_c;
@@ -42,9 +42,6 @@ extern u8 g_sound_volume_slots[];
 
 /* The effect call is declared as returning int on purpose: its (unused) result
    stays in $v0, which is what keeps the $gp load below out of $v0. */
-extern char *part_spawn_shockwave_burst(void *a0, void *a1, int a2, int a3, int a4, int a5, int a6, int a7,
-                             int a8, int a9, int a10, float f12);
-extern void space_drop_random_bonus(char *a0, int a1, int a2);
 
 /* The moby's death timer: it ticks the stored time down and, once it reaches zero,
    fires the object's effect and takes the moby down, which it reports. */

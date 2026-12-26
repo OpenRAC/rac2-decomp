@@ -4,17 +4,15 @@
 #include "structs/hero.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
+    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 
 #define PUFF_COUNT 20
 
 /* KEPT: the order of the arguments in these prototypes is part of the bytes. */
-extern Moby *flare_spawn(float *position, float size, int shake_camera, int puff_count, int puff_count_2,
-                         int puff_count_3, int glow_count, int trail_count, int has_flash, int has_shockwave,
-                         int unk_1C);
-extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min,
-                                            float size_factor_max, float size, int spin_speed, void *velocity,
-                                            unsigned int color, int carry);
+extern Moby *flare_spawn(float size, float *position, int shake_camera, int puff_count, int puff_count_2, int puff_count_3, int glow_count, int trail_count, int has_flash, int has_shockwave, int unk_1C);
+extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min, float size_factor_max, int spin_speed, void *velocity, float size, unsigned int color, int carry);
 /* The angle of a direction. */
 
 extern char g_camera_l00_position[];
@@ -40,7 +38,7 @@ void part_spawn_smoke_and_sparks(float *position, int unused, int is_red)
 
     if (is_red != 0) {
         color = 0x7F2020FF;
-        flare_spawn(position, 0.25f, 0, 15, 10, 0, 20, 0, 0, 1, 0);
+        flare_spawn(0.25f, position, 0, 15, 10, 0, 20, 0, 0, 1, 0);
     } else {
         color = 0x7F20FF20;
     }
@@ -55,7 +53,7 @@ void part_spawn_smoke_and_sparks(float *position, int unused, int is_red)
         point[0] = position[0] + math_random_signed_float_range(0.0f, 0.2f);
         point[1] = position[1] + math_random_signed_float_range(0.0f, 0.2f);
         point[2] = position[2] + math_random_signed_float_range(0.0f, 0.2f);
-        particle = SpawnSpinningSparkParticle(point, 0.0f, 1.0f, 1.01f, value, spin_speed, velocity, 0x7F202020, 0);
+        particle = SpawnSpinningSparkParticle(point, 0.0f, 1.0f, 1.01f, spin_speed, velocity, value, 0x7F202020, 0);
         if (particle != 0) {
             puff = (FadingPuff *)particle->data;
             particle->blend = PARTICLE_BLENDS;

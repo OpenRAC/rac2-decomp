@@ -1,14 +1,12 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
-/* func_003512B8 : rounds a field to a multiple of 2048 under a semaphore */
-extern s32 WaitSema(s32);
+/* mpeg_vibuf_align_pending_bytes : rounds a field to a multiple of 2048 under a semaphore */
 
-extern void SignalSema(s32);
 
-/* func_00351268 : waits, then combines two fields shifted by 11 */
-extern s32 WaitSema(s32 a0);
+/* mpeg_vibuf_get_queued_bytes : waits, then combines two fields shifted by 11 */
 
-extern void SignalSema(s32 a0);
 
 typedef struct ViBuf {
     int base;               /* 0x0 */
@@ -23,7 +21,6 @@ typedef struct ViBuf {
     int f44;                /* 0x44 */
 } ViBuf;
 
-extern void mpeg_set_debug_value(char *);
 extern char g_str_mpeg_buf_add_dma[];
 extern void mpeg_start_dma4(unsigned int);
 extern int mpeg_vibuf_addr_to_slot(ViBuf *, unsigned int);

@@ -2,7 +2,7 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 
-/* func_PAL_0029C8A0, the PAL copy of func_0029BF08: the same C, where the callback tables move
+/* level_run_callbacks_and_draw_pal, the PAL copy of level_run_callbacks_and_draw: the same C, where the callback tables move
    up by 0x738 and the camera scale moves. */
 extern int ref_L00_0030CFE0_00[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));

@@ -14,7 +14,7 @@ extern void chain_creature_clear_sound_flags(char *);
 extern void drone_kill_with_effects(char *);
 extern void arena_set_boss_owner(char *, char *);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
-extern int weapon_select_aim_target(char *, int, int, int, float, float);
+extern int weapon_select_aim_target(char *, int, float, float, int, int);
 typedef struct { char pad[0x330]; int children[10]; char gap[0x28]; unsigned char flags[10]; } ChildSlots;
 
 void chain_creature_update_damage(Moby *);
@@ -119,7 +119,7 @@ void chain_creature_update_damage(Moby *obj)
             }
         }
     }
-    vars->sees_target=weapon_select_aim_target(obj,vars->aim_target,0,0,255,255);
+    vars->sees_target=weapon_select_aim_target(obj, vars->aim_target, 255, 255, 0, 0);
     if (obj->in_view && fast_vec_dist(obj->position,g_camera_l11_position)<48.0f) {
         moby_update_ground_check(obj);
         obj->shadow_range=45;

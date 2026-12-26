@@ -8,10 +8,9 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/moby_blocks.h"
+#include "game/collision.h"
 
-extern int func_001163B0(void);
-extern int CollLine(void *, void *, int, int, int);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void moby_update_effect_by_class_pal(char *);
 extern void spawn_actor_puff_pal(void *);
 extern void part_spawn_trail_at_owner(void *);
@@ -29,7 +28,8 @@ void projectile_l02_update_pal(Moby *moby)
     char hit_packet[48] __attribute__((aligned(16)));
     float impact[4] __attribute__((aligned(16)));
     Projectile3Vars *pvars = moby->pvars;
-    char *hit_moby, *info;
+    char *hit_moby;
+    TargetInfo *info;
     int i;
 
     tail_point.q = 0;
@@ -39,7 +39,7 @@ void projectile_l02_update_pal(Moby *moby)
     case 0: {
         int random;
         moby_set_state(moby, 1, -1);
-        random = func_001163B0();
+        random = rand();
         pvars->fade = 0;
         pvars->sound_id = -1;
         pvars->side = random & 1;
@@ -86,7 +86,7 @@ void projectile_l02_update_pal(Moby *moby)
                 info = moby_get_target_info(hit_moby);
                 if (info) {
                     moby_forward_position_call(hit_moby, &step, 1);
-                    FastVecScale(&impact, &step, *(float *)(info + 0x10));
+                    FastVecScale(&impact, &step, info->aim_height);
                     FastVecAdd(&impact, &impact, hit_moby + 0x10);
                 }
             } else {

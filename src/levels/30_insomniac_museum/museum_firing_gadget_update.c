@@ -1,11 +1,14 @@
 #include "common.h"
 #include "game/moby.h"
 #include "game/camera.h"
-/* func_L30_003E1BA0 has a unit of its own (-O2 -G8 -ffunction-sections -Wa,-G32 in
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
+/* museum_firing_gadget_update has a unit of its own (-O2 -G8 -ffunction-sections -Wa,-G32 in
  * config/cflags.txt): the assembler's -G32 makes the two 16-byte sda vectors $gp-relative.
  * The saved home position/rotation and the vector zeroed in state 0 are sda incomplete arrays: cc1
  * keeps their addresses whole and the assembler builds them absolute (lui/addiu, lui $at for
- * the store of its z), while the boot vector D_00189EA0 is split into %hi/%lo. */
+ * the store of its z), while the boot vector g_hero_position is split into %hi/%lo. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern char g_gadget_position[] __attribute__((sda));
@@ -21,10 +24,8 @@ extern float g_museum_gadget_fx_fade __attribute__((sda));
 extern int g_museum_gadget_fx_count __attribute__((sda));
 extern int g_museum_gadget_fx_life __attribute__((sda));
 extern char g_museum_gadget_muzzle_offset[16] __attribute__((sda)), g_museum_gadget_effect_vec[16] __attribute__((sda));
-extern void vec_clear_128(void *),set_vector_unit_z(void *),FastVecSub(void *,void *,void *),FastVecCross(void *,void *,void *),matrix_mul_vec3(void *,void *,void *),FastVecAdd(void *,void *,void *),euler_rotation_basis(void *,void *);
-extern void vec_set_length_xy(void *,void *,float),vec_scale_to_length(void *,void *,float);
-extern float FastSin(float),FastCos(float);
-extern void SpawnTintedEffects(void *,void *,float,int,int,void *,unsigned,int,float,float,float);
+extern void euler_rotation_basis(void *,void *);
+extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, float, unsigned, float, int);
 extern void cam_moby_init_tracking(void *,int,int,void *,void *,int,float);
 /* Updates a museum gadget (moby class 3142). When triggered it fires an effect from a fixed spot, waits for it to end, then fades and returns to its home place. */
 void museum_firing_gadget_update(Moby *obj) {
@@ -50,7 +51,7 @@ void museum_firing_gadget_update(Moby *obj) {
             f.axis[3]=FastCos(g_museum_gadget_angle_scale*angleScale);
             matrix_mul_vec3(f.pos,g_museum_gadget_muzzle_offset,obj->rot_rows);
             FastVecAdd(f.pos,f.pos,obj->position);
-            SpawnTintedEffects(obj,f.pos,g_museum_gadget_fx_scale,g_museum_gadget_fx_count,g_museum_gadget_fx_life,g_museum_gadget_effect_vec,0x50404040,0,g_museum_gadget_fx_speed,g_museum_gadget_fx_spread,g_museum_gadget_fx_fade);
+            SpawnTintedEffects(obj, f.pos, g_museum_gadget_fx_scale, g_museum_gadget_fx_count, g_museum_gadget_fx_life, g_museum_gadget_effect_vec, g_museum_gadget_fx_speed, g_museum_gadget_fx_spread, 0x50404040, g_museum_gadget_fx_fade, 0);
             cam_moby_init_tracking(obj,0,-1,f.v,f.axis,255,15.0f);
             obj->collision=0; moby_set_state(obj,2,-1);
         }

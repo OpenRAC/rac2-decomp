@@ -1,11 +1,6 @@
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 
-/* A row of the level's weapon table. */
-typedef struct {
-    u8 unk_00[0x70];
-    /* 0x70 */ f32 scale;
-    u8 unk_74[0x6C];
-} WeaponRow;
 
 /* Moby.pvars of the owner, as far as it is used here. */
 typedef struct {
@@ -37,7 +32,7 @@ void part_spawn_linked_effect_with_sparks(Moby *owner, void *position, void *dir
 
     qcopy(direction_copy, direction);
     row = g_weapon_l00_table + g_hoverbomb_weapon_index[0];
-    scale = row->scale;
+    scale = row->damage;
     ref_L00_003FEAC8_00(owner, position, direction);
     length = ref_L00_003FEAC8_01(direction_copy);
     spawned = ref_L00_003FEAC8_03(position, direction_copy, owner, length, scale, ref_L00_003FEAC8_02(1, 30),

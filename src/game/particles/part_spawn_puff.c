@@ -4,9 +4,9 @@
 #include "structs/vector.h"
 #include "structs/particles/growing_step_fade.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 
-extern int func_001163B0(void); /* rand */
 extern u8 *g_part_tex_puff_table; /* 2 pictures */
 
 /* Creates a flat splat that grows and drifts slowly in a random direction. Color -1: a faint grey. */
@@ -28,7 +28,7 @@ Particle *part_spawn_puff(void *position, int color, float size, float size_step
         } else {
             particle->texture = g_part_tex_puff_table[1];
         }
-        particle->spin = func_001163B0();
+        particle->spin = rand();
         particle->timer = 4;
         particle->size = size * PARTICLE_SIZE_ONE;
         splat = (GrowingSplat *)particle->data;

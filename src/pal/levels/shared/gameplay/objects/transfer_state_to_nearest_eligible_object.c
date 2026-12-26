@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L09_003FCF28, the PAL copy of func_L09_003F8598: the same C, where the frame count stored at 0x2E0 is scaled for 50 Hz. */
+/* transfer_state_to_nearest_eligible_object_pal, the PAL copy of TransferStateToNearestEligibleObject: the same C, where the frame count stored at 0x2E0 is scaled for 50 Hz. */
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "structs/vector.h"

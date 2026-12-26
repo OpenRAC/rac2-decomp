@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game/gameplay.h"
-/* func_L08_00389B68: variadic, built with -mastra-quad-saves and -frac2-narrow-saves-below.
+/* gfx_append_vectors_to_packet: variadic, built with -mastra-quad-saves and -frac2-narrow-saves-below.
    register_precision keeps $ra's save at 64 bits; the narrower save takes the lower slot.
    The packet pointer is reloaded at every store in retail: it is a struct member, and this
    cc1 lets a store through a pointer alias a global only when that global is not a plain

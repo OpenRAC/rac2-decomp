@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/ui.h"
 
 extern int g_level_group_index;
-extern void *tv_screen_find_nearest(float, float, float);
 extern char g_ship_trail_mesh[];
 extern int g_ship_trail_constants __attribute__((sda));
 typedef struct {

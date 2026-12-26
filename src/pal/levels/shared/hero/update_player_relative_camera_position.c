@@ -41,7 +41,6 @@ extern int g_cam_side_flip __attribute__((sda));
 extern int g_cam_boost_timer __attribute__((sda));
 extern float g_cam_boost_zoom __attribute__((sda));
 extern CameraCollision g_probe_hit;
-extern int CollLine(void *, void *, int, int, int);
 
 /* Smooth a player-relative camera offset, then resolve movement collisions.
  * Debug line labels preserve the horizontal scaling division's padding. */

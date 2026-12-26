@@ -1,26 +1,22 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L00_004098C0, the PAL copy of func_L00_00404ED8: the same C, with the
+#include "game/math.h"
+/* part_spawn_spark_trail_between_points_pal, the PAL copy of part_spawn_spark_trail_between_points: the same C, with the
    per-frame float rates and the puff's life range at 50 Hz, and the particle's
    life scaled as it is passed. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern int func_001163B0(void);
 extern char *part_spawn_cloud_pal(void *pos, void *vel, int life, int alpha, unsigned int colour, int n,
                            float a, float b, float c, float d, float e);
 extern char *part_spawn_spark_pal(void *pos, void *vel, unsigned int colour, int a, int life, int b, int c,
                            int d, int e, float f);
 extern char g_part_tex_l00_by_type[];
 
-/* The alpha is chosen through an out parameter: until purge_addressof the
-   variable is a memory reference, so the branch survives cse1 and jump.c only
-   turns it into retail's movn after the loop pass (64 stays in the loop and
-   1.0f is loaded at each use). */
 static inline void pickSegmentAlpha(int *alpha)
 {
-    if (func_001163B0() & 2)
+    if (rand() & 2)
         *alpha = 64;
     else
         *alpha = 96;

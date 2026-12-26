@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/ui.h"
 extern int g_current_map_index;
-extern void *tv_screen_find_nearest(float, float, float);
 extern char g_trail_slice_mesh[];
 extern int g_trail_slice_source __attribute__((sda));
 typedef struct {

@@ -6,9 +6,8 @@
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/math.h"
+#include "game/hero.h"
 
-
-extern int hero_pick_linked_anim_pair(int, int *, int *);
 
 /* Frozen Batch A A14-struct-2field-20; acknowledged claim 3e0e0bb01b3da304ddd50c7212de48bebcbf96d3b2d117369779044d96f69b21. */
 typedef unsigned int BatchA_A14_u32;
@@ -119,9 +118,6 @@ void hero_sync_linked_object_clock(void)
 }
 
 
-/* func_L00_002D2168 is in L00_002D1ED8-g8.c. */
-
-
 /* updates the resident selection and index after validating the selected table entry */
 void hero_select_anim_frame(s32 selected, s32 index) {
     if (selected >= 0) {
@@ -153,8 +149,6 @@ void hero_set_anim_mode(int value)
     g_hero.queued_frame_request = value;
 }
 
-
-/* func_L00_002D2E68 is in L00_002D1ED8-scan-g8.c. */
 
 /* shared native body of family ea34650e369e */
 /* Clears the flag bit on the hero and its attached objects, and sets other bits on them in some special cases. */

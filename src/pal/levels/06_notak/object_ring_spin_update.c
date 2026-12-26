@@ -3,6 +3,7 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
+#include "pvars/destructible_machine.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct NotakObjectRingVars {
@@ -20,25 +21,25 @@ extern void moby_init_between_points(u8 *, void *, void *);
 
 /* Turns the owner's three angles by the level's step, then walks the owner's eight records:
    each gets a fresh object, scaled and blended against the owner's own axes. `axes` is the
-   scratch area func_002833F0 fills; its first vector is the one the objects are given. */
+   scratch area euler_rotation_basis fills; its first vector is the one the objects are given. */
 void object_ring_spin_update_pal(Moby *moby)
 {
     float axes[12];
     float v0[4];
     float v1[4];
-    NotakObjectRingVars *vars = moby->pvars;
-    char *point_ptr = (char *)vars + 0xA0;
-    char *obj_ptr = (char *)vars + 0x80;
+    DestructibleMachineVars *vars = moby->pvars;
+    char *point_ptr = vars->directions;
+    char *obj_ptr = vars->effects;
     char *center = moby->position;
     float step = 0.0003490659f;
     float one = 1.0f;
     float two = 2.0f;
     int i;
 
-    *(float *)((char *)vars + 0x120) = FastAddRotations(vars->unk_120, g_ring_spin_speed_x * step);
-    *(float *)((char *)vars + 0x124) = FastAddRotations(vars->unk_124, g_ring_spin_speed_y * step);
-    vars->unk_128 = FastAddRotations(vars->unk_128, g_ring_spin_speed_z * step);
-    euler_rotation_basis(axes, &vars->unk_120);
+    *(float *)((char *)((u8 *)vars) + 0x120) = FastAddRotations(vars->unk_120[0], g_ring_spin_speed_x * step);
+    *(float *)((char *)((u8 *)vars) + 0x124) = FastAddRotations(vars->unk_120[1], g_ring_spin_speed_y * step);
+    vars->unk_120[2] = FastAddRotations(vars->unk_120[2], g_ring_spin_speed_z * step);
+    euler_rotation_basis(axes, &vars->unk_120[0]);
     for (i = 7; i >= 0; i--) {
         matrix_mul_vec3(v0, point_ptr, axes);
         point_ptr += 0x10;

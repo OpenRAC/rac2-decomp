@@ -2,14 +2,16 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_scaling(void *position, void *velocity, int color, int end_color, int life,
+    int size_start, int size_gain, int adds);
 
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-/* func_L09_003FEA48 is defined in L09_003FEA48-g8.velocity (this unit has no $gp access for it). */
+/* record_release_rebuild_effect is defined in L09_003FEA48-g8.velocity (this unit has no $gp access for it). */
 
-/* func_L09_003FEAE8 is defined in L09_003FEAE8-g8.velocity. */
+/* dobbo_fire_shots_at_hero is defined in L09_003FEAE8-g8.velocity. */
 
 /* Spawns red and white sparkle particles that float up from two joints of the object (PAL: 50 Hz speed). */
 void part_spawn_joint_sparkles_pal(Moby *moby) {
@@ -44,5 +46,3 @@ void part_spawn_joint_sparkles_pal(Moby *moby) {
         }
     }
 }
-
-

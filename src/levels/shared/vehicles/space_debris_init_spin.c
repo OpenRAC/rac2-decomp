@@ -7,7 +7,7 @@
 
 extern char g_effect_records[];
 
-/* Claims the first free record of the twenty-four 0xB0-byte records at D_L05_00233560 for the
+/* Claims the first free record of the twenty-four 0xB0-byte records at g_effect_records for the
    owner, starts it at the owner and fills it with eighteen drawn values. */
 /* Takes a free debris slot and fills it with random spin and size values so a piece of debris
    tumbles away from the owner. */

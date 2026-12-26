@@ -20,32 +20,12 @@ typedef struct Table1 { char pad[19264]; Slot slots[48]; } Table1;
 typedef struct Table2 { char pad[52]; s32 slots[4]; } Table2;
 
 
-/* func_00291850 is in 00291850.c. */
-
-
-/* func_00291DE0 is matched in its own unit, 00291DE0.c. */
-
-/* func_00291EC0 is in 00291DE0.c. */
-
-
-/* func_00292408 is in 00292408.c. */
-
-
 typedef struct { int off, size; } UploadPair;
 typedef struct { char p0[0x3e24]; int base; char p1[0x48f0-0x3e28]; UploadPair entries[1]; } UploadTable;
 extern UploadTable upload_table __asm__("D_0014B540");
 
-/* func_00292888 is in 00292888-g8.c. */
-
-
-/* func_00292B88 is in 00292B88.c. */
-
 
 /* rac1-decomp src/game/loaders.c: func_00203808 */
-/* func_00293000 is in 00293000-g8.c. */
-
-/* func_00293890 is in 00291758-g8.c. */
-
 
 /* The streamed parts table: the base sector at 0x3E24 and a sector/size
    pair per set of parts. */
@@ -92,9 +72,3 @@ typedef struct SegTable {
     int cur;
     int entry[1];
 } SegTable;
-
-
-/* func_00294130 is matched in 00291758-g8.c (-G8 small data). */
-
-
-/* func_00294988 is in 00294988-g8.c. */

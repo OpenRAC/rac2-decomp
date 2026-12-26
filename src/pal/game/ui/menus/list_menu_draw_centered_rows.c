@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/ui.h"
 #include "game/moby.h"
-/* func_PAL_0034B088, the PAL copy of func_00348EC0: the same C, where the menu fields move to 0x4A4, the rows are 88 bytes and the colour call is func_PAL_002A9FA0. */
+/* choice_list_draw_pal, the PAL copy of choice_list_draw: the same C, where the menu fields move to 0x4A4, the rows are 88 bytes and the colour call is math_ping_pong_blend_values_pal. */
 
 extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
 extern float g_list_menu_label_y __attribute__((sda));
@@ -43,7 +43,7 @@ typedef struct {
 extern int g_hud_mode;
 
 /* label_y, the HUD label idiom (the shared definition in src/levels/15_gorn/gorn_hud_draw_sprites.c, its
-   mode word the boot's D_001B23A0). Its tests do not change the result: flow deletes their stores
+   mode word the boot's g_hud_mode). Its tests do not change the result: flow deletes their stores
    and jump2 their jumps, but only after allocation and both scheduling passes, which see the block
    they end. Here it rounds the list row spacing. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)

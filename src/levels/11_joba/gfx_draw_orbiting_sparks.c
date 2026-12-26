@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaGfxDraw5Vars {
@@ -10,10 +12,6 @@ typedef struct JobaGfxDraw5Vars {
     /* 0x14 */ u8 pad_14[0x4];
     /* 0x18 */ f32 unk_18;
 } JobaGfxDraw5Vars;
-
-/* Defined in L11_004618C0-g8.c. */
-
-/* func_L11_0046D660 is in L11_004618C0-f7-g8.c. */
 
 
 /* Emits two coloured passes over each 16-byte entry. */
@@ -38,8 +36,6 @@ void gfx_draw_orbiting_sparks(Moby *moby) {
     }
 }
 
-/* func_L11_004702F0 is in L11_004618C0-state-g8.c ($gp height-control reads). */
-
 /* Wakes a moby from its first state and makes it visible and active. */
 void moby_wake_from_idle(Moby *moby) {
     unsigned short flags;
@@ -51,12 +47,6 @@ void moby_wake_from_idle(Moby *moby) {
     moby->flags = flags | 0x41;
 }
 
-/* func_L11_00472E10 lives in L11_00472E10-g8.c. */
-
-/* Defined in L11_00474920-g8.c. */
-
-/* func_L11_0047A310 is in L11_004618C0-group-g8.c ($gp moby table reads). */
-
 extern char *r1_D_L08_00167680;
 
 /* rac1-decomp src/overlays/shared/vendor_002D3DF8.c: func_L08_00315068 */
@@ -65,9 +55,6 @@ void overlay_set_shared_flag(void) {
     r1_D_L08_00167680[0x88] = 1;
 }
 
-extern void func_803004A8(void *);
-extern void func_80300D98(void *, void *);
-extern void func_80301000(void *, void *);
 
 /* Fills a moby's effect data blocks with default values and resets it. */
 void moby_init_effect_blocks(unsigned char *moby) {
@@ -80,7 +67,7 @@ void moby_init_effect_blocks(unsigned char *moby) {
     *(float *)(innerBlock + 0x24) = 0.3f;
     *(float *)(innerBlock + 0x28) = 1.0f;
     *(unsigned short *)(innerBlock + 0x2C) = 1;
-    func_803004A8(innerBlock);
+    vec_clear_128(innerBlock);
     {
         unsigned char *outerBlock = *(unsigned char **)(moby + 0x70);
 
@@ -88,9 +75,9 @@ void moby_init_effect_blocks(unsigned char *moby) {
         *(float *)(outerBlock + 0x14) = 0.3f;
         *(float *)(outerBlock + 0x18) = 1.0f;
         *(unsigned short *)(outerBlock + 0x1C) = 1;
-        func_803004A8(outerBlock);
+        vec_clear_128(outerBlock);
     }
-    func_80300D98(buf, moby + 0x40);
-    func_80301000(moby, buf);
+    euler_to_matrix(buf, moby + 0x40);
+    copy_matrix3x4(moby, buf);
     *(unsigned short *)(moby + 0x7E) = 0;
 }

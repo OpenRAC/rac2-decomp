@@ -1,4 +1,4 @@
-/* func_PAL_L04_003FE9E8, the PAL copy of func_L04_003FA7E0. */
+/* homing_rocket_update_pal, the PAL copy of homing_rocket_update. */
 #include "common.h"
 #include "structs/particle.h"
 #include "pvars/homing_rocket.h"
@@ -7,10 +7,12 @@
 #include "structs/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/gameplay.h"
 #include "game/moby.h"
-#include "game/particles.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
+
+extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
+    int has_trail, float size);
 /* Projectile steering, collision response and impact effects shared by Barlow and Joba.
  * The aligned 0x50-byte template uses the compiler's normal quadword block move.
  * Keep the real helper returns even when ignored: they affect call scheduling. */
@@ -24,22 +26,18 @@ extern unsigned char g_camera_l04_state[];
 extern unsigned char g_special_moby_list[];
 extern char g_camera_l04_position[];
 extern HomingUpdateColors g_homing_rocket_colors_a, g_homing_rocket_colors_b;
-extern int FastDecTimer(void *);
-extern float math_approach_with_velocity(void *, float, void *, float, float, float, int);
 extern unsigned char *part_spawn_cloud_pal(void *, void *, int, int, int, int, float, float, float, float, float);
 extern unsigned char *bike_find_aim_target(void *, void *, void *, void *, void *, void *, float, float);
 extern void projectile_steer_around_walls_pal(void *, void *, void *);
 extern void racer_update_event_streak(void);
 extern void *SweepProjectileCollision_pal(void *, void *, void *, void *, void *, void *, void *);
 extern int coll_process_hit(void *, int, void *, float, int);
-extern void func_L03_002EFB60(void *, void *, float);
 extern void level_draw_helper(void *, void *, void *);
 extern void * part_spawn_spark_pal(void *, void *, int, int, int, int, int, int, int, float);
 extern void * part_spawn_spinning_debris_pal(void *, void *, int, int, int);
 extern void * part_spawn_firework_spark(void *, void *, int, int, int, int, float, float, int, int);
 extern void part_spawn_color_blend(void *, void *, int, int, int, float);
 extern void * part_spawn_shockwave_ring_pal(void *, void *, void *, float, int, unsigned char, unsigned char, unsigned char, unsigned char);
-extern void *moby_spawn_template_effect(void *, void *, int, void *);
 extern void * part_spawn_blast_effect_moby_pal(void *, void *, void *, float);
 /* Updates a homing rocket: steers it to its target or ahead, leaves a smoke and spark trail, and on impact bursts into fireworks, shakes the camera and removes itself. */
 void homing_rocket_update_pal(Moby *moby) {
@@ -172,8 +170,8 @@ void homing_rocket_update_pal(Moby *moby) {
     multiply_matrix(cross_squared,cross,cross);
     for(i=0;i<10;i++) {
         angle=math_random_angle();
-        func_L03_002EFB60(matA,cross_squared,1-FastCos(angle));
-        func_L03_002EFB60(matB,cross,FastSin(angle));
+        scale_matrix_rows(matA,cross_squared,1-FastCos(angle));
+        scale_matrix_rows(matB,cross,FastSin(angle));
         level_draw_helper(matB,matB,matA);
         set_identity_matrix(matA);
         level_draw_helper(matC,matB,matA);

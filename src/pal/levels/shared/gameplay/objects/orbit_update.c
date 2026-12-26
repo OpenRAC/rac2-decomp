@@ -11,7 +11,7 @@ extern float g_orbit_param_f __attribute__((sda));
 extern void ref_L22_003A45F0_00(void *, float, float, float, float);
 extern void ref_L22_003A45F0_01(void *, int, int, int);
 
-               /* func_002A7470 */
+               /* anim_start_blended */
 
 /* One turn of the orbit: the first flag bit runs the object's own update, the
  * second one hands the result over to the child object. */

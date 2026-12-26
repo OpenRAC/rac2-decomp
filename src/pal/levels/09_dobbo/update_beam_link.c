@@ -50,7 +50,7 @@ extern DobboLimits g_dobbo_limits;
 
 /* Steps a beam link (class 0xD09) once per frame: spins it, runs its state (ramp up, hold, fade
    out and destroy once its owner is gone, too far or past the level limits), damages what the
-   beam touches near the player and passes the link's basis to func_L09_003FB908. */
+   beam touches near the player and passes the link's basis to UpdateBeamLinkRecord. */
 void UpdateBeamLink_pal(Moby *moby)
 {
     DobboLinkState *state;

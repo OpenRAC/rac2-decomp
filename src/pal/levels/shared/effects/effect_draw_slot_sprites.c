@@ -1,8 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
-/* func_PAL_L00_003BFBD8, the PAL copy of func_L00_003BBF48: the same C with the callee is PAL's
-   func_PAL_L00_003BFEB8. */
+#include "structs/orbit_spark.h"
+/* effect_draw_slot_sprites_pal, the PAL copy of effect_draw_slot_sprites: the same C with the callee is PAL's
+   lightning_draw_curve_pal. */
 
 extern char g_spark_slot_records[] __attribute__((nosda));
 
@@ -18,8 +19,8 @@ void effect_draw_slot_sprites_pal(char *owner)
 {
     unsigned int first_rgb = 0x103080;
     unsigned int second_rgb = 0xFFFFFF;
-    char *base = g_spark_slot_records;
-    char *p = base + 0x30;
+    OrbitSpark *base = g_spark_slot_records;
+    char *p = base->end;
     char *q = base;
     int i;
     int color;

@@ -3,6 +3,10 @@
 #include "structs/vector.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/moby.h"
 
 typedef struct AnalysisOwner {
     unsigned char prefix_00[0x68];
@@ -14,7 +18,7 @@ typedef struct AnalysisConditionalContext {
     unsigned int field_20;
     unsigned int active_24;
 } AnalysisConditionalContext;
-extern void func_002FDBD8_1(float scale, AnalysisConditionalContext *context,
+extern void part_draw_spinning_billboard_pair_pal(float scale, AnalysisConditionalContext *context,
                                     float *vector, int mode);
 
 /* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
@@ -22,7 +26,7 @@ void decoy_glove_draw_projectile_pal(AnalysisOwner *owner)
 {
     AnalysisConditionalContext *context = owner->context_68;
     if (context->active_24 != 0) {
-        func_002FDBD8_1(1.0f, context, context->vector_10, 0);
+        part_draw_spinning_billboard_pair_pal(1.0f, context, context->vector_10, 0);
     }
 }
 
@@ -57,14 +61,11 @@ typedef struct {
 /* Incomplete sda array read as [0]: retail's tied absolute macro load of the moby table base. */
 extern char *g_moby_array_base[] __attribute__((sda));
 extern Vec4 g_light_table[8][2];
-extern float IntToFloat(int), math_random_float_range(float, float);
-extern int FloatToInt(float), fast_dec_word_timer(int *), FastDecTimer(u16 *), fast_dec_byte_timer(u8 *), fast_bsphere_check(void *, float);
-extern void gfx_free_point_light(int), DeleteMoby(void *), FastVecScale(void *, void *, float), matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
 /* The retail code checks flag pairs through the aligned lifetime/flags doubleword. */
 /* colorReset mirrors the radius cycle's reset flag but no colour path sets it: retail keeps the
  * constant test (li v0,1; bnel v0,zero), so a nonzero interval never randomizes the channel. */
 #define UPDATE_COLOR(n, randomFlag, pairMask, pairValue, pauseFlag, downFlag, topFlag, bottomFlag) { int color_reset = 0; \
-    if (s->interval[n] && func_00282978(&s->timer[n])) { \
+    if (s->interval[n] && FastDecTimer(&s->timer[n])) { \
         s->timer[n] = ((s32)s->interval[n] * 5 + 2) / 6; \
         s->rgb[n] = (float)s->color[n].minimum; \
         s->flags &= ~(downFlag); \
@@ -73,15 +74,15 @@ extern void gfx_free_point_light(int), DeleteMoby(void *), FastVecScale(void *, 
         if ((*(u64 *)&s->lifetime & (pairMask)) == (pairValue)) s->flags ^= (pauseFlag); \
         if (!(s->flags & (pauseFlag))) { \
             if (s->flags & (downFlag)) { \
-                low = func_00283CE0(s->color[n].minimum) * 0.01f; \
-                s->rgb[n] -= func_00283CE0(s->color[n].fall) * 0.012f; \
+                low = IntToFloat(s->color[n].minimum) * 0.01f; \
+                s->rgb[n] -= IntToFloat(s->color[n].fall) * 0.012f; \
                 if (s->rgb[n] <= low) { \
                     s->rgb[n] = low; \
                     if ((s->flags & (bottomFlag)) && !s->interval[n]) s->flags ^= (downFlag); \
                 } \
             } else { \
-                high = func_00283CE0(s->color[n].maximum) * 0.01f; \
-                s->rgb[n] += func_00283CE0(s->color[n].rise) * 0.012f; \
+                high = IntToFloat(s->color[n].maximum) * 0.01f; \
+                s->rgb[n] += IntToFloat(s->color[n].rise) * 0.012f; \
                 if (high <= s->rgb[n]) { \
                     s->rgb[n] = high; \
                     if (!(s->flags & (topFlag))) s->flags ^= (downFlag); \
@@ -89,15 +90,15 @@ extern void gfx_free_point_light(int), DeleteMoby(void *), FastVecScale(void *, 
                 } \
             } \
         } else { \
-            if (s->hold[n] && func_002829A8(&s->delay[n])) s->flags ^= (pauseFlag); \
+            if (s->hold[n] && fast_dec_byte_timer(&s->delay[n])) s->flags ^= (pauseFlag); \
         } \
     } else { \
         if (!s->interval[n] || color_reset == 1) { \
-            s->rgb[n] = func_002A7878((float)func_00283CF0((float)s->color[n].minimum) * 0.01f, \
-                                      (float)func_00283CF0((float)s->color[n].maximum) * 0.01f); \
+            s->rgb[n] = math_random_float_range((float)FloatToInt((float)s->color[n].minimum) * 0.01f, \
+                                      (float)FloatToInt((float)s->color[n].maximum) * 0.01f); \
         } \
     } }
-/* func_PAL_L00_003A0950, the PAL copy of func_L00_0039D598: the same C, where the 50 Hz build scales
+/* UpdateAnimatedPointLight_pal, the PAL copy of UpdateAnimatedPointLight: the same C, where the 50 Hz build scales
  * the radius and colour timers and hold delays by 5/6 and the radius and colour steps by 1.2, and each
  * hold arm sets the delay before the flags. */
 /* Updates a configured animated point light: radius, RGB cycles and attachment. */
@@ -202,5 +203,3 @@ void UpdateAnimatedPointLight_pal(Moby *actor) {
     }
     if (s->light != -1) { gfx_free_point_light(s->light); s->light = -1; }
 }
-
-/* func_PAL_L00_003A1688 is defined in L00_0039E608-rail.c. */

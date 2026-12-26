@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "pvars/megaturret.h"
 typedef struct __attribute__((packed, aligned(4))) { u64 a; u32 b; } SpawnParams;
 typedef struct { char pad[0x10]; Vec4 previous, velocity, direction; char pad40[0xC]; short trigger; char pad4e[6]; int state; char pad58[4]; float timer; char pad60[0x4]; int target; } SpawnRecord;
 extern float g_megaturret_target_range __attribute__((sda));
@@ -18,7 +19,7 @@ void megaturret_find_target(Moby *obj)
     Vec4 aim_basis[4];
     Vec4 up;
     int target_info;
-    SpawnRecord *vars = obj->pvars;
+    MegaturretVars *vars = obj->pvars;
     moby_get_facing_direction(obj->position, &origin);
     moby_transform_joint_to_world(obj, 0, &muzzle_pos);
     if (vars->target == 0) {
@@ -26,13 +27,13 @@ void megaturret_find_target(Moby *obj)
         vars->target = SelectBestTargetInCone(&muzzle_pos, obj->rot_rows, 6.2831855f, 6.2831855f, &target_info, 0, 0, 0, g_megaturret_target_range, 0.0f, 0.0f, 0, &params);
         if (vars->target) {
             obj->state = 4;
-            vars->timer = 0.0f;
+            vars->recoil = 0.0f;
         }
     }
     if (vars->trigger == 0 && vars->target == 0)
         return;
     {
-        Vec4 *direction = &vars->direction;
+        Vec4 *direction = &vars->next;
         if (vars->target == 0) {
             up.q = 0;
             up.f[2] = 1.0f;
@@ -48,11 +49,11 @@ void megaturret_find_target(Moby *obj)
             {
                 float angle = FastAddRotations(angles.f[2], math_random_signed_float_range(0.78539824f, 1.5707965f));
                 float elevation = math_random_float_range(-0.1f, 0.45f);
-                vec_build_spherical_offset(&vars->velocity, 1.0f, angle, elevation);
+                vec_build_spherical_offset(&vars->barrel_offset, 1.0f, angle, elevation);
             }
         }
-        qcopy(&vars->previous, direction);
-        vars->state = 0;
+        qcopy(&vars->initial, direction);
+        vars->unk_54 = 0;
         vars->trigger = 0;
     }
 }

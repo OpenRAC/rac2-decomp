@@ -3,9 +3,9 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/camera.h"
 extern char g_active_camera[];
 extern char g_camera_mode_state[];
-extern void cam_compute_aim_angles(float *, float *, float *, float *, float *, float *);
 extern void cam_rebuild_look_at_from_hero(void);
 extern void moby_save_vectors(void);
 extern void moby_restore_vectors(void);

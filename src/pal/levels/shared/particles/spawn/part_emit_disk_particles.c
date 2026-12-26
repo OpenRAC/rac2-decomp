@@ -3,10 +3,14 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/particles.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
-/* func_PAL_L08_003CA1C8, the PAL copy of func_L08_003C67B8: the same C, where 1/60 becomes 1/50, the
- * three func_00283CF0 arguments take the 50 Hz scale, and the acceleration address sits in a local set
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+
+/* part_emit_disk_particles_pal, the PAL copy of part_emit_disk_particles: the same C, where 1/60 becomes 1/50, the
+ * three FloatToInt arguments take the 50 Hz scale, and the acceleration address sits in a local set
  * before the rise term: its longer life keeps loop.c hoisting it past the nine extra scale insns. */
 
 /* Built with -fno-gcse and -g: PRE would hoist object+0xC0 out of the loop, and -g gives the
@@ -20,9 +24,6 @@ extern float g_disk_particle_duration_min __attribute__((sda)), g_disk_particle_
 extern float g_disk_particle_size_min __attribute__((sda)), g_disk_particle_size_max __attribute__((sda));
 extern float g_disk_particle_speed_divisor __attribute__((sda)), g_disk_particle_rise_divisor __attribute__((sda));
 extern float g_disk_particle_inherit_scale __attribute__((sda)), g_disk_particle_offset_z __attribute__((sda));
-extern int GetCollHitMaterial(void), func_001163B0(void);
-extern float math_random_float_range(float, float), FastCos(float), FastSin(float);
-extern void matrix_mul_vec3(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 
 /* Emit two-ended particles from a transformed disk around the object. */
 void part_emit_disk_particles_pal(Moby *object, void *position, int count,
@@ -72,7 +73,7 @@ void part_emit_disk_particles_pal(Moby *object, void *position, int count,
         size = FloatToInt((math_random_float_range(g_disk_particle_size_min, g_disk_particle_size_max) * 5.0f + 2.0f) * 0.16666667f);
         particle = part_spawn_trail(&frame.offset, &frame.velocity, &frame.acceleration, start_color, end_color,
                                kind, duration, size, -1);
-        if (particle && (func_001163B0() & 1))
+        if (particle && (rand() & 1))
             particle->blend = 0x48;
         } while (--n != 0);
     }

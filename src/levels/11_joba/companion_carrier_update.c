@@ -4,10 +4,10 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/particles.h"
-/* func_L11_00461308: a Joba moby's state machine with a companion moby (class 0xCF6).
+/* companion_carrier_update: a Joba moby's state machine with a companion moby (class 0xCF6).
    State 0 spawns the companion; 1 sets or clears flag bits 0x41 on both from a level flag
-   and waits on its linked moby's state and func_002ACBC8; 2 makes three
-   func_L11_003DD068 calls with randomised directions; 3 waits for func_002ACBC8 to clear.
+   and waits on its linked moby's state and IsPointInCuboid; 2 makes three
+   hoverbike_bomb_spawn calls with randomised directions; 3 waits for IsPointInCuboid to clear.
    In states 1-3 it oscillates its height, places the companion at its offset and emits
    three particles.
    Built -O2 -G0 in its own unit. The random bounds are a two-float block: the lower is
@@ -20,8 +20,6 @@
 #include "structs/vector.h"
 
 extern u8 *hoverbike_bomb_spawn(u8 *, u8 *, u8 *, float);
-extern void func_002A05A8(char *);
-extern void func_002A0F48(char *);
 extern int g_l11_companion_record_index[] NOT_SDA __attribute__((sda));
 typedef struct { int unused; int flags; char pad[56]; } Entry61308;
 extern Entry61308 g_carrier_entry_table[];
@@ -105,8 +103,8 @@ void companion_carrier_update(Moby *moby)
         *(VecQuad *)vars->child->rot=*(VecQuad *)moby->rot;
         FastVecScale(vec,moby->rot_rows[2],1.46f);
         FastVecAdd(vars->child->position,moby->position,vec);
-        func_002A05A8((void *)vars->child);
-        func_002A0F48((void *)vars->child);
+        MobyAnimAdvance((void *)vars->child);
+        refresh_moby_spatial_bounds((void *)vars->child);
         FastVecScale(vec,moby->rot_rows[2],0.59f);
         FastVecAdd(pos,moby->position,vec);
         vec[0]=vec[1]=0.0f;

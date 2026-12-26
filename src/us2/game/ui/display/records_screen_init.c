@@ -1,7 +1,8 @@
 #include "common.h"
 #include "game/particles.h"
 #include "game/ui.h"
-/* func_US2_0034EDB8, the USA v2.00 copy of func_0034E070: the same C, where rename func_00336B90 becomes func_US2_00337A38; rename func_0034B2C8 becomes func_US2_0034C008; rename func_00337C10 becomes func_US2_00338AB8; pad 0x1590 becomes 5552. */
+
+/* hud_parts_init_us2, the USA v2.00 copy of hud_parts_init: the same C, where rename bar_set_max becomes menu_set_word_40_us2; rename hud_init becomes hud_init_us2; rename text_panel_init becomes text_panel_init_us2; pad 0x1590 becomes 5552. */
 #include "structs/ui_us2.h"
 
 extern UiState *g_ui __attribute__((sda));

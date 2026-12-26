@@ -80,8 +80,8 @@ extern float g_orbit_param_f __attribute__((sda));
 
 /* The two boot helpers the update calls; each sits at its own address in
  * every program that carries the function. */
-extern void ref_L22_003A45F0_00(void *, float, float, float, float); /* func_002B60B0 */
-extern void ref_L22_003A45F0_01(void *, int, int, int);               /* func_002A7470 */
+extern void ref_L22_003A45F0_00(void *, float, float, float, float); /* moby_set_controller_speed_limits */
+extern void ref_L22_003A45F0_01(void *, int, int, int);               /* anim_start_blended */
 
 /* Changes animation on the space ship moby and its attached child. Flag bit 0 sets the ship's
    speed limits and playback speed and starts the animation on the ship; bit 1 starts it on the

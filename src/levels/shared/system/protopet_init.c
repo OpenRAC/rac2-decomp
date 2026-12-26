@@ -4,7 +4,6 @@
 #include "game/moby.h"
 #include "vector_math.h"
 extern void protopet_reset_to_idle(u8 *);
-extern s32 moby_set_table_entry_byte(u8 *, s32, s32);
 extern u8 *g_moby_l18_table MACRO_ADDR;
 typedef struct {
     u8 reserved00[0x20];

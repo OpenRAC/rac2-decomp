@@ -1,13 +1,13 @@
 #include "common.h"
 
-/* A -G0 unit of its own, as 002FC468.c: retail reads D_001B22A8, D_001A7340 and D_001A7344
+/* A -G0 unit of its own, as gfx_append_vif_unpack_data.c: retail reads g_dma_packet_cursor, g_screen_width and g_screen_height
    absolutely (lui/lw) and only the last store, in the return's delay slot, through $gp. */
 extern unsigned char *g_dma_packet_cursor __attribute__((sda));
 extern int g_screen_width __attribute__((sda));
 extern int g_screen_height __attribute__((sda));
 
-/* Clamps a rectangle to the D_001A7340 x D_001A7344 screen and appends the packet that writes
-   it to GS register 0x40 (the packet func_002FC560 builds for any register). The value is
+/* Clamps a rectangle to the g_screen_width x g_screen_height screen and appends the packet that writes
+   it to GS register 0x40 (the packet VU1_addGSregister builds for any register). The value is
    built one field at a time: a single four-way | expression is regrouped by the compiler and
    computes the halves in another order. */
 /* Limits a drawing rectangle to the screen size and queues it for the graphics chip. */

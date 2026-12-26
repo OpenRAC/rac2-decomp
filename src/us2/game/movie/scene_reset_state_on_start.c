@@ -7,7 +7,6 @@
 extern char g_hero_state_scene_view[];
 extern char g_scene_music_state[];
 extern short g_scene_reset_flag;
-extern void func_002B72E8_1();
 extern void level_transition_scene_start();
 
 /* One-shot init: raises an int flag, forces a state word outside {6,7} to 5, runs three calls, then clears a 16-bit global. */
@@ -20,7 +19,7 @@ void scene_reset_state_on_start_us2(void)
     if (*(int *)(p + 0x24CC) <= 0) {
         *(int *)(p + 0x24CC) = 1;
     }
-    func_002B72E8_1(0);
+    music_Pause(0);
 
     q = g_scene_music_state;
     v = *(unsigned short *)(q + 0x72);
@@ -79,5 +78,3 @@ void scene_init_list_us2(int level)
         menu->slot = none;
     }
 }
-
-

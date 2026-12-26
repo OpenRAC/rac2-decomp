@@ -7,7 +7,6 @@
 
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void func_002A10E8(void *);
 extern void func_PAL_002A0F68(void *);
 extern void cam_moby_init_tracking_pal(void *, int, int, void *, void *, float, unsigned char);
 extern void moby_fade_out_update_pal(void);
@@ -44,7 +43,7 @@ char *cam_moby_create_pal(Moby *parent, int mode, int type, int index,
                 (parent->scale /
                  parent->pclass->scale);
         }
-        func_002A10E8(obj);
+        refresh_moby_spatial_bounds_from_basis(obj);
         obj->flags = (obj->flags | 0x100) & ~0x20;
         if (parent && (parent->flags & 0x800))
             obj->flags |= 0x800;

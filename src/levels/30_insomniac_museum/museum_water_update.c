@@ -10,6 +10,8 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* Reloaded at each search step in retail. */
 extern struct { char pad[0x230]; int selected; } g_menu_l30_state;
@@ -30,7 +32,6 @@ extern float g_museum_look_param __attribute__((sda));
 extern char g_str_museum_look_debug[];
 
 extern void STUB_printf(const char *, ...);
-extern void func_001163A0(unsigned int);
 
 
 extern float g_museum_water_offset;
@@ -48,7 +49,6 @@ extern float g_museum_water_dome_height __attribute__((sda));
 extern int g_museum_water_current_buffer __attribute__((sda));
 extern float g_museum_water_grids[][24][24];
 
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void museum_water_init_grid(void);
 extern void museum_water_step_shape(void);
 extern float math_l30_lerp_float(float, float, float);
@@ -118,7 +118,7 @@ void museum_random_look_update(Moby *object) {
             unsigned int ticks = T1_COUNT;
 
             STUB_printf(g_str_museum_look_debug, class_id, extra_id);
-            func_001163A0(ticks);
+            srand(ticks);
             state->look = math_random_int_below(13);
         }
         object->parts_left = 1 << state->look;

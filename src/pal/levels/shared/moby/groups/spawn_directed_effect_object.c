@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef struct {
@@ -30,14 +31,14 @@ typedef struct {
 } MobyView;
 extern MobyView *CreateMoby(int);
 extern void *SpawnJointFollowParticle(void *, float, int, int, int);
-extern void func_002A0F48(void *);
+extern void refresh_moby_spatial_bounds(void *);
 extern f32 g_saved_hold_float;
 extern u8 g_font_print_data[];
 extern u8 g_screen_update_index;
 extern u8 *g_moby_array __attribute__((sda));
 extern u8 *g_moby_array_end __attribute__((sda));
 extern u8 *g_moby_array __attribute__((sda));
-extern void func_002A0F48();
+extern void refresh_moby_spatial_bounds();
 
 /* Spawns a bolt effect moby at a position flying in a direction for a number of frames, with two glowing particles following it. */
 MobyView *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int life)
@@ -77,9 +78,7 @@ MobyView *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int l
         moby->b23 = 0x40;
         SpawnJointFollowParticle(moby, 400000.0f, 0x2F7F4F4F, n, -1);
         SpawnJointFollowParticle(moby, 160000.0f, 0x4F7F7F7F, n, -1);
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }
-
-

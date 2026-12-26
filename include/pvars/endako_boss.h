@@ -59,11 +59,13 @@ typedef struct EndakoBossVars {
     /* 0x309 */ u8 attack_skips;
     /* 0x30A */ u8 attack_skips_2;
     /* 0x30B */ u8 attack_skips_3;
-    /* 0x30C */ u8 pad_30C[0x14];
+    /* 0x30C */ u8 pad_30C[0x8];
+    /* 0x314 */ s32 table[1];
+    /* 0x318 */ u8 pad_318[0x8];
     /* 0x320 */ s32 start_point;
     /* 0x324 */ u8 pad_324[0xC];
     /* 0x330 */ s32 side;
-    /* 0x334 */ u8 pad_334[0x4];
+    /* 0x334 */ f32 threshold;
     /* 0x338 */ f32 rotor_angle;
     /* 0x33C */ s32 timer_33C;
     /* 0x340 */ struct Moby *targets[8];

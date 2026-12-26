@@ -25,9 +25,9 @@ void *SpawnGoldBolt_pal(void *position, void *owner_a, void *owner_b, void *owne
         moby->update_dist = 0x40;
         moby->in_view = 1;
         vars->owner_a = (u32)owner_a;
-        qcopy(vars->unk_10, moby->position);
+        qcopy(vars->home, moby->position);
         value = moby->rot[2];
-        vars->unk_10[3] = value;
+        vars->home[3] = value;
         value = math_random_angle();
         moby->rot[0] = value;
         value = math_random_angle();

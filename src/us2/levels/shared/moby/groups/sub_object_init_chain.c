@@ -29,8 +29,6 @@ char *sub_object_init_chain_us2(char *object)
 }
 
 
-
-
 /* Same table-chain initializer, a second copy used by another menu. */
 char *sub_object_init_chain_copy_us2(char *object)
 {
@@ -50,9 +48,3 @@ char *sub_object_init_chain_copy_us2(char *object)
     cam_init_object_table_d(object + 1048);
     return object;
 }
-
-
-
-
-
-

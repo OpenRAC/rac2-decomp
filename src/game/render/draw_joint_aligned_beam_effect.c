@@ -8,8 +8,6 @@
 #include "game/math.h"
 #include "game/text.h"
 #include "game/particles.h"
-/* Adapted from RAC1 visibomb_and_pyrocitor.c (OpenRAC, GPL-3.0). */
-typedef struct { float x,y,z,w; } __attribute__((aligned(16))) BeamVec;
 typedef struct { float pos[4][4]; unsigned int col[4]; float uv[4][2]; unsigned long tag[4]; } Quad;
 typedef struct { int a, b; } Ids;
 typedef struct { float u, v; } UV;
@@ -36,17 +34,17 @@ extern void moby_transform_point_list(void *, int, void *, void *);
    texture scrolls each frame. */
 void draw_joint_aligned_beam_effect(Moby *moby) {
     Quad quad;
-    BeamVec basis[4];
-    BeamVec joint_points[2];
+    Vec4A basis[4];
+    Vec4A joint_points[2];
     Ids ids;
-    BeamVec up;
-    BeamVec world_matrix[4];
-    BeamVec offset_matrix[4];
-    BeamVec glow_forward;
-    BeamVec glow_side;
-    BeamVec glow_up;
-    BeamVec glow_position;
-    BeamVec point;
+    Vec4A up;
+    Vec4A world_matrix[4];
+    Vec4A offset_matrix[4];
+    Vec4A glow_forward;
+    Vec4A glow_side;
+    Vec4A glow_up;
+    Vec4A glow_position;
+    Vec4A point;
     Child *source = g_beam_child;
     Data *vars = (Data *)moby->pvars;
     int i;

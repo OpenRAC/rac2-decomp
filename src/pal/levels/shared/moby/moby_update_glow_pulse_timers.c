@@ -2,12 +2,12 @@
 #include "game/hero.h"
 #include "game/animation.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "pvars/ranged_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern int FastDecTimer(void *);
 extern void value_set_and_smooth_pal(void *, float *, float, int, int);
 extern float g_glow_pulse_rate_b __attribute__((sda));
 extern float g_glow_pulse_rate_a __attribute__((sda));

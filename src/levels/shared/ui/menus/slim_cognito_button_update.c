@@ -4,6 +4,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/moby.h"
+#include "game/save.h"
 /* The state timer is a 16-bit field incremented through a wider local; its old value decides
    case 4. The rest is the door pair: a child object at index s+8 and an optional push volume. */
 #include "pvars/slim_cognito.h"
@@ -20,11 +21,9 @@ extern int g_hero_l03_mode[] MACRO_ADDR;
 extern u8 g_str_clank_scene_key[];
 extern CameraSystem g_hero_l03_state_alias;
 extern void level_set_bit_in_flag_table(int,int);
-extern int hero_is_allowed_for_mode(int);
-extern float math_approach_target_with_direction_mode(float *,float,float *,int,float,float,float);
+extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, int);
 extern void moby_start_drop(u8 *,int);
 extern int moby_is_at_stored_height(u8 *);
-extern int request_begin_slot(int,int,u8 *,int,int);
 /* Runs the Slim Cognito button that opens a door: it watches the player, plays the camera when pressed, and opens the linked door. */
 void slim_cognito_button_update(Moby *moby) {
  float vec[4], angle, delta, interpolated[4];
@@ -64,7 +63,7 @@ void slim_cognito_button_update(Moby *moby) {
   *(int *)(camera_block+0x10)|=3;
   angle=fast_arc_tan(*(float *)(camera_record+0x160),*(float *)(camera_record+0x164));
   interpolated[0]=fast_subtract_rotations(moby->rot[2],angle);
-  math_approach_target_with_direction_mode(interpolated,0.0f,&vars->camera_turn,0,0.00096962746f,0.00096962746f,0.05817765f);
+  math_approach_target_with_direction_mode(interpolated, 0.0f, &vars->camera_turn, 0.00096962746f, 0.00096962746f, 0.05817765f, 0);
   *(float *)(camera_block+0x1c)=1.0f;*(float *)(camera_block+0x14)=-vars->camera_turn;
   delta=FastDiffRots(g_hero_l03_state_alias.rot[2],moby->rot[2]);
   other=g_moby_record_base[0]+(vars->linked_moby<<8);

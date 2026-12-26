@@ -5,8 +5,7 @@
 #include "vector_math.h"
 #include "game/camera.h"
 #include "game/math.h"
-extern char *FindIntersectingGridPrimitive(char *, float);
-extern int FastDecTimer(char *);
+#include "game/ui.h"
 typedef struct { char *table; } Table_b0898;
 extern Table_b0898 g_camera_def_table[] __attribute__((section(".sdata")));
 extern int g_cam_trigger_skip_once __attribute__((sda));

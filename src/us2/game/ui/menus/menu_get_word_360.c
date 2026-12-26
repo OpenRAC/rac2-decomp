@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 
-/* func_US2_003444C8, the USA v2.00 copy of func_003435A8: the same C. */
+/* menu_get_word_360_us2, the USA v2.00 copy of item_list_screen_get_extra_value: the same C. */
 
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
 
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
-/* sda in this -G0 unit gives the one-instruction (macro) load of D_001A8CFC that retail has; a plain
+/* sda in this -G0 unit gives the one-instruction (macro) load of g_ui that retail has; a plain
    declaration splits it into lui/lw with two registers and shifts the register allocation */
 extern void item_list_screen_set_title_mode(u8 *, u32);
 
@@ -19,5 +19,3 @@ extern void item_list_screen_set_title_mode(u8 *, u32);
 s32 menu_get_word_360_us2(UiItemListScreen *a0) { return a0->extra_value; }
 
 void item_list_screen_set_title_mode(u8 *a0, u32 a1);
-
-/* func_00343638 is matched in 00343200-g8.c (-G8 small data). */

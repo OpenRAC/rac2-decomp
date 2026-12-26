@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern unsigned char g_extras_unlocked_flag;
 
@@ -25,7 +26,6 @@ int level_get_difficulty_scaled(int amount)
 extern int g_current_map_index_word;
 extern float g_map_difficulty_scales[][3];
 
-extern char *func_L00_0031E7A8(char *);
 
 /* Scales the health and glow of a spawned object by a per-level factor, except for crates. */
 void moby_scale_by_difficulty(Moby *object)
@@ -45,7 +45,7 @@ void moby_scale_by_difficulty(Moby *object)
     object->full_bolts = (int)(object->full_bolts * g_map_difficulty_scales[g_current_map_index][0]);
     if (object->full_bolts < 0)
         object->full_bolts = 0x7FFF;
-    glow = func_L00_0031E7A8(object);
+    glow = moby_get_target_info(object);
     if (glow != 0) {
         int i = g_current_map_index;
         float size = *(short *)(glow + 4);
@@ -70,7 +70,3 @@ void moby_scale_by_difficulty(Moby *object)
         glow[0x16] = v;
     }
 }
-
-
-
-/* func_L00_002E54E0 is matched in its own unit, src/levels/shared/render/gfx_set_clamped_view_distance.c (-O2 -G8 -ffunction-sections). */

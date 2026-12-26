@@ -3,8 +3,9 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/render.h"
 
-/* func_L10_00424CD0 (DrawFadingHudIconPairs): two sprite pairs, the timed pair (faded in and out
+/* DrawFadingHudIconPairs (DrawFadingHudIconPairs): two sprite pairs, the timed pair (faded in and out
    over its first and last ten frames, otherwise drawn in full with its icon and count), and two
    more pairs.
 
@@ -31,7 +32,6 @@ extern int g_screen_layout_mode;
 extern Block g_hud_color_block_active;
 extern char g_str_hud_map_format[] MACRO_ADDR;
 /* (sprite, color, x, y, scale, alpha, angle) */
-extern void gfx_draw_scaled_object_two_axes(void *, u32, f32, f32, f32, f32, f32);
 extern s32 sprintf(char *, const char *, ...);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
@@ -68,9 +68,9 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* One sprite of a pair at (x, y): its y scaled for the display. */
 #define HUD_SPRITE(id, color, x, y, scale, alpha, angle)                                       \
     {                                                                                          \
-        sprite = func_00336D50(D_L10_001A904C + 0x8710, id);                                   \
-        func_00300A00(sprite, color, (f32)(x),                                                 \
-                      (f32)label_y(sprite, (f32)(y), D_L10_001B2D84, 0.5f, 1), scale, alpha, angle); \
+        sprite = image_table_find(g_hud_sprite_table_base + 0x8710, id);                                   \
+        gfx_draw_scaled_object_two_axes(sprite, color, (f32)(x),                                                 \
+                      (f32)label_y(sprite, (f32)(y), g_screen_l10_scale, 0.5f, 1), scale, alpha, angle); \
     }
 
 /* Draws the HUD icon pairs (and the fading counter) used by the mission screens. */

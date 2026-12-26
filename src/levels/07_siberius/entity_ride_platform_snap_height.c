@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/siberius_shooter_entity.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -8,19 +9,14 @@
 #include "vector_math.h"
 #include "game/collision.h"
 
-extern int CollLine(void *, void *, int, void *, int);
-extern void vec_transform_by_object_or_given(void *, void *, void *, int);
-extern void moby_queue_hit(void *, int, int, void *, void *, float);
 
-/* The last collision probe's result; +0x18 is the object it hit. */
-typedef struct { char pad[24]; char *object; } Collision;
-extern Collision g_collision_l07_result;
+extern CollisionHit g_collision_l07_result;
 /* `sda` on an incomplete array: the one-instruction address the assembler expands absolute. */
 extern char g_default_hit_direction[] __attribute__((sda));
 
 /* With no platform recorded at +0x314, probe from 2 above to 3 below the object and record a hit
    object whose flags have bit 1; otherwise carry the object along with its platform (states 7 and
-   11 use func_002AD470) and, in mode 3, recompute its height on it. In that branch the position
+   11 use coll_apply_push_to_object) and, in mode 3, recompute its height on it. In that branch the position
    and +0xF0 vector are written `arg + 0x10` / `arg + 0xF0` at each use, without a variable:
    gcse then shares them through the copies retail has. */
 void entity_ride_platform_snap_height(Moby *moby)
@@ -38,9 +34,9 @@ void entity_ride_platform_snap_height(Moby *moby)
         *(VecQuad *)probe_end = *(VecQuad *)pos;
         probe_start[2] += 2.0f;
         probe_end[2] -= 3.0f;
-        if (CollLine(probe_start, probe_end, 0, moby, 0) && g_collision_l07_result.object != 0) {
-            if (*(int *)(moby_get_ride(g_collision_l07_result.object) + 0x3C) & 2) {
-                vars->platform = g_collision_l07_result.object;
+        if (CollLine(probe_start, probe_end, 0, moby, 0) && g_collision_l07_result.moby != 0) {
+            if (*(int *)(moby_get_ride(g_collision_l07_result.moby) + 0x3C) & 2) {
+                vars->platform = g_collision_l07_result.moby;
                 FastVecSub(local_offset, pos, ((char *)vars->platform) + 0x10);
                 vec_transform_by_object_or_given(vars->platform, local_offset, local_offset, 0);
                 vars->floor_height = local_offset[2] - 1.0f;

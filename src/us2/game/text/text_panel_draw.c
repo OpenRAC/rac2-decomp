@@ -4,7 +4,7 @@
 #include "game/render.h"
 #include "game/moby.h"
 
-/* func_PAL_0033A9B0, the PAL copy of func_00338AD8: the same panel, where the text lines are drawn
+/* text_panel_draw_pal, the PAL copy of text_panel_draw: the same panel, where the text lines are drawn
    in every mode (USA only in mode 1), at the offsets of the panel's mode, with the scaled text call
    and the scale of text_panel_get_scale_us2.
    Bordered text panel: background box, six border pieces, then the text lines.

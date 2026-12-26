@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/audio.h"
+#include "game/render.h"
 
 #include "structs/voice.h"
 typedef struct { int id, sector, a, b, sound; } Slot;
@@ -13,8 +14,8 @@ extern int g_object_default_state_words[8] __attribute__((sda));
 extern char *g_sound_bank_buffer[] __attribute__((sda));
 extern int g_packet_buffer_table NOT_SDA;
 extern int g_packet_buffer_size[] __attribute__((sda));
-extern void gfx_wait_for_dma_status_bits(int), load_class_into_cache_slot_synced_pal(int,int), func_0029CFB0(void *,void *,int), snd_UnloadBank(int);
-extern int snd_Pump(void),snd_BankLoadFromIOP(char *);
+extern void load_class_into_cache_slot_synced_pal(int,int); extern void dma_copy_through_scratchpad(void *,void *,int);
+extern int snd_BankLoadFromIOP(char *);
 extern void STUB_printf(char *,int),load_cached_moby_class(int,int,void *);
 
 /* Makes sure the disc asset with this id is in a cache slot, loading it if needed, and switches to it. */
@@ -47,7 +48,7 @@ void SwitchCachedDiscAsset_pal(int id)
     data=(char *)((int)&g_load_slots+slot*0xc800)+64;
     if((int)data<0x100000) {
         char *dst=(char *)(g_packet_buffer_table+g_packet_buffer_size[0]-0xc800);
-        func_0029CFB0(dst,data,0xc80);
+        dma_copy_through_scratchpad(dst,data,0xc80);
         data=dst;
     }
     for(i=0;i<52;i++) {

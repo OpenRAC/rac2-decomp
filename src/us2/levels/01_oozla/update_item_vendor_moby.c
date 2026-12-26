@@ -48,11 +48,8 @@ extern struct {
     s32 busy;
 } D_L01_001B22A0 MACRO_ADDR;
 extern void cutscene_scale_joint_of_class(void *, s32, s32, f32);
-extern void func_002A0F48(void *);
-extern void level_apply_index_for_key(void *);
 extern void value_set_entry_by_index_us2(s32, s32);
 extern int subtitle_request_voice_line_us2(s32, s32);
-extern s32 FastDecTimer(void *);
 #define STATE_CHILD (*(u8 **)(state + 0x128))
 /* Inlined, so its 0.3f is a constant loaded at each call rather than a pseudo shared across
    the first call. */
@@ -61,7 +58,7 @@ static __inline__ void TurnJoint(void *moby, void *joint, s32 index, f32 rate)
     joint_turn_update(moby, joint, index, rate, 0.3f);
 }
 
-/* An item vendor: offers the current item table entry, compares its cost with D_001A79F8, takes
+/* An item vendor: offers the current item table entry, compares its cost with g_player_bolts, takes
    the cost on purchase and removes itself. */
 void UpdateItemVendorMoby_us2(PurchaseMoby *moby)
 {
@@ -96,7 +93,7 @@ void UpdateItemVendorMoby_us2(PurchaseMoby *moby)
             child->update_dist = moby->field30;
             *(u16 *)(STATE_CHILD + 0x32) = moby->field32;
             STATE_CHILD[0x31] = 1;
-            func_002A0F48(STATE_CHILD);
+            refresh_moby_spatial_bounds(STATE_CHILD);
             moby_copy_hero_light(STATE_CHILD);
         }
         break;

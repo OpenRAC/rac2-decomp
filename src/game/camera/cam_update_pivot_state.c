@@ -3,16 +3,18 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "vector_math.h"
+#include "game/camera.h"
 extern char g_camera_follow_state[];
 extern int g_ground_check_inhibit;
 extern float g_cam_pivot_offset_scale __attribute__((sda));
 extern short g_cam_pivot_mode_value __attribute__((sda)), g_cam_pivot_state_value_a __attribute__((sda)), g_cam_pivot_state_value_b __attribute__((sda)), g_cam_pivot_state_value_c __attribute__((sda)), g_cam_pivot_state_half __attribute__((sda));
 extern float g_cam_pivot_angle_limit_a __attribute__((sda)), g_cam_pivot_angle_limit_b __attribute__((sda)), g_cam_pivot_lerp_factor __attribute__((sda));
-extern float FastVecDot(void *, void *), FastVecLength(void *), IntToFloat(int), cam_compute_signed_angle_to_point(void *,float);
-extern int FloatToInt(float), coll_test_point(void *,int,int,float),FastDecTimer(void *),cam_resolve_position(void *,int);
-extern void FastVecScale(void *,void *,float),FastVecSub(void *,void *,void *),lerp_vector(void *,void *,void *,float);
+extern float cam_compute_signed_angle_to_point(void *,float);
+extern intFastDecTimer(void *),cam_resolve_position(void *,int);
 extern void hero_copy_vector_to_out(int, VecQuad *);
-extern void cam_compute_offset(void *,int,float);
 /* Updates the camera pivot state each frame: follows the camera axis, runs the pivot state machine and writes the resulting vector to the output. */
 void cam_update_pivot_state(Camera *moby, void *result)
 {

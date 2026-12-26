@@ -6,12 +6,18 @@
 #include "structs/hit_info.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
+#include "pvars/rotating_effect.h"
+#include "pvars/race_item_box.h"
+#include "game/collision.h"
 #include "game/math.h"
-#include "game/render.h"
-#include "game/gameplay.h"
+#include "game/moby.h"
 #include "game/audio.h"
-#include "game/particles.h"
+#include "game/render.h"
+
+extern void add_vectors(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
+extern void set_identity_matrix(void *);
+extern void part_l04_spawn_burst(void *position, void *direction, int count, int mode);
 
 
 #define MOBY_CLASS_OF(moby) ((moby)->pclass)
@@ -25,8 +31,6 @@ typedef struct {
 
 #define ROUTE_STEP(route) ((route)->keys[0][3])
 
-extern void func_002A0F48(void *moby); /* these two set up a new moby (assumed) */
-extern void func_002A05A8(void *moby);
 
 /* ---- The sparks ---- */
 
@@ -36,9 +40,7 @@ extern void func_002A05A8(void *moby);
 #define SPARK_GRAVITY 0.002f
 
 extern char g_camera_l04_position[];
-extern Particle *part_spawn_ground_effect(void *position, int life, float end_size, float start_size,
-                                          unsigned int color, int turn, int spin_speed, void *velocity, int carry,
-                                          float gravity);
+extern Particle *part_spawn_ground_effect(void *position, int life, float end_size, float start_size, unsigned int color, int turn, int spin_speed, void *velocity, float gravity, int carry);
 
 /* Throws count pairs of sparks up and towards the camera, a green one and a smaller white one that spins the other
    way. The caller's position moves a little with each pair. */
@@ -71,13 +73,11 @@ void part_l04_spawn_paired_sparks(float *position, int count)
         position[0] += math_random_signed_float_range(0, 0.15f);
         position[1] += math_random_signed_float_range(0, 0.15f);
         position[2] += math_random_signed_float_range(0, 0.15f);
-        particle = part_spawn_ground_effect(point, SPARK_LIFE, size * 0.1f, size, 0x80CA00CB, 0, side, velocity, 0,
-                                            SPARK_GRAVITY);
+        particle = part_spawn_ground_effect(point, SPARK_LIFE, size * 0.1f, size, 0x80CA00CB, 0, side, velocity, SPARK_GRAVITY, 0);
         if (particle) {
             particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }
-        particle = part_spawn_ground_effect(point, SPARK_LIFE, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -side,
-                                            velocity, 0, SPARK_GRAVITY);
+        particle = part_spawn_ground_effect(point, SPARK_LIFE, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -side, velocity, SPARK_GRAVITY, 0);
         if (particle) {
             particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }
@@ -101,7 +101,7 @@ void *moby_spawn_at_parent_pose(Moby *parent, int oclass, float scale_factor)
         *(VecQuad *)child->position = *(VecQuad *)parent->position;
         *(VecQuad *)child->rot = *(VecQuad *)parent->rot;
         child->lod_dist = 1;
-        func_002A0F48(child);
+        refresh_moby_spatial_bounds(child);
     }
     return child;
 }
@@ -143,7 +143,7 @@ extern int ref_L04_003EDD40_00(Moby **out, int group, int a2, int a3); /* GetFir
 extern void ref_L04_003EDD40_01(Moby *moby); /* update_moby_animation_state */
 extern ChildState *ref_L04_003EDD40_02(Moby *moby); /* return_l00_zero */
 extern void ref_L04_003EDD40_03(Moby *moby); /* moby_copy_hero_light */
-extern void ref_L04_003EDD40_04(Moby *moby); /* func_002A0F48 */
+extern void ref_L04_003EDD40_04(Moby *moby); /* refresh_moby_spatial_bounds */
 extern ChildInfo *ref_L04_003EDD40_05(Moby *moby); /* moby_get_target_info */
 extern void ref_L04_003EDD40_06(char *format, int a1, int a2); /* STUB_printf */
 extern char g_spawn_child_failed_format[];
@@ -283,65 +283,65 @@ typedef struct {
 /* Sets up the four rings of a moby, each turned at random. Their pulses start a quarter of a period apart. */
 void glow_l04_ring_init(Moby *moby)
 {
-    GlowRingVars *vars = moby->pvars;
+    RotatingEffectVars *vars = moby->pvars;
     f32 *spin;
     s32 *timer;
     s32 value;
     int i;
     int j;
 
-    spin = vars->rings.spin;
+    spin = vars->phase_14;
     for (i = GLOW_RING_COUNT - 1; i >= 0; i--) {
         *spin++ = (float)math_random_int_below(255);
     }
-    vars->rings.spin_speed[0] = -1.0f;
-    vars->rings.spin_speed[1] = -2.25f;
-    vars->rings.spin_speed[2] = 1.25f;
-    vars->rings.spin_speed[3] = 2.5f;
+    vars->rate[0] = -1.0f;
+    vars->rate[1] = -2.25f;
+    vars->rate[2] = 1.25f;
+    vars->rate[3] = 2.5f;
     j = GLOW_RING_COUNT - 1;
-    timer = &vars->rings.timer[GLOW_RING_COUNT - 1];
+    timer = &vars->alpha[GLOW_RING_COUNT - 1];
     value = GLOW_RING_PERIOD;
     for (; j >= 0; j--) {
         *timer = value;
         timer--;
         value -= 64;
     }
-    vars->rings.size[0] = 2.0f;
-    vars->rings.size[1] = 2.5f;
-    vars->rings.size[2] = 2.5f;
-    vars->rings.size[3] = 2.0f;
+    vars->size[0] = 2.0f;
+    vars->size[1] = 2.5f;
+    vars->size[2] = 2.5f;
+    vars->size[3] = 2.0f;
 }
 
 /* The same as glow_l04_ring_init, for a moby whose rings are 4 bytes further to the front. */
 void glow_ring_init_variant(Moby *moby)
 {
-    GlowRingVariantVars *vars = moby->pvars;
+    RaceItemBoxVars *vars = moby->pvars;
     f32 *spin;
     s32 *timer;
     s32 value;
     int i;
     int j;
 
-    spin = vars->rings.spin;
+    spin = vars->phase;
     for (i = GLOW_RING_COUNT - 1; i >= 0; i--) {
         *spin++ = (float)math_random_int_below(255);
     }
-    vars->rings.spin_speed[0] = -1.0f;
-    vars->rings.spin_speed[1] = -2.25f;
-    vars->rings.spin_speed[2] = 1.25f;
-    vars->rings.spin_speed[3] = 2.5f;
+    vars->phase_step[0] = -1.0f;
+    vars->phase_step[1] = -2.25f;
+    vars->phase_step[2] = 1.25f;
+    vars->phase_step[3] = 2.5f;
     j = GLOW_RING_COUNT - 1;
-    timer = &vars->rings.timer[GLOW_RING_COUNT - 1];
+    timer = &vars->unk_30[GLOW_RING_COUNT - 1];
     value = GLOW_RING_PERIOD;
     for (; j >= 0; j--) {
         *timer = value;
         timer--;
         value -= 64;
     }
-    vars->rings.size[0] = 2.0f;
-    vars->rings.size[1] = 2.5f;
-    vars->rings.size[2] = 2.5f;
-    vars->rings.size[3] = 2.0f;
+    vars->size[0] = 2.0f;
+    vars->size[1] = 2.5f;
+    vars->size[2] = 2.5f;
+    vars->size[3] = 2.0f;
 }
 
 /* ---- Projectiles ---- */
@@ -380,10 +380,8 @@ enum ProjectileHit {
 #define COS_45 0.707f
 #define BOUNCE_SPEED 0.033333335f /* 2 units a second */
 
-extern int CollLine(void *from, void *to, int flags, void *ignored, void *hit);
 /* Returns how many mobys it hit; they are in g_special_moby_list. */
-extern int coll_process_hit(float radius, void *position, int flags, void *ignored, void *hit);
-extern void func_001290E0(void *out, void *vector); /* makes the length 1 (assumed) */
+extern int coll_process_hit(void *position, float radius, int flags, void *ignored, void *hit);
 /* Also writes the sum to a. */
 extern Collision g_probe_hit;
 extern CollisionHit g_spark_origin_quad; /* g_probe_hit.hit. KEPT: retail reads it by a name of its own. */
@@ -446,7 +444,7 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
             remaining = 0;
         }
         FastVecAdd(current, current, step);
-        if (coll_process_hit(SWEEP_RADIUS, current, 0, vars->ignored, &hit)) {
+        if (coll_process_hit(current, SWEEP_RADIUS, 0, vars->ignored, &hit)) {
             has_hit = 1;
         }
     }
@@ -471,8 +469,8 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
             }
         } else if (collision->count > 0) {
             *(VecQuad *)forward = *(VecQuad *)direction;
-            func_001290E0(&collision->hit.normal, &collision->hit.normal);
-            func_001290E0(forward, forward);
+            sceVu0Normalize(&collision->hit.normal, &collision->hit.normal);
+            sceVu0Normalize(forward, forward);
             dot = FastVecDot(forward, &collision->hit.normal);
             if ((dot > 0) && (dot < COS_45)) {
                 FastVecScale(&collision->hit.normal, &collision->hit.normal, dot);
@@ -584,7 +582,7 @@ Moby *homing_rocket_spawn(Moby *owner, float *position, Moby *target, float aim_
         if ((target != 0) && (target->oclass != ROCKET_CLASS_3004)) {
             ref_L04_003FA5A8_03(rocket, vars, origin, vectors, vectors[3], vectors[1], vectors[2]);
         }
-        func_002A0F48(rocket);
+        refresh_moby_spatial_bounds(rocket);
         rocket->scale += rocket->scale;
     }
     return rocket;
@@ -627,7 +625,7 @@ void moby_damage_in_firing_cone(Moby *moby, void *vars_arg)
     if (radius < 0.75f) {
         radius = 0.75f;
     }
-    count = coll_process_hit(radius, moby->position, 16, vars->owner, 0);
+    count = coll_process_hit(moby->position, radius, 16, vars->owner, 0);
     for (index = 0; index < count; index++) {
         if (g_special_moby_list[index] == vars->owner) {
             continue;
@@ -744,7 +742,7 @@ void *moby_create_at_parent_pose(Moby *parent, int oclass, float scale_factor)
         child->scale = MOBY_CLASS_OF(child)->scale * scale_factor;
         *(VecQuad *)child->position = *(VecQuad *)parent->position;
         *(VecQuad *)child->rot = *(VecQuad *)parent->rot;
-        func_002A0F48(child);
+        refresh_moby_spatial_bounds(child);
     }
     return child;
 }
@@ -894,7 +892,7 @@ void racer_update_boost_pad_contact(Moby *racer, RacerVars *vars)
 extern Route *g_route_path_table[];
 extern Route *g_race_route_table[];
 /* Finds the place at a distance along a route whose keys are step apart. */
-extern void anim_sample_key_track(void *route, void *key, void *fraction, void *out, float distance, float step);
+extern void anim_sample_key_track(float distance, float step, void *route, void *key, void *fraction, void *out);
 
 /* Puts a racer back at its start, ready for a new race, and its rider with it; the rider is created when there is
    none. The further back it starts, the slower it is. */
@@ -949,8 +947,7 @@ void racer_reset_for_race(Moby *racer)
     qzero(vars->unk_0E0);
     qzero(vars->unk_100);
     route = vars->current_route;
-    anim_sample_key_track(route, &vars->route_key, &vars->route_fraction, vars->route_point, vars->route_distance,
-                          ROUTE_STEP(route));
+    anim_sample_key_track(vars->route_distance, ROUTE_STEP(route), route, &vars->route_key, &vars->route_fraction, vars->route_point);
     vars->side_offset = math_random_float_range(-1.5f, 1.5f);
     vars->side_timer = FloatToInt(math_random_float_range(3.0f, 6.0f) * 60.0f);
     vars->unk_170 = 0;
@@ -970,8 +967,8 @@ void racer_reset_for_race(Moby *racer)
     *(VecQuad *)vars->rider->position = *(VecQuad *)racer->position;
     *(VecQuad *)vars->rider->rot = *(VecQuad *)racer->rot;
     vars->rider->update_dist = 0;
-    func_002A05A8(vars->rider);
-    func_002A0F48(vars->rider);
+    MobyAnimAdvance(vars->rider);
+    refresh_moby_spatial_bounds(vars->rider);
 done:
     vars->unk_17E = 0;
     vars->unk_17C = -1;

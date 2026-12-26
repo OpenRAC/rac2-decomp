@@ -1,5 +1,5 @@
-/* func_PAL_L00_003EBF24, the PAL copy of func_L00_003E7C88: the same C, where the
- * per-frame step 1/60 becomes 1/50 and the callee at +0x98 is func_PAL_L00_003EC0E0. */
+/* UpdateFadingMobyList_pal, the PAL copy of UpdateFadingMobyList: the same C, where the
+ * per-frame step 1/60 becomes 1/50 and the callee at +0x98 is part_spawn_model_trails_pal. */
 #include "common.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "game/hero.h"
-/* func_PAL_L00_002B3E90, the PAL copy of func_L00_002B3F68: the same C, where 0.022f becomes
+/* hero_set_turn_rates_pal, the PAL copy of hero_set_turn_rates: the same C, where 0.022f becomes
    0.031680003f; 0.02f becomes 0.028800001f; 0.01f becomes 0.014400001f; 0.09308424592018127f
    becomes 0.11170109f; 0.06399541348218918f becomes 0.0767945f; 0.03199770674109459f becomes
    0.03839725f; 0.27f becomes 0.38880002f; 0.035f becomes 0.050400004f; 0.19489513337612152f

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/text.h"
 
+
 extern char g_object_release_vtable[];
 extern void object_reset_type_and_free(void *, int);
 

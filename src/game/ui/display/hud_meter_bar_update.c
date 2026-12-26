@@ -1,11 +1,11 @@
 #include "common.h"
 #include "game/ui.h"
+#include "game/text.h"
+#include "game/particles.h"
 /* Updates the HUD bar range, position, visibility and colors. */
 #include "structs/ui.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void bar_set_max(char *,int),bar_set_value(char *,int);
-extern void bar_set_fill_colors(char *,unsigned,unsigned),bar_set_other_colors(char *,unsigned,unsigned);
 extern void stub_empty_31(int *,int *,int *);
 extern int g_player_stats MACRO_ADDR, g_experience_points MACRO_ADDR;
 extern float ref_L00_0034AA30_00 MACRO_ADDR,ref_L00_0034AA30_02 MACRO_ADDR;

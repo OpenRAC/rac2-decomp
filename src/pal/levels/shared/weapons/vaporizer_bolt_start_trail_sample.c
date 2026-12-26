@@ -1,9 +1,10 @@
-/* func_PAL_L00_003FA3D0, the PAL copy of func_L00_003F5F90: the same C, where the sample count is an int scaled to 50 Hz (flags in config/cflags.txt). */
+/* vaporizer_bolt_start_trail_sample_pal, the PAL copy of vaporizer_bolt_start_trail_sample: the same C, where the sample count is an int scaled to 50 Hz (flags in config/cflags.txt). */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
+
 
 typedef struct {
     Vec4 pos;            /* 0x00 */

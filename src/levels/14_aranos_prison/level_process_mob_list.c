@@ -26,6 +26,7 @@
 #include "game/ui.h"
 #include "game/animation.h"
 #include "game/hero.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosPartSetupVars {
@@ -86,35 +87,15 @@ extern int g_debris_l14_model_ptr __attribute__((sda));
 extern int g_ripple_l14_x __attribute__((sda)), g_ripple_l14_y __attribute__((sda));
 extern Collision g_projectile_l14_collision;
 extern WeaponRow g_weapon_l14_table[];
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
-extern void effect_slot_free(int);
 
-extern void func_321F58();
-extern char *func_328768();
-extern void func_328DA8();
-extern void func_3322F0();
-extern void func_3DECE0();
-extern void func_3DF6A0();
+extern void elevator_platform_update();
+extern void elevator_platform_move_to_target();
 extern float func_3E22A8();
-extern void func_2F5C38();
-extern void func_2F5C68();
-extern void func_2F6498();
-extern void func_31A618();
-extern void func_4209A0();
 extern int func_420C68();
-extern float func_2F6C80(float a, float b);
-extern float func_2F6240(float a);
-extern void func_2F5F18(void *dst, void *src, float s);
-extern void func_2F5D68(void *dst, void *src, void *mtx);
-extern void func_3910E0(char *a0, char *a1, int a2, int a3, int t0, int t1, int t2,
+extern void gfx_draw_glow_ribbon(char *a0, char *a1, int a2, int a3, int t0, int t1, int t2,
                         float f12, float f13, float f14, float f15, float f16);
 
 extern char g_effect_entry_table_a[];
-
-/* func_L14_00304190 is defined in L14_00304190-zp.c (it clears a stack vector with por, which needs -frac2-zero-ti-por). */
-
-/* func_L14_00304280 lives in the -g8 sibling file (it reaches a global through $gp). */
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -128,9 +109,8 @@ typedef struct {
 extern MobList g_l14_mob_list;
 extern int g_current_map_index __attribute__((sda));
 extern void moby_copy_group_word_to_members(void);
-extern void EmitScaledObjectParticles(int);
 
-/* Walks the level's list of mobs like func_L02_00300CE8; when the game state is 0xE and the
+/* Walks the level's list of mobs like level_update_moby_list_effects; when the game state is 0xE and the
    list's word at +0x30 is zero it then runs two more calls, the second with the list's word at +0x194. */
 void level_process_mob_list(void) {
     int i;
@@ -152,24 +132,16 @@ void level_process_mob_list(void) {
     }
 }
 
-/* func_L14_00328E70 is matched in its own unit, src/levels/14_aranos_prison/moby_copy_pos_rot.c (-frac2-qcopy). */
-
 /* Looks up a helper for the object and, if one exists, hands it the object position (moved by an offset) and the rotation. */
 void moby_record_ride(char *moby, char *offset, char *extra) {
     char buf[16];
-    char *helper = func_328768(moby);
+    char *helper = moby_get_ride(moby);
 
     if (helper != 0) {
-        func_2F5C68(buf, moby + 0x10, offset);
-        func_328DA8(helper, buf, extra, moby + 0xF0);
+        FastVecSub(buf, moby + 0x10, offset);
+        moby_ride_from_poses(helper, buf, extra, moby + 0xF0);
     }
 }
-
-/* func_L14_0035F510 is defined in L14_0035F510-g8.c (it reads its list through $gp). */
-
-/* func_L14_00390DF8 is defined in L14_00390DF8-helpers.c. */
-
-/* func_L14_00390EC0 is defined in L14_00304190-zp.c (it clears a stack vector with por, which needs -frac2-zero-ti-por). */
 
 /* Sets up four pairs of entries from two tables, using the settings stored in the object. */
 void part_setup_effect_entry_pairs(Moby *moby) {
@@ -179,12 +151,12 @@ void part_setup_effect_entry_pairs(Moby *moby) {
     int i;
 
     for (i = 0; i < 4; i++) {
-        func_3910E0(moby, (char *)(((vars->unk_DC + i) << 8) + (unsigned int)table_a),
+        gfx_draw_glow_ribbon(moby, (char *)(((vars->unk_DC + i) << 8) + (unsigned int)table_a),
                     vars->unk_38, vars->unk_40,
                     vars->unk_60, vars->unk_44, vars->unk_64,
                     vars->unk_50, vars->unk_70, vars->unk_54,
                     vars->unk_74, 0.9f);
-        func_3910E0(moby, (char *)(((vars->unk_DC + i) << 8) + (unsigned int)table_b),
+        gfx_draw_glow_ribbon(moby, (char *)(((vars->unk_DC + i) << 8) + (unsigned int)table_b),
                     vars->unk_38, vars->unk_48,
                     vars->unk_68, vars->unk_4C, vars->unk_6C,
                     vars->unk_58, vars->unk_78, vars->unk_5C,
@@ -388,13 +360,6 @@ int entity_is_flag_set(Moby *entity) {
     return ((s8)entity->behavior ^ 1) == 0;
 }
 
-/* func_L14_003CB258 is defined in L14_003CB258-g8.c (it reads its tuning through $gp). */
-
-/* func_L14_003CB4D8 is defined in L14_003CB4D8-g8.c. */
-
-
-extern void vec_transform_by_object_or_given(void *a, void *b, void *c, void *d);
-
 
 extern void entity_apply_corrected_pos(char *e, void *v);
 
@@ -404,11 +369,11 @@ extern unsigned char *g_moby_l14_pool __attribute__((sda));
 
 extern int g_group_link_limit __attribute__((sda));
 
-/* The twin of func_L14_003DF200 for the group word at +0x64: the same pass over the entities
+/* The twin of lift_clamp_group_riders for the group word at +0x64: the same pass over the entities
    of the owner's group (not the states 0xFE and 0xFD, not the class 0xA59, accepted by
-   func_L14_003C9548), with the box centred at -2.0 on the first axis: beyond 0.8 of it the
+   entity_is_flag_set), with the box centred at -2.0 on the first axis: beyond 0.8 of it the
    offset is pulled back to -1.5 or -2.5, beyond 0.8 on the second axis to +-0.5, and the entity
-   is handed the corrected world position (func_L14_003C9658). */
+   is handed the corrected world position (entity_apply_corrected_pos). */
 void lift_clamp_group_riders_wide(Moby *self) {
     float inverse_basis[16];
     float offset[4];
@@ -418,9 +383,9 @@ void lift_clamp_group_riders_wide(Moby *self) {
     int clamped;
 
     matrix_from_basis_rows(inverse_basis, self->rot_rows);
-    for (id_entry = g_group_entity_lists[vars->unk_64];
-         (vars->unk_64 & 0xFF) != 0xFF && vars->unk_64 <= g_group_link_limit &&
-         id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[vars->unk_64]);
+    for (id_entry = g_group_entity_lists[vars->group_index];
+         (vars->group_index & 0xFF) != 0xFF && vars->group_index <= g_group_link_limit &&
+         id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[vars->group_index]);
          id_entry++) {
         entity = g_moby_l14_pool + ((*id_entry & 0x7FFF) << 8);
         if (entity == 0)
@@ -458,12 +423,6 @@ void lift_clamp_group_riders_wide(Moby *self) {
     }
 }
 
-/* func_L14_003CB868 is defined in L14_003CB868.c. */
-
-/* func_L14_003D18C8 is defined in L14_003D18C8.c. */
-
-/* func_L14_003DDD38 is defined in L14_00304190-g8.c (it reaches D_L14_001B259C through $gp). */
-
 /* Counts how many of the four child slots are in use. */
 int moby_count_used_child_slots(Moby *moby) {
     int *slot = (int *)(((SwingingMoverVars *)moby->pvars)->children);
@@ -479,8 +438,6 @@ int moby_count_used_child_slots(Moby *moby) {
     return count;
 }
 
-extern void func_328340(void *dst, void *src, void *mtx, float f);
-extern float func_324F78(float a, float b, float c);
 
 /* The object is placed in the world: the group's two matrices are copied and turned by the
    angle, the object's own matrix is rebuilt from them, and the three floats it keeps are
@@ -498,16 +455,16 @@ void moby_place_from_group_matrices(Moby *self, float angle_step) {
     float f0;
     float zero;
 
-    func_2F5C68(buf, m10, mB0);
-    func_328340(buf, buf, mC0, angle_step);
+    FastVecSub(buf, m10, mB0);
+    math_apply_axis_rotation_to_quat(buf, buf, mC0, angle_step);
     f0 = vars->swing_time + angle_step;
     vars->swing_time = f0;
-    func_2F5F18(buf, buf,
-                func_324F78(vars->second_length, vars->first_length, f0 * 0.63661977f));
-    func_2F5C38(m10, mB0, buf);
-    func_2F5F18(mD0, mC0, 1.0f);
-    func_2F5F18(mE0, buf, -1.0f);
-    func_2F5D68(self->rot_rows, mE0, mD0);
+    vec_scale_to_length(buf, buf,
+                math_lerp_float(vars->second_length, vars->first_length, f0 * 0.63661977f));
+    FastVecAdd(m10, mB0, buf);
+    vec_scale_to_length(mD0, mC0, 1.0f);
+    vec_scale_to_length(mE0, buf, -1.0f);
+    FastVecCross(self->rot_rows, mE0, mD0);
     zero = 0.0f;
     self->rot_rows[2][3] = zero;
     self->rot_rows[1][3] = zero;
@@ -523,7 +480,7 @@ void moby_wake_children(Moby *moby) {
         Moby *child = *slot;
 
         if (child != 0 && *(int *)((int)child->pvars + 0x2E0) != 0) {
-            func_3322F0(child, 1);
+            moby_set_flag_bit(child, 1);
         }
         slot++;
     }
@@ -638,17 +595,10 @@ void lift_request_start(Moby *moby) {
 
 /* Puts the object into state 2. */
 void lift_set_moving_state(char *moby) {
-    func_321F58(moby, 2, -1);
+    moby_set_state(moby, 2, -1);
 }
 
-/* func_L14_003DE9B0 is in its -g8 unit. */
-
-/* func_L14_003DECE0 is defined in L14_003DECE0.c. */
-
-/* func_L14_003DF100 lives in the -g8 sibling file (its calls pass floats, so it needs real prototypes). */
-
-
-extern void vec_transform_by_object_or_given(void *a, void *b, void *c, void *d);
+/* swinging_glow_update is in its -g8 unit. */
 
 
 extern void entity_apply_corrected_pos(char *e, void *v);
@@ -660,9 +610,9 @@ extern unsigned char *g_moby_l14_pool __attribute__((sda));
 extern int g_group_link_limit __attribute__((sda));
 
 /* For every entity of the owner's group (state word 0x68), other than the two states 0xFE and
-   0xFD, that func_L14_003C9548 accepts: takes its offset from the owner in the owner's frame;
+   0xFD, that entity_is_flag_set accepts: takes its offset from the owner in the owner's frame;
    when that is beyond 1.0 on the first axis or 1.5 on the second it is pulled back to +-0.5 or
-   +-1.25, and the entity is handed the corrected world position (func_L14_003C9658). */
+   +-1.25, and the entity is handed the corrected world position (entity_apply_corrected_pos). */
 void lift_clamp_group_riders(Moby *self) {
     float inverse_basis[16];
     float offset[4];
@@ -710,16 +660,12 @@ void lift_clamp_group_riders(Moby *self) {
     }
 }
 
-/* func_L14_003DF440 lives in the -g8 sibling file (it reads a count through $gp). */
-
-/* func_L14_003DF540 lives in the -g8 sibling file (it reads a count through $gp). */
-
 /* Runs the setup call on the first frame and sets the object update callback. */
 void moby_init_with_callback(Moby *moby) {
     if (moby->state == 0) {
-        func_3DECE0();
+        elevator_platform_update();
     }
-    *(int *)&moby->update = (int)func_3DF6A0;
+    *(int *)&moby->update = (int)elevator_platform_move_to_target;
 }
 
 /* Stores a value into the object state block. */
@@ -727,17 +673,13 @@ void moby_l14_set_state_value(Moby *moby, int value) {
     *(int *)((int)moby->pvars + 0x7C) = value;
 }
 
-/* func_L14_003DF6A0 is defined in L14_003DF6A0-g8.c. */
-
-/* func_L14_003DF7F8 is defined in L14_00304190-g8.c (this unit has no $gp access for it). */
-
 /* Builds a position from the object and passes it, with a target, to another routine. */
 void moby_forward_transform_to_handler(Moby *moby, char *target) {
     char buf[16];
     FlyingAwayVars *vars = moby->pvars;
 
-    func_2F5C38(buf, moby->rot_rows, moby->position);
-    func_4209A0(vars->link, buf, target);
+    FastVecAdd(buf, moby->rot_rows, moby->position);
+    route_set_node_enabled_flag(vars->link, buf, target);
 }
 
 /* Makes the object bob up and down smoothly around its start height. */
@@ -749,27 +691,27 @@ void bobbing_update(Moby *moby) {
     case 0:
         vars->start_z = moby->position[2];
         vars->phase = 0;
-        func_321F58(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        moby->rot[2] = func_2F6C80(moby->rot[2], vars->turn_speed);
-        vars->phase = func_2F6C80(vars->phase, vars->phase_speed);
+        moby->rot[2] = FastAddRotations(moby->rot[2], vars->turn_speed);
+        vars->phase = FastAddRotations(vars->phase, vars->phase_speed);
         moby->position[2] = vars->start_z
-                                  + vars->height * func_2F6240(vars->phase);
+                                  + vars->height * FastSin(vars->phase);
         break;
     }
 }
 
-/* func_L14_003E1E78 is in its -g8 unit. */
+/* UpdatePrisonEnergyField is in its -g8 unit. */
 
 /* Rebuilds the object matrix and scales it by an amount that depends on its state. */
 void moby_rebuild_matrix_scaled(char *moby) {
     float scale = func_3E22A8(moby);
 
-    func_2F6498(moby + 0xC0, moby + 0xF0);
+    euler_rotation_basis(moby + 0xC0, moby + 0xF0);
     FastVecScale(moby + 0xC0, moby + 0xC0, scale);
     FastVecScale(moby + 0xD0, moby + 0xD0, scale);
-    func_31A618(moby);
+    refresh_moby_spatial_bounds_from_basis(moby);
 }
 
 /* Gives a 0 to 1 fraction for how far the object is through its current state. */
@@ -789,10 +731,6 @@ float moby_get_state_progress(Moby *moby) {
     return 1.0f;
 }
 
-/* func_L14_003E2328 is defined in L14_003E2328-g8.c. */
-
-/* func_L14_003E2688 is defined in L14_00304190-g8.c. */
-
 /* Wraps an angle in radians into the range 0 to two pi. */
 float math_wrap_angle_two_pi(float angle) {
     float wrapped = angle;
@@ -806,14 +744,6 @@ float math_wrap_angle_two_pi(float angle) {
     return wrapped;
 }
 
-/* func_L14_003E2980 is defined in L14_00304190-g8.c (it reads its tuning through $gp). */
-
-/* func_L14_003E4208 is defined in L14_003E4208-g.c (it needs -g for retail's line-note nops). */
-
-extern int func_332310(char *self);
-extern int func_369AD0(int a0, int a1, char *a2);
-extern int func_3697D0(int a0);
-extern float func_2F6CC8(float a0, float a1);
 
 /* Rotates the object once its group is free: state 1 waits for func_00332310, then state 2 turns
    the angle at +0xF0 down by half a degree a tick toward -pi/2 while keeping a sound playing,
@@ -826,27 +756,27 @@ void group_steering_update(Moby *self) {
 
     switch (self->state) {
     case 0:
-        func_321F58(self, 1, -1);
+        moby_set_state(self, 1, -1);
         vars->voice_slot = -1;
         break;
     case 1:
-        if (func_332310(self) != 0) {
-            func_321F58(self, 2, -1);
+        if (flag_is_third_pending_set(self) != 0) {
+            moby_set_state(self, 2, -1);
         }
         break;
     case 2:
         if (self->rot[0] > -1.5707964f) {
             voice = VOICE_ROW(vars->voice_slot);
             if ((int)voice->voice.moby != (int)self || voice->voice.state == VOICE_FREE) {
-                vars->voice_slot = func_369AD0(0, 4, self);
+                vars->voice_slot = PlayMobySound(0, 4, self);
             }
-            self->rot[0] = func_2F6CC8(self->rot[0], 0.0087266471f);
+            self->rot[0] = fast_subtract_rotations(self->rot[0], 0.0087266471f);
         }
         voice_slot = vars->voice_slot;
         if (voice_slot != -1) {
             held_voice = VOICE_ROW(voice_slot);
             if ((int)held_voice->voice.moby == (int)self && held_voice->voice.state != VOICE_FREE) {
-                func_3697D0(voice_slot);
+                snd_stop_voice(voice_slot);
             }
         }
         vars->voice_slot = -1;
@@ -876,9 +806,9 @@ typedef struct {
 } L14Key;
 
 /* Steps the object by its state byte: 0 copies the six halfwords at +0x40 of its state into the
-   state of every class-0xB19 entity of its group and calls func_L14_003E5030; 1 and 2 test
-   func_002B3868 and call their handlers (the cases are in retail's block order, 0, 2, 1). Then,
-   while the key word (+0x34) is set: when func_00282978 has run down the key counter (+0x14)
+   state of every class-0xB19 entity of its group and calls moby_store_pos_lookup_links; 1 and 2 test
+   flag_set_first_pending and call their handlers (the cases are in retail's block order, 0, 2, 1). Then,
+   while the key word (+0x34) is set: when FastDecTimer has run down the key counter (+0x14)
    the current key is reloaded from the key word and the key index of every class-0xB19 entity
    of the group is cleared; finally the current key is copied into each of them. Two pointers:
    the third walk has its own (one shared variable gives the other loops different registers). */
@@ -951,10 +881,6 @@ void keyed_group_update(Moby *self)
     AdvanceRingState((char *)self);
 }
 
-/* func_L14_003E4EA0 is matched in L14_003E4EA0-g8.c (built with -g). */
-
-/* func_L14_003E5030 lives in the -g8 sibling file (it reaches a global through $gp). */
-
 /* Keeps a ring of eight values up to date and picks state 1 or 2 depending on whether the current index is even or odd. */
 void AdvanceRingState(Moby *moby)
 {
@@ -964,20 +890,20 @@ void AdvanceRingState(Moby *moby)
     }
     if (((u16)ring->key_index & 1) == 0) {
         if (moby->state != 1)
-            func_321F58(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
     } else {
         if (moby->state != 2)
-            func_321F58(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
     }
 }
 
 /* Clears the flag at +0x3C in the linked object. */
 void moby_clear_linked_flag(Moby *moby) {
-    char *link = moby->pvars;
-    link = *(char **)(link + 0x30);
+    KeyedGroupVars *link = moby->pvars;
+    link = link->linked;
     if (link != 0) {
-        link = *(char **)(link + 0x68);
-        *(int *)(link + 0x3C) = 0;
+        link = *(char **)(&link->second_position[2]);
+        link->member = 0;
     }
 }
 
@@ -1008,35 +934,33 @@ void moby_set_child_fade_colors(Moby *moby) {
         int start_key = ((short *)vars)[index];
         int end_key = ((short *)vars)[(index + 1) % 8];
         Moby *child;
-        char *child_vars;
+        KeyedGroupVars *child_vars;
         int green_bits;
         child = (void *)vars->child_28;
         if (child) {
             child_vars = child->pvars;
-            *(int *)(child_vars + 0x14) = (short)vars->timer - start_key;
-            *(int *)(child_vars + 0x18) = start_key - end_key;
+            *(int *)(&child_vars->timer) = (short)vars->timer - start_key;
+            child_vars->key = start_key - end_key;
             green_bits = (vars->green_bits_42 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x30) = *(int *)(child_vars + 0x38) = (vars->blue_a << 16) | green_bits | vars->red_a;
+            child_vars->linked = child_vars->next_key = (vars->blue_a << 16) | green_bits | vars->red_a;
             green_bits = (vars->green_bits_48 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x34) = *(int *)(child_vars + 0x3C) = (vars->blue_b << 16) | green_bits | vars->red_b;
-            *(float *)(child_vars + 0xC) = 1.0f;
+            child_vars->wrap_count = child_vars->member = (vars->blue_b << 16) | green_bits | vars->red_b;
+            *(float *)(&child_vars->pad_00[12]) = 1.0f;
         }
         child = (void *)vars->child_2C;
         if (child) {
             child_vars = child->pvars;
-            *(int *)(child_vars + 0x14) = (short)vars->timer - start_key;
-            *(int *)(child_vars + 0x18) = start_key - end_key;
+            *(int *)(&child_vars->timer) = (short)vars->timer - start_key;
+            child_vars->key = start_key - end_key;
             green_bits = (vars->green_bits_42 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x30) = *(int *)(child_vars + 0x38) = (vars->blue_a << 16) | green_bits | vars->red_a;
+            child_vars->linked = child_vars->next_key = (vars->blue_a << 16) | green_bits | vars->red_a;
             green_bits = (vars->green_bits_48 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x34) = *(int *)(child_vars + 0x3C) = (vars->blue_b << 16) | green_bits | vars->red_b;
-            *(float *)(child_vars + 0xC) = 1.0f;
+            child_vars->wrap_count = child_vars->member = (vars->blue_b << 16) | green_bits | vars->red_b;
+            *(float *)(&child_vars->pad_00[12]) = 1.0f;
         }
     }
 }
 
-extern void gfx_set_clamped_view_distance(float);
-extern void gfx_add_draw_callback_third(void (*f)(char *), char *arg);
 extern void moby_draw_fading_quads(char *);
 
 /* Scrolls two texture offsets that wrap at 8.0, and runs a draw call each frame while the effect is on. */
@@ -1097,5 +1021,3 @@ void coll_reset_box_record(WorldQuad *record)
     record->corners[3][1] = 2.0f;
     record->corners[3][3] = 1.0f;
 }
-
-/* func_L14_003F0F38 lives in the -g8 sibling file (it reaches a global through $gp). */

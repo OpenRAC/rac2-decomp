@@ -3,11 +3,10 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/ui.h"
-/* func_PAL_0028D738, the PAL copy of func_0028CCE0: the same C, where rename func_002A9588 becomes func_PAL_002A9FA0. */
+/* UpdateRadialMenuSelection_pal, the PAL copy of UpdateRadialMenuSelection: the same C, where rename math_ping_pong_blend_values becomes math_ping_pong_blend_values_pal. */
 #include "structs/hero.h"
 #include "structs/pad.h"
 
-extern void menu_set_state_word_three(void);
 extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
 extern void menu_advance_state_in_mode_seven(void);
 extern short g_weapon_wheel_slot_state, g_weapon_wheel_slot_six, g_weapon_wheel_slot_five, g_weapon_wheel_slot_seven;

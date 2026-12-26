@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L00_003BB200, the PAL copy of func_L00_003B7680: the same C, where expr 0.016666668f becomes 0.020000001f; scale func_002A7820(D_L00_001AFB0C[1], D_L00_001AFB0C[2]). */
+/* part_l00_spawn_explosion_particles_pal, the PAL copy of part_l00_spawn_explosion_particles: the same C, where expr 0.016666668f becomes 0.020000001f; scale math_random_int_range(g_sparkle_kind_ranges[1], g_sparkle_kind_ranges[2]). */
 
 typedef struct OBJ2 {
     char pad0[0x28];
@@ -44,4 +44,3 @@ void part_l00_spawn_explosion_particles_pal(char *object, float *position)
         part_spawn_hero_relative(point, velocity, *color, kind, g_sparkle_size_b, random, 0);
     }
 }
-

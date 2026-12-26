@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
-extern int FastDecTimer(short *);
-extern void part_kill(void *);
 extern unsigned char *g_part_tex_falling_drift_table[];
 extern float g_falling_spin_param __attribute__((sda));
 

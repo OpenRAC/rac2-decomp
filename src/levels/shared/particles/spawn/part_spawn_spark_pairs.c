@@ -10,8 +10,7 @@
 #define WHITE 0x7F7F7F7F
 
 /* KEPT: the three floats before the last int: retail sets them up in that order at every call. */
-extern Particle *part_spawn_ground_effect(float *position, int life, int color, int turn, int spin_speed,
-                                          float *velocity, float end_size, float start_size, float gravity, int carry);
+extern Particle *part_spawn_ground_effect(float *position, int life, float end_size, float start_size, int color, int turn, int spin_speed, float *velocity, float gravity, int carry);
 
 /* Throws count pairs of sparks upwards in random directions, a yellow one and a smaller white one that spins the
    other way. The caller's position moves a little with each pair. */
@@ -43,9 +42,8 @@ void part_l00_spawn_spark_pairs(float *position, int count)
             position[0] = position[0] + math_random_signed_float_range(0.0f, 0.15f);
             position[1] = position[1] + math_random_signed_float_range(0.0f, 0.15f);
             position[2] = position[2] + math_random_signed_float_range(0.0f, 0.15f);
-            part_spawn_ground_effect(position, SPARK_LIFE, YELLOW, 0, side, velocity, size * 0.1f, size, 0.003f, 0);
-            part_spawn_ground_effect(position, SPARK_LIFE, WHITE, 1, -side, velocity, size * 0.07f, size * 0.7f, 0.003f,
-                                     0);
+            part_spawn_ground_effect(position, SPARK_LIFE, size * 0.1f, size, YELLOW, 0, side, velocity, 0.003f, 0);
+            part_spawn_ground_effect(position, SPARK_LIFE, size * 0.07f, size * 0.7f, WHITE, 1, -side, velocity, 0.003f, 0);
         } while (--i != 0);
     }
 }

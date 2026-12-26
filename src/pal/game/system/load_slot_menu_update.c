@@ -4,9 +4,11 @@
 #include "structs/memcard.h"
 #include "game/audio.h"
 #include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/save.h"
 
-/* func_PAL_002DDCE8, the PAL copy of func_002DCFE8 (src/game/system/load_slot_menu_update.c): the same C, where the
-   flag D_001B1A3C goes through func_PAL_00299518 and func_PAL_00299520, the field at D_001A8CFC
+/* load_slot_menu_update_pal, the PAL copy of load_slot_menu_update (src/game/system/load_slot_menu_update.c): the same C, where the
+   flag g_map_state_flag goes through menu_get_pending_value_pal and menu_take_pending_value_pal, the field at g_ui
    moves to 0x3CF50 and the delay is 0xC0E. Compiled at -G32 like v1.01's unit (config/cflags.txt). */
 typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } PadState;
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; } SaveMenu;
@@ -28,11 +30,8 @@ extern char g_page_title_load[];
 extern char g_page_load[];
 extern void popup_set_row_pal(char *, int);
 extern int snd_pump_music_and_disc_read_pal(int);
-extern void load_data_and_setup_callback(void);
 extern int menu_send_request_pal(int, char *);
-extern void save_build_packet(char *);
 extern void menu_init_block_fields(void);
-extern int request_begin_slot(int, int, int, int, int);
 extern int menu_get_pending_value_pal(void);
 extern int menu_take_pending_value_pal(void);
 

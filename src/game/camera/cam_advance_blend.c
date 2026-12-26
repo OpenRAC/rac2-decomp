@@ -8,7 +8,6 @@
 
 extern char g_camera_eye_state[];
 
-extern void quaternion_to_matrix(void *, void *);
 
 /* Advances the two blend weights of a transition and refreshes its eased
    position; returns 1 when both are already complete. */

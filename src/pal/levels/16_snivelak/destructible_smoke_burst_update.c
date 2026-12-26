@@ -2,6 +2,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 
 #include "pvars/destructible_smoke_burst.h"
 #include "structs/moby.h"
@@ -10,7 +11,6 @@ extern char *part_spawn_object_following_effect(void *,void *,unsigned int,int,i
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,int,int,int,int,int,int);
 extern void part_l00_spawn_spark_burst_pal(void *,void *,float,void *,float,int,int,float,float,float);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,int,float,float,float,float,int,int,int,int,int);
-extern void part_kill(void *);
 extern char g_destructible_smoke_params_c[] SDATA(D_L16_001B1BF0);
 extern char g_destructible_smoke_params_b[] SDATA(D_L16_001B1BE8);
 extern char g_destructible_smoke_params_a[] SDATA(D_L16_001B1BE0);

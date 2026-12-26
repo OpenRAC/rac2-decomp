@@ -9,6 +9,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
 /* Ammo pickup physics and collection. The corresponding RAC1 body is
  * devestator_ammo_update in trespasser_and_throwing_gloves.c.
@@ -28,10 +29,7 @@ extern s32 g_ammo_pickup_time[] __attribute__((sda));
  * Both declarations bind to the same word in each program.
  */
 extern s32 D_001B24A8_gp SDATA(D_001B24A8);
-extern u32 stub_empty_7(s32, s32);
 extern void msg_box_show_localized(s32, s32, s32);
-extern f32 func_002A0558(void *, void *);
-extern s32 CollLine(void *, void *, s32, s32, s32);
 
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo. */
 void ammo_pickup_update(Moby *object)
@@ -108,7 +106,7 @@ void ammo_pickup_update(Moby *object)
             }
         } else {
             if (object->alpha<255) object->alpha++;
-            if (func_002A0558(object,((Hero *)&g_hero)->moby)<=-0.2f) {
+            if (moby_bounds_distance(object,((Hero *)&g_hero)->moby)<=-0.2f) {
                 object->state=3;
                 vars->delay=60;
             }
@@ -143,7 +141,7 @@ void ammo_pickup_update(Moby *object)
         pulse=FloatToInt(factor*5.0f+5.0f)+10;
         ApproachValue(&alpha,(f32)pulse,4.0f);
         object->alpha=FloatToInt(alpha);
-        if (!(func_002A0558(object,g_hero.moby)>=0.0f)) {
+        if (!(moby_bounds_distance(object,g_hero.moby)>=0.0f)) {
             item=vars->sound_item;
             mapping=g_item_slot_to_record;
             counts=g_item_ammo_counts;

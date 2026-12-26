@@ -1,14 +1,14 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_L00_003D2C00 is a unit of its own: it needs common.h's qcopy, which the -G0
- * L00_003C6298.c unit does not include. The strip tables are incomplete sda arrays, which
+/* InitEffectStrips is a unit of its own: it needs common.h's qcopy, which the -G0
+ * owner_effect_draw_active.c unit does not include. The strip tables are incomplete sda arrays, which
  * gives retail's unsplit table addresses and its lui $at stores.
  */
 #include "structs/hero.h"
 
-/* Six 0x50-byte strips of five points at D_L00_00247310 (drawn by func_L00_003D2ED0);
-   D_L00_00247350 is the last point of the first one. The four short tables hold one entry
+/* Six 0x50-byte strips of five points at g_lightning_arc_points (drawn by RenderRadialRingAndQuad);
+   g_lightning_l00_strip_points is the last point of the first one. The four short tables hold one entry
    per strip; their roles are unknown. */
 extern short g_lightning_arc_timers[] __attribute__((sda));
 extern short g_lightning_arc_alphas[] __attribute__((sda));
@@ -17,9 +17,9 @@ extern short g_lightning_arc_midpoints[] __attribute__((sda));
 extern char g_lightning_arc_points[];
 extern char g_lightning_l00_strip_points[];
 
-/* Resets the strip tables, then aims strips 4 and 5 from position: the D_0018A580 axis scaled
-   by 32, turned by a random 10 to 24 degrees about D_0018A580 - 0x20 and by a random 22 to 30
-   degrees (mirrored for strip 5) about D_0018A580 - 0x10; the three inner points are
+/* Resets the strip tables, then aims strips 4 and 5 from position: the g_strip_axis axis scaled
+   by 32, turned by a random 10 to 24 degrees about g_strip_axis - 0x20 and by a random 22 to 30
+   degrees (mirrored for strip 5) about g_strip_axis - 0x10; the three inner points are
    interpolated between the ends and jittered. */
 void InitEffectStrips(void *object, void *position, int unused)
 {

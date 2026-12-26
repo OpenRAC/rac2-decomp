@@ -1,7 +1,9 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -13,15 +15,8 @@ typedef struct {
     char pad36[0x5C - 0x36];
     int spawnFrame;              
 } ThrownVars;
-typedef struct {
-    char pad00[0x20];
-    float point[4];              
-    char pad30[0x10];
-    float normal[4];             
-} Collision;
-extern Collision g_collision_hit;
+extern CollisionHit g_collision_hit;
 extern Moby *g_moby_list_head __attribute__((sda));
-extern int CollLine(void *start, void *end, int, void *moby, int);
 
 /* Launches self from position with velocity plus a random spread (plus the velocity of the
  * moby the hero stands on) and 120 frames of life, retires the oldest other moby of its class
@@ -76,11 +71,10 @@ void thrown_item_launch_pal(float *position, Moby *self, float *velocity)
     random.q = *(VecQuad *)(g_hero.moby)->position;
     random.f[2] = position[2];
     if (CollLine(&random, position, 0, g_hero.moby, 0) != 0) {
-        qcopy(self->position, g_collision_hit.point);
-        vec_scale_to_length(offset, g_collision_hit.normal, 0.0038800002f);
+        qcopy(self->position, g_collision_hit.point.f);
+        vec_scale_to_length(offset, g_collision_hit.normal.f, 0.0038800002f);
         FastVecAdd(self->position, self->position, offset);
-        reflect_vector(vars->velocity, vars->velocity, g_collision_hit.normal);
+        reflect_vector(vars->velocity, vars->velocity, g_collision_hit.normal.f);
         FastVecScale(vars->velocity, vars->velocity, 0.6f);
     }
 }
-

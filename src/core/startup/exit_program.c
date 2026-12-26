@@ -2,7 +2,7 @@
 #include "structs.h"
 
 /*
- * Exit(status): re-init the TLB (func_0011FA18), then the _Exit syscall
+ * Exit(status): re-init the TLB (boot_reset_tlb_on_exit), then the _Exit syscall
  * (r1_func_00118A60) with the status, as a bare tail jump. Exact under
  * 2.9-ee, which emits "call, then tail call" itself; under 2.95.3 it was
  * 4 bytes over (2.95.3 has no sibling calls). The status lives in $16

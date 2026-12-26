@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/collision.h"
+
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -9,13 +11,11 @@ extern char *part_spawn_debris_two_mode_pal(void *, int, int, int, int, int, int
 extern unsigned char *g_part_tex_burst_ember_table;
 extern char *g_particle_pool_base[] __attribute__((sda));
 extern int g_game_time[] __attribute__((sda));
-extern int func_001163B0(void);
+extern int rand(void);
 void part_kill(void *);
 int FastDecTimer(short *);
-extern int func_001163B0(void);
+extern int rand(void);
 extern int coll_process_hit(float, void *, int, int, int);
-
-/* func_PAL_002C63D0 uses the quadword-copy profile in 002C56B0-qcopy.c. */
 
 /* Updates a burst ember in two modes: 0 emits debris and hurts the hero near it every ten
    frames; 1 is flying debris that fades its colour and size. */
@@ -43,7 +43,7 @@ void part_update_burst_ember_pal(char *p) {
   f=(a-IntToFloat(*(short *)(p+0xA)))/a;
   *(int *)(p+4)=FastTweenColor((*(unsigned char *)(q+0x16)<<24)|0x4060,0x8fafff,f);
   if(f<0.6f)*(float *)(p+0xC)+=10836.001f;else *(float *)(p+0xC)-=2.016e+04f;
-  p[2]=g_part_tex_burst_ember_table[func_001163B0()&7];
+  p[2]=g_part_tex_burst_ember_table[rand()&7];
   if((((p-g_particle_pool_base[0])>>6)&1))p[8]++;else p[8]--;
   if(FastDecTimer((short *)(p+10)))part_kill(p);
   break;
@@ -54,11 +54,7 @@ extern char *part_spawn_smoke_alt_pal(void *, void *, int, int);
 typedef struct { Vec4 v; f32 x10; s16 h14; s16 h16; u8 b18; u8 pad[3]; s32 x1C; } FadeSplitMotion;
 typedef struct { u8 pad[2]; u8 b2; u8 pad3; u32 x4; u8 b8; u8 pad9; s16 hA; f32 fC; Vec4 pos; FadeSplitMotion e; } FadeSplitParticle;
 typedef struct { Vec4 v; s32 x10; s32 x14; u8 pad[4]; f32 x1C; s32 x20; } FadeSplitCollision;
-extern int CollLine(void *, void *, int, void *, void *);
 extern unsigned char *g_part_tex_split_spark_low_table;
-extern int CollLine(void *, void *, int, void *, void *);
-
-/* func_PAL_002C6890 uses the quadword-copy profile in 002C5B70-qcopy.c. */
 
 /* Adapted from RAC1 effect_particle_updates.c; measured against RAC2 retail. */
 void part_update_split_spark_low_gravity_pal(FadeSplitParticle *m) {

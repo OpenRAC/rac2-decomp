@@ -57,4 +57,3 @@ void part_l20_spawn_spark_burst_pal(float *origin)
                       math_random_float_range(0.1f, 0.5f) * 210000.0f, 500.0f, 1.0f, 0.0f, 0.0f);
     }
 }
-

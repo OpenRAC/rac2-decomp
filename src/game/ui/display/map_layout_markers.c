@@ -1,4 +1,4 @@
-/* func_0029DEA8 in its own unit (-G8 from the file name). Lays out the map
+/* map_layout_markers in its own unit (-G8 from the file name). Lays out the map
    markers of one map: fixed marker positions by key, else the projected
    position of the marker's target, then each marker's visibility. */
 #include "common.h"

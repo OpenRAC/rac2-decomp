@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "pvars/tether.h"
 #include "structs/voice.h"
@@ -25,11 +26,9 @@ extern float effectOffset003E87D8[4] SDATA(D_L02_001B0BF0);
 typedef struct { char pad[0x34]; unsigned short flags; } Actor;
 extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
 extern void tether_pull_entity_pal(void *);
-extern void follow_camera_turn_to_point_at(char *, float, float);
 extern int tether_swing_entity_pal(void *);
 extern void path_enemy_start_fall(void *, void *);
 extern void platform_start_fall(void *, void *);
-extern void gfx_add_draw_callback_first(void (*)(char *), void *);
 extern void DrawMirroredRibbons_pal(char *);
 
 /* Updates a tether actor's capture, release, turning and attached effect. */

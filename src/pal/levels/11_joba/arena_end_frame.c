@@ -3,11 +3,11 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/render.h"
+#include "game/math.h"
 
 extern u8 g_moby_l11_script_data_2[];
-extern void func_300150(void *);
-extern void func_2F8AD0(void *, void *);
-extern void func_31F338(void);
+extern void menu_draw_top_panel_pal(void);
 extern u8 *g_group_id_lists[];
 extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
 extern u8 *g_group_id_lists[];
@@ -22,8 +22,7 @@ void arena_end_frame_pal(Moby *obj) {
     if (*counter <= 0xFFFE) {
         *counter = *counter + 1;
     }
-    func_300150(&state->action_delay);
-    func_2F8AD0(g_moby_l11_script_data_2, obj);
-    func_31F338();
+    fast_dec_word_timer(&state->action_delay);
+    gfx_add_draw_callback_first(g_moby_l11_script_data_2, obj);
+    menu_draw_top_panel_pal();
 }
-

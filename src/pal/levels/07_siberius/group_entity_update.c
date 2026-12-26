@@ -1,7 +1,8 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
 
 #include "pvars/siberius_group_entity.h"
 #include "structs/moby.h"
@@ -84,8 +85,8 @@ void group_entity_update_pal(Moby *moby)
         {
             float accel=g_group_entity_accel_param*0.00040000002f;
             float speed_limit=g_group_entity_speed_param*0.020000001f;
-            math_step_value_toward_target(len,1,(char *)vars+0x254,accel,accel,speed_limit);
-            if(len[0]>g_group_entity_length_threshold) math_step_value_toward_target(&len[1],1,(char *)vars+0x258,accel,accel,speed_limit);
+            math_step_value_toward_target(len,1,vars->pad_254,accel,accel,speed_limit);
+            if(len[0]>g_group_entity_length_threshold) math_step_value_toward_target(&len[1],1,&vars->pad_254[4],accel,accel,speed_limit);
         }
         for(i=0;i<2;i++) vec_scale_to_length((unsigned char *)moby+0xC0+i*16,(unsigned char *)moby+0xC0+i*16,len[1]);
         vec_scale_to_length(moby->rot_rows[2],moby->rot_rows[2],len[0]);

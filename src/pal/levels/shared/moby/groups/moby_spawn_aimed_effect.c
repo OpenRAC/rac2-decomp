@@ -1,14 +1,14 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
 #include "game/audio.h"
 #include "game/math.h"
-#include "game/moby.h"
-#include "vector_math.h"
+
 
 #include "pvars/projectile4.h"
 #include "pvars/projectile_trail_impact.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
-extern void func_002A0F48(char *a);
 extern char *part_spawn_sized(char *object, int direction, u32 position, int a3, float speed, float f13);
 
 /* Creates a small moving effect object at a position, aims it along a direction and returns it. */
@@ -27,7 +27,7 @@ char *moby_spawn_aimed_effect_pal(Moby *object, char *direction, char *position,
         qcopy(spawned->position, position);
         vars = spawned->pvars;
         qcopy(vars, direction);
-        vars->unk_3C = object;
+        vars->owner = object;
         vars->unk_38 = 0xC8;
         vars->speed = speed;
         spawned->rot[2] = fast_arc_tan(*(float *)direction, *(float *)(direction + 4));
@@ -36,7 +36,7 @@ char *moby_spawn_aimed_effect_pal(Moby *object, char *direction, char *position,
             -fast_arc_tan(length, *(float *)(direction + 8));
         vars->child =
             part_spawn_sized(spawned, -1, 0xF0208080, 0x60, 0.1f, 0.01f);
-        func_002A0F48(spawned);
+        refresh_moby_spatial_bounds(spawned);
         spawned->in_view = 0;
         spawned->flags |= MOBY_HIDDEN;
     }
@@ -110,4 +110,3 @@ void projectile_l09_update_pal(Moby *object)
     }
     projectile_update_orientation_pal(object);
 }
-

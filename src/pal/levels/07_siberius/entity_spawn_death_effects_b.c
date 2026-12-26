@@ -12,8 +12,6 @@ extern char *SpawnExplosion_pal(VecQuad *, int, int, int, int, int, int, int, fl
                           int);
 extern void part_spawn_masked_debris_pal(char *, int, VecQuad *, float, float, float, float, int);
 
-/* func_L07_003EB838 is in L07_003EB838.c. */
-
 /* Blows up the entity when it dies: sets its death bits, spawns an explosion and throws debris pieces. */
 void entity_spawn_death_effects_b_pal(Moby *moby)
 {
@@ -47,4 +45,3 @@ void entity_launch_member_b_pal(Moby *moby, int from_pos, int to_pos, int owner,
     life = ((s32)(math_random_int_range(0x2D, 0x4B)) * 5 + 2) / 6;
     part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby->rot, life, owner, flag);
 }
-

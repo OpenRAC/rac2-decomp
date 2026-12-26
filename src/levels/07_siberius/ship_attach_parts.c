@@ -4,9 +4,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
-extern void func_002A0F48(void *);
-/* The third argument to func_0029FC20 is a full 64-byte affine matrix. */
+#include "game/math.h"
+/* The third argument to moby_transform_joint_point is a full 64-byte affine matrix. */
 /* Keeps the two parts attached to the object in place: copies position and rotation to the first and places the second using the object transform. */
 void ship_attach_parts(Moby *moby)
 {
@@ -18,11 +17,11 @@ void ship_attach_parts(Moby *moby)
         qcopy(main_part->rot, moby->rot);
         moby_update_ground_check(main_part);
     }
-    func_002A0F48(vars->main_part);
+    refresh_moby_spatial_bounds(vars->main_part);
     if ((void *)vars->child != 0) {
         moby_transform_joint_point((char *)moby, 0, (char *)&transform);
         copy_matrix3x4(vars->child->rot_rows, transform.basis);
         qcopy(vars->child->position, transform.translation);
     }
-    func_002A0F48((void *)vars->child);
+    refresh_moby_spatial_bounds((void *)vars->child);
 }

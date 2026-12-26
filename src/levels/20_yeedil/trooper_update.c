@@ -14,12 +14,12 @@ typedef struct {
     unsigned char payload[1];
 } DispatchContext;
 extern void trooper_setup_stats_target(unsigned char *);
-extern unsigned char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
+extern unsigned char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void trooper_destroy_parts(char *);
 extern void trooper_play_anim_with_torso(char *, int, int, float);
 extern void trooper_choose_target(char *);
 extern void trooper_choose_stand_point(void *);
-extern unsigned char *moby_spawn_aimed_effect(void *, void *, void *, float);
+extern unsigned char *moby_spawn_aimed_effect(void *, void *, float, void *);
 extern void trooper_update_body(char *);
 extern int g_hero_vehicle_mode[] __attribute__((sda));
 extern int g_level_l20_progress_stage;
@@ -56,7 +56,7 @@ void trooper_update(Moby *object) {
         if ((flags & 1UL) == 1UL) {
             position.q = *(VecQuad *)object->position;
             position.f[2] += 0.5f;
-            SpawnExplosion(&position, 0, 25, 20, 20, 20, 45, 0, mode, 0, 0, 0, 0.5f, 20.0f);
+            SpawnExplosion(&position, 0.5f, 0, 25, 20, 20, 20, 45, 0, mode, 0, 0, 0, 20.0f);
             SetDeathBits(object, 0, 3);
             trooper_destroy_parts((char *)object);
         } else if ((flags & 2UL) == 2UL) {
@@ -99,7 +99,7 @@ void trooper_update(Moby *object) {
             FastVecSub(&velocity, state->aim.position, &position);
             vec_scale_to_length(&velocity, &velocity, 0.25f);
             PlayMobySound(1, 0, (void *)state->child_254);
-            moby_spawn_aimed_effect(object, &velocity, &position, (float)state->info.damage);
+            moby_spawn_aimed_effect(object, &velocity, (float)state->info.damage, &position);
         }
         if (object->state_time > 120 || ((target = (void *)state->target) && (target->flags & MOBY_HIDDEN)))
             moby_set_state(object, 3, -1);

@@ -9,6 +9,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/animation.h"
+#include "game/render.h"
 
 extern u8 *g_route_polygons[];
 extern float g_blade_ball_turn_rate_x __attribute__((sda));
@@ -22,15 +23,13 @@ extern float g_blade_ball_up_speed_min __attribute__((sda));
 extern float g_blade_ball_up_speed_max __attribute__((sda));
 extern float g_blade_ball_ground_effect_param __attribute__((sda));
 extern void blade_ball_update_common(u8 *);
-extern s32 CollLine(void *, void *, s32, void *, s32);
-extern s32 coll_sweep_from_object(void *, void *, u32, float, float, float, s32, s32, s32);
+extern s32 coll_sweep_from_object(void *, void *, float, u32, float, float, s32, s32, s32);
 extern void blade_ball_explode(u8 *);
 extern char *arena_get_camera_point(char *);
 extern s32 arena_get_state_word(char *);
-extern void func_002A677C(void *);
-/* The second GPR is a bone index, consumed by func_0029FCC0. */
-extern s32 coll_test_hit_at_bone(float, float, float, void *, s32, s32, s32, s32, s32);
-extern void *part_spawn_ground_effect(float, float, float, void *, s32, u32, s32, s32, float *, s32);
+/* The second GPR is a bone index, consumed by moby_transform_joint_to_world. */
+extern s32 coll_test_hit_at_bone(void *, s32, float, float, s32, float, s32, s32, s32);
+extern void *part_spawn_ground_effect(void *, s32, float, float, u32, s32, s32, float *, float, s32);
 extern void blade_ball_update_hit_reaction(u8 *);
 
 /* Follow the patrol path, handle landing and contact states, then emit the trail. */
@@ -66,7 +65,7 @@ void blade_ball_update(Moby *object)
         FastVecAdd(object->position, object->position, state->move.velocity);
         if (CollLine(&point, object->position, 0, object, 0) ||
             coll_test_point(object->position, 4, object, 0.3f) || math_random_int_below(30) == 0) {
-            coll_sweep_from_object(object, object->position, 0x10000, 0.5f, (float)(state->info.damage * 3), 1.0f, 0, 1, 0);
+            coll_sweep_from_object(object, object->position, 0.5f, 0x10000, (float)(state->info.damage * 3), 1.0f, 0, 1, 0);
             if (state->info.health > 0.0f) {
                 moby_set_state(object, 8, 3);
                 if (object->next_seq) anim_start_blended(object, 0, 0, 5);
@@ -136,7 +135,7 @@ void blade_ball_update(Moby *object)
                 }
                 if (state->closest >= *(s32 *)path - 6 && state->speed >= 0.10000001f)
                     state->speed -= 0.0025f;
-                func_002A677C(object);
+                light_moby_from_zones(object);
                 moby_turn_toward_target_and_step((char *)object, point.f, state->swerve);
                 math_step_value_toward_target(&object->position[2], &state->move.velocity[2], state->height, 0.0027777778f, 0.0027777778f, 0.16666667f);
             }
@@ -181,7 +180,7 @@ void blade_ball_update(Moby *object)
         }
         i = 0;
         do {
-            coll_test_hit_at_bone(0.5f, (float)state->info.damage, 1.0f, object, i, 0x4000001, 0, 1, 0);
+            coll_test_hit_at_bone(object, i, 0.5f, (float)state->info.damage, 0x4000001, 1.0f, 0, 1, 0);
         } while (++i < 4);
         if (g_hero.damage_source_moby == object) {
             moby_set_state(object, 12, -1);
@@ -231,7 +230,7 @@ void blade_ball_update(Moby *object)
             if (!side) side--;
             vec_random_direction(velocity.f, g_blade_ball_spread_min * 0.016666668f, g_blade_ball_spread_max * 0.016666668f);
             velocity.f[2] = math_random_float_range(g_blade_ball_up_speed_min, g_blade_ball_up_speed_max) * 0.016666668f;
-            part_spawn_ground_effect(size * 0.1f, size, g_blade_ball_ground_effect_param, &point, 60, 0x7F007F7F, 0, side, velocity.f, 0);
+            part_spawn_ground_effect(&point, 60, size * 0.1f, size, 0x7F007F7F, 0, side, velocity.f, g_blade_ball_ground_effect_param, 0);
         }
     }
     if (state->move.blocked_frames > 180) {
@@ -239,6 +238,6 @@ void blade_ball_update(Moby *object)
         blade_ball_explode(object);
         state->move.blocked_frames = 0;
     }
-    coll_sweep_from_object(object, object->position, 0x4000000, 0.8f, 1.0f, 1.0f, 0, 1, 0);
+    coll_sweep_from_object(object, object->position, 0.8f, 0x4000000, 1.0f, 1.0f, 0, 1, 0);
     blade_ball_update_hit_reaction(object);
 }

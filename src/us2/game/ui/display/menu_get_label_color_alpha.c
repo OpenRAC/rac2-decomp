@@ -2,6 +2,7 @@
 #include "structs/ui_us2.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "game/particles.h"
 
 
 /* Returns the alpha byte of the HUD label's color (the label at +0x378). */
@@ -124,9 +125,7 @@ void hud_show_bolts_us2(UiHud *hud, int value)
 }
 
 
-extern void *bar_construct(void *p);
 extern s32 hud_construct_us2(void *p);
-extern void *icon_construct(void *p);
 extern void *text_panel_shutdown(void *p);
 
 /* walks 26 consecutive 72-byte records calling one leaf per record, then calls four more leaves on fixed offsets of the same object and returns the object pointer */
@@ -147,4 +146,3 @@ unsigned char *hud_item_panel_construct_us2(UiHudParts *hud)
     text_panel_shutdown(&hud->message_box);
     return hud;
 }
-

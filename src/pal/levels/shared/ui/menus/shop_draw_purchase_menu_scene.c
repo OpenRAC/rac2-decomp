@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/ui.h"
 #include "game/text.h"
+#include "game/moby.h"
 
 #include "structs/vector.h"
 #include "structs/camera.h"
@@ -32,7 +33,7 @@ typedef struct {
     int auxiliary;
 } MenuState;
 extern char g_purchase_menu_model[];
-#define menu ((MenuState *)D_L00_0022F7C0)
+#define menu ((MenuState *)g_purchase_menu_model)
 extern CameraSystem g_camera_l00_state;
 extern char g_hero_saved_vector[];
 extern VecQuad g_shop_quad_buffer[] __attribute__((sda));
@@ -65,15 +66,7 @@ extern void RenderFrame_pal();
 extern void SetupGifPaging();
 extern void gfx_draw_item_with_pass();
 extern void hud_update_record_handlers_pal();
-extern void level_run_callbacks_and_draw();
 extern void mat_transform_array();
-extern void mem_fill_scratch_area();
-extern void mem_save_scratch_area();
-extern void mem_restore_scratch_area();
-extern void DrawMobysSetup();
-extern void tex_upload_object_textures();
-extern void func_002A0F48();
-extern void func_002A10E8();
 extern int math_ping_pong_blend_values_pal();
 extern void text_draw_scrolling_help();
 extern void DrawVendorItemSelectList_pal();
@@ -96,7 +89,6 @@ extern void shop_l00_step_message_states_pal();
 extern void PrepareVendorSelectionPreview_pal();
 extern void ref_L00_0037A610_00();
 extern void gfx_upload_image_to_gs_packets();
-extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
 
 /* Initialize the selected menu view, draw its layered background, then render its models. */
 void shop_draw_purchase_menu_scene_pal(void)
@@ -252,12 +244,12 @@ void shop_draw_purchase_menu_scene_pal(void)
                         char * models = menu->models;
                         qcopy(models + 0x210, matrices + 0x30);
                         qcopy(models + 0x310, matrices + 0x70);
-                        func_002A0F48(models + 0x200);
+                        refresh_moby_spatial_bounds(models + 0x200);
                     }
                     copy_matrix3x4(menu->models + 0x2c0, matrices);
                     copy_matrix3x4(menu->models + 0x3c0, matrices + 0x40);
-                    func_002A10E8(menu->models + 0x200);
-                    func_002A10E8(menu->models + 0x300);
+                    refresh_moby_spatial_bounds_from_basis(menu->models + 0x200);
+                    refresh_moby_spatial_bounds_from_basis(menu->models + 0x300);
                     tex_upload_object_textures(menu->models, menu->count + 2);
                     mem_restore_scratch_area();
                     tex_run_upload_and_setup();

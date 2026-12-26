@@ -57,5 +57,3 @@ void part_l00_spawn_spark_burst_3_pal(float *pos, int unused, int extra)
         if (last) last->texture = *g_effect_param_pointer_b;
     }
 }
-
-

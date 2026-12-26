@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/math.h"
+#include "game/particles.h"
 /* Related hero layout and control flow adapted from OpenRAC/rac1-decomp
  * src/overlays/shared/hero_idle_and_animation.c (GPL-3.0). */
 
@@ -26,7 +27,6 @@ typedef struct {
 } PointEffectJoints;
 extern PointEffectJoints g_hero_item_attach_records;
 extern void hero_set_level_clock_and_bytes(short, unsigned char, unsigned char, unsigned char, float, float);
-extern void part_spawn_spark_effect(void *, void *, float);
 
 /* Drive articulated offsets and emit the active pair of joint effects. */
 /* Swings the hero arms and body parts as the hero moves, and makes small effects at the hands when needed. */

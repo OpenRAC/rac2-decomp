@@ -20,7 +20,7 @@ extern void *part_spawn_hero_relative(void *, void *, s32, float, s32, s32, s32)
 /* Advances four animation phases and emits particles around the referenced object.
    The bounds share their measured parameter block; offset reads retain the
    absolute form while the separate scalar scale bound uses small data.
-   func_002C3150 keeps the EE integer and FP argument banks in order. */
+   part_spawn_hero_relative keeps the EE integer and FP argument banks in order. */
 void part_emit_robot_laser(Moby *object)
 {
     float position[4], velocity[4];

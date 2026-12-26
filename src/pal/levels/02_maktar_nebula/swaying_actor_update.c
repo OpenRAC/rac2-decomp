@@ -4,6 +4,7 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
+#include "structs/impact.h"
 extern char g_camera_l02_position;
 extern void enemy_attach_turn_child_parts_pal(float, void *, void *, int, void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
@@ -57,7 +58,7 @@ extern u8 g_actor_match_key;
 
 /* Update with a lazy start: the first call (state byte +0x20 still 0) sets the actor up (a random
    sway angle of 15 to 40 degrees, either sign, two random bytes from 15 and 12, its speed and
-   timing words), registers it and runs func_PAL_L02_003F5EB0; every call then fires func_002A93B0 when
+   timing words), registers it and runs actor_tear_down_pal; every call then fires moby_update_ground_check when
    the player is within 24 units, turns the angle by the rate at +0x4CC, updates the effect,
    and for a visible actor of state 3 or more looks for the object of class 0xA03 / 0xB89 that
    it is attached to and releases it. */
@@ -103,12 +104,12 @@ void swaying_actor_update_pal(Moby *moby) {
     enemy_attach_turn_child_parts_pal(state->f4BC, moby, state->x4C0, 1, g_zero_l02_vector);
     group_sync_counter(moby, state->x4DC);
     if (moby->in_view != 0 && moby->state >= 3) {
-        char *hit_slot = moby_get_hit(moby, 0x10000, 1);
+        Impact *hit_slot = moby_get_hit(moby, 0x10000, 1);
 
-        if (hit_slot != 0 && *(char **)(hit_slot + 0x20) != 0 && moby->in_view == 0 &&
-            (*(short *)(*(char **)(hit_slot + 0x20) + 0xAA) == 0xA03 ||
-             *(short *)(*(char **)(hit_slot + 0x20) + 0xAA) == 0xB89))
-            *(int *)(hit_slot + 0x2C) = 0;
+        if (hit_slot != 0 && *(char **)(&hit_slot->source) != 0 && moby->in_view == 0 &&
+            (*(short *)(*(char **)(&hit_slot->source) + 0xAA) == 0xA03 ||
+             *(short *)(*(char **)(&hit_slot->source) + 0xAA) == 0xB89))
+            *(int *)(&hit_slot->damage) = 0;
         if (moby_apply_damage_to_object_pal(moby, state->x60, 0) == 5) {
             state->fF0 = 0;
             state->fF4 = 1.0053098f;
@@ -118,4 +119,3 @@ void swaying_actor_update_pal(Moby *moby) {
         actor_update_loop_effect(moby);
     }
 }
-

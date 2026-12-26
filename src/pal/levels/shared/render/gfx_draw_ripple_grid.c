@@ -17,16 +17,11 @@ typedef struct GfxDraw17Vars {
     /* 0x34 */ s32 unk_34;
 } GfxDraw17Vars;
 
-/* func_PAL_L06_004046D8, the PAL copy of func_L06_004009B8: the same C, where the
- * 60 Hz divisor D_L06_001AFF20 * 60.0f becomes (ref * 300.0f + 2.0f) / 6, ref being
+/* gfx_draw_ripple_grid_pal, the PAL copy of gfx_draw_ripple_grid: the same C, where the
+ * 60 Hz divisor g_ripple_fade_duration * 60.0f becomes (ref * 300.0f + 2.0f) / 6, ref being
  * this function's own 0.45f: a different variable from the 0.45f that
- * func_PAL_L06_003E8A88 reads, at a different address in each level. */
+ * ribbon_effect_update_pal reads, at a different address in each level. */
 
-/* Draws the scrolling mesh grid as textured quads, fading each column by age.
- * Corresponds to RAC1 render_data_processor_linked_effect; the packet layout,
- * loop lifetimes and matrix copies follow the measured RAC2 body.
- */
-typedef struct { float x,y,z,w; } __attribute__((aligned(16))) RenderVec;
 extern char *g_moby_l06_table;
 extern char g_hero_l06_position[];
 extern float g_ripple_uv_init_table[] MACRO_ADDR;
@@ -37,7 +32,7 @@ extern s32 g_ripple_blend_d __attribute__((sda));
 extern u32 g_ripple_color_start __attribute__((sda));
 extern u32 g_ripple_color_end __attribute__((sda));
 extern float g_ripple_uv_table[8] __attribute__((sda));
-extern RenderVec g_ripple_quad_offsets[4] __attribute__((sda));
+extern Vec4A g_ripple_quad_offsets[4] __attribute__((sda));
 extern float g_texture_scroll_step;
 extern s32 g_ripple_grid_fade_start;
 extern s32 g_ripple_grid_duration;
@@ -47,7 +42,7 @@ extern float ref_PAL_L06_004046D8_00 __attribute__((sda));
 void gfx_draw_ripple_grid_pal(Moby *obj)
 {
     WorldQuad quad[2];
-    RenderVec rotation[4];
+    Vec4A rotation[4];
     GfxDraw17Vars *data = obj->pvars;
     char *mesh = *(char **)(g_moby_l06_table + data->unk_0C*256+0x68);
     char *matrices = __builtin_alloca((u32)(data->unk_04<<9)>>3);
@@ -143,7 +138,7 @@ void gfx_draw_ripple_grid_pal(Moby *obj)
                 quad[1].colors[1]=color;
                 quad[1].colors[0]=color;
                 for(;k<4;k++) {
-                    FastVecAdd((RenderVec *)quad[1].corners[k],&g_ripple_quad_offsets[k],&((RenderVec (*)[20])(mesh+group_vertices))[j+(k>>1)][order[n]]);
+                    FastVecAdd((Vec4A *)quad[1].corners[k],&g_ripple_quad_offsets[k],&((Vec4A (*)[20])(mesh+group_vertices))[j+(k>>1)][order[n]]);
                 }
                 draw_world_quad(&quad[1],matrices+offset,0);
             }

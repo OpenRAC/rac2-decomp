@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_L00_004233F8 (follow_camera_setup): own unit for -G8 with the
+/* follow_camera_setup (follow_camera_setup): own unit for -G8 with the
  * quadword-copy profile. Counterpart: RAC1 src/overlays/shared/follow_camera.c,
  * follow_camera_setup; the state layout here follows RAC2's measured offsets.
  */

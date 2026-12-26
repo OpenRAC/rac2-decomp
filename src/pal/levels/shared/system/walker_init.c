@@ -1,13 +1,13 @@
 #include "common.h"
 #include "game/moby.h"
 #include "vector_math.h"
-/* func_PAL_L09_003EEDC0, the PAL copy of func_L09_003EA798: the same C. */
+/* walker_init_pal, the PAL copy of walker_init: the same C. */
 #include "structs/moby.h"
 
-/* Its caller func_L09_003EAA18 is in L09_002B7238-g8.c; this unit of its own keeps that
-   call external, since PAL has func_L09_003EAA18 in C but not this function. */
+/* Its caller enemy_step_animation is in part_spawn_falling.c; this unit of its own keeps that
+   call external, since PAL has enemy_step_animation in C but not this function. */
 
-/* func_PAL_L09_003EEDC0: the four scaled inputs differ per level (ref_). */
+/* walker_init_pal: the four scaled inputs differ per level (ref_). */
 extern float path_get_entry_length(int);
 extern int path_start_moby_on_entry(char *, int, int);
 extern unsigned int g_path_l09_table[];

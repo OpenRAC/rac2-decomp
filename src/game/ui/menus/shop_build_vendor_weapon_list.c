@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "game/gameplay.h"
+#include "game/ui.h"
 
 typedef struct {
     int id, kind, classId, price, marked, upgrade;
@@ -11,25 +12,12 @@ typedef struct {
     int count;
     int locked;
 } Menu6608State;
-typedef struct {
-    int active;
-    unsigned char type;
-    char pad5[0xF];
-    int classId;
-    char pad18[0x54];
-    int cost;
-    char pad70[0x18];
-    unsigned short ammo;
-    char pad8A[0x56];
-} Menu6608Item;
 extern char g_vendor_menu_state[];
-#define MENU_STATE ((Menu6608State *)D_0021F240)
+#define MENU_STATE ((Menu6608State *)g_vendor_menu_state)
 /* Through a pointer, so the slot index is evaluated before the table's address. */
 extern unsigned char g_vendor_item_list[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern int g_vendor_price_table[][5];
-extern int help_store_id_in_slot_list(int);
-extern int menu_count_chain_entries_after_head(int);
 extern void shop_mark_bought_special_items_owned(void);
 
 /* Returns 1 for item ids 12, 14, 17, 18 and 53, which qualify for the vendor's upgrade test with
@@ -70,8 +58,8 @@ static __inline__ int menu6608CanUpgrade(int id)
    special items), in which case no upgrade is listed; the byte is probably the upgrade level. */
 static __inline__ int menu6608HasType(int id)
 {
-    Menu6608Item *item = (Menu6608Item *)&g_weapon_table[g_item_slot_to_record[id]];
-    if (item->active && MENU6608_TYPE_OK(item->type, id)) return 1;
+    WeaponRow *item = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[id]];
+    if (item->is_weapon && MENU6608_TYPE_OK(item->level, id)) return 1;
     return 0;
 }
 

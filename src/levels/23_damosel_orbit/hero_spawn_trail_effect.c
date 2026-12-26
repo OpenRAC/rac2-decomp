@@ -3,9 +3,9 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/particles.h"
-/* func_L23_0042A8C0 is a unit of its own for its mixed $gp and macro addresses. The non-clobbering
+/* hero_spawn_trail_effect is a unit of its own for its mixed $gp and macro addresses. The non-clobbering
    transfers write only its private stack rows and the ring's edge table, so the ring index stays
-   live across them. D_L23_001B1B98 has two names because retail keeps both of its stores, which
+   live across them. g_trail_spawn_index has two names because retail keeps both of its stores, which
    flow would merge through one name. */
 
 #include "pvars/effect.h"
@@ -73,8 +73,6 @@ extern s16 g_trail_effect_short_b __attribute__((sda));
 
 extern s32 mothership_is_blast_cooling_down(void);
 
-extern void func_L03_002EFB60(void *, void *, float);
-
 
 extern void *ribbon_trail_create(void *, u8 *, void *, u8, u8, s16, s16, float, float, float, float, s32, s32, s32,
                                s32, s32);
@@ -128,7 +126,7 @@ void hero_spawn_trail_effect(Moby *moby) {
         qcopy_nc(m + 4, boss + 0xD0);
         qcopy_nc(m + 8, boss + 0xE0);
         qzero_nc(m + 12);
-        func_L03_002EFB60(m, m, g_trail_matrix_param);
+        scale_matrix_rows(m, m, g_trail_matrix_param);
         qcopy(m + 12, g_mothership_boss_moby + 0x10);
         m[15] = 1.0f;
         rot = m;

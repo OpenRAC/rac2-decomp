@@ -6,13 +6,14 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/collision.h"
 
 typedef union { VecQuad q; struct { f32 x, y, z, w; } f; } V;
 typedef struct { V rows[8]; } Transform;
 
 /* The moby's variables (at +0x68). */
 typedef struct {
-    s32 transform;          /* 0x00: index into D_L12_001B2F8C[0] */
+    s32 transform;          /* 0x00: index into g_path_waypoint_table[0] */
     u8 pad04[0x34 - 0x04];
     f32 depth;              /* 0x34 */
     u8 pad38[0x48 - 0x38];
@@ -53,10 +54,7 @@ extern f32 g_barrier_point_z_offset __attribute__((sda));
 extern f32 g_barrier_push_strength __attribute__((sda));
 extern V g_barrier_hit_local_point __attribute__((sda));
 
-extern s32 CollLine(void *, void *, s32, void *, void *);
-extern void make_hit_descriptor(void *, void *, s32, void *, f32);
 extern s32 tracked_object_is_open(void);
-extern s32 tracked_moby_is_active(void);
 extern void gfx_draw_barrier_field_strips(void);
 
 /* Updates a barrier field. It checks how deep the hero has pushed into it, knocks the hero back, and counts progress when the end is reached. */

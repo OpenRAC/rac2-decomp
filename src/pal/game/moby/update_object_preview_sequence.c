@@ -7,8 +7,10 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "game/math.h"
+#include "game/save.h"
 
-/* func_PAL_003004C8, the PAL copy of func_002FF450 (src/game/moby/update_object_preview_sequence.c):
+/* UpdateObjectPreviewSequence_pal, the PAL copy of UpdateObjectPreviewSequence (src/game/moby/update_object_preview_sequence.c):
    the same C with its frame counts at 50 Hz. In a unit of its own: it is built
    with -g, whose line label before each division keeps the two padding nops
    retail has in front of div.s, and its jump table is the unit's only .rodata.
@@ -17,7 +19,7 @@
    object after its division, and state 4 scales the frames before it sets the
    state. */
 
-/* State of the object preview (PreviewState in 002FC8D0.c), seen whole. It is
+/* State of the object preview (PreviewState in gfx_copy_image_to_gs_blocks.c), seen whole. It is
    a small-data object: fields past the first halfword are offsets from it
    (two-word macros that never fill a delay slot), while the state halfword is
    a one-word access that the assembler turns into a $gp store in a delay
@@ -37,7 +39,7 @@ typedef struct {
     short alpha;              /* 0x36 */
 } PreviewState;
 
-/* The camera (PreviewCameraPrefix in 002FC8D0.c). */
+/* The camera (PreviewCameraPrefix in gfx_copy_image_to_gs_blocks.c). */
 
 
 extern PreviewState g_object_preview_state __attribute__((sda));
@@ -50,7 +52,6 @@ extern int g_preview_start_frames_b SDATA(D_001AD800) __attribute__((sda));
 extern int g_preview_start_frames_c SDATA(D_001AD804) __attribute__((sda));
 extern float g_fov_tangent;
 
-extern int FastDecTimer(short *);
 extern void gfx_register_final_draw_callback(void (*)(void), int);
 extern void shop_draw_preview_fade_overlay(void);
 extern void shop_draw_preview_dim_overlay(void);
@@ -61,7 +62,6 @@ extern void EmitParticlesBeforeCamera_pal(char *);
 extern char *part_spawn_mode_effect_object_pal(char *);
 extern void menu_advance_chain_entry(int);
 extern void help_show_message_for_id_pal(int);
-extern int request_begin_slot(int, int, int, int, int);
 
 /* Steps the object preview through its eight states: wait for the subtitle
    owner (at most 181 frames), set up the camera and the object, show it,

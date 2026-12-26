@@ -10,4 +10,3 @@ void load_class_into_cache_slot_synced_pal(void *id, void *slot_index)
     load_class_into_cache_slot(id, slot_index);
     F46b43b72_FUN_002B7CE0(1);
 }
-

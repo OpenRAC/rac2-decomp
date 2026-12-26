@@ -33,9 +33,7 @@ typedef struct {
 extern StreamBank g_copy_setup_data;
 extern u8 *g_sound_bank_buffer MACRO_ADDR;
 
-extern int sceSifDmaStat(int);
 extern int load_start_disc_read_with_callback(void *, int, int, void (*)(int *, int), StreamLoad *);
-extern void load_release_class_cache_slot(int *p, int a1);
 
 /* Continues a streamed disc load. With go set to 0 it marks the load as finished; otherwise it sends the first chunk to the sound processor and starts reading the file. */
 void load_continue_stream(StreamLoad *load, s32 go) {

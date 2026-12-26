@@ -34,16 +34,12 @@ extern void hud_show_pickup_notice(void);
 
 typedef struct { float point[4][4]; u32 color[4]; float uv[8]; unsigned long tag[4]; } L06Quad;
 
-/* func_L06_0035EA68 is defined in L06_0035EA68-fall.c. */
-
 /* Looks up a table entry from an id and stores a value in it. */
 void table_set_entry_field(s32 id, s32 value) {
     s32 entryIndex = level_find_key_in_pair_table(id);
     if (entryIndex != -1)
         g_table_entries[entryIndex].fieldC = value;
 }
-
-/* func_L06_00382608 is defined in L06_00382608.c. */
 
 
 /* Finds the point in a list whose distance from a given point is closest to a wanted distance. Returns its index. */
@@ -165,7 +161,7 @@ s32 taxi_is_flying(Moby *moby) {
 extern char g_path_l17_table[];
 extern char g_path_point_template[];
 
-/* Same body as func_L17_003C3250, with this function's own callees. */
+/* Same body as platform_attach_path_to_lift, with this function's own callees. */
 /* Moves a set of seven local points to follow the moby, and stores them in a shared table entry. */
 void path_update_attached_point_table(Moby *moby)
 {
@@ -198,22 +194,6 @@ void path_update_attached_point_table(Moby *moby)
     base = &g_hero;
     base->path_constrain_pending = *(unsigned short *)&vars->table_entry;
 }
-
-/* func_L06_003E5D30 is defined in L06_003E5D30-g8.c. */
-
-/* func_L06_004009B8 is defined in L06_004009B8-g8.c. */
-
-/* func_L06_00402570 is defined in L06_00402570.c. */
-
-/* func_L06_00403130 is defined in L06_00403130.c. */
-
-/* func_L06_00403710 is defined in L06_00403710-g8.c. */
-
-/* func_L06_00403DA8 is defined in L06_00403DA8.c. */
-
-/* func_L06_00444D00 is defined in L06_00444D00.c. */
-
-/* func_L06_004638F0 is defined in L06_004638F0.c. */
 
 /* Draws a flat textured square twice, the second one slightly in front, as the look of the swaying effect moby. */
 void gfx_draw_double_layer_quad(Moby *moby)
@@ -257,10 +237,6 @@ void cam_set_follow_distance(float distance) {
     if (*(s16 *)(cameraState + 0x86) == 0)
         *(float *)(*(s32 *)(cameraState + 0x70) + 0x24C) = distance;
 }
-
-/* func_L06_0047A408 is defined in L06_0047A408.c. */
-
-/* func_L06_0047AC68 is defined in L06_0047AC68-g8.c. */
 
 /* Separate camera activate, update and exit entries, shared by seven levels. */
 /* Empty camera activate entry. */

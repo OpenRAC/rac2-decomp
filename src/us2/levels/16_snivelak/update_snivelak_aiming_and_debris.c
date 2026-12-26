@@ -6,25 +6,22 @@
 #include "game/camera.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/collision.h"
 
 /* Interfaces as the call sites load them; ignored results stay unqualified.
- * Retail's call to func_L16_00404E40 loads a1, f12 and f13 although the callee
+ * Retail's call to path_follow_points loads a1, f12 and f13 although the callee
  * never reads them, so this caller declares the arguments it really passes. */
-extern int snivelak_boss_update(void *), flag_set_second_pending(void *);
-extern int math_random_int_range(int, int), FastDecTimer(short *);
-extern void anim_start_blended(void *, int, int, int), moby_set_state(void *, int, int);
-extern void SetDeathBits_us2(void *, int, int), vec_random_direction(void *, float, float);
-extern float math_fabs(float), math_random_signed_float_range(float, float), math_random_float_range(float, float);
-extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-extern void moby_fade_out_update(void *), moby_copy_hero_light(void *), DeleteMoby(void *);
+extern int snivelak_boss_update(void *);
+extern void SetDeathBits_us2(void *, int, int);
+extern void moby_fade_out_update(void *);
 extern void *part_create_flash(void *, int, int, int, int, int, int, int, float, int, int);
-extern int moby_start_effect_from_entry(int, float), path_check_entry_for_moby(char *, int);
 extern int path_follow_points(void *, void *, float, float);
-extern float fast_arc_tan(float, float), vec_distance_xy(void *, void *), FastDiffRots(float, float);
 extern float math_approach_target_with_direction_mode(float *, float *, float, float, float, float, int);
 extern int math_is_value_within_step_us2(void *, float);
 extern void *snivelak_spawn_aimed_shot(void *, void *, void *, int, float);
-extern int CollLine(void *, void *, int, void *, void *);
 extern void boss_turret_update(void *);
 extern float g_particle_template[4] __attribute__((sda));
 extern u8 *g_aim_target_moby NOT_SDA;
@@ -40,7 +37,7 @@ extern struct {
     int lifetime;
 } D_L16_001B99C0;
 
-/* Both destruction exits are written out. Sched2 still sees func_0029F338 in
+/* Both destruction exits are written out. Sched2 still sees DeleteMoby in
  * the debris block, and its extra dependence decides that block's order; jump2
  * then merges the exits, so the early-out branches into the debris tail. */
 void UpdateSnivelakAimingAndDebris_us2(Moby *moby)

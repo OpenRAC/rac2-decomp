@@ -1,7 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/audio.h"
-/* func_L11_003F33E0: per-frame update of an object's two path records (one per
+#include "game/collision.h"
+#include "game/moby.h"
+/* joba_beams_update: per-frame update of an object's two path records (one per
  * index of the pair at object+0x68). Needs -g for the nop pair before a div.s in
  * state 5 and -frac2-gcse-unsplit-edges for the hit[i] base in the delay slot of
  * the first test. g_active_attacker_robot is absolute here (NOT_SDA): its load
@@ -20,8 +22,6 @@ typedef struct BeamsVars {
 } BeamsVars;
 
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
-extern void make_hit_descriptor(void *, void *, s32, void *, f32);
-extern s32 CollLine(void *, void *, s32, void *, void *);
 extern s32 joba_beam_pick_target_point(void *, void *, void *);
 extern void part_spawn_beam_hit_sparks(void *, s32);
 extern void UpdateTwinRecordAnglesAndPositions(void *);

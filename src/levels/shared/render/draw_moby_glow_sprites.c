@@ -63,8 +63,6 @@ extern f32 g_glow_edge_value_c __attribute__((sda));
 extern VecQuad g_billboard_corner_table[];
 extern char g_camera_l00_position[];
 
-extern void gfx_world_to_screen_unit(void *, void *, void *);
-extern int FastDecTimer(void *);
 
 /* Returns the value shifted into the alpha byte of a packed color. */
 static __inline__ u32 pack_alpha(s32 value)

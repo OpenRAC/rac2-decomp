@@ -2,11 +2,11 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
 /* The threshold lives in small data, so this file is built with -G8. It differs
    from program to program, so it carries no level. */
 extern float g_distortion_ring_draw_limit __attribute__((sda));
-extern void gfx_append_vu1_preset_c(void);
 extern void gfx_draw_distortion_ring(char *);
 
 /* Runs the shared update, then advances the object's sub-record while its

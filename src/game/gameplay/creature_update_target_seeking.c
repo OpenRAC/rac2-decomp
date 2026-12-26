@@ -6,13 +6,13 @@
 #include "game/collision.h"
 #include "game/particles.h"
 #include "game/animation.h"
-/* func_00332658 has its own unit for -frac2-hazard-labels: three FP branches
+/* creature_update_target_seeking has its own unit for -frac2-hazard-labels: three FP branches
  * target the hazard nop after their compare (+0x198, +0x1E0, +0x228).
  *
- * func_002A7CA0 is void here. Its F0 is the scratch left by its last call: no
+ * MobySpringTurn is void here. Its F0 is the scratch left by its last call: no
  * direct caller, or caller of a function that returns with it live, reads F0 in
  * any retail program (334 call sites, USA), and its definition and wrapper
- * func_002A7E08 compile to the same code either way. The float declaration
+ * moby_turn_toward_position compile to the same code either way. The float declaration
  * changes this caller: the call then sets F0, which ends the F12 copy's
  * dependence on the two later calls, and sched2 issues that copy after F14/F15.
  * The arguments interleave by bank; each bank keeps its order. */
@@ -23,10 +23,8 @@
 extern int g_turret_target_moby;
 extern int g_ground_check_inhibit, g_hero_effect_inhibit;
 extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_hit;
-extern void moby_explode_and_hurt_nearby(void *);
 extern void *FindBestTargetByReach(void *, float, float, float, float);
-extern void MobySpringTurn(float, void *, void *, float, float, float);
-extern int CollLine(void *, void *, int, void *, int);
+extern void MobySpringTurn(void *, float, void *, float, float, float);
 
 
 /* Runs the brain of a small creature that walks, picks a target to chase and attacks up close. It keeps the creature standing on the ground. */
@@ -92,7 +90,7 @@ void creature_update_target_seeking(Moby *object)
     case 8:
         target=*(char **)((u8 *)state + 0x7C);
         choice=fast_arc_tan(*(float *)((u8 *)target + 0x10)-object->position[0],*(float *)((u8 *)target + 0x14)-object->position[1]);
-        MobySpringTurn(choice,object,state+0x58,0.00021816618391312659f,0.00043633236782625318f,0.017453296110033989f);
+        MobySpringTurn(object, choice, state+0x58, 0.00021816618391312659f, 0.00043633236782625318f, 0.017453296110033989f);
         vec_scale_to_length(offset,object->rot_rows,1.0f/24.0f);
         FastVecAdd(end,object->position,offset);
         if (!moby_move_over_ground(object,object->position,end,0.5f,0.6f,0.25f,0.52359885f,0)) moby_explode_and_hurt_nearby(object);
@@ -115,11 +113,11 @@ void creature_update_target_seeking(Moby *object)
             moby_set_state(object,1,-1);
             *(int *)((u8 *)state + 0x70)=math_random_int_range(400,600);
         }
-        MobySpringTurn(FastAddRotations(object->rot[2],math_random_float_range(-30.0f,30.0f)*0.01745329424738884f),object,state+0x58,0.00014544412260875106f,0.00043633236782625318f,0.013089972f);
+        MobySpringTurn(object, FastAddRotations(object->rot[2],math_random_float_range(-30.0f,30.0f)*0.01745329424738884f), state+0x58, 0.00014544412260875106f, 0.00043633236782625318f, 0.013089972f);
         vec_scale_to_length(offset,object->rot_rows,1.0f/240.0f);
         FastVecAdd(end,object->position,offset);
         if (!moby_move_over_ground(object,object->position,end,0.1f,0.5f,0.25f,0.52359885f,0)) {
-            MobySpringTurn(FastAddRotations(object->rot[2],math_random_float_range(20.0f,135.0f)*0.01745329424738884f),object,state+0x58,0.000048481375415576622f,0.00043633236782625318f,0.013089972f);
+            MobySpringTurn(object, FastAddRotations(object->rot[2],math_random_float_range(20.0f,135.0f)*0.01745329424738884f), state+0x58, 0.000048481375415576622f, 0.00043633236782625318f, 0.013089972f);
         }
         break;
     case 2:
@@ -129,14 +127,14 @@ void creature_update_target_seeking(Moby *object)
         target=*(char **)((u8 *)state + 0x7C);
         if (target) {
             choice=fast_arc_tan(*(float *)((u8 *)target + 0x10)-object->position[0],*(float *)((u8 *)target + 0x14)-object->position[1]);
-            MobySpringTurn(choice,object,state+0x58,0.00021816618391312659f,0.00043633236782625318f,0.017453296110033989f);
+            MobySpringTurn(object, choice, state+0x58, 0.00021816618391312659f, 0.00043633236782625318f, 0.017453296110033989f);
             vec_scale_to_length(offset,object->rot_rows,1.0f/24.0f);
             FastVecAdd(end,position,offset);
         }
         if (!moby_move_over_ground(object,position,end,0.5f,0.6f,0.25f,0.52359885f,0)) {
             moby_explode_and_hurt_nearby(object);
         } else if (FastDiffRots(angle,object->rot[2])>0.52359885f) {
-            MobySpringTurn(angle,object,state+0x58,0.00038785100332461298f,0.00043633236782625318f,0.013089972f);
+            MobySpringTurn(object, angle, state+0x58, 0.00038785100332461298f, 0.00043633236782625318f, 0.013089972f);
         }
         break;
     case 4:

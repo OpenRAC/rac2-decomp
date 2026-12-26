@@ -17,22 +17,6 @@ extern u8 *g_moby_l11_table[] __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[][16];
 
-/* Defined in L11_003F4F30-g8.c. */
-
-/* func_L11_003F7B70 is in L11_003F7B70-g8.c. */
-
-/* Defined in L11_003F7F58.c. */
-
-/* Defined in L11_003F8150.c. */
-
-/* Defined in L11_003F8510-g8.c. */
-
-/* Defined in L11_00411D40-g8.c. */
-
-/* Defined in L11_00412B20-g8.c. */
-
-/* Defined in L11_00415E70.c. */
-
 
 /* Steps a seven-state swing, easing the angle at 0xF0 between -90 and -75/-85 degrees, then
    places the linked table entity at this one's position, offset along two of its axes. */

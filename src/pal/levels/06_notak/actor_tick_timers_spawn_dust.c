@@ -9,8 +9,6 @@
 extern void gfx_update_color_fade_pal(char *, char *);
 extern char *part_spawn_spinning_spark_pal(char *, float, float, float, int, char *, float, unsigned int, int);
 
-/* func_L06_0041FC58 is matched in its own unit, src/levels/06_notak/actor_find_path_area_point.c (-frac2-qcopy -frac2-qcopy-barrier). */
-
 /* Counts down the actor's timers and puffs out a few dust particles each frame (PAL: 50 Hz timings). */
 void actor_tick_timers_spawn_dust_pal(Moby *obj)
 {
@@ -72,4 +70,3 @@ void actor_tick_timers_spawn_dust_pal(Moby *obj)
         state[0xB] = first[0xA];
     }
 }
-

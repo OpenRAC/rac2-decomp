@@ -1,9 +1,10 @@
-/* func_L00_003D3388: a unit of its own for -frac2-qcopy -frac2-qcopy-barrier. */
+/* lightning_update_arcs: a unit of its own for -frac2-qcopy -frac2-qcopy-barrier. */
 #include "common.h"
 #include "pvars/blitz_cannon.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 extern short g_lightning_arc_timers[] MACRO_ADDR;
 extern short g_lightning_arc_alphas[] MACRO_ADDR;
@@ -14,10 +15,6 @@ extern Vec4 g_lightning_arc_points[][5], D_L00_00247310_1[][5];
 extern char g_camera_l00_position[];
 extern Vec4 g_arc_axis_table[];
 extern float g_lightning_arc_scale __attribute__((sda));
-extern int FastDecTimer(short *);
-extern float math_random_float_range(float, float), math_random_signed_float_range(float, float), IntToFloat(int);
-extern void FastVecScale(void *, void *, float), math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 /* Updates six lightning arcs: restarts finished ones with new random points, jitters the rest and fades them. */
 void lightning_update_arcs(Moby *object)
 {

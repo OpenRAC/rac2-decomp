@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-/* func_PAL_L11_0045F298, the PAL copy of func_L11_00459640: the same C at 50 Hz, where 1.0f / 60.0f
+/* part_spray_smoke_and_sparks_pal, the PAL copy of part_spray_smoke_and_sparks: the same C at 50 Hz, where 1.0f / 60.0f
    becomes 0.020000001f, the lifetimes 60, 40, (10, 20) and (25, 60) become 50, 33, (8, 17) and
-   (21, 50), and D_L11_001B1FF0 gains a factor of 1.44f (1.2 squared). */
+   (21, 50), and g_ground_effect_param gains a factor of 1.44f (1.2 squared). */
 
-extern int func_001163B0(void);
 extern char *part_spawn_ground_effect(void *, int, int, float, float, float, int, int, void *, int);
 extern void *part_spawn_spinning_particle(void *, void *, int, int, float, float, int, int, int, int, int);
 extern char g_camera_l11_position[];
@@ -49,7 +49,7 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
         pos[1] += math_random_signed_float_range(0, 0.15f);
         pos[2] += math_random_signed_float_range(0, 0.15f);
         if (!mode) {
-            if (!(func_001163B0() & 1)) {
+            if (!(rand() & 1)) {
                 FastVecScale((char *)vel, vel, 1.5f);
                 effect = part_spawn_ground_effect(pos, 50, g_ground_effect_kind_a, size * 0.35f, size, g_ground_effect_param * 1.44f, 0, sign, vel, 0);
                 if (effect)
@@ -65,7 +65,7 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
                 effect = part_spawn_ground_effect(pos, 33, g_ground_effect_kind_b, size * 1.4350000619888306f, size * 0.7f, g_ground_effect_param * 1.44f, 1, -sign, vel, 0);
             }
         } else {
-            if (!(func_001163B0() & 1)) {
+            if (!(rand() & 1)) {
                 FastVecScale((char *)vel, vel, 1.5f);
                 effect = part_spawn_ground_effect(pos, 50, g_ground_effect_kind_a, size * 0.3f, size, g_ground_effect_param * 1.44f, 0, sign, vel, 0);
                 if (effect)

@@ -1,12 +1,9 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/render.h"
 typedef struct { Vec4 vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } RibbonPacket;
 extern char g_camera_eye_state[];
-extern u64 GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int), VU1_addGSregister(int, u64);
-extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *), FastVecScale(void *, void *, float);
 extern float g_ribbon_uv_scroll __attribute__((sda)), g_ribbon_normal_scale __attribute__((sda));
 extern int g_ribbon_core_texture __attribute__((sda)), g_ribbon_halo_texture __attribute__((sda));
 extern s32 g_ribbon_core_end_color __attribute__((sda)), g_ribbon_halo_color __attribute__((sda));

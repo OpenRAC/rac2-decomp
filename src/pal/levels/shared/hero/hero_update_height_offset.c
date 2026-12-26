@@ -5,11 +5,10 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 
-extern float math_spring_float_to_goal(f32 *a, f32 *b, f32 c, f32 d, f32 e, f32 f);
 
-/* func_L00_002C8CB0 is built in its dedicated unit. */
+/* hero_try_start_ledge_move is built in its dedicated unit. */
 
-/* func_L00_002C8E10 is built in its dedicated G8 unit. */
+/* hero_check_fall_transition is built in its dedicated G8 unit. */
 
 /* Drives one effect state: branches on several resource fields, decays and integrates two float components through three float helpers, and writes back the summed value. */
 void hero_update_height_offset_pal(void)
@@ -99,4 +98,3 @@ int hero_try_start_move_from_buffer_pal(int window, int no_idle_fallback)
     hero_l00_set_move_state(HERO_STATE_JUMP, 1);
     return 1;
 }
-

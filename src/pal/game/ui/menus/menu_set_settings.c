@@ -64,4 +64,3 @@ void choice_list_set_second_frame_pal(UiChoiceList *a0, s32 a1) { a0->shows_seco
 
 /* Measured target: byte-identical across all 27 levels. */
 void choice_list_set_mode_pal(UiChoiceList *a0, s32 a1) { a0->mode = a1; }
-

@@ -1,6 +1,10 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/hero.h"
 
 #include "pvars/clank_scene.h"
 #include "structs/moby.h"
@@ -28,13 +32,10 @@ extern EndakoPlacement *g_linked_effect_records;
 extern char g_str_clank_scene_key[];
 extern char g_clank_scene_spawn_position[] SDATA(D_L03_001B0650);
 extern float g_clank_scene_spawn_value_x, g_clank_scene_spawn_value_y;
-extern void moby_set_state(), script_queue_keyed_request(), moby_init_child_from_parent(), anim_start_immediate();
-extern void func_002A0F48(), state_set_flag_one(), part_start_record_effect_by_index_pal(), moby_set_group_enabled();
-extern void hero_reset_position_and_direction_pal(), hero_reset_carried_objects(), DeleteMoby(), moby_mark_table_entry_flagged();
+extern void part_start_record_effect_by_index_pal();
+extern void hero_reset_position_and_direction_pal();
 extern void game_set_stored_value_pair(), game_set_slowdown_factor_pal();
 extern void clank_scene_finish_pal(), console_remote_view_cleanup_pal(), object_restore_linked_after_scene_pal();
-extern int IsPointInCuboid(), req_push_queue(), flag_is_third_pending_set();
-extern float FastAddRotations(float, float), FastSin(float);
 
 /* Clank scene switch (PAL): first runs the Clank cutscene when the hero reaches the area, then the
    remote view console; also pulses the console glow colour. */
@@ -70,7 +71,7 @@ void clank_scene_switch_update_pal(Moby *obj)
                 qcopy_nc(clank->position, g_clank_scene_spawn_position);
                 *(float *)((char *)clank + 0xF4) = g_clank_scene_spawn_value_x;
                 clank->rot[2] = g_clank_scene_spawn_value_y;
-                func_002A0F48(clank);
+                refresh_moby_spatial_bounds(clank);
                 vars->spawned = clank;
                 if (g_game_flag_table.first) {
                     state_set_flag_one();
@@ -93,7 +94,7 @@ void clank_scene_switch_update_pal(Moby *obj)
             }
             /* Resident flag bytes, 8 bytes further on in USA v2.00. A symbol-plus-offset
                .sdata address is neither split nor a one-insn operand, so each store stays
-               retail's lui $at/sb macro (see L00_002CAB08.c). */
+               retail's lui $at/sb macro (see hero_choose_jump_or_roll_move.c). */
             g_item_owned_flags[ITEM_HELI_PACK] = 1;
             g_item_owned_flags[0x3A] = 1;
             g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;

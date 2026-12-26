@@ -8,7 +8,7 @@
 #include "game/audio.h"
 #include "game/particles.h"
 
-/* func_L07_003EE708 is a unit of its own: it needs the opt-in quadword-copy profile and its
+/* launcher_sequence_update is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
@@ -17,7 +17,7 @@ extern void path_reset_follower_to_point(char *);
 extern float SteerTowardTarget(char *);
 extern void entity_launch_member_a(char *, void *, void *, char *, int);
 extern void entity_launch_member_b(char *, void *, void *, char *, int);
-extern void part_spawn_masked_debris(char *, int, void *, int, float, float, float, float);
+extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, int);
 
 extern char g_hero_position[];
 extern char g_hero_position_block[];
@@ -172,7 +172,7 @@ tail:
         ApproachValue(&pvars->health, 0.0f, damage);
         moby->hit_slot = 0xFF;
         if (pvars->health == 0.0f) {
-            part_spawn_masked_debris(moby, 0x7F7, pvars->b60, 0xFF, 5.0f, 10.0f, 5.0f, 10.0f);
+            part_spawn_masked_debris(moby, 0x7F7, pvars->b60, 5.0f, 10.0f, 5.0f, 10.0f, 0xFF);
             FastVecSub(blast_dir, g_hero_position_block, moby->position);
             vec_scale_to_length(blast_dir, blast_dir, 1.0f);
             part_spawn_blast_effect_moby(moby, moby->position, blast_dir, 0.0f);

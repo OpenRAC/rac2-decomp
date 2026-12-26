@@ -5,8 +5,6 @@
 extern unsigned char *g_snow_particle_color_a, *g_snow_particle_color_b;
 extern int g_snow_spawn_counter __attribute__((sda));
 
-/* func_L07_002F2C70 is defined in L07_002BE770-g8.c (it reads small data through $gp). */
-
 /* Creates one falling snow particle at source position with source random size, color and spin (PAL: 100 frame burst lifetime). */
 char *part_spawn_snow_pal(void *source, void *velocity, int is_burst, int use_group)
 {
@@ -27,4 +25,3 @@ char *part_spawn_snow_pal(void *source, void *velocity, int is_burst, int use_gr
  }
  return particle;
 }
-

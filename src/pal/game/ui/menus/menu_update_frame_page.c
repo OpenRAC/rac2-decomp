@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/audio.h"
+#include "game/ui.h"
 
 extern UiState *g_ui;
-extern int help_log_screen_update(void *, int);
 
 /* Updates the frame page menu panel and returns its answer; returns 0 if the menu system does not exist. (PAL address) */
 int menu_update_frame_page_pal(int value) {
@@ -28,7 +29,6 @@ int menu_update_controls_screen_pal(int value) {
     return 0;
 }
 
-extern int UpdateFourOptionMenuInput(void *, int);
 
 /* Updates the four option menu panel and returns its answer; returns 0 if the menu system does not exist. (PAL address) */
 int menu_update_camera_screen_pal(int value) {
@@ -79,7 +79,6 @@ void menu_draw_subtitles_screen_pal(void) {
         subtitles_screen_draw(&g_ui->subtitles_screen);
 }
 
-extern int progressive_scan_screen_update(void *, int);
 
 /* Updates the screen adjust menu panel and returns its answer; returns 0 if the menu system does not exist. (PAL address) */
 int menu_update_progressive_scan_screen_pal(int value) {
@@ -96,7 +95,6 @@ void menu_draw_progressive_scan_screen_pal(void) {
         progressive_scan_screen_draw(&g_ui->progressive_scan_screen);
 }
 
-extern int widescreen_screen_update(void *, int);
 
 /* Updates the onoff menu panel and returns its answer; returns 0 if the menu system does not exist. (PAL address) */
 int menu_update_widescreen_screen_pal(int value) {
@@ -113,7 +111,6 @@ void menu_draw_widescreen_screen_pal(void) {
         widescreen_screen_draw(&g_ui->widescreen_screen);
 }
 
-extern int list_page_update(void *, int);
 
 /* Updates the list page menu panel and returns its answer; returns 0 if the menu system does not exist. (PAL address) */
 int menu_update_list_page_pal(int value) {
@@ -130,7 +127,6 @@ void menu_draw_list_page_pal(void) {
         list_page_draw(&g_ui->list_page);
 }
 
-extern int sound_screen_update(void *, int);
 
 /* Updates the audio menu panel and returns its answer; returns 0 if the menu system does not exist. (PAL address) */
 int menu_update_audio_pal(int value) {

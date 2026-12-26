@@ -16,6 +16,7 @@
 #include "game/camera.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "structs/impact.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarActorPrepareVars {
@@ -44,16 +45,12 @@ typedef struct MaktarActorReviveVars {
     /* 0x4F0 */ u16 unk_4F0;
 } MaktarActorReviveVars;
 
-/* func_L02_003DB310 is defined in L02_003DB310-reinit-g8.c. */
-
-
-extern void func_002A05A8(char *);
 
 
 
 extern char *g_moby_l02_pool __attribute__((sda));
 
-/* An entity record (0x100 bytes, in the table at D_L02_001B359C). Both flag updates below go
+/* An entity record (0x100 bytes, in the table at g_moby_l02_pool). Both flag updates below go
    through this struct: a struct member store neither orders the next load of the table's base
    after it nor makes the compiler reload that base, which is how retail's loads are placed. */
 typedef struct {
@@ -64,9 +61,9 @@ typedef struct {
 /* The record of the table that the actor's state names at +0x244. */
 
 /* Switches the actor off: stops the effect that the state's slot at +0x26C indexes in the table at
-   D_00188660 (0x70-byte records) when that record's owner (+0x88) is this actor and its live byte
+   g_sound_state (0x70-byte records) when that record's owner (+0x88) is this actor and its live byte
    (+0x74) is set, clears the actor's own flags, and clears its child entity's state (the child
-   is the table record that the state names at +0x244); the child is then handed to func_0029F9F0
+   is the table record that the state names at +0x244); the child is then handed to moby_detach_manipulator
    with each of the three sub-objects of the state whose byte at +0x171, +0x1B1, +0x1F1 is set. */
 void brawler_switch_off_actor(Moby *arg0) {
     BrawlerLegsVars *state = arg0->pvars;
@@ -82,7 +79,7 @@ void brawler_switch_off_actor(Moby *arg0) {
     }
     state->slot = -1;
     anim_start_blended(arg0, 0, 0, 3);
-    func_002A05A8(arg0);
+    MobyAnimAdvance(arg0);
     arg0->in_view = 0;
     arg0->collision = 0;
     ((Entity *)arg0)->flags = (((Entity *)arg0)->flags & 0xEFFF) | 3;
@@ -104,7 +101,7 @@ void brawler_set_watched_entity(Moby *actor, int watched) {
     *(int *)(actor->pvars + 0x264) = watched;
 }
 
-/* Same body as func_L02_003D4990, with this function's own callees. */
+/* Same body as chainblade_advance_health_phase, with this function's own callees. */
 /* Moves the actor to its next damage stage the first time it runs, skipping
    stages its health has already passed. */
 void brawler_advance_damage_stage(Moby *actor) {
@@ -153,10 +150,6 @@ done:
     return result;
 }
 
-/* func_L02_003DBA70 is matched in L02_003DBA70-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier -frac2-zero-ti-por). */
-
-/* func_L02_003DBB70 is matched in L02_003DBB70.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
 extern char g_camera_l02_position;
 
 
@@ -169,14 +162,6 @@ void brawler_head_react_hero_near(Moby *actor) {
         }
     }
 }
-
-/* func_L02_003DBF40 is defined in L02_003DB310-g8.c (with -G8, its flag load is one assembler macro, which builds the address in $v1 as retail does). */
-
-/* func_L02_003DBFD8 is defined in L02_003DB310-g8.c (it reads D_L02_001B0530 through $gp). */
-
-/* func_L02_003E6D70 is defined in L02_003E6D70-g8.c. */
-
-/* func_L02_003E7370 is defined in L02_003E7370-g8.c. */
 
 extern int g_slot_reel_symbol_table[3][9];
 
@@ -191,13 +176,13 @@ typedef struct {
 } SlotReelState;
 
 /* Advances the actor's three tracks (position +0x60, countdown +0x6C, mode +0x78, speed +0x84,
-   wanted table entry +0x90), each position kept in [0, 9). The first time func_002B3868 agrees the
+   wanted table entry +0x90), each position kept in [0, 9). The first time flag_set_first_pending agrees the
    countdowns are set (100 for the middle track, 50 and 180 for the others, swapped when bit 15 of
    +0x34 is set) and every mode becomes 1. Mode 1 moves the position back by its speed and becomes
-   mode 2 when func_00282948 says its countdown is over. Mode 2 moves it the same way until the
-   entry D_L02_002A53B0[track][(int)(position + 9) % 9] is the wanted one and the position is less
+   mode 2 when fast_dec_word_timer says its countdown is over. Mode 2 moves it the same way until the
+   entry g_slot_reel_symbol_table[track][(int)(position + 9) % 9] is the wanted one and the position is less
    than 0.2 above a whole number: the mode is then 0. Once all three modes are 0 the actor changes
-   state (func_002A7750 with 4). */
+   state (moby_set_state with 4). */
 void slot_machine_update_reels(Moby *actor) {
     SlotReelState *st = actor->pvars;
     int i;
@@ -250,21 +235,21 @@ extern int g_one_shot_flag __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern void *D_L02_002A52D0[5];
 
-/* The global at D_001A7A00: the byte at +0x79 is a one-shot flag. */
+/* The global at g_player_stats: the byte at +0x79 is a one-shot flag. */
 typedef struct {
     char pad0[0x79];
     u8 once;
 } Global;
 extern Global g_player_stats __attribute__((sda));
 
-/* Re-arms the actor (func_002A7750 with 1), builds a random point near it (a, from
-   func_L01_0031A278, plus the offset b from func_L02_0031E9E8) and acts on the mode at +0x5C of
-   its state (the one func_L02_003E79F8 rolls), through the level's own jump table. Mode 1 starts
-   an effect (func_L00_00321878). Mode 2 sets the word at +0xA4, decrements D_L02_001AEC78 and
-   changes the actor's state to 5. Mode 3 scales by 0.35 the state of the object func_003202E8
-   makes at the point. Mode 4 calls func_L02_003A8770 and prints D_L02_001B09C8. Mode 5 runs a
-   one-shot (the flag at D_001A7A00 + 0x79, func_002E5E58, func_002B0A18 and D_L02_001A903C) and
-   adds 300 to D_001A79F8. Modes 1, 3, 4 and 5 call func_002E5CF8 with 2 first, any other mode
+/* Re-arms the actor (moby_set_state with 1), builds a random point near it (a, from
+   moby_compute_local_point, plus the offset b from math_random_planar_offset) and acts on the mode at +0x5C of
+   its state (the one slot_machine_roll_result rolls), through the level's own jump table. Mode 1 starts
+   an effect (part_spawn_bolt_pickups). Mode 2 sets the word at +0xA4, decrements g_hovering_object_count and
+   changes the actor's state to 5. Mode 3 scales by 0.35 the state of the object SpawnWeaponAmmoPickup
+   makes at the point. Mode 4 calls moby_create_effect_at_position and prints g_str_slot_award. Mode 5 runs a
+   one-shot (the flag at g_player_stats + 0x79, snd_play_from_global_bank, msg_box_show_short_text_id and g_one_shot_flag) and
+   adds 300 to g_player_bolts. Modes 1, 3, 4 and 5 call PlayMobySound with 2 first, any other mode
    with 3. */
 void slot_machine_award_prize(Moby *actor) {
     static void *tab[] = { &&prize_bolts, &&prize_state_five, &&prize_ammo, &&prize_spawn_effect, &&prize_jackpot };
@@ -319,29 +304,10 @@ done:
     return;
 }
 
-/* func_L02_003E79F8 is defined in L02_003DB310-g8.c (it reads its weights through $gp). */
+/* DrawScrollingTileBands moved to L02_003E7B58.c */
 
-/* func_L02_003E7B58 moved to L02_003E7B58.c */
+/* DrawRotatingObjectGroupEffects moved to draw_rotating_object_group_effects.c */
 
-/* func_L02_003E7F28 is defined in L02_003DB310-g8.c (it reads D_L02_001B0A60 through $gp). */
-
-/* func_L02_003E80F8 moved to L02_003E80F8-g8.c */
-
-/* func_L02_003E87D8 is defined in L02_003E87D8-g8.c. */
-
-/* func_L02_003E8CE8 is matched in L02_003E8CE8-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier -g). */
-
-/* func_L02_003E8E90 is matched in L02_003E8E90-g8.c (built with -frac2-qcopy). */
-
-/* func_L02_003E9040 is matched in L02_003E9040-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L02_003E91F0 is in L02_003E91F0-g8.c. */
-
-/* func_L02_003E98A8 is in L02_003E98A8-g8.c. */
-
-/* func_L02_003EA180 is in L02_003EA180-g8.c. */
-
-extern void func_31E6A0(char *, int, int);
 
 /* Re-arms the actor's sub-object and clears the low bits of its flags. */
 void actor_prepare_first_frame(Moby *actor) {
@@ -350,25 +316,11 @@ void actor_prepare_first_frame(Moby *actor) {
     if (actor->state != 0)
         return;
     vars->unk_5C |= 4;
-    func_31E6A0(actor, 1, -1);
+    moby_set_state(actor, 1, -1);
     actor->collision = 0;
     actor->flags =
         (actor->flags & 0xEFFF) | 0x43;
 }
-
-/* func_L02_003EAA68 is matched in L02_003EAA68.c (built with -frac2-qcopy -frac2-qcopy-barrier -frac2-zero-ti-barrier). */
-
-/* func_L02_003EAE10 is matched in L02_003EAE10-g8.c (built with -frac2-zero-ti-barrier). */
-
-/* func_L02_003EB098 is defined in L02_003DB310-g8.c (it reads D_L02_001B35B8 through $gp). */
-
-/* func_L02_003EB138 is defined in L02_003DB310-g8.c (it reads D_L02_001B35B8 through $gp). */
-
-/* func_L02_003EB648 is matched in L02_003EB648-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L02_003EE938 is matched in L02_003EE938.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L02_003EEAD8 is matched in L02_003EEAD8.c (built with -g). */
 
 typedef struct {
     int count;
@@ -419,13 +371,13 @@ float path_update_progress(Moby *actor) {
 extern float g_path_heading_easing_scale __attribute__((sda));
 extern char *g_route_polygons[];
 
-/* Updates the heading (float at +0x38 of the actor's state) from the path D_L02_001FF1C0[*state]:
+/* Updates the heading (float at +0x38 of the actor's state) from the path g_route_polygons[*state]:
    its first word is the point count and its 16-byte points start at +0x10. The segment runs from
    point i (the index at +0x30, one back when it is the last point) to point j (i plus the
-   lookahead at +0x3C, at most the last point). The segment's angle (func_00283248) minus the
+   lookahead at +0x3C, at most the last point). The segment's angle (fast_arc_tan) minus the
    angle of the hero's direction vector (floats at +0x160 of its state, the pointer at +0x70 of the
-   object at D_L02_001BA500 + 0x50) turned by pi, wrapped by func_00283B98 and func_00283BE0, clears
-   the heading when it is under about a tenth of a degree; otherwise func_002AAC80 eases the
+   object at g_camera_l02_position + 0x50) turned by pi, wrapped by FastAddRotations and fast_subtract_rotations, clears
+   the heading when it is under about a tenth of a degree; otherwise math_approach_target_with_braking eases the
    heading towards it, weighted by the progress (+0x34, minus 6, over 8, at least 0). The heading
    is then copied into the hero's state at +0x1D4, +0x1DC gets 1.0 and, from a progress of 0.9, the
    two shared calls run. Nothing happens while the hero's halfword at +0x86 is not 0. */
@@ -489,9 +441,9 @@ void path_update_hero_heading(Moby *actor) {
 extern char *g_route_polygons[];
 extern int vec_find_nearest_point_index(void *, char *);
 
-/* True when D_00189EA0 is within the radius at +0x2C of the actor's position (+0x20) and also
+/* True when g_hero_position is within the radius at +0x2C of the actor's position (+0x20) and also
    of one of the 16-byte points of the actor's table entry (taking every +0x40 of them); the
-   point is then copied to a local vector that goes to func_L02_00348420 with the entry. */
+   point is then copied to a local vector that goes to vec_find_nearest_point_index with the entry. */
 int path_is_hero_near_point(Moby *actor) {
     MaktarPathFollowerVars *state = actor->pvars;
     char *entry = g_route_polygons[state->path];
@@ -562,7 +514,7 @@ typedef struct {
 
 /* Update with a lazy start: the first call (state byte +0x20 still 0) sets the actor up (a random
    sway angle of 15 to 40 degrees, either sign, two random bytes from 15 and 12, its speed and
-   timing words), registers it and runs func_L02_003F18E8; every call then fires func_002A93B0 when
+   timing words), registers it and runs actor_tear_down; every call then fires moby_update_ground_check when
    the player is within 24 units, turns the angle by the rate at +0x4CC, updates the effect,
    and for a visible actor of state 3 or more looks for the object of class 0xA03 / 0xB89 that
    it is attached to and releases it. */
@@ -608,12 +560,12 @@ void swaying_actor_update(Moby *actor) {
     enemy_attach_turn_child_parts(vars->f4BC, actor, vars->x4C0, 1, g_zero_l02_vector);
     group_sync_counter(actor, vars->x4DC);
     if (actor->in_view != 0 && actor->state >= 3) {
-        char *contact = moby_get_hit(actor, 0x10000, 1);
+        Impact *contact = moby_get_hit(actor, 0x10000, 1);
 
-        if (contact != 0 && *(char **)(contact + 0x20) != 0 && actor->in_view == 0 &&
-            (*(short *)(*(char **)(contact + 0x20) + 0xAA) == 0xA03 /* moby class 2563 */ ||
-             *(short *)(*(char **)(contact + 0x20) + 0xAA) == 0xB89 /* moby class 2953 */))
-            *(int *)(contact + 0x2C) = 0;
+        if (contact != 0 && *(char **)(&contact->source) != 0 && actor->in_view == 0 &&
+            (*(short *)(*(char **)(&contact->source) + 0xAA) == 0xA03 /* moby class 2563 */ ||
+             *(short *)(*(char **)(&contact->source) + 0xAA) == 0xB89 /* moby class 2953 */))
+            *(int *)(&contact->damage) = 0;
         if (moby_apply_damage_to_object(actor, vars->x60, 0) == 5) {
             vars->fF0 = 0;
             vars->fF4 = 0.8377582f;
@@ -624,7 +576,6 @@ void swaying_actor_update(Moby *actor) {
     }
 }
 
-extern void joint_turn_set_cheat_scale(char *, char *, float, int, int);
 
 extern int coll_sweep_from_object(char *, char *, int, float, float, float, int, int, int);
 
@@ -634,14 +585,10 @@ void actor_update_hit_timer(Moby *actor) {
 
     if (actor->state_time < 0xFFFF)
         (actor->state_time)++;
-    joint_turn_set_cheat_scale(actor, &state->joint7_turn, 2.5f, 7, 1);
+    joint_turn_set_cheat_scale(actor, &state->joint7_turn, 7, 1, 2.5f);
     coll_sweep_from_object(actor, actor->position, 0x4000000, 1.3f, 1.0f, 1.0f, 0, 1, 0);
 }
 
-
-/* func_L02_003F1608 is defined in L02_003F1608.c. */
-
-/* func_L02_003F16A8 is defined in L02_003DB310-g8.c (this unit has no $gp access for it). */
 
 extern int arena_take_enemy_quota(int, short);
 
@@ -717,21 +664,14 @@ void actor_revive(Moby *actor, int value) {
     }
 }
 
-extern void func_31E3C0(char *, int, int, int);
 
-extern void func_316220(char *);
+extern void part_spawn_masked_debris(char *, int, char *, float, float, float, float, int);
 
-extern void func_31EA58(char *, float, float);
 
-extern void func_32B068(char *, int, char *, float, float, float, float, int);
+extern void IncrementMaktarTypeCounter(int, int);
 
-extern void func_2F1F70(void *, void *, void *);
+extern void *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
-extern void func_3FC1B0(int, int);
-
-extern void func_41F230(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-
-extern void func_366BD8(int, int, char *, int);
 
 /* Tears the actor down: stops its effect, clears its sub-objects, resets flags. */
 void actor_tear_down(Moby *actor) {
@@ -740,17 +680,17 @@ void actor_tear_down(Moby *actor) {
     int i;
 
     if (state->unk_4EA == 1)
-        func_3FC1B0((int)actor->parent, 0xB22);
+        IncrementMaktarTypeCounter((int)actor->parent, 0xB22);
     state->unk_4EA = 0;
     *(s32 *)&state->aim_moby = 0;
     state->reaction.phase = 0;
     state->info.morph = 1;
     if (actor->in_view != 0) {
-        func_41F230(actor->position, 0, 0x1E, 5, 5, 5, 0x2D, 1, 0.5f, 0.0f, 1, 0, 0, 0);
-        func_366BD8(0, 0, actor, 0xC3E);
-        func_31EA58(buffer, 0.033333335071802139f, 0.083333335816860199f);
-        func_2F1F70(buffer, buffer, state->reaction.velocity);
-        func_32B068(actor, 0x7F, buffer, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
+        SpawnExplosion(actor->position, 0, 0x1E, 5, 5, 5, 0x2D, 1, 0.5f, 0.0f, 1, 0, 0, 0);
+        snd_play_from_class_bank(0, 0, actor, 0xC3E);
+        vec_random_direction(buffer, 0.033333335071802139f, 0.083333335816860199f);
+        FastVecAdd(buffer, buffer, state->reaction.velocity);
+        part_spawn_masked_debris(actor, 0x7F, buffer, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     {
         char **slot = (char **)(&state->target_4C0);
@@ -764,16 +704,14 @@ void actor_tear_down(Moby *actor) {
             slot++;
         }
     }
-    func_31E3C0(actor, 0, 0, 3);
-    func_316220(actor);
-    func_31E6A0(actor, 1, 0);
+    anim_start_blended(actor, 0, 0, 3);
+    MobyAnimAdvance(actor);
+    moby_set_state(actor, 1, 0);
     actor->in_view = 0;
     actor->collision = 0;
     actor->flags =
         (actor->flags & 0xEFFF) | 0x47;
 }
-
-/* func_L02_003F1A88 is defined in L02_003F1A88.c. */
 
 /* Remembers the actor's current state and a byte of its data, then switches it
    to state 6. */
@@ -784,8 +722,6 @@ void actor_save_state_and_switch(Moby *actor) {
     state->sub_state = actor->behavior;
     moby_set_state(actor, 6, 4);
 }
-
-/* func_L02_003F52B0 is defined in L02_003F52B0.c. */
 
 extern char *g_actor_entry_table __attribute__((sda));
 extern char *g_actor_entry_table_end __attribute__((sda));

@@ -2,7 +2,10 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/audio.h"
-/* func_PAL_L19_00416A3C, the PAL copy of func_L19_00411890: the same C, where 1.0f/12.0f becomes
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "vector_math.h"
+/* triggered_move_to_target_update_pal, the PAL copy of triggered_move_to_target_update: the same C, where 1.0f/12.0f becomes
  * 0.10000001f, the duration F(state,0x84) is scaled to 50 Hz, and three callees take their
  * func_PAL_ names. */
 #include "pvars/triggered.h"
@@ -21,13 +24,9 @@ typedef struct { u8 prefix[0x30]; float position[4]; u8 middle[0x30]; float rota
 extern Transform *g_linked_object_table MACRO_ADDR;
 extern u8 *g_moby_l19_array;
 extern int g_hero_l19_attached_flag NOT_SDA;
-extern int flag_is_third_pending_set(void *),flag_set_first_pending(void *);
-extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,float,float,float,int,int,int,int,int,int,int,int,int,float,float);
 extern void part_spawn_masked_debris_pal(void *,int,float,float,float,float,void *,int);
-extern float FastCos(float),math_move_angle_toward_target(float,float,float);
-extern void hero_detach_from_object_pal(int),moby_ride_from_poses(void *,void *,void *,void *);
+extern void hero_detach_from_object_pal(int);
 /* Mover that glides to a waypoint when triggered, carrying the hero with it (PAL: 50 Hz timings). */
 void triggered_move_to_target_update_pal(Moby *obj)
 {

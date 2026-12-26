@@ -5,9 +5,9 @@
 #include "game/animation.h"
 #include "vector_math.h"
 
-/* func_PAL_L02_0041B204, the PAL copy of func_L02_004164A8: the same C, where the func_002A7470
-   argument 7 becomes 6 and a child taken by func_00312B58 also has its flag bytes and its nibble
-   in D_0019B4A8 cleared. */
+/* capture_lift_update_pal, the PAL copy of capture_lift_update: the same C, where the anim_start_blended
+   argument 7 becomes 6 and a child taken by moby_is_state_six also has its flag bytes and its nibble
+   in g_moby_nibble_table cleared. */
 
 
 typedef struct { u8 *child; float speed,turn,height; } CaptureState;

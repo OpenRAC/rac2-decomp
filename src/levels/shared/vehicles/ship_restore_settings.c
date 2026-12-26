@@ -17,7 +17,7 @@ extern float g_ship_saved_float_d __attribute__((sda));
 extern float g_ship_saved_float_b __attribute__((sda));
 extern int g_ship_saved_word;
 
-/* The reverse copy of func_L05_00442720. */
+/* The reverse copy of ship_save_settings. */
 /* Puts the ship's saved settings back as the current settings. */
 void ship_restore_settings(void)
 {

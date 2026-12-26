@@ -4,6 +4,7 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/collision.h"
 
 typedef struct {
     unsigned char pad_000[0x18];
@@ -11,7 +12,6 @@ typedef struct {
     unsigned char pad_01C[4];
     float vector_20[4];
 } L00AimState;
-extern int CollLine(void *,void *,int,void *,void *);
 extern char *large_spark_trail_create_pal(char *, char *, char *, int);
 extern int StartAttachedEffect_pal(int, int, char *);
 extern unsigned char g_ray_weapon_index;

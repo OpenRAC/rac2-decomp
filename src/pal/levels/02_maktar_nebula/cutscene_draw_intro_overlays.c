@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 typedef struct {
     float v[10];
@@ -9,20 +10,19 @@ typedef struct {
     s32 time;
 } L02_Clock;
 extern int g_current_map_index;
-extern void DrawQuadWithRotatedUVs(void *, int, int, unsigned int, int);
 extern L02_Table10 g_intro_frame_table;
 extern float g_intro_overlay_value;
 extern L02_Clock g_mob_list;
 extern char g_intro_overlay_quad[8] __attribute__((sda));
 
-/* The callback func_L02_00300CE8 queues while the game state is 2. It reads the frame counter at +0x34
-   of D_L02_001BE200 (read afresh in every test, as retail does) and
-   - for frames 0x10B-0x114, sets D_L02_001B2FE4 to that frame's entry of the ten-float table;
+/* The callback level_update_moby_list_effects queues while the game state is 2. It reads the frame counter at +0x34
+   of g_mob_list (read afresh in every test, as retail does) and
+   - for frames 0x10B-0x114, sets g_intro_overlay_value to that frame's entry of the ten-float table;
    - picks the overlay ids and the alpha for the frame's window: 1-0x136 id 0x46, cross-fading into id 0x47
      (alpha = (frame - 0x10E) / 40 * 127 of the new one, the rest for the old one) from frame 0x10F on;
      0x137-0x17C id 0x47; 0x17D-0x18F id 0x49 with a random extra in 0-2; 0x191-0x1B4 id 0x48, fading out
      (alpha 127 - (frame - 0x1A1) / 15 * 127, at least 0) after frame 0x1A1;
-   - draws the ids (the second one with the complementary alpha) through func_L01_002E2608 with the colour
+   - draws the ids (the second one with the complementary alpha) through DrawQuadWithRotatedUVs with the colour
      (alpha << 24) | 0x808080.
    The window limits sit in variables: retail compares them through registers (`slt` with the limit in
    a2/a3) and keeps every test of the ladder separate, where constants would fold into range tests.

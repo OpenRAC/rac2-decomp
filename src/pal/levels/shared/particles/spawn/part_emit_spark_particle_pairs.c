@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-/* func_PAL_L00_004177A8, the PAL copy of func_L00_00412928: the same C, where the 60 Hz step 1/60 becomes 0.020000001f, the lifetimes 60 and 40 become 50 and 33, and the last particle argument gains a * 1.44f. */
+#include "game/math.h"
+/* part_emit_spark_particle_pairs_pal, the PAL copy of part_emit_spark_particle_pairs: the same C, where the 60 Hz step 1/60 becomes 0.020000001f, the lifetimes 60 and 40 become 50 and 33, and the last particle argument gains a * 1.44f. */
 #include "structs/hero.h"
 extern char g_camera_l00_state[]; extern char g_camera_position[];
 extern int g_hero_locked_flag;
@@ -12,8 +13,6 @@ extern float g_spark_velocity_z_max __attribute__((sda));
 extern float g_spark_ground_effect_gravity __attribute__((sda));
 extern float g_spark_l00_size_min_3 __attribute__((sda));
 extern float g_spark_l00_size_max_3 __attribute__((sda));
-extern float math_random_float_range(float,float),math_random_signed_float_range(float,float);
-extern int func_001163B0(void);
 extern unsigned char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 /* Emit paired particles, either outward or toward the camera. */
 void part_emit_spark_particle_pairs_pal(char *pos, int count, int mode) {
@@ -51,7 +50,7 @@ void part_emit_spark_particle_pairs_pal(char *pos, int count, int mode) {
         point[1] += math_random_signed_float_range(0.0f, 0.15f);
         point[2] += math_random_signed_float_range(0.0f, 0.15f);
         if (mode == 0) {
-            if (!(func_001163B0() & 1)) {
+            if (!(rand() & 1)) {
                 FastVecScale(velocity, velocity, 1.5f);
                 particle = part_spawn_ground_effect(point, 50, size * 0.35f, size, 0x7F800000, 0, sign, velocity, 0, g_spark_ground_effect_gravity * 1.44f);
                 if (particle)
@@ -67,7 +66,7 @@ void part_emit_spark_particle_pairs_pal(char *pos, int count, int mode) {
                 particle = part_spawn_ground_effect(point, 33, size * 1.43500006f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, g_spark_ground_effect_gravity * 1.44f);
             }
         } else {
-            if (!(func_001163B0() & 1)) {
+            if (!(rand() & 1)) {
                 FastVecScale(velocity, velocity, 1.5f);
                 particle = part_spawn_ground_effect(point, 50, size * 0.3f, size, 0x7F800000, 0, sign, velocity, 0, g_spark_ground_effect_gravity * 1.44f);
                 if (particle)

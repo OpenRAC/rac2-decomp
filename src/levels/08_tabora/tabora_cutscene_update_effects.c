@@ -1,15 +1,15 @@
 /*
- * func_L08_00308888: scripted level effects, one phase per D_L08_001BD800.phase.
+ * tabora_cutscene_update_effects: scripted level effects, one phase per g_tabora_scene.phase.
  * Built with -G64 and gcse left on: the per-phase lui of the scene is reload
- * rematerializing PRE's spilled reaching register for %hi(D_L08_001BD800).
+ * rematerializing PRE's spilled reaching register for %hi(g_tabora_scene).
  */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 
 
 typedef struct TaboraParticleData {
@@ -70,18 +70,18 @@ extern float g_tabora_rotation_angles[4] MACRO_ADDR;
 extern float g_cutscene_rotation_speed_x __attribute__((sda));
 extern float g_cutscene_rotation_speed_y, g_cutscene_rotation_speed_z, g_cutscene_rotation_speed_w;
 extern void moby_copy_group_word_to_members(void);
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern TaboraParticle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, int, float, int);
-extern void SpawnTintedEffects(int, void *, int, int, void *, int, int, float, float, float, float);
-extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, int, float, float, float);
-extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
+extern TaboraParticle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
+extern void SpawnTintedEffects(int, void *, float, int, int, void *, float, float, int, float, int);
+extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
+extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
 extern unsigned char *part_spawn_fading(void *, int, int, int, int, int, int, float);
 
 /* Runs the scripted effects of the Tabora cutscene: sparks, screen shake, and glowing rings that change with each phase of the scene. */
 void tabora_cutscene_update_effects(void) {
     float vec_a[4] __attribute__((aligned(16)));
     float vec_b[4] __attribute__((aligned(16)));
-    /* Adjacent in the frame: func_002833F0 fills all three as rows of one matrix. */
+    /* Adjacent in the frame: euler_rotation_basis fills all three as rows of one matrix. */
     float matrix[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
     float forward[4] __attribute__((aligned(16)));
@@ -110,7 +110,7 @@ void tabora_cutscene_update_effects(void) {
                 if (g_tabora_scene.frame==entry->frame) {
                     *(VecQuad *)vec_a=*(VecQuad *)entry->position;
                     FastVecAdd(vec_a,vec_a,g_cutscene_effect_offset);
-                    SpawnExplosion(vec_a,0,25,20,20,20,45,1,1,1,0,0,entry->radius,20.0f);
+                    SpawnExplosion(vec_a, entry->radius, 0, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
                     if (entry->shake>0.0f) {
                         g_hero_l08_extra_state.duration0=55;
                         g_hero_l08_extra_state.duration2=70;
@@ -159,7 +159,7 @@ void tabora_cutscene_update_effects(void) {
                     vec_a[1]=math_random_signed_float_range(0.0f,0.011666667f);
                     vec_a[2]=math_random_float_range(frameStep*0.1f,0.008333334f);
                     FastVecScale(vec_a,vec_a,scale);
-                    particle=SpawnSpinningSparkParticle(vec_b,0.1f,1.0f,angle,spin,vec_a,colour,size*210000.0f,0);
+                    particle=SpawnSpinningSparkParticle(vec_b, 0.1f, 1.0f, angle, spin, vec_a, size*210000.0f, colour, 0);
                     if (particle) {
                         TaboraParticleData *particleData=&particle->data;
                         if (math_random_int_below(2)) particle->kind=0x44;
@@ -182,7 +182,7 @@ void tabora_cutscene_update_effects(void) {
         FastVecSub(vec_b,first->position,second->position);
         vec_scale_to_length(vec_b,vec_b,0.035f);
         vec_b[2]=0.041666668f;
-        SpawnTintedEffects(0,vec_a,40,0,vec_b,0x39969696,0,0.75f,1.3f,0.2f,0.37f);
+        SpawnTintedEffects(0, vec_a, 0.75f, 40, 0, vec_b, 1.3f, 0.2f, 0x39969696, 0.37f, 0);
         g_hero_l08_extra_state.amount2=0.047f;
         g_hero_l08_extra_state.duration2=35;
         g_hero_l08_extra_state.amount0=0.037f;
@@ -225,7 +225,7 @@ void tabora_cutscene_update_effects(void) {
             FastVecSub(vec_b,end,direction);
             vec_scale_to_length(vec_b,vec_b,0.058333337f);
             size=math_random_float_range(0.2f,0.32f);
-            part_spawn_fading_drift(direction,vec_b,60,0x804080,spin,0,63,6,size*210000.0f,147000.0f,0.0f);
+            part_spawn_fading_drift(direction, vec_b, 60, 0x804080, spin, 0, 63, size*210000.0f, 147000.0f, 0.0f, 6);
         }
     }
     if (g_tabora_scene.frame<=480) return;
@@ -251,7 +251,7 @@ void tabora_cutscene_update_effects(void) {
             alpha=math_random_int_below(255)&255;
             duration=60;
             lifeStep=0;
-            part_spawn_hero_relative(vec_b,matrix,0x50804080,duration,alpha,0,size);
+            part_spawn_hero_relative(vec_b, matrix, 0x50804080, size, duration, alpha, 0);
             for (j=0;j<1;++j) {
                 t=rate*timeScale;
                 vec_random_direction(offset,t,t);
@@ -259,7 +259,7 @@ void tabora_cutscene_update_effects(void) {
                 t=0.0f; /* Second set in the loop: keeps rate*timeScale from being hoisted and folded. */
                 scale=amount*frameStep*(g_tabora_scene.frame-480);
                 alpha=math_random_int_below(255)&255;
-                part_spawn_hero_relative(vec_b,matrix,0x40804080,duration,alpha,0,scale);
+                part_spawn_hero_relative(vec_b, matrix, 0x40804080, scale, duration, alpha, 0);
                 duration+=lifeStep;
             }
         }

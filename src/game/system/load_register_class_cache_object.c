@@ -1,8 +1,10 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/math.h"
 #include "game/moby.h"
-#include "game/gameplay.h"
+
+extern void FlushCache(int);
 
 extern int g_class_cache_count __attribute__((section(".sdata")));
 extern int g_class_cache_next __attribute__((section(".sdata")));
@@ -91,7 +93,6 @@ typedef struct TransferState {
 extern TransferState g_scene_playback_state;
 extern Moby *g_load_object_cursor __attribute__((sda));
 
-extern int fast_decompress(int, int);
 
 /* The table of the two slots a load reserves. */
 typedef struct LoadSlots {

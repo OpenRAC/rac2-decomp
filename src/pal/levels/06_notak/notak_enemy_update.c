@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-/* func_PAL_L06_004485C0, the PAL copy of func_L06_00443A38: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_L06_00443F30 becomes func_PAL_L06_00448AB8; rename func_002A6C58 becomes func_PAL_002A7650; rename func_002AC728 becomes func_PAL_002AD288. */
+/* notak_enemy_update_pal, the PAL copy of notak_enemy_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename moby_l06_explode_and_remove becomes moby_l06_explode_and_remove_pal; rename SetDeathBits becomes SetDeathBits_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal. */
 #include "pvars/notak_wandering_creature.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -117,9 +117,9 @@ void notak_enemy_update_pal(Moby *moby)
 
 void actor_alert_group_and_markers(u8 *arg0);
 
-/* The id-list walks below read D_L06_001B281C as a bare symbol (a second name for the 4-byte
+/* The id-list walks below read g_moby_l06_table as a bare symbol (a second name for the 4-byte
    `sda` pointer above, declared as a 12-byte array so the assembler keeps its loads absolute),
-   while D_L06_001B2838 is a plain int: its `.extern` comes last in the file, which leaves a load
+   while g_moby_l06_group_count is a plain int: its `.extern` comes last in the file, which leaves a load
    in a branch delay slot on $gp and every other load on `lui`/`lw`. */
 extern int g_moby_l06_group_count;
 
@@ -134,12 +134,12 @@ extern L06ColorPair g_marker_color_pairs[];
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
    colour pair and, when its stamp is not the current one, refreshes every live class-0xDB0
    entity of its group (joint 0 position into +0x220, then the stamp) and queues
-   func_L06_00444300 for the owner. */
-/* D_L06_001B10A0 is only used for its address, taken through $gp. D_L06_001B10B0 is one 8-byte
+   marker_draw_group for the owner. */
+/* g_marker_corner_vec is only used for its address, taken through $gp. g_marker_tween_colors is one 8-byte
    object: its first word is loaded in a branch delay slot (so on $gp), its second as a bare
    symbol, which is how retail loads the two colours. */
 /* For every live class-0xDB0 entity in the owner's group, builds the marker's vector from the
-   entity's size and stored position and hands it to func_L00_00325AE8 with the colour pair
+   entity's size and stored position and hands it to gfx_l00_draw_billboard_quad with the colour pair
    blended by the entity's pulse. */
 void marker_draw_group(Moby *self);
 

@@ -3,8 +3,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
-extern void func_002A0F48(void *);
 
 /* Creates a flying chunk moby at data, moving by source, with random spin; starts fully opaque
    and half size (PAL: same as USA v1.01). */
@@ -27,7 +27,7 @@ char *part_spawn_flying_chunk_b_pal(int id, void *data, void *source)
         self->draw_dist = alpha;
         self->update_dist = alpha;
         self->scale *= 0.5f;
-        func_002A0F48(self);
+        refresh_moby_spatial_bounds(self);
     }
     return self;
 }

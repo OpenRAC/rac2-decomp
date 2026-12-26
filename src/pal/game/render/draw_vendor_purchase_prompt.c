@@ -4,8 +4,8 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 
-/* func_PAL_002FB8D0, the PAL copy of func_002FA880: the same C as func_PAL_L00_00379A38, where
- * text id 0x2DC9 becomes 0xBDA and the "not available" prompt is drawn by func_PAL_002803E8 at
+/* DrawVendorPurchasePrompt_pal, the PAL copy of DrawVendorPurchasePrompt: the same C as draw_vendor_purchase_prompt_pal, where
+ * text id 0x2DC9 becomes 0xBDA and the "not available" prompt is drawn by text_draw_centered_medium_scaled at
  * scale 0.9. */
 typedef struct {
     int id;
@@ -25,7 +25,6 @@ extern char g_str_vendor_format[];
 extern int g_screen_width;
 extern int g_player_bolts;
 extern float g_pal_aspect_scale;
-extern char *strcpy(char *, char *);
 extern int sprintf(char *, char *, ...);
 extern void text_draw_centered_medium_scaled(int, int, unsigned long, char *, int, float);
 extern void text_format_number_with_separators_pal(char *, int);

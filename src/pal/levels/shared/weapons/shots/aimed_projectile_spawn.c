@@ -1,20 +1,20 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/moby.h"
-/* func_PAL_L00_0040E9F0, the PAL copy of func_L00_00409E48: the same C, where 1.0f / 60.0f becomes
+#include "game/collision.h"
+#include "game/math.h"
+#include "game/particles.h"
+/* aimed_projectile_spawn_pal, the PAL copy of SpawnAimedProjectile: the same C, where 1.0f / 60.0f becomes
    0.020000001f; 300 becomes 250. */
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/moby_blocks.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
-extern int CollLine(void *, void *, int, void *, int);
 extern void moby_get_offset_point(void *, void *);
-extern void func_002A0F48(void *);
-extern void AddMobyToIndexList(void *, void *, int);
-extern int part_alloc_effect_slot(void *, int, float, float, float);
 
 extern int g_shot_record_next_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index __attribute__((nosda));
@@ -72,7 +72,7 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, Moby *target, void
     Vector aim, offset, side_offset, forward_offset, trace_end, trace_direction;
     ProjectileObject *projectile = (ProjectileObject *)CreateMoby(0xed7);
     ProjectileState *state;
-    char *target_vars;
+    TargetInfo *target_vars;
     float scale;
 
     if (projectile) {
@@ -157,8 +157,8 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, Moby *target, void
         if (target) {
             target_vars = moby_get_target_info(target);
             if (target_vars) {
-                *(unsigned short *)(target_vars + 0x1e) |= 0x80;
-                if (*(unsigned char *)(target_vars + 0xb))
+                target_vars->unk_1E |= 0x80;
+                if (target_vars->unk_0B[0])
                     state->homing = 0;
             }
         }
@@ -180,7 +180,7 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, Moby *target, void
             qcopy(projectile->position, g_hero_l00_position);
         }
         moby_get_offset_point(projectile, g_shot_history_points + state->index * 64);
-        func_002A0F48(projectile);
+        refresh_moby_spatial_bounds(projectile);
         AddMobyToIndexList(projectile, g_homing_moby_index_list, 31);
         state->handle = part_alloc_effect_slot(projectile, 0, 1.0f, 1.0f, 1.0f);
         projectile->radius *= 2.5f;

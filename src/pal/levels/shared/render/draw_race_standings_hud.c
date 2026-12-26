@@ -4,16 +4,16 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/render.h"
-/* func_PAL_L04_004158F0, the PAL copy of func_L04_00411298 (the race HUD: lap panels, record time
+/* draw_race_standings_hud_pal, the PAL copy of DrawRaceStandingsHud (the race HUD: lap panels, record time
  * and the ranking list): the same C with PAL string ids and the 50 Hz timings (times / 50, 3000 and
- * 180000, a % 12 blink, 0.5f steps), where language 2 (D_001A7BB0[4], the byte func_PAL_0034FD60
- * reads) draws string 0x1233 with func_0027FB40 instead of func_0027FAA8, func_0027FA10 draws the
+ * 180000, a % 12 blink, 0.5f steps), where language 2 (g_language_settings[4], the byte draw_bolt_counter_panel_pal
+ * reads) draws string 0x1233 with text_draw_centered_medium instead of text_draw_centered_small, text_draw_right_aligned_medium draws the
  * 0xE67 label at x 390, the ranking rows' format takes one string, and the after-loop line has its
- * own format D_PAL_L04_001B0B08 with string 0xEA6. It needs -G8, so it has a unit of its own.
+ * own format g_str_localized_label_format with string 0xEA6. It needs -G8, so it has a unit of its own.
  * label_y and hud_coord are the HUD rounding helpers with dead display-mode tests (allowed by
  * owner ruling). The ranking list's 170 row passes the colour as label_y's handle (an int cast
  * to (void *), allowed by owner ruling) and `one`, a local holding 1, as `active` (allowed by
- * owner ruling); a literal 1 there is shared by cse with the later D_L04_001B0A24 == 1 test.
+ * owner ruling); a literal 1 there is shared by cse with the later g_race_status_message_phase == 1 test.
  * `half` holds the 0.5f rounding offset per row, so loop.c does not hoist it. */
 #include "structs/moby.h"
 
@@ -43,9 +43,6 @@ extern char g_str_localized_label_format[] NOT_SDA;
 extern char g_str_race_message_format_a[] NOT_SDA, g_str_race_message_format_b[] NOT_SDA;
 extern char g_str_race_message_format_c[] NOT_SDA, g_str_race_message_format_d[] NOT_SDA;
 extern char g_str_race_time_format[] NOT_SDA, g_str_race_time_format_alt[] NOT_SDA;
-extern f32 FastCos(f32), FastSin(f32);
-extern void gfx_draw_scaled_object_two_axes(void *, s32, f32, f32, f32, f32, f32);
-extern s32 func_001157AC(char *);
 extern s32 sprintf(char *, char *, ...);
 
 extern int g_race_hud_mode;
@@ -137,7 +134,7 @@ tick:
         gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)label_y(sprite, 194.0f, g_race_hud_layout_scale, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, 0.0f);
         sprite = image_table_find(g_popup_resource_table + 0x8710, 0x38);
         gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)label_y(sprite, 194.0f, g_race_hud_layout_scale, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, 0.0f);
-        { char *str_ = GetLocalizedString(0xeb8); int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 32.0f, g_race_hud_layout_scale, 0.5f, 1); int len_ = func_001157AC(str_); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, str_, len_); }
+        { char *str_ = GetLocalizedString(0xeb8); int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 32.0f, g_race_hud_layout_scale, 0.5f, 1); int len_ = strlen(str_); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, str_, len_); }
         if (g_race_hud_message_timer > 0) {
             if (g_language_settings[4] == 2) {
                 int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 65.0f, g_race_hud_layout_scale, 0.5f, 1); char *str_ = GetLocalizedString(0x1233); text_draw_centered_medium(x_, row_, 0x80F0F0F0ULL, str_, -1);
@@ -150,7 +147,7 @@ tick:
             char *record_format = GetLocalizedString(0xeeb);
             record_time = g_race_challenge_table[g_current_race_index].times[lap - 1];
             if (g_extras_unlocked_flag) record_time *= 10;
-            { int n_ = sprintf(text, record_format, record_time); int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 65.0f, g_race_hud_layout_scale, 0.5f, 1); int len_ = func_001157AC(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
+            { int n_ = sprintf(text, record_format, record_time); int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 65.0f, g_race_hud_layout_scale, 0.5f, 1); int len_ = strlen(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
         }
     }
     bottom = 315 - (s32)g_hud_bottom_scroll_pos;
@@ -165,7 +162,7 @@ tick:
     gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)label_y(sprite, 196.0f, g_race_hud_layout_scale, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, alpha);
     { int x_, row_, len_; sprintf(text, g_str_race_label_format, GetLocalizedString(0xea4),
         GetLocalizedString(g_race_rank_string_ids[*(s32 *)(state + 0x320) - 1]), GetLocalizedString(0xea5));
-      x_ = g_screen_width / 2; row_ = label_y((void *)x_, 106.0f, g_race_hud_layout_scale, 0.5f, 1); len_ = func_001157AC(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
+      x_ = g_screen_width / 2; row_ = label_y((void *)x_, 106.0f, g_race_hud_layout_scale, 0.5f, 1); len_ = strlen(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
     { int row_ = hud_coord(fbottom, g_race_hud_layout_scale, 0.5f); char *str_ = GetLocalizedString(0xe67); text_draw_right_aligned_medium(390, row_, 0x80F0F0F0ULL, str_, -1); }
     y = 138;
     ahead = 0;

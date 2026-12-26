@@ -6,13 +6,16 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/camera.h"
-#include "game/math.h"
-#include "game/gameplay.h"
+#include "pvars/aranos_prison_guard.h"
 #include "game/audio.h"
-#include "game/render.h"
+#include "game/camera.h"
 #include "game/hero.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+
+extern int flag_is_third_pending_set(struct Moby *moby);
+extern int flag_set_first_pending(struct Moby *moby);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosGfxDraw2Vars {
@@ -29,8 +32,6 @@ extern int g_searchlight_glow_color_a __attribute__((sda));
 extern int g_searchlight_glow_color_b;
 extern int g_vram_zbuffer_address;
 
-extern void func_385CB8(unsigned int reg, unsigned long value);
-extern void func_3030C0(int, int, int, int, int, int);
 
 /* Draws a screen-wide additive color wash, blended between two glow colors by the beam level in
    the moby's pvars. */
@@ -41,9 +42,9 @@ void searchlight_draw_glow(Moby *self)
 
     vars = self->pvars;
     color = FastTweenColor(g_searchlight_glow_color_a, g_searchlight_glow_color_b, *(float *)vars);
-    func_385CB8(0x42, 0x8000000044UL);
-    func_3030C0(0, 0, 600, 500, color, 0);
-    func_385CB8(0x4E, 0x1000000UL | (g_vram_zbuffer_address >> 13));
+    VU1_addGSregister(0x42, 0x8000000044UL);
+    AppendScreenRectPacket(0, 0, 600, 500, color, 0);
+    VU1_addGSregister(0x4E, 0x1000000UL | (g_vram_zbuffer_address >> 13));
 }
 
 extern float g_searchlight_effect_x __attribute__((sda));
@@ -179,7 +180,7 @@ void searchlight_update(PrisonLight *object)
 }
 
 extern float g_protopet_distance_threshold __attribute__((sda));
-extern void part_spawn_explosion_with_sparks(char *a0, char *a1, float f12, float f13, int a2);
+extern void part_spawn_explosion_with_sparks(char *a0, char *a1, int a2, float f12, float f13);
 
 /* Resets the moby's scale when its model says so, then lets it fall or die. */
 /* Updates a falling object that dies when it runs out of health or drops too low, and fixes the size of its Protopet child. */
@@ -203,7 +204,7 @@ void protopet_holder_update(char *moby)
     }
     moby_apply_damage_to_object(self, vars + 0x60, 0);
     if (*(float *)(vars + 0x20) <= 0.0f) {
-        part_spawn_explosion_with_sparks(self, self->position, 1.0f, 13.0f, -1);
+        part_spawn_explosion_with_sparks(self, self->position, -1, 1.0f, 13.0f);
         SetDeathBits(self, 0, 3);
         DeleteMoby(self);
     } else if (self->position[2] < g_protopet_distance_threshold) {
@@ -279,11 +280,11 @@ void pulsing_tint_update(Moby *self)
     self->glow_color = FastTweenColor(self->glow_color, target_color, 0.15f);
 }
 
-/* The id-list walks below (func_L14_00426D18, func_L14_00428A08, func_L14_00428BA0) read
-   D_L14_001B259C as a bare symbol, while the `sda` int above reaches the same word through $gp.
+/* The id-list walks below (moby_activate_group_entities, group_marker_update_pulse, group_marker_draw) read
+   g_moby_l14_pool as a bare symbol, while the `sda` int above reaches the same word through $gp.
    The assembler takes the last `.extern` size it has seen: the second name's 12 bytes (bare
    `lui`/`lw`) must come after the 4 bytes of the int's, so these functions follow
-   func_L14_00409B20. D_L14_001B25B8 is a plain int: its `.extern` comes last in the file, which
+   pulsing_tint_update. g_group_link_limit is a plain int: its `.extern` comes last in the file, which
    leaves a load in a branch delay slot on $gp and every other load on `lui`/`lw`. */
 extern unsigned short *g_group_entity_lists[];
 extern int g_group_link_limit;
@@ -335,10 +336,10 @@ extern L14ColorPair g_group_marker_colors[];
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
    first colour pair and, when its stamp is not the current one, refreshes every live class-0x112B
    entity of its group (joint 0 position into +0x220, then the stamp) and queues
-   func_L14_00428BA0 for the owner. */
+   group_marker_draw for the owner. */
 void group_marker_update_pulse(Moby *self)
 {
-    L14Cfg *vars = self->pvars;
+    AranosPrisonGuardVars *vars = self->pvars;
     L14ColorPair colors = g_group_marker_colors[0];
     unsigned short *id_entry;
     Moby *member;
@@ -351,7 +352,7 @@ void group_marker_update_pulse(Moby *self)
     blend = FastSin(angle) * 0.5f + 0.5f;
     vars->blend = blend;
     self->glow_color = FastTweenColor(colors.a, colors.b, blend);
-    if (vars->joint_frame != g_frame_tick_counter) {
+    if (vars->stamp != g_frame_tick_counter) {
         for (id_entry = g_group_entity_lists[self->group];
              self->group != 0xFF && self->group <= g_group_link_limit && id_entry != 0 &&
              ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[self->group]);
@@ -376,14 +377,14 @@ void group_marker_update_pulse(Moby *self)
     }
 }
 
-/* D_L14_001B18D0 is only used for its address, taken through $gp. D_L14_001B18E0 is one 8-byte
+/* g_group_marker_scale_vec is only used for its address, taken through $gp. g_group_marker_tween_colors is one 8-byte
    object: its first word is loaded in a branch delay slot (so on $gp), its second as a bare
    symbol, which is how retail loads the two colours. */
 extern int g_group_marker_scale_vec __attribute__((sda));
 extern int g_group_marker_tween_colors[2];
 
 /* For every live class-0x112B entity in the owner's group, builds the marker's vector from the
-   entity's size and stored position and hands it to func_L00_00325AE8 with the second colour
+   entity's size and stored position and hands it to gfx_l00_draw_billboard_quad with the second colour
    pair blended by the entity's pulse. */
 void group_marker_draw(Moby *self)
 {

@@ -5,7 +5,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-/* Same aim routine as func_L02_003D26B0, with this enemy's group and tuning data.
+/* Same aim routine as AimAtGroupEntityInConeL02, with this enemy's group and tuning data.
  * Keep the list guard and block order to preserve the target-position copy. */
 
 extern u16 *g_entity_group_lists[];

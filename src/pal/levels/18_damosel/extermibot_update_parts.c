@@ -2,17 +2,15 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "structs/moby.h"
 #include "pvars/extermibot.h"
 extern void func_PAL_002A0F68(void *);
-extern void func_002A0F48(void *);
-extern void func_002A10E8(void *);
 extern void extermibot_beam_update_pal(void *);
 extern void DrawPairedBranchingRibbonEffects(void *);
 extern void extermibot_update_linked_parts(void *);
 extern void part_spawn_glow_flash(void *);
-extern void gfx_add_draw_callback_third(void (*)(void *),void *);
 extern void part_spawn_small_spark_smoke_pal(void *,int);
 extern float g_camera_l18_position[];
 extern void value_set_and_smooth_pal(void *,float *,float,int,int);
@@ -44,12 +42,12 @@ void extermibot_update_parts_pal(Moby *object)
                 qcopy(child+0xF0,state->target_7C0->rot);
                 func_PAL_002A0F68(child);
             }
-            func_002A0F48((void *)state->child_7C4);
+            refresh_moby_spatial_bounds((void *)state->child_7C4);
             {
                 unsigned char *child=(void *)state->child_7C4;
                 euler_rotation_basis(child+0xC0,child+0xF0);
             }
-            func_002A10E8((void *)state->child_7C4);
+            refresh_moby_spatial_bounds_from_basis((void *)state->child_7C4);
         }
     }
     if(object && object->state!=MOBY_FREE && object->state!=MOBY_DELETED && object->state>=2) {

@@ -6,11 +6,14 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/camera.h"
+#include "game/ui.h"
+#include "game/animation.h"
+#include "game/render.h"
+#include "game/save.h"
 typedef struct SmallSlotReset128Owner {
     unsigned char prefix_00[0x120]; void *slots_120[10]; int count_148; int active_14c;
 } SmallSlotReset128Owner;
 extern void hero_l18_update_speed_targets(void);
-extern void func_002A677C(void *);
 extern u8 g_hero[];
 /* Puts the hero under control of another object (for example a vehicle) and saves the hero position. */
 void hero_attach_to_object(s32 mode, s32 index, Moby *object)
@@ -38,7 +41,7 @@ void hero_attach_to_object(s32 mode, s32 index, Moby *object)
     *(float *)(g_hero + 0xC20) = 1.0f;
     *(float *)(g_hero + 0xC24) = 1.0f;
     hero_clear_queued_anim();
-    func_002A677C(*(u8 **)(g_hero + 0x2290));
+    light_moby_from_zones(*(u8 **)(g_hero + 0x2290));
     *(s16 *)(g_hero + 0x24F2) = index;
     if (mode == 4) {
         *(VecQuad *)(g_hero + 0x80) = *(VecQuad *)object->position;
@@ -53,10 +56,6 @@ void hero_attach_to_object(s32 mode, s32 index, Moby *object)
 extern u8 g_hero[];
 extern u8 g_anim_entry_table_a[], g_anim_entry_table_b[];
 extern s32 g_game_l18_mode_state[] __attribute__((sda));
-extern void level_store_value_pair(s32, s32);
-extern void menu_init_panel_layout(u8 *);
-extern s32 hud_set_slot_contents(s32, s32, void (*)(u8 *), void (*)(u8 *), void (*)(u8 *), s32, s32);
-extern s32 anim_copy_entry_data(char *, s32, s32, s32);
 /* Gives control back to the hero and restores the saved position and camera state. */
 void hero_detach_from_object(s32 keep)
 {

@@ -2,16 +2,13 @@
 #include "structs/menu.h"
 #include "structs/memcard.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
 
 extern s32 g_menu_stream_chunk_keys[] __attribute__((sda));
 
 extern u32 g_menu_stream_chunk_flags[] __attribute__((sda));
 
-
-/* func_002DDEC8 is in 002DDEC8-g8.c (-G8 small data). */
-
-/* func_002DE0D0 is in 002DDEC8-animation.c. */
 
 /* The chunk table: a key and its flags, one pair per chunk. */
 typedef struct {
@@ -22,11 +19,11 @@ typedef struct {
 extern int g_menu_chunk_table[] __attribute__((sda));
 extern MenuSystem g_menu_system;
 
-/* Fills the chunk table at D_001B1F50 with (key, flags) pairs: the keys step
+/* Fills the chunk table at g_menu_chunk_table with (key, flags) pairs: the keys step
    by 0x11800 for the small chunks and by 0x4F000 for the large ones, and the
    flags say which. With a parameter it lays out four groups of chunks, without
    one only the first; the rest of the table is cleared. The retail function
-   returns nothing, so it is void here (002D5E98.c declares it int and drops
+   returns nothing, so it is void here (menu_start_action.c declares it int and drops
    the result). */
 void menu_stream_chunk_table_init(s32 param)
 {
@@ -93,8 +90,8 @@ extern ChunkSlot D_001B1F50_slots[] __asm__("D_001B1F50") __attribute__((sda));
 
 /* rac1-decomp src/game/pause.c: release_menu_stream_buffer */
 /* Releases the chunk whose key matches. Bit 1 means taken; bit 2 on top of it
-   means the chunk also holds the latch at byte 0xDB of D_001F2840, which is
-   handed back through func_002B7AD0 first. Always returns 0. */
+   means the chunk also holds the latch at byte 0xDB of g_menu_system, which is
+   handed back through load_request_disc_read_break first. Always returns 0. */
 int release_menu_stream_buffer(int key)
 {
     int i;
@@ -190,7 +187,6 @@ typedef struct {
 extern int sceCdReadClock(CdClock *);
 extern void clock_to_local_time(unsigned char *);
 extern void map_copy_band_colours(void);
-extern void map_fill_buffer(void *);
 extern void save_build_packet(int);
 extern unsigned char g_cd_clock_buffer[8] __attribute__((sda));
 extern unsigned char g_map_occlusion_data[];
@@ -238,11 +234,8 @@ void save_clear_slot_and_start(int saveName, int slotIndex)
 /* If scoring is switched on, adds an amount to the running total and passes it on. */
 void hud_add_to_active_total(s32 object, s32 amount)
 {
-    extern void tex_upload_object_textures(s32, s32);
     if (g_menu_system.redraws != 0) {
         g_menu_system.unk_16C += amount;
         tex_upload_object_textures(object, amount);
     }
 }
-
-/* func_002DF190 is matched in 002DDEC8-g8.c (-G8 small data). */

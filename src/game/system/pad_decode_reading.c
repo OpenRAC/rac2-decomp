@@ -14,7 +14,7 @@ struct PadState {
     s16 unk18C;                         /* 0x18C: counted down by UpdatePad; on pad 0, nonzero suppresses pressed/released (PAL) */
     s16 hist_idx;                       /* 0x18E: next slot of the 30-poll history; cleared with hist_count by ResetGlobalStateFields */
     s32 hist_count;                     /* 0x190: history entries filled, up to 30 */
-    s32 socket;                         /* 0x194: scePad2CreateSocket(&param, &D_0013C940) result, init_pads */
+    s32 socket;                         /* 0x194: scePad2CreateSocket(&param, &g_pad_socket) result, init_pads */
     s32 profile_state;                  /* 0x198: 0 query profile, 1 read pad, 2 profile too long */
     s32 device_state;                   /* 0x19C: scePad2GetState result */
     s32 held;                           /* 0x1A0: buttons down, plus stick directions */

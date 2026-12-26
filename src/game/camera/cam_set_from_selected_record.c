@@ -2,15 +2,12 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 typedef struct { char pad[0x38]; int index; char gap[0x2c]; char *records; } Table;
 extern Table g_camera_record_table;
 extern float ref_L00_002E6A60_01;
 typedef struct { char pad[0x140]; Vec4f position; char gap[0x220]; Vec4f basis[3]; } Output;
 extern Output g_record_camera_pose;
-extern void func_00129178(void *);
-extern void pad_vib_routine_f(void *, void *, float);
-extern void pad_vib_routine_g(void *, void *, float);
-extern void pad_vib_routine_e(void *, void *, float);
 /* Apply the selected record and build the output basis from its Euler angles. */
 int cam_set_from_selected_record(void)
 {
@@ -23,7 +20,7 @@ int cam_set_from_selected_record(void)
     UpdateViewContext();
     out = (float *)&g_record_camera_pose.position;
     qcopy(out, rec);
-    func_00129178(rotation);
+    sceVu0UnitMatrix(rotation);
     pad_vib_routine_f(rotation, rotation, *(float *)(rec + 0x10));
     pad_vib_routine_g(rotation, rotation, *(float *)(angles + 4));
     pad_vib_routine_e(rotation, rotation, *(float *)(angles + 8));

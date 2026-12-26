@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -44,7 +45,6 @@ extern int g_item_ammo_counts[];
 extern int g_game_time;
 extern int g_pickup_time;
 extern int g_ground_check_inhibit;
-extern unsigned int stub_empty_7(int, int);
 extern void value_forward_three_args_us2(int, int, int);
 extern int spheres_intersect(void *, void *);
 

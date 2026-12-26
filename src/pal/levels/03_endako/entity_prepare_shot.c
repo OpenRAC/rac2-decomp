@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 
+
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoEntityPrepareVars {
     /* 0x00 */ u8 pad_00[0x20];

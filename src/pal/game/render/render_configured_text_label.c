@@ -3,12 +3,12 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "game/text.h"
-/* func_PAL_002CD520 (2,420 bytes, PAL): the PAL copy of func_002CC6B0 (src/game/render/menu_label_draw.c).
+/* menu_label_draw_pal (2,420 bytes, PAL): the PAL copy of menu_label_draw (src/game/render/menu_label_draw.c).
  * A FAKEMATCH unit (owner rulings of 14 November 2026 for src/pal/ and for this function's order
  * hints; config/fakematch.tsv). Each site is marked below.
  * Adapted from v1.01: 50 Hz frame counts ((n * 5 + 2) / d with d = 6 through an inline, so the div
- * keeps its trap), text id 0xBD1, and each DRAW becomes DRAW_SCALED: func_PAL_002804A8 at scale
- * 0.85f when the screen pointer at D_PAL_001F2840 + 0x14 is D_PAL_0025BF30, else func_PAL_00280A30.
+ * keeps its trap), text id 0xBD1, and each DRAW becomes DRAW_SCALED: FontPrintWindow_pal at scale
+ * 0.85f when the screen pointer at g_hud_screen_data + 0x14 is g_hud_screen_default, else text_window_print_unit_scale.
  * The callee-saved order (a23 s3, wflags s4, a21 s5, &win s6, text s7, tex fp) comes from a plain
  * if/else macro (one &win pseudo) plus do { } while (0) groups, which double the weight of the
  * references inside (flow counts loop depth). The v1.01 clip/scroll fakematches (dead shift/unshift
@@ -41,19 +41,18 @@ extern char g_page_map_missions[];
 extern int text_find_pair_in_table(short, int, unsigned short *);
 extern int sprintf(char *, const char *, ...);
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void), gfx_disable_screen_flag(void), gfx_enable_screen_flag(void);
 extern void text_window_print_unit_scale(void *, long, char *, long, long, unsigned char *);
 extern void FontPrintWindow_pal(void *, long, char *, long, long, unsigned char *, float);
 extern char g_hud_screen_data[];
 extern char g_hud_screen_default[];
 extern void gfx_draw_box_outline(int, int, int, int, int);
-#define ST (*(char **)(D_001F2854 + 0xE8))
-#define TEXT(id) func_00288FB8(id)
-#define DRAW(c,t) func_PAL_00280A30(&win,c,t,-1,tex,glyphs)
-#define SCREEN (((Screen *)D_PAL_001F2840)->screen)
+#define ST (*(char **)(g_active_menu_object + 0xE8))
+#define TEXT(id) GetLocalizedString(id)
+#define DRAW(c,t) text_window_print_unit_scale(&win,c,t,-1,tex,glyphs)
+#define SCREEN (((Screen *)g_hud_screen_data)->screen)
 /* Both arms name &win, so GCSE keeps one pseudo for it at all six draws (an inline function
    left the later copies rematerialised). */
-#define DRAW_SCALED(c,t) if (SCREEN == D_PAL_0025BF30) func_PAL_002804A8(&win, c, t, -1, tex, glyphs, 0.85f); else func_PAL_00280A30(&win, c, t, -1, tex, glyphs)
+#define DRAW_SCALED(c,t) if (SCREEN == g_hud_screen_default) FontPrintWindow_pal(&win, c, t, -1, tex, glyphs, 0.85f); else text_window_print_unit_scale(&win, c, t, -1, tex, glyphs)
 /* 60 Hz frame count to 50 Hz, rounded. */
 static inline int pal_frames(int n, int d) { return (n * 5 + 2) / d; }
 static inline int translated_edge(int extent, int origin) { return extent + origin; }
@@ -77,7 +76,7 @@ int menu_label_draw_pal(LabelSO *text_label) {
     unsigned char *glyphs = g_font_glyphs_small;
     int font;
     int font_flags, flags, text_flags, draw_flags, content, variant = 0, center_y, center_x, colour, t, wflags;
-    /* func_0027C878's TEX0 is 64 bits, and FontPrintWindow reads all of them: on the console the
+    /* GetEffectTextureDescriptor's TEX0 is 64 bits, and FontPrintWindow reads all of them: on the console the
        register keeps them whatever the C says, on a PC an int keeps only the low half. */
     long tex;
     int y, x, m; /* FAKEMATCH: y/x/m only serve the scroll block */
@@ -274,7 +273,7 @@ int menu_label_draw_pal(LabelSO *text_label) {
     id >>= 4;
     id = center_y - id;
     set_anchor(&win, id);
-    /* FAKEMATCH: dead shift/unshift on stand-in globals (v1.01 func_002CC6B0's win_shift/win_unshift) */
+    /* FAKEMATCH: dead shift/unshift on stand-in globals (v1.01 menu_label_draw's win_shift/win_unshift) */
     m = g_label_origin_y; k = g_label_centered_flag;
     win.s[5] += m; win.s[5] += k; win.s[5] -= m;
     m = *(int *)((u8 *)text_label + 0x30);

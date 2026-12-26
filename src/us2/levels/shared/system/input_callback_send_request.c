@@ -51,17 +51,15 @@ return_value:
     return result;
 }
 
-extern void func_0027C540_8(long param_1);
-extern void func_0027C660_8(void);
 extern void level_l00_call_module_handler_3(void);
 
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
 /* Candidate function: FUN_002d3390 */
 unsigned long long setup_l00_run_three_return_zero_2_us2(void)
 {
-    func_0027C540_8(0);
+    SetupGifPaging(0);
     level_l00_call_module_handler_3();
-    func_0027C660_8();
+    DoGifPaging();
     return 0;
 }
 
@@ -77,7 +75,6 @@ int setup_l00_run_three_return_zero_3_us2(void)
     return 0;
 }
 
-extern void *tab_screen_get_selected_value(int x);
 
 /* When a global flag is set, derives a pointer from that global plus a fixed offset, runs it through one callee and stores the callee result into a field of the argument. */
 int table_store_entry_in_object_us2(int *obj)
@@ -86,4 +83,3 @@ int table_store_entry_in_object_us2(int *obj)
         obj[13] = tab_screen_get_selected_value(D_L00_001A904C_3 + 0x3C160);
     return 0;
 }
-

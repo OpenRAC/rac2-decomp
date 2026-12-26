@@ -10,8 +10,7 @@
    on. */
 #define CARRIED_FROM_NOW 2.0f
 
-extern Particle *part_spawn_spark(void *position, void *velocity, int color, int end_color, int life, int has_trail,
-                                  int texture, int blend, float size, int position_w);
+extern Particle *part_spawn_spark(void *position, void *velocity, int color, int end_color, float size, int life, int has_trail, int texture, int blend, int position_w);
 extern int g_frame_l00_counter MACRO_ADDR;
 
 /* Moves a falling spark and blends its colour over its life. One with a trail throws off a smaller spark every other
@@ -54,8 +53,7 @@ void part_update_spark_shedder(Particle *particle)
         FastVecAdd(trail_velocity, trail_velocity, spark);
         FastVecScale(trail_velocity, trail_velocity, math_random_float_range(0.75f, 0.95f));
         trail_life = math_random_int_range(15, 30);
-        part_spawn_spark(position, trail_velocity, particle->color, spark->color_end, trail_life, 0, particle->texture,
-                         particle->blend, particle->size, FloatToInt(particle->position[3]));
+        part_spawn_spark(position, trail_velocity, particle->color, spark->color_end, particle->size, trail_life, 0, particle->texture, particle->blend, FloatToInt(particle->position[3]));
     } else {
         FastVecScale(spark, spark, 0.96f);
     }

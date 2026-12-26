@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
-/* func_PAL_L06_003E8240, the PAL copy of func_L06_003E4BE0: the same C, where 1.0f / 60.0f becomes
+/* moby_move_along_path_pal, the PAL copy of moby_move_along_path: the same C, where 1.0f / 60.0f becomes
    0.020000001f; 0.00027777778450399637f becomes 0.00040000002f; 0.000004848137291264255f becomes
    6.981318e - 06f; 0.20943954586982727f becomes 0.25132746f; 0.0002908882452175021f becomes
    0.0003490659f. */

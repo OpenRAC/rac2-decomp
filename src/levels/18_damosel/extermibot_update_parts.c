@@ -4,17 +4,15 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-extern void func_002A05A8(void *);
-extern void func_002A0F48(void *);
-extern void func_002A10E8(void *);
+#include "game/render.h"
+
 extern void extermibot_beam_update(void *);
 extern void DrawPairedBranchingRibbonEffects(void *);
 extern void extermibot_update_linked_parts(void *);
 extern void part_spawn_glow_flash(void *);
-extern void gfx_add_draw_callback_third(void (*)(void *),void *);
 extern void part_spawn_small_spark_smoke(void *,int);
 extern float g_camera_l18_position[];
-extern void joint_turn_set_cheat_scale(void *,float *,float,int,int);
+extern void joint_turn_set_cheat_scale(void *, float *, int, int, float);
 
 /* Updates the Extermibot every frame: counts time, keeps the torso and beam parts attached to the body, draws its electric beam, and puffs smoke when the torso is gone. */
 void extermibot_update_parts(Moby *object)
@@ -41,14 +39,14 @@ void extermibot_update_parts(Moby *object)
                 unsigned char *child=(void *)state->child_7C4;
                 qcopy(child+0x10,position);
                 qcopy(child+0xF0,state->target_7C0->rot);
-                func_002A05A8(child);
+                MobyAnimAdvance(child);
             }
-            func_002A0F48((void *)state->child_7C4);
+            refresh_moby_spatial_bounds((void *)state->child_7C4);
             {
                 unsigned char *child=(void *)state->child_7C4;
                 euler_rotation_basis(child+0xC0,child+0xF0);
             }
-            func_002A10E8((void *)state->child_7C4);
+            refresh_moby_spatial_bounds_from_basis((void *)state->child_7C4);
         }
     }
     if(object && object->state!=MOBY_FREE && object->state!=MOBY_DELETED && object->state>=2) {
@@ -73,6 +71,6 @@ void extermibot_update_parts(Moby *object)
         void *child=(void *)state->child_7C4;
         state->walk_mode=0;
         if(child)
-            joint_turn_set_cheat_scale(child,(float *)(&state->child_turn),2.5f,5,1);
+            joint_turn_set_cheat_scale(child, (float *)(&state->child_turn), 5, 1, 2.5f);
     }
 }

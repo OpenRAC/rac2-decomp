@@ -8,6 +8,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/animation.h"
+#include "game/math.h"
 
 extern u16 g_dobbo_timer_value __attribute__((sda));
 extern int g_dobbo_path_sound __attribute__((sda));
@@ -18,11 +19,10 @@ extern void dobbo_update_large_release_record(char *);
 extern void dobbo_restore_saved_height(char *);
 extern void dobbo_alert_path_enemies(char *);
 /* The wrapper replaces the path index with its pointer and forwards the other
-   arguments to func_002C9828, then returns a status. */
+   arguments to path_sample_position, then returns a status. */
 extern int table_run_entry_by_index(int, int, char *, char *, int, float);
 extern void STUB_printf(char *, ...);
-extern void vec_transform_and_set_height(char *, void *, void *, void *, float);
-extern void part_spawn_masked_debris(char *, int, void *, u8, float, float, float, float);
+extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, u8);
 extern void dobbo_tick_timers_age(char *);
 extern void dobbo_update_height_separation(char *);
 extern void part_spawn_bone_sparks(char *);
@@ -152,7 +152,7 @@ void dobbo_path_enemy_update(Moby *obj)
             FastVecSub(away, obj->position, g_hero.motion.pos);
             vec_transform_and_set_height(obj, away, away, 0, 0.0f);
             vec_scale_to_length(away, away, 0.10000001f);
-            part_spawn_masked_debris(obj, 0x3F, away, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+            part_spawn_masked_debris(obj, 0x3F, away, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             PlayMobySound(0, 0, obj);
             SetDeathBits(obj, 0, 3);
             DeleteMoby(obj);

@@ -357,6 +357,7 @@
 #define hero_l22_set_move_state                      func_L22_002C9898
 #define text_play_mode_message                       func_L22_002CE468
 #define hero_update_actions                          func_L22_002D0C98
+#define multiply_vectors_xyz                         func_L22_002F3B38
 #define math_steer_along_direction                   func_L22_00328220
 #define moby_copy_vector_to_child                    func_L22_003300E8
 #define part_spawn_glow_record                       func_L22_00334F78

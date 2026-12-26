@@ -5,9 +5,10 @@
 #include "game/particles.h"
 #include "game/animation.h"
 #include "game/moby.h"
+#include "game/render.h"
 
-/* func_US2_L12_00300ED0, the USA v2.00 copy of func_L12_00300410: the same C, with the event
-   gate D_001A79F0 != 0x33 added to the class 0xFA0 test (as the PAL copies have it). The element
+/* todano_scene_update_events_us2, the USA v2.00 copy of todano_scene_update_events: the same C, with the event
+   gate g_current_map_index != 0x33 added to the class 0xFA0 test (as the PAL copies have it). The element
    address computed before the 0x18C offset spares loop.c one hoist, so 0xFA0 still moves in its
    first pass, ahead of the strength-reduced pointer, while 0x33 waits for the second. */
 
@@ -61,9 +62,7 @@ extern int g_scene_spawn_param_i[] __attribute__((sda));
 extern int g_scene_spawn_param_h[] __attribute__((sda));
 
 extern void UpdateEquipmentPieces_us2(void *);
-extern void gfx_add_draw_callback_first(void (*)(void), void *);
 extern void todano_refresh_scene_tuning(void);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern unsigned char *part_l00_spawn_spinning(void *, void *, int);
 

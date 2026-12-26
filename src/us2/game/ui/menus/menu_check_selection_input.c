@@ -2,7 +2,7 @@
 #include "structs/menu.h"
 #include "structs/pad.h"
 
-/* func_US2_002D5C58, the v2.00 copy of func_002D5048. */
+/* controls_help_page_update_us2, the v2.00 copy of controls_help_page_update. */
 typedef struct {
     char reserved00[0x14];
     char *source;

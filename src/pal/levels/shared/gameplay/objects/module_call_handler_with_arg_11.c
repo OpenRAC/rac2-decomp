@@ -5,7 +5,7 @@ extern int D_L00_001A904C_2 __attribute__((sda));
 extern int item_screen_update_pal(int, int);
 extern void tab_screen_draw(int);
 
-/* func_PAL_L00_0030F3A8, the PAL copy of func_L00_0030D558: the same C, where the offset becomes 0x3A0B0 and the handler func_PAL_00346528. */
+/* module_l00_call_handler_with_arg_11_pal, the PAL copy of module_l00_call_handler_with_arg_11: the same C, where the offset becomes 0x3A0B0 and the handler item_screen_update_pal. */
 int module_l00_call_handler_with_arg_11_pal(int argument)
 {
     int value = D_L00_001A904C_1;
@@ -25,4 +25,3 @@ void module_l00_call_handler_12_pal(void)
     if (value != 0)
         tab_screen_draw(value + 0x3C210);
 }
-

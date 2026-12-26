@@ -72,7 +72,7 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
             float angle;
 
             sub->f14 = 0;
-            (parent->unk_11C) = 0;
+            (parent->completed) = 0;
             angle = (float)(parent->turn_speed) * (0.020000001f);
             sub->f0C = -1.0f;
             sub->f10 = angle;

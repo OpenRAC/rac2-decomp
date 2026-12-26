@@ -4,25 +4,25 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
+#include "game/hero.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 
 typedef float Vector[4] __attribute__((aligned(16)));
 extern void spawner_update_damage_timer(char *, char *);
-extern int FindHeroOrMobyTarget(void *, void *, void *, int, void *, int, float);
 extern int flock_count_members_find_free(void *, void *);
 extern char *g_path_list[];
 extern char *g_region_table __attribute__((sda));
 extern int g_game_l06_frame_counter __attribute__((sda));
 extern Vector g_hero_l06_position;
 extern char g_effect_vector[] MACRO_ADDR;
-extern float weapon_compute_shot_launch_speed(void *, void *, int, float, float);
 extern char *flock_create_member(void *, void *, void *, int, int);
 extern void *part_spawn_flying_fragment(void *, int, void *, void *, int, int, float, void *, void *, void *);
 
-/* regions[] holds indices into the 0x80-byte region table at D_L06_001B290C,
+/* regions[] holds indices into the 0x80-byte region table at g_region_table,
  * -1 for an empty slot. */
 typedef struct {
     char pad[0x90];

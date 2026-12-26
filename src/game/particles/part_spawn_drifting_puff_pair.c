@@ -5,9 +5,7 @@
 #define YELLOW 0x7F207F7F
 #define WHITE 0x7F7F7F7F
 
-extern Particle *part_spawn_ground_effect(float *position, int life, int color, int picture, int spin_side,
-                                          float *velocity, int position_w, float size_start, float size_end,
-                                          float gravity);
+extern Particle *part_spawn_ground_effect(float *position, int life, float size_start, float size_end, int color, int picture, int spin_side, float *velocity, float gravity, int position_w);
 
 /* Spawns two puffs that fly upwards at a random speed added to a velocity, a yellow one and a smaller white one that
    spins the other way. The caller's position is moved a little too. */
@@ -30,6 +28,6 @@ void part_spawn_drifting_puff_pair(float *position, int unused, void *base_veloc
     FastVecAdd(velocity, velocity, base_velocity);
     position[0] = position[0] + math_random_signed_float_range(0.0f, 0.15f);
     position[1] = position[1] + math_random_signed_float_range(0.0f, 0.15f);
-    part_spawn_ground_effect(position, PUFF_LIFE, YELLOW, 0, side, velocity, 0, size * 0.1f, size, 0.006f);
-    part_spawn_ground_effect(position, PUFF_LIFE, WHITE, 1, -side, velocity, 0, size * 0.07f, size * 0.7f, 0.006f);
+    part_spawn_ground_effect(position, PUFF_LIFE, size * 0.1f, size, YELLOW, 0, side, velocity, 0.006f, 0);
+    part_spawn_ground_effect(position, PUFF_LIFE, size * 0.07f, size * 0.7f, WHITE, 1, -side, velocity, 0.006f, 0);
 }

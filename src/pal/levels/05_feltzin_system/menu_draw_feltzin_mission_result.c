@@ -4,18 +4,18 @@
 #include "vector_math.h"
 #include "game/render.h"
 
-/* func_PAL_L05_00423C50: the PAL copy of v2.00's func_US2_L05_00420420 (src/us2/levels/
-   05_feltzin_system/L05_00420420-g8.c), itself the v2.00 copy of func_L05_0041EF00: draws this
+/* menu_draw_feltzin_mission_result_pal: the PAL copy of v2.00's menu_draw_feltzin_mission_result_us2 (src/us2/levels/
+   05_feltzin_system/menu_draw_feltzin_mission_result.c), itself the v2.00 copy of menu_draw_feltzin_mission_result: draws this
    level's menu panel (two sprites, two button icons, the header line, the selected entry's title,
    text box, reward line and option label or a locked-entry line, then three option labels). The
    same C and flags, with PAL's text ids and entry titles drawn by PAL's language byte
-   D_PAL_001A7C3C: entry 0's with func_0027FB40 for 3, entry 2's for 2, 3 and 5, else with
-   func_0027FAA8; entry 1's with func_L08_002F5CB8 at 0.85 (y 101, one pixel up in display mode 1)
-   for 4, 5, 0 and 1, func_0027FB40 for 3 and func_0027FAA8 otherwise, held in a block-local
+   g_pal_region_mode: entry 0's with text_draw_centered_medium for 3, entry 2's for 2, 3 and 5, else with
+   text_draw_centered_small; entry 1's with DrawCenteredScaledText at 0.85 (y 101, one pixel up in display mode 1)
+   for 4, 5, 0 and 1, text_draw_centered_medium for 3 and text_draw_centered_small otherwise, held in a block-local
    title. Entry 3's keeps v2.00's language-3 choice.
 
    As in v2.00, the language byte of the option labels and entry 3's title is read as
-   D_001A7BB0[4]: an element at an offset is a two-word load, which keeps it out of the entry-0
+   g_language_settings[4]: an element at an offset is a two-word load, which keeps it out of the entry-0
    reward branch's delay slot (docs/contributing/matching-blockers.md). The y values go through the
    HUD label helpers, whose tests have no effect on the result; each do-while(0) group holds real
    statements. The unit builds with -malign-loops=2. */
@@ -38,10 +38,7 @@ extern s32 g_feltzin_reward_table[][3] MACRO_ADDR;
 extern s32 D_L05_001B1350_gp[] SDATA(D_L05_001B1350);
 extern s32 D_L05_001B13F8_gp[][3] SDATA(D_L05_001B13F8);
 
-extern void gfx_draw_scaled_object_two_axes(void *, s32, f32, f32, f32, f32, f32);
 extern s32 sprintf(char *, char *, ...);
-extern s32 func_001157AC(char *);
-extern void DrawCenteredScaledText(s32, s32, u64, void *, s32, f32);
 
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
@@ -150,7 +147,7 @@ s32 menu_draw_feltzin_mission_result_pal(void) {
             s32 len;
 
             header_x = FloatToInt(center);
-            len = func_001157AC(buf);
+            len = strlen(buf);
             text_draw_centered_large(header_x, 46, 0x80F0F0F0, buf, len);
         }
         center_x = FloatToInt(center);
@@ -161,14 +158,14 @@ s32 menu_draw_feltzin_mission_result_pal(void) {
 
             text = GetLocalizedString(0xEFA);
             if (g_pal_region_mode == 3) {
-                text_draw_centered_medium(center_x, screen_coord(g_label_mode, 101.0f, -2.0f), 0x80F0F0F0, text, func_001157AC(text));
+                text_draw_centered_medium(center_x, screen_coord(g_label_mode, 101.0f, -2.0f), 0x80F0F0F0, text, strlen(text));
             } else {
-                text_draw_centered_small(center_x, screen_coord(g_label_mode, 101.0f, -2.0f), 0x80F0F0F0, text, func_001157AC(text));
+                text_draw_centered_small(center_x, screen_coord(g_label_mode, 101.0f, -2.0f), 0x80F0F0F0, text, strlen(text));
             }
             text = GetLocalizedString(0xEFF);
             {
                 s32 text_y = label_y(text, 131.0f, g_screen_l05_scale, 0.5f, 1);
-                text_print_wrapped_default(117, text_y, 280, 400, 0x80F0F0F0, (u8 *)text, func_001157AC(text));
+                text_print_wrapped_default(117, text_y, 280, 400, 0x80F0F0F0, (u8 *)text, strlen(text));
             }
             index = D_L05_001B1350_gp[0];
             if (index >= 3)
@@ -182,7 +179,7 @@ s32 menu_draw_feltzin_mission_result_pal(void) {
                     sprintf(buf, GetLocalizedString(0xF04), count);
                     text_y = label_y(buf, 242.0f, g_screen_l05_scale, 0.5f, 1);
                 } while (0);
-                len = func_001157AC(buf);
+                len = strlen(buf);
                 text_print_wrapped_default(117, text_y, 280, 400, 0x80F0F0F0, (u8 *)buf, len);
             }
             if (g_language_settings[4] == 5) {
@@ -205,13 +202,13 @@ s32 menu_draw_feltzin_mission_result_pal(void) {
 
                     if (g_pal_region_mode == 4 || g_pal_region_mode == 5 || g_pal_region_mode == 0 || g_pal_region_mode == 1) {
                         title_y = screen_coord(g_label_mode, 101.0f, -1.0f);
-                        DrawCenteredScaledText(center_x, title_y, 0x80F0F0F0, title, func_001157AC(title), 0.85f);
+                        DrawCenteredScaledText(center_x, title_y, 0x80F0F0F0, title, strlen(title), 0.85f);
                     } else if (g_pal_region_mode == 3) {
                         title_y = screen_coord(g_label_mode, 101.0f, -2.0f);
-                        text_draw_centered_medium(center_x, title_y, 0x80F0F0F0, title, func_001157AC(title));
+                        text_draw_centered_medium(center_x, title_y, 0x80F0F0F0, title, strlen(title));
                     } else {
                         title_y = screen_coord(g_label_mode, 101.0f, -2.0f);
-                        text_draw_centered_small(center_x, title_y, 0x80F0F0F0, title, func_001157AC(title));
+                        text_draw_centered_small(center_x, title_y, 0x80F0F0F0, title, strlen(title));
                     }
                 }
                 text = GetLocalizedString(0xF01);
@@ -219,7 +216,7 @@ s32 menu_draw_feltzin_mission_result_pal(void) {
                     s32 len, text_y, len1, text_y1;
                     text_y1 = label_y(text, 131.0f, g_screen_l05_scale, 0.5f, 1);
                     do {
-                        len1 = func_001157AC(text);
+                        len1 = strlen(text);
                         text_print_wrapped_default(117, text_y1, 280, 400, 0x80F0F0F0, (u8 *)text, len1);
                         index = g_feltzin_challenge_data[1];
                         if (index >= 3)
@@ -230,7 +227,7 @@ s32 menu_draw_feltzin_mission_result_pal(void) {
                         sprintf(buf, GetLocalizedString(0xF04), count);
                         text_y = label_y3(buf, 242.0f, g_screen_l05_scale, 0.5f, 1);
                     } while (0);
-                    len = func_001157AC(buf);
+                    len = strlen(buf);
                     text_print_wrapped_default(117, text_y, 280, 400, 0x80F0F0F0, (u8 *)buf, len);
                 }
                 if (g_language_settings[4] == 5) {
@@ -244,7 +241,7 @@ s32 menu_draw_feltzin_mission_result_pal(void) {
                 }
             } else {
                 text = GetLocalizedString(0xE98);
-                text_draw_centered_large(center_x, label_y(text, 170.0f, g_screen_l05_scale, 0.5f, 1), 0x80F0F0F0, text, func_001157AC(text));
+                text_draw_centered_large(center_x, label_y(text, 170.0f, g_screen_l05_scale, 0.5f, 1), 0x80F0F0F0, text, strlen(text));
             }
             break;
         case 2:
@@ -253,16 +250,16 @@ s32 menu_draw_feltzin_mission_result_pal(void) {
     
                 text = GetLocalizedString(0xEFB);
                 if (g_pal_region_mode == 2 || g_pal_region_mode == 3 || g_pal_region_mode == 5) {
-                    text_draw_centered_medium(center_x, screen_coord(g_label_mode, 101.0f, -2.0f), 0x80F0F0F0, text, func_001157AC(text));
+                    text_draw_centered_medium(center_x, screen_coord(g_label_mode, 101.0f, -2.0f), 0x80F0F0F0, text, strlen(text));
                 } else {
-                    text_draw_centered_small(center_x, screen_coord(g_label_mode, 101.0f, -2.0f), 0x80F0F0F0, text, func_001157AC(text));
+                    text_draw_centered_small(center_x, screen_coord(g_label_mode, 101.0f, -2.0f), 0x80F0F0F0, text, strlen(text));
                 }
                 text = GetLocalizedString(0xF00);
                 {
                     s32 len, text_y, len1, text_y1;
                     text_y1 = label_y(text, 131.0f, g_screen_l05_scale, 0.5f, 1);
                     do {
-                        len1 = func_001157AC(text);
+                        len1 = strlen(text);
                         text_print_wrapped_default(117, text_y1, 280, 400, 0x80F0F0F0, (u8 *)text, len1);
                         index = g_feltzin_challenge_data[2];
                         if (index >= 3)
@@ -273,7 +270,7 @@ s32 menu_draw_feltzin_mission_result_pal(void) {
                         sprintf(buf, GetLocalizedString(0xF04), count);
                         text_y = label_y3(buf, 242.0f, g_screen_l05_scale, 0.5f, 1);
                     } while (0);
-                    len = func_001157AC(buf);
+                    len = strlen(buf);
                     text_print_wrapped_default(117, text_y, 280, 400, 0x80F0F0F0, (u8 *)buf, len);
                 }
                 if (g_language_settings[4] == 5) {
@@ -287,7 +284,7 @@ s32 menu_draw_feltzin_mission_result_pal(void) {
                 }
             } else {
                 text = GetLocalizedString(0xE98);
-                text_draw_centered_large(center_x, label_y(text, 170.0f, g_screen_l05_scale, 0.5f, 1), 0x80F0F0F0, text, func_001157AC(text));
+                text_draw_centered_large(center_x, label_y(text, 170.0f, g_screen_l05_scale, 0.5f, 1), 0x80F0F0F0, text, strlen(text));
             }
             break;
         case 3:
@@ -297,17 +294,17 @@ s32 menu_draw_feltzin_mission_result_pal(void) {
                 text = GetLocalizedString(0xEFE);
                 if (g_language_settings[4] == 3) {
                     title_y = screen_coord(g_label_mode, 101.0f, -2.0f);
-                    text_draw_centered_medium(center_x, title_y, 0x80F0F0F0, text, func_001157AC(text));
+                    text_draw_centered_medium(center_x, title_y, 0x80F0F0F0, text, strlen(text));
                 } else {
                     title_y = screen_coord(g_label_mode, 101.0f, -2.0f);
-                    text_draw_centered_small(center_x, title_y, 0x80F0F0F0, text, func_001157AC(text));
+                    text_draw_centered_small(center_x, title_y, 0x80F0F0F0, text, strlen(text));
                 }
                 text = GetLocalizedString(0xF03);
                 {
                     s32 len, text_y, len1, text_y1;
                     text_y1 = label_y(text, 131.0f, g_screen_l05_scale, 0.5f, 1);
                     do {
-                        len1 = func_001157AC(text);
+                        len1 = strlen(text);
                         text_print_wrapped_default(117, text_y1, 280, 400, 0x80F0F0F0, (u8 *)text, len1);
                         index = g_feltzin_challenge_data[3];
                         if (index >= 3)
@@ -318,7 +315,7 @@ s32 menu_draw_feltzin_mission_result_pal(void) {
                         sprintf(buf, GetLocalizedString(0xF04), count);
                         text_y = label_y3(buf, 242.0f, g_screen_l05_scale, 0.5f, 1);
                     } while (0);
-                    len = func_001157AC(buf);
+                    len = strlen(buf);
                     text_print_wrapped_default(117, text_y, 280, 400, 0x80F0F0F0, (u8 *)buf, len);
                 }
                 if (g_language_settings[4] == 5) {
@@ -332,7 +329,7 @@ s32 menu_draw_feltzin_mission_result_pal(void) {
                 }
             } else {
                 text = GetLocalizedString(0xE98);
-                text_draw_centered_large(center_x, label_y(text, 170.0f, g_screen_l05_scale, 0.5f, 1), 0x80F0F0F0, text, func_001157AC(text));
+                text_draw_centered_large(center_x, label_y(text, 170.0f, g_screen_l05_scale, 0.5f, 1), 0x80F0F0F0, text, strlen(text));
             }
             break;
         }

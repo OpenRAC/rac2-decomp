@@ -27,8 +27,6 @@ extern int g_light_ring_point_count __attribute__((sda));
 extern float g_light_ring_points[][3];
 extern u32 g_color_pulse_colors[];
 extern char g_light_ring_uvs[];
-extern void FastVecSub(void *,void *,void *), FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float), FastVecScale(void *,void *,float);
 
 /* Draws the object's ring of lights facing the camera, once on each side. */
 void light_ring_draw(Moby *moby) {

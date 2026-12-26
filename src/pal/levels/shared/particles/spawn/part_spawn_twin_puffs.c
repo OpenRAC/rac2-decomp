@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/particles.h"
+#include "vector_math.h"
 
 extern float g_twin_puff_height_offset_b __attribute__((sda)),g_twin_puff_direction_length __attribute__((sda));
 extern float g_twin_puff_speed_b_min __attribute__((sda)),g_twin_puff_speed_b_max __attribute__((sda));
@@ -10,9 +11,6 @@ extern float g_twin_puff_speed_a_min __attribute__((sda)),g_twin_puff_speed_a_ma
 typedef struct { unsigned int colour, field04, field08; unsigned short lifetime, reserved; } EffectParameters16;
 extern EffectParameters16 g_twin_puff_params_b __attribute__((sda)),g_twin_puff_params_a __attribute__((sda));
 extern char g_camera_l02_position[];
-extern void FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float),FastVecAdd(void *,void *,void *),vec_add_random_offset(float *,float);
-extern float math_random_float_range(float,float);
-extern int math_random_int_below(int);
 
 /* The child consumes five GPR inputs and deliberately returns a pointer. */
 void part_spawn_twin_puffs_pal(Moby *object) {

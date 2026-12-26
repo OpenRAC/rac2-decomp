@@ -38,5 +38,3 @@ void part_l02_spawn_spinning_pairs_pal(float *pos, int count) {
         if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
-
-

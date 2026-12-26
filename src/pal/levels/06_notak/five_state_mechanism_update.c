@@ -9,14 +9,6 @@
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void *D_L06_002E1F00[];
 
-/* func_L06_00420080 is defined in L06_00420080.c. */
-
-/* func_L06_00420548 is defined in L06_00420548-g.c. */
-
-/* func_L06_00420740 is defined in L06_00420740.c. */
-
-/* func_L06_00420AE8 is defined in L06_00420AE8-g8.c. */
-
 /* The object runs through five states. The dispatch reads the level's own jump table (five
    words in the level's data at 0x2E1F00); `cases` only keeps the labels alive. */
 void five_state_mechanism_update_pal(char *obj)
@@ -75,8 +67,8 @@ done:
     return;
 }
 
-extern int func_36C158();
-extern int func_36C1B0(float);
+extern int moby_l01_turn_toward_target_pal();
+extern int moby_turn_toward_target_and_step_pal(float);
 
 /* Starts or stops the actor's glow effect. */
 int actor_set_glow_effect_pal(Moby *obj, int unused, int glow_mode)
@@ -85,10 +77,9 @@ int actor_set_glow_effect_pal(Moby *obj, int unused, int glow_mode)
     int result;
 
     if (glow_mode == 0) {
-        result = func_36C158();
+        result = moby_l01_turn_toward_target_pal();
     } else {
-        result = func_36C1B0(state->group_side);
+        result = moby_turn_toward_target_and_step_pal(state->group_side);
     }
     return result;
 }
-

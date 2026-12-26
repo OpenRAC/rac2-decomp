@@ -1,8 +1,10 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+extern void *moby_get_target_info(struct Moby *moby);
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,7 +21,7 @@ extern void SpawnHealthDrainSparks_pal(char *);
    and, when it runs out, sends a kill impact pointing back along the moby's facing. A slot whose
    moby is dead, gone or finished is released; otherwise the moby is tinted with the colour
    between the slot's two colours at the current pulse, unless the slot is on hold. Then it
-   schedules func_PAL_L00_003FD600 for the object. */
+   schedules SpawnHealthDrainSparks_pal for the object. */
 void UpdateHealthDrainSlots_pal(Moby *object)
 {
     Vec4 direction;
@@ -76,4 +78,3 @@ void UpdateHealthDrainSlots_pal(Moby *object)
     }
     ref_L00_003F87B0_00(SpawnHealthDrainSparks_pal, object);
 }
-

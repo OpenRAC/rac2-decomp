@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/hero.h"
 
 extern int g_moby_destroy_flag __attribute__((sda));
 
@@ -30,12 +31,11 @@ extern float g_turn_accel_limit __attribute__((sda));
 /* Steer the object's anchor toward its target (relative to the attached object when there is
    one) with a speed-limited, frame-scaled step, update the angular state, and return the
    remaining distance to the target (the caller compares it with 3.0). */
-extern float weapon_compute_shot_launch_speed(float *a, float *b, float *out, float d, float e);
 extern float g_debris_l07_gravity __attribute__((sda));
 extern float g_debris_speed __attribute__((sda));
 extern float g_debris_l07_scale_factor __attribute__((sda));
 
-/* The spawned object and its state block, as far as func_L07_003F43E0 uses them. */
+/* The spawned object and its state block, as far as SpawnBallisticMoby uses them. */
 typedef struct {
     char pad00[0x10];
     float pos[4];          /* 0x10 */

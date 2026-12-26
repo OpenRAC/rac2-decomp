@@ -2,16 +2,15 @@
 #include "structs/voice.h"
 #include "game/audio.h"
 
-/* Resets the sound state at D_00188660 and reapplies its channel settings.
+/* Resets the sound state at g_sound_state and reapplies its channel settings.
  * The four 16-byte blocks are cleared with the shared qzero helper, which is
- * why this function has a unit of its own (002E10B8.c defines its own types). */
+ * why this function has a unit of its own (patch_shrub_gifs.c defines its own types). */
 
 
 extern int g_audio_mode_option __attribute__((sda));
 extern int snd_StartSoundSystem(int);
 extern void snd_set_mixer_mode(int, int);
 extern void snd_SetGroupVoiceRange(int, int, int);
-extern void snd_SetMasterVolume(int, int);
 extern void snd_send_cmd96_with_settings(int, int *);
 
 

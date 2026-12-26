@@ -5,12 +5,12 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/hero.h"
-/* func_PAL_L08_003D1E50: the hero-NPC state machine shared by Tabora, Dobbo and Grelbin
+/* glider_flight_update_pal: the hero-NPC state machine shared by Tabora, Dobbo and Grelbin
  * (levels 08, 09, 19), dispatched on moby byte 0x20 over the NPC block at moby+0x68.
  * Own unit: -G8 for the $gp tuning constants, -g for the nop pairs before div.s,
  * -frac2-qcopy for the 16-byte copies, -ffast-math for case 10's min.s.
  * Nothing reads the clamped ratio in case 7: retail still has its div.s and c.lt.s.
- * The PAL copy of func_L08_003CDF98: the same C with PAL's 50 Hz scales and values, the
+ * The PAL copy of glider_flight_update: the same C with PAL's 50 Hz scales and values, the
  * animation changes going through SetAnimation (its one-insn compare sets gcse's table
  * size, which orders the spill slots at sp+0x70..0x7C).
  */
@@ -77,12 +77,10 @@ extern u8 g_level_flag_byte_2;
 typedef struct { u8 bytes[0x80]; } TargetCDF98;
 extern TargetCDF98 *g_collision_box_table;
 
-extern int func_001163B0(void);
 extern void STUB_printf(void *, ...);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void StepAngleTowardTarget(void *, int, float, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-/* Interleaved: each register bank keeps the order of the definition in 002BDCE8.c. */
+/* Interleaved: each register bank keeps the order of the definition in spawn_spinning_spark_particle.c. */
 extern void *part_spawn_spinning_spark_pal(void *, int, void *, float, float, int, int, float, float);
 extern void hero_record_play_counters_pal(void);
 extern void set_hero_animation_pal(int, int, float);
@@ -562,7 +560,7 @@ void glider_flight_update_pal(Moby *obj)
                     p = part_spawn_spinning_spark_pal(&scratch.v.point, 2, &scratch.v.velocity, t, 0.5f, 0x0E7F7F7F, 0, 1.01f,
                                       math_random_float_range(24000.0f, 35000.0f));
                     if (p != 0)
-                        p[8] = func_001163B0();
+                        p[8] = rand();
                 }
             }
             slot = (s32 *)(d->effects);

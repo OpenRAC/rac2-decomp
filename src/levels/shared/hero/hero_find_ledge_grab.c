@@ -7,17 +7,17 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "structs/moby_blocks.h"
 
 /* Related ledge-probe flow: OpenRAC/rac1-decomp hero_idle_and_animation.c,
  * check_ledge_grab (GPL-3.0); this version uses oriented vector helpers. */
-extern float cam_get_view_space_height(void *);
-extern int CollLine(void *, void *, int, void *, int);
 extern CollisionHit g_collision_result;
 /* Checks whether the hero can grab a ledge in front of it. Returns 1 and fills in the grab position if it can. */
 int hero_find_ledge_grab(void *position, void *unused, char *out)
 {
     float probe_base[4], upper_point[4], lower_point[4], step_offset[4], scratch_offset[4], to_ledge[4], ledge_point[4], above_ledge[4], behind_ledge[4], probe_start[4], edge_step[4], probe_end[4], edge_normal[4], sweep_end_a[4], sweep_end_b[4], near_offset[4], far_offset[4], down_offset[4], sweep_point[4], back_offset[4];
-    char *moby_data, *moby_info;
+    TargetInfo *moby_data;
+    char *moby_info;
     void *object;
     int can_grab, found, i, kind, grabbable;
     int edge, j;
@@ -62,7 +62,7 @@ int hero_find_ledge_grab(void *position, void *unused, char *out)
             grabbable=0;
             moby_data=moby_get_target_info((void *)g_collision_result.moby);
             moby_info=moby_get_ride((void *)g_collision_result.moby);
-            if(moby_data && (*(unsigned short *)(moby_data+0x1e)&1)) grabbable=1;
+            if(moby_data && (moby_data->unk_1E&1)) grabbable=1;
             else if(moby_info) grabbable=*(int *)((u8 *)moby_info + 0x3c)&1;
             if(!grabbable) return 0;
             object=(void *)g_collision_result.moby;

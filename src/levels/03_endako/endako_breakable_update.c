@@ -5,13 +5,14 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-extern void *part_spawn_object_following_effect(void *, void *, u32, int, int, int, int, int, float, float);
+
+extern void *part_spawn_object_following_effect(void *, void *, u32, float, int, int, float, int, int, int);
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, u32, int);
 extern void moby_compute_local_point(void *, void *, float, float, float);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, int, int, int, int, int, int, float, float, float);
-extern void SpawnTintedEffects(float, void *, void *, int, int, void *, u32, int, float, float, float);
+extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
+extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, float, u32, float, int);
 extern void DeleteMoby(void *);
 
 /* At -G0, the assembler emits GP accesses in delay slots and absolute
@@ -34,8 +35,8 @@ void endako_breakable_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         vec_scale_to_length(point, moby->rot_rows[2], moby->scale*20.0f);
-        part_spawn_object_following_effect(point, moby, 0x28208080, -1, 0, -1, 0, 0x60, 367500.0f, 0.0f);
-        part_spawn_object_following_effect(point, moby, 0x20208080, -1, 1, -1, 0, 0x60, 325500.0f, 0.75f);
+        part_spawn_object_following_effect(point, moby, 0x28208080, 367500.0f, -1, 0, 0.0f, -1, 0, 0x60);
+        part_spawn_object_following_effect(point, moby, 0x20208080, 325500.0f, -1, 1, 0.75f, -1, 0, 0x60);
         if (vars->unbreakable)
             --g_arc_effect_count;
         moby_set_state(moby, 1, -1);
@@ -53,7 +54,7 @@ void endako_breakable_update(Moby *moby) {
         *(VecQuad *)zero_vec = zero;
         moby_compute_local_point(moby, point, 0, 0, moby->scale*20.0f);
         SpawnExplosion(point, 0.0f, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20.0f);
-        SpawnExplosionEffects(moby, zero_vec, point, 0.0f, 0.0f, 15, 0, 0, 0.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, 9.0f, 1.0f, 0.0f);
+        SpawnExplosionEffects(moby, zero_vec, point, 0.0f, 0.0f, 15, 0, 0, 0.0f, 0.0f, 9.0f, 1.0f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
         moby_compute_local_point(moby, center, 0, 0, moby->scale*20.0f);
         for (i = 0; i < 4; i++) {
             float velocity[4] __attribute__((aligned(16)));
@@ -61,7 +62,7 @@ void endako_breakable_update(Moby *moby) {
             velocity[1] = (i % 2 * 2 - 1) * 0.033333335f;
             velocity[2] = 0.06666667f;
             matrix_mul_vec3(velocity, velocity, moby->rot_rows);
-            SpawnTintedEffects(0.25f, moby, center, 6, 1, velocity, 0x50404040, 0, 5, 0.75f, 1.25f);
+            SpawnTintedEffects(moby, center, 0.25f, 6, 1, velocity, 5, 0.75f, 0x50404040, 1.25f, 0);
         }
         if (g_breakable_flag_bit >= 0) {
             moby->parts_left=(1<<g_breakable_flag_bit)|0x8000;

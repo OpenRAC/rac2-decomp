@@ -1,13 +1,11 @@
 #include "common.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 
 typedef struct { char prefix[20]; int *data; } SplashState;
 extern SplashState g_loader_memory;
 extern int g_vram_display_address[] __attribute__((sda));
-extern int fast_decompress(int, void *);
-extern long long tex_upload_blocks_return_setup(void *, int, int, int);
-extern void gfx_queue_second_strip_packet(void);
 extern int sceGsSyncV(int);
 
 /* Draw the loaded splash image over 65 frames, fading its alpha from 128 to 0. */

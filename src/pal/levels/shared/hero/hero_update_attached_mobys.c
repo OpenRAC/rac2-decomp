@@ -5,6 +5,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
@@ -12,7 +13,6 @@ extern void cancel_hero_item_animation_pal(void);
 extern WeaponRow g_weapon_l01_table[];
 extern char g_hero[];
 extern char g_hero_attached_moby_buffers[];
-extern void initialize_moby_animation_blend(void *, void *, int, int, int, int);
 typedef struct MobyModel {
     char pad00[0x10];
     int f10;
@@ -41,12 +41,6 @@ typedef struct Moby {
     VecQuad matrix[3];          
     char padF0[0x10];
 } Moby;
-typedef struct WeaponInfo {
-    char pad00[0x2C];
-    int animation;               
-    int alt_animation;            
-    char pad34[0xAC];
-} WeaponInfo;
 typedef struct HeroState {
     char pad00[0x90];
     VecQuad position;           
@@ -87,7 +81,7 @@ void hero_update_attached_mobys_pal(void)
     HeroState *hero;
     HeroState *state;
     VecQuad *matrix;
-    WeaponInfo *weapon;
+    WeaponRow *weapon;
     int weapon_id, animation;
     int i;
 
@@ -103,10 +97,10 @@ void hero_update_attached_mobys_pal(void)
             (*slot)->buffer1 = g_hero_attached_moby_buffers + 0x600 + i * 0xC00;
             weapon_id = hero_slot_item_id(0);
             if (weapon_id == player->weapon_id) {
-                weapon = (WeaponInfo *)&g_weapon_l01_table[g_item_slot_to_record[weapon_id]].is_weapon;
-                animation = weapon->animation;
+                weapon = (WeaponRow *)&g_weapon_l01_table[g_item_slot_to_record[weapon_id]].is_weapon;
+                animation = weapon->fire_anim_arms;
                 if (player->state == 12)
-                    animation = weapon->alt_animation;
+                    animation = weapon->fire_anim_arms_crouch;
                 if (animation != -1 && (*slot)->animation != animation) {
                     player->animation = animation;
                     initialize_moby_animation_blend(player->moby, *slot, animation, 0, 7, 1);

@@ -15,4 +15,3 @@ int planet_info_draw_us2(void) {
     DoGifPaging();
     return 0;
 }
-

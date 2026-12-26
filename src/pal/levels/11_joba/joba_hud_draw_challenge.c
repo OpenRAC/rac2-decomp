@@ -1,10 +1,13 @@
 #include "common.h"
-#include "game/text.h"
-#include "game/render.h"
-#include "game/gameplay.h"
+#include "structs/font_window.h"
 #include "vector_math.h"
-/* func_PAL_L11_00449CBC: the PAL copy of v2.00's func_US2_L11_00445CB4
- * (src/us2/levels/11_joba/joba_hud_draw_challenge.c), itself the v2.00 copy of func_L11_00444400, the Joba
+#include "game/text.h"
+#include "game/gameplay.h"
+
+extern void VU1_addGSregister(u32 final_word, u64 value);
+extern void gfx_append_draw_list_packet_c(void);
+/* joba_hud_draw_challenge_pal: the PAL copy of v2.00's joba_hud_draw_challenge_us2
+ * (src/us2/levels/11_joba/joba_hud_draw_challenge.c), itself the v2.00 copy of joba_hud_draw_challenge, the Joba
  * six-box HUD. The same C, flags and helpers, with PAL's text ids, and its countdowns and clock read
  * the 50 Hz frame counter: seconds are frames / 50 and minutes frames / 3000 (v2.00: / 60, / 3600).
  * Built with -frac2-frame-pointer-liveness, as in v2.00: the flag lets flow2 drop a dead set-once
@@ -24,9 +27,6 @@ typedef struct JobaHudDraw2Vars {
     /* 0x1F2 */ s16 unk_1F2;
 } JobaHudDraw2Vars;
 
-typedef struct {
-    u16 w[12];
-} Rect;
 
 typedef struct {
     u8 pad[0xB0];
@@ -101,20 +101,19 @@ extern s32 g_challenge_label_color_b __attribute__((sda));
 extern int pal_language_at_least_two(void);
 extern void gfx_draw_scaled_object_two_axes(char *, f32, s32, f32, f32, f32, f32);
 extern void hud_draw_boss_health_bar(f32);
-extern s32 func_001157AC(char *);
 extern s32 sprintf(char *, char *, ...);
 
 extern s32 g_hud_coord_mode;
-#define LBL(id, c, xv, yv, a1, a2, a3, A) { char *ls = (char *)func_00336D50(D_L11_001A904C[0] + ofs, id); func_00300A00(ls, xv, c, (f32)label_y(ls, (yv), D_L11_001B3E04, half, A), a1, a2, a3); }
-#define LBL4(id, c, xv, yv, a1, a2, a3, A) { char *ls = (char *)func_00336D50(D_L11_001A904C[0] + ofs, id); func_00300A00(ls, xv, c, (f32)label_y4(ls, (yv), D_L11_001B3E04, half, A), a1, a2, a3); }
+#define LBL(id, c, xv, yv, a1, a2, a3, A) { char *ls = (char *)image_table_find(g_help_prompt_table[0] + ofs, id); gfx_draw_scaled_object_two_axes(ls, xv, c, (f32)label_y(ls, (yv), g_hud_label_y_param, half, A), a1, a2, a3); }
+#define LBL4(id, c, xv, yv, a1, a2, a3, A) { char *ls = (char *)image_table_find(g_help_prompt_table[0] + ofs, id); gfx_draw_scaled_object_two_axes(ls, xv, c, (f32)label_y4(ls, (yv), g_hud_label_y_param, half, A), a1, a2, a3); }
 #define TITLE(A2, A) \
-        LBL(0x4C, D_L11_001B17E4, D_L11_001B17D0, D_L11_001B17D4, -1.0f, D_L11_001B17C4, 0.0f, A2); \
-        LBL(0x4D, D_L11_001B17E0, D_L11_001B17D0, D_L11_001B17D4, -1.0f, D_L11_001B17C4, 0.0f, A)
+        LBL(0x4C, g_challenge_label_color_b, g_challenge_label_c_x, g_challenge_label_c_y, -1.0f, g_challenge_label_scale, 0.0f, A2); \
+        LBL(0x4D, g_challenge_label_color_a, g_challenge_label_c_x, g_challenge_label_c_y, -1.0f, g_challenge_label_scale, 0.0f, A)
 #define LABEL(A2, A) \
-        LBL(0x4C, D_L11_001B17E4, D_L11_001B17C8, D_L11_001B17CC, D_L11_001B17C4, 1.0f, 0.0f, A2); \
-        LBL(0x4D, D_L11_001B17E0, D_L11_001B17C8, D_L11_001B17CC, D_L11_001B17C4, 1.0f, 0.0f, A)
+        LBL(0x4C, g_challenge_label_color_b, g_challenge_label_b_x, g_challenge_label_b_y, g_challenge_label_scale, 1.0f, 0.0f, A2); \
+        LBL(0x4D, g_challenge_label_color_a, g_challenge_label_b_x, g_challenge_label_b_y, g_challenge_label_scale, 1.0f, 0.0f, A)
 #define LABEL50(A) \
-        LBL4(0x50, D_L11_001B17E0, D_L11_001B17BC, D_L11_001B17C0, D_L11_001B17C4, 1.0f, 0.0f, A)
+        LBL4(0x50, g_challenge_label_color_a, g_challenge_label_a_x, g_challenge_label_a_y, g_challenge_label_scale, 1.0f, 0.0f, A)
 #define SUM() \
             sum = 0; \
             for (obj = data + 0x100, i = 7; i >= 0; i--, obj += 4) { \
@@ -122,9 +121,9 @@ extern s32 g_hud_coord_mode;
             }
 #define DRAW(fn, r, s) \
             str = (s); \
-            fn((r), D_L11_001B1718, str, func_001157AC(str))
+            fn((r), g_challenge_hud_text_color, str, strlen(str))
 #define DRAWBUF(fn, r) \
-            { s32 c = D_L11_001B1718; s32 n = func_001157AC(buf); fn((r), c, buf, n); }
+            { s32 c = g_challenge_hud_text_color; s32 n = strlen(buf); fn((r), c, buf, n); }
 #define sprintf_n func_00115DA8
 
 static __inline__ int label_y(JobaHudDraw2Vars *handle, float value, float scale, float half, int active)
@@ -181,12 +180,12 @@ static __inline__ int hud_coord(float value, float scale, float half, int active
 void joba_hud_draw_challenge_pal(Moby *moby)
 {
     char buf[0x40];
-    Rect r50;
-    Rect r70;
-    Rect r90;
-    Rect rB0;
-    Rect rD0;
-    Rect rF0;
+    FontWindow r50;
+    FontWindow r70;
+    FontWindow r90;
+    FontWindow rB0;
+    FontWindow rD0;
+    FontWindow rF0;
     u8 *data;
     u8 *obj;
     u8 *pv;
@@ -259,9 +258,9 @@ void joba_hud_draw_challenge_pal(Moby *moby)
         DRAWBUF(text_draw_window_large, &r50);
         str = (char *)GetLocalizedString(0xE86);
         if (pal_language_at_least_two()) {
-            text_draw_window_medium(&r70, g_challenge_hud_text_color, str, func_001157AC(str));
+            text_draw_window_medium(&r70, g_challenge_hud_text_color, str, strlen(str));
         } else {
-            text_draw_window_small(&r70, g_challenge_hud_text_color, str, func_001157AC(str));
+            text_draw_window_small(&r70, g_challenge_hud_text_color, str, strlen(str));
         }
     } else if (*(s16 *)(data + 0x1F0) == 9) {
         s32 ofs = 0x8710;
@@ -287,9 +286,9 @@ void joba_hud_draw_challenge_pal(Moby *moby)
         DRAWBUF(text_draw_window_large, &r50);
         str = (char *)GetLocalizedString(0xE86);
         if (pal_language_at_least_two()) {
-            text_draw_window_medium(&r70, g_challenge_hud_text_color, str, func_001157AC(str));
+            text_draw_window_medium(&r70, g_challenge_hud_text_color, str, strlen(str));
         } else {
-            text_draw_window_small(&r70, g_challenge_hud_text_color, str, func_001157AC(str));
+            text_draw_window_small(&r70, g_challenge_hud_text_color, str, strlen(str));
         }
     } else if (*(s16 *)(data + 0x1F0) == 0xC) {
         s32 ofs = 0x8710;
@@ -315,9 +314,9 @@ void joba_hud_draw_challenge_pal(Moby *moby)
             }
             str = (char *)GetLocalizedString(0xE86);
         if (pal_language_at_least_two()) {
-            text_draw_window_medium(&r70, g_challenge_hud_text_color, str, func_001157AC(str));
+            text_draw_window_medium(&r70, g_challenge_hud_text_color, str, strlen(str));
         } else {
-            text_draw_window_small(&r70, g_challenge_hud_text_color, str, func_001157AC(str));
+            text_draw_window_small(&r70, g_challenge_hud_text_color, str, strlen(str));
         }
         }
     } else {

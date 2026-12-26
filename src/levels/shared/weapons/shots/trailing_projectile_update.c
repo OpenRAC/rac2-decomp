@@ -4,15 +4,17 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 #include "game/moby.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
+    int has_trail, float size);
 
 extern VecQuad g_projectile_pos_scratch;
 /* Retail holds this table base and reads its texture pointer at+0x184. */
 extern unsigned char g_part_tex_l05_by_type[];
-/* Bank contract matches the qualified declaration in 00274128.c:142 and Barlow 00422240.
+/* Bank contract matches the qualified declaration in path_apply_move_step.c:142 and Barlow 00422240.
  * Original C parameter order is unknown; a0/a1/a2/f12 inputs are unchanged. */
 extern int coll_test_point(char *, int, float, char *);
 extern int CollLine(void *, void *, int, void *, void *);

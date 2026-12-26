@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
 
 extern UiState *g_ui;
-extern int map_screen_update_layout(void *, int);
 
 /* Updates the map screen menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int menu_update_map_screen_pal(int value) {

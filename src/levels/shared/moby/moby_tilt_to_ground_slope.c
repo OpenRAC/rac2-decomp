@@ -7,7 +7,6 @@
 #include "game/math.h"
 
 typedef struct { VecQuad normal, quaternion, matrix[3]; } GroundRotation;
-extern void vec_transform_by_object_or_given(char *,char *,char *,char *);
 /* Tilts the object to follow the slope of the ground under it, within a small angle limit. */
 void moby_tilt_to_ground_slope(Moby *object)
 {

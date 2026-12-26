@@ -18,9 +18,7 @@ extern int g_spark_second_color __attribute__((sda));
 extern int g_spark_second_alpha __attribute__((sda));
 
 /* Turns vector around axis. */
-extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min,
-                                            float size_factor_max, float size, int spin_speed, void *velocity,
-                                            int color, int carry);
+extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min, float size_factor_max, int spin_speed, void *velocity, float size, int color, int carry);
 
 /* Spawns a glow that starts somewhere on a circle around the line from the moby to the camera and flies into the moby.
    One call in three also spawns a cloud that hangs half a unit behind the moby. */
@@ -48,8 +46,7 @@ void part_spawn_spark_burst_away_from_camera(Moby *moby)
     life = g_spark_burst_life;
     speed = g_spark_burst_depth / IntToFloat(life);
     vec_scale_to_length(velocity, offset, -speed);
-    particle = SpawnSpinningSparkParticle(position, 0.5f, 1.0f, 0.99f, g_spark_burst_glow_size * PARTICLE_SIZE_ONE,
-                                          spin_speed, velocity, g_spark_burst_color, 0);
+    particle = SpawnSpinningSparkParticle(position, 0.5f, 1.0f, 0.99f, spin_speed, velocity, g_spark_burst_glow_size * PARTICLE_SIZE_ONE, g_spark_burst_color, 0);
     if (particle) {
         FadingPuff *puff = (FadingPuff *)particle->data;
 
@@ -61,10 +58,7 @@ void part_spawn_spark_burst_away_from_camera(Moby *moby)
     if (math_random_int_below(3) == 0) {
         vec_scale_to_length(to_camera, to_camera, -0.5f);
         FastVecAdd(position, moby->position, to_camera);
-        particle = SpawnSpinningSparkParticle(position, 0.1f, 1.0f, 0.8f, g_spark_burst_cloud_size * PARTICLE_SIZE_ONE,
-                                              spin_speed, g_default_vector,
-                                              (g_spark_second_color & PARTICLE_RGB) | (g_spark_second_alpha << 24),
-                                              0);
+        particle = SpawnSpinningSparkParticle(position, 0.1f, 1.0f, 0.8f, spin_speed, g_default_vector, g_spark_burst_cloud_size * PARTICLE_SIZE_ONE, (g_spark_second_color & PARTICLE_RGB) | (g_spark_second_alpha << 24), 0);
         if (particle) {
             FadingPuff *puff = (FadingPuff *)particle->data;
 

@@ -1,17 +1,17 @@
 #include "common.h"
 #include "structs/pad.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
 
 /* The map screen's pan/zoom update. Its unit is -G8 -g: the two screen-size words
    are $gp reads and the divisions carry the statement-boundary padding. */
 
 extern int map_refresh_ready_flag(void);
 extern int g_map_overlay_state[];
-extern void map_empty_stub(void);
 extern int g_map_pan_origin_x __attribute__((sda));
 extern int g_map_pan_origin_y __attribute__((sda));
 
-/* Map screen pan/zoom update: returns 1 (after func_002E5E58(0x13)) while the pad
+/* Map screen pan/zoom update: returns 1 (after snd_play_from_global_bank(0x13)) while the pad
    word +0x1C4 has 0x510 set, 0 when the map has nothing open (+0x24) or no slot
    (+0x234 < 0). Otherwise scales the slot's zoom (+0xB4) by 1 - speed * 0.02,
    clamps it to [0.65, 4], pans x/y (+0x108 / +0x15C) by the pad velocities times

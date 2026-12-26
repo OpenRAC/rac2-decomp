@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/particles.h"
 
 /* Separate unit for GP-relative tuning and the state-machine jump table.
  * Unsplit GCSE edges share the goal pointer; disabling CSE jump following retains
@@ -54,16 +55,15 @@ extern char *arena_get_center_point(void *);
 extern int arena_is_point_in_polygon(void *, void *);
 extern int arena_get_group_index(void *);
 extern void fighter_pick_goal_near_target(void *, void *);
-extern void part_queue_moby_for_glow(void *, int, void (*)(char *));
 extern void fighter_choose_action(void *);
 extern void fighter_reset_to_idle(char *);
 extern void fighter_update_contacts(void *);
 extern void fighter_count_frame_check_contact(void *);
 extern int joba_turn_toward_group_entity(void *);
 extern void joba_fighter_walk_dust(void *, void *);
-extern float MobySpringTurn(void *, float, float, float, float *, float);
+extern float MobySpringTurn(void *, float, float *, float, float, float);
 extern void joba_damage_objects_in_radius(void *, int, float, float, float, float, float, float, float);
-extern int coll_test_hit_at_bone(void *, float, float, int, int, float, int, int, int);
+extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 
 /* Per-frame update of the Joba fighter (moby class 3577): it walks toward its goal or the player, charges, and swings at close range. */
 void UpdateJobaCombatActor(Moby *actor)
@@ -151,7 +151,7 @@ void UpdateJobaCombatActor(Moby *actor)
             if (actor->next_seq != math_random_int_below(2) + 1)
                 anim_start_blended(actor, math_random_int_below(2) + 1, 0, 10);
         }
-        MobySpringTurn(actor, heading, 0.001f, 0.01f, &data->turnRate, 0.1f);
+        MobySpringTurn(actor, heading, &data->turnRate, 0.001f, 0.01f, 0.1f);
         if (actor->anim_flags & 2) fighter_choose_action(actor);
         break;
     case 6:
@@ -223,13 +223,11 @@ void UpdateJobaCombatActor(Moby *actor)
         }
         if (data->aimTarget) {
             moby_l01_turn_toward_target(actor, data->aimTarget->position);
-            MobySpringTurn(actor,
-                          fast_arc_tan(data->aimTarget->position[0] - actor->position[0],
-                                        data->aimTarget->position[1] - actor->position[1]),
-                          0.001f, 0.01f, &data->turnRate, 0.1f);
+            MobySpringTurn(actor, fast_arc_tan(data->aimTarget->position[0] - actor->position[0],
+                                        data->aimTarget->position[1] - actor->position[1]), &data->turnRate, 0.001f, 0.01f, 0.1f);
         } else {
             moby_l01_turn_toward_target(actor, target);
-            MobySpringTurn(actor, heading, 0.001f, 0.01f, &data->turnRate, 0.1f);
+            MobySpringTurn(actor, heading, &data->turnRate, 0.001f, 0.01f, 0.1f);
         }
         moby_transform_joint_to_world(actor, 1, scratch);
         joba_damage_objects_in_radius(actor, (int)scratch, g_fighter_damage_radius, (float)data->contactDamage, 100.0f, g_fighter_damage_param_b,
@@ -261,7 +259,7 @@ void UpdateJobaCombatActor(Moby *actor)
         scratch[2] = 0.0f;
         FastVecAdd(scratch, actor->position, scratch);
         moby_l01_turn_toward_target(actor, scratch);
-        MobySpringTurn(actor, heading, 0.001f, 0.01f, &data->turnRate, 0.1f);
+        MobySpringTurn(actor, heading, &data->turnRate, 0.001f, 0.01f, 0.1f);
         moby_transform_joint_to_world(actor, 1, hit);
         joba_damage_objects_in_radius(actor, (int)hit, g_fighter_damage_radius, 0.0f, 100.0f, g_fighter_damage_param_a,
                           g_fighter_hit_param_a, g_fighter_hit_param_c, g_fighter_hit_param_e);
@@ -272,7 +270,7 @@ void UpdateJobaCombatActor(Moby *actor)
             if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, 5);
         }
         if (actor->seq == 6 && animationFrame >= 10.0f && animationFrame <= 15.0f)
-            coll_test_hit_at_bone(actor, 1.0f, (float)data->meleeDamage, 1, 1, 1.0f, 0, 1, 0);
+            coll_test_hit_at_bone(actor, 1, 1.0f, (float)data->meleeDamage, 1, 1.0f, 0, 1, 0);
         if (actor->anim_flags & 2) {
             if (distance < 2.7f && delta < 0.3490659f) moby_set_state(actor, 11, -1);
             else fighter_choose_action(actor);

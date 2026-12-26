@@ -1,5 +1,7 @@
 #include "common.h"
-#include "game/math.h"
+
+extern int fast_dec_word_timer(void *);
+extern void vec_transform_or_copy(void *dest, void *source);
 
 extern char *g_lava_gun_beam_slots __attribute__((sda));
 extern float math_spring_float_to_goal(float *, float, float *, float, float, float);

@@ -1,7 +1,6 @@
 #include "common.h"
 #include "game/render.h"
 
-extern void gfx_update_all_view_transforms(void);
 
 /* per level: the pointer handed to the first setter and the $gp slot it lands in */
 extern int g_sky_heights_active __attribute__((sda));

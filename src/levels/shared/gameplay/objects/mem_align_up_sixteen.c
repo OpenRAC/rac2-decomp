@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 
-/* Same body as func_L00_00329FF0, with this function's own callees. */
+/* Same body as mem_round_up_to_16, with this function's own callees. */
 /* Rounds a size up to the next multiple of 16, so a memory block lines up. */
 s32 mem_align_up_sixteen(s32 value) {
     s32 divisor = 16;

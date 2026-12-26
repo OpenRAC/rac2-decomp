@@ -1,10 +1,10 @@
 #include "common.h"
 #include "game/math.h"
-/* func_PAL_L00_004276D8, the PAL copy of func_L00_00422268: the same C, where D_L00_001B1514
+/* weapon_reset_view_state_pal, the PAL copy of weapon_reset_view_state: the same C, where g_camera_default_angle_short
    is read as a word and takes the 50 Hz scale, and the aim values are read and stored in the
    order +0x44, +0x3C, +0x40. */
 
-/* The parts of an object state (object +0x70) that func_PAL_L00_004276D8 resets. */
+/* The parts of an object state (object +0x70) that weapon_reset_view_state_pal resets. */
 typedef struct {
     short h0, h2;                 /* 0x00 */
     char pad4[0x1C - 0x4];
@@ -96,7 +96,7 @@ extern int g_camera_default_tracker_word __attribute__((section(".sdata")));
 extern float g_camera_default_plane_param __attribute__((sda));
 
 /* Resets the state of object +0x70: eases the motion and view values toward their
-   targets (or the defaults in the record at D_L00_001BB040), settles the recoil spring,
+   targets (or the defaults in the record at g_weapon_view_state), settles the recoil spring,
    then restores the view, aim and sway defaults from the level tuning values. */
 void weapon_reset_view_state_pal(StateOwner *object)
 {

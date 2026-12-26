@@ -3,7 +3,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 /* KEPT: built with -frac2-sticky-volatile-refs; see docs/build/compiler-notes.md. */
 

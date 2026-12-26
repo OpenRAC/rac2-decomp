@@ -31,7 +31,6 @@ extern s32 g_hero_contact_push_flag __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 extern float fade_reduce_value_pal(float);
-extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 hero_l22_set_move_state_pal(s32, s32);
 extern void AdjustPlayerHealth_pal(s32);
 extern void charged_shot_release(u8 *, s32);
@@ -169,5 +168,3 @@ s32 hero_l23_apply_contact_push_pal(s32 apply_push) {
     FastVecAdd((VecQuad *)g_hero.motion.displacement, (VecQuad *)g_hero.motion.displacement, &vec);
     return 1;
 }
-
-

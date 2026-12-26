@@ -21,13 +21,12 @@ extern int g_gorn_selected_challenge __attribute__((sda)), g_gorn_cutscene_start
 extern int g_gorn_finished_stage_num, g_player_bolts;
 extern unsigned char g_extras_unlocked_flag;
 extern int g_pad_held_flags NOT_SDA;
-/* Absolute suffix view shared with func_L15_00432008. */
+/* Absolute suffix view shared with snd_clamp_copy_volumes. */
 extern int D_L15_001B1520_4[] MACRO_ADDR;
 extern void level_store_value_pair_us2(int, void *);
 extern s32 gorn_reward_panel_draw_us2(void);
 extern void snd_clamp_copy_volumes(void);
 extern void ResetGornStageCounters(void *);
-extern int request_begin_slot(int,int,int,int,int);
 /* Ends a Gorn challenge stage: stops its sound, pays the reward, shows the reward panel and then picks the next menu entry. */
 void gorn_finish_challenge_stage_us2(Moby *moby, int stage_num)
 {

@@ -32,9 +32,7 @@ extern void owner_set_word_pal(void *, void *);
 extern void protopet_reset_group_members(void *);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern void game_set_slowdown_factor_pal(void);
-extern void snd_start_mode_sound(int);
 extern void value_set_entry_by_index_pal(int, int);
-extern int FastDecTimer(s16 *);
 extern int SelectGroupMembersAndTarget_pal(void *, int);
 extern void protopet_wake_group_members(void *);
 extern void L18_DisableModeGroups(void *, int);
@@ -64,8 +62,8 @@ static __inline__ int StreamGroup(u8 *state, int i, int base)
     return *(int *)((u8 *)ids + off);
 }
 
-/* The group id and D_001A7A7B are read again where the logic needs them: GCSE
- * reduces the rereads to one load and a copy. D_L18_001B2568 and D_001A7A7B are
+/* The group id and g_trigger_group_byte are read again where the logic needs them: GCSE
+ * reduces the rereads to one load and a copy. g_hero_cached_word and g_trigger_group_byte are
  * written as a base plus offset, which keeps those stores out of delay slots.
  */
 /* Runs the group encounter: starts the enemy waves when the hero reaches each trigger point, advances through the stages, and opens or closes the linked gates and doors (PAL). */

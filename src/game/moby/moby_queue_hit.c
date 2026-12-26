@@ -1,20 +1,16 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 
-/* The part of the collision result that this file uses. */
-typedef struct {
-    u8 unk_00[0x14];
-    /* 0x14 */ s32 next_impact; /* the place in g_impact_queue that is used next */
-} CollisionResult;
 
-extern CollisionResult g_collision_hit;
+extern CollisionHit g_collision_hit;
 extern Impact g_impact_queue[];
 
 /* Queues a hit for a moby. When a stronger one already waits for it, only the flags are added to that. */
 void moby_queue_hit(Moby *target, Moby *source, int new_flags, void *position, void *push, float damage)
 {
-    int index = g_collision_hit.next_impact;
+    int index = g_collision_hit.next_message;
     int flags = 0;
     Impact *impact;
 
@@ -44,5 +40,5 @@ void moby_queue_hit(Moby *target, Moby *source, int new_flags, void *position, v
     qcopy(g_impact_queue[index].position, position);
     qcopy(g_impact_queue[index].push, push);
     target->hit_slot = index;
-    g_collision_hit.next_impact = (index + 1) & (IMPACT_COUNT - 1);
+    g_collision_hit.next_message = (index + 1) & (IMPACT_COUNT - 1);
 }

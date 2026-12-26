@@ -2,12 +2,13 @@
 #include "structs/ui_us2.h"
 #include "game/gameplay.h"
 
-/* func_US2_00339398, the USA v2.00 copy of func_003384C0: the same C. */
+
+/* text_box_draw_frame_us2, the USA v2.00 copy of text_box_draw_frame: the same C. */
 
 
  /* text width */
 
-/* Text box laid out by func_00337C10/func_00337E30: text at +0xA8, its line table at +0x1D8. */
+/* Text box laid out by text_panel_init/msg_box_init_state: text at +0xA8, its line table at +0x1D8. */
 extern int sprintf(char *, char *, ...); /* formats into a buffer */
  /* screen size: [1] = height */
 extern void text_box_draw_frame_us2(char *, unsigned int, unsigned int, float, float, float, float);
@@ -23,13 +24,13 @@ extern void text_box_draw_frame_us2(char *, unsigned int, unsigned int, float, f
 extern UiState *g_ui[] __attribute__((sda));
 
 /* Initialises a text panel: clears its state and, when a pool is given, takes four 16-byte
-   cells from it with func_00336E40/func_00336DA8 (255,108 / colour 0x60442D00 / two cleared
+   cells from it with pool_alloc_cell/ui_use_cell (255,108 / colour 0x60442D00 / two cleared
    cells), then sets up the "aTxBrack" and "aTxTop" widgets at +0x10 and +0x5C with
-   D_001A8CFC[0] + 0x8710 and colour 0x55F0C070. The cleared cells store word 0 last, as in
-   func_00339078; the colour cell is cleared as floats before its integer colour is stored. */
+   g_ui[0] + 0x8710 and colour 0x55F0C070. The cleared cells store word 0 last, as in
+   mission_screen_init; the colour cell is cleared as floats before its integer colour is stored. */
 /* Initialises an object: two float stores through the pointer at +0, clears byte +423, stores an int at +440, calls a callee with (this+168, -1) storing its result at +468 and the address at +472, sets +432 to 1 and writes 1.0f through the pointer at +4. */
 /* Sets the box's text up: position, duration, then splits the text at each 1 byte into the line
-   table, measuring every line with func_0027F178 and keeping the widest in maxWidth. */
+   table, measuring every line with text_measure_width_small and keeping the widest in maxWidth. */
 /* clamps a caller-supplied terminator value (-1 meaning unset) to 360, then runs two callees on two sub-objects of one handle, the second with a float pair */
 /* Formats text (with up to three extra strings) into a buffer, lays it out in the box with the
    font routine chosen by mode, optionally centres the box vertically on the screen, then draws a
@@ -43,7 +44,7 @@ extern ViewState g_view_params;
 extern int widget_get_id(void);
 extern void gfx_draw_scaled_object_two_axes(int, float, float, unsigned int, float, float, float);
 
-/* Draws a frame when the level object exists: with the view scale at +0xB0 of D_001B9040
+/* Draws a frame when the level object exists: with the view scale at +0xB0 of g_view_params
    set to 0.62 (restored afterwards), the two sprites at +0x220C go at the left and right
    ends and the four of +0x2210 at the corners, inset by 16; the last argument is computed
    from the frame's height, then from its width. Colour = alpha << 24 | color. */

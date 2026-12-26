@@ -209,4 +209,3 @@ void emitter_alt_update_pal(Moby *moby) {
         return;
     }
 }
-

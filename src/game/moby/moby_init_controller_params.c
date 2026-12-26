@@ -3,9 +3,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_002B41A8 is a unit of its own: it needs the opt-in quadword-copy profile and its
+/* moby_init_controller_params is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt). The default vectors
-   are read-only constants (D_001AA090 serves two locals): their reads must not conflict with the
+   are read-only constants (g_controller_param_vec_d serves two locals): their reads must not conflict with the
    store to obj+0x34, which retail schedules after the argument spills. The pointers are set
    before they are tested, and in another order: both orders reach the register allocator. */
 

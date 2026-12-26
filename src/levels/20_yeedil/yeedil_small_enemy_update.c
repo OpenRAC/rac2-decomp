@@ -8,6 +8,9 @@
 #include "game/animation.h"
 #include "game/camera.h"
 #include "game/collision.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 extern int g_hero_vehicle_mode, g_frame_l20_counter;
 extern int g_level_l20_progress_stage[];
@@ -21,18 +24,10 @@ extern float g_yeedil_small_speed_c __attribute__((sda));
 extern float g_yeedil_small_accel_b __attribute__((sda));
 extern float g_yeedil_small_far_distance;
 extern Vec4 g_yeedil_small_local_vec SDATA(D_L20_001B2010);
-extern void yeedil_small_enemy_init_damage(char *), DeleteMoby(char *);
-extern int flag_set_second_pending(char *), math_random_int_below(int), moby_dispatch_action_by_kind(char *, void *);
-extern void SetDeathBits(char *, int, int), part_queue_moby_for_glow(char *, int, void (*)(char *));
-extern void moby_enter_state_six(char *), moby_set_state(char *, int, int);
-extern int flag_set_first_pending(char *);
-extern int moby_turn_toward_target_and_step(char *, void *, float);
+extern void yeedil_small_enemy_init_damage(char *);
+extern void moby_enter_state_six(char *);
 extern int yeedil_small_enemy_can_attack(Moby *);
-extern float moby_get_anim_value(char *);
-extern int moby_l01_turn_toward_target(char *, void *);
-extern int moby_start_effect_from_entry(char *, float);
-extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern int coll_sweep_from_object(void *, void *, int, int, float, float, float, int, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void moby_advance_frame_counter(char *);
 
 /* Runs the small Yeedil enemy each frame (moby class 4510). It circles the hero, chases, shoots when lined up, and falls over when it is hurt. */
@@ -121,7 +116,7 @@ void yeedil_small_enemy_update(Moby *moby) {
         if (moby->seq == moby->next_seq && math_is_value_within_step(moby, 14.0f)) {
             matrix_mul_vec3(&point, &g_yeedil_small_local_vec, moby->rot_rows);
             FastVecAdd(&point, &point, moby->position);
-            coll_sweep_from_object(moby, &point, 0x04000001, 0, 0.333f, 2.0f, 1.0f, 1, 0);
+            coll_sweep_from_object(moby, &point, 0.333f, 0x04000001, 2.0f, 1.0f, 0, 1, 0);
         }
         if ((moby->anim_flags & 2) && vec_distance_xy(moby->position, g_hero.motion.pos) > g_yeedil_small_leave_distance) moby_set_state(moby, 3, -1);
         break;
@@ -130,7 +125,7 @@ void yeedil_small_enemy_update(Moby *moby) {
         moby->pvars = st->push_velocity;
         cam_moby_update(moby);
         moby->pvars = st;
-        coll_sweep_from_object(moby, moby->position, 0x04000000, 0, 0.5f, 5.0f, 1.0f, 1, 0);
+        coll_sweep_from_object(moby, moby->position, 0.5f, 0x04000000, 5.0f, 1.0f, 0, 1, 0);
         qzero_nc(&point);
         point.f[2] = st->turn_speed * 0.0166666675f;
         euler_rotation_basis(matrix, &point);
@@ -173,10 +168,7 @@ void yeedil_small_enemy_update(Moby *moby) {
 }
 
 extern float g_level_shared_float;
-extern char *moby_get_hit(char *, int, int);
-extern float moby_update_aim_target_strength(char *, char *);
-extern int moby_apply_damage_to_object(char *, char *, int);
-extern int weapon_select_aim_target(char *, int, void *, int, float, float);
+extern int weapon_select_aim_target(char *, int, float, float, void *, int);
 
 /* Sets up the small enemy when it first appears. Each frame it also handles being hit, dying, and remembering the hero position. */
 void yeedil_small_enemy_init_damage(char *moby) {
@@ -254,7 +246,7 @@ void yeedil_small_enemy_init_damage(char *moby) {
     } else {
         moby_apply_damage_to_object(moby, &st->reaction.fade.timer, 0);
     }
-    weapon_select_aim_target(moby, st->aim_target, 0, 0, 64.0f, 0.0f);
+    weapon_select_aim_target(moby, st->aim_target, 64.0f, 0.0f, 0, 0);
 
     if (st->aim.found == 0) {
         Hero *g = &g_hero;
@@ -270,10 +262,10 @@ extern int g_group_count __attribute__((sda));
 extern unsigned short *g_group_l20_id_lists[];
 extern char *g_group_l20_member_table;
 
-/* Returns 0 when D_L20_001B2020 or more other objects of this object's group (the
-   0x7FFF-masked id list at D_L20_001FBB20[obj[0x21]]) are busy (state +0x280) or are
-   closer to D_00189EA0 than it; 1 otherwise.  The loop is the group-iteration form used
-   by func_00325DA0. */
+/* Returns 0 when g_yeedil_small_group_limit or more other objects of this object's group (the
+   0x7FFF-masked id list at g_group_l20_id_lists[obj[0x21]]) are busy (state +0x280) or are
+   closer to g_hero_position than it; 1 otherwise.  The loop is the group-iteration form used
+   by group_sync_counter. */
 /* Decides whether this enemy may start attacking. It says no if too many others in its group are already attacking or are closer to the hero. */
 int yeedil_small_enemy_can_attack(Moby *moby) {
     float hero_distance;

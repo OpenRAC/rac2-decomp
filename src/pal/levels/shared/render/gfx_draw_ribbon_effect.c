@@ -5,9 +5,9 @@
 #include "game/gameplay.h"
 /* Adapted from RAC1's render_data_processor_linked_effect in
    src/overlays/l10_orxon/platforms_doors_and_bombthrower.c (GPL-3.0). */
-/* func_PAL_L06_003E8E68, the PAL copy of func_L06_003E57E8: the same C, where the
+/* gfx_l06_draw_ribbon_effect_pal, the PAL copy of gfx_l06_draw_ribbon_effect: the same C, where the
    fade duration D * 60 is scaled to 50 Hz as (D * 300 + 2) / 6, and D is read from PAL's own copy
-   of the value, not the one func_PAL_L06_004042F8 reads, so it has a name of its own. */
+   of the value, not the one ribbon_effect_update_variant_pal reads, so it has a name of its own. */
 #include "structs/moby.h"
 #include "structs/vector.h"
 

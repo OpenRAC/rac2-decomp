@@ -8,7 +8,6 @@
 #include "game/math.h"
 
 
-extern int func_001163B0(void); /* rand */
 extern u8 *ref_L00_0033C0D0_00; /* the picture; this is the linker's name for it */
 
 /* Spawns a spark that moves with its owner: it keeps its offset as the owner sees it. With adds it makes what is
@@ -27,7 +26,7 @@ Particle *part_spawn_object_relative_particle(Moby *owner, void *position, float
         particle->shape = 0;
         spark = (OwnerSpark *)particle->data;
         particle->texture = *ref_L00_0033C0D0_00;
-        particle->spin = func_001163B0();
+        particle->spin = rand();
         particle->size = 0;
         qcopy(particle->position, position);
         spark->velocity[0] = velocity[0];

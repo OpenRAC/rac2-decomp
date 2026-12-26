@@ -4,9 +4,9 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/animation.h"
-/* func_L04_0044D0C0: a -G8 unit (D_L04_001B24DC, D_L04_001B1870 and D_L04_001B1880 are
- * read through $gp). The same set-up as func_L17_003E41A8 in
- * L17_003C7C70-g8.c, whose field-order tuning block it follows. */
+/* barlow_enemy_update_common: a -G8 unit (g_moby_l04_pool, g_barlow_enemy_move_time and g_barlow_enemy_data_block are
+ * read through $gp). The same set-up as grulch_init_state_check_hits in
+ * effect_spawner_update.c, whose field-order tuning block it follows. */
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -16,9 +16,9 @@ extern u8 g_barlow_enemy_data_block[8] __attribute__((sda));
 extern u8 g_camera_l04_position[];
 extern void MoveCtl_Init(void *);
 extern void gadgetron_hound_flag_group(void *);
-extern int weapon_select_aim_target(void *, int, void *, int, float, float);
+extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 
-/* The 0x30-byte record func_L04_0033CB88 fills with its defaults. */
+/* The 0x30-byte record MoveCtl_Init fills with its defaults. */
 typedef struct {
     s32 i00;
     f32 f04;
@@ -29,7 +29,7 @@ typedef struct {
     u8 pad28[8];
 } D0C0Timer;
 
-/* The object's state record, as far as func_L04_0044D0C0 uses it. */
+/* The object's state record, as far as barlow_enemy_update_common uses it. */
 typedef struct {
     u8 pad000[0x28];
     u8 b28;
@@ -103,7 +103,7 @@ typedef struct {
 
 /* Sets the state record up on the first update (ground height, spawn-point height,
    tuning block, timer, home position), then runs its distance, collision and
-   func_002B0ED8 checks on every update. */
+   moby_apply_damage_to_object checks on every update. */
 void barlow_enemy_update_common(Moby *obj)
 {
     D0C0Vars *vars = obj->pvars;
@@ -186,5 +186,5 @@ void barlow_enemy_update_common(Moby *obj)
         }
         gadgetron_hound_flag_group(obj);
     }
-    weapon_select_aim_target(obj, -1, &vars->v2E0, 0, vars->f2F4, 10.0f);
+    weapon_select_aim_target(obj, -1, vars->f2F4, 10.0f, &vars->v2E0, 0);
 }

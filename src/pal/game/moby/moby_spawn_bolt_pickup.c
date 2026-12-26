@@ -1,4 +1,5 @@
-/* func_PAL_00303578, the PAL copy of func_00302470: the same C, where rename func_003022A0 becomes func_PAL_003033A8. */
+#include "names.h"
+/* moby_spawn_bolt_pickup_pal, the PAL copy of moby_spawn_bolt_pickup: the same C, where rename pickup_start_fly_to_target becomes pickup_start_fly_to_target_pal. */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -18,9 +19,7 @@ extern float g_bolt_pickup_scale_1000 SDATA(ref_00302470_09);
 extern int g_bolt_pickup_light_color SDATA(ref_00302470_01);
 extern Vec4 g_bolt_spawn_cull_origin __attribute__((nosda));
 extern int g_player_state_shorts[] MACRO_ADDR;
-extern char *CreateMoby(int);
 extern int pickup_start_fly_to_target_pal(char *, char *, float, float);
-extern void func_002A0F48(void *);
 
 typedef struct BoltVars {
     u8 pad00[0x20];
@@ -114,7 +113,7 @@ BoltSpawnObject *moby_spawn_bolt_pickup_pal(BoltSpawnObject *source, void *posit
         if (flags&0x10) angle=math_random_float_range(-30.0f,30.0f)*0.017453294f;
         pickup_start_fly_to_target_pal((char *)object,g_hero.moby,angle,0.0f);
     }
-    func_002A0F48(object);
+    refresh_moby_spatial_bounds(object);
     }
     return object;
 }

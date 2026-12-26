@@ -7,7 +7,7 @@
 
 extern int *g_path_lists[];
 
-/* Same body as func_L23_00418DC0, with this function's own callees. */
+/* Same body as mothership_pick_nearest_path_point, with this function's own callees. */
 /* Finds the lane point nearest to just ahead of the ship and stores that lane and point as the ship's current spot. */
 void lane_store_nearest_point_as_current(Moby *moby, s32 enabled_only) {
     extern void lane_remember_chosen();

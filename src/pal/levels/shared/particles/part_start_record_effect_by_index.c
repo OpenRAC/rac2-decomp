@@ -33,4 +33,3 @@ void part_start_record_effect_by_level_kind_pal(char *first, char *second, int e
     if (extra != -1)
         cam_reset_entry(extra);
 }
-

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/text.h"
+#include "game/ui.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -26,7 +27,6 @@
  */
 #include "structs/ui.h"
 
-extern void widget_destroy(void *, s32);
 
 extern s8 g_object_derived_table_a[];
 

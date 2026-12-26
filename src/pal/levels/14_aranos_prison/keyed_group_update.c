@@ -2,8 +2,9 @@
 #include "pvars/keyed_group.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 
-/* func_PAL_L14_003E8FB8, the PAL copy of func_L14_003E4BA0: the same C, where the reloaded key
+/* keyed_group_update_pal, the PAL copy of keyed_group_update: the same C, where the reloaded key
    counter is the key word, read whole and scaled to 50 Hz. The walks also pair up differently:
    retail keeps the first in $a2 and the other two in $a1, so the first has its own pointer and
    the other two share one. */
@@ -11,7 +12,6 @@
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
 extern int g_group_link_limit __attribute__((sda));
-extern int FastDecTimer(char *p);
 extern void moby_update_keyframe_span_blend_pal(char *self);
 extern void moby_store_pos_lookup_links(char *self);
 extern void ring_state_advance_pal(char *self);

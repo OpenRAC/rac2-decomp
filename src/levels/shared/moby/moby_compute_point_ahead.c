@@ -16,24 +16,20 @@ extern int g_frame_moby_id_frame;
 extern int g_frame_moby_id_count;
 extern int g_moby_frame_id_list[] __attribute__((nosda));
 
-extern void func_2EF020(unsigned char *, unsigned char *, float);
-
-extern void func_2EEFB0(unsigned char *, unsigned char *, unsigned char *);
 
 /* Finds a point in front of an object: its facing direction scaled by a level constant, added to its position. */
 void moby_compute_point_ahead(unsigned char *object, unsigned char *outPoint) {
     unsigned char *point = outPoint;
     Moby *self = object;
 
-    func_2EF020(point, self->rot_rows, g_point_ahead_distance);
-    func_2EEFB0(point, point, self->position);
+    FastVecScale(point, self->rot_rows, g_point_ahead_distance);
+    FastVecAdd(point, point, self->position);
 }
 
 extern int g_random_vector_frame __attribute__((sda));
 
 extern float g_random_vector_table[] __attribute__((nosda));
 
-extern float func_31BAE8(float, float);
 
 /* Once per frame, refills a table of 16 random vectors. */
 void math_refresh_random_vector_table(void) {
@@ -44,9 +40,9 @@ void math_refresh_random_vector_table(void) {
         return;
     vectors = g_random_vector_table;
     for (i = 15; i >= 0; i--) {
-        vectors[0] = func_31BAE8(0.0f, 1.0f);
-        vectors[1] = func_31BAE8(0.0f, 1.0f);
-        vectors[2] = func_31BAE8(0.0f, 1.0f);
+        vectors[0] = math_random_signed_float_range(0.0f, 1.0f);
+        vectors[1] = math_random_signed_float_range(0.0f, 1.0f);
+        vectors[2] = math_random_signed_float_range(0.0f, 1.0f);
         vectors[3] = 1.0f;
         vectors += 4;
     }
@@ -225,14 +221,14 @@ typedef struct {
 
 /* Per object kind (a0->kind: 1 and 7, 8, 2..6, else) it picks a pair of ids and a scale, turns
    the object's phase (the float at 0x35C of its state) by that scale, stores the result of
-   func_00283D38 on the pair in a0->tint, and, when the state's stamp is not the frame counter,
+   FastTweenColor on the pair in a0->tint, and, when the state's stamp is not the frame counter,
    stamps the counter into the state of every entity of its group and registers
-   func_L03_003C4800 for the object with func_L00_002E6CF0. The kind selects its arm through the
+   part_spawn_at_attachment_points for the object with gfx_add_draw_callback_first. The kind selects its arm through the
    level's jump table; `cases` only keeps the labels alive, and the labels are named after the
    kind that reaches them. */
 void moby_pulse_tint(Moby *moby) {
     static void *cases[9] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c1, &&c8};
-    L03State *vars = moby->pvars;
+    BotVars *vars = moby->pvars;
     int tint_colors[2];
     float phase_step;
     float new_phase;

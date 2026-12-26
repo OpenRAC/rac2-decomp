@@ -1,7 +1,8 @@
 #include "common.h"
 #include "game/text.h"
 #include "vector_math.h"
-/* func_L03_003C7018 (656 bytes, Endako): the two-line menu panel. Own unit:
+#include "game/render.h"
+/* menu_draw_two_line_panel (656 bytes, Endako): the two-line menu panel. Own unit:
  * -O2 -G0 -ffunction-sections -Wa,--r5900-la-addend=sn -frac2-sched2-barrier-hold
  * (config/cflags.txt). label_y/label_y2 are the dead-test rounding helpers allowed by owner
  * ruling (7 November 2026). In draw 2 the loop-note barrier (a cvt.s.w, latency 3) is still
@@ -22,7 +23,6 @@ extern int g_screen_l03_mode __attribute__((sda));
 extern float g_screen_l03_scale __attribute__((sda));
 extern char g_str_panel_label_format[], g_str_menu_label_format[];
 extern unsigned char g_panel_line_flag[] __attribute__((sda));
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern int sprintf(char *, char *, ...);
 extern void sub_object_get_value_first(char *);
 extern void sub_object_get_value_second(char *);

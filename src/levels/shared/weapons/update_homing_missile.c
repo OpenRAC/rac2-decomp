@@ -8,26 +8,27 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/particles.h"
-#include "game/math.h"
-#include "game/save.h"
 #include "game/collision.h"
-#include "game/hero.h"
 #include "game/audio.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/moby.h"
 #include "game/render.h"
+#include "game/save.h"
 
-/* Homing missile, the sibling of func_L00_003ED198 (L00_003EA0E0-seeker.c). The lead correction
- * and the length call share a tail that jump2 cross-jumps, so func_00282CC0 is not the last call
- * of its block, which is what lets a1 be set before a0 for func_00282D30. The store to t on the
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+extern void part_steer_effect_direction(int, void *, int);
+
+/* Homing missile, the sibling of homing_l00_shot_update_2 (homing_shot_update_2.c). The lead correction
+ * and the length call share a tail that jump2 cross-jumps, so FastVecAdd is not the last call
+ * of its block, which is what lets a1 be set before a0 for FastVecScale. The store to t on the
  * other arm is dead: it stops gcse propagating t over tracking_delta past the join, which would
  * keep t alive in a saved register. */
 extern int moby_is_health_empty(char *);
 extern void moby_update_pulsating_scale(char *);
-extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_spark_burst_3(void *, int, int);
 extern void part_spawn_small_spark_spray(void *);
-/* func_L00_002E6EF8 in 23 programs, its twin in levels 08, 09, 19 and 30. */
+/* gfx_add_draw_callback_third in 23 programs, its twin in levels 08, 09, 19 and 30. */
 extern void ref_L00_003E2510_00(void *, void *);
 extern CollisionHit g_collision_result;
 extern char g_default_vector[] __attribute__((sda));

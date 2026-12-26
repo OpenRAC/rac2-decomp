@@ -3,9 +3,9 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/camera.h"
 
 extern char g_camera_move_state[];
-extern int cam_resolve_position(void *, int);
 /* Projects the direction onto the fixed axes and initializes the linked vectors. */
 void cam_init_state_vectors(Camera *self)
 {

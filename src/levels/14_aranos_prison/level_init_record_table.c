@@ -3,9 +3,9 @@
 #include "game/gameplay.h"
 #include "game/camera.h"
 #include "game/render.h"
-/* func_L14_00304190 and func_L14_00390EC0 need -frac2-zero-ti-por: each clears a stack
+/* level_init_record_table and gfx_build_transformed_rows need -frac2-zero-ti-por: each clears a stack
  * vector with a por and an sq.
- * In func_L14_00304190 the three sda globals are reached with -G0 macro instructions as in
+ * In level_init_record_table the three sda globals are reached with -G0 macro instructions as in
  * retail: the count pointer is reloaded each iteration instead of keeping its address in a
  * saved register. */
 #include "structs/vector.h"

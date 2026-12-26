@@ -2,6 +2,8 @@
 #include "structs/ui.h"
 #include "game/ui.h"
 #include "game/text.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 extern void text_panel_update_fade(char *a0);
 
@@ -13,9 +15,6 @@ extern char *func_L00_0042BAD0_10(void *p);
 
 extern char *func_L00_0042C290_10(void *p);
 
-extern void func_00336320_1(char *a);
-
-extern void func_00336A78_1(char *a);
 
 /* Returns early when a float field reached through a two-level pointer chain is exactly zero; otherwise dispatches on an integer state (0 or 2 selects one of two callees) and then always calls a third callee with the same object pointer. */
 /* Updates a text panel each frame according to its mode, unless it is hidden. */
@@ -43,8 +42,6 @@ void ui_nop_d(UiTextBox *object)
 {
 }
 
-/* func_00338F58 is matched in 00338F58.c. */
-
 /* Initialises eight sub-objects at byte offsets 8, 84, 160, 236 (step 76) and 312, 384, 456, 528 (step 72) of the argument with two different helpers and returns the argument. */
 /* Sets up the eight text parts of the mission screen and returns the screen. */
 void *mission_screen_construct(UiMissionScreen *screen)
@@ -60,8 +57,6 @@ void *mission_screen_construct(UiMissionScreen *screen)
     return screen;
 }
 
-
-/* func_00339078 is defined in 00339078-g16.c. */
 
 typedef struct { float x, y; } Float2;
 
@@ -124,20 +119,18 @@ void mission_screen_draw_parts(UiMissionScreen *screen)
 {
     if (screen->enabled == 0)
         return;
-    func_00336320_1(screen->sprites);
-    func_00336320_1(&screen->sprites[1]);
-    func_00336320_1(&screen->sprites[2]);
-    func_00336320_1(&screen->sprites[3]);
-    func_00336A78_1(screen->labels);
-    func_00336A78_1(&screen->labels[1]);
-    func_00336A78_1(&screen->labels[2]);
+    sprite_draw(screen->sprites);
+    sprite_draw(&screen->sprites[1]);
+    sprite_draw(&screen->sprites[2]);
+    sprite_draw(&screen->sprites[3]);
+    label_draw(screen->labels);
+    label_draw(&screen->labels[1]);
+    label_draw(&screen->labels[2]);
 }
 
 /* Shuts down the mission screen's parts and returns the screen. */
 char *popup_construct(UiPopup *screen)
 {
-    extern int prompt_bar_construct(void *);
-    extern void *sprite_construct(void *);
     prompt_bar_construct(&screen->prompts);
     sprite_construct(&screen->highlight);
     return screen;

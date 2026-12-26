@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
@@ -10,11 +11,7 @@ typedef struct {
     u64 state[4];
 } __attribute__((aligned(16))) WorldQuad;
 
-typedef struct {
-    u8 prefix00[0x140];
-    float position[4];
-} CameraPrefix;
-extern CameraPrefix g_active_camera;
+extern CameraPosition g_active_camera;
 extern void gfx_init_large_quad_packet(char *);
 
 typedef char WorldQuadExtent[(sizeof(WorldQuad) == 0x90) ? 1 : -1];

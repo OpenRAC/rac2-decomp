@@ -1,4 +1,4 @@
-/* func_PAL_L18_003FF850, the PAL copy of func_L18_003FB708: the same C at 50 Hz (frame constants
+/* train_l18_update_pal, the PAL copy of train_l18_update: the same C at 50 Hz (frame constants
    rescaled, tick counts through (x * 5 + 2) / 6).
    Per-frame update of the grelbin-style effect moby (L18, L19 and L20): a seven-state switch that
    blends the instance's colors and vectors from the state timer, steps the timer, and
@@ -9,14 +9,14 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-#include "game/math.h"
-#include "game/gameplay.h"
 #include "game/moby.h"
-#include "game/audio.h"
-#include "game/hero.h"
-#include "game/render.h"
 #include "game/particles.h"
+#include "game/audio.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/render.h"
 
 
 /* the frame counter of the effect moby, a u16 at +0x96 */
@@ -52,25 +52,12 @@ typedef struct {
     s32 iE4;
 } PvVars;
 
-/* one 0x100-byte record of the level's moby-class table at D_L18_001B281C */
-typedef struct {
-    u8 pad0[0x10];
-    f32 pos[4];
-    u8 pad20[3];
-    u8 b23;
-    u8 pad24[0x10];
-    u16 h34;
-    u8 pad36[0x62];
-    s32 i98;
-    u8 pad9C[0x24];
-    f32 mat[4][4];
-} ClassRec;
 
 extern int g_player_stats[] __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 extern char g_camera_l18_position[];
 extern char *g_path_l18_table[];
-extern ClassRec *g_moby_l18_table[] __attribute__((sda));
+extern Moby *g_moby_l18_table[] __attribute__((sda));
 extern char *g_nearby_hit_targets[];
 extern f32 g_train_l18_value_mid[] __attribute__((sda));
 extern f32 g_train_l18_value_high[] __attribute__((sda));
@@ -116,8 +103,6 @@ extern int FloatToInt(float);
 extern int FastTweenColor(float, int, int);
 extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
-extern void moby_queue_hit(void *, void *, int, void *, void *, float);
-extern void part_spawn_white_flash(void *, void *, int, float);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void protopet_start_enter_anim(char *, int);
 extern void part_spawn_upward(char *);
@@ -132,8 +117,8 @@ void train_l18_update_pal(Moby *moby)
     PvVars *vars;
     char *path;
     char *rec;
-    ClassRec *table;
-    ClassRec *table2;
+    Moby *table;
+    Moby *table2;
     char *src;
     char *voice;
     char *target;
@@ -175,8 +160,8 @@ void train_l18_update_pal(Moby *moby)
             vars->i8 = 0;
         }
         if (vars->iC8 != -1) {
-            FastVecSub(vars->vA0, moby->position, g_moby_l18_table[0][vars->iC8].pos);
-            invert_rotation_matrix(vm[0], (float *)g_moby_l18_table[0][vars->iC8].mat);
+            FastVecSub(vars->vA0, moby->position, g_moby_l18_table[0][vars->iC8].position);
+            invert_rotation_matrix(vm[0], (float *)g_moby_l18_table[0][vars->iC8].rot_rows);
             matrix_mul_vec3(vars->vA0, vars->vA0, vm[0]);
         }
         if (vars->iB4 != -1) {
@@ -210,17 +195,17 @@ void train_l18_update_pal(Moby *moby)
         } else {
             if (vars->iC8 != -1) {
                 table = g_moby_l18_table[0];
-                moby->flags = table[vars->iC8].h34;
-                moby->alpha = table[vars->iC8].b23;
+                moby->flags = table[vars->iC8].flags;
+                moby->alpha = table[vars->iC8].alpha;
                 table2 = g_moby_l18_table[0];
-                moby->flags = table2[vars->iC8].h34;
-                moby->collision = table2[vars->iC8].i98;
+                moby->flags = table2[vars->iC8].flags;
+                moby->collision = table2[vars->iC8].collision;
                 record_index = vars->iC8;
                 for (k = 0; k < 4; k++) {
-                    qcopy((char *)moby + 0xC0 + k * 16, table2[record_index].mat[k]);
+                    qcopy((char *)moby + 0xC0 + k * 16, table2[record_index].rot_rows[k]);
                 }
                 matrix_mul_vec3(vm[0], vars->vA0, moby->rot_rows);
-                FastVecAdd(moby->position, vm[0], g_moby_l18_table[0][vars->iC8].pos);
+                FastVecAdd(moby->position, vm[0], g_moby_l18_table[0][vars->iC8].position);
             } else {
                 FastVecAdd(moby->position, moby->position, vars->v80);
             }

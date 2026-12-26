@@ -7,8 +7,6 @@
 #include "game/gameplay.h"
 
 
-/* func_00338F58 is matched in 00338F58.c. */
-
 /* Initialises eight sub-objects at byte offsets 8, 84, 160, 236 (step 76) and 312, 384, 456, 528 (step 72) of the argument with two different helpers and returns the argument. */
 void *mission_screen_construct_pal(UiMissionScreen *screen)
 {
@@ -45,7 +43,7 @@ extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern Statistics g_progress_statistics;
 
-/* func_PAL_0033B218, the PAL copy of func_00339320: the same C, where the widgets from +0x180 sit 0x10 and 0x20 further on,
+/* mission_screen_place_parts_pal, the PAL copy of mission_screen_place_parts: the same C, where the widgets from +0x180 sit 0x10 and 0x20 further on,
    the object at +0x258 is at +0x298, and the highest level time is scaled to 50 Hz before it is compared and kept. */
 int mission_screen_place_parts_pal(UiMissionScreen *screen)
 {
@@ -92,7 +90,6 @@ void mission_screen_draw_parts_pal(UiMissionScreen *screen)
 
 void popup_set_flag_on_pal(UiPopup *a0) {s32 v=1;a0->flag=v;}
 
-extern void prompt_bar_set_texts_enabled(unsigned char *owner, int value);
 
 void popup_set_box_value_pal(UiPopup *owner, int value)
 {
@@ -102,15 +99,14 @@ void popup_set_box_value_pal(UiPopup *owner, int value)
 /* Measured target: byte-identical across all 27 levels. */
 void popup_set_row_pal(UiPopup *a0, s32 a1) { a0->row = a1; }
 
-extern char *func_00288FB8_3(int);
 
 /* Calls a one-argument helper three times with three fixed small integers, passes the three results and a pointer plus 8 to a four-argument helper, calls a two-argument helper with the same address and 0.0f, then clears the word at offset 764. */
 void popup_init_texts_hidden_pal(UiPopup *p)
 {
-    int first = func_00288FB8_3(2991);
-    int second = func_00288FB8_3(2989);
+    int first = GetLocalizedString(2991);
+    int second = GetLocalizedString(2989);
 
-    prompt_bar_set_texts(&p->prompts, first, second, func_00288FB8_3(2912));
+    prompt_bar_set_texts(&p->prompts, first, second, GetLocalizedString(2912));
     prompt_bar_set_spacing(&p->prompts, 0.0f);
     p->unk_2FC = 0;
 }
@@ -142,7 +138,6 @@ typedef struct {
     float x, y;
 } Point2;
 
-extern void label_set_text(void *, int);
 extern Point2 g_list_screen_title_pos, g_list_screen_list_pos, g_list_screen_prev_pos, g_list_screen_next_pos;
 extern Point2 g_list_screen_scale __attribute__((sda));
 extern Point2 D_001ADD00_gp __asm__("D_001ADD00__gp") __attribute__((section(".sdata")));
@@ -150,7 +145,7 @@ extern char g_map_overlay_state[];
 extern int g_menu_text_id_table[];
 extern char g_circle_menu_icon_data[];
 
-/* func_PAL_0033BE50, the PAL copy of func_00339F28: the same C, where the six list widgets from
+/* list_screen_layout_pal, the PAL copy of list_screen_layout: the same C, where the six list widgets from
    +0x190 sit 0x58 apart instead of 0x48, and the scale pair is read directly at each call instead
    of through a stack copy. Retail reads its x through $gp and its y absolute, so x uses the
    measured GP view of the same address. */
@@ -242,4 +237,3 @@ void list_screen_draw_pal(UiListScreen *object)
     F8ad956d6_FUN_00336A78(&screen->labels[7]);
     F8ad956d6_FUN_00336A78(&screen->labels[8]);
 }
-

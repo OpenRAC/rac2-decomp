@@ -2,17 +2,17 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
-/* func_US2_002DE768, the USA v2.00 copy of func_002DDA10 (src/game/render/draw_menu_check_box.c): the same C, where
-   the score line prints the plain number right aligned in a column through func_0027FA10 and then
+/* save_slot_list_draw_us2, the USA v2.00 copy of save_slot_list_draw (src/game/render/draw_menu_check_box.c): the same C, where
+   the score line prints the plain number right aligned in a column through text_draw_right_aligned_medium and then
    draws a separator string every three digits, a comma or, in languages 3 to 5, a full stop. The
-   empty-slot text is 0x2DAA. The language byte is element 4 of the byte table at D_001A7BB0: the
+   empty-slot text is 0x2DAA. The language byte is element 4 of the byte table at g_language_settings: the
    symbol-plus-offset form is the unsplit two-word load, which reorg keeps out of the delay slot of
    the digit-count loop's first test. */
 extern void SetupGifPaging(int);
 extern int g_save_menu_screen;
 extern char g_menu_system[];
 
-/* One save-slot summary row of the save context at D_001393E0 (28 bytes). */
+/* One save-slot summary row of the save context at g_memcard_state (28 bytes). */
 typedef struct {
     int state;              /* -1: empty slot */
     int score;
@@ -25,7 +25,7 @@ typedef struct {
 
 typedef struct {
     int head[12];
-    SaveRow records[4];     /* D_00139410 */
+    SaveRow records[4];     /* g_save_slot_rows */
     unsigned char gap[0x15C - 0xA0];
     int mode;
     int unknown160;

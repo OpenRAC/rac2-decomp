@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hoverbike_racer.h"
 
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_current_lap[] __attribute__((sda));
@@ -20,20 +21,20 @@ typedef struct {
 } HeightState;
 
 /* Computes the target height offset from the base height, scaled by how far height is above or below base. */
-void bike_compute_target_height(void *object, HeightState *state, float height, float base,
+void bike_compute_target_height(void *object, HoverbikeRacerVars *state, float height, float base,
                        float factor, float speed, float margin)
 {
     float t, extra;
 
-    if (state->f34C >= 8) {
-        state->targetHeight = state->baseHeight + speed * 0.00027777778f;
+    if (state->landing_frames >= 8) {
+        state->velocity[2] = state->last_velocity[2] + speed * 0.00027777778f;
         return;
     }
 
     if (margin + base < height) {
-        if (g_current_map_index[0] == 4 && state->f274 != 0 &&
-            state->f314 == -1 && state->animFrame >= 476) {
-            t = state->f27C * 9.999999f;
+        if (g_current_map_index[0] == 4 && state->is_airborne != 0 &&
+            state->anim_id == -1 && state->anim_frame >= 476) {
+            t = state->boost_speed * 9.999999f;
             if (t > 1.0f)
                 t = 1.0f;
             else if (t < 0.0f)
@@ -51,7 +52,7 @@ void bike_compute_target_height(void *object, HeightState *state, float height, 
             t = 1.0f;
         if (t < 0.0f)
             t = 0.0f;
-        state->targetHeight = state->baseHeight - (speed + extra) * t * 0.00027777778f;
+        state->velocity[2] = state->last_velocity[2] - (speed + extra) * t * 0.00027777778f;
     } else {
         t = (base - height + margin) / base;
         if (t > 1.0f)
@@ -59,6 +60,6 @@ void bike_compute_target_height(void *object, HeightState *state, float height, 
         if (t < 0.0f)
             t = 0.0f;
         t = t * factor;
-        state->targetHeight = state->baseHeight + speed * t * 0.00027777778f;
+        state->velocity[2] = state->last_velocity[2] + speed * t * 0.00027777778f;
     }
 }

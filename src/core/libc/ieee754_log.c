@@ -13,7 +13,7 @@
  *
  * The do { } while (0) blocks are fdlibm's own EXTRACT_WORDS,
  * GET_HIGH_WORD and SET_HIGH_WORD macros, written out (libm/common/fdlibm.h,
- * little-endian arm), as func_001310C0 (e_sqrt.c) does. */
+ * little-endian arm), as math_sqrt_double (e_sqrt.c) does. */
 
 typedef union {
     f64 value;

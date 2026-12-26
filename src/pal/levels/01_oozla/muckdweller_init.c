@@ -2,15 +2,13 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/hero.h"
-/* func_PAL_L01_003E1648, the PAL copy of func_L01_003DCF40: the same C, where rename func_002A7470 becomes func_PAL_002A7E68. */
+/* muckdweller_init_pal, the PAL copy of muckdweller_init: the same C, where rename anim_start_blended becomes anim_start_blended_pal. */
 #include "structs/moby.h"
 #include "pvars/muckdweller.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
 /* Raises the measured flag on every record of the table the object's selector names. */
-/* func_L01_00416A50 is defined in L01_003DA740.c (this unit has no $gp access for it). */
-
 
 /* Tilting lift: initializes its height range, moves while the hero rides it,
  * and tilts toward the hero's offset projected on the object's axes. */

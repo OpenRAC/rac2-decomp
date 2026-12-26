@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/particles.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
-/* func_PAL_L00_00391958: the PAL copy of func_L00_0038E880 (L00_0038E880-g8.c), the impact
+/* part_l00_spawn_impact_burst_pal: the PAL copy of part_l00_spawn_impact_burst (part_spawn_impact_burst.c), the impact
  * burst (shards, splash, ring and sparks), with its frame counts and per-frame rates for 50 Hz.
  * The v1.01 notes:
  * Spill slots follow gcse's PRE hash-bucket order, S = (insns at gcse / 2) | 1;
@@ -19,17 +20,14 @@
 #include "structs/vector.h"
 #include "enums/item_id.h"
 typedef struct { VecQuad q[5]; } BurstTemplate __attribute__((aligned(16)));
-typedef struct { unsigned char pad[4]; unsigned char enabled; unsigned char rest[0xDB]; } BurstWeapon;
-typedef struct { char pad[0x160]; float shake; int unused; int duration, timer; } BurstCamera;
 typedef struct { char pad[0x2C]; unsigned char *texture; } BurstParticles;
 
 extern BurstTemplate g_particle_packet_template;
 extern char g_camera_l00_position[];
-extern BurstCamera g_camera_l00_state;
+extern CameraShake g_camera_l00_state;
 extern BurstParticles g_part_tex_l00_by_type;
 extern void *SpawnDistanceFadedParticle(void *, void *, unsigned int, float, float, int, float, int, int);
 extern void *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
-extern void *moby_spawn_template_effect(void *, void *, int, void *);
 
 /* Makes the big burst when a shot lands: flying shards, splash, glowing sparks, sound and camera shake. Then removes the object (PAL: 50 Hz timings). */
 void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
@@ -39,7 +37,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
     Vec4 delta, projected, shard, random, drift, point;
     float scale, distance, height, ground;
     int color;
-    BurstWeapon *weapon;
+    WeaponRow *weapon;
     Moby *pa;
     Moby *pb;
     char *pc;
@@ -76,9 +74,9 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
             vec_scale_to_length(&shard, &shard, s1 * math_random_float_range(3.5f, 6.5f) * 0.020000001f);
             FastVecAdd(&shard, &shard, v1);
             lifetime = math_random_int_range(lo, hi);
-            weapon = (BurstWeapon *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon;
+            weapon = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon;
             part_spawn_spinning_debris(o1 + 0x10, &shard, lifetime, none,
-            weapon->enabled != 0);
+            weapon->level != 0);
         }
     }
     pa->position[2] += 1.0f;
@@ -177,14 +175,14 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
     }
     }
     {
-        BurstCamera *camera = &g_camera_l00_state;
+        CameraShake *camera = &g_camera_l00_state;
         if (distance < 20.0f)
             camera->shake = 0.4f - distance * 0.0175f;
         else
             camera->shake = 0.050000011920928955f;
     }
-    g_camera_l00_state.duration = 21;
-    g_camera_l00_state.timer = 0;
+    g_camera_l00_state.shake_duration = 21;
+    g_camera_l00_state.shake_timer = 0;
     moby_spawn_template_effect(&tmpl, object->position, 0, 0);
     DeleteMoby(object);
 }

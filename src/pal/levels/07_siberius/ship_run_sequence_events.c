@@ -4,6 +4,7 @@
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/camera.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -42,7 +43,6 @@ extern Player g_hero_l07_state_block;
 extern float g_hero_reset_offset_z[] __attribute__((sda));
 extern VecQuad g_hero_l07_reset_position __attribute__((sda));
 extern u8 *g_snowfall_target_moby MACRO_ADDR;
-extern void vec_transform_by_object_or_given(void *,void *,void *,int);
 extern void moby_attach_to_parent(void *,void *,void *,void *);
 extern void entity_set_state_five(void *);
 extern void boss_start_move_tier(void *,void *,int);

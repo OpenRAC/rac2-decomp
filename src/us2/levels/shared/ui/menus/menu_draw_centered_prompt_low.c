@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/gameplay.h"
-/* func_US2_L00_00349AAC, the level copy of func_US2_002D023C (the v2.00 relative of
- * func_002CF2B8): the same C, where func_US2_0029D368 becomes the level's func_US2_L00_0030E850. */
+/* menu_draw_centered_prompt_low_l00_us2, the level copy of special_page_draw_us2 (the v2.00 relative of
+ * special_page_draw): the same C, where tab_screen_draw_2_call_us2 becomes the level's module_l00_call_handler_13_us2. */
 
 extern void SetupGifPaging(int);
 extern void module_l00_call_handler_13_us2(void);

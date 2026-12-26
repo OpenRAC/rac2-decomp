@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/particles.h"
 
 
 #include "common.h"
@@ -71,10 +72,8 @@ extern float g_beam_quads_white_layer_start_offset __attribute__((sda));
 extern float g_beam_quads_start_offset __attribute__((nosda));
 extern float g_beam_quads_camera_position[];
 
-extern void part_reset_quad_record_c(L23Quad *);
 
-
-/* Same body as func_L23_00428490, with this function's own callees. */
+/* Same body as gfx_l23_draw_glowing_beam, with this function's own callees. */
 extern void ref_L16_00414038_00(L23Quad *);
 /* Draws a glowing beam as several scrolling, spinning quads plus two glows at the start. */
 void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3, s32 unused_arg4, Moby *object) {

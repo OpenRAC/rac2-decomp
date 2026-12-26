@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
-/* func_US2_L12_0042B340, the v2.00 copy of func_L12_00429ED8 (levels 12 and 17), unchanged. */
+/* gfx_draw_laser_beam_us2, the v2.00 copy of gfx_draw_laser_beam (levels 12 and 17), unchanged. */
 #include "structs/moby.h"
 
 extern float g_laser_beam_width_a __attribute__((sda));

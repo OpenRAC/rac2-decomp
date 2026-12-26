@@ -16,10 +16,9 @@ typedef struct GfxDraw16Vars {
 
 typedef struct { float x, y, z, w; } RenderVec __attribute__((aligned(16)));
 
-/* The 144-byte quad packet func_00280B90 draws: four vertices, their colours,
+/* The 144-byte quad packet draw_world_quad draws: four vertices, their colours,
    their UVs and four GS words. */
 
-extern void gfx_world_to_screen_unit(void *, float *, float *);
 extern RenderVec g_camera_l00_position;
 extern int g_ring_effect_flag_bits_a __attribute__((sda));
 extern int g_ring_effect_flag_bits_b __attribute__((sda));
@@ -35,10 +34,10 @@ extern short g_ring_effect_face_indices[][4][2];
 extern RenderVec g_ring_effect_vertices[];
 extern float g_ring_effect_angles[][2];
 
-/* Draws the object's ring facing the camera (D_L00_001B8DC0), scaled by its
+/* Draws the object's ring facing the camera (g_camera_l00_position), scaled by its
    state's size, with each corner's UV taken from its screen position and
    pushed along a rotating angle; the push weakens as the size nears
-   D_L00_001B0C94. Then advances every angle. */
+   g_ring_effect_duration. Then advances every angle. */
 void gfx_draw_ring_effect(Moby *object)
 {
     WorldQuad packet;

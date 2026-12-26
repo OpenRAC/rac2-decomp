@@ -5,10 +5,10 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/ui.h"
+#include "game/animation.h"
 
 extern s32 g_hero_mode_state[] __attribute__((sda));
 
-extern s32 anim_copy_entry_data(char *, s32, s32, char *);
 extern char g_str_hud_slot_text_c[];
 extern char g_str_hud_slot_text_b[];
 extern char g_str_hud_slot_text_a[];

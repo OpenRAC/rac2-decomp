@@ -1,4 +1,4 @@
-/* func_PAL_L00_003AD088, the PAL copy of func_L00_003A98E8: the same C, where rename func_002ABBB8 becomes func_PAL_002AC718; rename func_L00_003A9798 becomes func_PAL_L00_003ACF38. */
+/* SpawnProjectile_pal, the PAL copy of SpawnProjectile: the same C, where rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename projectile_damage_nearby_on_hit becomes projectile_damage_nearby_on_hit_pal. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -8,12 +8,13 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "game/particles.h"
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
 #endif
 
-/* The 16-byte value of func_PAL_L00_003AD088's vectors, the projectile's own variables and the game's
+/* The 16-byte value of SpawnProjectile_pal's vectors, the projectile's own variables and the game's
  * collision result. */
 typedef float ProjectilePoint[4] __attribute__((aligned(16)));
 typedef struct {
@@ -47,12 +48,9 @@ typedef struct {
     Vec4 normal;
 } ProjectileCollision;
 
-extern void func_002A0F48(void *);
-extern int CollLine(void *, void *, int, void *, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float,
                           float, int, float, int, int, int, int, int);
 extern void projectile_damage_nearby_on_hit_pal(void *, void *, void *, int);
-extern int part_alloc_effect_slot(void *, void *, float, float, float);
 extern ProjectileCollision ref_L00_003A98E8_0;
 extern int ref_L00_003A98E8_1 MACRO_ADDR;
 
@@ -102,7 +100,7 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
         vars->spinY = math_random_signed_float_range(0.00174532947131f, 0.00872664712369f);
         vars->spinZ = math_random_signed_float_range(0.00698131788522f, 0.0349065884948f);
         vars->target = -1;
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
 
         *(VecQuad *)step = 0;
         step[2] = 0.16000001f;
@@ -135,39 +133,18 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
     return moby;
 }
 
-/* func_L00_003AA4C8 is defined in L00_003AA4C8-effects-g.c. */
-
-/* func_L00_003AA708 is defined in L00_003AA708-g.c. */
-
-/* func_L00_003AB388 is defined in L00_003AB388-hit.c. */
-
 /* Applies a state record to a 3D point when the record carries a live tag. */
-/* func_L00_003AB8B8 is defined in L00_003AB8B8.c. */
-
-/* func_L00_003AB9C0 is defined in L00_003AB9C0-g8.c (the ring index is read through $gp). */
-
-/* func_L00_003ACA60 is defined in L00_003ACA60-particles-g.c. */
-
-/* func_L00_003ACC88 is defined in L00_003A8E28-g8.c (the scale is read through $gp). */
-
-/* func_L00_003AD7C8 is defined in L00_003AD7C8.c. */
-
 /* The quad record handed to func_00280B90, as in RAC1 sentrybot.c draw_spiderbot_effect_quad. */
-/* Per-row lists of linked mobys (eight entries and a null terminator), filled by func_L00_003ADEA0. */
+/* Per-row lists of linked mobys (eight entries and a null terminator), filled by UpdateMobyLinks. */
 /* The quad's four (u, v) pairs. With sda cc1 costs each address as one instruction, so the u and v
    streams keep separate bases (the assembler still expands each to lui/addiu at -G0). */
 /* Draws an effect quad (texture 14) from this moby to every active moby of its class linked in its row. */
-/* func_L00_003ADEA0 is defined in L00_003A8E28-g8.c. */
-
 typedef float ArcVector[4] __attribute__((aligned(16)));
 extern int g_game_l00_mode MACRO_ADDR;
 extern CollisionHit g_collision_result;
-extern int CollLine(void *, void *, int, void *, int);
 
 /* Steps a thrown object's arc until it lands and records the impact point;
    RAC1's predict_mine_impact (overlays/shared/bolts_and_wrench.c) is the same routine. */
-/* func_L00_003B0A28 is defined in L00_003B0A28-g8.c. */
-
 /* Searches the node adjacency table with a byte-indexed backtracking stack. */
 typedef struct {
     char pad0[0xC];
@@ -177,13 +154,8 @@ typedef struct {
 } PathNode;
 
 extern PathNode g_effect_path_node_table[];
-/* func_L00_003B1270 is defined in L00_003A8E28-g8.c. */
-
-/* func_L00_003B14D0 is defined in L00_003A8E28-por.c. */
-
 /* A variadic forwarder whose whole retail body is the register save area the EE compiler
    emits for a variadic function: four named integer arguments consume $a0-$a3, so the
    variadic ones are saved out of $t0-$t3 and $f12/$f18. Nothing else is left of it. */
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
-/* func_L00_003B3090 is matched in its own unit, src/levels/shared/weapons/shots/shot_damage_around.c (-frac2-qcopy -frac2-qcopy-barrier). */

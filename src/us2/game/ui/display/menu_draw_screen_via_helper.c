@@ -9,13 +9,13 @@ void SetupGifPaging(long);
 void DoGifPaging(void);
 
 /*
- * Function: func_002D2EE0
+ * Function: helpdesk_page_draw
  *
  * Disassembly summary:
  * - Saves return address on stack
- * - Calls func_0027C540(0) (with zero argument)
- * - Calls func_0029C7A0()
- * - Calls func_0027C660()
+ * - Calls SetupGifPaging(0) (with zero argument)
+ * - Calls resident_helpdesk_screen_draw()
+ * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
  *
@@ -35,4 +35,3 @@ long long items_page_draw_us2(void)
     DoGifPaging();
     return 0LL;
 }
-

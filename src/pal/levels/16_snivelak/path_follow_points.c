@@ -40,4 +40,3 @@ s32 path_follow_points_pal(Moby *moby)
     }
     return 0;
 }
-

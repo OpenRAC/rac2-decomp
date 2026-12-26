@@ -14,4 +14,3 @@ char *gfx_shadow_process_record(char *record)
     }
     return record;
 }
-

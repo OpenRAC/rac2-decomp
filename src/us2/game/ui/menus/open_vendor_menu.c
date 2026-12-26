@@ -12,9 +12,9 @@
 #include "game/moby.h"
 #include "game/camera.h"
 
-/* func_US2_002F8FF8, the USA v2.00 copy of func_002F8178: the same C with its callees renamed.
-   func_0026F720's slot moved: it is 0x0026F728 in the boot, but in a level func_0026F728 is the
-   next function and func_0026F720 is this one, so neither name holds in every program and the
+/* OpenVendorMenu_us2, the USA v2.00 copy of OpenVendorMenu: the same C with its callees renamed.
+   stub_empty_3's slot moved: it is 0x0026F728 in the boot, but in a level stub_empty_4 is the
+   next function and stub_empty_3 is this one, so neither name holds in every program and the
    call takes a ref_ name. */
 
 /* Opens the vendor menu (RAC1 open_vendor_menu). It calls the boot-only
@@ -69,7 +69,6 @@ extern int g_shop_color_r, g_shop_color_g, g_shop_color_b, g_shop_alt_color_r, g
 extern int g_current_game_mode;
 extern struct { int w, h; } g_screen_width;
 extern char g_load_entry_index[], g_preview_camera_matrix[];
-extern void func_002A0F48(void *);
 extern void shop_run_menu_input_us2(void);
 extern void shop_build_vendor_weapon_list(int);
 extern void shop_rebuild_unlocked_slot_list(void);
@@ -102,7 +101,7 @@ void OpenVendorMenu_us2(Moby *moby)
         FastVecAdd(moby->position, g_camera_eye_state, vec);
         vec_clear_128(moby->rot);
         moby->rot[2] = 3.1415927f;
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
         g_vendor_menu_state.restore = 1;
         g_vendor_menu_state.field744 = 0;
         moby->state = 3;

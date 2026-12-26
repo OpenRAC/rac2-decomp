@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-extern s32 r1_func_00118C90(int);
 
 extern int r1_D_00132EAC;
 
@@ -11,19 +11,14 @@ extern int r1_D_00159B80;
 
 extern char r1_D_0015B0C0[];
 
-extern int r1_func_0011B4C8();
-
-extern int r1_func_00118CC0(int);
 
 extern int r1_D_00132EA8;
 
 extern char r1_D_0015A000[];
 
-extern void r1_func_0011AD70(void *, int);
 
 extern void mc_copy_read_edge_bytes(void *);
 
-extern void r1_func_00118D80(int);
 
 struct McClient {
     unsigned char reserved_00[0x24];

@@ -11,7 +11,7 @@ extern int g_current_map_index __attribute__((sda));
 extern int g_arena_l11_active_flag __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
 
-/* Hand-adapted from func_L11_002C51D0. */
+/* Hand-adapted from hero_process_input_command. */
 /* Reads the newest button command and sets the hero action flags, then starts a new hero move if one is allowed. */
 void hero_process_action_command(void)
 {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/spawner1885.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -14,12 +15,10 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern unsigned char g_bouncing_weapon_index;
 extern int g_model_compare_value __attribute__((sda));
-extern Collision g_collision_l06_result;
+extern CollisionHit g_collision_l06_result;
 extern WeaponRow g_weapon_l06_table[];
-extern int CollLine(void *, void *, int, void *, void *);
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
@@ -39,17 +38,8 @@ typedef struct {
 typedef struct { char prefix[0x80]; Vector position; } PlatformPlayer;
 
 
-/* func_L06_0033BDC0 is matched in L06_0033BDC0-scene-g8.c. */
+/* Implemented in moby_find_nearest_target.c. */
 
-
-/* Implemented in L06_00361728-helpers.c. */
-
-/* func_L06_003660F0 is matched in L06_003660F0.c (built with -mno-split-addresses). */
-
-
-/* func_L06_003C5ED8 is in L06_003C5ED8.c. */
-
-/* func_L06_003D0AC8 is defined in L06_003D0AC8.c. */
 
 /* Updates a falling object: it moves, checks what it touches, and bounces or breaks when it hits something. */
 void falling_l06_object_update(Moby *obj) {
@@ -68,7 +58,7 @@ void falling_l06_object_update(Moby *obj) {
     char *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -95,13 +85,13 @@ void falling_l06_object_update(Moby *obj) {
     (*(int *)(ctx + 0x14))++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_l06_result;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || *(int *)(ctx + 0x18) < 0x122) {
                 reread = &g_collision_l06_result;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_model_compare_value || model->oclass == 0x336) {
                     obj->command = 1;
                     {
@@ -116,7 +106,7 @@ void falling_l06_object_update(Moby *obj) {
             }
         } else {
             collision = &g_collision_l06_result;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 obj->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);
@@ -164,7 +154,6 @@ typedef struct {
 } SpawnerState;
 
 extern unsigned int return_l00_zero(Moby *);
-extern void func_002A0F48(Moby *);
 extern void STUB_printf(const char *, ...);
 extern char g_str_falling_object_debug[];
 extern int g_game_l06_frame_counter[] __attribute__((sda));
@@ -227,7 +216,7 @@ Moby *SpawnSpawnerChild(Moby *parent, VecQuad *position)
         child->parent = parent;
         child->collision = child->pclass->collision;
         moby_copy_hero_light(child);
-        func_002A0F48(child);
+        refresh_moby_spatial_bounds(child);
         result = child;
 
         record = moby_get_target_info(result);
@@ -287,10 +276,6 @@ int flock_count_members_find_free(int spawner_moby, char *vars_in)
     return free_slot;
 }
 
-/* func_L06_003F3800 is matched in L06_003F3800-g8.c. */
-
-/* func_L06_003F3EF0 is defined in L06_003F3EF0-helpers.c. */
-
 
 /* clears one word of a 0x75D moby's state block when it is neither dying nor gone */
 void flock_release_member(char *moby, char *vars)
@@ -322,16 +307,6 @@ void moby_clear_shared_and_delete(Moby *moby)
     }
 }
 
-
-/* func_L06_003FDA08 is matched in L06_0033BDC0-g8.c (it takes the $gp addresses of small-data objects). */
-
-/* func_L06_003FDEB8 is in L06_003FE178-g8.c. */
-
-/* func_L06_003FE178 is in L06_003FE178-g8.c. */
-
-/* func_L06_00400498 is in L06_00400498-g8.c. */
-
-/* func_L06_004012B0 is in L06_004012B0.c. */
 
 /* Move a platform between its two paths according to the player's height. */
 void UpdateHeightTriggeredPlatform(Moby *moby)
@@ -443,12 +418,6 @@ done:
     moby_ride_from_poses(state->tracker, movement, oldRotation, moby->rot);
 }
 
-/* func_L06_00402230 is matched in L06_00402230.c (built with -g). */
-
-/* func_L06_00403F60 is matched in L06_0033BDC0-g8.c (it reaches a global through $gp). */
-
-
-/* func_L06_00419CA8 is defined in L06_00419CA8-g8.c. */
 
 /* clears one word of a 0xA58 moby's state block when it is neither dying nor gone */
 void flock_release_second_member(char *moby, char *vars)
@@ -464,4 +433,3 @@ void flock_release_second_member(char *moby, char *vars)
     }
     DeleteMoby(moby);
 }
-

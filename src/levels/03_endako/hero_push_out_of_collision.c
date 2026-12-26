@@ -6,6 +6,7 @@
 #include "game/hero.h"
 #include "game/camera.h"
 
+
 typedef struct { float x, y, z, w; } Vec __attribute__((aligned(16)));
 
 /* Collision query output; the push-out loop reads position, normal and point. */
@@ -19,7 +20,7 @@ typedef struct {
 } CollisionView;
 
 extern unsigned char g_collision_view_buffer[];
-#define HIT ((CollisionView *)D_L03_001BFDD0)
+#define HIT ((CollisionView *)g_collision_view_buffer)
 
 /* Field names follow RAC1's hero collision step (hero_collision.c). */
 typedef struct {
@@ -60,9 +61,8 @@ typedef struct {
 
 extern int g_hero_l03_block_flag __attribute__((sda));
 
-extern void hero_build_relative_point(float *, int, float, float, float);
 extern int coll_test_point(float, void *, int, void *);
-extern int func_L00_002E0200(float, void *, int, void *, float);
+extern int coll_capsule(float, void *, int, void *, float);
 extern int coll_process_triangles(void *, float);
 
 
@@ -121,7 +121,7 @@ int hero_l03_push_out_of_collision(int mode)
             } else {
                 extent = player->capsule_top - player->capsule_bottom;
                 if (extent < 0.05f) extent = 0.05f;
-                hit = func_L00_002E0200(player->capsule_radius, &player->position, 0xd24,
+                hit = coll_capsule(player->capsule_radius, &player->position, 0xd24,
                                         player->moby, extent);
                 if (!player->locked)
                     hit |= coll_process_triangles(&player->position, player->capsule_radius);

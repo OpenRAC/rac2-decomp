@@ -7,6 +7,9 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
+#include "structs/impact.h"
+#include "pvars/joba_arena.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SceneEffectVars {
@@ -16,7 +19,7 @@ typedef struct SceneEffectVars {
     /* 0x4B8 */ f32 unk_4B8;
 } SceneEffectVars;
 
-/* Bodies of L11_004465F8.c whose globals the compiler reaches through $gp (-G8). */
+/* Bodies of security_robot_finish_frame.c whose globals the compiler reaches through $gp (-G8). */
 
 extern float *arena_get_center_point(void *);
 extern char *joba_swirl_effect_create(void *, void *, void *, float, float, float, float);
@@ -92,8 +95,6 @@ s32 joba_group_has_three_live_objects(Moby *moby)
     return 0;
 }
 
-extern void func_2FD7E8(void *a0, int a1, void *a2, void *a3, int a4, int a5,
-                        int a6, int a7, float f12);
 
 extern s32 g_scene_effect_param_a __attribute__((sda));
 
@@ -107,7 +108,7 @@ void joba_submit_scene_effect_params(Moby *moby)
 {
     SceneEffectVars *vars = moby->pvars;
 
-    func_2FD7E8(&g_scene_effect_param_bytes, 4, (char *)vars + 0x270, (char *)vars + 0x370,
+    part_draw_trail_ribbon(&g_scene_effect_param_bytes, 4, (char *)vars + 0x270, (char *)vars + 0x370,
                 vars->unk_4B4, vars->unk_4B0,
                 g_scene_effect_param_a, g_scene_effect_param_b,
                 vars->unk_4B8);
@@ -177,16 +178,16 @@ typedef struct {
 void part_spawn_timed_effect_near_anchor(Moby *object)
 {
     float position[4], velocity[4], acceleration[4];
-    JobState *state = object->pvars;
+    JobaArenaVars *state = object->pvars;
     float angle;
     float *base;
     int chance;
     u16 timer;
 
-    if (FastDecTimer(&state->spawnTimer)) {
+    if (FastDecTimer(&state->spawn_timer)) {
         timer = g_timed_effect_duration;
         chance = g_timed_effect_chance;
-        state->spawnTimer = timer;
+        state->spawn_timer = timer;
         if (!math_random_int_below(chance)) {
             qcopy(position, ((VecQuad *)g_hero.motion.pos));
             FastVecSub(velocity, position, arena_get_center_point(object));
@@ -205,7 +206,7 @@ void part_spawn_timed_effect_near_anchor(Moby *object)
         *(VecQuad *)acceleration = 0;
         acceleration[2] = g_timed_effect_gravity * (1.0f / 60.0f);
         *(VecQuad *)velocity = *(VecQuad *)acceleration;
-        joba_swirl_effect_create(object, velocity, position, state->health, (float)state->f34, 1.0f,
+        joba_swirl_effect_create(object, velocity, position, state->info.health, (float)state->info.damage, 1.0f,
                           550.0f);
     }
 }
@@ -215,10 +216,9 @@ extern char g_camera_l11_position[];
 extern s32 g_enemy_ai_frozen;
 extern void security_robot_deactivate(void *);
 extern void security_robot_update_pairing(void *);
-/* Two arguments: retail sets $a1 to the object func_002A9640 returned just before the call;
+/* Two arguments: retail sets $a1 to the object moby_get_hit returned just before the call;
    the callee reads only $a0. */
 extern s32 security_robot_is_holding_item_attacking(void *, void *);
-extern void func_L11_004493F8(void *, s32);
 extern void security_robot_kill(void *, s32, s32);
 
 /* Per-frame update of a turret-like enemy: on its first frame it seeds its parameter block
@@ -283,7 +283,7 @@ void turret_enemy_update(Moby *object)
                 moby_apply_damage_to_object(object, state->hitInfo, 1);
                 state->f60 = 16;
                 if (state->turret && state->fireTimer == 0 && object->in_view) {
-                    func_L11_004493F8(state->turret->position, 2);
+                    part_spawn_dust_pairs(state->turret->position, 2);
                     state->fireTimer = 60;
                 }
             } else {
@@ -309,7 +309,7 @@ void turret_enemy_update(Moby *object)
 }
 
 extern void flamethrower_robot_deactivate(void *);
-extern s32 weapon_select_aim_target(void *, s32, s32, s32, float, float);
+extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 
 /* Per-frame update of an L11 object: on its first frame it seeds its state block (a random-sign
    turn rate of 15 to 40 degrees, the 0.5/0.4 constant set) and runs its setup; then it sets the
@@ -319,7 +319,7 @@ void turret_enemy_update_b(Moby *object)
 {
     JobaTurretEnemyVars *state = object->pvars;
     char *aim;
-    char *hit;
+    Impact *hit;
     Moby *source;
     float matrix[16];
     float turnRate;
@@ -368,13 +368,13 @@ void turret_enemy_update_b(Moby *object)
     transform_vector(aim, aim, matrix);
     FastVecAdd(aim, aim, matrix + 12);
     if (object->state >= 3) {
-        hit = (char *)moby_get_hit(object, 0x10000, 1);
+        hit = moby_get_hit(object, 0x10000, 1);
         if (hit != 0) {
-            source = *(char **)(hit + 0x20);
+            source = *(char **)(&hit->source);
             if (source != 0 && object->in_view == 0) {
                 kind = source->oclass;
                 if (kind == 0xA03 /* moby class 2563 */ || kind == 0xB89 /* moby class 2953 */)
-                    *(s32 *)(hit + 0x2C) = 0;
+                    *(s32 *)(&hit->damage) = 0;
             }
         }
         if (moby_apply_damage_to_object(object, &state->reaction.fade.timer, 0) == 5) {
@@ -393,7 +393,7 @@ void turret_enemy_update_b(Moby *object)
         }
         if (object->state >= 2 && state->info.morph == 2)
             flamethrower_robot_deactivate(object);
-        state->sees_target = weapon_select_aim_target(object, state->aim_target, 0, 0, 100.0f, 100.0f);
+        state->sees_target = weapon_select_aim_target(object, state->aim_target, 100.0f, 100.0f, 0, 0);
         *(s32 *)&state->target = (s32)state->aim.moby;
     }
 }

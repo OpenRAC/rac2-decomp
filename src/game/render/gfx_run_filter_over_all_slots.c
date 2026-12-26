@@ -1,7 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/ui.h"
 
-extern void *memset(void *, int, int);
 extern char g_loader_memory[];
 extern char g_ram_end[];
 extern int g_packet_buffer_size[] __attribute__((sda));
@@ -13,14 +16,13 @@ typedef struct {
 } __attribute__((aligned(16))) ParserScratch;
 
 extern unsigned char g_light_part_records[];
-extern unsigned short *func_002F4FA0(unsigned short *, unsigned short *, int, ParserScratch *);
-extern unsigned short *vec_transform_vectors_vu0(unsigned short *, unsigned short *, int, ParserScratch *);
-extern unsigned short *func_002F0B78(unsigned short *, unsigned short *, int, ParserScratch *);
+extern unsigned short *list_ties_in_light(unsigned short *, unsigned short *, int, ParserScratch *);
+extern unsigned short *list_shrubs_in_light(unsigned short *, unsigned short *, int, ParserScratch *);
+extern unsigned short *list_tfrags_in_light(unsigned short *, unsigned short *, int, ParserScratch *);
 
 
 extern int help_is_id_value_in_mapping_range(int a, char *b);
 
-extern int help_store_id_in_slot_list(int a);
 
 /* Qwen draft (branch qwen/autonomy, d969a356), checked by tools/check.py */
 void cam_init_scene_state(void);
@@ -40,8 +42,6 @@ void gfx_run_filter_over_all_slots(char *query)
 
 
 typedef struct { int source, length, destination, flags; } Request;
-extern int sceSifSetDma(Request *, int);
-extern int sceSifDmaStat(int);
 extern int iop_load_module_buffer_no_result(int, int, int);
 
 /* Sends a block of memory to the IOP with a DMA request and waits until it is done. Returns 1 on success, 0 on failure. */
@@ -94,54 +94,38 @@ void InitMemSlots(void)
     state[0x98 / 4] = 0x07200000;
 }
 
-extern int func_00124418(void);
 extern int sceDmaReset(int);
 extern void gfx_update_display_mode_from_screen_type(void);
-extern void func_0029D050(void);
+extern void init_dma(void);
 extern void SetPalMode(int);
 extern void EnableCache(int);
 extern int sceGsSyncVCallback(int (*)(void));
 extern int timer_update_vsync_counters(void);
-extern void gfx_select_packet_buffer_setup(void);
-extern void gfx_reset_packet_buffer(void);
-extern void gfx_install_dma_handlers(void);
-extern void gfx_write_clear_color_packets(void);
 extern int sceCdInit(int);
 extern int sce_cd_disk_ready(int);
 extern int sceSifRebootIop(char *);
 extern int iop_is_reset_done(void);
 extern void STUB_printf(char *);
 extern void sceSifInitRpc(int);
-extern int DIntr(void);
 extern int iop_remote_cmd_bind_server(void);
-extern void func_0011F628(void);
 extern int iop_loadfile_reset_state(void);
 extern int sceCdMmode(int);
 extern int iop_file_reset_state(void);
 extern void load_start_request(int, int, void *);
-extern void FlushCache(int);
 extern void save_build_file_names(void *);
-extern void gfx_start_dma_channel0_and_wait(void *);
 /* Takes an address in retail's call, though its body (src/core/libc/mem_copy_bytes_2.c) never reads it. */
 extern void load_default_copy_setup(void *);
-extern int fast_decompress(void *, void *);
 extern int iop_remote_cmd_send3(int, int, int);
 extern int iop_remote_cmd_send1(int);
 extern void iop_init_remote_buffer_server(void);
 extern void pad_init_ports(void);
 extern void mc_show_message_on_problem(void);
-extern void gfx_init_view_context(void);
-extern void UpdateViewContext(void);
 extern void ResetSoundState(void);
 extern void InitFileLoadSystem(void);
 extern void load_clear_class_cache_table(void);
 extern int console_get_region(void);
-extern void FastMemSet(void *, int, int);
-extern int func_00126288(void *, int, int, int, int, int, int, int);
 extern int sceGsExecLoadImage(void *, void *);
-extern int gfx_wait_paths_idle(int, int);
 extern void tex_load_pif_from_disc_table(void);
-extern void req_reset_queue(void *);
 
 extern char g_str_iop_reboot_image[];   /* path of the IOP reboot image */
 extern char g_str_rebooted_iop[];   /* "Rebooted IOP" */
@@ -178,12 +162,12 @@ void InitOnce(void)
     int handle;
     int mode;
 
-    func_00124418();
+    sceGsResetPath();
     sceDmaReset(1);
     g_widescreen_flag[0] = 0;
     g_language_settings[1] = 0;
     gfx_update_display_mode_from_screen_type();
-    func_0029D050();
+    init_dma();
     SetPalMode(1);
     EnableCache(3);
     sceGsSyncVCallback(timer_update_vsync_counters);
@@ -203,7 +187,7 @@ void InitOnce(void)
     sceSifInitRpc(0);
     DIntr();
     iop_remote_cmd_bind_server();
-    func_0011F628();
+    EIntr();
     iop_loadfile_reset_state();
     sceCdInit(0);
     sce_cd_disk_ready(0);
@@ -270,7 +254,7 @@ void InitOnce(void)
         break;
     }
     FastMemSet(g_gs_transfer_buffer, 0x80808080, 0x100);
-    func_00126288(buffer, 0x3FFB, 1, 0, 0, 0, 8, 8);
+    sceGsSetDefLoadImage(buffer, 0x3FFB, 1, 0, 0, 0, 8, 8);
     FlushCache(0);
     sceGsExecLoadImage(buffer, g_gs_transfer_buffer);
     gfx_wait_paths_idle(0, 0);
@@ -280,7 +264,7 @@ void InitOnce(void)
     req_reset_queue(g_loader_movie);
 }
 
-/* Calls func_00278EB0, which fills the lighting data block. */
+/* Calls cam_init_scene_state, which fills the lighting data block. */
 void gfx_lighting_init_wrapper(void)
 {
   cam_init_scene_state();
@@ -289,15 +273,10 @@ void gfx_lighting_init_wrapper(void)
 
 extern void gfx_restore_draw_position(void);
 
-/* Calls func_00278F80. */
+/* Calls gfx_restore_draw_position. */
 void gfx_lighting_wrapper(void) {
     gfx_restore_draw_position();
 }
-
-
-/* func_00291158 is matched in its own unit, 00291158.c. */
-
-/* func_00291268 is in 00290A40-g8.c. */
 
 
 /* Does nothing. */
@@ -323,7 +302,6 @@ typedef struct {
 extern char g_light_buffers[];
 extern char g_dynamic_lights[];
 extern char g_dynamic_light_states[];
-extern void FastMemZero16(void *, int);
 
 /* Adds a point light with the given position, range, radius and color. Returns its slot number, or -1 if all 8 slots are used. */
 int gfx_add_point_light(float *position, float range, float radius, int color)
@@ -355,8 +333,6 @@ int gfx_add_point_light(float *position, float range, float radius, int color)
 }
 
 
-extern void gfx_flush_light_part_indices(int index);
-extern void FastMemZero16(void *, int);
 extern char g_dynamic_lights[];
 extern char g_dynamic_light_states[];
 
@@ -368,8 +344,6 @@ void gfx_free_point_light(int index) {
     FastMemZero16((void *)(g_dynamic_lights + (index << 5)), 0x20);
     FastMemZero16((void *)(g_dynamic_light_states + index * 0x30), 0x30);
 }
-
-/* func_002914B8 is in 00290A40-g16.c. */
 
 /* Splits the light's data into its three sections and records where each one starts and how long it is. */
 void CreatePointLight(int index)
@@ -384,15 +358,15 @@ void CreatePointLight(int index)
 
     if (position < end) {
         *(short *)record = 0;
-        position = func_002F4FA0(position, end, index, scratch);
+        position = list_ties_in_light(position, end, index, scratch);
         *(short *)(record + 2) = (position - *(unsigned short **)(record + 0xC));
         if (position < end) {
             *(short *)(record + 4) = (position - *(unsigned short **)(record + 0xC));
-            position = vec_transform_vectors_vu0(position, end, index, scratch);
+            position = list_shrubs_in_light(position, end, index, scratch);
             *(short *)(record + 6) = (position - *(unsigned short **)(record + 0xC)) - *(unsigned short *)(record + 4);
             if (position < end) {
                 *(short *)(record + 8) = (position - *(unsigned short **)(record + 0xC));
-                position = func_002F0B78(position, end, index, scratch);
+                position = list_tfrags_in_light(position, end, index, scratch);
                 *(short *)(record + 0xA) = (position - *(unsigned short **)(record + 0xC)) - *(unsigned short *)(record + 8);
             }
         }

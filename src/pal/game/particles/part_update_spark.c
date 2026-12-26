@@ -3,10 +3,9 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #include "structs/vector.h"
-extern int FastDecTimer(void *);
-extern void part_kill(void *);
 extern int g_game_time SDATA(D_001B1688);
 extern void *part_spawn_spark_pal(void *,void *,int,int,float,int,int,int,int,int);
 extern int g_ground_check_inhibit;

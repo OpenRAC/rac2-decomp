@@ -1,4 +1,4 @@
-/* func_PAL_L09_003C4454, the PAL copy of func_L06_00403710: the same C as func_PAL_L06_00407488. */
+/* hero_l09_lift_update_pal, the PAL copy of hero_lift_update: the same C as hero_l06_lift_update_pal. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"

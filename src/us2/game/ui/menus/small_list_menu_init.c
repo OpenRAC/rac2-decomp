@@ -3,6 +3,7 @@
 #include "game/particles.h"
 #include "game/text.h"
 
+
 extern void option_list_set_row_places(void *, int, int);
 extern int *ui_use_cell(int, int);
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[];

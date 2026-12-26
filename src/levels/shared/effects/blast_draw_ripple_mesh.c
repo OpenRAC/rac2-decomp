@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BlastVars {
@@ -34,11 +35,10 @@ extern short g_blast_ripple_quad_indices[][4][2];
 extern RippleVector g_blast_ripple_vertices[];
 extern float g_blast_ripple_uvs[][2];
 extern RippleVector g_camera_l00_position;
-extern char *AllocateOwnedEffectParticle(char *, int, float, float, void *);
-/* func_L00_003E6030 builds and submits the 143 quads listed in D_L00_0029A090: each corner is
+/* blast_draw_ripple_mesh builds and submits the 143 quads listed in g_blast_ripple_quad_indices: each corner is
    scaled, pushed along its own z by a ripple, moved to OBJECT and summed for the quad's centre. A
-   quad whose normal has a positive dot product with (centre - D_L00_001B8DC0) keeps an effect in
-   its table entry, placed at that centre, and is passed to func_00280B90.
+   quad whose normal has a positive dot product with (centre - g_camera_l00_position) keeps an effect in
+   its table entry, placed at that centre, and is passed to draw_world_quad.
 
    The locals are declared together at the top, the counter and the two pointers last: gcc numbers
    a pseudo at its declaration, and PRE's reaching registers take their stack slots in the order of

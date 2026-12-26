@@ -2,8 +2,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* func_PAL_L00_004007B0, the PAL copy of func_L00_003FBF78: the same C, where the duration
-   D_L00_001B0B60 becomes (D_L00_001B0B60 * 5 + 2) / 6. The division guard of that scale must
+/* cam_update_screen_fade_pal, the PAL copy of cam_update_screen_fade: the same C, where the duration
+   g_screen_fade_duration becomes (g_screen_fade_duration * 5 + 2) / 6. The division guard of that scale must
    end reorg's forward search from the first call (retail keeps its slot empty), hence
    -frac2-sticky-volatile-refs on this unit. */
 

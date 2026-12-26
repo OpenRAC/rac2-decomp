@@ -12,8 +12,8 @@
 #include "game/collision.h"
 #include "game/audio.h"
 
-/* func_PAL_L08_00423EA0, the PAL copy of func_L08_0041EBF8: the same hover-vehicle update, where
-   the per-frame float steps and timers are scaled for 50 Hz. D_L08_001B1B64 is read as a word here,
+/* mining_vehicle_update_pal, the PAL copy of mining_vehicle_update: the same hover-vehicle update, where
+   the per-frame float steps and timers are scaled for 50 Hz. g_mining_hit_cooldown is read as a word here,
    since the scale needs its whole value. Same profile as the template's unit (config/cflags.txt). */
 
 typedef struct VehicleVars VehicleVars;
@@ -171,15 +171,12 @@ extern u8 g_hero_position_vec[];
 extern float g_hud_l08_bar_threshold[] __attribute__((sda));
 extern void ref_L08_0041EBF8_00(void);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
-extern float func_002A0558(void *, void *);
 extern s32 level_set_game_state_pair_pal(s32, void *, s32);
 extern s32 hero_l08_set_move_state_pal(s32, s32);
 extern void set_hero_animation_pal(s32, s32, float);
-extern s32 FastDecTimer(void *);
 extern void moby_mark_in_range(void *);
 extern void vehicle_read_controls(float *, float *, float *, float *, float *);
 extern void part_spawn_ring_pal(void *, void *, s32, float, float, float, float, float, float);
-extern void make_hit_descriptor(void *, void *, s32, void *, float);
 extern int coll_process_hit(void *, s32, void *, void *, float);
 extern void vehicle_end_ride_pal(void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, s32, s32, s32, float, float, float, float,
@@ -188,7 +185,7 @@ extern void *part_spawn_attached_effect(void *, void *);
 extern s32 part_fill_effect_record_pal(void *, s32, s32, void *, float, float);
 extern int snd_fade_looping_by_distance(void *, void *, s32, s32, float);
 /* An effect record (0x70 bytes) still owned by this moby and active. */
-#define EFFECT(i) ((EffectSlot *)(D_00188660 + (i) * 0x70))
+#define EFFECT(i) ((EffectSlot *)(g_sound_state + (i) * 0x70))
 #define EFFECT_LIVE(i) (EFFECT(i)->owner == moby && EFFECT(i)->active)
 
 /* Update the rideable hovering vehicle and its player-control state. */
@@ -289,7 +286,7 @@ void mining_vehicle_update_pal(Moby *moby)
             g_cutscene_l08_active_flag == 0 && g_hero.grounded_frames &&
             (!g_hero.ground_moby || (g_hero.ground_moby->oclass != 0x13e &&
                                     g_hero.ground_moby->oclass != 0x46f)) &&
-            func_002A0558(moby, g_hero.moby) < g_mining_vehicle_player_range &&
+            moby_bounds_distance(moby, g_hero.moby) < g_mining_vehicle_player_range &&
             g_hero.state.current != HERO_STATE_RIDE) {
             s32 ready = TryClaimNotice(7, 0x12ea, 1) != 0;
             if ((g_pad_state.pressed & PAD_TRIANGLE) && ready) {

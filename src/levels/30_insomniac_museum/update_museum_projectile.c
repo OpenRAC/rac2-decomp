@@ -4,18 +4,19 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/collision.h"
 #include "game/render.h"
 
+extern void DeleteMoby(void *object);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
+
 extern float g_beam_l30_spin_degrees __attribute__((sda));
 extern char *g_hit_l30_result NOT_SDA;
-extern int coll_sweep_from_object(void *, float, void *, float, int, float, int, int, int);
-extern void make_hit_descriptor(void *, void *, int, float, void *);
-extern int CollLine(void *, void *, int, void *, void *);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
+extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern char *part_create_flash(void *, int, int, int, int, int, int, int, int, float, int);
-extern void func_L30_00416FB0(void);
+extern char *part_create_flash(float, void *, int, int, int, int, int, int, int, int, int);
+extern void part_draw_sign_band_sparkles(void);
 /* Moves the museum projectile each frame, explodes it on a hit or after 4 seconds, and spins its model. */
 void UpdateMuseumProjectile(Moby *moby) {
     float pos[4];
@@ -26,14 +27,14 @@ void UpdateMuseumProjectile(Moby *moby) {
     if (!moby->command) {
         if (++vars->frames > 240) {
             if (!moby->command) {
-                coll_sweep_from_object(moby, 0.6f, moby->position, vars->damage, 0x10003, 0.0f, 0, 1, 0);
+                coll_sweep_from_object(moby, moby->position, 0.6f, 0x10003, vars->damage, 0.0f, 0, 1, 0);
                 moby_set_state(moby, 1, -1);
             }
         }
         switch (moby->state) {
         case 0: {
             FastVecAdd(pos, moby->position, vars);
-            make_hit_descriptor(&packet, moby, 3, vars->damage, vars);
+            make_hit_descriptor(&packet, moby, 3, vars, vars->damage);
             packet.id = (u16)moby->oclass;
             if (CollLine(moby->position, pos, 0, moby, &packet) || coll_test_point(moby->position, 0, moby, 0.3f)) {
                 /* Two full copies of the response: cross-jumping merges their tails after reload,
@@ -44,7 +45,7 @@ void UpdateMuseumProjectile(Moby *moby) {
                     FastVecScale(&velocity, &velocity, 1.5f);
                     velocity.f[2] = 1.0f;
                     velocity.f[3] = HIT_PUSH_MARK;
-                    make_hit_descriptor(&query, moby, 0x10003, vars->damage, &velocity);
+                    make_hit_descriptor(&query, moby, 0x10003, &velocity, vars->damage);
                     query.active = 1;
                     query.id = (u16)moby->oclass;
                     query.kind = 0;
@@ -56,7 +57,7 @@ void UpdateMuseumProjectile(Moby *moby) {
                 FastVecScale(&velocity, &velocity, 3.0f);
                 velocity.f[2] = 1.0f;
                 velocity.f[3] = HIT_PUSH_MARK;
-                make_hit_descriptor(&query, moby, 0x10003, vars->damage, &velocity);
+                make_hit_descriptor(&query, moby, 0x10003, &velocity, vars->damage);
                 query.active = 1;
                 query.id = (u16)moby->oclass;
                 query.kind = 0;
@@ -71,12 +72,12 @@ move:
             break;
         }
         case 1:
-            part_create_flash(moby->position, 0, 25, 20, 20, 20, 0, 0, 1, 0.25f, 0);
+            part_create_flash(0.25f, moby->position, 0, 25, 20, 20, 20, 0, 0, 1, 0);
             DeleteMoby(moby);
             return;
         }
     }
     math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_beam_l30_spin_degrees * 0.01745329424738884f);
     math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_beam_l30_spin_degrees * 0.01745329424738884f);
-    gfx_queue_draw_callback(func_L30_00416FB0, moby);
+    gfx_queue_draw_callback(part_draw_sign_band_sparkles, moby);
 }

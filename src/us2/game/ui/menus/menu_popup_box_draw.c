@@ -1,14 +1,15 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/render.h"
 #include "game/gameplay.h"
 
-/* func_US2_002D5A44, the v2.00 copy of func_002D4E48. */
+
+/* moves_page_draw_us2, the v2.00 copy of moves_page_draw. */
 
 extern void SetupGifPaging(s32);
 extern void text_draw_right_aligned_small(s32, s32, u64, s32, s32);
 extern void text_draw_centered_small(s32, s32, u64, s32, s32);
 extern char *GetLocalizedString(s32);
-extern void gfx_draw_scaled_object_two_axes(s32, s32, f32, f32, f32, f32, f32);
 extern void *image_table_find(s32, s32);
 extern UiState *g_ui;
 extern s32 g_popup_text_offset_y;

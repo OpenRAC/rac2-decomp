@@ -1,5 +1,5 @@
-/* func_US2_L30_0040D208, the v2.00 copy of func_L13_0041B670: the same C, where mode 0 also resets D_L30_001B17C0
- * from D_001A7904, and the locked sound can come from D_US2_001A7908. Each sound keeps its own call: jump2 cross-jumps
+/* warp_ring_update_l30_us2, the v2.00 copy of warp_ring_update: the same C, where mode 0 also resets g_level_l30_once_flag
+ * from g_arena_state_flag, and the locked sound can come from g_saved_map_index. Each sound keeps its own call: jump2 cross-jumps
  * them, and a selected value before one call becomes a movn. */
 #include "common.h"
 #include "structs/hero.h"
@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
 typedef struct { float acceleration, deceleration, speed; } MotionSettings_L13;
 typedef struct {
@@ -41,7 +42,6 @@ extern int g_level_l30_once_flag __attribute__((sda));
 extern void l13_claim_notice_by_kind_us2(Ring_L13 *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern void DrawMobyRadiusRing(void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 
 /* Updates a warp ring (moby class 3921): when the player activates it, takes the hero to the linked ring; the locked ring plays a message instead. */
 void warp_ring_update_l30_us2(Ring_L13 *object)

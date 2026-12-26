@@ -5,6 +5,8 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "game/audio.h"
+#include "game/math.h"
+#include "game/render.h"
 
 typedef struct {
     char reserved[0xE0];
@@ -71,18 +73,14 @@ extern int g_current_map_index;
 extern unsigned char g_map_overlay_flag, g_map_unlocked_flags[];
 extern char g_map_occlusion_data[];
 extern int map_update_overlay_pan_zoom(void);
-extern int req_push_queue(void *, int), req_launch_queued(void *);
-extern int map_find_table_index(int), map_find_cache_slot_by_id(int), map_choose_slot_to_reuse(void);
+extern int map_find_cache_slot_by_id(int), map_choose_slot_to_reuse(void);
 extern void map_move_cache_slot(int, int);
-extern int fast_decompress(int, void *);
 extern int release_menu_stream_buffer(int);
-extern char *menu_stream_chunk_claim_free(int);
 extern void compose_bitmap_from_mask(void *, void *, void *, void *);
 extern void map_decode_occlusion(int, void *, void *), map_build_mask_bitmap(int, void *, void *);
 extern long register_8bit_texture(int, int, void *, void *, int, int);
-extern void func_0029D0E0(void), map_layout_markers(int, int);
+extern void flush_pending_texture_uploads(void), map_layout_markers(int, int);
 extern int map_select_first_usable_slot(void), PickNextMap(void);
-extern s32 gfx_upload_records_to_buffer_slot(int, void *, int, int, int);
 
 /* Runs the map screen: handles buttons, loads the map picture for the chosen page and streams the next one from disc. */
 int map_page_update(int arg)
@@ -183,7 +181,7 @@ close_map:
         g_map_overlay_state.texture[1] = register_8bit_texture(7, 7, texture_data + 32, layer1_pixels, g_map_overlay_state.clut_vram, g_map_overlay_state.texture_vram[1]);
         g_map_overlay_state.texture[2] = register_8bit_texture(7, 7, texture_data + 32, layer2_pixels, g_map_overlay_state.clut_vram, g_map_overlay_state.texture_vram[2]);
         if (mask_buffer) register_8bit_texture(9, 9, palette, palette, 0x3FF000, g_map_overlay_state.image_vram);
-        func_0029D0E0();
+        flush_pending_texture_uploads();
         if (mask_buffer) release_menu_stream_buffer(mask_buffer);
         g_map_overlay_state.slots[0] = (int)pixels;
         g_map_overlay_state.loaded = g_map_overlay_state.level;

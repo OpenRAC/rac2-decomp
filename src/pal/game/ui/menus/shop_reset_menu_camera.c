@@ -6,8 +6,8 @@
 #include "game/camera.h"
 #include "game/moby.h"
 
-/* func_PAL_002F96D8, the PAL copy of func_002F8768: the same C, except that the pose call is
-   func_0026F780 and its last argument, 0 in USA, comes from func_PAL_00299538(). */
+/* shop_reset_menu_camera_pal, the PAL copy of shop_reset_menu_camera: the same C, except that the pose call is
+   stub_empty_15 and its last argument, 0 in USA, comes from mode_is_two_pal(). */
 /* Level reset: frees the two sound handles, restores the camera pose from the 16-byte
    default (a quadword copy of the small-data vector, so this unit is built with -G16). */
 #include "structs/music.h"
@@ -18,7 +18,6 @@ extern Reset g_vendor_menu_state;
 extern int g_current_game_mode __attribute__((sda));
 extern Vec4 g_shop_camera_vec __attribute__((sda));
 extern void hud_tick_countdown(void);
-extern void stub_empty_4(void);
 extern int mode_is_two_pal(void);
 extern void shop_clear_preview(void);
 

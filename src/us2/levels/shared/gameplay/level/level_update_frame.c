@@ -5,7 +5,8 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "game/collision.h"
-/* func_US2_L03_002AD640, the USA v2.00 copy of func_L03_002AD540: the same update, with the pad's
+#include "game/camera.h"
+/* level_update_frame_us2, the USA v2.00 copy of level_update_frame: the same update, with the pad's
    held and pressed words masked while the player's 0x1E0 timer runs and restored on every exit. */
 
 #include "structs/hero.h"
@@ -19,25 +20,10 @@ extern void ref_L03_002AD540_02(void);
 extern void ref_L03_002AD540_03(char *a0, char *a1, char *a2);
 extern void ref_L03_002AD540_04(void);
 extern void ref_L03_002AD540_05(void);
-extern void hero_clear_objects_flag_bit(void);
-extern void UpdateHeroEasingTargetsAndPointEffects(void);
-extern void cam_update_blend_angles(void);
-extern void UpdateHeroPitchAndYawEasingTargets(void);
-extern void UpdateHeroAutoAimAngles(void);
-extern void UpdateHeroIdleRandomRotationTargets(void);
-extern void ClampHeroControlAndUpdateEffects(void);
-extern void UpdateHeroTiltPoseTargets(void);
-extern void update_hero_moby(void);
-extern void hero_update_items_and_flags(void);
 extern void hero_update_zapper_us2(void);
 extern void hero_play_collection_voice_line_us2(void);
-extern void hero_update_items_frame(void);
 extern void hero_update_stat_trackers_us2(void);
 extern void hero_update_collection_progress_us2(void);
-extern void hero_check_targeting_triggers(void);
-extern void UpdateHeroAimAndTransitions(void);
-extern int hero_is_in_swing_or_grind_mode(void);
-extern void func_002A677C(int a0);
 extern void ref_L03_002AD540_06(void);
 
 /* Runs the per-frame hero update for the level 3 build, restoring the pad words afterwards (USA v2.00). */
@@ -137,7 +123,7 @@ void level_update_frame_us2(void) {
     }
     {
         Hero *q = &g_hero;
-        func_002A677C((int)q->moby);
+        light_moby_from_zones((int)q->moby);
     }
     ref_L03_002AD540_06();
     UpdateHeroMobyProbedHeightBounds();

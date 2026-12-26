@@ -6,7 +6,7 @@
 
 extern float g_moby_offset_x __attribute__((sda));
 
-/* Same body as func_L00_003ACC88, with this function's own callees. */
+/* Same body as moby_transform_offset_to_world, with this function's own callees. */
 extern float g_moby_point_offset_x __attribute__((sda));
 /* Finds a point at a fixed offset from the object, turned by the object's rotation. */
 void moby_get_offset_point(Moby *moby, char *outPos)

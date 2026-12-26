@@ -2,7 +2,7 @@
 #include "game/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_L20_00442890: own unit (-O2 -G8). The parent state block is read into its own block
+/* yeedil_boss_update_camera: own unit (-O2 -G8). The parent state block is read into its own block
  * local (st) and p is formed from it before the hero distance call: that extra pseudo copy
  * gives sched1 the retail order (the parent load before the hero-pos loads, base still live). */
 #include "structs/moby.h"
@@ -17,7 +17,7 @@ extern float g_yeedil_camera_distance __attribute__((sda));
 extern float g_yeedil_camera_height __attribute__((sda));
 extern float g_yeedil_camera_aim_offset __attribute__((sda));
 
-extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
 /* Turns the fight camera a little each frame so it keeps the enemy in view relative to the hero. */
 void yeedil_boss_update_camera(Moby *moby)
@@ -51,10 +51,7 @@ void yeedil_boss_update_camera(Moby *moby)
     hero_heading = fast_arc_tan(heading_x, p[1]);
     hero_heading = FastAddRotations(hero_heading, 3.1415927f);
     angle_diff = fast_subtract_rotations(angle_to_hero, hero_heading);
-    math_approach_target_with_direction_mode((char *)&angle_diff, 0.0f,
-                   g_yeedil_camera_small_angle * 4.84813745e-06f,
-                   g_yeedil_camera_small_angle * 4.84813745e-06f,
-                   g_yeedil_camera_angle * 0.000290888245f, vars + 0x17F0, 0);
+    math_approach_target_with_direction_mode((char *)&angle_diff, 0.0f, vars + 0x17F0, g_yeedil_camera_small_angle * 4.84813745e-06f, g_yeedil_camera_small_angle * 4.84813745e-06f, g_yeedil_camera_angle * 0.000290888245f, 0);
     *(float *)(cursor + 0x1C) = 1.0f;
     *(float *)(cursor + 0x14) = -*(float *)(vars + 0x17F0);
 }

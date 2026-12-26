@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern void coll_visit_grid_entries(int);
-extern void func_L00_00425490_1(int);
+extern void follow_camera_keep_reach(int);
 extern void ship_read_steer_and_throttle(int, float *, float *);
 extern void cam_vehicle_update_turn(int, float, float);
 extern void FollowCameraHideObstructions(int);
@@ -15,11 +15,10 @@ void cam_follow_run_frame_pal(int object)
     float y;
 
     coll_visit_grid_entries(object);
-    func_L00_00425490_1(object);
+    follow_camera_keep_reach(object);
     ship_read_steer_and_throttle(object, &x, &y);
     cam_vehicle_update_turn(object, x, y);
     FollowCameraHideObstructions(object);
     cam_follow_move_eye(object);
     follow_camera_build_view(object);
 }
-

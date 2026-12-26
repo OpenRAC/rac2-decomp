@@ -1,8 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
-/* func_L00_004079C8 needs -G64 -Wa,-G64: its 64-byte corner table D_L00_001B0F20 is reached
-   through $gp. Same packet layout as func_L00_00407C18 and func_L00_00396078. The packet's GS
+/* DrawLightningArcSparks needs -G64 -Wa,-G64: its 64-byte corner table g_beam_l00_corner_table is reached
+   through $gp. Same packet layout as DrawTwoPassCameraQuad and gfx_l00_draw_billboard_flare. The packet's GS
    registers are set in RAC1's order (texture, flags, mode, primitive); the record is reached by
    pointer arithmetic (product + base, as retail adds them) and the colour is masked in the
    loop, where loop.c hoists the mask into the preheader as retail does. */
@@ -28,10 +28,10 @@ extern Vec4 g_sheepinator_spark_positions[] __attribute__((sda));
 extern Vec4 g_sheepinator_spark_directions[] __attribute__((sda));
 extern Vec4 g_beam_l00_corner_table[4] __attribute__((sda));
 
-/* Draws a quad for each of the three active sparks of func_L00_00406150's table: basis from
-   the spark's direction D_L00_001B2CC0[i] and the up vector D_0018A0E0, placed at
-   D_L00_001B2C90[i], corners D_L00_001B0F20 scaled by D_L00_001B2D20[i], alpha from
-   D_L00_001B2D00[i] and colour D_L00_001B0EC0 or D_L00_001B0EBC by the current record's
+/* Draws a quad for each of the three active sparks of sheepinator_update_beam_shape's table: basis from
+   the spark's direction g_sheepinator_spark_directions[i] and the up vector g_hero_state_block, placed at
+   g_sheepinator_spark_positions[i], corners g_beam_l00_corner_table scaled by g_sheepinator_spark_sizes[i], alpha from
+   g_sheepinator_spark_alphas[i] and colour g_sheepinator_beam_color_active or g_sheepinator_beam_color_idle by the current record's
    active byte. */
 /* Draws the three bright sparks that run along the Sheepinator beam. */
 void DrawLightningArcSparks(void)

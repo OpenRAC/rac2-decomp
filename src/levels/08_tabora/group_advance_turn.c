@@ -13,9 +13,6 @@
 extern s32 g_moby_array __attribute__((sda));
 
 extern char *func_32A170(s32 a, s32 b, s32 c);
-extern void func_328A38(s32 a, s32 b);
-
-/* func_L08_00423970 is isolated in L08_00423970-g8.c. */
 
 /* Walks the 0x68 context's two counters: one stamps the record's byte 0x20D and the other
    gives the modulus the first is folded by, or zero when it is not positive. */
@@ -38,8 +35,6 @@ void group_advance_turn(Moby *moby) {
     }
 }
 
-/* func_L08_00424FF8 is isolated in L08_00423970-spawn.c. */
-
 /* Not C: the success arm is the single word 0x4600A028 (COP1 fmt=S funct=0x28,
    fd=$f0 fs=$f0 ft=$f20). See nonmatching/levels/func_L08_00425328.c - this cc1 has no
    max.s pattern, so the ternary and the if-assignment both come out eight bytes larger. */
@@ -49,13 +44,13 @@ void creature_release_sounds(Moby *moby) {
     DesertDuneMonsterVars *vars;
     vars = moby->pvars;
     if (moby->group != 0xFF) {
-        func_328A38(moby->group, 1);
+        moby_set_byte_on_group(moby->group, 1);
     }
     if (vars->dig_sound != -1) {
-        func_328A38(vars->dig_sound, 1);
+        moby_set_byte_on_group(vars->dig_sound, 1);
     }
     if (vars->dig_effect != -1) {
-        func_328A38(vars->dig_sound, 1);
+        moby_set_byte_on_group(vars->dig_sound, 1);
     }
     moby->command = 1;
 }
@@ -97,8 +92,6 @@ s32 moby_handle_is_past_early_state(s32 handle) {
     return 1;
 }
 
-
-/* func_L08_00425628 is isolated in L08_00425628.c. */
 
 extern void UpdateTaboraSwingTarget(char *);
 
@@ -176,8 +169,6 @@ void creature_compute_aim_point(Moby *moby) {
     vars->wander_point[2] = vars->target_z;
 }
 
-/* func_L08_00425AA8 is isolated in L08_00425AA8.c. */
-
 /* Halves the size of the linked effect when it belongs to one of four certain kinds of moby. */
 void moby_halve_linked_scale(char *moby) {
     char *link;
@@ -229,25 +220,9 @@ void creature_update_hit_reaction(Moby *moby) {
     creature_release_sounds(moby);
 }
 
-/* func_L08_00425FE8 is isolated in L08_00425FE8.c. */
-
-/* Collision sweep and movement update are in L08_00423970-motion.c. */
-
-/* func_L08_00426730 is isolated in L08_00423970-state.c. */
-
-/* func_L08_00429238 is isolated in L08_00429238.c. */
+/* Collision sweep and movement update are in dune_monster_sweep_attack.c. */
 
 extern s32 g_beam_slot_state[];
 extern s32 g_beam_start_light_ids[];
 extern s32 g_beam_end_light_ids[];
 extern s32 g_beam_slot_key[];
-
-/* func_L08_004290E8 is isolated in L08_004290E8.c. */
-
-/* func_L08_004294A0 is isolated in L08_004294A0.c. */
-
-/* func_L08_00429560 is isolated in L08_00429560-g8.c. */
-
-/* func_L08_00429EE8 is isolated in L08_00429EE8.c. */
-
-/* func_L08_0042A980 is isolated in L08_0042A980-g64.c. */

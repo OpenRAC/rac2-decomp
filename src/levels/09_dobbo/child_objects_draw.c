@@ -13,9 +13,9 @@ extern void *track_find_farthest_entry(int index, int *table);
    register across the clear loop (324 bytes).
 
    Resets the 20-entry screen table to -1, then for each of the sub-object's 0x424 entries
-   takes the next candidate from func_L09_003FE3B0, records its 0xB2 id in the table and,
-   when its sphere passes the test, runs its draws: func_L09_003FD460 for flag 8 of its
-   sub-object's 0x42C word, func_L09_003FD128 for flag 2. */
+   takes the next candidate from track_find_farthest_entry, records its 0xB2 id in the table and,
+   when its sphere passes the test, runs its draws: gfx_draw_spinning_layered_quads for flag 8 of its
+   sub-object's 0x42C word, light_ring_draw for flag 2. */
 void child_objects_draw(unsigned char *moby)
 {
     Moby *moby_bytes = moby;

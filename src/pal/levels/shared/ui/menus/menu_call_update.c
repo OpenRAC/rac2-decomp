@@ -1,9 +1,9 @@
 #include "common.h"
 
-extern void func_3747B0(void);
+extern void UpdateShopMenuInput_pal(void);
 
 void menu_call_update_pal(void) {
-    func_3747B0();
+    UpdateShopMenuInput_pal();
 }
 
 extern int g_menu_dispatch_mode;
@@ -26,4 +26,3 @@ void menu_dispatch_by_mode_pal(void)
         break;
     }
 }
-

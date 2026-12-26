@@ -5,8 +5,8 @@
 #include "game/animation.h"
 #include "game/moby.h"
 
-/* func_PAL_L05_003168F8, the PAL copy of func_L05_00314E28: the same C with the 50 Hz timers and
-   speeds rescaled, plus a D_001A79F0 != 0x33 guard on the 0xFA0 effect. */
+/* feltzin_init_scene_objects_pal, the PAL copy of feltzin_init_scene_objects: the same C with the 50 Hz timers and
+   speeds rescaled, plus a g_current_map_index != 0x33 guard on the 0xFA0 effect. */
 
 extern void update_equipment_pieces_pal(char *);
 extern char *moby_spawn_large_explosion_pal(char *, int, int, int, int, int, int, int, int, int, int, float);

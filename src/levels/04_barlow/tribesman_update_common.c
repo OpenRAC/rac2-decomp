@@ -4,19 +4,21 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/animation.h"
+#include "game/audio.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
-#include "game/audio.h"
+#include "game/particles.h"
+
 extern u8 *g_moby_l04_pool;
 extern u16 *g_moby_l04_group_lists[] NOT_SDA;
 extern u8 g_str_tribesman_debug_format[] NOT_SDA, g_str_tribesman_update[] NOT_SDA, g_camera_l04_position[] NOT_SDA;
 extern int g_tribesman_group_limit;
 extern void STUB_printf(void *, ...);
-extern int math_random_int_below(int), FloatToInt(float), math_random_int_range(int,int);
 extern void moby_set_flag_bit(void *, int), moby_set_controller_speed_limits(void *,float,float,float,float);
-extern void moby_set_state(void *,int,int), anim_start_blended(void *,int,int,int);
-extern void func_002A0F48(void *), moby_copy_joint_transform_to_object(void *,void *,int,int),DeleteMoby(void *);
-extern void moby_update_ground_check(void *),linked_children_free(void *),part_spawn_explosion_with_sparks(void *,void *,int,float,float);
+extern void moby_set_state(void *,int,int);
+extern void refresh_moby_spatial_bounds(void *), moby_copy_joint_transform_to_object(void *,void *,int,int),DeleteMoby(void *);
+extern void moby_update_ground_check(void *),linked_children_free(void *);
 extern int moby_apply_damage_to_object(void *,void *,int);
 extern void part_l04_spawn_spinning_pairs(void *,int);
 extern void gfx_start_color_fade(void *,void *),tribesman_flag_group(void *),SetDeathBits(void *,int,int);
@@ -68,13 +70,13 @@ int tribesman_update_common(Moby *object) {
                 data->child_290=CreateMoby(0x911 /* moby class 2321 */);
                 if (!(u8 *)data->child_290) return 1;
                 ((u8 *)data->child_290)[0x30]=object->update_dist; ((u8 *)data->child_290)[0x31]=0;
-                func_002A0F48((u8 *)data->child_290);
+                refresh_moby_spatial_bounds((u8 *)data->child_290);
                 { Moby *child=(u8 *)data->child_290; qcopy(child->position,object->position); child->position[2]+=0.75f; }
                 data->child_288=CreateMoby(0xFF9 /* moby class 4089 */);
                 if (!(u8 *)data->child_288) return 1;
                 ((u8 *)data->child_288)[0x30]=object->update_dist; data->child_288->draw_dist=(u16)object->draw_dist;
                 ((u8 *)data->child_288)[0x31]=1; data->child_288->light=object->light;
-                func_002A0F48((u8 *)data->child_288); moby_copy_joint_transform_to_object(object,(u8 *)data->child_288,1,0);
+                refresh_moby_spatial_bounds((u8 *)data->child_288); moby_copy_joint_transform_to_object(object,(u8 *)data->child_288,1,0);
                 data->damage_taken=0;
             } else {
                 STUB_printf(g_str_tribesman_update); data->can_attack=0; moby_set_state(object,4,0); return 1;
@@ -96,7 +98,7 @@ int tribesman_update_common(Moby *object) {
             if (!(u8 *)data->child_2AC) return 1;
             ((u8 *)data->child_2AC)[0x30]=object->update_dist; data->child_2AC->draw_dist=(u16)object->draw_dist;
             ((u8 *)data->child_2AC)[0x31]=1; data->child_2AC->light=object->light;
-            func_002A0F48((u8 *)data->child_2AC); data->child_2AC->collision=0;
+            refresh_moby_spatial_bounds((u8 *)data->child_2AC); data->child_2AC->collision=0;
             moby_copy_joint_transform_to_object(object,(u8 *)data->child_2AC,3,0);
         }
         qcopy(data->wander,object->position);

@@ -6,6 +6,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "game/render.h"
 
 typedef union { struct { float x,y,z,w; } v; unsigned int quad __attribute__((mode(TI))); } SparkVector;
 typedef struct { unsigned char b[8]; } OrbTable;
@@ -13,9 +14,7 @@ extern const OrbTable g_spark_orb_table_a, g_spark_orb_table_b;
 extern const SparkVector g_spark_orb_bounds[2];
 extern void gfx_draw_orbiting_sparks(char *);
 extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
-extern void gfx_add_draw_callback_third(void (*)(char *),void *);
 extern void part_l00_spawn_spark_burst(void *,void *,float,void *,float,int,int,float,float,float);
-extern void part_kill(int);
 /* Updates an orb with sparks circling it (moby classes 4330 and 4492): when it is hit it bursts,
    spawns a child moby (class 4331 or 4493) and the sparks drift away and fade. */
 void spark_orb_update(Moby *moby) {

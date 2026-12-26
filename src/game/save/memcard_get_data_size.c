@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "structs/memcard.h"
-
+#include "game/ui.h"
 
 
 extern void *memcpy(void *, const void *, unsigned int);
@@ -123,12 +123,6 @@ void FillSaveSlotInfo(char *src, int slot, int entry)
 }
 
 
-
-
-
-
-/* The existing implementation is in 0029B658-rc2.c. */
-
 extern UiState *g_ui[] __attribute__((sda));
 extern void hud_show_bolts(void *, int);
 
@@ -178,9 +172,6 @@ int level_has_value_pair(void) {
 }
 
 
-
-extern void hud_update_subobject_primary(void *);
-
 /* Runs the level object update routine, if a level object is loaded. */
 void level_run_update(void) {
     if (g_ui[0] != 0)
@@ -196,4 +187,3 @@ void level_forward_draw_args(int box, int style, int text, int mode, int center,
     if (level_data != 0)
         text_draw_framed_box((int *)(level_data + 0x36F28), box, style, text, mode, center, length, single, first, second, third);
 }
-

@@ -4,12 +4,12 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 
-/* func_US2_00278FD0, the USA v2.00 copy of func_00278FC0: the same C, with the row table's text
-   ids moved and the middle rows chosen by language (g_currentLanguage, D_001A7BB4). The arms
+/* seq_update_disc_player_us2, the USA v2.00 copy of seq_update_disc_player: the same C, with the row table's text
+   ids moved and the middle rows chosen by language (g_currentLanguage, g_language). The arms
    register different numbers of rows, so a running counter indexes them, and the rows after the
    arms take their frame numbers from it. */
 
-/* Rows registered by func_00279790, ten words each, and the number in use. */
+/* Rows registered by table_set_slot_values, ten words each, and the number in use. */
 typedef struct {
     int key, first, last, frame, w4, w5, kind, count, w8, delay;
 } SeqRow;
@@ -50,7 +50,7 @@ extern short g_sequence_active_flag;
 extern unsigned char g_language __attribute__((sda));
 extern int g_screen_width __attribute__((sda));
 extern float g_screen_fade __attribute__((sda));
-/* The level's state word, a per-level external (see func_002799A8 in 00274128.c). */
+/* The level's state word, a per-level external (see data_advance_to_next_item_group in path_apply_move_step.c). */
 extern int g_level_sequence_state __attribute__((sda));
 extern void table_set_slot_values(int, int, int, int, int, int, int, int, int, int, unsigned);
 extern void load_relocate_data_table_offsets(void);

@@ -1,6 +1,7 @@
 #include "common.h"
-#include "game/math.h"
 #include "vector_math.h"
+#include "game/math.h"
+
 
 #include "structs/moby.h"
 #include "structs/hero.h"

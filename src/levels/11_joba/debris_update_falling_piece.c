@@ -65,7 +65,7 @@ extern f32 g_ribbon_offset_scale __attribute__((sda));
 extern u32 g_ribbon_l11_inner_color __attribute__((sda));
 extern u32 g_ribbon_l11_outer_color __attribute__((sda));
 
-/* Builds a randomized strip from the object's position, as func_L18_003FD630 does from
+/* Builds a randomized strip from the object's position, as gfx_draw_random_glow_strip does from
    its state's point: two control points, two random tangents, then the ribbon. */
 /* Draws a jagged, lightning-like ribbon starting at the object's position. */
 void gfx_draw_random_ribbon(Moby *self) {
@@ -88,14 +88,12 @@ void gfx_draw_random_ribbon(Moby *self) {
     ribbon_draw_two_layer(points, g_ribbon_l11_point_count, texture, g_ribbon_l11_inner_color, g_ribbon_l11_outer_color, width, height);
 }
 
-extern s32 func_001163B0(void);
-extern void func_002A0F48(void *moby);
 extern s32 g_debris_lifetime_base __attribute__((sda));
 extern f32 g_debris_l11_scale_factor __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
 extern WeaponRow g_weapon_l11_table[];
 
-/* The spawned piece's private block, as func_L11_00397068 updates it. */
+/* The spawned piece's private block, as debris_update_falling_piece updates it. */
 typedef struct {
     f32 velocity[4];
     f32 random10;
@@ -110,7 +108,7 @@ typedef struct {
 
 
 /* Spawns a moby at POSITION pushed three frames along MOTION, with random swing and spin
-   rates, a random lifetime around D_L11_001AEC3C frames and the level's scale (doubled
+   rates, a random lifetime around g_debris_lifetime_base frames and the level's scale (doubled
    when the current selection record is enabled). */
 /* Creates one flying piece of debris at a position and gives it a random spin and
    lifetime. */
@@ -137,7 +135,7 @@ Moby *debris_l11_spawn_piece(void *unused, f32 *position, f32 *motion) {
         piece->rot[0] = math_random_float_range(0.17453295f, 0.7853982448577881f);
         vars->swingRate = math_random_float_range(200.0f, 370.0f) * 0.00029088825f;
         vars->swingDir = -1;
-        if (func_001163B0() & 1) {
+        if (rand() & 1) {
             vars->swingDir = 1;
             piece->rot[1] = -piece->rot[1];
         }
@@ -151,7 +149,7 @@ Moby *debris_l11_spawn_piece(void *unused, f32 *position, f32 *motion) {
         if (g_weapon_l11_table[g_sheepinator_weapon_index[0]].level)
             piece->scale += piece->scale;
         vars->minFall = math_random_float_range(-1.2f, -0.4f) * 0.016666668f;
-        func_002A0F48(piece);
+        refresh_moby_spatial_bounds(piece);
         moby_copy_hero_light(piece);
     }
     return piece;

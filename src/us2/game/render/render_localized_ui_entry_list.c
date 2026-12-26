@@ -1,4 +1,4 @@
-/* func_US2_002D6E98, the USA v2.00 copy of func_002D6230: the same C, where rename func_0027C878 becomes func_US2_0027CED8. */
+/* RenderLocalizedUiEntryList_us2, the USA v2.00 copy of RenderLocalizedUiEntryList: the same C, where rename GetEffectTextureDescriptor becomes tex_get_effect_descriptor_us2. */
 #include "common.h"
 #include "game/render.h"
 #include "game/text.h"
@@ -48,7 +48,6 @@ extern char g_menu_text_buffer[], g_str_render_text_fmt[];
 extern int g_text_shadow_offset_x __attribute__((sda)), g_text_shadow_offset_y __attribute__((sda));
 extern void SetupGifPaging(int);
 extern unsigned long tex_get_effect_descriptor_us2(int);
-extern int measure_text_width(char *, int, unsigned char *);
 extern int menu_blend_highlight_color(int, int, int);
 extern int sprintf(char *, char *, ...);
 

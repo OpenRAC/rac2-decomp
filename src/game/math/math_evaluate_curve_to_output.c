@@ -1,9 +1,8 @@
 #include "common.h"
+#include "game/math.h"
 /* Carried from rac3-decomp (src/frontbin/3AA9D8.c, func_003AACC0): the same instructions.
-   Writes func_0034EE78(t, 0, p[8], p[0xC], 1) to *out. */
+   Writes math_eval_cubic_hermite(t, 0, p[8], p[0xC], 1) to *out. */
 
-
-extern f32 math_eval_cubic_hermite(f32, f32, f32, f32, f32);
 
 /* Evaluates a curve at time t using two values stored in the object and saves the result. */
 void math_evaluate_curve_to_output(u8 *curve, f32 *out, f32 t) {

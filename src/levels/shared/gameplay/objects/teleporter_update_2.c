@@ -25,7 +25,7 @@ extern void teleporter_update_orbiting_children(u8 *);
 extern void hud_show_message_for_state(u8 *);
 extern void DrawAnimatedEffectQuads(u8 *);
 extern void math_store_clamped_complement(u8 *);
-extern int coll_sweep_from_object(void *,float,float *,int,float,float,int,int,int);
+extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_moby_group_flags[];
 extern u32 g_pad_held_flags NOT_SDA;
@@ -77,7 +77,7 @@ void teleporter_l02_update(Moby *object)
                 PlayMobySound(0,0,(char *)object);
                 object->state=2;state->rateA=0;state->rateB=0;
                 hero_start_target_state((VecQuad *)object->position,0,object->rot[2]);
-                coll_sweep_from_object(object,1.5f,object->position,0x10000,20.0f,1.0f,0,1,0);
+                coll_sweep_from_object(object, object->position, 1.5f, 0x10000, 20.0f, 1.0f, 0, 1, 0);
             }
         }
         break;

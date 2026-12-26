@@ -1,6 +1,8 @@
 #include "common.h"
-#include "game/audio.h"
 #include "game/gameplay.h"
+
+extern int snd_Pump(void);
+extern void snd_release_command_batches(void);
 
 extern int r1_D_0015EDC4 __attribute__((sda));
 

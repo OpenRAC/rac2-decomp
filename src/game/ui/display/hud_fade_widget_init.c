@@ -3,12 +3,13 @@
 #include "game/particles.h"
 #include "game/text.h"
 #include "game/ui.h"
+#include "game/animation.h"
 
-/* func_00349D58: initialises the HUD widget's text, sprites and fade keys. A unit of its own for
+/* meter_init: initialises the HUD widget's text, sprites and fade keys. A unit of its own for
  * -frac2-keep-float-pun-source (config/cflags.txt): a colour read twice keeps its word in $v0, set
  * after the previous call, with one mtc1 into a saved FPR; a colour read once folds to li.s
  * (docs/build/compiler-notes.md). WriteBits is the one spelling for every colour. Same-file C calls and
- * prototypes differ from 00345358.c, so it cannot live there. */
+ * prototypes differ from menu_screen_draw_parts.c, so it cannot live there. */
 static __inline__ float WriteBits(unsigned int bits)
 {
     float f;
@@ -20,11 +21,8 @@ extern void keyframes_init(void *,void *);
 extern void keyframes_set_count(void *,int);
 extern void keyframes_set_target(void *,void *);
 extern void keyframes_set_setter(void *,void *);
-extern void keyframes_set_speed(void *,float);
 extern void keyframes_set_loop(void *,int);
 extern void keyframes_set_key(void *,int,float,float,float,float,float);
-extern void keyframes_set_tangents(void *,int,float,float);
-extern int keyframes_set_running(void *,int);
 extern char g_hud_fade_widget_data_a[],g_hud_fade_widget_data_b[],g_hud_fade_widget_data_c[],g_hud_fade_label_data[];
 extern float g_hud_scale __attribute__((sda));
 extern int g_hud_mode __attribute__((sda));
@@ -126,7 +124,7 @@ void meter_init(UiMeter *object,UiState *data,UiPool *context)
     *(int *)(((char *)object)+0x3f4)=0;
     *(int *)(((char *)object)+0x400)=-1;
     *(int *)(((char *)object)+0x3f8)=0;
-    /* +4 before +0xC: swapped, sw $zero,0xC issues before the D_001A7A00 load, retail's after. */
+    /* +4 before +0xC: swapped, sw $zero,0xC issues before the g_player_stats load, retail's after. */
     object->max_health=g_player_stats;
     object->shown=0;
 }

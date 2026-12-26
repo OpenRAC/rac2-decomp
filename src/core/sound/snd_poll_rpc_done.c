@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game/gameplay.h"
-/* func_00132220, 148 bytes, boot. 989snd's snd_ServiceRpcCompletion: it polls
+/* snd_GotReturns, 148 bytes, boot. 989snd's snd_ServiceRpcCompletion: it polls
    the command channel's RPC completion (chan 0x1A7040) and either clears the
    pending descriptor or prints an error.
    The $gp-relative globals are gp-0x7B70 (0x1A7480), -0x7B6C (0x1A7484) and

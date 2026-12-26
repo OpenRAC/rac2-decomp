@@ -2,7 +2,7 @@
 #include "pvars/space.h"
 #include "structs/moby.h"
 
-/* The -G8 sibling of L05_0037B6D0.c: with -G8 the level globals are re-materialised at each use, as in retail. */
+/* The -G8 sibling of moby_start_movement_state.c: with -G8 the level globals are re-materialised at each use, as in retail. */
 
 extern unsigned char *g_moby_l05_list_head;
 extern unsigned char *g_linked_point_table;

@@ -5,8 +5,6 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/math.h"
-extern float cam_get_view_space_height(char *);
-extern void cam_set_view_space_vector_length(char *,char *,float);
 extern void hero_probe_ground(void);
 /* Applies the player's movement for this frame, limits the speed, and records how far the player moved. */
 void hero_apply_movement(void)

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/fireball.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,21 +10,17 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/collision.h"
-extern int FastDecTimer(void *);
 typedef struct { int pad0; int flags; u8 pad8[2]; u8 alpha; u8 lifetime; } ParticleRender;
 typedef struct { u8 pad0[0xa]; s16 lifetime; u8 padc[0x14]; ParticleRender render; } Particle;
-extern Particle *SpawnSpinningSparkParticle(void *,float,float,float,float,int,void *,int,int);
-extern int CollLine(void *,void *,int,void *,int);
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 extern void part_l18_spawn_ring_of_sparks(void *,int);
-extern int coll_process_hit(void *,int,void *,int,float);
-extern void moby_queue_hit(void *,void *,int,void *,void *,float);
+extern int coll_process_hit(void *, float, int, void *, int);
 extern VecQuad g_default_quad MACRO_ADDR;
 extern u8 g_hero_ground_hit[];
 typedef union { u8 b[0x100]; s16 h[0x80]; u16 u[0x80]; s32 i[0x40]; float f[0x40]; u8 *p[0x40]; VecQuad q[0x10]; } ObjectView;
 #define OBJ ((ObjectView *)obj)
 #define STATE ((ObjectView *)st)
-typedef union { u8 b[0x60]; float f[0x18]; u8 *p[0x18]; VecQuad q[6]; } CollisionView;
-#define COLL ((CollisionView *)D_L18_001BFC00)
+#define COLL ((CollisionHit *)g_hero_ground_hit)
 extern u8 *g_nearby_hit_targets[];
 extern float g_fireball_delta_vector[3];
 extern float g_fireball_collision_radius __attribute__((sda));
@@ -45,7 +42,7 @@ extern int g_fireball_ring_spark_count __attribute__((sda));
    vars+0x24 (probably the one that fired), so the fireball ignores it. */
 static inline int same_group(FireballVars *st) {
     int same=0;
-    if(COLL->p[6] && (u8 *)st->owner) same=*(short *)((u8 *)(COLL->p[6]) + 0xaa)==st->owner->oclass;
+    if(COLL->moby && (u8 *)st->owner) same=*(short *)((u8 *)(COLL->moby) + 0xaa)==st->owner->oclass;
     return same;
 }
 /* Limits a speed to the range low to high. */
@@ -85,19 +82,19 @@ void fireball_update(u8 *obj) {
                 denominator=IntToFloat(g_fireball_lifetime_frames);
                 life_ratio=(float)st->life; life_ratio/=denominator;
                 speed_jitter=math_random_float_range(0.9f,1.0f);
-                spark=SpawnSpinningSparkParticle(pos,g_fireball_spark_size,1,1,speed_jitter*(g_fireball_spark_speed_min+(g_fireball_spark_speed_max-g_fireball_spark_speed_min)*life_ratio),amount,&g_default_quad,g_fireball_spark_lifetime,0);
+                spark=SpawnSpinningSparkParticle(pos, g_fireball_spark_size, 1, 1, amount, &g_default_quad, speed_jitter*(g_fireball_spark_speed_min+(g_fireball_spark_speed_max-g_fireball_spark_speed_min)*life_ratio), g_fireball_spark_lifetime, 0);
                 if(spark) { ParticleRender *particle; spark->lifetime=particleLifetime; particle=&spark->render; particle->flags=2; particle->alpha=127; particle->lifetime=*(u8 *)&spark->lifetime; }
                 }
             }
         }
         }
-        if(CollLine(obj+0x10,delta,0,obj,0) && !same_group(st)) qcopy(obj+0x10,&COLL->q[2]);
+        if(CollLine(obj+0x10,delta,0,obj,0) && !same_group(st)) qcopy(obj+0x10,&COLL->point.q);
         else qcopy(obj+0x10,delta);
-        if(coll_test_point(obj+0x10,0,obj,g_fireball_collision_radius) && (obj[0x20]==0 || OBJ->f[0x6]-COLL->f[10]<0)) {
+        if(coll_test_point(obj+0x10,0,obj,g_fireball_collision_radius) && (obj[0x20]==0 || OBJ->f[0x6]-COLL->point.f[2]<0)) {
             if(!same_group(st)) {
-                vec_scale_to_length((char *)pos,(char *)(u8 *)&COLL->q[4],g_fireball_collision_radius);
-                FastVecAdd((char *)obj+0x10,(char *)(u8 *)&COLL->q[2],(char *)pos);
-                reflect_vector(st->velocity,st->velocity,(u8 *)&COLL->q[4]);
+                vec_scale_to_length((char *)pos,(char *)(u8 *)&COLL->normal.q,g_fireball_collision_radius);
+                FastVecAdd((char *)obj+0x10,(char *)(u8 *)&COLL->point.q,(char *)pos);
+                reflect_vector(st->velocity,st->velocity,(u8 *)&COLL->normal.q);
                 PlayMobySound(1,0,obj);
                 if (obj[0x20] == 0) {
                     moby_set_state(obj,1,-1);
@@ -150,7 +147,7 @@ void fireball_update(u8 *obj) {
         if(g_fireball_grow_frames+g_fireball_fade_frames<OBJ->u[0x4b]) {DeleteMoby(obj);return;}
         radius=g_fireball_radius;
         if(OBJ->u[0x4b]<g_fireball_grow_frames) radius=radius*(float)OBJ->u[0x4b]/(float)g_fireball_grow_frames;
-        hit_count=coll_process_hit(obj+0x10,0,obj,0,radius);
+        hit_count=coll_process_hit(obj+0x10, radius, 0, obj, 0);
         if(!hit_count) break;
         if(hit_count>0) {
         int remaining;

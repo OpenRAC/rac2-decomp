@@ -7,11 +7,12 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/particles.h"
-/* func_L01_003A6638: the update of a moby steered with the stick, by its state byte at +0x20.
+#include "game/collision.h"
+/* UpdateSteeredMoby: the update of a moby steered with the stick, by its state byte at +0x20.
  * State 0 copies the yaw at +0x18 to +0x44 and starts animation 1. State 1 turns and moves the
  * moby, probes the move with collision lines and slides along what they hit; on Circle it spawns
  * an explosion, damages the mobys in range and starts the timer at +0x40 (state 2). State 2 waits
- * for the timer, then calls func_003355A8 and func_L01_002BEB90 and deletes the moby, as state 1
+ * for the timer, then calls cam_set_mode_state and SetHeroMoveState and deletes the moby, as state 1
  * does when the moby leaves the 2..1021 box. */
 #include "pvars/steered.h"
 #include "structs/weapon_row.h"
@@ -42,9 +43,7 @@ extern int g_hero_misc_flag;
 extern void hero_get_clamped_stick_tilt(float *,float *);
 extern void moby_move_with_collision(void *);
 extern void gfx_draw_vehicle_beam(void *,void *);
-extern int CollLine(void *,void *,int,void *,void *);
-extern s32 func_L00_002EE4D8(void *,void *,float);
-extern int coll_process_hit(void *,int,void *,void *,float);
+extern int coll_process_hit(void *, float, int, void *, void *);
 /* Runs a vehicle that the player steers with the stick. Pressing the fire button blows it up and hurts things nearby, then it disappears. */
 void UpdateSteeredMoby(Moby *object)
 {
@@ -59,9 +58,9 @@ void UpdateSteeredMoby(Moby *object)
     int lineFlags = 0;          /* CollLine flags */
     void *linePacket = 0;       /* CollLine result packet: none */
     int detonate = 0x20;        /* PAD_CIRCLE in the pressed mask */
-    int sphereFlags = 0x10;     /* func_00277F48 flags */
-    void *sphereHit = 0;        /* func_00277F48 result: none */
-    int spared = 0;             /* func_002A9850: no moby is left out */
+    int sphereFlags = 0x10;     /* coll_process_hit flags */
+    void *sphereHit = 0;        /* coll_process_hit result: none */
+    int spared = 0;             /* moby_queue_knockback_for_nodes: no moby is left out */
     float *explosionAt = 0;     /* SpawnExplosionEffects position: the owner's */
     int sparks = 10, flashes = 3, smoke = 16;
 
@@ -167,12 +166,12 @@ void UpdateSteeredMoby(Moby *object)
             matrix_from_basis_rows(inverse,object->rot_rows);
             FastVecSub(displacement,object->position,previous);
             transform_vector(displacement,displacement,inverse);
-            func_L00_002EE4D8(displacement,displacement,math_fabs(state->speed));
+            clamp_vec_length_xy(displacement,displacement,math_fabs(state->speed));
             matrix_mul_vec3(displacement,displacement,object->rot_rows);
             FastVecAdd(object->position,previous,displacement);
             if (g_pad_state.pressed & detonate) {
                 SpawnExplosionEffects((char *)object,velocity,explosionAt,0.0f,0.0f,sparks,flashes,smoke,4.0f,2.0f,0.0f,1.0f,1,20.0f,1,1,-1,0,0x810001);
-                count = coll_process_hit(object->position,sphereFlags,object,sphereHit,g_hover_collision_radius);
+                count = coll_process_hit(object->position, g_hover_collision_radius, sphereFlags, object, sphereHit);
                 *(VecQuad *)center = *(VecQuad *)object->position;
                 moby_queue_knockback_for_nodes(object,center,g_contact_moby_list,count,spared,0x830000,3,2,(&g_weapon_l01_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->damage,1.0f,1.0f);
                 state->timer = g_hover_state_flags;

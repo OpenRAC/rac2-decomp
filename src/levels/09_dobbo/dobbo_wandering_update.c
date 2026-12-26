@@ -19,7 +19,7 @@ extern void dobbo_start_fast_move_anim(char *, int);
 extern void dobbo_start_slow_move_anim(char *, int);
 extern int dobbo_move_toward_point(char *, void *, int);
 extern void moby_turn_toward_target_limited(char *);
-extern int coll_test_hit_at_bone(char *, int, int, int, int, int, float, float, float);
+extern int coll_test_hit_at_bone(char *, int, float, float, int, float, int, int, int);
 extern void dobbo_tick_timers_effects(char *);
 extern void dobbo_update_pulsing_tint(char *);
 
@@ -197,7 +197,7 @@ void dobbo_wandering_update(Moby *obj)
             if (obj->next_seq!=8) anim_start_blended(obj,8,2,10);
         }
         moby_start_effect_from_entry(obj,data->hit_angle);
-        if (math_is_value_within_step(obj,13.0f)) coll_test_hit_at_bone(obj,1,0x4000001,0,1,0,0.75f,(float)data->info.damage,1.0f);
+        if (math_is_value_within_step(obj,13.0f)) coll_test_hit_at_bone(obj, 1, 0.75f, (float)data->info.damage, 0x4000001, 1.0f, 0, 1, 0);
         if (obj->anim_flags&2) moby_set_state(obj,9,-1);
         break;
     }

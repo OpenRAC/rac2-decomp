@@ -1,17 +1,11 @@
 #include "common.h"
+#include "structs/mob_list.h"
 #include "structs/moby.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/hero.h"
 
-typedef struct {
-    u8 pad00[0x30];
-    s32 mode;
-    u8 pad34[0x44 - 0x34];
-    s16 count;
-    u8 pad46[0x18C - 0x46];
-    Moby *mobs[1];
-} MobList;
 
 extern MobList g_l14_mob_list;
 
@@ -23,10 +17,9 @@ extern int g_current_map_index __attribute__((sda));
 
 extern void moby_copy_group_word_to_members(void);
 
-extern void EmitScaledObjectParticles(int);
 
-/* func_PAL_L14_00306108, the PAL copy of func_L14_00304588: the same C, where the 0xFA0 mobs' call
-   is skipped in game state 0x33 and its float argument scales by 6/5. As in func_PAL_L02_00302948,
+/* level_process_mob_list_pal, the PAL copy of level_process_mob_list: the same C, where the 0xFA0 mobs' call
+   is skipped in game state 0x33 and its float argument scales by 6/5. As in level_update_moby_list_effects_pal,
    the mob pointer is read as base + i * 4 + 0x18C rather than ref_L14_00304588_00.mobs[i]. */
 void level_process_mob_list_pal(void) {
     int i;

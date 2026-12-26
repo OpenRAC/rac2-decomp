@@ -3,8 +3,11 @@
 #include "structs/hero.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
-/* func_002EAB18: sets up a level after its archive is read: resets the engine
+/* InitializeLevelRuntime: sets up a level after its archive is read: resets the engine
  * and class tables, decompresses the archive, uploads textures, registers the
  * moby classes and the HUD class, then lays out the moby and particle buffers
  * and the sound banks. RAC1's counterpart is initialize_level_runtime. */
@@ -99,13 +102,10 @@ extern int g_class_cache_sizes[];
 extern char g_class_cache_flags[];
 extern char g_load_state_block[];
 
-extern void InitMemSlots(), FastMemSet(), gfx_init_view_context(), UpdateViewContext(), gfx_reset_packet_buffer();
-extern void FadeToBlack(), UploadTextureImages(), RelocateSkyDefinition(), load_register_class_cache_object(), tex_build_draw_packets();
-extern void FastMemZero16(), FastMemCopy(), moby_init_instance(), counter_clear_group(), load_init_random_scene();
-extern int fast_decompress(), log2dim();
+extern void InitMemSlots();
+extern void UploadTextureImages(), RelocateSkyDefinition();
+extern void counter_clear_group(), load_init_random_scene();
 extern int load_read_disc_sectors_blocking(int, int, int);
-extern void load_copy_header_relocate_pointers(void *, void *);
-extern void gfx_load_texture_upload_params(void *, int);
 extern void tex_rebase_pack_fill_ranges(void *, int, void *, int);
 extern void load_run_async_and_wait(void *, int *);
 

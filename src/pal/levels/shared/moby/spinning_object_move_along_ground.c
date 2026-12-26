@@ -10,7 +10,6 @@
 
 typedef struct { VecQuad difference, local, previous, velocity, lateral; } MotionWorkspace;
 extern float g_spinning_move_length __attribute__((sda));
-extern void vec_transform_by_object_or_given(char *,char *,char *,char *);
 
 /* Moves a spinning object across the ground, pushing it along with the player's facing and
  * tracking how much it has spun (PAL). */

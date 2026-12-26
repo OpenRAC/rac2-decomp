@@ -4,12 +4,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
+#include "game/animation.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-#include "game/animation.h"
+#include "game/math.h"
+#include "game/moby.h"
 #include "game/render.h"
+
 
 typedef union { VecQuad q; struct { float x,y,z,w; } v; } VecE2D8;
 extern VecE2D8 g_laser_bot_beam_point SDATA(D_L03_001B1C30);
@@ -22,11 +23,11 @@ extern void laser_bot_init_check_hit(u8 *);
 extern void robot_update_timers(u8 *);
 extern void laser_bot_trace_beam(u8 *);
 extern void DrawBeamQuadsAndRingTrail(u8 *);
-extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-extern void part_spawn_masked_debris(void *,float,float,int,void *,float,float,int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
+extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern int coll_test_point(void *,float,int,void *);
-/* Hands back func_002B50E0's int in v0 (L02_003F0798.c declares it the same way). */
-extern int coll_sweep_from_object(void *,void *,int,float,float,float,int,int,int);
+/* Hands back moby_step_controller's int in v0 (combat_actor_update.c declares it the same way). */
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 
 /* Runs the laser bot: it follows its path, fires a laser beam and blows up when hit. */
 void laser_bot_update(Moby *entity) {
@@ -63,11 +64,11 @@ void laser_bot_update(Moby *entity) {
         if ((flags & 1) || math_fabs(entity->rot[1]) > 0.1f) {
             matrix_mul_vec3(&point,&g_laser_bot_beam_point,entity->rot_rows);
             FastVecAdd(&point,&point,entity->position);
-            SpawnExplosion(&point,0,25,20,20,20,45,0,0.5f,20.0f,1,0,0,0);
+            SpawnExplosion(&point, 0.5f, 0, 25, 20, 20, 20, 45, 0, 1, 0, 0, 0, 20.0f);
             FastVecSub(&delta,entity->position,g_hero.motion.pos);
             delta.v.z = 0;
             vec_scale_to_length(&delta,&delta,0.10000001f);
-            part_spawn_masked_debris(entity,3.0f,6.0f,31,&delta,3.0f,6.0f,255);
+            part_spawn_masked_debris(entity, 31, &delta, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             PlayMobySound(3,0,entity);
             SetDeathBits(entity,0,3);
             DeleteMoby(entity);
@@ -135,8 +136,8 @@ void laser_bot_update(Moby *entity) {
         if (coll_test_point(&point,0.5f,0,entity)) {
             matrix_mul_vec3(&delta,&g_laser_bot_beam_point,entity->rot_rows);
             FastVecAdd(&delta,&delta,entity->position);
-            SpawnExplosion(&delta,0,25,20,20,20,45,0,0.5f,20.0f,1,0,0,0);
-            part_spawn_masked_debris(entity,3.0f,6.0f,31,g_effect_descriptor_default,3.0f,6.0f,255);
+            SpawnExplosion(&delta, 0.5f, 0, 25, 20, 20, 20, 45, 0, 1, 0, 0, 0, 20.0f);
+            part_spawn_masked_debris(entity, 31, g_effect_descriptor_default, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             DeleteMoby(entity);
             return;
         }
@@ -164,7 +165,7 @@ void laser_bot_update(Moby *entity) {
             moby_set_state(entity,2,0);
             entity->flags=(entity->flags&0xFFBE)|0x1000;
             entity->collision=entity->pclass->collision;
-            coll_sweep_from_object(entity,entity->position,0x10001,0.5f,2.0f,1.0f,0,1,0);
+            coll_sweep_from_object(entity, entity->position, 0.5f, 0x10001, 2.0f, 1.0f, 0, 1, 0);
             { u8 *transform=g_linked_effect_records+state->home_cuboid*128;
             moby_fuse_linked_objects(entity,transform+0x30,transform+0x70,0,0); }
             entity->unk_7F=0;

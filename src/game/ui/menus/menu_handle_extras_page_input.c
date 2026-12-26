@@ -4,9 +4,10 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/ui.h"
+#include "game/save.h"
 
-/* func_002D01D0 in its own unit: retail reaches its small data through $gp, so the
-   file is compiled at -G32 (config/cflags.txt). D_001A7478 is read absolute (lui/lw)
+/* movies_page_update in its own unit: retail reaches its small data through $gp, so the
+   file is compiled at -G32 (config/cflags.txt). g_loader_state_word is read absolute (lui/lw)
    and written through $gp, so it has a plain name and an sda name. */
 
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
@@ -15,7 +16,6 @@ typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; in
 extern int g_extras_page_cursor __attribute__((sda));
 extern short g_sequence_active_flag[];
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
-typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 
 extern int g_extras_page_unlocked[5] __attribute__((sda));
 extern int D_001A7478_sda __attribute__((sda));
@@ -23,8 +23,7 @@ extern int g_extras_menu_page;
 extern int g_loader_state_word;
 extern int g_page_cinematics[];
 extern char g_loader_movie[];
-extern int request_begin_slot(int, int, int, int, int);
-extern MenuFields g_extras_page_fields;
+extern MenuGrid g_extras_page_fields;
 extern FlagTarget *g_extras_page_flag_targets[];
 typedef struct { char p00[8]; int f08; char p0c[8]; int f14; int f18; char pad[0xE4]; int f100; int f104; char pad2[0x38]; int f140; } GameObj;
 
@@ -101,14 +100,14 @@ int movies_page_update(void)
                 snd_play_from_global_bank(sound, 0, 0);
         }
         {
-            MenuFields *menu = &g_extras_page_fields;
-            menu->f58 = g_extras_page_cursor;
+            MenuGrid *menu = &g_extras_page_fields;
+            menu->right = g_extras_page_cursor;
             if (g_extras_page_unlocked[g_extras_page_cursor] != 0) {
                 if (oldCursor == g_extras_page_cursor) {
                     if (g_sequence_active_flag[0] == 0) {
-                        if (menu->f50 == oldCursor && menu->f44 == 2) {
+                        if (menu->down == oldCursor && menu->cols == 2) {
                             g_extras_page_flag_targets[0]->flags &= -5;
-                        } else if (menu->f54 == oldCursor && menu->f44 == 4) {
+                        } else if (menu->left == oldCursor && menu->cols == 4) {
                             g_extras_page_flag_targets[0]->flags &= -5;
                         }
                     }

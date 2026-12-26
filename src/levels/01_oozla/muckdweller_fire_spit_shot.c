@@ -11,16 +11,15 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "game/animation.h"
 
 typedef struct { u8 data[256]; } AttachObject;
 extern AttachObject *g_moby_l01_table __attribute__((sda));
 extern u8 *g_path_l01_table[] NOT_SDA;
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
-extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32, s32);
-extern s32 func_001163B0(void);
+extern s32 coll_cast_object_line(void *, void *, void *, s32, f32, f32, s32, s32, s32);
 
 extern void muckdweller_mark_nearby_objects(Moby *, void *, void *);
-extern void moby_follow_attached(void *, void *);
 extern void muckdweller_clear_marked_objects(void **, s32 *);
 
 extern f32 func_310648();
@@ -38,22 +37,12 @@ extern void func_2E3470(void *a, void *b, void *c);
 extern void func_32EF38(void *buf, s32 a1, s32 a2, s32 a3, f32 x, f32 y);
 
 
-extern s32 coll_process_hit(f32 radius, void *pos, s32 flag, void *obj, s32 arg);
+extern s32 coll_process_hit(void *pos, f32 radius, s32 flag, void *obj, s32 arg);
 
 /* The level's table of the records the spawner looks through. */
 extern u32 g_contact_moby_list[];
 
-/* func_L01_003DA740 is in L01_003DA740-particles-g8.c. */
-
-/* func_L01_003DAB98 is in L01_003DAB98-g8.c. */
-
-/* func_L01_003DAE58 is in L01_003DAE58.c. */
-
 /* Scatters the measured primitive around the object, a1 times. */
-
-/* func_L01_003DBCB8 is defined in L01_003DBCB8-qcopy-barrier.c. */
-
-/* func_L01_003DBF38 is defined in L01_003DBF38-qcopy-barrier.c. */
 
 /* Aims at the target and spews fire-like sparks and smoke, and lights up the spot it hits. */
 void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
@@ -97,7 +86,7 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
         }
         vec_build_spherical_offset(end, state->distance, yaw, angle);
         FastVecAdd(end, end, pos);
-        coll_cast_object_line(obj, pos, end, (f32)state->info.damage, 0x4000001, 1.0f, 0, 1, 0);
+        coll_cast_object_line(obj, pos, end, 0x4000001, (f32)state->info.damage, 1.0f, 0, 1, 0);
         coll_sweep_from_object(obj, end, 0.3f, 0x4000001, (f32)state->info.damage, 1.0f, 0, 1, 0);
     }
     if (skip) return;
@@ -110,10 +99,10 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
         velocity[3] = 0.2f;
         acceleration[3] = 1.0f;
         for (i = 0; i < count; i++) {
-            variant = func_001163B0() & 1;
+            variant = rand() & 1;
             color1 = 0x50608040;
             color2 = 0x10608040;
-            if (!variant && (func_001163B0() & 1)) {
+            if (!variant && (rand() & 1)) {
                 color1 = 0x30304020;
                 color2 = 0x30304020;
             }
@@ -145,10 +134,10 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
         velocity[3] = 0.05f;
         acceleration[3] = 0.09f;
         for (i = 0; i < count; i++) {
-            variant = func_001163B0() & 1;
+            variant = rand() & 1;
             color1 = 0x8050FF30;
             color2 = 0x3050FF30;
-            if (!variant && (func_001163B0() & 1)) {
+            if (!variant && (rand() & 1)) {
                 color1 = 0x80306000;
                 color2 = 0x30304000;
             }
@@ -172,8 +161,6 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
     }
 }
 
-/* func_L01_003DC838 is defined in L01_003DA740-g8.c (this unit has no $gp access for it). */
-
 /* Marks the records of type 0xA26 the object finds and collects them in a1. */
 /* Finds nearby objects of one kind, marks them and remembers up to 16 of them. */
 void muckdweller_mark_nearby_objects(Moby *obj, void *records_out, void *count_out) {
@@ -184,7 +171,7 @@ void muckdweller_mark_nearby_objects(Moby *obj, void *records_out, void *count_o
 
     memset(out, 0, 4);
     *count = 0;
-    found_count = coll_process_hit(3.0f, obj->position, 1, obj, 0);
+    found_count = coll_process_hit(obj->position, 3.0f, 1, obj, 0);
     if (found_count <= 0)
         return;
     for (i = 0; i < found_count; i++) {
@@ -263,12 +250,8 @@ void moby_follow_attached(void *moby_arg, void *fallback) {
     }
 }
 
-/* func_L01_003DD3A0 is in L01_003DD3A0.c. */
+/* muckdweller_tick_timers */
 
-/* func_L01_003DD6A8 */
-
-
-extern void joint_turn_set_cheat_scale(void *, void *, s32, s32, f32);
 
 /* Counts timers down for this object and wraps up its extra update work. */
 void muckdweller_tick_timers(Moby *moby)
@@ -292,11 +275,9 @@ void muckdweller_tick_timers(Moby *moby)
     joint_turn_set_cheat_scale(moby, &vars->joint1_turn, 1, 1, 1.8f);
 }
 
-/* func_L01_003E8ED8 is in L01_003E8ED8-g8.c. */
-
-/* func_L01_003EC0C0 and func_L01_00405300 (L01_003DA740-pose.c): the moby
+/* pose_ease_update and move_to_pose_update (move_to_pose_update.c): the moby
    eases from the pose it had when it started to entry `index` of the
-   D_L01_001B264C table (0x80-byte entries). Struct (not cast) accesses matter:
+   g_swamp_patrol_positions table (0x80-byte entries). Struct (not cast) accesses matter:
    GCC only lets the table pointer's load pass the store of an angle when that
    store is a structure field, as retail's loads are scheduled. */
 typedef struct {
@@ -376,14 +357,14 @@ void pose_ease_update(Moby *m)
     }
 }
 
-/* func_L01_003ECCF8 */
+/* collectible_marker_update */
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
 typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
 extern LevelSaveState g_level_save_state_backup;
 
 /* Pulses the object's grey colour until the player touches it (save nibble counter at
-   D_0019B4A8) or its id is already collected; then marks it and its linked record active
+   g_moby_nibble_table) or its id is already collected; then marks it and its linked record active
    and plays sound 0x8A1 once. */
 void collectible_marker_update(Moby *obj) {
     f32 pos[4] __attribute__((aligned(16)));
@@ -435,12 +416,6 @@ activate:
     }
 }
 
-/* func_L01_00405300 is in L01_003DA740-pose.c. */
-
-/* func_L01_0040EED0 is in L01_0040EED0-g8.c. */
-
-/* func_L01_0040F118 is in L01_0040F118-g8.c. */
-
 /* Wakes the object on its first update by making it fully visible and switching state. */
 void moby_wake_on_first_update(Moby *moby) {
     if (moby->state == 0) {
@@ -449,38 +424,12 @@ void moby_wake_on_first_update(Moby *moby) {
     }
 }
 
-/* func_L01_0040F360 is in L01_0040F360-g8.c. */
-
-/* func_L01_0040F5A8 is in L01_0040F5A8-g8.c. */
-
-/* func_L01_0040F958 is in L01_003DA740-destruct.c. */
-
-/* func_L01_00410AD0 is in L01_003DA740-f7-g8.c. */
-
-/* func_L01_00412E00 is defined in L01_00412E00-flags-g8.c. */
-
-/* func_L01_00412F18 is defined in L01_00412F18-g8.c. */
-
-/* func_L01_00416440 is in L01_00416440-g8.c. */
-
-/* func_L01_00416C08 is in L01_003DA740-rings-g8.c. */
-
-/* func_L01_00416E78 is in L01_00416E78-camera.c. */
-
-/* func_L01_004171C8 is in L01_004171C8-g8.c. */
-
 /* Sets two flag bits on the object. */
 void moby_set_flag_bits(Moby *moby) {
     moby->flags |= 0x802;
 }
 
-/* func_L01_0041C970 is in L01_003DA740-g8.c. */
-
-/* func_L01_0042C540 is in L01_003DA740-campath-g8.c. */
-
-/* func_L01_0042C8D8 is in L01_0042C8D8-g8.c. */
-
-/* func_L01_0042CE78 */
+/* cam_get_path_status */
 typedef struct Entry {
     char pad0[0x38];
     u8 f38;

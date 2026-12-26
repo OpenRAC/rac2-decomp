@@ -4,8 +4,7 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/math.h"
-extern int anim_copy_entry_data(void *, int, int, void *);
-extern void func_002A0F48(void *);
+#include "game/animation.h"
 extern char g_carry_anim_buffer[];
 
 typedef struct { char pad[0x48]; char *animations[1]; } AnimationTable_b0847;
@@ -47,7 +46,7 @@ void companion_update_carry_anim(void) {
             companion->blend_rate = *((float *)companion->cur_frame_data);
             companion->anim_time *= companion->blend_rate;
         }
-        func_002A0F48(companion);
+        refresh_moby_spatial_bounds(companion);
     } else {
         companion->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     }

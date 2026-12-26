@@ -2,16 +2,14 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
-extern void moby_set_state(void *, int, int);
+#include "pvars/space_tourist.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/animation.h"
 extern float g_creature_float_param __attribute__((sda));
 extern int g_tourist_wait_counter __attribute__((sda));
 extern u8 *g_path_waypoint_table[] __attribute__((sda));
 extern u8 g_hero_prev_position[];
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void FastVecSub(void *, void *, void *), matrix_mul_vec3(void *, void *, void *);
-extern void anim_start_blended(void *, int, int, int), moby_update_ground_check(void *);
-extern void gfx_add_draw_callback_third(void (*)(u8 *), void *);
-extern int moby_apply_damage_to_object(void *, void *, int);
 extern void gfx_add_two_glow_sprites(u8 *);
 
 typedef struct TodanoInitState {
@@ -70,51 +68,51 @@ typedef struct TodanoInitState {
 /* Sets up a Todano creature on its first frame (health, speeds, animation) and then handles
    its hits and its death each frame. */
 void todano_creature_update(Moby *moby) {
-    TodanoInitState *vars = moby->pvars;
+    SpaceTouristVars *vars = moby->pvars;
     if (!moby->state) {
         int kind;
         moby->parts_left = 1 << math_random_int_below(6);
         kind = 3;
-        vars->fCC = kind;
-        vars->fCE = kind;
-        vars->fA8 = kind;
-        vars->f70 = 9;
-        vars->f71 = 8;
-        vars->f72 = 8;
-        vars->f76 = 9;
-        vars->f77 = 10;
-        vars->f7C = 0.100000009f;
-        vars->f80 = 0.0666666701f;
-        vars->f84 = 0.00416666688f;
-        vars->f88 = 0.00833333377f;
-        vars->f8C = 0.00416666688f;
-        vars->f90 = 0.5f;
-        vars->f94 = 0.5f;
-        vars->f9C = 0.4f;
-        vars->fCD = 6;
-        vars->fCF = 6;
-        vars->fD2 = 13;
-        vars->fD3 = 26;
-        vars->f28 = kind;
+        vars->reaction.small_top_time = kind;
+        vars->reaction.big_top_time = kind;
+        vars->reaction.behavior = kind;
+        vars->reaction.state = 9;
+        vars->reaction.small_anim = 8;
+        vars->reaction.big_anim = 8;
+        vars->reaction.death_anim = 9;
+        vars->reaction.tumble_anim = 10;
+        vars->reaction.speed = 0.100000009f;
+        vars->reaction.rise_speed = 0.0666666701f;
+        vars->reaction.gravity = 0.00416666688f;
+        vars->reaction.fall_gravity = 0.00833333377f;
+        vars->reaction.drag = 0.00416666688f;
+        vars->reaction.radius = 0.5f;
+        vars->reaction.height = 0.5f;
+        vars->reaction.bounce = 0.4f;
+        vars->reaction.small_land_time = 6;
+        vars->reaction.big_land_time = 6;
+        vars->reaction.death_top_time = 13;
+        vars->reaction.death_land_time = 26;
+        vars->info.weight = kind;
         moby->update_dist = 200;
         moby->draw_dist = 200;
-        vars->f584 = 0.25f;
-        vars->f554 = g_creature_float_param;
-        vars->f550 = 0.3f;
-        vars->f558 = 1;
-        vars->f55C = 1;
-        vars->f580 = 0.261799425f;
-        vars->f57C = 0.00555555569f;
-        vars->f58C = -1;
-        vars->f560 = 3.14159012f;
-        vars->f588 |= 1;
+        vars->move.arrive_distance = 0.25f;
+        vars->move.clearance = g_creature_float_param;
+        vars->move.radius = 0.3f;
+        vars->move.max_step_up = 1;
+        vars->move.max_step_down = 1;
+        vars->move.walk_angle = 0.261799425f;
+        vars->move.gravity = 0.00555555569f;
+        vars->move.area_path = -1;
+        vars->move.max_slope = 3.14159012f;
+        vars->move.flags |= 1;
         moby_set_controller_speed_limits(moby, 0.00333333341f, 0.100000009f, 0.00349065894f, 0.209439546f);
-        qcopy((u8 *)vars + 0x760, moby->position);
-        FastVecSub((u8 *)vars + 0x770, moby->position, g_path_waypoint_table[0] + (vars->f518 << 7) + 0x30);
-        matrix_mul_vec3((u8 *)vars + 0x770, (u8 *)vars + 0x770, g_path_waypoint_table[0] + (vars->f518 << 7) + 0x40);
-        vars->f598 = (u8 *)vars + 0x6C0;
-        vars->f59C = (u8 *)vars + 0x640;
-        vars->f790 = path_build_route_nodes(moby, vars->f510, (u8 *)vars + 0x110, 32);
+        qcopy(vars->pad_760, moby->position);
+        FastVecSub(vars->seat_offset, moby->position, g_path_waypoint_table[0] + (vars->unk_518 << 7) + 0x30);
+        matrix_mul_vec3(vars->seat_offset, vars->seat_offset, g_path_waypoint_table[0] + (vars->unk_518 << 7) + 0x40);
+        vars->move.body_turns[0] = &vars->joint1_turn;
+        vars->move.body_turns[1] = &vars->joint0_turn;
+        vars->route_end = path_build_route_nodes(moby, vars->unk_510, vars->route_nodes, 32);
         moby->collision = 0;
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 1, 0);
@@ -125,6 +123,6 @@ void todano_creature_update(Moby *moby) {
         moby_update_ground_check(moby);
         moby->shadow_range = 22;
     }
-    moby_apply_damage_to_object(moby, (u8 *)vars + 0x60, 0);
+    moby_apply_damage_to_object(moby, &vars->reaction, 0);
     if (moby->state != 8 && moby->state != 1)gfx_add_draw_callback_third(gfx_add_two_glow_sprites, moby);
 }

@@ -4,13 +4,13 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/animation.h"
+#include "game/particles.h"
 
-/* func_US2_L05_00315A58, the v2.00 copy of func_L05_00314E28: the same C, with a new test of
-   D_001A79F0 against 0x33 before the class 0xFA0 update. class_id holds its constant before
+/* feltzin_init_scene_objects_us2, the v2.00 copy of feltzin_init_scene_objects: the same C, with a new test of
+   g_current_map_index against 0x33 before the class 0xFA0 update. class_id holds its constant before
    the load, so loop.c's lifetime test hoists it in the first pass, ahead of the array giv. */
 
 extern void UpdateEquipmentPieces_us2(char *);
-extern char *part_spawn_shockwave_burst(char *, int, int, int, int, int, int, int, int, int, int, float);
 
 typedef struct {
     char pad[0x30];
@@ -73,5 +73,3 @@ void feltzin_init_scene_objects_us2(void)
         moby_spawn_shot_effect(target, (char *)pos, (char *)scratch.vectors.delta, 0x46BE20, 0x327814, 1, 0, 1, sign);
     }
 }
-
-

@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/hero.h"
 
-/* func_PAL_L30_004180E8, the PAL copy of func_L12_00424078: the same C, where the period in word 8
+/* pulsing_l30_light_group_update_pal, the PAL copy of pulsing_light_group_update: the same C, where the period in word 8
    is scaled to 50 Hz and the frame counter is read with lui/lw instead of through $gp. The scale
    builds in the local's own register (retail's sll/addu/addiu/mflo all target it) only outside a
    loop's preserved subexpressions, so both loops call an inline helper that holds the colour.
@@ -18,7 +18,6 @@ extern s16 *g_moby_l12_group_lists[];
 extern int g_frame_l12_counter;
 extern char g_str_pulsing_light_debug_a[], g_str_pulsing_light_debug_b[];
 extern void STUB_printf(void *, int);
-extern void func_L12_0031E1D0(void *, int, int);
 
 static inline int pulse_colour(int *vars) {
     int period = ((s32)(vars[8]) * 5 + 2) / 6;
@@ -29,9 +28,9 @@ static inline int pulse_colour(int *vars) {
 
 /* State 0 packs two colours from the byte values in words 0-3 and 4-7 into words 10 and 11
  * and counts the target ids in words 12-15 (up to four, ended by -1) into word 9; state 1,
- * once func_002A8508 reports two or more for its group (+0x21), sets the colour (+0x78) of each
+ * once moby_count_group_not_in_state reports two or more for its group (+0x21), sets the colour (+0x78) of each
  * group member whose +0x31 flag is set; states 1 and 2 set it on the counted targets. The colour
- * comes from func_L01_0031BC68 with words 10 and 11 and a phase angle of D_L12_001B29C8 modulo
+ * comes from PulseColor with words 10 and 11 and a phase angle of g_frame_l12_counter modulo
  * the period in word 8. */
 void pulsing_l30_light_group_update_pal(Moby *obj) {
     int *vars = obj->pvars;
@@ -60,10 +59,10 @@ void pulsing_l30_light_group_update_pal(Moby *obj) {
         }
         if (vars[9]) {
             STUB_printf(g_str_pulsing_light_debug_a, obj->uid);
-            func_L12_0031E1D0(obj, 2, -1);
+            moby_set_state(obj, 2, -1);
         } else {
             STUB_printf(g_str_pulsing_light_debug_b, obj->uid);
-            func_L12_0031E1D0(obj, 1, -1);
+            moby_set_state(obj, 1, -1);
         }
         break;
     case 1:

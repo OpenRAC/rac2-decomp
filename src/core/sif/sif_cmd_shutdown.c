@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* func_0011D118: owner ABI/declaration review retained. */
+/* sif_cmd_shutdown: owner ABI/declaration review retained. */
 void sceSifExitCmd(void);
 
 extern int g_sif_cmd_state;

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
-/* func_PAL_L05_00328198, the PAL copy of func_L05_003263F8: the same store of value + 1,
+/* level_set_counter_plus_one_pal, the PAL copy of level_set_counter_plus_one: the same store of value + 1,
    scaled to 50 Hz, with a new test that skips it while ((short *)g_hero.move_lock_timer) is positive. */
 
 extern int g_level_counter __attribute__((sda));

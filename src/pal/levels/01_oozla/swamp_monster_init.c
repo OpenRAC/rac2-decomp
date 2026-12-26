@@ -1,4 +1,4 @@
-/* func_PAL_L01_003C3C80, the PAL copy of func_L01_003BFE48: the same C, where the f7c-f8c tuning
+/* swamp_monster_init_pal, the PAL copy of swamp_monster_init: the same C, where the f7c-f8c tuning
    values rise for 50 Hz (x1.2 for f7c and f80, x36/25 for f84-f8c) and the scale constants change. */
 #include "common.h"
 #include "structs/moby.h"

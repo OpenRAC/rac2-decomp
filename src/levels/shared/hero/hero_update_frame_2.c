@@ -5,6 +5,7 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "game/camera.h"
 /* Player frame update: the ordered resident-player steps while control is active.
    The player record is reached through pointer locals (one per frame, sharing the
    %hi of g_hero) and the control mode is a macro-addressed word. */
@@ -39,30 +40,9 @@
 
 extern int g_game_l00_mode MACRO_ADDR;
 extern void hero_l00_update_frame(void);
-extern void UpdateHeroInputAndHistory(void);
-extern void hero_process_action_command(void);
-extern int hero_find_ledge_grab(void *, void *, void *);
 extern void FindGrindRail(void);
 extern void hero_find_ledge_candidate(void);
 extern void hero_l00_decide_state(void);
-extern void hero_clear_objects_flag_bit(void);
-extern void UpdateHeroEasingTargetsAndPointEffects(void);
-extern void cam_update_blend_angles(void);
-extern void UpdateHeroPitchAndYawEasingTargets(void);
-extern void UpdateHeroAutoAimAngles(void);
-extern void UpdateHeroIdleRandomRotationTargets(void);
-extern void ClampHeroControlAndUpdateEffects(void);
-extern void UpdateHeroTiltPoseTargets(void);
-extern void update_hero_moby(void);
-extern void hero_update_items_and_flags(void);
-extern void hero_update_lock_on_weapon_fire(void);
-extern void hero_play_voice_line_for_progress(void);
-extern void hero_update_items_frame(void);
-extern void hero_update_stat_trackers(void);
-extern void hero_check_targeting_triggers(void);
-extern void UpdateHeroAimAndTransitions(void);
-extern int hero_is_in_swing_or_grind_mode(void);
-extern void func_002A677C(void *);
 extern void UpdateHeroBlinkAndItemTint(void);
 
 /* Run the frame's ordered resident-player updates while its control mode is active. */
@@ -113,7 +93,7 @@ void hero_l00_update_frame_2(void) {
     hero = &g_hero;
     if ((hero->state.control_mode != 0x16 && hero->state.control_mode != 0x1F && hero->state.current != HERO_STATE_RIDE) || hero_is_in_swing_or_grind_mode())
         coll_clear_map_bits_around_pos(g_hero.motion.pos);
-    { Hero *base = &g_hero; func_002A677C(base->moby); }
+    { Hero *base = &g_hero; light_moby_from_zones(base->moby); }
     UpdateHeroBlinkAndItemTint();
     UpdateHeroMobyProbedHeightBounds();
 }

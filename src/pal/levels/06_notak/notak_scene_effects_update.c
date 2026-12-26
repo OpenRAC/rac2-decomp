@@ -6,6 +6,7 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/moby.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 
 
@@ -26,17 +27,17 @@ typedef struct {
 
 extern ScenePrefix g_scene_object_list;
 extern int g_current_map_index MACRO_ADDR;
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
-/* func_PAL_L06_0033D990, the PAL copy of func_L06_0033BDC0: the same C, where the rates scale by 6/5,
+/* notak_scene_effects_update_pal, the PAL copy of UpdateNotakSceneEffects: the same C, where the rates scale by 6/5,
    the particle timer 7 becomes 6 at 50 Hz, and state 0x33 skips the 0xFA0 objects. */
 /* Update special scene objects, then emit the ship's paired exhaust particles. */
 void notak_scene_effects_update_pal(void)
 {
     Vector left, right, velocity, position, shift;
     Moby *ship;
-    Particle *first, *second, *spark;
+    Particle *first;
+    Particle *second, *spark;
     int i, rotation;
 
     anim_start_startup_animations();
@@ -78,7 +79,7 @@ void notak_scene_effects_update_pal(void)
         first->draw_range = FloatToInt(4.0f) + 0x70;
         tail->mode = 2;
         tail->tint = 0xDF;
-        tail->frame = (*(unsigned char *)((char *)first + 0xA));
+        tail->frame = (*(unsigned char *)(&first->timer));
     }
 
     second = SpawnSpinningSparkParticle(position, 0.1f, 1.0f, 0.9f, rotation, velocity, 315000.0f, 0xDF204080, 0);
@@ -88,7 +89,7 @@ void notak_scene_effects_update_pal(void)
         first->draw_range = FloatToInt(4.0f) + 0x70;
         tail->mode = 2;
         tail->tint = 0xDF;
-        tail->frame = (*(unsigned char *)((char *)first + 0xA));
+        tail->frame = (*(unsigned char *)(&first->timer));
     }
 
     spark = SpawnSpinningSparkParticle(position, 0.05f, 1.0f, 0.97f, 16, velocity, 210000.0f, 0xDFFFFFFF, 0);
@@ -99,7 +100,7 @@ void notak_scene_effects_update_pal(void)
         spark->spin = math_random_int_below(255);
         tail->mode = 2;
         tail->tint = 0xDF;
-        tail->frame = (*(unsigned char *)((char *)first + 0xA));
+        tail->frame = (*(unsigned char *)(&first->timer));
     }
 
     *(VecQuad *)shift = *(VecQuad *)ship->rot_rows[1];
@@ -113,7 +114,7 @@ void notak_scene_effects_update_pal(void)
         first->draw_range = FloatToInt(4.0f) + 0x70;
         tail->mode = 2;
         tail->tint = 0xDF;
-        tail->frame = (*(unsigned char *)((char *)first + 0xA));
+        tail->frame = (*(unsigned char *)(&first->timer));
     }
 
     second = SpawnSpinningSparkParticle(position, 0.1f, 1.0f, 0.9f, 16, velocity, 315000.0f, 0xDF204080, 0);
@@ -123,7 +124,7 @@ void notak_scene_effects_update_pal(void)
         first->draw_range = FloatToInt(4.0f) + 0x70;
         tail->mode = 2;
         tail->tint = 0xDF;
-        tail->frame = (*(unsigned char *)((char *)first + 0xA));
+        tail->frame = (*(unsigned char *)(&first->timer));
     }
 
     spark = SpawnSpinningSparkParticle(position, 0.05f, 1.0f, 0.97f, 16, velocity, 210000.0f, 0xDFFFFFFF, 0);
@@ -134,6 +135,6 @@ void notak_scene_effects_update_pal(void)
         spark->spin = math_random_int_below(255);
         tail->mode = 2;
         tail->tint = 0xDF;
-        tail->frame = (*(unsigned char *)((char *)first + 0xA));
+        tail->frame = (*(unsigned char *)(&first->timer));
     }
 }

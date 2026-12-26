@@ -1,4 +1,4 @@
-/* func_L00_003FC468 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier).
+/* spark_trail_draw_ribbon in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier).
  * UV and colour stores written in the order sched1 needs: ascending UVs, the colour pair high first. */
 #include "common.h"
 #include "structs/moby.h"

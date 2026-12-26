@@ -1,12 +1,15 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/math.h"
-#include "game/gameplay.h"
-#include "game/camera.h"
-#include "game/moby.h"
 #include "game/animation.h"
 #include "game/audio.h"
+#include "game/camera.h"
 #include "game/collision.h"
-#include "vector_math.h"
+#include "game/moby.h"
+
+extern int PadPressedWithin(u32 mask, int, void *out);
+extern void divide_vector_xyz(void *, void *, float);
+extern void level_capture_checkpoint_state(void *vec_a, void *vec_b);
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -29,7 +32,6 @@ extern int hero_l00_set_move_state_pal(int,int);
 extern void object_set_kind_five_settings(float,float);
 extern void record_add_or_update_entry(void *,int,void *,int,void *);
 extern void set_hero_animation_pal(int,int,float);
-extern float math_spring_float_to_goal(void *,void *,float,float,float,float);
 extern void StepAngleTowardTarget(void *angle, float target, int direction, float step);
 
 /* Bolt crank interaction, completion tracking and player motion around the crank. */

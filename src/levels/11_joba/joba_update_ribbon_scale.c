@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-/* func_L11_004461E8 (11_joba): scale state machine at state+0x1FA. Case 1 copies the source vertex rows and
+/* joba_update_ribbon_scale (11_joba): scale state machine at state+0x1FA. Case 1 copies the source vertex rows and
  * opens the record; cases 2 and 4 ease the scale at 0x1BC toward its target; case 5 snaps it closed. A scale
  * change rescales the vertex rows and the record's two vectors, and state 2 advances the two phase/weight rows.
  * Retail loads the record table pointer $gp-relative only in case 4's finish (the bc1f delay slot), hence the

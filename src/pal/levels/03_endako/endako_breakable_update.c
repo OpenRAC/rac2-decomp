@@ -66,5 +66,3 @@ void endako_breakable_update_pal(Moby *moby) {
         break;
     }
 }
-
-

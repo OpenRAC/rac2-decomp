@@ -25,7 +25,7 @@ typedef struct {
 extern char g_camera_l01_position[];
 
 /* Draws a wavy textured strip from the moby at data + 0x14 to this one, a quad per 0.2 units,
-   with its width perpendicular to the view from D_L01_001B94C0. */
+   with its width perpendicular to the view from g_camera_l01_position. */
 void DrawWavyLinkStrip(Moby *moby)
 {
     WavyLinkStrip strip;
@@ -97,4 +97,3 @@ void DrawWavyLinkStrip(Moby *moby)
         qcopy(strip.pos[2], strip.pos[3]);
     }
 }
-

@@ -4,8 +4,9 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/animation.h"
-#include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
+
 extern int g_moby_array __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_moby_nibble_table[];
@@ -19,10 +20,10 @@ extern int SelectNearestListedMoby(char *, char *, float, float, int, int, int, 
 extern int vec_apply_scaled_value(char *, float);
 extern int moby_handle_is_gone(int);
 extern int moby_handle_is_past_early_state(int);
-extern float math_step_value_toward_target(void *, float, void *, float, float, float);
+extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void part_spawn_dust_burst_motion(char *, void *, int, float, float, float, float, float, float);
 extern void creature_pick_random_target(char *);
-extern int func_001163B0(void);
+extern int rand(void);
 extern int moby_move_to_target_braking(char *, float, float, int, float, float, float);
 extern void creature_compute_aim_point(char *);
 extern int FastDecTimer(void *);
@@ -31,7 +32,6 @@ extern float FastDiffRots(float, float);
 extern void dune_monster_sweep_attack(char *);
 extern void group_advance_turn(char *);
 extern int slot_release_by_key(char *);
-extern void func_002A0F48(char *);
 extern void group_remove_member(char *);
 extern void hover_update_follow_counters(char *);
 extern void UpdateNearestTarget(char *, void *);
@@ -115,8 +115,7 @@ ready_nonzero:
     case 2: {
         float height;
         if (flag_set_first_pending(actor)) PlayMobySound(0, 0, actor);
-        math_step_value_toward_target(&actor->position[2], (vars->target_z), &vars->movement[2],
-            0.0083333338f, 0.0041666669f, 0.53333336f);
+        math_step_value_toward_target(&actor->position[2], &vars->movement[2], (vars->target_z), 0.0083333338f, 0.0041666669f, 0.53333336f);
         height = (vars->height);
         if ((actor->position[2]) < height + 1.5f) {
             qcopy(local, actor->position);
@@ -127,16 +126,15 @@ ready_nonzero:
             ((int)actor->collision) = (actor->pclass->collision);
             (actor->flags) |= 0x1000;
             creature_pick_random_target(actor);
-            if ((actor->next_seq) != (func_001163B0() & 1) + 4)
-                anim_start_blended(actor, (func_001163B0() & 1) | 4, 0, 10);
+            if ((actor->next_seq) != (rand() & 1) + 4)
+                anim_start_blended(actor, (rand() & 1) | 4, 0, 10);
             moby_set_state(actor, 4, 0);
         }
         break;
     }
     case 3: {
         float height;
-        math_step_value_toward_target(&actor->position[2], (vars->height) - 1.5f, &vars->movement[2],
-            0.0083333338f, 0.0041666669f, 0.53333336f);
+        math_step_value_toward_target(&actor->position[2], &vars->movement[2], (vars->height) - 1.5f, 0.0083333338f, 0.0041666669f, 0.53333336f);
         FastVecSub(local, vars->spawn_position, actor->position);
         FastVecScale(local, local, 0.025f);
         local[2] = 0.0f;
@@ -188,8 +186,8 @@ ready_nonzero:
                     u16 timer;
                     creature_pick_random_target(actor);
                     vars->idle_delay = math_random_int_range(90, 180);
-                    if ((actor->next_seq) != (func_001163B0() & 1) + 2)
-                        anim_start_blended(actor, (func_001163B0() & 1) | 2, 0, 30);
+                    if ((actor->next_seq) != (rand() & 1) + 2)
+                        anim_start_blended(actor, (rand() & 1) | 2, 0, 30);
                     timer = (actor->state_time);
                     moby_set_state(actor, 4, 1);
                     actor->state_time = timer;
@@ -234,8 +232,8 @@ ready_nonzero:
             }
             if ((actor->anim_flags) & 2) {
                 if (FastVecLength(vars->movement) < 0.016666668f) {
-                    if ((actor->next_seq) != (func_001163B0() & 1) + 4)
-                        anim_start_blended(actor, (func_001163B0() & 1) | 4, 0, 10);
+                    if ((actor->next_seq) != (rand() & 1) + 4)
+                        anim_start_blended(actor, (rand() & 1) | 4, 0, 10);
                 } else if ((actor->next_seq) != 6) anim_start_blended(actor, 6, 0, 10);
             }
             if ((vars->mood) == 2) {
@@ -244,8 +242,8 @@ ready_nonzero:
             }
             if ((vars->chase_frames) >= 240) {
 resume_patrol:
-            if ((actor->next_seq) != (func_001163B0() & 2) + 2)
-                anim_start_blended(actor, (func_001163B0() & 2) + 2, 0, 10);
+            if ((actor->next_seq) != (rand() & 2) + 2)
+                anim_start_blended(actor, (rand() & 2) + 2, 0, 10);
             actor->update_dist = (vars->wake_range);
             moby_set_state(actor, 4, 0);
             } else {
@@ -395,7 +393,7 @@ patrol_heading:
         qcopy(child->position, actor->position);
         if ((vars->height) != 0.0f) (child->position[2]) = (vars->height);
         (*(char * *)(((child->pvars)) + 4)) = actor;
-        func_002A0F48(child);
+        refresh_moby_spatial_bounds(child);
         moby_copy_hero_light(child);
         if ((actor->state) == 7)
             SpawnExplosionEffects(actor, vars->movement, 0, 0.0f, 0.0f, 20, 6, 32,

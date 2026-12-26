@@ -23,5 +23,3 @@ s32 hero_get_movement_mode_pal(void) {
     if (result == 1 && ((NativeModeResident *)&g_hero)->field149A != 0) result = 0;
     return result;
 }
-
-

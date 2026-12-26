@@ -1,4 +1,4 @@
-/* func_PAL_002D6E30, the PAL copy of func_002D6230: the same C, where rename func_002D68D8 becomes func_PAL_002D74D8. */
+/* RenderLocalizedUiEntryList_pal, the PAL copy of RenderLocalizedUiEntryList: the same C, where rename menu_blend_highlight_color becomes menu_blend_highlight_color_pal. */
 #include "common.h"
 #include "game/render.h"
 #include "game/text.h"
@@ -47,7 +47,6 @@ extern int g_menu_text_id_table[];
 extern char g_menu_text_buffer[], g_str_render_text_fmt[];
 extern int g_text_shadow_offset_x __attribute__((sda)), g_text_shadow_offset_y __attribute__((sda));
 extern void SetupGifPaging(int);
-extern int measure_text_width(char *, int, unsigned char *);
 extern int menu_blend_highlight_color_pal(int, int, int);
 extern int sprintf(char *, char *, ...);
 

@@ -2,11 +2,17 @@
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/moby.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/render.h"
-/* func_PAL_L08_003CA508, the PAL copy of func_L08_003C6AB0: the same C, where the frame counts (pvars+0x8B, pvars+0x7C,
+
+extern void DeleteMoby(void *object);
+extern void *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
+extern void moby_store_position_in_pvars(struct Moby *moby, void *source);
+extern void moby_update_ground_check(struct Moby *moby);
+extern void moby_wobble(struct Moby *moby_words, void *tilt_phase, struct Moby *turn_phase, float amplitude,
+    float tilt_step, float turn_step);
+/* rideable_moby_update_pal, the PAL copy of RideableMobyUpdate: the same C, where the frame counts (pvars+0x8B, pvars+0x7C,
  * pvars+0xAC, the pvars+0x88 limit) become (n * 5 + 2) / 6, loaded as words; the throttle rates are scaled by 1.2;
  * 1/60 becomes 1/50, 1/3600 becomes 1/2500, a degree per frame (pi/10800) becomes pi/9000, 1/6 becomes 1/5,
  * the animation rate's 60 frames become (n * 60 * 5 + 2) / 6, and the shake count 0x14 becomes 0x11.
@@ -113,10 +119,9 @@ typedef struct {
 
 extern void gfx_start_color_fade_pal(void *, void *);
 extern void gfx_update_color_fade_pal(void *, void *);
-extern f32 func_002A0558(void *, void *);
+extern f32 moby_bounds_distance(void *, void *);
 extern s32 hero_l08_set_move_state_pal(s32, s32);
 extern void set_hero_animation_pal(int, int, f32);
-extern int FastDecTimer(void *);
 extern void moby_mark_nearby_creatures_active(char *);
 extern void hero_read_aim_input_values(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *);
 extern void make_hit_descriptor(f32, void *, void *, s32, void *);
@@ -324,7 +329,7 @@ void rideable_moby_update_pal(RideMoby *moby)
                 break;
             }
         }
-        if (func_002A0558(moby, g_hero.moby) < g_hover_hero_distance_limit
+        if (moby_bounds_distance(moby, g_hero.moby) < g_hover_hero_distance_limit
             && g_hero.state.current != HERO_STATE_RIDE) {
             s32 t = TryClaimNotice(7, 0x12ea, 1) != 0;
             if (g_pad_state.pressed & PAD_TRIANGLE) {

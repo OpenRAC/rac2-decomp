@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs.h"
 
+
  /* exit */
 extern void debug_print_stub(void *, ...);
 
@@ -10,7 +11,7 @@ extern void debug_print_stub(void *, ...);
  *   extern int r1_D_00132ED0;
  *   extern char r1_D_0015B640_b[] __asm__("r1_D_0015B640");
  *
- *   int func_001288C0(void) {
+ *   int pad_init_socket_table(void) {
  *       int p = (int)r1_D_0015B640_b;
  *       int end = p + 0x3300;
  *       r1_D_00132ED0 = 1;
@@ -94,7 +95,7 @@ extern int scePad2CheckDma(int);
    byte 0 is the state code every path eventually returns (retail's two
    "side" sub-paths converge on one `sb`/`lbu` round trip through it,
    and the RPC path stages its return through the same byte), and the
-   word at +4 is the uninitialised in/out count func_001287A8 wants. */
+   word at +4 is the uninitialised in/out count dbc_send_command wants. */
 typedef struct {
     unsigned char state;
     char pad[3];
@@ -189,8 +190,8 @@ extern int pad_expand_button_mask(unsigned char *, int *);
 extern void *func_001153D4(void *, const void *, unsigned int);
 
 /* Read entry id's current record into dst: open the entry if it is not
-   (func_00128D58), fetch the record (func_00128DB0), copy its p[2]-byte
-   payload from +0x1C and hand the bytes after it to func_00128E98 with
+   (scePad2LinkDriver), fetch the record (pad_select_newer_buffer), copy its p[2]-byte
+   payload from +0x1C and hand the bytes after it to pad_expand_button_mask with
    the entry's slot array. Returns the length, or -1. */
 /* Reads the latest data record for a controller port into a buffer. Returns the length, or -1. */
 int pad_read_record(int id, void *dst) {
@@ -220,10 +221,10 @@ int pad_read_record(int id, void *dst) {
 }
 
 /* rac1-decomp src/core/001236F0.c: func_00124DF0 */
-/* Opens entry `port` of the table if it is not (func_00128D58), sends
-   command {2, 3, 2, 1} through func_001287A8, expands the 40-bit mask it
-   returns into the entry's slots (func_00128E98) and returns the result
-   word func_001287A8 filled in. */
+/* Opens entry `port` of the table if it is not (scePad2LinkDriver), sends
+   command {2, 3, 2, 1} through dbc_send_command, expands the 40-bit mask it
+   returns into the entry's slots (pad_expand_button_mask) and returns the result
+   word dbc_send_command filled in. */
 /* Reads which buttons a controller has and fills in the port's button slots. */
 int pad_read_button_mask(int port, void *reply_bytes) {
     McCmd cmd;
@@ -248,15 +249,15 @@ int pad_read_button_mask(int port, void *reply_bytes) {
 }
 
 /* rac1-decomp src/core/001236F0.c: func_00124EE0 */
-/* scePad2GetState(port): link the pad if needed (func_00128D58), then
-   ask func_00128E18 (scePad2CheckDma) whether new data has arrived.
-   If so, fetch the active "side" struct (func_00128DB0) and take its
+/* scePad2GetState(port): link the pad if needed (scePad2LinkDriver), then
+   ask scePad2CheckDma (scePad2CheckDma) whether new data has arrived.
+   If so, fetch the active "side" struct (pad_select_newer_buffer) and take its
    state byte directly if it looks initialised (+0x4 != 0); otherwise
    try one more relink and use it anyway on success, else forget this
    port's link and return 0. If CheckDma says nothing changed, build
    the RPC command word (the same McCmd bitfield union as
-   func_00128B28's {2,3,2,1}, here {0xC,2,1,1}) and round-trip it
-   through func_001287A8; return its state byte on success, 0 on
+   pad_read_button_mask's {2,3,2,1}, here {0xC,2,1,1}) and round-trip it
+   through dbc_send_command; return its state byte on success, 0 on
    failure. */
 /* Gets the current state of the controller on a port, and returns 0 if it is not available. */
 int scePad2GetState(int port) {

@@ -5,10 +5,11 @@
 #include "game/moby.h"
 #include "game/hero.h"
 #include "game/animation.h"
+#include "pvars/crawler.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 extern void moby_store_ground_height(void *);
-extern float coll_point_depth_in_volumes(void *, int, int, int, int);
-extern int func_001163B0(void);
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 
@@ -118,14 +119,14 @@ typedef struct {
 /* Sets up a sheep or herd animal when it loads: picks its starting pose and speeds, and removes it if its save flags say it has already been dealt with. */
 void herd_animal_init(Moby *object)
 {
-    InitState *vars = object->pvars;
+    CrawlerVars *vars = object->pvars;
     float position[4], depth;
     int linked_entry;
     unsigned short linked_flag;
     int flag_bits;
-    vars->f48 = FloatToInt(15.0f);
-    vars->f4A = FloatToInt(9.6f);
-    vars->f29 = 1;
+    vars->info.look_range = FloatToInt(15.0f);
+    vars->info.look_height = FloatToInt(9.6f);
+    vars->info.unk_09 = 1;
     if (g_init_context.fC) {
         if (object->position[2] < g_init_context.f28 && g_init_context.f0 == 1)
             return;
@@ -138,7 +139,7 @@ void herd_animal_init(Moby *object)
                 return;
         }
     }
-    linked_entry = vars->f404;
+    linked_entry = vars->handle;
     if (linked_entry != -1) {
         /* Entries are 0x100 bytes; the global holds their base address. */
         linked_entry = g_moby_array + (linked_entry << 8);
@@ -156,60 +157,60 @@ void herd_animal_init(Moby *object)
             }
         }
     }
-    qcopy_nc((char *)vars + 0x3E0, object->position);
+    qcopy_nc(vars->target_position, object->position);
     moby_store_ground_height(object);
-    vars->f408 = object->update_dist;
+    vars->near_range = object->update_dist;
     *(VecQuad *)position = *(VecQuad *)object->position;
-    depth = coll_point_depth_in_volumes(position, vars->f410, vars->f418, vars->f414, -1);
+    depth = coll_point_depth_in_volumes(position, vars->face_box_index_410, vars->edge_box_index_418, vars->near_group, -1);
     if (depth > 0)
         object->update_dist = FloatToInt(depth + 2.0f);
-    vars->f408 = vars->f40A = object->update_dist;
+    vars->near_range = vars->unk_40A = object->update_dist;
     *(VecQuad *)position = *(VecQuad *)object->position;
-    depth = coll_point_depth_in_volumes(position, vars->f41C, vars->f424, vars->f420, -1);
+    depth = coll_point_depth_in_volumes(position, vars->face_box_index_41C, vars->edge_box_index_424, vars->far_group, -1);
     if (depth > 0)
-        vars->f408 = FloatToInt(depth + 2.0f);
-    if (vars->f428 == -1)
+        vars->near_range = FloatToInt(depth + 2.0f);
+    if (vars->shape_index == -1)
         path_l01_compute_segment_lengths(g_path_segment_list);
-    vars->f88 = 0;
-    vars->f6A = 0;
-    vars->f98 = -1;
-    vars->f10 = (char *)vars + 0x50;
-    vars->f60 = 9;
-    vars->f62 = vars->f61 = 12;
-    vars->f66 = 13;
-    vars->f67 = 10;
-    vars->f6C = 0.25f;
-    vars->f70 = 0.11666667461395264f;
-    vars->f78 = 0.008333333767950535f;
-    vars->f7C = vars->f74 = 0.004166666883975267f;
-    vars->f84 = vars->f80 = 0.8f;
-    vars->f8C = 0.4f;
-    vars->fBE = vars->fBC = 2;
-    vars->fBF = vars->fBD = 8;
-    vars->fC2 = 4;
-    vars->fC3 = 14;
-    vars->fA8 = 0.1f;
-    vars->fAC = 0.3f;
-    vars->fF8 = 0;
-    vars->f28 = 1;
-    vars->f30 = 0.2f;
-    vars->fC6 = 0;
-    vars->fC4 = 0;
-    vars->f430 = 0;
-    if (vars->f42C != -1)
-        vars->f15C = vars->f42C;
+    vars->reaction.flags = 0;
+    vars->reaction.phase = 0;
+    vars->reaction.behavior = -1;
+    vars->blocks.reaction = &vars->reaction;
+    vars->reaction.state = 9;
+    vars->reaction.big_anim = vars->reaction.small_anim = 12;
+    vars->reaction.death_anim = 13;
+    vars->reaction.tumble_anim = 10;
+    vars->reaction.speed = 0.25f;
+    vars->reaction.rise_speed = 0.11666667461395264f;
+    vars->reaction.fall_gravity = 0.008333333767950535f;
+    vars->reaction.drag = vars->reaction.gravity = 0.004166666883975267f;
+    vars->reaction.height = vars->reaction.radius = 0.8f;
+    vars->reaction.bounce = 0.4f;
+    vars->reaction.big_top_time = vars->reaction.small_top_time = 2;
+    vars->reaction.big_land_time = vars->reaction.small_land_time = 8;
+    vars->reaction.death_top_time = 4;
+    vars->reaction.death_land_time = 14;
+    vars->reaction.small_hit = 0.1f;
+    vars->reaction.big_hit = 0.3f;
+    vars->reaction.own_class_damage = 0;
+    vars->info.weight = 1;
+    vars->info.aim_height = 0.2f;
+    vars->reaction.no_motion = 0;
+    vars->reaction.unk_74 = 0;
+    vars->hit_frames = 0;
+    if (vars->unk_42C != -1)
+        vars->move.area_path = vars->unk_42C;
     else
-        vars->f15C = vars->f428;
-    vars->f150 = 0.0872664749622345f;
-    vars->f120 = 0.7f;
-    vars->f130 = 0.7853982448577881f;
-    qcopy((char *)vars + 0x3F0, object->position);
-    vars->f450 = 0;
-    switch (vars->f40C) {
+        vars->move.area_path = vars->shape_index;
+    vars->move.walk_angle = 0.0872664749622345f;
+    vars->move.radius = 0.7f;
+    vars->move.max_slope = 0.7853982448577881f;
+    qcopy(vars->point, object->position);
+    vars->unk_450 = 0;
+    switch (vars->wake_mode) {
     case 0:
-        object->position[2] = vars->f434;
-        qcopy_nc((char *)vars + 0x3E0, object->position);
-        qzero_nc((char *)vars + 0x1C0);
+        object->position[2] = vars->ground_z;
+        qcopy_nc(vars->target_position, object->position);
+        qzero_nc(vars->move.velocity);
         if (object->next_seq != 11)
             anim_start_blended(object, 11, 0, 2);
         moby_set_state(object, 1, -1);
@@ -219,19 +220,19 @@ void herd_animal_init(Moby *object)
         break;
     case 1:
     case 3:
-        object->position[2] = vars->f434;
-        qcopy_nc((char *)vars + 0x3E0, object->position);
-        qzero_nc((char *)vars + 0x1C0);
-        if (object->next_seq != (func_001163B0() & 1))
-            anim_start_blended(object, func_001163B0() & 1, 0, 2);
+        object->position[2] = vars->ground_z;
+        qcopy_nc(vars->target_position, object->position);
+        qzero_nc(vars->move.velocity);
+        if (object->next_seq != (rand() & 1))
+            anim_start_blended(object, rand() & 1, 0, 2);
         moby_set_state(object, 6, -1);
         object->in_view = 1;
         object->flags = (object->flags | 0x1000) & 0xFFFE;
         break;
     case 2:
-        qzero_nc((char *)vars + 0x1C0);
-        FastVecAdd(object->position, object->position, (char *)vars + 0xD0);
-        qcopy_nc((char *)vars + 0x3E0, object->position);
+        qzero_nc(vars->move.velocity);
+        FastVecAdd(object->position, object->position, vars->reaction.velocity);
+        qcopy_nc(vars->target_position, object->position);
         if (object->next_seq != 14)
             anim_start_blended(object, 14, 0, 2);
         object->scale = object->pclass->scale * 0.5f;

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "game/hero.h"
+#include "game/math.h"
 
-extern int func_L00_002B3998_1(float value);
 typedef struct {
     u8 pad000[0x1b8];
     int f1B8;
@@ -47,27 +47,26 @@ void hero_check_targeting_triggers_pal(void)
     case 3:
         if (g_hero_state_fields.fC2C != 0)
             return;
-        if (func_L00_002B3998_1(49.5f) != 0)
+        if (math_is_below_plane_within_depth(49.5f) != 0)
             hero_play_footstep_sound_dust(selector, 0, 1, 30);
-        if (func_L00_002B3998_1(17.0f) != 0)
+        if (math_is_below_plane_within_depth(17.0f) != 0)
             hero_play_footstep_sound_dust(selector, 1, 1, 30);
         return;
     case 4:
         if (g_hero_state_fields.fC2C != 0)
             return;
-        if (func_L00_002B3998_1(12.5f) != 0)
+        if (math_is_below_plane_within_depth(12.5f) != 0)
             hero_play_footstep_sound_dust(selector, 0, 1, 30);
-        if (func_L00_002B3998_1(1.0f) != 0)
+        if (math_is_below_plane_within_depth(1.0f) != 0)
             hero_play_footstep_sound_dust(selector, 1, 1, 30);
         return;
     case 20:
         if (g_hero_state_fields.fC2C != 0)
             return;
-        if (func_L00_002B3998_1(8.0f) != 0)
+        if (math_is_below_plane_within_depth(8.0f) != 0)
             hero_play_footstep_sound_dust(selector, 0, 1, 30);
-        if (func_L00_002B3998_1(21.0f) != 0)
+        if (math_is_below_plane_within_depth(21.0f) != 0)
             hero_play_footstep_sound_dust(selector, 1, 1, 30);
         return;
     }
 }
-

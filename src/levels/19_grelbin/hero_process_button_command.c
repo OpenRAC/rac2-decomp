@@ -11,7 +11,7 @@ extern int g_current_map_index __attribute__((sda));
 extern int g_hero_l19_special_state_flag __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
 
-/* Same body as func_L09_002AFC90, with this function's own callees. */
+/* Same body as hero_read_button_command, with this function's own callees. */
 /* Reads the newest button command and sets the hero's jump, attack, hover and grab requests, starting an attack state when allowed. */
 void hero_process_button_command(void)
 {

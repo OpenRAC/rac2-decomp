@@ -16,6 +16,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
 /* ---- Particles ---- */
 
@@ -57,8 +58,6 @@ typedef struct {
 
 extern int menu_update_choice_list_pal(int pressed);
 /* The stubs are empty in this build. */
-extern unsigned int stub_empty_23(void);
-extern unsigned int stub_empty_24(void);
 extern unsigned int stub_empty_25(void);
 extern unsigned int stub_empty_26(void);
 extern unsigned int stub_empty_27(void);
@@ -113,5 +112,3 @@ int start_page_draw_pal(void)
     DoGifPaging();
     return 0;
 }
-
-

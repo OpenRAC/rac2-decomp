@@ -5,6 +5,10 @@
 #include "game/text.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+#include "game/ui.h"
 
 extern unsigned short g_subtitle_history[];
 extern unsigned short g_tutorial_flag_third[],g_tutorial_flag_first[],g_tutorial_flag_second[];
@@ -12,10 +16,6 @@ extern int g_player_stats __attribute__((sda)),g_menu_choice_table __attribute__
 extern unsigned char *g_moby_l00_list_head __attribute__((sda));
 typedef struct {int active;char pad[0x20];int id;} TutorialPromptState;
 extern TutorialPromptState g_tutorial_prompt_state;
-extern int moby_is_state_one(void *);
-extern int moby_count_group_not_in_state(int,int), flag_is_byte_set(void);
-extern void settings_store_four(int,int,int,int), menu_set_size_limits(int,int);
-extern int request_begin_slot(int,int,int,int,int);
 
 /* Shows tutorial help prompts when the hero reaches the matching trigger area, and locks interaction while a prompt is up. */
 void tutorial_prompt_trigger_update_us2(Moby *object) {
@@ -59,4 +59,3 @@ void tutorial_prompt_trigger_update_us2(Moby *object) {
     if(IsPointInCuboid(g_hero.motion.pos,state->cuboid_index_18) || IsPointInCuboid(g_hero.motion.pos,state->cuboid_index_1C)) g_hero.vent_updraft=1;
     else g_hero.vent_updraft=0;
 }
-

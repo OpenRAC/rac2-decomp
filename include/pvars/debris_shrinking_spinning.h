@@ -2,6 +2,7 @@
 #define PVARS_DEBRIS_SHRINKING_SPINNING_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

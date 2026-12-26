@@ -9,13 +9,9 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/animation.h"
+#include "game/collision.h"
 
 extern char *g_route_path_table[];
-extern void func_002A05A8(void *);
-
-
-
-extern void func_002A0F48(void *a0);
 
 
 extern void glow_ring_update_variant(unsigned char *a0);
@@ -23,8 +19,6 @@ extern void glow_ring_update_variant(unsigned char *a0);
 #ifndef RAC2_T_Q16_B0E5D8F83
 #define RAC2_T_Q16_B0E5D8F83
 #endif
-
-/* func_L04_003C8380 is in L04_003C8380-stream.c. */
 
 extern char g_camera_l04_position[];
 extern float func_002A7878_range(float, float) __asm__("func_002A7878");
@@ -50,8 +44,8 @@ typedef struct {
     int f24;                    /* 0x24 */
 } ChildInfo;
 
-/* In level 04 these resolve to func_002A8600 (GetFirstMobyInGroup), func_0029F390,
-   func_L00_00345AF0, func_002AB650, func_002A0F48, func_002AB1F0 and func_0026FEB8. */
+/* In level 04 these resolve to GetFirstMobyInGroup (GetFirstMobyInGroup), update_moby_animation_state,
+   return_l00_zero, moby_copy_hero_light, refresh_moby_spatial_bounds, moby_get_target_info and STUB_printf. */
 extern int ref_L04_003EDD40_00(Moby **, int, int, int);
 extern void ref_L04_003EDD40_01(Moby *);
 extern ChildState *ref_L04_003EDD40_02(Moby *);
@@ -63,16 +57,10 @@ extern char g_spawn_child_failed_format[];
 extern int ref_L04_003EDD40_08[] __attribute__((sda));
 
 
-/* func_L04_003F9320 is in L04_003C8380-shot.c. */
+/* The probe CollLine and coll_process_hit test with. */
 
-/* func_L04_003F9718 is in L04_003C8380-homing.c. */
-
-/* func_L04_003F9C60 is in L04_003F9C60-zero.c. */
-
-/* The probe func_002761F8 and func_00277F48 test with. */
-
-/* The hit of the last collision probe: D_L04_001BFAC0's +0x20, which retail also
-   addresses under its own symbol, D_L04_001BFAE0. */
+/* The hit of the last collision probe: g_probe_hit's +0x20, which retail also
+   addresses under its own symbol, g_spark_origin_quad. */
 typedef struct {
     Vec4 point;                  /* 0x00 */
     u8 pad10[0x20 - 0x10];
@@ -80,8 +68,6 @@ typedef struct {
     Vec4 f30;                    /* 0x30 */
     Vec4 f40;                    /* 0x40 */
 } CollisionHit;
-/* func_L04_003FA350 is defined in L04_003FA350.c. */
-
 /* The result of the last collision probe. */
 typedef struct {
     u8 pad00[0x18];
@@ -91,10 +77,8 @@ typedef struct {
 } Collision;
 
 
-extern int CollLine(void *, void *, int, void *, void *);
 /* The radius comes first: the EE ABI keeps the order within each register bank. */
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern void func_001290E0(void *, void *);
 extern void part_l04_spawn_burst_pal(void *, void *, int, int);
 extern Collision g_probe_hit;
 extern CollisionHit g_spark_origin_quad;
@@ -104,12 +88,10 @@ extern unsigned char *ref_L04_003FA5A8_01(void *, void *, void *, float *, float
 extern void ref_L04_003FA5A8_02(void *, void *, void *);
 extern void ref_L04_003FA5A8_03(void *, void *, void *, void *, void *, void *, void *);
 
-/* func_L04_003FA7E0 is defined in L04_003FA7E0.c. */
-
 
 extern unsigned char *g_special_moby_list[];
 
-/* The impact record func_002A8E20 queues: the layout of Rac2Impact32 in engine.h,
+/* The impact record QueueMobyImpact queues: the layout of Rac2Impact32 in engine.h,
    rounded up to whole quadwords as its stack slot is. */
 typedef struct {
     float vector[4];
@@ -189,17 +171,10 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars)
     }
 }
 
-/* func_L04_003FBD80 is in the sibling file L04_003C8380-g8.c (it stores through $gp). */
 
-
-extern void StepAngleTowardTarget(void *, int, float, float);
 extern void moby_damage_in_firing_cone_pal(Moby *, void *);
 extern void DrawDomeEffect(void);
 extern int g_shield_dome_sound_handle __attribute__((sda));
-
-/* func_L04_00400AB0 and func_L04_00400D48 are in L04_003C8380-path-g8.c. */
-
-extern int FastDecTimer(short *);
 
 
 extern char *g_race_route_table[];

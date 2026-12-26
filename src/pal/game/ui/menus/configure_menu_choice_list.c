@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/render.h"
 
-/* func_PAL_002CBD80, the PAL copy of func_002CAF18: the same C, where the menu object moves
+/* ConfigureMenuChoiceList_pal, the PAL copy of ConfigureMenuChoiceList: the same C, where the menu object moves
  * to +0x39160, its fields to +0x484 and +0x4AC, and each query is the next accessor along. */
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_pause_sprite_values[1] __attribute__((sda));
@@ -16,7 +17,7 @@ extern int g_pause_widget_icons_c[1] __attribute__((sda));
 extern int g_pause_widget_icons_d[1] __attribute__((sda));
 extern int g_pause_widget_data[];
 extern unsigned char g_hero[];
-extern int stub_empty_22(void), stub_empty_23(void), stub_empty_24(void), stub_empty_25(void), stub_empty_26(void), stub_empty_27(void), stub_empty_28(void), menu_always_return_true(void);
+extern int stub_empty_22(void), stub_empty_25(void), stub_empty_26(void), stub_empty_27(void), stub_empty_28(void), menu_always_return_true(void);
 extern void choice_list_set_second_frame_pal(char *, int), choice_list_set_mode_pal(char *, int), choice_list_set_images(char *, int *), choice_list_enable_row_pal(char *, int, int), choice_list_set_texts_pal(char *, int, int *);
 extern int choice_list_update_pal(char *, int);
 void ConfigureMenuChoiceList_pal(void)

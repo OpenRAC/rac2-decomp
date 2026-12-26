@@ -1,13 +1,15 @@
 #include "common.h"
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
-#include "game/math.h"
 #include "vector_math.h"
-#include "game/render.h"
 #include "game/collision.h"
-#include "game/animation.h"
+#include "game/render.h"
 
-extern void joint_turn_set_cheat_scale(char *, char *, float, int, int);
+extern float FastDiffRots(float, float);
+extern float fast_subtract_rotations(float, float);
+extern void joint_turn_update(void *, void *, int, float, float);
+
+extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 extern float math_spring_float_to_goal(char *, float, float, float, float, char *);
 
 /* Keeps the actor on the ground and turns its upper body toward the player while it attacks. */
@@ -43,6 +45,6 @@ void actor_aim_body_at_target(Moby *moby)
         vars->joint1_turn.goal[2] = angle * 0.4f;
         joint_turn_update(moby, &vars->joint1_turn, 1, 0.02f, 0.3f);
         joint_turn_update(moby, &vars->joint2_turn, 2, 0.02f, 0.3f);
-        joint_turn_set_cheat_scale(moby, &vars->joint1_turn, 2.5f, 1, 1);
+        joint_turn_set_cheat_scale(moby, &vars->joint1_turn, 1, 1, 2.5f);
     }
 }

@@ -2,13 +2,14 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/camera.h"
-/* func_PAL_L00_004298B0, the PAL copy of func_L00_004243C0: the same C, where rename func_L00_004240D8 becomes func_PAL_L00_004295B8. */
+#include "game/collision.h"
+/* follow_camera_hide_obstructions_pal, the PAL copy of FollowCameraHideObstructions: the same C, where rename cam_follow_sweep_probe becomes cam_follow_sweep_probe_pal. */
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
 
-/* func_PAL_L00_004298B0: -G8 for the $gp tuning value, -g for the line labels around the
+/* follow_camera_hide_obstructions_pal: -G8 for the $gp tuning value, -g for the line labels around the
  * division and the hold test, and -fstrict-aliasing as in its neighbour L00_004240D8:
  * type-based alias analysis gives the camera-type test and the registers after it their
  * retail form. The owner block (+0x70) is read through its position (+0x60),
@@ -22,15 +23,12 @@ extern char *g_area_hit_targets[], *g_hidden_area_hit_targets[];
 extern char *g_cam_collision_line_mask;
 extern float g_cam_follow_probe_minimum __attribute__((sda));
 extern Hero g_camera_player;
-extern int coll_process_hit(void *,int,void *,int,float),level_has_pending_inner_flag(void *);
-extern void FastVecSub(void *,void *,void *),FastVecScale(void *,void *,float),vec_scale_to_length(void *,void *,float);
-extern float FastVecDot(void *,void *),FastArcSin(float),math_fabs(float);
-extern void FastVecCross(void *,void *,void *),math_apply_axis_rotation_to_quat(void *,void *,void *,float);
+extern int coll_process_hit(void *,int,void *,int,float);
+extern floatFastArcSin(float);
 extern int cam_follow_sweep_probe_pal(void *), cam_check_noop(void *);
 extern void *cam_follow_probe_collision(void *);
-extern int FastDecTimer(short *);
-extern float IntToFloat(int),math_cosine_blend(float,float,float);
-extern int CollLine(void *,void *,void *,void *,int),coll_is_point_in_grid(void *);
+extern float math_cosine_blend(float,float,float);
+extern int coll_is_point_in_grid(void *);
 typedef struct { char pad[16]; float pos[4]; char pad20[4]; struct { char pad[16]; int value; } *info; char pad28[112]; int visible; char pad9C[14]; short type; } Moby243;
 typedef struct { char pad[44]; float distance; } Move243;
 typedef struct { char pad[48]; float offset; short timer; char gap[4]; short flag; char gap2[16]; short counter, locked; } State243;

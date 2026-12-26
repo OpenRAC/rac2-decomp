@@ -17,14 +17,12 @@ extern char *g_texture_data_base;
 typedef struct { char pad[0x6C]; int arena; } Runtime;
 extern Runtime g_loader_memory;
 extern unsigned char g_language;
-extern void snd_set_reverb_ex(int,int,int,int,int);
-extern int func_00126288(void *,short,short,short,short,short,short,short);
 extern int sceGsSyncVCallback(void *);
 extern int sceGsSyncV(int);
 extern int sceGsExecLoadImage(void *,void *);
 extern int mpeg_play_movie_2(int,int,void *,void *,int,int);
 
-/* func_US2_002ECC48, the USA v2.00 copy of func_002EBDF0: the same C, where the texture
+/* mpeg_play_movie_by_id_us2, the USA v2.00 copy of mpeg_play_movie_by_id: the same C, where the texture
    descriptor's width and height become bytes and a format field at 0xE replaces the constant 0x13.
    Loads the movie and its texture, plays it from aligned workspace, then restores the GS. */
 int mpeg_play_movie_by_id_us2(unsigned int id) {
@@ -75,11 +73,11 @@ int mpeg_play_movie_by_id_us2(unsigned int id) {
     desc = &graphics->desc;
     g_scene_playback_state.buffer = (int)buffer;
     g_scene_playback_state.frame = 0;
-    func_00126288(&image, ((g_vram_frame_base+0x400)<<8)>>16, (short)((result<<desc->width)>>6), desc->format, 0, 0, result<<desc->width, result<<desc->height);
+    sceGsSetDefLoadImage(&image, ((g_vram_frame_base+0x400)<<8)>>16, (short)((result<<desc->width)>>6), desc->format, 0, 0, result<<desc->width, result<<desc->height);
     FlushCache(0);
     sceGsExecLoadImage(&image, g_texture_data_base+(desc->image<<4));
     gfx_wait_paths_idle(0, 0);
-    func_00126288(&image, (g_vram_frame_base<<8)>>16, 1, 0, 0, 0, 16, 16);
+    sceGsSetDefLoadImage(&image, (g_vram_frame_base<<8)>>16, 1, 0, 0, 0, 16, 16);
     FlushCache(0);
     sceGsExecLoadImage(&image, g_texture_data_base+(desc->palette<<4));
     gfx_wait_paths_idle(0, 0);

@@ -8,5 +8,3 @@ void hero_set_anim_mode_pal(int value)
         value = 4;
     g_hero.queued_frame_request = value;
 }
-
-

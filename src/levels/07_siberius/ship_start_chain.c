@@ -29,9 +29,9 @@ typedef struct {
 } SiberiusChain;
 
 /* Starts the chain of the object's group: the rates at +0x1A0/+0x1A4 from 1 / the length of
-   record D_L07_001FDEC0[state + 0x90] (its points at +0x10 and +0x20), then for i = 1 to 4 every
+   record g_path_l07_table[state + 0x90] (its points at +0x10 and +0x20), then for i = 1 to 4 every
    entity of the group whose class is 0x11D9 + i: shown, scaled like the object, its time
-   accumulated from D_L07_001B1770, stored as member i and set up. */
+   accumulated from g_ship_chain_time_offsets, stored as member i and set up. */
 void ship_start_chain(Moby *moby)
 {
     SiberiusShipVars *state = moby->pvars;
@@ -41,7 +41,7 @@ void ship_start_chain(Moby *moby)
     s32 i;
     u16 *entry;
     Moby *member;
-    u8 *member_vars;
+    SiberiusShipVars *member_vars;
 
     base = g_path_l07_table[state->pathid];
     inv = 1.0f / fast_vec_dist(base + 0x10, base + 0x20);
@@ -73,9 +73,9 @@ void ship_start_chain(Moby *moby)
                     member->scale = member->pclass->scale * scale;
                     member_vars = member->pvars;
                     member->flags |= MOBY_NO_UPDATE | MOBY_HAS_BLOCKS;
-                    *(u8 **)(member_vars + 8) = member_vars + 0x20;
-                    *(s32 *)(member_vars + 0x5C) = 2;
-                    *(VecQuad *)(member_vars + 0x40) = *(VecQuad *)member->rot;
+                    member_vars->blocks.ride = member_vars->pad_020;
+                    member_vars->draw_flags = 2;
+                    *(VecQuad *)(member_vars->start_rotation) = *(VecQuad *)member->rot;
                     ((SiberiusChain *)state)->times[i] =
                         ((SiberiusChain *)state)->times[i - 1] + g_ship_chain_time_offsets[i];
                     ((SiberiusChain *)state)->ents[i] = member;

@@ -1,33 +1,24 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/audio.h"
 
 extern unsigned char g_toggle_option_b __attribute__((sda));
 
-extern void prompt_bar_set_texts_enabled(unsigned char *owner, int value);
-
-extern int prompt_bar_construct(char *p);
-
-extern void func_0033AE28_2(char *p);
 
 extern void func_L00_00430948_3(char *p, float a, float b);
 
-extern int func_002E5E58_3(int a, int b, int c);
 
 extern volatile unsigned char g_toggle_option_a __attribute__((sda));
 
 extern volatile unsigned char g_subtitles_option __attribute__((sda));
 
-extern void prompt_bar_update (char *object);
 
 extern void func_L00_00430948_1 (char *object, float x, float y);
 
-extern int func_002E5E58_1 (int a, int b, int c);
-
-extern void func_0033AE28_1(char *p);
 
 extern void func_L00_00430948_2(char *p, float a, float b);
 
-extern int func_002E5E58_2(int a, int b, int c);
 
 extern volatile unsigned char D_001A7BB2_1 __attribute__((sda));
 
@@ -56,17 +47,12 @@ void menu_forward_value_setter(unsigned char *owner, int value)
 }
 
 
-
-
-
-
 /* Store the two scalar floating arguments through the supplied pointer cell; original game role is unknown. */
 void mem_store_two_floats_through_cell(float first, float second, float **cell)
 {
     (*cell)[0] = first;
     (*cell)[1] = second;
 }
-
 
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
@@ -109,19 +95,19 @@ int menu_handle_page_input_a(UiToggleScreen *page, int buttons)
     float *position;
     int row;
 
-    func_0033AE28_2(prompt_bar);
+    prompt_bar_update(prompt_bar);
     position = page->position;
     func_L00_00430948_3(prompt_bar, position[0], position[1]);
     if (buttons & 0x1000) {
-        func_002E5E58_3(3, 0, 0);
+        snd_play_from_global_bank(3, 0, 0);
         row = page->selected;
         page->selected = (row + 1) % 2;
     } else if (buttons & 0x4000) {
-        func_002E5E58_3(3, 0, 0);
+        snd_play_from_global_bank(3, 0, 0);
         row = page->selected;
         page->selected = (row + 1) % 2;
     } else if (buttons & 0x40) {
-        func_002E5E58_3(4, 0, 0);
+        snd_play_from_global_bank(4, 0, 0);
         switch (page->selected) {
         case 0:
             g_toggle_option_a = g_toggle_option_a == 0;
@@ -157,7 +143,7 @@ int menu_handle_page_input_b (char *page, int buttons)
 
   if ((buttons & 0x40) && *(int *) (page + 0x2A8) == 0)
     {
-      discarded = func_002E5E58_1 (4, 0, 0);
+      discarded = snd_play_from_global_bank (4, 0, 0);
       (void) discarded;
       *option = (*option < 1);
     }
@@ -182,19 +168,19 @@ int menu_handle_page_input_c(char *page, int buttons)
     float *position;
     int row;
 
-    func_0033AE28_1(prompt_bar);
+    prompt_bar_update(prompt_bar);
     position = *(float **)(page + 0x2AC);
     func_L00_00430948_2(prompt_bar, position[0], position[1]);
     if (buttons & 0x1000) {
-        func_002E5E58_2(3, 0, 0);
+        snd_play_from_global_bank(3, 0, 0);
         row = *(int *)(page + 0x2A8);
         *(int *)(page + 0x2A8) = (row + 1) % 2;
     } else if (buttons & 0x4000) {
-        func_002E5E58_2(3, 0, 0);
+        snd_play_from_global_bank(3, 0, 0);
         row = *(int *)(page + 0x2A8);
         *(int *)(page + 0x2A8) = (row + 1) % 2;
     } else if (buttons & 0x40) {
-        func_002E5E58_2(4, 0, 0);
+        snd_play_from_global_bank(4, 0, 0);
         switch (*(int *)(page + 0x2A8)) {
         case 0:
             D_001A7BB2_1 = D_001A7BB2_1 == 0;
@@ -213,4 +199,3 @@ char *menu_init_page_record_g(char *object)
     prompt_bar_construct(object + 8);
     return object;
 }
-

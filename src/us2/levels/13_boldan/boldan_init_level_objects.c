@@ -1,21 +1,10 @@
 #include "common.h"
+#include "structs/mob_list.h"
 #include "structs/moby.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 
-/* func_US2_L13_00307BE0, the v2.00 copy of func_L13_00306F38: the same C, with a game-state
-   test added before the third call. Setting `wanted` ahead of the field read gives the 0xFA0
-   constant a longer life, so loop.c hoists it in its first pass and 0x33 in its second. */
-
-typedef struct {
-    unsigned char pad00[0x30];
-    int mode;
-    unsigned char pad34[0x44 - 0x34];
-    short count;
-    unsigned char pad46[0x18C - 0x46];
-    Moby *mobs[1];
-} MobList;
 
 extern MobList ref_L13_00306F38_00;
 extern int g_current_map_index __attribute__((sda));

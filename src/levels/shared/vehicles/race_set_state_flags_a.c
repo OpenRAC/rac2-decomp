@@ -33,10 +33,10 @@ void race_set_state_flag_b(void)
     g_race_state_flag_b = 1;
 }
 
-/* func_L04_0040AC30 reaches its globals off $gp too, but its body is not matched
-   yet; its marker stays in L04_00402D90.c and the attempt is in the wave-8 drafts. */
+/* racer_release_link_state reaches its globals off $gp too, but its body is not matched
+   yet; its marker stays in bike_animate_boost_flame_streak.c and the attempt is in the wave-8 drafts. */
 
-/* 0x001A8ED0 is absolute in func_L04_0040AC80 and $gp-relative here, so it is
+/* 0x001A8ED0 is absolute in race_set_state_flags_a and $gp-relative here, so it is
    reached under a second name, declared small data.  The store to 0x001A8EE4 is
    written last in the source: cc1 emits the last store of a straight-line run
    first and then the source order, which is the order retail has. */
@@ -52,7 +52,7 @@ void race_set_state_flags_c(void)
     g_race_state_request = 2;
 }
 
-/* The record func_L04_004044B8 walks: the fields it uses, at the retail's offsets. */
+/* The record racer_update_checkpoint_progress walks: the fields it uses, at the retail's offsets. */
 typedef struct {
     unsigned char pad0[0x84];
     int f84;
@@ -149,9 +149,7 @@ extern unsigned char *g_special_moby_list[];
 extern int g_current_race_index __attribute__((sda));
 extern int g_pad_pressed_flags NOT_SDA,g_pad_held_flags NOT_SDA;
 extern int coll_process_hit(void *,float,int,void *,int);
-extern void moby_queue_hit(void *,void *,int,void *,void *,float);
 extern void racer_update_boost(void *);
-extern float func_L00_002EE290(void *);
 extern unsigned char *SpawnHomingShot(void *,void *,void *,int);
 extern unsigned char *bike_find_aim_target(void *,void *,void *,void *,void *,void *,float,float);
 extern void * homing_rocket_spawn(void *,void *,void *,float,float,float,float,float);
@@ -177,7 +175,7 @@ void racer_update_item_use(Moby *racer)
   while(target) {
    if(target->oclass==MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX) {
     boxVars=target->pvars;FastVecSub(delta,target->position,racer->position);
-    if(!*(int *)(boxVars + 0) && func_L00_002EE290(delta)<1) {
+    if(!*(int *)(boxVars + 0) && vector_length_sq(delta)<1) {
      choice=racerState->state;state=choice;
      if(*(int *)(boxVars + 4)==-1) do {choice=math_random_int_range(1,4);} while(state==choice && *(int *)(boxVars + 4)==-1);
      if(choice==4) {racerState->alternate=1;racerState->alternateTimer=choices.v[4];}
@@ -215,7 +213,7 @@ void racer_update_item_use(Moby *racer)
    target=bike_find_aim_target(racer,origin,dir,&aimPitch,&aimYaw,&extra,0.78539824f,30);
    if(target) {
     FastVecSub(delta,origin,target->position);
-    if(func_L00_002EE290(delta)<25) {pitch=aimPitch;yaw=aimYaw;}
+    if(vector_length_sq(delta)<25) {pitch=aimPitch;yaw=aimYaw;}
    } else {aimPitch=pitch;aimYaw=yaw;extra=0.2f;}
    actuator_play_pattern(47);add_vectors(temp,origin,dir);
    homing_rocket_spawn(racer,origin,target,aimPitch,aimYaw,extra,pitch,yaw);PlayMobySound(8,0,racer);

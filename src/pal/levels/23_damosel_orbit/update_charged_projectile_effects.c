@@ -1,10 +1,16 @@
-/* func_PAL_L23_00428A98, the PAL copy of func_L23_004236B8: the same C, where rename func_L22_003398B8 becomes func_PAL_L22_0033BBB0; rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_002BCB00 becomes func_PAL_002BD790; rename func_L08_0034A078 becomes func_PAL_L08_0034C4A8; lit 1.0f becomes 1.2f. */
+/* UpdateChargedProjectileEffects_pal, the PAL copy of UpdateChargedProjectileEffects: the same C, where rename part_spawn_homing_trail becomes part_spawn_homing_trail_pal; rename SpawnExplosion becomes SpawnExplosion_pal; rename part_spawn_spark becomes part_spawn_spark_pal; rename part_spawn_short_lived becomes part_spawn_short_lived_pal; lit 1.0f becomes 1.2f. */
 #include "common.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 #include "game/audio.h"
-#include "game/particles.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
+
+extern void part_spawn_random_direction_effect(void *, float, float);
 typedef union { unsigned int q __attribute__((mode(TI))); struct { float x,y,z,w; } f; } V413;
 typedef struct {
     V413 velocity;
@@ -33,16 +39,10 @@ extern char g_zero_l23_vec[] __attribute__((sda));
 /* Unsized view: read through a separate lui rather than the small-data lw macro. */
 extern unsigned char *g_spark_color_ptr[];
 extern Light413 g_light_effect_table[];
-extern float IntToFloat(int), math_random_float_range(float,float), FastCos(float), FastSin(float);
-extern int FloatToInt(float), math_random_int_range(int,int), math_random_int_below(int);
-extern void vec_scale_to_length(void*,void*,float), add_vectors(void*,void*,void*);
 extern void part_spawn_homing_trail_pal(int,void*,void*);
 extern void part_spawn_glow_record(void*,int,int,int,int,float,float);
 extern short gfx_add_point_light(void*,int,float,float);
-extern void snd_stop_voice(int), gfx_free_point_light(int), DeleteMoby(int);
-extern void FastVecScale(void*,void*,float),gravity_get_up_direction(void*,void*,int),vec_negate_and_forward(void*,void*,int);
-extern void FastVecCross(void*,void*,void*),quaternion_to_rotation_basis(void*,void*),multiply_matrix3x3(void*,void*,void*);
-extern float FastVecLength(void*),square_root(float);
+extern void DeleteMoby(int);
 extern int coll_process_hit(void*,int,void*,int,float);
 extern void moby_queue_knockback_for_nodes(void*,void*,void*,int,int,int,int,int,float,float,float);
 extern char *SpawnExplosion_pal(void*,int,int,int,int,int,int,int,int,int,int,int,float,float);

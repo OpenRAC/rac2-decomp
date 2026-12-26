@@ -7,11 +7,6 @@ typedef struct {
     u32 id;
 } Entry;
 
-typedef struct {
-    u8 pad[0x3C];
-    u16 value;
-    u8 pad3E[0xA2];
-} RecordView;
 
 extern u32 g_radial_slot_count;
 extern u32 g_radial_menu_pages;
@@ -25,15 +20,15 @@ void weapon_menu_init_slots(void)
 {
     int i;
     u32 weapon_id;
-    RecordView *rec;
+    WeaponRow *rec;
 
     g_radial_slot_count = 8;
     g_radial_menu_pages = (u32)&g_radial_pages_data;
     g_radial_menu_page_index = 0;
     for (i = 0; i < 8; i++) {
         weapon_id = g_weapon_menu_slots[i];
-        rec = (RecordView *)&g_weapon_table[g_item_slot_to_record[weapon_id]].is_weapon;
+        rec = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[weapon_id]].is_weapon;
         g_weapon_menu_slots_2[i].id = weapon_id;
-        g_weapon_menu_slots_2[i].value = rec->value;
+        g_weapon_menu_slots_2[i].value = rec->icon;
     }
 }

@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "game/moby.h"
 
 typedef struct { unsigned int values[6]; } BurstColors;
 extern Vec4 g_camera_l00_position __attribute__((nosda));
@@ -12,7 +13,6 @@ extern BurstColors g_blast_burst_colors_b __attribute__((nosda));
 typedef struct { char pad[0x20]; float x, y, z; } BurstLight;
 extern BurstLight g_blast_burst_light __attribute__((nosda));
 extern char *part_spawn_firework_spark(void *, void *, unsigned int, unsigned int, int, int, int, int, float, float);
-extern char *moby_spawn_template_effect(void *, void *, int, int);
 extern char *part_spawn_spark(void *, void *, int, int, int, int, int, int, int, float);
 
 /* Starts a big burst at the position: it throws out sparks, trails and smoke with random speeds and colours, and adds a bright flash of light (PAL: 50 Hz). */

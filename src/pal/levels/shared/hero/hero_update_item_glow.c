@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-/* func_PAL_L00_002A7D48, the PAL copy of func_L00_002A7E60: the same C at 50 Hz, where the phase rates and the
+/* hero_update_item_glow_pal, the PAL copy of hero_update_item_glow: the same C at 50 Hz, where the phase rates and the
  * case 14 and case 30 blend factors scale by 6/5 and the fade-in moves from 0x17, -0xF to 0x13, -0xC.  Case 30's
  * disarmed blend no longer equals its 0.15f draw scale, so that constant is no longer shared: the 4 extra bytes. */
 #include "structs/moby.h"

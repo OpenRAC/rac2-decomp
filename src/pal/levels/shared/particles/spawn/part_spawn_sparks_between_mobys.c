@@ -1,13 +1,13 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
-/* func_PAL_L00_003B14C8, the PAL copy of func_L00_003ADCD8: the same C, where expr 0.16666667f becomes 0.20000002f; wrap func_002A7878(ref_L00_003ADCD8_1*0.5f,ref_L00_003ADCD8_; rename func_1163B0 becomes func_001163B0. */
-/* func_PAL_L00_003B14C8 (456 bytes): own unit, -O2 -G8 -ffunction-sections (from the -g8 name). */
+#include "game/math.h"
+/* part_spawn_sparks_between_mobys_pal, the PAL copy of part_spawn_sparks_between_mobys: the same C, where expr 0.16666667f becomes 0.20000002f; wrap math_random_float_range(ref_L00_003ADCD8_1*0.5f,ref_L00_003ADCD8_; rename func_1163B0 becomes rand. */
+/* part_spawn_sparks_between_mobys_pal (456 bytes): own unit, -O2 -G8 -ffunction-sections (from the -g8 name). */
 #include "structs/vector.h"
 extern int g_moby_link_spark_count __attribute__((sda));
 extern float g_moby_link_spark_max_life __attribute__((sda));
 extern float g_moby_link_spark_scale __attribute__((sda));
-extern int func_001163B0(void);
 extern void *part_spawn_hero_relative(void *,void *,int,int,int,int,float);
 /* swap16 is private to this unit: retail swaps the two 16-byte values with lq/lq/sq/sq through the parameters' stack homes, which plain C does not emit. Allowed by owner ruling (2026-11-09). */
 static __inline__ void swap16(void *x, void *y) {
@@ -24,7 +24,7 @@ void part_spawn_sparks_between_mobys_pal(char *from, char *to)
  if(!to || *(short *)(to+0xAA)!=*(short *)(from+0xAA)) return;
  if((unsigned char)to[0x20]!=0xFE) { if((unsigned char)to[0x20]!=0xFD) {
  for(i=0;i<g_moby_link_spark_count;) {
-   if(func_001163B0()&1)
+   if(rand()&1)
      swap16(&from, &to);
    i++;
    *(VecQuad *)position=*(VecQuad *)(from+0x10);

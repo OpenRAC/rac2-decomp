@@ -23,8 +23,8 @@ void moby_init_reach_and_position_pal(Moby *obj)
     *(int *)(moby_get_motion_data(obj) + 0x148) = 1;
     moby_init_spawned_sub_object_pal(obj, 1);
     table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
-    sub->unk_1BC = -1;
-    sub->unk_1C0 = -1;
+    sub->loop_sound = -1;
+    sub->near_sound = -1;
     sub->info.health = 1.0f;
     sub->fire_delay = 0;
     obj->scale = 0.06f;
@@ -34,4 +34,3 @@ void moby_init_reach_and_position_pal(Moby *obj)
     vec_build_spherical_offset(obj->position, radius, yaw, pitch);
     FastVecAdd(obj->position, table + 0x30, obj->position);
 }
-

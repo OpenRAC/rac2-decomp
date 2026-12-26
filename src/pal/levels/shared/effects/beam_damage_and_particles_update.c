@@ -7,7 +7,7 @@
 #include "game/render.h"
 #include "game/audio.h"
 /*
- * func_PAL_L00_00410630, the PAL copy of func_L00_0040BA30: the same C, where the effect timer and the
+ * beam_damage_and_particles_update_pal, the PAL copy of UpdateBeamDamageAndParticles: the same C, where the effect timer and the
  * particle lifetimes take the 50 Hz scale, the literal 30 becomes 25, and the second burst loop keeps its
  * counter and random value in locals of its own.
  */
@@ -17,13 +17,6 @@
 #include "enums/item_id.h"
 
 typedef union { unsigned char b[0x400]; short h[0x200]; int i[0x100]; float f[0x100]; char *p[0x100]; VecQuad q[0x40]; } Blk;
-typedef struct {
-    unsigned char pad0[4];
-    unsigned char b4;
-    unsigned char pad5[0x6B];
-    float f70;
-    unsigned char pad74[0x6C];
-} ClassEntry;
 extern Blk g_collision_result;
 extern Blk g_part_tex_l00_by_type;
 extern char g_default_vector[] __attribute__((sda));
@@ -37,12 +30,10 @@ extern int g_clank_zapper_particle_kind __attribute__((sda));
 extern int g_clank_zapper_particle_color __attribute__((sda));
 extern int g_frame_l00_counter __attribute__((sda));
 
-extern void moby_transform_joint_to_world(int, int, void *);
-extern int CollLine(void *, void *, int, int, void *);
 extern void part_spawn_smoke_and_sparks_pal(void *, int, int);
 extern void lightning_strands_update_pal(void *);
 extern void ref_L00_0040BA30_00(void (*)(void *), void *);
-extern void func_PAL_L00_004114B0(void *);
+extern void DrawBeamSegmentsOrRibbons(void *);
 
 typedef struct {
     float v[4];
@@ -101,7 +92,7 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
     float scale_1, scale_2, scale_3, scale_4, scale_5, scale_6, scale_7, scale_8, scale_9;
     int n;
     int hero_node;
-    ClassEntry *weapons;
+    WeaponRow *weapons;
 
     qcopy(old_position, self->pos);
     gravity_get_up_direction(self->pos, mtx, 1);
@@ -148,12 +139,12 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
     switch (self->state) {
     case 0:
         /* Each arm repeats its whole setup; the compiler cross-jumps the shared tails away. */
-        weapons = (ClassEntry *)&g_weapon_l00_table[0].is_weapon;
-        if (weapons[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].b4 != 0) {
+        weapons = (WeaponRow *)&g_weapon_l00_table[0].is_weapon;
+        if (weapons[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].level != 0) {
             hit.flags = 0x110000;
             hit.owner = (char *)self;
             hit.f20 = 1;
-            hit.f1C = weapons[g_item_slot_to_record[73]].f70;
+            hit.f1C = weapons[g_item_slot_to_record[73]].damage;
             qcopy(hit.v, vars->dir);
             vec_scale_to_length(&hit, &hit, 0.2f);
             hit.b18 = 1;
@@ -164,7 +155,7 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
             hit.flags = 0x10000;
             hit.owner = (char *)self;
             hit.f20 = 1;
-            hit.f1C = weapons[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].f70;
+            hit.f1C = weapons[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].damage;
             qcopy(hit.v, vars->dir);
             vec_scale_to_length(&hit, &hit, 0.2f);
             hit.b18 = 1;
@@ -320,7 +311,7 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
             }
         }
         lightning_strands_update_pal(self);
-        ref_L00_0040BA30_00(func_PAL_L00_004114B0, self);
+        ref_L00_0040BA30_00(DrawBeamSegmentsOrRibbons, self);
         break;
     }
     if (self->pos[0] < 2.0f || self->pos[0] > 1021.0f ||

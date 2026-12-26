@@ -1,8 +1,9 @@
 #include "common.h"
-#include "game/moby.h"
+#include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
-#include "vector_math.h"
+#include "game/moby.h"
+
 
 #include "pvars/projectile4.h"
 #include "pvars/projectile_trail_impact.h"
@@ -12,7 +13,7 @@
 extern void gravity_get_up_direction(void *pos, void *out, int mode);
 extern int CollLine(void *from, void *to, int mode, int filter, void *hit);
 extern int coll_test_point(float radius, void *pos, int mode, int filter);
-extern int coll_process_hit(void *pos, int kind, int filter, void *hit, float amount);
+extern int coll_process_hit(void *pos, float amount, int kind, int filter, void *hit);
 extern void projectile_update_orientation(void *object);
 
 /* Moves the projectile, then explodes it on a hit or when its timer runs out, and destroys
@@ -50,7 +51,7 @@ void projectile_l09_update(Moby *object)
             b = FloatToInt(data->blast_radius * 10.0f);
             SpawnExplosionEffects(object, data->velocity, 0, 0.0f, 0.0f, r, g, b, 0.0f, 0.0f, 9.0f, data->blast_radius,
                           -1, 0.0f, 0, 1, -1, 0, 0x810001);
-            coll_process_hit(object->position, 16, data->owner, &hit, 1.0f);
+            coll_process_hit(object->position, 1.0f, 16, data->owner, &hit);
             DeleteMoby(object);
             return;
         }
@@ -73,4 +74,3 @@ void projectile_l09_update(Moby *object)
     }
     projectile_update_orientation(object);
 }
-

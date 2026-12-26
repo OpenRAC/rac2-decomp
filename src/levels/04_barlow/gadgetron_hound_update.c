@@ -1,6 +1,6 @@
 /* Barlow object state and movement update. The object pool entries are 0x100
  * bytes; the array declaration preserves the measured small-data and absolute
- * references to its base. Integer and FP arguments to func_002A7CA0 retain their
+ * references to its base. Integer and FP arguments to MobySpringTurn retain their
  * order within each EE register bank.
  */
 #include "common.h"
@@ -21,8 +21,7 @@ extern char *g_moby_l04_pool[] __attribute__((sda));
 extern float g_hound_chase_range __attribute__((sda)), g_hound_move_speed __attribute__((sda));
 extern void barlow_enemy_update_common(char *);
 extern float MobySpringTurn(void *,float,float *,float,float,float);
-extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
-extern float FastCos(float), FastSin(float);
+extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern int object_pull_toward_hero(char *);
 extern void barlow_enemy_update_movement(char *);
 extern void enemy_turn_toward_hero(u8 *);
@@ -189,7 +188,7 @@ void gadgetron_hound_update(Moby *object)
         if(math_is_value_within_step(object,8.0f)) PlayMobySound(3,0,object);
         if(object->seq!=8) break;
         if(math_is_value_within_step(object,10.0f)) {
-            coll_test_hit_at_bone(0.75f,vars->damage,1.0f,object,0,0x4000001,0,1,0);
+            coll_test_hit_at_bone(object, 0, 0.75f, vars->damage, 0x4000001, 1.0f, 0, 1, 0);
             break;
         }
         if(object->seq!=8) break;

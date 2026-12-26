@@ -1,16 +1,17 @@
 #include "common.h"
+#include "structs/world_quad.h"
 #include "structs/vector.h"
-#include "game/render.h"
 #include "vector_math.h"
+#include "game/particles.h"
+#include "game/render.h"
 
 
 extern char *g_lava_gun_ring_entries __attribute__((sda));
-extern int part_alloc_effect_slot(void *, void *, float, float, float);
 
 extern void gfx_init_sprite_packet_large(char *packet);
-extern int func_001163B0(void);
+extern int rand(void);
 
-/* One 0x40-byte entry of the ring at D_L00_001B144C. */
+/* One 0x40-byte entry of the ring at g_lava_gun_ring_entries. */
 typedef struct {
     VecQuad first, second;           /* 0x00 */
     char pad20[0x10];
@@ -57,11 +58,6 @@ void AppendVectorRingEntry(RingOwner *self, VecQuad *first, VecQuad *second, int
     }
 }
 
-/* A 0x90-byte packet: a 4x4 float matrix followed by packet fields. */
-typedef struct {
-    float m[4][4];
-    char pad40[0x50];
-} EffectPacket;
 
 /* The slot seen from the start of part PART's 0x90-byte stride: its matrix sits at +0x60. */
 typedef struct {
@@ -74,9 +70,9 @@ typedef struct {
     VecQuad first, second;           /* 0x00 */
     float point[2][4];            /* 0x20 */
     char pad40[0x20];
-    EffectPacket matrix[2];       /* 0x60 */
+    WorldQuad matrix[2];       /* 0x60 */
     char pad180[0x120];
-    EffectPacket packet[2];       /* 0x2A0 */
+    WorldQuad packet[2];       /* 0x2A0 */
     char pad3C0[0x120];
     int phase[2];                 /* 0x4E0 */
     char pad4E8[8];
@@ -136,7 +132,7 @@ void SpawnRandomTaperedQuadPair(void *unused, float *origin, VecQuad *first, Vec
             velocity++;
             *scroll = math_random_float_range(-7.99f, 0.0f);
             scroll++;
-            *phase = func_001163B0() % 2;
+            *phase = rand() % 2;
             phase++;
         }
         slot->f510 = 0;

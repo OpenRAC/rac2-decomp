@@ -10,7 +10,7 @@ extern unsigned char *g_target_l05_list[];
 extern float g_moby_explode_damage_radius SDATA(D_L05_001B1578);
 extern void *part_spawn_limited_blast(void *, void *, int, int, int, int, int, int,
                             int, int, int, int, int, float);
-extern int coll_process_hit(void *, int, int, void *, float);
+extern int coll_process_hit(void *, float, int, int, void *);
 
 void moby_explode_damage_nearby(Moby *object)
 {
@@ -36,5 +36,5 @@ void moby_explode_damage_nearby(Moby *object)
     }
     part_spawn_limited_blast(object->position, object, 0, 50, 30, 30, 30, 40,
                       1, 1, 1, 1, 67, 4.0f);
-    coll_process_hit(object->position, 1, (s32)state->target, &impact, g_moby_explode_damage_radius);
+    coll_process_hit(object->position, g_moby_explode_damage_radius, 1, (s32)state->target, &impact);
 }

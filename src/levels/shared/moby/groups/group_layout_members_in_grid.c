@@ -2,8 +2,7 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
-extern char *func_379CA0(char *);
-extern int func_001163B0(void);
+#include "game/math.h"
 extern int moby_get_link_value(char *);
 extern unsigned short *g_spawn_list_table[];
 extern char *g_feltzin_target_mobys MACRO_ADDR;
@@ -17,13 +16,13 @@ void group_layout_members_in_grid(Moby *obj)
 
     short entry_word;
     if (g_spawn_list_table[obj->group] == 0) return;
-    parent = func_379CA0(obj);
+    parent = moby_get_motion_data(obj);
     ordinal = 1;
-    choice = func_001163B0() % 2;
+    choice = rand() % 2;
     entry = g_spawn_list_table[obj->group];
     do {
         off = (*entry & 0x7fff) << 8;
-        child = func_379CA0(g_feltzin_target_mobys + off);
+        child = moby_get_motion_data(g_feltzin_target_mobys + off);
         if (moby_is_in_use(g_feltzin_target_mobys + off) &&
             !moby_get_link_value(g_feltzin_target_mobys + off) &&
             *(int *)(child + 0x1c) == *(int *)(parent + 0x1c)) {

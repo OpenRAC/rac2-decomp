@@ -4,6 +4,7 @@
 #include "structs/hero.h"
 #include "game/render.h"
 #include "game/hero.h"
+#include "game/gameplay.h"
 
 extern int g_grouped_object_slot_counts[8] __attribute__((sda));
 extern short g_grouped_object_short_table[10] __attribute__((sda));
@@ -13,8 +14,6 @@ extern char g_water_l04_grid_data[], g_grouped_object_call_arg_b[], g_grouped_ob
 extern void group_run_shared_routine(void);
 extern void water_init_object_pal(void *);
 extern void water_update_controller_pal(void *);
-extern void water_advance_controller_state(void *);
-extern void water_update_ripple_patches(void *);
 
 /* Runs the water controller of a grouped object by its state: init and update, update only, or advance (PAL). */
 void grouped_object_update_by_state_pal(Moby *moby)

@@ -5,7 +5,7 @@
 #include "game/gameplay.h"
 #include "game/camera.h"
 #include "game/audio.h"
-/* func_L00_003A3F30: firing effect and input-controlled cooldown. HeroView fields go through the
+/* seeker_gun_update: firing effect and input-controlled cooldown. HeroView fields go through the
  * union view. Its own unit for -g: the line label before the cooldown division gives retail's
  * pre-div.s nop. */
 #include "pvars/seeker_gun.h"
@@ -14,13 +14,12 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; char *ptr[0x980]; } HeroView;
-#define PAD ((HeroView *)D_00138180)
+#define PAD ((HeroView *)g_pad_state)
 extern float g_seeker_gun_speed_scale __attribute__((sda));
 extern float g_weapon_effect_scale NOT_SDA;
 extern int g_seeker_gun_fire_held;
 extern unsigned char g_seeker_weapon_index[];
-typedef struct { char prefix[0x54]; float fireRate; char tail[0x88]; } WeaponEntry;
-extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float, float, float);
+extern void hud_add_moby_marker(void *, float, unsigned int, int, int, float, int, float, int);
 extern char *hero_fire_effect_from_facing(void *, void *);
 
 /* Update the firing effect and its input-controlled cooldown. */
@@ -46,7 +45,7 @@ void seeker_gun_update(Moby *moby)
             color = 0x600000FF;
         else
             color = 0x600FFF0F;
-        hud_add_moby_marker(moby, color, 0, 0x27, -1, 4, 2.0f, 0.0f, 90.0f);
+        hud_add_moby_marker(moby, 2.0f, color, 0, 0x27, 0.0f, -1, 90.0f, 4);
     }
     if (g_hero.lock_target)
         g_hero.aim_target = g_hero.lock_target;
@@ -72,8 +71,8 @@ void seeker_gun_update(Moby *moby)
             g_seeker_gun_fire_held = 0;
         }
         {
-            WeaponEntry *entry = (WeaponEntry *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
-            cooldown->charge = 1.0f / entry->fireRate;
+            WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
+            cooldown->charge = 1.0f / entry->shots_per_second;
         }
     }
 }

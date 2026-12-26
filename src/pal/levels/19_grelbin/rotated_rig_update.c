@@ -4,24 +4,8 @@
 #include "game/gameplay.h"
 
 #include "structs/moby.h"
+#include "pvars/rotated_rig.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct RotatedRigVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 moby_group;
-    /* 0x08 */ s32 shrub_group;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ u8 pad_28[0x52];
-    /* 0x7A */ u8 unk_7A;
-    /* 0x7B */ u8 pad_7B[0x2];
-    /* 0x7D */ u8 unk_7D;
-} RotatedRigVars;
 
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
@@ -60,10 +44,10 @@ void rotated_rig_update_pal(Moby *moby)
         if (*(long *)rig != -1) {
             { u8 opacity = 0xFF; moby->update_dist = opacity; }
             BuildObjectAttachmentTransforms(moby, (char *)rig + 0x30, 0x32, rig->moby_group, *(s32 *)rig, rig->shrub_group, 7, 0);
-            if (rig->unk_7A == 0) {
+            if (rig->unk_07A == 0) {
                 DeleteMoby((u8 *)moby);
             } else {
-                rig->unk_7D = 1;
+                rig->unk_07D = 1;
                 moby->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
                 euler_rotation_basis(moby->rot_rows, moby->rot);
                 moby->state = 1;
@@ -71,17 +55,17 @@ void rotated_rig_update_pal(Moby *moby)
         }
         return;
     case 1:
-        if (g_mover_var_index[0] == rig->unk_0C) {
-            turn[0] = rig->unk_10 * 0.0003490659f;
-            turn[1] = rig->unk_14 * 0.0003490659f;
-            turn[2] = rig->unk_18 * 0.0003490659f;
+        if (g_mover_var_index[0] == rig->unk_00C) {
+            turn[0] = rig->unk_010 * 0.0003490659f;
+            turn[1] = rig->unk_014 * 0.0003490659f;
+            turn[2] = rig->unk_018 * 0.0003490659f;
             euler_rotation_basis(mat, turn);
             multiply_matrix3x3(moby->rot_rows, moby->rot_rows, mat);
             joint = (char *)rig + 0x30;
             do {
-                turn[0] = rig->unk_1C * 0.0003490659f;
-                turn[1] = rig->unk_20 * 0.0003490659f;
-                turn[2] = rig->unk_24 * 0.0003490659f;
+                turn[0] = rig->unk_01C * 0.0003490659f;
+                turn[1] = rig->unk_020 * 0.0003490659f;
+                turn[2] = rig->unk_024 * 0.0003490659f;
                 euler_rotation_basis(mat, turn);
                 multiply_matrix3x3(joint, joint, mat);
                 tag = *(u8 *)(joint + 0x4A);

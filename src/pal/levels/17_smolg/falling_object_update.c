@@ -3,6 +3,7 @@
 #include "game/collision.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #include "pvars/falling_object.h"
 #include "structs/moby.h"
@@ -15,8 +16,6 @@ extern float g_falling_object_rate __attribute__((sda));
 extern Vec4 g_falling_object_vec __attribute__((sda));
 extern char g_effect_color_params[] __attribute__((sda));
 extern int platform_is_player_inside_footprint(void *);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void part_spawn_effect_burst(void *, int, int, int, int, int, int, void *);
 
 /* Falling object (PAL): drops to the ground while the player is under it and hurts the player if
    it lands on them, then breaks apart with a burst of effects and a sound. */

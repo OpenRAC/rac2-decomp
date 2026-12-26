@@ -3,6 +3,8 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "game/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* Partial layouts measured from the descriptor and hero accesses below. */
 typedef struct Row {
@@ -15,15 +17,8 @@ typedef struct Row {
 
 extern char *g_camera_def_table __attribute__((section(".sdata")));
 extern char *g_follow_camera_object;
-extern float func_00283248_1(float, float), FastDiffRots(float, float);
-extern float fast_subtract_rotations(float, float), FastSin(float), FastCos(float);
-extern void FastVecSub(char *, char *, char *);
-extern float FastVecDot(char *, char *), FastVecLength(char *);
-extern void FastVecScale(char *, char *, float);
-extern void func_00282CC0_4(char *, char *, char *);
 extern int cam_test_trigger_volumes(char *);
 extern int g_pad_pressed_flags;
-extern float math_fabs(float);
 extern void follow_camera_set_view_offset(float, float, float);
 
 /* Initializes and updates the aim - camera volume, including follow - camera offsets. */
@@ -61,7 +56,7 @@ run:
             *(float *)(params + 0x2C) = *(float *)(table + camera->def_index*32 + 0x14);
             *(float *)(params + 0x30) = *(float *)(table + camera->def_index*32 + 0x18);
         }
-        yaw = func_00283248_1(
+        yaw = fast_arc_tan(
             g_hero.motion.pos[0] - ((Row *)g_camera_def_table)[camera->def_index].position[0],
             g_hero.motion.pos[1] - ((Row *)g_camera_def_table)[camera->def_index].position[1]);
         if (FastDiffRots(*(float *)(params + 0x30), yaw)>0.03490658849477768f)
@@ -97,11 +92,11 @@ run:
         reset->yaw_offset = *(float *)(params + 0x44);
         follow->look_height = *(float *)(params + 0x40);
         FastVecScale(gravity_offset, (char *)(g_hero.gravity_dir),  - tail->height);
-        func_00282CC0_4(state->target.origin, (char *)(g_hero.motion.pos), gravity_offset);
+        FastVecAdd(state->target.origin, (char *)(g_hero.motion.pos), gravity_offset);
         FastVecSub(tail, (char *)position, state->target.origin);
         qcopy(state->orbit.eased_offset, tail);
         FastVecScale(gravity_offset, (char *)(g_hero.gravity_dir),  - follow->look_height);
-        func_00282CC0_4(state->target.look, (char *)(g_hero.motion.pos), gravity_offset);
+        FastVecAdd(state->target.look, (char *)(g_hero.motion.pos), gravity_offset);
         qcopy(state->target.eased_look, state->target.look);
         qcopy(follow, (char *)(g_hero.motion.pos));
         qcopy(state->target.eased, follow);

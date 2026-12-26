@@ -2,6 +2,7 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 #include "pvars/trooper.h"
@@ -10,7 +11,6 @@ extern void trooper_fire_arm_shot_pal(char *);
 extern int path_is_entry_reachable_pal(void *, int);
 extern void enemy_set_animation_state_pal(void *, int, int, int);
 extern int path_toggle_handle_cache(char *);
-extern int func_001163B0(void);
 extern void anim_start_blended_pal(void *, int, int, int);
 
 /* Picks the enemy's next action from its current command and whether its trigger is ready (PAL). */
@@ -58,7 +58,7 @@ void enemy_choose_next_action_pal(Moby *moby)
             int result;
             path_toggle_handle_cache(moby);
             if (moby->anim_flags & MOBY_ANIM_ENDED) {
-                result = func_001163B0() & 1;
+                result = rand() & 1;
                 enemy_set_animation_state_pal(moby, result, 0, math_random_int_range(10, 20));
                 moby_set_state(moby, TROOPER_STANDS, -1);
             }

@@ -2,12 +2,12 @@
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-/* func_PAL_L11_003F8E90, the PAL copy of func_L11_003F4A58: 1/60 becomes 0.02f, the particle lifetimes take the 50 Hz scale, and D_L11_001B0664 is scaled by 1.44f. */
+/* part_spawn_beam_hit_sparks_pal, the PAL copy of part_spawn_beam_hit_sparks: 1/60 becomes 0.02f, the particle lifetimes take the 50 Hz scale, and g_joba_spark_ground_effect_param is scaled by 1.44f. */
 
 extern float g_camera_l11_position[];
 
-extern int func_001163B0(void);
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
 
@@ -47,7 +47,7 @@ void part_spawn_beam_hit_sparks_pal(char *pos, int count) {
         point[0] += math_random_signed_float_range(0.0f, 0.15f);
         point[1] += math_random_signed_float_range(0.0f, 0.15f);
         point[2] += math_random_signed_float_range(0.0f, 0.15f);
-        if (!(func_001163B0() & 1)) {
+        if (!(rand() & 1)) {
             FastVecScale(velocity, velocity, 1.5f);
             particle = part_spawn_ground_effect(point, ((s32)(60) * 5 + 2) / 6, size * 0.35f, size, 0x7F800000, 0, sign, velocity, 0, g_joba_spark_ground_effect_param * 1.44f);
             if (particle)

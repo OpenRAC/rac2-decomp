@@ -22,10 +22,6 @@ extern int FindSurfaceGridCell(char *, void *, int *, int *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
     float, float, float, float, int, float, int, int, int, int, int);
 
-/* func_00302A20 uses the quadword-copy profile in 00300618-qcopy.c. */
-
-/* func_00302A88 uses the debug profile in 00300618-state.c. */
-
 /* Resolve the player onto the surface grid and blend their height into it. */
 void surface_grid_update_pal(Moby *object)
 {
@@ -73,4 +69,3 @@ void surface_grid_update_pal(Moby *object)
         ++state->press_frames;
     }
 }
-

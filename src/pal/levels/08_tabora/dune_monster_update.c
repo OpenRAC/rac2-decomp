@@ -2,9 +2,10 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/animation.h"
-#include "game/gameplay.h"
 #include "game/audio.h"
-/* func_PAL_L08_0042BE14, the PAL copy of func_L08_00426730: the same C at 50 Hz. Both func_002A7820
+#include "game/gameplay.h"
+
+/* dune_monster_update_pal, the PAL copy of dune_monster_update: the same C at 50 Hz. Both math_random_int_range
  * results are scaled by ((s32)(x) * 5 + 2) / 6, with their arguments unchanged; 240 becomes 200,
  * 120 becomes 100, 115 becomes 96, 90 becomes 75, 38 becomes 32; floats 0.012f, 0.006f, 0.64000005f,
  * 0.020000001f, 0.024434613f. Callees renamed to their PAL rows. */
@@ -26,7 +27,7 @@ extern int moby_handle_is_past_early_state(int);
 extern float math_step_value_toward_target(void *, float, void *, float, float, float);
 extern void part_spawn_dust_burst_motion_pal(char *, void *, int, float, float, float, float, float, float);
 extern void creature_pick_random_target(char *);
-extern int func_001163B0(void);
+extern int rand(void);
 extern int moby_move_to_target_braking_pal(char *, float, float, int, float, float, float);
 extern void creature_compute_aim_point(char *);
 extern int FastDecTimer(void *);
@@ -35,7 +36,6 @@ extern float FastDiffRots(float, float);
 extern void dune_monster_sweep_attack(char *);
 extern void group_advance_turn(char *);
 extern int slot_release_by_key(char *);
-extern void func_002A0F48(char *);
 extern void group_remove_member(char *);
 extern void hover_update_follow_counters_pal(char *);
 extern void UpdateNearestTarget(char *, void *);
@@ -130,8 +130,8 @@ ready_nonzero:
             ((int)moby->collision) = (moby->pclass->collision);
             (moby->flags) |= 0x1000;
             creature_pick_random_target(moby);
-            if ((moby->next_seq) != (func_001163B0() & 1) + 4)
-                anim_start_blended(moby, (func_001163B0() & 1) | 4, 0, 10);
+            if ((moby->next_seq) != (rand() & 1) + 4)
+                anim_start_blended(moby, (rand() & 1) | 4, 0, 10);
             moby_set_state(moby, 4, 0);
         }
         break;
@@ -191,8 +191,8 @@ ready_nonzero:
                     u16 timer;
                     creature_pick_random_target(moby);
                     vars->idle_delay = ((s32)math_random_int_range(90, 180) * 5 + 2) / 6;
-                    if ((moby->next_seq) != (func_001163B0() & 1) + 2)
-                        anim_start_blended(moby, (func_001163B0() & 1) | 2, 0, 30);
+                    if ((moby->next_seq) != (rand() & 1) + 2)
+                        anim_start_blended(moby, (rand() & 1) | 2, 0, 30);
                     timer = (moby->state_time);
                     moby_set_state(moby, 4, 1);
                     moby->state_time = timer;
@@ -237,8 +237,8 @@ ready_nonzero:
             }
             if ((moby->anim_flags) & 2) {
                 if (FastVecLength(vars->movement) < 0.020000001f) {
-                    if ((moby->next_seq) != (func_001163B0() & 1) + 4)
-                        anim_start_blended(moby, (func_001163B0() & 1) | 4, 0, 10);
+                    if ((moby->next_seq) != (rand() & 1) + 4)
+                        anim_start_blended(moby, (rand() & 1) | 4, 0, 10);
                 } else if ((moby->next_seq) != 6) anim_start_blended(moby, 6, 0, 10);
             }
             if ((vars->mood) == 2) {
@@ -247,8 +247,8 @@ ready_nonzero:
             }
             if ((vars->chase_frames) >= 200) {
 resume_patrol:
-            if ((moby->next_seq) != (func_001163B0() & 2) + 2)
-                anim_start_blended(moby, (func_001163B0() & 2) + 2, 0, 10);
+            if ((moby->next_seq) != (rand() & 2) + 2)
+                anim_start_blended(moby, (rand() & 2) + 2, 0, 10);
             moby->update_dist = (vars->wake_range);
             moby_set_state(moby, 4, 0);
             } else {
@@ -398,7 +398,7 @@ patrol_heading:
         qcopy(child->position, moby->position);
         if ((vars->height) != 0.0f) (child->position[2]) = (vars->height);
         (*(char * *)(((child->pvars)) + 4)) = moby;
-        func_002A0F48(child);
+        refresh_moby_spatial_bounds(child);
         moby_copy_hero_light(child);
         if ((moby->state) == 7)
             SpawnExplosionEffects(moby, vars->movement, 0, 0.0f, 0.0f, 20, 6, 32,

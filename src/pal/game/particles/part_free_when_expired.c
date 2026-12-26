@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/particles.h"
+
 
 void part_kill(void *);
 int FastDecTimer(short *);
@@ -110,7 +112,6 @@ typedef struct {
     Spark s;
 } Effect;
 extern u8 *g_part_tex_spark_table[];
-extern Effect *part_alloc(int);
 
 /* Spawns a spark particle at pos moving along dir, with a random size and rate. */
 Effect *part_spawn_water_drop_pal(void *pos, void *dir, s32 kind, s32 life) {

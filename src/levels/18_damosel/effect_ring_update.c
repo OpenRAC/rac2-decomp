@@ -5,6 +5,7 @@
 #include "game/render.h"
 #include "game/collision.h"
 #include "game/hero.h"
+#include "game/gameplay.h"
 
 extern float g_camera_l18_position[];
 extern int g_ring_effect_count_table __attribute__((sda));
@@ -13,7 +14,6 @@ extern int g_ring_effect_arg_b __attribute__((sda));
 extern int g_ring_effect_arg_c __attribute__((sda));
 extern char g_water_l18_grid_data[], g_effect_ring_data_a[], g_effect_ring_data_b[], g_effect_ring_data_c[];
 extern void part_effect_callback(void);
-extern void water_init_object(void *), water_update_controller(void *), water_advance_controller_state(void *), water_update_ripple_patches(void *);
 /* Updates a ring of linked effects (moby class 3929) by calling the shared effect code for the current state. It does nothing while the hero is in a special mode. */
 void effect_ring_update(Moby *moby) {
     DamoselEffectRingVars *vars;

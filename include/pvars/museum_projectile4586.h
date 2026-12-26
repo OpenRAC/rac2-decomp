@@ -2,6 +2,7 @@
 #define PVARS_MUSEUM_PROJECTILE4586_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

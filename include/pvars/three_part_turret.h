@@ -1,7 +1,9 @@
 #ifndef PVARS_THREE_PART_TURRET_H
 #define PVARS_THREE_PART_TURRET_H
 
+#include "structs/vector.h"
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 
@@ -64,14 +66,20 @@ typedef struct ThreePartTurretVars {
     /* 0x234 */ s32 unk_234;
     /* 0x238 */ f32 near_distance;
     /* 0x23C */ f32 far_distance;
-    /* 0x240 */ u8 pad_240[0x4];
+    /* 0x240 */ s16 unk_240;
+    /* 0x242 */ s16 unk_242;
     /* 0x244 */ s16 unk_244;
-    /* 0x246 */ u8 pad_246[0x6];
+    /* 0x246 */ s16 alerted;
+    /* 0x248 */ u8 pad_248[0x4];
     /* 0x24C */ s32 unk_24C;
     /* 0x250 */ s32 unk_250;
-    /* 0x254 */ f32 unk_254;
-    /* 0x258 */ s32 unk_258;
-    /* 0x25C */ u8 pad_25C[0x14];
+    /* 0x254 */ f32 range;
+    /* 0x258 */ s32 path;
+    /* 0x25C */ u8 pad_25C[0x4];
+    /* 0x260 */ f32 pitch;
+    /* 0x264 */ s32 active;
+    /* 0x268 */ f32 sway;
+    /* 0x26C */ f32 tilt;
     /* 0x270 */ struct Moby *target_270;
     /* 0x274 */ struct Moby *target_274;
     /* 0x278 */ struct Moby *target_278;
@@ -79,12 +87,13 @@ typedef struct ThreePartTurretVars {
     /* 0x280 */ s32 trail_count;
     /* 0x284 */ s32 trail_index;
     /* 0x288 */ s32 unk_288;
-    /* 0x28C */ s32 unk_28C;
+    /* 0x28C */ s32 ticks;
     /* 0x290 */ s32 sound;
-    /* 0x294 */ s32 unk_294;
+    /* 0x294 */ s32 open;
     /* 0x298 */ s32 unk_298;
-    /* 0x29C */ u8 pad_29C[0xB4];
-    /* 0x350 */ f32 unk_350[4];
+    /* 0x29C */ f32 unk_29C;
+    /* 0x2A0 */ u8 pad_2A0[0xB0];
+    /* 0x350 */ Vec4 home;
     /* 0x360 */ f32 unk_360[4];
     /* 0x370 */ u8 pad_370[0x20];
     /* 0x390 */ f32 unk_390;

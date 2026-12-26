@@ -5,7 +5,7 @@
 
 extern int g_effect_init_flag __attribute__((sda));
 
-/* func_PAL_L03_0038E5C8, the PAL copy of func_L03_0038B4E8: the same C, with the three
+/* effect_init_moby_state_pal, the PAL copy of effect_init_moby_state: the same C, with the three
    timers at 0x18, 0x1C and 0x20 scaled to 50 Hz. */
 void effect_init_moby_state_pal(Moby *object) {
     TimedEffectVars *state = object->pvars;
@@ -13,7 +13,7 @@ void effect_init_moby_state_pal(Moby *object) {
     int value;
 
     value = state->second_delay;
-    state->unk_94 = 0;
+    state->phase_a = 0;
     if (value < 0)
         state->second_delay = 0xE;
     value = state->first_delay;
@@ -21,9 +21,9 @@ void effect_init_moby_state_pal(Moby *object) {
         state->first_delay = 0x10;
     state->unk_BC = 0x80402080;
     state->unk_C0 = 0x80004880;
-    state->unk_A4 = 1.0f;
-    state->unk_A0 = 0.25f;
-    state->unk_A8 = 0;
+    state->sway_scale = 1.0f;
+    state->amplitude = 0.25f;
+    state->phase_b = 0;
     state->unk_60 = 0x807F0000;
     state->unk_64 = 0x8000007F;
     state->unk_68 = 0x807F0000;

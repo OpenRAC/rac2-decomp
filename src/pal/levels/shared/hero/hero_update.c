@@ -12,10 +12,8 @@
 #include "structs/hero.h"
 extern void companion_update_carry_anim(void);
 extern void hero_update_effect_slot_pal(void);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void AdvanceHeroAnimation_pal(void);
 extern void UpdateHeroInputAndHistory_pal(void);
-extern void hero_process_action_command(void);
 extern int hero_find_ledge_grab_pal(void *, void *, void *);
 extern void UpdateHeroMotionResponseParameters_pal(void);
 extern int coll_sweep_from_object(void *, void *, float, float, int, int, float, int, int);
@@ -24,8 +22,6 @@ extern void UpdateDelayedSounds_pal(void);
 extern void UpdateHeroGlowAndExtraManipulators_pal(void);
 extern void UpdateHeroJointEffect_pal(void);
 extern void hero_update_held_object_pal(void);
-extern void hero_queue_glow_draw_routine(void);
-extern void func_002A677C(void *);
 typedef struct {
     char pad0[0x11DC]; float rate;
     char pad11e0[0x12F8 - 0x11E0]; float negative_angle;
@@ -135,5 +131,5 @@ void hero_update_pal(void) {
         }
         UpdateHeroMobyProbedHeightBounds();
     }
-    func_002A677C(g_hero.moby);
+    light_moby_from_zones(g_hero.moby);
 }

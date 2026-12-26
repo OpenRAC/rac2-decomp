@@ -12,8 +12,8 @@
 #include "game/moby.h"
 #include "game/camera.h"
 
-/* func_PAL_002F90E8, the PAL copy of func_002F8178: the same C, where 0x112A880 becomes 0xE4E1C0
-   and func_0026F720 becomes func_0026F728. */
+/* OpenVendorMenu_pal, the PAL copy of OpenVendorMenu: the same C, where 0x112A880 becomes 0xE4E1C0
+   and stub_empty_3 becomes stub_empty_4. */
 
 /* Opens the vendor menu (RAC1 open_vendor_menu). It calls the boot-only
    func_PAL_002FA6F8, so it has a unit of its own and the call stays extern. */
@@ -67,7 +67,6 @@ extern int g_shop_color_r, g_shop_color_g, g_shop_color_b, g_shop_alt_color_r, g
 extern int g_current_game_mode;
 extern struct { int w, h; } g_screen_width;
 extern char g_load_entry_index[], g_preview_camera_matrix[];
-extern void func_002A0F48(void *);
 extern void shop_run_menu_input_pal(void);
 extern void shop_build_vendor_weapon_list(int);
 extern void shop_rebuild_unlocked_slot_list(void);
@@ -75,7 +74,6 @@ extern void BuildShopChannelList(void);
 extern void shop_build_vendor_list_by_flags(void);
 extern void weapon_menu_reset(void);
 extern void level_forward_pair(int, int);
-extern void stub_empty_3(void);
 extern void cam_update_state_pal(void);
 
 void OpenVendorMenu_pal(Moby *moby)
@@ -99,7 +97,7 @@ void OpenVendorMenu_pal(Moby *moby)
         FastVecAdd(moby->position, g_camera_eye_state, vec);
         vec_clear_128(moby->rot);
         moby->rot[2] = 3.1415927f;
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
         g_vendor_menu_state.restore = 1;
         g_vendor_menu_state.field744 = 0;
         moby->state = 3;

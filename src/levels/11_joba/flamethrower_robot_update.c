@@ -1,13 +1,15 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/animation.h"
 #include "game/collision.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 #include "game/hero.h"
-/* func_L11_00451178: the Joba sentry's patrol, alert, attack and launch states; the twin of
- * func_L02_0040A4A8 (L02_0040A4A8-gu.c). Own unit for -frac2-gcse-unsplit-edges.
+#include "game/math.h"
+#include "game/render.h"
+
+/* flamethrower_l11_robot_update: the Joba sentry's patrol, alert, attack and launch states; the twin of
+ * flamethrower_l02_robot_update (flamethrower_robot_update.c). Own unit for -frac2-gcse-unsplit-edges.
  * - work[6] is one function-scope scratch array: retail reuses sp+0x10..0x5F across the head
  *   and cases 7, 9 and 12.
  * - Case 7 passes the particle template through tmpl, set just before the template is filled.
@@ -16,11 +18,11 @@
  *   object+0xF0), in pseudo order after &work[1] and &work[4] (0xC4, 0xC8). Through a register,
  *   the template also keeps the particle loop at 46 insns, so loop.c hoists all seven
  *   constants in its first pass (see the twin's header).
- * - Case 12 sets spin = state + 0x2B0 before its loop, as func_L11_0044AFC8 does: the address
+ * - Case 12 sets spin = state + 0x2B0 before its loop, as smasher_robot_update does: the address
  *   then enters gcse's expression table before object+0xF0, which orders the PRE copies.
  * - turn() is inlined; with it gcse sees retail's insn count (S 583), and the bucket order of
  *   the reaching registers gives retail's spill slots.
- * - Case 11 preserves func_002B1C20's unsigned 64-bit return. Its early exit keeps the
+ * - Case 11 preserves moby_dispatch_action_by_kind's unsigned 64-bit return. Its early exit keeps the
  *   low-bit test in control flow; the compound OR spelling adds a 32-bit normalization.
  */
 #include "pvars/joba_turret_enemy.h"
@@ -53,7 +55,6 @@ extern int moby_aim_at_target_offset(u8 *, void *);
 extern int moby_l01_turn_toward_target(u8 *, void *);
 extern s32 arena_is_point_in_polygon(u8 *, u8 *);
 extern int moby_step_at_own_position_factor(u8 *, float);
-extern s32 CollLine(void *, void *, s32, void *, void *);
 extern s32 enemy_aim_at_group_entity_in_cone_c(u8 *);
 extern s32 moby_turn_toward_target_and_step(u8 *, float *, float);
 extern s32 moby_step_controller(u8 *, void *, float);
@@ -61,16 +62,14 @@ extern void moby_transform_joint_point(u8 *, s32, void *);
 extern void *part_spawn_gravity_fade(void *, void *, s32, u32, s32, s32, s32, float, float, float, s32);
 extern s32 coll_sweep_from_object(void *, void *, float, u32, float, float, s32, s32, s32);
 extern void *part_spawn_cloud(void *, void *, s32, s32, u32, s32, float, float, float, float, float);
-extern int coll_check_move_to_point(u8 *, void *);
 extern float moby_get_anim_value(u8 *);
-extern void *part_spawn_spinning_effect_moby(float, u8 *, void *, void *, s32, s32);
+extern void *part_spawn_spinning_effect_moby(u8 *, void *, void *, s32, s32, float);
 extern unsigned long moby_dispatch_action_by_kind(u8 *, void *);
 extern void moby_set_anim_type_three(u8 *, s32, s32);
 extern void flamethrower_robot_deactivate(u8 *);
-extern void moby_rotate_about_point(float, float, float, u8 *, void *);
+extern void moby_rotate_about_point(u8 *, void *, float, float, float);
 extern void flamethrower_robot_finish_frame(u8 *);
 extern void flamethrower_robot_add_lights(u8 *);
-extern void gfx_add_draw_callback_third(void (*)(u8 *), void *);
 
 /* Movement tuning with the sentry's usual turn limits. */
 static __inline__ void turn(u8 *object, float rate, float speed)
@@ -315,7 +314,7 @@ void flamethrower_l11_robot_update(Moby *object)
                 FastVecAdd(&work[2], &work[2], &target);
                 FastVecSub(&work[1], &work[2], work);
                 vec_scale_to_length(&work[1], &work[1], 0.33333334f);
-                part_spawn_spinning_effect_moby((float)state->info.attack_damage[0], object, &work[1], work, 0, 0);
+                part_spawn_spinning_effect_moby(object, &work[1], work, 0, 0, (float)state->info.attack_damage[0]);
             } else if (dist < 17.0f && object->next_seq == 17) {
                 float first;
                 float second;
@@ -381,7 +380,7 @@ void flamethrower_l11_robot_update(Moby *object)
             get_moby_joint_matrices(object, 1, &count, &work[1]);
             FastVecScale(work, &work[4], f);
         }
-        moby_rotate_about_point(state->pivot[0], state->pivot[1], state->pivot[2], object, work);
+        moby_rotate_about_point(object, work, state->pivot[0], state->pivot[1], state->pivot[2]);
         euler_rotation_basis(object->rot_rows, object->rot);
         if (object->position[2] < ((float *)arena_get_center_point(((u8 *)object->parent)))[2] + 5.0f ||
             !math_random_int_below(450) || object->state_time >= 301) {

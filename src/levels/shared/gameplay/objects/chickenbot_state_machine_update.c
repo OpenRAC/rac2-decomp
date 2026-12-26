@@ -19,10 +19,9 @@ extern void moby_reset_turn_place(void *);
 extern void chickenbot_update_group_pulse_color(void *);
 extern void turret_clamp_aim_yaw_pitch(void *);
 extern void part_spawn_two_puffs(void *);
-extern int FastDecTimer(void *);
 extern int moby_run_entry_hook_by_mode(void *, void *, int);
-extern int coll_test_hit_at_bone(void *, int, int, int, int, int, float, float, float);
-extern int coll_sweep_from_object(void *, float, float *, int, float, float, int, int, int);
+extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
+extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
 
 /* Per-frame update of a creature with a state machine. It picks animations, wanders, turns toward the hero and runs, then checks its own state to move or attack. */
 void chickenbot_state_machine_update(Moby *moby)
@@ -234,7 +233,7 @@ void chickenbot_state_machine_update(Moby *moby)
         }
         moby_start_effect_from_entry(moby, vars->unk_320);
         if (math_is_value_within_step(moby, 13))
-            coll_test_hit_at_bone(moby, 1, 0x4000001, 0, 1, 0, 0.75f, vars->info.damage, 1);
+            coll_test_hit_at_bone(moby, 1, 0.75f, vars->info.damage, 0x4000001, 1, 0, 1, 0);
         if (moby->anim_flags & 2)
             moby_set_state(moby, 9, -1);
         break;
@@ -247,7 +246,7 @@ void chickenbot_state_machine_update(Moby *moby)
         vec_scale_to_length(&path_pos, vars->move.velocity, 1);
         moby_run_entry_hook_by_mode(moby, &path_pos, 0);
         part_spawn_two_puffs(moby);
-        coll_sweep_from_object(moby, 0.6f, (float *)moby->position, 0x4000000, 1, 1, 0, 1, 0);
+        coll_sweep_from_object(moby, (float *)moby->position, 0.6f, 0x4000000, 1, 1, 0, 1, 0);
         if (vars->move.ground_height >= moby->position[2]) {
             if (vars->sees_target == 1)
                 moby_set_state(moby, 8, 2);

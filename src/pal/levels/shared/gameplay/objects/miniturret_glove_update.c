@@ -4,14 +4,15 @@
 #include "pvars/miniturret_glove.h"
 #include "structs/pad.h"
 #include "game/audio.h"
+#include "game/math.h"
+#include "game/hero.h"
 
-/* func_PAL_L00_003EED30, the PAL copy of func_L00_003EAA58: the same C, where 0.25f becomes 0.3f,
+/* miniturret_l00_glove_update_pal, the PAL copy of miniturret_l00_glove_update: the same C, where 0.25f becomes 0.3f,
    0.00305556f becomes 0.0044f, and the 50 Hz counts 40, 20 and 10 become 33, 17 and 8. */
 extern void miniturret_glove_draw_pal();
 
 extern void CalculateAimedLaunchVelocity(void *, void *, float, float, float, float, int, int);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, char *, int, int, float);
-extern int fast_dec_word_timer(void *), weapon_spend_ammo(int, int);
 extern void start_equipped_item_animation_pal(void), cancel_hero_item_animation_pal(void), ref_L00_003EAA58_00(void *, char *);
 extern char *miniturret_spawn_shot_pal(void *, void *);
 /* Updates the Miniturret Glove: it aims, then shoots a miniturret after a short wind-up (PAL: 50 Hz counts). */
@@ -74,7 +75,7 @@ typedef struct AnalysisConditionalContext {
     unsigned int field_20;
     unsigned int active_24;
 } AnalysisConditionalContext;
-extern void func_002FDBD8_4(float scale, AnalysisConditionalContext *context,
+extern void part_draw_spinning_billboard_pair_pal(float scale, AnalysisConditionalContext *context,
                                     float *vector, int mode);
 
 /* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
@@ -82,7 +83,6 @@ void miniturret_glove_draw_pal(AnalysisOwner *owner)
 {
     AnalysisConditionalContext *context = owner->context_68;
     if (context->active_24 != 0) {
-        func_002FDBD8_4(1.0f, context, context->vector_10, 0);
+        part_draw_spinning_billboard_pair_pal(1.0f, context, context->vector_10, 0);
     }
 }
-

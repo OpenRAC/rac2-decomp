@@ -16,12 +16,10 @@ extern short g_transition_mode;
 extern int g_sound_fade_mode MACRO_ADDR;
 extern s32 FastCountChars(u8 *, s32);
 extern int snd_GetDopplerPitchMod(int);
-extern void snd_SetMasterVolume(s32, s32);
 extern void snd_play_sound_vol_pan_pmpb();
 extern void snd_stop_sound(s32);
 extern void snd_SoundIsStillPlaying_CB();
 extern void snd_set_sound_params_cb();
-extern void snd_set_reverb_ex(s32, s32, s32, s32, s32);
 extern void snd_AutoReverb(s32, s32, s32, s32);
 extern void snd_update_music_system_pal();
 extern void snd_probe_listener_occlusion_point(void *);
@@ -313,7 +311,7 @@ s32 UpdateSoundVoices_pal(void) {
                         snd_test_occlusion(&g_sound_state.voices[slot_index],
                                             &g_sound_state.occlusion_samples[sample_index]);
                     {
-                        /* Byte offset of this voice's occlusion_history within D_00188660. */
+                        /* Byte offset of this voice's occlusion_history within g_sound_state. */
                         s32 voice_base = slot_index * 0x70 + 0xB4;
                         s32 copy_offset = history_offset + voice_base;
                         for (repeat_index = 1; repeat_index < 6; repeat_index++) {
@@ -437,4 +435,3 @@ s32 UpdateSoundVoices_pal(void) {
     g_sound_state.probe_ignore = 0;
     return 0;
 }
-

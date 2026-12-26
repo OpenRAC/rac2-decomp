@@ -1,10 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/collision.h"
-/* func_PAL_L00_004295B8, the PAL copy of func_L00_004240D8: the same C, where wrap D_L00_001B14B4 (({e}) * 1.2f). */
+/* cam_follow_sweep_probe_pal, the PAL copy of cam_follow_sweep_probe: the same C, where wrap g_cam_follow_distance_margin (({e}) * 1.2f). */
 #include "structs/hero.h"
 
-/* func_PAL_L00_004295B8: -G8 for the $gp constants, -g for the line label that pads the final
+/* cam_follow_sweep_probe_pal: -G8 for the $gp constants, -g for the line label that pads the final
  * div.s, and -fstrict-aliasing: retail schedules the halfword store at state+0x34 after the
  * minimum-distance load and leaves the movement+0x2C reload free of it, which only
  * type-based alias analysis allows. The bias and minimum distance are read-only tuning

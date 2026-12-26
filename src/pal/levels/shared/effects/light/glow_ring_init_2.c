@@ -4,7 +4,7 @@
 #include "vector_math.h"
 
 
-/* func_PAL_L05_0042C200, the PAL copy of func_L05_00426810: the same C, where the alpha steps take PAL's 50 Hz scale. */
+/* glow_l05_ring_init_pal, the PAL copy of glow_l05_ring_init: the same C, where the alpha steps take PAL's 50 Hz scale. */
 /* Sets up the four glow sprites of an L05 ring: random phases, fixed rates and alpha steps, and sizes (PAL: 50 Hz alpha steps). */
 void glow_l05_ring_init_pal(Moby *object) {
     SpacePickupCVars *vars = object->pvars;
@@ -17,17 +17,16 @@ void glow_l05_ring_init_pal(Moby *object) {
     for (i = 3; i >= 0; i--) {
         *phase++ = (float)math_random_int_below(0xFF);
     }
-    vars->unk_10 = -1.0f;
-    vars->unk_14 = -2.25f;
-    vars->unk_18 = 1.25f;
-    vars->unk_1C = 2.5f;
+    vars->spin_speed[0] = -1.0f;
+    vars->spin_speed[1] = -2.25f;
+    vars->spin_speed[2] = 1.25f;
+    vars->spin_speed[3] = 2.5f;
     alpha = (int *)((unsigned char *)vars + 0x20);
     for (j = 0; j < 4; j++) {
         alpha[j] = ((0x3F + j * 0x40) * 5 + 2) / 6;
     }
-    vars->unk_30 = 2.0f;
-    vars->unk_34 = 2.5f;
-    vars->unk_38 = 2.5f;
-    vars->unk_3C = 2.0f;
+    vars->size[0] = 2.0f;
+    vars->size[1] = 2.5f;
+    vars->size[2] = 2.5f;
+    vars->size[3] = 2.0f;
 }
-

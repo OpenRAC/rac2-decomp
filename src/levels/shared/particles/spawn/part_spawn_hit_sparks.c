@@ -20,9 +20,7 @@ extern float g_hit_l00_sparks_speed_max __attribute__((sda));
 extern float g_hit_l00_sparks_velocity_z_min __attribute__((sda));
 extern float g_hit_l00_sparks_velocity_z_max __attribute__((sda));
 extern float g_hit_l00_sparks_gravity __attribute__((sda));
-extern Particle *part_spawn_ground_effect(void *position, int life, unsigned int color, float end_size,
-                                          float start_size, int turn, int spin_speed, void *velocity, int carry,
-                                          float gravity);
+extern Particle *part_spawn_ground_effect(void *position, int life, float end_size, float start_size, unsigned int color, int turn, int spin_speed, void *velocity, float gravity, int carry);
 
 /* Throws count pairs of sparks up and towards the camera, a coloured one and a smaller white one that spins the other
    way. The colour depends on the weapon and the mode. The caller's position moves a little with each pair. */
@@ -79,13 +77,11 @@ void part_l00_spawn_hit_sparks(float *position, int count, int mode)
         } else {
             color = 0x202080;
         }
-        particle = part_spawn_ground_effect(position, SPARK_LIFE, color | SPARK_ALPHA, size * 0.1f, size, 0, side,
-                                            velocity, 1, g_hit_l00_sparks_gravity);
+        particle = part_spawn_ground_effect(position, SPARK_LIFE, size * 0.1f, size, color | SPARK_ALPHA, 0, side, velocity, g_hit_l00_sparks_gravity, 1);
         if (particle) {
             particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }
-        particle = part_spawn_ground_effect(position, SPARK_LIFE, WHITE, size * 0.07f, size * 0.7f, 1, -side,
-                                            velocity, 1, g_hit_l00_sparks_gravity);
+        particle = part_spawn_ground_effect(position, SPARK_LIFE, size * 0.07f, size * 0.7f, WHITE, 1, -side, velocity, g_hit_l00_sparks_gravity, 1);
         if (particle) {
             particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }

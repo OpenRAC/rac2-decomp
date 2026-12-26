@@ -2,6 +2,7 @@
 #define PVARS_HANGING_OBJECT_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

@@ -2,7 +2,7 @@
 #include "pvars/triggered_anchor_mover.h"
 #include "vector_math.h"
 
-/* func_PAL_L17_003C7908, the PAL copy of func_L17_003C3AF0: the same C, where the period
+/* platform_place_on_path_by_timer_pal, the PAL copy of platform_place_on_path_by_timer: the same C, where the period
    D * 60 becomes the 50 Hz (D * 300 + 2) / 6. */
 
 extern float g_anchor_move_seconds __attribute__((sda));

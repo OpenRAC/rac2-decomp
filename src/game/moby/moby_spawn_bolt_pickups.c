@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/math.h"
 
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_render_command_flags[] __attribute__((section(".sdata")));
@@ -22,10 +23,6 @@ extern char *g_path_table[];
 extern char g_str_bolt_pickup_message_a[], g_str_bolt_pickup_message_b[], g_str_bolt_pickup_message_c[], g_str_bolt_pickup_message_d[];
 extern void STUB_printf(char *, ...);
 extern double __extendsfdf2(float);
-extern float math_random_angle(void), FastCos(float), FastSin(float), math_random_float_range(float,float);
-extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-extern int math_solve_quadratic(float *, float *, float, float, float);
-extern int SegmentCrossPolyline(int, void *, void *, void *);
 
 /* Spawns a burst of bolt pickups from an object, with the total amount split into coin sizes. */
 void moby_spawn_bolt_pickups(Moby *object, int low, int high, int flags, int surface, int maximum, float height)

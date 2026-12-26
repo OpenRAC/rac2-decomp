@@ -1,7 +1,7 @@
-/* func_PAL_L00_002B1248, the PAL copy of func_L00_002B1350: the same C, where func_L00_003C3A70
-   becomes func_PAL_L00_003C77F0; 0x32 becomes 0x2a; 0x5A becomes 0x4B; func_L00_002B1308 becomes
-   func_PAL_L00_002B1200; func_L00_002AF7D0 becomes func_PAL_L00_002AF6C0; func_002A7470 becomes
-   func_PAL_002A7E68. */
+/* ApplyHeroEquipmentRequest_pal, the PAL copy of ApplyHeroEquipmentRequest: the same C, where CreateTrailOwnerMoby
+   becomes CreateTrailOwnerMoby_pal; 0x32 becomes 0x2a; 0x5A becomes 0x4B; hero_start_timed_state_for_mode becomes
+   hero_start_timed_state_for_mode_pal; cancel_hero_item_animation becomes cancel_hero_item_animation_pal; anim_start_blended becomes
+   anim_start_blended_pal. */
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/vector.h"

@@ -4,7 +4,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/save.h"
-/* func_PAL_L19_003ED868, the PAL copy of func_L19_003E9400: the same C, where rename func_00288E18 becomes func_PAL_00289730; scale D_001A7390[0]. */
+/* linked_object_mover_update_pal, the PAL copy of linked_object_mover_update: the same C, where rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal; scale g_frame_counter[0]. */
 #include "pvars/grelbin_linked_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"

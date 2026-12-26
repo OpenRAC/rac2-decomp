@@ -6,12 +6,12 @@
 #include "game/moby.h"
 #include "game/collision.h"
 
-/* func_L02_003D5118 is a unit of its own: it needs the opt-in quadword-copy profile and its
+/* chainblade_start_swing_hit is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
 
-extern int coll_sweep_from_object(char *, char *, int, float, float, float, int, int, int);
+extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
 
 /* Starts a blade swing hit along a joint towards the hero, stronger the closer the hero is. */
 void chainblade_start_swing_hit(Moby *self, int joint) {
@@ -41,6 +41,5 @@ void chainblade_start_swing_hit(Moby *self, int joint) {
     if (closeness > 1.0f) {
         closeness = 1.0f;
     }
-    coll_sweep_from_object(self, (char *)closest, 0x10001, closeness * 0.2f + 0.3f,
-                  (float)state->info.damage, 1.0f, 0, 1, 0);
+    coll_sweep_from_object(self, (char *)closest, closeness * 0.2f + 0.3f, 0x10001, (float)state->info.damage, 1.0f, 0, 1, 0);
 }

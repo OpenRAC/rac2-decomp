@@ -3,15 +3,15 @@
 #include "game/moby.h"
 #include "game/hero.h"
 #include "game/animation.h"
-/* func_PAL_L08_003DC488, the PAL copy of func_L08_003D8348: the same C, where unk_6C 0.25f becomes 0.3f,
+#include "game/collision.h"
+#include "game/math.h"
+/* herd_animal_init_pal, the PAL copy of herd_animal_init: the same C, where unk_6C 0.25f becomes 0.3f,
    unk_70 0.116667f becomes 0.14000001f (x6/5), unk_78 0.00833333f becomes 0.012f (x36/25) and unk_74/unk_7C 0.00416667f
    becomes 0.006f (x36/25). */
 #include "structs/vector.h"
 #include "structs/moby.h"
 
 extern void moby_store_ground_height(void *);
-extern float coll_point_depth_in_volumes(void *, int, int, int, int);
-extern int func_001163B0(void);
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 
@@ -225,8 +225,8 @@ void herd_animal_init_pal(Moby *object)
         object->position[2] = state->unk_434;
         qcopy_nc((char *)state + 0x3E0, object->position);
         qzero_nc((char *)state + 0x1C0);
-        if (object->next_seq != (func_001163B0() & 1))
-            anim_start_blended(object, func_001163B0() & 1, 0, 2);
+        if (object->next_seq != (rand() & 1))
+            anim_start_blended(object, rand() & 1, 0, 2);
         moby_set_state(object, 6, -1);
         object->in_view = 1;
         object->flags = (object->flags | 0x1000) & 0xFFFE;

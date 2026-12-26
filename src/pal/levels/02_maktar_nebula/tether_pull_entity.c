@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_PAL_L02_003ED0D8, the PAL copy of func_L02_003E8CE8: the same C and the same unit flags,
+/* tether_pull_entity_pal, the PAL copy of tether_pull_entity: the same C and the same unit flags,
    where the spring's 1/3600 becomes 1/2500 and the damping divisor takes PAL's 50 Hz scale,
    (x * 5 + 2) / 6, in floats. */
 
@@ -21,7 +21,7 @@ extern float g_tether_pull_damping __attribute__((sda));
 /* Pulls the tethered entity toward the actor with a spring and damping (PAL timings). */
 void tether_pull_entity_pal(Moby *moby) {
     TetherVars *state = moby->pvars;
-    char *target = g_moby_l02_pool[0] + (state->linked_moby << 8);
+    Moby *target = g_moby_l02_pool[0] + (state->linked_moby << 8);
     float point[4];
     float hero_dir[4];
     float diff[4];
@@ -44,7 +44,7 @@ void tether_pull_entity_pal(Moby *moby) {
         *(VecQuad *)hero_dir = *(VecQuad *)point;
     }
     aim_point = hero_dir;
-    FastVecSub(diff, target + 0x10, aim_point);
+    FastVecSub(diff, target->position, aim_point);
     spring_len = FastVecLength(diff);
     damp_len = FastVecLength(state->velocity);
     spring_len = spring_len * 0.00040000002f;
@@ -53,5 +53,5 @@ void tether_pull_entity_pal(Moby *moby) {
     vec_scale_to_length(damp, state->velocity, -damp_len);
     FastVecAdd(state->velocity, state->velocity, spring);
     FastVecAdd(state->velocity, state->velocity, damp);
-    FastVecAdd(target + 0x10, target + 0x10, state->velocity);
+    FastVecAdd(target->position, target->position, state->velocity);
 }

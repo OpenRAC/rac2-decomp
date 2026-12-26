@@ -8,7 +8,7 @@
 #include "game/collision.h"
 #include "game/audio.h"
 
-extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 
 /* Updates a falling Siberius debris piece (moby class 4776): it drifts down, hurts what it touches, then bursts into an effect and disappears. */
@@ -47,7 +47,7 @@ void siberius_debris_update(Moby *moby)
         vars->fall_speed -= vars->gravity;
         if (vars->has_landed) {
             moby_compute_local_point(moby, &effect, 0.0f, 0.0f, vars->ratio);
-            coll_sweep_from_object(moby, &effect, 0x4010000, 0, 1, 0, 2.0f * (moby->scale / moby->pclass->scale), 8.0f, 1.0f);
+            coll_sweep_from_object(moby, &effect, 2.0f * (moby->scale / moby->pclass->scale), 0x4010000, 8.0f, 1.0f, 0, 1, 0);
         }
         if (moby->position[2] + vars->ratio < vars->ground_z)
             moby_set_state(moby, 4, -1);

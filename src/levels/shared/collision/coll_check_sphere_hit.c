@@ -1,18 +1,11 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
 
-typedef struct {
-    char pad[0x18];
-    char *hit;
-    int count;
-    Vec4 point;
-    char gap[0x10];
-    Vec4 normal;
-} Collision;
-extern Collision g_collision_l02_result;
+extern CollisionHit g_collision_l02_result;
 
 /* Tests a sphere around an object against the level. On a hit it records what was hit, the hit point and pushes the object out. Returns 1 for a hit, 0 for none. */
 int coll_check_sphere_hit(Moby *object, char *record) {
@@ -29,9 +22,9 @@ int coll_check_sphere_hit(Moby *object, char *record) {
     if (!coll_test_point(&position, *(int *)(record + 0x38) & 2, object, *(float *)record)) {
         result = 0;
     } else {
-        *(char **)(record + 0x84) = g_collision_l02_result.hit;
+        *(char **)(record + 0x84) = g_collision_l02_result.moby;
         qcopy(record + 0x60, &g_collision_l02_result.point);
-        qcopy(&position, g_collision_l02_result.gap);
+        qcopy(&position, g_collision_l02_result.pushed.f);
         FastVecSub((float *)origin, (float *)&position, (float *)&offset);
         result = 1;
     }

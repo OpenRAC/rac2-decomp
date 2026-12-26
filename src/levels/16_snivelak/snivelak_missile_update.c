@@ -8,6 +8,10 @@
 #include "game/camera.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 typedef struct { float progress[3]; u8 gap4C[4]; float rate[3]; } MissileTiming;
 /* Measured interpolation/sound prefix; the complete allocation extent is unknown. */
 typedef struct {
@@ -19,18 +23,10 @@ extern u8 *g_aim_target_moby NOT_SDA;
 extern float g_snivelak_shot_angles[3] __attribute__((sda));
 extern float g_snivelak_shot_times[3] __attribute__((sda));
 extern float g_snivelak_missile_progress_limit __attribute__((sda));
-extern void snd_stop_voice(int), anim_start_blended(void *, int, int, int);
-extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float), vec_scale_to_length(void *, void *, float);
-extern float fast_arc_tan(float, float), math_random_signed_float_range(float, float), math_random_float_range(float, float);
 extern void snivelak_emit_smoke_sparks(u8 *);
-extern void StepAngleTowardTarget(float *, int, float, float);
-extern void *moby_get_hit(void *, int, int);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
-extern void DeleteMoby(void *), moby_set_state(void *, int, int);
-extern int CollLine(void *, void *, int, void *, void *);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 /* Preserve the order and widths in each EE argument register bank. */
-extern int coll_sweep_from_object(void *, void *, float, int, int, float, float, int, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 
 /* The sound handle indexes 0x70-byte resident records. The sound owner and
  * active byte are checked before stopping a handle that may have been reused. */
@@ -91,8 +87,7 @@ void snivelak_missile_update(Moby *moby)
                 cam_moby_create(moby, 1, moby->oclass, i,
                     moby->position, moby->rot, velocity, 255, math_random_signed_float_range(90.0f, 180.0f), math_random_float_range(5.0f, 15.0f));
             }
-            SpawnExplosion(moby->position, 0, 0, 0, 0, 20, 45, 1,
-                1.0f, 20.0f, 1, 0, 0, 0);
+            SpawnExplosion(moby->position, 1.0f, 0, 0, 0, 0, 20, 45, 1, 1, 0, 0, 0, 20.0f);
             DeleteMoby(moby);
         } else {
             if (state->timing.progress[2] >= 1.0f) moby_set_state(moby, 1, -1);
@@ -120,7 +115,7 @@ void snivelak_missile_update(Moby *moby)
         FastVecSub(oldPosition, g_camera_l16_position, moby->position);
         vec_scale_to_length(oldPosition, oldPosition, 1.0f);
         part_spawn_blast_effect_moby(moby, moby->position, oldPosition, 0.0f);
-        coll_sweep_from_object(moby, moby->position, 2.0f, 0x10001, 0, 5.0f, 1.0f, 1, 0);
+        coll_sweep_from_object(moby, moby->position, 2.0f, 0x10001, 5.0f, 1.0f, 0, 1, 0);
         DeleteMoby(moby);
         break;
     }

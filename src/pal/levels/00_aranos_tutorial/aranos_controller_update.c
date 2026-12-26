@@ -146,4 +146,3 @@ void aranos_controller_update_pal(Moby *object)
         break;
     }
 }
-

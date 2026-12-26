@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/moby.h"
 
 #include "structs/vector.h"
 extern int g_blast_burst_first_indices[6] __attribute__((sda));
@@ -20,7 +21,6 @@ typedef struct {
 extern BurstSphere g_blast_burst_template;
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, int, int, float);
 extern char *part_spawn_shockwave_ring_pal(char *, char *, char *, int, float, u8, u8, u8, u8);
-extern char *moby_spawn_template_effect(void *, void *, int, int);
 /* Called with a constant radius: each ring loads it afresh instead of sharing one register. */
 static __inline__ void spawn_ring(char *obj, char *pos, char *velocity, float radius, int type,
                                   u8 r, u8 g, u8 b, u8 a)

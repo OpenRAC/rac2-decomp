@@ -2,18 +2,18 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-/* func_PAL_L11_0039A270, the PAL copy of func_L11_003974A8: the same C, where rename func_L11_00397A30 becomes func_PAL_L11_0039A880; scale (f32)D_L11_001AEC68; scale D_L11_001AEC68; scale (f32)D_L11_001AEC6C; wrap func_00283D38(D_L11_001AEC78[1], D_L11_001AEC78[2], fad; wrap D_L11_001AEC6C (((int)({e}) * 5 + 2) / 6); rewrap (*(u16 *)(obj + 0x96)  becomes  (((int)(D_L11_001AEC6C) * 5 +; rewrap D_L11_001AEC6C; rewrap D_L11_001AEC68. */
+#include "game/render.h"
+/* part_update_grow_fade_glow_pal, the PAL copy of part_update_grow_fade_glow: the same C, where rename part_spawn_particle_burst becomes part_spawn_particle_burst_pal; scale (f32)g_glow_grow_frames; scale g_glow_grow_frames; scale (f32)g_glow_fade_frames; wrap FastTweenColor(g_glow_colors[1], g_glow_colors[2], fad; wrap g_glow_fade_frames (((int)({e}) * 5 + 2) / 6); rewrap (*(u16 *)(obj + 0x96)  becomes  (((int)(g_glow_fade_frames) * 5 +; rewrap g_glow_fade_frames; rewrap g_glow_grow_frames. */
 #include "structs/moby.h"
 
 extern void part_spawn_particle_burst_pal(void *moby);
-extern void gfx_add_draw_callback_third(void (*callback)(void *), void *moby);
 extern void gfx_draw_random_ribbon(void *moby);
 extern void gfx_draw_facing_quad(void *moby);
 extern f32 g_glow_start_scale __attribute__((sda));
 extern f32 g_glow_end_scale __attribute__((sda));
 extern s32 g_glow_grow_frames __attribute__((sda));
 extern s32 g_glow_fade_frames __attribute__((sda));
-/* Three words interpolated pairwise by func_00283D38. Declared as an incomplete sda array:
+/* Three words interpolated pairwise by FastTweenColor. Declared as an incomplete sda array:
    element 0 is a one-instruction load (retail's GP form in a call's delay slot), elements 1
    and 2 are constant-offset macro loads that stay out of delay slots and assemble absolute. */
 extern s32 g_glow_colors[] __attribute__((sda));
@@ -33,10 +33,10 @@ typedef struct {
 } Grow;
 
 /* Three-state controller: saves and sets its target moby's mode bits; then, for
-   D_L11_001AEC68 frames, moves the target by its velocity, scales one of the target's
-   vectors by a growing factor and raises the target's alpha; then, for D_L11_001AEC6C
+   g_glow_grow_frames frames, moves the target by its velocity, scales one of the target's
+   vectors by a growing factor and raises the target's alpha; then, for g_glow_fade_frames
    frames, scales back toward 1 before restoring the mode bits and freeing itself. Every
-   frame it queues func_L11_003982F0 and func_L11_00397820 with itself. */
+   frame it queues gfx_draw_random_ribbon and gfx_draw_facing_quad with itself. */
 void part_update_grow_fade_glow_pal(Moby *obj) {
     Grow *ctx = obj->pvars;
     f32 t;

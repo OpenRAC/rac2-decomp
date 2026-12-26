@@ -2,6 +2,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 typedef struct {
     VecQuad velocity;
@@ -31,9 +33,6 @@ typedef struct {
     float angle[4];
 } DebrisObject;
 
-extern DebrisObject *CreateMoby(int);
-extern int part_alloc_effect_slot(void *, void *, float, float, float);
-extern void func_002A0F48(void *);
 extern float g_bouncer_l00_debris_scale_2 __attribute__((sda));
 extern float g_bouncer_l00_debris_scale __attribute__((sda));
 
@@ -64,7 +63,7 @@ DebrisObject *bouncer_spawn_debris_object(VecQuad *position, VecQuad *velocity, 
         if (flag) object->scale *= g_bouncer_l00_debris_scale_2;
         else object->scale *= g_bouncer_l00_debris_scale;
         state->shadow = part_alloc_effect_slot(object, 0, 1.0f, 1.0f, 1.0f);
-        func_002A0F48(object);
+        refresh_moby_spatial_bounds(object);
     }
     return object;
 }

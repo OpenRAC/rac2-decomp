@@ -4,8 +4,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/moby.h"
 
-extern u8 *SpawnFreeLevelObjectById(s32, s32);
 extern u8 *g_curve_point_records MACRO_ADDR;
 extern u8 g_mission_state[];
 extern f32 g_child_curve_distance NOT_SDA;

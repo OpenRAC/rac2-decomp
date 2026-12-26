@@ -20,9 +20,9 @@ extern void part_l01_spawn_spark_burst_pal(float *, float *, int, int, int, floa
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
 typedef struct { int blocked, timer; } DestructionState;
 
-/* Counts itself in D_L01_001AEC38 until a hit (func_002A9640, mask 0x4010000)
+/* Counts itself in g_oozla_intro_timer until a hit (moby_get_hit, mask 0x4010000)
    arrives while not blocked; then spawns its debris and sparks, plays its sound 0,
-   and once func_002B3868 reports done hides itself, counts in D_L01_001B3468
+   and once flag_set_first_pending reports done hides itself, counts in g_breakable_count
    for 120 frames and deletes itself. */
 void breakable_l01_object_update_2_pal(Moby *moby)
 {

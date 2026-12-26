@@ -2,6 +2,7 @@
 #define PVARS_FAST_SHOT_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

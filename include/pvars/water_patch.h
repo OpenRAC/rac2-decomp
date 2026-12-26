@@ -2,6 +2,7 @@
 #define PVARS_WATER_PATCH_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 /*
  * Class 4685.

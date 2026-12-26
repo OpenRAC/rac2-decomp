@@ -2,9 +2,9 @@
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "game/moby.h"
+#include "game/audio.h"
 
 extern int g_enemy_effect_param __attribute__((sda));
-extern void func_367150(int);
 
 /* Calms the enemy down: clears its attack flags, resets the linked part and its animation and stops its looping sound. (PAL) */
 void enemy_reset_calm_pal(Moby *moby) {
@@ -33,7 +33,7 @@ void enemy_reset_calm_pal(Moby *moby) {
         vars->reaction.small_hit = 40.0f / param_float;
     }
     if (vars->sound != none) {
-        func_367150(vars->sound);
+        snd_stop_voice(vars->sound);
         vars->sound = none;
     }
 }

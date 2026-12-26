@@ -3,7 +3,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/moby.h"
-/* func_PAL_L00_00418F28, the PAL copy of func_L00_00414020: the same C, where 60 becomes 50,
+/* parented_explosion_spawn_pal, the PAL copy of parented_explosion_spawn: the same C, where 60 becomes 50,
    0.1f becomes 0.125f, 10 becomes 8 and 20 becomes 17. */
 
 #include "structs/moby.h"
@@ -91,4 +91,3 @@ char *parented_explosion_spawn_pal(float size, char *position, int trigger, int 
     }
     return object;
 }
-

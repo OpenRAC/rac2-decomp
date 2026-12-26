@@ -8,7 +8,6 @@
 /* Built with -g (config/cflags.txt): the line boundary before the ratio
    division supplies retail's two padding nops in front of its div.s. */
 
-extern void func_002A0F48(u8 *);
 
 /* Sixteen floats copied as a block with unaligned doubleword moves. */
 typedef struct { float value[16]; } __attribute__((packed)) InitValues;
@@ -49,7 +48,7 @@ void extermibot_init_parts(Moby *moby) {
         (((u8 *)(void *)s->target_7C0))[0x30] = moby->update_dist;
         s->target_7C0->draw_dist = (unsigned short)moby->draw_dist;
         s->target_7C0->light = moby->light;
-        func_002A0F48((void *)s->target_7C0);
+        refresh_moby_spatial_bounds((void *)s->target_7C0);
         s->target_7C0->collision = 0;
         moby_transform_joint_to_world((int)moby, 0, pos);
         qcopy_nc(s->target_7C0->position, pos);
@@ -73,7 +72,7 @@ void extermibot_init_parts(Moby *moby) {
             (((u8 *)(void *)s->child_7C8))[0x30] = moby->update_dist;
             s->child_7C8->draw_dist = (unsigned short)moby->draw_dist;
             s->child_7C8->light = moby->light;
-            func_002A0F48((void *)s->child_7C8);
+            refresh_moby_spatial_bounds((void *)s->child_7C8);
             s->child_7C8->collision = 0;
 
             /* Random starting angles, turn rates and sizes for the two lightning arcs of the beam. */

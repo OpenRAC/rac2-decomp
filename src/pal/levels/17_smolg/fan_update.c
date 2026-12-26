@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* func_PAL_L17_003D0B70, the PAL copy of func_L17_003CC850: the same C, where 1.0f / 60.0f becomes
+/* fan_l17_update_pal, the PAL copy of fan_l17_update: the same C, where 1.0f / 60.0f becomes
    0.020000001f; 0.0011111112544313073f becomes 0.0015584417f; 0.0005555556272156537f becomes
    0.0007894737f. */
 #include "pvars/fan.h"

@@ -2,9 +2,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/collision.h"
 
 
-extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 extern char *g_coll_hit_moby_view;
 extern char g_coll_hit_position_view[];
 

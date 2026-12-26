@@ -1,7 +1,7 @@
-/* func_US2_L23_00418CF8, the USA v2.00 copy of func_L23_004177F8: the same C, where rename func_0029B758 becomes func_US2_0029C548; rename func_L00_0030DD70 becomes func_US2_L00_0030EFB8; rename func_L22_002C9898 becomes func_US2_L22_002C9B20. */
-/* func_US2_L23_00418CF8: boss set-up and per-frame refresh for Damosel orbit.
+/* mothership_update_us2, the USA v2.00 copy of mothership_update: the same C, where rename level_store_value_pair becomes level_store_value_pair_us2; rename level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_us2; rename hero_l22_set_move_state becomes hero_l22_set_move_state_us2. */
+/* mothership_update_us2: boss set-up and per-frame refresh for Damosel orbit.
  * Quad v[10] reproduces retail's 0x100 frame; v[2..9] are never touched (allowed by owner
- * ruling of 8 November 2026, precedent L09_002F8BA0-g8.c).
+ * ruling of 8 November 2026, precedent moby_rescale_vector.c).
  * The state->health store after i188 sets local-alloc so that 0.4 takes $f7 and 1.5708 $f3,
  * with sw 0x88 before swc1 0x60 as in retail. */
 #include "common.h"
@@ -177,7 +177,6 @@ extern L23Moby *g_mothership_beam_end_handles[8][3];
 extern VecQuad g_mothership_barrier_points[8][3];
 extern L23Moby *g_mothership_crowd_mobys[];
 extern unsigned char g_path_end_masks[0xFE0];
-extern void func_001163A0(unsigned int);
 extern void mothership_project_point_onto_surface(void *, float);
 extern void mothership_link_touching_path_ends(L23Moby *);
 extern void part_spawn_random_path_effects(L23Moby *);
@@ -241,7 +240,7 @@ void mothership_update_us2(L23Moby *moby) {
         state->i59C = 0;
         g_path_piece_table = state->t230;
         state->b1B7 = 1;
-        func_001163A0(T1_COUNT);
+        srand(T1_COUNT);
         g_boss_hud_stat_index = -1;
         g_boss_hud_display_timer = 0;
         state->i408 = 0;

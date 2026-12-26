@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/point_light.h"
+#include "structs/usage_stat.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -6,8 +8,12 @@
 #include "structs/vector.h"
 #include "structs/pad.h"
 #include "game/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/collision.h"
 
-typedef struct { u16 count; u16 pad; u32 maximum; u32 levels; } Statistics;
 
 typedef struct {
     Vec4 start, end;
@@ -22,23 +28,15 @@ typedef struct {
 
 extern float g_beam_scale_factor NOT_SDA;
 extern u8 g_tesla_claw_weapon_index[];
-typedef struct { float color[3]; float pad; float pos[3]; float radius; } Light;
-extern Light g_dynamic_lights[];
+extern PointLight g_dynamic_lights[];
 extern int g_tether_reset_flag __attribute__((sda)), g_tether_timer __attribute__((sda));
 extern u32 g_frame_counter, g_current_map_index;
-extern Statistics g_statistics_table[], g_progress_statistics[];
+extern UsageStat g_statistics_table[], g_progress_statistics[];
 extern int stub_empty_6(int);
 extern int stub_empty_5(int, int);
-extern int fast_dec_word_timer(int *), FastDecTimer(short *);
-extern void hud_add_moby_marker(void *, u32, void *, int, int, int, float, float, float);
-extern s16 gfx_add_point_light(void *, int, float, float);
-extern int PlayMobySound(int, int, char *), snd_is_voice_playing_for_owner(void *, int);
-extern float fast_arc_tan(float, float), FastDiffRots(float, float), fast_vec_dist(void *, void *), IntToFloat(int);
-extern void gravity_get_up_direction(void *, void *, int), FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *), vec_scale_to_length(void *, void *, float);
+extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
+extern s16 gfx_add_point_light(void *, float, float, int);
 extern void InitializeElectricWaterBoltEffect(char *), lock_on_update_tether_chain(char *), beam_draw_ribbons(void *);
-extern void gfx_register_overlay_draw_callback(void (*)(void *), void *), snd_stop_voice(int);
-extern void stub_empty_10(void), stub_empty_11(void), gfx_free_point_light(int);
 
 /* Maintains two beam targets, their acquisition delays, ammunition and the light/sound state. */
 void weapon_update_dual_beam_targets(Moby *actor) {
@@ -59,7 +57,7 @@ void weapon_update_dual_beam_targets(Moby *actor) {
     ammo = stub_empty_6(-1);
     if (g_hero.state.current == HERO_STATE_LOOK) {
         if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) permitted = 0;
-        else hud_add_moby_marker(actor, !stub_empty_6(-1) ? 0x600000FF : 0x600FFF0F, 0, 31, -1, 4, 1, 0, 90);
+        else hud_add_moby_marker(actor, 1, !stub_empty_6(-1) ? 0x600000FF : 0x600FFF0F, 0, 31, 0, -1, 90, 4);
     } else g_hero.weapon_cooldown = 40;
     if (((u32)g_pad_state.held &g_hero.items[0].button_mask) && (u8)(s8)actor->state != 4 && (u8)(s8)actor->state &&
         !g_hero.item_use_locked && g_hero.state.current != HERO_STATE_STAND_STILL && g_hero.items[0].ready_frames >= 23 && permitted) {
@@ -71,7 +69,7 @@ void weapon_update_dual_beam_targets(Moby *actor) {
                 stub_empty_5(-1, 1);
                 beam->ammoTimer = 10;
             }
-            if (beam->light == -1) beam->light = gfx_add_point_light(actor->position, 0, 7.5f, 0);
+            if (beam->light == -1) beam->light = gfx_add_point_light(actor->position, 7.5f, 0, 0);
             else if (beam->fade < 10) beam->fade++;
             active = 1;
             if (beam->target) {
@@ -190,8 +188,8 @@ void weapon_update_dual_beam_targets(Moby *actor) {
         if (((u32)g_pad_state.pressed &g_hero.items[0].button_mask) && !g_hero.item_use_locked) {
             if (active) {
                 if (g_statistics_table[18].count < 0xFFFF) g_statistics_table[18].count++;
-                if (g_frame_counter > g_statistics_table[18].maximum) g_statistics_table[18].maximum = g_frame_counter;
-                g_statistics_table[18].levels = (g_statistics_table[18].levels | (1u << g_current_map_index)) | 0x80000000u;
+                if (g_frame_counter > g_statistics_table[18].last_time) g_statistics_table[18].last_time = g_frame_counter;
+                g_statistics_table[18].level_mask = (g_statistics_table[18].level_mask | (1u << g_current_map_index)) | 0x80000000u;
                 stub_empty_10();
                 actor->state = 3;
             } else {
@@ -210,8 +208,8 @@ void weapon_update_dual_beam_targets(Moby *actor) {
         if (g_hero.item_anim_frames > 70) {
             if (g_progress_statistics[26].count < 0xFFFF) g_progress_statistics[26].count++;
         }
-        if (g_frame_counter > g_progress_statistics[26].maximum) g_progress_statistics[26].maximum = g_frame_counter;
-        g_progress_statistics[26].levels = (g_progress_statistics[26].levels | (1u << g_current_map_index)) | 0x80000000u;
+        if (g_frame_counter > g_progress_statistics[26].last_time) g_progress_statistics[26].last_time = g_frame_counter;
+        g_progress_statistics[26].level_mask = (g_progress_statistics[26].level_mask | (1u << g_current_map_index)) | 0x80000000u;
         if (g_hero.item_anim_frames < 30) (g_hero.short_beam_count)++;
         else g_hero.short_beam_count = 0;
         beam->target = 0;
@@ -232,14 +230,14 @@ void weapon_update_dual_beam_targets(Moby *actor) {
         direction.f[0] = 2;
         direction.f[2] = 2;
         matrix_mul_vec3(&direction, &direction, g_hero.basis);
-        (g_dynamic_lights + beam->light)->pos[0] = g_hero.motion.pos[0] + direction.f[0];
-        (g_dynamic_lights + beam->light)->pos[1] = g_hero.motion.pos[1] + direction.f[1];
-        (g_dynamic_lights + beam->light)->pos[2] = g_hero.motion.pos[2] + direction.f[2];
+        (g_dynamic_lights + beam->light)->position[0] = g_hero.motion.pos[0] + direction.f[0];
+        (g_dynamic_lights + beam->light)->position[1] = g_hero.motion.pos[1] + direction.f[1];
+        (g_dynamic_lights + beam->light)->position[2] = g_hero.motion.pos[2] + direction.f[2];
         (g_dynamic_lights + beam->light)->radius = 7.5f;
         fade = IntToFloat(beam->fade) * 0.1f;
-        (g_dynamic_lights + beam->light)->color[2] = fade;
-        (g_dynamic_lights + beam->light)->color[1] = fade * 0.7f;
-        (g_dynamic_lights + beam->light)->color[0] = (g_dynamic_lights + beam->light)->color[1];
+        (g_dynamic_lights + beam->light)->blue = fade;
+        (g_dynamic_lights + beam->light)->green = fade * 0.7f;
+        (g_dynamic_lights + beam->light)->red = (g_dynamic_lights + beam->light)->green;
         if (stopping && beam->light != -1) {
             gfx_free_point_light(beam->light);
             beam->light = -1;

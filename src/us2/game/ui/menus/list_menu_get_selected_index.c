@@ -2,7 +2,7 @@
 #include "structs/ui_us2.h"
 #include "game/ui.h"
 
-/* func_US2_0033F398, the USA v2.00 copy of func_0033E348: the same C, where rename func_00348128 becomes func_US2_00348E60. */
+/* list_menu_get_selected_index_us2, the USA v2.00 copy of list_menu_get_selected_index: the same C, where rename option_list_get_selected becomes menu_get_word_60_us2. */
 
 extern int list_menu_get_selected_index_us2(int);
 

@@ -5,19 +5,18 @@
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/math.h"
+#include "game/moby.h"
 
 extern char *g_path_l17_table[];
 /* One storage identity supplies the absolute loop entry and GP backedge load. */
 extern int g_flash_frame_counter[] __attribute__((sda));
-extern float math_approach_target_with_direction_mode(void *, float, void *, int, float, float, float);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 /* Both declarations preserve the EE interface: a0/a1/a2 and f12/f13/f14/f15,
    with no stack arguments. The pitch call interleaves the two register banks. */
 extern float func_002AAA00_pitch(void *, float, void *, float, float, float, int)
     __asm__("func_002AAA00");
-extern void func_002A05A8(void *);
-extern void func_002A0F48(void *);
 
-/* A path of D_L17_001FE880. */
+/* A path of g_path_l17_table. */
 typedef struct {
     int count;                  /* 0x00 */
     u8 pad04[0x10 - 0x04];
@@ -28,7 +27,7 @@ typedef struct ChainMoby ChainMoby;
 
 /* The instance data of a chain link; the first link leads. */
 typedef struct {
-    int path;                   /* 0x00: index in D_L17_001FE880, -1 for none */
+    int path;                   /* 0x00: index in g_path_l17_table, -1 for none */
     u8 pad04[0x14 - 0x04];
     float pitchSpeed;           /* 0x14 */
     float headingSpeed;         /* 0x18 */
@@ -107,8 +106,8 @@ int PlacePathFollowerChainAtStart(ChainMoby *moby)
                                                           hitch.f[1] - link->position.f[1]),
                                             1.5707965f);
         link->rotation.f[1] = 0;
-        func_002A05A8(link);
-        func_002A0F48(link);
+        MobyAnimAdvance(link);
+        refresh_moby_spatial_bounds(link);
         linkVars->f34 = 1;
         link->flags |= 4;
 
@@ -156,10 +155,10 @@ int UpdatePathFollowerChain(Moby *obj)
     high = 0.052359887f;
     angle = FastAddRotations(fast_arc_tan(target.f[0] - obj->position[0],
                                       target.f[1] - obj->position[1]), 1.5707965f);
-    math_approach_target_with_direction_mode(heading, angle, &vars->yaw_velocity, 0, low, middle, high);
+    math_approach_target_with_direction_mode(heading, angle, &vars->yaw_velocity, low, middle, high, 0);
     angle = fast_arc_tan(vec_distance_xy(obj->position, &target),
                          target.f[2] - obj->position[2]);
-    math_approach_target_with_direction_mode(pitch, angle, &vars->pitch_velocity, 0, low, middle, high);
+    math_approach_target_with_direction_mode(pitch, angle, &vars->pitch_velocity, low, middle, high, 0);
     qzero_nc(&anchor);
     anchor.f[1] = vars->shorten;
     matrix_mul_vec3(&anchor, &anchor, obj->rot_rows);
@@ -188,12 +187,12 @@ int UpdatePathFollowerChain(Moby *obj)
         FastVecAdd(next_link->position, &delta, next_link->position);
         angle = FastAddRotations(fast_arc_tan(desired.f[0] - next_link->position[0],
                                           desired.f[1] - next_link->position[1]), 1.5707965f);
-        math_approach_target_with_direction_mode(nextHeading, angle, next_vars + 0x18, 0, low, middle, high);
+        math_approach_target_with_direction_mode(nextHeading, angle, next_vars + 0x18, low, middle, high, 0);
         angle = fast_arc_tan(vec_distance_xy(next_link->position, &desired),
                              desired.f[2] - next_link->position[2]);
         func_002AAA00_pitch(nextPitch, angle, next_vars + 0x14, low, middle, high, 0);
-        func_002A05A8(next_link);
-        func_002A0F48(next_link);
+        MobyAnimAdvance(next_link);
+        refresh_moby_spatial_bounds(next_link);
         *(int *)(next_vars + 0x34) = 1;
         (s16)next_link->flags |= MOBY_NO_BOUNDS;
         qzero_nc(&anchor);

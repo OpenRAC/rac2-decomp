@@ -1,7 +1,12 @@
 #include "common.h"
 #include "game/audio.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
 
-/* func_US2_L00_00390CB4, the v2.00 copy of func_L00_0038F8B8: the same C with one test added
+/* visibomb_gun_update_us2, the v2.00 copy of visibomb_gun_update: the same C with one test added
  * after the level 111/98 gate, on g_hero_scalar_transition_value. */
 #include "pvars/visibomb_gun.h"
 #include "structs/moby.h"
@@ -15,10 +20,6 @@ extern u32 g_frame_counter MACRO_ADDR;
 extern u32 g_current_map_index[] __attribute__((sda));
 extern char *g_follow_camera_object;
 extern float g_hero_scalar_transition_value __attribute__((sda));
-extern int fast_dec_word_timer(int *), weapon_spend_ammo(int, int);
-extern float vec_length_xy(void *), fast_arc_tan(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float), FastVecAdd(void *, void *, void *);
-extern void anim_start_blended(void *, int, int, int), level_start_timed_object_once(void);
 extern char *visibomb_create_missile(char *, char *, float, float);
 /* Starts the tether when the shared input and movement gates permit it. */
 void visibomb_gun_update_us2(Moby *actor) {

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -8,7 +9,6 @@ extern L02_State g_mob_list;
 extern unsigned short **g_record_lists __attribute__((sda));
 extern u8 *g_record_table __attribute__((sda));
 extern float g_path_quad_vectors[] MACRO_ADDR;
-extern void DrawQuadWithRotatedUVs(void *, int, int, int, int);
 
 /* Draws a quad at the path record nearest to a fixed spot, while the level timer is inside one of two windows. (PAL: 50 Hz timings) */
 void path_draw_nearest_record_quad_pal(Moby *moby) {
@@ -76,4 +76,3 @@ void path_draw_nearest_record_quad_pal(Moby *moby) {
         }
     }
 }
-

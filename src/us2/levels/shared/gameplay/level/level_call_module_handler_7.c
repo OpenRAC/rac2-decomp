@@ -9,4 +9,3 @@ void level_l00_call_module_handler_7_us2(void)
     if (value != 0)
         small_list_menu_draw_rows(value + 0x3E9C8);
 }
-

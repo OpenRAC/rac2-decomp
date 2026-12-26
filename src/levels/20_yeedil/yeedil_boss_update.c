@@ -13,12 +13,9 @@
 #include "game/particles.h"
 #include "game/hero.h"
 #include "game/render.h"
-extern void menu_set_size_limits(int, int);
-extern void settings_store_four(int, int, int, int);
-extern int coll_sweep_from_object(void *, void *, s32, s32, s32, s32, f32, f32, f32);
-extern void StepAngleTowardTarget(float *, int, f32, f32);
-extern int request_begin_slot(int, int, int, int, int);
-extern void level_clear_first_table_entry(void);
+#include "game/save.h"
+#include "game/ui.h"
+extern int coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern void cutscene_start_scene(void);
 extern void trooper_destroy_parts(char *arg0);
 extern void electric_orb_set_position_mode(char *arg0, char *arg1, int arg2);
@@ -82,7 +79,7 @@ extern u8 g_request_l20_queue[];
 extern s32 g_level_mode[];
 extern s32 g_yeedil_boss_words[];
 extern s8 g_effect_color_table[] __attribute__((sda));
-/* Lane 3 of the D_L20_001B2100 vector, read absolutely. */
+/* Lane 3 of the g_yeedil_boss_vectors vector, read absolutely. */
 extern f32 g_yeedil_boss_vector_tail[] MACRO_ADDR;
 
 /* Runs the main Yeedil enemy each frame (moby class 4576). It walks, throws things and shoots at the hero, calls in helpers, and plays the scripted end of the fight. */
@@ -440,7 +437,7 @@ void yeedil_boss_update(Moby *self) {
                         if (((self->seq) == 8 && dist < 9.0f && dist > 7.0f) || ((self->next_seq) == 9 && dist > 25.0f && dist < 30.0f)) {
                             qcopy(vecs, self->position);
                             vecs[2] += 1.0f;
-                            coll_sweep_from_object(self, vecs, 0x10008, 0, 1, 0, 5.5f, (f32)(pvars->info.damage), 2.0f);
+                            coll_sweep_from_object(self, vecs, 5.5f, 0x10008, (f32)(pvars->info.damage), 2.0f, 0, 1, 0);
                         }
                     }
                 }

@@ -5,6 +5,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/hero.h"
+#include "game/render.h"
 
 #include "pvars/aranos_prison_lift.h"
 #include "structs/voice.h"
@@ -13,7 +14,6 @@
 #include "structs/vector.h"
 
 extern int moby_is_hit_by_player_or_aim(char *);
-extern void gfx_add_draw_callback_third(void (*f)(char *), char *arg);
 
 /* A lift that travels between its start height (0x68) and its target (0x64): state 0 sets it
    up, state 1 waits for the hero (or a trigger) and starts it with its travel sound, states 2
@@ -109,4 +109,3 @@ void lift_l14_update_pal(Moby *moby)
     FastVecSub(&delta, moby->position, &pos);
     moby_ride_from_poses(&state->ride, &delta, &rot, moby->rot);
 }
-

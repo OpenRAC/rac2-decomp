@@ -1,10 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-extern int r1_func_0011D960(void);
-
-extern void r1_func_0011D9A8(void);
 
 extern void r1_func_0012D000();
 
@@ -66,5 +64,4 @@ void sceIpuInit(void) {
     }
 }
 
-/* func_001310C0 (e_sqrt) is transcribed in src/core/libc/math_sqrt_double.c */
-
+/* math_sqrt_double (e_sqrt) is transcribed in src/core/libc/math_sqrt_double.c */

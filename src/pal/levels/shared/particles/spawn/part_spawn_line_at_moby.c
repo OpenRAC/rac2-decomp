@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/particles.h"
+
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 #include "pvars/lancer.h"
 #include "structs/moby.h"
@@ -47,4 +48,3 @@ void part_spawn_line_at_moby_pal(Moby *moby) {
         FastVecAdd(a, a, c);
     }
 }
-

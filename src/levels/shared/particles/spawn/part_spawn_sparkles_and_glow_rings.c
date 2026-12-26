@@ -2,15 +2,13 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 
 #define PER_FRAME (1.0f / 60.0f) /* the speeds are in units a second */
 #define RING_COUNT 4
 
-extern void *part_spawn_hero_relative(void *position, void *velocity, int color, unsigned char life, unsigned char spin,
-                                      int follows_hero, float size);
-extern unsigned char *part_spawn_fading(void *position, int color, int spin, int texture_type, int blends, int life,
-                                        int follows_hero, float size);
+extern void *part_spawn_hero_relative(void *position, void *velocity, int color, float size, unsigned char life, unsigned char spin, int follows_hero);
 extern Vec4 g_camera_l01_position;
 extern int g_oozla_intro_stage; /* a counter: its low byte turns the rings */
 extern int ref_L01_003CEB00_0; /* a counter that makes the colours pulse */
@@ -46,8 +44,7 @@ void part_spawn_sparkles_and_glow_rings(Moby *moby)
         vec_random_direction(velocity, g_sparkle_l01_speed_min * PER_FRAME, g_sparkle_l01_speed_max * PER_FRAME);
         life = g_sparkle_l01_life;
         spin = math_random_int_below(255);
-        part_spawn_hero_relative(position, velocity, g_sparkle_particle_sprite, life, spin & 255, 0,
-                                 g_sparkle_particle_size);
+        part_spawn_hero_relative(position, velocity, g_sparkle_particle_sprite, g_sparkle_particle_size, life, spin & 255, 0);
         for (i = 2; i >= 0; i--) {
             int small_life;
 
@@ -55,8 +52,7 @@ void part_spawn_sparkles_and_glow_rings(Moby *moby)
             FastVecAdd(velocity, velocity, jitter);
             small_life = g_sparkle_l01_life;
             spin = math_random_int_below(255);
-            part_spawn_hero_relative(position, velocity, g_sparkle_trail_particle_sprite, small_life, spin & 255, 0,
-                                     g_sparkle_trail_particle_size);
+            part_spawn_hero_relative(position, velocity, g_sparkle_trail_particle_sprite, g_sparkle_trail_particle_size, small_life, spin & 255, 0);
         }
     }
     inverse_255 = 1.0f / 255.0f;

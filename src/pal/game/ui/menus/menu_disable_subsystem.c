@@ -19,4 +19,3 @@ int menu_enable_subsystem_pal(void) {
         popup_set_box_value(&g_ui[0]->popup, 1);
     return 0;
 }
-

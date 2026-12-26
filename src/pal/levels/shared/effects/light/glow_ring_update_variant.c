@@ -3,9 +3,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 
 extern unsigned char g_glow_ring_pulse_away_point[];
-extern void *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 typedef struct { char pad[0x10]; float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 
 /* Draws the glow ring: moves four pulsing sprites around the ring, fading their colour, and spawns one particle for each. */

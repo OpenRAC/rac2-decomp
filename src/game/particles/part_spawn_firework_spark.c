@@ -3,12 +3,12 @@
 #include "structs/vector.h"
 #include "structs/particles/firework.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 
 extern float g_frame_time_scale;
 extern float g_tick_time_scale __attribute__((sda));
 extern u8 *g_firework_spark_textures[];
-extern int func_001163B0(void); /* rand */
 
 /* Spawns a firework shell, or a spark of one, that flies off in a random direction around a velocity. It returns 0
    when life is 0 or no particle is free, and more and more often when the game is short of frame time (assumed). */
@@ -42,7 +42,7 @@ Particle *part_spawn_firework_spark(void *position, void *velocity, int color, i
         particle->shape = 0;
         particle->size = 0.0f;
         firework = (Firework *)particle->data;
-        particle->spin = func_001163B0();
+        particle->spin = rand();
         particle->texture = g_firework_spark_textures[0][0];
         *(VecQuad *)random_offset = 0;
         random_offset[0] = math_random_float_range(-1.0f, 1.0f);

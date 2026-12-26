@@ -5,9 +5,7 @@
 #include "game/gameplay.h"
 
 
-extern Particle *part_spawn_ground_effect(void *position, int life, int color, int turn, int spin_speed,
-                                          void *velocity, int carry, float end_size, float start_size,
-                                          float gravity);
+extern Particle *part_spawn_ground_effect(void *position, int life, float end_size, float start_size, int color, int turn, int spin_speed, void *velocity, float gravity, int carry);
 
 /* The names say "life", but the first two are sizes. The speeds are in units a second. */
 extern float g_spinning_spark_min_life __attribute__((sda));
@@ -48,9 +46,7 @@ void part_l22_emit_spark_burst(float *position, float *direction, int count)
         point[0] += math_random_signed_float_range(0.0f, 0.0375f);
         point[1] += math_random_signed_float_range(0.0f, 0.0375f);
         point[2] += math_random_signed_float_range(0.0f, 0.0375f);
-        part_spawn_ground_effect(point, 30, g_spinning_spark_primary_color, 0, spin_side, velocity, 0, size * 0.1f,
-                                 size, ref_L22_003FB9B8_06);
-        part_spawn_ground_effect(point, 30, g_spinning_spark_secondary_color, 1, -spin_side, velocity, 0,
-                                 size * 0.07f, size * 0.7f, ref_L22_003FB9B8_06);
+        part_spawn_ground_effect(point, 30, size * 0.1f, size, g_spinning_spark_primary_color, 0, spin_side, velocity, ref_L22_003FB9B8_06, 0);
+        part_spawn_ground_effect(point, 30, size * 0.07f, size * 0.7f, g_spinning_spark_secondary_color, 1, -spin_side, velocity, ref_L22_003FB9B8_06, 0);
     }
 }

@@ -1,7 +1,12 @@
 #include "common.h"
 #include "game/collision.h"
-/* func_PAL_L11_003FDC7C, the PAL copy of func_L02_00401ED8: the same C, with its timers scaled to 50 Hz
-   (the initial timer read as an int) and func_L02_00402300 becoming func_PAL_L02_00406D40. */
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/math.h"
+/* beam_l11_hazard_update_pal, the PAL copy of beam_hazard_update: the same C, with its timers scaled to 50 Hz
+   (the initial timer read as an int) and part_spawn_twin_puffs becoming part_spawn_twin_puffs_pal. */
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -20,11 +25,8 @@ typedef struct BeamL11HazardUpdateVars {
 
 extern int g_beam_hazard_initial_timer __attribute__((sda)), g_beam_hazard_timer_base __attribute__((sda)), g_beam_hazard_timer_extra __attribute__((sda)), g_beam_hazard_second_timer __attribute__((sda)), g_beam_hazard_reset_timer __attribute__((sda));
 extern float g_beam_hazard_height_offset __attribute__((sda)), g_beam_hazard_sweep_radius_start __attribute__((sda)), g_beam_hazard_sweep_radius_end __attribute__((sda));
-extern void euler_rotation_basis(void *,void *), moby_set_state(void *,int,int), gfx_add_draw_callback_third(void *,void *), moby_place_by_state(void *), part_spawn_twin_puffs_pal(void *), FastVecSub(void *,void *,void *), snd_stop_voice(int);
-extern int FastDecTimer(void *);
+extern void moby_place_by_state(void *), part_spawn_twin_puffs_pal(void *);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
-extern int fast_bsphere_check(void *,float),snd_is_voice_playing_for_owner(void *,int),snd_start_in_slot(int,int,void *);
-extern float vec_distance_squared_xy(void *,void *),FastVecLength(void *);
 void beam_l11_hazard_update_pal(Moby *moby) {
     BeamL11HazardUpdateVars *vars; Vec4 point,seg_start,seg_end,closest,to_closest,to_end; float fraction; int initialTimer;
     euler_rotation_basis(moby->rot_rows,moby->rot);

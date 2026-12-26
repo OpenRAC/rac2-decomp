@@ -1,4 +1,9 @@
-/* func_PAL_L08_003DE160, the PAL copy of func_L08_003D9F68: the same C, where nine func_002A7820 results take the 50 Hz
+#include "names.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+/* update_tabora_chase_enemy_ai_pal, the PAL copy of UpdateTaboraChaseEnemyAI: the same C, where nine math_random_int_range results take the 50 Hz
    scale, 0.0027222f becomes 0.00392f, 600 becomes 500 and the 360 limit becomes 300. */
 #include "common.h"
 #include "structs/hero.h"
@@ -6,22 +11,16 @@
 #include "structs/moby.h"
 #include "game/math.h"
 extern void crawler_update_hits_aim_pal(void *), herd_animal_init_pal(void *), crawler_choose_goal(void *), crawler_tick_timers_pal(void *), crawler_spawn_spit_effect_pal(void *);
-extern int math_random_int_below(int),math_random_int_range(int,int),func_001163B0(void);
+extern int rand(void);
 extern int moby_l08_is_linked_running(int),moby_l08_is_linked_gone_2(int),moby_l08_is_linked_gone(int),moby_l08_is_linked_running_or_gone(int);
-extern void STUB_printf(void *,int,int),anim_start_blended_pal(void *,int,int,int),moby_set_state(void *,int,int);
+extern void STUB_printf(void *,int,int),anim_start_blended_pal(void *,int,int,int);
 extern int SelectNearestListedMoby(void *,void *,float,float,int,int,int,int);
 extern int moby_step_at_own_position_pal(void *);
-extern void DeleteMoby(void *);
-extern float moby_get_anim_value(void *);
 extern void part_spawn_radial_dust_puffs_pal(void *,void *,int,float,float,float,float,float,float);
 extern int crawler_move_toward_goal_pal(void *,float,float,float,float,float,float,float);
-extern int coll_check_object_inside_polygon(void *),moby_dispatch_action_by_kind(void *,void *);
 extern int moby_l01_turn_toward_target_pal(void *,void *);
 extern int moby_step_at_own_position_factor_pal(void *,float);
-extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float);
-extern int CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float);
-extern void reflect_vector(void *,void *,void *),FastVecScale(void *,void *,float);
-extern float vec_distance_xy(void *,void *),fast_arc_tan(float,float),FastDiffRots(float,float);
+extern floatFastDiffRots(float,float);
 extern u8 g_str_debug_object_ids[];
 extern CollisionHit g_collision_l08_result;
 extern u8 *g_path_list_table[];
@@ -150,13 +149,13 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
                     *(int *)((u8 *)state + 0x440)=((s32)(math_random_int_range(180,360)) * 5 + 2) / 6;crawler_choose_goal(object);
                     if(object->next_seq!=9) anim_start_blended_pal(object,9,0,10);
                     moby_set_state(object,6,1);
-                } else if(object->next_seq!=(func_001163B0()&1)) anim_start_blended_pal(object,func_001163B0()&1,0,10);
+                } else if(object->next_seq!=(rand()&1)) anim_start_blended_pal(object,rand()&1,0,10);
             }
             break;
         case 1:
             if((crawler_move_toward_goal_pal(object,120,360,90,8,0,2,1)&0x80)||!*(int *)((u8 *)state + 0x440)) {
                 *(int *)((u8 *)state + 0x440)=((s32)(math_random_int_range(30,90)) * 5 + 2) / 6;
-                if(object->next_seq!=(func_001163B0()&1)) anim_start_blended_pal(object,func_001163B0()&1,0,10);
+                if(object->next_seq!=(rand()&1)) anim_start_blended_pal(object,rand()&1,0,10);
                 moby_set_state(object,6,0);
             }
             break;
@@ -180,7 +179,7 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
             }
             if(!math_random_int_below(9)) {
                 *(int *)((u8 *)state + 0x15C)=*(int *)((u8 *)state + 0x428);*(int *)((u8 *)state + 0x448)=(((s32)(math_random_int_range(300,360)) * 5 + 2) / 6)*2;
-                if(object->next_seq!=((func_001163B0()&1)+2))anim_start_blended_pal(object,(func_001163B0()&1)|2,0,10);
+                if(object->next_seq!=((rand()&1)+2))anim_start_blended_pal(object,(rand()&1)|2,0,10);
                 moby_set_state(object,7,0);
             }
         } else if(object->state==6 && *(u8 *)((u8 *)state + 0x40C)==0 && object->behavior!=2) {
@@ -204,7 +203,7 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
             if(moved&0x80) *(int *)((u8 *)state + 0x440)=0;
             if(!*(int *)((u8 *)state + 0x440)) {
                 crawler_choose_goal(object);*(int *)((u8 *)state + 0x440)=((s32)(math_random_int_range(20,60)) * 5 + 2) / 6;
-                if(object->next_seq!=(func_001163B0()&1))anim_start_blended_pal(object,func_001163B0()&1,0,10);
+                if(object->next_seq!=(rand()&1))anim_start_blended_pal(object,rand()&1,0,10);
                 moby_set_state(object,7,0);
             }
         break; } }
@@ -218,7 +217,7 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
                     moby_set_state(object,8,1);
                 }
                 if(!*(int *)((u8 *)state + 0x448)) {
-                    if(object->next_seq!=(func_001163B0()&1))anim_start_blended_pal(object,func_001163B0()&1,0,10);
+                    if(object->next_seq!=(rand()&1))anim_start_blended_pal(object,rand()&1,0,10);
                     moby_set_state(object,6,0);
                 }
                 break;
@@ -252,7 +251,7 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
                 if(blocked || SelectNearestListedMoby(object,state+0x210,(float)object->draw_dist,(float)*(s16 *)((u8 *)state + 0x40E),*(int *)((u8 *)state + 0x41C),*(int *)((u8 *)state + 0x424),*(int *)((u8 *)state + 0x420),-1)==2) {
                     if(!*(int *)((u8 *)state + 0x448)) {
                         *(int *)((u8 *)state + 0x440)=0;
-                        if(object->next_seq!=(func_001163B0()&1))anim_start_blended_pal(object,func_001163B0()&1,0,10);
+                        if(object->next_seq!=(rand()&1))anim_start_blended_pal(object,rand()&1,0,10);
                         moby_set_state(object,6,0);
                     } else {
                         crawler_move_toward_goal_pal(object,360,180,180,16,0.2f,4,0.5f);

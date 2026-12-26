@@ -3,6 +3,7 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/particles.h"
+#include "game/audio.h"
 
 extern int subtitles_screen_update(void *, int);
 extern int g_subtitles_screen_prompt_ids[2] __attribute__((sda));
@@ -152,9 +153,7 @@ void single_toggle_e_init(UiToggleScreen *object, UiPool *argument)
     single_toggle_e_update(object, 0);
 }
 
-extern int list_page_update(void *, int);
 extern int g_list_page_prompt_ids[2] __attribute__((sda));
-extern void option_list_set_row_places(void *, int, int);
 extern void option_list_set_marks_selected(void *, int);
 /* Sets up a menu page that shows a scrolling list. */
 void list_page_init(UiListPage *object, UiPool *argument)
@@ -189,7 +188,6 @@ void list_page_init(UiListPage *object, UiPool *argument)
     list_page_update(object, 0);
 }
 
-extern int sound_screen_update(void *, int);
 extern int g_sound_screen_prompt_ids[2] __attribute__((sda));
 extern char g_circle_menu_icon_data[];
 /* Sets up the audio options menu with its two volume sliders and title box. */

@@ -3,7 +3,7 @@
 #include "game/render.h"
 #include "vector_math.h"
 
-/* func_PAL_002FA720, the PAL copy of func_002F97A0: the same C, where the 0x80..0xa7 test is taken
+/* draw_large_text_edge_faded_pal, the PAL copy of draw_large_text_edge_faded: the same C, where the 0x80..0xa7 test is taken
    before the colours are stored, its arm comes first, and the grey arm masks `tint` in place. */
 typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; VecQuad saved; } Shop;
 extern Shop g_vendor_menu_state;

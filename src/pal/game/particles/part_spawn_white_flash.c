@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 typedef struct {
     unsigned char unk00;
@@ -19,7 +20,6 @@ typedef struct {
         float alpha;
     } motion;
 } Particle;
-extern Particle *part_alloc(int);
 extern unsigned char *g_part_tex_white_flash;
 
 /* Spawns a white flash particle at position moving with velocity; growing, or

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "pvars/and_dispatch.h"
 #include "pvars/chickenbot.h"
@@ -11,12 +12,28 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/audio.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/animation.h"
 #include "game/collision.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+
+extern void DeleteMoby(void *object);
+extern void SetDeathBits(struct Moby *moby, int flags, int);
+extern int moby_aim_at_target_offset(struct Moby *object, void *target);
+extern int moby_apply_damage_to_object(struct Moby *object, struct HitReaction *state, int special);
+extern int moby_count_group_not_in_state(int index, int value);
+extern int moby_get_busy_flag(struct Moby *moby);
+extern int moby_has_free_child_slot_state2(struct Moby *moby);
+extern int moby_l01_turn_toward_target(void *moby, void *target);
+extern void moby_set_anim_type_three(void *moby, int unused_a1, int unused_a2);
+extern void moby_set_controller_speed_limits(void *object, float, float y, float z, float w);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
+extern void moby_transform_joint_point(struct Moby *moby, int joint_index, void *out);
+extern int moby_turn_toward_target_and_step(struct Moby *self, void *target, float amount);
+extern void moby_update_attached_transforms(struct Moby *parent, void *entries);
+extern void moby_update_ground_check(struct Moby *moby);
+extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
+extern void joint_turn_update(void *, void *, int, float, float);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyHasVars {
@@ -62,15 +79,7 @@ typedef struct MobyAttachVars {
 } MobyAttachVars;
 
 
-extern int FastDecTimer(void *);
-
-
-extern void vec_transform_by_object_or_given(unsigned char *, unsigned char *, unsigned char *, int);
-
-
-extern void joint_turn_set_cheat_scale(void *, void *, int, float, int);
-
-extern void vec_subtract_vec4(void *, void *, void *);
+extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
 
 
 extern char *g_route_polygons[];
@@ -79,18 +88,10 @@ extern char *g_moby_l02_pool __attribute__((sda));
 
 extern char *g_entity_group_lists[];
 
-extern float func_00283C80_3(float, float);
-
-extern float func_00283B98_12(float, float);
-
-extern float func_00283BE0_7(float, float);
-
-extern void func_002833F0_2(void *, void *);
 
 
-extern void *func_801234F0(float);
-
-extern void STUB_printf(void *, int, int, int, int);
+extern double __extendsfdf2(float);
+extern void STUB_printf(void *, ...);
 
 extern void hero_start_target_state(void *, int, float);
 
@@ -102,7 +103,6 @@ extern void UpdateRotatingBouncingEffect(void);
 extern void gfx_add_draw_callback_third(void *, void *);
 
 extern void part_spawn_fading_spark(void);
-
 
 
 extern int g_tether_lock_active __attribute__((sda));
@@ -165,21 +165,12 @@ typedef struct Outer {
     G *g;
 } Outer;
 
-/* The aim vector the L02 aiming helpers read, at 0x001BA3C0. */
-typedef struct {
-    char pad_000[0x140];
-    float x_140;
-    float y_144;
-    float z_148;
-} L02AimVector;
 
-extern L02AimVector g_camera_l02_state;
+extern CameraShake g_camera_l02_state;
 
 typedef int BatchA_A17_s32;
 
 typedef short BatchA_A17_BatchAs16;
-
-/* func_L02_003C43F0 is defined in L02_003C43F0-menu-g8.c. */
 
 /* Walks an inline array of element pointers; for each element whose sub-object flag at +4 is zero it rewrites a 270-degree angle to -90, scales it by pi/180, compares a helper result against 0.001 and routes it through one of two pi/2 helpers, toggles the flag, then calls a two-pointer helper with element+192 and element+240. */
 /* Flips each element in the list to the opposite turn direction and turns it a quarter turn. Then it plays a sound for the first element. */
@@ -194,13 +185,13 @@ void moby_flip_element_turn_directions(Outer *outer)
         if (sub->f4 == 0) {
             if (sub->f0 == 270.0f)
                 sub->f0 = -90.0f;
-            if (func_00283C80_3(list->arr[i]->f248, sub->f0 * 1.7453294247388839721680e-02f)
+            if (FastDiffRots(list->arr[i]->f248, sub->f0 * 1.7453294247388839721680e-02f)
                 < 1.0000000474974513053894e-03f)
-                list->arr[i]->f248 = func_00283B98_12(list->arr[i]->f248, 1.5707964897155761718750e+00f);
+                list->arr[i]->f248 = FastAddRotations(list->arr[i]->f248, 1.5707964897155761718750e+00f);
             else
-                list->arr[i]->f248 = func_00283BE0_7(list->arr[i]->f248, 1.5707964897155761718750e+00f);
+                list->arr[i]->f248 = fast_subtract_rotations(list->arr[i]->f248, 1.5707964897155761718750e+00f);
             sub->f20 = !sub->f20;
-            func_002833F0_2((char *)list->arr[i] + 192, (char *)list->arr[i] + 240);
+            euler_rotation_basis((char *)list->arr[i] + 192, (char *)list->arr[i] + 240);
         }
     }
     if (list->count != 0)
@@ -208,12 +199,10 @@ void moby_flip_element_turn_directions(Outer *outer)
 }
 
 /* Clears the three pointer-list flags, updates their counters and copies the vectors. */
-/* Defined in L02_003C4848-helpers.c. */
-
 extern char g_camera_l02_position[];
 /* Two-float interface of the range RNG; other callers in this unit use an older declaration. */
 extern float func_002A7878_range(float, float) __asm__("func_002A7878");
-extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Emits paired particles with opposite spin and randomized velocities. */
 void part_l02_spawn_spinning_pairs(float *pos, int count) {
@@ -241,9 +230,9 @@ void part_l02_spawn_spinning_pairs(float *pos, int count) {
         pos[0] += math_random_signed_float_range(0, 0.15f);
         pos[1] += math_random_signed_float_range(0, 0.15f);
         pos[2] += math_random_signed_float_range(0, 0.15f);
-        particle = part_spawn_ground_effect(origin, 60, size * 0.1f, size, 0xDDFF1010, 0, sign, velocity, 0, 0.002f);
+        particle = part_spawn_ground_effect(origin, 60, size * 0.1f, size, 0xDDFF1010, 0, sign, velocity, 0.002f, 0);
         if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
-        particle = part_spawn_ground_effect(origin, 60, size * 0.07f, size * 0.7f, 0xDDFF1010, 1, -sign, velocity, 0, 0.002f);
+        particle = part_spawn_ground_effect(origin, 60, size * 0.07f, size * 0.7f, 0xDDFF1010, 1, -sign, velocity, 0.002f, 0);
         if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
@@ -261,9 +250,9 @@ void moby_show_angles_debug(char *moby)
     moby_transform_joint_to_world(moby, 1, angles);
     /* retail holds 0x40490FD0 here; this spelling is what the rebuilt assembler reads to
        those bits */
-    bent_angle = func_00283B98_12(obj->rot[2], 3.14159f);
-    STUB_printf(g_str_angles_debug, func_801234F0(angles[0]), func_801234F0(angles[1]),
-                  func_801234F0(angles[2]), func_801234F0(bent_angle));
+    bent_angle = FastAddRotations(obj->rot[2], 3.14159f);
+    STUB_printf(g_str_angles_debug, __extendsfdf2(angles[0]), __extendsfdf2(angles[1]),
+                __extendsfdf2(angles[2]), __extendsfdf2(bent_angle));
     hero_start_target_state(angles, 0, bent_angle);
 }
 
@@ -358,18 +347,6 @@ void PulseGroupMobyColors(Moby *obj, u32 color1, u32 color2) {
     } while ((short)*list++ >= 0);
 }
 
-/* Defined in L02_003C5438.c. */
-
-/* Defined in L02_003C9D78-g8.c. */
-
-/* Defined in L02_003C9ED0-nsr.c. */
-
-/* Defined in L02_003CA0A8-g8.c. */
-
-/* Defined in L02_003CA280-g8.c. */
-
-/* Defined in L02_003C43F0-cc7b0-g8.c. */
-
 /* The zero vector the boot keeps for the shared helper. */
 extern float g_hero_target_point[];
 
@@ -404,9 +381,6 @@ void turret_l02_aim_at_hero(char *moby) {
         pitch = -0.523598849773407f;
     vars->joint2_turn.goal[1] = pitch;
 }
-
-/* func_L02_003CCFE8 is defined in L02_003C43F0-g8.c (the -G8 profile reproduces its
-   placement-table address reloads; the body itself reads no $gp data). */
 
 extern int g_group_max_index __attribute__((sda));
 
@@ -535,14 +509,14 @@ void moby_set_group_state_timer(unsigned char *owner) {
     cursor = (unsigned short *)g_entity_group_lists[owner[0x21]];
     while (owner[0x21] != 0xFF && owner[0x21] <= g_group_max_index && cursor != 0 &&
            ((cursor != 0 && (short)cursor[-1] >= 0) || cursor == (unsigned short *)g_entity_group_lists[owner[0x21]])) {
-        char *vars;
+        RangedEnemyVars *vars;
 
         entity = g_moby_l02_pool + ((*cursor & 0x7FFF) << 8);
         if (entity == 0)
             break;
         vars = entity->pvars;
-        *(unsigned short *)(vars + 0x382) = 1;
-        *(unsigned short *)(vars + 0x386) = 0xB4;
+        vars->idle_frames = 1;
+        vars->timer_386 = 0xB4;
         cursor++;
     }
 }
@@ -661,14 +635,12 @@ void moby_reset_turn_place(Moby *moby) {
         moby->state_time = counter + 1;
     sub_obj = vars + 0x260;
     joint_turn_update(moby, sub_obj, 0, 0.03f, 0.3000000119209289550781250f);
-    joint_turn_set_cheat_scale(moby, sub_obj, 0, 1.79999995231628417968750f, 1);
+    joint_turn_set_cheat_scale(moby, sub_obj, 0, 1, 1.79999995231628417968750f);
 }
 
-/* Defined in L02_003CEA28.c. */
-
 /* The entity pool base and the highest group id once more, as the `sda` arrays the twin walk
-   func_L02_003CD5B0 reads (02_maktar_nebula/L02_002ED7B0.c): read as X[0] they give retail's
-   rotated loop; func_L02_003CD8C0 above reads the same two words as scalars. */
+   group_find_entity_in_state reads (02_maktar_nebula/armed_enemy_is_holding_in_attack.c): read as X[0] they give retail's
+   rotated loop; moby_set_group_state_timer above reads the same two words as scalars. */
 extern u8 *D_L02_001B359C_tbl[] __asm__("D_L02_001B359C") __attribute__((sda));
 extern int D_L02_001B35B8_tbl[] __asm__("D_L02_001B35B8") __attribute__((sda));
 
@@ -713,7 +685,6 @@ void turret_clamp_aim_yaw_pitch(Moby *moby) {
         vars->pitch = -0.523598849773407f;
 }
 
-extern int coll_check_object_inside_polygon(unsigned char *object);
 
 /* Moves the object to a new place and facing, and switches it to its next state. It only works when the object is in state 0xD. */
 void moby_teleport_to_new_pose(Moby *moby, char *new_position, char *new_direction)
@@ -744,7 +715,7 @@ void moby_teleport_to_new_pose(Moby *moby, char *new_position, char *new_directi
     vars->unk_138 |= 0x11;
 }
 
-/* The callback func_L02_003CEE40 registers; its body is the INCLUDE_ASM below. */
+/* The callback chickenbot_update_group_pulse_color registers; its body is the INCLUDE_ASM below. */
 extern void chickenbot_emit_sparks(char *);
 
 extern int g_frame_l02_counter __attribute__((sda));
@@ -779,22 +750,22 @@ typedef struct L02Kind330Entity {
 } L02Kind330Entity;
 
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
-   counter D_L02_001B30C8 differs from the object's word at +0x330, walks the object's group
-   and refreshes every live entity of kind 0xA4E, then registers func_L02_003CEFD8. */
+   counter g_frame_l02_counter differs from the object's word at +0x330, walks the object's group
+   and refreshes every live entity of kind 0xA4E, then registers chickenbot_emit_sparks. */
 void chickenbot_update_group_pulse_color(Moby *owner) {
-    L02Kind330 *vars = owner->pvars;
+    ChickenbotVars *vars = owner->pvars;
     L02PairWord color_pair = g_chickenbot_color_pair;
     float phase;
     unsigned short *cursor;
     L02Kind330Entity *entity;
     L02Kind330 *ent_vars;
 
-    phase = FastAddRotations(vars->f328, 0.20943954586982727f);
-    vars->f328 = phase;
+    phase = FastAddRotations(vars->angle, 0.20943954586982727f);
+    vars->angle = phase;
     phase = FastSin(phase);
-    vars->f32C = phase * 0.5f + 0.5f;
-    owner->glow_color = FastTweenColor(color_pair.a, color_pair.b, vars->f32C);
-    if (vars->f330 != g_frame_l02_counter) {
+    vars->unk_32C = phase * 0.5f + 0.5f;
+    owner->glow_color = FastTweenColor(color_pair.a, color_pair.b, vars->unk_32C);
+    if (vars->unk_330 != g_frame_l02_counter) {
         for (cursor = (unsigned short *)g_entity_group_lists[owner->group];
              owner->group != MOBY_NO_GROUP && owner->group <= g_group_max_index && cursor != 0 &&
              ((cursor != 0 && (short)cursor[-1] >= 0) || cursor == (unsigned short *)g_entity_group_lists[owner->group]);
@@ -811,8 +782,6 @@ void chickenbot_update_group_pulse_color(Moby *owner) {
         gfx_add_draw_callback_first((void *)chickenbot_emit_sparks, owner);
     }
 }
-
-/* func_L02_003CEFD8 is in L02_003CEFD8.c. */
 
 typedef struct {
     f32 x;
@@ -833,7 +802,7 @@ typedef struct {
 
 extern L02Ranges_CF1B8 g_puff_count_ranges;
 
-extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
+extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
 
 /* Spawns two small effect puffs at the object, one on the spot and one a little below. */
 void part_spawn_two_puffs(Moby *self)
@@ -847,14 +816,12 @@ void part_spawn_two_puffs(Moby *self)
     s32 i;
 
     vec_clear_128(vel);
-    part_spawn_hero_relative(self->position, vel, kind.a, math_random_int_range(count.r[0].a, count.r[0].b) & 0xFF,
-                  math_random_int_below(0xFF) & 0xFF, 0, size.x);
+    part_spawn_hero_relative(self->position, vel, kind.a, size.x, math_random_int_range(count.r[0].a, count.r[0].b) & 0xFF, math_random_int_below(0xFF) & 0xFF, 0);
     for (i = 0; i < 1; i++) {
         vec_random_direction(pos, 0.0f, 0.5f);
         FastVecAdd(pos, pos, self->position);
         vel[2] = -(math_random_float_range(speed.x, speed.y) * 0.016666668f);
-        part_spawn_hero_relative(pos, vel, kind.b, math_random_int_range(count.r[1].a, count.r[1].b) & 0xFF,
-                      math_random_int_below(0xFF) & 0xFF, 0, size.y);
+        part_spawn_hero_relative(pos, vel, kind.b, size.y, math_random_int_range(count.r[1].a, count.r[1].b) & 0xFF, math_random_int_below(0xFF) & 0xFF, 0);
     }
 }
 
@@ -887,10 +854,6 @@ float vec_normalized_direction_dot(Moby *moby, char *target) {
     return FastVecDot((char *)&vecs[1], (char *)&vecs[2]);
 }
 
-/* func_L02_003D1FA0 is in L02_003D1FA0-g8.c for its small-data accesses. */
-
-/* func_L02_003D28E0 lives in the -g8 sibling: it reads five $gp-relative scalars. */
-
 /* When the +0x3C counter of the object at +0x68 is clear, runs the reset, then the dispatch. */
 void moby_reset_and_run_dispatch(char *moby) {
     Moby *self = moby;
@@ -901,7 +864,7 @@ void moby_reset_and_run_dispatch(char *moby) {
 }
 
 /* The level's own sound-emitter update: the kind byte at +0x20 of the object picks the
-   work, the shared emitter table at D_00188660 holds the listeners. */
+   work, the shared emitter table at g_sound_state holds the listeners. */
 void snd_emitter_update(char *moby)
 {
     Moby *self = moby;
@@ -962,14 +925,6 @@ void snd_emitter_update(char *moby)
         break;
     }
 }
-
-/* Defined in L02_003D6DF8-helpers.c. */
-
-/* Defined in L02_003D6EE0-g8.c. */
-
-/* Defined in L02_003D7040-g8.c. */
-
-/* func_L02_003D7140 is defined in L02_003D7140-g8.c. */
 
 /* Returns the object's busy flag. */
 int moby_get_busy_flag(Moby *moby) {
@@ -1045,9 +1000,7 @@ void fade_reduce_by_10000(void) {
     fade_reduce_value(10000.0f);
 }
 
-/* func_L02_003E1A40 is defined in L02_003E1A40-g8.c. */
-
-/* func_L02_003E2150: defined in L02_003C43F0-ring-g8.c. */
+/* DrawPulsingRingEffect: defined in draw_pulsing_ring_effect.c. */
 
 /* Copies the byte at +0x40 of the object held at +0x68 over its byte at +0x25. */
 void moby_copy_vars_byte_40_to_25(Moby *moby) {
@@ -1066,8 +1019,6 @@ void moby_set_anim_type_three(void *moby, int unused_a1, int unused_a2) {
 }
 
 /* The two entry scalers live in the -g8 sibling: retail reads the table through $gp. */
-
-/* func_L02_003FE768 is in L02_003FE768-g8.c. */
 
 /* Allocates sixteen of sixty with no owner; on success attaches A0 as kind two. */
 void moby_try_alloc_enter_state2(void *moby) {
@@ -1097,10 +1048,10 @@ void gfx_draw_aimed_effect_packet(char *pos, int color_low, int alpha, char *res
     *(long long *)(pkt + 120) = r;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l02_state.x_140 - *(float *)(pos + 0),
-                            g_camera_l02_state.y_144 - *(float *)(pos + 4));
-    quat[1] = -fast_arc_tan(vec_distance_xy(pos, (void *)&g_camera_l02_state.x_140),
-                             g_camera_l02_state.z_148 - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l02_state.position[0] - *(float *)(pos + 0),
+                            g_camera_l02_state.position[1] - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, (void *)&g_camera_l02_state.position[0]),
+                             g_camera_l02_state.position[2] - *(float *)(pos + 8));
     quat[0] = roll;
 
     euler_to_matrix(m, quat);
@@ -1157,12 +1108,6 @@ void moby_update_effect_by_class(Moby *moby) {
     ref_L02_004012A0_04(moby, moby->position, 0x10001, 0, 1, 0, 0.25f, vars->damage, 1.0f);
     ref_L02_004012A0_05(moby, moby->position, v, 0.0f);
 }
-
-/* Defined in L02_00401ED8-g8.c. */
-
-/* Defined in L02_00402300-g8.c. */
-
-/* func_L02_00402440 lives in the -g8 sibling: it reads four $gp-relative scalars. */
 
 /* Returns the object's counter value. */
 int moby_get_vars_counter(Moby *moby) {

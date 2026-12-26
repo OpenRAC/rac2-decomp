@@ -1,6 +1,7 @@
 #include "common.h"
-#include "game/collision.h"
 #include "vector_math.h"
+#include "game/collision.h"
+
 
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -51,4 +52,3 @@ char *moby_spawn_directed_pal(void *owner, void *position, void *direction)
     }
     return object;
 }
-

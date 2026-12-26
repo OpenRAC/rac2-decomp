@@ -6,7 +6,7 @@ extern void item_list_screen_draw(int);
 extern int tab_screen_update_pal(int, int);
 extern int item_list_screen_update_pal(int, int);
 
-/* func_PAL_L00_0030F488, the PAL copy of func_L00_0030D638: the same C, where the field offset
+/* module_l00_call_handler_with_arg_13_pal, the PAL copy of module_l00_call_handler_with_arg_13: the same C, where the field offset
  * becomes 0x3C210 and the callee is PAL's own. */
 int module_l00_call_handler_with_arg_13_pal(int argument)
 {
@@ -28,7 +28,7 @@ void module_l00_call_handler_14_pal(void)
         item_list_screen_draw(value + 0x3C530);
 }
 
-/* func_PAL_L00_0030F4F8, the PAL copy of func_L00_0030D6A8: the same C, where the field offset
+/* module_l00_call_handler_with_arg_14_pal, the PAL copy of module_l00_call_handler_with_arg_14: the same C, where the field offset
  * becomes 0x3C530 and the callee is PAL's own. */
 int module_l00_call_handler_with_arg_14_pal(int argument)
 {

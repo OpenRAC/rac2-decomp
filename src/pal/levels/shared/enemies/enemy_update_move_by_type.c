@@ -3,8 +3,9 @@
 #include "game/moby.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
-/* func_PAL_L18_003FAD60, the PAL copy of func_L18_003F6CA8: the same C, where rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_002B5278 becomes func_PAL_002B5E30; rename func_002B5258 becomes func_PAL_002B5E10; rename func_002B4FF0 becomes func_PAL_002B5BA8. */
-/* func_PAL_L18_003FAD60 from L18_002C4000.c: dispatches on the object's byte at +0x42.
+#include "game/math.h"
+/* enemy_update_move_by_type_pal, the PAL copy of enemy_update_move_by_type: the same C, where rename moby_l01_turn_toward_target becomes moby_l01_turn_toward_target_pal; rename moby_step_at_own_position_factor becomes moby_step_at_own_position_factor_pal; rename moby_step_at_own_position becomes moby_step_at_own_position_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal. */
+/* enemy_update_move_by_type_pal from hero_update_frame_input.c: dispatches on the object's byte at +0x42.
  * Its own unit: the velocity snapshot needs -frac2-qcopy -frac2-qcopy-barrier, and the
  * selector switch's jump table is this unit's only .rodata.
  */
@@ -17,7 +18,6 @@ extern int moby_l01_turn_toward_target_pal(char *, char *);
 extern int moby_step_at_own_position_factor_pal(unsigned char *, float);
 extern int moby_step_at_own_position_pal(char *);
 extern int moby_turn_toward_target_and_step_pal(char *, float *, float);
-extern float func_L00_002EE290(void *);
 extern VecQuad g_normalize_scratch_vec;
 
 /* Moves an enemy for one frame by what its current animation is doing: walking, turning, jumping or flying (PAL: 50 Hz timings). */
@@ -100,7 +100,7 @@ void enemy_update_move_by_type_pal(Moby *object)
         velocity = ((char *)state->move.velocity);
         hero_set_control_motion_and_step(object, velocity);
         state->move.radius = scale;
-        if (func_L00_002EE290(state->move.last_step) > 0.0f && (s32)state->move.wall_moby == 0) {
+        if (vector_length_sq(state->move.last_step) > 0.0f && (s32)state->move.wall_moby == 0) {
             (state->bite_count)++;
             position = object->position;
             FastVecAdd(position, position, state->move.last_step);

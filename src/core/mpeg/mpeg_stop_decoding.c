@@ -2,6 +2,7 @@
 #include "structs/mpeg.h"
 #include "structs.h"
 
+
 extern void r1_func_0012C278();
 
 extern int mpeg_stop_decoding(void *);
@@ -32,7 +33,7 @@ extern void mpeg_print_error(void *);
 
 extern void mpeg_report_error(void *, void *);
 
-/* _errMessage (func_00130250) sprintf's its format and passes the
+/* _errMessage (mpeg_format_error) sprintf's its format and passes the
    format's arguments on untouched in $a1-$a3, so it is called here
    without a prototype, with the value the "%08x" reports. */
 extern void mpeg_format_error();

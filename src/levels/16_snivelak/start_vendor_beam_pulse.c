@@ -1,18 +1,18 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vector;
-typedef Vector Row[4];
+typedef Vec4A Row[4];
 typedef struct {
     int index;
     char pad4[0xe];
     short lifetime;
     int pad14;
     u8 selected[8];
-    Vector positions[32], velocities[32];
-    Vector branches[4][4], branchVelocities[4][4];
+    Vec4A positions[32], velocities[32];
+    Vec4A branches[4][4], branchVelocities[4][4];
     int duration;
     char pad624[0x2c];
     float rotation[3];
@@ -39,8 +39,8 @@ static inline void flipCoin(int *heads)
 void start_vendor_beam_pulse(Moby *object)
 {
     Beam *beam = object->pvars;
-    Vector positions[32], velocities[32], scratch, jitter;
-    Vector transform[4];
+    Vec4A positions[32], velocities[32], scratch, jitter;
+    Vec4A transform[4];
     const float frameTime = 0.01666666753590107f;
     float half;
     float timeStep;
@@ -113,13 +113,13 @@ void start_vendor_beam_pulse(Moby *object)
             }
         }
     }
-    if (vec_distance_xy((Vector *)object->position, g_camera_l16_position) >= 4.0f) {
+    if (vec_distance_xy((Vec4A *)object->position, g_camera_l16_position) >= 4.0f) {
         char *definition = (char *)(beam->index * 128 + (int)g_beam_definition_table);
         beam->rotation[2] = *(float *)(definition + 0x78);
         beam->rotation[1] = *(float *)(definition + 0x74);
         beam->rotation[0] = math_random_angle();
         euler_to_matrix(transform, beam->rotation);
-        qcopy(&transform[3], (Vector *)object->position);
+        qcopy(&transform[3], (Vec4A *)object->position);
         for (particleIndex = 0; particleIndex < 32; particleIndex += 8) {
             int color, duration;
             transform_vector(&scratch, &beam->positions[particleIndex], transform);

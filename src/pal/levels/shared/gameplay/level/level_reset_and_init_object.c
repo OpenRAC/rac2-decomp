@@ -21,4 +21,3 @@ extern int r1_func_0011CC38();
 int level_call_helper_a_pal(void) {
     return r1_func_0011CC38();
 }
-

@@ -3,18 +3,18 @@
 #include "pvars/yeedil_boss.h"
 #include "game/moby.h"
 
-/* Own -G8 unit: func_L20_00442E68 reads D_L20_001B2FB8 through $gp, and the -G8 sibling
-   L20_0043ECB0-g8.c is built with -mno-split-addresses, which this function does not want. */
+/* Own -G8 unit: yeedil_boss_init_group reads g_group_count through $gp, and the -G8 sibling
+   moby_set_motion_limits.c is built with -mno-split-addresses, which this function does not want. */
 
 extern u16 *g_group_l20_id_lists[];
 extern char *g_group_l20_member_table[] __attribute__((sda));
 extern int g_group_count __attribute__((sda));
 
 
-/* Runs func_L02_003A6F78 on every entity of the object's group (state word 0x218, the id
-   list D_L20_001FBB20[group], ids masked with 0x7FFF, 0x100-byte records at D_L20_001B2F9C),
+/* Runs moby_finish_release_child on every entity of the object's group (state word 0x218, the id
+   list g_group_l20_id_lists[group], ids masked with 0x7FFF, 0x100-byte records at g_group_l20_member_table),
    after setting each entity's halfword at +0x36 to 0x7F80.  The loop is the usual group
-   walk with its doubled p test (see func_L02_003FD070 in L02_003F5430.c): the second test
+   walk with its doubled p test (see arena_run_scenery_setup in sway_update_piece_mask.c): the second test
    leaves the exit test at the bottom of the loop, which gives retail's `b test` entry.
    The entity bank is an `sda` array of unknown size, which gives retail's absolute
    lui/lw load in this -G8 unit. */

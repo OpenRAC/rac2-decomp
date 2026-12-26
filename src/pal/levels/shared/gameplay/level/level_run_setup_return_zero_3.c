@@ -12,4 +12,3 @@ int level_l00_run_setup_return_zero_3_pal(void)
     DoGifPaging();
     return 0;
 }
-

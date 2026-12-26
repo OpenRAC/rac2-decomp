@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/usage_stat.h"
+#include "structs/world_quad.h"
 #include "pvars/ambient_sound_surface.h"
 #include "pvars/hud_display.h"
 #include "pvars/climbing_enemy.h"
@@ -8,15 +10,18 @@
 #include "structs/vector.h"
 #include "enums/hero_state.h"
 #include "enums/item_id.h"
-#include "game/moby.h"
 #include "vector_math.h"
-#include "game/gameplay.h"
+#include "pvars/lift_scene.h"
+#include "game/animation.h"
+#include "game/hero.h"
 #include "game/math.h"
 #include "game/audio.h"
-#include "game/hero.h"
-#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/render.h"
 #include "game/text.h"
 #include "game/ui.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosActorPlayVars {
@@ -60,49 +65,27 @@ typedef struct SndVars {
 extern void gfx_draw_scrolling_surface_quad(void *);
 extern char g_tether_l14_origin_vec[];
 extern char g_hero_state_block[];
-extern void VU1_addGSregister(unsigned int, unsigned long);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void draw_world_quad(void *, int, int);
 
 extern char g_hero_position[];
 extern char g_identity_l14_matrix[] __attribute__((sda));
 /* The same entity-base pointer is read both absolutely and through $gp. */
 extern char *D_L14_001B259C_gp SDATA(D_L14_001B259C);
 extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
-extern int coll_test_point(void *, float, int, void *);
+extern int coll_test_point(void *, int, void *, float);
 
 typedef struct { VecQuad v[4]; } PrisonMatrix;
-typedef struct {
-    float pos[4][4];
-    int color[4];
-    float uv[4][2];
-    long long mode;
-    char pad[24];
-} PrisonQuad;
 extern PrisonMatrix g_billboard_matrix;
 
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
-extern float math_wrap_angle_full_turn(float);
 extern void part_draw_spark_quads(void *);
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
-extern void enemy_attach_turn_child_parts(void *, void *, int, void *, float);
-extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
+extern void enemy_attach_turn_child_parts(float, void *, void *, int, void *);
 
 extern char g_path_probe_direction[];
 
-extern void func_00282F20_2(void *out, void *in, float scale);
-
-extern void func_00282CC0_6(void *out, void *in1, void *in2);
 
 extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 
-extern void func_00282D30_6(void *out, void *in, float scale);
-
-/* Help-message (subtitle) history: how often each message was shown, when, and in which levels. */
-typedef struct {
-    unsigned short count, pad;
-    unsigned int time, levels;
-} SubtitleHistory;
 
 typedef struct {
     int zone[4];
@@ -115,7 +98,7 @@ typedef struct {
     int active;
 } PrisonHelpState;
 
-extern SubtitleHistory g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern unsigned char g_help_prompt_flags;
 extern u8 g_moby_group_flags[];
 extern WeaponRow g_weapon_l14_table[];
@@ -136,10 +119,10 @@ static inline int prisonGadgetUpgraded(void)
 /* Shows help message MSG unless its history entry IDX says it was shown in the last 18 seconds. */
 static inline void prisonHelpTimed(int msg, int idx)
 {
-    if (g_frame_counter - g_subtitle_history[idx].time > 1080 || !g_subtitle_history[idx].time)
+    if (g_frame_counter - g_subtitle_history[idx].last_time > 1080 || !g_subtitle_history[idx].last_time)
         subtitle_request_voice_line(msg, idx);
-    else if (g_subtitle_history[idx].time < g_frame_counter)
-        g_subtitle_history[idx].time = g_frame_counter;
+    else if (g_subtitle_history[idx].last_time < g_frame_counter)
+        g_subtitle_history[idx].last_time = g_frame_counter;
 }
 
 /* The first time only records history entry IDX as seen in this level; later times show MSG. */
@@ -149,9 +132,9 @@ static inline void prisonHelp(int msg, int idx)
         prisonHelpTimed(msg, idx);
     } else {
         g_subtitle_history[idx].count++;
-        if (g_subtitle_history[idx].time < g_frame_counter)
-            g_subtitle_history[idx].time = g_frame_counter;
-        g_subtitle_history[idx].levels = (g_subtitle_history[idx].levels | (1u << g_current_map_index)) | 0x80000000u;
+        if (g_subtitle_history[idx].last_time < g_frame_counter)
+            g_subtitle_history[idx].last_time = g_frame_counter;
+        g_subtitle_history[idx].level_mask = (g_subtitle_history[idx].level_mask | (1u << g_current_map_index)) | 0x80000000u;
     }
 }
 
@@ -249,23 +232,22 @@ void path_compute_probe_direction(char *self, char *out_dir, int keep_direction)
     float line_start[4];
     float line_end[4];
 
-    func_00282F20_2(line_start, self + 224, 0.1f);
-    func_00282F20_2(line_end, self + 224, -3.0f);
-    func_00282CC0_6(line_start, line_start, self + 16);
-    func_00282CC0_6(line_end, line_end, self + 16);
+    vec_scale_to_length(line_start, self + 224, 0.1f);
+    vec_scale_to_length(line_end, self + 224, -3.0f);
+    FastVecAdd(line_start, line_start, self + 16);
+    FastVecAdd(line_end, line_end, self + 16);
 
     if (CollLine(line_start, line_end, 2, self, 0))
-        func_00282F20_2(out_dir, g_path_probe_direction, 1.0f);
+        vec_scale_to_length(out_dir, g_path_probe_direction, 1.0f);
     else
-        func_00282F20_2(out_dir, self + 224, -1.0f);
+        vec_scale_to_length(out_dir, self + 224, -1.0f);
 
     if (keep_direction == 0)
-        func_00282D30_6(out_dir, out_dir, -1.0f);
+        FastVecScale(out_dir, out_dir, -1.0f);
 }
 
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
 extern void route_init_pool_record(void *);
-extern int path_find_route_node_containing_point(void *, void *, int, int *);
 
 typedef struct {
     int id;
@@ -326,17 +308,9 @@ void path_set_link_blocked_flag(int index, void *first, void *second, int clear)
     }
 }
 
-/* func_L14_00421BC0 is in L14_003F4F98-f7-g8.c. */
-
-/* func_L14_004221D8 is defined in L14_003F4F98-ribbon-g8.c (it reaches data through $gp and needs -frac2-qcopy). */
-
-/* func_L14_004228C0 is defined in L14_003F4F98-g8.c. */
-
-/* func_L14_004229A0 is defined in L14_003F4F98-ribbon-g8.c. */
-
-extern void func_423000();
-extern void func_423240();
-extern void func_423358();
+extern void actor_init();
+extern void protopet_holder_update();
+extern void UpdatePrisonActorState();
 extern void func_423B30();
 extern void func_423BD8();
 
@@ -344,18 +318,14 @@ extern void func_423BD8();
 void space_l14_tourist_update(Moby *self)
 {
     if (self->state == 0) {
-        func_423000(self);
+        actor_init(self);
     } else {
-        func_423240(self);
-        func_423358(self);
+        protopet_holder_update(self);
+        UpdatePrisonActorState(self);
         func_423B30(self);
         func_423BD8(self);
     }
 }
-
-/* func_L14_00423000 is defined in L14_00423000-qcopy.c (it needs the quadword-copy profile). */
-
-/* func_L14_00423358 lives in L14_00423358-g8.c (small-data accesses). */
 
 
 /* The level's own jump table (the label of the data blob at 0x002AA360). */
@@ -394,13 +364,6 @@ end:
 
 extern char g_tether_l14_origin_vec[];
 
-extern void func_80326928(char *a0, void *a1);
-
-extern void func_8032AA20(char *a0, void *a1, int a2, float a3, float a4);
-
-extern float func_802F5DF8(char *a0, void *a1);
-
-extern void func_803240F8(char *a0);
 
 /* Restarts the owner's animation: two timed fades, the counter, then the panic state. */
 void actor_restart_anim(Moby *self)
@@ -412,26 +375,22 @@ void actor_restart_anim(Moby *self)
     vars = self->pvars;
     fade_speed = 0.03f;
     fade_limit = 0.3f;
-    func_80326928(self, (char *)vars + 0x50);
-    func_8032AA20(self, (char *)vars + 0x680, 1, fade_speed, fade_limit);
-    func_8032AA20(self, (char *)vars + 0x600, 0, fade_speed, fade_limit);
+    gfx_update_color_fade(self, (char *)vars + 0x50);
+    joint_turn_update(self, (char *)vars + 0x680, 1, fade_speed, fade_limit);
+    joint_turn_update(self, (char *)vars + 0x600, 0, fade_speed, fade_limit);
     if (self->state_time <= 0xFFFE)
         self->state_time = self->state_time + 1;
     vars->unk_776 = 0;
     vars->unk_778 = 0;
     vars->unk_77A = 0;
     if (self->in_view != 0) {
-        if (func_802F5DF8(self->position, g_tether_l14_origin_vec) < 24.0f) {
-            func_803240F8(self);
+        if (fast_vec_dist(self->position, g_tether_l14_origin_vec) < 24.0f) {
+            moby_update_ground_check(self);
             self->shadow_range = 0x16;
         }
     }
 }
 
-extern void func_318ED0();
-extern void func_2F5C68();
-extern float func_2F62F0(float a, float b);
-extern float func_2F5DB0(float *p);
 
 /* Turns the actor to face a target point and works out how far to tilt its head. */
 void actor_aim_at_target(Moby *self, int target_pos)
@@ -442,17 +401,15 @@ void actor_aim_at_target(Moby *self, int target_pos)
 
     vars = self->pvars;
     vars->unk_776 = 1;
-    func_318ED0(self, 2, to_target);
-    func_2F5C68(to_target, target_pos, to_target);
-    angle = func_2F62F0(to_target[0], to_target[1]);
+    moby_transform_joint_to_world(self, 2, to_target);
+    FastVecSub(to_target, target_pos, to_target);
+    angle = fast_arc_tan(to_target[0], to_target[1]);
     vars->angle_744 = angle;
-    angle = func_2F5DB0(to_target);
-    angle = -func_2F62F0(angle, to_target[2]) * 0.5f;
+    angle = vec_length_xy(to_target);
+    angle = -fast_arc_tan(angle, to_target[2]) * 0.5f;
     vars->angle_6E4 = angle;
     vars->angle_664 = angle;
 }
-
-/* func_L14_00423E50 is defined in L14_00423E50-gu.c (it needs -frac2-gcse-unsplit-edges). */
 
 typedef struct {
     char pad00[0x18];
@@ -510,19 +467,16 @@ extern u8 g_lift_scene_flag;
 
 extern void moby_activate_group_entities(void *);
 extern int level_l00_call_module_handler_with_arg_10(int, int);
-extern void SetHeroMode(int, int, void *);
 extern void part_update_slot_triggered_record(void *);
 extern int guard_is_defeated(void *);
-extern void hero_reset_carried_objects(int); /* the parameter is unused */
 extern int lift_is_moving(void *);
 extern void lift_request_start(void *);
 extern void lift_set_moving_state(void *);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void snd_queue_level_jingle(Moby *);
 
 /* Runs the prison lift scene: waits for the player, rides the lift, shows the guard and panel text, switches the music and opens the door. */
 void lift_scene_update(Moby *moby) {
-    PrisonLiftState *state = moby->pvars;
+    LiftSceneVars *state = moby->pvars;
     unsigned char *lift = g_moby_l14_pool + state->lift * 256;
     Moby *panel = g_moby_l14_pool + state->panel * 256;
     Moby *guard = g_moby_l14_pool + state->guard * 256;
@@ -531,11 +485,11 @@ void lift_scene_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         moby->update_dist = 0xFF;
-        state->fadeLength = 0x7D;
-        if (g_moby_group_flags[state->text5C + g_current_map_index * 16] & 0x80) {
-            if (IsPointInCuboid(g_hero_position, state->enterTrigger)) {
-                hero_reset_position_and_direction(g_platform_projection_table + state->doorCamera * 128 + 0x30,
-                                  g_platform_projection_table + state->doorCamera * 128 + 0x70, 0, 1);
+        state->fade_length = 0x7D;
+        if (g_moby_group_flags[state->text5_c + g_current_map_index * 16] & 0x80) {
+            if (IsPointInCuboid(g_hero_position, state->enter_trigger)) {
+                hero_reset_position_and_direction(g_platform_projection_table + state->door_camera * 128 + 0x30,
+                                  g_platform_projection_table + state->door_camera * 128 + 0x70, 0, 1);
                 *(short *)(g_hero_position + 0x247C) = 0;
                 g_item_owned_flags[ITEM_HELI_PACK] = 1;
                 g_help_unlocked_flags[2] = 1;
@@ -569,7 +523,7 @@ void lift_scene_update(Moby *moby) {
         }
         break;
     case 1:
-        if (IsPointInCuboid(g_hero_position, state->enterTrigger)) {
+        if (IsPointInCuboid(g_hero_position, state->enter_trigger)) {
             level_l00_call_module_handler_with_arg_10((int)g_lift_module_handler_arg, 1);
             g_lift_scene_mode = 2;
             g_lift_scene_count = 8;
@@ -579,18 +533,18 @@ void lift_scene_update(Moby *moby) {
         break;
     case 2:
         if (flag_set_first_pending(moby)) {
-            unsigned char *liftNow = g_moby_l14_pool + state->lift * 256;
-            hero_reset_position_and_direction(liftNow + 0x10, liftNow + 0xF0, 0x6F, 1);
+            Moby *liftNow = g_moby_l14_pool + state->lift * 256;
+            hero_reset_position_and_direction(liftNow->position, liftNow->rot, 0x6F, 1);
             SetHeroMode(1, 0x3F, liftNow);
-            if (g_current_music_id[0] != state->music7C)
-                script_queue_keyed_request(state->music7C, state->music88);
+            if (g_current_music_id[0] != state->music7_c)
+                script_queue_keyed_request(state->music7_c, state->music88);
         }
         part_update_slot_triggered_record(moby);
         if (guard_is_defeated(guard)) {
             g_lift_scene_flag = 1;
             moby_mark_table_entry_flagged(state->text54);
             level_capture_checkpoint_state(moby->rot, moby->rot);
-            state->nextState = 3;
+            state->next_state = 3;
             moby_set_state(moby, 6, -1);
         }
         break;
@@ -606,7 +560,7 @@ void lift_scene_update(Moby *moby) {
         if (lift_is_moving(g_moby_l14_pool + state->panel * 256)) {
             moby_mark_table_entry_flagged(state->text64);
             level_capture_checkpoint_state(guard->position, guard->rot);
-            state->nextState = 4;
+            state->next_state = 4;
             moby_set_state(moby, 6, -1);
         }
         break;
@@ -621,14 +575,14 @@ void lift_scene_update(Moby *moby) {
             beam->flags = (beam->flags | 0x41) & ~0x1000;
             hero_reset_position_and_direction(guard->position, guard->rot, 0x6F, 1);
             SetHeroMode(1, 0x3F, lift);
-            if (g_current_music_id[0] != state->music7C)
-                script_queue_keyed_request(state->music7C, state->music88);
+            if (g_current_music_id[0] != state->music7_c)
+                script_queue_keyed_request(state->music7_c, state->music88);
         }
         part_update_slot_triggered_record(moby);
-        if (IsPointInCuboid(g_hero_position, state->exitTrigger)) {
+        if (IsPointInCuboid(g_hero_position, state->exit_trigger)) {
             moby_mark_table_entry_flagged(state->text58);
             level_capture_checkpoint_state(&pos, panel->rot);
-            state->nextState = 5;
+            state->next_state = 5;
             moby_set_state(moby, 6, -1);
         }
         break;
@@ -639,19 +593,19 @@ void lift_scene_update(Moby *moby) {
             beam = (PrisonLiftEntity *)(g_moby_l14_pool + state->beam * 256);
             beam->flags = (beam->flags & ~0x41) | 0x1000;
             beam->target = *(int *)(beam->info + 0x10);
-            qcopy(&pos, g_platform_projection_table + state->gateCamera * 128 + 0x30);
+            qcopy(&pos, g_platform_projection_table + state->gate_camera * 128 + 0x30);
             if (g_hero[0x22B4] == 1)
                 hero_reset_carried_objects(0);
-            hero_reset_position_and_direction(&pos, g_platform_projection_table + state->gateCamera * 128 + 0x70, 0, 1);
+            hero_reset_position_and_direction(&pos, g_platform_projection_table + state->gate_camera * 128 + 0x70, 0, 1);
             lift_set_moving_state(panel);
             *(int *)(g_hero + 0x24CC) = g_player_stats;
             if (g_current_music_id[0] != state->music80)
                 script_queue_keyed_request(state->music80, state->music88);
         }
-        if (g_hero_mode_state != 2 && g_moby_l14_pool[state->switchEntity * 256 + 0x20] > 0x80) {
-            moby_mark_table_entry_flagged(state->text5C);
-            level_capture_checkpoint_state(g_platform_projection_table + state->doorCamera * 128 + 0x30,
-                          g_platform_projection_table + state->doorCamera * 128 + 0x70);
+        if (g_hero_mode_state != 2 && g_moby_l14_pool[state->switch_entity * 256 + 0x20] > 0x80) {
+            moby_mark_table_entry_flagged(state->text5_c);
+            level_capture_checkpoint_state(g_platform_projection_table + state->door_camera * 128 + 0x30,
+                          g_platform_projection_table + state->door_camera * 128 + 0x70);
             g_item_owned_flags[ITEM_HELI_PACK] = 1;
             g_help_unlocked_flags[2] = 1;
             g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;
@@ -662,12 +616,12 @@ void lift_scene_update(Moby *moby) {
         break;
     case 6:
         if (flag_set_first_pending(moby)) {
-            state->waitTimer = state->fadeLength;
-            state->fadeTimer = state->fadeLength * 2;
+            state->wait_timer = state->fade_length;
+            state->fade_timer = state->fade_length * 2;
             hero_l00_set_move_state(HERO_STATE_STAND_STILL, 1);
         }
-        if (fast_dec_word_timer(&state->waitTimer))
-            moby_set_state(moby, state->nextState, -1);
+        if (fast_dec_word_timer(&state->wait_timer))
+            moby_set_state(moby, state->next_state, -1);
         break;
     case 7:
         if (flag_set_first_pending(moby))
@@ -679,20 +633,15 @@ void lift_scene_update(Moby *moby) {
     default:
         break;
     }
-    if (state->fadeTimer != 0) {
-        fast_dec_word_timer(&state->fadeTimer);
-        state->volume = FastSin((float)state->fadeTimer * 1.5707964f / (float)state->fadeLength);
+    if (state->fade_timer != 0) {
+        fast_dec_word_timer(&state->fade_timer);
+        state->volume = FastSin((float)state->fade_timer * 1.5707964f / (float)state->fade_length);
         gfx_add_draw_callback_third((void (*)(void *))snd_queue_level_jingle, moby);
     }
 }
 
-/* func_L14_00426D18 lives in the -g8 sibling file (it reads a count through $gp). */
-
 extern short g_screen_adjust_offsets[];
 
-extern void func_385CB8(unsigned int reg, unsigned long value);
-
-extern void func_2EF6D8(int, int, int, int, int);
 
 /* Queues the level jingle for the owner with the volume its state block asks for. */
 void snd_queue_level_jingle(Moby *self)
@@ -702,19 +651,13 @@ void snd_queue_level_jingle(Moby *self)
 
     vars = self->pvars;
     fade_color = ((int)((1.0f - vars->unk_68) * 128.0f)) << 24;
-    func_385CB8(0x42, 9);
-    func_2EF6D8(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], fade_color);
+    VU1_addGSregister(0x42, 9);
+    gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], fade_color);
 }
-
-/* func_L14_00426F28 is defined in L14_003F4F98-g8.c (it reaches data through $gp). */
-
-/* func_L14_00427250 lives in the -g8 sibling file (it reaches a global through $gp). */
-
-/* func_L14_004281D0 is defined in L14_004281D0-g8.c (it reaches data through $gp and needs the quadword-copy profile). */
 
 extern unsigned char *g_group_entity_lists[];
 
-/* The same global as D_L14_001B259C, under a second name: this access is
+/* The same global as g_moby_l14_pool, under a second name: this access is
    $gp-relative, that one absolute. */
 extern unsigned char *D_L14_001B259C_1 __attribute__((sda));
 
@@ -747,14 +690,6 @@ void group_marker_alert_guards(Moby *self)
     }
 }
 
-/* func_L14_00428A08 lives in the -g8 sibling file (it reads a count through $gp). */
-
-/* func_L14_00428BA0 lives in the -g8 sibling file (it reads two globals through $gp). */
-
-/* func_L14_00428E68 is defined in L14_00428E68-g8.c. */
-
-/* func_L14_004295D0 is defined in L14_004295D0-g8.c (it reaches data through $gp). */
-
 /* Keeps the actor's walking animation in step with how far it moved this frame. */
 void actor_update_walk_motion(Moby *self) {
     ClimbingEnemyVars *state = self->pvars;
@@ -768,47 +703,35 @@ void actor_update_walk_motion(Moby *self) {
     qcopy(state->start_position, self->position);
     if (self->behavior == 1) {
         state->parts_angle = FastAddRotations(state->parts_angle, 0.2094395459f);
-        enemy_attach_turn_child_parts(self, &state->body_parts, 1, delta, state->parts_angle);
+        enemy_attach_turn_child_parts(state->parts_angle, self, &state->body_parts, 1, delta);
     } else {
         state->parts_angle = FastAddRotations(state->parts_angle, 0.01163553074002266f);
-        enemy_attach_turn_child_parts(self, &state->body_parts, 0, delta, state->parts_angle);
+        enemy_attach_turn_child_parts(state->parts_angle, self, &state->body_parts, 0, delta);
     }
     joint_turn_set_cheat_scale(self, &state->joint7_turn, 7, 1, 2.0f);
 }
 
-extern void *func_801234F0(float scale);
-
-extern long long func_80131430(long long value);
-
-extern long long func_80122B00(long long a, long long b);
-
-extern void *func_80122DA8(void *a, long long b);
-
-extern float func_80123298(long long a);
-
-extern void func_80321F58(char *a0, int a1, int a2);
+extern double __extendsfdf2(float value);
+extern double math_sqrt_with_errno(double value);
+extern double __muldf3(double a, double b);
+extern double __divdf3(double a, double b);
+extern float __truncdfsf2(double value);
 
 /* Fills the owner's screen slot with the width the display state reports. */
 void hud_init_display_width_value(Moby *self)
 {
     HudDisplayVars *vars;
-    void *operand;
-    long long result;
+    double size;
 
     vars = self->pvars;
     if (self->state != 0)
         return;
-    operand = func_801234F0(self->bsphere[3]);
-    result = func_80131430(0x4000000000000000LL);
-    result = func_80122B00(result, 0x4090000000000000LL);
-    result = func_80122DA8(operand, result);
-    vars->width = func_80123298(result);
-    func_80321F58(self, 1, -1);
+    size = __extendsfdf2(self->bsphere[3]);
+    vars->width = __truncdfsf2(__divdf3(size, __muldf3(math_sqrt_with_errno(2.0), 1024.0)));
+    moby_set_state(self, 1, -1);
 }
 
-/* func_L14_0042FB10 is defined in L14_0042FB10-effect-g8.c. */
-
-/* Per-object state of the sliding gate (func_L14_0042FDA8). */
+/* Per-object state of the sliding gate (sliding_l14_gate_update). */
 typedef struct {
     int linked[4];
     int f10;
@@ -950,7 +873,7 @@ void sliding_l14_gate_update(PrisonEntity *self)
         work_vec[2] = 0;
         FastVecAdd(left, left, left_offset);
         FastVecAdd(right, right, right_offset);
-        if (coll_test_point(front, 0.6f, 0, self) || coll_test_point(left, 0.68f, 0, self) || coll_test_point(right, 0.68f, 0, self)) {
+        if (coll_test_point(front, 0, self, 0.6f) || coll_test_point(left, 0, self, 0.68f) || coll_test_point(right, 0, self, 0.68f)) {
             prisonStartSound(2, 0, self);
             SpawnExplosionEffects(self, g_identity_l14_matrix, front, 0.0f, 0.0f, 10, 3, 16,
                 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 0, 9, -1, 0, 0x810001);
@@ -973,21 +896,18 @@ void sliding_l14_gate_update(PrisonEntity *self)
     }
 }
 
-/* func_L14_00430410 is defined in L14_00430410-g8.c. */
-
-extern float func_2F6DA0(float x);
 
 /* Wraps an angle into the range of one full turn. */
 float math_wrap_angle_full_turn(float x)
 {
-    return func_2F6DA0(x * 0.15915494f) * 6.2831855f;
+    return FloatFraction(x * 0.15915494f) * 6.2831855f;
 }
 
 /* Builds a camera-facing quad and rotates its texture coordinates about their center. */
 void gfx_draw_rotated_billboard(void *position, int texture, int color, int mode,
                      float scale, float distance, float angle)
 {
-    PrisonQuad quad;
+    WorldQuad quad;
     float centered_uv[2];
     float forward[4], right[4], up[4], center[4], offset[4];
     PrisonMatrix matrix;
@@ -997,8 +917,8 @@ void gfx_draw_rotated_billboard(void *position, int texture, int color, int mode
     float (*corner)[4], (*matrix_row)[4];
 
     gfx_init_quad_packet_state(&quad, texture, mode, 128);
-    quad.mode = 5;
-    quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = color;
+    quad.clamp = 5;
+    quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = color;
     quad.uv[0][0] = 0; quad.uv[0][1] = 0;
     quad.uv[1][0] = 0; quad.uv[1][1] = 1;
     quad.uv[2][0] = 1; quad.uv[2][1] = 0;
@@ -1030,7 +950,7 @@ void gfx_draw_rotated_billboard(void *position, int texture, int color, int mode
     matrix.v[1] = g_billboard_matrix.v[1];
     matrix.v[2] = g_billboard_matrix.v[2];
     matrix.v[3] = g_billboard_matrix.v[3];
-    corner = quad.pos;
+    corner = quad.corners;
     matrix_row = (float (*)[4])&matrix;
     for (j = 3; j >= 0; j--, corner++) {
         FastVecScale(*corner, *matrix_row, scale);
@@ -1041,10 +961,6 @@ void gfx_draw_rotated_billboard(void *position, int texture, int color, int mode
     draw_world_quad(&quad, 0, 0);
     VU1_addGSregister(0x47, 0x5360B);
 }
-
-/* func_L14_00430B70 is defined in L14_00430B70-visual.c. */
-
-/* func_L14_00430E08 is defined in L14_00430B70-visual.c. */
 
 /* Distinct no-op entries: the first is called directly, the second by the moby table. */
 /* Does nothing. Used where a handler is required but no update is needed. */
@@ -1057,7 +973,6 @@ void level_noop_handler_b(void *object)
 {
 }
 
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void gfx_draw_scrolling_surface_quad(void *);
 
 /* Plays a looping ambient sound with random pauses and draws the moby's surface every frame. */

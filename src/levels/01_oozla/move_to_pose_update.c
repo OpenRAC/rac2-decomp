@@ -4,10 +4,10 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-/* func_L01_00405300, in a unit of its own: retail reaches its globals with
+/* move_to_pose_update, in a unit of its own: retail reaches its globals with
    assembler macro loads (-mno-split-addresses), which keep its branches from
    taking the loads into their delay slots. The pose types are those of
-   func_L01_003EC0C0 (L01_003DA740.c); struct (not cast) accesses matter there
+   pose_ease_update (muckdweller_fire_spit_shot.c); struct (not cast) accesses matter there
    too, for the order of the table and index loads. */
 
 typedef struct {
@@ -37,7 +37,7 @@ extern unsigned char g_hero_input_enabled[];
 extern unsigned char g_hero_override_flag[];
 
 /* Eases into its table pose once its command byte is set, its linked moby is
-   missing or dying (state 0xFE/0xFD), D_001A7B0B is clear or D_001A7B2A set;
+   missing or dying (state 0xFE/0xFD), g_hero_input_enabled is clear or g_hero_override_flag set;
    then sets bit 2 of its flags. */
 /* Moves the object smoothly to a set position and angle when triggered, then keeps it there. */
 void move_to_pose_update(Moby *moby)

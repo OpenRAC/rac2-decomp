@@ -1,8 +1,8 @@
-/* func_US2_00296810: USA v2.00's map overlay renderer, the C of func_00295F60
+/* DrawMapOverlay_us2: USA v2.00's map overlay renderer, the C of DrawMapOverlay
  * (src/game/render/draw_map_overlay.c, same flags) where the no-map message becomes
- * localized text (func_00288FB8(0x3163)) printed in a font window, the label box
+ * localized text (GetLocalizedString(0x3163)) printed in a font window, the label box
  * is padded and its window flags gain 0x10, and the player marker also calls
- * func_US2_00298AA8 when D_001A7AF8[5] is set.
+ * map_draw_class_markers_us2 when g_item_owned_flags[5] is set.
  *
  * Retail gives the no-map window, the label window and the marker position one
  * shared stack slot, so each lives in its own block. gcc 2.95 moves an
@@ -12,6 +12,7 @@
  */
 
 #include "common.h"
+#include "structs/font_window.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "game/render.h"
@@ -19,6 +20,7 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 /* Adapted from Lombyte's project (GPL-3.0): src/assembly/textbin/ui/map/draw_map_overlay.c. */
 typedef struct DmaTag { u32 tag, addr, vif0, vif1; } DmaTag;
@@ -94,9 +96,6 @@ typedef struct {
     MapTextureInfo *textures;        /* 0x24 */
 } MapTextureTables;
 
-typedef struct {
-    s16 s[12];
-} FontWindow;
 
 typedef struct {
     s32 x0;
@@ -144,7 +143,6 @@ extern void DrawHudSpriteSubpixel(s32,s32,s32,s32,s32,s32,s32);
 extern void text_format_localized_amount(s32,void *);
 extern void map_draw_class_markers_us2(f32,f32,f32,f32,f32);
 extern s32 GetSpecialMapCoordinates(f32,f32,f32 *,f32 *,s32);
-extern s32 moby_get_current_variant_index(void);
 
 /* UNK_NoMapAvailable */
 /* Draws the map overlay: the map picture, icons and labels (v2.00 DrawMapOverlay). */
@@ -548,14 +546,14 @@ void DrawMapOverlay_us2(s32 paging, s32 set_clip) {
                                               label_y + label_height + 8, 0x40000000, 0);
                                 text_format_localized_amount(i, &label_buffer);
                                 memset(&text_window, 0, sizeof(text_window));
-                                text_window.s[1] = label_y + label_height;
-                                text_window.s[3] = label_x + label_width;
-                                text_window.s[4] = label_x + label_width / 2;
-                                text_window.s[5] = label_y + 4;
-                                text_window.s[8] = 0xF;
-                                text_window.s[9] = 0x11;
-                                text_window.s[0] = label_y;
-                                text_window.s[2] = label_x;
+                                text_window.bottom = label_y + label_height;
+                                text_window.right = label_x + label_width;
+                                text_window.x = label_x + label_width / 2;
+                                text_window.y = label_y + 4;
+                                text_window.line_height = 0xF;
+                                text_window.flags = 0x11;
+                                text_window.top = label_y;
+                                text_window.left = label_x;
                                 text_draw_window_medium(&text_window, 0x80FFA888, &label_buffer, -1);
                             }
                         }

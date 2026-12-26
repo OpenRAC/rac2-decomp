@@ -1,6 +1,9 @@
 #include "common.h"
-#include "game/hero.h"
+#include "vector_math.h"
 #include "game/collision.h"
+#include "game/hero.h"
+#include "game/moby.h"
+
 
 #include "pvars/joba_enemy3.h"
 #include "structs/moby.h"
@@ -14,11 +17,11 @@ extern int enemy_aim_at_group_entity_in_cone_short_pal(char *,void *);
 extern char *arena_get_center_point(char *);
 extern int arena_is_point_in_polygon(char *,void *);
 extern void moby_set_anim_type_three_pal(char *,int,int);
-extern void moby_set_state(void *,int,int),anim_start_blended_pal(void *,int,int,int);
-extern int math_random_int_below(int),flag_set_second_pending(void *),flag_set_first_pending(void *),moby_dispatch_action_by_kind(void *,void *);
-extern float vec_get_heading_angle(void *,void *,void *),fast_arc_tan(float,float),FastDiffRots(float,float),fast_vec_dist(void *,void *),vec_distance_xy(void *,void *),moby_get_anim_value(void *),math_random_float_range(float,float);
-extern void FastVecSub(void *,void *,void *),FastVecAdd(void *,void *,void *),vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float),euler_rotation_basis(void *,void *),mat_get_euler_angles(void *,void *);
-extern void moby_set_controller_speed_limits(void *,float,float,float,float), moby_aim_at_target_offset_pal(void *,void *), moby_rotate_about_point(void *,void *,float,float,float);
+extern void anim_start_blended_pal(void *,int,int,int);
+extern int flag_set_second_pending(void *),flag_set_first_pending(void *),moby_dispatch_action_by_kind(void *,void *);
+extern float vec_get_heading_angle(void *,void *,void *),FastDiffRots(float,float);
+extern void euler_rotation_basis(void *,void *),mat_get_euler_angles(void *,void *);
+extern void moby_aim_at_target_offset_pal(void *,void *);
 extern int moby_l01_turn_toward_target_pal(void *,void *);
 extern int moby_step_at_own_position_factor_pal(void *,float);
 extern int moby_turn_toward_target_and_step_pal(void *,void *,float);

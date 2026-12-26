@@ -1,6 +1,11 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/audio.h"
 
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -66,17 +71,11 @@ extern int g_area_hit_targets[];
 extern void level_start_timed_object_once_pal(void);
 extern void tether_release(Moby *, TetherState *), level_restore_lighting(Moby *, int), tether_attach_to_parent_pal(Moby *, TetherState *);
 extern int cam_follow_update_target_pal(Moby *, Moby *);
-extern int FloatToInt(float), snd_set_voice_pitch_bend(int, int);
-extern float math_fabs(float), fast_subtract_rotations(float, float), coll_probe_ground_height_below(void *, int, float), ApproachValue(float *, float, float), fast_arc_tan(float, float);
-extern void math_build_axis_angle_quat(void *, void *, float), vec_rotate_by_quaternion(void *, void *, void *), part_steer_effect_direction(int, void *, void *), part_queue_ground_shadow(Moby *, float);
-extern void FastVecScale(void *, void *, float), vec_build_spherical_offset(float *, float, float, float), FastVecAdd(void *, void *, void *), vec_transform_or_copy(void *, void *);
-extern void build_axis_rotation_quaternion(void *, int, float), vec_set_length_xy(void *, void *, float);
-extern int moby_find_accepting_table_object(Vec4 *), CollLine(void *, void *, int, Moby *, DamageRecord *);
-extern void FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float), reflect_vector(void *, void *, void *), snd_stop_voice(int);
+extern int moby_find_accepting_table_object(Vec4 *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
 extern int coll_process_hit(float, void *, int, Moby *, int);
-extern void vec_add_random_offset(float *, float), tether_spawn_impact_effects_pal(Moby *, int), gravity_get_up_direction(Vec4 *, Vec4 *, int), FastVecCross(void *, void *, void *);
+extern void tether_spawn_impact_effects_pal(Moby *, int);
 extern float PH_DF3;
 
 /* Updates the flying tether's steering, sweep collision, impact burst and attached pieces. */

@@ -4,20 +4,21 @@
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/gameplay.h"
 #include "game/camera.h"
-#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 #include "game/animation.h"
+#include "game/audio.h"
+#include "game/math.h"
+
 
 extern unsigned char *g_burst_particle_color_table;
-extern char *strncpy(char *, char *, int);
 extern void cancel_hero_item_animation(void);
 extern void UpdateHeroSlotCallbacks(void);
 extern void hero_set_objects_flag_bit(void);
 extern void hero_clear_tracked_slots(void);
 extern void hero_clear_queued_anim(void);
-extern void func_002A677C(int);
+extern void light_moby_from_zones(int);
 extern void ref_L01_002B3458_00(void);
 extern void ref_L01_002B3458_01(int, int);
 
@@ -25,10 +26,6 @@ extern void draw_world_quad(void *, void *, int);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 
 extern char *g_moby_l01_table MACRO_ADDR;
-extern void *func_00325768(int);
-extern int func_002E45B8(float);
-extern float func_00310580(float, float);
-extern void func_002E3738(void *, void *, float);
 extern unsigned char *g_particle_l01_texture_table;
 
 
@@ -65,11 +62,9 @@ extern MotionCollision motionCollision __asm__("D_L01_001BF900");
 extern int g_oozla_intro_stage[] __attribute__((sda));
 extern MotionPath *g_swamp_patrol_positions[] __attribute__((sda));
 extern float g_ground_l01_height;
-extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-extern int func_L00_002E0200(void *, float, float, int, void *);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
+extern int coll_capsule(float, void *, int, void *, float);
 extern int moby_push_out_of_wall(void *, void *, void *, void *);
-
-extern void func_002E3470(void *, void *, void *);
 
 
 typedef struct { char *p[6]; } Sep6;
@@ -82,7 +77,7 @@ extern char g_str_number_format_thousands[];
 
 extern char g_str_number_format_plain[];
 
-extern int func_00115DA8_2(char *dst, char *fmt, ...);
+extern int sprintf(char *dst, char *fmt, ...);
 
 extern char g_hero_l01_state_block[];
 
@@ -92,35 +87,33 @@ extern s32 g_hero_l01_control_mode[] __attribute__((sda));
 
 extern char D_L01_00189E20_sda[] __attribute__((sda));
 
-extern void func_002C7CA8(void);
+extern void AdvanceHeroAnimation(void);
 
-extern void func_002B4070(void);
+extern void UpdateHeroInputAndHistory(void);
 
 extern void func_002ADDC8(void);
 
 extern void func_002C37C8(void);
 
-extern void func_002AEB80(void);
+extern void RebuildRegionObjectMembership(void);
 
-extern void func_002B9878(void);
+extern void UpdateDelayedSounds(void);
 
-extern void func_002A7740(void);
 
-extern void func_002AB1C8(void);
+extern void hero_update_moby_from_hero(void);
 
-extern void func_002A9520(void);
+extern void gfx_fade_screen_effect(void);
 
-extern void func_002A9310(void);
+extern void ApplyHeroAxisScales(void);
 
-extern void func_002FDB00(void *a0);
+extern void coll_clear_map_bits_around_pos(void *a0);
 
-extern void func_002AB328(void);
+extern void UpdateHeroMobyProbedHeightBounds(void);
 
-extern void func_0030F444(int a0);
 
 extern char g_hero_l01_state_block[];
 
-extern void func_002A8EE0(int a0, int a1);
+extern void hero_empty_hook(int a0, int a1);
 
 extern char g_weapon_id_table[];
 
@@ -170,39 +163,20 @@ extern char g_camera_l01_position[];
 
 extern char g_hero_position[];
 
-extern int func_311B48(char *a0, void *a1, int a2);
 
-extern int func_3163C8(char *a0, void *a1);
+extern int coll_is_point_inside_unit_sphere(char *a0, void *a1);
 
-extern int func_316558(char *a0, void *a1);
-
-extern int func_3164A0(char *a0, void *a1);
-
-extern void func_002E3CD8(void *a0, void *a1);
-
-extern void func_002E3F60(void *a0, void *a1);
-
-extern void func_002E34A0(void *a0, void *a1, void *a2);
-
-extern void func_L01_002E3940(void *a0, void *a1, void *a2);
-
-extern void func_002E3470(void *a0, void *a1, void *a2);
-
-extern void func_002E3918(void *a0, void *a1, void *a2);
-
-extern void func_002E3470(void *a0, void *a1, void *a2);
+extern int coll_point_inside_record_volume(char *a0, void *a1);
 
 
 extern void moby_set_light_color(void *a0, int a1);
 
-extern float func_002E3B10(float f12, float f13);
 
 extern int moby_step_controller(char *a0, char *a1, float f12);
 
-extern char *func_00321F08(int a0);
+extern char *moby_get_vars_word_18(int a0);
 
-extern void func_003140B0(char *a0, char *a1, int a2, float f12, float f13,
-                          float f14, float f15);
+extern float math_approach_target_with_direction_mode(char *a0, float f12, char *a1, float f13, float f14, float f15, int a2);
 
 extern char g_map_marker_table[];
 
@@ -213,14 +187,13 @@ extern int g_pair_table_group_offsets[];
 
 extern int g_pair_table_keys[];
 
-extern void func_002A6CF0(int a0);
+extern void STUB_printf(int a0);
 
-extern float func_002E3618(void *a0, void *a1);
 
 extern unsigned char g_path_segment_data[];
 
 
-extern int func_003711D8(int a0);
+extern int game_lookup_table_value_by_key(int a0);
 
 extern unsigned char g_level_flag_table[];
 
@@ -231,22 +204,22 @@ extern void func_003907B8(int a0, int a1, int a2);
 void hero_update_subsystems(void) {
     char *hero;
 
-    func_002C7CA8();
-    func_002B4070();
+    AdvanceHeroAnimation();
+    UpdateHeroInputAndHistory();
     func_002ADDC8();
     func_002C37C8();
-    func_002AEB80();
+    RebuildRegionObjectMembership();
     hero = g_hero_l01_state_block;
     if (*(unsigned char *)(hero + 0x22B4) != 0) {
-        func_002B9878();
-        func_002A7740();
+        UpdateDelayedSounds();
+        attachment_update_all();
         if (*(unsigned char *)(hero + 0x22B4) != 0) {
-            func_002AB1C8();
-            func_002A9520();
-            func_002A9310();
-            func_002FDB00(hero + 0x80);
-            func_002AB328();
-            func_0030F444(*(int *)(hero + 0x2290));
+            hero_update_moby_from_hero();
+            gfx_fade_screen_effect();
+            ApplyHeroAxisScales();
+            coll_clear_map_bits_around_pos(hero + 0x80);
+            UpdateHeroMobyProbedHeightBounds();
+            light_moby_from_zones(*(int *)(hero + 0x2290));
         }
     }
 }
@@ -267,7 +240,7 @@ void weapon_update_equipped_effect(void) {
         return;
     if (*(int *)(hero + 0x1220) == 0)
         return;
-    func_002A8EE0(*(int *)(hero + 0x1220), *(int *)(hero + 0x2290));
+    hero_empty_hook(*(int *)(hero + 0x1220), *(int *)(hero + 0x2290));
 }
 
 
@@ -291,16 +264,9 @@ unsigned char pad22a0[20];
 unsigned char vehicle;
 } LedgeProbeResident;
 extern LedgeProbeResident ledgeHero __asm__("D_00189E20");
-extern float func_002C9280(void *);
-extern void func_002C92D8(void *, void *, float);
-extern float func_002C9628(void *);
-extern float func_002E3560(void *, void *);
-extern float func_002E3A48(float);
-extern int func_002D3C80(void *, void *, int, void *, int);
-extern int func_002D77E8(void);
-extern char *func_003148A0(void *);
-extern char *func_00316D00(void *);
-extern int func_002D4CE0(void *, int, void *, float);
+extern char *moby_get_target_info(void *);
+extern char *moby_get_ride(void *);
+extern int coll_test_point(void *, int, void *, float);
 typedef struct {
     unsigned char pad0[0x18];
     void *moby;
@@ -328,7 +294,7 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
     if (ledgeHero.cooldown) return 0;
     can_grab=0;
     if (ledgeHero.vehicle==0) {
-        if ((ledgeHero.control==4 && (ledgeHero.pastApex || func_002C9280((char *)&ledgeHero+0xf0)<0.05833333730697632f)) || ledgeHero.control==2 || ledgeHero.state==8 || ledgeHero.state==25 || ledgeHero.state==26) can_grab=1;
+        if ((ledgeHero.control==4 && (ledgeHero.pastApex || cam_get_view_space_height((char *)&ledgeHero+0xf0)<0.05833333730697632f)) || ledgeHero.control==2 || ledgeHero.state==8 || ledgeHero.state==25 || ledgeHero.state==26) can_grab=1;
         if (ledgeHero.state==14 && ledgeHero.frame<37.0f) can_grab=0;
     }
     if (out != (char *)&ledgeHero+0x550) can_grab=1;
@@ -337,19 +303,19 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
     down=-0.7f; top=1.15f; hang_drop=-1.43f;
     found=0;
     qcopy(probe_base,position);
-    func_002E3738(offset,hero,hero->radius);
-    func_002E3470(probe_base,probe_base,offset);
-    func_002E3738(offset,(char *)&ledgeHero+0x20,1.65f);
-    func_002E3470(probe_top,probe_base,offset);
-    func_002E3738(offset,(char *)&ledgeHero+0x20,-top);
-    func_002E3470(probe_bottom,probe_base,offset);
-    func_002E3738(probe_step,hero,0.075f);
+    vec_scale_to_length(offset,hero,hero->radius);
+    FastVecAdd(probe_base,probe_base,offset);
+    vec_scale_to_length(offset,(char *)&ledgeHero+0x20,1.65f);
+    FastVecAdd(probe_top,probe_base,offset);
+    vec_scale_to_length(offset,(char *)&ledgeHero+0x20,-top);
+    FastVecAdd(probe_bottom,probe_base,offset);
+    vec_scale_to_length(probe_step,hero,0.075f);
     for(i=0; i<4; i++) {
-        func_002E3470(probe_top,probe_top,probe_step);
-        func_002E3470(probe_bottom,probe_bottom,probe_step);
-        if(func_002D3C80(probe_top,probe_bottom,4,ledgeHero.moby,0)) {
-            material=func_002D77E8();
-            if(material!=9 && material!=12 && material!=0 && func_002C9628(ledgeHit.normal)<0.349065899848938f) found=1;
+        FastVecAdd(probe_top,probe_top,probe_step);
+        FastVecAdd(probe_bottom,probe_bottom,probe_step);
+        if(CollLine(probe_top,probe_bottom,4,ledgeHero.moby,0)) {
+            material=GetCollHitMaterial();
+            if(material!=9 && material!=12 && material!=0 && cam_get_view_space_angle(ledgeHit.normal)<0.349065899848938f) found=1;
         }
         if(found) break;
     }
@@ -357,8 +323,8 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
     if (found) {
         if(ledgeHit.moby) {
             grabbable=0;
-            model_info=func_003148A0(ledgeHit.moby);
-            collision_info=func_00316D00(ledgeHit.moby);
+            model_info=moby_get_target_info(ledgeHit.moby);
+            collision_info=moby_get_ride(ledgeHit.moby);
             if(model_info && (*(unsigned short *)(model_info+0x1e)&1)) grabbable=1;
             else if(collision_info) grabbable=*(int *)((u8 *)collision_info + 0x3c)&1;
             if(!grabbable) return 0;
@@ -366,69 +332,69 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
         }
         if(out) *(void **)(out+0x38)=ledgeHit.moby;
         qcopy(top_point,ledgeHit.position);
-        func_002E34A0(to_hit,top_point,position);
-        if(1.5f<func_002C9280(to_hit)) return 0;
-        func_002E3738(above_top,(char *)&ledgeHero+0x20,0.005f);
-        func_002E3470(above_top,above_top,top_point);
-        func_002E3738(behind_point,(char *)&ledgeHero,-1.0f);
-        func_002E3470(behind_point,behind_point,above_top);
-        if(func_002D3C80(behind_point,above_top,2,ledgeHero.moby,0)) {
+        FastVecSub(to_hit,top_point,position);
+        if(1.5f<cam_get_view_space_height(to_hit)) return 0;
+        vec_scale_to_length(above_top,(char *)&ledgeHero+0x20,0.005f);
+        FastVecAdd(above_top,above_top,top_point);
+        vec_scale_to_length(behind_point,(char *)&ledgeHero,-1.0f);
+        FastVecAdd(behind_point,behind_point,above_top);
+        if(CollLine(behind_point,above_top,2,ledgeHero.moby,0)) {
             if(!ledgeHit.moby || ledgeHit.moby!=grab_moby) return 0;
         }
         if(out) {
-            func_002E3738(probe_point,(char *)&ledgeHero+0x20,0.6f);
-            func_002E3470(probe_point,probe_point,top_point);
-            if(func_002D4CE0(probe_point,4,ledgeHero.moby,0.45f)) *(int *)((u8 *)out + 0x34)|=1;
+            vec_scale_to_length(probe_point,(char *)&ledgeHero+0x20,0.6f);
+            FastVecAdd(probe_point,probe_point,top_point);
+            if(coll_test_point(probe_point,4,ledgeHero.moby,0.45f)) *(int *)((u8 *)out + 0x34)|=1;
             else *(int *)((u8 *)out + 0x34)&=~1;
         }
-        height=func_002C9280(to_hit);
+        height=cam_get_view_space_height(to_hit);
         if(height+ledgeHero.groundHeight<1.8f || height<0.5f) return 0;
         *(VecQuad *)wall_ray_end=0; *(float *)((u8 *)wall_ray_end + 0)=1.0f; *(float *)((u8 *)wall_ray_end + 8)=down;
-        func_002E3918(wall_ray_end,wall_ray_end,(char *)&ledgeHero);
+        matrix_mul_vec3(wall_ray_end,wall_ray_end,(char *)&ledgeHero);
         found_wall=0;
-        func_002E3470(wall_ray_end,wall_ray_end,top_point);
-        func_002E34A0(probe_point,position,wall_ray_end);
-        func_002C92D8(probe_point,probe_point,0.0f);
-        func_002E3470(probe_point,probe_point,wall_ray_end);
-        func_002E3738(ray_rise,(char *)&ledgeHero+0x20,-down*0.2f);
+        FastVecAdd(wall_ray_end,wall_ray_end,top_point);
+        FastVecSub(probe_point,position,wall_ray_end);
+        cam_set_view_space_height(probe_point,probe_point,0.0f);
+        FastVecAdd(probe_point,probe_point,wall_ray_end);
+        vec_scale_to_length(ray_rise,(char *)&ledgeHero+0x20,-down*0.2f);
         for(j=0;j<5;j++) {
-            if(func_002D3C80(probe_point,wall_ray_end,2,0,0)) {
-                func_002E3738(wall_normal,ledgeHit.normal,1.0f);
+            if(CollLine(probe_point,wall_ray_end,2,0,0)) {
+                vec_scale_to_length(wall_normal,ledgeHit.normal,1.0f);
                 found_wall=1;
-                func_002C92D8(wall_normal,wall_normal,0.0f);
+                cam_set_view_space_height(wall_normal,wall_normal,0.0f);
                 break;
             }
-            func_002E3470(probe_point,probe_point,ray_rise);
-            func_002E3470(wall_ray_end,wall_ray_end,ray_rise);
+            FastVecAdd(probe_point,probe_point,ray_rise);
+            FastVecAdd(wall_ray_end,wall_ray_end,ray_rise);
         }
         if(!found_wall) return 0;
-        length=func_002E3560((char *)&ledgeHero,wall_normal);
-        if(!(length<func_002E3A48(1.134464144706726f))) return 0;
+        length=FastVecDot((char *)&ledgeHero,wall_normal);
+        if(!(length<FastCos(1.134464144706726f))) return 0;
         step=0.03f;
         max=2.4f;
         qcopy(edge_point,top_point);
-        func_002E3738(half_gap,(char *)&ledgeHero+0x2c0,-0.05f);
-        func_002E3738(end_offset,wall_normal,step);
-        func_002E3470(start_offset,end_offset,half_gap);
-        func_002E34A0(end_offset,end_offset,half_gap);
-        func_002E3470(edge_ray_end,edge_point,end_offset);
-        func_002E3470(edge_ray_start,edge_point,start_offset);
+        vec_scale_to_length(half_gap,(char *)&ledgeHero+0x2c0,-0.05f);
+        vec_scale_to_length(end_offset,wall_normal,step);
+        FastVecAdd(start_offset,end_offset,half_gap);
+        FastVecSub(end_offset,end_offset,half_gap);
+        FastVecAdd(edge_ray_end,edge_point,end_offset);
+        FastVecAdd(edge_ray_start,edge_point,start_offset);
         for(travelled=0.0f;travelled<max;travelled+=step) {
-            if(!func_002D3C80(edge_ray_start,edge_ray_end,4,ledgeHero.moby,0)) {
+            if(!CollLine(edge_ray_start,edge_ray_end,4,ledgeHero.moby,0)) {
                 if(out) {
                     qcopy(out+0x10,edge_point);
-                    func_002E3738(hang_offset,wall_normal,0.5f);
-                    func_002E3738(out,(char *)&ledgeHero+0x2c0,-hang_drop);
-                    func_002E3470(out,hang_offset,out);
-                    func_002E3470(out,out+0x10,out);
-                    *(float *)((u8 *)out + 0x24)=func_002E3B10(*(float *)((u8 *)wall_normal + 0),*(float *)((u8 *)wall_normal + 4));
+                    vec_scale_to_length(hang_offset,wall_normal,0.5f);
+                    vec_scale_to_length(out,(char *)&ledgeHero+0x2c0,-hang_drop);
+                    FastVecAdd(out,hang_offset,out);
+                    FastVecAdd(out,out+0x10,out);
+                    *(float *)((u8 *)out + 0x24)=fast_arc_tan(*(float *)((u8 *)wall_normal + 0),*(float *)((u8 *)wall_normal + 4));
                     *(int *)((u8 *)out + 0x28)=1;
                 }
                 return 1;
             }
             qcopy(edge_point,ledgeHit.position);
-            func_002E3470(edge_ray_start,edge_point,start_offset);
-            func_002E3470(edge_ray_end,edge_point,end_offset);
+            FastVecAdd(edge_ray_start,edge_point,start_offset);
+            FastVecAdd(edge_ray_end,edge_point,end_offset);
         }
     }
     return 0;
@@ -471,15 +437,8 @@ typedef struct Moby {
     char padF0[0x10];
 } Moby;
 
-/* One entry of the weapon table (0xE0 bytes). */
-typedef struct WeaponInfo {
-    char pad00[0x2C];
-    int animation;              /* 0x2C */
-    int altAnimation;           /* 0x30: used while the hero's state is 12 */
-    char pad34[0xAC];
-} WeaponInfo;
 
-/* The hero block (g_hero), the fields func_L01_002B0318 uses. */
+/* The hero block (g_hero), the fields hero_update_attached_mobys uses. */
 typedef struct HeroState {
     char pad00[0x90];
     VecQuad position;          /* 0x90 */
@@ -518,7 +477,7 @@ void hero_update_attached_mobys(void)
     HeroState *hero;
     HeroState *state;
     VecQuad *matrix;
-    WeaponInfo *weapon;
+    WeaponRow *weapon;
     int weaponId, animation;
     int i;
 
@@ -534,10 +493,10 @@ void hero_update_attached_mobys(void)
             (*slot)->buffer1 = g_hero_attached_moby_buffers + 0x600 + i * 0xC00;
             weaponId = hero_slot_item_id(0);
             if (weaponId == player->weaponId) {
-                weapon = (WeaponInfo *)&g_weapon_l01_table[g_item_slot_to_record[weaponId]].is_weapon;
-                animation = weapon->animation;
+                weapon = (WeaponRow *)&g_weapon_l01_table[g_item_slot_to_record[weaponId]].is_weapon;
+                animation = weapon->fire_anim_arms;
                 if (player->state == 12)
-                    animation = weapon->altAnimation;
+                    animation = weapon->fire_anim_arms_crouch;
                 if (animation != -1 && (*slot)->animation != animation) {
                     player->animation = animation;
                     initialize_moby_animation_blend(player->moby, *slot, animation, 0, 8, 1);
@@ -592,7 +551,7 @@ extern void moby_trail_end(char *a0);
 extern void hero_set_objects_flag_bit(void);
 extern void hero_clear_tracked_slots(void);
 extern void hero_clear_queued_anim(void);
-extern void func_002A677C(int a0);
+extern void light_moby_from_zones(int a0);
 extern s32 SetHeroMoveState(int a0, int a1);
 extern void hero_l01_update_blend_channels(void);
 extern char g_hero[];
@@ -629,16 +588,11 @@ void hero_switch_mode_and_moby(int mode, int move_state, int new_moby) {
         *(float *)(hero_for_state + 0xC20) = 1.0f;
         *(float *)(hero_for_state + 0xC24) = 1.0f;
         hero_clear_queued_anim();
-        func_002A677C(*(int *)(hero_for_state + 0x2290));
+        light_moby_from_zones(*(int *)(hero_for_state + 0x2290));
         *(unsigned short *)(hero_for_state + 0x24F2) = move_state;
     }
     SetHeroMoveState(move_state, 2);
 }
-
-
-/* func_L01_002B3788 is defined in L01_002B3788-contact.c. */
-
-/* func_L01_002B3D28 is defined in L01_002B3D28.c. */
 
 
 /* Stops the hero against a wall: casts two rays along the movement direction (or the vector at
@@ -705,12 +659,6 @@ void ClipHeroVelocityAgainstWall(int force)
     }
 }
 
-/* func_L01_002B5EA0 is in L01_002A7248-collide-g8.c. */
-
-/* func_L01_002B6948 is in L01_002B6948-velocity.c. */
-
-/* func_L01_002BE0E0 is defined in L01_002A7248-timers-g8.c. */
-
 /* Puts the hero into move state 1 or 2 unless a lock flag is set. */
 void hero_start_move_state_walk_or_run(unsigned long alternate) {
     unsigned long mode = 1;
@@ -719,8 +667,6 @@ void hero_start_move_state_walk_or_run(unsigned long alternate) {
     if (g_screen_mode_flag[0] == 0)
         func_002BEB90(0, mode);
 }
-
-/* func_L01_002C2CF0 is defined in L01_002C2CF0-keep-block-order.c. */
 
 /* Sets the first flag bit on the hero's moby. */
 void hero_set_moby_flag(void) {
@@ -783,8 +729,6 @@ void gfx_transform_and_draw_entries(char *entries, int entry_count, char *matrix
 }
 
 
-/* func_L01_002E1680 is defined in L01_002E1680.c. */
-
 /* Draws a textured quad with the given corners and colour; rotate turns the texture
    coordinates by that many quarter turns. */
 void DrawQuadWithRotatedUVs(Vec4 *corners, int texture, int kind, int color, int rotate)
@@ -827,18 +771,9 @@ void DrawQuadWithRotatedUVs(Vec4 *corners, int texture, int kind, int color, int
     draw_world_quad(&packet, 0, 0);
 }
 
-/* func_L01_002EABA8 is defined in L01_002A7248-pre.c. */
-
-
-/* Defined in L01_002F14E8-g8.c. */
-
-/* func_L01_002F1588 is defined in L01_002F1588.c. */
-
 
 /* Original assembly: level copy of func_0029D7C0 (RAC1 miscproc func_0020C758): live-in $v1 and unconditional `teq` traps. */
 ASM_FUNC("asm/levels", func_L01_00304270);
-
-/* Defined in L01_00310BC0.c. */
 
 /* rac1-decomp src/overlays/shared/mobyutil_0026E8E0.c: func_L01_0026F090 */
 // Walks a list of moby indices and sets the state byte of each one that is non-negative.
@@ -858,10 +793,6 @@ void moby_set_state_in_list(int list, int state)
     }
 }
 
-/* Defined in L01_00311C18.c. */
-
-/* func_L01_003120A8 is defined in L01_003120A8-helpers.c. */
-
 /* Resets two values in a moby's private data to their starting values. */
 void moby_reset_vars_defaults(char *vars) {
     *(int *)(vars + 0x70) = 0;
@@ -874,14 +805,14 @@ void moby_reset_vars_defaults(char *vars) {
 int coll_test_point_against_shapes(char *point, int shape_index, char *shape_b, char *shape_c, char *shape_d) {
     if (shape_index >= 0) {
         char *shape = g_path_l01_table[shape_index];
-        if (func_311B48(point, shape + 0x10, *(int *)shape))
+        if (point_in_path_xy(point, shape + 0x10, *(int *)shape))
             return 1;
     }
-    if (func_3163C8(point, shape_b))
+    if (IsPointInCuboid(point, shape_b))
         return 2;
-    if (func_316558(point, shape_c))
+    if (coll_is_point_inside_unit_sphere(point, shape_c))
         return 3;
-    if (func_3164A0(point, shape_d))
+    if (coll_point_inside_record_volume(point, shape_d))
         return 4;
     return 0;
 }
@@ -892,24 +823,22 @@ void mat_transform_offset_two_matrices(void *source, void *result, void *origin,
     float matrix_b[0x10];
     float offset[4];
 
-    func_002E3CD8(matrix_a, rotation_a);
-    func_002E3F60(matrix_a, matrix_a);
-    func_002E3CD8(matrix_b, rotation_b);
-    func_002E34A0(offset, source, origin);
-    func_L01_002E3940(offset, offset, matrix_a);
-    func_L01_002E3940(offset, offset, matrix_b);
-    func_002E3470(result, offset, origin);
+    euler_to_matrix(matrix_a, rotation_a);
+    matrix_from_basis_rows(matrix_a, matrix_a);
+    euler_to_matrix(matrix_b, rotation_b);
+    FastVecSub(offset, source, origin);
+    transform_vector(offset, offset, matrix_a);
+    transform_vector(offset, offset, matrix_b);
+    FastVecAdd(result, offset, origin);
 }
-
-/* func_L01_00318638 is defined in L01_00318638-qcopy-barrier.c. */
 
 /* Turns a local offset into a world point using the moby's matrix and position. */
 void moby_compute_local_point(char *moby, float *out, float x, float y, float z) {
     out[0] = x;
     out[1] = y;
     out[2] = z;
-    func_002E3918(out, out, moby + 0xC0);
-    func_002E3470(out, out, moby + 0x10);
+    matrix_mul_vec3(out, out, moby + 0xC0);
+    FastVecAdd(out, out, moby + 0x10);
 }
 
 /* Retail compares the vertical speed on landing, then stores the same value on both sides of the
@@ -1037,10 +966,10 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
         FastVecScale(&target, state, 5);
         FastVecAdd(&target, &target, moby + 0x10);
         target.f[2] += radius;
-        coll_sweep_from_object(moby, &target, 0x4000000, 0, 1, 0, radius + 0.2f, 1, 1);
+        coll_sweep_from_object(moby, &target, radius + 0.2f, 0x4000000, 1, 1, 0, 1, 0);
         qcopy(&change, moby + 0x10);
         change.f[2] += height;
-        if (func_L00_002E0200(&change, radius, extent, 0, moby)) {
+        if (coll_capsule(radius, &change, 0, moby, extent)) {
             *(float *)(moby + 0x10) = motionCollision.hitX;
             *(float *)(moby + 0x14) = motionCollision.hitY;
         }
@@ -1205,18 +1134,17 @@ void cutscene_scale_joint_of_class(L01Thing *entry, s32 effect_id, s32 id, f32 v
 
 /* Turns a moby to face a target point. */
 int moby_l01_turn_toward_target(char *moby, char *target) {
-    float angle = func_002E3B10(*(float *)(target + 0) - *(float *)(moby + 0x10),
+    float angle = fast_arc_tan(*(float *)(target + 0) - *(float *)(moby + 0x10),
                             *(float *)(target + 4) - *(float *)(moby + 0x14));
     return moby_step_controller(moby, target, angle);
 }
 
 /* Starts an effect on a moby using values from its table entry. */
 int moby_start_effect_from_entry(int moby, float value) {
-    char *entry = func_00321F08(moby);
+    char *entry = moby_get_vars_word_18(moby);
     if (entry == 0)
         return 0;
-    func_003140B0((char *)moby + 0xF8, entry + 0xB4, 0, value, *(float *)(entry + 0x14),
-                  *(float *)(entry + 0x18), *(float *)(entry + 0x1C));
+    math_approach_target_with_direction_mode((char *)moby + 0xF8, value, entry + 0xB4, *(float *)(entry + 0x14), *(float *)(entry + 0x18), *(float *)(entry + 0x1C), 0);
     return 1;
 }
 
@@ -1230,17 +1158,15 @@ void text_format_number_separators(char *dst, int number, int idx)
     if (number > 999999) {
         int millions = number / 1000000;
         int remainder = number % 1000000;
-        func_00115DA8_2(dst, g_str_number_format_millions, millions, separators.p[idx % 6], remainder / 1000,
+        sprintf(dst, g_str_number_format_millions, millions, separators.p[idx % 6], remainder / 1000,
                           separators.p[idx % 6], remainder % 1000);
     } else if (number >= 1000)
-        func_00115DA8_2(dst, g_str_number_format_thousands, number / 1000,
+        sprintf(dst, g_str_number_format_thousands, number / 1000,
                           separators.p[idx % 6], number % 1000);
     else
-        func_00115DA8_2(dst, g_str_number_format_plain, number);
+        sprintf(dst, g_str_number_format_plain, number);
 }
 
-
-extern char *strncpy(char *dst, char *src, int len);
 
 /* Expands a template: copies src into the scratchpad, then writes it to out, replacing %d (next number) and %<n>d (n-th number) with the numbers listed in nums (every second int, up to ten, stopped by -1). */
 void text_expand_number_template(char *out, char *src, int *nums)
@@ -1304,10 +1230,6 @@ void text_expand_number_template(char *out, char *src, int *nums)
 }
 
 
-/* func_L01_00324550 is in L01_00324550-narrowsave.c. */
-
-/* func_L01_003245E0 is defined in L01_002A7248-g8.c (this unit has no $gp access for it). */
-
 /* Marks an entry of the table as used if it is not already. */
 void level_mark_table_entry_used(int index) {
     char *table = g_map_marker_table;
@@ -1317,8 +1239,6 @@ void level_mark_table_entry_used(int index) {
     if (*(int *)entry == 0)
         *(int *)entry = 1;
 }
-
-/* func_L01_003246D0 is defined in L01_003246D0.c. */
 
 /* Scans the half-open span of the pair table for the caller's key. */
 int level_find_key_in_pair_table(int key) {
@@ -1366,7 +1286,7 @@ void SpawnSpanParticle(float *pos, int kind, float *vec, float scale)
     int texture;
 
     *(VecQuad *)velocity = *(VecQuad *)vec;
-    particle = func_00325768(0);
+    particle = part_alloc(0);
     if (particle != 0) {
         alpha = 0;
         texture = kind;
@@ -1376,31 +1296,31 @@ void SpawnSpanParticle(float *pos, int kind, float *vec, float scale)
         case 0:
             alpha = 0x14;
             life = 0.015f;
-            speed = func_00310580(0.01f, 1.0f);
+            speed = math_random_float_range(0.01f, 1.0f);
             break;
         case 1:
             alpha = 0xD;
             life = 0.5f;
-            speed = func_00310580(1.0f, 5.0f);
+            speed = math_random_float_range(1.0f, 5.0f);
             break;
         case 2:
             alpha = 0xD;
             life = 1.0f;
             texture = 1;
-            speed = func_00310580(20.0f, 30.0f);
+            speed = math_random_float_range(20.0f, 30.0f);
             break;
         }
         *(VecQuad *)scaled = *(VecQuad *)velocityPtr;
-        func_002E3738(scaled, scaled, speed);
+        vec_scale_to_length(scaled, scaled, speed);
         particle->kind = kind;
         particle->color0 = ((alpha >> 2) << 24) | 0x606060;
         particle->color1 = (alpha << 24) | 0x907070;
-        particle->f9 = func_002E45B8(4.0f) + 0x60;
+        particle->f9 = FloatToInt(4.0f) + 0x60;
         particle->f3 = 0x44;
         particle->f1 = 3;
         particle->texture = g_particle_l01_texture_table[texture];
         particle->start.q = *(VecQuad *)pos;
-        func_002E3470(end, pos, scaled);
+        FastVecAdd(end, pos, scaled);
         particle->end.q = *(VecQuad *)end;
         particle->start.f[3] = life;
         particle->end.f[3] = 1.0f;
@@ -1410,7 +1330,6 @@ void SpawnSpanParticle(float *pos, int kind, float *vec, float scale)
 }
 
 typedef struct { unsigned char b0, b1, b2, b3; int color; unsigned char seed, alpha; unsigned short size; float life; union { VecQuad q; float f[4]; } position; float payload[8]; } Particle;
-extern Particle *part_alloc(int kind);
 extern unsigned char *g_burst_particle_color_table;
 
 /* Spawns the burst particle of the given kind at position, carrying the velocity and the size scale in its payload. */
@@ -1451,8 +1370,6 @@ void part_spawn_weather(VecQuad *position, int kind, VecQuad *velocity, float sc
 }
 
 
-/* func_L01_00331E08 is in L01_00331E08.c. */
-
 /* Stores in each point of a closed path the length of the segment to the next point and returns
    the total length. A null path reports an error and returns -1. */
 float path_l01_compute_segment_lengths(unsigned char *path) {
@@ -1465,7 +1382,7 @@ float path_l01_compute_segment_lengths(unsigned char *path) {
     points = path;
     total = 0.0f;
     if (points == 0) {
-        func_002A6CF0((int)g_path_segment_data);
+        STUB_printf((int)g_path_segment_data);
         return -1.0f;
     }
     count = *(int *)points;
@@ -1474,7 +1391,7 @@ float path_l01_compute_segment_lengths(unsigned char *path) {
     index = 0;
     do {
         next_index = index + 1;
-        segment_length = func_002E3618(points + 0x10 + (index << 4), points + 0x10 + ((next_index % count) << 4));
+        segment_length = fast_vec_dist(points + 0x10 + (index << 4), points + 0x10 + ((next_index % count) << 4));
         point = points + (index << 4);
         *(float *)(point + 0x1C) = segment_length;
         total += segment_length;
@@ -1556,16 +1473,10 @@ int snd_set_slot_field(int index, int value) {
 
 /* Sets one bit in the flag table for the entry found for a key. */
 void level_set_bit_in_flag_table(int key, int bit) {
-    int slot = func_003711D8(key);
+    int slot = game_lookup_table_value_by_key(key);
     if (slot >= 0)
         g_level_flag_table[slot] |= (unsigned char)(1 << bit);
 }
-
-/* func_L01_003801B8 is in L01_003801B8-g8.c for its GP accesses. */
-
-/* func_L01_003808C0 is in L01_003808C0-g8.c for its GP accesses. */
-
-/* func_L01_0038EF40 is in L01_0038EF40.c: its unit needs -g. */
 
 /* A model with kind 0x12 is exempt from the trigger's visibility switches. */
 #define SPATIAL_TRIGGER_EXEMPT(p) \
@@ -1663,7 +1574,7 @@ void UpdateSpatialTrigger(char *moby)
     /* 0 tests the area, 1 forces inside, anything else forces outside. */
     override = *(unsigned char *)(moby + 0x95);
     if (override == 0) {
-        if (settings->radius > 0.0f && func_002E3618(moby + 0x10, &test_point) < settings->radius)
+        if (settings->radius > 0.0f && fast_vec_dist(moby + 0x10, &test_point) < settings->radius)
             inside = 1;
         if (!inside) {
             if (settings->path != -1) {

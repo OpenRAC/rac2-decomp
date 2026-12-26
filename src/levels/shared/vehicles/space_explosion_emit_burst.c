@@ -1,20 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
 typedef struct EffectState98 {
     short timer, duration, delay, pad6;
     float scale2, scale4, fade, scale;
     int visible, pad1c, a2, a3, a4, a5, a6, pad34, pad38, a7;
 } EffectState98;
 extern CameraSystem g_camera_l05_state;
-extern void func_306660(void *, void *, void *);
-extern void func_3068F8(void *, void *, float);
-extern void func_33C3F8(void *, void *, int);
-extern void func_306748(void *, void *, void *);
-extern int func_307840(void *, float);
-extern float func_3067D8(void *, void *);
-extern float func_306720(void *, void *);
-extern float func_306C38(float);
 extern void EmitScaledParticleBurst(void *, void *);
 /* Creates an explosion effect moby (class 0x12E8) at `position`, facing the hero, with the given
    size and particle counts, and emits its particle burst. If it is on screen and within 48 units
@@ -32,13 +27,13 @@ char *space_explosion_emit_burst(void *position, int shake, int debris_count, in
         moby->state = 0;
         qcopy(moby->position, position);
         moby->position[3] = 1.0f;
-        func_306660(to_hero, g_camera_l05_state.pos, moby->position);
-        func_3068F8(to_hero, to_hero, 1.0f);
-        func_33C3F8(moby->position, normal, 1);
+        FastVecSub(to_hero, g_camera_l05_state.pos, moby->position);
+        vec_scale_to_length(to_hero, to_hero, 1.0f);
+        gravity_get_up_direction(moby->position, normal, 1);
         qcopy(moby->rot_rows, to_hero);
-        func_306748(moby->rot_rows[1], moby->rot_rows, normal);
-        func_3068F8(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
-        func_306748(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows);
+        FastVecCross(moby->rot_rows[1], moby->rot_rows, normal);
+        vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
+        FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows);
         moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
         pvars->duration = pvars->timer = 60;
         pvars->scale2 = size * 2.0f;
@@ -52,19 +47,19 @@ char *space_explosion_emit_burst(void *position, int shake, int debris_count, in
         pvars->scale = size;
         qcopy(bounds, moby->position);
         bounds[3] = size * 3.0f;
-        if (func_307840(bounds, 128.0f) == 1) {
+        if (fast_bsphere_check(bounds, 128.0f) == 1) {
             pvars->delay = 10;
             pvars->fade = 0.1f;
-            if (func_3067D8(position, g_camera_l05_state.pos) < 48.0f && shake) {
+            if (fast_vec_dist(position, g_camera_l05_state.pos) < 48.0f && shake) {
                 CameraSystem *camera = (char *)&g_camera_l05_state;
                 camera->shake[0].frames_max = 0;
                 camera->shake[0].frames = 40;
                 camera->shake[0].amplitude = 0.075f;
             }
             if (pvars->visible) {
-                func_306660(from_hero, moby->position, g_camera_l05_state.pos);
-                func_3068F8(from_hero, from_hero, 1.0f);
-                if (1.57079637f - func_306C38(func_306720(from_hero, g_camera_l05_state.matrix[0])) < 0.45378566f)
+                FastVecSub(from_hero, moby->position, g_camera_l05_state.pos);
+                vec_scale_to_length(from_hero, from_hero, 1.0f);
+                if (1.57079637f - FastArcSin(FastVecDot(from_hero, g_camera_l05_state.matrix[0])) < 0.45378566f)
                     pvars->visible = 1;
                 else
                     pvars->visible = 0;

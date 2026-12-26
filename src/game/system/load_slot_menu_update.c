@@ -4,9 +4,9 @@
 #include "structs/memcard.h"
 #include "game/audio.h"
 #include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/save.h"
 
-/* func_002DCFE8 in its own unit: retail reads its small scalars absolute and through $gp, so
-   the file is compiled at -G32 (config/cflags.txt). */
 typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } PadState;
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; } SaveMenu;
 
@@ -26,11 +26,7 @@ extern int g_load_slot_menu_state[];
 extern char g_save_packet_scratch[];
 extern char g_page_title_load[];
 extern char g_page_load[];
-extern void popup_set_row(char *, int);
-extern void load_data_and_setup_callback(void);
-extern void save_build_packet(char *);
 extern void menu_init_block_fields(void);
-extern int request_begin_slot(int, int, int, int, int);
 
 /* Handles the load-game slot menu: moves the cursor over the four slots and starts loading the chosen one. */
 int load_slot_menu_update(SaveMenu *menu)

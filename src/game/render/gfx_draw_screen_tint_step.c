@@ -62,7 +62,7 @@ extern char g_hud_state[] __attribute__((sda));
    clears the upload count and the first dword of the paging slots, then, when
    arg0 is 0, clears the +4 half of the arena's 8-byte list entries: the list
    at +0x24 (count at +0x44 of the record at +0x18) where it is at least
-   D_001A72DC >> 8, and all of the list at +0x28 (count at +0x24).  The arena
+   g_vram_display_address >> 8, and all of the list at +0x28 (count at +0x24).  The arena
    read at an offset is a two-word load, which keeps the second list's load out
    of the loop branch's delay slot. */
 void SetupGifPaging(int keepEntries) {

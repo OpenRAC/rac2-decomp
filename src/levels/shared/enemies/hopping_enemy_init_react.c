@@ -12,7 +12,7 @@ extern char g_hopping_enemy_target_pos[16] __attribute__((sda));
 extern char g_hero_prev_position[];
 extern float g_hopping_enemy_hop_rate __attribute__((sda));
 extern void hopping_enemy_alert_group(void *);
-extern int weapon_select_aim_target(void *, int, int, int, float, float);
+extern int weapon_select_aim_target(void *, int, float, float, int, int);
 
 
 /* Sets up the hopping enemy on its first frame, then handles its hit reactions and its distance check to the hero. */
@@ -81,6 +81,6 @@ void hopping_enemy_init_react(Moby *obj) {
         if(hit_result>=4) moby_set_state(obj,HOPPING_ENEMY_EXPLODES,-1);
     }
     if((unsigned)(obj->behavior-3)>=2)
-        vars->sees_hero=weapon_select_aim_target(obj,vars->area,0,0,16.0f,0.0f);
+        vars->sees_hero=weapon_select_aim_target(obj, vars->area, 16.0f, 0.0f, 0, 0);
     if(vars->on_sphere) gravity_get_up_direction(obj->position,vars->up,0);
 }

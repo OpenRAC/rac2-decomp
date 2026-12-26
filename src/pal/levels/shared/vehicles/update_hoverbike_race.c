@@ -9,8 +9,8 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/ui.h"
-/* func_PAL_L04_0041E49C, the PAL copy of func_L04_00419918: the same C, where rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L04_002E7C08 becomes func_PAL_L04_002E7DA8; rename func_L00_00303530 becomes func_PAL_L00_00305110; rename func_0029B758 becomes func_PAL_0029C0F0; rename func_002E4AC8 becomes func_PAL_002E5898; rename func_L04_0040A958 becomes func_PAL_L04_0040EEE0; rename func_L04_00418A58 becomes func_PAL_L04_0041D5F0; rename func_002A05A8 becomes func_PAL_002A0F68; rename func_00288E18 becomes func_PAL_00289730; rename func_L04_00412308 becomes func_PAL_L04_004169C0; rename func_L04_00418BF0 becomes func_PAL_L04_0041D788; rename func_L00_002B30E8 becomes func_PAL_L00_002B3000. */
-/* func_PAL_L04_0041E49C, the hoverbike race controller of Barlow and Joba. Its own -G8 unit,
+/* update_hoverbike_race_pal, the PAL copy of UpdateHoverbikeRace: the same C, where rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename hero_l04_set_move_state becomes hero_l04_set_move_state_pal; rename load_scene_chunk becomes load_scene_chunk_pal; rename level_store_value_pair becomes level_store_value_pair_pal; rename UpdateSoundVoices becomes UpdateSoundVoices_pal; rename race_reset_controller becomes race_reset_controller_pal; rename hoverbike_update_rider_entry_state becomes hoverbike_update_rider_entry_state_pal; rename MobyAnimAdvance becomes func_PAL_002A0F68; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal; rename race_update_player_progress becomes race_update_player_progress_pal; rename hoverbike_update_rail_grind_trick becomes hoverbike_update_rail_grind_trick_pal; rename hero_record_play_counters becomes hero_record_play_counters_pal. */
+/* update_hoverbike_race_pal, the hoverbike race controller of Barlow and Joba. Its own -G8 unit,
  * built with -g (config/cflags.txt): the line notes give retail's nop pair before case 2's div.s. */
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -29,7 +29,7 @@ extern int g_race_init_flag MACRO_ADDR;
 extern float g_race_float_param MACRO_ADDR;
 extern int g_race_state_value MACRO_ADDR;
 extern int g_race_state_flags MACRO_ADDR;
-/* The race flag words; [5] is the flag func_L04_00402D90 sets. */
+/* The race flag words; [5] is the flag UpdateRacerRouteChoice sets. */
 extern int D_L04_001A8ED0_flags[] __asm__("D_L04_001A8ED0") MACRO_ADDR;
 extern int g_game_l04_mode MACRO_ADDR;
 extern int g_game_mode_alt MACRO_ADDR;
@@ -46,7 +46,7 @@ extern int g_race_voice_busy_flag __attribute__((sda));
 extern int g_race_voice_state __attribute__((sda));
 extern int g_race_state_request __attribute__((sda));
 extern int g_current_race_index __attribute__((sda));
-/* D_L04_001B0910 in Barlow; in Joba that name is bound to another variable. */
+/* g_race_state_flag_b in Barlow; in Joba that name is bound to another variable. */
 extern int g_race_end_request __attribute__((sda));
 extern u8 *g_race_controller __attribute__((sda));
 extern int g_race_progress_counter __attribute__((sda));
@@ -75,12 +75,9 @@ extern int subtitle_request_voice_line_pal(int, int);
 extern void load_scene_chunk_pal(int, int);
 extern void level_store_value_pair_pal(int, void *);
 extern void func_PAL_002A0F68(void *);
-extern void func_002A0F48(void *);
 extern int level_release_matching_resource(int);
 extern int UpdateSoundVoices_pal(void);
-extern int race_get_course_finish_count(int);
 extern void part_refresh_active_records(void *);
-extern void racer_reset_state(void *, int);
 extern void racer_activate_linked(void *);
 extern void race_reset_controller_pal(void *, int);
 extern void racer_release_link_state(void *, void *);
@@ -97,7 +94,7 @@ extern void hoverbike_update_rail_grind_trick_pal(void *, void *);
 extern void hoverbike_init_race_course(void *);
 extern void barlow_init_animation_paths(void);
 extern void race_set_state_flags_a(void);
-/* func_L04_0040AC98 in Barlow; Joba places its copy elsewhere. */
+/* race_set_state_flag_b in Barlow; Joba places its copy elsewhere. */
 extern void ref_L04_00419918_00(void);
 extern void race_set_state_flags_c(void);
 extern int race_draw_results_panel(void);
@@ -113,8 +110,8 @@ extern s32 DrawRaceStandingsHud(void);
 typedef struct { u8 b[0x100]; } MobyRec;
 typedef struct { int v[1]; } IdList;
 typedef struct { u8 b[0x80]; } NodeRec;
-#define MOBY(i) (((MobyRec *)D_L04_001B24DC)[i].b)
-#define NODE(i) (((NodeRec *)D_L04_001B25CC)[i].b)
+#define MOBY(i) (((MobyRec *)g_moby_l04_pool)[i].b)
+#define NODE(i) (((NodeRec *)g_linked_record_table)[i].b)
 
 /* The hoverbike race controller of Barlow and Joba: spawns the bikes and the course, waits for
    the hero to mount, runs the countdown, the race and the finish, and puts everything back. */
@@ -400,7 +397,7 @@ void update_hoverbike_race_pal(Moby *self)
                 o[0x30] = 0;
                 anim_start_immediate(o, 0, 0);
                 func_PAL_002A0F68(o);
-                func_002A0F48(o);
+                refresh_moby_spatial_bounds(o);
             }
             H(self, 0x34) &= ~0x41;
             g_race_banner_timer = 0;
@@ -505,7 +502,7 @@ void update_hoverbike_race_pal(Moby *self)
                 Q(o, 0xF0) = Q(self, 0xF0);
                 o[0x30] = 0;
                 func_PAL_002A0F68(o);
-                func_002A0F48(o);
+                refresh_moby_spatial_bounds(o);
                 H(o, 0x34) |= 6;
             }
             if (--H(self, 0x96) != 0) {
@@ -549,7 +546,7 @@ void update_hoverbike_race_pal(Moby *self)
                 Q(o, 0xF0) = Q(self, 0xF0);
                 anim_start_immediate(o, 0, 0);
                 func_PAL_002A0F68(o);
-                func_002A0F48(o);
+                refresh_moby_spatial_bounds(o);
                 H(o, 0x34) &= ~0x41;
                 if (g_race_bike_child_moby != 0) {
                     H(g_race_bike_child_moby, 0x34) &= ~0x41;

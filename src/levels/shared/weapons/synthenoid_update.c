@@ -93,8 +93,7 @@ extern void UpdateAutoTargetFire(void *, void *);
 extern void synthenoid_emit_exhaust(void *, void *);
 extern void math_blend_vector_sine_ease(void *, void *,void *, float);
 
-extern int func_001163B0(void);
-extern void *part_spawn_ground_effect(void *, int, int,int, int, void *, int,float, float,float);
+extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 
 /* Update the three object states, emit fading particles, and orient the object
  * from the camera basis and its three stored angles. */
@@ -252,9 +251,9 @@ void synthenoid_update(Object *object)
         qcopy(&vector, &object->position);
         vec_add_random_offset(&vector, g_synthenoid_random_offset);
         {
-            int red = (func_001163B0() + 0x30) & 0x3F;
-            int green = (func_001163B0() + 0x20) & 0x3F;
-            int blue = func_001163B0() & 0x2F;
+            int red = (rand() + 0x30) & 0x3F;
+            int green = (rand() + 0x20) & 0x3F;
+            int blue = rand() & 0x2F;
             int color;
             int direction;
             int id;
@@ -263,13 +262,12 @@ void synthenoid_update(Object *object)
             red |= green << 8;
             red |= blue << 16;
             color = red | (g_synthenoid_color_alpha << 24);
-            direction = func_001163B0() % 2;
+            direction = rand() % 2;
             if (state->timer & 1)
                 direction = -direction;
             id = math_random_int_range(g_synthenoid_id_min, g_synthenoid_id_max);
             scale = math_random_float_range(g_synthenoid_scale_min, g_synthenoid_scale_max);
-            part_spawn_ground_effect(&vector, id, color, 2, direction, &matrix, 0,
-                          scale, 0.001f, g_synthenoid_effect_size * 0.0002777777845f);
+            part_spawn_ground_effect(&vector, id, scale, 0.001f, color, 2, direction, &matrix, g_synthenoid_effect_size * 0.0002777777845f, 0);
         }
         object->flags |= 0x200;
         object->alpha -= 128 / g_synthenoid_fade_frames;

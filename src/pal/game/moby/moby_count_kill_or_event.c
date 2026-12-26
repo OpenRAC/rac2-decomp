@@ -14,8 +14,8 @@ extern Global g_player_stats __attribute__((section(".sdata")));
 extern int g_reward_slot_index;
 extern unsigned short g_kill_event_counts[][2];
 
-/* Finds the row of D_00264630 whose first four ids hold the object's id at +0xAA,
-   then counts it in column `type` of D_00188510 (capped at 9999). */
+/* Finds the row of g_item_menu_table whose first four ids hold the object's id at +0xAA,
+   then counts it in column `type` of g_kill_event_counts (capped at 9999). */
 void moby_count_kill_or_event_pal(Moby *moby, int type)
 {
     int found = -1, i, j;

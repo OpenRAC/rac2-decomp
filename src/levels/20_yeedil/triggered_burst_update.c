@@ -16,9 +16,6 @@ extern char g_effect_color_table[];
 extern char D_L20_001A8F20_1[];
 
 
-extern void func_0032F5B0(char *, int, int);
-
-
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
 
 
@@ -35,7 +32,7 @@ void triggered_l20_burst_update(char *moby_arg) {
 
     switch (moby->state) {
     case 0:
-        func_0032F5B0(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
         value = moby_get_hit(moby, 0x04010000, 0);
@@ -44,7 +41,7 @@ void triggered_l20_burst_update(char *moby_arg) {
         } else if (vars->is_loop != 0) {
             value = 0xFF;
         } else {
-            func_0032F5B0(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
             break;
         }
         moby->hit_slot = value;
@@ -63,7 +60,7 @@ void triggered_l20_burst_update(char *moby_arg) {
                     if (mode != 3) break;
                 }
             }
-            func_0032F5B0(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
@@ -80,7 +77,7 @@ void triggered_l20_burst_update(char *moby_arg) {
         }
         part_spawn_scaled_bolts(moby, 1, 0.0f);
         PlayMobySound(0, 0, moby);
-        func_0032F5B0(moby, 3, -1);
+        moby_set_state(moby, 3, -1);
         break;
     case 3:
         if (flag_set_first_pending(moby) != 0) {

@@ -1,8 +1,9 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/particles/trailing_spark.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-extern int func_001163B0(void); /* rand */
 extern u8 *g_part_tex_trailing_spark;
 
 /* Spawns a spark that changes from color to color_end and can leave a trail of smaller sparks. It returns the
@@ -26,7 +27,7 @@ Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, i
         particle->size = size;
         particle->blend = PARTICLE_ADDS;
         particle->draw_range = near + (10 << 4); /* PARTICLE_DRAW_RANGE(1.0f, 10) */
-        particle->spin = func_001163B0();
+        particle->spin = rand();
         spark = (TrailingSpark *)particle->data;
         particle->texture = g_part_tex_trailing_spark[0];
         particle->timer = life;

@@ -2,19 +2,18 @@
 #include "pvars/gorn_armed_enemy.h"
 #include "structs/moby.h"
 #include "game/moby.h"
+#include "game/render.h"
+#include "game/math.h"
 
 
 extern u32 g_moby_list_address_table[];
 extern char *D_L15_001B261C_base[] __asm__("D_L15_001B261C") __attribute__((sda));
 
-/* func_L15_00315428 is defined in L15_00315428-effects-g8.c. */
-
-extern void *func_803804E8(int a0);
 
 /* Stores the second argument into the record the lookup returned. */
 void moby_set_record_callback(int id, void *value)
 {
-    void *record = func_803804E8(id);
+    void *record = moby_get_motion_data(id);
 
     if (record != 0) {
         *(void **)((char *)record + 0x158) = value;
@@ -52,42 +51,13 @@ s32 CountActiveLinkedListObjects(char *list) {
 }
 
 
-/* func_L15_0041F2F8 is in L15_00315428-f7-g8.c. */
-
-/* func_L15_0042DCE0 is defined in L15_0042DCE0-g8.c. */
-
-/* func_L15_0042E1B0 is defined in L15_0042E1B0-g8.c. */
-
-/* func_L15_0042EFE0 is defined in L15_0042EFE0-g8.c. */
-
-/* func_L15_0042FD40: attempt kept in drafts (148 bytes, +0x4 differs). */
-/* func_L15_0042FD40 is defined in L15_00315428-g8.c (this unit has no $gp access for it). */
-
-/* func_L15_0042FFB8 is defined in L15_00315428-g8.c (it reaches a global through $gp). */
-
-/* func_L15_00430168 lives in L15_00430168-g8.c. */
-
-/* func_L15_00430590 is defined in L15_00430590-g8.c. */
+/* ResetGornStageCounters: attempt kept in drafts (148 bytes, +0x4 differs). */
 
 
-/* func_L15_00430B30 is defined in L15_00430B30-g8.c. */
-
-
-/* func_L15_00430DF0 is defined in L15_00430DF0-g8.c. */
-
-/* func_L15_00431590 is defined in L15_00431590-g8.c. */
-
-/* func_L15_00432008: attempt kept in drafts (176 bytes, 4 instructions over). */
-/* func_L15_00432008 is defined in L15_00315428-g8.c (this unit has no $gp access for it). */
-
-/* func_L15_004320B0 is matched in its own unit, src/levels/shared/particles/spawn/part_spawn_timed_effect_between_points.c (-frac2-qcopy -frac2-qcopy-barrier). */
-
+/* snd_clamp_copy_volumes: attempt kept in drafts (176 bytes, 4 instructions over). */
 extern unsigned char g_gorn_armed_data[];
 
 extern void RebuildExpiredChannelCurves(void *id);
-extern void func_802FFC98(void *id, void *value);
-extern int func_803068A0(void *id);
-extern void func_80329048(void *id);
 
 /* Per-frame update of this moby (class 4522): runs the level update once it is armed. */
 void gorn_armed_update(Moby *moby)
@@ -96,11 +66,9 @@ void gorn_armed_update(Moby *moby)
 
     if (moby->state == 1) {
         RebuildExpiredChannelCurves(moby);
-        func_802FFC98(g_gorn_armed_data, moby);
-        if (func_803068A0(&vars->fire_delay) != 0) {
-            func_80329048(moby);
+        gfx_add_draw_callback_third(g_gorn_armed_data, moby);
+        if (fast_dec_word_timer(&vars->fire_delay) != 0) {
+            DeleteMoby(moby);
         }
     }
 }
-
-/* func_L15_00432210 is defined in L15_00432210-g8.c. */

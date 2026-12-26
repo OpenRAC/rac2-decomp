@@ -5,6 +5,7 @@
 #include "game/hero.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
 
 extern void set_hero_animation_pal(void *a, void *b, float f);
 typedef struct {
@@ -21,22 +22,11 @@ typedef struct {
     unsigned char *secondMatrices;
 } HeldAnimationSlot;
 typedef struct {
-    char reserved00[0x1C];
-    int category;
-    char reserved20[8];
-    int primaryAnimation, heldAnimation, alternateAnimation, flags;
-    char reserved38[0xA8];
-} HeldAnimationItem;
-typedef struct {
     unsigned char first[0x600];
     unsigned char second[0x600];
 } HeldMatrixBuffers;
 extern HeldMatrixBuffers g_item_matrix_buffers[];
 extern int D_L00_001A7D00[2] __asm__("D_L00_001A7D00__gp") __attribute__((section(".sdata")));
-extern HeldAnimationSlot *allocate_moby_animation_slot(void *, int);
-extern void initialize_moby_animation_blend(void *, HeldAnimationSlot *, int, int, int, int);
-
-/* func_L00_002AF3D8 is defined in a sibling unit. */
 
 /* starts the equipped item's animation: the hero's own animation in the default control mode,
  * otherwise a held animation in one slot (two for a dual item) with its matrix workspaces */
@@ -44,19 +34,19 @@ void start_equipped_item_animation_pal(void)
 {
     int duration, item, primary, held, blendDuration, i;
     HeldAnimationSlot *slot;
-    HeldAnimationItem *definition;
+    WeaponRow *definition;
 
     item = hero_slot_item_id(0);
     if (item == -1 || item == 0)
         return;
     g_hero.item_anim_item_id = item;
-    definition = (HeldAnimationItem *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
-    primary = definition->primaryAnimation;
-    held = definition->heldAnimation;
+    definition = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
+    primary = definition->fire_anim;
+    held = definition->fire_anim_arms;
     if (g_hero.state.control_mode == 12)
-        held = definition->alternateAnimation;
+        held = definition->fire_anim_arms_crouch;
     g_hero.item_anim_active = 1;
-    { int flags = definition->flags; g_hero.item_anim_held = flags; }
+    { int flags = definition->firing_held; g_hero.item_anim_held = flags; }
     duration = -1;
     if (g_weapon_l00_table[g_item_slot_to_record[item]].hold_type == 0)
         duration = 9;

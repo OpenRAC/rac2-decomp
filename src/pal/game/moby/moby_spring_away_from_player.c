@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/collision.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobySpringAwayFromPlayerGameVars {
@@ -14,7 +16,6 @@ typedef struct MobySpringAwayFromPlayerGameVars {
 extern char ref_0030E8A8_00[];
 
 extern void moby_get_facing_direction(char *, float *);
-extern int CollLine(float *, float *, int, int, int);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern int moby_move_and_collide(char *, float *, float, float, float, int);
 

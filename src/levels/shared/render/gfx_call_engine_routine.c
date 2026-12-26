@@ -2,21 +2,17 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/text.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/particles.h"
+
+extern void text_draw_line(int, int y, u64 color, void *text, int character_limit, u64 texture, void *metrics);
 
 extern void gfx_append_draw_list_header(void);
 
 
 extern void menu_draw_pause_panels(s64);
 
-extern float func_00283BE0_6(float b, float a);
-
-extern float func_00282C48_8(float t);
-
-extern float func_00283B98_10(float a, float c);
 
 /* Calls the engine routine at 0x00284EA8 with no arguments. */
 void gfx_call_engine_routine(void) {
@@ -213,9 +209,6 @@ void gfx_refresh_engine_and_view(void) {
 }
 
 
-/* func_L00_002EBE88 is in L00_002E5918-beams.c. */
-
-
 /* Spawns a burst of sparks around an object, with colours picked by the palette number. */
 void part_l00_spawn_spark_burst(Moby *object, void *positionOffset, void *velocityOffset,
                      int count, int palette, float positionSpread, float velocitySpread,
@@ -268,11 +261,6 @@ void part_l00_spawn_spark_burst(Moby *object, void *positionOffset, void *veloci
     }
 }
 
-/* func_L00_002EC608 is defined in L00_002EC608-glow.c. */
-
-
-/* func_L00_002ECFE8 is in L00_002ECFE8.c. */
-
 
 /* Does nothing. */
 void level_no_op(void)
@@ -280,7 +268,7 @@ void level_no_op(void)
 }
 
 
-/* Measured partial layout of the 0x20-byte slots of D_L00_001BECC0. */
+/* Measured partial layout of the 0x20-byte slots of g_particle_l00_effect_slots. */
 typedef struct {
     char pad_00[0x10];
     unsigned short f10;
@@ -339,7 +327,7 @@ ASM_FUNC("asm/levels", func_L00_002EDD28);
 /* Original assembly: `lwc1; nop; jr $ra; mul.s` keeps a load-delay nop before the return that this cc1 never emits (MATCHING-BLOCKERS 4); its neighbours are RAC1 fast_vector_math original assembly. */
 ASM_FUNC("asm/levels", func_L00_002EDD38);
 
-/* func_L00_002EE050 (the two-argument float maximum) is matched in its own
+/* math_max_float (the two-argument float maximum) is matched in its own
    unit, src/levels/shared/math/math_max_float.c: it needs the -O1 -ffast-math
    profile, which changes the other bodies of this file. */
 
@@ -362,15 +350,13 @@ ASM_FUNC("asm/levels", func_L00_002EE660);
    angle. */
 float math_clamp_angle_step(float angle, float target, float step)
 {
-    float difference = func_00283BE0_6(target, angle);
+    float difference = fast_subtract_rotations(target, angle);
 
     if (difference <= 0.0f)
         step = -step;
-    if (func_00282C48_8(difference) < step)
-        step = func_00282C48_8(difference);
-    else if (step < -func_00282C48_8(difference))
-        step = -func_00282C48_8(difference);
-    return func_00283B98_10(angle, step);
+    if (math_fabs(difference) < step)
+        step = math_fabs(difference);
+    else if (step < -math_fabs(difference))
+        step = -math_fabs(difference);
+    return FastAddRotations(angle, step);
 }
-
-

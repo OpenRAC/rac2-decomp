@@ -2,7 +2,8 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
-/* func_PAL_L00_003A4B50, the PAL copy of func_L00_003A1580: the same C, where rename func_L00_003A2C60 becomes func_PAL_L00_003A6238. */
+#include "game/math.h"
+/* weapon_draw_beam_network_pal, the PAL copy of weapon_draw_beam_network: the same C, where rename part_l00_spawn_spark_spray becomes part_l00_spawn_spark_spray_pal. */
 #include "structs/moby.h"
 extern float g_beam_oscillator_table[4][32];
 extern float g_beam_network_attachment_points[5][4];
@@ -11,13 +12,10 @@ extern float g_beam_network_phase_a __attribute__((sda));
 extern float g_beam_network_phase_b __attribute__((sda));
 extern float g_charge_minimum __attribute__((sda));
 extern void beam_update_wobble_points(int, float *, int);
-extern float FastSin(float), FastCos(float), FastAddRotations(float, float);
 extern void weapon_get_attachment_world_pos(char *, int, char *, char *);
 extern void beam_spawn_flare(int, int, int, int, float);
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern void beam_draw_jittered_curve(void *, void *, void *, void *);
 extern void vec_compute_ring_normal(char *, void *, void *, float);
-extern int func_001163B0(void);
 extern void part_l00_spawn_spark_spray_pal(void *, int, float);
 
 /* Transform the weapon's animated attachment points and draw its beam network. */
@@ -79,7 +77,7 @@ void weapon_draw_beam_network_pal(void *object)
     beam_draw_jittered_curve(moby, points[2], endpoint, g_beam_oscillator_table[1]);
     beam_spawn_flare((int)moby, (int)endpoint, 0x7F7F2020, inner, 0.055f);
     beam_spawn_flare((int)moby, (int)endpoint, 0x7FFF4040, outer, 0.025f);
-    if (func_001163B0() % 11 == 0 && *(float *)(state + 0xC) > g_charge_minimum)
+    if (rand() % 11 == 0 && *(float *)(state + 0xC) > g_charge_minimum)
         part_l00_spawn_spark_spray_pal(endpoint, spark_count, 0.0f);
     FastVecSub(side, g_beam_network_anchor, points[3]);
     vec_scale_to_length(side, side, 1.0f);
@@ -91,7 +89,7 @@ void weapon_draw_beam_network_pal(void *object)
     beam_draw_jittered_curve(moby, points[3], endpoint, g_beam_oscillator_table[2]);
     beam_spawn_flare((int)moby, (int)endpoint, 0x7F7F2020, inner, 0.055f);
     beam_spawn_flare((int)moby, (int)endpoint, 0x7FFF4040, outer, 0.025f);
-    if (func_001163B0() % 11 == 0 && *(float *)(state + 0xC) > g_charge_minimum)
+    if (rand() % 11 == 0 && *(float *)(state + 0xC) > g_charge_minimum)
         part_l00_spawn_spark_spray_pal(endpoint, spark_count, 0.0f);
     FastVecSub(side, g_beam_network_anchor, points[4]);
     vec_scale_to_length(side, side, 1.0f);
@@ -103,7 +101,7 @@ void weapon_draw_beam_network_pal(void *object)
     beam_draw_jittered_curve(moby, points[4], endpoint, g_beam_oscillator_table[3]);
     beam_spawn_flare((int)moby, (int)endpoint, 0x7F7F2020, inner, 0.055f);
     beam_spawn_flare((int)moby, (int)endpoint, 0x7FFF4040, outer, 0.025f);
-    if (func_001163B0() % 11 == 0 && *(float *)(state + 0xC) > g_charge_minimum)
+    if (rand() % 11 == 0 && *(float *)(state + 0xC) > g_charge_minimum)
         part_l00_spawn_spark_spray_pal(endpoint, spark_count, 0.0f);
     moby_transform_joint_to_world(moby, 1, (char *)muzzle);
     beam_draw_jittered_curve(moby, muzzle, points[2], g_beam_oscillator_table[3]);
@@ -117,8 +115,8 @@ void weapon_draw_beam_network_pal(void *object)
     beam_draw_jittered_curve(moby, muzzle, points[4], g_beam_oscillator_table[1]);
     beam_spawn_flare((int)moby, (int)muzzle, 0x7F7F2020, inner, 0.055f);
     beam_spawn_flare((int)moby, (int)muzzle, 0x7FFF4040, outer, 0.025f);
-    if (func_001163B0() % 11 == 0) {
-        int selected = func_001163B0();
+    if (rand() % 11 == 0) {
+        int selected = rand();
         selected %= 4;
         part_l00_spawn_spark_spray_pal(points[selected + 1], spark_count, 0.001f);
     }

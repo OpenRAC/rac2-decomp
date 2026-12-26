@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/point_light.h"
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* func_0030C440: the resident copy of func_L00_00396288 (beam actor), over the boot's own
+/* beam_actor_update: the resident copy of tractor_beam_update (beam actor), over the boot's own
    light table, matrix and flags. */
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -24,14 +25,10 @@ extern PadState g_pad_state NOT_SDA;
 extern SoundVoices g_sound_state NOT_SDA;
 extern float g_beam_scale_factor NOT_SDA;
 extern float g_camera_basis_vectors[4][4];
-typedef struct { float color[4]; float pos[3]; float radius; } Light;
-extern Light g_dynamic_lights[];
+extern PointLight g_dynamic_lights[];
 extern int g_beam_reset_flag __attribute__((sda));
-extern int gfx_add_point_light(void *, int, float, float);
+extern int gfx_add_point_light(void *, float, float, int);
 extern void SpawnEffectBurst(void *, int);
-extern void gfx_free_point_light(int), matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *), InitializeBoltPointChain(void *), beam_update_chain_points(void *);
-extern void stub_empty_11(void);
 /* Maintains the beam's endpoint, light fade and looping sound state. */
 void beam_actor_update(Moby *actor) {
     Vec4 offset;
@@ -45,7 +42,7 @@ void beam_actor_update(Moby *actor) {
     active = 0;
     if ((s32)g_hero.lock_moby && actor->state != 4 && actor->state && !g_hero.item_use_locked && g_hero.state.current != HERO_STATE_STAND_STILL) {
       if (!beam->timer) {
-        if (beam->light == -1) beam->light = gfx_add_point_light(actor->position, 0, 7.5f, 0);
+        if (beam->light == -1) beam->light = gfx_add_point_light(actor->position, 7.5f, 0, 0);
         else if (beam->fade < 10) beam->fade++;
         active = 1;
         qcopy(&beam->start, actor->position);
@@ -117,22 +114,21 @@ void beam_actor_update(Moby *actor) {
     case 2: case 4: case 5: default: break;
     }
     if (beam->light != -1) {
-        Light *lights;
+        PointLight *lights;
         qzero_nc(&offset);
         offset.f[0] = 2; offset.f[2] = 2;
         matrix_mul_vec3(&offset, &offset, g_hero.basis);
         lights = g_dynamic_lights;
-        lights[beam->light].pos[0] = g_hero.motion.pos[0] + offset.f[0];
-        lights[beam->light].pos[1] = g_hero.motion.pos[1] + offset.f[1];
-        lights[beam->light].pos[2] = g_hero.motion.pos[2] + offset.f[2];
+        lights[beam->light].position[0] = g_hero.motion.pos[0] + offset.f[0];
+        lights[beam->light].position[1] = g_hero.motion.pos[1] + offset.f[1];
+        lights[beam->light].position[2] = g_hero.motion.pos[2] + offset.f[2];
         lights[beam->light].radius = 7.5f;
         fade = IntToFloat(beam->fade) * 0.1f;
-        lights[beam->light].color[2] = fade;
-        lights[beam->light].color[1] = fade * 0.7f;
-        lights[beam->light].color[0] = lights[beam->light].color[1];
+        lights[beam->light].blue = fade;
+        lights[beam->light].green = fade * 0.7f;
+        lights[beam->light].red = lights[beam->light].green;
         if (!stopping) return;
         if (beam->light != -1) { gfx_free_point_light(beam->light); beam->light = -1; }
     }
     if (stopping && beam->light == -1) actor->state = 4;
 }
-

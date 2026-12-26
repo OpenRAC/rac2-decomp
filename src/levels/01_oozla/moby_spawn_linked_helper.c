@@ -1,9 +1,8 @@
 #include "common.h"
 #include "pvars/relay_helper.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
-
-extern void func_002A0F48(void *);
 
 /* Spawns a helper object linked to a parent object and puts it at the given position. Returns the new object, or nothing if it could not be made. */
 void *hit_relay_create(Moby *parent, void *position, u32 param, f32 size_scale, f32 extra_value) {
@@ -24,7 +23,7 @@ void *hit_relay_create(Moby *parent, void *position, u32 param, f32 size_scale, 
         }
         vars->damage_scale = extra_value;
         vars->joint_index = param;
-        func_002A0F48(spawned);
+        refresh_moby_spatial_bounds(spawned);
     }
     return spawned;
 }

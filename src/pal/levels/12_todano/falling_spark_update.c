@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -34,13 +35,10 @@ typedef struct ThrownL12ShardUpdateVars {
     /* 0x1C */ s32 unk_1C;
 } ThrownL12ShardUpdateVars;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern int g_projectile_model_ref __attribute__((sda));
 extern int g_ripple_object __attribute__((sda)), g_ripple_param __attribute__((sda));
-extern Collision g_collision_result;
+extern CollisionHit g_collision_result;
 extern void part_emit_sparkle_pal(void *);
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 extern void *part_spawn_water_drop_pal(void *, void *, int, int);
 extern void part_spawn_big_explosion_pal(void *, void *, void *);
 
@@ -112,15 +110,15 @@ void falling_l12_spark_update_pal(Moby *moby) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_collision_result;
+            CollisionHit *collision = &g_collision_result;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0xF1) {
                     reread = &g_collision_result;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
@@ -130,7 +128,7 @@ void falling_l12_spark_update_pal(Moby *moby) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     moby->command = 1;
                     qcopy(moby->position, &collision->point);
                     reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -163,7 +161,7 @@ void thrown_l12_shard_update_pal(Moby *moby) {
     ThrownL12ShardUpdateVars *vars = moby->pvars;
     char *position = moby->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.040000003f;
@@ -190,13 +188,13 @@ void thrown_l12_shard_update_pal(Moby *moby) {
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         collision = &g_collision_result;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0xF2) {
                 reread = &g_collision_result;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                     moby->command = 1;
                     {
@@ -211,7 +209,7 @@ void thrown_l12_shard_update_pal(Moby *moby) {
             }
         } else {
             collision = &g_collision_result;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 moby->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -233,7 +231,7 @@ void thrown_l12_shard_update_pal(Moby *moby) {
 }
 
 
-/* func_PAL_L12_003A44BC: per-frame update of a crate, after RAC1's crate_update
+/* todano_crate_update_pal: per-frame update of a crate, after RAC1's crate_update
  * (OpenRAC/rac1-decomp, src/overlays/shared/morphoray_chicken_and_drones.c, GPL-3.0).
  * States: 0 initialize, 1 process hits, 2 class-change cooldown, 3 broken, 4 reactivation delay,
  * 5 detonation countdown, 6 wait to respawn. */
@@ -244,7 +242,7 @@ typedef struct {
     int collision;              /* 0x10 */
 } CrateClass;
 
-/* The hit message func_002A9640 returns. */
+/* The hit message moby_get_hit returns. */
 typedef struct {
     char pad00[0x24];
     int flags;                  /* 0x24: 0x1000000 a touch, 0x20000 detonates at once */
@@ -268,7 +266,7 @@ typedef struct {
     int fA8;                    /* 0xA8 */
     int flags;                  /* 0xAC: 0xC runs the stack motion, clear bit 0 attaches to the ground */
     char padB0[4];
-    int frame;                  /* 0xB4: D_001B1688 when last updated */
+    int frame;                  /* 0xB4: g_game_time when last updated */
     long long saved_color;       /* 0xB8 */
     char padC0[6];
     short fC6;                  /* 0xC6 */

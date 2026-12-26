@@ -2,8 +2,11 @@
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 #include "game/gameplay.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 extern int g_current_map_index MACRO_ADDR;
 extern int g_museum_dust_start_a[] SDATA(D_L30_001B1820);
@@ -20,7 +23,6 @@ extern float g_museum_dust_range_b_min[] SDATA(D_L30_001B1830);
 extern float g_museum_dust_range_b_max[] SDATA(D_L30_001B1834);
 extern float g_museum_dust_range_c_min[] SDATA(D_L30_001B1838);
 extern float g_museum_dust_range_c_max[] SDATA(D_L30_001B183C);
-extern int func_001163B0(void);
 
 /* rac1-decomp's clobber-free quadword clear: cse forgets the vector addresses at it, so
    the spawn call builds its velocity and acceleration pointers again (addiu from $sp). */
@@ -28,7 +30,7 @@ static __inline__ void vzero(float *v) {
     qzero_nc(v);
 }
 
-/* A museum dust burst in the style of func_L08_00424FF8: the moby's own vector at vars
+/* A museum dust burst in the style of part_spawn_dust_burst_motion: the moby's own vector at vars
    joins the velocity, scaled in z. Own unit for -g: its line label gives the pre-div.s
    nop pair. */
 /* Sprays a burst of dust particles outward from a point. */
@@ -81,7 +83,7 @@ void part_spawn_museum_dust_burst(Moby *moby, void *position, int count,
             b = FloatToInt(math_random_float_range(g_museum_dust_range_b_min[0], g_museum_dust_range_b_max[0]));
             c = FloatToInt(math_random_float_range(g_museum_dust_range_c_min[0], g_museum_dust_range_c_max[0]));
             particle = part_spawn_trail(offset, velocity, accel, start_color, end_color, a, b, c, -1);
-            if (particle && (func_001163B0() & 1))
+            if (particle && (rand() & 1))
                 particle->blend = 0x48;
         }
     }

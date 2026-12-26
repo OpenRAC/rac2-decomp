@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/world_quad.h"
 #include "pvars/aranos_projectile_falling.h"
 #include "pvars/miniturret.h"
@@ -8,48 +9,37 @@
 #include "structs/vector.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 #include "game/moby.h"
-#include "game/collision.h"
-#include "game/ui.h"
-#include "game/text.h"
-#include "game/hero.h"
+#include "game/save.h"
+#include "game/audio.h"
 #include "game/camera.h"
+#include "game/collision.h"
+#include "game/hero.h"
+#include "game/text.h"
+#include "game/ui.h"
+
 
 typedef struct { int entry[6]; } V1306Table;
 typedef struct { VecQuad q[5]; } __attribute__((aligned(16))) V1306Packet;
-typedef struct { char pad[4]; unsigned char flag; char mid[107]; float f70; char tail[108]; } V1306Material;
 extern V1306Packet g_particle_packet_template;
 extern V1306Table g_big_explosion_table_a, g_big_explosion_table_b;
 extern char g_camera_l00_position[], g_area_hit_targets[];
-typedef struct { char pad[0x160]; float amount; int unused, duration, state; } ScalarTransitionPulseView;
-extern ScalarTransitionPulseView g_camera_l00_state;
-extern int coll_process_hit(char *, int, char *, int, float);
+extern CameraShake g_camera_l00_state;
+extern int coll_process_hit(char *, float, int, char *, int);
 extern char *part_spawn_spinning_debris(char *, char *, int, int, int);
 extern int gfx_swap_packed_color_channels(int, int);
 extern char *part_spawn_firework_spark(char *, char *, int, int, float, int, int, float, int, int);
 extern char *part_create_explosion(char *, char *, char *, int, int, int, int, int, float);
-extern void swap_color_channel_words(int *, int *, int *, int);
-extern char *moby_spawn_template_effect(void *, char *, int, void *);
 /* Returns the weapon table record that belongs to item 12. */
-static inline V1306Material *V1306Current(void) { return (V1306Material *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
+static inline WeaponRow *V1306Current(void) { return (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
 
-
-extern void func_00282D30_7(char *local, int value, float scale);
-
-extern float func_002A7878_1(float low, float high);
 
 extern void *part_spawn_bubble(char *object, char *local, float amount, float base);
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
-extern void func_00282CF0_11(Vec4f *out,
-    const Vec4f *first, const Vec4f *second);
-
-extern void func_00282CC0_23(Vec4f *out,
-    const Vec4f *first, const Vec4f *second);
 
 #ifndef RAC2_T_WORKER_F9E2CD219
 #define RAC2_T_WORKER_F9E2CD219
@@ -88,11 +78,6 @@ extern ResetRecord g_extra_reset_records[100];
 
 extern u32 g_state_reset_words_a[139];
 
-extern void func_00282CF0_12(Vec4f *out,
-    const Vec4f *first, const Vec4f *second);
-
-extern void func_00282CC0_24(Vec4f *out,
-    const Vec4f *first, const Vec4f *second);
 
 extern void moby_l00_place_part_from_direction_2(void *owner, void *out);
 
@@ -104,11 +89,8 @@ extern void projectile_bouncing_update(char *object);
 
 extern void projectile_falling_update(char *object);
 
-extern float func_00283B98_5(float value, float step);
 
 extern void moby_fade_colour_by_countdown(char *object);
-
-extern void func_00300190_3(char *target, char *source);
 
 
 extern void weapon_update_hit_sweep(char *object);
@@ -119,11 +101,9 @@ void stub_l00_nop_3(void)
 }
 
 /* Level object-update walk: one pass over the object list the game exposes at
- * D_L00_001B1EA8, with a per-class dispatch. */
+ * g_moby_l00_list_head, with a per-class dispatch. */
 /* Runs the level's per-frame update: goes through every object and updates a few special kinds, then runs the shared effect updates. */
 
-
-extern int request_begin_slot(int, int, int, int, int);
 
 /* The empty method this call reaches sits in a different copy in each level
  * (the catalogue splits the identical bodies), so the callee takes a ref_ name:
@@ -131,13 +111,9 @@ extern int request_begin_slot(int, int, int, int, int);
 extern unsigned int ref_L00_0036F480_00(void);
 
 
-extern u8 *func_002A08A0(void);
+extern u8 *build_resident_visibility_list(void);
 
 extern u8 *g_moby_l00_list_head __attribute__((sda));
-
-extern void func_002A05A8(char *);
-
-extern void func_002A0F48(void *);
 
 
 extern void UpdateObjectPreviewSequence(void);
@@ -174,7 +150,7 @@ void moby_update_level_objects(void)
         return;
     game_reset_frame_counters();
     UpdateSoundVoices();
-    g_moby_l00_list_head = head = func_002A08A0();
+    g_moby_l00_list_head = head = build_resident_visibility_list();
     object = (Moby *)head;
     if (object != 0) {
         while (object != 0) {
@@ -183,12 +159,12 @@ void moby_update_level_objects(void)
                 if (class_id == 0xDC1 /* moby class 3521 */) {
                     object->update(object);
                     if ((object->flags & 4) == 0)
-                        func_002A0F48(object);
+                        refresh_moby_spatial_bounds(object);
                 } else if (class_id == MOBY_CLASS_SYNTHENOID || class_id == MOBY_CLASS_KILONOID
                            || class_id == 0x259 /* moby class 601 */
                            || class_id == MOBY_CLASS_SHIELD_CHARGER || class_id == MOBY_CLASS_TESLA_BARRIER) {
-                    func_002A05A8((char *)object);
-                    func_002A0F48(object);
+                    MobyAnimAdvance((char *)object);
+                    refresh_moby_spatial_bounds(object);
                 }
             }
             object = object->next;
@@ -202,8 +178,6 @@ void moby_update_level_objects(void)
     part_update_all();
     game_update_idle_frame_counters();
 }
-
-/* func_L00_0037FA90 is defined in L00_0037FA90-qcopy.c. */
 
 typedef struct {
     char *entry[64][4];
@@ -272,8 +246,6 @@ void moby_l00_update_empty_2(void)
 {
 }
 
-/* func_L00_003825C8 is defined in L00_003825C8.c. */
-
 extern void ref_L00_003827C0_00(void);
 
 /* Update handler that just calls the shared update. */
@@ -282,24 +254,8 @@ void moby_update_via_shared_handler(void)
     ref_L00_003827C0_00();
 }
 
-/* func_L00_00382910 is defined in L00_00382910.c. */
 
-
-/* func_L00_00382F28 is defined in L00_0037E898-g8.c. */
-
-
-/* func_L00_00384248 is defined in L00_0037E898-trail-g8.c. */
-
-/* func_L00_00384678 is defined in L00_00384678-g8.c. */
-
-/* func_L00_00384C20 is matched in L00_00384C20.c (built with -fno-strength-reduce). */
-
-/* func_L00_00384CA8 is defined in L00_00384CA8-qcopy.c. */
-
-
-/* func_L00_00387370 is defined in L00_00387370-g8-qcopy.c. */
-
-/* Family 6eb4f363e5305bed: seed body at func_L00_00387408. */
+/* Family 6eb4f363e5305bed: seed body at part_l00_spawn_object_effect_burst. */
 /* Throws out a small burst of effect at the object's position. */
 void part_l00_spawn_object_effect_burst(Moby *object)
 {
@@ -310,8 +266,8 @@ void part_l00_spawn_object_effect_burst(Moby *object)
     if (math_random_int_below(5))
         return;
     base = coll_get_ground_height_at_position(object->position, local);
-    func_00282D30_7(local, value, 0.25f);
-    part_spawn_bubble(object->position, local, func_002A7878_1(0.05f, 0.1f) * 210000.0f, base);
+    FastVecScale(local, value, 0.25f);
+    part_spawn_bubble(object->position, local, math_random_float_range(0.05f, 0.1f) * 210000.0f, base);
 }
 
 /* Update the owner vector using the two bound vector helpers, refresh the three saved source coordinates, and conditionally set the measured owner byte to 7; original game role is unknown. */
@@ -331,9 +287,9 @@ void moby_l00_follow_source_position(void *object)
     input.y = state->last_y;
     input.z = state->last_z;
     source = state->attached;
-    func_00282CF0_11(&output,
+    FastVecSub(&output,
         (const Vec4f *)source->position, &input);
-    func_00282CC0_23((Vec4f *)base->position, &output,
+    FastVecAdd((Vec4f *)base->position, &output,
         (Vec4f *)base->position);
     source = state->attached;
     state->last_x = source->position[0];
@@ -428,11 +384,7 @@ void gfx_l00_init_default_block(WorldQuad *block)
     block->corners[3][3] = 1.0f;
 }
 
-/* func_L00_00388490 is defined in L00_00388490.c. */
-
-/* func_L00_00388790 is defined in L00_00388790-qcopy.c. */
-
-/* Family 6eb4f363e5305bed: seed body at func_L00_00387408. */
+/* Family 6eb4f363e5305bed: seed body at part_l00_spawn_object_effect_burst. */
 /* Throws out a small burst of effect at the object's position. */
 void part_l00_spawn_object_effect_burst_2(Moby *object)
 {
@@ -443,8 +395,8 @@ void part_l00_spawn_object_effect_burst_2(Moby *object)
     if (math_random_int_below(5))
         return;
     base = coll_get_ground_height_at_position(object->position, local);
-    func_00282D30_7(local, value, 0.25f);
-    part_spawn_bubble(object->position, local, func_002A7878_1(0.05f, 0.1f) * 210000.0f, base);
+    FastVecScale(local, value, 0.25f);
+    part_spawn_bubble(object->position, local, math_random_float_range(0.05f, 0.1f) * 210000.0f, base);
 }
 
 /* Update the owner vector using the two bound vector helpers, refresh the three saved source coordinates, and conditionally set the measured owner byte to 7; original game role is unknown. */
@@ -464,9 +416,9 @@ void moby_l00_follow_source_position_2(void *object)
     input.y = state->last_y;
     input.z = state->last_z;
     source = state->attached;
-    func_00282CF0_12(&output,
+    FastVecSub(&output,
         (const Vec4f *)source->position, &input);
-    func_00282CC0_24((Vec4f *)base->position, &output,
+    FastVecAdd((Vec4f *)base->position, &output,
         (Vec4f *)base->position);
     source = state->attached;
     state->last_x = source->position[0];
@@ -559,8 +511,6 @@ void gfx_l00_init_default_block_2(WorldQuad *block)
     block->corners[3][3] = 1.0f;
 }
 
-/* func_L00_0038AAD0 is defined in L00_0038AAD0.c. */
-
 
 extern void *g_hit_l00_result;
 
@@ -614,15 +564,13 @@ typedef struct Node {
 } Node;
 
 
-extern int pickup_start_fly_to_target(char *object, int value, float first, float second);
-
 extern int moby_is_ammo(char *object);
 
 extern int pickup_check_stock_increase(char *value);
 
-/* Walk the level's node list from D_L00_001B1EA8: each node's own measure is
- * compared with the limit (2.7, or 10.0 when D_001A7B2A is set); a node of kind
- * 0x13 is then handed to func_003022A0, any other node to its own handler. A mode
+/* Walk the level's node list from g_moby_l00_list_head: each node's own measure is
+ * compared with the limit (2.7, or 10.0 when g_hero_override_flag is set); a node of kind
+ * 0x13 is then handed to pickup_start_fly_to_target, any other node to its own handler. A mode
  * of 0xFE or 0xFD, or a null next pointer, ends the walk. */
 /* Looks for a nearby object to act on and stops after the first one that responds. */
 void moby_trigger_nearby_response(Moby *object)
@@ -651,7 +599,7 @@ void moby_trigger_nearby_response(Moby *object)
         if (node != 0 && (kind = node->kind) != 0 && kind->type == 0x13) {
             value = fast_vec_dist((char *)node + 0x10, object->position);
             if (value < limit) {
-                value = func_002A7878_1(-30.0f, 30.0f);
+                value = math_random_float_range(-30.0f, 30.0f);
                 result = pickup_start_fly_to_target((char *)node, (int)g_hero.moby, value * step, 0.0f);
             } else {
                 node = node->next;
@@ -716,14 +664,14 @@ void turning_fading_moby_update(char *object)
         } else {
             projectile_falling_update(moby);
         }
-        result = func_00283B98_5(moby->rot[0], 3.4906592220067977905273e-02f);
+        result = FastAddRotations(moby->rot[0], 3.4906592220067977905273e-02f);
         moby->rot[0] = result;
-        result = func_00283B98_5(moby->rot[1], 1.3089971244335174560547e-01f);
+        result = FastAddRotations(moby->rot[1], 1.3089971244335174560547e-01f);
         moby->rot[1] = result;
         moby_fade_colour_by_countdown(moby);
         break;
     case 1:
-        func_00300190_3((char *)moby->position, (char *)moby->position);
+        vec_transform_or_copy((char *)moby->position, (char *)moby->position);
         shop_trigger_current_state_effect(vars, vars);
         weapon_update_hit_sweep(moby);
         break;
@@ -743,48 +691,48 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
     float scale, length, twice, speed, force;
     packet = g_particle_packet_template;
     child = object->pvars;
-    scale = IntToFloat((V1306Current()->flag != 0)) + 1.0f;
+    scale = IntToFloat((V1306Current()->level != 0)) + 1.0f;
     FastVecScale(direction, direction, scale);
     FastVecSub((char *)&delta, g_camera_l00_position, object->position);
     length = FastVecLength((char *)&delta);
-    i = coll_process_hit(object->position, 16, object, 0, scale * 0.5f);
+    i = coll_process_hit(object->position, scale * 0.5f, 16, object, 0);
     vector.q = *(VecQuad *)object->position;
     moby_queue_knockback_for_nodes(object, (char *)&vector, g_area_hit_targets, i, 0, 0x830000, 2, 1,
-        V1306Current()->f70, 1.0f, 1.0f);
+        V1306Current()->damage, 1.0f, 1.0f);
     object->state = 1;
     for (counter = 0; counter < 10; counter++) {
         random.q = 0;
-        random.f[0] = func_002A7878_1(-1.0f, 1.0f);
-        random.f[1] = func_002A7878_1(-1.0f, 1.0f);
+        random.f[0] = math_random_float_range(-1.0f, 1.0f);
+        random.f[1] = math_random_float_range(-1.0f, 1.0f);
         vector.q = (VecQuad)random.q;
         vec_scale_to_length((char *)&temp, axis, FastVecDot((char *)&vector, axis));
         FastVecSub((char *)&vector, (char *)&vector, (char *)&temp);
-        vec_scale_to_length((char *)&temp, axis, func_002A7878_1(0.0f, 1.0f));
+        vec_scale_to_length((char *)&temp, axis, math_random_float_range(0.0f, 1.0f));
         FastVecAdd((char *)&vector, (char *)&vector, (char *)&temp);
-        vec_scale_to_length((char *)&vector, (char *)&vector, scale * func_002A7878_1(3.5f, 6.5f) * (1.0f/60.0f));
+        vec_scale_to_length((char *)&vector, (char *)&vector, scale * math_random_float_range(3.5f, 6.5f) * (1.0f/60.0f));
         FastVecAdd((char *)&vector, (char *)&vector, direction);
         life1 = math_random_int_range(60,120);
-        part_spawn_spinning_debris(object->position, (char *)&vector, life1, 0, (V1306Current()->flag != 0));
+        part_spawn_spinning_debris(object->position, (char *)&vector, life1, 0, (V1306Current()->level != 0));
     }
     twice = length + length;
     for (n = 0; n < 4; n++) {
         random.q = 0;
-        random.f[0] = func_002A7878_1(-1.0f, 1.0f);
-        random.f[1] = func_002A7878_1(-1.0f, 1.0f);
+        random.f[0] = math_random_float_range(-1.0f, 1.0f);
+        random.f[1] = math_random_float_range(-1.0f, 1.0f);
         vector.q = (VecQuad)random.q;
         vec_scale_to_length((char *)&temp, axis, FastVecDot((char *)&vector, axis));
         FastVecSub((char *)&vector, (char *)&vector, (char *)&temp);
-        vec_scale_to_length((char *)&temp, axis, func_002A7878_1(0.0f, 1.0f));
+        vec_scale_to_length((char *)&temp, axis, math_random_float_range(0.0f, 1.0f));
         FastVecAdd((char *)&vector, (char *)&vector, (char *)&temp);
-        vec_scale_to_length((char *)&vector, (char *)&vector, scale * func_002A7878_1(6.5f, 10.0f) * (1.0f/60.0f));
+        vec_scale_to_length((char *)&vector, (char *)&vector, scale * math_random_float_range(6.5f, 10.0f) * (1.0f/60.0f));
         FastVecAdd((char *)&vector, (char *)&vector, direction);
         life1 = math_random_int_range(60,90);
-        part_spawn_spinning_debris(object->position, (char *)&vector, life1, 1, (V1306Current()->flag != 0));
+        part_spawn_spinning_debris(object->position, (char *)&vector, life1, 1, (V1306Current()->level != 0));
     }
     random.q = 0;
-    random.f[0] = func_002A7878_1(-1.0f, 1.0f);
-    random.f[1] = func_002A7878_1(-1.0f, 1.0f);
-    random.f[2] = func_002A7878_1(-1.0f, 1.0f);
+    random.f[0] = math_random_float_range(-1.0f, 1.0f);
+    random.f[1] = math_random_float_range(-1.0f, 1.0f);
+    random.f[2] = math_random_float_range(-1.0f, 1.0f);
     vector.q = (VecQuad)random.q;
     delta.f[2] += length * 0.5f;
     vec_scale_to_length((char *)&vector, (char *)&vector, length * 0.0033333336468786f);
@@ -792,7 +740,7 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
     FastVecAdd((char *)&vector, (char *)&vector, (char *)&delta);
     clamp_vector_length((char *)&vector, (char *)&vector, 1.0f/6.0f);
     life1 = math_random_int_range(60,90);
-    part_spawn_spinning_debris(object->position, (char *)&vector, life1, 1, (V1306Current()->flag != 0));
+    part_spawn_spinning_debris(object->position, (char *)&vector, life1, 1, (V1306Current()->level != 0));
     if (length < 6.0f) i = FloatToInt(length) + 1;
     else i = 4;
     twice = 0.0f;
@@ -801,14 +749,14 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
         float step = 1.0f/60.0f;
         float limit = 400000.0f;
         force = scale;
-        speed = scale * func_002A7878_1(8.0f, 10.0f);
+        speed = scale * math_random_float_range(8.0f, 10.0f);
         force *= limit;
         first = g_big_explosion_table_a;
         second = g_big_explosion_table_b;
         speed *= step;
         speed -= twice * step;
-        asset1 = gfx_swap_packed_color_channels(first.entry[math_random_int_below(6)], (V1306Current()->flag != 0));
-        asset2 = gfx_swap_packed_color_channels(second.entry[math_random_int_below(6)], (V1306Current()->flag != 0));
+        asset1 = gfx_swap_packed_color_channels(first.entry[math_random_int_below(6)], (V1306Current()->level != 0));
+        asset2 = gfx_swap_packed_color_channels(second.entry[math_random_int_below(6)], (V1306Current()->level != 0));
         life1 = math_random_int_range(15,20);
         life2 = math_random_int_range(25,30);
         part_spawn_firework_spark(object->position, direction, asset1, asset2, force, life1, life2, speed, 0, 0);
@@ -817,29 +765,27 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
         float size = scale * 4.0f;
         part_create_explosion(object,object->position,direction,15,127,127,127,32,size);
         red=127; green=32; blue=0;
-        swap_color_channel_words(&red,&green,&blue,(V1306Current()->flag != 0));
+        swap_color_channel_words(&red,&green,&blue,(V1306Current()->level != 0));
         part_create_explosion(object,object->position,direction,24,(unsigned char)red,(unsigned char)green,(unsigned char)blue,32,size);
     }
     red2=127; green2=63; blue2=0;
-    swap_color_channel_words(&red2,&green2,&blue2,(V1306Current()->flag != 0));
+    swap_color_channel_words(&red2,&green2,&blue2,(V1306Current()->level != 0));
     part_create_explosion(object,object->position,direction,20,(unsigned char)red2,(unsigned char)green2,(unsigned char)blue2,48,scale*4.0f);
     red2=96; green2=16; blue2=0;
-    swap_color_channel_words(&red2,&green2,&blue2,(V1306Current()->flag != 0));
+    swap_color_channel_words(&red2,&green2,&blue2,(V1306Current()->level != 0));
     part_create_explosion(object,object->position,direction,27,(unsigned char)red2,(unsigned char)green2,(unsigned char)blue2,64,scale*3.5f);
     red2=32; green2=0; blue2=0;
-    swap_color_channel_words(&red2,&green2,&blue2,(V1306Current()->flag != 0));
+    swap_color_channel_words(&red2,&green2,&blue2,(V1306Current()->level != 0));
     part_create_explosion(object,object->position,direction,29,(unsigned char)red2,(unsigned char)green2,(unsigned char)blue2,32,scale*3.0f);
     *child = 0;
     object->command = 0;
-    if ((V1306Current()->flag != 0)) PlayMobySound(0,0,object);
+    if ((V1306Current()->level != 0)) PlayMobySound(0,0,object);
     else PlayMobySound(0,0,object);
-    { ScalarTransitionPulseView *camera = &g_camera_l00_state;
-    if (length < 20.0f) camera->amount = 0.4f - length * 0.0175f;
-    else camera->amount = 0.050000011920928955f;
+    { CameraShake *camera = &g_camera_l00_state;
+    if (length < 20.0f) camera->shake = 0.4f - length * 0.0175f;
+    else camera->shake = 0.050000011920928955f;
     }
-    g_camera_l00_state.duration=25;
-    g_camera_l00_state.state=0;
+    g_camera_l00_state.shake_duration=25;
+    g_camera_l00_state.shake_timer=0;
     moby_spawn_template_effect(&packet,object->position,0,0);
 }
-
-/* func_L00_0038E880 is defined in L00_0038E880-g8.c. */

@@ -3,8 +3,9 @@
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
 
-extern int func_001163B0(void);
 
 extern char g_camera_l01_position[];
 
@@ -43,11 +44,6 @@ extern int g_ship_trail_index;
 
 extern char g_ship_trail_state[];
 
-extern void func_2E3738(void *, void *, float);
-
-extern void func_2E3470(void *, void *, void *);
-
-extern void func_2E2608(void *, int, int, unsigned int, int);
 
 /* Builds the four-slice trail mesh for the ship's current colour. */
 void ship_build_trail_mesh(char *trail_source) {
@@ -68,20 +64,18 @@ void ship_build_trail_mesh(char *trail_source) {
         kind = 0x43;
     if (kind == -1)
         return;
-    func_2E3738(end, trail_source + 0xC0, 0.05000000074505806f);
+    vec_scale_to_length(end, trail_source + 0xC0, 0.05000000074505806f);
     offset = 0x30;
     dest = buffer;
     state = g_ship_trail_state;
     for (i = 3; i >= 0; i--) {
         qcopy(dest, (void *)(offset + *(int *)(state + 0x50) + 0x20));
-        func_2E3470(dest, dest, end);
+        FastVecAdd(dest, dest, end);
         offset -= 16;
         dest += 16;
     }
-    func_2E2608(buffer, kind, 2, 0xFF808080u, 0);
+    DrawQuadWithRotatedUVs(buffer, kind, 2, 0xFF808080u, 0);
 }
-
-/* func_L01_002F2570 is defined in L01_002F2570-g8.c. */
 
 ASM_FUNC("asm/levels", func_L01_003042AC);
 
@@ -109,7 +103,7 @@ void *CreateAttachedType57Effect(Parent *parent, void *owner, int joint_index, f
             vec_scale_to_length(buf1, buf1, 0.4f);
             FastVecAdd(&obj->f10, buf0, buf1);
         }
-        obj->f08 = (char)func_001163B0();
+        obj->f08 = (char)rand();
         obj->f04 = (int)owner;
         random_value = FloatToInt(4.0f);
         group_bits = ((short)parent->group >> 5) * 16;
@@ -121,8 +115,3 @@ void *CreateAttachedType57Effect(Parent *parent, void *owner, int joint_index, f
     }
     return obj;
 }
-
-
-/* func_L01_002F2098 is defined in L01_002BEB90-g8.c (it needs a $gp-relative address). */
-
-/* func_L01_00378A80 is defined in L01_002BEB90-g8.c (this unit has no $gp access for it). */

@@ -4,13 +4,12 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/particles.h"
-/* func_L23_0041A7A0 is a unit of its own: it mixes $gp and absolute accesses to the same globals
- * (MACRO_ADDR declarations), which would conflict with the declarations in L23_00416388-g8.c. */
-
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/mothership.h"
 #include "structs/vector.h"
+#include "game/camera.h"
+#include "game/collision.h"
 extern int g_energy_barrier_timer MACRO_ADDR;
 extern float g_energy_barrier_level MACRO_ADDR;
 extern float g_barrier_energy_reset __attribute__((sda));
@@ -59,9 +58,7 @@ extern void mothership_release_effect_handles(char *);
 extern void mothership_project_point_onto_surface(char *, float);
 extern void mothership_spawn_field_beam_segments(char *, char *, char *, VecQuad *, int *);
 extern void *ribbon_trail_create(unsigned char *, unsigned char *, unsigned char *, unsigned char, unsigned char, short, short, float, float, float, float, int, int, int, int, int);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
-extern void cam_play_effect_on_target(unsigned char *, int, int, VecQuad *, float *, int);
-extern int CollLine(void *, void *, int, void *, void *);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 
 /* Update the radial field, its linked effects and player contact response. */
 void mothership_update_energy_barrier(Moby *object) {
@@ -165,7 +162,7 @@ void mothership_update_energy_barrier(Moby *object) {
         if ((state->target_height < g_barrier_timer_threshold) && !state->timer_5C4) {
             FastVecScale((char *)&local.blast, g_hero.moby->rot_rows[2], 3.0f);
             FastVecAdd((char *)&local.blast, (char *)&local.blast, (char *)(VecQuad *)g_hero.motion.pos);
-            SpawnExplosion(&local.blast, 1, 35, 20, 20, 15, 25, 1, 2.5f, 20.0f, 0, 1, 0, 0);
+            SpawnExplosion(&local.blast, 2.5f, 1, 35, 20, 20, 15, 25, 1, 0, 1, 0, 0, 20.0f);
             local.position = *(VecQuad *)object->position;
             cam_play_effect_on_target((unsigned char *)object, 3, (int)g_barrier_cam_effect_param, &local.position, 0, 1);
             state->timer_5C4 = 25;

@@ -4,8 +4,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 
-/* func_PAL_L03_0042A5C8, the PAL copy of func_L03_00425030: four random floats, four fixed ones,
+/* moby_init_random_colors_pal, the PAL copy of moby_init_random_colors: four random floats, four fixed ones,
    then the fade table at +0x20 scaled to 50 Hz, which turns its loop into a count-up one. */
 void moby_init_random_colors_pal(Moby *moby)
 {
@@ -21,10 +22,10 @@ void moby_init_random_colors_pal(Moby *moby)
         randoms++;
     }
 
-    vars->unk_20 = -1.0f;
-    vars->unk_24 = -2.25f;
-    vars->unk_28 = 1.25f;
-    vars->unk_2C = 2.5f;
+    vars->rate[0] = -1.0f;
+    vars->rate[1] = -2.25f;
+    vars->rate[2] = 1.25f;
+    vars->rate[3] = 2.5f;
 
     fade_table = (int *)((float *)vars + 12);
     for (j = 0; j < 4; j++)
@@ -32,15 +33,14 @@ void moby_init_random_colors_pal(Moby *moby)
         fade_table[j] = ((s32)(j * 64 + 63) * 5 + 2) / 6;
     }
 
-    vars->unk_40 = 2.0f;
-    vars->unk_44 = 2.46f;
-    vars->unk_4C = 2.0f;
-    vars->unk_48 = 2.46f;
+    vars->size[0] = 2.0f;
+    vars->size[1] = 2.46f;
+    vars->size[3] = 2.0f;
+    vars->size[2] = 2.46f;
 }
 
 extern unsigned char ref_L03_00425108_00[];
 typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
-extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 typedef struct { char pad[0x10]; float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 
 /* Spawns four fading glow sprites in a row next to the object, their brightness pulsing (PAL: 50 Hz timings). */
@@ -77,4 +77,3 @@ void gfx_draw_glow_ring_sprites_pal(Moby *moby)
         FastVecAdd(point, point, randoms);
     }
 }
-

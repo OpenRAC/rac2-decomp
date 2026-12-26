@@ -67,4 +67,3 @@ void levitator_l11_pad_update_us2(Moby *moby)
             moby->glow_color = glow_alpha | 0x80000000;
     }
 }
-

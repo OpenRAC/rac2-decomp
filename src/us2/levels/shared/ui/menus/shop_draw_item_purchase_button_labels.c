@@ -9,7 +9,7 @@ typedef struct {
     int second;
     int third;
 } Cell;
-#define L00_003781B0_X ((int)(D_L00_001B25E0 * 312.0f + 0.5f))
+#define L00_003781B0_X ((int)(g_menu_slide_scale * 312.0f + 0.5f))
 
 /* Draws the buy and back button labels depending on the selected item and the player's bolts. */
 void shop_draw_item_purchase_button_labels_us2(void)

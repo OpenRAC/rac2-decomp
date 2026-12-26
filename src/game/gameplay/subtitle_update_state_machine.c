@@ -42,18 +42,18 @@ extern void subtitle_init_state(void);
 extern void text_mark_entry_recent(int);
 extern int Help_FindIndex(int);
 
-#define SUBTITLES_OPTION (*(unsigned char *)&D_001A7B94)
-#define SUBTITLE_VOICE_ID (D_001B1840[0][D_00254E78.entry].id)
-#define HAS_AUDIO(id) (D_0014B540.audio[id])
+#define SUBTITLES_OPTION (*(unsigned char *)&g_subtitles_option)
+#define SUBTITLE_VOICE_ID (g_subtitle_entries[0][g_subtitle_state.entry].id)
+#define HAS_AUDIO(id) (g_copy_setup_data.audio[id])
 #define RECORD_SUBTITLE_TIME() { \
-    if (D_0018C958[D_00254E78.selection].count < 65535) \
-        D_0018C958[D_00254E78.selection].count++; \
-    if (D_0018C958[D_00254E78.selection].time < D_001A7390[0]) \
-        D_0018C958[D_00254E78.selection].time = D_001A7390[0]; \
+    if (g_subtitle_history[g_subtitle_state.selection].count < 65535) \
+        g_subtitle_history[g_subtitle_state.selection].count++; \
+    if (g_subtitle_history[g_subtitle_state.selection].time < g_frame_counter[0]) \
+        g_subtitle_history[g_subtitle_state.selection].time = g_frame_counter[0]; \
 }
 #define RECORD_SUBTITLE_LEVEL() \
-    (D_0018C958[D_00254E78.selection].levels = \
-        (D_0018C958[D_00254E78.selection].levels | (1u << D_001A79F0[0])) | 0x80000000u)
+    (g_subtitle_history[g_subtitle_state.selection].levels = \
+        (g_subtitle_history[g_subtitle_state.selection].levels | (1u << g_current_map_index[0])) | 0x80000000u)
 
 /* Per-frame update of the subtitle box. It steps through waiting, fading in, showing and fading out, and records which lines the player has seen. */
 void subtitle_update_state_machine(void)

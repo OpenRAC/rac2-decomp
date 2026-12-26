@@ -1,4 +1,4 @@
-/* func_PAL_L04_0040B8B8, the PAL copy of func_L04_004073E8: the same C with the trail keeps at
+/* racer_draw_trail_pal, the PAL copy of racer_draw_trail: the same C with the trail keeps at
    most 25 points instead of 30. */
 #include "common.h"
 #include "structs/moby.h"

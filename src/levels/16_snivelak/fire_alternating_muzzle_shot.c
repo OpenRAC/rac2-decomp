@@ -1,4 +1,4 @@
-/* func_L16_00416FB0: own -G8 unit (default game profile by name). */
+/* FireAlternatingMuzzleShot: own -G8 unit (default game profile by name). */
 #include "common.h"
 #include "pvars/snivelak_turret.h"
 #include "structs/moby.h"
@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/collision.h"
 
 /* The turret's tuning block at 0x001B1AD0: two muzzle offsets, then the aim offset whose w
    word is the ray radius, the shot speed (units per second), the projectile speed and the
@@ -25,8 +26,7 @@ extern char g_camera_l16_position[];
 extern char *g_aim_target_moby __attribute__((nosda));
 extern char g_aim_target_position[];
 
-extern s32 coll_process_hit(char *, s32, char *, s32, f32);
-extern s32 CollLine(char *, char *, s32, char *, s32);
+extern s32 coll_process_hit(char *, f32, s32, char *, s32);
 
 /* Once the refire timer runs out while a fire button is held: places the alternating muzzle
    and the aim point in the turret's frame, aims at the hit of a ray (or the camera-line
@@ -47,7 +47,7 @@ void FireAlternatingMuzzleShot(Moby *self) {
     vec_scale_to_length(far, g_camera_l16_position + 0x230, 120.0f);
     FastVecAdd(far, far, g_camera_l16_position);
     self->collision = 0;
-    if (coll_process_hit(aim, 0, g_hero.moby, 0, g_turret_aim_params[3]) && g_aim_target_moby)
+    if (coll_process_hit(aim, g_turret_aim_params[3], 0, g_hero.moby, 0) && g_aim_target_moby)
         FastVecSub(velocity, g_aim_target_moby + 0x10, muzzle);
     else if (CollLine(near, far, 0, g_hero.moby, 0))
         FastVecSub(velocity, g_aim_target_position, muzzle);

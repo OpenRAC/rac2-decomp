@@ -5,15 +5,14 @@
 #include "game/math.h"
 #include "game/text.h"
 #include "game/particles.h"
-/* func_L00_0038FE10 draws a joint-aligned beam: three quads and a 196-point scrolling ribbon. RAC1 has the same effect
+/* gfx_draw_joint_beam_effect draws a joint-aligned beam: three quads and a 196-point scrolling ribbon. RAC1 has the same effect
    as draw_joint_aligned_beam_effect (src/overlays/shared/visibomb_and_pyrocitor.c). g_beam_child needs NOT_SDA, and the
    UV table is read through both its MACRO_ADDR view and an SDATA view. */
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vector;
-extern Vector g_camera_l00_position;
+extern Vec4A g_camera_l00_position;
 /* The draw packet has four positions, four packed colors and four UV pairs. */
 typedef unsigned long long PacketWord;
 typedef struct { int index[2]; } JointPair;
@@ -25,7 +24,7 @@ extern float g_joint_beam_corner_table_a[4][4] SDATA(D_L00_001AF030);
 extern float g_joint_beam_corner_table_b[4][4] SDATA(D_L00_001AF070);
 extern BeamUV g_joint_beam_uv_table[4] MACRO_ADDR;
 extern BeamUV beamUVGP[4] SDATA(D_L00_001AF0B0);
-extern Vector g_joint_beam_ribbon_points[196];
+extern Vec4A g_joint_beam_ribbon_points[196];
 extern Vec3f g_joint_beam_points[196];
 extern float g_joint_beam_scroll_uvs[196][2];
 extern unsigned int g_joint_beam_colors[196];
@@ -35,9 +34,9 @@ extern void moby_transform_point_list(void *, int, void *, void *);
 void gfx_draw_joint_beam_effect(Moby *object)
 {
     WorldQuad packet;
-    Vector basis[4], joints[2];
+    Vec4A basis[4], joints[2];
     JointPair jointIndices;
-    Vector up, matrix[4], adjustment[4], frame[4], point;
+    Vec4A up, matrix[4], adjustment[4], frame[4], point;
     BeamState *state = object->pvars;
     int i;
     if (*(BeamChild * *)((char *)&g_hero + 0x1310) == 0 ||
@@ -65,10 +64,10 @@ void gfx_draw_joint_beam_effect(Moby *object)
     basis[1].w = 0.0f;
     qcopy(&basis[3], &joints[1]);
     basis[3].w = 1.0f;
-    qcopy((Vector *)object->rot_rows[0], basis);
-    qcopy((Vector *)object->rot_rows[1], &basis[1]);
-    qcopy((Vector *)object->rot_rows[2], &basis[2]);
-    qcopy((Vector *)object->position, &basis[3]);
+    qcopy((Vec4A *)object->rot_rows[0], basis);
+    qcopy((Vec4A *)object->rot_rows[1], &basis[1]);
+    qcopy((Vec4A *)object->rot_rows[2], &basis[2]);
+    qcopy((Vec4A *)object->position, &basis[3]);
     set_identity_matrix(adjustment);
     adjustment[3].w = 1.0f;
     adjustment[3].z = -0.075f;
@@ -104,7 +103,7 @@ void gfx_draw_joint_beam_effect(Moby *object)
     FastVecAdd(&frame[3], &frame[3], &basis[3]);
     FastVecSub(frame, &g_camera_l00_position, &frame[3]);
     vec_scale_to_length(frame, frame, 1.0f);
-    FastVecCross(&frame[1], frame, ((Vector *)g_hero.gravity_dir));
+    FastVecCross(&frame[1], frame, ((Vec4A *)g_hero.gravity_dir));
     vec_scale_to_length(&frame[1], &frame[1], -1.0f);
     FastVecCross(&frame[2], &frame[1], frame);
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = 0x7F2020FF;

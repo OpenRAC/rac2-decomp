@@ -5,10 +5,9 @@
 #include "game/math.h"
 #include "game/animation.h"
 
-/* func_PAL_L16_00411E88, the PAL copy of func_L16_0040CF98: the same C, where the lead doubling
+/* turret_l16_aim_at_hero_pal, the PAL copy of turret_l16_aim_at_hero: the same C, where the lead doubling
    becomes 2 * 5/6 and the turn rates take a 6/5 squared correction at 50 Hz. */
 
-extern s32 FastDecTimer(void *);
 extern u8 g_turret_aim_vector[] __attribute__((nosda));
 extern float g_turret_ease_rate_a __attribute__((sda));
 extern float g_turret_ease_rate_b __attribute__((sda));

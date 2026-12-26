@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "pvars/joba_fighter.h"
 
 
 typedef struct {
@@ -21,7 +22,7 @@ extern int g_fighter_retreat_chance SDATA(D_L11_001B1DA8);
    when close or the way ahead is blocked, action 9 when far or the random roll fails. */
 void fighter_choose_action(Moby *object)
 {
-    RetreatState *state = object->pvars;
+    JobaFighterVars *state = object->pvars;
     unsigned char *target = state->target;
     float distance;
     Vec4 copy, probe;

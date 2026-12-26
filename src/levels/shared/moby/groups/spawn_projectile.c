@@ -6,11 +6,12 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/render.h"
-#include "game/gameplay.h"
 #include "game/collision.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 #include "game/math.h"
+#include "game/render.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawMobyLinkQuadsVars {
@@ -18,33 +19,13 @@ typedef struct DrawMobyLinkQuadsVars {
     /* 0x4A */ s16 unk_4A;
 } DrawMobyLinkQuadsVars;
 
-extern void func_00282CF0_9(char *local, char *first, char *second);
-
-extern void func_00282CC0_15(char *target, char *first, char *local);
-
-extern void func_3251D0();
-
-extern int func_31E7A8();
-
-extern float func_2EE238();
-
-extern void func_2EE178(void *, void *, float);
-
-extern void func_2EE108();
-
-extern void func_2EE138();
-
-extern void func_2EE3D0(void *, void *, float);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
 #endif
 
 
-/* func_L00_003A91A0 is defined in L00_003A91A0-rings-g8.c. */
-
-
-/* The 16-byte value of func_L00_003A98E8's vectors, the projectile's own variables and the game's
+/* The 16-byte value of SpawnProjectile's vectors, the projectile's own variables and the game's
  * collision result. */
 typedef float ProjectilePoint[4] __attribute__((aligned(16)));
 typedef struct {
@@ -78,8 +59,6 @@ typedef struct {
     Vec4 normal;
 } ProjectileCollision;
 
-extern void func_002A0F48(void *);
-extern int CollLine(void *, void *, int, void *, int);
 extern void projectile_damage_nearby_on_hit(void *, void *, void *, int);
 extern int part_alloc_effect_slot(void *, void *, float, float, float);
 extern ProjectileCollision ref_L00_003A98E8_0;
@@ -131,7 +110,7 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
         vars->spinY = math_random_signed_float_range(0.00174532947131f, 0.00872664712369f);
         vars->spinZ = math_random_signed_float_range(0.00698131788522f, 0.0349065884948f);
         vars->target = -1;
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
 
         *(VecQuad *)step = 0;
         step[2] = 0.1333333333f;
@@ -164,12 +143,6 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
     return moby;
 }
 
-/* func_L00_003AA4C8 is defined in L00_003AA4C8-effects-g.c. */
-
-/* func_L00_003AA708 is defined in L00_003AA708-g.c. */
-
-/* func_L00_003AB388 is defined in L00_003AB388-hit.c. */
-
 /* Applies a state record to a 3D point when the record carries a live tag. */
 void vec_steer_toward_target(char *position, char *direction, Moby *target)
 {
@@ -183,18 +156,18 @@ void vec_steer_toward_target(char *position, char *direction, Moby *target)
                 char aimed[16];
                 float amount;
 
-                func_3251D0(position, forward, 1);
-                amount = *(float *)(func_31E7A8(target) + 0x10);
-                func_2EE178(offset, forward, amount);
-                func_2EE108(aimed, target->position, offset);
-                amount = func_2EE238(direction);
-                func_2EE138(direction, aimed, position);
-                func_2EE3D0(direction, direction, amount);
+                gravity_get_up_direction(position, forward, 1);
+                amount = *(float *)(moby_get_target_info(target) + 0x10);
+                FastVecScale(offset, forward, amount);
+                FastVecAdd(aimed, target->position, offset);
+                amount = FastVecLength(direction);
+                FastVecSub(direction, aimed, position);
+                vec_scale_to_length(direction, direction, amount);
             }
     }
 }
 
-extern char *SpawnSpinningSparkParticle(void *, int, void *, float, float, unsigned int, float, float, int);
+extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
 extern char g_default_vector[] __attribute__((section(".sdata")));
 /* Sprays a few sparks from a point when a seeker shot hits. */
 void seeker_spawn_impact_sparks(void *unused, void *position)
@@ -205,7 +178,7 @@ void seeker_spawn_impact_sparks(void *unused, void *position)
     for (i=1; i>=0; i--) {
         int n=math_random_int_below(16);
         sign=math_random_int_below(2);
-        particle=SpawnSpinningSparkParticle(position, sign ? -n : n, g_default_vector, 0.04f, 1.0f, 0x7f204080, 0.9f, 50000.0f, 1);
+        particle=SpawnSpinningSparkParticle(position, 0.04f, 1.0f, 0.9f, sign ? -n : n, g_default_vector, 50000.0f, 0x7f204080, 1);
         payload=particle->data;
         if(particle) {
             particle->timer=10;
@@ -218,7 +191,7 @@ void seeker_spawn_impact_sparks(void *unused, void *position)
     { int n=16;
     int j;
     for(j=0;j<2;j++) {
-        particle=SpawnSpinningSparkParticle(position,n,g_default_vector,0.02f,1.0f,0x7fffffff,0.97f,15000.0f,1);
+        particle=SpawnSpinningSparkParticle(position, 0.02f, 1.0f, 0.97f, n, g_default_vector, 15000.0f, 0x7fffffff, 1);
         n=-n;
         payload=particle->data;
         if(particle) {
@@ -234,20 +207,6 @@ void seeker_spawn_impact_sparks(void *unused, void *position)
 }
 
 
-/* func_L00_003AB8B8 is defined in L00_003AB8B8.c. */
-
-/* func_L00_003AB9C0 is defined in L00_003AB9C0-g8.c (the ring index is read through $gp). */
-
-/* func_L00_003ABEC0 is defined in L00_003ABEC0.c. */
-
-/* func_L00_003ACA60 is defined in L00_003ACA60-particles-g.c. */
-
-/* func_L00_003ACC88 is defined in L00_003A8E28-g8.c (the scale is read through $gp). */
-
-
-/* func_L00_003AD7C8 is defined in L00_003AD7C8.c. */
-
-
 typedef float LinkQuadVector[4] __attribute__((aligned(16)));
 
 /* The quad record handed to func_00280B90, as in RAC1 sentrybot.c draw_spiderbot_effect_quad. */
@@ -258,7 +217,7 @@ typedef struct {
     long a, b, c, d;
 } MobyLinkQuad;
 
-/* Per-row lists of linked mobys (eight entries and a null terminator), filled by func_L00_003ADEA0. */
+/* Per-row lists of linked mobys (eight entries and a null terminator), filled by UpdateMobyLinks. */
 extern char *g_moby_link_lists[10][9];
 extern float ref_L00_003ADA30_1[];
 /* The quad's four (u, v) pairs. With sda cc1 costs each address as one instruction, so the u and v
@@ -311,16 +270,11 @@ void DrawMobyLinkQuads(Moby *moby)
     }
 }
 
-/* func_L00_003ADCD8 is defined in L00_003ADCD8-g8.c. */
-
-
-/* func_L00_003ADEA0 is defined in L00_003A8E28-g8.c. */
 
 typedef float ArcVector[4] __attribute__((aligned(16)));
 extern int g_game_l00_mode MACRO_ADDR;
 extern CollisionHit g_collision_result;
 extern float g_camera_l00_position[];
-extern int CollLine(void *, void *, int, void *, int);
 extern void gfx_draw_spinning_quad_pair(void *);
 
 /* Steps a thrown object's arc until it lands and records the impact point;
@@ -418,9 +372,6 @@ int PredictMineImpact(char *motion, Moby *object, int mode)
 }
 
 
-/* func_L00_003B0A28 is defined in L00_003B0A28-g8.c. */
-
-
 /* Searches the node adjacency table with a byte-indexed backtracking stack. */
 typedef struct {
     char pad0[0xC];
@@ -430,8 +381,6 @@ typedef struct {
 } PathNode;
 
 extern PathNode g_effect_path_node_table[];
-extern void func_002EDE60(void *dst, int value, int size);
-extern void func_002EDEB0(void *dst, void *src, int size);
 
 /* Walks the trail-node links depth-first from `from` to `to`, keeping the longer routes it
    meets. A route is written into `out` (if given) starting at index 1, with index 0 left zero.
@@ -448,9 +397,9 @@ int path_find_between_nodes(unsigned char from, unsigned char to, unsigned char 
 
     if (g_effect_path_node_table[from].used == 0 || g_effect_path_node_table[to].used == 0)
         return 0;
-    func_002EDE60(stack, 0, 256);
+    FastMemSet(stack, 0, 256);
     len = 0;
-    func_002EDE60(next_link_index, 0, 256);
+    FastMemSet(next_link_index, 0, 256);
     cur = from;
     done = 0;
     best_length = 0;
@@ -475,8 +424,8 @@ int path_find_between_nodes(unsigned char from, unsigned char to, unsigned char 
                 if (best_length < len + 2) {
                     if (out) {
                         out[0] = from;
-                        func_002EDE60(out, 0, 256);
-                        func_002EDEB0(out + 1, stack, len);
+                        FastMemSet(out, 0, 256);
+                        mem_copy_aligned(out + 1, stack, len);
                         out[len + 2] = next;
                         out[len + 1] = cur;
                     }
@@ -491,10 +440,6 @@ int path_find_between_nodes(unsigned char from, unsigned char to, unsigned char 
     return best_length;
 }
 
-
-/* func_L00_003B1270 is defined in L00_003A8E28-g8.c. */
-
-/* func_L00_003B14D0 is defined in L00_003A8E28-por.c. */
 
 /* A variadic forwarder whose whole retail body is the register save area the EE compiler
    emits for a variadic function: four named integer arguments consume $a0-$a3, so the
@@ -539,8 +484,6 @@ void vec_l00_derive_element_from_neighbours(Vec4f *object, int index)
 {
     char local[16];
 
-    func_00282CF0_9(local, (char *)&object[index - 2], (char *)&object[index - 3]);
-    func_00282CC0_15((char *)&object[index - 1], (char *)&object[index - 2], local);
+    FastVecSub(local, (char *)&object[index - 2], (char *)&object[index - 3]);
+    FastVecAdd((char *)&object[index - 1], (char *)&object[index - 2], local);
 }
-
-/* func_L00_003B3090 is matched in its own unit, src/levels/shared/weapons/shots/shot_damage_around.c (-frac2-qcopy -frac2-qcopy-barrier). */

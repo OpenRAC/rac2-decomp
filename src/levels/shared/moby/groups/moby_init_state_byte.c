@@ -22,7 +22,7 @@ extern void group_draw_entity_glows(Moby *);
    array. The frame counter is read twice, once as the compare and once as the store: the array declaration gives
    the bare form for both, and a scalar declaration under the same assembler name for the compare
    lets cc1 keep retail's order of its load and of the member load before it (with the array
-   element cc1 loads the member first). The pair at D_L12_001B21D0 is copied as one 8-byte
+   element cc1 loads the member first). The pair at g_pulsing_group_color_pair is copied as one 8-byte
    block (`ldl`/`ldr`/`sdl`/`sdr`). */
 extern unsigned short *g_moby_l12_group_lists[];
 extern int g_moby_l12_group_count __attribute__((sda));
@@ -58,8 +58,8 @@ typedef struct L12Kind348Entity {
 
 
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
-   counter D_L12_001B29C8 differs from the object's word at +0x350, walks the object's group
-   and refreshes every live entity of kind 0x11EB, then registers func_L12_004281D8. */
+   counter g_frame_l12_counter differs from the object's word at +0x350, walks the object's group
+   and refreshes every live entity of kind 0x11EB, then registers group_draw_entity_glows. */
 void pulsing_group_update(Moby *moby) {
     L12Kind348 *vars = moby->pvars;
     L12PairWord colorPair = g_pulsing_group_color_pair;
@@ -93,7 +93,7 @@ void pulsing_group_update(Moby *moby) {
 
 
 /* Here the group count is read bare, so it takes a second name sized over 8 bytes (its .extern
-   re-sizes the symbol after func_L12_00428040's $gp reads). The vector's address is $gp-relative.
+   re-sizes the symbol after pulsing_group_update's $gp reads). The vector's address is $gp-relative.
    The colour pair is one plain 8-byte object, read as two members: cc1 counts `lw $4,D` (a small
    symbol) as one instruction, but `lw $5,D+4` as two (mips.c's simple_memory_operand has no case
    for a symbol plus an offset), so the delay-slot filler passes over the second argument's load
@@ -106,9 +106,9 @@ extern char g_pulsing_group_glow_vector[8] __attribute__((sda));
 extern L12PairWord g_pulsing_group_tween_colors;
 
 /* Turns the entities of the object's group that are kind 0x11EB and in use (flag byte at +0x31
-   set, state byte at +0x20 not 0xFE or 0xFD): the vector at D_L12_001B21E0 is turned by the
+   set, state byte at +0x20 not 0xFE or 0xFD): the vector at g_pulsing_group_glow_vector is turned by the
    angle at +0x344 of the entity's private block and then by its matrix at +0x240, the colour
-   pair at D_L12_001B21F0 is mixed by the fraction at +0x34C, and both go to func_L00_00325AE8. */
+   pair at g_pulsing_group_tween_colors is mixed by the fraction at +0x34C, and both go to gfx_l00_draw_billboard_quad. */
 void group_draw_entity_glows(Moby *moby) {
     u16 *list_start;
     u16 *entry;

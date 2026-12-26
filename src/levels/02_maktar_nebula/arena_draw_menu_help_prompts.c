@@ -1,14 +1,16 @@
 #include "common.h"
-#include "game/render.h"
-#include "game/text.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
-/* func_L02_003FDDE8: the help-prompt HUD lines (labels 0x49/0x48, then a pulsing colour
- * from func_00283D38, the 0x4b line when the selection is nonzero and the first available
- * 0x4a entry after it). Twin of func_L11_00443940.
+#include "game/text.h"
+
+extern void VU1_addGSregister(u32 final_word, u64 value);
+extern void gfx_append_draw_list_packet_c(void);
+/* arena_draw_menu_help_prompts: the help-prompt HUD lines (labels 0x49/0x48, then a pulsing colour
+ * from FastTweenColor, the 0x4b line when the selection is nonzero and the first available
+ * 0x4a entry after it). Twin of joba_menu_draw_help_prompts.
  * one/k3 are set-once label_y actives (k3 only in the 0x4b draw, which local-alloc keeps beside
  * the label copy); x3 is that draw's own x. The label_y dead-test helper, set-once constant
- * locals and func_00300A00's bank-preserving argument order (x before colour) are allowed by
+ * locals and gfx_draw_scaled_object_two_axes's bank-preserving argument order (x before colour) are allowed by
  * owner rulings (2026-11-08/09). */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -16,11 +18,6 @@
 #include "structs/pad.h"
 #include "enums/item_id.h"
 
-typedef struct {
-    u8 pad[4];
-    u8 available;
-    u8 rest[0xdb];
-} HelpEntry;
 
 extern u8 *g_arena_menu_base;
 extern float g_hud_label_scale;
@@ -29,7 +26,7 @@ extern u8 g_item_slot_to_record[], g_game_flag_table[];
 extern WeaponRow g_weapon_l02_table[];
 extern u8 *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
 
-extern void gfx_draw_scaled_object_two_axes(char *, float, int, float, float, float, float);
+extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern int arena_get_challenge_save_index(int);
 
 extern float g_help_prompt_scale __attribute__((sda));
@@ -47,7 +44,7 @@ extern unsigned int g_help_prompt_alt_color __attribute__((sda));
 extern int g_hud_l02_mode;
 
 /* label_y: dead-test HUD helper allowed by owner ruling (7 November 2026; precedent
-   src/levels/15_gorn/gorn_hud_draw_sprites.c); `one` as active per the func_L01_002F1588 ruling. */
+   src/levels/15_gorn/gorn_hud_draw_sprites.c); `one` as active per the hud_draw_overlay ruling. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
     int mode = g_hud_l02_mode;
@@ -73,7 +70,7 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
     int phase, i, one, k3, entry;
     unsigned int color, button_color;
     float x3, next_x, x, fy, pulse, half, sc, z;
-    HelpEntry *entry_record;
+    WeaponRow *entry_record;
 
     if (g_arena_menu_base == 0) return;
     gfx_append_draw_list_packet_c();
@@ -86,11 +83,11 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
     fy = (float)label_y(label, (float)g_help_prompt_y, g_hud_label_scale, half, one);
     sc = 1.0f;
     z = 0.0f;
-    gfx_draw_scaled_object_two_axes(label, x, g_help_l02_prompt_color_b, fy, g_help_prompt_scale, sc, z);
+    gfx_draw_scaled_object_two_axes(label, g_help_l02_prompt_color_b, x, fy, g_help_prompt_scale, sc, z);
     label = (char *)image_table_find(g_arena_menu_base + entry, 0x48);
     x = (float)g_help_prompt_x;
     fy = (float)label_y(label, (float)g_help_prompt_y, g_hud_label_scale, half, 1);
-    gfx_draw_scaled_object_two_axes(label, x, g_help_l02_prompt_color_a, fy, g_help_prompt_scale, sc, z);
+    gfx_draw_scaled_object_two_axes(label, g_help_l02_prompt_color_a, x, fy, g_help_prompt_scale, sc, z);
     phase = g_frame_l02_counter % 50;
     if (phase >= 25) pulse = sc - (float)(phase - 25) * 0.04f;
     else pulse = (float)phase * 0.04f;
@@ -102,25 +99,25 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
             x3 = (float)g_help_prompt_button_x;
             if (g_pad_state.held & PAD_LEFT) button_color = g_help_prompt_pressed_color; else button_color = color;
             fy = (float)label_y(label, (float)g_help_prompt_button_y, g_hud_label_scale, 0.5f, k3);
-            gfx_draw_scaled_object_two_axes(label, x3, button_color, fy, g_help_prompt_scale, 1.0f, 0.0f);
+            gfx_draw_scaled_object_two_axes(label, button_color, x3, fy, g_help_prompt_scale, 1.0f, 0.0f);
         }
         for (i = state->selected_challenge + 1; i < 14; i++) {
             if (g_game_flag_table[arena_get_challenge_save_index(*(int *)(g_arena_challenge_table_2[i] + 8))] == 0) continue;
             if (i >= 12 && !flag_is_byte_set()) continue;
             if (i == 7) {
-                entry_record = (HelpEntry *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
-                if (entry_record->available == 0) continue;
+                entry_record = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                if (entry_record->level == 0) continue;
             }
             if (i == 8) {
-                entry_record = (HelpEntry *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
-                if (entry_record->available == 0) continue;
+                entry_record = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
+                if (entry_record->level == 0) continue;
             }
             label = (char *)image_table_find(g_arena_menu_base + 0x8710, 0x4a);
             one = 1;
             button_color = (g_pad_state.held & PAD_RIGHT) ? g_help_prompt_alt_color : color;
             next_x = (float)g_help_l02_prompt_next_x;
             fy = (float)label_y(label, (float)g_help_l02_prompt_next_y, g_hud_label_scale, 0.5f, one);
-            gfx_draw_scaled_object_two_axes(label, next_x, button_color, fy, g_help_prompt_scale, 1.0f, 0.0f);
+            gfx_draw_scaled_object_two_axes(label, button_color, next_x, fy, g_help_prompt_scale, 1.0f, 0.0f);
             break;
         }
     }

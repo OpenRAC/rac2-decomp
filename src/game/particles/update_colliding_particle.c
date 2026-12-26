@@ -30,7 +30,6 @@ typedef struct {
     CollidingData data;
 } CollidingParticle;
 
-extern int CollLine(Vec4 *from, Vec4 *to, int flags, int skip, int hit);
 /* The direction of gravity at a position (assumed). */
 extern Vec4 g_coll_hit_position;
 extern int g_ground_check_inhibit __attribute__((sda));

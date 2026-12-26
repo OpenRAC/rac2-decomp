@@ -9,6 +9,7 @@
 #include "game/collision.h"
 #include "game/audio.h"
 #include "game/particles.h"
+#include "structs/impact.h"
 
 
 extern s32 g_current_map_index MACRO_ADDR;
@@ -26,7 +27,7 @@ typedef struct {
 } EffectState7E20;
 extern EffectState7E20 g_hero_l03_state_alias;
 extern void moby_init_effect_track(char *);
-extern int coll_sweep_from_object(char *,char *,s32,s32,s32,s32,f32,f32,f32);
+extern int coll_sweep_from_object(char *, char *, f32, s32, f32, f32, s32, s32, s32);
 
 typedef struct {
     char pad[0x5C]; s32 flags, effect, index; char pad68[8];
@@ -72,10 +73,10 @@ void explosive_crate_update(Moby *moby)
                 moby_set_state(moby,3,-1);
         }
         if (actor->oclass==0xCFC /* moby class 3324 */) {
-            char *hit_moby=moby_get_hit(moby,0x10001,0);
+            Impact *hit_moby=moby_get_hit(moby,0x10001,0);
             if (hit_moby) {
                 moby_set_state(moby,4,-1);
-                if (*(char **)(hit_moby+0x20) && *(s16 *)(*(char **)(hit_moby+0x20)+0xAA)==0xB85)
+                if (*(char **)(&hit_moby->source) && *(s16 *)(*(char **)(&hit_moby->source)+0xAA)==0xB85)
                     vars->delay=1;
                 else vars->delay=10;
             }
@@ -151,7 +152,7 @@ void explosive_crate_update(Moby *moby)
         *(VecQuad *)(hit)=0;
         *(f32 *)(hit+8)=1.0f;
         FastVecAdd(hit,hit,position);
-        coll_sweep_from_object(moby,hit,0x10001,0,1,0,4.0f,4.0f,1.0f);
+        coll_sweep_from_object(moby, hit, 4.0f, 0x10001, 4.0f, 1.0f, 0, 1, 0);
         part_spawn_blast_effect_moby(moby,temp_pos,direction,0.0f);
         actor->collision=0;
         actor->flags=(actor->flags|0x41)&~0x1000;

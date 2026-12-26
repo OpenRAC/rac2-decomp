@@ -1,12 +1,12 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_00313600: -G8 unit, so the two float scales are $gp reads. func_002ACEC0 has its
+/* update_nanotech_ball_slot_offsets: -G8 unit, so the two float scales are $gp reads. math_apply_axis_rotation_to_quat has its
  * real prototype (the draft called it undeclared), and the loop indexes the two tables,
  * which strength reduction turns into retail's pointer pair and %hi registers. */
-/* func_00313600 - 116 bytes, 1 place (the boot only).
+/* update_nanotech_ball_slot_offsets - 116 bytes, 1 place (the boot only).
    Retail at 0x00313600: the eight resident entries at 0x229B70 are turned
-   around the axis at 0x229BF0 (func_002ACEC0 with the angle in small data,
-   then func_00282F20 with the other small-data scale), the axis walks by
+   around the axis at 0x229BF0 (math_apply_axis_rotation_to_quat with the angle in small data,
+   then vec_scale_to_length with the other small-data scale), the axis walks by
    0x10 and the entry by 0x10 per step, and the loop counts down from 7.
    The candidate below is that body and every instruction of it matches
    except the two %hi registers: retail keeps the axis' high half in $v0 and

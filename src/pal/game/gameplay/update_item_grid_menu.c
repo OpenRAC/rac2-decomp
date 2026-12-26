@@ -1,4 +1,4 @@
-/* func_PAL_00348DF8, the PAL copy of func_00346C60: the same C, where the menu's text buffers
+/* weapon_screen_update_pal, the PAL copy of weapon_screen_update: the same C, where the menu's text buffers
    and later fields move, its last two widgets sit at +0x268 and +0x2C0, and the text ids change. */
 #include "common.h"
 #include "structs/weapon_row.h"
@@ -7,25 +7,6 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/text.h"
-
-/* A 4 x 6 item grid menu: the pad moves the cursor (sound 3, wrapping at the edges), the
-   widgets are placed from the menu's origin, and an owned entry under the cursor gets its
-   name and ammo text (current from D_00139688, maximum from its class record, as in
-   00288308.c and 00287E98.c). Cross on an owned entry plays sound 4, records it in
-   D_001F2880 and returns the cursor index; on any other entry it plays sound 5. Returns -1
-   otherwise. */
-typedef struct {
-    char pad0[4];
-    unsigned char owned;       /* +0x04: set, the entry counts as owned */
-    char pad5;
-    short material;             /* +0x06 */
-    int name;                   /* +0x08: text id */
-    char pad0C[0x7C];
-    unsigned short uses_ammo;    /* +0x88 */
-    char pad8A[4];
-    unsigned short max_ammo;     /* +0x8E */
-    char tail[0x50];
-} ItemRecord;
 
 
 extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
@@ -56,7 +37,7 @@ int weapon_screen_update_pal(UiWeaponScreen *menu, int buttons)
     int selection, n;
     int *color;
     int entry, item, ammo, max_ammo;
-    ItemRecord *record, *initial_record;
+    WeaponRow *record, *initial_record;
     char *text;
 
     if (buttons & 0x1000) {
@@ -106,8 +87,8 @@ int weapon_screen_update_pal(UiWeaponScreen *menu, int buttons)
     if (selection >= 0) {
         entry = g_menu_item_table_first[selection][3];
         item = g_item_slot_to_record[entry];
-        initial_record = (ItemRecord *)&g_weapon_table[item].is_weapon;
-        if (initial_record->owned) {
+        initial_record = (WeaponRow *)&g_weapon_table[item].is_weapon;
+        if (initial_record->level) {
             g_item_owned_flags[entry] = 1;
             g_help_unlocked_flags[entry] = 1;
         }
@@ -115,10 +96,10 @@ int weapon_screen_update_pal(UiWeaponScreen *menu, int buttons)
             text = menu->ammo_text;
             g_selected_item_material = g_weapon_table[g_item_slot_to_record[entry]].unk_06;
             sprintf(((char *)&menu->name[0]), GetLocalizedString(g_weapon_table[g_item_slot_to_record[entry]].name_text));
-            record = (ItemRecord *)&g_weapon_table[g_item_slot_to_record[entry]].is_weapon;
+            record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[entry]].is_weapon;
             ammo = g_item_ammo_counts[entry];
             max_ammo = record->max_ammo;
-            if (record->uses_ammo) {
+            if (record->round_price) {
                 text += sprintf(text, g_str_shop_label_format, GetLocalizedString(0xBDA));
                 if (ammo < 1000)
                     text += sprintf(text, g_str_shop_ammo_format, ammo);

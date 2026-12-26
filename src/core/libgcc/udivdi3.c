@@ -343,7 +343,7 @@ static inline UDItype __udivmoddi4(UDItype numerator, UDItype denominator, UDIty
     return quotient.ll;
 }
 
-/* --- libgcc2.c, the L_udivdi3 part (renamed: __udivdi3 is func_00121B20) ---------- */
+/* --- libgcc2.c, the L_udivdi3 part (renamed: __udivdi3 is __udivdi3) ---------- */
 
 /* Divides one unsigned 64-bit number by another and gives the quotient. */
 UDItype __udivdi3(UDItype n, UDItype d) {

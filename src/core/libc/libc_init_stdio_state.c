@@ -1,8 +1,8 @@
 #include "common.h"
 
 /* $ra is saved in a TImode slot (`sq`), so this unit is built with the
-   -mastra-quad-saves profile. func_00115210 is declared with the argument
-   retail passes; its definition in 00115200.c ignores it. */
+   -mastra-quad-saves profile. libc_get_data_block is declared with the argument
+   retail passes; its definition in libc_get_state_record.c ignores it. */
 extern void *g_libc_state_record;
 
 extern void **func_00115210(void *arg0) __asm__("func_00115210");

@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
 
 /* Kilonoid update. The four active slots require -G16. This unit also uses
  * the qualified copy, expression-order and unsplit-GCSE profiles. */
@@ -30,7 +31,6 @@ extern void ref_L00_003D4A20_11(char *, char *);
 extern int ref_L00_003D4A20_12(void *);
 extern void ref_L00_003D4A20_13(char *);
 extern void ref_L00_003D4A20_14(void *, float);
-extern int func_001163B0(void);
 extern void ref_L00_003D4A20_15(void *, int, int, int, int, void *, int, float, float, float);
 extern float ref_L00_003D4A20_16(float, float);
 extern void ref_L00_003D4A20_17(void *, void *, void *, float);
@@ -168,13 +168,13 @@ destroy:
         zero = 0;
         qcopy(scratch, moby->position);
         ref_L00_003D4A20_14(scratch, g_kilonoid_vector_scale);
-        r = (func_001163B0()+48)&63;
-        g = (func_001163B0()+32)&63;
-        b = func_001163B0()&47;
+        r = (rand()+48)&63;
+        g = (rand()+32)&63;
+        b = rand()&47;
         r |= g << 8;
         r |= b << 16;
         color = r | (g_kilonoid_color_alpha << 24);
-        spin_direction = func_001163B0()%2;
+        spin_direction = rand()%2;
         if (vars->fade_frames&1) spin_direction = -spin_direction;
         n = ref_L00_003D4A20_07(g_kilonoid_random_min, g_kilonoid_random_max);
         f = ref_L00_003D4A20_08(g_kilonoid_float_min, g_kilonoid_float_max);

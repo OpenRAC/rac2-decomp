@@ -8,8 +8,8 @@
  */
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "pvars/aranos_prison_swing.h"
 
-extern void vec_transform_by_object_or_given(char *a, char *b, char *c, char *d);
 extern void entity_start_launch_to_target(char *e, void *v, float a, float b, float c);
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool MACRO_ADDR;
@@ -26,7 +26,7 @@ void UpdateLaunchVolume(Moby *self) {
     float local_offset[4] __attribute__((aligned(16)));
     float projected[4] __attribute__((aligned(16)));
     float launch_velocity[4] __attribute__((aligned(16)));
-    OwnerPrefix *state = self->pvars;
+    AranosPrisonSwingVars *state = self->pvars;
     unsigned short *list_entry;
     Moby *member;
     Hero *hero_base;
@@ -38,9 +38,9 @@ void UpdateLaunchVolume(Moby *self) {
     float duration;
 
     matrix_from_basis_rows(mtx, self->rot_rows);
-    for (list_entry = g_group_entity_lists[state->groupIndex];
-         (state->groupIndex & 0xFF) != 0xFF && state->groupIndex <= g_group_link_limit &&
-         list_entry != 0 && ((list_entry != 0 && (short)list_entry[-1] >= 0) || list_entry == g_group_entity_lists[state->groupIndex]);
+    for (list_entry = g_group_entity_lists[state->group_index];
+         (state->group_index & 0xFF) != 0xFF && state->group_index <= g_group_link_limit &&
+         list_entry != 0 && ((list_entry != 0 && (short)list_entry[-1] >= 0) || list_entry == g_group_entity_lists[state->group_index]);
          list_entry++) {
         member = ((*list_entry & 0x7FFF) << 8) + g_moby_l14_pool;
         if (member == 0)
@@ -53,9 +53,9 @@ void UpdateLaunchVolume(Moby *self) {
                 local_offset[0] = local_offset[0] + 2.0f;
                 inside = math_fabs(local_offset[0]) < 1.0f && math_fabs(local_offset[1]) < 1.0f;
                 if (inside) {
-                    transform_vector(projected, local_offset, &g_platform_projection_table[state->tableIndex]);
+                    transform_vector(projected, local_offset, &g_platform_projection_table[state->table_index]);
                     entity_start_launch_to_target((char *)member, projected,
-                                      g_platform_projection_table[state->tableIndex].height +
+                                      g_platform_projection_table[state->table_index].height +
                                           math_random_float_range(1.0f, 2.0f),
                                       0.0055555557f, 0.0055555557f);
                 }
@@ -71,9 +71,9 @@ void UpdateLaunchVolume(Moby *self) {
         local_offset[0] = local_offset[0] + 2.0f;
         inside = math_fabs(local_offset[0]) < 1.0f && math_fabs(local_offset[1]) < 1.0f;
         if (inside) {
-            transform_vector(projected, local_offset, &g_platform_projection_table[state->tableIndex]);
+            transform_vector(projected, local_offset, &g_platform_projection_table[state->table_index]);
             hero_now = &g_hero;
-            top_height = g_platform_projection_table[state->tableIndex].height + 1.5f;
+            top_height = g_platform_projection_table[state->table_index].height + 1.5f;
             rise_height = top_height - hero_now->motion.pos[2];
             rise_height *= 2.0f; duration = square_root(rise_height / 0.0055555557f);
             fall_height = (top_height - projected[2]) * 2.0f; duration += square_root(fall_height / 0.0055555557f);

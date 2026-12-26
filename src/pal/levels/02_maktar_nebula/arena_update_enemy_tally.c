@@ -3,9 +3,10 @@
 #include "structs/hero.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "game/audio.h"
+#include "game/math.h"
 
-/* func_PAL_L02_003FF858, the PAL copy of func_L02_003FB120: the same C, where the timer reload is
-   read as a word and scaled for 50 Hz at the store, and the callee is func_PAL_L02_00405040. */
+/* arena_update_enemy_tally_pal, the PAL copy of arena_update_enemy_tally: the same C, where the timer reload is
+   read as a word and scaled for 50 Hz at the store, and the callee is actor_pick_idle_message_pal. */
 
 
 extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
@@ -24,19 +25,16 @@ extern s32 g_arena_tally_reload_time __attribute__((sda));
 extern void actor_pick_idle_message_pal(char *, s32, f32, f32);
 
 
-extern s32 FastDecTimer(char *);
-
-
 /* Counts the entities of the object's group (state word 0x40) whose state byte (+0x20) is not 0xFE,
    0xFD or 1 and that are of one of six kinds, and sums a float of their private data (+0x20; for
    the first four kinds only when it is positive, and then it also counts them). The count, the sum
    and the hero's value at +0x24CC are kept at +0x60, +0x64 and +0x68; the amount each of them
-   dropped by since the last call is handed to func_PAL_L02_00405040 (a drop of the hero's value also
+   dropped by since the last call is handed to actor_pick_idle_message_pal (a drop of the hero's value also
    starts effect 0x17) and added to the int, float and float fields of the record that the index
    at +0x11C names in the four 16-byte records at the start of the state. A weighted sum over the
    four records (1 for the current one down to 1/4 for the oldest, the three fields scaled by
-   D_L02_001B121C, 1218 and 1220) goes to +0x6C; when the timer at +0x11E has run out the index
-   steps, the new record is cleared and the timer is reloaded from D_L02_001B1214.
+   g_arena_tally_count_weight, 1218 and 1220) goes to +0x6C; when the timer at +0x11E has run out the index
+   steps, the new record is cleared and the timer is reloaded from g_arena_tally_reload_time.
 
    The unit is built with -g (config/cflags.txt) for the single `nop` retail has in front of the
    weight division: the assembler pads a `div.s` that follows a -g line label by two nops when

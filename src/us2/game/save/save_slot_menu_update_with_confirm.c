@@ -5,9 +5,10 @@
 #include "game/ui.h"
 #include "game/save.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
 
-/* func_US2_002DE168, the USA v2.00 copy of func_002DD400 (src/game/save/save_slot_menu_update_with_confirm.c): the word
-   D_001B1A3C becomes the accessors func_US2_00299960/68, the field offset 0x3CAA8 becomes 0x3CEA0 and
+/* save_slot_menu_update_with_confirm_us2, the USA v2.00 copy of save_slot_menu_update_with_confirm (src/game/save/save_slot_menu_update_with_confirm.c): the word
+   g_map_state_flag becomes the accessors pending_request_get_us2/68, the field offset 0x3CAA8 becomes 0x3CEA0 and
    the delay 0x2DFC becomes 0x2C92. The save-slot menu's handler. -O2 -G32 -Wa,-G32 like its siblings (config/cflags.txt). The screen for the
    cross button is one store of a conditional value, so its base address is formed once before
    the test. The empty-slot arm tests the 0x2000 flag as the other arm does; jump2's cross-jumping
@@ -39,8 +40,6 @@ extern char g_page_save[];
 extern void popup_set_row_us2(char *, int);
 extern void level_restart_keep_progress(int);
 extern void save_clear_slot_and_start(int, int);
-extern void load_data_and_setup_callback(void);
-extern int request_begin_slot(int, int, int, int, int);
 extern int pending_request_get_us2(void);
 extern int pending_request_take_us2(void);
 

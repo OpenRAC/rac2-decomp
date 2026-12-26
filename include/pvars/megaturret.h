@@ -2,6 +2,7 @@
 #define PVARS_MEGATURRET_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 
@@ -10,14 +11,19 @@ struct Moby;
  * Its update: megaturret_update.
  */
 typedef struct MegaturretVars {
-    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ f32 initial[4];
     /* 0x20 */ f32 barrel_offset[4];
-    /* 0x30 */ u8 pad_30[0x10];
+    /* 0x30 */ f32 next[4];
     /* 0x40 */ s32 d_001aec68;
     /* 0x44 */ s32 unk_44;
-    /* 0x48 */ u8 pad_48[0x8];
+    /* 0x48 */ s32 effect48;
+    /* 0x4C */ s16 trigger;
+    /* 0x4E */ s8 manager_index;
+    /* 0x4F */ s8 flight_effect;
     /* 0x50 */ s32 recoil_frames;
-    /* 0x54 */ u8 pad_54[0x8];
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ u8 pad_58[0x4];
     /* 0x5C */ f32 recoil;
     /* 0x60 */ s32 shot_delay;
     /* 0x64 */ struct Moby *target;

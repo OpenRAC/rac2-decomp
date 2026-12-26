@@ -1,9 +1,10 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 
-/* The spawner record of func_L04_00362768: flag bytes, a colour word, a halfword, a
+/* The spawner record of part_spawn_sparkle: flag bytes, a colour word, a halfword, a
    float, two sixteen-byte blocks and the fields after them. */
 typedef struct {
     u8  field00;
@@ -30,12 +31,11 @@ typedef struct {
     f32 field1C;
 } L06RecordTail;
 
-extern void *part_alloc(s32 kind);
 
 /* the level's pointer to the byte the record carries in its second flag byte */
 extern u8 *g_particle_record_byte_ptr;
 
-/* func_PAL_L06_00380B10, the PAL copy of func_L06_0037E6B0: the same C, where the
+/* part_spawn_spinning_effect_record_pal, the PAL copy of part_spawn_spinning_effect_record: the same C, where the
    spin halfword spin_rate is scaled for 50 Hz once before its two uses. */
 void part_spawn_spinning_effect_record_pal(void *start, void *end, u32 spin_rate, f32 size, f32 speed) {
     L06Record *particle = (L06Record *)(u32)part_alloc(0x53);

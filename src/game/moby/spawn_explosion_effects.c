@@ -1,11 +1,13 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
+#include "game/audio.h"
 #include "game/math.h"
 #include "game/render.h"
-#include "game/audio.h"
+
 
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
 extern char *part_spawn_shockwave_ring(void *, void *, void *, float, int, int, int, int, int);
@@ -16,18 +18,11 @@ typedef struct { float vector[4], random[4]; } ExplosionVectors;
 extern BurstColors g_burst_colors_a, g_burst_colors_b;
 extern float g_frame_time_scale[] __attribute__((sda)), g_tick_time_scale[] __attribute__((sda));
 extern char g_camera_eye_state[];
-typedef struct {
-    char unknown[0x160];
-    float shake;
-    int unknown164;
-    int timer;
-    int phase;
-} ExplosionCamera;
-extern ExplosionCamera g_active_camera;
+extern CameraShake g_active_camera;
 typedef struct { char unknown[32]; float scale[3]; } BlastEffect;
 extern BlastEffect g_blast_effect_a, g_blast_effect_b;
 extern void part_init_effect_record(void *, void *, int, float);
-extern int coll_process_hit(float, void *, int, void *, void *);
+extern int coll_process_hit(void *, float, int, void *, void *);
 extern void *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 extern void *part_spawn_spinning_debris(void *, void *, int, int, int);
 extern void part_spawn_color_blend(void *, void *, int, int, int, float);
@@ -56,7 +51,7 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
             message.kind = 2;
             message.strength = 1;
             message.source_class = (u16)owner->oclass;
-            coll_process_hit(radius, position, 16, owner, &message);
+            coll_process_hit(position, radius, 16, owner, &message);
         }
     }
     {
@@ -199,13 +194,13 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
             *(VecQuad *)vector = *(VecQuad *)position;
             vector[3] = 2.0f;
             if (fast_bsphere_check(vector, 10.0f) != -1) {
-                ExplosionCamera *camera = &g_active_camera;
+                CameraShake *camera = &g_active_camera;
                 if (distance < 20.0f) camera->shake = 0.4f - distance * 0.017500000074505806f;
                 else camera->shake = 0.050000011920928955f;
                 {
-                    ExplosionCamera *state = &g_active_camera;
-                    state->timer = 25;
-                    state->phase = 0;
+                    CameraShake *state = &g_active_camera;
+                    state->shake_duration = 25;
+                    state->shake_timer = 0;
                 }
             }
         }

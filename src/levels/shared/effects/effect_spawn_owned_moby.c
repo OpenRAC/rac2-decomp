@@ -4,9 +4,10 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/animation.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
-#include "game/animation.h"
+
 extern unsigned char g_seeker_weapon_index;
 extern int part_alloc_effect_slot(void *,float,float,float,int);
 /* Spawns a seeker projectile (moby class 0xD01) at `position` flying with `velocity`, with a

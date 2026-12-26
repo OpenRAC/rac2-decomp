@@ -2,12 +2,11 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
-/* func_PAL_L00_00430308, the PAL copy of func_L00_0042AD98: the same C with the seconds-to-frames
+/* snd_update_emitter_box_pal, the PAL copy of snd_update_emitter_box: the same C with the seconds-to-frames
    factor 60 becomes 50. */
 /* Clamp the listener position to the emitter box and update its sound slot. */
 #include "structs/voice.h"
 extern char D_L00_001B8C80_1[];
-extern void func_00282CC0_4(char *, char *, char *);
 extern char (*g_slot_table)[32] __attribute__((section(".sdata")));
 void snd_update_emitter_box_pal(char *emitter)
 {
@@ -29,7 +28,7 @@ void snd_update_emitter_box_pal(char *emitter)
         if (local[2] > 1.0f) local[2] = 1.0f;
         else if (local[2] < -1.0f) local[2] = -1.0f;
         matrix_mul_vec3((char *)v, (char *)local, emitter + 0x10);
-        func_00282CC0_4((char *)v, (char *)v, emitter + 0x40);
+        FastVecAdd((char *)v, (char *)v, emitter + 0x40);
     }
     sound = VOICE_ROW(state[4]);
     if (*(unsigned char *)(g_slot_table[state[0]] + 0x18)) kind = 12;

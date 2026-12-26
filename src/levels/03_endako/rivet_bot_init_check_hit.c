@@ -9,7 +9,7 @@ extern float g_rivet_bot_rate_c __attribute__((sda));
 extern float g_rivet_bot_rate_a __attribute__((sda));
 extern float g_rivet_bot_rate_b __attribute__((sda));
 extern u8 g_camera_pose_buffer[];
-extern int weapon_select_aim_target(void *, int, int, int, float, float);
+extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void rivet_bot_mark_stream(u8 *);
 
 /* Sets up the path robot on its first frame and checks if it was hit. */
@@ -55,5 +55,5 @@ void rivet_bot_init_check_hit(Moby *self) {
     st->move.braking = g_rivet_bot_rate_b * 0.00027777778450399637f;
     if (moby_apply_damage_to_object(self, &st->reaction.fade.timer, 0))
         rivet_bot_mark_stream(self);
-    weapon_select_aim_target(self, st->aim_target, 0, 0, 16.0f, 0.0f);
+    weapon_select_aim_target(self, st->aim_target, 16.0f, 0.0f, 0, 0);
 }

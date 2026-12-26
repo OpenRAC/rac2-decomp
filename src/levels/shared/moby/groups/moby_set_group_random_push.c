@@ -1,11 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/moby.h"
 /* Run the object's cache-slot list: for every record, hand the slot (offset from the cache
    pointer, read again at each site) to the engine with a random vector. The cache pointer is
    an sda word so each use is the assembler macro form (lui + lw), never hoisted. */
 
-extern char *moby_get_motion_data(unsigned char *);
-extern void follower_set_push_vector(void *, float *);
 
 extern short *g_spawn_list_table[];
 extern u8 *g_feltzin_target_mobys __attribute__((sda));

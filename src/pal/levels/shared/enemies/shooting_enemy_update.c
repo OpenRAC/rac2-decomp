@@ -5,17 +5,23 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/gameplay.h"
-#include "game/audio.h"
 #include "game/animation.h"
+#include "game/audio.h"
 #include "game/collision.h"
+#include "game/render.h"
+
+extern int IsPointInCuboid(void *point, int cuboid_index);
+extern void euler_rotation_basis(void *, void *);
+extern int fast_dec_word_timer(void *);
+extern int math_is_value_within_step(struct Moby *moby, float mark);
+extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
+    float maximum);
 
 extern char g_default_vector[16] MACRO_ADDR;
 extern char *g_launch_path_table[];
 extern char g_str_shooting_enemy_debug[];
 extern void STUB_printf(const char *, ...);
-extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
 extern void SetDeathBits(void *, int, int);
@@ -27,9 +33,6 @@ extern int moby_dispatch_action_by_kind(void *, void *);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, int, float, float, float);
 extern void path_sample_position(void *, int, void *, void *, int, float);
-extern void hover_enemy_update_body_group(char *);
-extern void hover_enemy_draw_effects(char *);
-extern void hover_enemy_tick_timers(char *);
 extern int group_claim_lead_token(char *);
 extern int group_pass_lead_token(char *);
 extern int group_is_moby_member(unsigned char *);
@@ -38,7 +41,7 @@ extern void moby_turn_toward_target(char *);
 extern void *part_spawn_spinning_effect_moby(char *, void *, void *, int, int, float);
 extern void moby_wobble(float, float, char *, char *, float, char *);
 
-/* func_PAL_L00_003C1478, the PAL copy of func_L00_003BD7E0: the same C, with the 50 Hz rates and timers. */
+/* shooting_enemy_update_pal, the PAL copy of shooting_enemy_update: the same C, with the 50 Hz rates and timers. */
 void shooting_enemy_update_pal(Moby *moby)
 {
     f32 joint_pos[4] __attribute__((aligned(16)));

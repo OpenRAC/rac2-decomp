@@ -1,13 +1,13 @@
 #include "common.h"
 #include "game/math.h"
+#include "game/particles.h"
+
 
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern int FastTweenColor(float, int, int);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern int FastDecTimer(void *);
-extern void part_kill(void *);
 
 /* Drifting particle that tweens its colour and size over its life, then fades out in a
    short final phase. */

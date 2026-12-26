@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw8Vars {
@@ -14,7 +15,7 @@ typedef struct GfxDraw8Vars {
 } GfxDraw8Vars;
 
 /* The init call goes to a different copy of the same body per level
- * (02: func_L00_003DA2B0 at 0x422690, 11: func_L00_003C1D30 at 0x4336F0),
+ * (02: gfx_init_large_sprite_packet_b at 0x422690, 11: sprite_reset_large_record at 0x4336F0),
  * hence ref_L02_00422720_3. */
 typedef struct {
     Vec4 point[4];
@@ -26,7 +27,6 @@ extern unsigned int g_beam_strips_l02_middle_color __attribute__((sda));
 extern unsigned int g_beam_strips_l02_outer_color __attribute__((sda));
 extern unsigned int g_beam_strips_l02_core_color __attribute__((sda));
 extern Vec4 g_camera_l02_position;
-extern int func_001163B0(void);
 /* The packet initialiser: a different copy of the same body in each level. */
 extern void ref_L02_00422720_3(void *);
 
@@ -43,7 +43,7 @@ void gfx_l02_draw_beam_strips(Moby *moby)
     middle_strip.texture=GetEffectTextureDescriptor(16);
     middle_strip.setup=setup;
     middle_strip.reserved=0;
-    middle_strip.state=0x8000000040ULL | ((u64)(func_001163B0()%2+1)<<2);
+    middle_strip.state=0x8000000040ULL | ((u64)(rand()%2+1)<<2);
     middle_strip.color[1]=g_beam_strips_l02_middle_color; middle_strip.color[0]=g_beam_strips_l02_middle_color; middle_strip.color[3]=g_beam_strips_l02_middle_color; middle_strip.color[2]=g_beam_strips_l02_middle_color;
     outer_strip.texture=GetEffectTextureDescriptor(16);
     outer_strip.setup=setup; outer_strip.state=state; outer_strip.reserved=0;

@@ -4,15 +4,18 @@
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
 
-/* func_L05_00420360: draws a Feltzin System HUD panel: two sprites, the counter line, a wrapped text
+/* hud_draw_feltzin_mission_reward: draws a Feltzin System HUD panel: two sprites, the counter line, a wrapped text
    box, the count line (its own text when the count is zero) and two option labels. The same code as
-   func_L10_004239A0 and func_L15_00430168, with this level's data.
+   menu_draw_reward_panel and gorn_reward_panel_draw, with this level's data.
 
    Every sprite and box label y goes through label_y, the HUD label idiom (see its comment). Its
    tests have no effect on the result and leave no instruction, but retail shows them: after each y
    conversion retail ends a block, and the display-mode compare holds the 1 that the next real
-   screen_coord mode test reads. The box text goes to func_L05_00303000, which returns the height
+   screen_coord mode test reads. The box text goes to text_print_wrapped_default, which returns the height
    used. */
 
 extern s32 g_screen_width MACRO_ADDR;
@@ -26,7 +29,6 @@ extern s32 g_feltzin_challenge_data[] SDATA(D_L05_001B1350);
 extern s32 g_feltzin_reward_table[][3] SDATA(D_L05_001B13F8);
 
 extern s32 sprintf(char *, char *, ...);
-extern s32 func_001157AC(char *);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
@@ -79,11 +81,11 @@ s32 hud_draw_feltzin_mission_reward(void) {
         text = GetLocalizedString(0x2F93);
         x = FloatToInt(center_x);
         y = screen_coord(g_label_mode, 46.0f, -2.0f);
-        text_draw_centered_medium(x, y, 0x80F0F0F0, text, func_001157AC(text));
+        text_draw_centered_medium(x, y, 0x80F0F0F0, text, strlen(text));
         text = GetLocalizedString(0x31CB);
         {
             s32 ty = label_y(text, 131.0f, g_screen_l05_scale, 0.5f, 1);
-            text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, func_001157AC(text));
+            text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, strlen(text));
         }
         tier = g_feltzin_challenge_data[g_feltzin_mission] - 1;
         if (tier >= 3)
@@ -98,7 +100,7 @@ s32 hud_draw_feltzin_mission_reward(void) {
             sprintf(line, GetLocalizedString(0x2FC6), reward);
         {
             s32 ty = label_y(text, 210.0f, g_screen_l05_scale, 0.5f, 1);
-            text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, func_001157AC(text));
+            text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, strlen(text));
         }
         y = screen_coord(g_label_mode, 294.0f, 3.0f);
         text_draw_medium(117, y, 0x80F0F0F0, GetLocalizedString(0x31CC), -1);
@@ -111,15 +113,6 @@ s32 hud_draw_feltzin_mission_reward(void) {
 /* Built with -G8: the level's reset flag is reached through $gp in retail (level 5's $gp
    base is 0x1AEFF0, so `sw $zero,0x23F4($gp)` is 0x001B13E4). */
 
-extern s32 func_003062A0(u8 *a0);
-
-extern void func_002FF9F8(s32 a0);
-
-extern s32 func_0030CBA8(s32 a0);
-
-extern void thrown_object_update(s32 a0, s32 a1);
-
-extern void func_0037B210(void);
 
 extern void feltzin_challenge_reset(u8 *a0);
 
@@ -131,18 +124,18 @@ void feltzin_mission_handle_failure(Moby *actor, s32 mission)
 {
     FeltzinChallengeVars *vars = actor->pvars;
 
-    if (func_003062A0(&vars->timer_48) == 0) {
+    if (fast_dec_word_timer(&vars->first) == 0) {
         if (mission == 1)
-            thrown_object_update(func_0030CBA8(0x31C9), -1);
+            thrown_object_update(GetLocalizedString(0x31C9), -1);
         else if (mission == 3)
-            thrown_object_update(func_0030CBA8(0x31DE), -1);
+            thrown_object_update(GetLocalizedString(0x31DE), -1);
     } else {
         /* The two stores are written against the retail order: 0x48 first. */
-        vars->timer_48 = 0x96;
-        vars->timer_44 = 0x1C20;
-        func_002FF9F8(0x1E);
+        vars->first = 0x96;
+        vars->delay = 0x1C20;
+        FadeToBlack(0x1E);
         feltzin_challenge_reset(actor);
-        func_0037B210();
+        entry_init_all_registered();
         g_feltzin_failure_flag = 0;
     }
 }

@@ -1,16 +1,17 @@
 #include "common.h"
-#include "game/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
 #include "game/audio.h"
 #include "game/math.h"
-/* func_L05_003D15E8, in a unit of its own (default flags), where its callees are external. The
+
+/* space_enemy_aim_and_fire, in a unit of its own (default flags), where its callees are external. The
    sub-object's fields are struct members, so its stores do not order the object table's load
    (retail loads the table pointer before the index). */
 #include "pvars/space_enemy.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 
-/* The record func_002ED688 hands back for an object (func_L05_0037B948 sets 0x104 and 0x108
+/* The record moby_get_motion_data hands back for an object (moby_check_player_in_view_and_range sets 0x104 and 0x108
    from its tests on the target). */
 typedef struct Sub {
     /* 0x000 */ char pad000[0x104];
@@ -32,10 +33,8 @@ extern void moby_init_state_and_position(char *);
 extern void level_append_object(char *, void *, int, int);
 extern void blast_hook_empty(void);
 extern void moby_spawn_effect_after_guards(char *);
-extern int moby_can_take_next_step(char *);
 extern int list_count_objects_matching_value(char *, int);
 extern void moby_l05_set_state_value(char *, int);
-extern void moby_start_movement_state(char *);
 extern void space_draw_exhaust_trails(char *);
 
 /* The object's update: on its first frame it sets itself up; afterwards, while its record is

@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "vector_math.h"
-/* func_PAL_L12_0038C940, the PAL copy of func_L12_00389BC0: the same C, where wrap state[5] (({e}) * 8.0f). */
+#include "game/render.h"
+/* water_wave_update_pal, the PAL copy of water_wave_update: the same C, where wrap state[5] (({e}) * 8.0f). */
 #include "pvars/water_wave.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -17,29 +19,10 @@ extern float g_water_wave_position[4] __attribute__((aligned(16), sda));
 extern float g_water_wave_speed_min SDATA(D_L12_001AEF4C);
 extern float g_water_wave_speed_max SDATA(D_L12_001AEF50);
 extern void gfx_draw_water_wave_strips(void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern Collision g_collision_l12_result;
+extern CollisionHit g_collision_l12_result;
 extern WeaponRow g_weapon_l12_table[];
-/* func_L12_002CF7B0 is in the sibling file L12_002CF7B0-decider.c (its own profile). */
-
-/* func_L12_002FFF88 is in the sibling file L12_002CF7B0-g8.c: it reads a
-   small-data global through $gp. */
-
-/* func_L12_00300410 is in the sibling file L12_00300410-g8.c. */
-
-/* func_L12_0035A838 is defined in L12_0035A838-g8.c (it reads its list through $gp). */
-
-/* func_L12_00388038 is in the sibling file L12_002CF7B0-g8.c: its body
-   reads a small-data global through $gp. */
-
-/* func_L12_00388090 is defined in L12_00388090-flags-g8.c. */
-
-/* func_L12_00389988 is defined in L12_00389988-g64.c. */
-
 /* Updates the Todano water surface: sets up the wave offsets, then animates the wave matrix and draws it when the hero is near. */
 void water_wave_update_pal(Moby *moby)
 {
@@ -106,6 +89,3 @@ void water_wave_update_pal(Moby *moby)
         break;
     }
 }
-
-/* func_L12_00389F80 uses small data in L12_002CF7B0-g8.c. */
-

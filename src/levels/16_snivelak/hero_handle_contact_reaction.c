@@ -34,8 +34,6 @@ extern s32 g_snivelak_state __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
-extern void hero_build_relative_point(void *, s32, float, float, float);
-extern s32 hero_l16_set_move_state(unsigned long, unsigned long);
 
 /* Handles the player touching a damaging or pushing object: picks the hurt reaction and shoves the player away. */
 s32 hero_handle_contact_reaction(s32 apply_reaction) {

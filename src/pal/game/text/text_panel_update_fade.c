@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 
-/* func_PAL_0033A5F0, the PAL copy of func_00338810: the same C, where the fade steps by 9, a loop
+/* text_panel_update_fade_pal, the PAL copy of text_panel_update_fade: the same C, where the fade steps by 9, a loop
    drops to a smaller text mode until the widest line fits, and the margins follow the mode. */
 extern int *ref_L00_00338810_00(void *);
 

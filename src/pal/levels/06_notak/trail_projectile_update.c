@@ -1,11 +1,12 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/audio.h"
-#include "game/render.h"
-#include "game/math.h"
 #include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
 #include "game/particles.h"
-/* func_PAL_L06_0045D908 (1,572 bytes, Notak): the PAL copy of func_L06_004587E8
+#include "game/render.h"
+
+/* trail_l06_projectile_update_pal (1,572 bytes, Notak): the PAL copy of trail_l06_projectile_update
  * (src/levels/06_notak/trail_projectile_update.c) with its spin rate for 50 Hz: pi/25 per frame
  * instead of pi/30. Built with the v1.01 unit's flags (config/cflags.txt); its set-once `base`
  * local is allowed by the same owner ruling.
@@ -15,6 +16,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "structs/point_light.h"
 
 extern short g_trail_active_timers[] __attribute__((sda));
 extern short g_trail_alpha_timers[] __attribute__((sda));
@@ -22,14 +24,12 @@ extern char g_trail_vertex_buffer[];
 extern char g_effect_vector[] __attribute__((sda));
 extern char g_hero_l06_position[];
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
-extern void func_00350388(char *);
 extern CollisionHit g_collision_l06_result;
 extern char g_trail_slot_table[];
 extern int g_child_slot_light_ids[] __attribute__((sda));
 extern int g_child_slot_used[];
-extern void make_hit_descriptor(void *, char *, int, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int func_0031EBF8(float, void *, int, void *);
+extern int coll_test_point(float, void *, int, void *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern void part_emit_paired_spin(float *, int);
 extern void projectile_draw_trails(char *);
@@ -42,7 +42,7 @@ void trail_l06_projectile_update_pal(Moby *moby) {
     float *impact;
     VoicePoolRow *sound_record;
     int snd, index, row, col;
-    char *slot;
+    PointLight *slot;
     int k, j, sign;
     int count = 6;
     typedef VecQuad Trail[6][4];
@@ -63,7 +63,7 @@ void trail_l06_projectile_update_pal(Moby *moby) {
         make_hit_descriptor(collision, moby, 1, vars, vars->distance);
         *(unsigned short *)(collision + 0x1A) = (u16)moby->oclass;
         if (CollLine(moby->position, pos, 0, moby, collision) ||
-            func_0031EBF8(0.3f, moby->position, 0, moby) || fast_dec_word_timer(&vars->life)) {
+            coll_test_point(0.3f, moby->position, 0, moby) || fast_dec_word_timer(&vars->life)) {
             hit = (char *)g_collision_l06_result.moby;
             if (hit) {
                 if (hit == vars->owner) goto update_position;
@@ -91,8 +91,8 @@ void trail_l06_projectile_update_pal(Moby *moby) {
         index = g_child_slot_light_ids[vars->trail_slot];
         if (index >= 0) {
             slot = g_trail_slot_table + index * 32;
-            *(float *)(slot + 0x1C) -= 0.166666672f;
-            if (!(*(float *)(slot + 0x1C) <= 0)) return;
+            slot->radius -= 0.166666672f;
+            if (!(slot->radius <= 0)) return;
             gfx_free_point_light(g_child_slot_light_ids[vars->trail_slot]);
             g_child_slot_light_ids[vars->trail_slot] = -1;
             g_child_slot_used[vars->trail_slot] = 0;
@@ -100,11 +100,11 @@ void trail_l06_projectile_update_pal(Moby *moby) {
                 for (col = 1; col < 4; col++)
                     qzero_nc(&((VecQuad *)(g_trail_vertex_buffer + vars->trail_slot * 0x180 + (row << 6)))[col]);
             }
-            func_00350388(moby);
+            DeleteMoby(moby);
             return;
         }
         g_child_slot_used[vars->trail_slot] = 0;
-        func_00350388(moby);
+        DeleteMoby(moby);
         return;
     }
     }

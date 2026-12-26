@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-/* func_0012C508 returns a short: its epilogue sign-extends $v0. */
+/* mpeg_read_ipu_vlc_code returns a short: its epilogue sign-extends $v0. */
 extern short mpeg_read_ipu_vlc_code(int, int);
 
 extern int mpeg_read_bits(void *, int);
@@ -17,13 +18,12 @@ extern int r1_D_00132F70[];
 
 extern void mpeg_wait_ipu_idle(MpegDecoder *);
 
-extern void r1_func_0012BCC8(int);
 
 /* rac1-decomp src/core/00125630.c: func_00128410 */
 /* motionVector (libmpeg.a:mpc.o): ISO/IEC 13818-2 7.6.3.1 motion_vector(),
- * hardware-VLC variant of mpeg2decode's motion.c. func_0012C508(s, 2) is
- * Get_motion_code (IPU VLC table 2); func_0012B3C0 is Get_dmvector (table
- * 3, already matched in this file). func_0012C008 is decode_motion_vector.
+ * hardware-VLC variant of mpeg2decode's motion.c. mpeg_read_ipu_vlc_code(s, 2) is
+ * Get_motion_code (IPU VLC table 2); mpeg_read_dual_prime_value is Get_dmvector (table
+ * 3, already matched in this file). mpeg_decode_motion_vector is decode_motion_vector.
  */
 /* Reads one motion vector (horizontal and vertical parts) from the video stream. */
 void mpeg_read_motion_vector(void *decoder_ptr, int *PMV, int *dmvector, int h_r_size,
@@ -63,7 +63,7 @@ void mpeg_send_ipu_command(MpegDecoder *decoder_ptr, unsigned int command) {
 /* rac1-decomp src/core/00125630.c: func_00128590 */
 /* Spins until the VIF1 DMA channel (D_CHCR 0x10002010) reports idle,
    nudging the IOP via r1_func_0012BCC8 every 5001 spins so a stalled
-   stream cannot deadlock. Same wait loop documented on func_0012C680. */
+   stream cannot deadlock. Same wait loop documented on mpeg_peek_bits. */
 void mpeg_wait_ipu_idle(MpegDecoder *decoder_ptr) {
     int counter = 0;
 
@@ -77,10 +77,10 @@ void mpeg_wait_ipu_idle(MpegDecoder *decoder_ptr) {
 
 /* rac1-decomp src/core/00125630.c: func_00128638 */
 /*
- * IPU wait: the same spin as func_0012C3B0, while IPU_CMD (0x10002000,
+ * IPU wait: the same spin as mpeg_wait_ipu_idle, while IPU_CMD (0x10002000,
  * read as a 64-bit word) is negative (busy) and IPU_CTRL (0x10002010)
  * bit 0x4000 is clear, kicking r1_func_0012BCC8 every 5001 spins. Returns
- * the raw 64-bit IPU_CMD word; func_0012C680 and func_0012C788 narrow it
+ * the raw 64-bit IPU_CMD word; mpeg_peek_bits and mpeg_skip_bits narrow it
  * with dsll32/dsra32, so the return type is `long`.
  *
  * Exact under both compilers once BOTH MMIO reads are spelled inline in

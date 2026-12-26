@@ -8,20 +8,17 @@
 #include "enums/item_id.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/moby.h"
 
-extern void gravity_get_up_direction(void *,void *,int);
-extern void part_steer_effect_direction(int,void *,int);
-extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern void FastVecScale(void *,void *,float),vec_scale_to_length(void *,void *,float);
-extern void lerp_vector(void *,void *,void *,float),reflect_vector(void *,void *,void *);
-extern float FastVecLength(void *),FastVecDot(void *,void *);
-extern float IntToFloat(int),FastAddRotations(float,float),FastSin(float),math_fabs(float);
-extern int FastDecTimer(void *),fast_dec_word_timer(void *),math_random_int_below(int);
+extern void reflect_vector(void *,void *,void *);
 extern char *SpawnSpinningSparkParticle(void *,float,float,float,int,void *,float,unsigned int,int);
-extern int CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,int,float);
-extern void snd_stop_voice(int),cam_flag_entry_for_hero_mode(void),effect_slot_free(int),DeleteMoby(void *),vec_transform_or_copy(void *,void *),part_queue_ground_shadow(void *,float);
+extern void cam_flag_entry_for_hero_mode(void),effect_slot_free(int);
 extern void projectile_damage_nearby_on_hit(void *,void *,void *,int);
-extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,int,int,int,int,float,float);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 typedef struct { char pad0[10]; union { short lifetime; unsigned char bytes[2]; } age; } Particle9C58;
 typedef struct { char pad0[4]; int type; char pad8[2]; unsigned char alpha,life; } SparkParticleData;
 extern char g_default_vector[] MACRO_ADDR;
@@ -108,8 +105,8 @@ void hoverbomb_projectile_update(Moby *moby)
        moby->state=1;previous_fuse=vars->previous_fuse;
        if(FastDecTimer(&vars->previous_fuse)) {
          snd_stop_voice(vars->sound);PlayMobySound(1,0,moby);
-         if(!previous_fuse)SpawnExplosion(moby->position,1,40,20,30,40,50,1,1,1,0,g_active_tether_object,1.5f,20.0f);
-         else SpawnExplosion(moby->position,1,20,15,30,15,30,1,1,0,0,g_active_tether_object,0.6f,20.0f);
+         if(!previous_fuse)SpawnExplosion(moby->position, 1.5f, 1, 40, 20, 30, 40, 50, 1, 1, 1, 0, g_active_tether_object, 20.0f);
+         else SpawnExplosion(moby->position, 0.6f, 1, 20, 15, 30, 15, 30, 1, 1, 0, 0, g_active_tether_object, 20.0f);
          projectile_damage_nearby_on_hit(moby,vars,moby->position,1);goto destroy;
        }
      }

@@ -6,21 +6,21 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/gameplay.h"
 #include "game/moby.h"
-#include "game/hero.h"
-#include "game/particles.h"
-#include "game/collision.h"
 #include "game/audio.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
 #include "game/save.h"
 
-extern int func_001163B0(void);
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+
+extern int rand(void);
 
 extern int g_current_map_index __attribute__((sda));
 
 extern char g_moby_nibble_table[];
-
-extern void moby_set_state_in_list(int, int);
 
 
 /* Counts one more press on the saved switch counter for this moby, then moves it to its next state. */
@@ -100,13 +100,13 @@ void part_spawn_radial_dust_puffs(Moby *moby, void *position, int count,
             life2 = FloatToInt(math_random_float_range(20.0f, 40.0f));
             life3 = FloatToInt(math_random_float_range(30.0f, 60.0f));
             particle = part_spawn_trail(offset, velocity, accel, 0x50204050, 0x7F7F7F, life1, life2, life3, -1);
-            if (particle && (func_001163B0() & 1))
+            if (particle && (rand() & 1))
                 particle->blend = 0x48;
         }
     }
 }
 
-extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, float, unsigned int, void *, float);
+extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, float, unsigned int, float, void *);
 
 /* Spawns a ring of sparks around a moby that fly outward. */
 void part_l01_spawn_ring_of_sparks(Moby *object, int count, float low, float high, float radius, float speed)
@@ -124,8 +124,7 @@ void part_l01_spawn_ring_of_sparks(Moby *object, int count, float low, float hig
         vec_scale_to_length(&velocity, &position, math_random_float_range(speed * 0.75f, speed * 1.25f));
         position.f[2] = math_random_float_range(low, high);
         FastVecAdd(&position, object->position, &position);
-        SpawnTintedEffects(object, &position, 0.0f, 1, 1, &velocity, 0.0f, 1.0f,
-                          0x50808040, 0, 5.5f);
+        SpawnTintedEffects(object, &position, 0.0f, 1, 1, &velocity, 0.0f, 1.0f, 0x50808040, 5.5f, 0);
     }
 }
 
@@ -249,7 +248,7 @@ void activation_trigger_update(Moby *moby)
 }
 
 
-extern void math_store_angle_update_result(char *, char *, float, int, int);
+extern void math_store_angle_update_result(char *, char *, int, int, float);
 
 extern int g_hero_l01_control_mode __attribute__((sda));
 
@@ -267,11 +266,9 @@ void tv_l01_screens_update(Moby *moby)
         if (vars == 0)
             break;
         if (g_hero_l01_control_mode == 2)
-            math_store_angle_update_result(moby, vars + 0xC, 0.055268768f,
-                              (int)0x80AABED2u, (int)0x80466464u);
+            math_store_angle_update_result(moby, vars + 0xC, (int)0x80AABED2u, (int)0x80466464u, 0.055268768f);
         else
-            math_store_angle_update_result(moby, vars + 0xC, 0.037815473f,
-                              (int)0x8096AAAAu, (int)0x80466464u);
+            math_store_angle_update_result(moby, vars + 0xC, (int)0x8096AAAAu, (int)0x80466464u, 0.037815473f);
         break;
     }
 }
@@ -281,8 +278,8 @@ extern void ref_L01_004132D8_00(void (*)(void *), void *);
 extern void tumbling_pieces_update(void *);
 extern void target_apply_slot_color(void *);
 extern void tumbling_piece_spawn(void *, void *, void *, void *, void *, int, int, int, void *, float);
-extern int func_001163B0(void);
-extern int coll_process_hit(void *, int, void *, int, float);
+extern int rand(void);
+extern int coll_process_hit(void *, float, int, void *, int);
 extern int fast_dec_float_timer(void *);
 extern int fast_dec_word_timer(void *);
 typedef struct {
@@ -320,7 +317,7 @@ void part_update_attached_glow_effects(Moby *moby) {
             char *target = *(char **)(slot + 0x18);
 
             *(float *)(slot + 0x1C) = *(float *)(slot + 0x14);
-            count = coll_process_hit(target + 0x10, 0, target, 0, 8.0f);
+            count = coll_process_hit(target + 0x10, 8.0f, 0, target, 0);
             for (j = 0; j < count; j++) {
                 other = g_contact_moby_list[j];
                 if ((other->flags & MOBY_IS_TARGET) && other &&
@@ -330,7 +327,7 @@ void part_update_attached_glow_effects(Moby *moby) {
             }
         }
     random_particles:
-        if (func_001163B0() % 11 == 0) {
+        if (rand() % 11 == 0) {
             int j, count;
 
             {
@@ -393,12 +390,11 @@ extern float func_2E33E0(float);
 
 extern void func_323310(int, int);
 
-extern void func_002A6CF0(void *, void *);
 
 extern int ref_L01_004480C8_00;
 
 /* Passes the object to the shared resident handler. */
 void load_run_resident_handler(void *object)
 {
-    func_002A6CF0(&ref_L01_004480C8_00, object);
+    STUB_printf(&ref_L01_004480C8_00, object);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/audio.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -24,7 +25,6 @@
  * SOFTWARE.
  */
 
-extern s32 snd_SendCommandSync();
 
 /* Sends sound command 0x4A, which has no data; returns its answer. */
 s32 snd_send_cmd4a(void) {

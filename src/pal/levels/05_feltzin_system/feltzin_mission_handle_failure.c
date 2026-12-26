@@ -18,15 +18,15 @@ void feltzin_mission_handle_failure_pal(Moby *actor, s32 mission)
 {
     FeltzinChallengeVars *state = actor->pvars;
 
-    if (fast_dec_word_timer(&state->timer_48) == 0) {
+    if (fast_dec_word_timer(&state->first) == 0) {
         if (mission == 1)
             level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x10E1), -1);
         else if (mission == 3)
             level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x10F6), -1);
     } else {
         /* The two stores are written against the retail order: 0x48 first. */
-        state->timer_48 = 0x7D;
-        state->timer_44 = 0x1770;
+        state->first = 0x7D;
+        state->delay = 0x1770;
         FadeToBlack(0x19);
         feltzin_challenge_reset(actor);
         entry_init_all_registered();
@@ -57,7 +57,7 @@ void feltzin_mission_two_update_pal(Moby *actor)
     if (g_feltzin_challenge_active == 0) {
         ((FeltzinState *)g_feltzin_challenge_state)->reset = 0;
         *(s32 *)g_feltzin_timer = 0x1770;
-        state->timer_44 = 0x1770;
+        state->delay = 0x1770;
         g_feltzin_challenge_active = 1;
         music_Unpause();
         entry_init_all_registered();
@@ -87,6 +87,6 @@ void feltzin_mission_two_update_pal(Moby *actor)
         feltzin_mission_reward_update_pal(actor, 1);
         return;
     }
-    if (fast_dec_word_timer(&state->timer_44) != 0)
+    if (fast_dec_word_timer(&state->delay) != 0)
         feltzin_mission_handle_failure_pal(actor, 1);
 }

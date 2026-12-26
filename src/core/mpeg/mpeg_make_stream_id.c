@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 extern long r1_func_0012AC80(int arg0, int arg1);
 
@@ -17,7 +18,6 @@ typedef struct { char pad[8]; long extra; } Tbl16;
 
 extern Tbl16 r1_D_00132FD8[];
 
-extern int r1_func_0012AAA8(void *, int);
 
 extern int r1_func_0012AB60(void *arg0, int arg1);
 
@@ -218,7 +218,7 @@ int sceMpegAddStrCallback(void *mpeg, int stream_type, int stream_index, int cal
  * combine into +0x4 as (first<<30)|(second<<15)|third. The last field
  * read (3 bits) is pack_stuffing_length: that many stuffing bytes are
  * then skipped. Peeks the next 32 bits; a system_header_start_code
- * (0x1BB) sets +0xC and hands off into func_0012F070 (system_header
+ * (0x1BB) sets +0xC and hands off into mpeg_skip_system_header (system_header
  * parsing -- called prototype-less here since retail's call site passes
  * it a second, unused argument, the same K&R situation as r1_func_00129F40
  * elsewhere in this file), otherwise clears +0xC. Always returns 1.

@@ -22,7 +22,7 @@ extern float g_beam_vertical_offset __attribute__((sda));
 extern float g_beam_phase_scale __attribute__((sda));
 extern int g_fading_beam_color_pair[] __attribute__((sda));
 extern int D_L07_001AFF30_gp[] SDATA(D_L07_001AFF30);
-/* Emits four particles at the actor, then builds two quads and draws them once per D_L07_001AFF20
+/* Emits four particles at the actor, then builds two quads and draws them once per g_beam_pair_draw_count
    step, fading between the state's two phase colours. `alpha` also supplies the w of both end vectors. */
 /* Draws a glowing beam effect that fades its colours over time, with a few sparks at the
    object. */

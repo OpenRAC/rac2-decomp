@@ -1,6 +1,7 @@
 #include "common.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -88,4 +89,3 @@ void part_spawn_glow_fade_effects_pal(char *owner, void *origin, int count, int 
         }
     }
 }
-

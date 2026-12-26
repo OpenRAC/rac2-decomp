@@ -4,7 +4,7 @@
 #include "structs/vector.h"
 extern char g_effect_records[];
 
-/* Claims the first free record of the twenty-four 0xB0-byte records at D_L05_00233560 for the
+/* Claims the first free record of the twenty-four 0xB0-byte records at g_effect_records for the
    owner, starts it at the owner and fills it with eighteen drawn values. */
 void record_claim_effect_slot_pal(char *owner, char *vel, int life)
 {

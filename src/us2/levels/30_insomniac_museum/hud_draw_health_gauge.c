@@ -1,4 +1,4 @@
-/* func_US2_L30_003B4E94, the USA v2.00 copy of func_L08_003C5940: the same C, where rename func_0027C878 becomes func_US2_0027CED8. */
+/* hud_draw_health_gauge_l30_us2, the USA v2.00 copy of hud_draw_health_gauge: the same C, where rename GetEffectTextureDescriptor becomes tex_get_effect_descriptor_us2. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,6 +6,7 @@
 #include "game/render.h"
 #include "game/text.h"
 #include "game/math.h"
+#include "game/ui.h"
 
 typedef struct {
     float position[4];
@@ -51,11 +52,6 @@ extern char g_str_gauge_limit_format[];
 extern int sprintf(char *, const char *, ...);
 extern double __extendsfdf2(float);
 extern unsigned long tex_get_effect_descriptor_us2(int);
-extern int FastDecTimer(void *);
-extern float FastCos(float), FastSin(float);
-extern float math_square(float), math_ease_out_quad(float);
-extern void AppendSubpixelTexturedScreenQuad(float, float, float, float, int, int, int, int, unsigned long, unsigned long);
-extern void DrawCenteredScaledText(int, int, u64, u8 *, int, float);
 
 static __inline__ unsigned long PackGaugeFlag(unsigned long flags, unsigned char value, int shift)
 {

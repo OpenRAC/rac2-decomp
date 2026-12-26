@@ -20,7 +20,6 @@ extern unsigned int g_beam_spawn_slot_counter __attribute__((sda));
 extern char g_camera_l00_position[];
 extern void moby_build_axis_vectors(char *, char *);
 extern void trail_store_sample(void *);
-extern int beam_test_segment_hit(char *, void *);
 
 /* Spawn and configure one moving beam effect. */
 char *beam_spawn_moving(void *position, void *velocity, int handle, int mode)

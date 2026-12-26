@@ -5,12 +5,11 @@
 #include "game/ui.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/math.h"
 
 extern int g_current_map_index;
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern int func_L05_0037AAC8(int);
-extern int func_0030CBA8(int);
-extern void thrown_object_update(int, int);
 typedef struct L05Slot40 {
     int state;
     int next;
@@ -52,14 +51,14 @@ void space_pickup_home_and_heal(Moby *object)
                          0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
         }
         if (scale < 0.5f) {
-            int slot = func_L05_0037AAC8(6);
+            int slot = table_find_last_used_entry(6);
             int add = g_slot_value_table[slot].limit;
 
             if (math_random_int_below(4) != 0) {
-                thrown_object_update(func_0030CBA8(0x1283), -1);
+                thrown_object_update(GetLocalizedString(0x1283), -1);
                 add = 0x21;
             } else {
-                thrown_object_update(func_0030CBA8(0x1284), -1);
+                thrown_object_update(GetLocalizedString(0x1284), -1);
             }
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             g_slot_value_table[slot].value += add;
@@ -72,4 +71,3 @@ void space_pickup_home_and_heal(Moby *object)
     object->rot[2] = FastAddRotations(object->rot[2], 0.03f);
     space_pickup_draw_red_glow(object);
 }
-

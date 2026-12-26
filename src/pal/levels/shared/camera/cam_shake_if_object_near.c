@@ -10,7 +10,7 @@ extern void space_apply_hit_record(char *, char *);
 extern CameraShake g_camera_l05_state;
 
 /* When the camera is within the object's reach and the object is not class 0x956, passes the
- * camera position to func_L05_003CFB90, calls func_002E5DA0 and starts a camera shake (weaker
+ * camera position to space_apply_hit_record, calls snd_play_from_class_bank and starts a camera shake (weaker
  * and shorter for class 0x955). The shake stores are the same in both arms; cross-jumping
  * shares them after scheduling. */
 void cam_shake_if_object_near_pal(Moby *obj)

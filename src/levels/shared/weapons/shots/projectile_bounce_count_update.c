@@ -20,7 +20,6 @@ typedef struct ProjectileBounceVars {
     /* 0x1C */ s32 unk_1C;
 } ProjectileBounceVars;
 
-extern int CollLine(void *, void *, int, void *, void *);
 extern unsigned char g_bouncing_weapon_index;
 extern WeaponRow g_weapon_l15_table[];
 extern CollisionHit g_hit_l15_result;

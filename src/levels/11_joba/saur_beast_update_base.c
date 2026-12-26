@@ -12,7 +12,7 @@ extern int g_enemy_spawn_enabled;
 extern char g_camera_l11_position[];
 extern void anim_play_on_self_and_owner(void *, int, int, int, int);
 extern void saur_beast_flag_id_list(void *);
-extern int hero_check_distance_zones(void *, void *, int, int, float, float, int);
+extern int hero_check_distance_zones(void *, void *, int, int, int, float, float);
 /* Runs the Saur-Beast's basic setup and per-frame checks: sets its stats on the first frame, keeps it on the ground, and reacts when it is hit. */
 void saur_beast_update_base(Moby *obj) {
  SaurBeastVars *d=obj->pvars; int hit_result; Moby *attacker;
@@ -68,5 +68,5 @@ void saur_beast_update_base(Moby *obj) {
    else {moby_set_state(obj,11,1);d->call_delay=math_random_int_range(580,600);anim_play_on_self_and_owner(obj,6,5,0,10);}
   }
  }
- d->attack_kind=hero_check_distance_zones(obj,&d->zone_target,d->far_zone,d->near_zone,d->pos_override,d->near_distance,0);
+ d->attack_kind=hero_check_distance_zones(obj, &d->zone_target, d->far_zone, d->near_zone, 0, d->pos_override, d->near_distance);
 }

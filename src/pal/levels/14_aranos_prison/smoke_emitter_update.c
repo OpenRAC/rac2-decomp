@@ -4,7 +4,7 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-/* func_PAL_L14_003E8608, the PAL copy of func_L14_003E4208: the same C, where 0.008333334f becomes 0.01f, 0.016666668f becomes 0.02f, 100 becomes 83, 60 becomes 50 and total / 3 is scaled to 50 Hz. */
+/* smoke_emitter_update_pal, the PAL copy of smoke_emitter_update: the same C, where 0.008333334f becomes 0.01f, 0.016666668f becomes 0.02f, 100 becomes 83, 60 becomes 50 and total / 3 is scaled to 50 Hz. */
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -34,7 +34,7 @@ typedef struct {
 } Emitter;
 
 /* Particle emitter state machine. State 0 fills in the emitter block at self+0x68. State 2 stops
-   the sound slot self still owns, then, while func_00282948 has not finished the remaining count,
+   the sound slot self still owns, then, while fast_dec_word_timer has not finished the remaining count,
    spawns particles at self+0x10 whenever the accumulated emission rate exceeds 1, with the rate
    and color ramped over that count; once the count is done it moves to state 3. State 3 claims a
    sound slot if self does not own one and keeps spawning at the end rate until triggered. */

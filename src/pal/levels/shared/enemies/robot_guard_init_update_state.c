@@ -3,6 +3,8 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 #include "pvars/robot_guard.h"
@@ -11,10 +13,8 @@ extern char g_hero_prev_position[];
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
-extern int FastDecTimer(void *);
 extern void value_set_and_smooth_pal(void *, void *, int, int, float);
 extern void STUB_printf(const char *, ...);
-extern int CollLine(void *, void *, int, int, int);
 extern char *g_path_zone_table[];
 extern char g_str_debug_robot_guard_init[];
 extern unsigned short g_robot_guard_init_value __attribute__((sda));
@@ -125,8 +125,8 @@ void robot_guard_init_update_state_pal(Moby *obj) {
     value_set_and_smooth_pal(obj, &vars->head_turn, 1, 1, g_robot_guard_smooth_value);
 }
 
-/* func_PAL_L12_003E66F8, the PAL copy of func_L12_003E2448: the same C, where the word read of
-   D_L12_001B0B0C (a `lhu` in USA) takes the 50 Hz scale. */
+/* moby_init_state_byte_pal, the PAL copy of moby_init_state_byte: the same C, where the word read of
+   g_moby_init_state_value (a `lhu` in USA) takes the 50 Hz scale. */
 extern int g_moby_init_state_value __attribute__((sda));
 
 /* Sets the object's byte at +0x95 to 9 and stores a level-wide halfword, scaled for 50 Hz, in its private data. */

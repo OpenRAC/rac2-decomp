@@ -1,4 +1,4 @@
-/* func_PAL_L08_003D7A28, the PAL copy of func_L08_003D39F0: the same C, where rename func_L00_002D70A0 becomes func_PAL_L00_002D7850. */
+/* lock_on_target_tracker_update_pal, the PAL copy of lock_on_target_tracker_update: the same C, where rename cam_alloc_override_slot becomes cam_alloc_override_slot_pal. */
 #include "common.h"
 #include "pvars/lock_on_target_tracker.h"
 #include "structs/moby.h"
@@ -9,14 +9,14 @@
 #include "game/math.h"
 #include "game/camera.h"
 
-/* The one body of L08_003D3928.c whose retail bytes reach 8_tabora's data through $gp:
+/* The one body of update_nearest_target.c whose retail bytes reach 8_tabora's data through $gp:
    a store in ordinary flow, which only the small-data profile (-G8, from this file's
    name) reaches, as a one-instruction form.  The `sda` declaration is what makes cc1
    emit the bare symbol operand and the `.extern` the assembler needs. */
 
 /* Totals three table lookups into one $-gp word and returns it. */
 
-/* The three 0x30-byte target records of L08_003D3928.c: [0] the tracked owner, [1] the
+/* The three 0x30-byte target records of update_nearest_target.c: [0] the tracked owner, [1] the
    nearest one seen this frame, [2] last frame's [1]. MACRO_ADDR keeps every field access
    one assembler macro and every address taken one unsplit `la`. */
 typedef struct {
@@ -31,7 +31,7 @@ typedef struct {
 
 extern L08Target g_lock_on_targets[3] MACRO_ADDR;
 
-/* A 0x40-byte pool entry from func_PAL_L00_002D7850; its position vector is at 0x20. */
+/* A 0x40-byte pool entry from cam_alloc_override_slot_pal; its position vector is at 0x20. */
 typedef struct {
     float x0;
     float x4;

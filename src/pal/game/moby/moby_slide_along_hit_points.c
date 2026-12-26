@@ -46,4 +46,3 @@ void moby_slide_along_hit_points_pal(Moby *o)
     FastVecSub(i, h, c);
     FastVecSub((float *)o->position, (float *)o->position, i);
 }
-

@@ -1,4 +1,4 @@
-/* func_PAL_L00_00425F08, the PAL copy of func_L00_00420C38: the same C, where the tuning values are
+/* weapon_update_held_anim_state_pal, the PAL copy of weapon_update_held_anim_state: the same C, where the tuning values are
    ints, the blend timers read from them are scaled to 50 Hz, and the h34C threshold 0x37 becomes 0x2E.
    In its own unit: it reads the level's tuning values through $gp and is built
    with -g. The state byte has no local: every test re-reads s->state, gcse's reaching register for
@@ -6,6 +6,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/camera.h"
+#include "game/math.h"
 
 
 /* The animation state at +0x60 of the object's state. */
@@ -22,8 +24,6 @@ typedef struct {
     u8 flag;                      /* 0xD7 */
 } Anim;
 
-extern int FastDecTimer(void *);
-extern void cam_compute_offset(void *, int, float);
 extern int g_weapon_anim_skip_flag __attribute__((sda));
 extern int g_camera_default_frame_count __attribute__((sda)), g_weapon_anim_ctrl4_frames __attribute__((sda)), g_weapon_anim_ctrl2_frames __attribute__((sda)), g_weapon_aim_in_frames __attribute__((sda));
 extern int g_weapon_aim15_in_frames __attribute__((sda)), g_weapon_aim_out_frames __attribute__((sda)), g_weapon_anim_return_frames __attribute__((sda)), g_weapon_aim5_in_frames __attribute__((sda));
@@ -31,15 +31,15 @@ extern int g_weapon_anim_state12_frames __attribute__((sda)), g_weapon_anim_stat
 extern float g_weapon_aim_in_level __attribute__((sda)), g_weapon_aim15_level __attribute__((sda)), g_weapon_aim5_level __attribute__((sda)), g_weapon_anim_base_level __attribute__((sda));
 
 /* Switch to state n, with t frames of blend. */
-#define GO(n, t) { s->prev = s->state; s->state = n; s->timer = t; s->rate = 1.0f / func_00283CE0(s->timer); return; }
+#define GO(n, t) { s->prev = s->state; s->state = n; s->timer = t; s->rate = 1.0f / IntToFloat(s->timer); return; }
 
 /* Switch to aiming state n: start both blends, play the sound and keep the current pose. */
 #define AIM(n, t2, t, lv, fl, snd, from, to) { float one = 1.0f; \
     s->prev = s->state; s->state = n; \
-    s->timer2 = ((s32)(t2) * 5 + 2) / 6; s->rate2 = one / func_00283CE0(s->timer2); \
-    s->timer = t; s->rate = one / func_00283CE0(s->timer); \
+    s->timer2 = ((s32)(t2) * 5 + 2) / 6; s->rate2 = one / IntToFloat(s->timer2); \
+    s->timer = t; s->rate = one / IntToFloat(s->timer); \
     s->level = lv; s->flag = 0; \
-    func_003349E8(snd, fl, lv); \
+    cam_compute_offset(snd, fl, lv); \
     qcopy(to, from); return; }
 
 /* Decides which pose the held weapon is in (idle, aiming, firing or putting away), based on what the hero is doing, and starts the blend into it (PAL: 50 Hz timings). */

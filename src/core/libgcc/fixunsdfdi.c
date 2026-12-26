@@ -52,4 +52,3 @@ UDItype __fixunsdfdi(DFtype value) {
         result += (USItype) value;
     return result;
 }
-

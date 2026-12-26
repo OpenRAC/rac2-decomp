@@ -1,16 +1,17 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "pvars/ribbon_trail_points.h"
 
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vector;
 
 /* One bolt's row of the level's vertex table (640 bytes). */
-typedef struct { Vector core[20]; Vector wave[20]; } BoltBuffer;
+typedef struct { Vec4A core[20]; Vec4A wave[20]; } BoltBuffer;
 
 /* The bolt's state record (object + 0x68). */
 typedef struct {
-    Vector start;   /* 0x00 */
-    Vector end;     /* 0x10 */
+    Vec4A start;   /* 0x00 */
+    Vec4A end;     /* 0x10 */
     char pad20[12];
     int count;      /* 0x2C */
     int pad30;
@@ -30,16 +31,16 @@ extern BoltBuffer g_ribbon_row_table[];
  * from start towards end, one step apart, and clears the jitter and wave phases. */
 void ResetBoltPointsToLine(Moby *object)
 {
-    Vector delta, step;
-    BoltState *state = object->pvars;
-    Vector *prev;
+    Vec4A delta, step;
+    RibbonTrailPointsVars *state = object->pvars;
+    Vec4A *prev;
     int i;
 
     if (g_lightning_rebuild_flag) {
         g_lightning_rebuild_flag = 0;
-        FastVecSub(&delta, &state->end, &state->start);
+        FastVecSub(&delta, &state->last_position, &state->pad_00);
         vec_scale_to_length(&step, &delta, g_lightning_bolt_length / (float)g_lightning_point_count);
-        qcopy_nc(&g_ribbon_row_table[state->row].core[0], &state->start);
+        qcopy_nc(&g_ribbon_row_table[state->row].core[0], &state->pad_00);
         for (i = 1; i < g_lightning_point_count; i++) {
             /* Previous point: the row's points from index -1. */
             prev = &g_ribbon_row_table[state->row].core[-1];

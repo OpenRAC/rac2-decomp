@@ -1,9 +1,9 @@
-/* -G8 for the $gp reads of the D_L14_001B1948/D_L14_001B1950 tuning values and the
- * D_L14_001B259C entity table. The level-14 counterpart of func_L07_003E69B8
+/* -G8 for the $gp reads of the g_enemy_turn_degrees/g_enemy_u16_param_a tuning values and the
+ * g_moby_l14_pool entity table. The level-14 counterpart of shooter_entity_base_update
  * (src/levels/07_siberius/shooter_entity_base_update.c), written the same way: the vars block is
- * reached through offsets, except for the damage block at +0x140 that func_002B0ED8 takes,
- * which is typed. Its +0x10 and +0x48 are the animation and mode func_002B0ED8 passes to
- * func_002A7750 on a hit.
+ * reached through offsets, except for the damage block at +0x140 that moby_apply_damage_to_object takes,
+ * which is typed. Its +0x10 and +0x48 are the animation and mode moby_apply_damage_to_object passes to
+ * moby_set_state on a hit.
  */
 #include "common.h"
 #include "pvars/climbing_enemy.h"
@@ -30,7 +30,7 @@ typedef struct {
 
 extern void moby_init_with_callback(void *);
 extern void moby_explode_into_parts(void *);
-extern int weapon_select_aim_target(void *, int, void *, int, float, float);
+extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 extern char g_tether_l14_origin_vec[];
 extern int g_moby_l14_pool __attribute__((sda));
 extern float g_enemy_turn_degrees __attribute__((sda));
@@ -93,6 +93,6 @@ int enemy_update_common(Moby *o)
             group_destroy_attached_parts(o, &((ClimbingEnemyVars *)p)->body_parts);
         return 1;
     }
-    ((ClimbingEnemyVars *)p)->sees_target = weapon_select_aim_target(o, ((ClimbingEnemyVars *)p)->aim_target, 0, 0, ((ClimbingEnemyVars *)p)->range, 1.5f);
+    ((ClimbingEnemyVars *)p)->sees_target = weapon_select_aim_target(o, ((ClimbingEnemyVars *)p)->aim_target, ((ClimbingEnemyVars *)p)->range, 1.5f, 0, 0);
     return 0;
 }

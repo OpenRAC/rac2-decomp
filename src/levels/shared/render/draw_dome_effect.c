@@ -5,12 +5,12 @@
 #include "game/math.h"
 #include "game/render.h"
 
-/* func_L04_003FBEF8 has a unit of its own because it needs -g: retail pads its first
+/* DrawDomeEffect has a unit of its own because it needs -g: retail pads its first
    division (lo's div.s) against the statement's line label, see the div.s floor in
    docs/build/compiler-notes.md. */
 
 
-/* The dome's state (L04_C678Vars in L04_003C8380.c): a height per band segment, then the
+/* The dome's state (L04_C678Vars in part_spawn_paired_sparks.c): a height per band segment, then the
    radius, the owner, the fade timer and the age the radius and heights are scaled by. */
 typedef struct {
     float heights[28];

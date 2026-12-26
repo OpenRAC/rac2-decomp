@@ -1,10 +1,14 @@
-/* func_US2_L08_003CDBA0, the USA v2.00 copy of func_L08_003CC750: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
+/* orb_update_us2, the USA v2.00 copy of orb_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2. */
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/orb.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "game/audio.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/math.h"
 extern char g_moby_group_flags[];
 extern char g_moby_nibble_table[];
 extern u8 g_moby_state_flags[] MACRO_ADDR;
@@ -15,11 +19,8 @@ extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_orb_update_flag __attribute__((sda));
 extern float g_orb_pickup_distance __attribute__((sda)), g_orb_fly_speed_near __attribute__((sda)), g_orb_fly_speed_far __attribute__((sda));
 extern float g_orb_ease_rate __attribute__((sda)), g_orb_reset_value __attribute__((sda)), g_orb_shrink_rate __attribute__((sda));
-extern void moby_set_state(void *,int,int), anim_start_blended(void *,int,int,int);
 extern void gfx_draw_glowing_spark_rings(void *);
-extern float vec_distance_xy(void *,void *), vec_length_xy(void *);
-extern void FastVecSub(void *,void *,void *), clamp_vector_length(void *,void *,float), FastVecAdd(void *,void *,void *);
-extern void DeleteMoby(void *), value_set_entry_by_index_us2(int, int);
+extern void value_set_entry_by_index_us2(int, int);
 extern int level_get_saved_count(void);
 void orb_update_us2(Moby *object) {
     OrbVars *state;

@@ -2,8 +2,9 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/text.h"
+#include "game/ui.h"
 
-/* func_US2_002D8E60, the v2.00 copy of func_002D81B0: the stream halving and the read are gone. */
+/* help_log_text_enter_us2, the v2.00 copy of help_log_text_enter: the stream halving and the read are gone. */
 typedef struct { char pad0[0x36C]; int offset; char pad370[0x16B0 - 0x370]; int start; int length; } Stream;
 typedef struct { unsigned int key; unsigned int flags; } Slot;
 typedef struct { char pad[0x118]; char *loaded; unsigned int limit; } State;
@@ -11,7 +12,6 @@ extern Stream g_copy_setup_data;
 extern Slot g_menu_chunk_table[] MACRO_ADDR;
 extern int g_block_load_disc_handle;
 extern State g_menu_system;
-extern void menu_stream_chunk_table_init(int);
 
 /* Starts the block load: clears the loader's saved values and marks the chunk slots whose key is below the limit. */
 int help_log_text_enter_us2(char *menu)
@@ -60,7 +60,7 @@ extern unsigned char g_language MACRO_ADDR;
 extern int g_subtitle_state[];
 extern int g_data_header_offset SDATA(D_US2_001ABB38);
 
-/* The loader object of func_US2_002D8E60: its flags, the entry table it replaced and its state. */
+/* The loader object of help_log_text_enter_us2: its flags, the entry table it replaced and its state. */
 typedef struct {
     char pad00[0x10];
     int flags;
@@ -71,8 +71,8 @@ typedef struct {
     int saved_base;
 } Loader;
 
-/* func_US2_002D8F70, the v2.00 copy of func_002D8338: the read now takes two steps, first one
-   sector holding a table of byte offsets, then the block at the entry D_001A7BB4 selects. */
+/* help_log_text_update_us2, the v2.00 copy of help_log_text_update: the read now takes two steps, first one
+   sector holding a table of byte offsets, then the block at the entry g_language selects. */
 /* Advances the loader: reads the offset table, then the block for the current language, and unpacks and relocates its entries. */
 int help_log_text_update_us2(char *menu)
 {
@@ -145,12 +145,9 @@ extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
 extern int g_initial_field_value SDATA(D_US2_001ABB3C);
 extern void SetupGifPaging(int);
 extern unsigned long tex_get_effect_descriptor_us2(int);
-extern void gfx_disable_screen_flag(void), gfx_enable_screen_flag(void), DoGifPaging(void);
 extern void FontPrintWindow_us2(short *, unsigned long, int, int, unsigned long, char *, float);
-extern void DrawMenuCheckBox(int, int, int);
-extern void gfx_draw_screen_line(int, int, int, int, int, int);
 
-/* func_US2_002D9178, the v2.00 copy of func_002D84B0: the lower scroll limit is rounded to whole
+/* menu_list_draw_us2, the v2.00 copy of menu_list_draw: the lower scroll limit is rounded to whole
    row steps, a scroll step is capped at four, and text goes through the scaled print function. */
 /* Draws a scrolling list of menu rows with checkboxes, highlighting the selected row. */
 int menu_list_draw_us2(char *menu)
@@ -249,5 +246,3 @@ int menu_list_draw_us2(char *menu)
     }
     return 2;
 }
-
-/* func_US2_002D9718 is defined in 002D8E60-listbox.c. */

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 #include "structs/moby.h"
 typedef struct {
@@ -20,7 +21,6 @@ typedef struct {
     int x78;
 } Vars;
 extern int g_game_time;
-extern void func_002A0F48(void *moby);
 
 /* Creates a thrown item moby at the position, with random spin speeds (PAL build). */
 unsigned char *thrown_item_spawn_pal(int owner, void *pos) {
@@ -46,7 +46,7 @@ unsigned char *thrown_item_spawn_pal(int owner, void *pos) {
         data->x5C = g_game_time;
         data->x68 = -1;
         obj->collision = 0;
-        func_002A0F48(obj);
+        refresh_moby_spatial_bounds(obj);
     }
     return obj;
 }

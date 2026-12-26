@@ -1,28 +1,17 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_PAL_0032F7C8, the PAL copy of func_0032DD40: the same C at 50 Hz, with scaled rates, life spans and frame counts.
- * Its first two loops take separate counters. Uses -G8 small data and -g to retain the retail loop scheduling. */
-typedef struct {
-    char prefix[0x140];
-    float position[4];
-    char gap[0x10];
-    float amplitude;
-    int unknown;
-    int duration;
-    int flag;
-} BurstCamera;
-extern BurstCamera g_active_camera;
+
+extern CameraShake g_active_camera;
 extern char g_part_tex_l00_by_type[];
 extern char g_default_effect_vector[] __attribute__((sda));
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
 extern void cam_set_zoom_effect_pal(float);
-extern float fast_arc_tan(float, float), math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float), FastAddRotations(float, float);
 extern char *part_spawn_spinning_spark_pal(void *, float, float, float, float, int, void *, int, int);
 extern char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, int, float, float, float);
 /* Alternate typed interleavings preserve the EE integer and FP argument banks. */
@@ -30,8 +19,6 @@ extern char *func_002C65A0_layer(void *, void *, int, int, int, int, int,
                                    float, float, float, int) __asm__("func_002C65A0");
 extern char *func_PAL_002BE9A8_smoke(void *, float, float, float, int, float,
                                    void *, int, int) __asm__("func_PAL_002BE9A8");
-extern int math_random_int_range(int, int), FloatToInt(float);
-extern float IntToFloat(int), FastCos(float), FastSin(float);
 extern float g_blast_delta_length __attribute__((sda));
 extern float g_blast_spark_spread __attribute__((sda));
 extern float g_blast_spark_size __attribute__((sda));
@@ -67,9 +54,9 @@ void part_emit_blast_and_shake_pal(Moby *self)
     sphere[3] = 2;
     if (fast_bsphere_check(sphere, 48) == 1) {
         cam_set_zoom_effect_pal(fast_vec_dist(self->position, g_active_camera.position));
-        g_active_camera.flag = 0;
-        g_active_camera.duration = 33;
-        g_active_camera.amplitude = 0.1f;
+        g_active_camera.shake_timer = 0;
+        g_active_camera.shake_duration = 33;
+        g_active_camera.shake = 0.1f;
     }
     eye = g_active_camera.position;
     SpawnExplosionEffects_pal(self, g_default_effect_vector, self->position, 0, 0, 0, 0, 0, 0, 0, 9, 0, -1, 20, 0, 0, -1, 0, 0x810001);

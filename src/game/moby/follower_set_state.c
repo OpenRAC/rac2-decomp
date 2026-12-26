@@ -2,20 +2,17 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "structs/flight_motion.h"
 #include "game/collision.h"
 
-/* func_002EE6A8: owner ABI/declaration review retained. */
+
+/* follower_get_state: owner ABI/declaration review retained. */
 extern char *moby_get_motion_data(unsigned char *owner);
 
 #ifndef RAC2_T_V4_FB6552688
 #define RAC2_T_V4_FB6552688
 #endif
 
-extern char *func_002ED688_1(char *);
-
-extern void func_00282F20_10(VecQuad *, char *, float);
-
-extern void func_00282CC0_26(char *, VecQuad *, char *);
 
 extern void follower_clamp_push_vector(char *);
 
@@ -71,24 +68,24 @@ extern char *g_follower_tuning_table __attribute__((sda));
 /* Gives the follower a random starting push, clamps it, and sets its life timer to 300. */
 void follower_start_random_push(Moby *owner)
 {
-    char *object;
+    FlightMotion *object;
     char *table;
     float randX;
     float randY;
 
-    object = (char *)moby_get_motion_data(owner);
+    object = moby_get_motion_data(owner);
     if (object == 0)
         return;
     table = g_follower_tuning_table + g_moby_motion_state_words[0] * 128;
     randX = FastCos(math_random_angle()) * math_random_float_range(0.0f, *(float *)table);
-    *(float *)(object + 0x60) = randX;
+    object->goal[0] = randX;
     randY = FastSin(math_random_angle()) * math_random_float_range(0.0f, *(float *)table);
-    *(float *)(object + 0x68) = 0.0f;
-    *(float *)(object + 0x64) = randY;
-    func_00282CC0_26(object + 0x60, (VecQuad *)(table + 0x30), object + 0x60);
-    *(float *)(object + 0x68) = math_random_float_range(-64.0f, 64.0f) + owner->position[2];
+    object->goal[2] = 0.0f;
+    object->goal[1] = randY;
+    FastVecAdd(object->goal, (VecQuad *)(table + 0x30), object->goal);
+    object->goal[2] = math_random_float_range(-64.0f, 64.0f) + owner->position[2];
     follower_clamp_push_vector((char *)owner);
-    *(int *)(object + 0x130) = 300;
+    object->state_timer = 300;
 }
 
 /* Calls randX callee with the object, returns when it fails, otherwise fills randX 16-byte workspace from the object at +192 with 8.0f, hands it to randX second callee through +96, calls randX third, then stores 300 at +304. */
@@ -97,15 +94,11 @@ void follower_start_push_from_target(Moby *owner)
     VecQuad pushVec;
     char *vars;
 
-    vars = func_002ED688_1(owner);
+    vars = moby_get_motion_data(owner);
     if (vars == 0)
         return;
-    func_00282F20_10(&pushVec, owner->rot_rows, 8.0f);
-    func_00282CC0_26(vars + 96, &pushVec, owner->position);
+    vec_scale_to_length(&pushVec, owner->rot_rows, 8.0f);
+    FastVecAdd(vars + 96, &pushVec, owner->position);
     follower_clamp_push_vector(owner);
     *(int *)(vars + 0x130) = 300;
 }
-
-/* func_002EE920 is matched in 002EE920.c (built with -frac2-qcopy). */
-
-/* func_002EE988 is matched in 002EE988.c (built with -frac2-qcopy -frac2-qcopy-barrier). */

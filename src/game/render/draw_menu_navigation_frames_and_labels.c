@@ -10,7 +10,6 @@ extern float g_menu_screen_y_scale_a __attribute__((sda));
 extern float g_menu_alpha_scale __attribute__((sda));
 extern UiState *g_ui;
 extern struct { int w0, w1, w2; } g_pad_menu_flags;
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 
 /* Scales a menu y coordinate by the HUD scale and rounds it, adding offset only when the HUD
    mode is 1. */

@@ -5,19 +5,18 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
+#include "game/ui.h"
+#include "game/animation.h"
+#include "game/save.h"
 
 extern u8 g_hero[];
 extern u8 g_anim_entry_buffer_low[], g_anim_entry_buffer_high[];
 extern s32 g_hero_vehicle_mode[] __attribute__((sda));
-extern void level_store_value_pair(s32, s32);
-extern void menu_init_panel_layout(u8 *);
-extern s32 hud_set_slot_contents(s32, s32, void (*)(u8 *), void (*)(u8 *), void (*)(u8 *), s32, s32);
-extern s32 anim_copy_entry_data(char *, s32, s32, s32);
 
-/* Apart from the leading state-1 block this is the same code as func_L18_002CFF48
+/* Apart from the leading state-1 block this is the same code as hero_detach_from_object
    (src/levels/shared/hero/hero_attach_to_object.c), and it needs the same grouped-copy profile.
    The state-1 block and the rest each take the hero block's address on their own: retail
-   rebuilds it from the %hi kept in $s2.  D_L20_001A8F00 is declared as an sda array, as in
+   rebuilds it from the %hi kept in $s2.  g_hero_vehicle_mode is declared as an sda array, as in
    the sibling, which gives retail's lui + lw into the same register. */
 /* Takes the hero out of vehicle or ride mode and puts it back on foot. */
 void hero_exit_vehicle_mode(s32 keep)

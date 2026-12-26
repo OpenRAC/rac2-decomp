@@ -2,8 +2,11 @@
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/render.h"
+#include "game/math.h"
+#include "game/particles.h"
 #include "game/moby.h"
+#include "game/render.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselEnemyHandleVars {
@@ -15,9 +18,9 @@ typedef struct DamoselEnemyHandleVars {
     /* 0x147 */ u8 unk_147;
 } DamoselEnemyHandleVars;
 
-/* func_L23_004160B0 is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
+/* enemy_handle_hit_sparks is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line label in front of the division makes the assembler pad it with retail's two nops
-   (the effect func_L23_003BF9B0 and func_L23_004402D8 use). The division stays in a statement of
+   (the effect flying_enemy_init_and_update and cam_update_control_zone use). The division stays in a statement of
    its own for that label.
    Measured on this body:
    - the three float constants of the loop are locals set at the top of the `if` block, in the
@@ -29,9 +32,9 @@ typedef struct DamoselEnemyHandleVars {
    - `hit = 0` follows `if (f()) g();`, or the call's delay slot takes it;
    - `base` is read inside the loop, which gives the hoisted address pair and the
      `lwc1 $f13,0x158($s6)` in the call's delay slot;
-   - func_00273730 is declared with its int 0xFF argument last, for the `addiu $t3` in the delay
+   - cam_moby_create is declared with its int 0xFF argument last, for the `addiu $t3` in the delay
      slot of its call;
-   - D_L23_001B13CC is read as a variable (retail compares with its value), not written 0.0f. */
+   - g_mothership_hit_damage_floor is read as a variable (retail compares with its value), not written 0.0f. */
 
 extern float g_mothership_hit_damage_scale __attribute__((sda));
 
@@ -42,14 +45,10 @@ extern char *g_mothership_boss_moby __attribute__((sda));
 extern char g_hero_l23_state_block[];
 
 
-extern int FastDecTimer(char *);
-
 extern int mothership_is_held(void);
 
 extern void boss_start_fight_once(void);
 
-
-extern void part_l23_spawn_hit_sparks(char *);
 
 extern void mothership_attach_hit_effect(char *);
 
@@ -91,7 +90,7 @@ void enemy_handle_hit_sparks(Moby *moby) {
         }
         if (vars->damage_ratio <= g_mothership_hit_damage_floor)
             vars->damage_ratio = g_mothership_hit_damage_floor;
-        if (*(short *)(*(char **)((char *)hit + 0x20) + 0xAA) != 0x118F /* moby class 4495 */)
+        if (*(short *)(*(char **)(&hit->source) + 0xAA) != 0x118F /* moby class 4495 */)
             vars->timer = 0x14;
         if (moby->parts_left != 0) {
             float damage_ratio;

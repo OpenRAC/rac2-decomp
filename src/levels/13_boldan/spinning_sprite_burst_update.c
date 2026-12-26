@@ -11,8 +11,8 @@
 
 extern float g_default_l13_effect_vector;
 
-extern void *part_spawn_object_following_effect(void *, char *, s32, s32, float, float, s32, s32, s32, s32);
-extern char *SpawnExplosion(void *, s32, s32, s32, float, float, s32, s32, s32, s32, s32, s32, s32, s32);
+extern void *part_spawn_object_following_effect(void *, char *, s32, float, s32, s32, float, s32, s32, s32);
+extern char *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, float);
 extern void part_spawn_masked_debris(char *, s32, float *, float, float, float, float, s32);
 
 /* Three-state effect object: arms its emitter, waits for the trigger, then spins a burst of four sprites and retires. */
@@ -27,7 +27,7 @@ void spinning_sprite_burst_update(Moby *obj)
     case 0:
         v.q = 0;
         v.f[2] = 2.0f;
-        part_spawn_object_following_effect(&v, obj, 0x40204080, -1, 420000.0f, 1.0f, 1, -1, 0, -1);
+        part_spawn_object_following_effect(&v, obj, 0x40204080, 420000.0f, -1, 1, 1.0f, -1, 0, -1);
         moby_set_state(obj, 1, -1);
         return;
     case 1:
@@ -40,7 +40,7 @@ void spinning_sprite_burst_update(Moby *obj)
         part_spawn_scaled_bolts(obj, 4, 0.0f);
         pos = obj->rot_rows;
         rot = obj->rot;
-        SpawnExplosion(obj->position, 0, 0x19, 0x14, 0.5f, 20.0f, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0);
+        SpawnExplosion(obj->position, 0.5f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
         i = 3;
         do {
             i--;

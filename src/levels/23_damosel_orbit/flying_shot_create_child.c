@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 /* Spawns a projectile child: copies the launch direction and position, aims it, and
-   queues its two particle trails (func_002C2210). The table address is an .sdata macro
+   queues its two particle trails (part_spawn_ground_effect). The table address is an .sdata macro
    word, rebuilt for each call. */
 
 #include "pvars/flying_shot.h"
@@ -18,7 +18,7 @@ extern float g_flying_shot_vel_init_c __attribute__((sda));
 extern float g_flying_shot_vel_init_d __attribute__((sda));
 extern u8 g_zero_l23_vec[] MACRO_ADDR;
 
-extern void *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float, float, float, s32);
+extern void *part_spawn_ground_effect(void *, s32, float, float, s32, s32, s32, void *, float, s32);
 
 /* Creates a child shot with a particle trail, launched from a parent object in a given
    direction. */
@@ -54,8 +54,8 @@ u8 *flying_shot_create_child(Moby *parent, VecQuad *direction, VecQuad *position
         obj->flags |= MOBY_OWN_MATRIX;
         payload->frames = 0;
         particleRandom = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(obj->position, 0xF, g_flying_shot_spark_effect_a, 0, 10, g_zero_l23_vec, particleRandom * 0.3f, particleRandom, 0.0f, 0);
-        part_spawn_ground_effect(obj->position, 0xF, g_flying_shot_spark_effect_b, 1, -10, g_zero_l23_vec, particleRandom * 0.04f, particleRandom * 0.4f, 0.0f, 0);
+        part_spawn_ground_effect(obj->position, 0xF, particleRandom * 0.3f, particleRandom, g_flying_shot_spark_effect_a, 0, 10, g_zero_l23_vec, 0.0f, 0);
+        part_spawn_ground_effect(obj->position, 0xF, particleRandom * 0.04f, particleRandom * 0.4f, g_flying_shot_spark_effect_b, 1, -10, g_zero_l23_vec, 0.0f, 0);
         vel0 = g_flying_shot_vel_init_a;
         vel1 = g_flying_shot_vel_init_b;
         vel2 = g_flying_shot_vel_init_c;

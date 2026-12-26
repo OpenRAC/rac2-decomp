@@ -32,4 +32,3 @@ void level_call_text_draw_screen_wipe_pal(void)
   text_draw_screen_wipe();
   return;
 }
-

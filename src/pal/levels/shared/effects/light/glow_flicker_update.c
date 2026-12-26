@@ -31,4 +31,3 @@ void glow_flicker_update_pal(void *moby, float *phase, int enable) {
             bytes[0x23] = 0;
     }
 }
-

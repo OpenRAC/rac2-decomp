@@ -1,7 +1,7 @@
-/* func_PAL_L23_0041C820, the PAL copy of func_L23_004177F8: the same C, where rename func_0029B758 becomes func_PAL_0029C0F0; rename func_L00_0030DD70 becomes func_PAL_L00_0030FBC0; rename func_L00_002AF7D0 becomes func_PAL_L00_002AF6C0; rename func_L22_002C9898 becomes func_PAL_L22_002C99C8; rename func_L23_0041B9F0 becomes func_PAL_L23_00420AD0; scale D_L23_001B14A0. */
-/* func_PAL_L23_0041C820: boss set-up and per-frame refresh for Damosel orbit.
+/* mothership_update_pal, the PAL copy of mothership_update: the same C, where rename level_store_value_pair becomes level_store_value_pair_pal; rename level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_pal; rename cancel_hero_item_animation becomes cancel_hero_item_animation_pal; rename hero_l22_set_move_state becomes hero_l22_set_move_state_pal; rename UpdateShieldHitsAndStrength becomes UpdateShieldHitsAndStrength_pal; scale g_mothership_init_value_a. */
+/* mothership_update_pal: boss set-up and per-frame refresh for Damosel orbit.
  * Quad v[10] reproduces retail's 0x100 frame; v[2..9] are never touched (allowed by owner
- * ruling of 8 November 2026, precedent L09_002F8BA0-g8.c).
+ * ruling of 8 November 2026, precedent moby_rescale_vector.c).
  * The state->health store after i188 sets local-alloc so that 0.4 takes $f7 and 1.5708 $f3,
  * with sw 0x88 before swc1 0x60 as in retail. */
 #include "common.h"
@@ -176,7 +176,6 @@ extern L23Moby *g_mothership_beam_end_handles[8][3];
 extern VecQuad g_mothership_barrier_points[8][3];
 extern L23Moby *g_mothership_crowd_mobys[];
 extern unsigned char g_path_end_masks[0xFE0];
-extern void func_001163A0(unsigned int);
 extern void mothership_project_point_onto_surface(void *, float);
 extern void mothership_link_touching_path_ends(L23Moby *);
 extern void part_spawn_random_path_effects(L23Moby *);
@@ -240,7 +239,7 @@ void mothership_update_pal(L23Moby *moby) {
         vars->i59C = 0;
         g_path_piece_table = vars->t230;
         vars->b1B7 = 1;
-        func_001163A0(T1_COUNT);
+        srand(T1_COUNT);
         g_boss_hud_stat_index = -1;
         g_boss_hud_display_timer = 0;
         vars->i408 = 0;

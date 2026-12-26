@@ -22,15 +22,12 @@ typedef struct {
 } ProbeHit;
 
 extern unsigned char g_probe_hit[];
-#define hit ((ProbeHit *)D_L04_001BFAC0)
+#define hit ((ProbeHit *)g_probe_hit)
 extern int g_current_map_index __attribute__((sda));
 extern int g_hero_l04_lock_flag_a __attribute__((sda));
 extern int g_hero_l04_lock_flag_b __attribute__((sda));
 extern int D_L04_001A8FF0_gp SDATA(D_L04_001A8FF0);
 
-extern int CollLine(void *, void *, int, int, int);
-extern int func_L00_002E2048(void);
-extern void func_001290E0(void *, void *);
 extern void hero_build_relative_offset(void *, float, float, float, int);
 
 /* Looks for the ground under the hero each frame, records its slope and type, and sets the gravity direction. */
@@ -76,7 +73,7 @@ void Hero_ProbeGround(void)
     if (!CollLine(start, end, 2, (int)g_hero.moby, 0)) {
         goto tail;
     }
-    g_hero.ground_sound_class = func_L00_002E2048();
+    g_hero.ground_sound_class = get_coll_hit_surface_kind();
     if (hit->moby) {
         g_hero.ground_sound_class = 0;
     }
@@ -92,7 +89,7 @@ void Hero_ProbeGround(void)
         if (!CollLine(start, end, 0x24, (int)g_hero.moby, 0)) {
             goto tail;
         }
-        g_hero.ground_sound_class = func_L00_002E2048();
+        g_hero.ground_sound_class = get_coll_hit_surface_kind();
     }
     if (g_hero.ground_type == GROUND_ICE_WATER) {
         g_hero.water_surface_z = hit->point[2];
@@ -122,7 +119,7 @@ void Hero_ProbeGround(void)
         }
         g_hero.ground_distance = fast_vec_dist((g_hero.motion.pos), (g_hero.ground_point));
         *(int *)&g_hero.ground_moby = (int)hit->moby;
-        func_001290E0((g_hero.ground_normal), hit->normal);
+        sceVu0Normalize((g_hero.ground_normal), hit->normal);
         g_hero.ground_slope = cam_get_view_space_angle(hit->normal);
         g_hero.downhill_yaw = fast_arc_tan(hit->normal[0], hit->normal[1]);
         FastVecSub(geom, (g_hero.ground_point), (g_hero.motion.pos));
@@ -211,7 +208,7 @@ tail:
             if (math_fabs((g_hero.foot_height)[i]) > 0.4f) {
                 ((int *)g_hero.foot_height)[i] = 0;
             }
-            func_001290E0(normal, hit->normal);
+            sceVu0Normalize(normal, hit->normal);
             hero_compute_angles_to_local_dir(normal, angles);
             if (-0.78539824f < angles[1] && angles[1] < 0.78539824f) {
                 (g_hero.foot_pitch)[i] = angles[1];

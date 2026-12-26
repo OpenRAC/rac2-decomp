@@ -57,14 +57,14 @@ int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, f
             aim->found = 1;
             aim->kind = kind;
             if (mob != g_hero.moby) {
-                float *info;
+                TargetInfo *info;
                 qcopy(aim->position, mob->position);
                 info = moby_get_target_info(mob);
                 if (info != 0) {
                     if (g_ground_check_inhibit == 0)
-                        aim->position[2] += info[4];
+                        aim->position[2] += info->aim_height;
                     else
-                        vec_add_transformed_point(mob, (char *)aim, 0.0f, 0.0f, info[4]);
+                        vec_add_transformed_point(mob, (char *)aim, 0.0f, 0.0f, info->aim_height);
                 }
             }
         }
@@ -129,14 +129,14 @@ int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, f
             if (best == g_hero.moby) {
                 qcopy(aim->position, g_hero.motion.near_ground_point);
             } else {
-                float *info;
+                TargetInfo *info;
                 qcopy(aim->position, best->position);
                 info = moby_get_target_info(best);
                 if (info != 0) {
                     if (g_ground_check_inhibit != 0)
-                        vec_add_transformed_point(best, (char *)aim, 0.0f, 0.0f, info[4]);
+                        vec_add_transformed_point(best, (char *)aim, 0.0f, 0.0f, info->aim_height);
                     else
-                        aim->position[2] += info[4];
+                        aim->position[2] += info->aim_height;
                 }
             }
         }

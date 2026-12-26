@@ -4,7 +4,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
 
 typedef struct {
     VecQuad corners[3];

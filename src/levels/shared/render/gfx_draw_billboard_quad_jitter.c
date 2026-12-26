@@ -15,7 +15,6 @@ typedef struct {
 } RenderPacket;
 
 extern Vec4 g_jitter_billboard_quad_corners[4];
-extern void gfx_world_to_screen_unit(int, float *, float *);
 extern char g_camera_l04_position[];
 
 /* Draws a camera-facing quad, then redraws it with jittered projected screen UVs. */

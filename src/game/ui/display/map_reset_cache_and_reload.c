@@ -2,18 +2,17 @@
 #include "structs/menu.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
-/* Map cache reset: calls the boot-only stub func_00298170, which is defined
- * in 00294BC8.c, so this level-placed body lives in a unit of its own. */
+/* Map cache reset: calls the boot-only stub map_empty_stub, which is defined
+ * in load_start_disc_entry_by_id.c, so this level-placed body lives in a unit of its own. */
 extern unsigned char g_map_overlay_flag __attribute__((section(".sdata")));
 extern int g_current_map_index_small __attribute__((sda));
 extern int g_map_overlay_state[];
 
-extern void map_empty_stub(void);
 extern MenuSystem g_menu_system;
 extern void map_layout_markers(int, int);
 extern int gfx_send_buffer_slot_records(int, int, int, int);
-extern int gfx_upload_records_to_buffer_slot(int, int, int, int, int);
 
 /* resets the map's cache slots and reloads the current level's entry */
 typedef struct { int sector, size; } MapFile;

@@ -28,11 +28,10 @@ extern InventoryEntry g_inventory_table[] __attribute__((nosda));
 typedef struct { u8 r, g, b, a; } Rgba;
 extern void hud_draw_fading_icon_pairs(int,int,int,int);
 extern int sprintf(char *,char *,...);
-extern void hud_draw_object_markers(void);
 
-/* func_L25_0040D208 draws this level's HUD: two counters, the gauges of the selected item, its
+/* DrawWupashCombatHud draws this level's HUD: two counters, the gauges of the selected item, its
    icon panels and the last three sprites. A unit of its own: its .rodata holds the panel colours.
-   func_00300968 (src/game/gameplay/data_relocate_header_and_pack_rows.c) is declared object, x, y, colour: each register bank keeps
+   gfx_draw_scaled_object (src/game/gameplay/data_relocate_header_and_pack_rows.c) is declared object, x, y, colour: each register bank keeps
    the definition's order. */
 typedef struct { char pad[0x10]; int count1, count2; char pad2[0x10]; int health; } HudState;
 

@@ -12,7 +12,6 @@ extern char g_grab_slot_table[];
 extern int g_game_l00_mode __attribute__((sda));
 extern unsigned char g_contact_hit_flag __attribute__((sda));
 extern unsigned char g_bolt_multiplier __attribute__((sda));
-extern void hero_build_relative_point(void *, int, float, float, float);
 extern void ref_L00_002B2CC8_0(int, int);
 extern void AdjustPlayerHealth_us2(int);
 #define SI(o) (*(int *)(slot + (o)))
@@ -124,4 +123,3 @@ int hero_try_grab_object_us2(int apply)
     FastVecAdd(g_hero.motion.displacement, g_hero.motion.displacement, v);
     return 1;
 }
-

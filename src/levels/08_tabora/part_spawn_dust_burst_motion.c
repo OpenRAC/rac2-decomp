@@ -3,15 +3,17 @@
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/particles.h"
-extern int func_001163B0(void);
+#include "game/math.h"
+
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 /* Clears all four floats of a vector with one quadword store. */
 static __inline__ void vzero(float *vector) {
     qzero(vector);
 }
 
-/* The same dust burst as func_L08_00422190, except that a moby in state 5 hands the particles
+/* The same dust burst as part_spawn_dust_burst, except that a moby in state 5 hands the particles
    part of its own motion: 0.8 of the vector at vars + 0xD0 joins their velocity and 0.4 of
    that becomes their acceleration. */
 /* Sprays a ring of dust puffs around a point, carrying some of the creature's own motion. */
@@ -57,7 +59,7 @@ void part_spawn_dust_burst_motion(Moby *moby, void *position, int count,
             hold = FloatToInt(math_random_float_range(20.0f, 40.0f));
             fade_out = FloatToInt(math_random_float_range(50.0f, 70.0f));
             particle = part_spawn_trail(offset, velocity, accel, 0x70204050, 0x7F7F7F, fade_in, hold, fade_out, -1);
-            if (particle && (func_001163B0() & 1))
+            if (particle && (rand() & 1))
                 particle->blend = 0x48;
         }
     }

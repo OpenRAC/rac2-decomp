@@ -3,9 +3,9 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-/* func_US2_00349C00, the v2.00 copy of func_00348EC0 (src/game/gameplay/item_grid_build_descriptor_second_mode.c): the same C, where the
+/* choice_list_draw_us2, the v2.00 copy of choice_list_draw (src/game/gameplay/item_grid_build_descriptor_second_mode.c): the same C, where the
    menu's fields lie 0x70 bytes further in and each label slot is 88 bytes, not 72.
-   func_00348EC0 draws the list menu's rows centred on the screen. The row spacing is rounded with
+   choice_list_draw draws the list menu's rows centred on the screen. The row spacing is rounded with
    label_y after the row count is read; that block end is what gives retail's count, spacing and
    0.5 registers. Standalone declarations, the boot's addresses. */
 
@@ -48,7 +48,7 @@ typedef struct {
 extern int g_hud_mode;
 
 /* label_y, the HUD label idiom (the shared definition in src/levels/15_gorn/gorn_hud_draw_sprites.c, its
-   mode word the boot's D_001B23A0). Its tests do not change the result: flow deletes their stores
+   mode word the boot's g_hud_mode). Its tests do not change the result: flow deletes their stores
    and jump2 their jumps, but only after allocation and both scheduling passes, which see the block
    they end. Here it rounds the list row spacing. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)

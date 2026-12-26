@@ -1,15 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
-/* func_L01_002C37C8 (Oozla): the hero's state-transition decider, a 141-way switch on the state at
+/* hero_l01_update_state_transitions (Oozla): the hero's state-transition decider, a 141-way switch on the state at
    0x2294 (jump table 0x002A2260; 15068 bytes, level 1 only).  One function: one prologue
    (frame 0xA0), one return.
 
-   Ported from Dobbo's func_L09_002C9738 (symbols renamed by aligning the retail listings);
-   states 0x30 and 0x6D from the func_L00_002CB3A8 draft; no 0x23-0x25, 0x2B, 0x32-0x36, 0x72, 0x73, 0x79, 0x8A, 0x8B.  The same older head, case 0x2 and 0x16 as Siberius.
+   Ported from Dobbo's hero_l09_decide_state_transition (symbols renamed by aligning the retail listings);
+   states 0x30 and 0x6D from the hero_l00_decide_state draft; no 0x23-0x25, 0x2B, 0x32-0x36, 0x72, 0x73, 0x79, 0x8A, 0x8B.  The same older head, case 0x2 and 0x16 as Siberius.
    Case 0x6D adds the row offset as `rec -= -off` after `rec = table`: cse treats a pointer
    known to hold a constant address as the second operand of a PLUS and would swap it, while
    the MINUS keeps retail's `addu v0, table, offset` order.  Idioms behind the other spots:
-   func_L19_002CAAB0's and func_L04_002EDBC8's headers.
+   hero_l19_decide_state_transition's and hero_l04_decide_state_transition's headers.
 
    The unit's flags (config/cflags.txt): -G16 -Wa,-G16 for the 16-byte sda records,
    -frac2-zero-ti-por, -frac2-qcopy -frac2-qcopy-barrier for the 128-bit copies,

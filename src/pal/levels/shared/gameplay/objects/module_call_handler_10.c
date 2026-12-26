@@ -15,7 +15,7 @@ void module_l00_call_handler_10_pal(void)
 
 extern int planet_screen_update_pal(char *, int);
 
-/* func_PAL_L00_0030F338, the PAL copy of func_L00_0030D4E8: the same C, where the object offset
+/* module_l00_call_handler_with_arg_10_pal, the PAL copy of module_l00_call_handler_with_arg_10: the same C, where the object offset
  * 0x3B7C0 becomes 0x3BB08. */
 int module_l00_call_handler_with_arg_10_pal(int argument)
 {
@@ -38,4 +38,3 @@ void module_l00_call_handler_11_pal(void)
     if (value != 0)
         item_screen_draw(value + 0x3A0B0);
 }
-

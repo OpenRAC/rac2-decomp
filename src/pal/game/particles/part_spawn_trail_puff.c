@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-/* func_PAL_00303950, the PAL copy of func_00302848: the same C, where scale func_002A7820(D_001AE900_blk[5], D_001AE900_blk[6]). */
+
+/* part_spawn_trail_puff_pal, the PAL copy of part_spawn_trail_puff: the same C, where scale math_random_int_range(D_001AE900_blk[5], D_001AE900_blk[6]). */
 #include "structs/moby.h"
 #include "structs/vector.h"
 

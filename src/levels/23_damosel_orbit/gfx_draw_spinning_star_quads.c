@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "game/render.h"
 
-/* func_L23_0042A018 is a unit of its own: it reads its globals through $gp (-G8) and needs
+/* gfx_draw_spinning_star_quads is a unit of its own: it reads its globals through $gp (-G8) and needs
  * -frac2-hazard-labels (see config/cflags.txt). */
 
 

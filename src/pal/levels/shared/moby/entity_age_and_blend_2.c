@@ -13,7 +13,7 @@ typedef struct EntityL03AgeAndBlendVars {
 
 extern f32 g_moby_hit_radius_scale __attribute__((sda));
 
-/* Same body as func_L03_0042B930, with this function's own callees. */
+/* Same body as entity_age_and_blend, with this function's own callees. */
 /* Moves a thrown piece: it falls, spins, and is removed when its timer runs out. */
 void entity_l03_age_and_blend_pal(Moby *moby) {
     EntityL03AgeAndBlendVars *vars = moby->pvars;

@@ -3,10 +3,16 @@
 #include "structs/moby.h"
 #include "structs/pad.h"
 #include "vector_math.h"
-#include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/ui.h"
+#include "game/camera.h"
 #include "game/hero.h"
+#include "game/particles.h"
 #include "game/save.h"
+
+extern int UpdateSoundVoices(void);
+extern s16 snd_pump_music_and_disc_read(int wait_until_idle);
 
 /* Partial layouts measured from the menu, controller and resource accesses. */
 typedef struct {
@@ -61,7 +67,7 @@ typedef struct {
     char rest[0x684];
 } PurchaseMenuState;
 extern PurchaseMenuState g_purchase_menu_model[];
-#define MENU ((char *)D_L00_0022F7C0)
+#define MENU ((char *)g_purchase_menu_model)
 extern float g_shop_blend_factor __attribute__((sda));
 extern int g_frame_counter_first, g_frame_counter_second, g_previous_pad_pressed;
 typedef struct {
@@ -71,17 +77,13 @@ typedef struct {
 extern MenuResourceTable g_copy_setup_data[];
 extern short g_load_entry_index NOT_SDA;
 extern void module_l00_call_handler_with_arg_2(int);
-extern void SwitchCachedDiscAsset(int);
-extern void game_reset_frame_counters(void),moby_update_visible_objects(void),snd_run_callbacks(void);
-extern void part_update_all(void),UpdateLightingEnvironment(void),game_update_idle_frame_counters(void);
-extern int hud_update_record_timers(int);
-extern void object_copy_vector_to_selected(void *),cam_set_state_rotation(void *);
-extern float func_L00_002EDCF0(float);
-extern void func_002A0F48(void *);
-extern void BindVendorPreviewModel(void),PrepareVendorSelectionPreview(void);
+extern void moby_update_visible_objects(void),snd_run_callbacks(void);
+extern voidUpdateLightingEnvironment(void);
+extern void cam_set_state_rotation(void *);
+extern float multiply_global_scale(float);
+extern void BindVendorPreviewModel(void);
 extern void menu_dispatch_by_mode(void),shop_dispatch_purchase_confirm(void);
-extern void module_l00_call_handler_with_arg_3(int),module_l00_call_handler_with_arg(int,int),module_call_table_handler(int);
-extern void level_run_callbacks(void);
+extern void module_l00_call_handler_with_arg_3(int),module_l00_call_handler_with_arg(int,int);
 /* Advances the purchase menu and its model previews, then runs the shared update. */
 void UpdatePurchaseMenuAndPreview(void)
 {
@@ -171,7 +173,7 @@ void UpdatePurchaseMenuAndPreview(void)
                 else
                     m->alpha = g_purchase_menu_model[0].f94;
                 if (g_purchase_menu_model[0].f50 != 2) {
-                    m->rot[2] = FastAddRotations(m->rot[2], func_L00_002EDCF0(0.01f));
+                    m->rot[2] = FastAddRotations(m->rot[2], multiply_global_scale(0.01f));
                 } else {
                     x = g_pad_state.analog_unmasked[0] * stickScale;
                     y = g_pad_state.analog_unmasked[1] * stickScale;
@@ -202,12 +204,12 @@ void UpdatePurchaseMenuAndPreview(void)
                         g_purchase_menu_model[0].fa4 = 180;
                     }
                 }
-                func_002A0F48(m);
+                refresh_moby_spatial_bounds(m);
                 if (g_purchase_menu_model[0].f50 != 2) {
                     FastVecScale(vec, m, 0.0009765625f);
                     m->position[0] += m->position[0] - vec[0];
                     m->position[1] += m->position[1] - vec[1];
-                    func_002A0F48(m);
+                    refresh_moby_spatial_bounds(m);
                 }
             }
             if (g_purchase_menu_model[0].fa4 > 0)

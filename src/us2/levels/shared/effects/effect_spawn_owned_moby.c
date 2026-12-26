@@ -1,12 +1,13 @@
-/* func_US2_L00_003AB8F8, the USA v2.00 copy of func_L00_003AA4C8: the 5 stored at 0x78 becomes a fifth argument, which its caller passes as 5. */
+/* effect_spawn_owned_moby_us2, the USA v2.00 copy of effect_spawn_owned_moby: the 5 stored at 0x78 becomes a fifth argument, which its caller passes as 5. */
 #include "common.h"
 #include "pvars/homing_projectile1497.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/animation.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
-#include "game/animation.h"
+
 extern unsigned char g_seeker_weapon_index;
 extern int part_alloc_effect_slot(void *,float,float,float,int);
 /* Creates the owned seeker effect moby (class 0xD01) at a position with a velocity, timed from the weapon table (US2: the mode is a fifth argument). */

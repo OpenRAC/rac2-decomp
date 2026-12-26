@@ -1,5 +1,6 @@
-/* func_L06_0041CB10: per-frame update of a flock member (moby 0xB66): wall and sibling separation, hand-off fade. */
+/* flock_second_member_update: per-frame update of a flock member (moby 0xB66): wall and sibling separation, hand-off fade. */
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -10,11 +11,8 @@
 #include "game/particles.h"
 
 typedef union { VecQuad whole; float f[4] __attribute__((aligned(16))); } Vector;
-/* Collision-query prefix, including the three complete result vectors. */
-typedef struct { unsigned char prefix[0x18]; char *object; int polygon; Vector point, offset, normal; } CollisionView;
 extern unsigned char g_collision_l06_result[];
-#define COLLISION (*(CollisionView *)D_L06_001BFC80)
-extern int CollLine(void *, void *, int, void *, void *);
+#define COLLISION (*(CollisionHit *)g_collision_l06_result)
 extern char *SpawnChildMoby(char *, Vector *);
 extern void flock_release_second_member(char *, char *);
 
@@ -44,7 +42,7 @@ void flock_second_member_update(Moby *object)
             FastVecSub(&work.probe, &COLLISION.point, &work.probe);
             vec_scale_to_length(&work.probe, &work.probe, 0.215f);
             FastVecAdd(object->position, object->position, &work.probe);
-            if (COLLISION.polygon >= 0) {
+            if (COLLISION.surface >= 0) {
                 reflect_vector(state, state, &COLLISION.normal);
                 if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1) {
                     FastVecScale(state, state, 0.5f);
@@ -52,7 +50,7 @@ void flock_second_member_update(Moby *object)
                         object->state = 1;
                 }
             } else {
-                if (*(short *)(COLLISION.object + 0xaa) != 0xb66 /* moby class 2918 */) {
+                if (*(short *)(COLLISION.moby + 0xaa) != 0xb66 /* moby class 2918 */) {
                     reflect_vector(state, state, &COLLISION.normal);
                     if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1)
                         FastVecScale(state, state, 1.2f);
@@ -66,17 +64,17 @@ void flock_second_member_update(Moby *object)
             }
         }
         if (coll_test_point(object->position, 4, object, 0.2f)) {
-            FastVecSub(&work.probe, &COLLISION.point, &COLLISION.offset);
+            FastVecSub(&work.probe, &COLLISION.point, &COLLISION.pushed);
             vec_scale_to_length(&work.probe, &work.probe, 0.015f);
-            FastVecAdd(object->position, &COLLISION.offset, &work.probe);
-            if (COLLISION.object == 0) {
+            FastVecAdd(object->position, &COLLISION.pushed, &work.probe);
+            if (COLLISION.moby == 0) {
                 reflect_vector(state, state, &COLLISION.normal);
                 if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1) {
                     FastVecScale(state, state, 0.5f);
                     if (FastVecLength(state) < 0.025f)
                         object->state = 1;
                 }
-            } else if (*(short *)(COLLISION.object + 0xaa) != 0xb66 /* moby class 2918 */) {
+            } else if (*(short *)(COLLISION.moby + 0xaa) != 0xb66 /* moby class 2918 */) {
                 reflect_vector(state, state, &COLLISION.normal);
                 if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1)
                     FastVecScale(state, state, 1.2f);

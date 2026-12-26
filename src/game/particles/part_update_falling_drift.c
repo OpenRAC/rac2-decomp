@@ -187,7 +187,6 @@ extern HudBankTable *g_hud_group_size_table;
 extern int g_vram_frame_base __attribute__((sda));
 extern void Hud_SendResidentBank(int bank, int base, int immediate);
 extern void hud_unlink_bank_group(int bank);
-extern void hud_meter_show(int value);
 
 /* Closes the menu after a short wait and saves any changed choices. */
 void menu_close_and_save_choices(void)

@@ -2,12 +2,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern char g_str_swamp_monster_hold_debug[];
 extern int g_oozla_intro_stage[] __attribute__((sda));
 extern void STUB_printf(const char *, ...);
-extern void FastVecSub(void *, void *, void *), vec_clamp_length(void *, float);
-extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
 
 /* Holds the player in the monster's grip, pulling him to the monster's hand and stopping him moving. */
 void swamp_monster_hold_hero(Moby *moby)

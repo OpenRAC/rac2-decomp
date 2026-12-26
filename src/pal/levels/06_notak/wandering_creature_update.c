@@ -2,8 +2,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-/* func_PAL_L06_00447DC8, the PAL copy of func_L06_00443280: the same C at 50 Hz, with the
-   timers from func_002A7820 scaled by 5/6, frame counts and rates converted, and PAL callees. */
+/* wandering_l06_creature_update_pal, the PAL copy of wandering_l06_creature_update: the same C at 50 Hz, with the
+   timers from math_random_int_range scaled by 5/6, frame counts and rates converted, and PAL callees. */
 #include "pvars/notak_wandering_creature.h"
 #include "structs/moby.h"
 

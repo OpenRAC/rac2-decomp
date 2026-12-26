@@ -10,6 +10,3 @@ int math_handle_sqrt_error(void *exception)
     __cmpdf2(val, val);
     return 0;
 }
-
-/* func_00131424 is defined in 00131424-sqrt.c. */
-

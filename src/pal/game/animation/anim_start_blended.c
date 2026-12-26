@@ -3,8 +3,9 @@
 #include "game/animation.h"
 #include "game/ui.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
-/* func_PAL_002A7E68, the PAL copy of func_002A7470: the same C, with one added test that
+/* anim_start_blended_pal, the PAL copy of anim_start_blended: the same C, with one added test that
    clears +0x44 when +0x42 equals +0x43 and bit 1 of +0x60 is set. */
 
 
@@ -13,7 +14,6 @@ typedef struct {
     unsigned char *anims[1];
 } Model;
 
-extern int moby_alloc_object_slot(void *);
 extern void func_PAL_002A2E30(void *, int);
 extern VecQuad ref_L00_002A7470_00[];
 

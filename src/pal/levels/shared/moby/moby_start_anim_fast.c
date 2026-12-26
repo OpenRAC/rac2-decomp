@@ -22,4 +22,3 @@ void moby_start_anim_slow_pal(Moby *moby) {
     if (moby->next_seq != 6)
         anim_start_blended_pal(moby, 6, 0, 4);
 }
-

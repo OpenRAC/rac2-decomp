@@ -58,9 +58,7 @@ extern int g_waterfall_trail_param_e __attribute__((sda));
 extern float moby_get_height(int);
 extern int moby_is_linked_switched_on(int);
 extern void *waterfall_spawn_piece(void *, int, short, int, int, unsigned char, unsigned char);
-extern void offset_moby_class_point_pairs(void *, int, int);
 extern void water_stop_effect(float, float, float, float);
-extern void *part_spawn_ripple(void *, int, int, float, float);
 
 /* Waterfall: opens and closes with its linked switch, spins its texture, and sprays mist and drops while flowing. */
 void UpdateWaterfall(Moby *moby) {

@@ -8,7 +8,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-extern void part_spawn_masked_debris(char *, s32, void *, u8, float, float, float, float);
+extern void part_spawn_masked_debris(char *, s32, void *, float, float, float, float, u8);
 
 /* Keep the trigger slot alive until touched, then release it and emit the final burst. */
 void trigger_slot_burst_update(Moby *object)
@@ -48,7 +48,7 @@ void trigger_slot_burst_update(Moby *object)
         offset.q = 0;
         offset.f[0] = -0.116666675f;
         matrix_mul_vec3(&offset, &offset, object->rot_rows);
-        part_spawn_masked_debris((char *)object, 31, &offset, 255, 3.0f, 6.0f, 3.0f, 6.0f);
+        part_spawn_masked_debris((char *)object, 31, &offset, 3.0f, 6.0f, 3.0f, 6.0f, 255);
         DeleteMoby(object);
         break;
     }

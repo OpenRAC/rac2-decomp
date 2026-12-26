@@ -1,5 +1,6 @@
 #include "common.h"
 
+
 #include "structs/moby.h"
 extern void part_draw_spinning_billboard_pair(void *obj, float f, void *p, void *q);
 typedef struct __attribute__((packed)) { unsigned char b[8]; } Blob8;
@@ -18,4 +19,3 @@ void object_run_effect_if_active_pal(Moby *moby)
         }
     }
 }
-

@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "pvars/homing_helper.h"
 #include "structs/vector.h"
+#include "structs/flight_motion.h"
 extern void donor_transform_copy(char *);
 extern void feltzin_helper_clear_slot(int, int);
 extern int moby_get_sub_object_stored_value(void *);
@@ -20,7 +21,8 @@ void homing_helper_update_pal(Moby *object)
     char matrix[0x30];
     char delta[0x10], rot0[0x10], rot1[0x10], rot2[0x10], point[0x10];
     Vec4 up;
-    char *target, *position;
+    FlightMotion *target;
+    char *position;
     HomingHelperVars *state = object->pvars;
     target = moby_get_motion_data(state->target_slot);
     up.q = 0;
@@ -51,7 +53,7 @@ void homing_helper_update_pal(Moby *object)
         euler_rotation_basis(matrix, velocity);
         multiply_matrix3x3(forward, forward, matrix);
         mat_transform_via_copy(rot0, forward);
-        FastVecSub(delta, *(char **)(target + 0x120) + 0x10, position);
+        FastVecSub(delta, *(char **)(&target->target) + 0x10, position);
         vec_scale_to_length(forward, delta, 1.0f);
         FastVecCross(right, forward, &up);
         vec_scale_to_length(right, right, state->mode ? -1.0f : 1.0f);
@@ -86,7 +88,7 @@ void homing_helper_update_pal(Moby *object)
         normal = ((char *)object->rot_rows[2]);
         qcopy(state->normal, normal);
         moby_transform_joint_to_world(object, 0, delta);
-        FastVecSub(delta, *(char **)(target + 0x120) + 0x10, delta);
+        FastVecSub(delta, *(char **)(&target->target) + 0x10, delta);
         vec_scale_to_length(forward, delta, 1.0f);
         FastVecCross(right, forward, &up);
         vec_scale_to_length(right, right, state->mode ? -1.0f : 1.0f);

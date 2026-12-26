@@ -2,12 +2,11 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
-extern void FastVecAdd(void *,void *,void *),vec_scale_to_length(void *,void *,float);
-extern int FastDecTimer(void *),FloatToInt(float),FastTweenColor(int,int,float);
+#include "game/gameplay.h"
+
 extern void part_kill(void *);
 extern char g_camera_eye_state[];
 extern char *part_spawn_firework_spark(void *,void *,int,int,int,int,int,float,int,float);
-extern float square_root(float), fast_vec_dist(void *,void *), IntToFloat(int);
 extern float g_frame_time_scale MACRO_ADDR;
 /* Updates a firework rocket or burst particle: it rises and splits into sparks, fades its colour, and dies after its life runs out (PAL: 50 Hz timings). */
 void part_update_firework_pal(char *p)
@@ -100,8 +99,6 @@ life=math_random_int_range((unsigned char)q[0x1b]*2,(unsigned char)q[0x1b]*3);
 #include "common.h"
 extern unsigned char *g_part_tex_flash, *g_part_tex_white_flash;
 
-/* func_002BC508 is in 002BC508-g8.c. */
-
 /* Spawns a short-lived flash particle at a jittered position with a random spin direction and a random speed. */
 char *part_spawn_flash_pal(char *pos, int spin, int color, float spread, float low, float high, float accel, float size)
 {
@@ -174,7 +171,6 @@ void part_update_flash_pal(char *p)
 
 
 extern char g_camera_eye_state[];
-extern int FastDecTimer(void *);
 extern void part_kill(void *);
 
 /* Particle tick: drift the position along its anchor, or fade out. */
@@ -194,5 +190,3 @@ void part_update_anchored_fade_pal(Particle *p)
         p->color = (FloatToInt(p->timer * 25.4f) << 24) | 0xFFFFFF;
     }
 }
-
-

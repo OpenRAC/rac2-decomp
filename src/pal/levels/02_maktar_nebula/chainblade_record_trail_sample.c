@@ -16,7 +16,6 @@ extern float g_trail_origin_state_y;
 extern float g_trail_origin_state_z;
 extern VecQuad g_blade_trail_end_points[];
 extern VecQuad g_blade_trail_base_points[];
-extern void moby_transform_joint_to_world(char *, int, char *);
 
 /* Only table-row stores use the non-clobbering copy: the surrounding scalar
  * accesses and live stack vectors occupy distinct storage. */

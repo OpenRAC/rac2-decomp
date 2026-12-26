@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,6 +13,7 @@
 #include "game/ui.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TossedDebrisVars {
@@ -23,14 +25,11 @@ typedef struct TossedDebrisVars {
     /* 0x1C */ s32 unk_1C;
 } TossedDebrisVars;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_debris_l01_model_id __attribute__((sda));
 extern int g_debris_ripple_x __attribute__((sda)), g_debris_ripple_y __attribute__((sda));
-extern Collision g_collision_l01_hit;
+extern CollisionHit g_collision_l01_hit;
 extern WeaponRow g_weapon_l01_table[];
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 
 /* Moves a tossed bit of debris through the air, bounces it off the ground or walls, and makes a splash and sparks when it lands in water. */
 void tossed_debris_update(Moby *object) {
@@ -100,15 +99,15 @@ void tossed_debris_update(Moby *object) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_collision_l01_hit;
+            CollisionHit *collision = &g_collision_l01_hit;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     reread = &g_collision_l01_hit;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_debris_l01_model_id || model->oclass == 0x336) {
                         object->command = 1;
                         qcopy(object->position, &reread->point);
@@ -118,7 +117,7 @@ void tossed_debris_update(Moby *object) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     object->command = 1;
                     qcopy(object->position, &collision->point);
                     reflect_vector(&frame.velocity, vars, &collision->normal);

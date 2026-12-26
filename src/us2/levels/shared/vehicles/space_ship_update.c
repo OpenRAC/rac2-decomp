@@ -1,4 +1,4 @@
-/* func_L22_0039D708 needs its own unit: -G8 (sda reads), -frac2-qcopy with
+/* space_ship_update needs its own unit: -G8 (sda reads), -frac2-qcopy with
  * -frac2-qcopy-barrier, -frac2-keep-block-order, -frac2-gcse-unsplit-edges,
  * -frac2-sticky-volatile-refs (case 3's a0 in the bc1f slot) and
  * -frac2-hazard-labels (two branches target the nop before a bc1f).
@@ -12,15 +12,29 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-#include "game/moby.h"
 #include "vector_math.h"
+#include "structs/impact.h"
+#include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/camera.h"
-#include "game/collision.h"
 #include "game/hero.h"
+
+extern void DeleteMoby(void *object);
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+extern int moby_aim_at_target_offset(struct Moby *object, void *target);
+extern int moby_check_target_point_from_offset(void *object, void *target);
+extern int moby_dispatch_action_by_kind(void *, void *);
+extern float moby_get_anim_value(struct Moby *moby);
+extern void *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
+extern float moby_measure_step_angle(void *object, void *input, void *transform);
+extern void moby_set_controller_speed_limits(void *object, float, float y, float z, float w);
+extern void moby_set_flag_bit(struct Moby *object, int enable);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
+extern void moby_store_position_in_pvars(struct Moby *moby, void *source);
+extern void object_copy_vector_to_selected(void *vec);
 typedef union { VecQuad q; float f[4]; unsigned char b[16]; unsigned short h[8]; } ScratchD708;
 typedef struct { ScratchD708 rows[4]; } MatrixD708;
 typedef struct { s32 count; s32 pad[3]; ScratchD708 points[1]; } PathD708;
@@ -41,23 +55,18 @@ typedef union {
 #define NULL ((void *)0)
 
 extern void STUB_printf(void *, ...);
-extern int FastDecTimer(int);
 extern void level_store_value_pair_us2(int, int);
-extern void level_set_dependent_value(void);
-extern void func_002A05A8(void *);
-extern void func_002A0F48(void *);
+extern void MobyAnimAdvance(void *);
+extern void refresh_moby_spatial_bounds(void *);
 extern void SetDeathBits_us2(void *, int, int);
 extern float MobySpringTurn(void *, void *, float, float, float, float);
 extern void part_init_effect_record(void *, int, int, float);
 extern void make_hit_descriptor(int, int, int, float, int);
 extern int coll_sweep_from_object(int, int, int, float, float, float, int, int, int);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
-extern float math_spring_float_to_goal(int, int, float, float, float, float);
-extern float vec_spring_to_target(int, int, int, float, float, float);
 extern void part_spawn_explosion_with_sparks(void *, void *, float, float, int);
 extern int math_is_value_within_step_us2(void *, float);
 extern void value_set_entry_by_index_us2(int, int);
-extern int CollLine(void *, void *, int, void *, void *);
 extern int game_is_id_in_list(int);
 extern void * SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void part_queue_moby_for_glow(void *, int, void *);
@@ -70,7 +79,6 @@ extern void math_steer_along_direction(void *, void *, void *, void *, float, fl
 extern void moby_update_timed(void *);
 extern void table_decrement_timer(void);
 extern void lane_store_nearest_point_as_current(void *, int);
-extern void lane_find_nearest_point(void *, void *, void *, int);
 extern void orbit_update(void *, int, int, int, int, float);
 extern void space_ship_run_attached_part_effect(void *, int, int, int, int);
 extern int list_has_key(int, int);
@@ -81,7 +89,6 @@ extern void player_slot_clear_object(int);
 extern void * effect_create_attached(void *, void *);
 extern void space_ship_init_and_update_us2(s8 *);
 extern void WalkPathUpdate(s8 *);
-extern s32 WalkPathIsClear(s8 *, s8 *, VecQuad *);
 extern void WalkPathPickNext(s8 *, s32, s32, f32);
 extern void pickup_update_spawned(s8 *);
 extern s32 pickup_find_nearest_needed(s8 *, VecQuad *);
@@ -276,7 +283,7 @@ void space_ship_update_us2(Moby *moby) {
     void *approach_point;
     void *approach_point_now;
     void *hero_surface_point;
-    void *damage_hit;
+    Impact *damage_hit;
     Hero *hero;
     void *probe_axis_a;
     void *probe_axis_b;
@@ -359,7 +366,7 @@ void space_ship_update_us2(Moby *moby) {
             health_int = (s32) (vars->info.health);
             g_space_ship_active_flag = 0;
             vars->is_hurt = (health_int < ((s32) (g_space_ship_max_health * 2) / 3)) && (((s32) g_space_ship_max_health / 6) < health_int);
-            if ((damage_hit != NULL) && ((*(s32 *)((s8 *)(damage_hit) + 0x20)) != (s32)g_hero.moby)) {
+            if ((damage_hit != NULL) && ((damage_hit->source) != (s32)g_hero.moby)) {
                 vars->needs_levitator = 0;
             }
             if (((u32) ((moby->behavior) - 4) < 2U) && (((u32) ((moby->next_seq) - 0xB) < 2U) == 0)) {
@@ -513,13 +520,13 @@ void space_ship_update_us2(Moby *moby) {
                 if (flag_set_second_pending(moby) != 0) {
                     (vars->info.hit_timer) = 0x1E;
                     if (damage_hit != NULL) {
-                        if ((FastVecLength(((VecQuad *)vars->reaction.velocity)) > 0.0f) && (((vars->info.health) - (*(f32 *)((s8 *)(damage_hit) + 0x2C))) <= 0.0f)) {
+                        if ((FastVecLength(((VecQuad *)vars->reaction.velocity)) > 0.0f) && (((vars->info.health) - (damage_hit->damage)) <= 0.0f)) {
                             vec_scale_to_length(((VecQuad *)vars->reaction.velocity), ((VecQuad *)vars->reaction.velocity), 0.6f);
                         }
-                        if ((*(f32 *)((s8 *)(damage_hit) + 0x2C)) == 50.0f) {
+                        if ((damage_hit->damage) == 50.0f) {
                             snd_start_in_slot(0x13, 0, 0);
                         }
-                        if (((g_hero.moby->next_seq) == 4) && ((*(s32 *)((s8 *)(damage_hit) + 0x20)) == (s32)g_hero.moby)) {
+                        if (((g_hero.moby->next_seq) == 4) && ((damage_hit->source) == (s32)g_hero.moby)) {
                             FastVecSub(&scratch[0].q, vars->current_position, vars->last_position);
                             vec_scale_to_length(((VecQuad *)vars->reaction.velocity), &scratch[0].q, g_space_ship_move_length);
                             SpawnExplosion((vars->child) + 0x10, 1, 0xA, 0xA, 0xA, 0x14, 0x32, 0, 1.2f, 20.0f, 0, 1, 0, 0);
@@ -630,8 +637,8 @@ void space_ship_update_us2(Moby *moby) {
                             if (wreck_height > 0.0f) {
                                 arena_push_point_out(falling_part + 0x10, wreck_height);
                                 (*(f32 *)((s8 *)(vars->wreck_part) + 0x48)) = 3.2f;
-                                func_002A05A8(vars->wreck_part);
-                                func_002A0F48(vars->wreck_part);
+                                MobyAnimAdvance(vars->wreck_part);
+                                refresh_moby_spatial_bounds(vars->wreck_part);
                             } else {
                                 if (((*(u16 *)((s8 *)(falling_part) + 0x34)) ^ 1) & 1) {
                                     FastVecScale(&scratch[0].q, falling_part + 0xC0, 2.2f);

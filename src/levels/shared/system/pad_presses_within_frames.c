@@ -6,22 +6,6 @@
 #include "vector_math.h"
 
 
-extern void func_00282CC0_2(char *dst, char *left, char *right);
-
-
-extern void func_002B9180_2(char *object);
-
-extern int func_00282978_11();
-
-extern void func_002B9180_17();
-
-
-extern void func_00282D30_2(void *, void *, float);
-
-extern void func_00282CC0_3(void *, void *, void *);
-
-extern void func_002B9180_1(void *);
-
 /* Returns 1 when both button masks were pressed within the last window_frames frames and their
    two press times are fewer than max_gap frames apart, else 0. */
 int pad_presses_within_frames(int first_buttons, int second_buttons, int window_frames, int max_gap)
@@ -36,7 +20,6 @@ int pad_presses_within_frames(int first_buttons, int second_buttons, int window_
 	}
 	return result;
 }
-
 
 
 /* Returns the float n entries back from the head of a 30-entry history ring (n capped at the
@@ -58,8 +41,6 @@ void nop_l00_stub_2(void)
 void nop_l00_stub_3(void) {
 }
 
-/* func_L00_00333F90 is in L00_00333F90.c. */
-
 /* Moves both points of a two-point particle by its velocity and lowers its alpha by the
    velocity's w component each update, killing it once the alpha falls below zero. */
 void part_l00_update_fading_effect(Particle *particle)
@@ -69,29 +50,25 @@ void part_l00_update_fading_effect(Particle *particle)
     char *velocity = &particle->data[16];
     int color;
 
-    func_00282CC0_2(position, position, velocity);
-    func_00282CC0_2(second_position, second_position, velocity);
+    FastVecAdd(position, position, velocity);
+    FastVecAdd(second_position, second_position, velocity);
     vec_transform_or_copy(position, position);
     vec_transform_or_copy(second_position, second_position);
     color = particle->color - (FloatToInt(*(float *)(velocity + 0xC)) << 24);
     particle->color = color;
     *(int *)((char *)particle + 0xC) = color;
     if (color < 0)
-        func_002B9180_2(particle);
+        part_kill(particle);
 }
-
-/* func_L00_00335558 is in L00_00335558.c. */
 
 /* Calls a routine on pointer-plus-10 and, when it returns non-zero, calls a second routine with the pointer itself. */
 void part_free_effect_if_done(char *p)
 {
-    if (func_00282978_11(p + 10)) {
-        func_002B9180_17(p);
+    if (FastDecTimer(p + 10)) {
+        part_kill(p);
     }
 }
 
-
-/* func_L00_00338D28 is matched in L00_00338D28.c (built with -frac2-qcopy). */
 
 /* Particle update: damps the velocity by 0.975, moves the particle, grows its size by 14700,
    adds a spin step to the byte at +8 and lowers alpha by 2, killing it once the alpha falls
@@ -102,28 +79,13 @@ void part_update_decaying_effect(char *particle)
     char *velocity = base + 32;
     int color;
 
-    func_00282D30_2(velocity, velocity, 0.975f);
-    func_00282CC0_3(base + 16, base + 16, velocity);
+    FastVecScale(velocity, velocity, 0.975f);
+    FastVecAdd(base + 16, base + 16, velocity);
     *(float *)(base + 0xC) = *(float *)(base + 0xC) + 14700.0f;
     *(u8 *)(base + 8) = *(u8 *)(base + 8) + *(u8 *)(velocity + 0x10);
     color = *(int *)(base + 4) + 0xFE000000;
     *(int *)(base + 4) = color;
     if (color < 0) {
-        func_002B9180_1(base);
+        part_kill(base);
     }
 }
-
-/* func_L00_0033AA40 is in L00_0033AA40.c. */
-
-/* func_L00_0033BA68 is matched in L00_0033BA68.c (built with -frac2-qcopy). */
-
-/* func_L00_0033C238 is matched in L00_0033C238.c. */
-
-
-/* func_L00_0033E3B8 is in L00_0033E3B8.c. */
-
-
-/* func_L00_0033EA00 is matched in L00_0033EA00-g8.c. */
-
-
-/* func_L00_0033EE38 is in L00_0033EE38.c (built with -g). */

@@ -11,7 +11,7 @@ extern int g_hero_l09_special_state_flag __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
 extern int hero_l09_set_move_state(int, int);
 
-/* Hand-adapted from func_L11_002C51D0. */
+/* Hand-adapted from hero_process_input_command. */
 /* Reads the latest button command and starts the matching player action (attack, jump or glide). */
 void hero_read_button_command(void)
 {

@@ -5,8 +5,7 @@
 
 #define CAMERA_MATRIX_OFFSET 0x230 /* from the position of the camera */
 
-extern Particle *part_spawn_hero_relative(void *position, void *velocity, int color, int life, int spin,
-                                          int follows_hero, float size);
+extern Particle *part_spawn_hero_relative(void *position, void *velocity, int color, float size, int life, int spin, int follows_hero);
 extern float g_explosion_l00_speed_min __attribute__((sda)); /* units per second */
 extern float g_explosion_l00_speed_max;
 extern float g_sparkle_size_a __attribute__((sda)); /* the size of the first one */
@@ -32,7 +31,7 @@ void part_spawn_camera_sparkles(void)
     FastVecAdd(center, center, (float *)g_camera_l00_position);
     life = math_random_int_range(g_sparkle_kind_min, g_sparkle_kind_ranges[0]);
     spin = math_random_int_below(255);
-    part_spawn_hero_relative(center, g_default_vector, g_sparkle_color_a, life, spin, 0, g_sparkle_size_a);
+    part_spawn_hero_relative(center, g_default_vector, g_sparkle_color_a, g_sparkle_size_a, life, spin, 0);
     vec_random_direction(velocity, g_explosion_l00_speed_min * (1.0f / 60.0f),
                          g_explosion_l00_speed_max * (1.0f / 60.0f));
     while (i < g_sparkle_count) {
@@ -41,7 +40,7 @@ void part_spawn_camera_sparkles(void)
         FastVecAdd(position, position, center);
         life = math_random_int_range(g_sparkle_kind_ranges[1], g_sparkle_kind_ranges[2]);
         spin = math_random_int_below(255);
-        part_spawn_hero_relative(position, velocity, g_sparkle_color_b, life, spin, 0, g_sparkle_size_b);
+        part_spawn_hero_relative(position, velocity, g_sparkle_color_b, g_sparkle_size_b, life, spin, 0);
     }
 }
 
@@ -66,12 +65,12 @@ void part_spawn_two_colored_sparkles(Moby *moby, void *position)
     int *second_color;
     u8 spin = math_random_int_below(255);
 
-    part_spawn_hero_relative(position, moby_velocity, *color, life, spin, 0, g_two_color_sparkle_param_a);
+    part_spawn_hero_relative(position, moby_velocity, *color, g_two_color_sparkle_param_a, life, spin, 0);
     vec_random_direction(velocity, g_two_color_sparkle_speed_min * (1.0f / 60.0f),
                          g_two_color_sparkle_speed_max * (1.0f / 60.0f));
     life = math_random_int_range(g_two_color_sparkle_kind_ranges[1], g_two_color_sparkle_kind_ranges[2]);
     /* KEPT: the offset by hand, for the or: &g_two_color_sparkle_colors[unk_BC][1]. */
     second_color = (int *)((char *)g_two_color_sparkle_colors + ((moby->command << 3) | 4));
     spin = math_random_int_below(255);
-    part_spawn_hero_relative(position, velocity, *second_color, life, spin, 0, g_two_color_sparkle_param_b);
+    part_spawn_hero_relative(position, velocity, *second_color, g_two_color_sparkle_param_b, life, spin, 0);
 }

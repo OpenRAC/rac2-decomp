@@ -1,4 +1,4 @@
-/* func_PAL_002FACD0, the PAL copy of func_002F9C80: the same C, where rename func_002F97A0 becomes func_PAL_002FA720. */
+/* DrawVendorItemSelectList_pal, the PAL copy of DrawVendorItemSelectList: the same C, where rename draw_large_text_edge_faded becomes draw_large_text_edge_faded_pal. */
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "game/render.h"
@@ -25,7 +25,7 @@ extern unsigned int ui_get_item_color(int);
 extern int text_measure_width_small_scaled(char *,int,float);
 extern void draw_large_text_edge_faded_pal(float,float,unsigned long,float,char *,int);
 
-#define screen_y(y) ((int)(D_001B2280[0] * (y) + 0.5f) + (D_001A7B90 ? 4 : 0))
+#define screen_y(y) ((int)(g_pal_aspect_scale[0] * (y) + 0.5f) + (g_is_pal_video ? 4 : 0))
 
 void DrawVendorItemSelectList_pal(void)
 {

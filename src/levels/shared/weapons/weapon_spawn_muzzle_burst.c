@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
-/* func_L00_003C94D8: a unit of its own for -fno-sched-interblock (retail has no interblock
+/* weapon_spawn_muzzle_burst: a unit of its own for -fno-sched-interblock (retail has no interblock
  * motion in the first loop).  tailW has a lifetime of more than one insn, so loop.c hoists it
  * on its first pass; the 0.05f and 0.5f stores then fit the second pass's threshold. */
 #include "structs/moby.h"
@@ -22,7 +22,6 @@ extern float g_muzzle_burst_life_min __attribute__((sda));
 extern float g_muzzle_burst_life_max __attribute__((sda));
 extern float g_muzzle_burst_size __attribute__((sda));
 typedef struct { int kind, color, pad08, color2; BurstVec position, previous, velocity; } BurstParticle;
-extern BurstParticle *part_spawn_streak_effect(void *,void *);
 /* Spawns a burst of ten shots and ten sparks in a cone from the muzzle of the weapon. */
 void weapon_spawn_muzzle_burst(Moby *object)
 {

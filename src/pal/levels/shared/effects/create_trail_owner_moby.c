@@ -4,6 +4,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -18,8 +19,6 @@ extern VecQuad g_trail_up_vectors MACRO_ADDR, g_trail_forward_vectors MACRO_ADDR
 extern float g_trail_effect_length __attribute__((sda));
 extern float g_electric_ribbon_alpha_scale __attribute__((sda));
 extern char g_effect_trail_histories[];
-extern int AllocateSoundVoice(void *, int, int, void *, int);
-extern unsigned char *CreateMoby(int);
 extern void fade_set_level(int);
 typedef struct {
     float f00;

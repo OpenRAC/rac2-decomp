@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SnivelakActivationAndDebrisUpdateVars {
@@ -19,12 +21,11 @@ typedef struct SnivelakActivationAndDebrisUpdateVars {
     /* 0x354 */ s32 unk_354;
 } SnivelakActivationAndDebrisUpdateVars;
 
-/* func_PAL_L16_00411710, the PAL copy of func_L16_0040C840: the same C, where the frame counts and
+/* snivelak_activation_and_debris_update_pal, the PAL copy of UpdateSnivelakActivationAndDebris: the same C, where the frame counts and
    rates take PAL's 50 Hz values and all three timer rolls are scaled by 5/6. */
 /* Preserve the observed integer/FP argument banks and the dispatcher's 64-bit flags. */
 extern void small_enemy_part_update_pal(u8 *), turret_l16_aim_at_hero_pal(u8 *), EmitSnivelakBoneParticles_pal(u8 *);
-extern int math_random_int_below(int), math_random_int_range(int, int), FastDecTimer(short *);
-extern void moby_set_state(void *, u8, int), anim_start_blended_pal(void *, int, int, int);
+extern void anim_start_blended_pal(void *, int, int, int);
 typedef struct {
     u8 reserved_00[0x18];
     u8 enabled, count, kind;
@@ -32,14 +33,10 @@ typedef struct {
     u8 payload[1];
 } DispatchContext;
 typedef unsigned long DispatchFlags;
-extern DispatchFlags moby_dispatch_action_by_kind(
-    void *, DispatchContext *);
-extern void vec_random_direction(void *, float, float), FastVecAdd(void *, void *, void *);
-extern float math_fabs(float), math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern u8 *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
-extern void moby_init_child_from_parent(void *, void *), moby_copy_hero_light(void *), moby_fade_out_update(void *);
+extern void moby_fade_out_update(void *);
 extern char *part_l13_spawn_flash_pal(void *, int, int, int, int, int, int, int, float, int, int);
-extern void SetDeathBits_pal(void *, int, int), DeleteMoby(void *);
+extern void SetDeathBits_pal(void *, int, int);
 extern int math_is_value_within_step_pal(void *, float);
 extern u8 *snivelak_spawn_spark_projectile_pal(void *, void *, void *, int, float);
 extern int path_check_entry_for_moby_pal(char *, int);

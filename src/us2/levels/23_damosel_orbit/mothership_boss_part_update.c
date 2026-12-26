@@ -89,7 +89,6 @@ extern float g_mothership_max_health __attribute__((sda));
 extern int g_boss_part_hit_counter[] __attribute__((sda));
 extern int g_boss_player_seen_flag __attribute__((sda));
 
-extern int CollLine(void *, void *, int, void *, void *);
 extern int player_slot_has_object(unsigned int);
 extern int charged_shot_get_for_owner(int);
 extern void charged_shot_release(int, int);
@@ -513,7 +512,7 @@ state16:
             }
         }
     } else if (!g_boss_player_seen_flag) {
-        if (*(float *)(*(char **)((*(char **)((u8 *)state + 0x610)) + 0x68) + 0x20) < g_mothership_max_health ||
+        if (*(float *)(*(char **)((*(char **)(&state->held)) + 0x68) + 0x20) < g_mothership_max_health ||
             (state->target_distance) < g_boss_arena_radius * 0.5f) {
             mothership_update_energy_barrier((char *)object);
             g_boss_player_seen_flag = 1;
@@ -566,20 +565,20 @@ state_default:
     }
     if ((state->held)) {
         moby_copy_joint_transform_to_object(object, (state->held), 0x22, 0);
-        (*(unsigned short *)(((*(char **)((u8 *)state + 0x610))) + 0x34)) &= 0xfff9;
-        (*(unsigned short *)(((*(char **)((u8 *)state + 0x610))) + 0x34)) |= 0x800;
+        (*(unsigned short *)(((*(char **)(&state->held))) + 0x34)) &= 0xfff9;
+        (*(unsigned short *)(((*(char **)(&state->held))) + 0x34)) |= 0x800;
         if ((state->hatch_index) == -1 && (object->state == 16 || object->state == 12))
-            (*(unsigned short *)(((*(char **)((u8 *)state + 0x610))) + 0x34)) |= 0x4000;
+            (*(unsigned short *)(((*(char **)(&state->held))) + 0x34)) |= 0x4000;
         else
-            (*(unsigned short *)(((*(char **)((u8 *)state + 0x610))) + 0x34)) &= 0xbfff;
+            (*(unsigned short *)(((*(char **)(&state->held))) + 0x34)) &= 0xbfff;
     } else {
         (object->flags) |= 0x4000;
     }
     if ((state->held_child)) {
         moby_copy_joint_transform_to_object(object, (state->held_child), 0x22, 0);
-        (*(unsigned short *)(((*(char **)((u8 *)state + 0x614))) + 0x34)) &= 0xfff9;
-        (*(unsigned short *)(((*(char **)((u8 *)state + 0x614))) + 0x34)) &= 0xbfff;
-        (*(unsigned short *)(((*(char **)((u8 *)state + 0x614))) + 0x34)) |= 0x100;
+        (*(unsigned short *)(((*(char **)(&state->held_child))) + 0x34)) &= 0xfff9;
+        (*(unsigned short *)(((*(char **)(&state->held_child))) + 0x34)) &= 0xbfff;
+        (*(unsigned short *)(((*(char **)(&state->held_child))) + 0x34)) |= 0x100;
     }
     mothership_update_shield_fade((char *)object);
     qcopy(localPosition ,g_player_target_point);

@@ -5,12 +5,12 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[] NOT_SDA;
 extern u8 g_moby_nibble_table[] NOT_SDA;
 extern struct { u8 header[0x464]; u8 collected[0]; } g_level_save_state_backup;
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void gfx_draw_scrolling_ribbon(void *);
 
 /* Saves the starting transform, waits for a trigger or saved activation, and

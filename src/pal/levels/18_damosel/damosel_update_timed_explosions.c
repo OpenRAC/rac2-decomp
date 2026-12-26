@@ -1,5 +1,5 @@
-/* func_PAL_L18_00318BE0, the PAL copy of func_L18_003170F8: per-frame update of Damosel's scene.
- * The object scan is the one in func_L05_00314E28, with a level test added to its last case; then,
+/* damosel_update_timed_explosions_pal, the PAL copy of UpdateDamoselTimedExplosions: per-frame update of Damosel's scene.
+ * The object scan is the one in feltzin_init_scene_objects, with a level test added to its last case; then,
  * in mode 4, a 13-entry table sets off an explosion, with an optional camera shake, when the scene
  * timer reaches an entry's time, scaled for 50 Hz.
  *

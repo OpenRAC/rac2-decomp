@@ -2,8 +2,6 @@
 #include "structs/ui.h"
 
 
-
-
 /* Stores two whole numbers as floats in the element's value pair. */
 void icon_set(UiIcon *obj,s32 x,s32 y) {
  *obj->icon=(f32)x;
@@ -69,4 +67,3 @@ int label_get_width(UiLabel *obj)
 {
     return text_measure_width_scaled(obj->text, -1, obj->font, *(f32 *)(void *)obj->base.scale);
 }
-

@@ -15,4 +15,3 @@ int path_check_entry_for_moby_pal(char *object, int index)
         return 0;
     return path_follow_nodes(object, entry);
 }
-

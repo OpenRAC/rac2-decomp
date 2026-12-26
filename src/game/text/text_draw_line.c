@@ -1,12 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
-extern void VU1_addGSregister(unsigned int,unsigned long);
+#include "game/render.h"
 /* Adapted from RAC1 draw.c func_001F6668_r (GPL-3.0), the FontPrint counterpart. */
 struct Glyph_F6668 { u8 u,v; signed char top,adv; };
 extern int g_text_flag_enabled;
 extern int g_screen_flag_enabled __attribute__((sda));
 extern int g_text_color_table[8] __attribute__((sda));
-extern void DrawTexturedQuad(int,int,int,int,int,int,int,int,long,long);
 /* Draws a line of text one letter at a time. Special bytes change the color or add little icons. */
 void text_draw_line(s32 x, s32 y, u64 color, u8 *text, s32 character_limit, u64 texture,
                       u8 *metrics) {
@@ -72,7 +71,7 @@ extern void EmitTexturedRectangle(float x, float y, float draw_width, float draw
                          int u, int v, int width, int height,
                          unsigned int *colors, u64 texture);
 
-/* The scaled, floating-point counterpart of func_0027F2A8. */
+/* The scaled, floating-point counterpart of text_draw_line. */
 /* Draws text letter by letter at a chosen size, with smooth scaling. */
 void FontPrintScaled(float x, float y, u64 color, u8 *text, s32 character_limit, float scale,
                    u64 texture, u8 *metrics) {

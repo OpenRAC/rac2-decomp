@@ -52,4 +52,3 @@ void enemy_choose_next_state_pal(Moby *moby) {
 done:
     state->previous_mode = moby->behavior;
 }
-

@@ -4,7 +4,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/camera.h"
-/* func_US2_L23_0041E898, the USA v2.00 copy of func_L23_0041D398: the same C, where rename func_002A6C58 becomes func_US2_002A7AA8; rename func_L23_0041D9B0 becomes func_US2_L23_0041EEB0. */
+/* boss_update_damage_phases_us2, the USA v2.00 copy of boss_update_damage_phases: the same C, where rename SetDeathBits becomes SetDeathBits_us2; rename mothership_destroy_parts becomes mothership_destroy_parts_us2. */
 /* Level 23 encounter damage phases. The function reads $gp data (hence -G8)
  * and lives in a unit of its own, like its neighbours.
  * The effect phases keep their index, table base, slot and direction in

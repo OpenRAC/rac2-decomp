@@ -1,4 +1,4 @@
-/* func_PAL_L11_00449550, the PAL copy of func_L11_00443CE0: the same C. */
+/* arena_get_challenge_title_text_id_pal, the PAL copy of arena_get_challenge_title_text_id: the same C. */
 #include "common.h"
 #include "structs/hero.h"
 
@@ -10,17 +10,10 @@ extern JobaPolygonHeaderView *g_path_l11_table[];
 /* Consumes one positive counter selected by the measured class identifier. */
 /* bumps the 0xFFFF-saturated counter, then starts the state's timer and reports the object */
 /* clears the state's six-word block and its counters, then restarts the object */
-/* func_L11_00440238 lives in L11_00440238-g8.c (its source unit has the retail small-data view). */
-/* func_L11_00440360 is in L11_0043E1A0-g.c. */
-
-/* func_L11_00440790 lives in L11_00440238-g8.c (its source unit has the retail small-data view). */
-
 /* Finds the class entry the identifier names and hands it to that class's handler. */
 extern u8 *g_group_id_lists[];
 
 extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
-
-/* func_L11_00440970 lives in the sibling small-data unit (L11_0043E1A0-g8.c). */
 
 /* Hands a target point to the first free class-0xD37 moby (state 1) in this moby's
    group: records the caller as its owner, places it at the target facing -pi/2, sets
@@ -36,8 +29,6 @@ extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
    its state's weight set to 1.0. Returns 1 when added, else 0. */
 #undef WEIGHT
 
-/* func_L11_00440E18 lives in the sibling small-data unit (L11_0043E1A0-g8.c). */
-
 /* Walks the state's 0x120 slots in order and renews each live entry through the two shared helpers. */
 /* Clears the state's 0x120 slot table once every live entry has been accepted. */
 /* hands every entry of the class list to its measured handler */
@@ -48,7 +39,7 @@ extern u8 *g_moby_l11_table;
 /* The class table base read through an incomplete `sda` array: cc1 emits the one-instruction
    load, which the assembler expands absolute (`lui $r` / `lw $r,%lo($r)`) and which is not
    hoisted out of the loop, as retail has it (docs/build/compiler-notes.md). */
-/* func_L11_00441350 lives below, after the id-list macros it uses. */
+/* arena_mark_nearest_fighters_to_attack lives below, after the id-list macros it uses. */
 
 /* arms the one-shot flag block when it is idle and the state agrees */
 typedef struct { u8 pad[0x284]; s32 field284; s32 field288; } JobaFlagBlockView;
@@ -61,40 +52,32 @@ extern JobaFlagBlockView g_camera_l11_state;
 /* consumes one positive signed state counter selected by a measured class identifier and reports success */
 /* increments one signed state counter selected by a measured class identifier */
 /* Increments the state counter selected by the measured class identifier. */
-/* Each group word of the object's state names an id list in D_L11_001FC420: halfwords whose low
-   15 bits index the 256-byte records of D_L11_001B359C, the last one with its sign bit set. A
+/* Each group word of the object's state names an id list in g_group_id_lists: halfwords whose low
+   15 bits index the 256-byte records of g_moby_l11_table, the last one with its sign bit set. A
    walk stops when the group word (re-read after every callback) is 0xFF or above the limit
-   kept at D_L11_001B35B8. */
-/* Counts the entities of the object's group (state word 0xC8) for which func_L02_004024A0
-   holds, then sets (func_L02_004024B0) or clears (func_L02_004024C0) entities until the count
+   kept at g_tribe_group_limit. */
+/* Counts the entities of the object's group (state word 0xC8) for which moby_get_vars_counter
+   holds, then sets (moby_set_vars_counter_to_1) or clears (moby_clear_vars_counter) entities until the count
    equals the second argument. */
-/* Counts the entities of the object's group (state word 0xCC) for which func_L02_003D7300
-   holds, then sets (func_L02_003D7310) or clears (func_L02_003D7320) entities until the count
+/* Counts the entities of the object's group (state word 0xCC) for which moby_get_busy_flag
+   holds, then sets (moby_set_busy_flag) or clears (moby_clear_busy_flag) entities until the count
    equals the second argument. */
 /* Over the entities of the object's group (state word 0xC0): first resets the "armed" halfword
    (1 -> 0) of the state of every entity of the four measured classes and reports its class to
-   func_L11_00441978. Then, twice: picks the entity of those classes (state byte not 0xFE or 0xFD
-   and at least 4, halfword not 1) that func_L02_002F21C0 puts nearest to g_hero_position, and arms
-   its halfword when func_L11_00441868 consumes the class's counter. */
-/* func_L11_00441FB8 lives in L11_00441FB8.c. */
-
-/* Hands every entity of the object's group (state word 0xC0) that the shared test func_L11_00441FB8
+   arena_add_waiting_fighter. Then, twice: picks the entity of those classes (state byte not 0xFE or 0xFD
+   and at least 4, halfword not 1) that vec_distance_squared_xy puts nearest to g_hero_position, and arms
+   its halfword when arena_consume_waiting_fighter consumes the class's counter. */
+/* Hands every entity of the object's group (state word 0xC0) that the shared test arena_is_target_outside
    accepts, and whose state byte is not 0xFE, 0xFD or below 3, to the handler of its class (the
    halfword at +0xAA); then runs the test once more on the entity g_hero holds at +0x2290. */
-/* func_L11_004423F8 lives in the sibling small-data unit (L11_0043E1A0-g8.c). */
+/* arena_reset_encounter is defined in its dedicated source unit. */
 
-/* func_L11_004425C8 is defined in its dedicated source unit. */
+/* arena_is_entity_far_in_direction is defined in its dedicated source unit. */
 
-/* func_L11_00442B60 is defined in its dedicated source unit. */
-
-/* Runs func_L02_003A6F78 on every entity of the object's two groups (state words 0x178 and
+/* Runs moby_finish_release_child on every entity of the object's two groups (state words 0x178 and
    0x174); an empty group, or a group word of 0xFF, ends the function. */
-/* func_L11_00442E38 lives in the sibling small-data unit (L11_0043E1A0-g8.c). */
-
-/* func_L11_00443380 and func_L11_004433D8 live in the sibling small-data unit
-   (L11_0043E1A0-g8.c): they reach the level's globals through $gp. */
-
-/* func_L11_00443498 is in L11_00443498-g8.c. */
+/* arena_start_intro_script and arena_update_intro_script live in the sibling small-data unit
+   (arena_is_wave_complete.c): they reach the level's globals through $gp. */
 
 /* maps the class index to its measured identifier */
 /* The level's own jump table: the address of each case body. */
@@ -141,18 +124,8 @@ def:
     return 0xe8b;
 }
 
-/* func_L11_004456A0 is in L11_004456A0-g8.c. */
-
-/* func_L11_00445990 is defined in L11_00445990-g8.c ($gp accesses). */
-
-/* func_L11_00445B30 is defined in L11_00445B30-g-g8.c. */
-
 /* Claims the shared call slot for the state entry the identifier names. */
 /* Claims the shared call slot for the state entry the caller's class identifier
    selects, unless the slot is already busy or waiting. */
-
-/* func_L11_00445DF8 is defined in L11_00445DF8-g8.c ($gp accesses). */
-
-/* func_L11_00446020 lives in L11_00446020-g8.c. */
 
 /* hands the state's 0x1C4 field to the shared helper, after the caller's argument */

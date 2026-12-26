@@ -3,8 +3,9 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/particles.h"
-/* func_L22_003E87B8 (120 bytes): spawns into the caller's object, paints a font-mode
-   string and arms its animation, like func_L22_003D4320. func_002E5DA0 returns a value;
+
+/* text_show_message_at_moby (120 bytes): spawns into the caller's object, paints a font-mode
+   string and arms its animation, like moby_explode. snd_play_from_class_bank returns a value;
    declaring it void reorders the argument setup of its call. */
 
 extern void *moby_get_hit(void *, int, int);

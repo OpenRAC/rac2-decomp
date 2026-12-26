@@ -14,7 +14,7 @@
 #include "game/render.h"
 #include "game/moby.h"
 
-/* func_PAL_L14_003E3E84, the PAL copy of func_L00_003D1D28: the same C, with its frame counts at 50 Hz. */
+/* spread_weapon_update_pal, the PAL copy of UpdateSpreadWeapon: the same C, with its frame counts at 50 Hz. */
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
@@ -51,10 +51,9 @@ typedef struct {
     u16 oclass;           /* 0x1A */
     float damage;         /* 0x1C */
     int count;            /* 0x20 */
-    float extra;          /* 0x24: consumed by func_002A8E20 */
+    float extra;          /* 0x24: consumed by QueueMobyImpact */
 } Hit;
 
-typedef struct { u8 pad0[0x28]; int id; u8 pad2C[0x28]; float rate; u8 pad58[0x18]; float damage; u8 pad74[0x6C]; } WeaponEntry;
 
 extern u8 g_hero_weapon_id_index NOT_SDA;
 extern u8 g_spread_weapon_rumble_waves[];
@@ -73,7 +72,6 @@ extern float g_local_pos_y_offset __attribute__((sda));
 extern float g_local_pos_z_offset __attribute__((sda));
 extern int g_effect_state_param __attribute__((sda));
 
-extern s32 FastDecTimer(s16 *);
 extern s32 hero_l00_set_move_state_pal(int, int);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern void cancel_hero_item_animation_pal(void);
@@ -335,8 +333,8 @@ void spread_weapon_update_pal(Moby *self)
                     for (r = 0; r < count; r++)
                         *(int *)(list[r] + 0x98) = saved[r];
                     {
-                        WeaponEntry *w = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]];
-                        shot->timer = 1.0f / w->rate;
+                        WeaponRow *w = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]];
+                        shot->timer = 1.0f / w->shots_per_second;
                     }
                 }
             }

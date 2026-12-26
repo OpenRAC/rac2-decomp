@@ -39,7 +39,7 @@ void menu_build_page_b(char *object, UiPool *argument)
     menu_update_two_part_flags_b(object, 0);
 }
 
-/* Same construction as func_L00_004336E8 with its own label table and lower layer. */
+/* Same construction as menu_build_page_b with its own label table and lower layer. */
 /* Builds a second menu page the same way as the first one. */
 void menu_build_page_c(char *object, UiPool *argument)
 {

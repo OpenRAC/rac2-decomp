@@ -1,4 +1,5 @@
 #include "names.h"
+
 /* Adapted from RAC1 src/game/pause.c: DrawSoundMenu.
  * Draws the sound/music volume sliders and playback mode row.
  */

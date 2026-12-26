@@ -10,12 +10,9 @@
 /* Position window; complete surrounding storage extent is unknown. */
 extern char g_brawler_target_position[] SDATA(D_L02_001B03F0);
 extern char *g_moby_l02_pool;
-extern void func_002A0F48(void *);
-extern void func_002A05A8(void *);
-extern void func_002A10E8(void *);
 #define PRIVATE (*(char **)((u8 *)actor + 0x68))
 #define ATTACHMENT (*(char **)(PRIVATE + 0x260))
-#define CHILD (D_L02_001B359C + *(int *)(PRIVATE + 0x244) * 0x100)
+#define CHILD (g_moby_l02_pool + *(int *)(PRIVATE + 0x244) * 0x100)
 /* Reinitializes an actor and its child, attaching the three active effect slots. */
 void ReinitializeActorAndChild(Moby *actor, int use_alt_state) {
     BrawlerLegsVars *state = PRIVATE;
@@ -37,7 +34,7 @@ void ReinitializeActorAndChild(Moby *actor, int use_alt_state) {
         *(unsigned short *)(ATTACHMENT + 0x32) = (unsigned short)actor->draw_dist;
         *(unsigned char *)(ATTACHMENT + 0x31) = 1;
         *(long long *)(ATTACHMENT + 0x38) = *(long long *)&actor->light;
-        func_002A0F48(ATTACHMENT);
+        refresh_moby_spatial_bounds(ATTACHMENT);
         *(int *)(ATTACHMENT + 0x98) = 0;
         ((Moby *)ATTACHMENT)->flags |= 2;
         ((Moby *)ATTACHMENT)->flags &= 0xFFFE;
@@ -47,9 +44,9 @@ void ReinitializeActorAndChild(Moby *actor, int use_alt_state) {
     qcopy(CHILD + 0x10, &joint_matrix[3]);
     actor->rot[2] = fast_arc_tan(g_hero.motion.pos[0] - actor->position[0], g_hero.motion.pos[1] - actor->position[1]);
     ((Moby *)CHILD)->rot[2] = fast_arc_tan(g_hero.motion.pos[0] - actor->position[0], g_hero.motion.pos[1] - actor->position[1]);
-    func_002A05A8(CHILD);
-    func_002A0F48(CHILD);
-    func_002A10E8(CHILD);
+    MobyAnimAdvance(CHILD);
+    refresh_moby_spatial_bounds(CHILD);
+    refresh_moby_spatial_bounds_from_basis(CHILD);
     ((Moby *)CHILD)->flags &= 0xFFFE;
     *(unsigned char *)(CHILD + 0x31) = 1;
     *(int *)(CHILD + 0x98) = *(int *)(*(char **)(CHILD + 0x24) + 0x10);

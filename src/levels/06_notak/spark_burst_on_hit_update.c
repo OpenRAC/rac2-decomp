@@ -15,7 +15,7 @@
 #include "game/collision.h"
 
 /* The bodies that reach a global through $gp live in this -G8 sibling of
-   L06_0033BDC0.c; the declarations carry the sda attribute so that cc1 emits
+   falling_object_update.c; the declarations carry the sda attribute so that cc1 emits
    the one-instruction $gp form the retail code has. */
 
 extern void part_emit_rings(char *);
@@ -143,7 +143,7 @@ void parent_linked_sound_update(char *moby_in)
 extern void *D_L06_002E1DA0[];
 extern void InitializePathMobyGroup(int);
 extern void UpdatePathMobySpacing(char *);
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 extern int g_moby_l06_group_count __attribute__((sda));
 extern char *D_L06_001B281C_abs[3] __attribute__((sda));
@@ -156,9 +156,9 @@ extern int g_switch_explode_param_c __attribute__((sda));
 
 #define GROUP (*(unsigned char *)((u8 *)s1 + 0x21))
 #define FOR_EACH_ID(p) \
-    for (p = D_L06_001FB3A0[GROUP]; \
-         GROUP != 0xFF && GROUP <= D_L06_001B2838 && p != 0 && \
-         ((p != 0 && (short)p[-1] >= 0) || p == D_L06_001FB3A0[GROUP]); \
+    for (p = g_group_l06_id_lists[GROUP]; \
+         GROUP != 0xFF && GROUP <= g_moby_l06_group_count && p != 0 && \
+         ((p != 0 && (short)p[-1] >= 0) || p == g_group_l06_id_lists[GROUP]); \
          p++)
 
 /* Updates a switch-like object (moby classes 2155 and 2157) that controls a group of other mobys, turning them on and off. */
@@ -217,7 +217,7 @@ state_armed:
         part_explode_object_into_pieces(s1, &g_switch_explode_param_a, &g_switch_explode_param_b, &g_switch_explode_param_c, 0xFFFF, 1, variant, 0, 0xFFFF,
                           0xFF, 0);
         s1->parts_left = (1 << variant) - 0x8000;
-        SpawnExplosion(s1->position, 0, 0x19, 0x14, 0x14, 0x14, 0x14, 1, 1.0f, 20.0f, 1, 0, 0, 0);
+        SpawnExplosion(s1->position, 1.0f, 0, 0x19, 0x14, 0x14, 0x14, 0x14, 1, 1, 0, 0, 0, 20.0f);
         moby_set_state(s1, 2, -1);
         *(int *)&vars->next_speed = 0;
         *(int *)&vars->speed = 0;

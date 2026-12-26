@@ -34,8 +34,6 @@ extern s32 g_hero_l01_control_mode __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
-extern s32 func_002E45B8(float);
-extern void hero_build_relative_point(void *, s32, float, float, float);
 extern void func_002BEB90(unsigned long, unsigned long);
 
 /* Handles the hero being touched by a hazard. It checks the hero can be hurt and, if asked, pushes the hero away and starts the hurt reaction. Returns 1 when the hit counts. */
@@ -108,7 +106,7 @@ s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
             Impact *hit_info = moby_get_hit(g_hero.moby, 1, 0);
 
             if (hit_info != 0) {
-                AdjustPlayerHealth(func_002E45B8(hit_info->damage));
+                AdjustPlayerHealth(FloatToInt(hit_info->damage));
             }
             if (g_hero.health.hp == 0) {
                 func_002BEB90(0x16, 1);

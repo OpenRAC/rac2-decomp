@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -28,7 +29,6 @@
 
 extern void SetupGifPaging(s32);
 extern void DrawMenuNavigationFramesAndLabels(s32, s32);
-extern void gfx_draw_scaled_object_two_axes(s32, s32, f32, f32, f32, f32, f32);
 extern UiState *g_ui;
 extern s32 g_screen_width;
 extern f32 g_menu_alpha_scale;

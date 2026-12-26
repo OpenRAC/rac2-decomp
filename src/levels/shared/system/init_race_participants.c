@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "pvars/hoverbike_racer.h"
+#include "game/gameplay.h"
 
 typedef struct {
     char pad0[0x1a8];
@@ -40,7 +42,7 @@ typedef struct { int count; char pad[0x18]; float duration; } L04RacePath;
 
 typedef struct { int delay; char pad[0x3c]; } L04RaceDelay;
 
-/* D_001A7B90 is the 40-byte saved settings block; only its first word is read here. */
+/* g_is_pal_video is the 40-byte saved settings block; only its first word is read here. */
 typedef struct { int f00; char pad[0x24]; } L04Settings;
 
 
@@ -50,7 +52,6 @@ extern L04RaceDelay g_race_start_delays[];
 extern int g_current_race_index __attribute__((sda));
 extern float g_race_checkpoint_duration __attribute__((sda));
 extern L04Settings g_is_pal_video __attribute__((sda));
-extern unsigned int race_get_course_finish_count(int);
 extern void racer_reset_for_race(Moby *);
 
 /* Sets up a race controller's participants: counts the 21 member slots, copies the route links of
@@ -59,7 +60,7 @@ extern void racer_reset_for_race(Moby *);
 void InitRaceParticipants(Moby *controller)
 {
     int used[10];
-    L04RaceState *race_state = controller->pvars;
+    HoverbikeRacerVars *race_state = controller->pvars;
     int first;
     int count;
     int i, j, start_delay;
@@ -69,22 +70,22 @@ void InitRaceParticipants(Moby *controller)
     count = 0;
     first = 0;
     for (i = 0; i < 21; i++)
-        if (race_state->slots[i] != -1)
+        if (race_state->slots_1E4[i] != -1)
             count++;
     for (i = 9; i >= 0; i--)
         used[i] = 0;
     for (i = 0; i < 21; i++) {
-        if (race_state->slots[i] != -1) {
-            racer_vars = g_moby_l04_pool[race_state->slots[i]].pvars;
+        if (race_state->slots_1E4[i] != -1) {
+            racer_vars = g_moby_l04_pool[race_state->slots_1E4[i]].pvars;
             if (!first) {
-                int *dst = race_state->branches;
+                int *dst = race_state->branches_6F8;
                 int *src = racer_vars->branches;
 
                 for (j = 0; j < 6; j++)
-                    race_state->links[j] = racer_vars->links[j];
+                    race_state->links_6E0[j] = racer_vars->links[j];
                 for (j = 0; j < 4; j++)
                     dst[j] = src[j];
-                race_state->value = racer_vars->value;
+                race_state->unk_708 = racer_vars->value;
                 first = 1;
             }
             racer_vars->count = count;
@@ -106,7 +107,7 @@ void InitRaceParticipants(Moby *controller)
                     start_delay += race_get_course_finish_count(0) * 120;
                 racer_vars->delay = (float)start_delay * 0.005555556f;
             }
-            path = g_route_path_table[race_state->path];
+            path = g_route_path_table[race_state->primary];
             racer_vars->duration = path->duration * (float)path->count;
             g_race_checkpoint_duration = racer_vars->duration;
             racer_vars->f1d4 = -1.0f;
@@ -118,8 +119,8 @@ void InitRaceParticipants(Moby *controller)
             racer_vars->f1e0 = 0;
             racer_vars->f1d8 = 0;
             racer_vars->f1dc = 0;
-            racer_reset_for_race(&g_moby_l04_pool[race_state->slots[i]]);
-            g_moby_l04_pool[race_state->slots[i]].state = 1;
+            racer_reset_for_race(&g_moby_l04_pool[race_state->slots_1E4[i]]);
+            g_moby_l04_pool[race_state->slots_1E4[i]].state = 1;
         }
     }
 }

@@ -2,6 +2,7 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/math.h"
 
 #include "structs/hero.h"
 extern char g_camera_l15_position[];
@@ -10,7 +11,6 @@ extern s32 g_gorn_ship_damage_joints[] SDATA(D_L15_001B1780);
 extern s32 g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
 extern u8 g_ship_sound_slots[];
 extern int g_tether_l15_active[] __attribute__((sda));
-extern int func_001163B0(void);
 extern unsigned char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
 /* Spawns a burst of count sparks at pos, thrown out around the camera-facing axis with random size, speed and spin (PAL). */
@@ -49,7 +49,7 @@ void gorn_part_spawn_spark_burst_pal(char *pos, int count, int mode) {
         point[1] += math_random_signed_float_range(0.0f, 0.15f);
         point[2] += math_random_signed_float_range(0.0f, 0.15f);
         if (mode == 0) {
-            if (!(func_001163B0() & 1)) {
+            if (!(rand() & 1)) {
                 FastVecScale(velocity, velocity, 1.5f);
                 particle = part_spawn_ground_effect(point, 50, size * 0.35f, size, 0x7F800000, 0, sign, velocity, 0, 0.0028800003f);
                 if (particle)
@@ -65,7 +65,7 @@ void gorn_part_spawn_spark_burst_pal(char *pos, int count, int mode) {
                 particle = part_spawn_ground_effect(point, 33, size * 1.43500006f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.0028800003f);
             }
         } else {
-            if (!(func_001163B0() & 1)) {
+            if (!(rand() & 1)) {
                 FastVecScale(velocity, velocity, 1.5f);
                 particle = part_spawn_ground_effect(point, 50, size * 0.3f, size, 0x7F800000, 0, sign, velocity, 0, 0.0028800003f);
                 if (particle)

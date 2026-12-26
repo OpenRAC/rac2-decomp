@@ -24,7 +24,6 @@ extern int g_render_quad_color_b[] __attribute__((sda));
 extern int g_render_quad_texture_b[] __attribute__((sda));
 extern int g_render_quad_attr_a[] __attribute__((sda));
 extern int g_render_quad_attr_b[] __attribute__((sda));
-extern void func_L03_002EFB60(void *, void *, float);
 
 /* Draws alternating rotated packet pairs for the visible members of the object group. */
 /* Draws alternating rotated packet pairs for the visible members of the object group. */
@@ -62,7 +61,7 @@ void DrawRotatingGroupInstances(Moby *object)
                 multiply_matrix(matrix, matrix, rotation);
                 {
                     float scale = other->scale / (((float *)other->pclass))[9];
-                    func_L03_002EFB60(matrix, matrix, scale);
+                    scale_matrix_rows(matrix, matrix, scale);
                 }
                 qcopy(matrix + 12, other->position);
                 matrix[15] = 1.0f;

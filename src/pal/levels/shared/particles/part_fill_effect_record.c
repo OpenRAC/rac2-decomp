@@ -33,4 +33,3 @@ s32 part_fill_effect_record_pal(Moby *owner, s32 value_a, s32 value_b, u8 *out, 
     *(s32 *)(out + 0x20) = value_a;
     return 1;
 }
-

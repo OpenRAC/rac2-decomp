@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/ui.h"
 /* func_0034F048, RAC1's read_mpeg. In its own unit because it is in the boot and the 27 levels,
  * and func_0034F3D8 and func_0034F7A8 (defined in 0034CEA0.c) are only in the boot's catalogue. */
 #include "structs/voice.h"
@@ -11,17 +12,14 @@ extern int g_loader_state_word[] __attribute__((sda));
 extern int g_player_stats[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern int sceGsSyncV(int);
-extern void pad_poll_ports(void);
 extern void mpeg_dec_set_state_running(char *);
 extern s32 readBufBeginPut(u8 *, u8 **);
 extern int mpeg_read_disc_sectors(int *, u8 *, int, int);
 extern void readBufEndPut(char *, int);
 extern void proceedAudio(void);
-extern void mpeg_start_decoder_dma(void);
 extern s32 readBufBeginGet(u8 *, s32 *);
 extern int sceMpegDemuxPssRing(char *, int, int, char *, int);
 extern s32 readBufEndGet(u8 *, s32);
-extern int voBufIsFull(char *);
 extern void mpeg_wait_for_field_start(int);
 extern void mpeg_start_audio_playback(u8 *);
 extern int videoDecGetState(char *);
@@ -29,7 +27,6 @@ extern int mpeg_dec_send_packet(char *);
 extern int mpeg_is_decoder_drained(char *);
 extern void mpeg_clear_flag(void);
 extern void mpeg_stop_audio_playback(u8 *);
-extern void snd_SetMasterVolume(int, int);
 extern int mpeg_is_audio_buffer_full(void);
 extern int mpeg_vobuf_is_empty(char *);
 

@@ -5,12 +5,12 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/particles.h"
-/* func_PAL_L00_0040779C, the PAL copy of func_L00_00402E50: the same C, where
+/* sheep_update_pal, the PAL copy of sheep_update: the same C, where
  * the timers take the 50 Hz scale, the per-frame rates are rescaled and the
  * animation calls blend over 8 frames instead of 10. It has its own unit for
  * its jump table and -frac2-hazard-labels, without which it does not match.
  *
- * func_002A7CA0 is void (see src/game/gameplay/creature_update_target_seeking.c). With a float
+ * MobySpringTurn is void (see src/game/gameplay/creature_update_target_seeking.c). With a float
  * declaration the call sets F0, which ends the F12 copy's dependence on the
  * later calls, and sched2 issues that copy after F14/F15, A0 and A1.
  * The arguments interleave by bank; each bank keeps its order. */
@@ -24,7 +24,6 @@ extern int g_hero_locked_flag, g_hero_action_blocked_flag;
 extern void explosion_effect_update_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void MobySpringTurn(float,void *,void *,float,float,float);
-extern int CollLine(void *,void *,int,void *,int);
 
 /* Updates a Sheep (moby class 3709): it wanders around, picks a new action now and then, and is removed if it falls into the wrong place. (PAL: 50 Hz timings) */
 void sheep_update_pal(Moby *object)

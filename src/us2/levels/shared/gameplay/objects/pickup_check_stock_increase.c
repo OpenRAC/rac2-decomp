@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/math.h"
 
 typedef struct {
     char pad_00[0x60];
@@ -14,14 +15,11 @@ typedef struct {
     float fade_rate;
     char pad_78[0x14];
 } L00PickupState;
-extern int math_l00_return_argument_2(int);
 extern int weapon_add_ammo(int, int);
 extern int g_item_ammo_counts[];
 extern void part_reset_effects_us2(int, int, int);
 extern int g_frame_l00_counter[] __attribute__((sda));
 extern int g_pickup_sound_last_frame[] __attribute__((sda));
-
-/* Defined in L00_003D1258-g8.c. */
 
 
 /* Checks whether a pickup object has just added to the stock counter of its item kind: plays the
@@ -68,4 +66,3 @@ int pickup_check_stock_increase_us2(Moby *object)
     }
     return result;
 }
-

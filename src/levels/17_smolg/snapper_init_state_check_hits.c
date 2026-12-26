@@ -1,4 +1,4 @@
-/* func_L17_003E8A58 (964 bytes, Smolg). A FAKEMATCH unit (owner rulings, 13 November 2026;
+/* snapper_init_state_check_hits (964 bytes, Smolg). A FAKEMATCH unit (owner rulings, 13 November 2026;
  * config/fakematch.tsv): a `register` local and a no-code copy chain of the 1.0 stored to
  * state->f30, which local-alloc ties into one quantity that keeps $f2 busy as in retail. It
  * builds with tools/compiler/transformers/l17_rules.py and -frac2-keep-user-copies. */
@@ -96,7 +96,7 @@ typedef struct FighterState {
 extern char *g_moby_l17_pool;
 extern float g_snapper_init_value __attribute__((sda)),g_snapper_float_param_c __attribute__((sda)),g_snapper_init_value_b __attribute__((sda));
 extern char g_tether_origin_pos[];
-extern int weapon_select_aim_target(void *,int,void *,int,float,float);
+extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 /* Sets up the snapper's pvars and starting state on its first run. On every run it then updates
    the ground check when near the tether, applies incoming damage and picks an aim target. */
 void snapper_init_state_check_hits(Moby *moby)
@@ -202,6 +202,6 @@ pvars->f98=0;
     if (!(hit_record && hit_record->source && (hit_record->source->oclass==0x31a /* moby class 794 */ || hit_record->source->oclass==0x1256 /* moby class 4694 */ || hit_record->source->oclass==0x1305 /* moby class 4869 */))) {
         if(moby->state!=1) moby_apply_damage_to_object(moby,(char *)pvars+0x60,0);
     } else if(hit_record) moby->hit_slot=255;
-    pvars->f69E=weapon_select_aim_target(moby,pvars->f680,0,0,0.0f,0.0f);
+    pvars->f69E=weapon_select_aim_target(moby, pvars->f680, 0.0f, 0.0f, 0, 0);
     pvars->f6A4=pvars->f250;
 }

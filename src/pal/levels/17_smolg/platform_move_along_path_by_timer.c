@@ -1,19 +1,13 @@
 #include "common.h"
-/* func_PAL_L17_003CB570, the PAL copy of func_L17_003C7498: the same C, where the 60 Hz duration becomes (d * 300 + 2) / 6. */
+#include "vector_math.h"
+#include "game/math.h"
+/* platform_move_along_path_by_timer_pal, the PAL copy of platform_move_along_path_by_timer: the same C, where the 60 Hz duration becomes (d * 300 + 2) / 6. */
 #include "pvars/two_trigger_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern char *g_linked_moby_base;
 extern float g_platform_path_reach_dist __attribute__((sda));
-extern int func_003221C8(void *, int);
-extern float func_002EF0B0(void *, void *);
-extern float func_002EF4C8(float);
-extern float func_002F00B0(int);
-extern int func_002F00C0(float);
-extern void func_002EEEE8(void *, void *, void *);
-extern void func_002EEF40(void *, void *, float);
-extern void func_002EEEB8(void *, void *, void *);
 /* Places a platform along its path from its timer: the timer sets how far along the path it is,
    eased with a cosine, and while the player stands on a linked object it holds the timer back. */
 void platform_move_along_path_by_timer_pal(Moby *self, int *path, float duration) {
@@ -22,21 +16,21 @@ void platform_move_along_path_by_timer_pal(Moby *self, int *path, float duration
     int index;
     float delta[4];
     if (data->cuboid != -1 && data->needs_hero == 1 &&
-        func_003221C8(g_hero.motion.pos, data->cuboid) &&
+        IsPointInCuboid(g_hero.motion.pos, data->cuboid) &&
         g_hero.motion.pos[2] <= self->position[2] + 0.05f &&
-        func_002EF0B0(self->position, g_linked_moby_base + data->cuboid * 128 + 0x30) <= g_platform_path_reach_dist) {
+        vec_distance_xy(self->position, g_linked_moby_base + data->cuboid * 128 + 0x30) <= g_platform_path_reach_dist) {
         data->phase -= 1.0f;
         return;
     }
     phase = (data->phase * 3.141593f) / ((duration * 300.0f + 2.0f) * 0.16666667f);
-    weight = (1.0f - func_002EF4C8(phase)) * 0.5f;
-    index = func_002F00C0(func_002F00B0(path[0] - 1) * weight);
-    part = func_002F00B0(path[0] - 1) * weight - func_002F00B0(index);
+    weight = (1.0f - FastCos(phase)) * 0.5f;
+    index = FloatToInt(IntToFloat(path[0] - 1) * weight);
+    part = IntToFloat(path[0] - 1) * weight - IntToFloat(index);
     if (index == path[0] - 1) {
         qcopy(self->position, (char *)path + index * 16 + 0x10);
     } else {
-        func_002EEEE8(delta, (char *)path + (index * 16 + 0x20), (char *)path + (index * 16 + 0x10));
-        func_002EEF40(delta, delta, part);
-        func_002EEEB8(self->position, delta, (char *)path + (index * 16 + 0x10));
+        FastVecSub(delta, (char *)path + (index * 16 + 0x20), (char *)path + (index * 16 + 0x10));
+        FastVecScale(delta, delta, part);
+        FastVecAdd(self->position, delta, (char *)path + (index * 16 + 0x10));
     }
 }

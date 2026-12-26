@@ -1,5 +1,6 @@
 #include "common.h"
 
+
 /* Newlib multibyte conversion; reconstructed against the retail library. */
 
 typedef struct {

@@ -2,13 +2,12 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 
-/* func_PAL_00292988, the PAL copy of func_00292078: the same C, where the
+/* tex_load_pack_to_vram_pal, the PAL copy of tex_load_pack_to_vram: the same C, where the
    absolutely addressed boot words move, the buffer, count and VRAM cursors
    by 0x80 and the pack flags by 0x88. */
 typedef struct { long w[12]; } GsLoadImage __attribute__((aligned(16)));
 extern short snd_pump_music_and_disc_read_pal(int);
 extern int load_read_disc_with_pause_pal(void *, int, int);
-extern int func_00126288(GsLoadImage *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
 /* The disc table of contents: sectors are relative to base. */
 typedef struct { int sector, size, sector2, size2; } DiscPack;
@@ -47,7 +46,7 @@ typedef struct {
    (at +0x20) and 8-bit image (at +0x420, width and height at +8 and +0xC)
    are uploaded to VRAM, the CLUT from the address in CLUT_VRAM and the
    image from the one in IMAGE_VRAM, and the record's TEX0 word is stored in
-   D_001A72A0. The pack's first part then replaces the buffer's contents.
+   g_tex_fill_table. The pack's first part then replaces the buffer's contents.
    The buffer, the count, the VRAM cursors and the flags are words addressed
    absolutely. */
 void tex_load_pack_to_vram_pal(int pack)
@@ -93,7 +92,7 @@ void tex_load_pack_to_vram_pal(int pack)
         record = (TextureRecord *)((char *)buffer + *cursor);
         clut_page = clut_vram >> 8;
         clut = record->clut;
-        func_00126288(&work, clut_page, 1, 0, 0, 0, 16, 16);
+        sceGsSetDefLoadImage(&work, clut_page, 1, 0, 0, 0, 16, 16);
         FlushCache(0);
         sceGsExecLoadImage(&work, clut);
         gfx_wait_paths_idle(0, 0);
@@ -103,7 +102,7 @@ void tex_load_pack_to_vram_pal(int pack)
         if (tbw < 1)
             tbw = 1;
         image_page = image_vram >> 8;
-        func_00126288(&work, image_page, tbw, 0x1B, 0, 0, record->width, record->height);
+        sceGsSetDefLoadImage(&work, image_page, tbw, 0x1B, 0, 0, record->width, record->height);
         FlushCache(0);
         sceGsExecLoadImage(&work, record->pixels);
         gfx_wait_paths_idle(0, 0);

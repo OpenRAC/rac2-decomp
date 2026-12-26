@@ -1,9 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/moby.h"
 #include "game/gameplay.h"
-/* func_002B44C0 (1,248 bytes, 28 places): the camera sway update. The offset copy uses qcopy_nc
+
+extern void *moby_get_ride(struct Moby *moby);
+extern void moby_ride_from_poses(void *info, void *movement, void *old_rotation, void *rotation);
+/* moby_update_sway (1,248 bytes, 28 places): the camera sway update. The offset copy uses qcopy_nc
  * although work[2] is read right after it (the generated code still reloads it from memory);
  * allowed by owner ruling, 13 November 2026.
  * Own unit: -O2 -G0 -ffunction-sections -frac2-gcse-hash-111 -frac2-gcse-hash-pseudo-spread -frac2-reorg-reverse-filled-branch
@@ -33,7 +35,6 @@ typedef struct {
 } Sway;
 
 
-extern void vec_transform_by_object_or_given(char *, void *, void *, void *);
 extern void gravity_offset_object_position(char *, void *, void *, float);
 
 /* Makes an object sway like a spring: it is pushed toward a target or the player, wobbles and settles, and its position and tilt follow. */

@@ -1,8 +1,5 @@
 #include "common.h"
-
-extern int voBufIsFull(unsigned char *);
-
-
+#include "game/gameplay.h"
 
 
 /* Returns the next free video output frame, or 0 if there is none. */

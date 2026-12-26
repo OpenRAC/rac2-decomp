@@ -7,9 +7,13 @@
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/hero.h"
+#include "structs/moby_blocks.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/collision.h"
 
-/* The tuning words are one object in two addressing forms (MACRO_ADDR): a read before a  store of the same word keeps its order. The target is the last parameter of func_L00_003B8E58: integer and FP banks are separate. */
-
+/* The tuning words are one object in two addressing forms (MACRO_ADDR): a read before a  store of the same word keeps its order. The target is the last parameter of SelectCurrentOrPreferredTarget: integer and FP banks are separate. */
 
 typedef struct { float v[4]; } AimVector __attribute__((aligned(16)));
 typedef struct {
@@ -44,18 +48,10 @@ extern unsigned short g_target_lock_delay __attribute__((sda));
 extern float g_target_lock_range MACRO_ADDR, g_target_lock_cone MACRO_ADDR;
 extern float g_target_lock_aim_acceleration __attribute__((sda));
 extern float g_target_lock_aim_damping __attribute__((sda));
-extern void FastMemSet(void *,int,int);
 extern void moby_collect_special_into_table(void),moby_save_and_clear_values(void),moby_restore_saved_values(void);
-extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *);
-extern int FastDecTimer(short *);
 extern unsigned char *SelectCurrentOrPreferredTarget(void *,void *,float,float,float,float,float,void *);
-extern int CollLine(void *,void *,int,void *,int),fast_dec_word_timer(int *);
-extern float vec_distance_xy(void *,void *),fast_vec_dist(void *,void *),math_fabs(float);
 extern void hud_add_moby_marker(void *,float,unsigned int,void *,int,float,int,float,int);
-extern void FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float);
-extern void matrix_from_basis_rows(void *,void *),transform_vector(void *,void *,void *);
-extern float fast_arc_tan(float,float),FastAddRotations(float,float),vec_length_xy(void *);
-extern void start_equipped_item_animation(void),cancel_hero_item_animation(void),gfx_add_draw_callback_first(void (*)(void),void *);
+
 extern void target_tether_draw_beam(void);
 
 /* Handles the targeting and lock-on beam of the player's grabbing tool. It picks targets, tracks them, aims the tool and handles the charge sound and button. */
@@ -94,15 +90,15 @@ void target_lock_on_update(Moby *object,AimState *state)
     }
     FastDecTimer(&state->delay); old=state->target;
     if (old) {
-        unsigned char *descriptor;
+        TargetInfo *descriptor;
         entry=old;
         descriptor=moby_get_target_info(entry);
         if (descriptor) {
-            FastVecScale(&direction,entry+0xe0,*(float *)((u8 *)descriptor + 0x10));
+            FastVecScale(&direction,entry+0xe0,descriptor->aim_height);
             FastVecAdd(&target,entry+0x10,&direction);
         } else qcopy(&target,entry+0x10);
         if (!old || *(unsigned char *)((u8 *)old + 0x20)==254 || *(unsigned char *)((u8 *)old + 0x20)==253 ||
-            (descriptor && *(float *)((u8 *)descriptor + 0)<=0.0f) || !*(unsigned char *)((u8 *)old + 0x31) || g_hero.item_near_wall) {
+            (descriptor && descriptor->health<=0.0f) || !*(unsigned char *)((u8 *)old + 0x31) || g_hero.item_near_wall) {
             state->target=0; state->targetId=-1; state->height.bits=0;
         } else g_hero.aim_target=old;
     }
@@ -126,7 +122,7 @@ void target_lock_on_update(Moby *object,AimState *state)
         if (candidate) {
             if (candidate==state->candidate) {
                 if (fast_dec_word_timer(&state->timer)) {
-                    unsigned char *newDescriptor;
+                    TargetInfo *newDescriptor;
                     if (state->handle!=-1) {
                         int handle=state->handle;
                         VoicePoolRow *sound = VOICE_ROW(handle);
@@ -136,8 +132,8 @@ void target_lock_on_update(Moby *object,AimState *state)
                     state->targetId=(unsigned short)candidate->oclass; state->height.bits=0; state->delay=g_target_lock_delay;
                     newDescriptor=moby_get_target_info(candidate);
                     if (newDescriptor) {
-                        state->height.value=*(float *)((u8 *)newDescriptor + 0x10);
-                        FastVecScale(&temp,state->target+0xe0,*(float *)((u8 *)newDescriptor + 0x10));
+                        state->height.value=newDescriptor->aim_height;
+                        FastVecScale(&temp,state->target+0xe0,newDescriptor->aim_height);
                         FastVecAdd(&target,state->target+0x10,&temp);
                     } else qcopy(&target,state->target+0x10);
                 }

@@ -3,13 +3,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
 
 extern void group_entity_base_update(void *);
 extern float entity_move_to_tracked_height(void *,void *,float,float);
-extern int coll_sweep_from_object(void *,void *,float,float,float,int,int,int,int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void vec_clamp_length(void *,float);
 extern void entity_spawn_particle_pair(void *);
 extern float math_step_value_toward_target(void *,float,void *,float,float,float);
@@ -59,7 +60,7 @@ void group_entity_update(Moby *moby)
         if(flag_set_first_pending(moby) && moby->next_seq!=3) anim_start_blended(moby,3,0,2);
         entity_move_to_tracked_height(moby,vars->aim.position,vars->height_offset,1);
         if(moby->state_time>10)
-            coll_sweep_from_object(moby,moby->position,g_group_entity_sweep_radius,(float)vars->info.damage,1,0x4000001,0,1,0);
+            coll_sweep_from_object(moby, moby->position, g_group_entity_sweep_radius, 0x4000001, (float)vars->info.damage, 1, 0, 1, 0);
         if(moby->state_time>30 &&
             (g_hero.state.control_mode==HERO_MODE_HURT || g_hero.state.control_mode==HERO_MODE_DYING) &&
             g_hero.damage_source_moby==moby) moby_set_state(moby,6,-1);
@@ -84,8 +85,8 @@ void group_entity_update(Moby *moby)
         {
             float a=g_group_entity_accel_param*0.0002777777845f;
             float b=g_group_entity_speed_param*0.01666666754f;
-            math_step_value_toward_target(lengths,1,(char *)vars+0x254,a,a,b);
-            if(lengths[0]>g_group_entity_length_threshold) math_step_value_toward_target(&lengths[1],1,(char *)vars+0x258,a,a,b);
+            math_step_value_toward_target(lengths,1,vars->pad_254,a,a,b);
+            if(lengths[0]>g_group_entity_length_threshold) math_step_value_toward_target(&lengths[1],1,&vars->pad_254[4],a,a,b);
         }
         for(i=0;i<2;i++) vec_scale_to_length((unsigned char *)moby+0xC0+i*16,(unsigned char *)moby+0xC0+i*16,lengths[1]);
         vec_scale_to_length(moby->rot_rows[2],moby->rot_rows[2],lengths[0]);

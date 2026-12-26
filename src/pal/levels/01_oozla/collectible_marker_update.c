@@ -14,7 +14,6 @@ extern AttachObject *g_moby_l01_table __attribute__((sda));
 extern u8 *g_path_l01_table[] NOT_SDA;
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32, s32);
-extern s32 func_001163B0(void);
 extern f32 func_310648();
 extern f32 func_310580(f32 x, f32 y);
 extern s32 func_310528(s32 a, s32 b);
@@ -30,7 +29,7 @@ extern u8 *g_camera_path_configs __attribute__((sda));
 extern s32 cam_is_hero_in_trigger(void *);
 
 /* Pulses the object's grey colour until the player touches it (save nibble counter at
-   D_0019B4A8) or its id is already collected; then marks it and its linked record active
+   g_moby_nibble_table) or its id is already collected; then marks it and its linked record active
    and plays sound 0x8A1 once. */
 void collectible_marker_update_pal(Moby *moby) {
     f32 position[4] __attribute__((aligned(16)));
@@ -81,4 +80,3 @@ activate:
         moby->glow_color = 0x80208010;
     }
 }
-

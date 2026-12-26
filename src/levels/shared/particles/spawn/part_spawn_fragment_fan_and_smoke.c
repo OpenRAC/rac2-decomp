@@ -4,7 +4,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
+    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 
 #define STREAK_COUNT 20
 #define SMOKE_COUNT 20

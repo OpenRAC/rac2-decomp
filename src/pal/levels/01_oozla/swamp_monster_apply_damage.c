@@ -27,14 +27,14 @@ extern u16 *g_group_list_table[];
 extern f32 moby_update_aim_target_strength_pal(void *, void *);
 
 /* While the owner's kind (+0x95) is 5 or 6 and its timer (+0x20) is positive, finds the entity
-   func_002A9640 names (only when the state's halfword at +0x26 is below 1) and its distance
-   f20 from func_PAL_002AA108; when that is positive, walks the id list of the owner's group and
-   sets the effect record each entity hands out (func_002AB1F0: class-dependent 60 or 0 at +6,
+   moby_get_hit names (only when the state's halfword at +0x26 is below 1) and its distance
+   f20 from moby_update_aim_target_strength_pal; when that is positive, walks the id list of the owner's group and
+   sets the effect record each entity hands out (moby_get_target_info: class-dependent 60 or 0 at +6,
    the distance taken off its float at +0), otherwise takes the distance off the timer. Then
    it runs the timer out (releasing the entity at +0xCC and switching to state 5), or, below it,
    enters state 4 for a distance of 1.0 or more and scales the vector at +0x90. At the end the
-   shared update runs and the timer ratio is handed to func_L01_002F14E8. The function keeps
-   the second `p != 0` guard of the walk; func_L01_003CDB40 returns a word, and the retail
+   shared update runs and the timer ratio is handed to hud_start_overlay. The function keeps
+   the second `p != 0` guard of the walk; swamp_monster_sync_linked_parts_health returns a word, and the retail
    copy of the 0.2 limit holds one ulp more than 0.2f. */
 void swamp_monster_apply_damage_pal(Moby *moby)
 {
@@ -114,5 +114,3 @@ void swamp_monster_apply_damage_pal(Moby *moby)
     if (moby->behavior >= 5 && moby->behavior <= 6)
         hud_start_overlay(1, 0, vars->info.health / IntToFloat(vars->info.max_health));
 }
-
-

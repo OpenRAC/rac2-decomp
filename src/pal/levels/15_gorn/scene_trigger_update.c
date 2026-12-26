@@ -4,7 +4,7 @@
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/hero.h"
-/* func_PAL_L15_00436870, the PAL copy of func_L15_00430C80: the same C, which also deletes the two tracked mobys. */
+/* scene_trigger_update_pal, the PAL copy of scene_trigger_update: the same C, which also deletes the two tracked mobys. */
 
 typedef struct {
     u8 pad00[0xAA];

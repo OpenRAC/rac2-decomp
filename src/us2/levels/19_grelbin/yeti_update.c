@@ -25,12 +25,12 @@ typedef struct { char pad[0x34]; u16 flags; } GrelbinObjectFlags;
 #define HIDE() { B(obj,0x31)=1; H(obj)&=0xFFFE; I(obj,0x98)=I(*(char **)(obj+0x24),0x10); H(obj)|=0x1000; }
 #define PICK_FLEE_TARGET() { \
     qcopy(data+0x290,data+0x210); \
-    distance=func_002A7878(6.0f,8.0f); \
-    angle=func_002A7940(); \
-    func_002AF000(vec,distance,angle,0.0f); \
-    func_00282CC0(data+0x290,data+0x290,vec); \
-    { int timer=func_002A7820(580,600); int active=D_L19_001B1D20; \
-      I(data,0x230)=timer; D_L19_001B1D20=active-1; } }
+    distance=math_random_float_range(6.0f,8.0f); \
+    angle=math_random_angle(); \
+    vec_build_spherical_offset(vec,distance,angle,0.0f); \
+    FastVecAdd(data+0x290,data+0x290,vec); \
+    { int timer=math_random_int_range(580,600); int active=g_active_yeti_count; \
+      I(data,0x230)=timer; g_active_yeti_count=active-1; } }
 #define DISABLE_COLLISION() { B(obj,0x31)=1; H(obj)&=0xFFFE; I(obj,0x98)=I(*(char **)(obj+0x24),0x10); SOLID(); }
 
 /* Updates a Y.E.T.I. every frame. It waits in hiding, runs toward the player, and attacks up close or with a leap. It runs away to a new spot when it is hurt (USA v2.00 copy). */

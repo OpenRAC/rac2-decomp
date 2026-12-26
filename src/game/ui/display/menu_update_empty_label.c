@@ -1,7 +1,9 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/gameplay.h"
 #include "game/ui.h"
-#include "game/text.h"
+
+extern void *GetLocalizedString(int string_id);
 
 extern int item_list_get_count(u8 *);
 extern float g_menu_empty_label_y_offset;
@@ -18,8 +20,7 @@ void item_list_screen_update_empty_label(UiItemListScreen *menu) {
 }
 
 extern int sprintf(char *, const char *, ...);
-extern unsigned int func_001157AC(const char *);
-extern char *strncpy(void *, int, int);
+extern unsigned int strlen(const char *);
 extern char g_str_menu_title_format[];
 extern char g_str_string_format[];
 extern float g_menu_title_text_x_offset __attribute__((sda));
@@ -41,7 +42,7 @@ void item_list_screen_update_title(UiItemListScreen *object)
         sprintf(buffer, g_str_menu_title_format, GetLocalizedString(0x2D52), GetLocalizedString(0x2D55));
         break;
     }
-    if (func_001157AC(buffer) >= 49)
+    if (strlen(buffer) >= 49)
         sprintf(object->title, g_str_string_format, GetLocalizedString(0));
     else
         strncpy(object->title, (int)buffer, 49);

@@ -28,9 +28,8 @@ extern u8 *g_path_waypoint_table MACRO_ADDR;
 
 extern s32 g_pad_held_flags NOT_SDA;
 
-extern void hero_set_move_state_by_speed(void);
 /* The final integer argument still occupies $a2 in the EE ABI. */
-extern f32 math_approach_target_with_direction_mode(void *, void *, f32, f32, f32, f32, s32);
+extern f32 math_approach_target_with_direction_mode(void *, f32, void *, f32, f32, f32, s32);
 
 /* Moves a lift up and down while turning it, when the hero stands on it and asks, or walks up to it. */
 void UpdateTodanoRotatingLift(Moby *self)
@@ -129,8 +128,7 @@ void UpdateTodanoRotatingLift(Moby *self)
             if ((u8 *)entry->voice.moby != self || !entry->voice.state)
                 vars->sound = PlayMobySound(0, 4, self);
         }
-        math_approach_target_with_direction_mode(&self->rot[2], &vars->angularSpeed, vars->targetAngle,
-                      0.00014544412260875106f, 0.00014544412260875106f, 0.10471977f, 0);
+        math_approach_target_with_direction_mode(&self->rot[2], vars->targetAngle, &vars->angularSpeed, 0.00014544412260875106f, 0.00014544412260875106f, 0.10471977f, 0);
         break;
     }
     FastVecSub(delta, self->position, oldpos);

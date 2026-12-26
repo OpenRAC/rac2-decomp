@@ -8,7 +8,7 @@
 extern char g_drift_particle_desc_a __attribute__((sda));
 extern char g_drift_particle_desc_b __attribute__((sda));
 extern char g_drift_particle_desc_c __attribute__((sda));
-/* Same body as func_L00_003D4958, with this function's own callees. */
+/* Same body as part_emit_drifting_from_moby, with this function's own callees. */
 extern char g_synthenoid_exhaust_particle_desc_a __attribute__((sda));
 extern char g_synthenoid_exhaust_particle_desc_b __attribute__((sda));
 extern char g_synthenoid_exhaust_particle_desc_c __attribute__((sda));

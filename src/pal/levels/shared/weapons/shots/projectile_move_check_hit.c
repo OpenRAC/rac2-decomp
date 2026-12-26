@@ -3,8 +3,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/collision.h"
 
-extern int CollLine(void *out, void *target, int size, void *owner, int mode);
 extern float g_projectile_hit_push_scale __attribute__((sda));
 
 /* Copies the object's 16-byte block into the local copy, hands it to the shared

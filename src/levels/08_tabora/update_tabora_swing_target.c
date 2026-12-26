@@ -4,8 +4,8 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "game/math.h"
 
-extern s32 func_001163B0(void);
 extern char *g_moby_array[] MACRO_ADDR;
 
 /* A swinging camera target: unless it is still easing in, it either holds its rest
@@ -21,8 +21,8 @@ void UpdateTaboraSwingTarget(Moby *obj)
     if (coll_test_point_against_shapes(target, vars->plane_list_index_1D8, vars->corner_box_index,
                           vars->face_box_index_1DC, -1) != 0)
         return;
-    if ((func_001163B0() & 1) || vars->mood == 2 || vars->claim_frames != 0) {
-        if (vars->handle_1E8 == -1 || (func_001163B0() & 1)) {
+    if ((rand() & 1) || vars->mood == 2 || vars->claim_frames != 0) {
+        if (vars->handle_1E8 == -1 || (rand() & 1)) {
             qcopy(vars->wander_point, vars->spawn_position);
         } else {
             lo = -3.1415927f;

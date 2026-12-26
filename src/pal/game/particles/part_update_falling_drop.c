@@ -1,10 +1,10 @@
 #include "common.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 #include "structs/vector.h"
-extern int FastDecTimer(void *);
-extern void part_kill(void *);
 extern float g_frame_time_scale __attribute__((sda));
 extern char g_camera_eye_state[];
 extern char *part_spawn_falling_drop(void *,void *,int,int,float,int,int);

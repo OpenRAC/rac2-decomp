@@ -1,4 +1,4 @@
-/* func_PAL_L02_00415BD0, the PAL copy of func_L02_00410F68: the same C, where 0.016666668f becomes
+/* DrawAnimatedEffectQuads_pal, the PAL copy of DrawAnimatedEffectQuads: the same C, where 0.016666668f becomes
    0.020000001f. */
 #include "common.h"
 #include "structs/hero.h"

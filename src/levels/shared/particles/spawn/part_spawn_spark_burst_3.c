@@ -8,11 +8,15 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/particles.h"
+#include "pvars/lancer.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
 #include "game/render.h"
+
+extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
+    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 #define SPARK_COUNT 20
 
@@ -45,21 +49,6 @@ typedef struct {
 
 /* The names that end in a number are linker names, one for each unit that calls a function; each comment says which
    function it is. */
-extern void func_002833F0_1(void *matrix, void *angles); /* euler_rotation_basis */
-extern float func_00283198_1(float angle); /* FastSin, the sine */
-extern void func_00282D30_2(void *out, void *vector, float scale); /* FastVecScale */
-extern void func_00282D30_3(void *out, void *vector, float scale); /* FastVecScale */
-extern float func_00283B98_2(float a, float b); /* FastAddRotations */
-extern float func_00283B98_3(float a, float b); /* FastAddRotations */
-extern void func_00282CF0_9(void *out, void *a, void *b); /* FastVecSub */
-extern void func_00282CC0_15(void *out, void *a, void *b); /* FastVecAdd */
-extern int func_002A7820_2(int low, int high); /* math_random_int_range */
-extern float func_002A7878_5(float low, float high); /* math_random_float_range */
-extern float func_002A7940_2(void); /* math_random_angle */
-extern Particle *func_002C16C0_1(void *position, void *velocity, int life, int alpha, unsigned rgb, int spin_speed,
-                                 float size, float size_step, float velocity_scale, float up_speed,
-                                 float carry); /* part_spawn_cloud */
-extern int func_001163B0(void); /* rand */
 extern void ref_L00_003E4948_00(void); /* not known */
 extern void ref_L00_003E5340_00(void *position, void *velocity, int life, int mode,
                                 int flag); /* part_spawn_spinning_debris (assumed) */
@@ -81,13 +70,10 @@ extern u8 *g_part_tex_l00_by_type[]; /* the pictures of each PARTICLE_* type */
 /* The angle of a direction. */
 /* Divides a vector by a number. */
 /* Counts a timer down; not 0 when it has run out (assumed). */
-extern void *AllocateOwnedEffectParticle(BlastRecord *record, int kind, float unk_f12, float unk_f13, int position);
 extern void part_update_owned_effect(BlastRecord *record);
 extern void blast_draw_pieces(BlastRecord *record);
 /* KEPT: the order of the arguments in these prototypes is part of the bytes. */
-extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min, int spin_speed,
-                                            void *velocity, float size_factor_max, float size, unsigned color,
-                                            int carry);
+extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min, float size_factor_max, int spin_speed, void *velocity, float size, unsigned color, int carry);
 
 /* Makes a cloud of 20 grey puffs and 20 white glows that fly to the side where the camera is, with a flash in the
    middle when has_flash is 1. */
@@ -108,7 +94,7 @@ void part_l00_spawn_spark_burst_3(float *position, int unused, int has_flash)
         point[0] = position[0] + math_random_signed_float_range(0.0f, 0.2f);
         point[1] = position[1] + math_random_signed_float_range(0.0f, 0.2f);
         point[2] = position[2] + math_random_signed_float_range(0.0f, 0.2f);
-        particle = SpawnSpinningSparkParticle(point, 0.0f, 1.0f, spin_speed, velocity, 1.01f, size, 0x7F202020, 1);
+        particle = SpawnSpinningSparkParticle(point, 0.0f, 1.0f, 1.01f, spin_speed, velocity, size, 0x7F202020, 1);
         if (particle) {
             particle->blend = PARTICLE_BLENDS;
             particle->timer = 90;
@@ -126,7 +112,7 @@ void part_l00_spawn_spark_burst_3(float *position, int unused, int has_flash)
         point[0] = position[0] + math_random_signed_float_range(0.0f, 0.1f);
         point[1] = position[1] + math_random_signed_float_range(0.0f, 0.1f);
         point[2] = position[2] + math_random_signed_float_range(0.0f, 0.1f);
-        func_002C16C0_1(point, velocity, 30, 127, 0x7F7F7F, spin_speed,
+        part_spawn_cloud(point, velocity, 30, 127, 0x7F7F7F, spin_speed,
                         math_random_float_range(0.1f, 0.5f) * PARTICLE_SIZE_ONE, 500.0f, 1.0f, 0.0f, 1.0f);
     }
     if (has_flash == 1) {
@@ -134,11 +120,11 @@ void part_l00_spawn_spark_burst_3(float *position, int unused, int has_flash)
 
         size = 2.5f * PARTICLE_SIZE_ONE;
         spin = math_random_int_below(255);
-        flash = func_002C16C0_1(position, D_L00_001A8F20_1, 5, 127, 0x207080, spin, size, 0.0f, 1.0f, 0.0f, 1.0f);
+        flash = part_spawn_cloud(position, D_L00_001A8F20_1, 5, 127, 0x207080, spin, size, 0.0f, 1.0f, 0.0f, 1.0f);
         if (flash) {
             flash->texture = *g_effect_param_pointer_b;
         }
-        flash = func_002C16C0_1(position, D_L00_001A8F20_1, 5, 127, 0x207080, (spin + 128) & 255, size, 0.0f, 1.0f,
+        flash = part_spawn_cloud(position, D_L00_001A8F20_1, 5, 127, 0x207080, (spin + 128) & 255, size, 0.0f, 1.0f,
                                 0.0f, 1.0f);
         if (flash) {
             flash->texture = *g_effect_param_pointer_b;
@@ -188,16 +174,16 @@ void moby_update_pulsating_scale(Moby *moby)
     float scale_z;
 
     vars = moby->pvars;
-    func_002833F0_1(moby->rot_rows, moby->rot);
-    scale_x = func_00283198_1(vars->spin_x) * 0.15f + 0.35000002f;
-    scale_y = func_00283198_1(vars->spin_y) * 0.15f + 0.35000002f;
-    scale_z = func_00283198_1(vars->spin_z) * 0.15f + 0.35000002f;
-    func_00282D30_3(moby->rot_rows[0], moby->rot_rows[0], scale_x);
-    func_00282D30_3(moby->rot_rows[1], moby->rot_rows[1], scale_y);
-    func_00282D30_3(moby->rot_rows[2], moby->rot_rows[2], scale_z);
-    vars->spin_x = func_00283B98_3(vars->spin_x, 0.5f);
-    vars->spin_y = func_00283B98_3(vars->spin_y, 0.5f);
-    vars->spin_z = func_00283B98_3(vars->spin_z, 0.5f);
+    euler_rotation_basis(moby->rot_rows, moby->rot);
+    scale_x = FastSin(vars->spin_x) * 0.15f + 0.35000002f;
+    scale_y = FastSin(vars->spin_y) * 0.15f + 0.35000002f;
+    scale_z = FastSin(vars->spin_z) * 0.15f + 0.35000002f;
+    FastVecScale(moby->rot_rows[0], moby->rot_rows[0], scale_x);
+    FastVecScale(moby->rot_rows[1], moby->rot_rows[1], scale_y);
+    FastVecScale(moby->rot_rows[2], moby->rot_rows[2], scale_z);
+    vars->spin_x = FastAddRotations(vars->spin_x, 0.5f);
+    vars->spin_y = FastAddRotations(vars->spin_y, 0.5f);
+    vars->spin_z = FastAddRotations(vars->spin_z, 0.5f);
 }
 
 /* Whether a moby outside the special classes has a first value that is not above 0. If that value is its health, it is
@@ -241,13 +227,13 @@ void part_spawn_line_at_moby(Moby *moby)
     u8 **pictures;
     int spin_speed;
     Particle *particle;
-    LineVars *vars;
+    LancerVars *vars;
     float size;
     int i;
 
     vars = moby->pvars;
     {
-        float *start = vars->position;
+        float *start = vars->values_14;
 
         origin[0] = start[0];
         origin[1] = start[1];
@@ -322,7 +308,7 @@ void part_spawn_blast_sparks(Moby *moby, float *position)
         speed = math_random_float_range(8.0f, 12.0f);
         vec_build_spherical_offset(random, speed * 0.016666668f, yaw, pitch);
         random[2] += 0.050000004f;
-        if ((func_001163B0() % divisor) == 0) {
+        if ((rand() % divisor) == 0) {
             mode = 1;
         }
         matrix_mul_vec3(random, random, moby->rot_rows);
@@ -349,7 +335,7 @@ void blast_update_effect_records(Moby *moby)
                 if (record->piece_count == 0) {
                     record->owner = 0;
                 }
-            } else if ((func_001163B0() & 1) == 0) {
+            } else if ((rand() & 1) == 0) {
                 AllocateOwnedEffectParticle(record, 0, amount, amount, 0);
                 AllocateOwnedEffectParticle(record, 0, amount, amount, 0);
             }
@@ -427,10 +413,10 @@ void blast_reset_record(WorldQuad *quad)
 /* Multiplies four vectors by a number. */
 void vec_scale_four_b(float (*vectors)[4], float scale)
 {
-    func_00282D30_2(vectors[0], vectors[0], scale);
-    func_00282D30_2(vectors[1], vectors[1], scale);
-    func_00282D30_2(vectors[2], vectors[2], scale);
-    func_00282D30_2(vectors[3], vectors[3], scale);
+    FastVecScale(vectors[0], vectors[0], scale);
+    FastVecScale(vectors[1], vectors[1], scale);
+    FastVecScale(vectors[2], vectors[2], scale);
+    FastVecScale(vectors[3], vectors[3], scale);
 }
 
 /* Does nothing. */
@@ -495,12 +481,12 @@ void part_update_wave_offsets(int unused, ArcWave *waves, int count)
     wave = waves;
     remaining = count;
     do {
-        wave->angles[0] = func_00283B98_2(wave->angles[0], wave->angle_steps[0]);
-        wave->angles[1] = func_00283B98_2(wave->angles[1], wave->angle_steps[1]);
-        wave->angles[2] = func_00283B98_2(wave->angles[2], wave->angle_steps[2]);
-        wave->angles_2[0] = func_00283B98_2(wave->angles_2[0], wave->angle_steps_2[0]);
-        wave->angles_2[1] = func_00283B98_2(wave->angles_2[1], wave->angle_steps_2[1]);
-        wave->angles_2[2] = func_00283B98_2(wave->angles_2[2], wave->angle_steps_2[2]);
+        wave->angles[0] = FastAddRotations(wave->angles[0], wave->angle_steps[0]);
+        wave->angles[1] = FastAddRotations(wave->angles[1], wave->angle_steps[1]);
+        wave->angles[2] = FastAddRotations(wave->angles[2], wave->angle_steps[2]);
+        wave->angles_2[0] = FastAddRotations(wave->angles_2[0], wave->angle_steps_2[0]);
+        wave->angles_2[1] = FastAddRotations(wave->angles_2[1], wave->angle_steps_2[1]);
+        wave->angles_2[2] = FastAddRotations(wave->angles_2[2], wave->angle_steps_2[2]);
         wave->offset[0] = FastCos(wave->angles[0]) * wave->radii[0];
         wave->offset[1] = FastSin(wave->angles[1]) * wave->radii[1];
         wave->offset[2] = -FastSin(wave->angles[2]) * wave->radii[2];
@@ -516,8 +502,8 @@ void vec_extend_from_neighbours(Vec4f *points, int count)
 {
     char step[16];
 
-    func_00282CF0_9(step, &points[count - 2], &points[count - 3]);
-    func_00282CC0_15(&points[count - 1], &points[count - 2], step);
+    FastVecSub(step, &points[count - 2], &points[count - 3]);
+    FastVecAdd(&points[count - 1], &points[count - 2], step);
 }
 
 /* Draws a flickering glow (texture 44): its angle is random, its alpha is between half of max_alpha and max_alpha, and
@@ -528,11 +514,11 @@ void part_spawn_random_effect(int unused, int position, int color, int max_alpha
     float size;
     float angle;
 
-    alpha = func_002A7820_2(max_alpha >> 1, max_alpha);
+    alpha = math_random_int_range(max_alpha >> 1, max_alpha);
     color = color | (alpha << 24);
-    size = func_002A7878_5(max_size * 0.75f, max_size);
+    size = math_random_float_range(max_size * 0.75f, max_size);
     size = size + size;
-    angle = func_002A7940_2();
+    angle = math_random_angle();
     gfx_draw_billboard_quad((void *)position, 44, color, 1, size, 0.08f, angle);
 }
 

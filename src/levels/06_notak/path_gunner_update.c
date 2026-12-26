@@ -23,7 +23,6 @@ extern char *g_path_list[];
 
 extern void DrawPath(void *, int, unsigned int, int, int, float);
 extern int vec_find_point_nearest_wanted_distance(void *, void *, float);
-extern int Spline_AdvanceByDistance(void *, void *, int *, float *, int, float);
 extern int actor_move_local_axes(char *, int, void *, void *, float, float, float, float,
                             float, float, float, float, float, float);
 extern void moby_fade_out_update(void);

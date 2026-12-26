@@ -1,25 +1,18 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/collision.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
+
+extern void DeleteMoby(void *object);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 #include "pvars/homing_projectile.h"
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
-typedef struct {
-    Quad16 direction;
-    int owner,flags;
-    u8 kind,active;
-    u16 oclass;
-    float damage;
-    int enabled;
-} L16Hit;
 extern float g_projectile_hit_normal[4];
 extern u8 *g_aim_target_moby;
 extern int coll_sweep_from_object(void *,float,float *,int,float,float,int,int,int);
-extern int CollLine(void *,void *,int,void *,void *);
 extern void make_hit_descriptor(char *,int,int,float,Quad16 *);
 extern int coll_process_hit(void *,int,void *,void *,float);
 extern char *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,int,int,int,int,float,float);
@@ -34,9 +27,9 @@ extern void ref_L16_00413850_01(void (*)(void *),void *);
 void homing_l16_projectile_update_pal(Moby *object)
 {
     float destination[4],backward[4],normal[4],quaternion[4],inverse[4],rotated[4],start[4],finish[4];
-    L16Hit hit;
+    HitInfo hit;
     float impact[4];
-    L16Hit blast;
+    HitInfo blast;
     HomingProjectileVars *state=object->pvars;
     float savedW,speed,angle;
     state->frames += 1;
@@ -75,7 +68,7 @@ void homing_l16_projectile_update_pal(Moby *object)
         qcopy(object->rot_rows[2],normal);
         FastVecAdd(destination,object->position,state);
         make_hit_descriptor((char *)&hit,(int)object,1,state->speed,(Quad16 *)state);
-        hit.oclass=(u16)object->oclass;
+        hit.source_class=(u16)object->oclass;
         if (CollLine(object->position,destination,0,object,&hit) || coll_test_point(object->position,0,object,0.3f)) {
             if (g_aim_target_moby) {
                 if (g_aim_target_moby != (void *)state->owner) {
@@ -84,8 +77,8 @@ void homing_l16_projectile_update_pal(Moby *object)
                     impact[2]=1.0f;
                     impact[3]=HIT_PUSH_MARK;
                     make_hit_descriptor((char *)&blast,(int)object,0x10001,state->speed,(Quad16 *)impact);
-                    blast.active=1;
-                    blast.oclass=(u16)object->oclass;
+                    blast.strength=1;
+                    blast.source_class=(u16)object->oclass;
                     blast.kind=0;
                     coll_process_hit(object->position,0,object,&blast,0.6f);
                     moby_set_state(object,1,-1);
@@ -97,8 +90,8 @@ void homing_l16_projectile_update_pal(Moby *object)
                 impact[2]=1.0f;
                 impact[3]=HIT_PUSH_MARK;
                 make_hit_descriptor((char *)&blast,(int)object,0x10001,state->speed,(Quad16 *)impact);
-                blast.active=1;
-                blast.oclass=(u16)object->oclass;
+                blast.strength=1;
+                blast.source_class=(u16)object->oclass;
                 blast.kind=0;
                 coll_process_hit(object->position,0,object,&blast,0.6f);
                 moby_set_state(object,1,-1);
@@ -117,4 +110,3 @@ void homing_l16_projectile_update_pal(Moby *object)
     }
     ref_L16_00413850_01(ref_L16_00413850_00,object);
 }
-

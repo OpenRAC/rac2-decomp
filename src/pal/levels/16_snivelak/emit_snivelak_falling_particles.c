@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L16_0041E3D8, the PAL copy of func_L16_00419140: the same C, where scale func_002A7820(D_L16_001B1C80, D_L16_001B1C84[0]); scale func_002A7820(D_L16_001B1C88[0], D_L16_001B1C8C[0]). */
+/* emit_snivelak_falling_particles_pal, the PAL copy of EmitSnivelakFallingParticles: the same C, where scale math_random_int_range(g_spark_first_kind_min, g_spark_first_kind_max[0]); scale math_random_int_range(g_spark_second_kind_min[0], g_spark_second_kind_max[0]). */
 extern f32 g_spark_dir_speed_min __attribute__((sda));
 extern f32 g_spark_first_scale __attribute__((sda));
 extern s32 g_spark_first_part_id __attribute__((sda));

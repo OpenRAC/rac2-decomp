@@ -14,13 +14,10 @@
 #include "structs/collision.h"
 
 extern int g_hero_l03_block_flag MACRO_ADDR;
-extern int CollLine(void *, void *, int, void *, void *);
 extern int g_current_map_index __attribute__((sda));
 extern int g_hero_l03_lock_flag __attribute__((sda));
 extern CollisionHit g_hero_ground_collision;
-extern int func_L00_002E2048(void);
-extern void func_001290E0(void *, void *);
-extern void hero_build_relative_offset(float *, float, float, int, float);
+extern void hero_build_relative_offset(float *, float, float, float, int);
 
 typedef struct ProbeHero {
     unsigned char pad0[128];
@@ -135,7 +132,7 @@ void UpdateEndakoHeroGroundContacts(void)
         reach = 0.0f;
     BuildOffsetVectorPair(start, end, 1, reach, -48.0f);
     if (CollLine(start, end, 2, g_hero.moby, 0)) {
-        g_hero.ground_sound_class = func_L00_002E2048();
+        g_hero.ground_sound_class = get_coll_hit_surface_kind();
         if ((unsigned char *)g_hero_ground_collision.moby)
             g_hero.ground_sound_class = 0;
         if (g_current_map_index == 7 && (unsigned char *)g_hero_ground_collision.moby)
@@ -147,7 +144,7 @@ void UpdateEndakoHeroGroundContacts(void)
                 g_hero.in_water_frames = 1;
             if (!CollLine(start, end, 0x24, g_hero.moby, 0))
                 goto contacts_done;
-            g_hero.ground_sound_class = func_L00_002E2048();
+            g_hero.ground_sound_class = get_coll_hit_surface_kind();
         }
         if (g_hero.ground_type != GROUND_BURNING || (unsigned int)(g_hero.state.current - 0x79) > 1) {
             if ((unsigned char *)g_hero_ground_collision.moby) {
@@ -168,7 +165,7 @@ void UpdateEndakoHeroGroundContacts(void)
                     g_hero.ground_z = gravity_get_center_distance((char *)g_hero_ground_collision.point.f);
                 g_hero.ground_distance = fast_vec_dist(&((ProbeHero *)&g_hero)->position, &((ProbeHero *)&g_hero)->groundPoint);
                 *(int *)&g_hero.ground_moby = (int)(unsigned char *)g_hero_ground_collision.moby;
-                func_001290E0(&((ProbeHero *)&g_hero)->groundNormal, g_hero_ground_collision.normal.f);
+                sceVu0Normalize(&((ProbeHero *)&g_hero)->groundNormal, g_hero_ground_collision.normal.f);
                 g_hero.ground_slope = cam_get_view_space_angle(g_hero_ground_collision.normal.f);
                 g_hero.downhill_yaw = fast_arc_tan(g_hero_ground_collision.normal.f[0], g_hero_ground_collision.normal.f[1]);
                 FastVecSub(difference, &((ProbeHero *)&g_hero)->groundPoint, &((ProbeHero *)&g_hero)->position);
@@ -241,8 +238,8 @@ contacts_done:
             float angle = 1.5707964897155762f;
             if (side == 1)
                 angle = -angle;
-            hero_build_relative_offset(left, 0.2f, angle, 1, 0.44999998807907104f);
-            hero_build_relative_offset(right, 0.2f, angle, 1, -0.44999998807907104f);
+            hero_build_relative_offset(left, 0.2f, angle, 0.44999998807907104f, 1);
+            hero_build_relative_offset(right, 0.2f, angle, -0.44999998807907104f, 1);
             if (CollLine(left, right, 0x22, g_hero.moby, 0)) {
                 if (g_hero_l03_block_flag) {
                     float firstHeight = gravity_get_center_distance((char *)g_hero_ground_collision.point.f);
@@ -252,7 +249,7 @@ contacts_done:
                 }
                 if (math_fabs((g_hero.foot_height)[side]) > 0.4f)
                     (g_hero.foot_height)[side] = 0.0f;
-                func_001290E0(normal, g_hero_ground_collision.normal.f);
+                sceVu0Normalize(normal, g_hero_ground_collision.normal.f);
                 hero_compute_angles_to_local_dir(normal, angles);
                 if (angles[1] > -0.7853982448577881f && angles[1] < 0.7853982448577881f)
                     (g_hero.foot_pitch)[side] = angles[1];

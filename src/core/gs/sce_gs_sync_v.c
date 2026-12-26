@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 /* libgraph's sceGsGParam, as far as this reads it. */
 typedef struct {
@@ -10,15 +11,11 @@ typedef struct {
     int unk_08;      /* 0x08 */
 } GsGParam;
 
-extern GsGParam *r1_func_00121D08(void);
 
 extern void r1_func_00118ED0(void);
 
 extern long r1_func_00118F60(void);
 
-extern void r1_func_0011A6C8();
-
-extern void r1_func_0011A6C8(void *);
 
 extern char r1_D_001532D0[];
 
@@ -55,8 +52,6 @@ int sceGsSyncV(int unused_mode) {
 }
 
 ASM_FUNC("asm/core", func_00126284);
-
-/* func_0012646C is defined in 0012646C-store.c. */
 
 /* rac1-decomp src/core/00122818.c: func_00122958 */
 /* sceGsExecLoadImage(src, dst): waits for the GS transfer unit

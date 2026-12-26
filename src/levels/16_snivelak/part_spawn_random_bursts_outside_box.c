@@ -35,4 +35,3 @@ void part_spawn_random_bursts_outside_box(Moby *object)
         bouncing_debris_create(object, position, random);
     }
 }
-

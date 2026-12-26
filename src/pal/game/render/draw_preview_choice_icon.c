@@ -11,7 +11,7 @@ typedef struct {
 } PreviewChoice;
 extern PreviewChoice g_preview_choices[];
 
-/* func_PAL_002D4D00, the PAL copy of func_002D3D88: the same C, where the display-scaled y and height
+/* draw_preview_choice_icon_pal, the PAL copy of DrawPreviewChoiceIcon: the same C, where the display-scaled y and height
    become the fixed 334 and 40. */
 void draw_preview_choice_icon_pal(int index, int x)
 {
@@ -45,5 +45,3 @@ void draw_preview_choice_icon_pal(int index, int x)
     colors[3] = colors[1] = right | base_color;
     hud_draw_sprite_gradient(texture, left, 334, 40, 40, colors);
 }
-
-/* func_PAL_002D4EA0 lives in 002D4EA0-g8.c. */

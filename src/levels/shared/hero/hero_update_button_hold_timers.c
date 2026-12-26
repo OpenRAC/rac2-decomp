@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "game/math.h"
 
 extern int g_input_block_flag __attribute__((section(".sdata")));
-extern s32 FastDecTimer(s32);
 extern void level_set_flag_d_true(void);
 
 /* Counts down the hero's button-hold timers and starts the special action when the button is pressed again in time. */

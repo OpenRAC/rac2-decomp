@@ -51,4 +51,3 @@ void drone_kill_with_effects_pal(Moby *obj)
     if (state->part_260.attached)
         moby_detach_manipulator(obj, &state->part_260);
 }
-

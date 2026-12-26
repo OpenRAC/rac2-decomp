@@ -4,15 +4,15 @@
 #include "enums/item_id.h"
 #include "game/text.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
 
-/* func_PAL_L02_004029E0: the PAL copy of v2.00's func_US2_L02_003FF808
- * (src/us2/levels/02_maktar_nebula/arena_draw_menu_panel.c), itself the v2.00 copy of func_L02_003FE250, the
+/* arena_draw_menu_panel_pal: the PAL copy of v2.00's arena_draw_menu_panel_us2
+ * (src/us2/levels/02_maktar_nebula/arena_draw_menu_panel.c), itself the v2.00 copy of arena_draw_menu_panel, the
  * Maktar Nebula menu panel. The same C, flags and helpers, with PAL's text ids. As in v2.00, the
- * header text is drawn with func_00280190 when func_PAL_L02_00402928 returns nonzero, and three
- * label x positions come from per-language tables indexed by D_001A7BB4. */
+ * header text is drawn with text_draw_window_small when pal_language_at_least_two returns nonzero, and three
+ * label x positions come from per-language tables indexed by g_language. */
 extern void arena_draw_menu_help_prompts(char *,int);
-extern int arena_get_challenge_name_text(int), arena_get_challenge_save_index(int), moby_compute_scaled_entry_value(int);
-extern int func_001157AC(char *);
+extern int arena_get_challenge_name_text(int), arena_get_challenge_save_index(int);
 extern int sprintf(char *,char *,...);
 extern int pal_language_at_least_two(void);
 extern unsigned char g_language MACRO_ADDR;
@@ -52,7 +52,7 @@ extern int g_arena_panel_footer_y __attribute__((sda));
 extern int g_arena_panel_footer_color __attribute__((sda));
 extern int g_hud_l02_mode;
 #define SEL (*(short *)(state+0x118))
-/* Dead-test HUD coordinate helper (owner ruling 8 November 2026, as in L05_0037A5F8-g8.c). */
+/* Dead-test HUD coordinate helper (owner ruling 8 November 2026, as in hud_draw_object_markers.c). */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
     int mode = g_hud_l02_mode;
@@ -98,31 +98,31 @@ void arena_draw_menu_panel_pal(Moby *object) {
     box_y=hud_coord((float)g_arena_panel_box_y, g_hud_label_scale, 0.5f);
     box_height=hud_coord((float)g_arena_panel_box_height, g_hud_label_scale, 0.5f);
     FontSetWindow(box,box_x,box_y,g_arena_panel_window_left,g_arena_panel_window_top,g_arena_panel_window_height,box_height,g_arena_panel_window_flags,3);
-    if(pal_language_at_least_two()) { title_color=g_arena_panel_title_color; text_draw_window_small(box,title_color,text,func_001157AC(text)); }
-    else { title_color=g_arena_panel_title_color; text_draw_window_large(box,title_color,text,func_001157AC(text)); }
+    if(pal_language_at_least_two()) { title_color=g_arena_panel_title_color; text_draw_window_small(box,title_color,text,strlen(text)); }
+    else { title_color=g_arena_panel_title_color; text_draw_window_large(box,title_color,text,strlen(text)); }
     if (SEL != 0 || g_game_flag_table[arena_get_challenge_save_index(0)]) {
         {
             text=((char *)GetLocalizedString(0xE69)); unit=((char *)GetLocalizedString(0xE83)); value=moby_compute_scaled_entry_value(SEL);
             if(value<10000) { sprintf(text_buf,g_str_arena_panel_format,text,(u64)value,unit); line=text_buf; }
             else { sprintf(text_buf,g_str_arena_value_format,text,(u64)value); line=text_buf; }
-            line_y=hud_coord((float)g_arena_panel_line_y, g_hud_label_scale, 0.5f); line_color=g_arena_panel_line_color; text_draw_medium(g_arena_panel_line_x,line_y,line_color,line,func_001157AC(line));
+            line_y=hud_coord((float)g_arena_panel_line_y, g_hud_label_scale, 0.5f); line_color=g_arena_panel_line_color; text_draw_medium(g_arena_panel_line_x,line_y,line_color,line,strlen(line));
         }
     }
     if(g_game_flag_table[arena_get_challenge_save_index(SEL)]) {
         text=((char *)GetLocalizedString(0xE63));
         sprintf(text_buf,g_str_arena_value_format,text,g_game_flag_table[arena_get_challenge_save_index(SEL)]); line=text_buf;
-        value_y=(int)((float)g_arena_panel_value_y * g_hud_label_scale + 0.5f); do { value_color=g_arena_panel_value_color; } while(0); text_draw_medium(g_arena_panel_value_x,value_y,value_color,line,func_001157AC(line));
+        value_y=(int)((float)g_arena_panel_value_y * g_hud_label_scale + 0.5f); do { value_color=g_arena_panel_value_color; } while(0); text_draw_medium(g_arena_panel_value_x,value_y,value_color,line,strlen(line));
     }
-    if(SEL!=0) { text=((char *)GetLocalizedString(0xE65)); h=0.5f; hint_y=hud_coord((float)g_arena_panel_hint_y, g_hud_label_scale, h); hint_color=g_arena_panel_hint_color; text_draw_small(g_arena_panel_hint_x,hint_y,hint_color,text,func_001157AC(text)); }
+    if(SEL!=0) { text=((char *)GetLocalizedString(0xE65)); h=0.5f; hint_y=hud_coord((float)g_arena_panel_hint_y, g_hud_label_scale, h); hint_color=g_arena_panel_hint_color; text_draw_small(g_arena_panel_hint_x,hint_y,hint_color,text,strlen(text)); }
     for(i=SEL+1;i<14;i++) {
         if(!g_game_flag_table[arena_get_challenge_save_index(g_arena_challenge_table_2[i][2])]) continue;
         if(i>=12 && !flag_is_byte_set()) continue;
         if(i==7 && !(&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
         if(i==8 && !(&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->level) continue;
-        text=((char *)GetLocalizedString(0xE66)); note_x=&g_arena_panel_note_x[g_language]; h=0.5f; note_y=hud_coord((float)g_arena_panel_note_y, g_hud_label_scale, h); note_color=g_arena_panel_note_color; text_draw_small(*note_x,note_y,note_color,text,func_001157AC(text)); break;
+        text=((char *)GetLocalizedString(0xE66)); note_x=&g_arena_panel_note_x[g_language]; h=0.5f; note_y=hud_coord((float)g_arena_panel_note_y, g_hud_label_scale, h); note_color=g_arena_panel_note_color; text_draw_small(*note_x,note_y,note_color,text,strlen(text)); break;
     }
     half=0.5f;
-    text=((char *)GetLocalizedString(0xE64)); label_text_y=hud_coord((float)g_arena_panel_label_y, g_hud_label_scale, half); label_color=g_arena_panel_label_color; text_draw_small(g_arena_panel_label_x,label_text_y,label_color,text,func_001157AC(text));
-    text=((char *)GetLocalizedString(0xE67)); footer_x=&g_arena_panel_footer_x[g_language]; footer_y=label_y(footer_x, (float)g_arena_panel_footer_y, g_hud_label_scale, half, 1); footer_color=g_arena_panel_footer_color; text_draw_small(*footer_x,footer_y,footer_color,text,func_001157AC(text));
-    text=((char *)GetLocalizedString(0xE68)); extra_x=&g_arena_panel_extra_x[g_language]; extra_y=hud_coord((float)g_arena_panel_extra_y, g_hud_label_scale, half); extra_color=g_arena_panel_extra_color; text_draw_small(*extra_x,extra_y,extra_color,text,func_001157AC(text));
+    text=((char *)GetLocalizedString(0xE64)); label_text_y=hud_coord((float)g_arena_panel_label_y, g_hud_label_scale, half); label_color=g_arena_panel_label_color; text_draw_small(g_arena_panel_label_x,label_text_y,label_color,text,strlen(text));
+    text=((char *)GetLocalizedString(0xE67)); footer_x=&g_arena_panel_footer_x[g_language]; footer_y=label_y(footer_x, (float)g_arena_panel_footer_y, g_hud_label_scale, half, 1); footer_color=g_arena_panel_footer_color; text_draw_small(*footer_x,footer_y,footer_color,text,strlen(text));
+    text=((char *)GetLocalizedString(0xE68)); extra_x=&g_arena_panel_extra_x[g_language]; extra_y=hud_coord((float)g_arena_panel_extra_y, g_hud_label_scale, half); extra_color=g_arena_panel_extra_color; text_draw_small(*extra_x,extra_y,extra_color,text,strlen(text));
 }

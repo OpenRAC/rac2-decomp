@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* Adapted from RAC1 initialize_electric_water_bolt_effect (OpenRAC, GPL-3.0). */
 typedef struct { float f[4]; } __attribute__((aligned(16))) Vec;
@@ -11,8 +12,6 @@ extern short g_tether_x_offsets[] MACRO_ADDR;
 extern short g_tether_param_a[] MACRO_ADDR;
 extern short g_tether_param_d[] MACRO_ADDR;
 extern short g_tether_param_e[] MACRO_ADDR;
-extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float), vec_clear_128(void *);
 extern int g_tether_reset_flag __attribute__((sda));
 extern float g_tether_reach __attribute__((sda));
 extern int g_tether_copy_value __attribute__((sda));

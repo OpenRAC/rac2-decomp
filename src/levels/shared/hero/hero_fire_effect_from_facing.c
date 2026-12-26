@@ -4,12 +4,6 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 
-typedef struct {
-    char pad[0x50];
-    float angle;
-    char tail[0x8C];
-} AngleRecord;
-
 
 extern unsigned char g_seeker_weapon_index[];
 extern char g_cam_follow_matrix[];
@@ -20,12 +14,12 @@ extern char *effect_spawn_owned_moby(void *, void *, void *, void *);
 char *hero_fire_effect_from_facing(char *position, Moby *moby) {
     float velocity[4];
     float angle;
-    AngleRecord *timing;
+    WeaponRow *timing;
     Hero *hero;
     void *owner;
 
-    timing = (AngleRecord *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
-    angle = timing->angle * 0.01666666753590107f;
+    timing = (WeaponRow *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
+    angle = timing->shot_speed * 0.01666666753590107f;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         vec_scale_to_length(velocity, g_cam_follow_matrix, angle);
     } else if (g_hero.item_near_wall == 1) {
@@ -41,5 +35,3 @@ char *hero_fire_effect_from_facing(char *position, Moby *moby) {
     }
     return effect_spawn_owned_moby(position, velocity, moby, owner);
 }
-
-

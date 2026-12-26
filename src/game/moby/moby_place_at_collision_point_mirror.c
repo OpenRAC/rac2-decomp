@@ -2,12 +2,12 @@
 #include "pvars/falling_chunk.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/collision.h"
 
 extern unsigned char *g_coll_line_hit_moby[];
 extern char g_coll_line_hit_position[];
-extern int CollLine(void *, void *, int, void *, int);
 
-/* The twin of func_003286D0 that also mirrors the placed vector into its state block. */
+/* The twin of moby_place_at_collision_point that also mirrors the placed vector into its state block. */
 int moby_place_at_collision_point_mirror(Moby *self, void *previous_pos)
 {
     FallingChunkVars *state = self->pvars;

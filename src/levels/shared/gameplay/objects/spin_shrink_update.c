@@ -8,9 +8,8 @@
 #include "game/collision.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
-extern void part_kill(void *);
-extern int CollLine(void *, void *, int, int, int);
 extern f32 g_spin_shrink_spray_offset __attribute__((sda));
 extern f32 g_spin_shrink_spray_speed __attribute__((sda));
 extern int g_spin_shrink_spray_count __attribute__((sda));

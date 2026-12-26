@@ -18,10 +18,8 @@ typedef struct OwnedData {
 } OwnedData;
 
 
-extern void func_002A6CF0(void *, int, int);
+extern void STUB_printf(void *, int, int);
 extern float level_get_water_height();
-extern void moby_init_controller_params(void *, void *, int, int, void *, int, int, int, void *, void *, int);
-extern void moby_update_sway(void *, void *, int);
 extern char g_camera_l01_position[];
 extern float g_water_surface_height_offset __attribute__((sda));
 extern long long g_water_surface_param_b __attribute__((sda));
@@ -37,7 +35,7 @@ void water_surface_update(Moby *moby)
     VecQuad frame[2];
 
     if (vars == 0) {
-        func_002A6CF0(g_str_water_surface_debug, moby->oclass, moby->uid);
+        STUB_printf(g_str_water_surface_debug, moby->oclass, moby->uid);
         return;
     }
     qcopy(frame, moby_bytes->position);

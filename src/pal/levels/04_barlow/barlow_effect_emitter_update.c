@@ -148,7 +148,7 @@ typedef struct {
 
 /* Sets the vars record up on the first update (ground height, spawn-point height,
    tuning block, timer, home position), then runs its distance, collision and
-   func_PAL_002B1A50 checks on every update. */
+   moby_apply_damage_to_object_pal checks on every update. */
 void barlow_enemy_update_common_pal(Moby *moby)
 {
     D0C0Vars *vars = moby->pvars;

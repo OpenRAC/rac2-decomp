@@ -28,7 +28,6 @@ typedef struct DobboPathEffect {
     float position[4];
 } DobboPathEffect;
 extern DobboPathEffect g_sound_effect_table[];
-extern int func_001163B0(void);
 /* Per-frame update of a guide creature (moby class 3610): it rides along a path once the hero gets on a glider, looks at the hero and watches where he aims. */
 void path_guide_update(Moby *obj)
 {
@@ -61,7 +60,7 @@ void path_guide_update(Moby *obj)
     case 3:
         if(((DobboAnimation *)obj)->animation==0 && fast_dec_word_timer(&vars->timer_298)) {
                 vars->timer_298=FloatToInt(math_random_float_range(1200.0f,2400.0f));
-                { int state=(func_001163B0()&1)+1;
+                { int state=(rand()&1)+1;
                   if(((DobboAnimation *)obj)->animation!=state) anim_start_blended(obj,state,0,10); }
         } else if(obj->anim_flags&MOBY_ANIM_ENDED) {
             if(((DobboAnimation *)obj)->animation!=0) anim_start_blended(obj,0,0,10);

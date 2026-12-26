@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-/* func_PAL_L05_0041EC50, the PAL copy of func_L05_00419F10: the same C, where the speed scale becomes 0.02, the sprite lifetime 50 and the sprite gravity is scaled by 1.44. */
+/* part_spawn_sprite_pair_burst_pal, the PAL copy of part_spawn_sprite_pair_burst: the same C, where the speed scale becomes 0.02, the sprite lifetime 50 and the sprite gravity is scaled by 1.44. */
 #include "pvars/feltzin_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -17,8 +17,8 @@ extern char g_camera_l05_position[];
 extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
 extern char *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, void *, f32, s32);
 
-/* Emits count pairs of sprites (func_002C2210) at a jittered pos, each heading along
-   the direction to D_L05_001B96C0 turned by a random angle about the up axis. */
+/* Emits count pairs of sprites (part_spawn_ground_effect) at a jittered pos, each heading along
+   the direction to g_camera_l05_position turned by a random angle about the up axis. */
 void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, Moby *owner)
 {
     float dir[4], midpoint[4], toward[4], up[4], half[4];

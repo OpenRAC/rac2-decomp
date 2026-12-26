@@ -12,4 +12,3 @@ int setup_l00_run_three_return_zero_7_us2(void)
     DoGifPaging();
     return 0;
 }
-

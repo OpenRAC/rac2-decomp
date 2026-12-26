@@ -2,13 +2,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/particles.h"
+#include "game/hero.h"
 
 extern int g_game_l00_mode __attribute__((sda));
 
 extern void SpawnHeroItemMobies(void);
 
-
-extern void update_hero_item_mobys(char *);
 
 extern void level_fade_glow_colors(void);
 

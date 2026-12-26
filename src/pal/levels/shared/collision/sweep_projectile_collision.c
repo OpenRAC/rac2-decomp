@@ -1,17 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/collision.h"
 #include "game/math.h"
-#include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/render.h"
 
-/* func_PAL_L04_003FD4F8 is in L04_003FD4F8-shot.c. */
-
-/* func_PAL_L04_003FD8F0 is in L04_003FD4F8-homing.c. */
-
-/* func_PAL_L04_003FDE38 is in L04_003FDE38-zero.c. */
+extern void add_vectors(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 
 #include "structs/voice.h"
 #include "structs/vector.h"
@@ -42,9 +39,7 @@ typedef struct {
     u8 pad00[0x20];
     Moby *ignored;               
 } ProjectileVars;
-extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern void func_001290E0(void *, void *);
 extern void part_l04_spawn_burst_pal(void *, void *, int, int);
 extern Collision g_probe_hit;
 extern CollisionHit g_spark_origin_quad;
@@ -134,8 +129,8 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
             }
         } else if (collision->count > 0) {
             *(VecQuad *)forward = *(VecQuad *)direction;
-            func_001290E0(&collision->hit.normal, &collision->hit.normal);
-            func_001290E0(forward, forward);
+            sceVu0Normalize(&collision->hit.normal, &collision->hit.normal);
+            sceVu0Normalize(forward, forward);
             dot = FastVecDot(forward, &collision->hit.normal);
             if (dot > 0 && dot < 0.707f) {
                 FastVecScale(&collision->hit.normal, &collision->hit.normal, dot);
@@ -161,7 +156,6 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
 }
 
 
-extern void func_002A0F48(void *a0);
 extern void ref_L04_003FA5A8_00(void *, float, float, float);
 extern unsigned char *ref_L04_003FA5A8_01(void *, void *, void *, float *, float *, float *, float, float);
 extern void ref_L04_003FA5A8_02(void *, void *, void *);
@@ -183,7 +177,7 @@ unsigned char *homing_rocket_spawn_pal(Moby *owner, float *pos,
         moby->rot[2] = angle;
         moby->rot[1] = tilt;
         moby->scale =
-            *(float *)(*(unsigned char **)((char *)moby + 0x24) + 0x24) * 3.0f;
+            *(float *)(*(unsigned char **)(&moby->pclass) + 0x24) * 3.0f;
         state = moby->pvars;
         if (target == 0) {
             ref_L04_003FA5A8_00(matrix, 0.40000004f, angle, tilt);
@@ -223,7 +217,7 @@ unsigned char *homing_rocket_spawn_pal(Moby *owner, float *pos,
             ref_L04_003FA5A8_03(moby, state, origin, matrix,
                 matrix + 12, matrix + 4, matrix + 8);
         }
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
         moby->scale += moby->scale;
     }
     return moby;
@@ -270,4 +264,3 @@ void blast_effect_update_pal(Moby *moby)
     }
     gfx_add_draw_callback_second(DrawDomeEffect_pal, moby);
 }
-

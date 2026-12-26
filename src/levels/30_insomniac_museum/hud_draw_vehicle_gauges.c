@@ -20,7 +20,6 @@ extern float g_vehicle_gauge_needle_offset __attribute__((sda));
 extern float g_vehicle_gauge_x __attribute__((sda));
 extern float g_vehicle_l30_max_speed __attribute__((sda));
 extern int g_screen_height;
-extern float FastVecLength(void *),math_fabs(float),FastAddRotations(float,float);
 /* Draws the vehicle gauges at the bottom of the screen: two flat panels and two turning dials. */
 void hud_draw_vehicle_gauges(Moby *obj) {
     InsomniacHudDrawVars *st=obj->pvars;

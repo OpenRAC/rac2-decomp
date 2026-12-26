@@ -3,12 +3,11 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/math.h"
+#include "vector_math.h"
 
 extern short g_part_channel_timers[] MACRO_ADDR, g_part_channel_counters[] MACRO_ADDR, g_part_channel_reload_values[] MACRO_ADDR;
 extern Vec4 g_part_channel_points[4][10] NOT_SDA;
 extern float g_gorn_effect_jitter_small __attribute__((sda)), g_gorn_effect_jitter_large __attribute__((sda)), g_gorn_effect_tangent_length __attribute__((sda));
-extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
-extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 /* For each of four channels whose timer expired: rearms it and rebuilds its jittered ten-point curves. */
 void RebuildExpiredChannelCurves(Moby *moby)
 {

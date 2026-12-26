@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 #include "structs/ui_us2.h"
 #include "structs/pad.h"
@@ -11,7 +12,7 @@ extern char *D_001A8CFC_gp SDATA(D_001A8CFC);
 typedef struct { char pad[0x1C0]; int flags; int pad2[2]; int state; } MenuInput;
 extern void mission_select_refresh_us2(void), mission_menu_refresh_items_us2(void);
 extern void circle_menu_position_label_us2(void *), circle_menu_set_enabled_us2(void *, int), circle_menu_set_selection_us2(void *, int);
-extern int direction_list_update(void *, void *), table_find_last_used_entry(int);
+extern int direction_list_update(void *, void *);
 extern void direction_list_reset(void *);
 
 extern void circle_menu_set_entry_mode_us2(char *, int, int);
@@ -43,7 +44,7 @@ typedef struct {
 extern MissionRecord g_mission_records[];
 extern MissionMenuItem g_mission_menu_items[];
 
-/* func_US2_0029C700, the v2.00 copy of func_0029B910: the same refresh of the four mission menu
+/* mission_menu_refresh_items_us2, the v2.00 copy of RefreshMissionMenuItems: the same refresh of the four mission menu
    items, without the item id store. */
 void mission_menu_refresh_items_us2(void) {
     int i;

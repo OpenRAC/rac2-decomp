@@ -4,7 +4,7 @@
 #include "game/animation.h"
 #include "game/math.h"
 
-/* func_PAL_L03_002FFA00, the PAL copy of func_L03_002FDE30: the USA v2.00 C (a level test
+/* level_update_objects_pal, the PAL copy of level_update_objects: the USA v2.00 C (a level test
    of 0x33 around the 0xFA0 objects' update, the object list read through a local base),
    where the 0xFA0 update's float goes from 0.061086535f to 0.07330384f (x 6/5) and the
    mode 7 timer test from 0x424 to 0x373 (x 5/6). */

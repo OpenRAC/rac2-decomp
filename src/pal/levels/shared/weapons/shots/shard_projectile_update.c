@@ -4,6 +4,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -18,10 +19,8 @@ typedef struct {
     s32 stuck;
 } Shard;
 extern char g_hero_l00_position[];
-extern int CollLine(void *, void *, int, void *, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void shot_damage_around(void *, void *, void *);
-extern int FastDecTimer(void *);
 
 /* Moves a shard projectile; it explodes on hitting something, leaving the arena or when its timer runs out. */
 void shard_projectile_update_pal(Moby *obj)

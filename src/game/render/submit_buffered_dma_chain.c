@@ -11,7 +11,6 @@ extern int g_packet_buffer_table[];
 extern int g_dma_packet_cursor;
 extern int sceDmaGetChan(unsigned int);
 extern void dma_reset_channel_state(void *, int);
-extern void gfx_reset_record_list(void);
 
 /* Terminates and submits the DMA chain, advancing the buffer when full. */
 void SubmitBufferedDmaChain(void)

@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/collision.h"
 
+
 typedef struct { char pad[0x10]; f32 f10; char pad14[0xA]; u16 flags; } Link;
 
 typedef struct {
@@ -22,8 +23,7 @@ extern s16 g_strand_timers[3];
 extern s16 g_strand_periods[3];
 extern Moby *CreateMoby(int);
 extern Link *moby_get_target_info(void *);
-extern f32 func_002EF240(int);
-extern void func_002A0F48(void *);
+extern void refresh_moby_spatial_bounds(void *);
 
 /* Creates a Clank Zapper at a position, attached to a parent object, with random spin. */
 Moby *clank_zapper_spawn(f32 *pos, int param, f32 *parent, int extra)
@@ -57,7 +57,7 @@ Moby *clank_zapper_spawn(f32 *pos, int param, f32 *parent, int extra)
         }
         qcopy(moby->position, pos);
         vars->f10 = g_clank_zapper_timer;
-        vars->f14 = 1.0f / func_002EF240(g_clank_zapper_timer);
+        vars->f14 = 1.0f / IntToFloat(g_clank_zapper_timer);
         vars->f1C = extra;
         *(f32 **)((char *)vars + 0xC) = parent;
         if (parent != 0) {
@@ -76,7 +76,7 @@ Moby *clank_zapper_spawn(f32 *pos, int param, f32 *parent, int extra)
             g_strand_periods[i] = 0x18;
         }
         moby->state = 0;
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }

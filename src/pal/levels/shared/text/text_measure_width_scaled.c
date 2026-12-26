@@ -7,7 +7,7 @@ extern u8 g_font_glyph_table_scaled[];
 
 extern int text_measure_width_scaled(u8 *, int, u8 *, float);
 
-/* func_PAL_L18_00304BD8, the level copy of func_PAL_0027F790: the same C, with this program's table. */
+/* text_measure_width_scaled_l18_pal, the level copy of text_measure_width_medium_scaled: the same C, with this program's table. */
 int text_measure_width_scaled_l18_pal(u8 *text, int length, float scale) {
     return text_measure_width_scaled(text, length, g_font_glyph_table_scaled, scale);
 }
@@ -22,4 +22,3 @@ void FontPrintCenterScaled_pal(int x, int y, u64 color, u8 *text, int length, fl
     texture = GetEffectTextureDescriptor(3);
     FontPrintScaled_pal(fx, fy, color, text, length, scale, texture, g_font_glyph_table_scaled);
 }
-

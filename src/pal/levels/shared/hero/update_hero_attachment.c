@@ -237,4 +237,3 @@ void UpdateHeroAttachment_pal(void)
     FastVecAdd((Vec4 *)g_hero.motion.platform_delta, (Vec4 *)g_hero.motion.platform_delta, delta);
     g_hero.motion.platform_delta[3] = fast_subtract_rotations(g_hero.motion.rot[2], old_yaw);
 }
-

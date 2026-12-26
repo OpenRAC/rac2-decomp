@@ -4,11 +4,11 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-/* func_PAL_L16_003F9F10, the PAL copy of func_L16_003F5708: the same C, where index_scale and lifetime take
+/* part_emit_outside_central_box_pal, the PAL copy of EmitParticlesOutsideCentralBox: the same C, where index_scale and lifetime take
    the 50 Hz scale and 60 becomes 50. */
 
 
-/* func_PAL_L16_003F9F10 has a unit of its own: retail reads the particle colours and lifetime bounds
+/* part_emit_outside_central_box_pal has a unit of its own: retail reads the particle colours and lifetime bounds
    through bare absolute `lui $r ; lw $r,%lo($r)` pairs that never sit in a delay slot, yet builds
    the size table's address with `addiu $v1,$gp,...` and adds the scaled index to it in a register.
    -mno-split-addresses gives the color_a form but folds the table into the load; the default split
@@ -24,7 +24,7 @@ extern int g_burst_color_a_start __attribute__((sda));     /* color_a colour pai
 extern int g_burst_color_a_end[] __attribute__((sda));
 extern int g_burst_color_b_start[] __attribute__((sda));   /* color_b colour pair */
 extern int g_burst_color_b_end[] __attribute__((sda));
-extern float g_burst_size_table[2] __attribute__((sda)); /* sizes, picked by func_002A77E0(2) */
+extern float g_burst_size_table[2] __attribute__((sda)); /* sizes, picked by math_random_int_below(2) */
 extern int g_burst_trail_flags __attribute__((sda));
 extern int g_burst_index_max __attribute__((sda));
 extern int g_burst_lifetime_min[] __attribute__((sda));   /* lifetime bounds */

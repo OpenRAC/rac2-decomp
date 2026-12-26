@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-/* func_PAL_L11_0042F7E8, the PAL copy of func_L11_0042A5B0: the same C, where template sibling func_PAL_L04_00456C90. */
+/* part_l11_spawn_paired_sparks_pal, the PAL copy of part_l11_spawn_paired_sparks: the same C, where template sibling part_l04_spawn_spinning_pairs_pal. */
 
 extern char g_camera_l04_position[];
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
@@ -38,4 +38,3 @@ void part_l11_spawn_paired_sparks_pal(float *pos, int count) {
         if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
-

@@ -11,7 +11,7 @@ extern int g_mission_initialized __attribute__((sda));
 extern char *g_hud_blink_moby __attribute__((sda));
 extern int g_reward_active_flag __attribute__((sda));
 
-/* func_US2_L10_00425104, the v2.00 copy of func_L10_004235A0: the same C, without removing the two
+/* mission_reset_counters_us2, the v2.00 copy of mission_reset_counters: the same C, without removing the two
    temporary objects. */
 void mission_reset_counters_us2(void) {
     char *state;

@@ -4,8 +4,9 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/collision.h"
-/* func_US2_L08_003F7AB0, the USA v2.00 copy of func_L08_003F6610: the same C, where the frame test becomes a threshold call
-   (ref_US2_L08_003F7AB0_00: func_US2_L08_003326F0 in level 8, func_US2_002AF9C8 in level 17). */
+#include "game/hero.h"
+/* spawner_l08_update_us2, the USA v2.00 copy of spawner_l08_update: the same C, where the frame test becomes a threshold call
+   (ref_US2_L08_003F7AB0_00: math_is_value_within_half_step_us2 in level 8, math_is_value_within_step_us2 in level 17). */
 #include "pvars/spawner3098.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -18,11 +19,8 @@ extern u8 *g_path_list_table[];
 extern u8 *g_collision_box_table __attribute__((sda));
 extern float g_spawner_speed_divisor __attribute__((sda));
 extern u8 g_normalize_length_vec[] MACRO_ADDR;
-extern int FastDecTimer(void *);
-extern int FindHeroOrMobyTarget(void *,void *,void *,int,void *,int,float);
 extern int list_count_entries(void *,void *);
 extern int ref_US2_L08_003F7AB0_00(void *,float);
-extern float weapon_compute_shot_launch_speed(void *,void *,int,float,float);
 extern u8 *pool_alloc_owned_object(void *,void *,void *);
 extern int knockback_step(void *,void *);
 typedef struct { u8 pad[0x120]; float speed; int path,object; u16 delay, timer; u8 limit,count,nearest,pad2; int children[2]; int pad3; int targets[4]; } FVars;

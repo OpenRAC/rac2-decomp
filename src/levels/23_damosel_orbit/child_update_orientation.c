@@ -2,14 +2,14 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
-/* func_L23_003C16D8 (644 bytes): transforms the mode-dependent vectors through three-row
+/* child_update_orientation (644 bytes): transforms the mode-dependent vectors through three-row
  * rotation matrices. Its own unit for -G8 (the $gp stamp) and -frac2-zero-ti-por (the por
  * zero of the second branch's vector).
  * The last spot was the extra saved register: retail recomputes the stack addresses after
  * each quadword clear (sp+0x40 and the second branch's sp+0x10 matrix), which is what
  * RAC1's clobber-free qzero gives: a bare volatile asm flushes cse's table. qzero_nc is
  * that helper; with it the matrix address is not kept in a callee-saved register across
- * func_0031B1A8. func_002AAA00 is float (out, f12, f13, f14, f15, in, int).
+ * func_0031B1A8. math_approach_target_with_direction_mode is float (out, f12, f13, f14, f15, in, int).
  */
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
@@ -18,10 +18,7 @@
 
 extern int g_child_orientation_timer __attribute__((sda));
 
-extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
-extern void func_002A05A8(void *);
-extern void func_002A0F48(void *);
-extern int FastDecTimer(short *);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
 /* Turns the helper object to face the right way each frame, twisting it by a timed amount. */
 void child_update_orientation(Moby *moby) {
@@ -46,14 +43,14 @@ void child_update_orientation(Moby *moby) {
         rate_a = vars->move.turn_accel;
         rate_c = vars->move.max_turn_speed;
         unused_out0 = 0;
-        math_approach_target_with_direction_mode(&unused_out0, angle, rate_a, rate_b, rate_c, &vars->brake, 0);
+        math_approach_target_with_direction_mode(&unused_out0, angle, &vars->brake, rate_a, rate_b, rate_c, 0);
         qzero_nc(twist_vec);
         ((float *)twist_vec)[2] = *(float *)&vars->brake;
         euler_rotation_basis(matrix, twist_vec);
         multiply_matrix3x3(((char *)vars->target_moby) + 0xC0, ((char *)vars->target_moby) + 0xC0, matrix);
-        func_002A05A8(vars->target_moby);
+        MobyAnimAdvance(vars->target_moby);
         *(unsigned short *)(((char *)vars->target_moby) + 0x34) |= 0x106;
-        func_002A0F48(vars->target_moby);
+        refresh_moby_spatial_bounds(vars->target_moby);
         FastVecScale(scratch_vec, vars->up, -1.0f);
         mat_align_to_dir(((char *)vars->target_moby) + 0xC0, scratch_vec, 0);
         vars->timer_2A6 = g_child_orientation_timer;
@@ -76,14 +73,14 @@ void child_update_orientation(Moby *moby) {
             rate_c = vars->move.max_turn_speed;
             rate_b = vars->move.turn_braking * 4.0f;
             unused_out1 = 0;
-            math_approach_target_with_direction_mode(&unused_out1, angle, rate_a, rate_b, rate_c, &vars->brake, 0);
+            math_approach_target_with_direction_mode(&unused_out1, angle, &vars->brake, rate_a, rate_b, rate_c, 0);
             qzero_nc(scratch_vec);
             ((float *)scratch_vec)[2] = *(float *)&vars->brake;
             euler_rotation_basis(matrix2, scratch_vec);
             multiply_matrix3x3(((char *)vars->target_moby) + 0xC0, ((char *)vars->target_moby) + 0xC0, matrix2);
-            func_002A05A8(vars->target_moby);
+            MobyAnimAdvance(vars->target_moby);
             *(unsigned short *)(((char *)vars->target_moby) + 0x34) |= 0x106;
-            func_002A0F48(vars->target_moby);
+            refresh_moby_spatial_bounds(vars->target_moby);
             FastVecScale(push_vec, vars->up, -1.0f);
             mat_align_to_dir(((char *)vars->target_moby) + 0xC0, push_vec, 0);
             FastDecTimer((short *)&vars->timer_2A6);

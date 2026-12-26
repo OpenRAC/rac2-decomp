@@ -58,11 +58,9 @@ void hrugis_init_group_states(Moby *group) {
     } while (1);
 }
 
-extern void func_0032BD98(s32 a0, u8 *a1);
-extern void func_0032AF78(s32 a0);
 
 /* Releases both timed effects the entry's live objects still hold: the id list walks the
-   same arena records as func_L10_00417440, one record per id, and tears down the two
+   same arena records as hrugis_init_group_states, one record per id, and tears down the two
    effect slots at +0x2C4 and +0x2C0 of each record. */
 void hrugis_release_group_effects(Moby *group) {
     u16 *id_ptr;
@@ -79,27 +77,27 @@ void hrugis_release_group_effects(Moby *group) {
         moby = g_moby_pool_base + ((*id_ptr & 0x7FFF) << 8);
         vars = moby->pvars;
         if (*(u8 **)(vars + 0x2C4) != 0) {
-            func_0032BD98((s32)*(u8 **)(vars + 0x2C4), vars + 0x370);
-            func_0032BD98((s32)*(u8 **)(vars + 0x2C4), vars + 0x3B0);
+            moby_detach_manipulator((s32)*(u8 **)(vars + 0x2C4), vars + 0x370);
+            moby_detach_manipulator((s32)*(u8 **)(vars + 0x2C4), vars + 0x3B0);
             child_vars = *(u32 *)(*(u8 **)(*(u8 **)(vars + 0x2C4) + 0x68) + 0x18);
             if (child_vars != 0)
-                func_0032AF78(child_vars);
-            func_0032AF78((s32)*(u8 **)(vars + 0x2C4));
+                DeleteMoby(child_vars);
+            DeleteMoby((s32)*(u8 **)(vars + 0x2C4));
             *(u32 *)(vars + 0x2C4) = 0;
         }
         if (*(u8 **)(vars + 0x2C0) != 0) {
-            func_0032BD98((s32)*(u8 **)(vars + 0x2C0), vars + 0x2F0);
-            func_0032BD98((s32)*(u8 **)(vars + 0x2C0), vars + 0x330);
+            moby_detach_manipulator((s32)*(u8 **)(vars + 0x2C0), vars + 0x2F0);
+            moby_detach_manipulator((s32)*(u8 **)(vars + 0x2C0), vars + 0x330);
             child_vars = *(u32 *)(*(u8 **)(*(u8 **)(vars + 0x2C0) + 0x68) + 0x18);
             if (child_vars != 0)
-                func_0032AF78(child_vars);
-            func_0032AF78((s32)*(u8 **)(vars + 0x2C0));
+                DeleteMoby(child_vars);
+            DeleteMoby((s32)*(u8 **)(vars + 0x2C0));
             *(u32 *)(vars + 0x2C0) = 0;
         }
     } while ((s16)*id_ptr++ >= 0);
 }
 
-/* The mission state (D_L10_00221CD0), as far as func_L10_00423500 resets it. */
+/* The mission state (g_mission_state), as far as hrugis_reset_mission_state resets it. */
 typedef struct {
     u8 pad00[0x10];
     s32 f10;                    /* 0x10 */
@@ -110,7 +108,7 @@ typedef struct {
     f32 f30;                    /* 0x30 */
 } MissionState;
 
-/* A 40-byte reward slot of D_L10_002A3C70: available while value has not reached limit. */
+/* A 40-byte reward slot of g_reward_slot_table: available while value has not reached limit. */
 typedef struct {
     u8 pad[16];
     s32 limit;                  /* 0x10 */

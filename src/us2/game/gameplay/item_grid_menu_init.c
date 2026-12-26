@@ -1,6 +1,7 @@
 #include "common.h"
-#include "game/particles.h"
 #include "game/ui.h"
+#include "game/particles.h"
+
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -24,12 +25,11 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-/* func_US2_00347680, the USA v2.00 copy of func_00346710: the same C for a smaller object. */
+/* weapon_screen_init_us2, the USA v2.00 copy of weapon_screen_init: the same C for a smaller object. */
 #include "structs/ui_us2.h"
 
 extern char *GetLocalizedString();
 extern void label_init_us2();
-extern void label_set_text();
 extern void menu_set_word_40_us2();
 extern void bar_set_value();
 extern void bar_set_unk_38();

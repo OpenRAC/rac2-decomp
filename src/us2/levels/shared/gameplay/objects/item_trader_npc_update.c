@@ -1,13 +1,15 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/animation.h"
 #include "game/gameplay.h"
-#include "game/hero.h"
-#include "game/save.h"
+#include "game/math.h"
+#include "game/animation.h"
 #include "game/audio.h"
-/* func_US2_L08_004370E0, the USA v2.00 copy of func_L08_00435A78: the same C, where the
-   five message ids change and case 4 also sets D_001395B8[0x1C] once the item is bought. */
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/save.h"
+
+/* item_trader_npc_update_us2, the USA v2.00 copy of UpdateItemTraderNpc: the same C, where the
+   five message ids change and case 4 also sets g_game_flag_table[0x1C] once the item is bought. */
 #include "enums/cheat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -43,17 +45,13 @@ typedef struct L08Thing {
 
 extern s32 level_get_saved_count(void);
 extern void mystic_handle_entity_list(L08Thing *);
-extern void moby_disable_object_list_flags(void), moby_reset_vars_defaults(void *);
-extern void level_apply_index_for_key(void *), text_print_localized_formatted(int, ...);
-extern int req_push_queue(void *, int), game_is_either_mode_two(void);
-extern void moby_set_byte_on_group(int, int), moby_restore_object_list_flags(void);
+extern void moby_disable_object_list_flags(void);
+extern void text_print_localized_formatted(int, ...);
+extern void moby_restore_object_list_flags(void);
 extern void STUB_printf(const char *, ...);
-extern int FastDecTimer(void *), fast_dec_word_timer(void *), FloatToInt(float);
-extern float fast_arc_tan(float, float), FastDiffRots(float, float);
-extern float FastAddRotations(float, float), fast_subtract_rotations(float, float), vec_length_xy(void *);
 
 
-/* One 0x100-byte entity of the table at D_L08_001B29DC. */
+/* One 0x100-byte entity of the table at g_moby_array. */
 extern Moby *g_moby_array MACRO_ADDR;
 
 extern u8 g_player_stats[] __attribute__((sda));
@@ -70,8 +68,8 @@ extern char g_str_mystic_debug[];
 
 
 /* An interaction state machine at byte 0x20: offers an item for its price while
-   the quantity at D_001A7A00+0x1A covers it, then buys the remaining quantity back
-   at 1000 (10000 with the flag at D_001A7A00+0xA) each; afterwards aims the head at the hero. */
+   the quantity at g_player_stats+0x1A covers it, then buys the remaining quantity back
+   at 1000 (10000 with the flag at g_player_stats+0xA) each; afterwards aims the head at the hero. */
 void item_trader_npc_update_us2(Moby *self)
 {
     float dest[4] __attribute__((aligned(16)));
@@ -308,4 +306,3 @@ void item_trader_npc_update_us2(Moby *self)
     joint_turn_update(self, data, 0, speed, blend);
     joint_turn_update(self, (u8 *)data + 0x80, 1, speed, blend);
 }
-

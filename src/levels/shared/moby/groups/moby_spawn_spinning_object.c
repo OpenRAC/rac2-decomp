@@ -1,12 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern s32 func_31D1D8(s32 size);
-extern f32 func_3279B8(void);
-extern s32 func_3AE870(void *a0, s32 a1);
-extern void func_2B71F0(void *a0);
-extern void func_31D540(void *a0);
+extern void *moby_create_effect_at_position(void *a0, s32 a1);
+extern void STUB_printf(void *a0);
 extern u8 g_spinning_object_data[];
 
 
@@ -20,7 +19,7 @@ s32 moby_spawn_spinning_object(void *owner, void *start_pos, void *start_vel, f3
     f32 spin;
     s32 result;
 
-    moby = (u8 *)func_31D1D8(0xE78 /* moby class 3704 */);
+    moby = (u8 *)CreateMoby(0xE78 /* moby class 3704 */);
     if (moby != 0) {
         vars = moby->pvars;
         position = moby->position;
@@ -33,17 +32,17 @@ s32 moby_spawn_spinning_object(void *owner, void *start_pos, void *start_vel, f3
         *(VecQuad *)vars = *(VecQuad *)start_vel;
         *(f32 *)(vars + 0x14) = turn_speed * 0.0002908882452175021f;
         *(f32 *)(vars + 0x10) = move_speed * 0.00027777778450399637f;
-        spin = func_3279B8();
+        spin = math_random_angle();
         moby->rot[0] = spin;
-        spin = func_3279B8();
+        spin = math_random_angle();
         moby->rot[1] = spin;
-        spin = func_3279B8();
+        spin = math_random_angle();
         moby->rot[2] = spin;
-        result = func_3AE870(position, 0);
+        result = moby_create_effect_at_position(position, 0);
         *(u32 *)(vars + 0x1C) = result;
         if (result == 0) {
-            func_2B71F0(g_spinning_object_data);
-            func_31D540(moby);
+            STUB_printf(g_spinning_object_data);
+            DeleteMoby(moby);
             moby = 0;
         }
     }

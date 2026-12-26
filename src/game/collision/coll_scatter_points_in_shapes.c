@@ -4,8 +4,8 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 
-extern void func_002A3110(void *, int, int);
-extern void func_00129148(void *, void *, float);
+extern void compute_moby_joint_matrices(void *, int, int);
+extern void sceVu0ScaleVector(void *, void *, float);
 
 /* Choose collision shapes by volume and scatter points inside them.
  * Source structure follows RAC1's func_L00_0025BCF8_r in
@@ -26,7 +26,7 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f 
         char *shape = (char *)object->pclass->collision;
         if (shape == 0) return 0;
         if (*(short *)(shape + 2))
-            func_002A3110(object, *(short *)(shape + 2), 0);
+            compute_moby_joint_matrices(object, *(short *)(shape + 2), 0);
         if (*(int *)(shape + 4) <= 0) return 0;
         shape += 16;
         total = 0.0f;
@@ -75,8 +75,8 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f 
                     }
                     case 4: {
                         float radius, height;
-                        func_00129148(&center, (void *)(0x70000000 + (*(short *)(data) << 4)), object->scale * (1.0f / 1024.0f));
-                        func_00129148(&random, (void *)(0x70000000 + (*(short *)(data + 2) << 4)), object->scale * (1.0f / 1024.0f));
+                        sceVu0ScaleVector(&center, (void *)(0x70000000 + (*(short *)(data) << 4)), object->scale * (1.0f / 1024.0f));
+                        sceVu0ScaleVector(&random, (void *)(0x70000000 + (*(short *)(data + 2) << 4)), object->scale * (1.0f / 1024.0f));
                         FastVecSub(&delta, &center, &random);
                         radius = FastVecLength(&delta);
                         height = *(float *)(data + 8) * object->scale * (1.0f / 1024.0f);
@@ -157,8 +157,8 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f 
         case 4: {
             float radius, negative;
             char *data = shape + 4;
-            func_00129148(&center, (void *)(0x70000000 + (*(short *)(data) << 4)), object->scale);
-            func_00129148(&random, (void *)(0x70000000 + (*(short *)(data + 2) << 4)), object->scale);
+            sceVu0ScaleVector(&center, (void *)(0x70000000 + (*(short *)(data) << 4)), object->scale);
+            sceVu0ScaleVector(&random, (void *)(0x70000000 + (*(short *)(data + 2) << 4)), object->scale);
             FastVecSub(&delta, &random, &center);
             value = math_random_float_range(0.0f, 1.0f);
             FastVecScale(&delta, &delta, value);

@@ -3,7 +3,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* func_PAL_L03_00426850, the PAL copy of func_L03_00421398: the same C, where rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L00_0032A530 becomes func_PAL_L00_0032C600. */
+/* endako_exploding_barrier_update_pal, the PAL copy of endako_exploding_barrier_update: the same C, where rename SpawnExplosion becomes SpawnExplosion_pal; rename ScatterObjectPieces becomes ScatterObjectPieces_pal. */
 #include "pvars/exploding_barrier.h"
 #include "structs/moby.h"
 

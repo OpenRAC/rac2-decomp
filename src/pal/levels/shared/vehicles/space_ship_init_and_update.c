@@ -2,7 +2,10 @@
 #include "vector_math.h"
 #include "game/camera.h"
 #include "game/gameplay.h"
-/* func_PAL_L22_003A4910, the PAL copy of func_L22_003A15D0: the same C, where rename func_L22_003A6230 becomes func_PAL_L22_003A95C8; rename func_0029B758 becomes func_PAL_0029C0F0; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_L00_002AF7D0 becomes func_PAL_L00_002AF6C0; rename func_L22_002C9898 becomes func_PAL_L22_002C99C8; expr 0.06666667f becomes 0.080000006f; expr 0.083333336f becomes 0.120000005f; expr 0.016666668f becomes 0.024f; expr 0.041666668f becomes 0.060000002f. */
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/math.h"
+/* space_ship_init_and_update_pal, the PAL copy of space_ship_init_and_update: the same C, where rename anim_choose_next becomes anim_choose_next_pal; rename level_store_value_pair becomes level_store_value_pair_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename cancel_hero_item_animation becomes cancel_hero_item_animation_pal; rename hero_l22_set_move_state becomes hero_l22_set_move_state_pal; expr 0.06666667f becomes 0.080000006f; expr 0.083333336f becomes 0.120000005f; expr 0.016666668f becomes 0.024f; expr 0.041666668f becomes 0.060000002f. */
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
@@ -147,7 +150,7 @@ typedef struct Vars_15D0 {
 } Vars_15D0;
 extern int g_space_ship_difficulty __attribute__((sda)), g_space_ship_difficulty_threshold_b __attribute__((sda)), g_space_ship_difficulty_threshold_a __attribute__((sda));
 extern int g_space_ship_timer __attribute__((sda)), g_space_ship_active_flag __attribute__((sda)), g_lane_check_index __attribute__((sda));
-extern struct Obj_15D0 *g_player_ship_moby __attribute__((sda)); /* D_L22_001AF314 in level 22 */
+extern struct Obj_15D0 *g_player_ship_moby __attribute__((sda)); /* g_space_ship_owner_moby in level 22 */
 extern struct Obj_15D0 *g_space_ship_target_moby __attribute__((sda));
 extern float g_space_ship_part_scale_b __attribute__((sda)), g_space_ship_part_scale_a __attribute__((sda));
 extern int g_lane_slot_list[5] __attribute__((sda));
@@ -160,16 +163,13 @@ extern char g_ship_pickup_table[], g_camera_l22_position[];
 extern char g_ship_init_params_template[] MACRO_ADDR;
 extern char *g_ship_slot_array_start, *g_ship_slot_array_end;
 extern void anim_choose_next_pal(void *);
-extern void func_001163A0(unsigned int);
 extern void lane_build_connection_masks(void *),pickup_spawn_initial(char *);
-extern char *CreateMoby(int);
 extern void level_store_value_pair_pal(void *,void *);
 extern int level_call_helper_return_true(void);
 extern int DrawSpaceCombatHud(void);
-extern void moby_update_ground_check(void *),func_002A0F48(void *);
-extern void gravity_get_up_direction(void *,void *,int), vec_negate_and_forward(void *,void *,int);
+extern void refresh_moby_spatial_bounds(void *);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
-extern void moby_set_state(void *,int,int), cancel_hero_item_animation_pal(void), release_moby_animation_slot(void *,void *);
+extern void cancel_hero_item_animation_pal(void);
 extern s32 hero_l22_set_move_state_pal(int,int);
 
 /* Space ship setup and upkeep (PAL: 50 Hz tuning). Sets the record up on the first update (health scaled by difficulty, the object table
@@ -199,7 +199,7 @@ full_health:
 health_done:
         cam_reset_entry(vars->f46C);
         g_space_ship_timer = 1;
-        func_001163A0(T1_COUNT);
+        srand(T1_COUNT);
         vars->f4EC=1;
         g_flying_enemy_spawn_count=0; g_space_ship_pickup_slots=g_ship_pickup_table;
         g_flying_enemy_spawn_blocked=0;
@@ -294,7 +294,7 @@ health_done:
         vars->f448->f78=obj->f78;
         vars->f448->f31=1;
         child=vars->f448; child->f2C=child->f24->f24*g_space_ship_part_scale_a;
-        func_002A0F48(vars->f448);
+        refresh_moby_spatial_bounds(vars->f448);
     }
     gravity_get_up_direction((char *)obj+0x10,(char *)vars+0x200,0); vec_negate_and_forward((char *)obj+0xC0,(char *)vars+0x200,0); moby_apply_damage_to_object_pal(obj,(char *)vars+0x60,0);
     obj->f2C=obj->f24->f24*g_space_ship_part_scale_b;

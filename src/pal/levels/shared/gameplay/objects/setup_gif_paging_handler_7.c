@@ -39,16 +39,14 @@ int input_l00_update_return_zero_2_pal(void)
 }
 
 
-extern void func_0027C540_1(long);
 extern void menu_draw_module_prompts(void);
-extern void func_0027C660_1(void);
 
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
 long long setup_l00_run_three_return_zero_4_pal(void)
 {
-    func_0027C540_1(0);
+    SetupGifPaging(0);
     menu_draw_module_prompts();
-    func_0027C660_1();
+    DoGifPaging();
     return 0;
 }
 
@@ -59,4 +57,3 @@ int menu_l00_clear_choice_pal(void) {
     g_menu_choice = -1;
     return 0;
 }
-

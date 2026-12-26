@@ -1,10 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 #include "pvars/flock_member.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void func_002A0F48(char *);
 
 /* Creates one flying child for a spawner, with a random spin, its launch motion and the spawner as owner (PAL: 50 Hz timings). */
 char *flock_create_member_pal(char *owner, VecQuad *position, VecQuad *motion, int kind, int slot_index)
@@ -27,8 +27,8 @@ char *flock_create_member_pal(char *owner, VecQuad *position, VecQuad *motion, i
             angle = math_random_float_range(-3.1415927f, 3.1415927f);
             created->rot[1] = angle;
         }
-        record->unk_18 = 0x1A1;
-        record->unk_14 = 0;
+        record->timeout = 0x1A1;
+        record->successor = 0;
         created->update_dist = 0xFF;
         created->draw_dist = 0x40;
         created->in_view = 1;
@@ -37,9 +37,8 @@ char *flock_create_member_pal(char *owner, VecQuad *position, VecQuad *motion, i
         created->scale = angle;
         record->slot_byte = slot_byte;
         record->kind_byte = kind_byte;
-        record->unk_1B = 0;
-        func_002A0F48(created);
+        record->cooldown = 0;
+        refresh_moby_spatial_bounds(created);
     }
     return created;
 }
-

@@ -1,8 +1,9 @@
 #include "common.h"
-/* func_PAL_L07_003FD168, the PAL copy of func_L07_003F8908: the same C, where the two delays
+/* enemy_choose_action_pal, the PAL copy of enemy_choose_action: the same C, where the two delays
  * each arm stores take PAL's 50 Hz scale. Those stores use struct members: as a fixed scalar
  * cannot alias a member, the scheduler moves each arm's second load above its first store. */
 #include "structs/moby.h"
+#include "pvars/siberius_boss.h"
 
 extern s32 ref_L07_003F8908_00(s32 a0);
 extern s32 ref_L07_003F8908_01(s32 a0, s32 a1);
@@ -33,13 +34,13 @@ typedef struct {
 /* Picks the enemy's next action from its current phase and a random roll, and sets up the timer and handlers for it. Returns the chosen action number (PAL: 50 Hz timings). */
 s32 enemy_choose_action_pal(Moby *moby) {
     s32 one = 1;
-    Vars *vars;
+    SiberiusBossVars *vars;
     s32 action;
     s32 value;
     s32 roll;
 
     vars = moby->pvars;
-    value = vars->x420;
+    value = vars->tier;
     action = 7;
     if (value != one) {
         action = 7;
@@ -61,7 +62,7 @@ s32 enemy_choose_action_pal(Moby *moby) {
     goto dispatch;
 
 state_default:
-    roll = ref_L07_003F8908_00(vars->x420 + 1);
+    roll = ref_L07_003F8908_00(vars->tier + 1);
     switch (roll) {
     case 0:
         action = 7;
@@ -70,9 +71,9 @@ state_default:
         action = 6;
         break;
     case 2:
-        if (vars->x458 != 0) {
+        if (vars->shots_left != 0) {
             action = 8;
-            ref_L07_003F8908_02(&vars->x458, 0, 1);
+            ref_L07_003F8908_02(&vars->shots_left, 0, 1);
         } else {
             s32 roll_arg = 2;
 
@@ -92,23 +93,23 @@ state_default:
 dispatch:
     switch (action) {
     case 7:
-        vars->x444 = (g_boss_l07_beam_attack_delay_frames * 5 + 2) / 6;
-        vars->x448 = (g_boss_l07_beam_attack_timer_frames * 5 + 2) / 6;
-        vars->x438 = ref_L07_003F8908_01(3, 5);
+        vars->handler_a = (g_boss_l07_beam_attack_delay_frames * 5 + 2) / 6;
+        vars->length = (g_boss_l07_beam_attack_timer_frames * 5 + 2) / 6;
+        vars->wait_frames = ref_L07_003F8908_01(3, 5);
         break;
     case 6:
-        vars->x444 = (g_boss_l07_joint_attack_delay_frames * 5 + 2) / 6;
-        vars->x448 = (g_boss_l07_joint_attack_timer_frames * 5 + 2) / 6;
-        vars->x438 = ref_L07_003F8908_01(2, 3);
+        vars->handler_a = (g_boss_l07_joint_attack_delay_frames * 5 + 2) / 6;
+        vars->length = (g_boss_l07_joint_attack_timer_frames * 5 + 2) / 6;
+        vars->wait_frames = ref_L07_003F8908_01(2, 3);
         break;
     case 8:
-        vars->x438 = 1;
-        vars->x41C = ref_L07_003F8908_03(vars->x180);
+        vars->wait_frames = 1;
+        vars->group_size = ref_L07_003F8908_03(vars->group_180);
         break;
     case 9:
-        vars->x444 = (g_boss_l07_bomb_attack_delay_frames * 5 + 2) / 6;
-        vars->x448 = (g_boss_l07_bomb_attack_timer_frames * 5 + 2) / 6;
-        vars->x438 = ref_L07_003F8908_01(1, 3);
+        vars->handler_a = (g_boss_l07_bomb_attack_delay_frames * 5 + 2) / 6;
+        vars->length = (g_boss_l07_bomb_attack_timer_frames * 5 + 2) / 6;
+        vars->wait_frames = ref_L07_003F8908_01(1, 3);
         break;
     }
     return action;

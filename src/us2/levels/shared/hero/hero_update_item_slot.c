@@ -1,4 +1,4 @@
-/* func_US2_L00_002B13C8, the USA v2.00 copy of func_L00_002B1350: the same C, where the slot 1 section
+/* hero_update_item_slot_us2, the USA v2.00 copy of ApplyHeroEquipmentRequest: the same C, where the slot 1 section
    is skipped on the `disabled` test also written in src/levels/shared/hero/hero_update_items_frame.c. */
 #include "common.h"
 #include "structs/weapon_row.h"

@@ -4,7 +4,12 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 #include "game/hero.h"
+#include "game/moby.h"
+
 
 extern char g_collision_l08_hit_point[], g_str_effect_name[] MACRO_ADDR;
 typedef struct { char pad[0x10]; VecQuad position; char tail[0xE0]; } ContactEntry;
@@ -15,18 +20,14 @@ extern float g_vehicle_collision_velocity_scale __attribute__((sda)), g_vehicle_
 extern float g_vehicle_saved_x MACRO_ADDR, g_vehicle_saved_y MACRO_ADDR;
 extern float g_vehicle_collision_x MACRO_ADDR, g_vehicle_collision_y MACRO_ADDR;
 extern int g_current_map_index;
-extern void vec_scale_to_length(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern int coll_test_point(void *,int,float,void *);
 extern int CollLine(void *,void *,int,void *,void *);
-extern void FastVecSub(void *,void *,void *),reflect_vector(void *,void *,void *);
-extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
-extern int snd_play_from_class_bank(int,int,void *,int),GetCollHitMaterial(void);
-extern void anim_start_blended(void *,int,int,int),moby_set_state(void *,int,int);
-extern void moby_place_at_stored_transform(void *),set_hero_animation(int,int,float);
+extern void reflect_vector(void *,void *,void *);
+extern void moby_place_at_stored_transform(void *);
 
 /* Checks whether the object has hit a wall or floor this frame. On a hit it bounces the object,
    plays a sound and sparks, and may send the hero back to a saved spot. */
-/* Resolve the movement probes and update the D_L08_001BFF60 response. */
+/* Resolve the movement probes and update the g_collision_l08_hit_point response. */
 int vehicle_handle_collision(Moby *object, void *prev_pos)
 {
     Vec4 temp_vec, hit_point;

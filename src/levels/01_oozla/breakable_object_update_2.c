@@ -8,7 +8,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
-/* func_L01_0040F958, in a unit of its own: retail reaches its globals with
+/* breakable_l01_object_update_2, in a unit of its own: retail reaches its globals with
    assembler macro loads (-mno-split-addresses), $gp-relative where they sit in
    a delay slot or are small-data views (SDATA), absolute elsewhere. */
 
@@ -22,7 +22,7 @@ extern float D_L01_001B1640_gp[] SDATA(D_L01_001B1640);
 extern float g_breakable_effect_offset_y_alt[] NOT_SDA;
 extern float g_breakable_offset_z[] NOT_SDA;
 
-extern void part_spawn_masked_debris(void *, int, float *, unsigned char, float, float, float, float);
+extern void part_spawn_masked_debris(void *, int, float *, float, float, float, float, unsigned char);
 
 typedef struct { int blocked, timer; } DestructionState;
 
@@ -30,9 +30,9 @@ typedef struct { int blocked, timer; } DestructionState;
    GCC only lets a global's load pass a store through a varying address when
    that store is a structure field. */
 
-/* Counts itself in D_L01_001AEC38 until a hit (func_002A9640, mask 0x4010000)
+/* Counts itself in g_oozla_intro_timer until a hit (moby_get_hit, mask 0x4010000)
    arrives while not blocked; then spawns its debris and sparks, plays its sound 0,
-   and once func_002B3868 reports done hides itself, counts in D_L01_001B3468
+   and once flag_set_first_pending reports done hides itself, counts in g_breakable_count
    for 120 frames and deletes itself. */
 /* Breakable object. When something hits it, it breaks into pieces, hides, and removes itself after a short wait. */
 void breakable_l01_object_update_2(Moby *object)
@@ -58,14 +58,14 @@ void breakable_l01_object_update_2(Moby *object)
         FastVecScale(velocity, object->rot_rows[1], -0.06666667014360428f);
         if (object->in_view && D_L01_001B2090_gp[0] < 0.9f && D_L01_001B208C_gp[0] < 0.9f &&
             g_breakable_count < g_breakable_active_limit[0]) {
-            part_spawn_masked_debris(object, 0x3F, velocity, 255, 1.0f, 3.0f, 2.0f, 5.0f);
+            part_spawn_masked_debris(object, 0x3F, velocity, 1.0f, 3.0f, 2.0f, 5.0f, 255);
             tilt.q = 0;
             tilt.f[1] = -0.015000000596046448f;
             vec_local_offset_to_world(object, position, D_L01_001B1640_gp[0], g_breakable_effect_offset_y_alt[0], g_breakable_offset_z[0]);
             matrix_mul_vec3(tilt.f, tilt.f, object->rot_rows[0]);
             part_l01_spawn_spark_burst(position, tilt.f, 10, 0x3F7FFF3F, 0, 0.0066666672937572f, 1.0f, 1.0299999713897705f);
         } else
-            part_spawn_masked_debris(object, 2, velocity, 255, 1.0f, 3.0f, 2.0f, 5.0f);
+            part_spawn_masked_debris(object, 2, velocity, 1.0f, 3.0f, 2.0f, 5.0f, 255);
         part_spawn_scaled_bolts(object, 1, 0.0f);
         PlayMobySound(0, 0, object);
         moby_set_state(object, 3, -1);

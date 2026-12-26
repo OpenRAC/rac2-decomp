@@ -22,7 +22,6 @@ extern char g_cd_status_end NOT_SDA;
 
 extern void kernel_process_request_b(void *, void *);
 extern int sceCdRead(int, int, void *, unsigned char *);
-extern void snd_SendIOPCommandNoWait(int, int, void *, int, long);
 
 /* Reads COUNT sectors from SECTOR into BUFFER; through the IOP's stream code when it owns the disc. Returns 0 when it
    cannot start. MODE is that of sceCdRead. */

@@ -1,9 +1,7 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-extern int r1_func_0011D960(void);
-
-extern void r1_func_0011D9A8(void);
 
 extern void mpeg_start_ipu_to_memory_dma(void *, int);
 
@@ -26,4 +24,3 @@ void mpeg_start_ipu_to_memory_dma(void *address, int byte_count) {
         r1_func_0011D9A8();
     }
 }
-

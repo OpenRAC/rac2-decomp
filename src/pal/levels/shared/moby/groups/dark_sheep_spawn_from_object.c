@@ -7,11 +7,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-typedef struct {
-    u8 pad00[4];
-    u8 f4;
-    u8 pad05[0xE0 - 5];
-} Weapon;
 
 typedef struct {
     u8 pad00[0x10];
@@ -45,13 +40,10 @@ extern s32 g_hero_action_blocked_flag[] __attribute__((sda));
 extern s32 g_hero_locked_flag[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
 
-extern Moby *CreateMoby(int);
-extern void func_002A0F48(void *);
 extern void SetDeathBits_pal(void *, int, int);
 extern short g_dark_sheep_moby_index_list[] __attribute__((sda));
-extern void AddMobyToIndexList(void *, short *, short);
 
-/* func_PAL_L00_0040D328, the PAL copy of func_L00_00408800: the timers are scaled for 50 Hz, the flags
+/* dark_sheep_spawn_from_object_pal, the PAL copy of dark_sheep_spawn_from_object: the timers are scaled for 50 Hz, the flags
    come from self, and a link already in mode 2 is accepted too.
 
    Spawn class 0xEB0, initialize its timer and weapon-dependent rate,
@@ -61,7 +53,7 @@ Moby *dark_sheep_spawn_from_object_pal(Moby *self) {
     Moby *new_moby;
     Vars *vars;
     Link *link;
-    Weapon *weapon;
+    WeaponRow *weapon;
     f32 rate;
 
     new_moby = CreateMoby(0xEB0);
@@ -88,9 +80,9 @@ Moby *dark_sheep_spawn_from_object_pal(Moby *self) {
         vars->f78 = 0;
         new_moby->state = 4;
         new_moby->collision = ((Class *)new_moby->pclass)->f10;
-        weapon = (Weapon *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
+        weapon = (WeaponRow *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
         rate = 1.0f;
-        if (weapon->f4 != 0) {
+        if (weapon->level != 0) {
             rate = 4.0f;
         }
         vars->rate = rate;
@@ -105,7 +97,7 @@ Moby *dark_sheep_spawn_from_object_pal(Moby *self) {
             DeleteMoby(self);
         }
         AddMobyToIndexList(new_moby, g_dark_sheep_moby_index_list, 31);
-        func_002A0F48(new_moby);
+        refresh_moby_spatial_bounds(new_moby);
     }
     return new_moby;
 }

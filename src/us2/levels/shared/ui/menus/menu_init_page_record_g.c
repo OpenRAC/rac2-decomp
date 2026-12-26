@@ -104,5 +104,3 @@ void menu_l00_init_page_record_i_us2(char *menu, void *parent)
     *(int *)(menu + 0x2D8) = 0;
     menu_handle_page_input_f_us2(menu, 0);
 }
-
-

@@ -1,6 +1,7 @@
 #include "common.h"
-#include "game/math.h"
 #include "vector_math.h"
+#include "game/math.h"
+
 
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
@@ -63,4 +64,3 @@ int actor_steer_toward_goal_pal(Moby *obj, char *goal, float goal_yaw, float spe
     }
     return ret;
 }
-

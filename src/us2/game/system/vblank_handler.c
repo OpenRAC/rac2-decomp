@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game/render.h"
-/* func_US2_00350D08, the USA v2.00 copy of func_0034FFC0: the same C, where rename func_002B6480 becomes func_US2_002B73A0; rename dma_reset_channel_state becomes func_00127218. */
+/* vblankHandler_us2, the USA v2.00 copy of vblankHandler: the same C, where rename BuildFrameDmaChain becomes BuildFrameDmaChain_us2; rename dma_reset_channel_state becomes dma_reset_channel_state. */
 
 extern char *g_movie_player_state[] __attribute__((sda));
 extern int g_widescreen_flag __attribute__((sda));

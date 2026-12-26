@@ -3,8 +3,8 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-/* func_US2_L18_00317D10, the USA v2.00 copy of func_L18_003170F8: the same scene update, where
- * class 0xFA0's effect is skipped while D_001A79F0 is 0x33.  That test adds a constant to the
+/* UpdateDamoselTimedExplosions_us2, the USA v2.00 copy of UpdateDamoselTimedExplosions: the same scene update, where
+ * class 0xFA0's effect is skipped while g_current_map_index is 0x33.  That test adds a constant to the
  * object scan, and the wording below follows from loop.c's movable threshold (61, less 3 per
  * move, times savings and lifetime, against the loop's insn count).  v1.01's unit needs
  * -fmove-all-movables; this one does not, because retail hoists 0x33 only in the second loop pass,

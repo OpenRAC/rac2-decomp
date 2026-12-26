@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/memcard.h"
 
+
 typedef struct {
     char b[8];
 } CdClock;
@@ -57,4 +58,3 @@ void menu_update_unlock_entries_pal(void)
     g_unlock_text_ids[3] = unlock_10 ? 0xC34 : 0xC37;
     if (g_menu_object_flag) g_unlock_entry_slots[8].f0 = 0;
 }
-

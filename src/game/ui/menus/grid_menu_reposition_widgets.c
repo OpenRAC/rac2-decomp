@@ -40,8 +40,8 @@ void item_screen_place_widgets(UiItemScreen *menu)
             g_grid_menu_fourth_offset_y + ((GridMenuPosition *)menu->position)->y, zero, zero);
 }
 
-/* These four fill func_00337210's 23-word descriptor, defaults first. f[21] defaults to 1
-   before it takes the mode test, as in func_003462A8, whose object still holds that default
+/* These four fill DrawItemGrid's 23-word descriptor, defaults first. f[21] defaults to 1
+   before it takes the mode test, as in gadget_screen_draw_page, whose object still holds that default
    store; here the store is dead and goes, and the later f[22] = 1 reuses its register. */
 
 extern char g_help_pending_entries[];

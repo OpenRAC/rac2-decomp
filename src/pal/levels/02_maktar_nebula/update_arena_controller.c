@@ -14,10 +14,11 @@
 #include "game/collision.h"
 #include "game/animation.h"
 #include "game/camera.h"
+#include "game/particles.h"
+#include "game/render.h"
 
 extern int sprintf(char *, const char *, ...);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
-extern void gfx_add_draw_callback_first(void (*)(char *), char *);
 extern void load_scene_chunk_pal(int, int);
 extern int level_l00_call_module_handler_with_arg_9_pal(char *, int);
 extern void chainblade_reset_to_idle(char *);
@@ -59,7 +60,6 @@ extern void gfx_draw_screen_wipe(char *);
 extern int arena_start_announcer_message(char *, int);
 extern void actor_pick_watched_message(char *);
 extern void arena_notify_mobys_challenge_start_pal(void);
-extern void part_queue_moby_for_glow(char *, int, void (*)(char *));
 extern void global_object_start_pal(int, int);
 extern unsigned char g_arena_choice_enabled __attribute__((section(".data")));
 extern unsigned char g_gravity_bomb_weapon_index __attribute__((section(".data")));
@@ -136,11 +136,6 @@ typedef struct MaktarObj {
 } MaktarObj;
 typedef struct { u8 pad0[0x284]; char *owner; s32 timer; } MaktarFlags;
 extern int g_current_map_index[] __attribute__((sda));
-typedef struct {
-    u8 pad0[4];
-    u8 enabled;           
-    u8 pad5[0xE0 - 5];
-} MaktarChoice;
 extern WeaponRow g_weapon_l02_table[] __attribute__((section(".data")));
 #define OBJ ((MaktarObj *)actor)
 
@@ -293,8 +288,8 @@ void UpdateArenaController_pal(char *actor) {
             choice=g_game_flag_table[0x3c];
             if (choice && (!g_game_flag_table[arena_get_challenge_save_index(*(int *)((g_arena_challenge_table_2[choice]) + 8))] ||
                            (choice>=12 && !flag_is_byte_set()) ||
-                           (choice==7 && !g_arena_choice_enabled[(MaktarChoice *)&g_weapon_l02_table[0].is_weapon].enabled) ||
-                           (choice==8 && !g_gravity_bomb_weapon_index[(MaktarChoice *)&g_weapon_l02_table[0].is_weapon].enabled))) choice=0;
+                           (choice==7 && !g_arena_choice_enabled[(WeaponRow *)&g_weapon_l02_table[0].is_weapon].level) ||
+                           (choice==8 && !g_gravity_bomb_weapon_index[(WeaponRow *)&g_weapon_l02_table[0].is_weapon].level))) choice=0;
             st->result=choice;
             arena_start_announcer_message(actor,math_random_int_below(2));
         }

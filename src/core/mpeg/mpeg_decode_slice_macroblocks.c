@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-extern void r1_func_0012C468(void *, void *);
 
 extern int mpeg_peek_bits(void *, int);
 
@@ -26,15 +26,15 @@ extern char r1_D_00153968[];
 
 /* rac1-decomp src/core/00125630.c: func_00127A90 */
 /* slice0 (libmpeg.a:mpc.o): the per-picture macroblock loop -- sliceA0
- * (func_0012B780) parses the first slice header and starting mb address
+ * (mpeg_read_slice_header) parses the first slice header and starting mb address
  * (local "mbAddr"/"mbInc" pair, plus the zeroed 8-word block-info struct
- * at local0); then while mbAddr < mbCount: waitBdecOut (func_0012B1C0)
+ * at local0); then while mbAddr < mbCount: waitBdecOut (mpeg_wait_block_decode_done)
  * must succeed; if this macroblock doesn't already have a pending
  * mbAddressIncrement (mbInc==0, i.e. a fresh slice), peek 23 bits looking
  * for the next slice_start_code prefix, and if found read the next
- * mbAddressIncrement (func_0012B568) -- both faulting through +0x11C;
- * decode (decMB0, func_0012BB60) when mbInc==1, else skip (skipMB0,
- * func_0012BAA0) the run of skipped macroblocks; run motion compensation
+ * mbAddressIncrement (mpeg_read_mb_address_increment) -- both faulting through +0x11C;
+ * decode (decMB0, mpeg_decode_macroblock_modes) when mbInc==1, else skip (skipMB0,
+ * mpeg_handle_skipped_macroblock) the run of skipped macroblocks; run motion compensation
  * (motionComp0, r1_func_00125630) on the result; for every macroblock after
  * the first, run the previous macroblock's IPU motion-comp dispatch
  * (doMC, r1_func_001263A8) using the alternating +0x810 buffer index before

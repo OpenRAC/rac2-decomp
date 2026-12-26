@@ -4,6 +4,9 @@
 #include "game/camera.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 
 #include "pvars/flying_enemy.h"
 #include "structs/moby.h"
@@ -27,21 +30,11 @@ extern float g_flyer_wander_min __attribute__((sda));
 extern float g_flyer_wander_max __attribute__((sda));
 extern float g_flyer_wander_z_scale __attribute__((sda));
 extern void flying_enemy_update_states(void *), flyer_update_timers_anim(void *), moby_call_with_zero_vector(void *);
-extern float fast_vec_dist(void *, void *), moby_measure_step_angle(void *, void *, int), gravity_get_center_distance(void *);
-extern void moby_set_state(void *, int, int), anim_start_blended(void *, int, int, int);
-extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *), matrix_mul_vec3(void *, void *, void *);
-extern int WalkPathIsClear(void *, void *, void *), flag_set_second_pending(void *), moby_dispatch_action_by_kind(void *, void *);
-extern void arena_push_point_out(void *, float);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void DeleteMoby(void *);
-extern int math_random_int_below(int), math_random_int_range(int, int);
 extern void part_spawn_joint_trails(void *, void *, float), moby_l22_steer_toward_target(void *, void *, int, float);
-extern int moby_check_target_point_from_offset(void *, void *);
 extern int moby_is_counter_below_limit(void);
-extern void stored_object_forward(void *, int), vec_random_direction(void *, float, float);
+extern void stored_object_forward(void *, int);
 extern void moby_fade_out_update(void);
-extern void vec_scale_to_length(void *, void *, float), FastVecScale(void *, void *, float);
-extern void lane_find_nearest_point(void *, void *, void *, int);
 extern int math_is_value_within_step_us2(void *, float);
 
 /* Per-frame update of a flying enemy. It chases and attacks the hero, dodges, and breaks off with a burst when it hits something (USA v2.00). */

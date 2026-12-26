@@ -2,7 +2,8 @@
 #include "structs/moby.h"
 #include "game/ui.h"
 
-/* func_US2_00298AA8: new in USA v2.00, no v1.01 counterpart. On levels 8 and 19 it pulses a marker
+
+/* map_draw_class_markers_us2: new in USA v2.00, no v1.01 counterpart. On levels 8 and 19 it pulses a marker
  * on the map (an arrow with a shadow, or an icon) over every moby of the classes the level lists. */
 
 extern int g_current_map_index MACRO_ADDR;

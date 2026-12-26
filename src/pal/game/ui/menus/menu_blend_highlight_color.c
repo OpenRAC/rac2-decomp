@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 
-/* func_PAL_002D74D8, the PAL copy of func_002D68D8: the same C, with the frame count at 50 Hz. */
+/* menu_blend_highlight_color_pal, the PAL copy of menu_blend_highlight_color: the same C, with the frame count at 50 Hz. */
 extern int g_menu_highlight_fade_frames __attribute__((sda));
 
 /* Blends two menu colors by how far a highlight fade timer has run (PAL: 50 Hz timing). */

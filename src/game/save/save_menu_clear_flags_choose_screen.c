@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/memcard.h"
-#include "game/save.h"
+#include "game/gameplay.h"
+
+extern int memcard_GetDataSize(void *records);
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct SDataMoreCleanup184Layout {
@@ -208,7 +210,6 @@ extern unsigned char g_save_name_header[];
 extern unsigned char g_save_name_icon[];
 extern unsigned char g_save_name_data[];
 extern unsigned char g_save_name_format[];
-extern char *strncpy(void *, int, int);
 /* Builds the save file names from the game ID found in the source data and prepares the six name strings used for the memory card files. */
 void save_build_file_names(unsigned char *source)
 {

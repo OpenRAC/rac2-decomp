@@ -4,12 +4,11 @@
 #include "game/render.h"
 #include "game/moby.h"
 #include "game/particles.h"
-/* func_PAL_L09_0039EEE0, the PAL copy of func_L09_0039BA18: the same C, where the start delay and each frame length get the 50 Hz scale. */
+/* pulsing_l09_light_update_pal, the PAL copy of pulsing_l09_light_update: the same C, where the start delay and each frame length get the 50 Hz scale. */
 #include "pvars/pulsing_light.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern int FastDecTimer(unsigned short *);
 extern unsigned char *g_moby_record_table MACRO_ADDR;
 extern unsigned char g_sound_effect_table[];
 

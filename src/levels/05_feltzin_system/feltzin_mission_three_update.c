@@ -1,13 +1,10 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/text.h"
 
-extern void func_003404B8(void);
-extern void func_0037B210(void);
-extern void func_00379F18(s32 a0);
-extern u8 **func_00379EB8(void);
-extern s32 func_00379EC8(void);
-extern void func_0037B280(u8 *a0, s32 a1);
-extern void func_0037CEE0(u8 *a0, u8 *a1, f32 f12);
-extern void func_0037D608(u8 *a0, u8 *a1, f32 f12);
 extern void UpdateFeltzinMissionReward(u8 *a0, s32 a1);
 
 extern s32 g_feltzin_challenge_active __attribute__((sda));
@@ -24,18 +21,18 @@ void feltzin_mission_three_update(u8 *moby) {
     if (g_feltzin_challenge_active == 0) {
         g_feltzin_challenge_state[11] = 0;
         g_feltzin_challenge_active = 1;
-        func_003404B8();
-        func_0037B210();
-        func_00379F18(0);
-        objects = func_00379EB8();
-        count = func_00379EC8();
+        music_Unpause();
+        entry_init_all_registered();
+        hero_set_state_value_a(0);
+        objects = level_get_object_list();
+        count = level_get_saved_value();
         if (count > 0) {
             remaining = count;
             do {
                 if (*(s16 *)(*objects + 0xAA) == 0xF73 /* moby class 3955 */) {
-                    func_0037B280(*objects, 1);
-                    func_0037CEE0(*objects, (u8 *)g_feltzin_enemy_table + (g_feltzin_challenge_state[0] << 7) + 0x30, 64.0f);
-                    func_0037D608(*objects, (u8 *)g_feltzin_enemy_table + (g_feltzin_challenge_state[0] << 7) + 0x30, 64.0f);
+                    entry_spawn_list_objects_with_flag(*objects, 1);
+                    moby_scatter_group_on_radius(*objects, (u8 *)g_feltzin_enemy_table + (g_feltzin_challenge_state[0] << 7) + 0x30, 64.0f);
+                    moby_set_group_random_push(*objects, (u8 *)g_feltzin_enemy_table + (g_feltzin_challenge_state[0] << 7) + 0x30, 64.0f);
                 }
                 remaining--;
                 objects++;

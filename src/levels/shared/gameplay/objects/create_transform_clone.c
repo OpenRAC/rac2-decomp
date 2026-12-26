@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-extern void func_002A0F48(void *);
+#include "game/moby.h"
 
 
 /* Creates an object of class 0x10E3 that copies the position and orientation of the given object. */
@@ -35,7 +34,7 @@ char *CreateTransformClone(Moby *source, float scale_factor)
             } while (i < 3);
         }
         new_obj->scale = new_obj->pclass->scale * scale_factor;
-        func_002A0F48(new_obj);
+        refresh_moby_spatial_bounds(new_obj);
     }
     return new_obj;
 }

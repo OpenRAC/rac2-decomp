@@ -82,4 +82,3 @@ void chainblade_release_held_actors_pal(Moby *self) {
     *(int *)&state->actor_14 = 0;
     *(int *)&state->actor_18 = 0;
 }
-

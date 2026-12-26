@@ -4,7 +4,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-/* func_PAL_L18_0043A56C, the PAL copy of func_L18_004354F8: the same C, where the D_L18_001B1630 frame count is scaled to 50 Hz. */
+/* two_child_fade_update_pal, the PAL copy of two_child_fade_update: the same C, where the g_fade_duration_frames frame count is scaled to 50 Hz. */
 #include "structs/voice.h"
 extern void part_l18_spawn_random_burst(void *);
 extern float g_fade_angle_start __attribute__((sda)), g_fade_angle_end __attribute__((sda)), g_fade_saved_scale __attribute__((sda));
@@ -37,7 +37,7 @@ typedef struct DamoselObject {
     float angle;
     u8 padf8[8];
 } DamoselObject;
-#define CHILD(voice) (s->child[(voice)/4]+((DamoselObject *)D_L18_001B281C))
+#define CHILD(voice) (s->child[(voice)/4]+((DamoselObject *)g_moby_l18_table))
 #define ACTIVE(voice) (((u8 *)CHILD(voice)->data)[0x14])
 /* Fades the effect with two child objects in and out: turns, blends alpha and colors, and bursts particles (PAL: 50 Hz timings). */
 void two_child_fade_update_pal(DamoselObject *moby) {

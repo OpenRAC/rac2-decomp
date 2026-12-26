@@ -1,6 +1,11 @@
 #include "common.h"
+#include "structs/mob_list.h"
+#include "structs/collision.h"
 #include "vector_math.h"
-/* func_PAL_L04_00364B90, the PAL copy of func_L04_00362768: the same C, where scale a2. */
+#include "game/collision.h"
+#include "game/math.h"
+#include "game/particles.h"
+/* part_spawn_sparkle_pal, the PAL copy of part_spawn_sparkle: the same C, where scale a2. */
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -9,10 +14,7 @@
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
-extern u32 FastDecTimer(u8 *);
-extern void part_kill(void *);
 
-extern int CollLine(void *, void *, int, void *, void *);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
 extern unsigned char g_camera_l04_state[];
@@ -22,13 +24,9 @@ typedef struct {
     unsigned char pad15C[0x370 - 0x15C];
     Vec4 direction;
 } HopSavedState;
-#define HOP_SAVED (*(HopSavedState *)D_L04_001B9540)
+#define HOP_SAVED (*(HopSavedState *)g_camera_l04_state)
 
 /* Check the hero's surface contact and optionally apply its movement impulse. */
-/* func_L04_002DB970 is defined in L04_002CC748-collision-g8.c. */
-
-/* func_L04_002DBE70 is defined in L04_002CC748-movement.c. */
-
 /* Per-state airborne steering; shares the hop-velocity state cases with
    rac1-decomp's hero_update_hop_velocity. */
 #undef HOP_SAVED
@@ -70,42 +68,24 @@ typedef struct {
 /* the record the level's other spawner builds: the same flag bytes, a word
    and a colour, then a sixteen-byte block and the fields that follow it */
 /* the block at +0x30: a sixteen-byte vector and the float inside its last word */
-extern void *part_alloc(s32 kind);
 
 /* the level's pointer to the byte the record carries in its second flag byte */
 extern u32 g_part_tex_sparkle;
-/* func_L04_0030C4C0 is matched in L04_0030C4C0.c (built with -frac2-qcopy and -g). */
-
-/* Draws a camera-facing ribbon along a polyline, one quad per segment; each point's fourth
-   float is its half width.  The first segment uses first_texture, the last one last_texture
-   and the others middle_texture. */
-typedef struct {
-    u8 pad00[0x44];
-    s16 count;
-    u8 pad46[0x18C - 0x46];
-    u32 mobs[1];          /* the array the count field bounds */
-} MobListStruct;
 
 /* the list of mobs: level 04 has it at 0x001BD380, every level at its own address */
-extern MobListStruct g_level_update_mob_list;
+extern MobList g_level_update_mob_list;
 
 /* shared callee, named by its catalogue row (04:0031D3C8) */
 /* Walks the list of mobs: the ones of type 0xE29 get the 0x800 flag, the ones of type
-   0xD54 are handed to func_002E64A0, and the ones of type 0xFA0 with a 0x68 pointer
-   get that pointer's block (from +0xC) to func_L00_00326048. */
+   0xD54 are handed to UpdateEquipmentPieces, and the ones of type 0xFA0 with a 0x68 pointer
+   get that pointer's block (from +0xC) to math_store_angle_update_result. */
 /* sched1 hoists the last statement of */
-/* func_L04_0033CC00 is defined in L04_002CC748-movement.c. */
-
-/* func_L04_0033D0C0 is defined in L04_0033D0C0.c. */
-
-/* func_L04_00344568 is in L04_002CC748-axis.c. */
-
 
 
 /* Returns the float steps entries back from the head of a 30-entry history ring (steps capped
    at the ring's count); RAC1's read_pad_float_history. */
 /* the level's pointer to the byte the record carries in its second flag byte */
-/* the block at +0x20 of the record of kind 0x1A: what func_002BE7E8 reads to keep
+/* the block at +0x20 of the record of kind 0x1A: what part_update_target_following reads to keep
    the effect on its target or on one of the target's joints */
 typedef struct {
     void *target;
@@ -131,10 +111,8 @@ typedef struct {
 
 /* Builds the record of kind 0x1A that follows TARGET for DURATION frames, with COLOR
    and its alpha byte: it starts at the target, or at its joint JOINT moved 0.4 toward
-   D_L04_001B9680 when JOINT is not -1. */
+   g_camera_l04_position when JOINT is not -1. */
 L04Effect1A *SpawnJointFollowParticle(void *target, s32 color, u32 duration, u32 joint, f32 value);
-
-/* func_L04_0035F3E0 is defined in L04_0035F3E0-qcopy.c. */
 
 /* Spawns a sparkle particle (record kind 0x5E) with a random start phase (PAL: frame count scaled to 50 Hz). */
 void *part_spawn_sparkle_pal(void *position, void *target, u32 duration, f32 size) {
@@ -162,24 +140,9 @@ void *part_spawn_sparkle_pal(void *position, void *target, u32 duration, f32 siz
     return (u32)particle;
 }
 
-extern void part_kill(void *);
-/* Same body as func_002C7620, with this function's own callees. */
-/* func_L04_00363690 is defined in L04_00363690-qcopy.c. */
-
-/* func_L04_00363CA0 is matched in L04_00363CA0.c (built with -frac2-qcopy). */
-
-/* func_L04_00365300 is defined in L04_00365300.c. */
-
-/* func_L04_00378838 is defined in L04_00378838-g8.c (it reads its list through $gp). */
-
-/* func_L04_003A0FC8 is in L04_003A0FC8-g8.c. */
-
+/* Same body as part_update_stretched_streak, with this function's own callees. */
 /* the header of one 0x1190-byte ripple patch */
 /* clears the three grids of every ripple patch and sets the patch's header fields */
-/* func_L04_0039FEA8 is matched in L04_0039FEA8.c (built with -g). */
-
-/* func_L04_0039FEF0 is matched in L04_0039FEF0-g8.c (built with -G8). */
-
 /* Cull a water grid tile against the near and far clip volumes, then submit it.
  * Adapted from RAC1 cull_and_submit_water_grid_tile (GPL-3.0), itself adapted
  * from Lombyte src/overlays/shared/gameplay/entities/002b8c08.c. */
@@ -187,16 +150,7 @@ extern void part_kill(void *);
 /* Record the neighboring cells of the 16-unit grid. */
 /* Sets the 6-bit tag (bits 24-29) of every word in the state block's sub-array. */
 /* returns the packed header's signed rounded sixteen-byte block count in word units */
-/* func_L04_003A15C0 is in L04_002CC748-water-header.c. */
-
-/* func_L04_003A1868 is in L04_002CC748-lighting-g8.c. */
-
 /* Toggle the water controller, animate its height, and disturb its ripple tiles. */
-extern u32 FastDecTimer(u8 *ptr);
-/* func_L04_003A1FE0 is matched in L04_002CC748-g8.c (built with -G8). */
-
-/* func_L04_003A21F8 is matched in L04_002CC748-water-g8.c (built with -G8). */
-
 typedef struct {
     u32 value;
     float factor;
@@ -207,12 +161,8 @@ typedef struct {
     u32 count;
 } Tbl;
 extern Tbl g_water_splash_table;
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
-extern Collision g_probe_hit;
+extern CollisionHit g_probe_hit;
 extern WeaponRow g_weapon_l04_table[];
-extern int CollLine(void *, void *, int, void *, void *);
-/* func_L04_003C3BA0 is matched in L04-particle-emitter-g8.c. */
-
 /* Initialises particle i of this emitter: a random unit-cube direction, a random
    speed, size and lifetime from the emitter's three ranges, a zero age, the current
    colour, cleared flags and a start delay staggered by the particle's index. */

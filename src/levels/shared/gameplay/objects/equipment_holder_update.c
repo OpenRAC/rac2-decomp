@@ -8,11 +8,11 @@
 
 extern void moby_start_forward_light(void *);
 extern unsigned int g_equipment_bits MACRO_ADDR;
-/* A pointer table whose slot 0 holds the active object (L30_003B3F70-g8.c also reads it as an array). */
+/* A pointer table whose slot 0 holds the active object (update_hover_vehicle_moby.c also reads it as an array). */
 extern char g_light_spot_sum[] MACRO_ADDR;
 extern char g_light_spot_position[] MACRO_ADDR;
 extern float g_light_spot_count;
-/* Model ids per equipment selector, one 4-entry table per D_001A7AF0 bit field. */
+/* Model ids per equipment selector, one 4-entry table per g_equipment_bits bit field. */
 extern short g_equipment_part_class_a[] MACRO_ADDR;
 extern short g_equipment_part_class_b[] MACRO_ADDR;
 extern short g_equipment_part_class_c[] MACRO_ADDR;
@@ -75,7 +75,7 @@ typedef struct {
 } EquipmentHolderVars;
 
 
-/* State 0 spawns the equipment parts chosen by the D_001A7AF0 selector bits; state 1 updates timers and the
+/* State 0 spawns the equipment parts chosen by the g_equipment_bits selector bits; state 1 updates timers and the
  * position copy. */
 /* Updates the equipment holder object (moby class 4031). On its first frame it creates the player's equipment parts; after that it keeps its sound, timers and light going. */
 void equipment_holder_update(Moby *object)

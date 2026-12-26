@@ -6,11 +6,11 @@
 extern unsigned char *g_dma_packet_cursor __attribute__((sda));
 extern unsigned char g_qcopy_source_block[];
 
-/* func_PAL_0026E780, PAL's own function, built like func_002FC518: appends a packet header for
-   three quadwords to the buffer at D_001B22A8, the quadword at D_PAL_001AC950, and four doublewords.
-   D_PAL_001AC950 is PAL's own name: v1.01's D_001AC950 is another object, which func_002FC748
+/* gfx_append_splash_packet_pal, PAL's own function, built like vu1_add_vif_code: appends a packet header for
+   three quadwords to the buffer at g_dma_packet_cursor, the quadword at g_qcopy_source_block, and four doublewords.
+   g_qcopy_source_block is PAL's own name: v1.01's g_vu1_preset_a_packet is another object, which gfx_append_vu1_preset_a
    reads from elsewhere in PAL.
-   -G0 as func_002FC468: D_001B22A8 is loaded absolutely, and the store in the return's delay
+   -G0 as gfx_append_vif_unpack_data: g_dma_packet_cursor is loaded absolutely, and the store in the return's delay
    slot takes the assembler's $gp form. */
 void gfx_append_splash_packet_pal(void)
 {
@@ -36,15 +36,12 @@ typedef struct { char prefix[20]; int *data; } SplashState;
 extern char g_loader_memory[];
 extern int g_vram_display_address[] __attribute__((sda));
 extern int fast_decompress_pal(int, void *);
-extern long long tex_upload_blocks_return_setup(void *, int, int, int);
-extern void gfx_queue_second_strip_packet(void);
 extern int sceGsSyncV(int);
-extern void gfx_install_dma_handlers(void);
 extern void gfx_remove_dma_handlers(void);
 
-/* func_PAL_0026E838, the PAL copy of func_0026EA00: the same C with three more calls before the
-   image draw (func_00284E18, func_00284EA8, func_00284F40) and func_PAL_0026E780() before the
-   second func_0011AEA0(0). Draws the loaded splash image over 65 frames, fading its alpha from
+/* ShowSplashImage_pal, the PAL copy of ShowSplashImage: the same C with three more calls before the
+   image draw (SetBackgroundColor, gfx_append_draw_list_header, gfx_append_draw_list_buffer_tag) and gfx_append_splash_packet_pal() before the
+   second FlushCache(0). Draws the loaded splash image over 65 frames, fading its alpha from
    128 to 0. */
 void ShowSplashImage_pal(int image_src)
 {
@@ -73,8 +70,8 @@ void ShowSplashImage_pal(int image_src)
     }
 }
 
-/* func_PAL_0026E928, the PAL copy of func_0026EAC8: the same C with one more call,
-   func_PAL_0026E780(), before the second func_0011AEA0(0). */
+/* gfx_draw_splash_screen_frame_pal, the PAL copy of gfx_draw_splash_screen_frame: the same C with one more call,
+   gfx_append_splash_packet_pal(), before the second FlushCache(0). */
 
 void gfx_draw_splash_screen_frame_pal(int image_src)
 {

@@ -1,4 +1,4 @@
-/* func_L03_003F5590 needs its own unit: -G8 for its $gp-relative scale and -frac2-zero-ti-por
+/* endako_boss_update_damage needs its own unit: -G8 for its $gp-relative scale and -frac2-zero-ti-por
  * (config/cflags.txt) for the local quadword clear, which retail keeps as `por` + `sq`.
  *
  * The first frame initialises the entity; then every frame takes the damage it was dealt. The
@@ -16,6 +16,8 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "game/camera.h"
+#include "structs/impact.h"
+#include "game/gameplay.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -59,10 +61,9 @@ typedef struct {
     int target;
 } DamageState;
 typedef struct { int count; u8 pad[0xC]; float point[1][4]; } EntityPath;
-extern int level_get_difficulty_scaled(int);
 extern void endako_boss_process_group(void *);
 extern void moby_fade_out_update(void);
-extern int weapon_select_aim_target(void *, int, int, int, float, float);
+extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void endako_boss_play_voice_lines(void *);
 /* Incomplete arrays: retail reaches these two with `lui` + `lw`, not through $gp. */
 extern u8 *g_moby_record_base[] __attribute__((sda));
@@ -75,7 +76,8 @@ extern float g_endako_boss_damage_scale __attribute__((sda));
  * it hurts, loses armor pieces at set health levels, and dies at zero health. */
 void endako_boss_update_damage(Moby *entity) {
     DamageState *state = entity->pvars;
-    u8 *hit, *effect;
+    Impact *hit;
+    u8 *effect;
     EntityPath *path;
     int index, count, part, i, bit;
     float amount;
@@ -132,7 +134,7 @@ void endako_boss_update_damage(Moby *entity) {
     entity->scale = entity->pclass->scale * g_endako_boss_damage_scale;
 
     hit = moby_get_hit(entity, 0x10000, 0);
-    if (hit && *(u8 **)(hit + 0x20) && *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) == 0x9DF /* moby class 2527 */) {
+    if (hit && *(u8 **)(&hit->source) && *(s16 *)(*(u8 **)(&hit->source) + 0xAA) == 0x9DF /* moby class 2527 */) {
         hit = 0;
     }
     amount = moby_update_aim_target_strength(entity, hit);
@@ -174,7 +176,7 @@ void endako_boss_update_damage(Moby *entity) {
         }
     }
     if ((unsigned)(entity->state - 6) < 8) {
-        weapon_select_aim_target(entity, -1, 0, 0, 16, 8);
+        weapon_select_aim_target(entity, -1, 16, 8, 0, 0);
     }
     state->hitMode = 1;
     endako_boss_play_voice_lines(entity);

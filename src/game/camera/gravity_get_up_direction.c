@@ -2,17 +2,12 @@
 #include "structs/hero.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "vector_math.h"
 
 extern int g_hero_locked_flag __attribute__((sda));
 
 extern int D_L00_001A8FF4_1 __attribute__((sda));
 
-
-extern void func_00282CF0_5(char *a, char *b, char *c);
-
-extern void func_00282F20_4(char *a, char *b, float f12);
-
-extern void func_00282D30_8(char *a, char *b, float f12);
 
 /* three-way branch on two 32-bit engine flags: one arm calls a helper, one arm calls a three-argument helper, and the third reads a float from a bound table to pick a +1/-1 scale and issues two helper calls; a final call runs only when the third argument is zero. */
 /* Works out a flat direction vector from a position, depending on the current view mode.
@@ -31,9 +26,9 @@ void gravity_get_up_direction(char *origin, char *outDir, int flag)
         sign = 1.0f;
         if (0.0f < table->motion.gravity_point[3])
             sign = -1.0f;
-        func_00282CF0_5(outDir, table->motion.gravity_point, origin);
-        func_00282F20_4(outDir, outDir, sign);
+        FastVecSub(outDir, table->motion.gravity_point, origin);
+        vec_scale_to_length(outDir, outDir, sign);
     }
     if (flag == 0)
-        func_00282D30_8(outDir, outDir, -1.0f);
+        FastVecScale(outDir, outDir, -1.0f);
 }

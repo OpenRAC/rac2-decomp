@@ -3,20 +3,20 @@
 #include "structs/hero.h"
 #include "pvars/sandfly.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
-#include "game/audio.h"
 #include "game/animation.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 
 extern float math_step_value_toward_target(void *, float, void *, float, float, float);
 extern void part_spawn_dust_burst(void *, void *, int, float, float, float, float, float, float);
-extern int coll_test_point(void *, float, int, void *);
+extern int coll_test_point(void *, int, void *, float);
 extern float math_wrap_angle_to_pi(float);
 extern void sandfly_pick_flight_target(void *);
 extern int sandfly_move_toward_target(void *, float, float, float, float, float, float, float, float);
 extern void sandfly_pick_random_target(void *);
-extern int coll_sweep_from_object(void *, void *, float, float, float, int, int, int, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void snd_stop_queued(void *);
 extern void part_spawn_ground_sparkles(void *);
 extern void part_l08_spawn_spark_shower(void *, void *);
@@ -172,7 +172,7 @@ normalize:
         FastVecAdd(actor->position, actor->position, vars->movement);
         (vars->movement[2]) -= 0.0027222223579883575f;
         (actor->position[2]) += 0.75f;
-        if (coll_test_point(actor->position, 0.75f, 0, actor)) {
+        if (coll_test_point(actor->position, 0, actor, 0.75f)) {
             if (g_hero_moby_target == 0 || (*(s16 *)(g_hero_moby_target + 0xAA)) != 0x945 /* moby class 2373 */) {
                 if ((actor->next_seq) != 3) anim_start_blended(actor, 3, 0, 3);
                 (vars->timer) = math_random_int_range(180, 360);
@@ -308,7 +308,7 @@ normalize:
             if ((actor->seq) == 4) {
                 if (moby_get_anim_value(actor) > 19.5f && moby_get_anim_value(actor) < 29.0f) {
                     moby_transform_joint_to_world(actor, 1, local);
-                    coll_sweep_from_object(actor, local, 0.5f, (float)(vars->info.damage), 1.0f, 1, 0, 1, 0);
+                    coll_sweep_from_object(actor, local, 0.5f, 1, (float)(vars->info.damage), 1.0f, 0, 1, 0);
                 }
                 if ((actor->anim_flags) & 2) {
                     (vars->timer) = 120;

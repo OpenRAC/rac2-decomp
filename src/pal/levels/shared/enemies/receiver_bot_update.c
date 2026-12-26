@@ -6,9 +6,9 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/collision.h"
-/* func_PAL_L18_0042DC68, the PAL copy of func_L18_00428F08: the same C, with frame counts scaled to
- * 50 Hz, per-frame float rates multiplied by 6/5 or 36/25, and D_L18_001B1260 read as a word.  The
- * callback passed to func_PAL_0029C0F0 is a different function in level 20, hence its ref_ name. */
+/* receiver_bot_update_pal, the PAL copy of receiver_bot_update: the same C, with frame counts scaled to
+ * 50 Hz, per-frame float rates multiplied by 6/5 or 36/25, and g_receiver_timer_reset read as a word.  The
+ * callback passed to level_store_value_pair_pal is a different function in level 20, hence its ref_ name. */
 /* EE argument banks are independent; the interleaved call declaration agrees
  * with the matched motion callers and preserves each bank's argument order. */
 #include "structs/voice.h"
@@ -46,7 +46,6 @@ extern u8 g_trigger_flag_tables[][0x464];
 extern u8 g_trigger_l18_flags[][0x464];
 extern u8 g_receiver_flag_buffer[];
 
-extern s32 FastDecTimer(void *);
 extern s32 subtitle_request_voice_line_pal(s32, s32);
 extern void level_store_value_pair_pal(s32, void *);
 extern void SetDeathBits_pal(void *, s32, s32);
@@ -57,7 +56,6 @@ extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, s32,
                           float, float, s32, float, s32, s32, s32, s32, s32);
 extern s32 moby_step_at_own_position_pal(void *);
 extern int moby_step_at_own_position_factor_pal(void *, float);
-extern s32 func_001163B0(void);
 extern s32 hero_adjust_jump_speed_to_target_pal(void *, float, float, float);
 extern void hero_attach_to_object_pal(s32, s32, void *);
 extern void hero_detach_from_object_pal(s32);
@@ -147,7 +145,7 @@ void receiver_bot_update_pal(Moby *moby) {
             || (vars->target_was_bot != 0 && vars->target_is_bot == 0)
             || (vars->target_is_bot != 0 && ((u8 *)vars->aim.moby)[0xBC] == 0)) {
             vars->alert_timer = 0;
-            moby_start_or_forward_anim_pal(moby, (func_001163B0() & 1) | 4, 0, 10.0f);
+            moby_start_or_forward_anim_pal(moby, (rand() & 1) | 4, 0, 10.0f);
             moby_set_state(moby, RECEIVER_BOT_STANDS, RECEIVER_BOT_SLEEPS);
         } else if (vars->has_jump_slot == 0 && vars->jump_points != -1 && vars->jump_area != -1
                    && coll_point_inside_region(vars->aim.position, vars->jump_area) == 0
@@ -170,7 +168,7 @@ void receiver_bot_update_pal(Moby *moby) {
                 moby_start_or_forward_anim_pal(moby, 13, 0, 10.0f);
                 moby_set_state(moby, RECEIVER_BOT_UNDER_CONTROL, RECEIVER_BOT_IS_CONTROLLED);
             } else {
-                moby_start_or_forward_anim_pal(moby, (func_001163B0() & 1) | 4, 0, 10.0f);
+                moby_start_or_forward_anim_pal(moby, (rand() & 1) | 4, 0, 10.0f);
                 moby_set_state(moby, RECEIVER_BOT_MOVES, RECEIVER_BOT_FIGHTS);
             }
         }

@@ -7,7 +7,6 @@
 #include "game/animation.h"
 #include "game/moby.h"
 
-extern void func_002A7750_3(unsigned char *, int, int);
 extern float g_beam_angle_min __attribute__((sda)), g_beam_angle_max __attribute__((sda));
 extern float g_beam_blend_rate __attribute__((sda)), g_beam_l09_scale_factor __attribute__((sda));
 extern float g_beam_scale_multiplier __attribute__((sda));
@@ -19,8 +18,8 @@ extern int ReleaseRecordSlot(void *);
 extern int UpdateBeamLinkRecord(void *, void *);
 extern void moby_blend_pos_toward_target(unsigned char *, float);
 extern void moby_rescale_vector(unsigned char *);
-extern int coll_cast_object_line(void *, void *, void *, int, int, int, int, float, float);
-extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
+extern int coll_cast_object_line(void *, void *, void *, int, float, float, int, int, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 
 /* Region limits of the level: while `mode` is set, a beam link on the wrong side of `low` (or,
    in mode 2, of `high`) is destroyed. */
@@ -61,7 +60,7 @@ extern DobboLimits g_dobbo_limits;
 
 /* Steps a beam link (class 0xD09) once per frame: spins it, runs its state (ramp up, hold, fade
    out and destroy once its owner is gone, too far or past the level limits), damages what the
-   beam touches near the player and passes the link's basis to func_L09_003FB908. */
+   beam touches near the player and passes the link's basis to UpdateBeamLinkRecord. */
 void UpdateBeamLink(Moby *moby)
 {
     DobboLinkState *state;
@@ -92,7 +91,7 @@ void UpdateBeamLink(Moby *moby)
         math_random_float_range(g_beam_angle_min * 0.017453294f, g_beam_angle_max * 0.017453294f));
     switch (moby->state) {
     case 0:
-        func_002A7750_3((unsigned char *)moby, 1, -1);
+        moby_set_state((unsigned char *)moby, 1, -1);
         break;
     case 1:
         if (moby->anim_flags & 2) {
@@ -103,9 +102,9 @@ void UpdateBeamLink(Moby *moby)
         moby_blend_pos_toward_target((unsigned char *)moby,
             g_beam_l09_scale_factor * math_square(1.0f - IntToFloat(state->timer) / state->duration_f));
         if (fast_dec_word_timer((char *)&state->timer))
-            func_002A7750_3((unsigned char *)moby, 2, -1);
+            moby_set_state((unsigned char *)moby, 2, -1);
         if (!state->owner || state->owner->state == 254 || state->owner->state == 253)
-            func_002A7750_3((unsigned char *)moby, 3, -1);
+            moby_set_state((unsigned char *)moby, 3, -1);
         break;
     case 2:
     case 3:
@@ -119,7 +118,7 @@ void UpdateBeamLink(Moby *moby)
         owner = state->owner;
         if (state->max_distance < vec_distance_xy(moby->position, owner->position) || !state->owner ||
             state->owner->state == 254 || state->owner->state == 253)
-            func_002A7750_3((unsigned char *)moby, 3, -1);
+            moby_set_state((unsigned char *)moby, 3, -1);
         if (moby->state == 3) {
             if (moby->alpha < g_beam_alpha_min) {
             destroy:
@@ -144,15 +143,13 @@ void UpdateBeamLink(Moby *moby)
                     qcopy(&ray_end, partner->position);
                     vec_add_random_offset(&ray_start, 0.1f);
                     vec_add_random_offset(&ray_end, 0.1f);
-                    if (coll_cast_object_line(state->owner, &ray_start, &ray_end, 0x210001, 0, 1, 0,
-                                          state->f2c, 1)) {
+                    if (coll_cast_object_line(state->owner, &ray_start, &ray_end, 0x210001, state->f2c, 1, 0, 1, 0)) {
                         if (g_collision_hit_object == g_hero.moby)
                             hit = 1;
                     }
                 }
                 if (!math_random_int_below(4) && distance < 2 &&
-                    coll_sweep_from_object(state->owner, moby->position, 0x210001, 0, 1, 0,
-                                  moby->scale * 0.4f / ((DobboMobyClass *)moby->pclass)->scale, state->f2c, 1)) {
+                    coll_sweep_from_object(state->owner, moby->position, moby->scale * 0.4f / ((DobboMobyClass *)moby->pclass)->scale, 0x210001, state->f2c, 1, 0, 1, 0)) {
                     if (g_collision_hit_object == g_hero.moby)
                         hit = 1;
                 }

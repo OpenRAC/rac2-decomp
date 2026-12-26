@@ -1,4 +1,4 @@
-/* func_US2_0034DBE0 (3,316 bytes): the USA v2.00 copy of func_0034CEA0 (src/game/gameplay/update_item_status_hud.c), the
+/* hud_update_item_status_us2 (3,316 bytes): the USA v2.00 copy of UpdateItemStatusHud (src/game/gameplay/update_item_status_hud.c), the
  * weapon quick-select HUD. Hud.ammoIcon is followed by 0x10 more bytes and boltText is 0xB0, so
  * the fields after it move +0x20. The larger object also moves PRE's expression-hash
  * buckets: -frac2-gcse-hash-fp-59 and -frac2-gcse-hash-parm-91 (tools/compiler/transformers/
@@ -12,9 +12,10 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "game/text.h"
-#include "game/save.h"
 #include "game/particles.h"
-/* func_0034CEA0 (3,316 bytes, boot): the weapon quick-select HUD. A FAKEMATCH unit (owner ruling,
+#include "game/save.h"
+
+/* UpdateItemStatusHud (3,316 bytes, boot): the weapon quick-select HUD. A FAKEMATCH unit (owner ruling,
  * 13 November 2026; config/fakematch.tsv): three marked sites below. It builds with the switches of
  * tools/compiler/transformers/cea0_rules.py and earlier ones (config/cflags.txt;
  * docs/build/compiler-notes.md). */
@@ -23,7 +24,6 @@ typedef unsigned int UIWord;
 typedef union { UIWord word; unsigned char bytes[4]; } UIColor;
 typedef struct { int present; char pad[20]; int item; } MenuSlot;
 typedef struct { MenuSlot *slots; } MenuSlots;
-typedef struct { int present; unsigned char enabled; char pad5[0x37]; unsigned short icon; char pad3E[0x2E]; int capacity; char pad70[0x18]; unsigned short flags; char pad8A[4]; unsigned short maxAmmo; char pad90[0x50]; } ItemRecord;
 
 typedef struct {
     UiSprite ammoDigits[2];
@@ -77,7 +77,6 @@ extern void keyframes_start(void *, int);
 extern void keyframes_set_speed(void *, float);
 extern float *sprite_get_frame(void *);
 extern int sprintf(char *, const char *, ...);
-extern int func_001157AC(const char *);
 extern float keyframes_restart(void *);
 extern int keyframes_set_running(void *, int);
 
@@ -109,7 +108,7 @@ void hud_update_item_status_us2(Hud *self)
             }
             widget = (UiBar *)menu_return_object_unchanged(&g_ui[0]->hud) + i;
             widget_set_visible(widget, 0);
-            /* FAKEMATCH: volatile x store + volatile D_001B18D4 load below keep the x/y/color zero stores ahead of the slot-table load (retail +0x114..+0x124) */
+            /* FAKEMATCH: volatile x store + volatile g_radial_menu_pages load below keep the x/y/color zero stores ahead of the slot-table load (retail +0x114..+0x124) */
             *(volatile int *)&x = 0; y = 0; color = 0;
             shop_choose_item_colors((*(MenuSlots * volatile *)&g_radial_menu_pages[0])->slots[i].item, &x, &y, &color); /* FAKEMATCH: volatile load, see above */
             {
@@ -122,10 +121,10 @@ void hud_update_item_status_us2(Hud *self)
             bar_set_max(widget, 100);
             bar_set_value(widget, 100);
             {
-                ItemRecord *rec = ((ItemRecord *)&g_weapon_table[g_item_slot_to_record[g_radial_menu_pages[0]->slots[i].item]]);
-                if (rec->present) {
-                    int enabled = rec->enabled != 0;
-                    int capacity = rec->capacity;
+                WeaponRow *rec = ((WeaponRow *)&g_weapon_table[g_item_slot_to_record[g_radial_menu_pages[0]->slots[i].item]]);
+                if (rec->is_weapon) {
+                    int enabled = rec->level != 0;
+                    int capacity = rec->xp_next;
                     if (capacity || enabled) {
                         bar_set_max(widget, capacity);
                         if ((&g_weapon_table[g_item_slot_to_record[g_radial_menu_pages[0]->slots[i].item]])->xp_next > 0)
@@ -188,10 +187,10 @@ heroFallback:
             if (previous < 0) previous = 7;
             if (g_radial_menu_pages[0] && g_radial_menu_pages[0]->slots[i].present) {
                 MenuSlot *slot = &g_radial_menu_pages[0]->slots[i];
-                ItemRecord *rec;
+                WeaponRow *rec;
                 item = slot->item;
-                rec = ((ItemRecord *)&g_weapon_table[g_item_slot_to_record[item]]);
-                if (rec->present && !g_item_ammo_counts[item] && rec->flags) {
+                rec = ((WeaponRow *)&g_weapon_table[g_item_slot_to_record[item]]);
+                if (rec->is_weapon && !g_item_ammo_counts[item] && rec->round_price) {
                     UiSprite *w = &self->slotColors[previous];
                     /* FAKEMATCH: do { } while (0) adds loop notes, so flow counts the 0x70202080 register's refs at a deeper loop level; global then allocates it (s6) before `low`, as retail */
                     do { UIWord color = 0x70202080;
@@ -291,7 +290,7 @@ heroFallback:
             self->maxAmmo = max;
             sprintf(self->ammoText, g_str_hud_ammo_format, ammo, max);
         }
-        count = func_001157AC(self->ammoText) - 3;
+        count = strlen(self->ammoText) - 3;
         if (count > 5) count = 5;
         if (count < 0) count = 0;
         width = (float)count;
@@ -344,7 +343,7 @@ heroFallback:
     sprintf(self->boltText, g_str_count_format, bolt_count);
     {
         int count;
-        count = func_001157AC(self->boltText) - 1;
+        count = strlen(self->boltText) - 1;
         if (count > 6) count = 6;
         if (count < 0) count = 0;
         width = (float)count;

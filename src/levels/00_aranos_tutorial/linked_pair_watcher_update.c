@@ -6,7 +6,7 @@
 #include "game/audio.h"
 
 extern unsigned char *g_moby_array_base __attribute__((sda));
-extern void part_spawn_masked_debris(char *, int, void *, unsigned char, float, float, float, float);
+extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, unsigned char);
 
 /* Waits until the two linked objects are gone, then plays a spark effect and removes itself. */
 void linked_pair_watcher_update(Moby *obj) {
@@ -34,7 +34,7 @@ void linked_pair_watcher_update(Moby *obj) {
     case 2:
         words.q = 0;
         words.f[1] = 0.10000001f;
-        part_spawn_masked_debris(obj, 1, &words, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+        part_spawn_masked_debris(obj, 1, &words, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         PlayMobySound(0, 0, obj);
         DeleteMoby(obj);
         return;

@@ -14,10 +14,15 @@ typedef struct GoalControllerVars {
     /* 0x40 */ u8 pad_40[0x8];
     /* 0x48 */ void *first_part;
     /* 0x4C */ void *second_part;
-    /* 0x50 */ u8 pad_50[0x18];
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ f32 unk_54;
+    /* 0x58 */ f32 unk_58;
+    /* 0x5C */ f32 sway;
+    /* 0x60 */ u8 pad_60[0x8];
     /* 0x68 */ s32 random_seed;
-    /* 0x6C */ u8 pad_6C[0x8];
-    /* 0x74 */ f32 unk_74;
+    /* 0x6C */ s32 lift_timer;
+    /* 0x70 */ s32 rounds;
+    /* 0x74 */ f32 drop;
 } GoalControllerVars;
 
 #endif /* PVARS_GOAL_CONTROLLER_H */

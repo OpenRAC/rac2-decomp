@@ -4,7 +4,7 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "game/render.h"
-/* func_L01_002F1588 (levels 01, 03, 07, 16, 20): the HUD overlay with its icon. The icon block's
+/* hud_draw_overlay (levels 01, 03, 07, 16, 20): the HUD overlay with its icon. The icon block's
    two label ys go through label_y; the other coordinates keep the dead-test rounding helpers. */
 typedef struct { int first, second; } OverlayColorPair;
 extern unsigned char *g_hud_node_table __attribute__((sda));
@@ -14,7 +14,6 @@ extern int g_hud_overlay_icon_id[] SDATA(D_L01_001A90CC);
 extern float g_hud_overlay_fade[] SDATA(D_L01_001A90C4);
 extern float g_hud_label_offsets[] __attribute__((sda));
 extern unsigned char g_render_scales[];
-extern void gfx_draw_scaled_object_two_axes(void *, int, float, float, float, float, float);
 
 extern int g_hud_mode_table[] __attribute__((sda));
 

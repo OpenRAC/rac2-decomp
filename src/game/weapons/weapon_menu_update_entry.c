@@ -6,7 +6,6 @@
 
 extern int g_weapon_menu_disabled SDATA(D_001A8FBC);
 extern int g_item_ammo_counts[];
-typedef struct { int active; unsigned char pad04[0x38]; unsigned short label; unsigned char pad3E[0x50]; unsigned short value; unsigned char pad90[0x50]; } MapClass;
 typedef struct { int active; int selected; int handle; int busy; } MapMenuGlobals;
 extern MapMenuGlobals g_weapon_menu_entry MACRO_ADDR;
 extern int D_001A8FB0_gp SDATA(D_001A8FB0);
@@ -23,7 +22,7 @@ void weapon_menu_update_entry(void)
 {
     int selected;
     Hero *state;
-    MapClass *record;
+    WeaponRow *record;
     int is_active;
     unsigned short label;
     unsigned char *lookup;
@@ -32,9 +31,9 @@ void weapon_menu_update_entry(void)
     if (D_001A8FB0_gp != 0) return;
     selected = weapon_get_usable_selected();
     lookup = &g_item_slot_to_record[selected];
-    record = (MapClass *)&g_weapon_table[*lookup].is_weapon;
-    label = record->label;
-    is_active = record->active;
+    record = (WeaponRow *)&g_weapon_table[*lookup].is_weapon;
+    label = record->icon;
+    is_active = record->is_weapon;
     if (selected != 0 && is_active != 0) {
         g_weapon_menu_entry.selected = selected;
         g_weapon_menu_entry.handle = hud_set_slot_contents(0x10, label,

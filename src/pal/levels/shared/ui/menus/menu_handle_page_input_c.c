@@ -1,6 +1,8 @@
 #include "common.h"
+#include "game/ui.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
-extern int prompt_bar_construct(char *p);
 
 extern void func_0033AE28_2(char *p);
 extern void func_L00_00430948_3(char *p, float a, float b);
@@ -8,7 +10,6 @@ extern int func_002E5E58_3(int a, int b, int c);
 
 extern void prompt_bar_update_us2 (char *object);
 extern void mem_store_two_floats_through_cell (char *object, float x, float y);
-extern int snd_play_from_global_bank (int a, int b, int c);
 
 
 extern void Fc558ca70_FUN_0033AE28(char *p);
@@ -49,9 +50,6 @@ int menu_handle_page_input_c_pal(char *object, int buttons)
 }
 
 
-extern int Ffb202470_FUN_0033AB50(char *p);
-
-
 extern void F5979c03f_FUN_0033AE28 (char *object);
 extern void F5979c03f_FUN_0033B018 (char *object, float x, float y);
 extern int F5979c03f_FUN_002E5E58 (int a, int b, int c);
@@ -64,4 +62,3 @@ extern unsigned long long option_list_construct(void *);
 extern void *cam_init_object_table_d(void *);
 
 
-extern void prompt_bar_draw(char *p);

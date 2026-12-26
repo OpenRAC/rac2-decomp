@@ -1,13 +1,14 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L08_003D0280, the PAL copy of func_L08_003CC4B8: the same C, where 0.016666668f becomes
+
+/* gfx_draw_glowing_spark_rings_pal, the PAL copy of gfx_draw_glowing_spark_rings: the same C, where 0.016666668f becomes
    0.020000001f and the ring colour's 0xFF becomes its 50 Hz scale, 0xD4 = (0xFF * 5 + 2) / 6, with
    the counter scaled the same way and 1/255 becoming 1/212. The longer loop keeps its float
    constants and 0xFF inside; the 20 in a local keeps k * 20 a reduced counter. */
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-/* Tuning words read by func_PAL_L08_003D0280. */
+/* Tuning words read by gfx_draw_glowing_spark_rings_pal. */
 extern float g_spark_velocity_min __attribute__((sda));
 extern float g_spark_velocity_max __attribute__((sda));
 extern float g_spark_step_min __attribute__((sda));

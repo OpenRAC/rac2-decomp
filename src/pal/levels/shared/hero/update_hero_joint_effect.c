@@ -4,15 +4,13 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/hero.h"
 
 #include "enums/cheat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern unsigned char g_cheats[] __attribute__((sda));
-extern void func_002A0F48(char *);
-extern void hero_queue_glow_draw_routine(void);
-extern int FastDecTimer(short *);
 
 /* Create and pose the hero effect object, then advance and blend its colors. */
 void UpdateHeroJointEffect_pal(void)
@@ -40,7 +38,7 @@ void UpdateHeroJointEffect_pal(void)
                 g_hero.antenna_moby->flags = 0;
                 g_hero.antenna_moby->scale *= 1.7f;
                 g_hero.antenna_moby->flags |= 0x10;
-                func_002A0F48(g_hero.antenna_moby);
+                refresh_moby_spatial_bounds(g_hero.antenna_moby);
             }
         }
     }
@@ -52,7 +50,7 @@ void UpdateHeroJointEffect_pal(void)
             moby_transform_joint_point(g_hero.moby, 7, (char *)matrix);
             qcopy_nc(g_hero.antenna_moby->position, matrix + 12);
             copy_matrix3x4(g_hero.antenna_moby->rot_rows, matrix);
-            func_002A0F48(g_hero.antenna_moby);
+            refresh_moby_spatial_bounds(g_hero.antenna_moby);
             scale = 1.7f;
             if (g_cheats[CHEAT_BIG_HEAD_CLANK])
                 scale = 3.1f;

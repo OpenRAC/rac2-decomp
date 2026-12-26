@@ -31,7 +31,6 @@ extern s32 g_game_l18_mode_state __attribute__((sda));
 extern s32 g_hero_frozen_flag __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
-extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 hero_l18_set_move_state_us2(s32, s32);
 extern void AdjustPlayerHealth_us2(s32);
 
@@ -161,4 +160,3 @@ s32 hero_handle_hit_object_contact_us2(s32 apply_push) {
     FastVecAdd((VecQuad *)g_hero.motion.displacement, (VecQuad *)g_hero.motion.displacement, &push_vector);
     return 1;
 }
-

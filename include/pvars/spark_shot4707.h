@@ -2,6 +2,7 @@
 #define PVARS_SPARK_SHOT4707_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

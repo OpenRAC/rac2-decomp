@@ -3,9 +3,9 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "game/math.h"
+#include "game/moby.h"
 
-extern void moby_zero_five_words(char *p);
-extern void func_L00_002EE0C0(char *p);
+extern void clear_vector_xyz(char *p);
 extern void cam_update_angles_to_target(char *p);
 
 /* Copies the full aligned target vector into both state slots, records the
@@ -23,6 +23,6 @@ void cam_set_target_and_weight(Camera *camera, void *blend_source, VecQuad *targ
     vec_copy5_blend_first((float *)(state + 0x14), blend_source, weight);
     vec_copy5_blend_first(&camera->type_data[16], blend_source, 0.0f);
     moby_zero_five_words(state);
-    func_L00_002EE0C0(state + 0x90);
+    clear_vector_xyz(state + 0x90);
     cam_update_angles_to_target(camera);
 }

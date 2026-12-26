@@ -16,7 +16,6 @@ extern int g_menu_flag_b __attribute__((sda));
 extern int g_map_overlay_state[];
 extern void SetupGifPaging(int);
 extern int menu_list_active_entries_us2(int *, int *, int *, int);
-extern void DrawMenuCheckBox(int, int, int);
 
 /* Draws a scrolling list of checkable entries, one checkbox per row, highlighting the selected one. */
 int mission_list_draw_us2(Menu *menu)

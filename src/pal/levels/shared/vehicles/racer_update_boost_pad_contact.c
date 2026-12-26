@@ -1,9 +1,10 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/audio.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+
 
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
@@ -70,7 +71,6 @@ typedef struct RacerResetForRaceVars {
 } RacerResetForRaceVars;
 
 typedef struct { Vec4 row[4]; } EffectMatrix4;
-extern int FastDecTimer(short *);
 
 /* Blend the nearby pressure-surface contact using a full64-byte inverse matrix. */
 void racer_update_boost_pad_contact_pal(unsigned char *object, EnemyHoverbikeVars *state) {
@@ -102,24 +102,23 @@ void racer_update_boost_pad_contact_pal(unsigned char *object, EnemyHoverbikeVar
         GetNextMobyInGroup(&nearby, nearby, 0, 0);
     }
     if (state->skid_frames != 0) {
-        state->unk_142 = 1;
+        state->is_boosted = 1;
         ApproachValue((float *)&state->effect_speed, 0.120000005f, 0.008f);
         if (state->skid_frames) FastDecTimer((short *)&state->skid_frames);
     } else {
-        state->unk_142 = 0;
+        state->is_boosted = 0;
         ApproachValue((float *)&state->effect_speed, 0.0f, 0.004f);
     }
 }
 
 
-/* func_PAL_L04_00406D90, the PAL copy of func_L04_004029D8: the same C, where the rates become
+/* racer_reset_for_race_pal, the PAL copy of racer_reset_for_race: the same C, where the rates become
    per-50 Hz-frame values (0.3691667f to 0.443f, 0.0116667f to 0.014f, 0.0333333f to 0.04f), the
-   timer's 60.0f becomes the scaled (x * 300.0f + 2.0f) * 0.16666667f, and func_002A05A8 becomes
+   timer's 60.0f becomes the scaled (x * 300.0f + 2.0f) * 0.16666667f, and MobyAnimAdvance becomes
    func_PAL_002A0F68. */
 extern char *g_route_path_table[];
 extern void anim_sample_key_track(void *, void *, void *, void *, float, float);
 extern void func_PAL_002A0F68(void *);
-extern void func_002A0F48(void *a0);
 extern float func_002A7878_range(float, float) __asm__("func_002A7878");
 extern void *moby_spawn_at_parent_pose(unsigned char *a0, void *a1, float f12);
 
@@ -182,7 +181,7 @@ void racer_reset_for_race_pal(Moby *moby) {
     *(VecQuad *)(((unsigned char *)vars->child)+0xF0)=*(VecQuad *)moby->rot;
     (((unsigned char *)vars->child))[0x30]=0;
     func_PAL_002A0F68(vars->child);
-    func_002A0F48(vars->child);
+    refresh_moby_spatial_bounds(vars->child);
 done:
     vars->unk_17E=0; vars->unk_17C=-1;
     vars->unk_180=0; moby->state=2;

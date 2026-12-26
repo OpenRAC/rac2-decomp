@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/impact.h"
 
 extern int weapon_select_aim_target(void *, u32, float, float, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
@@ -18,11 +19,11 @@ extern u8 g_moby_nibble_table[];
 /* Sets up the actor and refreshes its three effect tracks. In state 0 it points the sub-object's
    record at +0x100, draws two byte values and a turn rate (15 to 40 degrees, negated half of the
    time) for +0x2D8, may set bit 0x8000 of the halfword at +0x34, fills the sub-object's tuning
-   floats and arms it (func_PAL_L02_00410598). In every state it then, when the actor is shown (+0x31)
-   and within 24.0 of D_L02_001BA500, starts func_002A93B0, rebuilds the tracks at +0x290, +0x2A0
-   and +0x2B0 from the matrix func_0029FC20 returns, and, from state 3 on, clears the carried
-   record's word at +0x2C filtering by class, tests func_PAL_002B1A50 against 5 and refreshes the
-   +0x2E0 handle. Retail passes the actor to func_002B60B0 (a0 is reloaded before the call), which
+   floats and arms it (flamethrower_robot_knock_out_pal). In every state it then, when the actor is shown (+0x31)
+   and within 24.0 of g_camera_l02_position, starts moby_update_ground_check, rebuilds the tracks at +0x290, +0x2A0
+   and +0x2B0 from the matrix moby_transform_joint_point returns, and, from state 3 on, clears the carried
+   record's word at +0x2C filtering by class, tests moby_apply_damage_to_object_pal against 5 and refreshes the
+   +0x2E0 handle. Retail passes the actor to moby_set_controller_speed_limits (a0 is reloaded before the call), which
    the four-float declaration at the top of the file leaves out: the second name carries the
    five-argument prototype. */
 void flamethrower_robot_update_common_pal(Moby *moby) {
@@ -30,7 +31,7 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
     float matrix[16];
     float turn_rate;
     u8 *track;
-    u8 *hit;
+    Impact *hit;
     Moby *target;
     short target_class;
 
@@ -79,11 +80,11 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
     if (moby->in_view != 0 && moby->state >= 3) {
         hit = moby_get_hit(moby, 0x10000, 1);
         if (hit != 0) {
-            target = *(u8 **)(hit + 0x20);
+            target = *(u8 **)(&hit->source);
             if (target != 0 && moby->in_view == 0) {
                 target_class = target->oclass;
                 if (target_class == 0xA03 || target_class == 0xB89)
-                    *(int *)(hit + 0x2C) = 0;
+                    *(int *)(&hit->damage) = 0;
             }
         }
         if (moby_apply_damage_to_object_pal(moby, &vars->reaction.fade.timer, 0) == 5) {
@@ -96,4 +97,3 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
         *(s32 *)&vars->target = (s32)vars->aim.moby;
     }
 }
-

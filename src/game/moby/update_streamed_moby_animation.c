@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "game/audio.h"
 #include "game/animation.h"
+#include "game/math.h"
 
 typedef struct {
     u8 pad0[0x34];
@@ -17,7 +18,6 @@ extern u8 g_map_selection_flag;
 extern u8 g_streamed_anim_slot;
 extern AnimationClass *g_class_cache_objects[];
 extern u8 g_extras_unlocked_flag[] __attribute__((sda));
-extern int fast_decompress(void *, void *);
 extern void relocate_asset_entry_pointers(AnimationClass *, int);
 
 /* Corresponds to RAC1 update_streamed_moby_animation. */

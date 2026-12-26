@@ -12,11 +12,11 @@ extern float g_projectile_hit_radius_alt __attribute__((sda));
 extern float g_projectile_hit_radius_normal __attribute__((sda));
 extern char *g_hit_l05_result __attribute__((nosda));
 extern int coll_process_hit(void *, float, int, char *, void *);
-extern char *SpawnSpinningSparkParticle(void *, float, float, float, float, int, void *, u32, int);
+extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, u32, int);
 
 
-/* Queues an impact request (func_00277F48) from the object at pos, then, when the
-   object in D_L05_001BFB18 has class 0x956, spawns twenty spark particles there. */
+/* Queues an impact request (coll_process_hit) from the object at pos, then, when the
+   object in g_hit_l05_result has class 0x956, spawns twenty spark particles there. */
 void projectile_apply_impact_sparks(Moby *object, Projectile4482Vars *state, float *position)
 {
     HitInfo impact;
@@ -41,8 +41,7 @@ void projectile_apply_impact_sparks(Moby *object, Projectile4482Vars *state, flo
     impact.kind = 3;
     impact.strength = 2;
     impact.source_class = (u16)object->oclass;
-    coll_process_hit(position, state->is_large ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal,
-                  1, (char *)state->target, &impact);
+    coll_process_hit(position, state->is_large ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal, 1, (char *)state->target, &impact);
     if (g_hit_l05_result && *(short *)(g_hit_l05_result + 0xAA) == 0x956) {
         count = 20.0f;
         speed = 3.0f;
@@ -56,8 +55,7 @@ void projectile_apply_impact_sparks(Moby *object, Projectile4482Vars *state, flo
             angle_b = math_random_angle();
             vec_build_spherical_offset(&direction, 0.050000004f, angle_a, angle_b);
             spin = math_random_int_range(-3, 3);
-            particle = SpawnSpinningSparkParticle(position, 0.0f, 1.0f, 1.0f, speed * 210000.0f, spin,
-                                     &direction, 0x7fffffff, 0);
+            particle = SpawnSpinningSparkParticle(position, 0.0f, 1.0f, 1.0f, spin, &direction, speed * 210000.0f, 0x7fffffff, 0);
             if (particle) {
                 particle->timer = 120;
                 data = particle->data;
@@ -65,7 +63,7 @@ void projectile_apply_impact_sparks(Moby *object, Projectile4482Vars *state, flo
                 particle->blend = 0x44;
                 *(int *)(data + 4) = 2;
                 data[0xA] = 127;
-                data[0xB] = *(unsigned char *)((char *)particle + 0xA);
+                data[0xB] = *(unsigned char *)(&particle->timer);
             }
         }
     }

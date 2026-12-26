@@ -4,8 +4,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/render.h"
+#include "game/moby.h"
 
-extern char *manipulator_get(int);
 
 /* Builds a rotation from the input direction and places the owner's part with it, then fixes up its position. */
 void moby_l00_place_part_from_direction(Moby *owner, char *input)
@@ -74,7 +75,6 @@ extern VecQuad g_lens_flare_quads[4] SDATA(D_L00_001AECC0);
 extern float lens_flare_get_visibility(void *);
 extern void sparkle_init_table(void *);
 extern void DrawLevelLensFlare(void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 /* Updates the lens flare object. At first it picks which sun to show for the current level; after that it measures how visible the sun is and draws the flare. */
 void lens_flare_update(Moby *object)
 {

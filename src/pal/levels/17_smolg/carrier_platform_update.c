@@ -1,8 +1,14 @@
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
 
-/* func_PAL_L17_003C8520, the PAL copy of func_L17_003C45A0: the same C, where the periods
+/* carrier_platform_update_pal, the PAL copy of UpdateCarrierPlatform: the same C, where the periods
    D * 60 become the 50 Hz (D * 300 + 2) / 6, the flash period 60/15 becomes 50/12, and the spin
    and sway rates grow by 6/5. The platform height is a local of its own rather than a reuse of
    bob: PAL's longer live ranges would otherwise put it in $f23 instead of $f21. */
@@ -45,18 +51,9 @@ extern float g_carrier_height_offset_b __attribute__((sda));
 extern float g_carrier_height_offset_c __attribute__((sda));
 extern float g_carrier_z_step_a __attribute__((sda));
 extern float g_carrier_z_step_b __attribute__((sda));
-extern void moby_set_state(void *, int, int);
-extern float math_random_float_range(float, float), IntToFloat(int), FastCos(float), FastSin(float);
-extern int math_random_int_below(int), math_random_int_range(int, int), FloatToInt(float), fast_dec_word_timer(int *);
-extern void DeleteMoby(void *), moby_bob(void *,void *,void *,float,float,float);
-extern void moby_wobble(void *,void *,void *,float,float,float);
-extern float FastAddRotations(float,float), fast_vec_dist(void *,void *), vec_distance_xy(void *,void *), fast_arc_tan(float,float);
-extern void matrix_mul_vec3(void *,void *,void *), FastVecAdd(void *,void *,void *), add_vectors(void *,void *,void *);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int,int,void *), flag_set_first_pending(void *), platform_is_waiting(void *);
+extern int platform_is_waiting(void *);
 extern void DrawIndexedRibbonSegments(void *);
-extern int snd_play_from_class_bank(int,int,void *,int);
-extern void gfx_add_draw_callback_first(void *,void *), STUB_printf(void *), vec_build_spherical_offset(void *,float,float,float);
+extern void STUB_printf(void *);
 
 /* -ffast-math: combine folds K - (-x) to K + x with K first, retail's add.s order. It would also
    re-associate a literal 0.5f factor, so that value is held in a local. */

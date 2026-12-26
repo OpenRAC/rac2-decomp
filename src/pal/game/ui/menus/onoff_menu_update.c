@@ -9,7 +9,7 @@ extern void prompt_bar_set_texts_pal(void *, char *, char *, char *);
 extern void prompt_bar_update_pal(char *p);
 extern unsigned char g_display_mode_flag;
 
-/* func_PAL_0033E160, the PAL copy of func_0033C2D8: the same C, with the three-string setup added. */
+/* widescreen_screen_update_pal, the PAL copy of widescreen_screen_update: the same C, with the three-string setup added. */
 int widescreen_screen_update_pal(UiToggleScreen *object, int mask)
 {
     float *position;

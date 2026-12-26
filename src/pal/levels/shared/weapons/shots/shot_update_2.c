@@ -1,8 +1,11 @@
 #include "common.h"
-#include "game/moby.h"
+#include "vector_math.h"
 #include "game/collision.h"
 #include "game/particles.h"
-#include "vector_math.h"
+#include "game/render.h"
+
+extern void DeleteMoby(void *object);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
 #include "pvars/shot.h"
 #include "structs/moby.h"
@@ -15,10 +18,8 @@ extern int g_glow_flare_disabled __attribute__((sda));
 extern u32 g_shot_light_sprite __attribute__((sda));
 extern int coll_sweep_from_object(void *, float, float *, int, float, float, int, int, int);
 extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
-extern int CollLine(void *, void *, int, void *, CollisionFilter *);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, void *, float, float);
 extern void part_draw_shot_glow_sprites(u8 *);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 
 /* Per-frame update of a moving shot (moby class 3545): flies it forward, explodes it on a hit or after
    240 frames, adds glow effects, and draws it (PAL: 50 Hz timings). */

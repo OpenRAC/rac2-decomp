@@ -18,7 +18,6 @@ typedef struct {
     u8 *p2290;
     s32 f2294;
 } HeroView;
-extern void func_002A0F48(u8 *);
 extern void anim_start_blended_pal(u8 *, s32, s32, s32);
 typedef struct {
     float matrix[4][4];
@@ -46,7 +45,7 @@ void hero_update_held_object_pal(void) {
         *(u8 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x31) = 1;
         *(u8 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x30) = 0;
         *(u16 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x34) = 0;
-        func_002A0F48(g_hero.clank_pack_moby);
+        refresh_moby_spatial_bounds(g_hero.clank_pack_moby);
         if (g_hero.clank_pack_moby == 0) {
             return;
         }
@@ -57,7 +56,7 @@ void hero_update_held_object_pal(void) {
         moby_transform_joint_point(g_hero.moby, 5, s.matrix);
         held = g_hero.clank_pack_moby;
         qcopy(held + 0x10, s.matrix[3]);
-        func_002A0F48(held);
+        refresh_moby_spatial_bounds(held);
         vec_clear_128(s.euler);
         s.euler[2] = -((float *)(VecQuad *)g_hero.motion.rot)[2];
         euler_to_matrix(s.rotation, s.euler);

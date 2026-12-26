@@ -4,6 +4,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/ui.h"
+#include "game/moby.h"
 
 #include "structs/pad.h"
 #include "structs/hero.h"
@@ -42,7 +43,7 @@ typedef struct {
     int x14;
 } Global;
 extern Scene g_scene_playback_state;
-#define INPUT ((Input *)D_00138180)
+#define INPUT ((Input *)g_pad_state)
 extern char g_scene_music_state[];
 extern Moby *g_transition_effect_list;
 extern Global g_player_stats MACRO_ADDR;
@@ -56,9 +57,6 @@ extern void moby_spawn_model_parts(void);
 extern int scene_load_chunk_data(int);
 extern int cutscene_apply_camera_key(void);
 extern void UpdateEquipmentPieces_us2(void *);
-extern void func_002A0F48(void *);
-extern void stub_empty_16(void *, int);
-extern void UpdateLightingEnvironment(void);
 
 /* Advances the scripted scene one frame: fades in, lets the player skip once the fade is
    done, pages in the next chunk every 80 or 96 ticks and poses each actor between its two
@@ -135,7 +133,7 @@ int cutscene_update_scripted_actors_us2(void)
                     gfx_register_overlay_draw_callback(render_environment_mapped_object, actor);
             }
             actor->bounds_frame = 255;
-            func_002A0F48(actor);
+            refresh_moby_spatial_bounds(actor);
             if (actor->oclass == 0) {
                 g_hero.moby = actor;
                 stub_empty_16(actor, 1);

@@ -1,7 +1,9 @@
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+
 
 extern int load_start_disc_read(int value, char *target);
-extern short snd_pump_music_and_disc_read(int value);
 extern int g_tutorial_probe_context[];
 extern int g_copy_setup_data[];
 
@@ -32,7 +34,6 @@ extern struct Table2 Fee2b87d1_D_00152CD0;
 /* Clears the whole chunk table and marks its slots as unused. */
 void level_clear_chunk_table_pal(void)
 {
-    extern void FastMemSet(unsigned int *, unsigned int, int);
     struct Table2 *table = &Fee2b87d1_D_00152CD0;
     int i;
     FastMemSet((unsigned int *)table, 0, 0x35840);
@@ -40,4 +41,3 @@ void level_clear_chunk_table_pal(void)
     for (i = 2; i >= 0; --i)
         table->slots[i] = -1;
 }
-

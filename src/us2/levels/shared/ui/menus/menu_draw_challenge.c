@@ -2,11 +2,10 @@
 #include "game/text.h"
 #include "game/render.h"
 
-/* func_US2_L02_003C58E0 (USA v2.00, levels 2, 3, 4, 9, 12, 17, 20 and 30): the v2.00 copy of
-   func_L02_003C43F0. It uses v2.00's text ids, and its two header labels move up one pixel
+/* menu_draw_challenge_us2 (USA v2.00, levels 2, 3, 4, 9, 12, 17, 20 and 30): the v2.00 copy of
+   menu_draw_challenge. It uses v2.00's text ids, and its two header labels move up one pixel
    when the display mode is 1. */
 
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern char *g_arena_menu_base;
 extern float g_hud_label_scale;
 extern int g_hud_l02_mode;

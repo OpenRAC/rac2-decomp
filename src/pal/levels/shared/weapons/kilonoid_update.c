@@ -3,8 +3,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
 
-/* func_PAL_L00_003D8AB8, the PAL copy of func_L00_003D4A20: the same C, with
+/* kilonoid_update_pal, the PAL copy of kilonoid_update: the same C, with
  * two 50 Hz scales, the 10 > 8 and 20 > 17 frame counts, and the two floats
  * rescaled. The two stores above the first scale are indexed, so the global
  * read can move above them and ahead of the division guard, as in retail.
@@ -34,7 +35,6 @@ extern void kilonoid_fire_shot_pal(char *, char *);
 extern int ref_L00_003D4A20_12(void *);
 extern void ref_L00_003D4A20_13(char *);
 extern void ref_L00_003D4A20_14(void *, float);
-extern int func_001163B0(void);
 extern void ref_L00_003D4A20_15(void *, int, int, int, int, void *, int, float, float, float);
 extern float ref_L00_003D4A20_16(float, float);
 extern void ref_L00_003D4A20_17(void *, void *, void *, float);
@@ -168,13 +168,13 @@ destroy:
         zero = 0;
         qcopy(temp, object->position);
         ref_L00_003D4A20_14(temp, g_kilonoid_vector_scale);
-        r = (func_001163B0()+48)&63;
-        g = (func_001163B0()+32)&63;
-        b = func_001163B0()&47;
+        r = (rand()+48)&63;
+        g = (rand()+32)&63;
+        b = rand()&47;
         r |= g << 8;
         r |= b << 16;
         color = r | (g_kilonoid_color_alpha << 24);
-        flip = func_001163B0()%2;
+        flip = rand()%2;
         if (state->fade_frames&1) flip = -flip;
         n = ref_L00_003D4A20_07(g_kilonoid_random_min, g_kilonoid_random_max);
         f = ref_L00_003D4A20_08(g_kilonoid_float_min, g_kilonoid_float_max);

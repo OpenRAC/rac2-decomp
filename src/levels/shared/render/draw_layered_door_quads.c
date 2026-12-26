@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
@@ -8,10 +9,6 @@
 
 /* Four position vectors, colours and UV pairs, followed by GS register words. */
 
-typedef struct {
-    u8 pad[0x140];
-    float position[4];
-} DoorCamera;
 
 extern WorldQuad g_effect_quad_packets_c[], g_effect_quad_packets_a[], g_effect_quad_packets_b[];
 extern float g_flare_z_offset __attribute__((sda));
@@ -22,12 +19,11 @@ extern float g_flare_quad_size __attribute__((sda));
 extern u8 *g_flare_last_moby __attribute__((sda));
 extern int g_flare_quad_count __attribute__((sda));
 extern int g_frame_l08_counter;
-extern DoorCamera g_hero_l08_extra_state;
+extern CameraPosition g_hero_l08_extra_state;
 extern float g_normalize_length_vec[4][4] MACRO_ADDR;
 extern float g_hero_position_vec[4] NOT_SDA;
 extern u8 *g_moby_pointer_table[];
 
-extern void gfx_world_to_screen_unit(void *, float *, float *);
 
 /* Draws the tiled door overlay and the collected doors' layered quads.
  * Keep the diameter live before testing the camera side. The first two passes

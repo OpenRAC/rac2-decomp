@@ -1,18 +1,23 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/text.h"
-#include "game/render.h"
-#include "game/gameplay.h"
-#include "game/ui.h"
 #include "game/audio.h"
-/* func_L04_00417308 (5,968 bytes; Barlow and Damosel): the race HUD (ruler, rank rows, markers).
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/ui.h"
+
+extern void AppendScreenRectPacket(int, int y0, int, int y1, unsigned long color, int is_subpixel);
+extern void VU1_addGSregister(u32 final_word, u64 value);
+extern void gfx_draw_rounded_box(int top, int bottom, int left, int right, int alpha, int rgb);
+extern void gfx_draw_screen_rectangle(int left, int top, int right, int bottom, int z, void *colors);
+/* hud_draw_race_ruler (5,968 bytes; Barlow and Damosel): the race HUD (ruler, rank rows, markers).
  * A FAKEMATCH unit (owner ruling, 13 November 2026; config/fakematch.tsv): each site is marked
  * below. It builds with the switches of tools/compiler/transformers/l04_17308_rules.py and
  * earlier ones (config/cflags.txt; docs/build/compiler-notes.md). */
 #include "structs/moby.h"
 #include "structs/music.h"
 #include "structs/vector.h"
+#include "pvars/hoverbike_racer.h"
 
 typedef struct { s32 v[4]; } T4;
 typedef struct { s32 v[5]; } T5;
@@ -45,10 +50,9 @@ extern Slot g_race_ruler_slots[];
 extern Rec g_race_challenge_table[];
 extern s32 g_race_rank_string_ids[];
 
-extern int func_001157AC(char *);
 extern int sprintf(char *, char *, ...);
 extern void hud_draw_box_frame(int, int, float, float, float, float);
-extern f32 math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
+extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void gfx_draw_scaled_object_two_axes(void *, float, int, float, float, float, float);
 extern void DrawNativeQuads(void *, float, float, int, float, void *);
 extern void hud_draw_race_banner(u8 *);
@@ -165,7 +169,7 @@ static __inline__ int hud_coord_ah(float value, float scale, float half, int act
         scaled = half;
     return result;
 }
-/* FAKEMATCH: label_y plus a second dead mode test (D_L04_001B2D40 + 1 == active): one more n20 reference, no code */
+/* FAKEMATCH: label_y plus a second dead mode test (g_race_hud_mode + 1 == active): one more n20 reference, no code */
 static __inline__ int label_y4(void *handle, float value, float scale, float half, int active)
 {
     int mode = g_race_hud_mode;
@@ -184,10 +188,10 @@ static __inline__ int label_y4(void *handle, float value, float scale, float hal
         scaled = half;
     return result;
 }
-#define HC(k) hud_coord((k), D_L04_001B2D44, 0.5f)
-#define HCN(k) hud_coord_a((k), D_L04_001B2D44, 0.5f, n20)
-#define LY2(hd, k) label_y2((void *)(hd), (k), D_L04_001B2D44, 0.5f, 1)
-#define LY(hd, k) label_y((void *)(hd), (k), D_L04_001B2D44, 0.5f, 1)
+#define HC(k) hud_coord((k), g_race_hud_layout_scale, 0.5f)
+#define HCN(k) hud_coord_a((k), g_race_hud_layout_scale, 0.5f, n20)
+#define LY2(hd, k) label_y2((void *)(hd), (k), g_race_hud_layout_scale, 0.5f, 1)
+#define LY(hd, k) label_y((void *)(hd), (k), g_race_hud_layout_scale, 0.5f, 1)
 
 /* Draws the race screen: the progress ruler, the rank rows and the markers for each racer. */
 s32 hud_draw_race_ruler(void)
@@ -196,7 +200,7 @@ s32 hud_draw_race_ruler(void)
     T4 place_colors = g_race_ruler_quad_b;
     Moby *player = g_race_controller;
     T5 meter_maxima = g_race_ruler_quad_c;
-    u8 *vars = player->pvars;
+    HoverbikeRacerVars *vars = player->pvars;
     u8 *arrow_icon;
     u8 *racer_vars;
     Moby *racer;
@@ -235,33 +239,33 @@ s32 hud_draw_race_ruler(void)
             PlayMobySound(0xD, 0, player);
     /* The racer's heading is more than 90 degrees off the route: show a warning box, probably
        the wrong-way message. */
-    } else if (math_fabs(*(float *)(vars + 0x4A4)) > 1.5707964f) {
+    } else if (math_fabs(vars->steer) > 1.5707964f) {
         gfx_draw_rounded_box(HC(112.0f), HC(142.0f), 0xAF, g_screen_width - 0xAF, 0x60, 0x60442D00);
         hud_draw_box_frame(0x60, 0x55F0C070, (float)HC(112.0f), (float)HC(142.0f) /* FAKEMATCH: was HCN; drops one n20 ref so n20 lands at 23/250 */, 175.0f,
                       (float)(g_screen_width - 0xAF));
         {
             int x, y, len;
-            do { s = GetLocalizedString(0x2F95); x = g_screen_width / 2; y = label_y((void *)x, 118.0f, g_race_hud_layout_scale, 0.5f, n20); } while (0); len = func_001157AC(s);
+            do { s = GetLocalizedString(0x2F95); x = g_screen_width / 2; y = label_y((void *)x, 118.0f, g_race_hud_layout_scale, 0.5f, n20); } while (0); len = strlen(s);
             text_draw_centered_large(x, y, 0x700000E4, s, len);
         }
-        if (*(s32 *)(vars + 0x76C) == 0) {
+        if (vars->unk_76C == 0) {
             MusicStreamState *context = &g_music_state;
-            *(s32 *)(vars + 0x76C) = n20;
+            vars->unk_76C = n20;
             if ((context->secondary.handle != 0 || context->queued_secondary_track != -1) && (u16)((u16)context->secondary.state - 6) >= 2)
                 context->secondary.state = STREAM_STOP;
         }
-        if (*(s32 *)(vars + 0x76C) != 0) {
+        if (vars->unk_76C != 0) {
             MusicStreamState *context = &g_music_state;
             if (!(int)context->secondary.handle && context->queued_secondary_track == -1) {
-                context->queued_secondary_track = *(s32 *)(vars + 0x760) + 0xBB8;
+                context->queued_secondary_track = *(s32 *)(&vars->pad_75C[4]) + 0xBB8;
                 *(u8 * *)&context->queued_volume = player;
             }
             snd_resume_music_stream();
         }
     }
-    if (math_fabs(*(float *)(vars + 0x4A4)) < 1.5707964f && *(s32 *)(vars + 0x76C) != 0) {
+    if (math_fabs(vars->steer) < 1.5707964f && vars->unk_76C != 0) {
         MusicStreamState *context = &g_music_state;
-        *(s32 *)(vars + 0x76C) = 0;
+        vars->unk_76C = 0;
         if ((u16)((u16)context->secondary.state - 6) >= 2)
             context->secondary.state = STREAM_STOP;
     }
@@ -272,33 +276,33 @@ s32 hud_draw_race_ruler(void)
         UpdateViewContext();
         { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x2D); gfx_draw_scaled_object_two_axes(spr, 10.0f, 0x60442D00, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x2E); gfx_draw_scaled_object_two_axes(spr, 10.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
-        if (*(s32 *)(vars + 0x360) != 0) {
+        if (vars->unk_360 != 0) {
             float fr;
-            meter_color = meter_colors.v[*(s32 *)(vars + 0x360) - 1];
+            meter_color = meter_colors.v[vars->unk_360 - 1];
             vF0.i[0] = meter_color;
             vF0.i[1] = meter_color;
             vF0.i[2] = meter_color;
             vF0.i[3] = meter_color;
             icon_frame = 0;
-            switch (*(s32 *)(vars + 0x360)) {
+            switch (vars->unk_360) {
             case 1: icon_frame = 0; break;
             case 2: icon_frame = 1; break;
             case 3: icon_frame = 2; break;
             }
             hud_draw_sprite_gradient(GetIconFrame(0x7568, icon_frame), 0x3E, HC(17.0f), 0x28, HC(35.0f), &vF0);
-            fr = (float)*(s32 *)(vars + 0x364) / (float)meter_maxima.v[*(s32 *)(vars + 0x360)];
+            fr = (float)*(s32 *)(&vars->unk_364) / (float)meter_maxima.v[vars->unk_360];
             if (fr > 1.0f) fr = 1.0f;
             if (fr < 0.0f) fr = 0.0f;
             gfx_draw_screen_rectangle(0x6F, HC(28.0f), (int)(fr * 91.0f) + 0x6F, HC(41.0f), 0xFFFFF0, &vF0);
         }
-        boost_count = *(s32 *)(vars + 0x33C);
+        boost_count = vars->unk_33C;
         if (boost_count > 0) {
             if (g_race_ruler_last_value != boost_count) {
                 if (g_race_ruler_last_value < boost_count)
                     g_race_ruler_flash_timer = 0x2D;
                 else
                     g_race_ruler_flash_timer = 0;
-                g_race_ruler_last_value = *(s32 *)(vars + 0x33C);
+                g_race_ruler_last_value = vars->unk_33C;
             }
             if (g_race_ruler_flash_timer > 0)
                 g_race_ruler_flash_timer = g_race_ruler_flash_timer - 1;
@@ -309,10 +313,10 @@ s32 hud_draw_race_ruler(void)
         }
         {
         one4 = 1;
-        if (*(s32 *)(vars + 0x278) != 0)
-            fa = (float)*(s32 *)(vars + 0x278) / (float)*(s32 *)(vars + 0x650);
+        if (vars->start_delay != 0)
+            fa = (float)*(s32 *)(&vars->start_delay) / (float)*(s32 *)(&vars->unk_650);
         else
-            fa = (float)*(s32 *)(vars + 0x338) * 0.004166667f;
+            fa = (float)*(s32 *)(&vars->unk_338) * 0.004166667f;
         if (fa > 1.0f) fa = 1.0f;
         if (fa < 0.0f) fa = 0.0f;
         vF0.i[0] = 0x603F00B2;
@@ -331,7 +335,7 @@ s32 hud_draw_race_ruler(void)
             { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x30); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         if (g_current_map_index == 4 && (g_race_challenge_table[g_current_race_index].flags & 4))
             { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x43); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x60FFDE8D, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
-        n20 = *(s32 *)(vars + 0x320);
+        n20 = vars->unk_320;
         if ((u32)(n20 - 1) >= 0x14)
             n20 = 0x14;
         {
@@ -348,7 +352,7 @@ s32 hud_draw_race_ruler(void)
         {
             int r = sprintf(lap_text, g_str_lap_counter_format, g_current_lap + 1, 3);
             int y = label_y3((void *)r, 71.0f, g_race_hud_layout_scale, 0.5f, 1);
-            int len = func_001157AC(lap_text);
+            int len = strlen(lap_text);
             text_draw_centered_medium(0x1D5, y, 0x60F0F0F0, lap_text, len);
         }
         set_identity_matrix(m);
@@ -358,13 +362,13 @@ s32 hud_draw_race_ruler(void)
         AppendScreenRectPacket(0x160, HC(45.0f), 0x1AB, HC(46.0f), 0x25F0C070, 0);
         one3 = 1; /* FAKEMATCH: before i = 0 so one3 is born before the &vF0 copy dies */
         i = 0;
-        FastVecScale(&vD0, player->rot_rows, *(float *)(vars + 0x30C) + *(float *)(vars + 0x27C));
+        FastVecScale(&vD0, player->rot_rows, vars->speed + vars->boost_speed);
         hp = ((u8 *)player->position);
         transform_vector(&vE0, &vD0, m);
-        racer_slots = vars + 0x1E4;
+        racer_slots = vars->slots_1E4;
         fd = FastVecDot(&vE0, &g_route_frame_delta);
-        player_path = vars + 0x494;
-        player_segment = vars + 0x498;
+        player_path = &vars->unk_494;
+        player_segment = &vars->unk_498;
         FastVecScale(&vD0, &g_route_frame_delta, fd);
         add_vectors(&vF0, &vE0, &vD0);
         ApproachValue(&g_race_ruler_scroll_offset, vE0.f[0] * -1.25f, 0.050000004f);
@@ -443,8 +447,7 @@ s32 hud_draw_race_ruler(void)
                         if (OM(racer_vars)->m1D4 == -1.0f)
                             OM(racer_vars)->m1D4 = tmp;
                         else
-                            math_approach_target_with_direction_mode(racer_vars + 0x1D4, tmp, 0.002327106f, 0.002327106f, 4.712389f,
-                                          racer_vars + 0x1E0, 0);
+                            math_approach_target_with_direction_mode(racer_vars + 0x1D4, tmp, racer_vars + 0x1E0, 0.002327106f, 0.002327106f, 4.712389f, 0);
                         v = OM(racer_vars)->m1CC;
                         if (v == none) {
                             OM(racer_vars)->m1CC = screen_x;
@@ -488,31 +491,31 @@ s32 hud_draw_race_ruler(void)
             j++;
         } while (j < 0x15);
         fa = fast_subtract_rotations(route_angle, player->rot[2]);
-        if (*(float *)(vars + 0x4A4) == -1.0f)
-            *(float *)(vars + 0x4A4) = fa;
+        if (vars->steer == -1.0f)
+            vars->steer = fa;
         else
-            math_approach_target_with_direction_mode(vars + 0x4A4, fa, 0.002327106f, 0.002327106f, 4.712389f, vars + 0x4B0, 0);
-        *(s32 *)(vars + 0x49C) = 0x183;
-        v3 = *(s32 *)(vars + 0x4A0);
+            math_approach_target_with_direction_mode(&vars->steer, fa, &vars->unk_4B0, 0.002327106f, 0.002327106f, 4.712389f, 0);
+        vars->unk_49C = 0x183;
+        v3 = vars->unk_4A0;
         if (v3 == -1) {
-            *(s32 *)(vars + 0x4A0) = player_marker_y;
+            vars->unk_4A0 = player_marker_y;
         } else {
             tmp = (float)v3;
-            math_step_value_toward_target(&tmp, vars + 0x4AC, (float)player_marker_y, 0.1388889f, 0.1388889f, 5.8333335f);
-            *(s32 *)(vars + 0x4A0) = (int)tmp;
+            math_step_value_toward_target(&tmp, &vars->unk_4AC, (float)player_marker_y, 0.1388889f, 0.1388889f, 5.8333335f);
+            vars->unk_4A0 = (int)tmp;
         }
-        vD0.f[1] = *(float *)(vars + 0x4A4);
+        vD0.f[1] = vars->steer;
         vD0.f[0] = 0.0f;
         vD0.f[2] = 0.0f;
         euler_to_matrix(m, &vD0);
         FastVecScale(m, m, *(float *)(arrow_icon + 0xC));
         FastVecScale(m2, m2, *(float *)(arrow_icon + 0xC));
-        DrawNativeQuads(arrow_icon, (float)*(s32 *)(vars + 0x49C), (float)label_y(arrow_icon, (float)*(s32 *)(vars + 0x4A0), g_race_hud_layout_scale, 0.5f, 1), 0x8000A6E4, 0.0f, m);
-        GetAnimationPathPoint(&screen_x, &screen_y, *(s32 *)(vars + 0x314), *(s32 *)(vars + 0x318), player_path, player_segment, vars);
+        DrawNativeQuads(arrow_icon, (float)*(s32 *)(&vars->unk_49C), (float)label_y(arrow_icon, (float)*(s32 *)(&vars->unk_4A0), g_race_hud_layout_scale, 0.5f, 1), 0x8000A6E4, 0.0f, m);
+        GetAnimationPathPoint(&screen_x, &screen_y, vars->anim_id, vars->anim_frame, player_path, player_segment, vars);
         AppendScreenRectPacket(screen_x, HC((float)screen_y), screen_x + 4, HC((float)(screen_y + 4)), 0x8000A6E4, 0);
         VU1_addGSregister(0x47, 0x5360B);
         if (player->state != 3) {
-            view_angle = *(float *)(vars + 0x28C) * 0.008726647f;
+            view_angle = vars->unk_28C * 0.008726647f;
             { float q = FastSin(view_angle) / FastCos(view_angle); u8 *cam = g_water_camera; *(float *)(cam + 0xB0) = q; }
             UpdateViewContext();
         }

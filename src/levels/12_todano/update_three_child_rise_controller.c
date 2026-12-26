@@ -18,10 +18,8 @@ extern f32 g_explosion_position_offset[] SDATA(D_L12_001B1DD0);
 extern s32 linked_moby_is_finished(void *);
 extern void linked_moby_trigger_burst(void *);
 /* Eight GPR inputs, four stack inputs and two FP inputs, in their EE ABI order. */
-extern void *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32,
-                         s32, s32, s32, s32, f32, f32);
-extern void vec_transform_and_set_height(void *, void *, void *, void *, f32);
-extern void part_spawn_masked_debris(void *, s32, void *, u8, f32, f32, f32, f32);
+extern void *SpawnExplosion(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
+extern void part_spawn_masked_debris(void *, s32, void *, f32, f32, f32, f32, u8);
 
 /* Waits for three linked mobys to be ready, lifts them, then blows up and leaves a burst of effects. */
 void UpdateThreeChildRiseController(Moby *self)
@@ -97,14 +95,13 @@ Destroy0:
         s32 j;
 
         if (fast_dec_word_timer(&vars->timer)) {
-            SpawnExplosion(g_explosion_position_offset, 1, 14, 10, 15, 10, 20, 1,
-                          1, 1, 0, 0, 2.0f, 20.0f);
+            SpawnExplosion(g_explosion_position_offset, 2.0f, 1, 14, 10, 15, 10, 20, 1, 1, 1, 0, 0, 20.0f);
             self->collision = 0;
             self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             FastVecSub(temp, self->position, g_hero.motion.pos);
             vec_transform_and_set_height(self, temp, temp, 0, 0.0f);
             vec_scale_to_length(temp, temp, 0.10000001f);
-            part_spawn_masked_debris(self, 0xFFF, temp, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+            part_spawn_masked_debris(self, 0xFFF, temp, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             moby_set_state(self, 5, -1);
             child_ids = (s32 *)vars;
             for (i = 0; i < 3; i++) {

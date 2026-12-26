@@ -3,6 +3,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SweepAndDrawRibbonRingVars {
@@ -24,8 +26,6 @@ extern f32 g_ribbon_outer_uv_start[] MACRO_ADDR;
 extern f32 g_ribbon_outer_uv_end[] MACRO_ADDR;
 extern RingPoint g_particle_template MACRO_ADDR;
 /* Integer-bank order: request, owner, flags, vector; independent f12: distance. */
-extern void make_hit_descriptor(char *, char *, s32, char *, f32);
-extern s32 CollLine(char *, char *, s32, char *, char *);
 
 /* Constructs and clips the expanding ring, then draws its two surfaces. */
 void SweepAndDrawRibbonRing(Moby *self) {

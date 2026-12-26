@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_002ACDE8: the three quaternions are one frame array; the copy is qcopy(), whose
+/* vec_rotate_by_quaternion: the three quaternions are one frame array; the copy is qcopy(), whose
  * destination pointer is also the call argument, while the w clear goes through the
  * array as a frame slot, as retail does. */
 

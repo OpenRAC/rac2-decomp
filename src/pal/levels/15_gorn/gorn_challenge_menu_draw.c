@@ -4,17 +4,17 @@
 #include "vector_math.h"
 #include "game/render.h"
 
-/* func_PAL_L15_004342E0: the PAL copy of v2.00's func_US2_L15_00430500 (src/us2/levels/15_gorn/
-   L15_00430500-g8.c), itself the v2.00 copy of func_L15_0042EFE0: draws this level's menu panel
+/* gorn_challenge_menu_draw_pal: the PAL copy of v2.00's gorn_challenge_menu_draw_us2 (src/us2/levels/15_gorn/
+   gorn_challenge_menu_draw.c), itself the v2.00 copy of gorn_challenge_menu_draw: draws this level's menu panel
    (two sprites, two button icons, the header line, the selected entry's title, text box, reward
    line and option label or a locked-entry line, then three option labels). The same C and flags,
-   with PAL's text ids and two titles that depend on PAL's language byte D_PAL_001A7C3C:
-   entry 0's is drawn with func_L08_002F5CB8 at scale 0.9 (one pixel up in display mode 1) when it
+   with PAL's text ids and two titles that depend on PAL's language byte g_pal_region_mode:
+   entry 0's is drawn with DrawCenteredScaledText at scale 0.9 (one pixel up in display mode 1) when it
    is 3, and entry 3's at scale 0.8 (with no mode offset) when it is 4; otherwise both are drawn
-   with func_0027FAA8 as in v2.00. Each of the two titles is held in its own block-local title, as
+   with text_draw_centered_small as in v2.00. Each of the two titles is held in its own block-local title, as
    retail keeps text and y in the saved registers v2.00 gives them.
 
-   As in v2.00, the language byte of the option labels is read as D_001A7BB0[4]: an element at an
+   As in v2.00, the language byte of the option labels is read as g_language_settings[4]: an element at an
    offset is a two-word load, which keeps it out of the entry-0 reward branch's delay slot
    (docs/contributing/matching-blockers.md). The y values go through the HUD label helpers, whose
    tests have no effect on the result; each do-while(0) group holds real statements. The unit
@@ -38,10 +38,7 @@ extern s32 g_gorn_reward_table[][3] MACRO_ADDR;
 extern s32 D_L15_001B1520_gp[] SDATA(D_L15_001B1520);
 extern s32 D_L15_001B15D8_gp[][3] SDATA(D_L15_001B15D8);
 
-extern void gfx_draw_scaled_object_two_axes(void *, s32, f32, f32, f32, f32, f32);
 extern s32 sprintf(char *, char *, ...);
-extern s32 func_001157AC(char *);
-extern void DrawCenteredScaledText(s32, s32, u64, void *, s32, f32);
 
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
@@ -150,7 +147,7 @@ s32 gorn_challenge_menu_draw_pal(void) {
             s32 len;
 
             header_x = FloatToInt(center);
-            len = func_001157AC(buf);
+            len = strlen(buf);
             text_draw_centered_large(header_x, 46, 0x80F0F0F0, buf, len);
         }
         x = FloatToInt(center);
@@ -164,16 +161,16 @@ s32 gorn_challenge_menu_draw_pal(void) {
 
                 if (g_pal_region_mode == 3) {
                     y = screen_coord(g_screen_l15_mode, 101.0f, -1.0f);
-                    DrawCenteredScaledText(x, y, 0x80F0F0F0, title, func_001157AC(title), 0.9f);
+                    DrawCenteredScaledText(x, y, 0x80F0F0F0, title, strlen(title), 0.9f);
                 } else {
                     y = screen_coord(g_screen_l15_mode, 101.0f, -2.0f);
-                    text_draw_centered_small(x, y, 0x80F0F0F0, title, func_001157AC(title));
+                    text_draw_centered_small(x, y, 0x80F0F0F0, title, strlen(title));
                 }
             }
             text = GetLocalizedString(0xF13);
             {
                 s32 ty = label_y(text, 131.0f, g_screen_l15_scale, 0.5f, 1);
-                text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, func_001157AC(text));
+                text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, strlen(text));
             }
             index = D_L15_001B1520_gp[0];
             if (index >= 3)
@@ -187,7 +184,7 @@ s32 gorn_challenge_menu_draw_pal(void) {
                     sprintf(buf, GetLocalizedString(0xF04), color);
                     ty = label_y(buf, 242.0f, g_screen_l15_scale, 0.5f, 1);
                 } while (0);
-                len = func_001157AC(buf);
+                len = strlen(buf);
                 text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)buf, len);
             }
             if (g_language_settings[4] == 5) {
@@ -207,13 +204,13 @@ s32 gorn_challenge_menu_draw_pal(void) {
     
                 text = GetLocalizedString(0xF19);
                 y = screen_coord(g_screen_l15_mode, 101.0f, -2.0f);
-                text_draw_centered_small(x, y, 0x80F0F0F0, text, func_001157AC(text));
+                text_draw_centered_small(x, y, 0x80F0F0F0, text, strlen(text));
                 text = GetLocalizedString(0xF14);
                 {
                     s32 len, ty, len1, ty1;
                     ty1 = label_y(text, 131.0f, g_screen_l15_scale, 0.5f, 1);
                     do {
-                        len1 = func_001157AC(text);
+                        len1 = strlen(text);
                         text_print_wrapped_default(117, ty1, 280, 400, 0x80F0F0F0, (u8 *)text, len1);
                         index = g_challenge_completed_a[1];
                         if (index >= 3)
@@ -224,7 +221,7 @@ s32 gorn_challenge_menu_draw_pal(void) {
                         sprintf(buf, GetLocalizedString(0xF04), color);
                         ty = label_y3(buf, 242.0f, g_screen_l15_scale, 0.5f, 1);
                     } while (0);
-                    len = func_001157AC(buf);
+                    len = strlen(buf);
                     text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)buf, len);
                 }
                 if (g_language_settings[4] == 5) {
@@ -238,7 +235,7 @@ s32 gorn_challenge_menu_draw_pal(void) {
                 }
             } else {
                 text = GetLocalizedString(0xE98);
-                text_draw_centered_large(x, label_y(text, 170.0f, g_screen_l15_scale, 0.5f, 1), 0x80F0F0F0, text, func_001157AC(text));
+                text_draw_centered_large(x, label_y(text, 170.0f, g_screen_l15_scale, 0.5f, 1), 0x80F0F0F0, text, strlen(text));
             }
             break;
         case 2:
@@ -247,13 +244,13 @@ s32 gorn_challenge_menu_draw_pal(void) {
     
                 text = GetLocalizedString(0xF1A);
                 y = screen_coord(g_screen_l15_mode, 101.0f, -2.0f);
-                text_draw_centered_small(x, y, 0x80F0F0F0, text, func_001157AC(text));
+                text_draw_centered_small(x, y, 0x80F0F0F0, text, strlen(text));
                 text = GetLocalizedString(0xF15);
                 {
                     s32 len, ty, len1, ty1;
                     ty1 = label_y(text, 131.0f, g_screen_l15_scale, 0.5f, 1);
                     do {
-                        len1 = func_001157AC(text);
+                        len1 = strlen(text);
                         text_print_wrapped_default(117, ty1, 280, 400, 0x80F0F0F0, (u8 *)text, len1);
                         index = g_challenge_completed_a[2];
                         if (index >= 3)
@@ -264,7 +261,7 @@ s32 gorn_challenge_menu_draw_pal(void) {
                         sprintf(buf, GetLocalizedString(0xF04), color);
                         ty = label_y3(buf, 242.0f, g_screen_l15_scale, 0.5f, 1);
                     } while (0);
-                    len = func_001157AC(buf);
+                    len = strlen(buf);
                     text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)buf, len);
                 }
                 if (g_language_settings[4] == 5) {
@@ -278,7 +275,7 @@ s32 gorn_challenge_menu_draw_pal(void) {
                 }
             } else {
                 text = GetLocalizedString(0xE98);
-                text_draw_centered_large(x, label_y(text, 170.0f, g_screen_l15_scale, 0.5f, 1), 0x80F0F0F0, text, func_001157AC(text));
+                text_draw_centered_large(x, label_y(text, 170.0f, g_screen_l15_scale, 0.5f, 1), 0x80F0F0F0, text, strlen(text));
             }
             break;
         case 3:
@@ -290,10 +287,10 @@ s32 gorn_challenge_menu_draw_pal(void) {
 
                     if (g_pal_region_mode == 4) {
                         y = (s32)(101.0f * g_screen_l15_scale + 0.5f);
-                        DrawCenteredScaledText(x, y, 0x80F0F0F0, title, func_001157AC(title), 0.8f);
+                        DrawCenteredScaledText(x, y, 0x80F0F0F0, title, strlen(title), 0.8f);
                     } else {
                         y = screen_coord(g_screen_l15_mode, 101.0f, -2.0f);
-                        text_draw_centered_small(x, y, 0x80F0F0F0, title, func_001157AC(title));
+                        text_draw_centered_small(x, y, 0x80F0F0F0, title, strlen(title));
                     }
                 }
                 text = GetLocalizedString(0xF16);
@@ -301,7 +298,7 @@ s32 gorn_challenge_menu_draw_pal(void) {
                     s32 len, ty, len1, ty1;
                     ty1 = label_y(text, 131.0f, g_screen_l15_scale, 0.5f, 1);
                     do {
-                        len1 = func_001157AC(text);
+                        len1 = strlen(text);
                         text_print_wrapped_default(117, ty1, 280, 400, 0x80F0F0F0, (u8 *)text, len1);
                         index = g_challenge_completed_a[3];
                         if (index >= 3)
@@ -312,7 +309,7 @@ s32 gorn_challenge_menu_draw_pal(void) {
                         sprintf(buf, GetLocalizedString(0xF04), color);
                         ty = label_y3(buf, 242.0f, g_screen_l15_scale, 0.5f, 1);
                     } while (0);
-                    len = func_001157AC(buf);
+                    len = strlen(buf);
                     text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)buf, len);
                 }
                 if (g_language_settings[4] == 5) {
@@ -326,7 +323,7 @@ s32 gorn_challenge_menu_draw_pal(void) {
                 }
             } else {
                 text = GetLocalizedString(0xE98);
-                text_draw_centered_large(x, label_y(text, 170.0f, g_screen_l15_scale, 0.5f, 1), 0x80F0F0F0, text, func_001157AC(text));
+                text_draw_centered_large(x, label_y(text, 170.0f, g_screen_l15_scale, 0.5f, 1), 0x80F0F0F0, text, strlen(text));
             }
             break;
         }

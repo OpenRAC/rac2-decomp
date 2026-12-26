@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "structs/moby.h"
 
@@ -23,15 +24,13 @@ extern int g_tracked_moby_flag;
 extern float g_ground_probe_distance __attribute__((sda));
 extern float g_angle_scale __attribute__((sda));
 extern float g_moby_lerp_factor __attribute__((sda));
-extern int CollLine(void *, void *, int, void *, int);
-extern float FastSin(float), FastCos(float);
 
 /* Casts the eight ground probes in a fixed order. A hit on a surface that
-   func_00300540 accepts sets states 9/10 instead; otherwise the hit point
-   (D_L00_001BF220) is kept when its normal (D_L00_001BF240) passes the slope test
-   or D_L00_001B2B44 is set. Then turns the orientation matrix (+0xC0) so its
+   weapon_get_group accepts sets states 9/10 instead; otherwise the hit point
+   (g_hero_l00_position) is kept when its normal (g_hero_l00_velocity) passes the slope test
+   or g_tracked_moby_flag is set. Then turns the orientation matrix (+0xC0) so its
    third row (+0xE0) follows the mean normal of the kept points and eases
-   the position (+0x10) toward their centre along D_L00_001B2B30. Without any
+   the position (+0x10) toward their centre along g_spider_bot_vector. Without any
    hit it sets state 4 and a velocity along the first row. */
 void AlignObjectToGroundProbes_pal(Moby *object)
 {

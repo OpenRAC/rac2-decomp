@@ -7,6 +7,8 @@
 #include "game/math.h"
 #include "game/text.h"
 #include "game/gameplay.h"
+#include "game/save.h"
+#include "game/render.h"
 
 extern int g_hero_l03_mode, g_current_map_index, g_frame_counter;
 extern int g_pad_held_flags __attribute__((nosda));
@@ -19,11 +21,10 @@ extern int g_path_puzzle_step_count __attribute__((sda)), g_path_puzzle_timer_ma
 extern u16 g_path_puzzle_duration __attribute__((sda));
 extern u16 g_path_puzzle_limit __attribute__((sda));
 extern float g_path_puzzle_drain_rate __attribute__((sda));
-extern void InitializePathPuzzle(u8 *), ComputePathPuzzleTurn(u8 *),UpdateChoicePath(u8 *),path_puzzle_animate_turn(u8 *),path_puzzle_choose_next_node(u8 *),path_puzzle_update_glow_color(u8 *),moby_set_flag_on(u8 *);
+extern void InitializePathPuzzle(u8 *),UpdateChoicePath(u8 *),path_puzzle_animate_turn(u8 *),path_puzzle_update_glow_color(u8 *),moby_set_flag_on(u8 *);
 extern int path_puzzle_select_node_from_stick(u8 *);
-extern int request_end_slot(int,int),FastDecTimer(short *);
+extern intFastDecTimer(short *);
 extern void DrawPathPuzzleHud(u8 *);
-extern void gfx_add_draw_callback_first(void (*)(u8 *),u8 *);
 
 /* The signed halfword members preserve the record/global alias information
  * needed by the timer increment and clamp. */

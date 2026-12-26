@@ -4,9 +4,9 @@
 #include "game/animation.h"
 #include "vector_math.h"
 
-extern void func_423000();
-extern void func_423240();
-extern void func_423358();
+extern void actor_init_pal();
+extern void protopet_holder_update_pal();
+extern void prison_actor_state_update_pal();
 extern void func_423B30();
 extern void func_423BD8();
 
@@ -14,10 +14,10 @@ extern void func_423BD8();
 void space_l14_tourist_update_pal(Moby *moby)
 {
     if (moby->state == 0) {
-        func_423000(moby);
+        actor_init_pal(moby);
     } else {
-        func_423240(moby);
-        func_423358(moby);
+        protopet_holder_update_pal(moby);
+        prison_actor_state_update_pal(moby);
         func_423B30(moby);
         func_423BD8(moby);
     }
@@ -95,4 +95,3 @@ void actor_restart_anim_pal(Moby *moby)
         }
     }
 }
-

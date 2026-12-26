@@ -5,16 +5,21 @@
 #include "structs/vector.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
-#include "game/particles.h"
-#include "game/moby.h"
 #include "game/math.h"
+#include "game/moby.h"
+
+extern struct Particle *part_spawn_fading_drift(void *position, void *velocity, int life, int color, int spin_speed,
+    int start_alpha, int end_alpha, float start_size, float end_size, float gravity, int picture);
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+extern void part_spawn_random_direction_effect(void *, float, float);
+extern struct Moby *part_spawn_shockwave_ring(void *parent, void *position, void *unk_vector, int duration, int red,
+    int green, int blue, int alpha, float scale);
+extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
 
 
 /* KEPT: some prototypes have their floats after the integers and some between them; the order decides which argument is
    worked out first. */
-extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min, int spin_speed,
-                                            void *velocity, int color, float size_factor_max, float size,
-                                            int carry);
+extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min, float size_factor_max, int spin_speed, void *velocity, float size, int color, int carry);
 /* The angle of a direction. */
 /* A random direction (not even: the pitch is random too), with a random length. */
 
@@ -182,8 +187,7 @@ void part_spawn_large_explosion(Moby *moby)
             roll = math_random_signed_float_range(0.0f, DEGREES_80);
             turn = FastAddRotations(angle, math_random_signed_float_range(0.0f, DEGREES_90));
             vec_build_spherical_offset(velocity, radius, turn, roll);
-            effect = SpawnSpinningSparkParticle(position, 0.0f, 1.0f, spin_side, velocity, 0x7F60A0FF, 1.01f,
-                                                vars->scale * (1.5f * PARTICLE_SIZE_ONE), 0);
+            effect = SpawnSpinningSparkParticle(position, 0.0f, 1.0f, 1.01f, spin_side, velocity, vars->scale * (1.5f * PARTICLE_SIZE_ONE), 0x7F60A0FF, 0);
             if (effect) {
                 FadingPuff *puff = (FadingPuff *)effect->data;
 

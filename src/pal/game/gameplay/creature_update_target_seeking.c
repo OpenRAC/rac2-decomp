@@ -5,9 +5,9 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/particles.h"
-/* func_PAL_0033423C, the PAL copy of func_00332658: the same C, where the timers take the 50 Hz
+/* creature_update_target_seeking_pal, the PAL copy of creature_update_target_seeking: the same C, where the timers take the 50 Hz
  * scale, the per-frame rates are rescaled and the animation calls blend over 8 frames instead of 10.
- * func_002A7CA0 is void: see src/game/gameplay/creature_update_target_seeking.c. */
+ * MobySpringTurn is void: see src/game/gameplay/creature_update_target_seeking.c. */
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern struct { char pad[0x80]; float pos[4]; char gap[0x2200]; int surface; } g_hero;
@@ -18,7 +18,6 @@ extern void moby_explode_and_hurt_nearby_pal(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void *FindBestTargetByReach(void *, float, float, float, float);
 extern void MobySpringTurn(float, void *, void *, float, float, float);
-extern int CollLine(void *, void *, int, void *, int);
 
 /* Seeking creature AI: wanders, then chases the nearest target and explodes on contact (PAL: 50 Hz
  * timings). */

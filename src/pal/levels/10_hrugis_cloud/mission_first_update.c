@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hrugis_finish_mission_reward.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
@@ -10,13 +11,6 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct MissionFirstVars {
-    /* 0x00 */ u8 pad_00[0x2C];
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x28];
-    /* 0x58 */ s32 timer;
-} MissionFirstVars;
 
 extern int g_mission_progress_flag __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
@@ -41,18 +35,18 @@ extern void hrugis_set_group_states(void *);
 extern void hrugis_finish_mission_reward_pal(void *, int);
 extern void hrugis_reset_mission_state(void *);
 
-/* func_PAL_L10_00429880, the PAL copy of func_L10_00424028: the same C, where the first call
-   also releases the D_L10_001B1400/1404 objects, the timer restarts at 8 instead of 10, and
-   func_002AD7B8(12) also runs right after that restart.
-   First call: resets the D_L10_001B13A4 block, marks every class-0xF85 moby, spawns 75
+/* mission_first_update_pal, the PAL copy of mission_first_update: the same C, where the first call
+   also releases the g_gate_first/1404 objects, the timer restarts at 8 instead of 10, and
+   moby_mark_flag_and_append_to_list(12) also runs right after that restart.
+   First call: resets the g_mission_initialized block, marks every class-0xF85 moby, spawns 75
    objects and the effect box. Then, until the 0xF85 moby reports done, each timer expiry
-   either closes the D_L10_001B1444 sequence (with D_L10_001B1390 raised around the
-   func_0029B3E0 call, which returns an int) or restarts state 0 through func_PAL_L10_00429620. */
+   either closes the g_no_first_completion_flag sequence (with g_mission_completion_counts raised around the
+   MemcardSave call, which returns an int) or restarts state 0 through hrugis_finish_mission_reward_pal. */
 void mission_first_update_pal(Moby *object)
 {
     char **all;
     int result;
-    MissionFirstVars *st = object->pvars;
+    HrugisFinishMissionRewardVars *st = object->pvars;
     char *p;
     int i;
     if (!g_mission_initialized) {
@@ -89,8 +83,8 @@ void mission_first_update_pal(Moby *object)
     if (!result) {
         entry_init_all_registered();
         if (g_no_first_completion_flag) {
-            if (fast_dec_word_timer(&st->timer)) {
-                st->timer = 8;
+            if (fast_dec_word_timer(&st->timer_58)) {
+                st->timer_58 = 8;
                 moby_mark_flag_and_append_to_list(12);
                 g_mission_completion_counts++;
                 mission_store_completion_counts();
@@ -102,7 +96,7 @@ void mission_first_update_pal(Moby *object)
                 hero_set_state_value_c(1);
                 moby_mark_flag_and_append_to_list(12);
             }
-        } else if (fast_dec_word_timer(&st->timer)) {
+        } else if (fast_dec_word_timer(&st->timer_58)) {
             hrugis_finish_mission_reward_pal(object,0);
             g_hud_blink_timer_first = 0;
             g_hud_blink_timer_second = 0;
@@ -110,8 +104,8 @@ void mission_first_update_pal(Moby *object)
     }
 }
 
-/* func_PAL_L10_00429B20, the PAL copy of func_L10_00424290: the same C, where the first call
-   also releases the D_L10_001B1400/1404 objects and func_0027D330 takes 0x19 instead of 0x1E. */
+/* mission_second_update_pal, the PAL copy of mission_second_update: the same C, where the first call
+   also releases the g_gate_first/1404 objects and FadeToBlack takes 0x19 instead of 0x1E. */
 void mission_second_update_pal(u8 *object) {
     u8 **objects;
     int count;
@@ -165,8 +159,8 @@ void mission_second_update_pal(u8 *object) {
     }
 }
 
-/* func_PAL_L10_00429D08, the PAL copy of func_L10_00424448: the same C, where the first call
-   also releases the D_L10_001B1400/1404 objects. */
+/* mission_third_update_pal, the PAL copy of mission_third_update: the same C, where the first call
+   also releases the g_gate_first/1404 objects. */
 void mission_third_update_pal(void *object)
 {
     unsigned char **entries;

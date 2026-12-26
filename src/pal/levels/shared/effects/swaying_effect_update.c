@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/collision.h"
-/* func_PAL_L06_00468CA0, the PAL copy of func_L06_004638F0: the same C, where scale func_002A7820(20,40). */
+/* swaying_effect_update_pal, the PAL copy of swaying_effect_update: the same C, where scale math_random_int_range(20,40). */
 #include "pvars/swaying_effect.h"
 #include "structs/moby.h"
 
@@ -70,4 +70,3 @@ void swaying_effect_update_pal(Moby *moby) {
     }
     vars->sway_time+=1.0f;
 }
-

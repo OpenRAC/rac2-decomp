@@ -2,13 +2,13 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-/* func_PAL_L01_003C0A98, the PAL copy of func_L01_003BCEC8: the same C. */
+#include "game/collision.h"
+/* debris_l01_piece_update_pal, the PAL copy of debris_l01_piece_update: the same C. */
 #include "pvars/debris_piece.h"
 #include "structs/moby.h"
 
 /* Small data reached through $gp: these are only one instruction at -G8. */
 /* Oozla debris update. */
-extern int CollLine(void *, void *, int, void *, int);
 extern float g_debris_drift_scale __attribute__((sda));
 extern char g_coll_line_hit_point[];
 

@@ -1,3 +1,9 @@
+#include "names.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 /* KEPT: built with -g, for the nops that its line labels put before the divides, and -fno-gcse, which keeps the
    address of the matrix in the loop (config/cflags.txt). */
 #include "common.h"
@@ -5,7 +11,6 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/particles.h"
 
 
 extern int g_disk_particle_start_color __attribute__((sda)), g_disk_particle_end_color __attribute__((sda));
@@ -16,7 +21,6 @@ extern float g_disk_particle_duration_min __attribute__((sda)), g_disk_particle_
 extern float g_disk_particle_size_min __attribute__((sda)), g_disk_particle_size_max __attribute__((sda));
 extern float g_disk_particle_speed_divisor __attribute__((sda)), g_disk_particle_rise_divisor __attribute__((sda));
 extern float g_disk_particle_inherit_scale __attribute__((sda)), g_disk_particle_offset_z __attribute__((sda));
-extern int GetCollHitMaterial(void), func_001163B0(void); /* rand */
 
 /* Throws count puffs out from a flat ring around a position, turned like a moby. They slow down to a stop, are
    faster near the middle and take over some of the moby's own velocity. Speeds are in units per second. */
@@ -70,7 +74,7 @@ void part_emit_disk_particles(Moby *moby, void *position, int count, float speed
             out_frames = FloatToInt(math_random_float_range(g_disk_particle_size_min, g_disk_particle_size_max));
             particle = part_spawn_trail(&frame.offset, &frame.velocity, &frame.end_velocity, start_color, end_color,
                                         in_frames, mid_frames, out_frames, -1);
-            if (particle && (func_001163B0() & 1)) {
+            if (particle && (rand() & 1)) {
                 particle->blend = PARTICLE_ADDS;
             }
         } while (--particles_left != 0);

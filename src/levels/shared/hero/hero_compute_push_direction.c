@@ -1,14 +1,14 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 typedef int V4 __attribute__((mode(TI)));
 
 
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vec4;
 /* Works out the direction the hero is pushed in from an angle and the hero speed, and saves it. */
 void hero_compute_push_direction(float angle)
 {
-    Vec4 result;
+    Vec4A result;
     float direction[4];
     float useAngle;
     float length;

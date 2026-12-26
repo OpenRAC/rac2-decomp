@@ -1,9 +1,7 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-extern void r1_func_0011A6C8();
-
-extern void r1_func_0011A6C8(void *);
 
 extern int sceDmaPause(void *);
 
@@ -19,11 +17,11 @@ extern int r1_D_00132E70[];
  * sceDmaReset(mode): ret = D_CTRL.DMAE; for each of the ten channels
  * whose flag (r1_D_001534F8[i]) is set, zero chcr/tadr/madr/as1/as0/sadr of
  * the channel's registers (r1_D_00132E70[i]); D_STAT = 0xFF1F, then
- * D_STAT &= 0xFF1F0000; zero a 0x14-byte sceDmaEnv (func_00126F00) and
- * sceDmaPutEnv it (func_00127040); if mode == 1 set DMAE. Exact under
+ * D_STAT &= 0xFF1F0000; zero a 0x14-byte sceDmaEnv (mem_zero_fill_bytes) and
+ * sceDmaPutEnv it (sceDmaPutEnv); if mode == 1 set DMAE. Exact under
  * both compilers.
  *
- * Levers (build-sn/try/func_00126F60/RESULT.md):
+ * Levers (build-sn/try/sceDmaReset/RESULT.md):
  *  - an index loop: loop.c strength-reduces it into the two pointers and
  *    the down-counter itself, in retail's init order (the old
  *    hand-written two-pointer loop swapped them);
@@ -42,7 +40,7 @@ extern int sceDmaPutEnv(void *);
 /*
  * Wait for a DMA channel: spin while CHCR.STR (bit 8 of *arg0) is set;
  * after 0x1000000 polls report through r1_func_0011A6C8(r1_D_001534E0,
- * "libdma: sync timeout") and sceDmaPause (func_001272A8) the channel on
+ * "libdma: sync timeout") and sceDmaPause (sceDmaPause) the channel on
  * every further poll.
  *
  * The countdown starts at 0x1000000 and is decremented before the test:

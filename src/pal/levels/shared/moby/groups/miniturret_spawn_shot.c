@@ -1,4 +1,6 @@
-/* func_PAL_L00_0038ACC8, the PAL copy of func_L00_00387CA8: the same C, where wrap D_L00_001AEF48 (((int)({e}) * 5 + 2) / 6). */
+#include "names.h"
+#include "game/particles.h"
+/* miniturret_spawn_shot_pal, the PAL copy of miniturret_spawn_shot: the same C, where wrap g_miniturret_shot_value (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -12,8 +14,6 @@
 /* Trail object spawners. The object's 0x68 work block and the fields below are measured
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
 
-extern void func_002A0F48(void *);
-extern int part_alloc_effect_slot(void *, void *, float, float, float);
 
 extern unsigned char g_miniturret_weapon_index[];
 extern int g_miniturret_shot_value __attribute__((sda));
@@ -84,7 +84,7 @@ char *miniturret_spawn_shot_pal(Vec4 *position, Vec4 *velocity)
         work->f4F = part_alloc_effect_slot(object, 0, 1, 1, 1);
         work->f4E = -1;
         work->f70 = 0;
-        func_002A0F48(object);
+        refresh_moby_spatial_bounds(object);
     }
     return object;
 }
@@ -107,7 +107,7 @@ extern PlayerControl g_pad_device_state, g_pad_state;
 /* Updates two objects held in the owner's work area: places them from their basis
    vectors, scales and animates them. Then, for each, eases basis[i].z by the input
    axis (clamped to [-0.45, 0.35]), sets its alpha to 128 or pulses it depending on
-   func_00282948 of a global counter, and when func_00282948 of its own counter is
+   fast_dec_word_timer of a global counter, and when fast_dec_word_timer of its own counter is
    true, its alpha is 128 and a button in 0xE0 is down, sets that counter to 45 and
-   calls func_L00_00384CA8 with a position and velocity taken from the object. The copy source is set before the loop: it gets no
+   calls sheep_board_create_child with a position and velocity taken from the object. The copy source is set before the loop: it gets no
    register and reload rematerializes it at the copy. */

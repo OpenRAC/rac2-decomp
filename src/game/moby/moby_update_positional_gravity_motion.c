@@ -7,17 +7,16 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 
+
 extern void gravity_get_up_direction(void *, void *, int);
 extern void mat_align_to_down_dir(void *, void *, int);
 extern float coll_get_ground_distance_below(void *, int, int);
 extern void gravity_offset_object_position(void *, void *, void *, float);
 extern float gravity_get_center_distance(void *);
-extern int math_solve_quadratic(void *, void *, float, float, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern void moby_queue_hit_default_push(void *, int, int, void *, float);
-extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
-extern int coll_sweep_from_object(void *, float, void *, int, float, float, int, int, int);
-extern int coll_test_point(void *, float, int, void *);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
+extern int coll_test_point(void *, int, void *, float);
 typedef struct ImpactQueueState { char pad[20]; int index; int hit; int flags; VecQuad point, offset, normal; } ImpactQueueState;
 extern ImpactQueueState g_collision_hit;
 /* Steps motion under a position-dependent gravity direction and answers collisions; returns motion flags. */
@@ -39,7 +38,7 @@ int moby_update_positional_gravity_motion(Moby *object, HitReaction *state)
     float speed, root1, root2, angle, damped, flightTime;
     int result = 0;
     float length, approach, acceleration;
-    char *hit;
+    TargetInfo *hit;
     int fallback, rayHit;
     VecQuad *hitPoint=&g_collision_hit.point;
     gravity_get_up_direction(object->position, direction, 0);
@@ -105,7 +104,7 @@ int moby_update_positional_gravity_motion(Moby *object, HitReaction *state)
                 hit=moby_get_target_info(object);
                 if (hit) {
                     FastVecAdd(temp,object->rot_rows,object->position);
-                    moby_queue_hit_default_push(object,0,0x110000,temp,(float)*(short *)(hit+4));
+                    moby_queue_hit_default_push(object,0,0x110000,temp,(float)*(short *)(&hit->max_health));
                 }
             }
             break;
@@ -114,7 +113,7 @@ int moby_update_positional_gravity_motion(Moby *object, HitReaction *state)
     vec_unpack_from_word(start,&state->yaw);
     angle=vec_get_heading_angle(object,start,0);
     damped=0.0f;
-    math_approach_target_with_direction_mode(&damped,&state->turn_velocity,0,angle,0.013962636f,0.003490659f,3.14159274f);
+    math_approach_target_with_direction_mode(&damped, angle, &state->turn_velocity, 0.013962636f, 0.003490659f, 3.14159274f, 0);
     qzero_nc(normal);
     normal[2]=state->turn_velocity;
     euler_rotation_basis(scratch.rotation,normal);
@@ -122,11 +121,11 @@ int moby_update_positional_gravity_motion(Moby *object, HitReaction *state)
     FastVecAdd(object->position,object->position,state->velocity);
     FastVecAdd(predicted,oldPosition,state->velocity);
     FastVecAdd(start,predicted,state->velocity);
-    coll_sweep_from_object(object,state->radius,start,0x4000000,1.0f,1.0f,0,1,0);
+    coll_sweep_from_object(object, start, state->radius, 0x4000000, 1.0f, 1.0f, 0, 1, 0);
     if (FastVecLength(state->velocity)>state->radius) {
         if (CollLine(oldPosition,predicted,0x24,object,0)) qcopy(predicted,hitPoint);
     }
-    rayHit=coll_test_point(predicted,state->radius,0x24,object);
+    rayHit=coll_test_point(predicted, 0x24, object, state->radius);
     fallback=0;
     if (!rayHit) {
         rayHit=CollLine(predicted,object->position,0x24,object,0);

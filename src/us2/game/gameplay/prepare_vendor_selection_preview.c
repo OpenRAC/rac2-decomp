@@ -1,11 +1,17 @@
-/* func_US2_002FC008, the USA v2.00 copy of func_002FB1A0 (src/game/gameplay/prepare_vendor_selection_preview.c): the same C,
- * where the empty-armor text 0x3188 becomes 0x301E, func_002923C0 becomes func_US2_00292C70, and the
- * equipment part loop tests each part's top bit directly and takes position x and z from D_001A7BB1
+/* PrepareVendorSelectionPreview_us2, the USA v2.00 copy of PrepareVendorSelectionPreview (src/game/gameplay/prepare_vendor_selection_preview.c): the same C,
+ * where the empty-armor text 0x3188 becomes 0x301E, tex_load_level_pack becomes tex_load_level_pack_us2, and the
+ * equipment part loop tests each part's top bit directly and takes position x and z from g_display_mode_flag
  * (-22 or -19, 2.25 or 3). */
 #include "common.h"
 #include "structs/moby.h"
 #include "game/text.h"
 #include "game/audio.h"
+#include "game/ui.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 typedef struct { int id, kind, resource, value, extra, owned; } PreviewItem;
 typedef struct { int id, resource, value; } PreviewArmor;
@@ -76,14 +82,8 @@ extern int g_hero_moby_default[];
 extern u8 g_item_slot_to_record[];
 typedef struct { char pad[0x46]; short text; char pad48[0x98]; } PreviewInfo;
 extern PreviewInfo g_weapon_table[];
-extern void shop_clear_preview(void), shop_set_message_text(char *);
-extern void tex_load_level_pack_us2(void *), LoadDiscTableTexture(int);
-extern float fast_arc_tan(float, float), FastAddRotations(float, float), fast_subtract_rotations(float, float);
-extern void moby_init_instance(void *, int), gfx_pack_render_command_fields(void *, int, int, int, int);
-extern void func_002A0F48(void *), update_moby_animation_state(void *);
-extern void FastMemSet(void *, int, int), AttachManipulator(void *, unsigned int, void *);
-extern void func_002A1130(void *, unsigned int, long long, unsigned int);
-extern int help_copy_record_at_depth(void *, int, int);
+extern void shop_clear_preview(void);
+extern void tex_load_level_pack_us2(void *);
 extern void load_start_disc_entry_by_id(int, int);
 
 typedef char PreviewMobySize[(sizeof(PreviewMoby) == 0x100) ? 1 : -1];
@@ -129,7 +129,7 @@ void PrepareVendorSelectionPreview_us2(void)
             moby->unk98 = 0;
             moby->rotX = 0; moby->rotY = 0; moby->rotZ = 0;
             moby->unk62 = 255;
-            func_002A0F48(moby);
+            refresh_moby_spatial_bounds(moby);
             moby->anim = 0; moby->anim2 = 0;
             update_moby_animation_state(moby);
             if (g_iop_block_table[0]) moby->rotZ = facing;
@@ -158,7 +158,7 @@ void PrepareVendorSelectionPreview_us2(void)
             MobyClass *pc = moby->pclass;
             PreviewAnimation *anim = pc->seqs[moby->anim];
             if (anim->data[0] & 0xF0000000) {
-                func_002A1130((char *)&anim->data[anim->frames] + anim->triggers * 4,
+                evaluate_moby_anim_pose((char *)&anim->data[anim->frames] + anim->triggers * 4,
                              anim->data[moby->frame], g_vendor_menu_state.animBuffers[0], pc->joint_count);
                 moby->animData = g_vendor_menu_state.animBuffers[0];
             }
@@ -166,7 +166,7 @@ void PrepareVendorSelectionPreview_us2(void)
                 MobyClass *pc2 = moby->pclass;
                 PreviewAnimation *anim2 = pc2->seqs[moby->anim2];
                 if (anim2->data[0] & 0xF0000000) {
-                    func_002A1130((char *)&anim2->data[anim2->frames] + anim2->triggers * 4,
+                    evaluate_moby_anim_pose((char *)&anim2->data[anim2->frames] + anim2->triggers * 4,
                                  anim2->data[moby->frame2], g_vendor_menu_state.animBuffers[1], pc2->joint_count);
                     moby->animData2 = g_vendor_menu_state.animBuffers[1];
                 }
@@ -269,7 +269,7 @@ void PrepareVendorSelectionPreview_us2(void)
                 if (g_display_mode_flag) g_vendor_menu_state.position[2] = 2.25f;
                 else g_vendor_menu_state.position[2] = 3.0f;
                 moby->rotX = 0; moby->rotY = 0; moby->rotZ = -1.5707964f;
-                func_002A0F48(moby);
+                refresh_moby_spatial_bounds(moby);
             }
         }
         state = &g_vendor_menu_state;
@@ -289,7 +289,7 @@ void PrepareVendorSelectionPreview_us2(void)
             if (g_display_mode_flag) g_vendor_menu_state.position[2] -= 0.55f;
             moby->rotX = 0; moby->rotY = 0; moby->rotZ = 0;
             g_vendor_menu_state.field9c = 0;
-            func_002A0F48(moby);
+            refresh_moby_spatial_bounds(moby);
             g_vendor_menu_state.modelActive = 1; g_vendor_menu_state.resourceActive = 0;
             g_vendor_menu_state.field90 = 0;
         } else {

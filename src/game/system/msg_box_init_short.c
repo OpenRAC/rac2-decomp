@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/gameplay.h"
 
-extern char *strncpy(void *, int, int);
 
 extern void LayoutTextBoxLines(void *, int, int, float, float);
 
@@ -21,7 +21,7 @@ void ui_nop_b(void)
 {
 }
 
-/* func_00338810 needs $gp-relative data: it lives in the -g8 sibling file. */
+/* text_panel_update_fade needs $gp-relative data: it lives in the -g8 sibling file. */
 
 /* Does nothing. */
 void ui_nop_c(void)

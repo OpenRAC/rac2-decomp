@@ -31,7 +31,8 @@ typedef struct HoverTankVars {
     /* 0x369 */ u8 alert_level;
     /* 0x36A */ u16 alert_delay;
     /* 0x36C */ s32 path;
-    /* 0x370 */ u8 pad_370[0x8];
+    /* 0x370 */ u8 pad_370[0x4];
+    /* 0x374 */ s32 unk_374;
     /* 0x378 */ s32 default_state_flag;
     /* 0x37C */ s32 unk_37C;
     /* 0x380 */ s32 is_destroyed;

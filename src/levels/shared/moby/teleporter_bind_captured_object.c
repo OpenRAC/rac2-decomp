@@ -2,9 +2,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
+#include "game/math.h"
 
 typedef struct { u8 *child; float x, y; } CaptureState;
-extern void nanotech_crate_init(char *);
 
 /* Bind a captured child and initialize the capture trajectory. */
 void teleporter_bind_captured_object(Moby *object, Moby *child, float x, float y)

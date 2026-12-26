@@ -34,4 +34,3 @@ void AdjustPlayerHealth_us2(int amount)
         g_hero.health.hp = 0;
     module_l00_call_handler_with_arg_4_us2(360);
 }
-

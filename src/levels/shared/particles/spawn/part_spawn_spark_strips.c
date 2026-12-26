@@ -4,6 +4,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* The WorldQuad of structs/world_quad.h, with corners that can be copied whole. */
 typedef struct {
@@ -25,8 +27,6 @@ typedef struct {
 /* The two ways the inner quad is drawn, at random: with 1 it mixes with what is behind it, with 2 it adds to it. */
 #define ALPHA_MODE(mode) (((unsigned long)(mode) << 2) | 0x8000000040UL)
 
-extern int func_001163B0(void); /* rand */
-extern void sprite_reset_large_record(void *quad);
 extern Vec4 g_camera_l09_position;
 
 /* Draws one spark: two quads that face the camera, a bright one and a wide faint one, from start to a random point 0.25
@@ -48,7 +48,7 @@ void part_spawn_spark_strips(Moby *moby, Vec4 *start)
     inner.tex0 = GetEffectTextureDescriptor(SPARK_TEXTURE);
     inner.tex1 = SMOOTH;
     inner.clamp = 0;
-    alpha = ALPHA_MODE(func_001163B0() % 2 + 1);
+    alpha = ALPHA_MODE(rand() % 2 + 1);
     inner.colors[0] = inner.colors[1] = 0x7F7F7F7F;
     inner.colors[2] = inner.colors[3] = 0x103080;
     inner.alpha = alpha;
@@ -71,7 +71,7 @@ void part_spawn_spark_strips(Moby *moby, Vec4 *start)
     sprite_reset_large_record(&outer);
 
     /* Half of the sparks have the picture the other way round. */
-    if (func_001163B0() & 1) {
+    if (rand() & 1) {
         inner.uv[0] = 0;
         inner.uv[1] = 0;
         inner.uv[2] = 0;

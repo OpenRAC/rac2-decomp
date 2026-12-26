@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/animation.h"
+#include "game/moby.h"
 
 typedef int Q128 __attribute__((mode(TI)));
 extern void *level_build_spawn_record(void *, void *, void *, void *, void *, void *, int, int, int);
@@ -35,7 +36,6 @@ void group_launch_members_pal(Moby *moby)
 extern u8 g_flag_block __attribute__((sda));
 extern u8 *g_moby_l07_array[] __attribute__((sda));
 extern s32 g_entity_group_count[] __attribute__((sda));
-extern u8 *moby_find_active_in_group(u8 *a);
 extern u8 g_moby_update_inhibit_flag __attribute__((sda));
 
 /* Picks the boss's idle animation (one set while no attack mode is active, another while one is) and changes it only if it differs. */
@@ -69,4 +69,3 @@ void boss_select_attack_anim_pal(Moby *moby)
         anim_start_blended(moby, 9, 0, 8);
     }
 }
-

@@ -24,7 +24,7 @@ extern int g_shield_fade_param_a;
 extern int g_shield_fade_param_b;
 
 
-/* func_PAL_L23_0041EDC8, the PAL copy of func_L23_00419D60: the same C, with the two durations scaled for 50 Hz. */
+/* mothership_update_shield_fade_pal, the PAL copy of mothership_update_shield_fade: the same C, with the two durations scaled for 50 Hz. */
 /* Advances the three-phase transition and updates its state vectors. */
 void mothership_update_shield_fade_pal(Moby *shield_moby) {
     MothershipVars *state = shield_moby->pvars;

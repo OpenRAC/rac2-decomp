@@ -18,7 +18,7 @@ typedef struct YeedilBossVars {
     /* 0x218 */ s32 wave_group;
     /* 0x21C */ s32 group_21C;
     /* 0x220 */ s32 aim_target;
-    /* 0x224 */ u8 pad_224[0xC];
+    /* 0x224 */ s32 groups[3];
     /* 0x230 */ s32 path_index;
     /* 0x234 */ s32 area_path;
     /* 0x238 */ s32 child_index;
@@ -56,7 +56,8 @@ typedef struct YeedilBossVars {
     /* 0x184C */ s32 attack_mask;
     /* 0x1850 */ Moby *linked_moby;
     /* 0x1854 */ s32 sound;
-    /* 0x1858 */ u8 pad_1858[0x218];
+    /* 0x1858 */ s32 group_index_1858;
+    /* 0x185C */ u8 pad_185C[0x214];
 } YeedilBossVars;
 
 typedef char YeedilBossVarsSizeCheck[(sizeof(YeedilBossVars) == 0x1A70) ? 1 : -1];

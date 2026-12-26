@@ -15,7 +15,7 @@
 #include "game/audio.h"
 #include "game/animation.h"
 
-/* The hover-vehicle update of L08_003D3928.c, alone in a unit for its profile
+/* The hover-vehicle update of update_nearest_target.c, alone in a unit for its profile
    (config/cflags.txt): -G8 for its $gp scalars, -ffast-math for retail's float folding,
    -g for the line notes that place retail's padding nops, and -frac2-keep-block-order,
    which keeps the case-0 switch's default body last and so gives its reloads retail's
@@ -173,21 +173,17 @@ extern CameraShake g_hero_l08_extra_state;
 extern u8 g_hero_position_vec[];
 extern float g_hud_l08_bar_threshold[] __attribute__((sda));
 extern void ref_L08_0041EBF8_00(void);
-extern float func_002A0558(void *, void *);
-extern s32 level_set_game_state_pair(s32, void *, s32);
-extern s32 FastDecTimer(void *);
 extern void moby_mark_in_range(void *);
 extern void vehicle_read_controls(float *, float *, float *, float *, float *);
 extern void part_spawn_ring(void *, void *, s32, float, float, float, float, float, float);
-extern void make_hit_descriptor(void *, void *, s32, void *, float);
-extern int coll_process_hit(void *, s32, void *, void *, float);
+extern int coll_process_hit(void *, float, s32, void *, void *);
 extern void vehicle_end_ride(void *);
 extern void *part_spawn_attached_effect(void *, void *);
 extern s32 part_fill_effect_record(void *, s32, s32, void *, float, float);
 extern int snd_fade_looping_by_distance(void *, void *, s32, s32, float);
 #define HIT D_L08_001BFF40
 /* An effect record (0x70 bytes) still owned by this moby and active. */
-#define EFFECT(i) ((EffectSlot *)(D_00188660 + (i) * 0x70))
+#define EFFECT(i) ((EffectSlot *)(g_sound_state + (i) * 0x70))
 #define EFFECT_LIVE(i) (EFFECT(i)->owner == moby && EFFECT(i)->active)
 
 /* Update the rideable hovering vehicle and its player-control state. */
@@ -289,7 +285,7 @@ void mining_vehicle_update(Moby *moby)
             g_cutscene_l08_active_flag == 0 && g_hero.grounded_frames &&
             (!g_hero.ground_moby || (g_hero.ground_moby->oclass != 0x13e &&
                                     g_hero.ground_moby->oclass != 0x46f)) &&
-            func_002A0558(moby, g_hero.moby) < g_mining_vehicle_player_range &&
+            moby_bounds_distance(moby, g_hero.moby) < g_mining_vehicle_player_range &&
             g_hero.state.current != HERO_STATE_RIDE) {
             s32 ready = TryClaimNotice(7, 0x2798, 1) != 0;
             if ((g_pad_state.pressed & PAD_TRIANGLE) && ready) {
@@ -603,10 +599,10 @@ void mining_vehicle_update(Moby *moby)
             }
             make_hit_descriptor(basis[2], moby, 0x10000, p, reach);
         }
-        coll_process_hit(basis[0], 0, moby, basis[2], g_mining_vehicle_hit_radius_a);
+        coll_process_hit(basis[0], g_mining_vehicle_hit_radius_a, 0, moby, basis[2]);
         if (FastVecLength(p) > g_mining_vehicle_speed_limit * 0.016666668f) {
             moby_transform_joint_to_world(moby, 1, scratch);
-            coll_process_hit(scratch, 0, moby, basis[2], g_mining_vehicle_hit_radius_b);
+            coll_process_hit(scratch, g_mining_vehicle_hit_radius_b, 0, moby, basis[2]);
         }
         if (!fresh && g_hero.ship_moby == moby && (g_pad_state.pressed & PAD_TRIANGLE)) {
             vehicle_end_ride(moby);

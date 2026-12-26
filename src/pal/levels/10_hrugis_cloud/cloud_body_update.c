@@ -46,5 +46,3 @@ void cloud_body_update_pal(Moby *object)
         break;
     }
 }
-
-

@@ -26,8 +26,6 @@ typedef struct NODE {
 /* The quadword copy profile (-frac2-qcopy -frac2-qcopy-barrier) keeps both
    addresses in registers and groups the lq/sq pairs, as the retail does. */
 
-extern NODE *CreateMoby(int);
-
 
 /* Allocates the record, copies the two sixteen-byte blocks into it (the first at
    +0x10, the second in the sub-object its +0x68 field points to), fills its

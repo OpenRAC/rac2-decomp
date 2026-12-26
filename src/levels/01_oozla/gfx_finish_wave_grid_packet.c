@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 /* Incomplete views keep absolute macro accesses; the measured 16-byte template
  * uses small data. The packet cursor is reread between packet-field stores. */
@@ -10,9 +12,6 @@ extern float g_water_context_b[] __attribute__((sda));
 extern float g_water_context_c[] __attribute__((sda));
 extern float g_water_context_d[] __attribute__((sda));
 extern u8 g_render_scales[];
-extern void func_002DA4F8(void);
-extern void func_002D96D0(void);
-extern void func_00371A70(void);
 
 /* Finishes the water wave drawing: appends the tail quadword, puts back the four render settings
    saved before the water was drawn, and appends a packet that sets the GS fog color. */
@@ -32,8 +31,8 @@ void gfx_finish_wave_grid_packet(void)
         *(float *)(render_settings + 0x228) = saved_setting_c;
         *(float *)(render_settings + 0x22C) = saved_setting_d;
     }
-    func_002DA4F8();
-    func_002D96D0();
+    UpdateViewContext();
+    gfx_build_view_matrices();
     *(u32 *)(g_water_packet_headers[0] + 0) = 0x10000002;
     *(u32 *)(g_water_packet_headers[0] + 4) = 0;
     *(u32 *)(g_water_packet_headers[0] + 8) = 0x11000000;
@@ -52,5 +51,5 @@ void gfx_finish_wave_grid_packet(void)
             D_L01_001B2CC8_gp = gif_packet + 48;
         }
     }
-    func_00371A70();
+    gfx_append_draw_list_packet_c();
 }

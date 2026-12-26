@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/particle.h"
 
+
 /* KEPT: not from vector_math.h, because the angle comes first here: retail works it out before the other arguments. */
 extern void math_apply_axis_rotation_to_quat(float angle, void *out, void *vector, void *axis);
 extern void FastVecAdd(void *out, void *a, void *b);
@@ -23,8 +24,7 @@ extern float g_dust_pair_rise_min __attribute__((sda));
 extern float g_dust_pair_rise_max __attribute__((sda));
 extern float g_dust_pair_gravity __attribute__((sda));
 extern float g_camera_l02_position[];
-extern Particle *part_spawn_ground_effect(float end_size, void *position, int life, float start_size, int color,
-                                          int turn, int spin_speed, void *velocity, int carry, float gravity);
+extern Particle *part_spawn_ground_effect(void *position, int life, float end_size, float start_size, int color, int turn, int spin_speed, void *velocity, float gravity, int carry);
 
 /* Throws count pairs of green sparks up and towards the camera, a large one and a smaller one that spins the other way.
    The caller's position moves a little with each pair. */
@@ -60,13 +60,11 @@ void part_spawn_dust_pairs(float *position, int count)
         position[0] += math_random_signed_float_range(0.0f, 0.15f);
         position[1] += math_random_signed_float_range(0.0f, 0.15f);
         position[2] += math_random_signed_float_range(0.0f, 0.15f);
-        particle = part_spawn_ground_effect(size * 0.1f, point, SPARK_LIFE, size, 0x7F007F40, 0, side, velocity, 0,
-                                            g_dust_pair_gravity);
+        particle = part_spawn_ground_effect(point, SPARK_LIFE, size * 0.1f, size, 0x7F007F40, 0, side, velocity, g_dust_pair_gravity, 0);
         if (particle) {
             particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }
-        particle = part_spawn_ground_effect(size * 0.07f, point, SPARK_LIFE, size * 0.7f, 0x047F047F, 1, -side,
-                                            velocity, 0, g_dust_pair_gravity);
+        particle = part_spawn_ground_effect(point, SPARK_LIFE, size * 0.07f, size * 0.7f, 0x047F047F, 1, -side, velocity, g_dust_pair_gravity, 0);
         if (particle) {
             particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }

@@ -9,5 +9,3 @@ void boss_part_update_pal(int part)
     boss_part_init_health_pal(part);
     boss_part_count_frame(part);
 }
-
-

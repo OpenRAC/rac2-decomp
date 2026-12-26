@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-extern void *r1_func_00121D08(void);
 
 extern short sceGszbufaddr(short psm, short w, short h);
 
@@ -56,7 +56,7 @@ typedef struct {
 /* rac1-decomp src/core/00122200.c: func_001222C8 */
 /* sceGsSetDefDrawEnv (libgraph.h), graph006.o: fills in a default drawing
  * environment for a psm/w/h framebuffer. zbuf1's page count reuses
- * func_00125E58 (the same page-count helper FRAME's own fbw comes from) on
+ * sceGszbufaddr (the same page-count helper FRAME's own fbw comes from) on
  * the color psm/w/h, since the Z buffer is laid out right after the color
  * buffer; ztest==0 disables Z (mask writes, ZTE/ZTST forced on).
  * prmodecont/colclamp are read-modify-write: only their AC/CLAMP bit is
@@ -106,7 +106,6 @@ int sceGsSetDefDrawEnv(DrawEnv1 *draw, short psm, short w, short h,
     return 8;
 }
 
-extern void r1_func_0011A6C8();
 extern char r1_D_00153178[];
 
 /* rac1-decomp src/core/001224B0.c: func_001224B0 */

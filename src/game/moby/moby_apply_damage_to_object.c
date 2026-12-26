@@ -5,18 +5,18 @@
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "vector_math.h"
-#include "game/render.h"
-#include "game/particles.h"
+#include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/render.h"
+
+extern float vec_get_horizontal_offset_length(void *object, void *vector, void *matrix);
 extern char *g_moby_pool_start;
 typedef struct { int frame; } DamageClock;
 extern DamageClock g_game_time;
 extern int D_001B1688_1;
-extern void vec_transform_and_scale(void *,void *,void *,int,float);
-extern int ApplyObjectReaction(void *,void *,void *,int);
+extern void vec_transform_and_scale(void *, void *, void *, float, int);
 
 /* Applies a hit to an object: takes health, decides how strong the reaction is, and starts it. */
 int moby_apply_damage_to_object(Moby *object,HitReaction *state,int special)
@@ -64,7 +64,7 @@ int moby_apply_damage_to_object(Moby *object,HitReaction *state,int special)
     if (result>=2 && hit && health->hit_kind==10) {
         damage=vec_get_horizontal_offset_length(object,hit->push,0);
         FastVecSub(hit->push,object->position,g_hero.motion.pos);
-        vec_transform_and_scale(object,hit->push,hit->push,0,damage);
+        vec_transform_and_scale(object, hit->push, hit->push, damage, 0);
     }
     if (!result || (state->flags&3)) return 0;
     if (object->behavior==state->behavior && result<4) {

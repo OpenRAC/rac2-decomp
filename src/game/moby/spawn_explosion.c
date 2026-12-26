@@ -8,7 +8,7 @@
 
 typedef struct { float x,y,z,w; } EffectVector __attribute__((aligned(16)));
 extern void EmitExplosionParticles(char *, void *, void *, float);
-/* The camera: its position at 0x140 and the shake fields func_0032DD40 also sets. */
+/* The camera: its position at 0x140 and the shake fields part_emit_blast_and_shake also sets. */
 extern CameraSystem g_active_camera;
 
 

@@ -25,9 +25,9 @@ typedef struct RankState {
 } RankState;
 extern Moby *g_moby_l04_pool __attribute__((sda));
 extern f32 UpdateNearestRoutePoint(Moby *, RankState *, s32 *, s32 *, s32, s32);
-/* func_L04_00415E28 is a near miss: nonmatching/levels/func_L04_00415E28.c */
+/* trail_update_active_entries is a near miss: nonmatching/levels/func_L04_00415E28.c */
 
-/* func_L04_00415EA8 is a near miss: nonmatching/levels/func_L04_00415EA8.c */
+/* trail_clear_by_owner is a near miss: nonmatching/levels/func_L04_00415EA8.c */
 
 typedef struct {
     f32 start[4];
@@ -78,10 +78,3 @@ void racer_start_trail_pal(u8 *owner, f32 *pos, f32 *to, f32 *from)
         }
     }
 }
-
-
-/* func_PAL_L04_0041B5C0 lives in L04_0041B5C0-box.c. */
-
-/* func_PAL_L04_0041B850 lives in L04_0041B850-cc.c. */
-
-

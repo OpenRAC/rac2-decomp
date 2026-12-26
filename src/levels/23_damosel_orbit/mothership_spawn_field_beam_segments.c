@@ -2,12 +2,12 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_L23_0041AFE8 is a unit of its own: it reads $gp data and needs -fno-sched-interblock
+/* mothership_spawn_field_beam_segments is a unit of its own: it reads $gp data and needs -fno-sched-interblock
    (config/cflags.txt), which keeps the effect call's argument setup behind the handle test.
    Every transfer is the qcopy helper: the inline parameters keep the loop's two names for the
    next point apart, which is what spills obj to the 0xD0 frame. The effect call is typed with
    its FP arguments ahead of the last integer register, as retail sets them up; the EE assigns
-   the two banks independently, so this is the same call as func_L23_004256F0's definition. */
+   the two banks independently, so this is the same call as ribbon_trail_create's definition. */
 
 
 extern float g_barrier_surface_radius __attribute__((sda));

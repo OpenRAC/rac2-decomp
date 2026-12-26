@@ -4,6 +4,7 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/moby.h"
 
 /* Dobbo data reached through $gp in ordinary flow: this unit is assembled with -G8. */
 extern f32 g_part_pitch_speed __attribute__((sda));
@@ -12,9 +13,6 @@ extern f32 g_part_yaw_speed __attribute__((sda));
 extern f32 g_part_yaw_limit_min __attribute__((sda));
 extern f32 g_part_yaw_limit_max __attribute__((sda));
 
-extern void func_31F728(char *moby, f32 *a1, f32 *a2, f32 f12, f32 f13, f32 f14);
-
-extern void func_31F7E0(char *moby, f32 *a1, f32 *a2, f32 f12, f32 f13, f32 f14);
 
 /* Drives the two angle pairs of the state, in degrees converted to radians. */
 /* Turns the object's parts to follow their target angles. */
@@ -22,9 +20,9 @@ void parts_turn_to_target_angles(Moby *moby)
 {
     ReturningWaypointMoverVars *vars = moby->pvars;
 
-    func_31F728(moby, (f32 *)(&vars->wobble_phase), (f32 *)(&vars->wobble_turn), g_part_pitch_speed,
+    moby_bob(moby, (f32 *)(&vars->wobble_phase), (f32 *)(&vars->wobble_turn), g_part_pitch_speed,
                 g_part_pitch_limit * 0.000290888245f, -1.0f);
-    func_31F7E0(moby, (f32 *)(&vars->bob_phase), (f32 *)(&vars->bob_offset), g_part_yaw_speed,
+    moby_wobble(moby, (f32 *)(&vars->bob_phase), (f32 *)(&vars->bob_offset), g_part_yaw_speed,
                 g_part_yaw_limit_min * 0.000290888245f, g_part_yaw_limit_max * 0.000290888245f);
 }
 

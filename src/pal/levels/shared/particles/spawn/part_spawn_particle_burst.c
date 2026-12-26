@@ -2,7 +2,8 @@
 #include "structs/vector.h"
 #include "game/particles.h"
 
-/* func_PAL_L03_002EE460, the PAL copy of func_L03_002ECF08: the same C at 50 Hz (velocity * 0.02,
+
+/* part_spawn_particle_burst_l03_pal, the PAL copy of SpawnParticleBurst: the same C at 50 Hz (velocity * 0.02,
  * gravity 0.002, counts scaled by 5 and rounded over 6). */
 
 extern float math_random_float_range(float, float);

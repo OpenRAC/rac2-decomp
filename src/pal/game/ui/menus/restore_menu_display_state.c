@@ -4,8 +4,8 @@
 #include "game/render.h"
 #include "game/audio.h"
 
-/* func_PAL_002CB5D0, the PAL copy of func_002CA790: the same C, where PAL adds a
-   0x30-byte copy and two calls, tests field_1F4, and func_0027D330 takes 0xD. */
+/* restore_menu_display_state_pal, the PAL copy of RestoreMenuDisplayState: the same C, where PAL adds a
+   0x30-byte copy and two calls, tests field_1F4, and FadeToBlack takes 0xD. */
 typedef struct {
     char reserved_000[0x1C];
     int field_01C;

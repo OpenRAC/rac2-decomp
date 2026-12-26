@@ -6,8 +6,6 @@
 #include "game/hero.h"
 
 
-extern float cam_get_view_space_height(void *);
-extern void cam_set_view_space_vector_length(void *, void *, float);
 extern void UpdateOozlaHeroGroundContacts(void);
 
 /* Apply the hero's velocity, resolve contacts, then measure the movement that resulted. */

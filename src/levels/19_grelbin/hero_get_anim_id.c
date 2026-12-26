@@ -3,7 +3,7 @@
 #include "structs/hero.h"
 #include "game/hero.h"
 /* Own unit: the hero block is declared in .data here, which the neighbours in
-   L19_002A88C8.c do not share. */
+   hero_update_speed_targets.c do not share. */
 extern WeaponRow g_weapon_l19_table[];
 
 /* the hero's animation id for its current state: 13 in state 4, the 0xE0-byte table entry's

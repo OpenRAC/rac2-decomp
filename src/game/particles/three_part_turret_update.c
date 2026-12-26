@@ -4,12 +4,17 @@
 #include "structs/three_part_turret.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "game/moby.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/render.h"
+
+extern float FastDiffRots(float, float);
+extern void euler_rotation_basis(void *, void *);
+extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
+    float maximum);
 
 
 /* The animations, named after the state that plays them (assumed). */
@@ -37,7 +42,6 @@ extern char g_str_turret_ticks_debug[];
 
 extern void STUB_printf(const char *format, ...);
 extern void gfx_register_world_draw_callback(void (*draw)(Moby *), Moby *moby);
-extern void gfx_register_overlay_draw_callback(void (*draw)(Moby *), Moby *moby);
 extern int coll_test_hit_at_bone(Moby *moby, int joint, float radius, float damage, int mode, float unk_z, int unk_a, int unk_b, int unk_c);
 extern float math_spring_float_to_goal(s32 value, float goal, s32 speed, float acceleration, float damping, float max_speed);
 extern float vec_spring_to_target(s32 position, s32 target, s32 speed, float acceleration, float damping, float max_speed);

@@ -6,7 +6,7 @@
 
 extern float g_mothership_surface_radius __attribute__((sda));
 
-/* Same body as func_L23_00418650, with this function's own callees. */
+/* Same body as mothership_project_point_onto_surface, with this function's own callees. */
 extern float g_round_arena_radius __attribute__((sda));
 /* Pushes a point away from the center of the round arena by the given extra distance. */
 void arena_push_point_out(char *point, float extra) {

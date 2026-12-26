@@ -2,7 +2,7 @@
 #include "structs/menu.h"
 #include "game/gameplay.h"
 
-/* func_PAL_002D3C20, the PAL copy of func_002D2CE8: the same C, where D_001A7390 is scaled to 50 Hz in both maximum tests and their stores. */
+/* camera_page_update_pal, the PAL copy of camera_page_update: the same C, where g_frame_counter is scaled to 50 Hz in both maximum tests and their stores. */
 extern unsigned int g_menu_input_flags;
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
@@ -49,4 +49,3 @@ int camera_page_draw_pal(void)
   DoGifPaging();
   return 0;
 }
-

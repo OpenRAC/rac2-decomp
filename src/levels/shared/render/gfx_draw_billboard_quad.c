@@ -4,7 +4,7 @@
 
 extern long long GetEffectTextureDescriptor(int);
 extern void FastVecSub(char *, char *, char *);
-extern void vec_scale_to_length(float, char *, char *);
+extern void vec_scale_to_length(char *, char *, float);
 extern void FastVecCross(char *, char *, char *);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
@@ -42,9 +42,9 @@ void gfx_l00_draw_billboard_quad(char *source, int color, float alpha, float dis
     *(float *)(work + 0x6C) = 1.0f;
     qcopy(position, source);
     FastVecSub(basis, g_camera_position_vec, position);
-    vec_scale_to_length(1.0f, basis, basis);
+    vec_scale_to_length(basis, basis, 1.0f);
     FastVecCross(basis + 0x10, basis, (char *)up);
-    vec_scale_to_length(1.0f, basis + 0x10, basis + 0x10);
+    vec_scale_to_length(basis + 0x10, basis + 0x10, 1.0f);
     FastVecCross(basis + 0x20, basis + 0x10, basis);
     FastVecScale(scaled, basis, distance);
     FastVecAdd(position, position, scaled);

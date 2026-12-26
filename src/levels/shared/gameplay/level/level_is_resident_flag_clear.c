@@ -2,9 +2,10 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/audio.h"
 #include "game/math.h"
 #include "game/particles.h"
-#include "game/audio.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TargetVars {
@@ -35,17 +36,15 @@ extern float g_explode_piece_params_c[2] __attribute__((sda));
 extern int g_explode_color __attribute__((sda));
 extern void *moby_get_hit(void *e, int a1, int a2);
 extern void moby_compute_local_point(char *a0, float *a1, float f12, float f13, float f14);
-extern void SpawnExplosionEffects(void *a0, float f12, void *a1, float f13, void *a2, float f14, int a3,
-                          float f15, int t0, int t1, float f16, float f17, int t2, float f18,
-                          int t3, int s0, int s1, int s2, int s3);
+extern void SpawnExplosionEffects(void *a0, void *a1, void *a2, float f12, float f13, int a3, int t0, int t1, float f14, float f15, float f16, float f17, int t2, float f18, int t3, int s0, int s1, int s2, int s3);
 extern void UpdateLampGlowEffects(void *e);
 extern void blinking_lamp_update(void *e);
-extern void func_002A0F48(void *e);
+extern void refresh_moby_spatial_bounds(void *e);
 
-/* Walks the group's entity list: each one moves along the path object (func_002C9828), turns its
+/* Walks the group's entity list: each one moves along the path object (path_sample_position), turns its
    angle and advances its phase; a hit by the player while it is active switches it off and spawns
-   the debris (func_L00_0032A258, func_002ABBB8); a live one tilts toward its turning speed
-   (func_002AA2E8) and runs the level's two update calls. */
+   the debris (part_explode_object_into_pieces, SpawnExplosionEffects); a live one tilts toward its turning speed
+   (ApproachValue) and runs the level's two update calls. */
 void target_update_moving_on_path(Moby *moby) {
     TargetVars *vars = moby->pvars;
     int *path = vars->unk_60;
@@ -101,8 +100,7 @@ void target_update_moving_on_path(Moby *moby) {
                     PlayMobySound(1, 0, target);
                 if (target->oclass == 0xB13 /* moby class 2835 */)
                     PlayMobySound(1, 0, target);
-                SpawnExplosionEffects(target, 0.0f, &dir, 0.0f, pos, 5.0f, 0x23, 2.5f, 8, 0x10, 0.0f, 3.0f, -1,
-                              15.0f, 1, 10, -1, 0, 0x810001);
+                SpawnExplosionEffects(target, &dir, pos, 0.0f, 0.0f, 0x23, 8, 0x10, 5.0f, 2.5f, 0.0f, 3.0f, -1, 15.0f, 1, 10, -1, 0, 0x810001);
             }
         }
         target->hit_slot = MOBY_NO_HIT;
@@ -119,7 +117,7 @@ void target_update_moving_on_path(Moby *moby) {
                 blinking_lamp_update(target);
             }
         }
-        func_002A0F48(target);
+        refresh_moby_spatial_bounds(target);
         q++;
     }
 }

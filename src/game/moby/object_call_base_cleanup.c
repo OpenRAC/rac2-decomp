@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/particles.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -24,7 +25,6 @@
  * SOFTWARE.
  */
 
-extern void object_reset_type_and_free();
 
 /* Runs the shared base cleanup. */
 void object_call_base_cleanup(void) {

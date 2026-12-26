@@ -1,5 +1,7 @@
 #include "common.h"
 #include "pvars/path_walker.h"
+#include "game/math.h"
+
 
 void gfx_call_sync_helper(void);
 
@@ -15,11 +17,9 @@ void flyer_alert_group_on_death_pal(void)
 extern void moby_wobble(float, float, char *, char *, float, char *);
 extern void flyer_tick_timers(char *);
 extern void gfx_update_color_fade_pal(char *, char *);
-extern int FastDecTimer(void *);
 extern void moby_bob(char *, float, float, char *, float, char *);
 extern void moby_wobble(float, float, char *, char *, float, char *);
 extern void gfx_update_color_fade_pal(char *, char *);
-extern int FastDecTimer(void *);
 
 /* Counts down the flying enemy's timers and steps its wrapped angle offsets (PAL: 50 Hz timings). */
 void flyer_tick_timers_pal(Moby *object)
@@ -34,4 +34,3 @@ void flyer_tick_timers_pal(Moby *object)
     if (object->state_time <= 65534)
         (object->state_time)++;
 }
-

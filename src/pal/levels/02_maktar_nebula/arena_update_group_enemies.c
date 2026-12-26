@@ -30,9 +30,9 @@ extern s32 g_group_max_index[] __attribute__((sda));
 extern s16 moby_get_vars_counter(char *);
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(entry_ptr, off) \
-    for (entry_ptr = (u16 *)D_L02_001FC060[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L02_001B35B8[0] && entry_ptr != 0 && \
-         ((entry_ptr != 0 && (s16)entry_ptr[-1] >= 0) || entry_ptr == (u16 *)D_L02_001FC060[GROUP(off)]); \
+    for (entry_ptr = (u16 *)g_entity_group_lists[GROUP(off)]; \
+         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= g_group_max_index[0] && entry_ptr != 0 && \
+         ((entry_ptr != 0 && (s16)entry_ptr[-1] >= 0) || entry_ptr == (u16 *)g_entity_group_lists[GROUP(off)]); \
          entry_ptr++)
 extern void armed_enemy_drop_held_and_reset(char *, int, int);
 extern u8 g_game_flag_table[];
@@ -91,10 +91,10 @@ extern int g_arena_l02_active_flag;
 extern char *g_hero_position_records __attribute__((sda));
 extern int g_arena_challenge_index __attribute__((sda));
 
-/* Starts the actor: calls func_L02_00400650 with 0x25 plus a random pick below 2, sets state 1,
+/* Starts the actor: calls arena_start_announcer_message with 0x25 plus a random pick below 2, sets state 1,
    releases the object held at +0xC0 and, by a per-slot flag, hands a vector whose third float
-   is -1.59 or 2.16, with the matching 128-byte record, to func_L00_002B9D60; ends by setting
-   D_L02_001AA1B0 to -1. */
+   is -1.59 or 2.16, with the matching 128-byte record, to hero_reset_position_and_direction; ends by setting
+   g_arena_challenge_index to -1. */
 void arena_cancel_challenge_menu_pal(Moby *moby) {
     MaktarNebulaArenaVars *vars = moby->pvars;
     float facing[4];
@@ -122,4 +122,3 @@ void arena_cancel_challenge_menu_pal(Moby *moby) {
     script_queue_keyed_request(vars->request_key, vars->request);
     g_arena_challenge_index = -1;
 }
-

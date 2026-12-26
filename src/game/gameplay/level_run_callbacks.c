@@ -1,7 +1,5 @@
 #include "common.h"
 #include "game/gameplay.h"
-/* func_0029BCD8 is in 0029BCC8-g8.c (it reaches small data through $gp). */
-
 extern int g_skip_frame_updates[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern char *g_ui[] __attribute__((sda));
@@ -73,7 +71,7 @@ void level_run_callbacks(void)
     }
 }
 
-/* func_0029BF08: the same level-object callback tables as func_0029BCD8, but at
+/* level_run_callbacks_and_draw: the same level-object callback tables as level_run_callbacks, but at
    different offsets, plus a camera projection scale written around a call. */
 extern int ref_L00_0030CFE0_00[] __attribute__((sda));
 extern void hud_update_letterbox_bars(void);

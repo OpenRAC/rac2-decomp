@@ -12,19 +12,16 @@
 #include "game/collision.h"
 #include "game/particles.h"
 
-/* func_L17_003E7068 has a unit of its own for two flags (config/cflags.txt):
+/* snapper_update has a unit of its own for two flags (config/cflags.txt):
  * -frac2-gcse-unsplit-edges lets PRE put the &v30 copy before the state switch's
  * bounds check, as GCC 2.95 does, instead of in a split-off default block; and
- * -fmove-all-movables hoists the case 8 loop's D_L17_001C0020 address in loop.c's
+ * -fmove-all-movables hoists the case 8 loop's g_aim_origin_vec address in loop.c's
  * first pass, ahead of st + 0x710, which decides the loop's s1/s5 allocation.
  * The pool reads use Moby member access (index scaled first), the address-of
  * uses plain pointer sums (base first), as retail's operand order shows. */
 typedef union { u8 b[0x2000]; s8 c[0x2000]; s16 h[0x1000]; u16 uh[0x1000]; s32 i[0x800]; u32 u[0x800]; f32 f[0x800]; void *p[0x800]; } UView;
 extern void STUB_printf(const char *, ...);
-extern int CollLine(void *, void *, int, void *, int);
-extern int FastDecTimer(short *);
-extern int coll_test_hit_at_bone(float, float, float, void *, int, int, int, int, int);
-extern void StepAngleTowardTarget(void *, int, float, float);
+extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern int coll_find_clear_side_point(void *, void *, void *, int, float, float);
 extern void ride_platform_start(u8 *);
 extern int ride_platform_can_start(u8 *);
@@ -207,7 +204,7 @@ b62:
                     hit_info.kind = 0;
                     hit_info.source_class = (u16)self->oclass;
                     damage_type = self->seq == 4 ? g_snapper_damage_type_bite : g_snapper_damage_type_move;
-                    coll_test_hit_at_bone(g_snapper_hit_radius, pvars->hit_damage, 1.0f, self, damage_type, 0x10001, 0, 1, 0);
+                    coll_test_hit_at_bone(self, damage_type, g_snapper_hit_radius, pvars->hit_damage, 0x10001, 1.0f, 0, 1, 0);
                 }
             }
         }
@@ -395,7 +392,7 @@ s11_184:
             hit_info.kind = 0;
             hit_info.source_class = (u16)self->oclass;
             damage_type = self->seq == 4 ? g_snapper_damage_type_bite : g_snapper_damage_type_move;
-            coll_test_hit_at_bone(g_snapper_hit_radius, pvars->hit_damage, 1.0f, self, damage_type, 0x10001, 0, 1, 0);
+            coll_test_hit_at_bone(self, damage_type, g_snapper_hit_radius, pvars->hit_damage, 0x10001, 1.0f, 0, 1, 0);
         }
         if ((u32)(self->seq - 4) < 2U && g_snapper_bite_end_progress <= bite_anim_frame) moby_set_state(self, 0xD, -1);
         break;

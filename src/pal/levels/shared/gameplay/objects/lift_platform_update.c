@@ -1,4 +1,4 @@
-/* func_PAL_L01_003BD328, the PAL copy of func_L01_003B9798: the same C, where 0.00194444449f
+/* lift_platform_update_pal, the PAL copy of lift_platform_update: the same C, where 0.00194444449f
    becomes 0.0028000001f; 0.00166666671f becomes 0.0024f; 0.100000009f becomes 0.120000005f. */
 #include "common.h"
 #include "structs/moby.h"
@@ -38,7 +38,7 @@ extern Entry g_level_save_state_backup;
 
 #define Z(o) (*(float *)((o) + 0x18))
 #define W(o) (*(unsigned short *)((o) + 0xB2))
-#define SLOT(id) ((SoundSlot *)&D_00188660[id])
+#define SLOT(id) ((SoundSlot *)&g_sound_state[id])
 
 void lift_platform_update_pal(Moby *obj)
 {

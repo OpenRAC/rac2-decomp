@@ -7,19 +7,15 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/particles.h"
 
 /* Advances a falling object through impact, particle emission and fade-out. */
 extern int g_debris_initialized __attribute__((sda));
 typedef struct { char pad[0x34]; int owner; char tail[8]; } ParticleRecord;
 extern ParticleRecord g_debris_particle_records[100];
 extern char g_spark_origin_quad[0x30];
-extern float FastAddRotations(float, float), fast_vec_dist(void *, void *);
-extern void part_claim_spark_record(void *), SpawnObjectParticle(void *, void *, float);
-extern int moby_place_at_collision_point(void *, void *);
-extern void hero_check_hit_by_object(void *);
-extern float math_random_angle(void), math_random_float_range(float, float);
-extern void part_spawn_white_flash(void *, void *, int, float);
-extern void DeleteMoby(void *), part_update_orbiting_sparks(void *), part_update_object_particles(void *);
 extern char g_debris_draw_callback_data[];
 /* Updates a falling piece of debris: it falls, bursts into sparks when it hits something, then fades and goes away. */
 void falling_l04_debris_update_2(Moby *self)

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 extern void mpeg_send_event_one(int);
 
@@ -8,11 +9,6 @@ extern int r1_func_00128C90(void *);
 
 extern int mpeg_stop_decoding(void *);
 
-extern int r1_func_00129690(void *, int);
-
-extern int r1_func_00129530(void *);
-
-extern void r1_func_00129600(void *, int, int);
 
 extern int mpeg_decode_field(void *, int, int);
 
@@ -25,11 +21,6 @@ typedef struct MpegHandle
   MpegDecoder *unk40;
 } MpegHandle;
 
-extern int r1_func_00129530();
-
-extern int r1_func_00129690();
-
-extern void r1_func_00129600();
 
 /* rac1-decomp src/core/0012AC80.c: func_0012C0A0 */
 /* _decodeOrSkipField (libmpeg). Adapted from Lombyte (GPL-3.0) for PAL. */

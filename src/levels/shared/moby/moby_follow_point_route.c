@@ -8,9 +8,9 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "structs/flight_motion.h"
 
 extern void moby_init_effect_from_table(void *);
-extern void level_append_object(int, int, int, int);
 extern void moby_reset_counters_and_flag(void *);
 extern void part_l05_spawn_tail_trail_marks(void *);
 extern int g_route_l05_flag __attribute__((sda));
@@ -25,7 +25,7 @@ void moby_follow_point_route(Moby *actor)
 {
     Vec4 direction, facing;
     PointRouteVars *state = actor->pvars;
-    Movement *movement;
+    FlightMotion *movement;
     char *path;
     int one, mode;
     if (actor->state == 0) {
@@ -38,8 +38,8 @@ void moby_follow_point_route(Moby *actor)
         g_route_l05_flag = 0;
         return;
     }
-    movement = (u8 *)moby_get_motion_data(actor);
-    if (*(int *)((u8 *)movement + 0x110) == 0)
+    movement = moby_get_motion_data(actor);
+    if (movement->is_active == 0)
         return;
     path = g_gate_l05_path_table[g_gate_l05_path_index];
     one = 1;
@@ -50,9 +50,9 @@ void moby_follow_point_route(Moby *actor)
         qcopy(actor->position, path + 0x10);
         state->route_point = 2;
         follower_set_push_vector(actor, path + 0x20);
-        FastVecSub((u8 *)movement + 0x90, (u8 *)movement + 0x60, actor->position);
-        vec_scale_to_length((u8 *)movement + 0x90, (u8 *)movement + 0x90, 1.0f);
-        *(int *)((u8 *)movement + 0x130) = 2000000;
+        FastVecSub(movement->velocity, movement->goal, actor->position);
+        vec_scale_to_length(movement->velocity, movement->velocity, 1.0f);
+        movement->state_timer = 2000000;
     } else if (follower_has_reached_target(actor) != 0) {
         int next = state->route_point;
         if (next >= *(int *)path)
@@ -60,25 +60,25 @@ void moby_follow_point_route(Moby *actor)
         else {
             state->route_point = next + 1;
             follower_set_push_vector(actor, path + (next * 16 + 16));
-            *(int *)((u8 *)movement + 0x130) = 2000000;
+            movement->state_timer = 2000000;
         }
     }
     if (g_route_l05_flag == 0) {
         moby_update_movement_state(actor);
         moby_check_player_in_view_and_range(actor, 1, 32.0f);
     }
-    mode = *(int *)((u8 *)movement + 0x110);
+    mode = movement->is_active;
     if (mode == 1) {
         if (state->target_index != -1) {
             u8 *other;
-            movement->mode = mode;
+            movement->wants_side_offset = mode;
             other = (u8 *)g_feltzin_target_mobys + (state->target_index << 8);
-            *(u8 **)((u8 *)movement + 0x120) = other;
+            *(u8 **)(&movement->target) = other;
             if (fast_vec_dist(other + 0x10, actor->position) < 15.0f) {
                 float alignment;
-                FastVecSub(&direction, actor->position, *(u8 **)((u8 *)movement + 0x120) + 0x10);
+                FastVecSub(&direction, actor->position, *(u8 **)(&movement->target) + 0x10);
                 vec_scale_to_length(&direction, &direction, 1.0f);
-                vec_scale_to_length(&facing, *(u8 **)((u8 *)movement + 0x120) + 0xC0, 1.0f);
+                vec_scale_to_length(&facing, *(u8 **)(&movement->target) + 0xC0, 1.0f);
                 alignment = FastVecDot(&facing, &direction);
                 if (alignment > 0.4f) {
                     if (fast_dec_word_timer(&state->timer) != 0) {

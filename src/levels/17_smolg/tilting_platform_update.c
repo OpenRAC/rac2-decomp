@@ -1,8 +1,13 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "game/audio.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/hero.h"
 
-/* func_L17_003C7C70 has a unit of its own: it needs -G8 for its $gp tuning values and -g,
+/* tilting_platform_update has a unit of its own: it needs -G8 for its $gp tuning values and -g,
    which gives the nop pairs retail has before each division, and its jump table is this
    unit's only .rodata. */
 
@@ -19,11 +24,6 @@ extern float g_tilt_platform_tilt_seconds __attribute__((sda));
 extern float g_tilt_platform_return_seconds __attribute__((sda));
 extern float g_tilt_platform_scale_a __attribute__((sda));
 extern float g_tilt_platform_drop_height __attribute__((sda));
-extern void moby_bob(void *,void *,void *,float,float,float),moby_wobble(void *,void *,void *,float,float,float);
-extern int hero_is_current_selected_id(void *),flag_set_first_pending(void *),fast_dec_word_timer(void *),FloatToInt(float);
-extern void moby_set_state(void *,int,int);
-extern float IntToFloat(int),math_wrap_angle_to_pi(float),FastSin(float),FastCos(float),FastAddRotations(float,float),FastNormalizeAngle(float);
-extern void FastVecSub(void *,void *,void *),moby_ride_from_poses(void *,void *,void *,void *);
 typedef struct {
     u8 pad00[0x3e];
     u16 flags3e;

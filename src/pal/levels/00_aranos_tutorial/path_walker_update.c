@@ -5,7 +5,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/collision.h"
-/* func_PAL_L00_003BD904, the PAL copy of func_L00_003B9CD8: the same C, where the timers are scaled to 50 Hz
+#include "game/render.h"
+/* path_walker_update_pal, the PAL copy of path_walker_update: the same C, where the timers are scaled to 50 Hz
    ((x * 5 + 2) / 6 on every random 0x270 timer, with 300 becoming 250), the speeds, rates and thresholds
    change with them, and the release's own callees take their names. */
 #include "pvars/path_walker.h"
@@ -17,7 +18,6 @@ extern int flyer_init_check_death_pal(char *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern void SetDeathBits_pal(void *, int, int);
-extern void func_002A677C(void *);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void flyer_tick_timers_pal(char *);
@@ -36,7 +36,7 @@ void path_walker_update_pal(Moby *self)
     float target[4], delta[4];
     float bob, height, saved_height;
     /* Written out here and at the end of state 3, not shared through a label: cross-jumping
-       merges the two after sched1, which has to see func_0029F338 in the same block as the
+       merges the two after sched1, which has to see DeleteMoby in the same block as the
        explosion's calls for it to set a3..t3 up before a0..a2. */
     if (flyer_init_check_death_pal(self)) {
         DeleteMoby(self);
@@ -137,7 +137,7 @@ void path_walker_update_pal(Moby *self)
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
             vars->unk_28C=self->position[2];
-            func_002A677C(self);
+            light_moby_from_zones(self);
         }
         self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
         break;

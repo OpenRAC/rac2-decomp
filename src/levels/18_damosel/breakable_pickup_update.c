@@ -7,7 +7,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern int g_pickup_piece_lifetime __attribute__((sda));
 extern int g_pickup_piece_spread_range __attribute__((sda));
 extern int g_pickup_piece_speed_range __attribute__((sda));
@@ -44,7 +44,7 @@ void breakable_pickup_update(Moby *moby) {
             part_explode_object_into_pieces(moby,&g_pickup_piece_offset,&g_pickup_piece_spread_range,&g_pickup_piece_speed_range,65535,0,g_pickup_piece_lifetime,16,254,255,0);
             if((unsigned)vars->pickup_bit<8) g_game_flag_table.bits |= 1<<vars->pickup_bit;
         } else part_explode_object_into_pieces(moby,&g_pickup_piece_offset,&g_pickup_piece_spread_range,&g_pickup_piece_speed_range,65535,0,g_pickup_piece_lifetime,0,254,255,0);
-        SpawnExplosion(moby->position,0,5,5,5,5,5,0,moby->scale*10.0f,20.0f,1,0,1,0);
+        SpawnExplosion(moby->position, moby->scale*10.0f, 0, 5, 5, 5, 5, 5, 0, 1, 0, 1, 0, 20.0f);
         DeleteMoby(moby);
         break;
     }

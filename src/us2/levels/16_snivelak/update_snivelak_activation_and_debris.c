@@ -2,13 +2,14 @@
 #include "game/camera.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 #include "pvars/snivelak_activation.h"
 #include "structs/moby.h"
 
 extern void small_enemy_part_update(u8 *), turret_l16_aim_at_hero(u8 *), EmitSnivelakBoneParticles(u8 *);
-extern int math_random_int_below(int), math_random_int_range(int, int), FastDecTimer(short *);
-extern void moby_set_state(void *, u8, int), anim_start_blended(void *, int, int, int);
 typedef struct {
     u8 reserved_00[0x18];
     u8 enabled, count, kind;
@@ -16,16 +17,11 @@ typedef struct {
     u8 payload[1];
 } DispatchContext;
 typedef unsigned long DispatchFlags;
-extern DispatchFlags moby_dispatch_action_by_kind(
-    void *, DispatchContext *);
-extern void vec_random_direction(void *, float, float), FastVecAdd(void *, void *, void *);
-extern float math_fabs(float), math_random_float_range(float, float), math_random_signed_float_range(float, float);
-extern void moby_init_child_from_parent(void *, void *), moby_copy_hero_light(void *), moby_fade_out_update(void *);
+extern void moby_fade_out_update(void *);
 extern char *part_l13_spawn_flash(void *, int, int, int, int, int, int, int, float, int, int);
-extern void SetDeathBits_us2(void *, int, int), DeleteMoby(void *);
+extern void SetDeathBits_us2(void *, int, int);
 extern int math_is_value_within_step_us2(void *, float);
 extern u8 *snivelak_spawn_spark_projectile(void *, void *, void *, int, float);
-extern int path_check_entry_for_moby(char *, int);
 extern float g_particle_template[] __attribute__((sda));
 extern struct {
     u8 pad000[0x160];

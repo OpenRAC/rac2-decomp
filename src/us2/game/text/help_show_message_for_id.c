@@ -5,12 +5,6 @@
 #include "game/moby.h"
 
 typedef struct {
-    unsigned int marker;
-    unsigned char reserved04[0x38];
-    unsigned short class_code;
-    unsigned char reserved3E[0xa2];
-} MappedClassEntry;
-typedef struct {
     void *slot[6];
     int flag;
 } SlotTable;
@@ -35,9 +29,9 @@ void help_show_message_for_id_us2(int param)
     code = -1;
     table = g_help_message_id_tables;
     {
-        MappedClassEntry *entry = (MappedClassEntry *)&g_weapon_l00_table[g_item_slot_to_record[param]].is_weapon;
+        WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[param]].is_weapon;
         int *p = 0;
-        if (entry->reserved04[0] < 6) {
+        if (entry->level < 6) {
             p = (int *)table.slot[((u8 *)entry)[4]];
         }
         if (p) {
@@ -59,4 +53,3 @@ void help_show_message_for_id_us2(int param)
     else
         msg_box_show_short_text_id(0, -1);
 }
-

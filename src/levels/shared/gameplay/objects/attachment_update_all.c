@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/hero.h"
 
 extern u8 g_attachment_records[];
 
@@ -15,11 +16,7 @@ extern void hero_ease_update(u8 *);
 /* Measured partial layouts; original type and game roles are unknown. */
 
 
-extern void func_L00_002A61C8_1(u64, s64, s64, s32);
-
 extern void hero_queue_delayed_event(short, short, short);
-
-extern void *attachment_get_owner_by_kind(short);
 
 
 /* calls the measured element helper over a 0x1b80-byte array in 0xb0-byte steps */
@@ -31,15 +28,7 @@ void attachment_update_all(void) {
 
 /* walks the 0x1b80-byte array in 0xb0-byte steps: a per-element callback, three
    sub-object walks and a 1.0f stamp (near miss: nonmatching/levels/func_L00_002A53B8.c) */
-/* func_L00_002A53B8 is matched in L00_002A53B8.c (built with -fno-schedule-insns). */
-
-/* func_L00_002A5480 is built in its G8 unit. */
-
-/* func_L00_002A5518 is built in L00_002A5518-g8.c. */
-
-/* func_L00_002A5840 is built in L00_002A5840-g8.c. */
-
-/* func_L00_002A5CB0 is built in L00_002A5CB0.c. */
+/* hero_update_effect_delay_timer is built in its G8 unit. */
 
 
 /* The hero block fields this body reads. */
@@ -54,8 +43,6 @@ typedef struct {
     s32 f2294;
 } HeroView;
 
-
-extern void func_002A0F48(u8 *);
 
 typedef struct {
     float matrix[4][4];
@@ -83,7 +70,7 @@ void hero_update_held_object(void) {
         *(u8 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x31) = 1;
         *(u8 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x30) = 0;
         *(u16 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x34) = 0;
-        func_002A0F48(g_hero.clank_pack_moby);
+        refresh_moby_spatial_bounds(g_hero.clank_pack_moby);
         if (g_hero.clank_pack_moby == 0) {
             return;
         }
@@ -94,7 +81,7 @@ void hero_update_held_object(void) {
         moby_transform_joint_point(g_hero.moby, 5, s.matrix);
         held = g_hero.clank_pack_moby;
         qcopy(held + 0x10, s.matrix[3]);
-        func_002A0F48(held);
+        refresh_moby_spatial_bounds(held);
         vec_clear_128(s.euler);
         s.euler[2] = -((float *)(VecQuad *)g_hero.motion.rot)[2];
         euler_to_matrix(s.rotation, s.euler);
@@ -116,7 +103,6 @@ void hero_update_held_object(void) {
 
 /* passes the measured byte and constants to two callees */
 void hero_play_footstep_effect(void) {
- func_L00_002A61C8_1(g_hero.ground_sound_class,0,1,0x32);
+ hero_play_footstep_sound_dust(g_hero.ground_sound_class,0,1,0x32);
  hero_queue_delayed_event(0x16,7,0);
 }
-

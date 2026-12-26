@@ -1,14 +1,16 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/particles.h"
-#include "game/math.h"
-#include "game/save.h"
 #include "game/collision.h"
 #include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
 #include "game/render.h"
-/* func_PAL_L00_003E6790, the PAL copy of func_L00_003E2510: the same C, where rename func_L00_003E3258 becomes func_PAL_L00_003E74D8; rename func_00334160 becomes func_PAL_00335DD0; rename func_L00_003E3668 becomes func_PAL_L00_003E78E8. */
+#include "game/save.h"
+
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+extern void part_steer_effect_direction(int, void *, int);
+/* UpdateHomingMissile_pal, the PAL copy of UpdateHomingMissile: the same C, where rename part_l00_spawn_spark_burst_3 becomes part_l00_spawn_spark_burst_3_pal; rename weapon_start_health_drain becomes weapon_start_health_drain_pal; rename part_spawn_small_spark_spray becomes part_spawn_small_spark_spray_pal. */
 #include "pvars/homing_missile.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -17,18 +19,17 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 
-/* Homing missile, the sibling of func_L00_003ED198 (L00_003EA0E0-seeker.c). The lead correction
- * and the length call share a tail that jump2 cross-jumps, so func_00282CC0 is not the last call
- * of its block, which is what lets a1 be set before a0 for func_00282D30. The store to t on the
+/* Homing missile, the sibling of homing_l00_shot_update_2 (homing_shot_update_2.c). The lead correction
+ * and the length call share a tail that jump2 cross-jumps, so FastVecAdd is not the last call
+ * of its block, which is what lets a1 be set before a0 for FastVecScale. The store to t on the
  * other arm is dead: it stops gcse propagating t over tracking_delta past the join, which would
  * keep t alive in a saved register. */
 extern int moby_is_health_empty(char *);
 extern void moby_update_pulsating_scale(char *);
-extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_spark_burst_3_pal(void *, int, int);
 extern int weapon_start_health_drain_pal(void *, int, int);
 extern void part_spawn_small_spark_spray_pal(void *);
-/* func_L00_002E6EF8 in 23 programs, its twin in levels 08, 09, 19 and 30. */
+/* gfx_add_draw_callback_third in 23 programs, its twin in levels 08, 09, 19 and 30. */
 extern void ref_L00_003E2510_00(void *, void *);
 extern CollisionHit g_collision_result;
 extern char g_default_vector[] __attribute__((sda));

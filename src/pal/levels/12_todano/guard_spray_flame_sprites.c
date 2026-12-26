@@ -1,8 +1,9 @@
 #include "common.h"
 #include "game/particles.h"
 
-/* func_PAL_L12_00417F48, the PAL copy of func_L12_00413108: the same C, where 1/60 becomes 1/50
-   and the fifth argument of each func_002BAE50 call is scaled to 50 Hz. */
+
+/* guard_spray_flame_sprites_pal, the PAL copy of guard_spray_flame_sprites: the same C, where 1/60 becomes 1/50
+   and the fifth argument of each part_spawn_scaling call is scaled to 50 Hz. */
 
 #include "pvars/guard.h"
 #include "structs/moby.h"

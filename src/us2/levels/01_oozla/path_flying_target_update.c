@@ -1,18 +1,17 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/audio.h"
 #include "game/animation.h"
-#include "game/gameplay.h"
+#include "game/audio.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
 #include "game/math.h"
-/* func_US2_L01_003A6FB8, the USA v2.00 copy of func_L01_003A5BB8: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
+#include "game/moby.h"
+
+/* path_flying_target_update_us2, the USA v2.00 copy of path_flying_target_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2. */
 #include "pvars/oozla_path_flying.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-/* func_L01_003B57A8 is defined in L01_003835D8.c. */
 
 extern void *g_path_l01_table[];
 extern float g_flying_target_speed_scale __attribute__((sda));

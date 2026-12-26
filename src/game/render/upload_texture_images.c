@@ -3,7 +3,6 @@
 #include "game/render.h"
 extern int g_vram_clut_third MACRO_ADDR, g_vram_frame_base MACRO_ADDR, g_vram_pixel_base MACRO_ADDR;
 extern int g_vram_cursor MACRO_ADDR;
-extern int func_00126288(void *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(void *, void *);
 typedef struct { int type, packed, offset, size; } UploadChunk;
 typedef struct { long w[12]; } UploadImage __attribute__((aligned(16)));
@@ -25,15 +24,15 @@ void UploadTextureImages(int base, int count, int palettes, UploadChunk *list)
             int dbw = w >> 6;
             int sz;
             if (dbw < 1) dbw = 1;
-            func_00126288(&image, vram_pos >> 8, dbw, 0x13, 0, 0, w, h);
+            sceGsSetDefLoadImage(&image, vram_pos >> 8, dbw, 0x13, 0, 0, w, h);
             sz = w*h;
             if (sz < 0x100) sz = 0x100;
             g_vram_cursor += sz;
         } else if (list->type == 2) {
-            func_00126288(&image, vram_pos >> 8, 1, 2, 0, 0, 16, 16);
+            sceGsSetDefLoadImage(&image, vram_pos >> 8, 1, 2, 0, 0, 16, 16);
             g_vram_cursor += 0x200;
         } else if (list->type == 0) {
-            func_00126288(&image, vram_pos >> 8, 1, 0, 0, 0, 16, 16);
+            sceGsSetDefLoadImage(&image, vram_pos >> 8, 1, 0, 0, 0, 16, 16);
             g_vram_cursor += 0x400;
         }
         FlushCache(0);
@@ -49,11 +48,10 @@ void UploadTextureImages(int base, int count, int palettes, UploadChunk *list)
         int h = packed >> 16;
         int dbw = w >> 6;
         if (dbw < 1) dbw = 1;
-        func_00126288(&image, cursor >> 8, dbw, 0x1b, 0, 0, w, h);
+        sceGsSetDefLoadImage(&image, cursor >> 8, dbw, 0x1b, 0, 0, w, h);
         cursor += w*h*4;
         FlushCache(0);
         sceGsExecLoadImage(&image,(void *)addr);
         gfx_wait_paths_idle(0,0);
     }
 }
-

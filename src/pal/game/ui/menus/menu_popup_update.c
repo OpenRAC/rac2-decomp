@@ -10,7 +10,6 @@ typedef struct { short reserved00, key; int value; } MenuMessage;
 extern MenuSystem g_menu_system;
 extern UiState *g_ui[] __attribute__((sda));
 extern int resident_tab_screen_update_alt(int);
-extern char *tab_screen_get_selected_entry(void *);
 
 /* Handles popup input: closes on the counter and mode check, confirms or closes on buttons, and starts the selected entry action on X (PAL). */
 int options_page_update_pal(void)

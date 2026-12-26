@@ -25,7 +25,7 @@ typedef struct SandflyVars {
     /* 0x180 */ s32 moby_index_180;
     /* 0x184 */ s32 moby_index_184;
     /* 0x188 */ u8 update_distance;
-    /* 0x189 */ u8 pad_189[0x1];
+    /* 0x189 */ u8 unk_189;
     /* 0x18A */ u8 has_landed;
     /* 0x18B */ u8 attack_step;
     /* 0x18C */ u8 unk_18C;
@@ -37,7 +37,7 @@ typedef struct SandflyVars {
     /* 0x19C */ s32 face_box_index_19C;
     /* 0x1A0 */ s32 fly_zone;
     /* 0x1A4 */ s32 edge_box_index_1A4;
-    /* 0x1A8 */ u8 pad_1A8[0x4];
+    /* 0x1A8 */ s32 unk_1A8;
     /* 0x1AC */ s32 moby_index_1AC;
     /* 0x1B0 */ f32 lowest_z;
     /* 0x1B4 */ f32 ground_z;

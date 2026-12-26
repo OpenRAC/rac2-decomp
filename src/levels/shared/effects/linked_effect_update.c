@@ -22,7 +22,6 @@ typedef struct Vars {
     Moby *link;
 } Vars;
 
-extern Moby *CreateMoby(int);
 
 /* Keep the linked effect moby alive while the timer runs; delete both when it ends. */
 void linked_effect_update(Moby *m)

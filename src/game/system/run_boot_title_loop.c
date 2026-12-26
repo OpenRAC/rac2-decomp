@@ -4,14 +4,15 @@
 #include "vector_math.h"
 #include "game/save.h"
 #include "game/render.h"
-/* func_0026EDE8 (boot only), the boot title loop: it reads the boot archive from disc, waits on
+#include "game/math.h"
+/* RunBootTitleLoop (boot only), the boot title loop: it reads the boot archive from disc, waits on
  * the memory-card state machine while the loading screens show, unpacks the archive tables, then
- * runs front-end frames by state D_001A8BB0 until D_001A8B84 is set.
+ * runs front-end frames by state g_current_game_mode until g_frontend_done_flag is set.
  *
  * A unit of its own for -fcall-used-hi1 -fcall-used-lo1 -fcall-used-accum1 (config/cflags.txt),
  * allowed for this function by the lead maintainer (2026-11-07). Patch 0055 (r5900-no-second-hilo)
  * fixes HI1/LO1/ACCUM1, which lowers loop.c's hoisting threshold from 64 to 61; with 61 the
- * memory-card wait loop cannot hoist -4, %hi(D_0180DA80) and 7 into $fp, $s7 and $s6 as retail
+ * memory-card wait loop cannot hoist -4, %hi(g_splash_screen_buffer_b) and 7 into $fp, $s7 and $s6 as retail
  * does. The three flags restore the unpatched register count for this unit only.
  *
  * What else it takes:
@@ -19,16 +20,16 @@
  *     LOOP_TEST_THRESHOLD (30) insns at jump1, jump.c copies it in front of the loop, the copy
  *     jumps into the body and loop.c ignores the loop (multiple entry points). Retail enters the
  *     loop with `b` to its test at the bottom.
- *   - func_00288AA0 and func_00288BE8 return values (as their definitions do): the call_value
- *     ends $v0's life, so the D_001A7478 store has fewer sched2 dependents than the a0 move and
+ *   - req_push_queue and req_launch_queued return values (as their definitions do): the call_value
+ *     ends $v0's life, so the g_loader_state_word store has fewer sched2 dependents than the a0 move and
  *     reorg puts it into the jal slot ($gp form).
- *   - D_001B1840 and D_001A7200 are scalars: a fixed scalar does not conflict with a varying
+ *   - g_subtitle_entries and g_timer_base_count are scalars: a fixed scalar does not conflict with a varying
  *     struct reference, so the table index chains and the T1 tick accumulation schedule as
  *     retail; the archive offsets are read as members for the same reason.
- *   - `sound = &D_001A63A8` after the g_hero store: sched1 then forms that address before
- *     D_00238C80's, so reload rebuilds the two %hi values in $v1 and $a0 as retail does, while
- *     the stores keep their order (D_001A8BBC = 20 before D_001B16A8 = 20 puts the constant's
- *     last use on D_001B16A8).
+ *   - `sound = &g_music_state` after the g_hero store: sched1 then forms that address before
+ *     g_loader_buffer's, so reload rebuilds the two %hi values in $v1 and $a0 as retail does, while
+ *     the stores keep their order (g_global_bank_count = 20 before g_loader_constant_flag = 20 puts the constant's
+ *     last use on g_loader_constant_flag).
  */
 #include "structs/music.h"
 #include "structs/memcard.h"
@@ -79,29 +80,19 @@ extern void menu_fill_shuffled_tile_table(unsigned short *);
 extern void ResetGsRegistersPr(void), gfx_render_frame_extra_layers(void), gfx_call_frame_helper_zero(void);
 extern void gfx_process_screen_copy_regions(void);
 extern void gfx_query_display_buffer(void);
-extern void gfx_append_draw_list_header(void), PutDrawBufferSmall(void), gfx_queue_second_strip_packet(void), UpdateModalState(void);
+extern void UpdateModalState(void);
 extern void InitializeHudSlotsAndBuffers(void);
 extern void level_init_systems(void), InitOnce(void);
-extern void gfx_load_texture_upload_params(int *, int);
-extern void tex_load_pack_to_vram(int), LoadPackSingleTexture(int), load_disc_table_entry_for_draw(int), LoadDiscTableTexture(int);
 extern void hud_load_banks(void);
 extern void map_setup_screen(void);
-extern void map_update_state_machine(void), mc_update_state(void);
 extern void level_init_callbacks(void);
-extern int fast_decompress(int, int);
-extern int request_begin_slot(int, int, int, int, unsigned char *);
 extern void mode_apply_pending_change(void);
 extern void snd_start_bank_load(int, int);
-extern void pad_poll_ports(void);
 extern void menu_reset_slots(void);
 extern void menu_update_pause(void);
-extern int UpdatePlaybackScene(void);
-extern void transition_draw_background(void);
 extern void RunLevelTransition(void);
 extern void gfx_reset_buffer_slot_table(void);
 extern void mpeg_play_movie(void);
-extern void gfx_swap_packet_buffer(void), SubmitBufferedDmaChain(void);
-extern long long tex_upload_blocks_return_setup(int, int, int, int);
 
 /* Returns a pointer to the memory-card state. */
 static inline MemoryCardState *Memcard(void) { MemoryCardState *mc = &g_memcard_state; return mc; }

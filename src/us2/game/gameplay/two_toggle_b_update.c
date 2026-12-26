@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 
-/* func_US2_0033E8B0, the USA v2.00 copy of func_0033D868: the same C, where template sibling func_US2_L00_004348C8; rename-macro func_0033AE28 becomes func_US2_0033BE70; rename Fc558ca70_D_001A7B95 becomes D_US2_001A7BBA; rename Fc558ca70_D_001A7B94 becomes D_US2_001A7BBB. */
+/* controls_screen_update_us2, the USA v2.00 copy of controls_screen_update: the same C, where template sibling menu_handle_page_input_c_us2; rename-macro prompt_bar_update becomes prompt_bar_update_us2; rename Fc558ca70_D_001A7B95 becomes D_US2_001A7BBA; rename Fc558ca70_D_001A7B94 becomes D_US2_001A7BBB. */
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
@@ -46,10 +46,3 @@ int controls_screen_update_us2(UiToggleScreen *object, int buttons)
     }
     return (buttons >> 6) & 1;
 }
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-

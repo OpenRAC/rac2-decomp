@@ -2,7 +2,7 @@
 #include "structs/ui_pal.h"
 #include "game/gameplay.h"
 
-/* func_PAL_0029C2A8, PAL's func_0029B910: the same C, where the menu offset
+/* RefreshMissionMenuItems_pal, PAL's RefreshMissionMenuItems: the same C, where the menu offset
  * 0x3F138 becomes 0x3F860 and the store of the item id is gone. */
 extern int g_mission_menu_ids[4] __attribute__((sda));
 extern UiState *g_ui MACRO_ADDR;

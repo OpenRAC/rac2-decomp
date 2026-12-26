@@ -6,7 +6,6 @@
 #include "vector_math.h"
 
 
-
 /* The speeds are in units a second. */
 extern float g_sprite_burst_speed_min __attribute__((sda));
 extern float g_sprite_burst_speed_max __attribute__((sda));
@@ -19,8 +18,7 @@ extern char g_camera_l05_position[];
 extern u8 *g_part_tex_l05_by_type[] NOT_SDA; /* the pictures of each PARTICLE_* type */
 
 /* Turns vector around axis. */
-extern Particle *part_spawn_ground_effect(void *position, u32 life, f32 end_size, f32 start_size, u32 color,
-                                          u32 turn, s32 spin_speed, void *velocity, f32 gravity, s32 carry);
+extern Particle *part_spawn_ground_effect(void *position, u32 life, f32 end_size, f32 start_size, u32 color, u32 turn, s32 spin_speed, void *velocity, f32 gravity, s32 carry);
 
 /* Throws up count pairs of sparks, within 60 degrees of the direction to g_camera_l05_position: a coloured glow and a smaller
    white one inside it that turns the other way. It moves the caller's position a little with each pair. */
@@ -61,14 +59,12 @@ void part_spawn_sprite_pair_burst(float *position, int count, int color, Moby *o
         position[0] += math_random_signed_float_range(0.0f, 0.15f);
         position[1] += math_random_signed_float_range(0.0f, 0.15f);
         position[2] += math_random_signed_float_range(0.0f, 0.15f);
-        particle = part_spawn_ground_effect(position, 60, size * 0.1f, size, color, 0, spin_side, velocity,
-                                            g_sprite_burst_gravity, 0);
+        particle = part_spawn_ground_effect(position, 60, size * 0.1f, size, color, 0, spin_side, velocity, g_sprite_burst_gravity, 0);
         if (particle) {
             particle->texture = g_part_tex_l05_by_type[PARTICLE_FADING_DRIFT_ALT][6];
             particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }
-        particle = part_spawn_ground_effect(position, 60, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -spin_side,
-                                            velocity, g_sprite_burst_gravity, 0);
+        particle = part_spawn_ground_effect(position, 60, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -spin_side, velocity, g_sprite_burst_gravity, 0);
         if (particle) {
             particle->texture = g_part_tex_l05_by_type[PARTICLE_FADING_DRIFT_ALT][6];
             particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);

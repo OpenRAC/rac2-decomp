@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 
-/* func_PAL_002D17F0, the PAL copy of func_002D08C8: the same C, without the
+/* movies_page_enter_pal, the PAL copy of movies_page_enter: the same C, without the
    second flag test; the last store goes to element 2 instead of 3. */
 
 extern UiState *g_ui;

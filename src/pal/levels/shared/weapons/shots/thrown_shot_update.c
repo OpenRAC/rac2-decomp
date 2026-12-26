@@ -14,6 +14,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "structs/moby_blocks.h"
 
 typedef struct __attribute__((packed, aligned(4))) { long long a; int b; } QueryParams;
 typedef struct { char *target; int zero; } QueryExclude;
@@ -24,7 +25,6 @@ extern char g_hero_l00_position[];
 extern int g_thrown_shot_initialized SDATA(D_L00_001B0134);
 extern void part_spawn_hit_sparks_pal(void *, int, int);
 extern int StartAttachedEffect_pal(void *, int, int);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void spark_spawn_targeted_pal(void *, void *, int);
 extern void part_spawn_spark_burst_pal(void *);
 extern void spark_destroy_moby_free_slot(void *);
@@ -32,7 +32,6 @@ extern void spark_update_targeted_pal(void *);
 extern void glow_ring_update_entries(void *);
 extern void ref_L00_003CA730_00(void *, void *);
 extern int coll_process_hit(void *, int, void *, int, float);
-extern int CollLine(void *, void *, int, void *, int);
 extern char *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, void *,
                            float, float, float, int, void *);
 
@@ -48,7 +47,7 @@ void thrown_shot_update_pal(Moby *self)
     int count, i, j, n;
     ThrownShotVars *state = self->pvars;
     Moby *hit_moby;
-    char *hit_info;
+    TargetInfo *hit_info;
 
     vec_transform_or_copy(self->position, self->position);
     switch (self->state) {
@@ -71,7 +70,7 @@ void thrown_shot_update_pal(Moby *self)
             if (hit_info) {
                 qcopy(self->position, hit_moby->position);
                 moby_forward_position_call(hit_moby, temp.v, 1);
-                FastVecScale(temp.v, temp.v, *(float *)(hit_info + 0x10));
+                FastVecScale(temp.v, temp.v, hit_info->aim_height);
                 FastVecAdd(self->position, self->position, temp.v);
             }
             state->hit_object = hit_moby;

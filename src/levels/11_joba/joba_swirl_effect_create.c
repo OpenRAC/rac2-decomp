@@ -2,8 +2,8 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/particles.h"
 
-extern void part_l11_spawn_spark_ring(void *, int);
 
 extern float g_swirl_effect_scale __attribute__((sda));
 extern int g_swirl_effect_arg __attribute__((sda));

@@ -4,8 +4,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
-/* func_PAL_L00_00343940, the PAL copy of func_L00_00341410: the same C, where scale func_002A7820(minimum, maximum). */
-/* func_PAL_L00_00343940 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
+/* part_spawn_owner_forward_pal, the PAL copy of part_spawn_owner_forward: the same C, where scale math_random_int_range(minimum, maximum). */
+/* part_spawn_owner_forward_pal in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 
 typedef struct {
     unsigned char unknown_00[0x10];

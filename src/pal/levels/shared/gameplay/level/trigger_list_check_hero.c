@@ -15,7 +15,7 @@ extern void ref_L13_0038C1B8_00(int, int);
 /* The state byte at +0x20 drives the work: state 0 clears the flag at +0x30 and moves the
  * object to state 1, state 1 walks the sixty-four entries of the table at +0x68 in two
  * halves of thirty-two, and any other state does nothing.  g_hero.motion.pos is the pointer the
- * entry test hands to func_002ACBC8, and the map selection block g_hero sits 0x80
+ * entry test hands to IsPointInCuboid, and the map selection block g_hero sits 0x80
  * before it. */
 void trigger_list_check_hero_pal(Moby *obj)
 {
@@ -65,4 +65,3 @@ void trigger_list_check_hero_pal(Moby *obj)
         break;
     }
 }
-

@@ -1,24 +1,13 @@
 #include "common.h"
 #include "structs/ui.h"
-
-
+#include "game/ui.h"
 
 
 extern void *pool_alloc_cell (s32, s32);
 
-extern void *ui_use_cell (s32, s32);
-
-extern void prompt_bar_init (s32, s32, const void *);
 
 extern char *GetLocalizedString (s32);
 
-extern void prompt_bar_set_texts (s32, s32, s32, s32);
-
-extern void prompt_bar_set_text_offsets (s32, f32, f32, f32, f32, f32, f32);
-
-extern void prompt_bar_set_spacing (s32, f32);
-
-extern int progressive_scan_screen_update (s32, s32);
 
 extern s32 g_progressive_scan_screen_prompt_data __attribute__ ((sda));
 

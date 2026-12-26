@@ -27,7 +27,7 @@ extern TodanoObjectFlags g_object_flags;
 
 /* Each object has a three-bit counter in one half of a packed byte. */
 #define OBJECT_COUNTERS(o) \
-    ((u8 *)D_0019B4A8)[((s16)*(u16 *)((o) + 0xB2) >> 1) + (D_001A79F0 << 10)]
+    ((u8 *)g_moby_nibble_table)[((s16)*(u16 *)((o) + 0xB2) >> 1) + (g_current_map_index << 10)]
 #define INCREMENT_OBJECT_COUNTER(o) { \
     if (*(u16 *)((o) + 0xB2) & 1) { \
         if (((OBJECT_COUNTERS(o) >> 4) & 7) != 7) OBJECT_COUNTERS(o) += 16; \

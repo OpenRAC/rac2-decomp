@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_PAL_L00_00417ED0, the PAL copy of func_L00_00412FF8: the same C, except that D_L00_001B13DC
+/* lightning_arc_spawn_pal, the PAL copy of lightning_arc_spawn: the same C, except that g_lightning_arc_flags
  * is read as a word, held in a offset across the -1 store, and scaled to 50 Hz. */
 
 extern int g_lightning_arc_counter __attribute__((sda));
@@ -38,7 +38,7 @@ char *lightning_arc_spawn_pal(char *owner)
         if ((unsigned int)counter >= 4)
             g_lightning_arc_counter = 0;
         g_lightning_arc_counter = (g_lightning_arc_counter + 1) % 4;
-        vars->unk_24 = g_lightning_arc_value;
+        vars->color = g_lightning_arc_value;
         vars->child = owner;
         FastVecScale(offset, g_hero.moby->rot_rows[2], 0.75f);
         FastVecAdd(moby->position, ((char *)&g_hero + 0x90) - 0x10, offset);

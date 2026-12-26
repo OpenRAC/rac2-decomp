@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "pvars/mothership.h"
 #include "structs/moby.h"
@@ -26,7 +27,6 @@ extern float g_mothership_aim_dot;
 extern int g_mothership_line_clear;
 extern char g_boss_joint_world_pos[] MACRO_ADDR;
 extern char g_player_target_point[] MACRO_ADDR;
-extern int CollLine(void *, void *, int, void *, int);
 extern void mothership_turn_joints_pal(char *, float, float);
 
 /* Update the aiming aim_direction and its signed turn rate. */

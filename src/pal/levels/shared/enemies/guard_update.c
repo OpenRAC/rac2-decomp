@@ -4,6 +4,7 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "structs/moby.h"
 #include "pvars/guard.h"
@@ -17,7 +18,7 @@ extern void SetDeathBits_pal(char *,int,int);
 extern char g_camera_l13_position[];
 extern void guard_alert_nearby(u8 *);
 extern u8 *g_object_table_base __attribute__((section(".sdata")));
-/* A 0x80-byte record of the level table at D_L13_001B2A0C; its point is at +0x30. */
+/* A 0x80-byte record of the level table at g_moby_slot_table; its point is at +0x30. */
 typedef struct { u8 pad0[0x30]; VecQuad point; u8 pad40[0x40]; } L13Cam;
 extern u8 *g_moby_slot_table __attribute__((section(".sdata")));
 extern char g_collision_l13_result[];
@@ -28,7 +29,6 @@ extern char g_str_guard_msg_c[];
 extern char g_str_guard_msg_d[];
 extern char g_str_guard_msg_e[];
 extern void STUB_printf(void *);
-extern int CollLine(void *, void *, int, void *, int);
 extern int math_is_value_within_step_pal(void *, float);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int path_follow_nodes_pal(void *, void *);
@@ -42,7 +42,7 @@ extern void moby_turn_toward_hero_pal(void *);
 extern void guard_update_hit_timer(void *);
 extern u8 *SpawnEA7Moby_pal(void *, void *, void *, int, float);
 
-/* func_PAL_L13_0040B7AC, the PAL copy of func_L13_00406F18: the same C, where frame counts are scaled to 50 Hz,
+/* guard_l13_update_pal, the PAL copy of guard_l13_update: the same C, where frame counts are scaled to 50 Hz,
    ((s32)(x) * 5 + 2) / 6, and per-frame rates grow by 6/5. */
 /* The per-frame update of the level-13 guard: the action states (+0x95) first, then the
    animation states (+0x20), then the shared timer update. */
@@ -1008,4 +1008,3 @@ int guard_init_check_pal(Moby *moby) {
     }
     return 0;
 }
-

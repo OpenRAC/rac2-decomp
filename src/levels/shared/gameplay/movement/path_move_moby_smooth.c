@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/math.h"
 
 typedef struct {
     f32 pos[3];
@@ -31,8 +32,6 @@ typedef struct {
 
 extern Path *g_path_l09_table[];
 
-extern f32 math_spring_float_to_goal(f32 *, f32 *, f32, f32, f32, f32);
-extern s32 Spline_AdvanceByDistance(void *path, void *out, s32 *index, f32 *offset, s32 wrap, f32 step);
 
 /* Moves the object smoothly toward a point on its path that depends on how far along it should be. */
 void path_move_moby_smooth(Moby *self) {

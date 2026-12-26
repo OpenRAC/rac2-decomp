@@ -17,8 +17,8 @@ typedef struct {
 extern SubtitleBoxState g_subtitle_state;
 extern SubtitleBoxEntry *g_subtitle_entries[] __attribute__((sda));
 extern unsigned char g_is_pal_video[] __attribute__((sda));
-#define SUBTITLE_SETTING (*(unsigned short *)&D_001A7B90[4])
-#define SUBTITLE_BOX_SETTING (D_001A7B90[5])
+#define SUBTITLE_SETTING (*(unsigned short *)&g_is_pal_video[4])
+#define SUBTITLE_BOX_SETTING (g_is_pal_video[5])
 extern void hud_draw_box_frame_us2(int alpha, int color, float top, float bottom, float left, float right);
 extern void subtitle_empty_b(void);
 

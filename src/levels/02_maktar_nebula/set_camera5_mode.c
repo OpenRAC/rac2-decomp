@@ -2,14 +2,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
+#include "game/camera.h"
 
 extern char g_camera_script_state[];
 
 
-extern int cam_compute_direction_angles(void *, void *, void *);
-
-/* The levels' short form of the camera mode change func_00335438 (src/game/animation/set_camera5_pose.c):
-   mode 3 restarts the transition from D_00189EA0, modes 2 and 3 set its duration. */
+/* The levels' short form of the camera mode change SetCamera5Pose (src/game/animation/set_camera5_pose.c):
+   mode 3 restarts the transition from g_hero_position, modes 2 and 3 set its duration. */
 void SetCamera5Mode(int mode, int duration)
 {
     char *g = g_camera_script_state;

@@ -1,5 +1,5 @@
-/* func_PAL_L00_00362A88, the PAL copy of func_L00_003603C0: the same C, where func_002E64A0
-   becomes func_PAL_002E7270; 0x2798 becomes 0x12ea. */
+/* pickup_update_interactive_pal, the PAL copy of pickup_update_interactive: the same C, where UpdateEquipmentPieces
+   becomes update_equipment_pieces_pal; 0x2798 becomes 0x12ea. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -32,8 +32,8 @@ extern void gfx_draw_ground_shadow(void *);
 extern int level_release_matching_resource(int);
 
 #define HERO_RIDING_D54() \
-    ((*(unsigned char **)(D_00189EA0 + 0x2BC)) && *(short *)((*(unsigned char **)(D_00189EA0 + 0x2BC)) + 0xAA) == 0xD54 && \
-     (unsigned char)(*(unsigned char **)(D_00189EA0 + 0x2BC))[0x20] != 254 && (unsigned char)(*(unsigned char **)(D_00189EA0 + 0x2BC))[0x20] != 253)
+    ((*(unsigned char **)(g_hero_position + 0x2BC)) && *(short *)((*(unsigned char **)(g_hero_position + 0x2BC)) + 0xAA) == 0xD54 && \
+     (unsigned char)(*(unsigned char **)(g_hero_position + 0x2BC))[0x20] != 254 && (unsigned char)(*(unsigned char **)(g_hero_position + 0x2BC))[0x20] != 253)
 
 /* Updates an interactive pickup: pulses its glow, shows a prompt when the hero is close and
    spawns the item when the pad button is pressed. */

@@ -8,7 +8,7 @@
 
 /* The resident word the hero's key is read from. */
 
-/* the two resident slots func_L22_003B8FE8 fills */
+/* the two resident slots keyed_object_create fills */
 extern int g_charged_shot_moby_other __attribute__((sda));
 
 extern int g_charged_shot_moby_player __attribute__((sda));

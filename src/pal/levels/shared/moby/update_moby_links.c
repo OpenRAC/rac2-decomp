@@ -3,21 +3,22 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/render.h"
-/* func_PAL_L00_003B16B8, the PAL copy of func_L00_003ADEA0: the same C, where rename func_L00_003ADCD8 becomes func_PAL_L00_003B14C8; rename func_002A7470 becomes func_PAL_002A7E68; lit 7 becomes 6; swap locals i n. */
+#include "game/collision.h"
+/* UpdateMobyLinks_pal, the PAL copy of UpdateMobyLinks: the same C, where rename part_spawn_sparks_between_mobys becomes part_spawn_sparks_between_mobys_pal; rename anim_start_blended becomes anim_start_blended_pal; lit 7 becomes 6; swap locals i n. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
 
-/* Small-data sibling of L00_003A8E28.c: the body below reaches the level's
+/* Small-data sibling of spawn_projectile.c: the body below reaches the level's
    globals through $gp (the file gets -G8 by its name, see config/cflags.txt). */
 
 /* Builds the local vector {scale, 0, 0, 1}, transforms its copy, then adds the object position. */
 /* Resets the two slot cursors, then releases the 256-entry slot table. */
 extern int g_frame_l00_counter MACRO_ADDR;
-/* One 28-byte entry of the slot table (layout as in L00_003B0CE8-g8.c): used holds the frame it was taken. */
+/* One 28-byte entry of the slot table (layout as in node_free_slot.c): used holds the frame it was taken. */
 /* Releases slot-table entries taken 480 or more frames ago, steps the moby's state 0, 1, 2, and in
-   state 2 spawns a particle at the hero when the hero's button word has a bit of D_00138320 set
-   (recording it in a new slot when func_L00_003B0DA0 gives one); then hands both slot cursors to
+   state 2 spawns a particle at the hero when the hero's button word has a bit of g_pad_pressed_flags set
+   (recording it in a new slot when RecordHeroTrailNode gives one); then hands both slot cursors to
    ref_L00_003B1270_0. */
 /* Moby index list: entry 0 is the count, entries 1..count index the 256-byte moby array. */
 extern short g_moby_link_index_list[];
@@ -25,17 +26,16 @@ extern short g_moby_link_index_list[];
 extern char *g_moby_link_moby_array MACRO_ADDR;
 /* Frame counter: an absolute macro load in ordinary flow, a $gp load in a delay slot. */
 extern int g_moby_link_frame MACRO_ADDR;
-/* Per-row links drawn by func_L00_003ADA30: up to eight mobys and a null terminator. */
+/* Per-row links drawn by DrawMobyLinkQuads: up to eight mobys and a null terminator. */
 extern char *g_moby_link_table[10][9];
 extern CollisionHit g_moby_link_line_hit;
-extern int CollLine(void *, void *, int, void *, int);
 extern void part_spawn_sparks_between_mobys_pal(void *, void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void DrawMobyLinkQuads(char *);
 
 /* Once per frame, links each listed active moby to every other active moby of class 0x81F within
    12 units and in line of sight (up to eight, in the moby's row of ref_L00_003ADEA0_3), registers
-   func_L00_003ADA30 to draw the links, and when a flagged moby of another class (not the hero's)
+   DrawMobyLinkQuads to draw the links, and when a flagged moby of another class (not the hero's)
    blocks a link, marks whichever end of it is nearer to that moby and records the blocker. */
 void UpdateMobyLinks_pal(void)
 {

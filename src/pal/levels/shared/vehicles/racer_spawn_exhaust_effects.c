@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/audio.h"
-/* func_PAL_L04_00410920, the PAL copy of func_L04_0040C368: the same C, where rename func_0033BB18 becomes func_002A7878. */
+/* racer_spawn_exhaust_effects_pal, the PAL copy of racer_spawn_exhaust_effects: the same C, where rename func_0033BB18 becomes math_random_float_range. */
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"

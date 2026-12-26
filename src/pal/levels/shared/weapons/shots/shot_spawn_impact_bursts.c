@@ -2,7 +2,8 @@
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
-/* func_PAL_L05_003D3098, the PAL copy of func_L05_003CF350: the same C, where rename func_002BDCE8 becomes func_PAL_002BE9A8. */
+#include "game/math.h"
+/* shot_spawn_impact_bursts_pal, the PAL copy of space_debris_emit_on_hit: the same C, where rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal. */
 #include "structs/moby.h"
 extern float g_shot_reach_table[] SDATA(D_L05_001AFB68);
 extern int g_burst_kind_table[] SDATA(D_L05_001AFB80);
@@ -15,9 +16,8 @@ extern float g_burst_angle_rate __attribute__((sda));
 extern float g_burst_spread_scale __attribute__((sda));
 extern char g_camera_l05_position[];
 extern char *space_debris_spawn_piece(char *, void *, int);
-extern int func_001163B0(void);
 extern char *part_spawn_spinning_spark_pal(void *, int, float, float, float, float, void *, int, int);
-/* Spawns three particle bursts at obj when func_002A9640 returns a record, unless the record is
+/* Spawns three particle bursts at obj when moby_get_hit returns a record, unless the record is
    type 1 and obj is class 0x956. Returns 1 if it spawned them. */
 int shot_spawn_impact_bursts_pal(Moby *obj)
 {
@@ -137,7 +137,7 @@ int shot_spawn_impact_bursts_pal(Moby *obj)
                         s = p + 0x20;
                         p[8] = math_random_int_below(255);
                         if ((unsigned short)((u16)obj->oclass - 0x953) < 3)
-                            p[3] = (func_001163B0() & 1) ? 0x44 : 0x48;
+                            p[3] = (rand() & 1) ? 0x44 : 0x48;
                         else
                             p[3] = 0x44;
                         *(int *)(s + 4) = 2;

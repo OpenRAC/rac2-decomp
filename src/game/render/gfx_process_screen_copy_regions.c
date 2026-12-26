@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/render.h"
 
 /* -G8 sibling of src/game/text/measure_text_width.c. */
 
@@ -8,7 +9,6 @@ extern int g_screen_copy_countdown;
 extern int g_packet_buffer_index;
 extern u8 *g_packet_buffer_table[];
 extern void gfx_capture_screen_rect(int, int, int, int, void *);
-extern int gfx_wait_paths_idle(int, int);
 extern void ComputeRegionThresholdRatio(void *, int);
 
 /* Copies the marked screen regions into spare buffers, one at a time, and clears each mark when done. */

@@ -7,7 +7,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-/* func_PAL_L13_004175B8, the PAL copy of func_L13_00412C18: the same C, where the
+/* part_l13_spawn_explosion_pal, the PAL copy of part_spawn_explosion: the same C, where the
  * frame counts are scaled to 50 Hz and the per-frame rates grow by 6/5 (36/25 for
  * the acceleration). The two-pass emitter loops count up here: loop.c reverses them,
  * so their counter is set after the hoisted divisor, as retail has it. */

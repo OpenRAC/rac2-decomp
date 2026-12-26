@@ -2,6 +2,7 @@
 #define PVARS_ROTATING_PIECE_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

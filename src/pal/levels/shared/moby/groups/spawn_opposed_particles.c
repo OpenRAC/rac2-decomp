@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L02_003C91F0, the PAL copy of func_L02_003C5438: the same C, where scale (u32)a3; wrap (u32)a1 (((int)({e}) * 5 + 2) / 6). */
+/* spawn_opposed_particles_pal, the PAL copy of SpawnOpposedParticles: the same C, where scale (u32)a3; wrap (u32)a1 (((int)({e}) * 5 + 2) / 6). */
 #include "structs/vector.h"
 
 extern void *part_spawn_ground_effect(void *, u32, u32, f32, f32, u32, s32, void *, f32, s32);

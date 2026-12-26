@@ -7,8 +7,9 @@
 #include "structs/pad.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
-#include "game/text.h"
 #include "game/render.h"
+#include "game/text.h"
+
 
 /* A row of a choice list: its label, the byte it edits and up to four choice labels. */
 typedef struct {
@@ -33,7 +34,7 @@ typedef struct {
     int pendingFocus;
 } LocalMenuPage;
 
-/* The menu system D_001F2840: its current page, the page to open next and the flag that
+/* The menu system g_menu_system: its current page, the page to open next and the flag that
  * keeps the menu from closing. */
 typedef struct {
     char pad[0x14];
@@ -44,11 +45,10 @@ typedef struct {
 } CtxB6;
 
 
-
 /* Qwen draft (branch qwen/autonomy, 385de342), checked by tools/check.py */
 int menu_process_request(short param_1, int param_2, int *param_3);
 
-/* func_002D7AC8: owner ABI/declaration review retained. */
+/* map_page_frame_enter: owner ABI/declaration review retained. */
 extern int g_menu_choice;
 
 extern void F70997ba9_FUN_002FC560(int a, int b);
@@ -82,15 +82,11 @@ extern undefined4 release_menu_stream_buffer(undefined4);
 typedef struct { signed char a, b; } TWO;
 #endif
 
-extern void func_0027C540_1(int);
-
 
 extern int  GetIconFrame(int, int);
 
 extern int  GetFrameTexture(int);
 
-
-extern void func_0027C660_1(void);
 
 extern signed char g_menu_arrow_offset_a[];
 
@@ -102,7 +98,6 @@ extern char *func_002DE550_1(int);
 
 extern void menu_clear_block_fields(void);
 
-extern void level_clear_first_table_entry(void);
 
 extern void popup_set_flag_on(int);
 
@@ -117,12 +112,6 @@ void menu_start_action(int args)
   menu_process_request(*(short *)(args + 2), *(int *)(args + 4), result);
   return;
 }
-/* func_002D5EC0 is in 002D5E98-list-g8.c. */
-
-/* func_002D6230 is in 002D5E98-render-g8.c. */
-
-/* func_002D68D8 is in 002D5E98-g8.c. */
-
 
 typedef struct { char pad[0x29C]; int flags[5]; int selected; } Map;
 typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } State;
@@ -210,7 +199,7 @@ typedef struct {
     char pad34[0xC];
     int selection;
 } Menu;
-/* D_001A7B90 is the 40-byte saved settings block (func_00298E08 copies it whole). Read as
+/* g_is_pal_video is the 40-byte saved settings block (save_load_game_data_reset_menu copies it whole). Read as
    fields, its symbol+offset macro loads never fill a delay slot, as in retail. The two
    sliders are numbered by the menu row that edits them. */
 typedef struct {
@@ -280,8 +269,6 @@ int menu_sound_list_update(Menu *menu)
     }
     return 0;
 }
-
-/* func_002D7DB8 is in 002D5E98-audio.c. */
 
 
 /* Empty menu step that does nothing. */
@@ -353,7 +340,7 @@ int help_log_text_leave(char *object)
 extern unsigned char g_language __attribute__((sda));
 extern int g_subtitle_state[];
 
-/* The loader object of func_002D81B0: its flags, the entry table it replaced and its state. */
+/* The loader object of help_log_text_enter: its flags, the entry table it replaced and its state. */
 typedef struct {
     char pad00[0x10];
     int flags;
@@ -409,8 +396,6 @@ int help_log_text_update(char *object)
     }
     return 0;
 }
-
-/* func_002D89D8 is defined in 002D5E98-listbox.c. */
 
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_help_entry_state[];
@@ -569,10 +554,6 @@ int map_page_buttons_draw(int *object)
     return 2;
 }
 
-/* func_002D99E8 is built from 002D99E8-g8.c for small-data access. */
-
-
-/* func_002D9DA0 is in 002D5E98-texture.c. */
 
 /* The screen position the object is drawn at, and the 64-bit packet its draw call carries. */
 typedef struct {
@@ -597,7 +578,7 @@ typedef struct {
 } Object;
 
 
-/* Draws the object at the screen position in D_001A6480, sized by the object's own width
+/* Draws the object at the screen position in g_screen_adjust_offsets, sized by the object's own width
    and height. The draw's colour is a grey 0x808080 whose top byte comes from the object's
    counter: with the 0x40000 flag set it is the counter itself, scaled and clamped, and
    without it the colour is plain 0x80808080. Returns 0 when the object draws nothing. */
@@ -672,10 +653,8 @@ int menu_picture_leave(MenuStreamHandles *object) {
     return 0;
 }
 
-/* func_002DA328 is in 002D5E98-stream.c. */
-
 /* A menu panel: drawn as a texture rectangle (at its own position with flag 8 of the first
-   flags word, else at the screen size in D_001A6480), or for modes 0 and 1 as a message. */
+   flags word, else at the screen size in g_screen_adjust_offsets), or for modes 0 and 1 as a message. */
 typedef struct {
     char pad0[0x10];
     unsigned int placement;
@@ -707,7 +686,7 @@ typedef struct { char pad0[0x48]; MenuRow *rows; } MenuRows;
 typedef struct { char pad0[0xE8]; MenuRows *rows; } MenuOwner;
 
 
-/* D_001F2840 seen through the fields this function reads. */
+/* g_menu_system seen through the fields this function reads. */
 typedef struct {
     char pad0[0x14];
     MenuOwner *owner;
@@ -783,8 +762,8 @@ int menu_picture_draw(MenuPanel *menu)
     return 16;
 }
 
-/* The stream block D_0014B540 seen as its two tables of five {start, length} reads,
-   picked by D_001A7BB4 modulo 5. */
+/* The stream block g_copy_setup_data seen as its two tables of five {start, length} reads,
+   picked by g_language modulo 5. */
 typedef struct { int start, length; } StreamRead;
 typedef struct {
     char pad0[0x36C];
@@ -794,7 +773,7 @@ typedef struct {
     StreamRead second[5];
 } StreamReads;
 
-/* Starts the read of the object's first, then its second stream once D_001A63AC is clear:
+/* Starts the read of the object's first, then its second stream once g_sequence_active_flag is clear:
    states 0 to 4, or -1 when a read is refused. */
 int controls_help_pictures_update(MenuStreamHandles *object)
 {
@@ -846,8 +825,6 @@ int controls_help_pictures_update(MenuStreamHandles *object)
     }
     return 0;
 }
-
-/* func_002DAE90 is in 002D5E98-g8.c. */
 
 /* The map screen's frame: the page and image being shown and the two frame textures. */
 typedef struct {
@@ -926,8 +903,6 @@ int map_page_frame_draw(void)
     return 4;
 }
 
-/* func_002DB3C0 is in 002DB3C0.c. */
-
 /* Choice list input: close, back, row navigation and cycling the selected row's value. */
 int menu_choice_list_update(ChoiceMenu *menu)
 {
@@ -976,10 +951,6 @@ int menu_choice_list_update(ChoiceMenu *menu)
     }
     return 0;
 }
-
-/* func_002DB7F0 is in 002DB7F0.c. */
-
-/* func_002DB988 is defined in 002DB988-init-g8.c. */
 
 /* Switches the menu draw hook to a different handler when flag 0x40 of the game flags is set. */
 int menu_select_draw_hook(void)
@@ -1039,8 +1010,6 @@ int save_question_update(void)
     }
     return 0;
 }
-
-/* func_002DBC10 is defined in 002DBC10.c. */
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
@@ -1129,7 +1098,7 @@ int menu_side_arrow_draw(char *object)
     signed char local[16];
     float y;
 
-    func_0027C540_1(0);
+    SetupGifPaging(0);
     if (*(int *)(object + 0x38) != 0) {
         *(TWO *)local = *(TWO *)g_menu_arrow_offset_a;
         text_draw_small(4, *(int *)(object + 0x24) / 2 - 8, 0x80FFA888, local, -1);
@@ -1141,18 +1110,10 @@ int menu_side_arrow_draw(char *object)
         y = (float)(*(int *)(object + 0x24) * 8);
         DrawRotatedSprite(192.0f, y, 128.0f, 256.0f, 3.1415927f, 32, 16, GetFrameTexture(GetIconFrame(0xE99D, 6)));
     }
-    func_0027C660_1();
+    DoGifPaging();
     return 2;
 }
 
-
-/* func_002DC3C8 is built from 002DC3C8-g8.c for small-data access. */
-
-/* func_002DC720 is matched in its own unit, src/game/text/text_timed_pages_draw.c (its jump table). */
-
-/* func_002DC900 is built from 002DC900-g8.c for small-data access. */
-
-/* func_002DCAB8 is built from 002D5E98-g8.c for small-data access. */
 
 /* Passes the first handle of the object through a conversion step. */
 int save_slot_list_leave(MenuStreamHandles *object) {

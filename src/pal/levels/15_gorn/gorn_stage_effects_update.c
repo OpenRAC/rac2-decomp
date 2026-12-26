@@ -1,5 +1,5 @@
 /*
- * func_PAL_L15_00316F78, the PAL copy of func_L15_00315428: the same C at 50 Hz (frame counts and
+ * gorn_stage_effects_update_pal, the PAL copy of UpdateGornStageEffects: the same C at 50 Hz (frame counts and
  * rates scaled by 5/6 or 6/5), with a level test on the 0xFA0 objects. Holding 0xFA0 in a local
  * lengthens its pseudo's life, so the first loop pass hoists it ahead of the pointer giv's init.
  */
@@ -29,7 +29,6 @@ extern float g_effect_row_table[][8];
 extern char g_cutscene_particle_vel_a[16] SDATA(D_L15_001A9420);
 extern char g_cutscene_particle_vel_b[16] SDATA(D_L15_001A9430);
 extern char g_cutscene_particle_vel_c[16] SDATA(D_L15_001A9440);
-extern char *part_spawn_shockwave_burst(void *, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Updates the stage objects and emits effects at the scripted frame counts. */
 void gorn_stage_effects_update_pal(void)

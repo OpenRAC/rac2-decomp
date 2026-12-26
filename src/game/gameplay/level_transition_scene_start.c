@@ -45,7 +45,6 @@ extern float g_screen_fade;
 extern int g_screen_flash_alpha __attribute__((sda));
 extern Moby *g_moby_pool_end;
 
-extern void stub_empty_3(void);
 extern void load_parts_set_from_disc(int, int);
 /* The callee ignores a0; retain the caller's explicit zero argument. */
 extern int sceGsSyncV(int);

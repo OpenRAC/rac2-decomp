@@ -1,4 +1,4 @@
-/* func_002CC550: the two byte tables are incomplete sda arrays, which -G0 addresses
+/* menu_cheat_list_enter: the two byte tables are incomplete sda arrays, which -G0 addresses
  * with the assembler's la macro (lui/addiu in one register), as retail does. */
 
 #include "common.h"

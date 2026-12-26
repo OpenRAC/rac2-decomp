@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "game/hero.h"
+#include "game/collision.h"
 
-extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 extern int g_coll_line_hit_moby_l14;
 
 /* Tells whether the object is hit by the player or by the aim ray. */

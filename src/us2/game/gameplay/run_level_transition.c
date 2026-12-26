@@ -1,15 +1,19 @@
 #include "common.h"
 #include "game/audio.h"
-/* func_US2_002ED260, the USA v2.00 copy of func_002EC408: the same C, where rename func_00298F00 becomes func_US2_00299CF0; rename func_002E9268 becomes func_US2_002EA0C0; rename func_002EA8E8 becomes func_US2_002EB740; rename snd_set_reverb_ex becomes func_00133700; rename snd_ResolveBankXREFS becomes func_00132818; rename snd_StreamSafeCdCallback becomes func_001336C0. */
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/moby.h"
+#include "game/particles.h"
+/* RunLevelTransition_us2, the USA v2.00 copy of RunLevelTransition: the same C, where rename mc_update_state becomes mc_update_state_us2; rename UpdatePlaybackScene becomes UpdatePlaybackScene_us2; rename transition_draw_background becomes transition_draw_background_us2; rename snd_set_reverb_ex becomes snd_set_reverb_ex; rename snd_ResolveBankXREFS becomes snd_ResolveBankXREFS; rename snd_StreamSafeCdCallback becomes snd_StreamSafeCdCallback. */
 extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
 extern char D_00188660[], g_scene_music_state[], D_00152C00[], D_001393E0[], D_001B9040[], D_001BAF80[], D_001BADC0[], D_001AC1E0[], D_001C5540[], D_00240450[], D_001B8840_raw[] __asm__("D_001B8840");
 extern int g_equipment_pieces[];
 extern int g_transition_pending_sound __attribute__((sda)), g_transition_flag __attribute__((sda));
-extern void FastMemSet(void *, int, int), FlushCache(int);
 extern void *snd_StreamSafeCdCallback(void (*)(s32));
-extern int snd_Pump(void), snd_CheckLoadInProgress(int), sceGsSyncV(int), UpdatePlaybackScene_us2(void), ServiceLevelArchiveLoad(void);
-extern char *CreateMoby(int);
-extern void moby_clear_object_slots(), snd_set_reverb_ex(), snd_release_command_batches(), snd_clear_all_voices(), snd_wait_for_music_idle(), snd_UnloadBank(), STUB_printf(), SetBackgroundColor(), mc_update_state_us2(), map_update_state_machine(), gfx_remove_dma_handlers(), FadeToBlack(), load_copy_setup_entry(), SpawnEquipmentPieces(), part_init_effect_table(), SubmitBufferedDmaChain(), gfx_swap_packet_buffer(), PutDrawBufferSmall(), gfx_queue_second_strip_packet(), gfx_append_draw_list_header(), pad_poll_ports(), gfx_wait_for_dma_status_bits(), InitializeLevelRuntime(), transition_draw_background_us2();
+extern int sceGsSyncV(int), UpdatePlaybackScene_us2(void), ServiceLevelArchiveLoad(void);
+extern void moby_clear_object_slots(), STUB_printf(), mc_update_state_us2(), gfx_remove_dma_handlers(), load_copy_setup_entry(), InitializeLevelRuntime(), transition_draw_background_us2();
 extern int LoadLevelChunkFromDisc();
 extern int g_small_data_value[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));

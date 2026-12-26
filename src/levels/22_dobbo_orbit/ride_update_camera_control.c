@@ -5,6 +5,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "game/hero.h"
 
 
 #include "common.h"
@@ -12,12 +13,12 @@
 #include "structs/camera.h"
 #include "structs/pad.h"
 
-/* func_L23_004402D8 is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
+/* cam_update_control_zone is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line labels make the assembler pad its two divisions with two nops each, as retail
-   has them (the same effect as func_L23_003BF9B0). Each division stays on a line of its own.
+   has them (the same effect as flying_enemy_init_and_update). Each division stays on a line of its own.
    The structs are partial layouts measured from this function.
    Measured on this body:
-   - the plain (unmarked) externs D_L22_001B1AC4, D_L22_001A8FF0, D_001A79F0 and D_L22_001B1CCC
+   - the plain (unmarked) externs g_ride_entry_table, g_hero_flag_a, g_current_map_index and g_ride_camera_mode
      come out absolute (`lui`+op) outside delay slots and $gp-relative inside them, as retail;
      the floats marked sda are $gp-relative everywhere;
    - the entry address is an integer sum with the scaled index first, which gives retail's
@@ -74,7 +75,6 @@ extern s32 g_hero_flag_a;
 extern s32 g_current_map_index;
 
 
-
 extern CameraSystem g_camera_l22_state;
 
 extern s32 g_ride_camera_mode;
@@ -106,9 +106,6 @@ extern f32 g_ride_cam_tuning_deg __attribute__((sda));
 extern f32 g_ride_cam_angle_deg __attribute__((sda));
 
 extern f32 g_ride_cam_gravity_dist __attribute__((sda));
-
-
-extern f32 hero_find_collision_time(f32, f32, f32);
 
 
 /* Camera control for a ride. Once the hero flag is set it records the starting distance to the

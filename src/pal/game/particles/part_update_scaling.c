@@ -9,8 +9,6 @@ extern int Fe617c30b_FUN_002A9568(int a, int b, float f);
 extern int Fe617c30b_FUN_00282978(char *p);
 extern void Fe617c30b_FUN_002B9180(char *p);
 
-/* func_002BAE50 is matched in its own unit, src/game/particles/part_spawn_scaling.c (default flags). */
-
 /* Scales a particle over its lifetime, moves it with a slowing velocity, steps its color and removes it when its time is up (PAL). */
 void part_update_scaling_pal(Particle *part)
 {
@@ -60,8 +58,6 @@ void part_update_moving_fade_out_pal(u8 *part)
 }
 
 
-/* func_PAL_002BBCC0 lives in 002BBCC0.c. */
-
 extern int Fb77d67f1_FUN_00282948(char *p);
 extern void Fb77d67f1_FUN_002B9180(char *p);
 
@@ -79,4 +75,3 @@ void part_update_growing_fade_out_pal(char *part)
         *(int *)(part + 4) = (*(int *)(part + 4) & 0xFFFFFF)
                          | ((*(int *)(part + 0x20) * 127 / 5) << 24);
 }
-

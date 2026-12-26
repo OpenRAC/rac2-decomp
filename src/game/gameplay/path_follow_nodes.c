@@ -2,9 +2,11 @@
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/music.h"
-#include "game/moby.h"
+#include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "game/moby.h"
+
 
 #ifndef RAC2_T_T16_FD6E0D08A
 #define RAC2_T_T16_FD6E0D08A
@@ -14,16 +16,6 @@ typedef struct { float x; float y; int pad[2]; } T16;
 extern void *func_L00_0032C638_1(void *, void *);
 
 extern int path_set_follower_nodes(void *, void *, int, int);
-
-extern float func_00283248_9(float, float);
-
-
-extern float func_00282E80_4(void *, void *);
-
-
-
-
-extern void snd_ContinueVAGStream(s32);
 
 
 extern void snd_StopAllStreams(void);
@@ -61,7 +53,6 @@ extern s32 g_cd_error_seen __attribute__((sda));
 
 extern s32 CdStartRead(s32,s32,s32,CdMode *);
 
-extern short func_002B7CE0_1(int);
 
 extern int func_002B7B18_1(char *, int, int);
 
@@ -91,10 +82,10 @@ int path_follow_nodes(Moby *moby, char *path)
         return 0;
     if ((int)path != *(int *)(follower + 0xC4))
         path_set_follower_nodes(moby, path, -1, 0);
-    heading = func_00283248_9(((T16 *)(path + (*(short *)(follower + 0xC8) << 4)))[1].x - moby->position[0],
+    heading = fast_arc_tan(((T16 *)(path + (*(short *)(follower + 0xC8) << 4)))[1].x - moby->position[0],
                 ((T16 *)(path + (*(short *)(follower + 0xC8) << 4)))[1].y - moby->position[1]);
     moby_step_controller(moby, &((T16 *)path)[*(short *)(follower + 0xCA) + 1], heading);
-    if (func_00282E80_4((T16 *)moby->position, &((T16 *)path)[*(short *)(follower + 0xC8) + 1])
+    if (vec_distance_xy((T16 *)moby->position, &((T16 *)path)[*(short *)(follower + 0xC8) + 1])
         <= *(float *)(follower + 0x34)) {
         if (*(short *)(follower + 0xCA) == *(short *)(follower + 0xC8))
             return 1;
@@ -123,8 +114,6 @@ int path_set_follower_nodes(void *moby, void *raw_path, int target_index, int st
     *(short *)(follower + 0xC8) = start_index;
     return 1;
 }
-
-/* func_002B62A0 is matched in 002B6120-g8.c (-G8 small data). */
 
 
 extern float *g_path_table[];
@@ -162,8 +151,8 @@ extern int g_scene_playback_state[];
 extern void iFlushCache(int);
 
 /* Starts a DMA chain at packet: two ref tags sent through VIF DIRECT (9 quadwords from
-   the screen context + 0xC0, 0x25 from D_001A6AF0), counts the frame at D_001B8840 + 0x34,
-   lets one of two builders append, then ends the chain and hands it to func_0011AED0.
+   the screen context + 0xC0, 0x25 from g_dma_screen_packet), counts the frame at g_scene_playback_state + 0x34,
+   lets one of two builders append, then ends the chain and hands it to iFlushCache.
    The cursor is an integer address, so each word stored through it may alias it and it
    is read again before every store. The movie callers also supply a mode word;
    this implementation does not consume it. */
@@ -191,8 +180,6 @@ void BuildFrameDmaChain(void *chain, int unusedMode)
 }
 
 
-/* func_002B6658 is in 002B6120-g8.c (its list head is in small data). */
-
 extern char g_gfx_rpc_client[] __attribute__((sda));
 extern int sceSifCallRpc(void *, int, int, int, int, int, int, int, int);
 extern int snd_InitVAGStreamingEx(int, int, int, int);
@@ -214,8 +201,6 @@ void load_store_callback_result(int result, long resultAddr) {
 }
 
 
-/* func_002B6788 is matched in 002B6788.c. */
-
 extern void snd_BankLoadFromEE_CB(int, void (*)(int, long), unsigned long);
 
 /* Marks a sound bank status slot as pending and starts a load that writes its result into that slot. */
@@ -230,10 +215,6 @@ void snd_start_bank_load(int source, int index) {
     snd_BankLoadFromEE_CB(source, load_store_callback_result, slot_address);
 }
 
-/* func_002B6828 is matched in 002B6828.c. */
-
-/* func_002B68C8 is built from 002B68C8.c. */
-
 extern void load_on_disc_read_finished(s32);
 extern void *snd_StreamSafeCdCallback(void (*)(s32));
 
@@ -241,8 +222,6 @@ extern void *snd_StreamSafeCdCallback(void (*)(s32));
 void load_register_disc_read_callback(void) {
     snd_StreamSafeCdCallback(load_on_disc_read_finished);
 }
-
-/* func_002B6958 is built from 002B6120-sound-g8.c. */
 
 /* Moves the music stream from state 3 to state 4 and tells the sound system, if a stream is active. */
 s32 snd_resume_music_stream(void) {
@@ -256,7 +235,7 @@ extern void request_store_result_and_advance_alt(int, long);
 
 /* If the primary stream channel is idle (handle 0) and table entry index is present, claim
    it (handle -1, state 1, track, mode, 10 / 48000, volume) and start entries index and
-   index + 1 (offset plus the table base, long sums as in func_002B6F70) on it with flag 1. */
+   index + 1 (offset plus the table base, long sums as in snd_queue_music_transition_stream) on it with flag 1. */
 void snd_start_music_stream(int index, int mode, int volume)
 {
     MusicStreamState *music = &g_music_state;
@@ -284,7 +263,7 @@ void snd_start_music_stream(int index, int mode, int volume)
 
 extern void request_store_result_move_to_end(int, long);
 
-/* As func_002B6D80 for a non-negative index, with flag 0, the callback func_002B7FB0 and the
+/* As snd_start_music_stream for a non-negative index, with flag 0, the callback request_store_result_move_to_end and the
    stores in the order retail's scheduling needs. */
 void snd_start_music_stream_no_loop(int index, int mode, int volume)
 {
@@ -397,8 +376,6 @@ void music_set_active_track_value(s32 newValue)
 }
 
 
-/* func_002B7578 is matched in 002B7578.c (its own jump-table unit). */
-
 extern char g_str_disc_read_break_message[];
 extern void STUB_printf(void *);
 extern int snd_StreamSafeCdBreak(void);
@@ -466,9 +443,9 @@ int load_read_disc_with_pause(char *dest, int sector, int sectorCount)
 {
     int result;
 
-    func_002B7CE0_1(1);
+    snd_pump_music_and_disc_read(1);
     result = func_002B7B18_1(dest, sector, sectorCount);
-    func_002B7CE0_1(1);
+    snd_pump_music_and_disc_read(1);
     return result;
 }
 

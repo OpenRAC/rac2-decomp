@@ -4,11 +4,12 @@
 #include "structs/vector.h"
 #include "game/math.h"
 
+
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
 
 extern void surface_grid_random_point(void *, void *);
 extern float coll_get_distance_if_in_field(void *, float);
-extern char *part_spawn_size_changing(void *, void *, int, int, float, int, int, float, float, int, int);
+extern char *part_spawn_size_changing(void *, void *, int, int, int, int, int, float, float, float, int);
 
 /* The address the buffer is copied from; its value differs from program to program. */
 extern char ref_00304128_00[];
@@ -29,10 +30,7 @@ void surface_grid_spawn_effect(Moby *obj)
             parameters.f[2] = *(f32 *)&state->speed_change;
             distance = coll_get_distance_if_in_field(&position, 4.0f);
             if (1.0f < distance)
-                part_spawn_size_changing(&position, &parameters, state->life, 0x00808080,
-                        state->sound_volume * 210000.0f,
-                        state->start_alpha, state->end_alpha, 0.0f,
-                        state->end_size, 0, 3);
+                part_spawn_size_changing(&position, &parameters, state->life, 0x00808080, state->start_alpha, state->end_alpha, 0, state->sound_volume * 210000.0f, 0.0f, state->end_size, 3);
             state->timer = state->start_ticks;
         }
     }

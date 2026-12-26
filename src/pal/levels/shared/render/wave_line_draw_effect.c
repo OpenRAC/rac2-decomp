@@ -3,7 +3,7 @@
 #include "pvars/wave_line_draw.h"
 #include "game/render.h"
 
-/* func_PAL_L00_00418768, the PAL copy of func_L00_00413870: the same C, where the step is scaled by 1.2f for 50 Hz. */
+/* wave_line_draw_effect_pal, the PAL copy of wave_line_draw_effect: the same C, where the step is scaled by 1.2f for 50 Hz. */
 extern float g_wave_line_scroll_step __attribute__((sda));
 extern int g_wave_ribbon_first_color __attribute__((sda));
 extern int g_wave_ribbon_second_color __attribute__((sda));

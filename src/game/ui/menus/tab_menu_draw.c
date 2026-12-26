@@ -1,16 +1,21 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/text.h"
 
-extern void func_00336320_6(char *);
+extern int option_list_get_selected(void *menu);
+extern void option_list_set_position(struct UiOptionList *menu, float pos_x, float pos_y);
+extern void *option_list_update(struct UiOptionList *menu, int buttons);
+extern void *widget_get_colors(struct UiWidget *widget);
 
-extern void func_00336A78_7(char *);
 
 extern void tab_screen_draw_part(char *);
 
-extern void func_00341A68_1(char *);
+extern void tab_screen_draw_list(char *);
 
 extern void tab_screen_draw_icons(char *);
-
 
 
 extern void option_list_set_rows(unsigned char *owner, float *records);
@@ -25,20 +30,19 @@ void tab_screen_draw(UiTabScreen *self)
 {
     if (self->enabled == 0)
         return;
-    func_00336320_6(&self->back);
-    func_00336320_6(&self->inner);
-    func_00336320_6(&self->frame);
-    func_00336320_6(&self->border);
-    func_00336A78_7(&self->title);
+    sprite_draw(&self->back);
+    sprite_draw(&self->inner);
+    sprite_draw(&self->frame);
+    sprite_draw(&self->border);
+    label_draw(&self->title);
     tab_screen_draw_part(self);
-    func_00341A68_1(self);
+    tab_screen_draw_list(self);
     tab_screen_draw_icons(self);
 }
 
 /* Sets up the three parts of a small list menu and returns it. */
 char *small_list_menu_construct(UiSmallListMenu *self) {
     extern unsigned long long option_list_construct(void *);
-    extern void *sprite_construct(char *);
     option_list_construct(&self->list);
     sprite_construct(&self->back);
     sprite_construct(&self->frame);
@@ -51,13 +55,9 @@ char *small_list_menu_construct(UiSmallListMenu *self) {
 void menu_set_value(UiSmallListMenu *self, s32 value) { self->enabled = value; }
 
 
-
-
 /* Returns which entry of the list is selected. */
 extern s32 small_list_menu_get_selected(char *);
 
-
-extern s32 option_list_get_selected(u8 *);
 
 /* Returns the index of the list's selected entry, read from the selector at +0x10. */
 s32 small_list_menu_get_selected(char *object) {
@@ -71,8 +71,6 @@ void small_list_menu_set_rows(UiSmallListMenu *owner, float *records)
     owner->rows = records;
 }
 
-extern void *option_list_update(char *, int);
-extern void option_list_set_position(char *, float, float);
 
 /* Sets the selected entry of the list and moves the list to the menu position. */
 int small_list_menu_set_selected(UiSmallListMenu *object, int arg)
@@ -86,8 +84,6 @@ int small_list_menu_set_selected(UiSmallListMenu *object, int arg)
 
 /* Sets up the parts of a list menu and returns it. */
 char *list_menu_construct(UiListMenu *object) {
-    extern void *sprite_construct(char *);
-    extern void *icon_construct(char *);
     extern unsigned long long option_list_construct(void *);
     sprite_construct(&object->back);
     sprite_construct(&object->frame);
@@ -97,8 +93,6 @@ char *list_menu_construct(UiListMenu *object) {
     option_list_construct(&object->list);
     return object;
 }
-
-/* func_00342118 is in 00341C20-g8.c (it reaches small data through $gp). */
 
 /* Gives the list its table of entries. */
 void list_menu_set_record_table(UiListMenu *owner, float *records)
@@ -116,22 +110,15 @@ void list_menu_set_enabled(UiListMenu *self, s32 value) { self->enabled = value;
 s32 list_menu_get_selected_record(UiListMenu *self) { return (s32)self->rows + self->selected * 20; }
 
 
-
 /* Does nothing. */
 void list_menu_noop_hook(void)
 {
 }
 
 
-
-
-
 /* Draws the selection cursor, playing a sound if a direction button was pressed. */
 void list_menu_draw_cursor(char *object)
 {
-    extern int math_ping_pong_blend_values(unsigned int, unsigned int, int, int, int);
-    extern int *widget_get_colors(char *);
-    extern void sprite_draw(char *);
     extern int g_menu_input_flags;
     int *slot;
     if (g_menu_input_flags & 0x5000)

@@ -1,15 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/robot_guard.h"
-#include "game/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
+
 
 extern char *g_path_zone_table[];
 extern float g_enemy_height_limit SDATA(D_L12_001B0B14);
 extern float g_robot_guard_climb_speed SDATA(D_L12_001B0A54);
 extern char g_str_debug_ground_height[];
-extern void StepAngleTowardTarget(void *, float, float, int);
-extern float coll_probe_ground_height_below(float, void *, int);
+extern void StepAngleTowardTarget(void *, int, float, float);
+extern float coll_probe_ground_height_below(void *, int, float);
 extern double __extendsfdf2(float);
 extern void STUB_printf(const char *, ...);
 
@@ -31,11 +32,11 @@ void enemy_move_along_path_keep_height(Moby *object)
         Moby *target = state->target;
         float angle = fast_arc_tan(target->position[0] - object->position[0],
                                    target->position[1] - object->position[1]);
-        StepAngleTowardTarget(&object->rot[2], angle, 6.0000005f, 0);
+        StepAngleTowardTarget(&object->rot[2], 0, angle, 6.0000005f);
     }
     probeRadius = 0.5f;
     position = object->position;
-    ground = coll_probe_ground_height_below(probeRadius, position, 0);
+    ground = coll_probe_ground_height_below(position, 0, probeRadius);
     if (flags & 0x20) {
         if (state->move.ground_material == 0 || object->position[2] - ground > g_enemy_height_limit) {
             object->position[2] = oldHeight;
@@ -43,7 +44,7 @@ void enemy_move_along_path_keep_height(Moby *object)
             object->position[2] = state->min_height;
         } else {
             char *sink = g_str_debug_ground_height;
-            float floor = coll_probe_ground_height_below(probeRadius, position, 0);
+            float floor = coll_probe_ground_height_below(position, 0, probeRadius);
             double heightDifference = __extendsfdf2(object->position[2] - floor);
             STUB_printf(sink, heightDifference, object->uid);
         }

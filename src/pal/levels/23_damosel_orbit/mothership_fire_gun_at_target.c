@@ -6,12 +6,12 @@
 #include "game/moby.h"
 #include "game/audio.h"
 
-/* func_PAL_L23_0041D1A8, the PAL copy of func_L23_00418160: the same surface_point, where both
+/* mothership_fire_gun_at_target_pal, the PAL copy of mothership_fire_gun_at_target: the same surface_point, where both
  * arms of the timer store are scaled to 50 Hz; cross-jumping shares their tail.
  */
 /* The quadword profile preserves the six aligned transfers. The effect-call
  * declaration interleaves typed integer/FP arguments while preserving each EE
- * register bank's order and the four stack words of func_L23_004256F0.
+ * register bank's order and the four stack words of ribbon_trail_create.
  */
 
 extern float g_gun_direction_scale __attribute__((sda));

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 
+
 extern int moby_move_and_collide(void *, void *, float, float, float, int);
 
 /* Calls the engine blend helper with a count scaled down by 1024. */

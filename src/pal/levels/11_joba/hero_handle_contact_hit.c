@@ -28,7 +28,6 @@ extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 extern int hero_l11_set_move_state_pal(int, int);
 extern float fade_reduce_value_pal(float);
-extern void hero_build_relative_point(float *, int, float, float, float);
 extern void AdjustPlayerHealth_pal(long);
 
 /* Checks whether the hero is hit by the contact it touches (PAL). With apply set it starts the hurt

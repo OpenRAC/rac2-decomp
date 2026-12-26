@@ -5,22 +5,24 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/particles.h"
 #include "game/render.h"
+#include "game/ui.h"
 
-extern void FastVecAdd(void *,void *,void *),vec_transform_or_copy(char *,char *);
-extern void part_steer_effect_direction(int,int *,int),effect_slot_free(int),DeleteMoby(char *);
+extern void DeleteMoby(void *object);
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+
+extern void effect_slot_free(int);
 /* The callback dispatcher differs in levels 08, 09, 19 and 30. */
 extern void ref_L00_004045E8_00(void (*)(char *),char *);
-extern void shop_trigger_current_state_effect(void *,void *),vec_add_object_direction_scaled(void *,void *,float);
 extern void shot_handle_impact(void *,void *),part_spawn_spark_trail_between_points(void *,void *,void *),shot_draw_glow_sparks(char *);
-extern char *explosion_spawn(void *,float,int,int,int,int,int,int,int,int,int);
-extern int coll_process_hit(void *,int,void *,int,float);
+extern char *explosion_spawn(float, void *, int, int, int, int, int, int, int, int, int);
+extern int coll_process_hit(void *, float, int, void *, int);
 extern char *g_area_hit_targets[];
 extern char g_item_slot_to_record[],g_weapon_l00_table[],g_light_table[];
-extern void FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float);
-extern void make_hit_descriptor(void *,void *,float,int,void *),QueueMobyImpact(void *,void *);
-extern int StartAttachedEffect(void *,int,int);
-extern int part_l00_alloc_effect_slot_2(void *,float,float,float,float,float);
+extern void make_hit_descriptor(void *,void *,float,int,void *);
 
 /* Moves a projectile, applies its explosion hit to nearby objects, and updates
  * its persistent trail record while active. */
@@ -58,8 +60,8 @@ void UpdateExplodingTrailProjectile(Moby *arg)
         }
         break;
     case 2:
-        explosion_spawn(arg->position,0.5f,1,50,40,40,40,90,1,1,1);
-        n=coll_process_hit(arg->position,0,arg,0,3.0f);
+        explosion_spawn(0.5f, arg->position, 1, 50, 40, 40, 40, 90, 1, 1, 1);
+        n=coll_process_hit(arg->position, 3.0f, 0, arg, 0);
         if(n>0) {
             objects=g_area_hit_targets;
             count=n;

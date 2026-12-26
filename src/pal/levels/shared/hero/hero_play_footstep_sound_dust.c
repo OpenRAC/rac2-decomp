@@ -1,11 +1,11 @@
 #include "common.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 #include "structs/hero.h"
 extern int g_current_map_index MACRO_ADDR;
 extern int snd_start_from_weights(int, int, int, int, int, int);
-extern void moby_transform_joint_to_world(char *, int, char *);
 typedef struct Obj_L00_0033BA68 Obj_L00_0033BA68;
 extern Obj_L00_0033BA68 *part_spawn_glow_effect_pal(char *, int, float);
 

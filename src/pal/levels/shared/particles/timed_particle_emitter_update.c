@@ -2,13 +2,14 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "game/particles.h"
-/* func_PAL_L00_003FE110, the PAL copy of func_L00_003F9A30: the same C, with its timers and
+
+extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
+/* timed_particle_emitter_update_pal, the PAL copy of UpdateTimedParticleEmitter: the same C, with its timers and
  * per-frame rates scaled to 50 Hz and each spark id local to its own loop. */
 #include "structs/vector.h"
+#include "structs/particle.h"
 
 extern void cam_update_screen_fade_pal(void);
-extern int FastDecTimer(void *);
 extern void gfx_register_final_draw_callback(void *, void *);
 extern void draw_moby_glow_sprites_pal(void);
 extern void *part_spawn_spinning_particle(void *, void *, unsigned, unsigned, float, int, int, int, int, int, float);
@@ -61,7 +62,7 @@ void timed_particle_emitter_update_pal(Emitter *self)
     EffectState *state = self->state;
     float vec_a[4], vec_b[4], vec_c[4], vec_d[4], vec_e[4], vec_f[4];
     float x, y, radius, height, ratio;
-    char *spark;
+    Particle *spark;
     int i, count, remaining;
 
     vec_transform_or_copy(self->pos, self->pos);
@@ -153,13 +154,13 @@ void timed_particle_emitter_update_pal(Emitter *self)
             spark = SpawnSpinningSparkParticle(0.3f, 1.0f, vec_d, id, g_default_vector, 0x7F204080, 1, 0.9f, speed);
             FastVecAdd(vec_d, vec_d, vec_f);
             if (spark) {
-                char *ext = spark + 0x20;
+                char *ext = spark->data;
 
-                *(short *)(spark + 0xA) = (math_random_int_range(8, 25) * 5 + 2) / 6;
-                spark[9] = FloatToInt(4.0f) + 64;
+                spark->timer = (math_random_int_range(8, 25) * 5 + 2) / 6;
+                spark->draw_range = FloatToInt(4.0f) + 64;
                 *(int *)(ext + 4) = 2;
                 ext[0xA] = math_random_int_range(80, 127);
-                ext[0xB] = *(unsigned char *)(spark + 0xA);
+                ext[0xB] = *(unsigned char *)(&spark->timer);
             }
         }
     }

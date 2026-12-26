@@ -3,8 +3,9 @@
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/math.h"
+#include "game/moby.h"
+
 
 /* The parts of the bolt's own data that this file reads. */
 typedef struct {

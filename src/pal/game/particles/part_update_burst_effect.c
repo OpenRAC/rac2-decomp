@@ -1,18 +1,17 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/moby.h"
+
 
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void moby_queue_hit(void *, int, int, void *, void *, float);
 extern char *part_spawn_debris_pal(void *, int, int, int, int, int, int, float, float);
 extern unsigned char *g_part_tex_burst_ember_table;
 extern char *g_particle_pool_base[] __attribute__((sda));
-extern int func_001163B0(void);
+extern int rand(void);
 void part_kill(void *);
 int FastDecTimer(short *);
-extern int func_001163B0(void);
-
-/* func_PAL_002C3798 uses the quadword-copy profile in 002C2A88-qcopy.c. */
+extern int rand(void);
 
 /* Updates a burst effect in three modes: 0 fades in, then becomes a debris emitter or dies;
    1 spawns debris each frame and pushes the hero when close; 2 is flying debris that fades
@@ -53,7 +52,7 @@ void part_update_burst_effect_pal(char *p) {
   f=(a-IntToFloat(*(short *)(p+0xA)))/a;
   *(int *)(p+4)=FastTweenColor((*(unsigned char *)(q+0x16)<<24)|0x4060,0x8fafff,f);
   if(f<0.6f)*(float *)(p+0xC)+=10836.001f;else *(float *)(p+0xC)-=2.016e+04f;
-  p[2]=g_part_tex_burst_ember_table[func_001163B0()&7];
+  p[2]=g_part_tex_burst_ember_table[rand()&7];
   if((((p-g_particle_pool_base[0])>>6)&1))p[8]++;else p[8]--;
   if(FastDecTimer((short *)(p+10)))part_kill(p);
   break;

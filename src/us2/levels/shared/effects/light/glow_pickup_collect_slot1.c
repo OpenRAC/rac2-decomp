@@ -4,9 +4,9 @@
 #include "game/ui.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "game/math.h"
 
 extern int g_current_map_index;
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern void slot_add_value_clamped(int, int);
 extern int g_glow_ring_target_moby __attribute__((sda));
 extern void glow_l05_ring_draw_3(char *);

@@ -10,7 +10,7 @@
 #include "game/collision.h"
 #include "game/moby.h"
 
-extern int coll_process_hit(void *, int, float, void *, void *);
+extern int coll_process_hit(void *, float, int, void *, void *);
 extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 
 /* Emits impact effects using the current selection's effect configuration. */
@@ -35,7 +35,7 @@ void SpawnConfiguredImpactEffects(Moby *object, void *point)
         query[24] = 3;
         query[25] = 2;
         *(unsigned short *)(query + 0x1A) = (u16)object->oclass;
-        coll_process_hit(position, 1, 2.0f, g_hero.moby, query);
+        coll_process_hit(position, 2.0f, 1, g_hero.moby, query);
     } else {
         int negative;
         char *spark;

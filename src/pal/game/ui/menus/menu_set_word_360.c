@@ -1,12 +1,12 @@
 #include "common.h"
-/* func_PAL_00345618, the PAL copy of func_003435A0: the same C. */
+/* menu_set_word_360_pal, the PAL copy of item_list_screen_set_extra_value: the same C. */
 
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
 
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
-/* sda in this -G0 unit gives the one-instruction (macro) load of D_001A8CFC that retail has; a plain
+/* sda in this -G0 unit gives the one-instruction (macro) load of g_ui that retail has; a plain
    declaration splits it into lui/lw with two registers and shifts the register allocation */
 extern void item_list_screen_set_title_mode(u8 *, u32);
 
@@ -17,5 +17,3 @@ void menu_set_word_360_pal(u8 *a0, s32 a1) { *(s32 *)(a0 + 0x360) = a1; }
 
 /* Measured target: byte-identical across all 27 levels. */
 void item_list_screen_set_title_mode(u8 *a0, u32 a1);
-
-/* func_00343638 is matched in 00343200-g8.c (-G8 small data). */

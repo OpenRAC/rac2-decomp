@@ -5,7 +5,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/animation.h"
-/* func_PAL_L08_003DD458, the PAL copy of func_L08_003D92D8: the same C, where 240 becomes 200;
+/* crawler_update_hits_aim_pal, the PAL copy of crawler_update_hits_aim: the same C, where 240 becomes 200;
    0.0017453294713050127f becomes 0.0025132746f; 0.10471977293491364f becomes 0.12566373f; 0.02f
    becomes 0.028800001f; 0.4f becomes 0.57600003f. */
 #include "pvars/crawler.h"
@@ -15,8 +15,7 @@
 
 extern u8 g_hero_position_vec[];
 
-extern s32 func_3357E8(Moby *, void *, s32);
-extern void func_2FA0B8(void *, void *, f32);
+extern s32 moby_apply_damage_to_object_pal(Moby *, void *, s32);
 
 
 typedef struct {
@@ -66,7 +65,7 @@ void crawler_update_hits_aim_pal(Moby *object)
     }
     object->scale +=
         (object->pclass->scale * 1.7f - object->scale) * 0.05f;
-    hit = func_3357E8((Moby *)object, &state->reaction.fade.timer, 0);
+    hit = moby_apply_damage_to_object_pal((Moby *)object, &state->reaction.fade.timer, 0);
     if (hit) {
         if (hit == 5) *(s32 *)state->reaction.spin = 0;
         state->alert_frames = 200;
@@ -82,7 +81,7 @@ void crawler_update_hits_aim_pal(Moby *object)
         matrix_from_basis_rows(inverse, matrix);
         matrix_from_basis_rows(other, object->rot_rows);
         coll_probe_ground_height_below(object->position, 0, 0.5f);
-        func_2FA0B8(angles, g_collision_aim_vector, 1.0f);
+        vec_scale_to_length(angles, g_collision_aim_vector, 1.0f);
         matrix_mul_vec3(angles, angles, inverse);
         target = fast_arc_tan(angles[2], angles[0]);
         math_approach_target_with_direction_mode(pitch_angle, (char *)state + 0x460, target, 0.0025132746f,

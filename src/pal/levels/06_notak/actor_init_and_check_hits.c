@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-/* func_PAL_L06_00423250, the PAL copy of func_L06_0041EF08: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002A6C58 becomes func_PAL_002A7650; rename func_002AC728 becomes func_PAL_002AD288. */
+/* actor_init_and_check_hits_pal, the PAL copy of actor_init_and_check_hits: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename SetDeathBits becomes SetDeathBits_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal. */
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
 
@@ -23,8 +23,6 @@ extern void object_start_tumble(char *);
 
 void object_start_tumble(char *a0);
 
-/* func_L06_0041DED8 is defined in L06_0041DED8-update.c. */
-
 extern char g_str_actor_hit_debug[];
 extern char g_hero_l06_position[];
 extern void STUB_printf(const char *, ...);
@@ -35,7 +33,7 @@ extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern void SetDeathBits_pal(void *, int, int);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
 
-/* A Notak enemy's update, the same shape as func_L06_00443A38: spawn-time setup, then the
+/* A Notak enemy's update, the same shape as notak_enemy_update: spawn-time setup, then the
    distance, target and ground checks. The fields are indexed through typed pointers (in-struct
    MEMs), and the setup's store order is the one that gives retail's schedule and registers.
    qzero_nc's bare volatile asm flushes cse, so the later `moby[0x43] != 3` test builds a fresh 3
@@ -130,46 +128,12 @@ void actor_init_and_check_hits_pal(Moby *moby)
 
 /* Turns the actor toward its target and keeps the two angles it stores at +0x470 and
    +0x474 of its state; returns 1 when the actor's state changed. */
-/* func_L06_0041F558 is defined in L06_0041F558.c. */
-
 extern char g_hero_l06_position[];
 extern int func_35A620(int);
 extern int func_32E728(float);
-/* func_L06_0041FC58 is matched in its own unit, src/levels/06_notak/actor_find_path_area_point.c (-frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L06_00420080 is defined in L06_00420080.c. */
-
-/* func_L06_00420548 is defined in L06_00420548-g.c. */
-
-/* func_L06_00420740 is defined in L06_00420740.c. */
-
-/* func_L06_00420AE8 is defined in L06_00420AE8-g8.c. */
-
 /* The object runs through five states. The dispatch reads the level's own jump table (five
    words in the level's data at 0x2E1F00); `cases` only keeps the labels alive. */
-/* func_L06_00430318 is defined in L06_00430318-g8.c. */
-
-/* func_L06_00443280 is defined in L06_00443280-g8.c. */
-
-/* func_L06_00443A38 is defined in L06_0041DED8-g8.c. */
-
-/* func_L06_00444168 and func_L06_00444300 live in L06_0041DED8-g8.c (func_L06_00444300 reaches
- * its constants through $gp; the pair is the level 6 twin of func_L14_00428A08/func_L14_00428BA0). */
-
 /* The same re-arm, with two probe addresses and two flags. */
 /* Re-arms the object when the shared probe accepts its live handle. */
 /* The same re-arm, with the level's second probe address. */
 /* The same re-arm, gated on the shared live-object probe. */
-/* func_L06_00455BC0 is in L06_0041DED8-f7-g8.c. */
-
-/* func_L06_00456278 is in L06_00456278.c. */
-
-/* func_L06_00456F08 is defined in L06_00456F08.c. */
-
-/* func_L06_00457270 is in L06_00457270.c: its zeroed vector is a por. */
-
-/* func_L06_004573E8 is in L06_004573E8-g8.c. */
-
-/* func_L06_004577B0 lives in L06_0041DED8-g8.c: it reads its first angle through $gp. */
-
-

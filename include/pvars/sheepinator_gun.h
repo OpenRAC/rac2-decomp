@@ -1,7 +1,9 @@
 #ifndef PVARS_SHEEPINATOR_GUN_H
 #define PVARS_SHEEPINATOR_GUN_H
 
+#include "structs/vector.h"
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 
@@ -10,9 +12,14 @@ struct Moby;
  * Its update: sheepinator_update.
  */
 typedef struct SheepinatorGunVars {
-    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x00 */ Vec4 position;
     /* 0x10 */ struct Moby *owner;
-    /* 0x14 */ u8 pad_14[0x34];
+    /* 0x14 */ f32 health;
+    /* 0x18 */ f32 remaining;
+    /* 0x1C */ s16 unk_1C;
+    /* 0x1E */ s16 active;
+    /* 0x20 */ u8 pad_20[0x24];
+    /* 0x44 */ s32 cooldown;
     /* 0x48 */ f32 aim_x;
     /* 0x4C */ f32 aim_y;
 } SheepinatorGunVars;

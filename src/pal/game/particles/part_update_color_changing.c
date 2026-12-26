@@ -1,13 +1,10 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
-extern int FastDecTimer(char *);
-extern void part_kill(char *);
 
-/* func_002C8A38 is defined in 002C8A38.c. */
-
-/* Like func_002C8A38 with a second vector at +0x30 scaled into the motion. Its
+/* Like part_update_drift with a second vector at +0x30 scaled into the motion. Its
  * address e is an integer: retail loads that vector's last two words only after
  * the first vector is stored, the order alias analysis gives an untraced base. */
 void part_update_color_changing_pal(char *p)

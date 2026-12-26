@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_PAL_L18_003FCE00, the PAL copy of func_L00_0043DA18: the same C. */
+/* owner_set_word_pal, the PAL copy of owner_set_word: the same C. */
 
 void* menu_init_two_sub_objects(void* param_1);
 
@@ -40,7 +40,7 @@ void owner_set_word_pal(int owner, unsigned int value)
 /* Disassembly: jr ra; move v0,a0 (MIPS delay slot) */
 /* Compiled with: -O2 -G0 -ffunction-sections */
 
-/* The fixed resident address func_L00_004450C0 forwards. */
+/* The fixed resident address load_forward_resident_address forwards. */
 /* Passes a fixed resident address, and the argument, on to the callee. */
 /* Return the constant signed integer one. */
 /* Returns the constant integer 1. Matches FUN_0012F940 disassembly and decompilation. */

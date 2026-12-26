@@ -7,16 +7,16 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "structs/moby_blocks.h"
 
 /* Related ledge-probe flow: OpenRAC/rac1-decomp hero_idle_and_animation.c,
  * check_ledge_grab (GPL-3.0); this version uses oriented vector helpers. */
-extern float cam_get_view_space_height(void *);
-extern int CollLine(void *, void *, int, void *, int);
 extern CollisionHit g_collision_result;
 int hero_find_ledge_grab_pal(void *position, void *unused, char *out)
 {
     float v0[4], v1[4], v2[4], v3[4], v4[4], v5[4], v6[4], v7[4], v8[4], v9[4], v10[4], v11[4], v12[4], v13[4], v14[4], v15[4], v16[4], v17[4], v18[4], v19[4];
-    char *a, *b;
+    TargetInfo *a;
+    char *b;
     void *object;
     int go, found, i, kind, ok;
     int edge, j;
@@ -61,7 +61,7 @@ int hero_find_ledge_grab_pal(void *position, void *unused, char *out)
             ok=0;
             a=moby_get_target_info((void *)g_collision_result.moby);
             b=moby_get_ride((void *)g_collision_result.moby);
-            if(a && (*(unsigned short *)(a+0x1e)&1)) ok=1;
+            if(a && (a->unk_1E&1)) ok=1;
             else if(b) ok=*(int *)((u8 *)b + 0x3c)&1;
             if(!ok) return 0;
             object=(void *)g_collision_result.moby;

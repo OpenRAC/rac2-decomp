@@ -6,7 +6,7 @@
 #include "game/hero.h"
 #include "game/math.h"
 extern void group_update_members(u8 *);
-extern s32 weapon_select_aim_target(u8 *, s32, void *, s32, float, float);
+extern s32 weapon_select_aim_target(u8 *, s32, float, float, void *, s32);
 extern void protopet_set_ready_flag(u8 *);
 /* Checks if the Protopet was hit or lost its target, and switches its state when needed. */
 void protopet_check_hit_target(Moby *object)
@@ -45,7 +45,7 @@ stop:
         protopet_end_action(object, 0);
         return;
     }
-    state->sees_target = weapon_select_aim_target(object, state->aim_target, 0, 0, state->range, 0.0f);
+    state->sees_target = weapon_select_aim_target(object, state->aim_target, state->range, 0.0f, 0, 0);
     if (state->linked_pet) protopet_set_ready_flag(state->linked_pet);
     if (g_hero.state.current == HERO_STATE_STAND_STILL && (u32)(object->state - 9) < 4) moby_set_state(object, 6, -1);
 }

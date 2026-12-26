@@ -2,7 +2,8 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 
-/* func_US2_L01_0041264C, the USA v2.00 copy of func_L01_004110E0: the same C with one more
+
+/* tv_l01_screens_update_us2, the USA v2.00 copy of tv_l01_screens_update: the same C with one more
  * test first in case 1. */
 
 extern s32 g_hero_l01_control_mode __attribute__((sda));

@@ -19,13 +19,13 @@ extern s32 g_active_yeti_count __attribute__((sda));
 extern s32 g_max_active_yetis __attribute__((sda));
 
 extern s32 weapon_select_aim_target(u8 *, s32, f32, f32, s32, s32);
-extern void part_spawn_masked_debris(u8 *, s32, void *, s32, f32, f32, f32, f32);
+extern void part_spawn_masked_debris(u8 *, s32, void *, f32, f32, f32, f32, s32);
 
 #define GROUP(off) (*(s32 *)(state + (off)))
 #define FOR_EACH_ID(p, off) \
-    for (p = D_L19_001FB5A0[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L19_001B2A38[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == D_L19_001FB5A0[GROUP(off)]); \
+    for (p = g_group_ptr_table[GROUP(off)]; \
+         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= g_max_l19_group_index[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == g_group_ptr_table[GROUP(off)]); \
          p++)
 
 /* Controls a group of Y.E.T.I.s kept at this spot. It lets them out one at a time while fewer than the allowed number are active. */
@@ -89,7 +89,7 @@ void yeti_group_spawner_update(Moby *moby)
             qzero(burst_vec);
             burst_vec[2] = 0.15f;
             moby->parts_left = 0;
-            part_spawn_masked_debris(moby, 0x1F, burst_vec, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+            part_spawn_masked_debris(moby, 0x1F, burst_vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             PlayMobySound(0, 0, moby);
             moby_set_state(moby, 3, -1);
         }

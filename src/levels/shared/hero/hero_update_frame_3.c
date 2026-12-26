@@ -7,6 +7,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "game/math.h"
 
 
 /* The hero state block, and the second block the frame counter lives in. Both are
@@ -29,11 +30,9 @@ extern int D_001A7390_sda __attribute__((sda));
 
 extern void hero_update_frame_input(void);
 extern void ref_L18_002C41F0_00(void);
-extern int FastDecTimer(int a0);
 extern void ref_L18_002C41F0_01(int a0, int a1);
 extern void ref_L18_002C41F0_02(void);
 extern int receiver_bot_start_sequence(void *a0);
-extern void func_002A677C(void *a0);
 
 /* One frame of level 18's hero update. Three openers run, then the hero block
    gates a block of work: the state byte has to be 4, the level's own counter has
@@ -104,7 +103,7 @@ void hero_l18_update_frame(void)
     }
     UpdateHeroMobyProbedHeightBounds();
     hero = &g_hero;
-    func_002A677C((int)hero->moby);
+    light_moby_from_zones((int)hero->moby);
 }
 
 /* The group id lists and the entity bank base are read absolutely, the resident group count
@@ -115,7 +114,7 @@ extern int g_max_l18_group_index __attribute__((sda));
 extern void protopet_choose_anim_if_active(unsigned char *a0);
 
 /* Walks the id list of the object's group and hands every entity it names to
-   func_L18_003F7A88. Retail's loop is not rotated (the test sits below the body); the second
+   protopet_choose_anim_if_active. Retail's loop is not rotated (the test sits below the body); the second
    `q != 0` in the condition keeps the test from being copied in front of the loop. */
 /* Goes through every object in the same group as this one and updates each of them. */
 void group_update_members(Moby *object)

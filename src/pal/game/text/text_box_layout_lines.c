@@ -1,11 +1,11 @@
 #include "common.h"
 #include "game/gameplay.h"
-/* func_PAL_00339BF8: needs -frac2-keep-block-zero-copy (cse keeps `i = length`); see
+/* text_box_layout_lines_pal: needs -frac2-keep-block-zero-copy (cse keeps `i = length`); see
    docs/build/compiler-notes.md. */
 
 extern int text_measure_width_small(unsigned char *text, int length); /* text width */
 
-/* Text box laid out by func_PAL_00339B88: text at +0xA8, its line table at +0x1D8. */
+/* Text box laid out by msg_box_init_state_pal: text at +0xA8, its line table at +0x1D8. */
 typedef struct {
     float *position;
     float *scale;
@@ -23,7 +23,7 @@ typedef struct {
     unsigned char *lines[30];
 } TextBox;
 
-/* func_PAL_00339BF8, the PAL copy of func_00337E98: the same C as v2.00's func_US2_00338D48, which
+/* text_box_layout_lines_pal, the PAL copy of LayoutTextBoxLines: the same C as v2.00's layout_text_box_lines_us2, which
    stores the second argument at +0x1C4 and terminates the last line after the loop. */
 void text_box_layout_lines_pal(TextBox *box, int mode, int duration, float x, float y)
 {

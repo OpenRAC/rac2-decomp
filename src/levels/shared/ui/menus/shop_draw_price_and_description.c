@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/ui.h"
-/* func_L00_00377330: draw the selected item's price and description lines. */
+/* shop_draw_price_and_description: draw the selected item's price and description lines. */
 
 extern char g_purchase_menu_model[];
 extern float g_menu_slide_scale __attribute__((sda));

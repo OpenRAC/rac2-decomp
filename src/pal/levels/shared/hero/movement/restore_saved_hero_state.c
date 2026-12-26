@@ -1,4 +1,6 @@
-/* func_PAL_L00_0035B058, the PAL copy of func_L00_00358B30: the same C, where rename func_L00_00303530 becomes func_PAL_L00_00305110; rename func_L00_002B2A40 becomes func_PAL_L00_002B2958. */
+#include "names.h"
+#include "game/moby.h"
+/* RestoreSavedHeroState_pal, the PAL copy of RestoreSavedHeroState: the same C, where rename load_scene_chunk becomes load_scene_chunk_pal; rename SetHeroMode becomes SetHeroMode_pal. */
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -35,7 +37,6 @@ extern unsigned char *g_moby_array_base[] __attribute__((sda));
 extern unsigned char *g_moby_array_end_sentinel[] __attribute__((sda));
 extern void load_scene_chunk_pal(int, int);
 extern void SetHeroMode_pal(int, int, void *);
-extern void func_002A0F48(void *);
 extern void level_apply_data_blocks(void);
 
 void RestoreSavedHeroState_pal(void) {
@@ -87,7 +88,7 @@ void RestoreSavedHeroState_pal(void) {
         }
     }
 done:
-    func_002A0F48(g_hero.moby);
+    refresh_moby_spatial_bounds(g_hero.moby);
     euler_rotation_basis(g_hero.moby->rot_rows, (VecQuad *)g_hero.motion.rot);
     cam_reset_default();
     level_apply_data_blocks();

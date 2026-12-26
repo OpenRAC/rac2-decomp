@@ -2,9 +2,9 @@
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/hero.h"
-#include "game/gameplay.h"
-#include "game/audio.h"
 #include "vector_math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 
 extern void SetupGifPaging(long);
@@ -64,9 +64,9 @@ extern int resident_controls_screen_update(int);
  * Signature: int FUN_002cd220(void)
  * Behavior:
  *   - Saves RA on stack
- *   - Calls func_0027C540(0)
- *   - Calls func_0029C138()
- *   - Calls func_0027C660()
+ *   - Calls SetupGifPaging(0)
+ *   - Calls resident_choice_list_draw()
+ *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
  */
@@ -76,13 +76,13 @@ void SetupGifPaging(long);
 void DoGifPaging(void);
 
 /*
- * Function: func_002D2EE0
+ * Function: helpdesk_page_draw
  *
  * Disassembly summary:
  * - Saves return address on stack
- * - Calls func_0027C540(0) (with zero argument)
- * - Calls func_0029C7A0()
- * - Calls func_0027C660()
+ * - Calls SetupGifPaging(0) (with zero argument)
+ * - Calls resident_helpdesk_screen_draw()
+ * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
  *
@@ -107,8 +107,6 @@ long long items_page_draw(void)
 /* Sets up the menu list widget and hands the object its text-list pointer. */
 int help_page_text_update(void *object) { UiState *root=g_ui[0]; if (root != 0) { tab_screen_set_enabled(&root->tab_screen,1); *(void **)((char *)object+0x34)=tab_screen_get_selected_value(&g_ui[0]->tab_screen); } return 0; }
 
-/* func_002CDA20 is defined in 002CDA20.c. */
-
 /* Builds the three-entry Extras menu list and selects its first entry. */
 int help_page_enter(void)
 {
@@ -120,10 +118,6 @@ int help_page_enter(void)
     return 0;
 }
 
-/* func_002CDB30 is built from 002CDB30-g8.c. */
-
-/* func_002CDD88 is built from 002CDD88-g8.c. */
-
 /* Marks the menu cursor as reset. */
 int monsterpedia_page_enter(void) {
     g_item_list_cursor = 1;
@@ -134,10 +128,6 @@ int monsterpedia_page_enter(void) {
 int monsterpedia_page_leave(void) {
     return 0;
 }
-
-/* func_002CE5D0 is built from 002CE5D0-g8.c. */
-
-/* func_002CEBD0 is built from 002CEBD0-g8.c. */
 
 /* Draws a thin box frame around the highlighted menu text, sized to the text width. */
 void menu_draw_text_highlight_frame(int textWidth, char *color)
@@ -160,37 +150,17 @@ int special_page_text_update(char *object) {
     return 0;
 }
 
-/* func_002CF2B8 is defined in 002CF2B8.c. */
-
-/* func_002CF340 is built from 002CF340-g8.c. */
-
-/* func_002CF5B0 is built from 002CF5B0-g32.c. */
-
-/* func_002CF7F0 is built from 002CF7F0-g8.c. */
-
 /* Menu callback that does nothing. */
 int cheats_page_enter(void) {
     return 0;
 }
 
 
-/* func_002CFDA8 is built from 002CFDA8-g8.c. */
-
 /* Menu callback that does nothing. */
 int skill_points_page_enter(void) {
     return 0;
 }
 
-
-/* func_002D0568 is built from 002D0568-rc2.c. */
-
-
-/* func_002D0B98 is built from 002D0B98-g8.c. */
-
-
-/* func_002D0FA0 is built from 002CD8C0-g8.c for small-data accesses. */
-
-/* func_002D1228 is built from 002D1228-g8.c. */
 
 extern int g_player_stats[] __attribute__((sda));
 extern unsigned char g_language_settings[] __attribute__((sda));
@@ -229,12 +199,6 @@ int short_cuts_page_enter(void)
     }
     return 0;
 }
-
-/* func_002D16C8 is built from 002D16C8-g32.c. */
-
-/* func_002D1970 is built from 002D1970-g8.c. */
-
-/* func_002D1CB0 is built from 002CD8C0-g8.c for small-data accesses. */
 
 
 /* Menu callback that does nothing. */
@@ -281,8 +245,6 @@ int first_person_page_update(void)
     }
     return result;
 }
-
-/* func_002D2918 is built from 002D2918-g8.c. */
 
 /* Passes the current pad buttons to the menu update helper. */
 int help_log_page_update(void) {

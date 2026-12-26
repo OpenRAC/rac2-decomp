@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
+
 /* Level tuning words are read through $gp (-G8). The loop recomputes each index instead of
    stepping a pointer: this unit is built without strength reduction (config/cflags.txt). */
 
@@ -28,7 +29,7 @@ typedef struct {
 } FourChannelState;
 
 /* For each of the four channels: a vector (0, 0, level * scale) turned by the matrix at +0xC0 of
-   the entity record and moved to its position (+0x10), then handed to func_002820D0 with a count
+   the entity record and moved to its position (+0x10), then handed to gfx_draw_billboard_quad_with_uv with a count
    that ramps up over the first tenth of the level and down after it. */
 void part_spawn_channel_beam_effects(Moby *moby)
 {

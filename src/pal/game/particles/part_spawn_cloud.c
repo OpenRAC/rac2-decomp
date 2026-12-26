@@ -3,10 +3,11 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
+
 extern Particle *part_alloc(int);
 extern unsigned char *g_part_tex_burst;
 
-/* Another func_002C2210-style effect record (kind 0x2C): the colour split into its bytes in
+/* Another part_spawn_ground_effect-style effect record (kind 0x2C): the colour split into its bytes in
    the payload, a byte count from `count` and the remaining sizes as given. */
 Particle *part_spawn_cloud_pal(VecQuad *position, float *vector, int size, int alpha, int rgb, int count,
                         float life, float second, float third, float fourth, float phase)

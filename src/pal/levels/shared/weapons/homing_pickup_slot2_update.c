@@ -3,15 +3,15 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "game/math.h"
 
 extern int g_current_map_index;
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern void slot_add_value_clamped(int, int);
 extern void resident_msg_box_init_localized_pal(int, int, int);
 extern int g_glow_ring_follow_moby __attribute__((sda));
 extern void glow_l05_ring_draw_3_pal(char *);
 
-/* Same shape as func_L05_004260B8, on its own data slot and with its own tail. */
+/* Same shape as space_pickup_home_and_reward_a, on its own data slot and with its own tail. */
 /* Flies the pickup toward the player and adds to the second counter slot when it arrives. */
 void homing_pickup_slot2_update_pal(Moby *object)
 {

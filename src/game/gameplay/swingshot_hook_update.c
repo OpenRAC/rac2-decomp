@@ -5,13 +5,15 @@
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
+#include "structs/moby_blocks.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/camera.h"
-#include "game/gameplay.h"
+#include "game/math.h"
 
-/* One of the three 0xA0-byte effect slots of D_0022AA10, filled by func_00316400. */
+
+/* One of the three 0xA0-byte effect slots of g_pool_effect_slots, filled by AllocEffectSlot. */
 typedef struct {
     float offset[4];            /* 0x00 */
     float rotation[4];          /* 0x10 */
@@ -54,9 +56,6 @@ typedef struct {
     unsigned char state;
 } Level16VendorMoby;
 
-extern void Fc936841d_FUN_00282CF0(char *local, char *first, char *second);
-
-extern void Fc936841d_FUN_00282CC0(char *target, char *first, char *local);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
@@ -65,7 +64,7 @@ extern void Fc936841d_FUN_00282CC0(char *target, char *first, char *local);
 
 extern int D_L00_002A27F0[];
 extern void DeleteMoby(void *);
-extern void func_002A10E8(void *);
+extern void refresh_moby_spatial_bounds_from_basis(void *);
 
 /* Updates the Swingshot hook. It copies the Swingshot's state into matching animations and removes itself when the Swingshot is gone. */
 void swingshot_hook_update(Moby *hook)
@@ -152,7 +151,7 @@ activate_one:
     hook->state = 1;
 c6:
 finish:
-    func_002A10E8(hook);
+    refresh_moby_spatial_bounds_from_basis(hook);
 }
 
 extern char *g_turret_target_moby __attribute__((sda));
@@ -210,18 +209,15 @@ void moby_carry_with_surface(Moby *moby, char *surface_moby)
     Ffc961fca_FUN_00283738(moby->rot_rows, surface_rotation, moby->rot_rows);
 }
 
-/* func_00310E98 is in 0030F7B0-update.c. */
-
-/* func_003116E8: per-frame update of ground-attached crates and their stacks, after RAC1's
+/* GroundAttachedUpdate: per-frame update of ground-attached crates and their stacks, after RAC1's
  * ground_attached_update (OpenRAC/rac1-decomp, GPL-3.0); RAC2 adds class 0x200 and drops iCC.
  * The group==255 path passes the uninitialized member slot, as retail and RAC1 do. */
 extern void DeleteMoby(void *);
 typedef struct SupportMoby SupportMoby;
 typedef struct SupportVars SupportVars;
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) SupportVector;
 struct SupportMoby {
     char pad0[0x10];
-    SupportVector position;
+    Vec4A position;
     unsigned char state, group;
     char pad22[0x30-0x22];
     unsigned char update_distance;
@@ -235,7 +231,7 @@ struct SupportMoby {
     char padAE[2];
     unsigned char mission;
     char padB1[0xE0-0xB1];
-    SupportVector offset;
+    Vec4A offset;
     float rotation[3];
 };
 struct SupportVars {
@@ -249,7 +245,7 @@ struct SupportVars {
     unsigned short model;
     short hC6;
     int padC8, iCC;
-    SupportVector link_pos, link_rot;
+    Vec4A link_pos, link_rot;
     SupportMoby *standing_on;
     float stack_level;
     int death_count;
@@ -265,7 +261,6 @@ typedef struct { int count, pad[3]; SupportPathEntry entries[1]; } SupportPath;
 extern int g_slot_play_counters[] MACRO_ADDR;
 extern char g_collision_hit[];
 extern SupportPath *g_path_table[];
-extern int CollLine(void *,void *,int,void *,int);
 extern int moby_is_in_special_class_range(void *);
 extern char *moby_get_ride(void *);
 extern int moby_get_attachment_rotation_angles(void *,void *,void *,void *,void *,void *);
@@ -275,15 +270,15 @@ extern int GetNextMobyInGroup(void *,void *,int,int);
    group or a moving surface. With a group it handles every member, restacking them and advancing
    the path of special stacks. */
 void GroundAttachedUpdate(SupportMoby *moby) {
-    SupportVector probe_top;
-    SupportVector probe_bottom;
-    SupportVector probe_up;
-    SupportVector probe_down;
+    Vec4A probe_top;
+    Vec4A probe_bottom;
+    Vec4A probe_up;
+    Vec4A probe_down;
     SupportMoby *member;
     SupportMoby *other;
     SupportVars *vars;
     SupportVars *below_vars;
-    SupportVector *own_position, *member_position, *stacked_position, *support_probe_position;
+    Vec4A *own_position, *member_position, *stacked_position, *support_probe_position;
     SupportPath *route;
     s32 group, old_flags, i, member_flags;
     SupportMoby *below;
@@ -461,12 +456,6 @@ void GroundAttachedUpdate(SupportMoby *moby) {
     }
 }
 
-/* func_00311F70 is in 0030F7B0-loot-g8.c. */
-
-/* func_003120C8 is in 0030F7B0-death-g8.c. */
-
-
-/* func_00312600 is in 0030F7B0-crate-g8.c. */
 
 /* Returns 1 when the object is in state 6. */
 int moby_is_state_six(Level16VendorMoby *moby) {
@@ -477,10 +466,6 @@ int moby_is_state_six(Level16VendorMoby *moby) {
 /* Returns 1 when the object is in state 1. */
 int moby_is_state_one(Moby *p) { return (p->state) == 1; }
 
-
-/* func_00312EB0 is defined in 00312EB0-qcopy.c. */
-
-/* func_00313210 is in 0030F7B0-g16.c. */
 
 extern char g_nanotech_ball_axes[][16];
 
@@ -501,25 +486,6 @@ void emitter_get_slot_position(Moby *emitter, float *position, int index)
 }
 
 
-/* func_00313678 uses the profile in 0030F7B0-qcopy.c. */
-
-/* func_003136D0 is in 0030F7B0-ball-sw-g8.c. */
-
-/* func_003146C0 is in 0030F7B0-ball-g8.c. */
-
-
-/* func_00314FD0 is in 0030F7B0-throw.c. */
-
-
-/* func_003158A8 uses the profile in 0030F7B0-spawn.c. */
-
-/* func_003159D0 is defined in 0030F7B0-thrown.c. */
-
-/* func_00315C78 is in 0030F7B0-nearest.c. */
-
-
-/* func_00316248 is in 0030F7B0-g8.c. */
-
 /* Fills the first free effect slot for owner: random angles, speeds and amplitudes, a timer
  * of duration frames, and the object's position as the start (offset when it has a record). */
 void AllocEffectSlot(void *owner, Moby *target, int duration)
@@ -529,7 +495,7 @@ void AllocEffectSlot(void *owner, Moby *target, int duration)
     const char *origin = g_emitter_origin;
     PoolEffect *effect;
     float displacement[4] __attribute__((aligned(16)));
-    char *pvars;
+    TargetInfo *pvars;
 
     for (; i < 3; i++) {
         effect = &pool[i];
@@ -567,7 +533,7 @@ void AllocEffectSlot(void *owner, Moby *target, int duration)
         pvars = moby_get_target_info(target);
         if (pvars != 0) {
             gravity_get_dir_at_object(target, displacement, 1);
-            FastVecScale(displacement, displacement, *(float *)(pvars + 0x10));
+            FastVecScale(displacement, displacement, pvars->aim_height);
             FastVecAdd(effect->position, displacement, target->position);
         } else {
             char *target_position = target->position;
@@ -666,8 +632,6 @@ void gfx_init_draw_packet_defaults(WorldQuad *packet)
     packet->corners[1][1] = -1.0f;
     packet->corners[3][3] = 1.0f;
 }
-
-/* func_00316BC8 is defined in 00316BC8-qcopy.c. */
 
 /* Adds one more point to the end of a curve by continuing the direction of the last two points. */
 void gfx_extrapolate_curve_end(Vec4f *points, int count)

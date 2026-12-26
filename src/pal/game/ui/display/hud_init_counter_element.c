@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
 typedef struct {
     char pad0[0x8];
@@ -26,7 +27,6 @@ typedef struct {
 /* Starts a counter element: shows it for 180 frames and sets up its counter values. */
 void hud_init_counter_element_pal(HudElem *element) { element->show_timer = 0xB4; element->unk_48 = 0; element->unk_4A = 0; hud_init_counter_values((u8 *)element); }
 
-extern float square_root(float);
 extern int hud_pick_anim_frame_pal(void *);
 
 /* Moves the shown counter value toward the real one and fades the element in and out (PAL: 50 Hz timings). */
@@ -75,4 +75,3 @@ void hud_update_counter_element_pal(HudElem *element)
     }
     hud_pick_anim_frame_pal((char *)element + 0x40);
 }
-

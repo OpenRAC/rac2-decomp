@@ -14,5 +14,3 @@ float text_panel_get_scale_us2(UiTextBox *object, int index)
         return 1.0f;
     }
 }
-
-

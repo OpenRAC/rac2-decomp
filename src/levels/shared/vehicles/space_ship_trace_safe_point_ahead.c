@@ -4,10 +4,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
 
-extern void func_L22_002F3B38(void *, void *, void *);
 extern VecQuad g_trace_axis;
-extern int CollLine(void *, void *, int, int, int);
 extern float g_planet_radius __attribute__((sda));
 
 /* Sends a short test line ahead of the ship. If it hits a surface, it works out a safe point to steer toward and returns 1. */
@@ -32,7 +32,7 @@ int space_ship_trace_safe_point_ahead(Moby *obj) {
         *(float *)&v.epsilon = 0.0009765625f;
         *(float *)((char *)&v.epsilon + 4) = 0.0009765625f;
         *(float *)((char *)&v.epsilon + 8) = 0.0009765625f;
-        func_L22_002F3B38(&v.axis, &v.axis, &v.epsilon);
+        multiply_vectors_xyz(&v.axis, &v.axis, &v.epsilon);
         vec_scale_to_length(&v.axis, &v.axis, 1.0f);
         FastVecSub(&v.direction, &v.start, (char *)&g_trace_axis - 0x20);
         {
@@ -46,7 +46,7 @@ int space_ship_trace_safe_point_ahead(Moby *obj) {
         vec_scale_to_length(&v.blended, &v.blended, g_planet_radius);
         FastVecAdd(&v.blended, &v.blended, g_hero.motion.gravity_point);
         qcopy(st->aim_offset, &v.blended);
-        st->unk_378 = 1;
+        st->avoiding = 1;
         vec_scale_to_length(&v.axis, &v.axis, 10.0f);
         FastVecAdd(&v.axis, &v.axis, (char *)&g_trace_axis - 0x20);
         return 1;

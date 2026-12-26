@@ -6,8 +6,8 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/math.h"
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
-extern float math_wrap_angle_full_turn(float);
 extern void prison_animated_quads_draw_pal(char *);
 extern int g_frame_tick_counter;
 extern int D_L14_001B20C8_1 __attribute__((sda));
@@ -63,8 +63,8 @@ typedef struct {
     unsigned int wc0;
     int sound;
 } PrisonEffectState;
-/* func_PAL_L14_00435D28, the PAL copy of func_L14_00430410: the same C, with pulse_frames rescaled
- * to 50 Hz on init and func_PAL_L14_004364B0 as the draw callback. */
+/* prison_pulse_effect_update_pal, the PAL copy of UpdatePrisonPulseEffect: the same C, with pulse_frames rescaled
+ * to 50 Hz on init and prison_animated_quads_draw_pal as the draw callback. */
 /* Initializes the pulse effect, maintains its sound and draw callback, and fades its scale. */
 void prison_pulse_effect_update_pal(Moby *moby)
 {
@@ -127,4 +127,3 @@ void prison_pulse_effect_update_pal(Moby *moby)
     vars->current_scale=vars->base_scale+vars->pulse_scale*
         FastSin(math_wrap_angle_full_turn((float)g_frame_tick_counter*6.2831855f/(float)vars->pulse_frames));
 }
-

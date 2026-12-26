@@ -1,11 +1,13 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
-/* func_PAL_L15_0043BF88, the PAL copy of func_L15_00436298: the same C, where scale func_002A7820(0x14, 0x3C). */
+/* gorn_ship_fire_double_shot_pal, the PAL copy of gorn_path_mover_fire_shots: the same C, where scale math_random_int_range(0x14, 0x3C). */
 #include "pvars/gorn_ship.h"
 #include "structs/moby.h"
+#include "structs/flight_motion.h"
 
 /* Measured prefixes with integer/float views of the same game records. */
 extern void gorn_path_mover_init(char *);
@@ -14,8 +16,6 @@ extern void gorn_path_mover_init(char *);
 /* Sets the level's four effect blocks up: the screen context first, then, when
    the level's own record says the object is idle, the four blocks of the
    effect data, each with its own size and colour. */
-/* func_L15_00432A60 is in L15_00432A60-ribbon.c. */
-
 extern void gorn_ship_init(char *);
 extern void gorn_ship_spawn_damage_effects(void *);
 extern s32 g_gorn_ship_damage_joints[] SDATA(D_L15_001B1780);
@@ -23,17 +23,9 @@ extern s32 g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
 /* The particle helper has a different catalogue body in PAL. */
 void gorn_ship_spawn_damage_effects(void *object);
 
-typedef struct GornEffectCamera {
-    char pad00[0x140];
-    float position[4];
-} GornEffectCamera;
-extern GornEffectCamera g_hero_l15_state_floats;
+extern CameraPosition g_hero_l15_state_floats;
 
 void gorn_ship_init(char *object);
-
-/* func_L15_00435E80 is in L15_00435E80.c. */
-
-/* func_L15_004360D8 is in L15_004360D8.c. */
 
 extern void SpawnSpaceProjectile(void *, int, int, float, int, float, float, float,
                               int, int, int);
@@ -44,15 +36,15 @@ extern void SpawnSpaceProjectile(void *, int, int, float, int, float, float, flo
 void gorn_ship_fire_double_shot_pal(char *object) {
     Moby *moby = object;
     GornShipVars *vars;
-    char *motion;
+    FlightMotion *motion;
     int burst_index;
 
     vars = moby->pvars;
-    motion = (char *)moby_get_motion_data(object);
+    motion = moby_get_motion_data(object);
     if (motion == 0) {
         return;
     }
-    if (*(int *)(motion + 0x120) == 0) {
+    if (motion->target == 0) {
         return;
     }
     if (vars->fire_delay != 0) {
@@ -71,15 +63,9 @@ void gorn_ship_fire_double_shot_pal(char *object) {
     }
 }
 
-/* func_L15_004363C8 is in L15_004363C8-g8.c. */
-
 /* Advance through the path points, pausing when an odd encoded action supplies
    a duration in seconds. The path has a 16-byte header and 16-byte points. */
 void gorn_path_mover_init(char *object);
-
-/* func_L15_00438260 is in L15_00438260-g8.c. */
-
-/* func_L15_00438518 is in L15_00438518-g8.c. */
 
 /* The level's id lists: the number of groups, the table of the groups' lists (a pointer, read
    through $gp in a branch delay slot and as a bare lui/lw elsewhere: `sda` arrays of unknown size
@@ -89,10 +75,10 @@ void gorn_path_mover_init(char *object);
 /* State 0 looks for the group of the level's id lists that holds the 64-byte record closest to
    the object (first walk, distances below 9999.0; the group index goes to the state's first word
    and the function ends when there is none), sets the object's aim from two random values
-   (func_002A7878, func_002A7940) and the record list at state + 0x40, removes the object when the
+   (math_random_float_range, math_random_angle) and the record list at state + 0x40, removes the object when the
    state's byte at +0x8A is zero, and otherwise walks the chosen group's 32-byte records
    (second walk): records of class 0xD34 and 0xD33 get their id written into the record list with
-   the payload at state + 0x680 and state + 0x6A0 (func_L00_00323E48).  It then picks two random
+   the payload at state + 0x680 and state + 0x6A0 (level_set_record_payload_by_key).  It then picks two random
    angular speeds (the second gets the sign opposite to the first) and goes to state 1, which
    keeps aiming and turns the two angles at +0x688 and +0x6A8.  Both walks keep the second
    `p != 0` guard before the `p[-1]` read and the second walk has a pointer variable of its own

@@ -5,8 +5,6 @@ extern int g_render_layer_flags __attribute__((sda));
 
 /* Renders a frame with every layer enabled. */
 void gfx_render_frame_all_layers_us2(void) {
-    extern void gfx_append_draw_list_buffer_tag(int);
-    extern void RenderFrame(void);
     extern int g_render_layer_flags __attribute__((sda));
     gfx_append_draw_list_buffer_tag(0);
     g_render_layer_flags = 0x7F;
@@ -37,4 +35,3 @@ void gfx_call_frame_helper_zero_us2(void)
   menu_draw_pause_panels(0);
   return;
 }
-

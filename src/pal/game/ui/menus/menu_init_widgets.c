@@ -3,10 +3,10 @@
 #include "game/particles.h"
 #include "game/text.h"
 
+
 extern char *label_construct(u8 *);
 extern char *label_construct(u8 *);
 extern unsigned long item_list_construct(u8 *);
-extern void *icon_construct(u8 *);
 
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
 u8 *item_list_screen_construct_pal(UiItemListScreen *menu) {
@@ -24,7 +24,7 @@ u8 *item_list_screen_construct_pal(UiItemListScreen *menu) {
 
 extern int *ui_use_cell(int, int);
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[], g_menu_widget_desc_third[], g_menu_hud_label_desc[], g_circle_menu_icon_data[], g_menu_small_icon_desc[];
-/* sda in this -G0 unit gives the one-instruction (macro) load of D_001A8CFC that retail has */
+/* sda in this -G0 unit gives the one-instruction (macro) load of g_ui that retail has */
 extern UiState *g_ui[] __attribute__((sda));
 extern void label_init_pal(void *, void *, void *);
 extern int *widget_get_colors(void *);
@@ -37,8 +37,8 @@ extern void item_list_set_icon_size(void *, float);
 extern int item_list_screen_update_pal(void *, int);
 extern void item_list_screen_set_title_mode_pal(u8 *, unsigned int);
 
-/* func_PAL_003452C8, the PAL copy of func_00343260: the same C, where the sub-objects past +0x1F8 move,
-   the text id becomes 0xB60 and func_00336A30 is called after the third func_00336A38. */
+/* item_list_screen_init_pal, the PAL copy of item_list_screen_init: the same C, where the sub-objects past +0x1F8 move,
+   the text id becomes 0xB60 and label_set_alignment is called after the third label_set_text. */
 void item_list_screen_init_pal(UiItemListScreen *self, UiPool *argument)
 {
     self->pool = argument;
@@ -91,5 +91,3 @@ void item_list_screen_set_title_mode_pal(u8 *menu, u32 mode) {
     if (mode < 4) ((UiItemListScreen *)menu)->title_mode = mode;
     ((UiItemListScreen *)menu)->unk_1A0 = 0;
 }
-
-

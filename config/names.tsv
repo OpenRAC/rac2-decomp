@@ -234,28 +234,6 @@ func_00351310	viBufModifyPts	recovered	include/names.h before 2026-11-15
 func_00351FA0	voBufDecCount	recovered	include/names.h before 2026-11-15		
 func_L02_00364D3C	_ssp_load_tex	recovered	include/names.h before 2026-11-15		
 func_002A8E20	QueueMobyImpact	descriptive	include/names.h before 2026-11-15		
-func_L00_001F10E0	coll_sphere	descriptive	include/names.h before 2026-11-15		
-func_L00_001F1D20	coll_capsule	descriptive	include/names.h before 2026-11-15		
-func_L00_001F2BE8	coll_sphere_mobys	descriptive	include/names.h before 2026-11-15		
-func_L00_001F34F0	coll_sphere_hero_groups	descriptive	include/names.h before 2026-11-15		
-func_L00_001F3958	CollType	descriptive	include/names.h before 2026-11-15		
-func_L00_001F3988	CollSoundClass	descriptive	include/names.h before 2026-11-15		
-func_L00_00200290	FastBSphereCheck	descriptive	include/names.h before 2026-11-15		
-func_L00_00203F20	Help_Request	descriptive	include/names.h before 2026-11-15		
-func_L00_00237B70	DefaultVtbl_DeleteMoby	descriptive	include/names.h before 2026-11-15		
-func_L00_0023BAB8	HudFrame	descriptive	include/names.h before 2026-11-15		
-func_L00_002514B8	MobyAnimAdvance	descriptive	include/names.h before 2026-11-15		
-func_L00_002569F8	MobyProc	descriptive	include/names.h before 2026-11-15		
-func_L00_00258BC8	rand_range	descriptive	include/names.h before 2026-11-15		
-func_L00_00258C80	randf_sym	descriptive	include/names.h before 2026-11-15		
-func_L00_00258DB0	rand_vec	descriptive	include/names.h before 2026-11-15		
-func_L00_00264DB8	ShowBanner	descriptive	include/names.h before 2026-11-15		
-func_L00_00268760	CreatePart2	descriptive	include/names.h before 2026-11-15		
-func_L00_002688A8	KillPart	descriptive	include/names.h before 2026-11-15		
-func_L00_0028A5A8	UpdateSkyShellsStatic	descriptive	include/names.h before 2026-11-15		
-func_L00_0028A6F8	UpdateSkyShellsAnimated	descriptive	include/names.h before 2026-11-15		
-func_L00_002963D8	BuildTfragTextureDma	descriptive	include/names.h before 2026-11-15		
-func_L01_00228E08	HeroUpdate	descriptive	include/names.h before 2026-11-15		
 func_L00_0040D058	DrawRibbonWithHalo	descriptive	include/names.h before 2026-11-15		
 func_L14_00430B70	DrawAnimatedPrisonQuads	descriptive	include/names.h before 2026-11-15		
 func_L00_002B6198	ApproachHeroVelocity	descriptive	include/names.h before 2026-11-15		
@@ -2903,7 +2881,7 @@ func_002E0F98	gfx_link_display_lists_track_size	descriptive	config/names_local.t
 func_002E11C0	gfx_begin_render_setup	descriptive	config/names_local.tsv		
 func_002E1228	gfx_init_render_setup_state	descriptive	config/names_local.tsv		
 func_002E2C38	shrub_process_render_data	descriptive	config/names_local.tsv		
-func_002E31E8	vec_transform_vectors_vu0	descriptive	config/names_local.tsv		
+func_002E31E8	list_shrubs_in_light	descriptive	config/names_local.tsv		vec_transform_vectors_vu0
 func_002E3360	vec_process_vectors_vu0	descriptive	config/names_local.tsv		
 func_002E3478	cam_update_view_rotation	descriptive	config/names_local.tsv		
 func_002E3548	gfx_update_all_view_transforms	descriptive	config/names_local.tsv		
@@ -28757,3 +28735,69 @@ ref_L30_004185E0_00	g_museum_effect_camera_distance	descriptive	config/layout_na
 ref_L30_004185E0_01	g_museum_effect_camera_basis	descriptive	config/layout_names.tsv	retail lui/addiu gives 0x1B9FF0, named g_camera_rotation_rows; scaled into the effect position, and 0x230 below it is g_camera_l30_position	
 ref_L30_0041B848_01	g_museum_screen_quad_corners	descriptive	config/layout_names.tsv	Vector[4] each scaled by size and transformed by the facing frame to make the four packet vertices	
 ref_L30_0041B848_02	g_museum_screen_quad_camera_position	descriptive	config/layout_names.tsv	vector minus quad position, normalised, is the facing axis the quad is offset along	
+func_0029D050	init_dma	descriptive	config/names_local.tsv		
+func_0029CFB0	dma_copy_through_scratchpad	descriptive	config/names_local.tsv		
+func_0029D0E0	flush_pending_texture_uploads	descriptive	config/names_local.tsv		
+func_0029D258	draw_native_quad_vertices	descriptive	config/names_local.tsv		
+func_0029D398	draw_packed_native_quad_vertices	descriptive	config/names_local.tsv		
+func_0029D7C0	fast_decompress_spr_dma_wait	descriptive	config/names_local.tsv		
+func_002A04E8	get_moby_light_direction	descriptive	config/names_local.tsv		
+func_002A0558	moby_bounds_distance	descriptive	config/names_local.tsv		
+func_002A05A8	MobyAnimAdvance	descriptive	config/names_local.tsv		
+func_002A08A0	build_resident_visibility_list	descriptive	config/names_local.tsv		
+func_002A0A28	build_resident_visibility_list_2	descriptive	config/names_local.tsv		
+func_002A0B88	moby_grid_free_blocks	descriptive	config/names_local.tsv		
+func_002A0BE8	moby_grid_alloc_blocks	descriptive	config/names_local.tsv		
+func_002A0C68	update_moby_grids	descriptive	config/names_local.tsv		
+func_002A0F48	refresh_moby_spatial_bounds	descriptive	config/names_local.tsv		
+func_002A10E8	refresh_moby_spatial_bounds_from_basis	descriptive	config/names_local.tsv		
+func_002A1130	evaluate_moby_anim_pose	descriptive	config/names_local.tsv		
+func_002A1378	evaluate_moby_anim_pose_rotations	descriptive	config/names_local.tsv		
+func_002A1490	evaluate_moby_anim_pose_deltas	descriptive	config/names_local.tsv		
+func_002A2450	capture_moby_blend_pose	descriptive	config/names_local.tsv		
+func_002A3110	compute_moby_joint_matrices	descriptive	config/names_local.tsv		
+func_002A4078	eval_marked_moby_joints	descriptive	config/names_local.tsv		
+func_002A4E68	MobyProc	descriptive	config/names_local.tsv		
+func_002A6640	find_sphere_around_point	descriptive	config/names_local.tsv		
+func_002A677C	light_moby_from_zones	descriptive	config/names_local.tsv		
+func_002EF480	TfragProc	descriptive	config/names_local.tsv		
+func_002F00A8	ComputeTfragTextureUsage	descriptive	config/names_local.tsv		
+func_002F0218	BuildTfragTextureDma	descriptive	config/names_local.tsv		
+func_002F0468	LightTfrags	descriptive	config/names_local.tsv		
+func_002F0B78	list_tfrags_in_light	descriptive	config/names_local.tsv		
+func_002F0D00	remove_light_from_tfrags	descriptive	config/names_local.tsv		
+func_002F1010	TieProc	descriptive	config/names_local.tsv		
+func_002F1E88	emit_tie_draw_packets	descriptive	config/names_local.tsv		
+func_002F2A38	emit_tie_lod_morph_packets	descriptive	config/names_local.tsv		
+func_002F3300	BuildTieTextureDma	descriptive	config/names_local.tsv		
+func_002F35B0	allocate_tie_texture_vram	descriptive	config/names_local.tsv		
+func_002F3E78	LightTies	descriptive	config/names_local.tsv		
+func_002F4FA0	list_ties_in_light	descriptive	config/names_local.tsv		
+func_002F5118	remove_light_from_ties	descriptive	config/names_local.tsv		
+func_00125A10	get_gs_display_offsets	descriptive	config/names_local.tsv		
+func_00126288	sceGsSetDefLoadImage	descriptive	config/names_local.tsv		
+func_00124418	sceGsResetPath	descriptive	config/names_local.tsv		
+func_00129148	sceVu0ScaleVector	descriptive	config/names_local.tsv		
+func_00129178	sceVu0UnitMatrix	descriptive	config/names_local.tsv		
+func_001290E0	sceVu0Normalize	descriptive	config/names_local.tsv		
+func_0011F628	EIntr	descriptive	config/names_local.tsv		
+func_L00_002EDC90	scale_ticks	descriptive	config/names_local.tsv		
+func_L00_002EDCB8	scale_by_frame_scale_sq	descriptive	config/names_local.tsv		
+func_L00_002EDCC8	scale_ticks_by_frame_scale_sq	descriptive	config/names_local.tsv		
+func_L00_002EDCF0	multiply_global_scale	descriptive	config/names_local.tsv		
+func_L00_002EDD00	scale_game_frame_count	descriptive	config/names_local.tsv		
+func_L00_002EDD28	scale_by_frame_time_level	descriptive	config/names_local.tsv		
+func_L00_002EDD38	scale_by_frame_time_sq	descriptive	config/names_local.tsv		
+func_L00_002EE058	vector_max	descriptive	config/names_local.tsv		
+func_L00_002EE078	vector_min	descriptive	config/names_local.tsv		
+func_L00_002EE0C0	clear_vector_xyz	descriptive	config/names_local.tsv		
+func_L00_002EE290	vector_length_sq	descriptive	config/names_local.tsv		
+func_L00_002EE340	is_point_in_sphere	descriptive	config/names_local.tsv		
+func_L00_002EE4D8	clamp_vec_length_xy	descriptive	config/names_local.tsv		
+func_L00_002E0200	coll_capsule	descriptive	config/names_local.tsv		
+func_L00_002E2048	get_coll_hit_surface_kind	descriptive	config/names_local.tsv		
+func_L03_002EFB60	scale_matrix_rows	descriptive	config/names_local.tsv		
+func_L22_002F3B38	multiply_vectors_xyz	descriptive	config/names_local.tsv		
+func_L00_0036EF68	set_shrub_color	descriptive	config/names_local.tsv		
+func_L00_00314D40	compute_model_joint_matrices	descriptive	config/names_local.tsv		
+func_L00_00316F60	compute_moby_joint_matrices_spr	descriptive	config/names_local.tsv		

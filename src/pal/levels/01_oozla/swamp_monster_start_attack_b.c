@@ -19,7 +19,7 @@ typedef struct ObjectView {
     OwnedData *f68;
 } ObjectView;
 
-/* func_PAL_L01_003C45C8, the PAL copy of func_L01_003C0760: the same C, with the stored time
+/* swamp_monster_start_attack_b_pal, the PAL copy of swamp_monster_start_attack_b: the same C, with the stored time
  * scaled for 50 Hz. */
 void swamp_monster_start_attack_b_pal(ObjectView *moby)
 {
@@ -42,7 +42,7 @@ typedef struct L01_003C07C8_OBJ {
     L01_003C07C8_OWNED *f68;
 } L01_003C07C8_OBJ;
 
-/* func_PAL_L01_003C4650, the PAL copy of func_L01_003C07C8: the same C, with the stored time
+/* swamp_monster_start_attack_c_pal, the PAL copy of swamp_monster_start_attack_c: the same C, with the stored time
  * scaled for 50 Hz. */
 void swamp_monster_start_attack_c_pal(L01_003C07C8_OBJ *moby)
 {
@@ -61,7 +61,7 @@ typedef struct L01_003C0830_OWNED {
 } L01_003C0830_OWNED;
 
 
-/* func_PAL_L01_003C46D8, the PAL copy of func_L01_003C0830: the same C, with the stored time
+/* swamp_monster_start_grab_attack_pal, the PAL copy of swamp_monster_start_grab_attack: the same C, with the stored time
  * scaled for 50 Hz. */
 void swamp_monster_start_grab_attack_pal(Moby *moby)
 {

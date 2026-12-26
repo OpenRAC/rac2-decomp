@@ -23,9 +23,6 @@ extern char g_str_snivelak_voice_debug_b[] __attribute__((nosda));
 extern void STUB_printf(void *);
 
 
-extern void snd_play_unplayed_voice_line(void *, s32, s32);
-
-
 /* Raises the handle's measured flag, rebuilds the motion record from the level's
    pair of measured vectors and submits both halves of the sub-object. */
 /* Raises the level's one-shot flag while the counter is low, then hands the sub-object
@@ -54,10 +51,5 @@ void snivelak_play_voice_cues_pal(Moby *moby)
     fast_dec_word_timer(&vars->voice_delay);
 }
 
-/* func_L16_00413EC8 is defined in L16_00403900.c (this unit has no $gp access for it). */
-
 /* Two timed transitions of the same handle: the first drops the swung state once the
    measured clock passes the level's threshold, the second raises it below the other. */
-/* func_L16_0040DAE0 is defined in L16_00403900.c (this unit has no $gp access for it). */
-
-

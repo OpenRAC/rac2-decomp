@@ -3,8 +3,9 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
-/* func_PAL_002E7270 in its own unit (flags in config/cflags.txt: -O2 -G32 -Wa,-G32 -ffunction-sections),
- * the PAL copy of func_002E64A0 (src/game/gameplay/update_equipment_pieces.c, where its notes are): the same C, where the two
+#include "game/moby.h"
+/* update_equipment_pieces_pal in its own unit (flags in config/cflags.txt: -O2 -G32 -Wa,-G32 -ffunction-sections),
+ * the PAL copy of UpdateEquipmentPieces (src/game/gameplay/update_equipment_pieces.c, where its notes are): the same C, where the two
  * rates become 0.0008f and 0.02f (the v1.01 values times 36/25 and 6/5 for 50 Hz) and each flag arm also
  * sets the piece's render field, which v1.01 sets only at the end of the loop.
  */
@@ -33,13 +34,8 @@ extern char g_controller_params_e[16] __attribute__((sda)), g_controller_params_
 extern char g_controller_params_g[16] __attribute__((sda));
 
 
-extern void SpawnEquipmentPieces(void *);
 extern void moby_init_controller_params_pal(void *, void *, int, int, void *, void *, void *, void *, void *, void *, void *);
-extern int CollLine(void *, void *, int, int, int);
-extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern void moby_transform_joint_point(void *, int, void *), moby_transform_joint_to_world(void *, int, void *);
-extern void matrix_mul_vec3(void *, void *, void *), mat_get_euler_angles(void *, void *), func_002A10E8(void *);
-extern void moby_ride_from_poses(void *, void *, void *, void *), moby_update_sway_pal(void *, void *, void *);
+extern void moby_update_sway_pal(void *, void *, void *);
 
 /* Spawns the equipment pieces if needed, then makes each piece follow the base object. */
 void update_equipment_pieces_pal(Moby *object)
@@ -128,7 +124,7 @@ void update_equipment_pieces_pal(Moby *object)
             qcopy(g_equipment_pieces[i]->position, delta);
         }
         mat_get_euler_angles(g_equipment_pieces[i]->rot_rows, g_equipment_pieces[i]->rot);
-        func_002A10E8(g_equipment_pieces[i]);
+        refresh_moby_spatial_bounds_from_basis(g_equipment_pieces[i]);
         {
             char *state = g_equipment_pieces[i]->pvars;
             FastVecSub(delta, g_equipment_pieces[i]->position, old);

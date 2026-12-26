@@ -41,8 +41,6 @@ void level_clear_flag_f(void)
 }
 
 
-
-
 extern int r1_func_0011CC38_002FC588();
 
 /* rac1-decomp src/core/00119D88.c: func_0011CCB0 */
@@ -78,4 +76,3 @@ extern int r1_func_0011CC38_002FC5E8();
 int level_call_helper_e(void) {
     return r1_func_0011CC38_002FC5E8();
 }
-

@@ -9,8 +9,9 @@
 #include "game/math.h"
 #include "game/camera.h"
 #include "game/particles.h"
+#include "pvars/path_hazard.h"
 
-/* A path of D_L17_001FE880. */
+/* A path of g_path_l17_table. */
 typedef struct {
     int count;                  /* 0x00 */
     u8 pad04[0x10 - 0x04];
@@ -60,14 +61,14 @@ extern void part_spawn_masked_debris(void *, int, void *, float, float, float, f
 /* Updates a path-linked hazard, its movement sound and its destruction effects. */
 void UpdatePathHazard(Moby *moby)
 {
-    HazardVars *vars = moby->pvars;
+    PathHazardVars *vars = moby->pvars;
     int flash;
     int color;
 
-    vars->x20 = moby->oclass == 0x8AD ? g_hazard_var20_a : g_hazard_var20_b;
-    vars->x24 = moby->oclass == 0x8AD ? g_hazard_var24_a : g_hazard_var24_b;
-    vars->x28 = moby->oclass == 0x8AD ? g_hazard_var28_a : g_hazard_var28_b;
-    vars->x10 = moby->oclass == 0x8AD ? g_hazard_var10_a : g_hazard_var10_b;
+    vars->radius = moby->oclass == 0x8AD ? g_hazard_var20_a : g_hazard_var20_b;
+    vars->shorten = moby->oclass == 0x8AD ? g_hazard_var24_a : g_hazard_var24_b;
+    vars->phase_offset = moby->oclass == 0x8AD ? g_hazard_var28_a : g_hazard_var28_b;
+    vars->phase_speed = moby->oclass == 0x8AD ? g_hazard_var10_a : g_hazard_var10_b;
 
     flash = (g_flash_frame_counter + moby->uid) % 60 < 15;
     color = flash ? 0x80FFFFFF : 0x80404040;
@@ -92,7 +93,7 @@ void UpdatePathHazard(Moby *moby)
     switch (moby->state) {
     case 0:
         vars->sound = -1;
-        vars->isLinked = 0;
+        vars->is_linked = 0;
         if (vars->path == -1 || g_path_l17_table[vars->path]->count < 2) {
             STUB_printf(g_str_hazard_debug_a, moby->oclass, moby->uid);
             STUB_printf(g_str_hazard_debug_b);
@@ -104,26 +105,26 @@ void UpdatePathHazard(Moby *moby)
         {
             int index = vars->next;
             if (index == -1) {
-                vars->chainSpan = 0.0f;
+                vars->chain_span = 0.0f;
             } else {
                 int count = 0;
                 do {
                     index = ((HazardVars *)g_moby_l17_pool[index].pvars)->next;
                     count++;
                 } while (index != -1);
-                vars->chainSpan = IntToFloat(count);
+                vars->chain_span = IntToFloat(count);
             }
         }
-        vars->chainTime = vars->chainSpan * 4.0f;
+        vars->phase = vars->chain_span * 4.0f;
         {
             HazardPath *path = g_path_l17_table[vars->path];
             path->length = fast_vec_dist(path->start, path->end);
         }
-        vars->x14 = 0;
-        vars->x18 = 0;
+        vars->pitch_velocity = 0;
+        vars->yaw_velocity = 0;
         if (vars->next != -1) {
             ((HazardVars *)D_L17_001B2C1C_1[0][vars->next].pvars)->parent = moby;
-            vars->isLinked = 1;
+            vars->is_linked = 1;
             moby_set_state(moby, 3, -1);
         } else {
             moby_set_state(moby, 2, -1);
@@ -132,7 +133,7 @@ void UpdatePathHazard(Moby *moby)
         break;
     case 1:
         PlacePathFollowerChainAtStart(moby);
-        if (g_hazard_linked_flag && !vars->isLinked)
+        if (g_hazard_linked_flag && !vars->is_linked)
             moby->state = 2;
         else
             moby->state = 3;
@@ -156,8 +157,8 @@ void UpdatePathHazard(Moby *moby)
         break;
     case 4:
         if (flag_set_first_pending(moby))
-            vars->timer = 5;
-        if (fast_dec_word_timer(&vars->timer))
+            vars->unk_30 = 5;
+        if (fast_dec_word_timer(&vars->unk_30))
             moby_set_state(moby, 5, -1);
         break;
     case 5:

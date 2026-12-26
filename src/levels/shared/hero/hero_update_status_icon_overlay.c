@@ -3,6 +3,7 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "structs/moby_blocks.h"
 extern int hero_get_item_icon_id(int);
 #define F(p,o) (*(float *)((char *)(p)+(o)))
 #define I(p,o) (*(int *)((char *)(p)+(o)))
@@ -17,14 +18,14 @@ void hero_update_status_icon_overlay(void)
 {
     int enabled=0,id=0,mode;
     float opacity=1.0f;
-    unsigned char *data;
+    TargetInfo *data;
     char *overlay;
     if(g_hero.look_target) {
         data=moby_get_target_info(g_hero.look_target);
         enabled=1;
         id=0x72;
-        if(data[0x2c]) {
-            id=hero_get_item_icon_id((unsigned char)data[0x2c]);
+        if(data->unk_2B[1]) {
+            id=hero_get_item_icon_id((unsigned char)data->unk_2B[1]);
             if(g_hero.state.control_mode==HERO_MODE_RUN) opacity=0.7f;
         }
     }
@@ -64,5 +65,3 @@ void hero_update_status_icon_overlay(void)
         else ref_L00_002AEB18_3((int)g_hero.moby,g_hero.condition_anim_slot);
     }
 }
-
-

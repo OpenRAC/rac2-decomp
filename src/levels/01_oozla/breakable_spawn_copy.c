@@ -15,7 +15,6 @@ typedef struct {
     u8 unknown40[0xB0];
     float rotationX, rotationY, rotationZ;
 } CtorObject;
-extern void func_002A0F48(void *);
 
 /* Install the full position and owner identity before activating the new object. */
 /* Creates a copy of the breakable object at the given position, using the colour and owner of the original. */
@@ -32,7 +31,7 @@ CtorObject *breakable_spawn_copy(CtorObject *owner, const VecQuad *position)
         object->rotationY = owner->rotationY;
         object->rotationZ = math_random_float_range(-3.1415927f, 3.1415927f);
         object->ownerIdentity = owner->ownerIdentity;
-        func_002A0F48(object);
+        refresh_moby_spatial_bounds(object);
     }
     return object;
 }

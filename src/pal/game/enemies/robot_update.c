@@ -1,15 +1,21 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "game/audio.h"
-#include "game/gameplay.h"
 #include "game/collision.h"
-/* func_PAL_00324378, the PAL copy of func_00322CC0: the same C at 50 Hz, where per-frame rates
+#include "game/gameplay.h"
+#include "game/moby.h"
+
+extern f32 ApproachValue(void *value, float target, float step);
+extern float FastDiffRots(float, float);
+extern void euler_rotation_basis(void *, void *);
+extern int fast_dec_word_timer(void *);
+extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
+    float maximum);
+/* robot_update_pal, the PAL copy of robot_update: the same C at 50 Hz, where per-frame rates
  * grow by 6/5 (accelerations by 36/25) and frame counts x become (x * 5 + 2) / 6.
- * D_001A8BB0 is reached through the assembler's address macro (MACRO_ADDR), as in the template.
+ * g_current_game_mode is reached through the assembler's address macro (MACRO_ADDR), as in the template.
  * A unit of its own: the two switches' jump tables, and this template's prototypes differ from
- * those 00323D48.c declares for the same callees.
+ * those part_spawn_joint_hit_effects.c declares for the same callees.
  */
 #include "structs/voice.h"
 #include "structs/moby.h"

@@ -1,5 +1,6 @@
 #include "common.h"
-/* func_US2_00299998, the USA v2.00 copy of func_00298BB8: the same C, with one more region test. */
+#include "game/gameplay.h"
+/* save_build_file_names_us2, the USA v2.00 copy of save_build_file_names: the same C, with one more region test. */
 
 extern unsigned char g_save_name_source[];
 extern unsigned char g_save_name_title[];
@@ -7,7 +8,6 @@ extern unsigned char g_save_name_header[];
 extern unsigned char g_save_name_icon[];
 extern unsigned char g_save_name_data[];
 extern unsigned char g_save_name_format[];
-extern char *strncpy(void *, int, int);
 
 void save_build_file_names_us2(unsigned char *source)
 {

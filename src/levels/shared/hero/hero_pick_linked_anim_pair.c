@@ -1,9 +1,10 @@
-/* func_L00_002D1DA0 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections). */
+/* hero_pick_linked_anim_pair in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections). */
 #include "common.h"
 #include "enums/item_id.h"
-#include "game/math.h"
-#include "game/hero.h"
 #include "vector_math.h"
+#include "game/math.h"
+
+extern int hero_slot_item_id(int index);
 
 typedef struct {
     short key;

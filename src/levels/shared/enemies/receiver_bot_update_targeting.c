@@ -8,6 +8,7 @@
 #include "game/gameplay.h"
 #include "game/camera.h"
 #include "game/hero.h"
+#include "game/save.h"
 
 /* Typed views cover the fields this update reads; unknown fields retain their offsets. */
 typedef union {
@@ -32,13 +33,11 @@ extern int g_receiver_targeting_frames __attribute__((sda));
 extern float g_receiver_targeting_distance __attribute__((sda));
 extern float g_enemy_smooth_time;
 extern int shooter_init(void *);
-extern void moby_apply_pending_speed_limits(void *);
 extern void shooter_flag_group(void *,int);
 extern void spawner_activate_nearest_enemy(void *);
 /* EE argument banks preserve the pointer/index/point/force and range/height
  * orders while this declaration places the range pair before the optional point. */
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
-extern void level_store_value_pair(int,int);
 /* Refreshes targeting and combat reactions, including the player capture transition. */
 void receiver_bot_update_targeting(Moby *moby) {
     ReceiverBotVars *state = moby->pvars;

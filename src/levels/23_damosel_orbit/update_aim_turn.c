@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/collision.h"
 
 /* The complete vector extents and macro address forms preserve retail's absolute
  * copies under -G8. Take the persistent direction pointer after the query so
@@ -28,7 +29,6 @@ extern float g_mothership_aim_dot;
 extern int g_mothership_line_clear;
 extern char g_boss_joint_world_pos[] MACRO_ADDR;
 extern char g_player_target_point[] MACRO_ADDR;
-extern int CollLine(void *, void *, int, void *, int);
 extern void mothership_turn_joints(char *, float, float);
 
 /* Update the aiming direction and its signed turn rate. */

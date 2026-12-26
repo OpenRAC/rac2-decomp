@@ -1,6 +1,6 @@
-/* func_PAL_L11_004169A8, the PAL copy of func_L11_00411D40: the same C, where the frame-based
+/* turret_update_pal, the PAL copy of TurretUpdate: the same C, where the frame-based
  * delays, rates and speeds take their 50 Hz values and the barrel's fire test becomes
- * func_PAL_002AF6C0. -frac2-gcse-unsplit-edges gives the mount branches their shared address setup.
+ * math_is_value_within_step_pal. -frac2-gcse-unsplit-edges gives the mount branches their shared address setup.
  */
 #include "common.h"
 #include "structs/moby.h"
@@ -35,10 +35,8 @@ extern f32 g_l11_turret_shot_radius __attribute__((sda)), g_l11_turret_shot_heig
 extern TurretVec g_l11_turret_muzzle_offset SDATA(D_L11_001B0CA0);
 extern TurretBeam g_turret_beam_table[];
 extern struct { u8 pad[0x160]; f32 unk160; s32 pad164, unk168, unk16C; f32 unk170; s32 pad174, unk178; } g_camera_l11_state;
-extern s32 FastDecTimer(void *);
 extern s32 math_is_value_within_step_pal(void *, f32);
 extern char *robot_spawn_debris(void *, void *, void *, s32, f32);
-extern void func_002A0F48(void *);
 extern void overlay_set_shared_flag(void);
 extern void hud_add_moby_marker(void *, s32, s32, s32, s32, s32, f32, f32, f32);
 
@@ -276,7 +274,7 @@ void turret_update_pal(Moby *moby) {
             anim_start_blended(moby, 4, 0, 1);
         }
         if (FastDecTimer(&vars->dismount_delay) != 0) {
-            func_002A0F48(moby);
+            refresh_moby_spatial_bounds(moby);
             moby->flags |= 4;
             overlay_set_shared_flag();
             moby_transform_joint_to_world(moby, 2, &work);

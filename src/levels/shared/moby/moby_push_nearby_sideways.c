@@ -4,13 +4,13 @@
 #include "structs/hero.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 extern float g_sideways_push_hit_param __attribute__((sda));
 extern float g_sideways_push_length __attribute__((sda));
 extern u8 *g_moby_pointer_list_2[];
 
-extern int coll_process_hit(float, void *, int, void *, void *);
-extern void moby_queue_hit(void *, void *, int, void *, void *, float);
+extern int coll_process_hit(void *, float, int, void *, void *);
 
 /* Pushes every nearby object (and the player) sideways around this object, like a whirl. Some objects are skipped. */
 void moby_push_nearby_sideways(Moby *self)
@@ -25,7 +25,7 @@ void moby_push_nearby_sideways(Moby *self)
     int i;
     Hero *game;
 
-    n = coll_process_hit(g_sideways_push_hit_param, self->position, 0, self, 0);
+    n = coll_process_hit(self->position, g_sideways_push_hit_param, 0, self, 0);
     if (n == 0)
         return;
     for (i = 0; i < n; i++) {

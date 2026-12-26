@@ -8,11 +8,11 @@
 #include "game/moby.h"
 #include "game/audio.h"
 
-/* func_L09_003FE3B0 and func_L09_003E3288 of L09_002F8BA0.c, in a unit of their own: retail's
+/* track_find_farthest_entry and region_scan_objects of mob_list_update_flags.c, in a unit of their own: retail's
    gcse ran on the unsplit flow graph here (-frac2-gcse-unsplit-edges, config/cflags.txt). With the
    critical edge from the peeled first comparison into the scan loop split, PRE puts the
    next-track-pointer add at the end of both peeled arms and the two successful-search exits no
-   longer cross-jump. In func_L09_003E3288, without the split, PRE puts the moby's state-byte load
+   longer cross-jump. In region_scan_objects, without the split, PRE puts the moby's state-byte load
    at the end of the 0xD0F test, where the class is still live in $v0, so the byte takes $v1 as in
    retail; the split edge block would take it instead and leave the byte in $v0. */
 

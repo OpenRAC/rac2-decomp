@@ -6,7 +6,7 @@
 #include "game/audio.h"
 #include "game/save.h"
 
-/* func_US2_002F6E10, the USA v2.00 copy of func_002F5FB8: the same C, where the display slot's
+/* mpeg_play_movie_us2, the USA v2.00 copy of mpeg_play_movie: the same C, where the display slot's
    width and height become bytes followed by a pixel format short at 0xE (passed to the upload
    and put in TEX0 in place of 0x13), the TEX0 word sets bit 62 instead of bit 63, and the
    queued dialog voice is cleared before waiting for the sound streams. */
@@ -18,7 +18,7 @@ typedef struct {
 } Toc;
 extern char g_copy_setup_data[];
 
-/* Plays the current FMV (D_001B220C, set up by func_002F5E20). With no stream it shows the
+/* Plays the current FMV (g_movie_size, set up by mpeg_begin_movie_playback). With no stream it shows the
    message and ends the movie state. Otherwise it uploads the two movie textures into display
    slot 2, sets the slot's TEX0 word, waits for the sound streams to idle, then decodes frames into
    the two 64-aligned buffers until the stream or the scripted frame list ends, loading each
@@ -41,14 +41,10 @@ extern int g_movie_chunk_state[];
 extern char g_str_movie_name[];
 extern void msg_box_panel_init_short_us2(int, int);
 extern void req_flush_queue(void *);
-extern int func_00126288(void *,short,short,short,short,short,short,short);
 extern int sceGsExecLoadImage(void *,void *);
 extern void mc_update_state_us2(void);
 extern int mpeg_play_movie_2(void *,void *,char *,char *,int,int);
-extern int req_pop_queue(void *,int *,int *);
 extern int sceGsSyncVCallback(void *);
-extern void gfx_reset_record_list(void);
-extern int request_begin_slot(int,int,int,int,unsigned char *);
 void mpeg_play_movie_us2(void)
 {
     long packet[12] __attribute__((aligned(16)));
@@ -77,11 +73,11 @@ void mpeg_play_movie_us2(void)
     displays = g_movie_display_slots;
     display = &displays[texture_index];
     base = 0x3F70;
-    func_00126288(packet,(short)base,(short)((1 << display->width) >> 6),display->psm,0,0,(short)(1 << display->width),(short)(1 << display->height));
+    sceGsSetDefLoadImage(packet,(short)base,(short)((1 << display->width) >> 6),display->psm,0,0,(short)(1 << display->width),(short)(1 << display->height));
     FlushCache(0);
     sceGsExecLoadImage(packet,g_movie_texture_base + display->tex0 * 16);
     gfx_wait_paths_idle(0,0);
-    func_00126288(packet,0x3F6C,1,0,0,0,16,16);
+    sceGsSetDefLoadImage(packet,0x3F6C,1,0,0,0,16,16);
     FlushCache(0);
     sceGsExecLoadImage(packet,g_movie_texture_base + display->tex1 * 16);
     gfx_wait_paths_idle(0,0);
@@ -148,4 +144,3 @@ void mpeg_play_movie_us2(void)
     if (result == 0 && status == 1) request_begin_slot(2,2,frame,0,0);
     else request_end_slot(0,0);
 }
-

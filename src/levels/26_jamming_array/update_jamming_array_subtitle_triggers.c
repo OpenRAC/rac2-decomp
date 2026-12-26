@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "pvars/jamming_array_subtitle_triggers.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -8,11 +9,7 @@
 
 extern int g_hero_tether_enabled[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda)) NOT_SDA;
-typedef struct {
-    unsigned short count, pad;
-    unsigned int time, levels;
-} SubtitleHistory;
-extern SubtitleHistory g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern int g_frame_l26_counter[] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 
@@ -49,7 +46,7 @@ void UpdateJammingArraySubtitleTriggers(char *moby) {
     case 1:
         if (g_hero_tether_enabled[0] != 0) {
             if (g_level_state_block.f0 == 0 && g_level_state_block.f24 == -1) {
-                unsigned int flags = g_subtitle_history[28].levels;
+                unsigned int flags = g_subtitle_history[28].level_mask;
                 flags &= (unsigned int)kind << g_current_map_index[0];
                 if (flags == 0) {
                     subtitle_request_voice_line(0x9C5, 0x1C);
@@ -60,7 +57,7 @@ void UpdateJammingArraySubtitleTriggers(char *moby) {
             0x1A5E0u <
                 (unsigned int)(g_frame_counter[0] - g_progress_statistics.f1a8)) {
             if (g_hero.state.current == HERO_STATE_IDLE && g_frame_l26_counter[0] >= 0x4B1) {
-                unsigned int flags = g_subtitle_history[12].levels;
+                unsigned int flags = g_subtitle_history[12].level_mask;
                 mask = 1u << g_current_map_index[0];
                 if ((flags & mask) == 0) {
                     subtitle_request_voice_line(0x9B5, 0xC);

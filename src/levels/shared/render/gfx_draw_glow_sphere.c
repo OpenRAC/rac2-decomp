@@ -5,8 +5,9 @@
 #include "game/render.h"
 #include "game/text.h"
 #include "game/particles.h"
+#include "structs/orbit_spark.h"
 
-/* func_L00_003C4B98 needs -fno-sched-interblock (config/cflags.txt): retail's inner-loop
+/* gfx_draw_glow_sphere needs -fno-sched-interblock (config/cflags.txt): retail's inner-loop
    arms keep the index load common to both and the increments at the join. The basis pointer
    is taken before the first vector call: a frame address first used after a call is
    anchored behind it. */
@@ -23,7 +24,7 @@ extern float g_glow_sphere_glint_uvs[][2];
 extern float g_glow_sphere_quad_points[][4];
 extern short g_glow_sphere_quad_indices[][4];
 
-/* The quad func_00280B90 draws: four corners, their colours and texture coordinates, then the
+/* The quad draw_world_quad draws: four corners, their colours and texture coordinates, then the
    four GS register values it is drawn with. */
 typedef struct {
     float corners[4][4];
@@ -40,10 +41,10 @@ typedef struct {
     float position[4];
 } Context4B98;
 
-/* Builds a basis that faces the point at D_L00_001B8DC0 from the owner's record, transforms the
-   290 points of D_L00_00292370 through it and draws them as three strips in the record's
-   colour, then draws 32 quads whose corners are D_L00_00293EB0 points picked by D_L00_002944B0,
-   corners 0-1 scaled by D_L00_001AFF30 and corners 2-3 by that times D_L00_001AFF34. */
+/* Builds a basis that faces the point at g_camera_l00_position from the owner's record, transforms the
+   290 points of g_glow_sphere_unit_points through it and draws them as three strips in the record's
+   colour, then draws 32 quads whose corners are g_glow_sphere_quad_points points picked by g_glow_sphere_quad_indices,
+   corners 0-1 scaled by g_glow_sphere_inner_scale and corners 2-3 by that times g_glow_sphere_outer_ratio. */
 /* Draws the glowing sphere effect: a ring of lit points facing the camera, then 32 soft quads around it. */
 void gfx_draw_glow_sphere(Moby *owner)
 {
@@ -144,8 +145,8 @@ void effect_draw_slot_sprites(char *owner)
 {
     unsigned int firstRGB = 0x103080;
     unsigned int secondRGB = 0xFFFFFF;
-    char *base = g_spark_slot_records;
-    char *p = base + 0x30;
+    OrbitSpark *base = g_spark_slot_records;
+    char *p = base->end;
     char *q = base;
     int i;
     int first_color;

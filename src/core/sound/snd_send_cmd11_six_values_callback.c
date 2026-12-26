@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/audio.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -25,7 +26,6 @@
  */
 #include "enums/snd_command.h"
 
-extern void snd_SendIOPCommandNoWait(s32 a, s32 b, void *p, s32 c, s32 d);
 
 /* Plays sound SOUND of BANK with a volume, pan, pitch modifier and pitch bend; CALLBACK gets the handle. */
 void snd_play_sound_vol_pan_pmpb(s32 bank, s32 sound, s32 volume, s32 pan, s32 pitch_mod, s32 pitch_bend, s32 callback, s32 data) {

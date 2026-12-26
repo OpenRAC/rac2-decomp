@@ -4,13 +4,13 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/math.h"
 
 extern float g_slot_effect_scale_table[] __attribute__((sda));
 extern int g_slot_effect_alpha_table[] __attribute__((sda));
 extern int g_slot_effect_in_use[] __attribute__((sda));
 extern float g_active_slot_effect_count __attribute__((sda));
 extern char g_camera_l23_position[];
-extern int FastDecTimer(void *);
 extern void DrawExpandingBillboardEffect(void *);
 
 /* Per-frame update of an effect object. It picks its strength from the distance to the
@@ -41,4 +41,3 @@ void slot_effect_update(Moby *object)
         DeleteMoby(object);
     }
 }
-

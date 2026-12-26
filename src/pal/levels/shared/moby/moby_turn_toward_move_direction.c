@@ -100,14 +100,14 @@ typedef struct {
 
 /* Per object kind (object->kind: 1 and 7, 8, 2..6, else) it picks a pair of ids and a scale, turns
    the object's phase (the float at 0x35C of its state) by that scale, stores the result of
-   func_00283D38 on the pair in object->tint, and, when the state's stamp is not the frame counter,
+   FastTweenColor on the pair in object->tint, and, when the state's stamp is not the frame counter,
    stamps the counter into the state of every entity of its group and registers
-   func_L03_003C4800 for the object with func_L00_002E6CF0. The kind selects its arm through the
+   part_spawn_at_attachment_points for the object with gfx_add_draw_callback_first. The kind selects its arm through the
    level's jump table; `cases` only keeps the labels alive, and the labels are named after the
    kind that reaches them. */
 void moby_pulse_tint_pal(Moby *object) {
     static void *cases[9] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c1, &&c8};
-    L03State *state = object->pvars;
+    BotVars *state = object->pvars;
     int pair[2];
     float scale;
     float angle;

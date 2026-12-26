@@ -1,8 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
-extern int FastDecTimer(short *);
-extern void part_kill(void *);
 extern int g_bounce_split_chance __attribute__((sda));
 extern void *part_spawn_spark_pal(char *, char *, int, int, int, int, int, int, int, float);
 

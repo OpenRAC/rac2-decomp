@@ -159,5 +159,3 @@ void rotating_object_group_update_pal(Moby *moby)
     if (obj->state_time <= 0xFFFE)
         ++obj->state_time;
 }
-
-

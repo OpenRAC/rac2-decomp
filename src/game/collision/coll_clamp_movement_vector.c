@@ -3,7 +3,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_00274A88 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
+/* coll_clamp_movement_vector in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 
 
 /* Limits how far a movement vector can push, clamping its length to small angle-based limits. */

@@ -1,11 +1,9 @@
 #include "common.h"
-/* The -G8 sibling of L04_002CC748.c: this body reads the level's small-data angle
-   D_L04_001AD840 through $gp, which needs -G8. */
-
-
-
-
-
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
+/* The -G8 sibling of hero_start_turn_sway_anim.c: this body reads the level's small-data angle
+   g_water_ripple_offset_x through $gp, which needs -G8. */
 
 
 extern f32 g_water_ripple_offset_x __attribute__((sda));
@@ -13,11 +11,7 @@ extern f32 g_water_ripple_offset_y;
 extern u8 g_camera_l04_state[];
 extern u8 g_camera_l04_position[];
 
-extern s32 func_310060(f32 *vec, f32 angle);
-extern f32 func_30EF70(f32 *vec, void *mat);
-extern f32 func_30FF88(s32 value);
 extern void func_3076D0(u32 a0, u32 a1);
-extern void func_3074C8(u8 *a0, u32 a1);
 extern void water_advance_ripple_step(u8 *a0, u32 a1);
 
 /* advances every ripple patch of the record the object at +0x28 points to */
@@ -47,11 +41,11 @@ void water_update_ripple_patches(u8 *moby) {
         pos[1] = *(f32 *)((u8 *)(offset + *(s32 *)(moby + 0x8)) + 0x4) + g_water_ripple_offset_y * 0.5f;
         pos[2] = *(f32 *)((u8 *)(offset + *(s32 *)(moby + 0x8)) + 0x8);
         pos[3] = 22.6f;
-        if (func_310060(pos, 71.5f) == -1 ||
-            func_30EF70(pos, g_camera_l04_position) > 71.5f)
+        if (fast_bsphere_check(pos, 71.5f) == -1 ||
+            fast_vec_dist(pos, g_camera_l04_position) > 71.5f)
             nearby = 0;
         *(f32 *)((u8 *)(offset + *(s32 *)(moby + 0x8)) + 0x4C) =
-            1.0f - func_30FF88(*(s16 *)(vars + 0x16)) / func_30FF88(60);
+            1.0f - IntToFloat(*(s16 *)(vars + 0x16)) / IntToFloat(60);
         if (nearby)
             *(u16 *)((u8 *)(offset + *(s32 *)(moby + 0x8)) + 0x1E) =
                 *(u16 *)(*(u8 **)(moby + 0x10) + i * 2);
@@ -63,7 +57,7 @@ void water_update_ripple_patches(u8 *moby) {
             if (*(u32 *)(table + 0x400) != 0)
                 func_3076D0(*(u32 *)(moby + 0x2C), *(u32 *)(moby + 0x28));
             else
-                func_3074C8(*(u32 *)(moby + 0x2C), *(u32 *)(moby + 0x28));
+                gfx_add_draw_callback_first(*(u32 *)(moby + 0x2C), *(u32 *)(moby + 0x28));
         }
     }
 }

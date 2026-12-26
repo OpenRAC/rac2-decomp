@@ -15,7 +15,6 @@ extern int mpeg_clear_buffer_flags(sceMpeg *);
 typedef int (*MpegCbFn)(void *, void *, void *);
 
 
-
 extern void mpeg_send_event_one(int);
 
 extern void mpeg_init_counters(void *, int, int);
@@ -32,8 +31,8 @@ int mpeg_has_no_pictures_decoded(Wrapper *mpeg) {
 /*
  * sceMpegReset (libmpeg.a:mpeg.o): clear the object's decode state
  * (unk000/004/008/0AC, the handler-table slot at +0x80, and +0x118), and
- * the wrapper's own +0x08, then call _clearEach (func_00130178) and hand
- * the object to func_00130088 (zero +0x848, kick the IPU chain via
+ * the wrapper's own +0x08, then call _clearEach (mpeg_reset_hardware) and hand
+ * the object to mpeg_restart_hardware (zero +0x848, kick the IPU chain via
  * r1_func_00127378).
  */
 /* Resets the video decoder back to its starting state. */

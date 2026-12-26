@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
 
 #include "pvars/protopet.h"
 #include "structs/moby.h"
@@ -15,7 +16,6 @@ extern BatchA_A18_s32 g_path_pointer_table[];
 extern BatchA_A18_s32 protopet_is_in_either_active_state(BatchA_A18_u8 *s);
 extern BatchA_A18_s32 path_apply_entry_to_moby(BatchA_A18_u8 *a0, BatchA_A18_s32 a1,
                                         BatchA_A18_s32 a2, BatchA_A18_s32 a3);
-extern BatchA_A18_s32 path_get_entry_id(void *a0);
 
 /* runs the 0x1E gate and, when it clears, the record query into a local buffer;
    answers whether the query found anything */
@@ -29,4 +29,3 @@ BatchA_A18_s32 protopet_find_for_group_pal(Moby *object) {
     }
     return 0;
 }
-

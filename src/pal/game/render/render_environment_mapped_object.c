@@ -4,7 +4,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* func_PAL_002EDA88, the PAL copy of func_002ECB70: the same C. */
+/* render_environment_mapped_object_pal, the PAL copy of render_environment_mapped_object: the same C. */
 
 /* func_PAL_002EDA88 draws the 38 environment-mapped quads of a 43-vertex mesh, as RAC1's
    render_environment_mapped_object (src/game/space.c) does with per-class tables. */

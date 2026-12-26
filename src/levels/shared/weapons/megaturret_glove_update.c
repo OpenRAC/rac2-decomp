@@ -5,6 +5,8 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 
 typedef struct {
@@ -12,9 +14,7 @@ typedef struct {
 } InputVector __attribute__((aligned(16)));
 
 extern int g_pad_held_flags;
-extern void moby_transform_joint_to_world(void *, int, void *);
-extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
-extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, void *, int, int, float);
+extern void CalculateAimedLaunchVelocity(void *, void *, int, float, float, float, float, int);
 extern char *megaturret_spawn_shot(void *, void *, void *);
 extern void ref_L00_003C8828_00(void (*)(void *), void *);
 extern void owner_effect_draw_active(void *);
@@ -31,7 +31,7 @@ void megaturret_glove_update(Moby *owner)
     moby_transform_joint_to_world(owner, 0, &origin);
     targetVector = &target;
     radius = g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f;
-    CalculateAimedLaunchVelocity(targetVector, &origin, 0, 0, 1.5f, radius, 0.25f, 0.0030555557f);
+    CalculateAimedLaunchVelocity(targetVector, &origin, 0, 1.5f, radius, 0.25f, 0.0030555557f, 0);
     allowed = 1;
     (context->has_hit) = coll_trace_projectile_to_impact(&origin, targetVector, context,
         context->aim_point, owner, 0, 0, 0.0030555557f);

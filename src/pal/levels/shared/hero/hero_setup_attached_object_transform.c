@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/camera.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,12 +11,10 @@ extern struct {
     u8 pad0[0x150];
     float x, y, z;
 } D_L00_001B8C80_A508;
-extern void cam_offset_point_by_side_direction(void *dst, void *src, float f);
-extern void moby_trail_add_copy(void *area, int a, int b, float f);
 extern void anim_start_blended_pal(void *obj, int a, int b, int c);
 
 /* Once per hero state, set up the object at resident +0x1220 (the special case uses a stored angle
-   and the level vector at +0x150 of the block func_L00_002BA410 queries, otherwise the unit scale
+   and the level vector at +0x150 of the block hero_probe_ground_slope_ahead queries, otherwise the unit scale
    and the parent transform) and pass the composed transform to the object at +0xF0.
    Does nothing once the byte at +0x123A is set. */
 void hero_setup_attached_object_transform_pal(void)
@@ -86,5 +85,3 @@ void hero_setup_attached_object_transform_pal(void)
     }
     anim_start_blended_pal(object, 6, 0, 4);
 }
-
-

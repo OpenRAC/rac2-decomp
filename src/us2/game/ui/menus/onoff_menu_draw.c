@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
-#include "game/text.h"
 #include "game/moby.h"
+#include "game/text.h"
+
 
 typedef struct { int ids[2]; } SolTextPair;
 extern SolTextPair g_toggle_menu_text_pair;

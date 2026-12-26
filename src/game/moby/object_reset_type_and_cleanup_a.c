@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/particles.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -24,7 +25,6 @@
  * SOFTWARE.
  */
 
-extern void object_reset_type_and_free();
 
 extern s8 g_object_cleanup_vtable_a[];
 

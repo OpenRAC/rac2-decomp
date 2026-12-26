@@ -6,6 +6,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
 
 extern int g_museum_dust_big_param_a __attribute__((sda));
 extern int g_museum_dust_param_a __attribute__((sda));
@@ -71,9 +72,7 @@ typedef struct {
 extern CollisionHit g_collision_l30_result;
 extern void hover_read_inputs_full(float *,float *,float *,float *,float *,float *);
 extern void part_spawn_museum_dust_burst(void *,void *,int,float,float,float,float,float,float);
-extern void moby_transform_joint_to_world(void *,int,void *);
-extern void make_hit_descriptor(void *,void *,int,void *,float);
-extern int coll_process_hit(void *,int,void *,void *,float);
+extern int coll_process_hit(void *, float, int, void *, void *);
 /* Moves the hover vehicle for one frame from the player's steering, speed, height and what it bumps into. */
 void UpdateHoverVehicleMotion(Moby *object,int input)
 {
@@ -203,9 +202,9 @@ void UpdateHoverVehicleMotion(Moby *object,int input)
     }
     moby_transform_joint_to_world(object,0,&frame.matrix[3]);
     frame.matrix[3].z+=g_vehicle_l30_ground_offset_2;
-    coll_process_hit(&frame.matrix[3],0,object,frame.matrix,g_vehicle_hit_param_a);
+    coll_process_hit(&frame.matrix[3], g_vehicle_hit_param_a, 0, object, frame.matrix);
     if(FastVecLength(motion)>g_vehicle_l30_min_speed_2*0.016666668f) {
         moby_transform_joint_to_world(object,1,&frame.scratch.contact.delta);
-        coll_process_hit(&frame.scratch.contact.delta,0,object,frame.matrix,g_vehicle_hit_param_c);
+        coll_process_hit(&frame.scratch.contact.delta, g_vehicle_hit_param_c, 0, object, frame.matrix);
     }
 }

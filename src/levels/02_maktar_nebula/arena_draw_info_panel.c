@@ -6,9 +6,8 @@
 
 
 extern void arena_draw_menu_help_prompts(char *, int);
-extern void FontPrintScaled(float, float, long long, char *, float, int, long long, char *);
+extern void FontPrintScaled(float, float, long long, char *, int, float, long long, char *);
 extern int arena_get_challenge_save_index(int);
-extern unsigned int func_001157AC(char *);
 extern int sprintf(char *, char *, ...);
 
 extern float g_arena_info_title_scale __attribute__((sda));
@@ -46,7 +45,7 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
     return result;
 }
 
-/* Level 2 copy of func_L11_004456A0 (src/levels/11_joba/joba_menu_draw_header_count_box.c), transcribed
+/* Level 2 copy of joba_menu_draw_header_count_box (src/levels/11_joba/joba_menu_draw_header_count_box.c), transcribed
    with this level's data. */
 /* Draws the info panel for the selected challenge: a title, a box and a line with the best result so far. */
 void arena_draw_info_panel(Moby *actor) {
@@ -66,8 +65,7 @@ void arena_draw_info_panel(Moby *actor) {
     scale = g_hud_label_scale;
     x = (float)g_arena_info_text_x;
     titleY = scaled_coord(g_arena_info_title_y, scale, half, one);
-    FontPrintScaled(x, (float)titleY, g_arena_info_title_x, text, g_arena_info_title_scale, -1,
-                  GetEffectTextureDescriptor(1), g_arena_info_panel_data);
+    FontPrintScaled(x, (float)titleY, g_arena_info_title_x, text, -1, g_arena_info_title_scale, GetEffectTextureDescriptor(1), g_arena_info_panel_data);
     scale = g_hud_label_scale;
     boxX = scaled_coord(g_arena_info_box_x, scale, half, one);
     boxY = scaled_coord(g_arena_info_box_y, scale, half, one);
@@ -76,12 +74,12 @@ void arena_draw_info_panel(Moby *actor) {
                   g_arena_info_text_color, 3);
     if (state->selected_challenge == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
         text = (char *)GetLocalizedString(0x2F46);
-        text_draw_window_large(rect, g_arena_info_large_window_id, text, func_001157AC(text));
+        text_draw_window_large(rect, g_arena_info_large_window_id, text, strlen(text));
     } else {
         text = (char *)GetLocalizedString(0x2F62);
         msg = (char *)GetLocalizedString(0x2F5E);
         sprintf(lineBuf, g_str_arena_panel_format, text, state->score, msg);
-        text_draw_window_large(rect, g_arena_info_large_window_id, lineBuf, func_001157AC(lineBuf));
+        text_draw_window_large(rect, g_arena_info_large_window_id, lineBuf, strlen(lineBuf));
     }
     text = (char *)GetLocalizedString(0x2F47);
     {
@@ -95,5 +93,5 @@ void arena_draw_info_panel(Moby *actor) {
         FontSetWindow(rect, boxX, boxY, g_arena_info_window_left, g_arena_info_window_right, g_arena_info_small_window_height, boxHeight,
                       g_arena_info_text_color, 3);
     }
-    text_draw_window_small(rect, g_arena_info_small_window_id, text, func_001157AC(text));
+    text_draw_window_small(rect, g_arena_info_small_window_id, text, strlen(text));
 }

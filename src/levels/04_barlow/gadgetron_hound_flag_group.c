@@ -6,12 +6,11 @@
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/math.h"
+#include "game/render.h"
 
 extern u8 *g_moby_l04_group_lists[];
 extern u8 *g_moby_l04_pool __attribute__((sda));
 
-extern void gfx_world_point_to_pixels(void *input, int *out_x, int *out_y);
-extern int part_l00_alloc_effect_slot(s32 a0, u16 a1, u16 a2, s32 a3, s32 a4, s32 a5, f32 *a6);
 extern s32 g_screen_width __attribute__((sda));
 extern s32 g_screen_height;
 extern f32 g_race_float_extra __attribute__((sda));
@@ -95,9 +94,8 @@ extern u8 g_effect_reset_byte_b;
 extern f32 g_effect_scale_x;
 extern f32 g_effect_scale_y;
 extern f32 g_effect_scale_z;
-extern void func_3325E0(void *a0, void *a1, void *a2);
 
-/* func_L04_004389C0 reads D_001A79F0 through $gp; it is in
+/* barlow_linked_fade_out_update reads g_current_map_index through $gp; it is in
    src/levels/04_barlow/barlow_linked_fade_out_update.c. */
 
 /* The level's list of live objects: the count is at +0x44 and the entries at +0x18C. */
@@ -122,7 +120,7 @@ void conversation_clear_target_on_talk(Moby *object) {
                 entry = g_conversation_entry_list.entries[i];
                 if (*(s16 *)((u8 *)entry + 0xAA) == object->oclass) {
                     if (g_effect_reset_byte_b == 0) {
-                        func_3325E0(entry, 0, &g_effect_reset_byte_a);
+                        AttachManipulator(entry, 0, &g_effect_reset_byte_a);
                         g_effect_scale_x = 2.75f;
                         g_effect_scale_y = 2.75f;
                         g_effect_scale_z = 2.75f;
@@ -133,9 +131,9 @@ void conversation_clear_target_on_talk(Moby *object) {
     }
 }
 
-/* State 0 arms the object and moves it to state 1; state 1 moves to state 2 once func_002A9640
-   finds a match while the state word is clear; state 2 makes the three func_002ABBB8 calls,
-   sets bit 2 of byte +0x1E of every entity of the group at +4 and calls func_0029F338. */
+/* State 0 arms the object and moves it to state 1; state 1 moves to state 2 once moby_get_hit
+   finds a match while the state word is clear; state 2 makes the three SpawnExplosionEffects calls,
+   sets bit 2 of byte +0x1E of every entity of the group at +4 and calls DeleteMoby. */
 void barlow_effect_burst_update(Moby *object)
 {
     BarlowEffectBurstVars *state = object->pvars;

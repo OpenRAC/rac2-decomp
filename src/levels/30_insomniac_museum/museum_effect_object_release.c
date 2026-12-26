@@ -5,53 +5,25 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/museum.h"
-#include "game/gameplay.h"
-#include "game/render.h"
 #include "vector_math.h"
-#include "game/moby.h"
+#include "pvars/museum_explosion_tester.h"
+#include "pvars/museum_particle_tester.h"
+#include "pvars/museum_tweak_menu.h"
+#include "pvars/museum_effect.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
 #include "game/math.h"
-#include "game/particles.h"
+#include "game/moby.h"
+#include "game/render.h"
 
-/* The private data of the object (Moby.pvars), as far as the code uses it. */
-typedef struct MuseumEffectVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ void *holder;
-    /* 0x54 */ u8 pad_54[0x8];
-    /* 0x5C */ s32 unk_5C;
-} MuseumEffectVars;
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateMuseumParticleTesterVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ s32 start_size;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 life;
-    /* 0x28 */ s32 color;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 end_alpha;
-    /* 0x38 */ s32 position_w;
-    /* 0x3C */ void *child;
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ s32 cuboid_index;
-} UpdateMuseumParticleTesterVars;
 
 extern int g_museum_tweak_menu_active __attribute__((sda));
 extern unsigned char g_tweak_item_types[];
 extern void *g_tweak_item_ptrs[];
 extern int g_tweak_item_ranges[][2];
-extern void func_2EDB20(void *, void *);
-extern void func_323FB0(void *, int, int);
 extern void museum_tweak_menu_draw(char *);
-extern int func_326868(void *, int);
-extern int func_32B1B0(int, int, int);
-extern void func_320FD0(void *, int, int);
-extern int func_32C070(void *);
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
 extern long g_pad_pressed_flags;
@@ -91,36 +63,34 @@ typedef struct { char pad[0x4c]; short minimum, maximum; } MuseumParticleBounds;
 extern struct { char pad[0x150]; short x, y; } g_screen_adjust_offsets;
 extern void gfx_l05_draw_jittered_billboard_quad(void *, int, float, float, float, float, float, int);
 
-extern void func_42C028(int);
-extern void func_316DB8(char *);
 
 /* Restores a saved setting and removes the helper object this object created. */
 void museum_effect_object_release(Moby *moby) {
     MuseumEffectVars *vars = moby->pvars;
 
-    func_42C028(3);
-    g_hero.pending_item[0] = vars->unk_5C;
-    func_316DB8(vars->holder);
+    cam_set_mode_state(3);
+    g_hero.pending_item[0] = vars->saved;
+    DeleteMoby(vars->holder);
 }
 
 
 /* Updates the tuning menu: draws it, moves the cursor, and changes the chosen value with left and right. */
 void museum_tweak_menu_update(Moby *moby) {
-    int *vars = moby->pvars;
+    MuseumTweakMenuVars *vars = moby->pvars;
     int step = 0;
     g_museum_tweak_menu_active = 1;
     g_hero.move_lock_timer = 5;
-    func_2EDB20(museum_tweak_menu_draw, moby);
+    gfx_add_draw_callback_first(museum_tweak_menu_draw, moby);
     if (((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & PAD_IN_PRESSED(PAD_TRIANGLE | PAD_SQUARE)) {
-        func_316DB8(moby);
+        DeleteMoby(moby);
         return;
     }
     if (g_pad_state.pressed & PAD_DOWN) {
-        func_323FB0(vars, vars[1] - 1, 1);
-        if (vars[2] < vars[0] - 15) vars[2]++;
+        math_step_int_toward_target(vars, vars->unk_04 - 1, 1);
+        if (vars->unk_08 < vars->unk_00 - 15) vars->unk_08++;
     } else if (g_pad_state.pressed & PAD_UP) {
-        func_323FB0(vars, 0, 1);
-        if (vars[0] < vars[2]) vars[2]--;
+        math_step_int_toward_target(vars, 0, 1);
+        if (vars->unk_00 < vars->unk_08) vars->unk_08--;
     } else if (g_pad_state.held & PAD_RIGHT) {
         step = (g_pad_state.held & (PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)) ? 5 : 1;
     } else if (g_pad_state.held & PAD_LEFT) {
@@ -128,36 +98,36 @@ void museum_tweak_menu_update(Moby *moby) {
     }
     if (step && moby->state_time >= 5) {
         moby->state_time = 0;
-        switch (g_tweak_item_types[vars[0]]) {
+        switch (g_tweak_item_types[vars->unk_00]) {
         case 0: {
-            int value = *(int *)g_tweak_item_ptrs[vars[0]];
+            int value = *(int *)g_tweak_item_ptrs[vars->unk_00];
             value += step;
-            if (value > g_tweak_item_ranges[vars[0]][1]) value = g_tweak_item_ranges[vars[0]][1];
-            else if (value < g_tweak_item_ranges[vars[0]][0]) value = g_tweak_item_ranges[vars[0]][0];
-            *(int *)g_tweak_item_ptrs[vars[0]] = value;
+            if (value > g_tweak_item_ranges[vars->unk_00][1]) value = g_tweak_item_ranges[vars->unk_00][1];
+            else if (value < g_tweak_item_ranges[vars->unk_00][0]) value = g_tweak_item_ranges[vars->unk_00][0];
+            *(int *)g_tweak_item_ptrs[vars->unk_00] = value;
             break;
         }
         case 1: {
-            float value = *(float *)g_tweak_item_ptrs[vars[0]] + step * 0.01f;
-            if (value > g_tweak_item_ranges[vars[0]][1]) value = g_tweak_item_ranges[vars[0]][1];
-            else if (value < g_tweak_item_ranges[vars[0]][0]) value = g_tweak_item_ranges[vars[0]][0];
-            *(float *)g_tweak_item_ptrs[vars[0]] = value;
+            float value = *(float *)g_tweak_item_ptrs[vars->unk_00] + step * 0.01f;
+            if (value > g_tweak_item_ranges[vars->unk_00][1]) value = g_tweak_item_ranges[vars->unk_00][1];
+            else if (value < g_tweak_item_ranges[vars->unk_00][0]) value = g_tweak_item_ranges[vars->unk_00][0];
+            *(float *)g_tweak_item_ptrs[vars->unk_00] = value;
             break;
         }
         case 2: {
-            unsigned char value = *(unsigned char *)g_tweak_item_ptrs[vars[0]];
+            unsigned char value = *(unsigned char *)g_tweak_item_ptrs[vars->unk_00];
             value += step;
-            if (value > g_tweak_item_ranges[vars[0]][1]) value = g_tweak_item_ranges[vars[0]][1];
-            else if (value < g_tweak_item_ranges[vars[0]][0]) value = g_tweak_item_ranges[vars[0]][0];
-            *(unsigned char *)g_tweak_item_ptrs[vars[0]] = value;
+            if (value > g_tweak_item_ranges[vars->unk_00][1]) value = g_tweak_item_ranges[vars->unk_00][1];
+            else if (value < g_tweak_item_ranges[vars->unk_00][0]) value = g_tweak_item_ranges[vars->unk_00][0];
+            *(unsigned char *)g_tweak_item_ptrs[vars->unk_00] = value;
             break;
         }
         case 3: {
-            short value = *(short *)g_tweak_item_ptrs[vars[0]];
+            short value = *(short *)g_tweak_item_ptrs[vars->unk_00];
             value += step;
-            if (value > g_tweak_item_ranges[vars[0]][1]) value = g_tweak_item_ranges[vars[0]][1];
-            else if (value < g_tweak_item_ranges[vars[0]][0]) value = g_tweak_item_ranges[vars[0]][0];
-            *(short *)g_tweak_item_ptrs[vars[0]] = value;
+            if (value > g_tweak_item_ranges[vars->unk_00][1]) value = g_tweak_item_ranges[vars->unk_00][1];
+            else if (value < g_tweak_item_ranges[vars->unk_00][0]) value = g_tweak_item_ranges[vars->unk_00][0];
+            *(short *)g_tweak_item_ptrs[vars->unk_00] = value;
             break;
         }
         }
@@ -166,86 +136,67 @@ void museum_tweak_menu_update(Moby *moby) {
 }
 
 
-/* func_L30_00413528 is defined in L30_00413528.c. */
-
-/* func_L30_004135A0 is defined in L30_004135A0-g8.c. */
-
-
 /* Updates the explosion tester: opens the tuning menu on a button press and spawns a test explosion every 45 frames. */
 void UpdateMuseumExplosionTester(Moby *moby) {
-    char *vars = moby->pvars;
+    MuseumExplosionTesterVars *vars = moby->pvars;
     Moby *menu;
     long buttons;
     switch (moby->state) {
     case 0:
         *(int *)&moby->position[3] = 0;
-        func_320FD0(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (*(int *)(vars + 0x3C) != -1 && func_326868(g_hero.motion.pos, *(int *)(vars + 0x3C))) {
-            func_32B1B0(1, 0x27E6, 1);
+        if (vars->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
+            ForceClaimNotice(1, 0x27E6, 1);
             buttons = g_pad_pressed_flags;
             buttons &= 3;
-            if (buttons == 3) func_320FD0(moby, 2, -1);
+            if (buttons == 3) moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (func_32C070(moby)) {
-            *(char **)(vars + 0x2C) = museum_tweak_menu_spawn(moby);
-            MuseumTweakMenuAddItem(*(void **)(vars + 0x2C), vars + 4, g_str_tweak_toggle_label, 1, 0, 1);
-            MuseumTweakMenuAddItem(*(void **)(vars + 0x2C), vars + 12, g_str_tweak_value_label_a, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(vars + 0x2C), vars + 16, g_str_tweak_value_label_b, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(vars + 0x2C), vars + 20, g_str_tweak_value_label_c, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(vars + 0x2C), vars + 24, g_str_tweak_value_label_d, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(vars + 0x2C), vars + 28, g_str_tweak_value_label_e, 0, 0, 50);
-            MuseumTweakMenuAddItem(*(void **)(vars + 0x2C), vars + 32, g_str_tweak_color_label_a, 0, 0, 255);
-            MuseumTweakMenuAddItem(*(void **)(vars + 0x2C), vars + 36, g_str_tweak_color_label_b, 0, 0, 255);
-            MuseumTweakMenuAddItem(*(void **)(vars + 0x2C), vars + 40, g_str_tweak_color_label_c, 0, 0, 255);
-            MuseumTweakMenuAddItem(*(void **)(vars + 0x2C), vars + 48, g_str_tweak_flag_label_a, 0, 0, 1);
-            MuseumTweakMenuAddItem(*(void **)(vars + 0x2C), vars + 52, g_str_tweak_flag_label_b, 0, 0, 1);
-            MuseumTweakMenuAddItem(*(void **)(vars + 0x2C), vars + 8, g_str_tweak_flag_label_c, 0, 0, 1);
+        if (flag_set_first_pending(moby)) {
+            *(char **)(&vars->child_2C) = museum_tweak_menu_spawn(moby);
+            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_04, g_str_tweak_toggle_label, 1, 0, 1);
+            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_0C, g_str_tweak_value_label_a, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_10, g_str_tweak_value_label_b, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_14, g_str_tweak_value_label_c, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_18, g_str_tweak_value_label_d, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_1C, g_str_tweak_value_label_e, 0, 0, 50);
+            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_20, g_str_tweak_color_label_a, 0, 0, 255);
+            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_24, g_str_tweak_color_label_b, 0, 0, 255);
+            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_28, g_str_tweak_color_label_c, 0, 0, 255);
+            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->sound, g_str_tweak_flag_label_a, 0, 0, 1);
+            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_34, g_str_tweak_flag_label_b, 0, 0, 1);
+            MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->shake, g_str_tweak_flag_label_c, 0, 0, 1);
 
         }
-        func_32B1B0(1, 0, 1);
-        menu = *(char **)(vars + 0x2C);
+        ForceClaimNotice(1, 0, 1);
+        menu = *(char **)(&vars->child_2C);
         if (!menu || menu->oclass != 0x118A /* moby class 4490 */ || menu->state == 0xFE || menu->state == 0xFD) {
-            func_320FD0(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     }
     if (moby->position[3] >= 45.0f) {
         int color;
         *(int *)&moby->position[3] = 0;
-        color = (*(int *)(vars + 0x28) << 16) | (*(int *)(vars + 0x24) << 8) | *(int *)(vars + 0x20);
-        *(char **)vars = museum_explosion_spawn(moby->position, *(float *)(vars + 4), *(int *)(vars + 8), *(int *)(vars + 0xC), *(int *)(vars + 0x10), *(int *)(vars + 0x14), *(int *)(vars + 0x18), *(int *)(vars + 0x1C), *(int *)(vars + 0x30), *(int *)(vars + 0x34), *(int *)(vars + 0x38), color);
+        color = (vars->unk_28 << 16) | (vars->unk_24 << 8) | vars->unk_20;
+        *(char **)vars = museum_explosion_spawn(moby->position, vars->unk_04, vars->shake, vars->unk_0C, vars->unk_10, vars->unk_14, vars->unk_18, vars->unk_1C, vars->sound, vars->unk_34, vars->unk_38, color);
     }
     moby->position[3] += 1.0f;
 }
 
-/* func_L30_004153D8 is defined in L30_004153D8.c. */
-
-/* func_L30_004158B0 is defined in L30_004158B0-g8.c. */
-
-/* func_L30_00416A88 is defined in L30_00416A88-g8.c. */
-
-/* func_L30_00416D88 is defined in L30_00416D88-g8.c. */
-
-/* func_L30_00417988 is defined in L30_00417988-g8.c. */
-
-
-extern char *func_316A50(int);
-extern void func_32BFF0(void *, void *);
-extern void func_2F56B0(void *, void *);
 
 /* Creates a helper effect object linked to this one and stores it in this object's variables. */
 void museum_effect_object_spawn(Moby *moby) {
     MuseumEffectVars *vars = moby->pvars;
     Moby *spawned;
 
-    spawned = func_316A50(0xB28 /* moby class 2856 */);
+    spawned = CreateMoby(0xB28 /* moby class 2856 */);
     if (spawned == 0) return;
-    func_32BFF0(spawned, moby);
-    func_2F56B0(spawned->rot_rows, spawned->rot);
+    moby_init_child_from_parent(spawned, moby);
+    euler_rotation_basis(spawned->rot_rows, spawned->rot);
     spawned->flags |= 0x100;
     vars->holder = spawned;
 }
@@ -253,7 +204,7 @@ void museum_effect_object_spawn(Moby *moby) {
 
 /* Updates the particle tester: opens the tuning menu on a button press and emits a test particle at random intervals. */
 void UpdateMuseumParticleTester(Moby *moby) {
-    UpdateMuseumParticleTesterVars *vars = moby->pvars;
+    MuseumParticleTesterVars *vars = moby->pvars;
     MuseumParticleBounds *bounds = (MuseumParticleBounds *)vars;
     Particle *particle;
 
@@ -274,9 +225,9 @@ void UpdateMuseumParticleTester(Moby *moby) {
     case 2:
         if (flag_set_first_pending(moby)) {
             vars->child = museum_tweak_menu_spawn(moby);
-            MuseumTweakMenuAddItem(vars->child, (char *)vars + 0x00, g_str_effect_pos_x, 1, -1000, 1000);
-            MuseumTweakMenuAddItem(vars->child, (char *)vars + 0x04, g_str_effect_pos_y, 1, -1000, 1000);
-            MuseumTweakMenuAddItem(vars->child, (char *)vars + 0x08, g_str_effect_pos_z, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->velocity_x, g_str_effect_pos_x, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->velocity_y, g_str_effect_pos_y, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->velocity_z, g_str_effect_pos_z, 1, -1000, 1000);
             MuseumTweakMenuAddItem(vars->child, &vars->start_size, g_str_effect_scale, 0, 1, 1000);
             MuseumTweakMenuAddItem(vars->child, &vars->unk_14, g_str_effect_color_red, 0, 0, 255);
             MuseumTweakMenuAddItem(vars->child, &vars->unk_18, g_str_effect_color_green, 0, 0, 255);
@@ -289,8 +240,8 @@ void UpdateMuseumParticleTester(Moby *moby) {
             MuseumTweakMenuAddItem(vars->child, &vars->end_alpha, g_str_effect_gravity, 1, -1000, 1000);
             MuseumTweakMenuAddItem(vars->child, &vars->unk_40, g_str_effect_particle_type, 0, 0, 103);
             MuseumTweakMenuAddItem(vars->child, &vars->unk_44, g_str_effect_particle_frame, 0, 0, 20);
-            MuseumTweakMenuAddItem(vars->child, (char *)vars + 0x4C, g_str_effect_angle_a, 3, 0, 1000);
-            MuseumTweakMenuAddItem(vars->child, (char *)vars + 0x4E, g_str_effect_angle_b, 3, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, vars->pad_4C, g_str_effect_angle_a, 3, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->pad_4C[2], g_str_effect_angle_b, 3, 0, 1000);
         }
         ForceClaimNotice(1, 0, 1);
         if (vars->child == 0
@@ -338,20 +289,16 @@ void museum_draw_countdown_effect(Moby *moby) {
     }
 }
 
-extern int func_2F4B08(char *);
-extern void func_2EDD78(void *, char *);
 extern void screen_flash_and_glow_draw(char *);
 
 /* Runs the next step once the first check passes, otherwise removes this object. */
 void museum_run_follow_up_step(Moby *moby) {
     PartL16SpawnExplosionBurstVars *vars = moby->pvars;
 
-    if (func_2F4B08(vars) == 0) {
-        func_2F4B08(&vars->delay);
-        func_2EDD78((void *)screen_flash_and_glow_draw, moby);
+    if (FastDecTimer(vars) == 0) {
+        FastDecTimer(&vars->delay);
+        gfx_queue_draw_callback((void *)screen_flash_and_glow_draw, moby);
     } else {
-        func_316DB8(moby);
+        DeleteMoby(moby);
     }
 }
-
-/* func_L30_0041B848 is defined in L30_0041B848.c. */

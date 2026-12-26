@@ -2,7 +2,9 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/particles.h"
+#include "game/math.h"
+
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 /* What enemy_spawn_record makes its sparks from. */
 typedef struct {
@@ -21,8 +23,6 @@ extern float g_spark_ring_rise_min __attribute__((sda));
 extern float g_spark_ring_rise_max __attribute__((sda));
 extern u32 g_spark_l11_puff_color __attribute__((sda));
 extern ParticleSettings g_spark_ring_particle_settings __attribute__((sda));
-extern void *enemy_spawn_record(void *position, void *velocity, ParticleSettings *settings, void *kind,
-                                int spin_speed);
 /* KEPT: the floats stand before the last int; they go to registers of their own. */
 
 /* Throws a ring of sparks that rise and flat puffs out from a position, spread evenly from a random angle. */

@@ -4,7 +4,7 @@
 
 extern unsigned char *g_cloud_object_list;
 
-/* Like func_L05_0037B108 without its first three kinds, with this function's own callees. */
+/* Like effect_remove_family_mobys without its first three kinds, with this function's own callees. */
 /* Removes the leftover effect and decoration objects of several classes from the object list. */
 void cloud_destroy_leftover_objects(void) {
     Moby *object = g_cloud_object_list;

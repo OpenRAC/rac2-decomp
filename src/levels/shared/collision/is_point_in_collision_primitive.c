@@ -3,7 +3,7 @@
 #include "vector_math.h"
 
 
-/* The grid's primitive (func_L00_002DB350): its centre, then which shape it is. */
+/* The grid's primitive (FindIntersectingGridPrimitive): its centre, then which shape it is. */
 typedef struct {
     float position[3], radius;
     int type, index;

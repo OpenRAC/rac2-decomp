@@ -2,7 +2,6 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-extern int FastDecTimer(void *);
 extern short g_ship_turn_anim_early __attribute__((sda)), g_ship_turn_anim_default __attribute__((sda));
 /* Smoothly turns the ship toward a new heading over a short time. Returns 1 while the turn is in progress. */
 int ship_update_turn_animation(char *object)

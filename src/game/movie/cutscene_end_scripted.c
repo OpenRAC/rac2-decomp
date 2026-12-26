@@ -20,7 +20,7 @@ typedef struct { char pad[0x12C0]; Moby *object; } SceneEndRoot;
 typedef struct { char pad[0xB0]; float fade; } SceneFade;
 extern SceneFade g_view_params;
 extern MenuSystem g_menu_system;
-/* Read at an offset from an earlier small-data name (as in 002F5220-g8.c), so
+/* Read at an offset from an earlier small-data name (as in load_data_and_setup_callback.c), so
    retail never puts the load in a delay slot. */
 typedef struct { int unk0; Moby *moby; void *data; } SceneTalkEnd;
 extern SceneTalkEnd g_dialogue_talk_state MACRO_ADDR;
@@ -30,12 +30,12 @@ extern float g_screen_fade __attribute__((sda));
 extern int sceGsSyncV(int);
 
 /* Scene teardown: puts the transition word back to 5 unless it is 6 or 7,
-   calls func_0027D330(12) and waits until the transition is idle with
-   nothing pending, then until func_00132028 returns 0; sets the fade to
+   calls FadeToBlack(12) and waits until the transition is idle with
+   nothing pending, then until snd_Pump returns 0; sets the fade to
    0.63, clears the control words, releases every scene object (dropping its
    model's use count and entry) and the object held at g_hero+0x12C0,
-   and clears bit 0 of flags34 on the objects held at D_001B178C+4 and
-   D_001F2840+0xFC. */
+   and clears bit 0 of flags34 on the objects held at g_dialogue_talk_state+4 and
+   g_menu_system+0xFC. */
 /* Ends a scripted scene: waits for loading to finish and frees all of its objects. */
 void cutscene_end_scripted(void)
 {

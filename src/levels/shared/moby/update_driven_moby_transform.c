@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/render.h"
 #include "game/gameplay.h"
+#include "game/render.h"
+
 
 extern char *g_path_l05_entry_table, *g_feltzin_target_mobys;
 typedef struct {
@@ -20,7 +21,7 @@ extern float g_cam_look_d_spring_length __attribute__((sda));
 /* The direction has an unknown complete extent; only its GP address is needed. */
 extern float direction[] SDATA(D_L05_001B1C00);
 
-extern float math_step_spring_damper_clamped(float, float, float, float, float, void *);
+extern float math_step_spring_damper_clamped(void *, float, float, float, float, float);
 extern float math_cosine_blend(float, float, float);
 extern float math_wrap_angle_to_pi(float);
 extern void math_build_axis_angle_quat(void *, void *, float);
@@ -74,8 +75,7 @@ void UpdateDrivenMobyTransform(char *obj)
     } else if (lean_fraction > 1.0f) {
         lean_fraction = 1.0f;
     }
-    F(state, 0xC) = math_step_spring_damper_clamped(F(state, 0xC), lean_fraction, g_ship_lean_spring_stiffness,
-                                  g_ship_lean_spring_damping, 0.0f, state + 0x10);
+    F(state, 0xC) = math_step_spring_damper_clamped(state + 0x10, F(state, 0xC), lean_fraction, g_ship_lean_spring_stiffness, g_ship_lean_spring_damping, 0.0f);
     FastVecScale(lift_offset, obj + 0x20, F(state, 0x254) * F(state, 0xC));
     FastVecAdd(moby->position, moby->position, lift_offset);
     if (g_feltzin_challenge_state.flag) {

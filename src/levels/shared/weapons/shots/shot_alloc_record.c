@@ -6,15 +6,17 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "structs/moby_blocks.h"
+#include "game/collision.h"
+#include "game/particles.h"
 
-extern void *func_003100D8(int id);
 
 extern int g_shot_record_last_alloc __attribute__((sda));
 
 /* Allocates a record and tags it released-empty; returns it, or zero when the allocation failed. */
 void *shot_alloc_record(int unused)
 {
-    Moby *p = (char *)func_003100D8(0x1136);
+    Moby *p = (char *)CreateMoby(0x1136);
 
     if (p != 0) {
         int v = 0xFF;
@@ -122,11 +124,7 @@ void shot_init_tables(void) {
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
-extern int CollLine(void *, void *, int, void *, int);
 extern void moby_get_offset_point(void *, void *);
-extern void func_002A0F48(void *);
-extern void AddMobyToIndexList(void *, void *, int);
-extern int part_alloc_effect_slot(void *, int, float, float, float);
 
 extern int g_shot_record_next_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index __attribute__((nosda));
@@ -164,7 +162,7 @@ char *SpawnAimedProjectile(Moby *owner, void *position, Moby *target, void *colo
     Vector aim, offset, tmp1, tmp2, tmp3, tmp4;
     Moby *m = (Moby *)CreateMoby(0xed7 /* moby class 3799 */);
     ProjectileState *s;
-    char *hit;
+    TargetInfo *hit;
     float scale;
 
     if (m) {
@@ -249,8 +247,8 @@ char *SpawnAimedProjectile(Moby *owner, void *position, Moby *target, void *colo
         if (target) {
             hit = moby_get_target_info(target);
             if (hit) {
-                *(unsigned short *)(hit + 0x1e) |= 0x80;
-                if (*(unsigned char *)(hit + 0xb))
+                hit->unk_1E |= 0x80;
+                if (hit->unk_0B[0])
                     s->homing = 0;
             }
         }
@@ -272,7 +270,7 @@ char *SpawnAimedProjectile(Moby *owner, void *position, Moby *target, void *colo
             qcopy(m->position, g_hero_l00_position);
         }
         moby_get_offset_point(m, g_shot_history_points + s->index * 64);
-        func_002A0F48(m);
+        refresh_moby_spatial_bounds(m);
         AddMobyToIndexList(m, g_homing_moby_index_list, 31);
         s->handle = part_alloc_effect_slot(m, 0, 1.0f, 1.0f, 1.0f);
         m->scale *= 2.5f;
@@ -280,7 +278,6 @@ char *SpawnAimedProjectile(Moby *owner, void *position, Moby *target, void *colo
     return (char *)m;
 }
 
-extern int FastDecTimer(void *);
 extern short g_strand_timers[] __attribute__((sda));
 extern short g_strand_alphas[] __attribute__((sda));
 extern short g_strand_periods[] __attribute__((sda));

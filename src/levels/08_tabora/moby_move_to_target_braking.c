@@ -5,9 +5,10 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
+
 extern void clamp_vector_length(void *,void *,float);
 extern float math_ease_out_quad(float);
-extern float math_turn_angle_toward_target(float,float,float,void *,float,float);
+extern float math_turn_angle_toward_target(void *, float, float, float, float, float);
 /* Moves the object toward its target point, speeding up and then slowing down to stop there.
    Returns 1 while it is braking. */
 int moby_move_to_target_braking(Moby *moby,float accel,float speed,float turn,float blend,float angle) {
@@ -36,8 +37,8 @@ int moby_move_to_target_braking(Moby *moby,float accel,float speed,float turn,fl
     moby_move_and_collide(moby,vars->movement,0,0.0f,limit,0.0f);
     moby->position[2]-=2.0f;
     FastVecSub(vars->movement,vars->movement,vars->push);
-    vars->speed_208=math_turn_angle_toward_target(vars->speed_208,turn,0.0005817764904350042f,&vars->turn_velocity,0.0017453294713050127f,0.03490659222006798f);
-    moby->rot[1]=math_turn_angle_toward_target(moby->rot[1],angle,0.0004848137323278934f,&vars->pitch_velocity,0.0017453294713050127f,0.03490659222006798f);
+    vars->speed_208=math_turn_angle_toward_target(&vars->turn_velocity, vars->speed_208, turn, 0.0005817764904350042f, 0.0017453294713050127f, 0.03490659222006798f);
+    moby->rot[1]=math_turn_angle_toward_target(&vars->pitch_velocity, moby->rot[1], angle, 0.0004848137323278934f, 0.0017453294713050127f, 0.03490659222006798f);
     FastVecScale(vars->push,vars->push,0.95f);
     FastVecSub(dir,moby->position,old);
     clamp_vector_length(dir,dir,0.13333334f);

@@ -4,16 +4,17 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/save.h"
 /* Level 23 encounter HUD: three backing sprites, two EAA4 icons, the two ratio bars, the
  * EAA5 icon with its counter text and up to two counter icons, a pending prompt message and the
- * optional prompt panel. It is the one-sided counterpart of func_L22_003A5018 (levels 22 and
- * 23), whose layout and helpers it follows. Its 16-byte colour block D_L23_001B1770 is reached
+ * optional prompt panel. It is the one-sided counterpart of DrawSpaceCombatHud (levels 22 and
+ * 23), whose layout and helpers it follows. Its 16-byte colour block g_hud_gradient_colors is reached
  * through $gp, hence -G16 (with -g, which keeps the nop pairs before each div.s) in a unit of
  * its own.
  *
  * NOTE REVIEW: three sites use the accepted dead-test HUD idioms as written: label_y at the two
  * EAA4 icon y coordinates, and upstream's scaled_coord at the counter text y and at the panel's
- * box coordinate (the same func_002802E0 argument upstream rounds with it). Their tests leave no
+ * box coordinate (the same FontSetWindow argument upstream rounds with it). Their tests leave no
  * instruction, but retail allocates and schedules those sites as if a block ended there. The
  * plain conversion and a one-pass group were measured at each site and do not match.
  */
@@ -78,11 +79,7 @@ extern int g_hud_icon_d_height __attribute__((sda));
 extern int g_hud_icon_d_offset_x __attribute__((sda));
 extern int g_hud_draw_counter __attribute__((sda));
 
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern int sprintf(char *, char *, ...);
-extern int func_001157AC(char *);
-extern int level_l00_call_module_handler_with_arg_9(int, int);
-extern void level_forward_draw_args(int, int, int, int, int, int, int, int, int, int);
 
 /* Screen-space y coordinates take an extra offset in display mode 1. */
 static __inline__ int Y3(float y) {
@@ -208,7 +205,7 @@ int L23_DrawEncounterHud(void) {
     sprintf(counter_text, g_str_hud_counter_format, hud->counter);
     text = counter_text;
     text_draw_centered_medium(g_hud_counter_text_x, scaled_coord(g_hud_counter_text_y, g_hud_scale_y, half2, 1),
-                  g_hud_text_param, (unsigned char *)text, func_001157AC(text));
+                  g_hud_text_param, (unsigned char *)text, strlen(text));
     if (hud->icons) {
         int sprite = GetIconFrame(0xEAA5, one2);
         float sy = (float)g_hud_icon_d_y * g_hud_scale_y + half2;

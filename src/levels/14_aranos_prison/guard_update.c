@@ -7,6 +7,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/animation.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosPrisonGuardVars {
@@ -51,7 +52,7 @@ typedef struct AranosPrisonGuardVars {
 
 extern float g_guard_frame_scale __attribute__((sda));
 extern float g_guard_alt_frame_scale __attribute__((sda));
-/* A float pair (lower, upper), read through two address forms as in func_L12_00426C08. */
+/* A float pair (lower, upper), read through two address forms as in hopping_enemy_update. */
 extern float g_guard_random_range[] __attribute__((sda));
 extern float D_L14_001B18B8_gp[] SDATA(D_L14_001B18B8);
 extern int g_frame_tick_counter[] __attribute__((sda));
@@ -60,8 +61,7 @@ extern void moby_l02_explode_and_remove(void *);
 extern int moby_run_entry_hook_by_mode(void *,void *,int);
 extern void turret_clamp_aim_yaw_pitch(void *);
 extern int coll_test_hit_at_bone(void *,int,float,float,int,float,int,int,int);
-extern int coll_sweep_from_object(void *,void *,float,float,int,float,int,int,int);
-extern void part_spawn_falling_puff(void *);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void moby_reset_turn_place(void *);
 extern void group_marker_update_pulse(void *);
 
@@ -242,7 +242,7 @@ void guard_l14_update(Moby *moby) {
         vec_scale_to_length(&vec,vars->unk_1A0,1.0f);
         moby_run_entry_hook_by_mode(moby,&vec,0);
         part_spawn_falling_puff(moby);
-        coll_sweep_from_object(moby,moby->position,0.6f,1.0f,0x4000000,1.0f,0,1,0);
+        coll_sweep_from_object(moby, moby->position, 0.6f, 0x4000000, 1.0f, 1.0f, 0, 1, 0);
         if (vars->unk_190>=moby->position[2]) {
             if (vars->unk_314==1) moby_set_state(moby,8,2);
             else moby_set_state(moby,2,0);

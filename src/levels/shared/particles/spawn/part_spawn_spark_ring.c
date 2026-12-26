@@ -19,8 +19,7 @@ extern float g_camera_l00_position[];
 
 /* out = vector turned around axis. */
 /* KEPT: the floats stand between the others; they go to registers of their own. */
-extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float min_growth, float max_growth,
-                                            float size, int spin_speed, void *velocity, int color, int position_w);
+extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float min_growth, float max_growth, int spin_speed, void *velocity, float size, int color, int position_w);
 
 /* Throws a ring of puffs out from a moby, spread evenly around the line to the camera, so that the ring faces the
    camera. */
@@ -47,9 +46,7 @@ void part_l00_spawn_spark_ring(Moby *moby)
         if (math_random_int_below(2) != 0) {
             spin_speed = -spin_speed;
         }
-        particle = SpawnSpinningSparkParticle(moby->position, 0.5f, 1.0f, g_spark_ring_max_growth,
-                                              g_spark_ring_size * PARTICLE_SIZE_ONE, spin_speed, &velocity,
-                                              g_spark_ring_color, 0);
+        particle = SpawnSpinningSparkParticle(moby->position, 0.5f, 1.0f, g_spark_ring_max_growth, spin_speed, &velocity, g_spark_ring_size * PARTICLE_SIZE_ONE, g_spark_ring_color, 0);
         if (particle != 0) {
             FadingPuff *puff = (FadingPuff *)particle->data;
 

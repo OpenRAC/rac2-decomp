@@ -12,8 +12,6 @@ extern u8 *g_moby_record_base __attribute__((sda));
 extern u8 *g_entity_id_lists[];
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
 
-/* func_L03_003F64E8 lives in L03_003F64E8-g8.c */
-
 /* steps the entity's two blend channels and its rate */
 void endako_boss_blend_parts_pal(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
@@ -24,4 +22,3 @@ void endako_boss_blend_parts_pal(Moby *entity) {
     joint_turn_update(entity, &state->joint0_turn, 0, 0.0432f, 0.43200004f);
     joint_turn_update(entity, &state->joint1_turn, 1, 0.0432f, 0.43200004f);
 }
-

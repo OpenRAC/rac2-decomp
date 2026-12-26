@@ -1,5 +1,10 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 #include "game/hero.h"
+#include "game/moby.h"
+
 
 #include "pvars/todano_path_mover.h"
 #include "structs/voice.h"
@@ -18,13 +23,8 @@ extern s32 D_L12_001B1E00_gp SDATA(D_L12_001B1E00);
 extern s32 D_L12_001B1E08_gp SDATA(D_L12_001B1E08);
 extern s32 D_L12_001B1E10_gp SDATA(D_L12_001B1E10);
 extern s32 g_pulse_color_a0, g_pulse_color_a1, g_pulse_color_b0, g_pulse_color_b1, g_pulse_color_c0, g_pulse_color_c1;
-extern void DeleteMoby(void *);
 extern void pushable_moby_update_pal(void *, void *, f32, f32, f32, s32);
-extern f32 vec_distance_xy(void *, void *), FastVecLength(void *), IntToFloat(s32);
-extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *), vec_scale_to_length(void *, void *, f32);
 extern void math_approach_target_with_braking(f32, f32, f32, f32, void *);
-extern void moby_set_state(void *, s32, s32), moby_ride_from_poses(void *, void *, void *, void *);
-extern s32 flag_set_first_pending(void *), snd_play_from_class_bank(s32, s32, void *, s32);
 typedef struct { u8 pad[0x78]; u32 color; } ColorActor;
 
 /* Moves a platform along its path towards a node, pulses its colour, and carries the hero with it (PAL: 50 Hz timings). */

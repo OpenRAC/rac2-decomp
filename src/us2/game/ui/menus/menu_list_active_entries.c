@@ -38,4 +38,3 @@ int menu_list_active_entries_us2(int *ids, unsigned int *mask, int *values, int 
     if (mask && all) *mask |= 0x80000000;
     return count;
 }
-

@@ -5,12 +5,13 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/collision.h"
-/* func_L11_00420C88: the Joba NPC state machine (two switches over the object's
+#include "game/particles.h"
+/* tribesman_l11_update: the Joba NPC state machine (two switches over the object's
  * mode bytes 0x95 and 0x20). Its own unit for the -frac2-qcopy profile
  * (config/cflags.txt). Control-flow notes: each arm that ends in a
- * func_002A7750 call has its own call and break, so jump2 cross-jumps only the
+ * moby_set_state call has its own call and break, so jump2 cross-jumps only the
  * shared call; float compares are strict (x < c); case-local pointers keep
- * object, state and path in $s2, $s3 and $s1. func_002B60B0 returns nothing
+ * object, state and path in $s2, $s3 and $s1. moby_set_controller_speed_limits returns nothing
  * (src/game/moby/moby_set_controller_speed_limits.c; no retail call reads $v0), so the index load after it
  * may take $v0 (cases 14, 15 and 22).
  */
@@ -30,8 +31,6 @@ extern unsigned short *g_group_id_lists[];
 extern Vector g_camera_l11_position;
 extern char g_str_rider_debug_index[], g_str_debug_rider[];
 extern void STUB_printf(const char *, ...);
-extern void func_002A0F48(void *);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
 
 
 struct family_27f9_object;
@@ -39,14 +38,11 @@ extern int g_enemy_freeze_flag __attribute__((nosda));
 extern char *g_path_l11_table[];
 extern char g_str_tribesman_debug[];
 extern int joba_rider_update(unsigned char *);
-extern void part_queue_moby_for_glow(void *, int, void (*)(void *));
 extern int joba_enemy_apply_source_damage(unsigned char *);
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern float MobySpringTurn(struct family_27f9_object *, float *, float, float, float, float);
+extern float MobySpringTurn(struct family_27f9_object *, float, float *, float, float, float);
 extern int tribesman_turn_toward_point(char *, char *, float, float, float, float);
 extern char *robot_spawn_debris(void *, void *, void *, int, float);
-extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void tribesman_rearm_guard_nodes(char *);
 
 /* A group's ID list entry names an object; bit 15 only marks the list's last entry. */
@@ -453,7 +449,7 @@ void tribesman_l11_update(Moby *moby)
                 (pvars->child_29C->draw_dist) = ((unsigned short)moby->draw_dist);
                 (pvars->child_29C->in_view) = 1;
                 *(long *)(((char *)pvars->child_29C) + 0x38) = *(long *)&moby->light;
-                func_002A0F48(((char *)pvars->child_29C));
+                refresh_moby_spatial_bounds(((char *)pvars->child_29C));
                 (pvars->child_29C->collision) = 0;
                 moby_copy_joint_transform_to_object(moby, ((char *)pvars->child_29C), 3, 0);
                 pvars->damage_taken = 1;
@@ -467,7 +463,7 @@ void tribesman_l11_update(Moby *moby)
         }
         break;
     case 7: {
-        char *other_pvars;
+        JobaTribesmanVars *other_pvars;
         char *linked;
 
         linked = (char *)(g_moby_l11_table + (pvars->linked_moby_3) * 0x100);
@@ -487,8 +483,8 @@ void tribesman_l11_update(Moby *moby)
             pitch = fast_arc_tan(distance, g_hero.motion.near_ground_point[2] - (moby->position[2]));
             if (pitch < -0.52359885f) pitch = -0.52359885f;
             else if (pitch > 0.52359885f) pitch = 0.52359885f;
-            (*(float *)((char *)(other_pvars) + 0xb4)) = -pitch;
-            joint_turn_update(linked, other_pvars + 0x70, 2, 0.03f, 0.3f);
+            (other_pvars->reaction.top_anim_time) = -pitch;
+            joint_turn_update(linked, &other_pvars->reaction.state, 2, 0.03f, 0.3f);
         }
         (moby->position[0]) = (*(float *)((char *)(linked) + 0x10));
         (moby->position[1]) = (*(float *)((char *)(linked) + 0x14));
@@ -745,7 +741,7 @@ void tribesman_l11_update(Moby *moby)
         }
         break;
     case 28: {
-        char *other_pvars;
+        JobaTribesmanVars *other_pvars;
 
         if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 3.5f && (pvars->info.health) > 1.0f) {
             pvars->damage_taken = 1;
@@ -776,16 +772,16 @@ void tribesman_l11_update(Moby *moby)
 
             ids = g_group_id_lists[(moby->group)];
             do {
-                char *partner;
+                Moby *partner;
 
                 id = *ids;
                 partner = (char *)(g_moby_l11_table + (id & 0x7fff) * 0x100);
-                other_pvars = (*(char **)((char *)(partner) + 0x68));
-                if ((*(int *)((char *)(other_pvars) + 0x294)) == 0) {
-                    distance = vec_distance_xy(partner + 0x10, (Vector *)g_hero.motion.pos);
+                other_pvars = (partner->pvars);
+                if ((other_pvars->mood) == 0) {
+                    distance = vec_distance_xy(partner->position, (Vector *)g_hero.motion.pos);
                     other_distance = vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos);
-                    if (distance < other_distance && (*(float *)((char *)(other_pvars) + 0x20)) > 0.0f) {
-                        (*(int *)((char *)(other_pvars) + 0x294)) = 1;
+                    if (distance < other_distance && (other_pvars->info.health) > 0.0f) {
+                        (other_pvars->mood) = 1;
                         pvars->mood = 0;
                         ((moby->next_seq) != 14 ? anim_start_blended(moby, 14, 0, 10) : (void)0);
                         moby_set_state(moby, 0x18, 3);
@@ -798,7 +794,7 @@ void tribesman_l11_update(Moby *moby)
         break;
     }
     case 29: {
-        char *other_pvars;
+        JobaTribesmanVars *other_pvars;
         char *linked;
 
         linked = (char *)(g_moby_l11_table + (pvars->linked_moby_3) * 0x100);
@@ -968,8 +964,7 @@ void tribesman_l11_update(Moby *moby)
         }
         break;
     case 33:
-        MobySpringTurn((struct family_27f9_object *)moby, (float *)&pvars->brake, (*(float *)((char *)((pvars->mount)) + 0xf8)),
-                     0.003f, 0.03f, 0.1047197729f);
+        MobySpringTurn((struct family_27f9_object *)moby, (*(float *)((char *)((pvars->mount)) + 0xf8)), (float *)&pvars->brake, 0.003f, 0.03f, 0.1047197729f);
         FastVecSub(&offset, (pvars->mount) + 0x10, (((char *)moby->position)));
         vec_scale_to_length(&offset, &offset, 0.1000000089f);
         FastVecAdd((((char *)moby->position)), (((char *)moby->position)), &offset);
@@ -993,7 +988,7 @@ void tribesman_l11_update(Moby *moby)
             if (((char *)pvars->child_280) != 0) {
                 (pvars->child_280->update_dist) = (moby->update_dist);
                 (pvars->child_280->in_view) = 0;
-                func_002A0F48(((char *)pvars->child_280));
+                refresh_moby_spatial_bounds(((char *)pvars->child_280));
                 {
                     char *carrier = ((char *)pvars->child_280);
 
@@ -1094,12 +1089,12 @@ void tribesman_l11_update(Moby *moby)
             side.v[1] = FastSin((moby->rot[2])) * 0.5f;
             side.v[2] = 0.0f;
             FastVecAdd(&offset, &offset, &side);
-            coll_sweep_from_object(moby, &offset, 1, 0.4f, (pvars->touch_damage), 1.0f, 0, 1, 0);
+            coll_sweep_from_object(moby, &offset, 0.4f, 1, (pvars->touch_damage), 1.0f, 0, 1, 0);
             side.v[0] = FastCos((moby->rot[2]));
             side.v[1] = FastSin((moby->rot[2]));
             side.v[2] = 0.0f;
             FastVecAdd(&offset, &offset, &side);
-            coll_sweep_from_object(moby, &offset, 1, 0.4f, (pvars->touch_damage), 1.0f, 0, 1, 0);
+            coll_sweep_from_object(moby, &offset, 0.4f, 1, (pvars->touch_damage), 1.0f, 0, 1, 0);
         } else moby->anim_speed = 1.0f;
         if (((moby->anim_flags) & 2) == 0) break;
         if ((pvars->info.health) > 1.0f) {

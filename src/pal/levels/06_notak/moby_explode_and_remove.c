@@ -10,8 +10,8 @@ extern void SetDeathBits_pal(char *, int, int);
 extern unsigned char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern void part_spawn_masked_debris_pal(char *, int, float *, unsigned char, float, float, float, float);
 
-/* The func_L09_004050E0 burst with a particle spray (func_PAL_L00_003FB330) in place of the
-   area hit, offset 1.0 up. func_PAL_L00_003FB330 returns a pointer; a void prototype puts the
+/* The dobbo_destroy_with_debris burst with a particle spray (SpawnExplosion_pal) in place of the
+   area hit, offset 1.0 up. SpawnExplosion_pal returns a pointer; a void prototype puts the
    stack constant 1 ahead of the 20.0f. */
 void moby_l06_explode_and_remove_pal(Moby *object)
 {

@@ -37,4 +37,3 @@ int gadget_help_page_enter_pal(void)
     }
     return 0;
 }
-

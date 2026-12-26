@@ -47,9 +47,7 @@ extern int g_request_flag_table[];
 extern char g_cutscene_scratch_d[] MACRO_ADDR, g_cutscene_scratch_a[] MACRO_ADDR, g_cutscene_scratch_b[] MACRO_ADDR, g_cutscene_scratch_c[] MACRO_ADDR;
 extern char g_cutscene_scratch_state[], g_cutscene_buffer[];
 extern void req_mark_queued_in_flag_table(void *);
-extern void stub_empty_3(void);
 extern int load_chunk_part_from_disc(int);
-extern void load_relocate_world_object_parts(void);
 extern void gfx_empty_stub(void);
 extern int sceGsSyncV(int);
 
@@ -147,7 +145,6 @@ extern void (*g_cutscene_end_callback)(int);
 extern int g_cutscene_end_callback_arg, g_requested_game_mode;
 extern int g_movie_state_flags[];
 extern void stub_empty_9(int);
-extern void stub_empty_4(void);
 extern void cutscene_run_dialogue_node(void *, void *, int);
 extern void music_set_active_track_value(int);
 extern void hero_destroy_equipment_pieces(void);

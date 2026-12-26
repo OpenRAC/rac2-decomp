@@ -13,7 +13,7 @@ void snivelak_sync_child(Moby *owner)
     SnivelakAimingAndDebrisVars *state = owner->pvars;
     Moby *child = state->created;
     if (child == 0) {
-        u8 *created = CreateMoby(0xECB);
+        Moby *created = CreateMoby(0xECB);
         state->created = created;
         if (created == 0)
             return;

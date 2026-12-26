@@ -11,9 +11,14 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/ui.h"
 
-#define scene (&D_001B8840)
-#define state (&D_00152C00)
+#define scene (&g_scene_playback_state)
+#define state (&g_hero_moby_default)
 typedef struct {
     char pad00[0xC];
     unsigned char count;
@@ -80,30 +85,14 @@ extern int g_current_game_mode __attribute__((sda));
 extern unsigned int g_equipment_bits[] __attribute__((sda));
 extern float g_hero_attach_offset[] SDATA(D_001AC1B0);
 extern float g_companion_attach_offset[] SDATA(D_001AC1C0);
-extern void game_reset_frame_counters(void), moby_update_visible_objects(void), snd_run_callbacks(void);
-extern void stub_empty_2(void), part_update_all(void), gfx_select_packet_buffer_setup(void);
-extern void load_select_segment_update_world(int), FadeToBlack(int), UpdateViewContext(void);
-extern void DeleteMoby(void *), update_moby_animation_state(void *), func_002A0F48(void *);
-extern int request_begin_slot(int,int,int,int,int);
-extern void mat_get_euler_angles(void *,void *), euler_to_matrix(void *,void *);
-extern void transform_vector(void *,void *,void *), FastVecAdd(void *,void *,void *);
-extern float FastAddRotations(float,float), IntToFloat(int), fast_subtract_rotations(float,float);
-extern void func_00129178(void *), pad_vib_routine_f(void *,void *,float);
-extern void pad_vib_routine_g(void *,void *,float), pad_vib_routine_e(void *,void *,float);
-extern void FastVecScale(void *,void *,float), moby_run_ground_check(void *);
-extern void stub_empty_17(void *), stub_empty_16(void *,int), UpdateEquipmentPieces(void *);
-extern void gfx_register_overlay_draw_callback(void *,void *), gfx_register_world_draw_callback(void *,void *);
-extern void render_environment_mapped_object(void), gfx_draw_ground_shadow(void), part_draw_glow_quads(void);
+extern void stub_empty_2(void);
+extern void moby_run_ground_check(void *);
+extern void stub_empty_17(void *);
+extern void gfx_register_world_draw_callback(void *,void *);
+extern void gfx_draw_ground_shadow(void), part_draw_glow_quads(void);
 extern int sceGsSyncV(int);
-extern float fast_arc_tan(float,float), math_fabs(float);
-extern float fast_vec_dist(void *,void *), vec_distance_xy(void *,void *);
-extern void lerp_vector(void *,void *,void *,float), vec_clear_128(void *);
-extern void object_copy_vector_to_selected(void *), cam_set_state_rotation(void *);
-extern void copy_matrix3x4(void *,void *), func_002A10E8(void *);
 extern void part_spawn_object_sparks(void *,float), ship_spawn_exhaust_puffs(void *);
-extern void func_002A1130(void *,int,void *,int);
-extern void ship_draw_engine_flames(void *), cam_update_state(void), UpdateLightingEnvironment(void);
-extern void shadow_update_direction(void), game_update_idle_frame_counters(void);
+extern void ship_draw_engine_flames(void *);
 extern int transition_update_scene(void);
 
 /* Runs one frame of a story cutscene: moves the camera and every actor along their paths, handles skipping and fades, and ends the scene. */
@@ -235,7 +224,7 @@ int UpdatePlaybackScene(void)
             transform_vector(g_active_camera.pos,g_active_camera.pos,matrix);
             FastVecAdd(g_active_camera.pos,g_active_camera.pos,point);
             angle=FastAddRotations(*(float *)((u8 *)rotation + 8),state->object->rot[2]);
-            func_00129178(temp);
+            sceVu0UnitMatrix(temp);
             pad_vib_routine_f(temp,temp,*(float *)((u8 *)key + 0x10));
             pad_vib_routine_g(temp,temp,*(float *)((u8 *)rotation + 4));
             pad_vib_routine_e(temp,temp,angle);
@@ -260,7 +249,7 @@ int UpdatePlaybackScene(void)
                     FastVecAdd(object->position,object->position,point);
                     object->rot[2]=state->object->rot[2];
                     object->bounds_frame=255;
-                    func_002A0F48(object);
+                    refresh_moby_spatial_bounds(object);
                     if (object->oclass==0) {
                         object->shadow_range=0;
                         if (state->mode==0) {
@@ -461,7 +450,7 @@ int UpdatePlaybackScene(void)
                 state->object->rot[2]=FastAddRotations(state->startRotation[2],angle*blend);
                 euler_to_matrix(matrix,state->object->rot);
                 copy_matrix3x4(((float *)state->object->rot_rows[0]),matrix);
-                func_002A10E8(state->object);
+                refresh_moby_spatial_bounds_from_basis(state->object);
                 if(g_screen_fade>0.0f) {
                     g_screen_fade-=0.125f;
                     if(g_screen_fade<0.0f) g_screen_fade=0.0f;
@@ -490,24 +479,24 @@ int UpdatePlaybackScene(void)
                     state->object->rot[0]=state->object->rot[3];
                     euler_to_matrix(matrix,state->object->rot);
                     copy_matrix3x4(((float *)state->object->rot_rows[0]),matrix);
-                    func_002A10E8(state->object);
+                    refresh_moby_spatial_bounds_from_basis(state->object);
                 }
             }
             qcopy_nc(state->hero->rot,state->object->rot);
             matrix_mul_vec3(state->hero->position,g_hero_attach_offset,((float *)state->object->rot_rows[0]));
             FastVecAdd(state->hero->position,state->hero->position,state->object->position);
-            func_002A0F48(state->hero);
+            refresh_moby_spatial_bounds(state->hero);
             classData=state->hero->pclass;
             bones=(PlaybackBones *)classData->seqs[0];
             table=&bones->a1C[bones->n10];
-            func_002A1130(table+bones->n13,bones->a1C[0],g_hero_joint_buffer,classData->joint_count);
+            evaluate_moby_anim_pose(table+bones->n13,bones->a1C[0],g_hero_joint_buffer,classData->joint_count);
             state->hero->cur_frame_data=g_hero_joint_buffer;
             state->hero->next_frame_data=g_hero_joint_buffer;
             if(state->companion) {
                 qcopy_nc(state->companion->rot,state->object->rot);
                 matrix_mul_vec3(state->companion->position,g_companion_attach_offset,((float *)state->object->rot_rows[0]));
                 FastVecAdd(state->companion->position,state->companion->position,state->object->position);
-                func_002A0F48(state->companion);
+                refresh_moby_spatial_bounds(state->companion);
             }
         } else {
             g_frontend_done_flag=1;

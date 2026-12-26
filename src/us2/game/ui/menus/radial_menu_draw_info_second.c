@@ -3,7 +3,7 @@
 #include "game/particles.h"
 #include "game/render.h"
 
-/* func_PAL_003426B8, the PAL copy of func_00340638: the same C, where the fields at
+/* quick_select_screen_draw_gadget_grid_pal, the PAL copy of quick_select_screen_draw_gadget_grid: the same C, where the fields at
    0xA18 and 0x870 move to 0xA78 and 0x880. */
 typedef struct { unsigned int lo; unsigned int hi; } Word2;
 extern const Word2 g_radial_info_shared_word_pair;

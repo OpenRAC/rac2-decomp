@@ -2,6 +2,7 @@
 #include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 extern CameraPosition g_camera_l02_state __attribute__((nosda));
 
@@ -15,10 +16,8 @@ extern float g_impact_size_max __attribute__((sda));
 extern u32 g_ground_effect_color_a __attribute__((sda));
 extern u32 g_ground_effect_color_b __attribute__((sda));
 
-extern int func_001163B0(void); /* rand */
 /* Turns vector around axis. */
-extern Particle *part_spawn_ground_effect(void *position, int life, u32 color, float end_size, float start_size,
-                                          int turn, int spin_speed, void *velocity, int carry, float gravity);
+extern Particle *part_spawn_ground_effect(void *position, int life, float end_size, float start_size, u32 color, int turn, int spin_speed, void *velocity, float gravity, int carry);
 
 /* Throws up count pairs of sparks from an impact, within 60 degrees of the side where the camera is: a glow and a
    smaller one inside it that turns the other way. About half of them fly on towards the camera itself. */
@@ -56,52 +55,40 @@ void part_spawn_impact_particles(void *origin, int count, int is_small)
         position[1] += math_random_signed_float_range(0.0f, 0.15f);
         position[2] += math_random_signed_float_range(0.0f, 0.15f);
         if (!is_small) {
-            if (!(func_001163B0() & 1)) {
+            if (!(rand() & 1)) {
                 FastVecScale(velocity, velocity, 1.5f);
-                particle = part_spawn_ground_effect(position, 60, g_ground_effect_color_a, size * 0.35f, size, 0,
-                                                    spin_side, velocity, 0, g_ground_effect_gravity);
+                particle = part_spawn_ground_effect(position, 60, size * 0.35f, size, g_ground_effect_color_a, 0, spin_side, velocity, g_ground_effect_gravity, 0);
                 if (particle) {
                     particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
                 }
-                particle = part_spawn_ground_effect(position, 60, g_ground_effect_color_b, size * 0.245f,
-                                                    size * 0.7f, 1, -spin_side, velocity, 0,
-                                                    g_ground_effect_gravity);
+                particle = part_spawn_ground_effect(position, 60, size * 0.245f, size * 0.7f, g_ground_effect_color_b, 1, -spin_side, velocity, g_ground_effect_gravity, 0);
             } else {
                 FastVecSub(to_camera, g_camera_l02_state.position, position);
                 vec_scale_to_length(to_camera, to_camera, speed);
                 FastVecAdd(velocity, velocity, to_camera);
-                particle = part_spawn_ground_effect(position, 40, g_ground_effect_color_a, size * 2.05f, size, 0,
-                                                    spin_side, velocity, 0, g_ground_effect_gravity);
+                particle = part_spawn_ground_effect(position, 40, size * 2.05f, size, g_ground_effect_color_a, 0, spin_side, velocity, g_ground_effect_gravity, 0);
                 if (particle) {
                     particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
                 }
-                particle = part_spawn_ground_effect(position, 40, g_ground_effect_color_b, size * 1.4350001f,
-                                                    size * 0.7f, 1, -spin_side, velocity, 0,
-                                                    g_ground_effect_gravity);
+                particle = part_spawn_ground_effect(position, 40, size * 1.4350001f, size * 0.7f, g_ground_effect_color_b, 1, -spin_side, velocity, g_ground_effect_gravity, 0);
             }
         } else {
-            if (!(func_001163B0() & 1)) {
+            if (!(rand() & 1)) {
                 FastVecScale(velocity, velocity, 1.5f);
-                particle = part_spawn_ground_effect(position, 60, g_ground_effect_color_a, size * 0.3f, size, 0,
-                                                    spin_side, velocity, 0, g_ground_effect_gravity);
+                particle = part_spawn_ground_effect(position, 60, size * 0.3f, size, g_ground_effect_color_a, 0, spin_side, velocity, g_ground_effect_gravity, 0);
                 if (particle) {
                     particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
                 }
-                particle = part_spawn_ground_effect(position, 60, g_ground_effect_color_b, size * 0.21000001f,
-                                                    size * 0.7f, 1, -spin_side, velocity, 0,
-                                                    g_ground_effect_gravity);
+                particle = part_spawn_ground_effect(position, 60, size * 0.21000001f, size * 0.7f, g_ground_effect_color_b, 1, -spin_side, velocity, g_ground_effect_gravity, 0);
             } else {
                 FastVecSub(to_camera, g_camera_l02_state.position, position);
                 vec_scale_to_length(to_camera, to_camera, speed);
                 FastVecAdd(velocity, velocity, to_camera);
-                particle = part_spawn_ground_effect(position, 40, g_ground_effect_color_a, size * 0.25f, size, 0,
-                                                    spin_side, velocity, 0, g_ground_effect_gravity);
+                particle = part_spawn_ground_effect(position, 40, size * 0.25f, size, g_ground_effect_color_a, 0, spin_side, velocity, g_ground_effect_gravity, 0);
                 if (particle) {
                     particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
                 }
-                particle = part_spawn_ground_effect(position, 40, g_ground_effect_color_b, size * 0.175f,
-                                                    size * 0.7f, 1, -spin_side, velocity, 0,
-                                                    g_ground_effect_gravity);
+                particle = part_spawn_ground_effect(position, 40, size * 0.175f, size * 0.7f, g_ground_effect_color_b, 1, -spin_side, velocity, g_ground_effect_gravity, 0);
             }
         }
         if (particle) {

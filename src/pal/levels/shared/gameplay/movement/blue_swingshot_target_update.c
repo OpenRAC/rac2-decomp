@@ -16,7 +16,6 @@ extern s32 g_activeGadgetItem;
 extern f32 g_gadget_scale;
 extern f32 g_gadget_approach_value __attribute__((sda));
 extern u32 path_build_region_link_graph(u8 *, u8 *, u8 *, s32);
-extern s32 path_find_route_node_containing_point(u8 *, u8 *, s32, s32 *);
 s32 route_check_object_points(u8 *, u8 *, u8 *);
 extern f32 g_effect_aim_offset_scale;
 
@@ -29,5 +28,3 @@ void blue_swingshot_target_update_pal(Moby *moby) {
     moby->rot[2] = FastAddRotations(moby->rot[2],
                                         0.055850547f);
 }
-
-

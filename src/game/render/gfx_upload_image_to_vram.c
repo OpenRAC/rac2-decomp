@@ -4,14 +4,14 @@
 /* Family 435a49e62f53b8db - 368 bytes, 2 members.
    Placements: levels/3_endako @0x002FC368, levels/19_grelbin @0x002F8AF8.
 
-   Measured binding.  D_L03_001B3188 is a four-byte pointer in the resident image
+   Measured binding.  g_gif_dma_packet_ptr is a four-byte pointer in the resident image
    (0x001B3188 = 1782152).  The retail body reads it with a per-site
    `lui $r,%hi` + `lw $r,%lo($r)` pair and writes it with a single
    `sw $r,%lo($gp)`; all three of the latter sit in a compiler delay slot
    (two in the `b` before the branch target, one in the `jr $ra` slot).
 
    That mix is exactly gas's expansion of the bare-symbol macro form
-   `lw $r,D_L03_001B3188` / `sw $r,D_L03_001B3188`: absolute `lui`+`%lo` in ordinary
+   `lw $r,g_gif_dma_packet_ptr` / `sw $r,g_gif_dma_packet_ptr`: absolute `lui`+`%lo` in ordinary
    flow, `$gp` (GPREL16) inside a `.set nomacro` region.  cc1 emits that
    macro only for an `sda` symbol, so the declaration carries `sda`.
    Without it cc1 computes the symbol's address once, CSEs it into a base
@@ -51,11 +51,11 @@ extern int g_screen_offset_x __attribute__((sda));
 extern int g_screen_offset_y __attribute__((sda));
 
 /* Family 9b94f3cd1f5fac83 (372 B, 2 placements).
-   Retail builds a 64-byte packet from the resident cursor global D_L02_001B3D08 and
+   Retail builds a 64-byte packet from the resident cursor global g_gfx_l02_packet_cursor and
    then advances that global itself, so the closing store addresses the global
    through $gp: the qualified small-data profile is required.
    The four header words are written through the global expression, so each one
-   carries its own reload of D_L02_001B3D08 before its store. */
+   carries its own reload of g_gfx_l02_packet_cursor before its store. */
 
 extern int *g_gfx_l02_packet_cursor __attribute__((sda));
 
@@ -152,8 +152,8 @@ void AppendScreenRectPacket(int x0, int y0, int x1, int y1, unsigned long color,
     packet[3] = 17424;
     packet[4] = 70;
     packet[5] = color;
-#define LO_D0 (*(int *)((char *)&D_001A7350 + 0))
-#define HI_D4 (*(int *)((char *)&D_001A7354 + 0))
+#define LO_D0 (*(int *)((char *)&g_screen_offset_x + 0))
+#define HI_D4 (*(int *)((char *)&g_screen_offset_y + 0))
 
     if (is_subpixel != 0) {
         packet[6] = (x0 + LO_D0 - 8)
@@ -206,10 +206,3 @@ void gfx_draw_screen_rect_with_depth(int x0, int y0, int x1, int y1, long long c
     }
     g_gfx_l02_packet_cursor = (int *)((char *)g_gfx_l02_packet_cursor + 0x30);
 }
-
-
-/* func_00290010 is in the -G8 sibling. */
-
-/* func_002900B8 is defined in 002900B8-bars-g8.c. */
-
-

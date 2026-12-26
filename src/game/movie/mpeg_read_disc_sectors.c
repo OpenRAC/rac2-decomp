@@ -1,27 +1,25 @@
 #include "common.h"
 
+extern int DIntr(void);
+extern void SignalSema(int);
+extern int WaitSema(int);
+
 extern s32 sceCdRead(s32, s32, u8 *, u8 *);
 
 extern s32 sceCdSyncS(s32);
 
 
-extern s32 DIntr(void);
-
-extern void func_0011F628(void);
+extern void EIntr(void);
 
 extern void F0b028b34_FUN_00350878(char *a, unsigned int b, int c, int d);
 
 extern void F0b028b34_FUN_00350808(int a);
 
-/* func_003512B8 : rounds a field to a multiple of 2048 under a semaphore */
-extern s32 WaitSema(s32);
+/* mpeg_vibuf_align_pending_bytes : rounds a field to a multiple of 2048 under a semaphore */
 
-extern void SignalSema(s32);
 
-/* func_00351268 : waits, then combines two fields shifted by 11 */
-extern s32 WaitSema(s32 a0);
+/* mpeg_vibuf_get_queued_bytes : waits, then combines two fields shifted by 11 */
 
-extern void SignalSema(s32 a0);
 
 extern void mpeg_vibuf_get_free_regions(int *owner, int *first_address, int *first_count,
                          int *second_address, int *second_count);
@@ -54,7 +52,7 @@ void mpeg_start_dma3(u32 control) {
     D_ENABLEW = D_ENABLER | 0x10000;
     D3_CHCR = control;
     D_ENABLEW = D_ENABLER & 0xfffeffff;
-    func_0011F628();
+    EIntr();
 }
 
 /* Starts DMA channel 4 with the given control value. */
@@ -63,7 +61,7 @@ void mpeg_start_dma4(u32 control) {
     D_ENABLEW = D_ENABLER | 0x10000;
     D4_CHCR = control;
     D_ENABLEW = D_ENABLER & 0xfffeffff;
-    func_0011F628();
+    EIntr();
 }
 
 /* Builds a DMA tag from an address, flags and size. */

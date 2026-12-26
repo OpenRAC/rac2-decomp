@@ -7,11 +7,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-typedef struct {
-    u8 pad00[4];
-    u8 f4;
-    u8 pad05[0xE0 - 5];
-} Weapon;
 
 typedef struct {
     u8 pad00[0x10];
@@ -45,13 +40,10 @@ extern s32 g_hero_action_blocked_flag[] __attribute__((sda));
 extern s32 g_hero_locked_flag[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
 
-extern Moby *CreateMoby(int);
-extern void func_002A0F48(void *);
 extern void SetDeathBits_us2(void *, int, int);
 extern short g_dark_sheep_moby_index_list[] __attribute__((sda));
-extern void AddMobyToIndexList(void *, short *, short);
 
-/* func_US2_L00_00409CF0, the v2.00 copy of func_L00_00408800: the same C, except that the 0x1000
+/* dark_sheep_spawn_from_object_us2, the v2.00 copy of dark_sheep_spawn_from_object: the same C, except that the 0x1000
    flag is read from source, and a link already in mode 2 stays there. Retail rereads link->mode
    after the null test fails, so the second test really has no guard. */
 /* Spawns a dark sheep (class 0xEB0) at the source object's position and puts it on the dark sheep list (US2 copy of dark_sheep_spawn_from_object). */
@@ -60,7 +52,7 @@ Moby *dark_sheep_spawn_from_object_us2(Moby *source) {
     Moby *dark_sheep;
     Vars *vars;
     Link *link;
-    Weapon *weapon;
+    WeaponRow *weapon;
     f32 rate;
 
     dark_sheep = CreateMoby(MOBY_CLASS_DARK_SHEEP);
@@ -87,9 +79,9 @@ Moby *dark_sheep_spawn_from_object_us2(Moby *source) {
         vars->f78 = 0;
         dark_sheep->state = 4;
         dark_sheep->collision = ((Class *)dark_sheep->pclass)->f10;
-        weapon = (Weapon *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
+        weapon = (WeaponRow *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
         rate = 1.0f;
-        if (weapon->f4 != 0) {
+        if (weapon->level != 0) {
             rate = 4.0f;
         }
         vars->rate = rate;
@@ -104,7 +96,7 @@ Moby *dark_sheep_spawn_from_object_us2(Moby *source) {
             DeleteMoby(source);
         }
         AddMobyToIndexList(dark_sheep, g_dark_sheep_moby_index_list, 31);
-        func_002A0F48(dark_sheep);
+        refresh_moby_spatial_bounds(dark_sheep);
     }
     return dark_sheep;
 }

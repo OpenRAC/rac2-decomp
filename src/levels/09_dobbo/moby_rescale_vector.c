@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* This file holds the bodies of L09_002F8BA0.c that address a global through
+/* This file holds the bodies of mob_list_update_flags.c that address a global through
    $gp: the level's small-data area. It is compiled with -G8 (tools/build.py
    picks that up from the -g8.c suffix), which is what turns the scalar below
    into a $gp-relative load. Everything absolute stays absolute: the offsets
@@ -37,9 +37,9 @@ extern int g_color_pulse_colors[];
 extern int g_color_pulse_phases[];
 
 /* Advances the object's pulse timer by half a step (wrapping it to zero at 1.0) and adds its integer
-   part (FloatToInt, so one step every other frame) to every live phase in the D_L09_002A27A0 table.
+   part (FloatToInt, so one step every other frame) to every live phase in the g_color_pulse_phases table.
    A phase above 0x90 falls back by 0x80; the phase, folded back above 0x50, becomes the alpha byte of
-   the matching D_L09_002A2658 colour. */
+   the matching g_color_pulse_colors colour. */
 void gfx_update_color_pulse_table(Moby *moby) {
     PatrolDroneVars *state = moby->pvars;
     float *timer = (float *)&state->wobble_time;
@@ -65,7 +65,7 @@ void gfx_update_color_pulse_table(Moby *moby) {
 }
 
 /* The walk below reads the group count through $gp; the group table of id lists is absolute and
-   the entity base (the level's record table, D_L09_001B285C) is the bare `lui`/`lw` pair here, a
+   the entity base (the level's record table, g_moby_record_table) is the bare `lui`/`lw` pair here, a
    second name sized over 8 bytes with `sda` in this -G8 unit. */
 extern int g_max_l09_group_id __attribute__((sda));
 

@@ -2,7 +2,8 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
-/* func_L01_003B4480 in its own unit: it copies 128 bits, and the retail's copy keeps
+#include "game/particles.h"
+/* swamp_beast_spawn_bubbles in its own unit: it copies 128 bits, and the retail's copy keeps
    both addresses in registers, which is the compiler's opt-in grouped copy
    (-frac2-qcopy, config/cflags.txt). The flag changes every TImode copy in a unit,
    so the unit holds this function alone. */
@@ -14,10 +15,9 @@
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
 
 extern float level_get_water_height(void);
-extern void *part_spawn_ripple(char *a0, int a1, int a2, float f12, float f13);
 extern void part_spawn_water_splash_effects(void *a0, int a1, int a2, int a3);
 
-/* The float the second argument of func_002C19D8 points at. */
+/* The float the second argument of part_spawn_ripple points at. */
 extern f32 g_water_l01_height[];
 
 /* Makes bubbles rise from the object when the game is in the right mode, and a splash when the object is moving fast. */

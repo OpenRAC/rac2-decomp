@@ -7,6 +7,7 @@
 #include "game/hero.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/animation.h"
 
 typedef struct {
     u8 pad0[0x10]; u8 count; u8 sound; u8 triggers; u8 pad1[9]; s32 frames[1];
@@ -17,7 +18,6 @@ extern u8 g_hero_current_anim_buffer[];
 extern u8 g_hero_next_anim_buffer[];
 extern float g_hero_action_curve_table[][25];
 extern void hero_clear_anim_flags(void);
-extern s32 anim_copy_entry_data(char *, s32, s32, s32);
 extern void anim_sync_second_to_main(void);
 extern void hero_update_linked_object_clock(void);
 extern void hero_sync_linked_object_clock(void);

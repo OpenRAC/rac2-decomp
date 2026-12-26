@@ -2,6 +2,7 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/save.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -17,12 +18,10 @@ typedef struct EndakoObjectRestoreVars {
     /* 0x2C */ s32 unk_2C;
 } EndakoObjectRestoreVars;
 
-extern void func_324168(s32 a0, s32 a1);
-extern void func_30D710(s32 a0, s32 a1);
+extern void part_start_record_effect_by_index_pal(s32 a0, s32 a1);
 extern s32  func_32AB10(char *a0);
 extern s32  func_360A80(s32 a0, s32 a1, char *a2);
 extern s32  func_312898(s32 a0, s32 a1, void *a2);
-extern void func_30D710(s32 a0, s32 a1);
 
 /* Restores the linked object after the scene: puts the hero state back, shows the object again
    and clears its timer. */
@@ -30,8 +29,8 @@ void object_restore_linked_after_scene_pal(Moby *moby)
 {
     EndakoObjectRestoreVars *vars = moby->pvars;
 
-    func_324168(vars->unk_18, vars->unk_1C);
-    func_30D710(0, -1);
+    part_start_record_effect_by_index_pal(vars->unk_18, vars->unk_1C);
+    MemcardSave(0, -1);
     *(u16 *)(vars->unk_2C + 0x34) |= 0x41;
     *(u16 *)(vars->unk_2C + 0x34) &= ~0x1000;
     *(s32 *)(vars->unk_2C + 0x98) = 0;
@@ -70,5 +69,3 @@ void clank_scene_finish_pal(Moby *moby)
     script_queue_keyed_request(vars->request_key_20, -1);
     g_clank_scene_done_flag = 1;
 }
-
-

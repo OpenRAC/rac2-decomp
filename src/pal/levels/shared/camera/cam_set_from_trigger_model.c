@@ -2,7 +2,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_PAL_L00_0042FA70, the PAL copy of func_L00_0042A520: the same C, where scale D_L00_001B164C. */
+/* cam_set_from_trigger_model_pal, the PAL copy of cam_set_from_trigger_model: the same C, where scale g_cam_trigger_model_flags. */
 
 typedef struct {
     char pad0[0x10];

@@ -1,10 +1,12 @@
-/* func_PAL_L00_002FE768, the PAL copy of func_L00_002FCBE8: the same C, where the angle becomes
-   0.07330384f (6/5 of USA's) and the 4000 moby is skipped when D_001A79F0[0] is 0x33. */
+/* tutorial_scene_objects_update_pal, the PAL copy of tutorial_scene_objects_update: the same C, where the angle becomes
+   0.07330384f (6/5 of USA's) and the 4000 moby is skipped when g_current_map_index[0] is 0x33. */
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/math.h"
+#include "game/render.h"
+#include "game/particles.h"
 typedef struct {
     char pad0[0x30]; int state, timer; char pad38[12]; short count; char pad46[10]; char *out; char pad54[0x138]; struct StateObject { char pad[0x95]; unsigned char alpha; } *objects[1];
 } Context;
@@ -12,8 +14,6 @@ extern int g_current_map_index[] __attribute__((sda));
 extern float g_scene_vector[4] __attribute__((sda));
 extern Context g_tutorial_probe_context;
 extern void update_equipment_pieces_pal(void *);
-extern void part_init_effect_table(void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void gfx_draw_object_multi_pass(void *);
 
 /* Sets up the scene objects each frame and draws the highlighted screen object for the current step (PAL angle, map 0x33 skips the TV screens). */

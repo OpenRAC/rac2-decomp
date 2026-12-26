@@ -287,7 +287,7 @@ extern long long g_charged_shot_zero_words[2] __attribute__((sda));
 /* a plain small extern: $gp in the delay slot reorg copies it into, absolute where it stays */
 extern s32 g_hero_special_mode;
 
-extern s16 gfx_add_point_light(VecQuad *, s32, float, float);
+extern s16 gfx_add_point_light(VecQuad *, float, float, s32);
 
 
 /* allocates the object, records it in the word chosen by the key and fills its fields and the level block */
@@ -318,8 +318,8 @@ u8 *charged_shot_create(u8 *owner, VecQuad *position) {
         g_charged_shot_zero_words[0] = 0;
         g_charged_shot_flag[0] = 0;
         g_screen_effect[0] = 0;
-        payload->unk_10 = 0;
-        payload->light = gfx_add_point_light(position, 0, 0.0f, 0.0f);
+        payload->charge = 0;
+        payload->light = gfx_add_point_light(position, 0.0f, 0.0f, 0);
     }
     if (g_hero_special_mode != 0) {
         obj->flags = obj->flags | 0x100;
@@ -419,7 +419,7 @@ extern s32 g_trail_ribbon_halo_value __attribute__((sda));
 
 /* the three floats come before the two trailing words: that argument order is what keeps the
    two arms of the second call from sharing more than the jal */
-extern void DrawColoredRibbonWithHalo(void *obj, s32 a, s32 b, s32 c, float x, float y, float z, s32 d, s32 e);
+extern void DrawColoredRibbonWithHalo(void *obj, s32 a, s32 b, float x, float y, float z, s32 c, s32 d, s32 e);
 
 /* draws the record twice: once plain (or with the override word when byte 0x2B is set), once scaled */
 /* Draws the energy ribbon of a trail object, once normally and once larger as a glow. */
@@ -427,21 +427,13 @@ void trail_draw_ribbon(Moby *moby) {
     DamoselTrailDrawVars *vars = moby->pvars;
 
     if (((u8 *)vars)[0x2A] == 0) {
-        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], 5,
-                          vars->width, vars->extend, vars->unk_18,
-                          *(s32 *)vars, vars->outer_color);
+        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], vars->width, vars->extend, vars->unk_18, 5, *(s32 *)vars, vars->outer_color);
         return;
     }
     if (((u8 *)vars)[0x2B] != 0) {
-        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], 5,
-                          vars->width, vars->extend, vars->unk_18,
-                          g_trail_ribbon_halo_value, g_trail_ribbon_halo_value);
+        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], vars->width, vars->extend, vars->unk_18, 5, g_trail_ribbon_halo_value, g_trail_ribbon_halo_value);
     } else {
-        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], 5,
-                          vars->width, vars->extend, vars->unk_18,
-                          *(s32 *)vars, vars->outer_color);
+        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], vars->width, vars->extend, vars->unk_18, 5, *(s32 *)vars, vars->outer_color);
     }
-    DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28] * g_trail_ribbon_color_scale_a, ((u8 *)vars)[0x29] * g_trail_ribbon_color_scale_b, 5,
-                      vars->width * g_trail_ribbon_width_scale_a, vars->extend * g_trail_ribbon_width_scale_b,
-                      vars->unk_18 * g_trail_ribbon_width_scale_c, *(s32 *)vars, vars->outer_color);
+    DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28] * g_trail_ribbon_color_scale_a, ((u8 *)vars)[0x29] * g_trail_ribbon_color_scale_b, vars->width * g_trail_ribbon_width_scale_a, vars->extend * g_trail_ribbon_width_scale_b, vars->unk_18 * g_trail_ribbon_width_scale_c, 5, *(s32 *)vars, vars->outer_color);
 }

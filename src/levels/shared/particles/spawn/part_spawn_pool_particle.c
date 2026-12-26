@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 /* A particle of the sheepinator, which has a pool of its own. Names are (assumed) but for direction and owner. */
 typedef struct {
@@ -18,7 +19,6 @@ typedef struct {
 #define POOL_PARTICLE_COUNT 64
 
 extern PoolParticle *g_pool_particles __attribute__((section(".sdata")));
-extern int func_001163B0(void); /* rand */
 
 /* Starts a particle in the first free slot of the pool, in a random direction. It does nothing when the pool is
    full. */
@@ -39,7 +39,7 @@ void part_spawn_pool_particle(void *owner)
             particle->unk_20 = math_random_float_range(-1.0f, 1.0f);
             particle->owner = owner;
             particle->unk_24 = 0;
-            particle->side = (func_001163B0() & 1) ? -1.0f : 1.0f;
+            particle->side = (rand() & 1) ? -1.0f : 1.0f;
             particle->unk_2C = 1.0f;
             particle->length = math_random_float_range(0.7f, 0.9f);
             return;

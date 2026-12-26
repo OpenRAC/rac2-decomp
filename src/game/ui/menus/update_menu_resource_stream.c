@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/math.h"
+#include "game/ui.h"
 
 /* A list entry: its label and the action it runs. */
 typedef struct {
@@ -48,7 +50,7 @@ typedef struct {
     MenuScreen *focus;
 } MenuPage;
 
-/* The menu system D_001F2840, as far as this file reads it. */
+/* The menu system g_menu_system, as far as this file reads it. */
 typedef struct {
     u8 pad000[0x14];
     MenuPage *current;
@@ -56,7 +58,7 @@ typedef struct {
     int age;
 } MenuSystem;
 
-/* The memory card state D_001393E0: the card type, the resource of each slot's save and
+/* The memory card state g_memcard_state: the card type, the resource of each slot's save and
  * the card's state. */
 typedef struct {
     int resource;
@@ -100,19 +102,17 @@ typedef struct {
     int values[6];
 } LanguageOffsets;
 
-/* The saved settings block D_001A7B90, which func_00298E08 copies as 40 bytes. */
+/* The saved settings block g_is_pal_video, which save_load_game_data_reset_menu copies as 40 bytes. */
 typedef struct {
     u8 pad00[0x24];
     u8 language;
     u8 pad25[3];
 } Settings;
 
-extern int menu_stream_chunk_get_size(int);
 extern int menu_stream_chunk_set_latch(int);
 extern int menu_stream_chunk_clear_latch(int);
-extern int fast_decompress(int, int);
 extern int g_selected_map_index;
-/* The menu system's current page, D_001F2840.current. */
+/* The menu system's current page, g_menu_system.current. */
 extern MenuPage *g_active_menu_object;
 extern MenuSystem g_menu_system;
 extern MemoryCardState g_memcard_state;

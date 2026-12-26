@@ -17,6 +17,7 @@
 #include "game/audio.h"
 #include "game/hero.h"
 #include "game/collision.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilMobyEnterVars {
@@ -35,18 +36,6 @@ typedef struct TumblingDebrisVars {
     /* 0x20 */ f32 unk_20;
 } TumblingDebrisVars;
 
-/* func_L20_0043F318 defined in L20_0043F318-g8.c. */
-
-/* func_L20_0043F460 is defined in L20_0043ECB0-g8.c (it reaches a global through $gp). */
-
-/* func_L20_0043F570 is defined in L20_0043F570-g8.c. */
-
-/* func_L20_0043FC70 is defined in L20_0043F570-g8.c (it reaches data through $gp). */
-
-/* func_L20_0043FFF0 is defined in L20_0043F570-g8.c (it reaches globals through $gp). */
-
-/* func_L20_00440198 is defined in L20_00440198.c (its slot-table and func_002A7750 declarations conflict with this unit's). */
-
 extern char *g_group_l20_id_lists[];
 
 extern int g_group_count __attribute__((sda));
@@ -54,10 +43,10 @@ extern int g_group_count __attribute__((sda));
 extern unsigned int g_group_l20_member_table __attribute__((sda));
 
 /* Counts the objects of a group whose state byte (object + 0x20) is neither 6 nor negative.
-   D_L20_001FBB20 holds a list of 16-bit object ids per group; the low 15 bits of an id index
-   the 0x100-byte object records at D_L20_001B2F9C, and the last id of a list has its top bit
+   g_group_l20_id_lists holds a list of 16-bit object ids per group; the low 15 bits of an id index
+   the 0x100-byte object records at g_group_l20_member_table, and the last id of a list has its top bit
    set. The guards on the group and its list come before the walk and again after each record,
-   as in func_L20_0039E0A0. The bound D_L20_001B2FB8 does not change in the loop, so cc1 hoists
+   as in group_count_live_members. The bound g_group_count does not change in the loop, so cc1 hoists
    its repeated test into a register known to be zero, which the loop still tests (retail's
    `daddu $t0,$zero,$zero` and `bnez $t0`). */
 int group_count_active_members(int group) {
@@ -115,8 +104,7 @@ void moby_enter_state_six(Moby *moby) {
     moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
     moby_set_state(moby, 6, 3);
 }
-extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int,
-                          int);
+extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
 
 /* Moves the debris, applies gravity and damping, then sweeps for collisions. Marks the moby as
    spawned when its timer expires. */
@@ -127,50 +115,35 @@ void falling_l20_debris_update(Moby *moby) {
     FastVecAdd(position, position, state);
     state->fall_speed = state->fall_speed - state->gravity;
     FastVecScale(state, state, state->drag);
-    coll_sweep_from_object(moby->parent, position, 0x10001, 0,
-                  state->damage, 3.0f, 1.0f, 1, 0);
+    coll_sweep_from_object(moby->parent, position, state->damage, 0x10001, 3.0f, 1.0f, 0, 1, 0);
     if (fast_dec_word_timer((char *)state + 0x1C) != 0) {
         DeleteMoby(moby);
     }
 }
 
-extern void gfx_set_clear_color_packet(int, int, int, int);
 
 /* Starts a screen-wide effect with fixed settings. */
 void gfx_start_screen_effect(void) {
     gfx_set_clear_color_packet(0, 0, 0, 0x80);
 }
 
-/* func_L20_00440598 is defined in L20_00440598-g8.c (it reaches data through $gp and needs -frac2-hazard-labels). */
-
-/* func_L20_00441CB8 is defined in L20_00441CB8-g8.c. */
-
-/* func_L20_004421A8 is defined in L20_004421A8-g8.c. */
-
-/* func_L20_004424A0 is defined in L20_004424A0-helpers-g8.c. */
-/* func_L20_004424A0 reads four constants through $gp: its near miss is in
+/* yeedil_boss_start_jump reads four constants through $gp: its near miss is in
    nonmatching/levels/func_L20_004424A0.c and belongs in the -G8 sibling. */
 
-/* func_L20_00442550 is defined in L20_00442550-g8.c. */
-
-extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int,
-                          int);
+extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
 
 
 /* Draws an effect at the moby, then moves it toward a target if it is close enough, or uses the other approach when it is far away. */
 void moby_chase_target_update(Moby *moby, char *target, float speed) {
     YeedilBossVars *state = moby->pvars;
 
-    coll_sweep_from_object(moby, moby->position, 0x04010000, 0,
-                  state->move.radius + 0.5f, 50.0f, 1.0f, 1, 0);
+    coll_sweep_from_object(moby, moby->position, state->move.radius + 0.5f, 0x04010000, 50.0f, 1.0f, 0, 1, 0);
     if (vec_distance_xy(moby->position, target) <= state->move.arrive_distance) {
         moby_step_controller(moby, target, speed);
     } else {
         moby_l01_turn_toward_target(moby, target);
     }
 }
-
-/* func_L20_004429F0 is defined in L20_004429F0-g8.c. */
 
 
 extern char *yeedil_boss_find_group_target(char *);
@@ -202,10 +175,6 @@ done:
     state->previous_mode = moby->behavior;
 }
 
-/* func_L20_00442CD8 is defined in L20_00442CD8-g8.c. */
-
-/* func_L20_00442E68 is defined in L20_00442E68-g8.c (it reaches data through $gp). */
-
 
 extern void moby_reset_to_idle(char *);
 
@@ -218,35 +187,24 @@ void moby_run_type_update(Moby *moby) {
     }
 }
 
-/* func_L20_00442F80 is defined in L20_00442F80-g8.c. */
-
-/* func_L20_004431E0 is defined in L20_004431E0-g8.c (it reads D_L20_001B2FB8 through $gp and needs -frac2-keep-block-order). */
-/* func_L20_004431E0 reads a global through $gp: its near miss is in
+/* yeedil_boss_place_group_member reads a global through $gp: its near miss is in
    nonmatching/levels/func_L20_004431E0.c and belongs in the -G8 sibling. */
 
 extern unsigned int g_group_l20_member_table __attribute__((sda));
-/* func_L20_004499E8 is defined in L20_004499E8-g8.c. */
-extern int func_L20_00449AC8(char *);
-
-extern void func_0039BDF0(char *, char *, int, int);
+extern void *glow_effect_create(char *, char *, int, int);
 
 /* Sets up the linked child moby at the target and returns it, or returns nothing if it is busy. */
 char *moby_activate_linked_child(Moby *moby, char *target) {
     YeedilBossVars *state = moby->pvars;
     unsigned int child_address = g_group_l20_member_table + (state->child_index << 8);
 
-    if (func_L20_00449AC8((char *)child_address) != 0) {
+    if (moby_is_first_state((char *)child_address) != 0) {
         moby_start_path_movement((char *)child_address, moby, target);
-        func_0039BDF0((char *)child_address, (char *)(child_address + 0x10), 0x168, 0);
+        glow_effect_create((char *)child_address, (char *)(child_address + 0x10), 0x168, 0);
         return (char *)child_address;
     }
     return 0;
 }
-/* func_L20_004433B0 is defined in L20_004433B0-g8.c (it reaches a global through $gp). */
-
-extern int func_0033E808(char *, int);
-
-extern int func_003BA3F8(char *);
 
 extern int moby_get_targeted_flag(char *);
 
@@ -255,7 +213,7 @@ int enemy_is_valid_target(Moby *moby, Moby *candidate) {
     YeedilBossVars *state = moby->pvars;
     short class_id;
 
-    if (func_0033E808(candidate->position, state->aim_target) == 0) {
+    if (coll_point_inside_region(candidate->position, state->aim_target) == 0) {
         goto ret0;
     }
     class_id = candidate->oclass;
@@ -268,7 +226,7 @@ int enemy_is_valid_target(Moby *moby, Moby *candidate) {
     if (class_id != 0x12D3) {
         goto ret0;
     }
-    if (func_L20_00449AC8(candidate) != 0) {
+    if (moby_is_first_state(candidate) != 0) {
         goto ret0;
     }
     if (moby_get_targeted_flag(candidate) != 0) {
@@ -276,14 +234,10 @@ int enemy_is_valid_target(Moby *moby, Moby *candidate) {
     }
     return 1;
 other:
-    return func_003BA3F8(candidate) == 0;
+    return moby_is_state_six(candidate) == 0;
 ret0:
     return 0;
 }
-
-/* func_L20_004435A0 is in L20_004435A0-g8.c. */
-
-/* func_L20_00443790 is defined in L20_00443790-helpers-g8.c. */
 
 
 /* Moves and spins a piece of debris, pulls it down, and removes it when its timer runs out. */
@@ -305,10 +259,6 @@ void tumbling_debris_update(Moby *moby) {
         DeleteMoby(moby);
     }
 }
-
-/* func_L20_00443A10 lives in L20_00443A10-g8.c. */
-
-/* func_L20_00443B60 is defined in L20_00443B60-helpers.c. */
 
 extern void yeedil_boss_compute_shot_launch(char *, char *, char *, float *);
 extern u8 *ActivateGroupMemberAt(int, const float *, const float *, float);
@@ -343,21 +293,6 @@ char *enemy_fire_projectile_along_aim(Moby *moby) {
     return yeedil_projectile_spawn(moby, (char *)&origin, (char *)&direction, spread_copy, lifetime, (float)state->info.attack_damage[1]);
 }
 
-/* func_L20_00443DF0 is defined in L20_00443DF0.c (it needs -frac2-hazard-labels). */
-
-/* func_L20_00444018 is defined in L20_00444088-g8.c (it needs this unit's -fno-schedule-insns). */
-
-/* func_L20_00444088 is defined in L20_00444088-g8.c (it reaches a global through
-   $gp and needs its own -fno-schedule-insns). */
-
-/* func_L20_00444138 is defined in L20_00444138-g8.c (it reads a global through $gp and
-   needs its own -mno-split-addresses). */
-
-/* func_L20_004441D8 is defined in L20_004441D8-g8.c (it reaches globals through $gp and
-   needs -frac2-sticky-volatile-refs). */
-
-/* func_L20_004448A8 is defined in L20_004448A8-g8.c (it needs the -G8 profile with split addresses). */
-
 
 /* Works out how far an enemy must turn to face a point and stores it, limited to about 60 degrees. */
 void enemy_compute_aim_turn_angle(Moby *moby, float *target_pos) {
@@ -375,21 +310,12 @@ void enemy_compute_aim_turn_angle(Moby *moby, float *target_pos) {
     state->joint0_turn.goal[2] = angle;
 }
 
-/* func_L20_00444B48 is defined in L20_00444B48-g8.c. */
-
-extern void gfx_add_draw_callback_third(void (*)(void), int);
 
 /* Puts a moby into state 18 and queues the screen effect. */
 void moby_start_screen_effect_state(int moby) {
     moby_set_state(moby, 0x12, -1);
     gfx_add_draw_callback_third(gfx_start_screen_effect, moby);
 }
-
-/* func_L20_00444CA8 is defined in L20_00444CA8.c. */
-
-/* func_L20_004450D8 is defined in L20_004450D8-g8.c (it reads a global through $gp). */
-
-/* func_L20_004451C0 is defined in L20_004451C0-g16.c (it reaches two 16-byte vectors through $gp). */
 
 /* The level's own jump table (the label of the data blob at 0x002B5960). */
 extern void *jtbl_002B5960[];
@@ -451,8 +377,6 @@ end:
 out:
     return;
 }
-
-/* func_L20_00445890 is defined in L20_00445890-g8.c. */
 
 /* The level's own jump table (the label of the data blob at 0x002B5980). */
 extern void *jtbl_002B5980[];
@@ -659,20 +583,13 @@ void cycling_platform_update(Moby *moby) {
     moby_ride_from_poses(&state->ride, &delta, &rot, moby->rot);
 }
 
-/* func_L20_00447640 is defined in L20_00447640-g8.c (it reads D_L20_001B2FB8 through $gp). */
-
-/* func_L20_00447748 is defined in L20_00447748-g8.c. */
-
 extern char g_water_tile_grid[];
 
-extern void render_water_grids();
 
 /* Starts the level effect with a fixed setting. */
 void level_start_fixed_effect(void) {
     render_water_grids(g_water_tile_grid, 6);
 }
-
-/* func_L20_00447930 is defined in L20_00447930-g8.c (it reaches data through $gp). */
 
 
 extern char g_debris_hit_info[];
@@ -717,6 +634,5 @@ void debris_l20_update(Moby *moby) {
     }
 }
 
-/* func_L20_00448A18 is defined in L20_00448A18-helpers-g8.c. */
-/* func_L20_00448A18 reaches four globals through $gp: its near miss is in
+/* debris_l20_spawn_piece reaches four globals through $gp: its near miss is in
    nonmatching/levels/func_L20_00448A18.c and belongs in the -G8 sibling. */

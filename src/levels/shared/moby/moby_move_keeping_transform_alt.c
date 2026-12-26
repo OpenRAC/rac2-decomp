@@ -2,12 +2,12 @@
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
 
 extern void muckdweller_mark_nearby_objects(u8 *, void *, void *);
-extern void moby_follow_attached(u8 *, void *);
 extern void muckdweller_clear_marked_objects(void *, void *);
 
-/* func_L01_003DCDD8 around the other move step (func_L01_00318638, with the state's
+/* moby_move_keeping_transform around the other move step (enemy_update_wander_heading, with the state's
    block at +0x1C0). */
 void moby_move_keeping_transform_alt(Moby *object, void *arg)
 {

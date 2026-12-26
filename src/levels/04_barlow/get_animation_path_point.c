@@ -1,9 +1,10 @@
 #include "common.h"
+
 struct BarlowAnimation { int frames; u8 unused[24]; f32 dustartn; };
 extern struct BarlowAnimation *g_route_path_table[];
 extern u8 g_str_path_debug[];
 extern void STUB_printf(const char *, ...);
-extern void FastVecScale(f32, void *, void *);
+extern void FastVecScale(void *, void *, f32);
 extern void FastVecAdd(void *, void *, void *);
 extern int g_barlow_l04_path_points_a[][2] __attribute__((sda));
 extern f32 g_barlow_path_vectors_a[][4];
@@ -178,7 +179,7 @@ void GetAnimationPathPoint(int *outX, int *outY, int animation, int frame, int *
     point[0] = (f32)points[segment][0];
     point[1] = (f32)points[segment][1];
     point[2] = 0.0f;
-    FastVecScale(progress - start, movement, vectors[segment]);
+    FastVecScale(movement, vectors[segment], progress - start);
     FastVecAdd(point, point, movement);
     *outX = (int)point[0];
     *outY = (int)point[1];

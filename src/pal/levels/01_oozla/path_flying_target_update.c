@@ -1,17 +1,16 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/audio.h"
-#include "game/gameplay.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
 #include "game/math.h"
-/* func_PAL_L01_003A9238, the PAL copy of func_L01_003A5BB8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0A18 becomes func_PAL_002B1588; rename func_002AC728 becomes func_PAL_002AD288; rename func_L01_003A6028 becomes func_PAL_L01_003A96A8; rename func_L00_00326110 becomes func_PAL_L00_003281C0. */
+#include "game/moby.h"
+
+/* path_flying_target_update_pal, the PAL copy of path_flying_target_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal; rename OozlaSpawnSplashParticles becomes OozlaSpawnSplashParticles_pal; rename part_spawn_scaled_bolts becomes part_spawn_scaled_bolts_pal. */
 #include "pvars/oozla_path_flying.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-/* func_L01_003B57A8 is defined in L01_003835D8.c. */
 
 extern void *g_path_l01_table[];
 extern float g_flying_target_speed_scale __attribute__((sda));

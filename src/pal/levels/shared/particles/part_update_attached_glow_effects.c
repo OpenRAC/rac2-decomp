@@ -10,7 +10,6 @@ extern void ref_L00_00410D20_00(void (*)(void *), void *);
 extern void tumbling_pieces_update_pal(void *);
 extern void target_apply_slot_color(void *);
 extern void tumbling_piece_spawn(void *, void *, void *, void *, void *, int, int, int, void *, float);
-extern int func_001163B0(void);
 extern int coll_process_hit(void *, int, void *, int, float);
 typedef struct {
     char data[0x18];
@@ -57,7 +56,7 @@ void part_update_attached_glow_effects_pal(Moby *moby) {
             }
         }
     random_particles:
-        if (func_001163B0() % 11 == 0) {
+        if (rand() % 11 == 0) {
             int j, count;
 
             {
@@ -103,4 +102,3 @@ void part_update_attached_glow_effects_pal(Moby *moby) {
     tumbling_pieces_update_pal(moby);
     ref_L00_00410D20_00(tracked_target_offsets_update_pal, moby);
 }
-

@@ -7,7 +7,7 @@ extern void menu_draw_tab_screen_2_pal(void);
 extern int g_text_right_x_d __attribute__((sda));
 extern int g_text_right_y_d[] __attribute__((sda));
 
-/* func_PAL_002D022C, the PAL copy of func_002CF2B8: the same C, where the text
+/* special_page_draw_pal, the PAL copy of special_page_draw: the same C, where the text
  * position comes from two PAL words in place of 0x1A5 and the scaled 256, and
  * the string id becomes 0xB60. */
 int special_page_draw_pal(void)

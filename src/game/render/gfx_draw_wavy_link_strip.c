@@ -89,4 +89,3 @@ void gfx_draw_wavy_link_strip(Moby *m)
         qcopy(strip.pos[2], strip.pos[3]);
     }
 }
-

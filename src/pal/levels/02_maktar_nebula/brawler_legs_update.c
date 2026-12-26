@@ -1,15 +1,16 @@
-/* func_PAL_L02_003DBD24, the PAL copy of func_L02_003D7C20: the same C at 50 Hz. Most animation
+/* brawler_legs_update_pal, the PAL copy of brawler_legs_update: the same C at 50 Hz. Most animation
  * blend times are rescaled (10 to 8, 15 to 12), the attack timer takes ((s32)(x) * 5 + 2) / 6, and
  * the rates and launch arguments have their PAL values. Animation numbers do not change.
  * PROXY is pointer arithmetic on an array of 0x100-byte actors: a field access expands with
  * the shift first in the addu, a direct argument keeps the global first.
- * D_L02_001A8F20 goes through the assembler's address macro (MACRO_ADDR). Its unsplit la is
+ * g_zero_l02_vector goes through the assembler's address macro (MACRO_ADDR). Its unsplit la is
  * one insn shorter in flow, so the launch-vector pseudo outranks state for $s2 in global-alloc.
- * func_PAL_L00_003FB330 and func_PAL_002B15D8 use integer/FP interleavings: each register bank, stack
+ * SpawnExplosion_pal and part_spawn_masked_debris_pal use integer/FP interleavings: each register bank, stack
  * argument and return contract is that of their definitions, and the declared order sets the
  * argument setup order (see AGENTS.md).
  */
 #include "common.h"
+#include "structs/camera_view.h"
 #include "pvars/brawler_legs.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -57,7 +58,6 @@ typedef struct {
     short forced;
     short x292;
 } SentryState;
-typedef struct { u8 prefix[0x160]; float amount; int reserved164; int kind; int detail; } EffectTuning;
 extern u8 g_camera_l02_position[];
 extern u8 g_camera_l02_state[];
 extern int g_one_shot_flag;
@@ -70,7 +70,6 @@ extern void anim_start_blended_pal(Moby *, int, int, int);
 extern void arena_set_current_boss(Moby *, Moby *);
 extern void moby_set_anim_type_three_pal(void *, int, int);
 extern void value_set_entry_by_index_pal(int, int);
-extern int FastDecTimer(short *);
 extern void walker_boss_update_damage_pal(Moby *);
 extern float *arena_get_camera_point(Moby *);
 extern void boss_rebuild_joint_widgets(Moby *);
@@ -179,9 +178,9 @@ void brawler_legs_update_pal(Moby *self)
                 PlayMobySound(0, 0, self);
             }
             if (self->anim_flags & 2) {
-                ((EffectTuning *)g_camera_l02_state)->amount = 0.35f;
-                ((EffectTuning *)g_camera_l02_state)->kind = 21;
-                ((EffectTuning *)g_camera_l02_state)->detail = 0;
+                ((CameraShake *)g_camera_l02_state)->shake = 0.35f;
+                ((CameraShake *)g_camera_l02_state)->shake_duration = 21;
+                ((CameraShake *)g_camera_l02_state)->shake_timer = 0;
                 vec_clear_128(&state->xF0);
                 if (self->next_seq) {
                     anim_start_blended_pal(self, 0, 0, 0);

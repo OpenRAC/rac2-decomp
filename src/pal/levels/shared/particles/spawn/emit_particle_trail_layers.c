@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/particles.h"
+
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 #include "pvars/lancer.h"
 #include "structs/moby.h"
@@ -41,5 +42,3 @@ void EmitParticleTrailLayers_pal(Moby *moby)
         FastVecAdd(point, point, step);
     }
 }
-
-

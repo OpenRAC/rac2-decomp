@@ -18,7 +18,6 @@ extern s32 g_timer_bar_half_gap __attribute__((sda)), g_timer_bar_y __attribute_
 extern s32 g_timer_bar_width __attribute__((sda)), g_timer_bar_height __attribute__((sda));
 extern s32 g_timer_text_y __attribute__((sda)), g_timer_bar_y_offset __attribute__((sda));
 extern char g_str_l18_timer_format[];
-extern void gfx_draw_scaled_object_two_axes(char *, s32, float, float, float, float, float);
 extern s32 sprintf(char *, char *, ...);
 extern void FontPrintCenterScaled(s32, s32, s64, char *, s32, float);
 /* Draws the on-screen timer bar and countdown number when the player is in this special mode. Returns 1 if it drew. */

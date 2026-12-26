@@ -2,12 +2,12 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
-/* func_PAL_L07_003EF670, the PAL copy of func_L07_003EB2C0: the same C, where 0x7C becomes 0.008f
+/* shooter_entity_base_update_b_pal, the PAL copy of shooter_entity_base_update_b: the same C, where 0x7C becomes 0.008f
    and the two timers at 0x132 and 0x134 are word values scaled to 50 Hz. */
 #include "pvars/siberius_shooter_entity.h"
 #include "structs/moby.h"
+#include "structs/impact.h"
 extern void anim_start_blended_pal(void *,int,int,int);
-extern int CollLine(void *,void *,int,void *,void *);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern int weapon_select_aim_target(void *,int,float,float,int,int);
 extern void entity_set_group_alert_c(void *);
@@ -25,7 +25,7 @@ void shooter_entity_base_update_b_pal(Moby *moby)
     float from[4] __attribute__((aligned(16)));
     float to[4] __attribute__((aligned(16)));
     SiberiusShooterEntityVars *vars=moby->pvars;
-    char *effect_slot;
+    Impact *effect_slot;
     float turn;
     if (!moby->state) {
         vars->info.look_range=FloatToInt(15.0f);
@@ -85,10 +85,10 @@ void shooter_entity_base_update_b_pal(Moby *moby)
         moby->shadow_range=22;
     }
     effect_slot=moby_get_hit(moby,0x10000,0);
-    if (effect_slot && *(char **)(effect_slot+0x20)) {
-        if (*(short *)(*(char **)(effect_slot+0x20)+0xAA)==0xB7F) moby->hit_slot=255;
-        else if (fast_vec_dist(*(char **)(effect_slot+0x20)+0x10,moby->position)<32.0f) {
-            qcopy(from,*(char **)(effect_slot+0x20)+0x10);
+    if (effect_slot && *(char **)(&effect_slot->source)) {
+        if (*(short *)(*(char **)(&effect_slot->source)+0xAA)==0xB7F) moby->hit_slot=255;
+        else if (fast_vec_dist(*(char **)(&effect_slot->source)+0x10,moby->position)<32.0f) {
+            qcopy(from,*(char **)(&effect_slot->source)+0x10);
             from[2]+=0.5f;
             qcopy(to,moby->position);
             to[2]+=0.5f;

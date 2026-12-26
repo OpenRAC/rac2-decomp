@@ -2,6 +2,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/hero.h"
 
 /* The steering input reader. The controller block's analog stick and button words are read
    through the plain symbol (lui/addiu), its small tunables through $gp, so the unit is -G8.
@@ -64,10 +65,8 @@ extern short g_ship_combo_delay __attribute__((sda));
 extern int g_ship_state __attribute__((sda));
 extern int g_ship_combo_enabled __attribute__((nosda));
 extern void cam_load_parameter_set(char *);
-extern int hero_get_state_value_b(void);
 extern int path_is_touching_linked_point(char *);
 extern int ship_update_turn_animation(char *);
-extern int FastDecTimer(short *);
 
 /* Reads the controller and turns the stick and buttons into ship turning, tilting and barrel rolls. */
 void UpdateSteeringInput(char *obj, float *yawRate, float *pitchRate)

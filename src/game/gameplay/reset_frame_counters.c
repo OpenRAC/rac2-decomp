@@ -11,6 +11,8 @@
 #include "game/save.h"
 #include "game/ui.h"
 #include "game/text.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 
 extern int g_frame_counter_a;
@@ -153,10 +155,6 @@ extern u8 g_cheats;
 extern f32 g_cutscene_camera_scale;
 extern f32 g_cutscene_camera_blend;
 extern f32 g_camera_shake_states[12];
-extern void func_00129178(f32 *);
-extern void pad_vib_routine_f(f32 *, f32 *, f32);
-extern void pad_vib_routine_g(f32 *, f32 *, f32);
-extern void pad_vib_routine_e(f32 *, f32 *, f32);
 extern void cam_update_shake(f32 *, int);
 
 /* Sets the camera to the current cutscene camera key: position, turn and zoom. */
@@ -179,7 +177,7 @@ u8 cutscene_apply_camera_key(void)
         g_view_params.scale = scale * g_cutscene_camera_scale;
     UpdateViewContext();
     qcopy(g_active_camera.pos, key);
-    func_00129178(basis);
+    sceVu0UnitMatrix(basis);
     pad_vib_routine_f(basis, basis, key_values[0]);
     pad_vib_routine_g(basis, basis, key_values[1]);
     pad_vib_routine_e(basis, basis, key_values[2]);
@@ -243,12 +241,12 @@ typedef struct {
     TocFile files[0];
 } Toc;
 extern char g_copy_setup_data[];
-#define TOC_002F5D40 ((Toc *)D_0014B540)
+#define TOC_002F5D40 ((Toc *)g_copy_setup_data)
 
-/* Hands entry n of the table of contents to func_002F5E20; n < 0 only clears D_001B220C.
+/* Hands entry n of the table of contents to mpeg_begin_movie_playback; n < 0 only clears g_movie_size.
    Marks n in the shared flag table (bit n & 0x1F of the word at n >> 2, below 0xB1) and
    passes the entry's second file (sector relative to the base, size), the entry itself,
-   D_001A7BB4 or 0 when D_001BAD40[0] is set, and whether n is 0xBF. */
+   g_language or 0 when g_loader_movie[0] is set, and whether n is 0xBF. */
 extern int g_request_flag_table[];
 extern void req_mark_queued_in_flag_table(void *);
 
@@ -286,7 +284,6 @@ extern int g_movie_state_flags[];
 extern int g_requested_game_mode;
 extern void (*g_movie_end_callback)(int);
 extern int ref_L00_002F5EF8_01;
-extern void snd_start_music_stream_no_loop(int, int, int);
 
 /* Runs when a movie ends: brings back the music and screen, then calls the waiting callback. */
 void mpeg_resume_after_movie(void)
@@ -312,7 +309,7 @@ void mpeg_resume_after_movie(void)
     ;
 }
 
-/* Plays the current FMV (D_001B220C, set up by func_002F5E20). With no stream it shows the
+/* Plays the current FMV (g_movie_size, set up by mpeg_begin_movie_playback). With no stream it shows the
    message and ends the movie state. Otherwise it uploads the two movie textures into display
    slot 2, sets the slot's TEX0 word, waits for the sound streams to idle, then decodes frames into
    the two 64-aligned buffers until the stream or the scripted frame list ends, loading each
@@ -333,16 +330,10 @@ extern int g_movie_play_mode __attribute__((sda));
 extern int g_movie_next_size __attribute__((sda));
 extern int g_movie_chunk_state[];
 extern char g_str_movie_name[];
-extern void resident_msg_box_init_short_alt(int, int);
 extern void req_flush_queue(void *);
-extern int func_00126288(void *,short,short,short,short,short,short,short);
 extern int sceGsExecLoadImage(void *,void *);
-extern void mc_update_state(void);
 extern int mpeg_play_movie_2(void *,void *,char *,char *,int,int);
-extern int req_pop_queue(void *,int *,int *);
 extern int sceGsSyncVCallback(void *);
-extern void gfx_reset_record_list(void);
-extern int request_begin_slot(int,int,int,int,unsigned char *);
 /* Plays the movie that was set up for playback and any that follow it in the queue, then
    restores the screen texture and either starts the next scene or ends the request. With no
    movie set up it prints a message and leaves. */
@@ -374,11 +365,11 @@ void mpeg_play_movie(void)
     displays = g_movie_display_slots;
     display = &displays[textureIndex];
     base = 0x3F70;
-    func_00126288(packet,(short)base,(short)((1 << display->width) >> 6),0x13,0,0,(short)(1 << display->width),(short)(1 << display->height));
+    sceGsSetDefLoadImage(packet,(short)base,(short)((1 << display->width) >> 6),0x13,0,0,(short)(1 << display->width),(short)(1 << display->height));
     FlushCache(0);
     sceGsExecLoadImage(packet,g_movie_texture_base + display->tex0 * 16);
     gfx_wait_paths_idle(0,0);
-    func_00126288(packet,0x3F6C,1,0,0,0,16,16);
+    sceGsSetDefLoadImage(packet,0x3F6C,1,0,0,0,16,16);
     FlushCache(0);
     sceGsExecLoadImage(packet,g_movie_texture_base + display->tex1 * 16);
     gfx_wait_paths_idle(0,0);
@@ -446,12 +437,11 @@ void mpeg_play_movie(void)
 }
 
 
-extern void func_288CB0(int, int);
 /* Flags the current menu entry when it is valid, then calls a follow-up routine. */
-void menu_flag_current_entry(void) { char *base = (char *)((u8 *)&g_pad_state + 0x1260); int index = *(int *)(base + 0x148); if (index != -1) { if (*(short *)(base + index * 0xA0 + 0x18) >= 0) *(int *)(base + 0x17C) = 1; } func_288CB0(0, 0); }
+void menu_flag_current_entry(void) { char *base = (char *)((u8 *)&g_pad_state + 0x1260); int index = *(int *)(base + 0x148); if (index != -1) { if (*(short *)(base + index * 0xA0 + 0x18) >= 0) *(int *)(base + 0x17C) = 1; } data_set_small_value_and_refresh(0, 0); }
 
 
-/* func_002F6510: the copied records have the measured 0xE0-byte extent. */
+/* GetSelectedShopItemPrice: the copied records have the measured 0xE0-byte extent. */
 typedef union {
     VecQuad raw[14];
     struct { char prefix[0x80]; int value; char tail[0x5C]; } fields;
@@ -593,18 +583,13 @@ extern int g_shop_color_r, g_shop_color_g, g_shop_color_b, g_shop_alt_color_r, g
 extern int g_shop_sub_menu_flag __attribute__((sda));
 extern int g_shop_bolts_level_override __attribute__((sda));
 extern unsigned short g_shop_bolts_level_alt __attribute__((sda)), g_shop_saved_bolts_level __attribute__((sda));
-/* 0x40-byte block that func_002DE990 saves and restores whole. */
+/* 0x40-byte block that level_restart_keep_progress saves and restores whole. */
 typedef struct { char pad0[0x20]; short level; char pad22[0x1E]; } Settings;
 extern Settings g_player_bolts MACRO_ADDR;
 extern Five g_shop_close_table;
 extern HeroMenu g_hero_moby_default;
 extern int g_equipment_bits;
 extern unsigned short g_hero_texture_bits;
-extern void tex_load_level_pack(int);
-extern void resident_msg_box_init_short_alt(int, int);
-extern void load_disc_table_entry_for_draw(int);
-extern void LoadDiscTableTexture(int);
-extern void SpawnEquipmentPieces(int);
 
 /* Closes the current shop screen: plays a sound, restores the saved camera and resets the preview
    for armor or equipment. */

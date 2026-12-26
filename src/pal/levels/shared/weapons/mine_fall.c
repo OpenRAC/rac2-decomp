@@ -1,15 +1,17 @@
 #include "common.h"
-#include "game/moby.h"
+#include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-#include "vector_math.h"
+
+extern float moby_get_anim_value(struct Moby *moby);
+extern int moby_is_in_special_class_range(struct Moby *moby);
+extern void *moby_spawn_scaled_effect(void *data, float scale);
 
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void part_spawn_sparks_around_moby_pal(void *, void *, void *);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern float coll_get_ground_height_under_object(void *);
-extern int math_solve_quadratic(float *, float *, float, float, float);
 extern float MobySpringTurn(void *, void *, float, float, float, float);
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void moby_queue_hit(void *, float, int, int, void *, void *);

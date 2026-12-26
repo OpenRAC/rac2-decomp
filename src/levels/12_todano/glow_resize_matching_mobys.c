@@ -6,18 +6,20 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-#include "game/moby.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/animation.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/hero.h"
 #include "game/particles.h"
 #include "game/render.h"
-#include "game/hero.h"
-#include "game/ui.h"
 #include "game/save.h"
+#include "game/ui.h"
 
-extern f32 math_approach_target_with_direction_mode(void *,void *,int,float,float,float,float);
+
+extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void guard_spray_flame_sprites(u8 *);
 
 typedef struct TodanoPartnerBlock { float x[12]; } TodanoPartnerBlock;
@@ -28,31 +30,10 @@ extern void InitStateDataWithPartner(u8 *);
 extern void enemy_apply_stored_values_helper(u8 *);
 extern void path_hand_state_to_nearest(u8 *);
 extern void guard_update_aim_point(u8 *);
-extern int weapon_select_aim_target(u8 *, int, int, int, float, float);
+extern int weapon_select_aim_target(u8 *, int, float, float, int, int);
 
 extern u8 g_hero_l12_state_records[];
 
-extern s32 func_315148();
-
-extern void func_31E1D0();
-
-extern s32 func_32D988();
-
-extern s32 func_2F15C8(void *arg0);
-
-extern void func_2F0A60(void *buf, s32 arg1, u32 arg2, s32 arg3, f32 x, f32 y, f32 z);
-
-extern void func_322AF8(void *arg0, void *arg1);
-
-extern void func_326948(void *arg0, void *arg1, s32 arg2, f32 x, f32 y);
-
-extern s32 func_3205F8(void *arg0, s32 arg1, s32 arg2);
-
-extern s32 func_364DF8(s32 arg0, s32 arg1, void *arg2);
-
-extern void func_314008(void *arg0);
-
-extern f32 func_2F2950(f32 x, f32 y);
 
 extern s32 g_moby_list_start __attribute__((sda));
 
@@ -80,15 +61,8 @@ extern u32 g_object_state_flags_f, g_pad_held_flags;
 extern int g_partner_mode_words[] __attribute__((sda));
 extern int g_glow_resize_flags[] __attribute__((sda));
 extern u8 g_requirement_queue[];
-extern void func_002A0F48(u8 *);
-extern void level_apply_index_for_key(u8 *);
 extern char *GetLocalizedString(int);
-extern int level_l00_call_module_handler_with_arg_9(void *,int);
 extern void text_print_localized_formatted(int,int);
-
-/* func_L12_003A0F00 is defined in L12_00398E50-mirror.c. */
-
-/* func_L12_003A6F48 is defined in L12_00398E50-color-g8.c. */
 
 /* Scales the tracked object's field by the level's own rate, for every match. */
 void glow_resize_matching_mobys(Moby *object) {
@@ -145,7 +119,7 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
                 *(u64 *)(vars->partner+0x38) = self->light;
                 *(u32 *)(vars->partner+0x78) = self->glow_color;
                 vars->partner[0x31] = 1;
-                func_002A0F48(vars->partner);
+                refresh_moby_spatial_bounds(vars->partner);
                 if (g_object_state_flags_f & 0x200000) moby_set_state(self,2,-1);
                 else moby_set_state(self,1,-1);
             }
@@ -292,22 +266,6 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
     if (vars->partner) moby_copy_joint_transform_to_object(self,vars->partner,2,0);
 }
 
-/* func_L12_003BE7D0 is defined in L12_003BE7D0-g8.c. */
-
-/* func_L12_003D4110 is defined in L12_00398E50-spring-g8.c. */
-
-/* func_L12_003DE4B0 is defined in L12_00398E50-g8.c (this unit has no $gp access for it). */
-
-/* func_L12_003DF9A0 is defined in L12_00398E50-waypoint-g8.c. */
-
-/* func_L12_003E04B8 is defined in L12_003E04B8-g8.c. */
-
-/* func_L12_003E0858 is defined in L12_00398E50-launch-qcopy.c. */
-
-/* func_L12_003E0BF0 is defined in L12_003E0BF0-g16.c. */
-
-/* func_L12_003E1638 is defined in L12_00398E50-g8.c. */
-
 /* Raises the measured flag on every record of the object's own table. */
 /* Alerts every Mutant Test-Squirrel in the same group as this object. */
 void squirrel_alert_group(Moby *object) {
@@ -376,24 +334,6 @@ u8 *squirrel_alert_for_object(s32 index, Moby *obj)
     return found;
 }
 
-/* func_L12_003EB470 is defined in L12_00398E50-g8.c. */
-
-/* func_L12_00402B48 is defined in L12_00402B48-g16.c. */
-
-/* func_L12_00402DF8 is defined in L12_00402DF8-g8.c. */
-
-/* func_L12_00404778 is defined in L12_00398E50-g8.c (it reads a pointer through $gp). */
-
-/* func_L12_00412548 is defined in L12_00398E50-collision.c. */
-
-/* func_L12_00412898 is defined in L12_00412898-g8.c. */
-
-/* func_L12_00412E50 is defined in L12_00412E50-g8.c. */
-
-/* func_L12_00413108 is defined in L12_00413108-por.c. */
-
-/* func_L12_004135A8 is defined in L12_00398E50-init-g8.c. */
-
 /* Handles the guard being hurt. When it is hit or dies, it hands its helper objects over to
    its partner object and resets itself. */
 void guard_handle_hit_handover(Moby *moby) {
@@ -457,7 +397,7 @@ void guard_handle_hit_handover(Moby *moby) {
                 *(float *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x48)=moby->anim_speed;
                 if (!(*(u16 *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x7C)&0x80)) {
                     *(u8 *)((u8 *)vars + 0x30F)=1;
-                    if(moby->behavior!=9) func_31E1D0(moby,13,8);
+                    if(moby->behavior!=9) moby_set_state(moby,13,8);
                 }
                 { Moby *partner=*(void **)&vars->head_turn.manip.quat[2];
                 if(!(partner->parts_left&0x10)) partner->parts_left|=0x100; }
@@ -477,7 +417,7 @@ void guard_handle_hit_handover(Moby *moby) {
     if(moby->in_view && fast_vec_dist(moby->position,g_hero_prev_position)<24.0f) {
         moby_update_ground_check(moby); moby->shadow_range=22;
     }
-    weapon_select_aim_target(moby,vars->charges,0,0,0,0);
+    weapon_select_aim_target(moby, vars->charges, 0, 0, 0, 0);
     guard_update_aim_point(moby);
 }
 
@@ -489,7 +429,7 @@ void guard_aim_partner_hands(Moby *moby) {
     if(p && *(short *)(p+0xAA)==0x114B /* moby class 4427 */ && p[0x20]!=254 && p[0x20]!=253) {
         moby_copy_color(moby,p);
         moby_transform_joint_to_world(moby,0,((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x10);
-        math_approach_target_with_direction_mode(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0xF8,&vars->head_turn.manip.quat[3],0,vars->head_turn.manip.blend,*(f32 *)&vars->move.path,*(f32 *)&vars->move.path_point,vars->move.target_distance);
+        math_approach_target_with_direction_mode(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0xF8, vars->head_turn.manip.blend, &vars->head_turn.manip.quat[3], *(f32 *)&vars->move.path, *(f32 *)&vars->move.path_point, vars->move.target_distance, 0);
         *(float *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x48)=moby->anim_speed;
         if(moby->state>=1 && moby->state<=3) guard_spray_flame_sprites(moby);
         if(vars->aim.found==1 && !*(u8 *)((u8 *)vars + 0x30F)) {
@@ -564,17 +504,17 @@ void guard_restore_hit_value(Moby *object) {
 void gfx_add_two_glow_sprites(u8 *object) {
     s32 buffer[4];
 
-    func_315148(object, 2, buffer);
-    func_2F0A60(buffer, 0x2E, 0x8080FFFF, 1, 0.25f, 0.0f, 0.0f);
-    func_2F0A60(buffer, 0xC, 0x8020F020, 1, 0.25f, 0.0f, 0.0f);
+    moby_transform_joint_to_world(object, 2, buffer);
+    gfx_draw_billboard_quad(buffer, 0x2E, 0x8080FFFF, 1, 0.25f, 0.0f, 0.0f);
+    gfx_draw_billboard_quad(buffer, 0xC, 0x8020F020, 1, 0.25f, 0.0f, 0.0f);
 }
 
 /* Advances the measured state machine of the given object. */
 void rising_object_update(Moby *object) {
     switch (object->state) {
     case 0:
-        if (func_32D988(object) != 0)
-            func_31E1D0(object, 1, -1);
+        if (flag_is_third_pending_set(object) != 0)
+            moby_set_state(object, 1, -1);
         break;
     case 1:
         if (object->position[2] < 160.0f)
@@ -588,9 +528,9 @@ void joint_pair_advance_counter(Moby *object) {
     SpaceTouristVars *state = object->pvars;
     u16 counter;
 
-    func_322AF8(object, (u8 *)state + 0x50);
-    func_326948(object, &state->joint1_turn, 1, 0.03f, 0.3f);
-    func_326948(object, &state->joint0_turn, 0, 0.03f, 0.3f);
+    gfx_update_color_fade(object, (u8 *)state + 0x50);
+    joint_turn_update(object, &state->joint1_turn, 1, 0.03f, 0.3f);
+    joint_turn_update(object, &state->joint0_turn, 0, 0.03f, 0.3f);
     counter = object->state_time;
     if (counter <= 0xFFFE)
         object->state_time = counter + 1;
@@ -601,14 +541,14 @@ void joint_slots_reset_advance(Moby *object) {
     MutantSquirrelVars *state = object->pvars;
     u16 counter;
 
-    func_322AF8(object, (u8 *)state + 0x50);
-    func_2F15C8(&state->call_delay);
-    func_2F15C8(&state->idle_frames);
+    gfx_update_color_fade(object, (u8 *)state + 0x50);
+    FastDecTimer(&state->call_delay);
+    FastDecTimer(&state->idle_frames);
     counter = object->state_time;
     if (counter <= 0xFFFE)
         object->state_time = counter + 1;
-    func_326948(object, &state->joint1_turn, 1, 0.03f, 0.3f);
-    func_326948(object, &state->joint0_turn, 0, 0.03f, 0.3f);
+    joint_turn_update(object, &state->joint1_turn, 1, 0.03f, 0.3f);
+    joint_turn_update(object, &state->joint0_turn, 0, 0.03f, 0.3f);
 }
 
 /* Opens the measured window and starts the sub-object. */
@@ -623,11 +563,11 @@ void spinning_effect_update_todano(Moby *object) {
         object->draw_dist = 0x20;
         state->slot = -1;
     }
-    object->rot[2] = func_2F2950(object->rot[2], 0.017453294f);
+    object->rot[2] = FastAddRotations(object->rot[2], 0.017453294f);
     index = state->slot;
     record = g_hero_l12_state_records + index * 0x70;
     if (*(u8 **)(record + 0x88) != object || *(u8 *)(record + 0x74) == 0)
-        state->slot = func_364DF8(0, 4, object);
-    if (func_3205F8(object, 0x10000, 0) != 0)
-        func_314008(object);
+        state->slot = PlayMobySound(0, 4, object);
+    if (moby_get_hit(object, 0x10000, 0) != 0)
+        DeleteMoby(object);
 }

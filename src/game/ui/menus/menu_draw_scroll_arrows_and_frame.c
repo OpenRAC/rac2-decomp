@@ -1,18 +1,19 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
-#include "game/text.h"
-#include "game/math.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
-#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/text.h"
+
+extern void AppendScreenRectPacket(int, int y0, int, int y1, unsigned long color, int is_subpixel);
 extern int g_hud_mode;
 extern float g_hud_scale;
 extern float g_menu_screen_y_scale_b __attribute__((sda));
 extern float g_menu_screen_y_scale_c __attribute__((sda));
 extern float g_menu_alpha_scale;
 extern UiState *g_ui;
-extern void DrawNativeQuads(int, int, void *, float, float, float);
+extern void DrawNativeQuads(int, float, float, int, float, void *);
 /* Returns value, plus offset when the HUD mode is 1. */
 static __inline__ float menu_vector_offset(float value, float offset)
 {
@@ -43,7 +44,7 @@ void menu_draw_scroll_arrows_and_frame(void) {
     FastVecScale(vectors, vectors, *(float *)((char *)arrow_sprite + 0xC));
     FastVecScale(vectors+8, vectors+8, *(float *)((char *)arrow_sprite + 0xC));
     arrow_color = g_pad_state.held_unmasked & PAD_UP ? 0x80F0F0F0 : dim_color;
-    DrawNativeQuads(arrow_sprite, arrow_color, vectors, 58.0f, (float)menu_screen_y(457.0f, g_menu_screen_y_scale_b), 0.0f);
+    DrawNativeQuads(arrow_sprite, 58.0f, (float)menu_screen_y(457.0f, g_menu_screen_y_scale_b), arrow_color, 0.0f, vectors);
     vectors[0] = 0.0f;
     vectors[2] = menu_vector_offset(-g_menu_alpha_scale, -0.07f);
     vectors[8] = menu_vector_offset(-g_menu_alpha_scale, -0.07f);
@@ -51,7 +52,7 @@ void menu_draw_scroll_arrows_and_frame(void) {
     FastVecScale(vectors, vectors, *(float *)((char *)arrow_sprite + 0xC));
     FastVecScale(vectors+8, vectors+8, *(float *)((char *)arrow_sprite + 0xC));
     arrow_color = g_pad_state.held_unmasked & PAD_DOWN ? 0x80F0F0F0 : dim_color;
-    DrawNativeQuads(arrow_sprite, arrow_color, vectors, 44.0f, (float)menu_screen_y(187.0f, g_menu_screen_y_scale_b), 0.0f);
+    DrawNativeQuads(arrow_sprite, 44.0f, (float)menu_screen_y(187.0f, g_menu_screen_y_scale_b), arrow_color, 0.0f, vectors);
     top_y = menu_screen_y(278.0f, g_menu_screen_y_scale_c);
     bottom_y = menu_screen_y(369.0f, g_menu_screen_y_scale_c);
     AppendScreenRectPacket(39, top_y, 41, bottom_y, 0x55F0C070, 0);

@@ -34,5 +34,3 @@ void snd_update_emitter_proximity_pal(char *emitter) {
         state[4] = -1;
     }
 }
-
-

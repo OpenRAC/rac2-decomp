@@ -1,11 +1,15 @@
 #include "common.h"
 #include "game/moby.h"
 #include "game/text.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/ui.h"
 /* Per-frame update of a Maktar Nebula object. State 0 sets up its timers; state 1 runs a
-   series of tests on its state record and two global records, calling func_0028A180,
-   func_00288E18 and func_L01_002EABA8 with the ids listed below.
+   series of tests on its state record and two global records, calling hud_queue_hint_message,
+   subtitle_request_voice_line and TriggerSubtitleInCuboid with the ids listed below.
 
-   `base` is one local for the flags record and the first two blocks on D_0018C958. Holding
+   `base` is one local for the flags record and the first two blocks on g_subtitle_history. Holding
    several values gives it the references and live length that win $s0 over `s`; separate
    locals, or one local holding one address throughout, leave `s` in $s0. */
 #include "structs/moby.h"
@@ -78,10 +82,9 @@ extern char *g_moby_l02_pool MACRO_ADDR;
 extern char *objects_sda SDATA(D_L02_001B359C);
 extern char *g_matrix_l02_record_table MACRO_ADDR;
 extern int g_frame_l02_counter MACRO_ADDR;
-extern int level_get_table_entry_short(int),IsPointInCuboid(void *,int);
-extern void hud_queue_hint_message(int,int), TriggerSubtitleInCuboid(int,int,int,int,int);
-extern int arena_is_challenge_running(void *),fast_dec_word_timer(void *),chainblade_is_state_active(void *),flag_is_third_pending_set(void *);
-extern void state_set_flag_one(void),hero_reset_position_and_direction(void *,void *,int,int);
+extern int level_get_table_entry_short(int);
+extern int arena_is_challenge_running(void *),chainblade_is_state_active(void *);
+extern void hero_reset_position_and_direction(void *,void *,int,int);
 /* Watches how the player is doing and shows a help hint or message when the player seems stuck and has not seen it recently. Update handler of moby class 3108. */
 void hint_trigger_update(Moby *moby) {
     HintState *hints=moby->pvars;

@@ -11,7 +11,7 @@ typedef struct EnergyEffectVars {
     /* 0x18 */ f32 unk_18;
 } EnergyEffectVars;
 
-/* func_L23_00422798 is a unit of its own: retail clears its local direction as plain C, with the
+/* energy_effect_update_scrolling is a unit of its own: retail clears its local direction as plain C, with the
    zero materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps
    (config/cflags.txt). */
 

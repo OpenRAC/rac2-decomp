@@ -7,6 +7,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/collision.h"
 
 extern char *g_pickup_slot_table[3][60] __attribute__((section(".data")));
 extern int g_pickup_counts[] MACRO_ADDR;
@@ -18,8 +19,6 @@ extern VecQuad g_spawn_point __attribute__((section(".data")));
 extern float moby_get_class_setting_value(void *);
 extern int pickup_apply_to_ship(void *, void *, int, int);
 extern int lane_pick_random_point_away_from_ship(void *, int, float);
-extern int CollLine(void *, void *, int, int, int);
-extern void SpawnRandomKindAt(void *, int);
 
 /* Every frame, checks the spawned pickups: collects the ones the ship reaches, fades the ones near it, and now and then spawns a new one. */
 void pickup_update_spawned(Moby *obj) {

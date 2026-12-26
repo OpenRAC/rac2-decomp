@@ -5,6 +5,10 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/audio.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/collision.h"
 
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct {
@@ -24,15 +28,8 @@ extern float g_shard_spin_target __attribute__((sda)), g_shard_spin_rate __attri
 extern float g_shard_z_speed __attribute__((sda)), g_shard_z_rate __attribute__((sda));
 extern float g_shard_delta_length __attribute__((sda)), g_shard_length_rate __attribute__((sda));
 extern char g_camera_l20_position[];
-extern float FastCos(float), FastSin(float), math_fabs(float);
-extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float);
-extern float FastAddRotations(float, float), fast_arc_tan(float, float), FastDiffRots(float, float);
-extern float math_random_float_range(float, float), vec_length_xy(void *), FastVecLength(void *);
-extern int fast_dec_word_timer(void *), subtract_integer_with_clamp(int);
-extern int CollLine(void *, void *, int, void *, int);
-extern int coll_sweep_from_object(void *, void *, float, float, int, float, int, int, int);
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_shard(char *), part_add_moby_glow_trail(void *);
 
 /* Updates moby class 4509: a glowing shard that circles in place, then flies at the player, and breaks with sparks when it hits something. */
@@ -123,10 +120,10 @@ void orbiting_shard_update(unsigned char *moby)
         if (g_hit_l20_result[0]) {
             FastVecSub(target, g_camera_l20_position, moby + 0x10);
             vec_scale_to_length(target, target, 1.0f);
-            coll_sweep_from_object(*(void **)(moby + 0xB8), moby + 0x10, 2.0f, shard->scale, 0x10001, 1.0f, 0, 1, 0);
+            coll_sweep_from_object(*(void **)(moby + 0xB8), moby + 0x10, 2.0f, 0x10001, shard->scale, 1.0f, 0, 1, 0);
             part_spawn_blast_effect_moby(moby, moby + 0x10, target, 0.0f);
         } else {
-            SpawnExplosion(moby + 0x10, 0, 10, 20, 20, 20, 45, 0, 0.75f, 20.0f, 1, 0, 0, 0);
+            SpawnExplosion(moby + 0x10, 0.75f, 0, 10, 20, 20, 20, 45, 0, 1, 0, 0, 0, 20.0f);
         }
         PlayMobySound(0, 0, moby);
         DeleteMoby(moby);

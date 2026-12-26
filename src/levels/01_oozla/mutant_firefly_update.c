@@ -3,8 +3,15 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "game/render.h"
 
-/* func_L01_003BEA08: the level's state-machine update for a swimming critter (states 0-11 at
+
+/* mutant_firefly_update: the level's state-machine update for a swimming critter (states 0-11 at
    moby + 0x20, sub-state at + 0x95, pvars at + 0x68), followed by the shared out-of-bounds check.
    Built -G8 in its own unit so the three level scalars are $gp-relative. Values that retail keeps in
    saved registers across the sub-switches (moby + 0x10 in state 8, data + 0x1E0 / + 0x100) are left
@@ -16,42 +23,19 @@ extern s32 g_firefly_random_max __attribute__((sda));
 extern s32 g_hero_l01_control_mode __attribute__((sda));
 extern u8 *g_hit_l01_result[];
 
-extern s32 func_002D4CE0(void *, s32, u8 *, f32);
-extern s32 func_002E30E0(void *);
-extern f32 func_002E33E0(f32);
-extern void func_002E3470(void *, void *, void *);
-extern void func_002E34A0(void *, void *, void *);
-extern f32 func_002E3650(void *, void *);
-extern void func_002E3738(void *, void *, f32);
-extern f32 func_002E3A48(f32);
-extern f32 func_002E3A60(f32);
-extern f32 func_002E4460(f32, f32);
-extern void func_002F2A30(s32);
-extern void func_00306250(u8 *);
-extern f32 func_00306448(u8 *);
-extern void func_00307390(u8 *, s32, void *);
-extern void func_0030F920(u8 *, s32, s32);
-extern void func_00310138(u8 *, s32, s32, s32);
-extern void func_00310418(u8 *, s32, s32);
-extern s32 func_003104E8(s32);
-extern s32 func_00310528(s32, s32);
-extern f32 func_00310580(f32, f32);
-extern void func_00311EB8(u8 *, void *, s32, s32, s32, s32, f32, f32, f32);
-extern void func_00313BF8(void *, f32, f32, f32, void *, f32);
-extern s32 func_003165E8(void *, s32, s32, s32, s32);
-extern s32 func_0031D548(u8 *, void *);
-extern void func_003258B8(s32);
-extern void func_003BD178(u8 *, void *, s32, f32, f32, f32, f32, f32, f32);
-extern void func_003BD410(u8 *);
-extern void func_003BD6B0(u8 *);
-extern void func_003BDB28(u8 *);
-extern void func_003BDBB0(u8 *);
-extern void func_003BDBE8(u8 *);
-extern void func_003BDF28(u8 *);
-extern s32 func_003BE058(u8 *, f32, f32, f32, f32, f32, f32, f32, f32);
-extern void func_003BE4D0(u8 *);
-extern void func_003BE628(u8 *);
-extern void func_003E9CF8(u8 *, s32, s32);
+extern s32 fast_dec_word_timer(void *);
+extern int coll_sweep_from_object(u8 *, void *, f32, s32, f32, f32, s32, s32, s32);
+extern float math_step_value_toward_target(void *, f32, f32, f32, void *, f32);
+extern void part_spawn_radial_dust_puffs(u8 *, void *, s32, f32, f32, f32, f32, f32, f32);
+extern void part_spawn_water_splash_particles(u8 *);
+extern void mutant_firefly_init(u8 *);
+extern void moby_trigger_linked_groups(u8 *);
+extern void moby_release_attack_slot(u8 *);
+extern void moby_choose_wander_destination(u8 *);
+extern void moby_pick_random_home_target(u8 *);
+extern s32 moby_l01_steer_toward_target(u8 *, f32, f32, f32, f32, f32, f32, f32, f32);
+extern void firefly_update_timers_and_color(u8 *);
+extern void firefly_update_collision_and_light(u8 *);
 
 /* Updates the Mutant Firefly. It wanders, chases and attacks the player, and is removed when it dies or leaves the level. */
 void mutant_firefly_update(Moby *moby)
@@ -71,11 +55,11 @@ void mutant_firefly_update(Moby *moby)
     if (g_hero.state.current == HERO_STATE_STAND_STILL) {
         if (vars->glow_slot != -1) {
             *(s32 *)&vars->glow_level = 0;
-            func_002F2A30(vars->glow_slot);
+            gfx_free_point_light(vars->glow_slot);
             vars->glow_slot = -1;
         }
         if ((s32)vars->spark_effect != 0) {
-            func_003258B8((s32)vars->spark_effect);
+            part_kill((s32)vars->spark_effect);
             *(s32 *)&vars->spark_effect = 0;
         }
         moby->in_view = 0;
@@ -87,11 +71,11 @@ void mutant_firefly_update(Moby *moby)
         moby->in_view = 1;
     }
     if (moby->state != 0) {
-        func_003BE628(moby);
+        firefly_update_collision_and_light(moby);
     }
     switch (moby->state) {
     case 0:
-        func_003BD6B0(moby);
+        mutant_firefly_init(moby);
         break;
     case 1:
         vars->range = 0;
@@ -109,16 +93,16 @@ void mutant_firefly_update(Moby *moby)
         if (got_hit) {
             moby->update_dist = vars->update_distance;
             qzero(&vars->movement);
-            vars->wing_delay = func_00310528(g_firefly_random_min, g_firefly_random_max);
-            func_00310418(moby, 3, -1);
+            vars->wing_delay = math_random_int_range(g_firefly_random_min, g_firefly_random_max);
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 3:
-        if (func_002E30E0(&vars->wing_delay) != 0) {
+        if (fast_dec_word_timer(&vars->wing_delay) != 0) {
             if (moby->next_seq != 0) {
-                func_00310138(moby, 0, 0, 0xA);
+                anim_start_blended(moby, 0, 0, 0xA);
             }
-            func_00310418(moby, 2, 0);
+            moby_set_state(moby, 2, 0);
         }
         break;
     case 2:
@@ -131,54 +115,54 @@ void mutant_firefly_update(Moby *moby)
             target_height = vars->lowest_z - 1.7f;
             break;
         }
-        func_00313BF8(&moby->position[2], target_height, 0.0069444445f, 0.0041666669f, &vars->height_speed, 0.5f);
-        if (func_00306448(moby) < 12.0f) {
+        math_step_value_toward_target(&moby->position[2], target_height, 0.0069444445f, 0.0041666669f, &vars->height_speed, 0.5f);
+        if (moby_get_anim_value(moby) < 12.0f) {
             qcopy(vec, moby->position);
             vec[2] = vars->lowest_z;
-            func_003BD178(moby, vec, 3, 1.0f, 1.5f, 0.5f, 0.0f, 0.1f, 0.8f);
+            part_spawn_radial_dust_puffs(moby, vec, 3, 1.0f, 1.5f, 0.5f, 0.0f, 0.1f, 0.8f);
         }
-        if (func_002E33E0(moby->position[2] - target_height) < 0.2f) {
+        if (math_fabs(moby->position[2] - target_height) < 0.2f) {
             switch (moby->behavior) {
             case 0:
                 moby->flags |= MOBY_IS_TARGET;
                 if (moby->next_seq != 3) {
-                    func_00310138(moby, 3, 0, 3);
+                    anim_start_blended(moby, 3, 0, 3);
                 }
-                vars->wing_delay = func_00310528(0xB4, 0x168);
-                func_00310418(moby, 5, -1);
+                vars->wing_delay = math_random_int_range(0xB4, 0x168);
+                moby_set_state(moby, 5, -1);
                 break;
             case 1:
                 moby->flags &= ~MOBY_IS_TARGET;
                 if (moby->next_seq != 1) {
-                    func_00310138(moby, 1, 0, 3);
+                    anim_start_blended(moby, 1, 0, 3);
                 }
                 vars->wing_delay = 0;
                 vars->range = 0;
                 vars->aim_target = vars->near_record;
-                func_00310418(moby, 1, -1);
+                moby_set_state(moby, 1, -1);
                 break;
             }
         }
         break;
     case 4:
         pos = moby->position;
-        func_002E3470(pos, pos, &vars->movement);
+        FastVecAdd(pos, pos, &vars->movement);
         vars->height_speed -= 0.0027222224f;
         moby->position[2] += 0.3f;
-        if (func_002D4CE0(pos, 0, moby, 0.3f) != 0 &&
+        if (coll_test_point(pos, 0, moby, 0.3f) != 0 &&
             (g_hit_l01_result[0] == 0 || *(s16 *)(g_hit_l01_result[0] + 0xAA) != 0x945 /* moby class 2373 */)) {
             if (moby->next_seq != 3) {
-                func_00310138(moby, 3, 0, 3);
+                anim_start_blended(moby, 3, 0, 3);
             }
-            vars->wing_delay = func_00310528(0xB4, 0x168);
-            func_00310418(moby, 5, -1);
+            vars->wing_delay = math_random_int_range(0xB4, 0x168);
+            moby_set_state(moby, 5, -1);
         }
         if (vars->height_speed < 0.0f || vars->stuck_frames >= 0xF1) {
             if (moby->next_seq != 3) {
-                func_00310138(moby, 3, 0, 3);
+                anim_start_blended(moby, 3, 0, 3);
             }
-            vars->wing_delay = func_00310528(0xB4, 0x168);
-            func_00310418(moby, 5, -1);
+            vars->wing_delay = math_random_int_range(0xB4, 0x168);
+            moby_set_state(moby, 5, -1);
         }
         moby->position[2] -= 0.3f;
         vars->height_speed -= 0.0027222224f;
@@ -187,110 +171,110 @@ void mutant_firefly_update(Moby *moby)
         }
         break;
     case 5:
-        if (func_002E30E0(&vars->timer_258) != 0) {
-            vars->sway_speed_x = func_00310580(10.0f, 180.0f) * 0.00029088825f;
-            vars->timer_258 = func_00310528(0x1E, 0xB4);
+        if (fast_dec_word_timer(&vars->timer_258) != 0) {
+            vars->sway_speed_x = math_random_float_range(10.0f, 180.0f) * 0.00029088825f;
+            vars->timer_258 = math_random_int_range(0x1E, 0xB4);
         }
-        if (func_002E30E0(&vars->timer_25C) != 0) {
-            vars->sway_speed_y = func_00310580(60.0f, 170.0f) * 0.00029088825f;
-            vars->timer_25C = func_00310528(0x3C, 0xC8);
+        if (fast_dec_word_timer(&vars->timer_25C) != 0) {
+            vars->sway_speed_y = math_random_float_range(60.0f, 170.0f) * 0.00029088825f;
+            vars->timer_25C = math_random_int_range(0x3C, 0xC8);
         }
-        if (func_002E30E0(&vars->bob_delay) != 0) {
-            vars->sway_size = func_00310580(30.0f, 160.0f) * 0.00029088825f;
-            vars->bob_delay = func_00310528(0x2D, 0x5A);
+        if (fast_dec_word_timer(&vars->bob_delay) != 0) {
+            vars->sway_size = math_random_float_range(30.0f, 160.0f) * 0.00029088825f;
+            vars->bob_delay = math_random_int_range(0x2D, 0x5A);
         }
-        vars->sway_phase_x = func_002E4460(vars->sway_phase_x, vars->sway_speed_x);
-        vars->sway_phase_y = func_002E4460(vars->sway_phase_y, vars->sway_speed_y * func_002E3A60(vars->sway_phase_x));
-        vars->bob_phase = func_002E4460(vars->bob_phase,
-            vars->sway_size * func_002E4460(func_002E3A48(vars->sway_phase_x), func_002E3A60(vars->sway_phase_y)));
-        vars->goal[0] = func_002E3A48(func_002E4460(moby->rot[2], func_002E3A60(vars->sway_phase_y) * 0.16289742f));
-        vars->goal[1] = func_002E3A60(func_002E4460(moby->rot[2], func_002E3A60(vars->sway_phase_y) * 0.16289742f));
+        vars->sway_phase_x = FastAddRotations(vars->sway_phase_x, vars->sway_speed_x);
+        vars->sway_phase_y = FastAddRotations(vars->sway_phase_y, vars->sway_speed_y * FastSin(vars->sway_phase_x));
+        vars->bob_phase = FastAddRotations(vars->bob_phase,
+            vars->sway_size * FastAddRotations(FastCos(vars->sway_phase_x), FastSin(vars->sway_phase_y)));
+        vars->goal[0] = FastCos(FastAddRotations(moby->rot[2], FastSin(vars->sway_phase_y) * 0.16289742f));
+        vars->goal[1] = FastSin(FastAddRotations(moby->rot[2], FastSin(vars->sway_phase_y) * 0.16289742f));
         vars->goal[2] = 0.0f;
-        func_002E3470(vars->goal, vars->goal, moby->position);
-        func_003BDBE8(moby);
-        func_003BE058(moby, 360.0f, 180.0f, 560.0f, 20.0f, 0.0f, 16.0f,
-                      vars->bob_height + func_002E3A60(vars->bob_phase) * 2.0f, -2.0f);
+        FastVecAdd(vars->goal, vars->goal, moby->position);
+        moby_choose_wander_destination(moby);
+        moby_l01_steer_toward_target(moby, 360.0f, 180.0f, 560.0f, 20.0f, 0.0f, 16.0f,
+                      vars->bob_height + FastSin(vars->bob_phase) * 2.0f, -2.0f);
         if (vars->wing_delay == 0) {
             if (moby->next_seq != 1) {
-                func_00310138(moby, 1, 0, 3);
+                anim_start_blended(moby, 1, 0, 3);
             }
             vars->range = 0.0f;
-            func_00310418(moby, 6, 0);
+            moby_set_state(moby, 6, 0);
         }
         break;
     case 6:
         switch (moby->behavior) {
         case 0:
             if (vars->wing_delay == 0) {
-                vars->wing_delay = func_00310528(0x1E, 0x5A);
+                vars->wing_delay = math_random_int_range(0x1E, 0x5A);
                 if (vars->wing_delay >= 7 && moby->next_seq != 3) {
-                    func_00310138(moby, 3, 0, 3);
+                    anim_start_blended(moby, 3, 0, 3);
                 }
                 vars->range = 0;
-                func_00310418(moby, 6, 1);
+                moby_set_state(moby, 6, 1);
             }
             break;
         case 1:
-            func_003BE058(moby, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f, vars->bob_height + 1.7f, 1.0f);
+            moby_l01_steer_toward_target(moby, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f, vars->bob_height + 1.7f, 1.0f);
             if (vars->wing_delay == 0) {
-                func_003BDF28(moby);
-                vars->wing_delay = func_00310528(0, 0);
+                moby_pick_random_home_target(moby);
+                vars->wing_delay = math_random_int_range(0, 0);
                 if (vars->wing_delay >= 7 && moby->next_seq != 1) {
-                    func_00310138(moby, 1, 0, 3);
+                    anim_start_blended(moby, 1, 0, 3);
                 }
                 vars->range = 0;
-                func_00310418(moby, 6, 0);
+                moby_set_state(moby, 6, 0);
             }
             break;
         case 2:
             qcopy(vars->goal, vars->ground_point);
-            if (func_003BE058(moby, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f, vars->bob_height + 1.7f, 1.0f) & 8) {
+            if (moby_l01_steer_toward_target(moby, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f, vars->bob_height + 1.7f, 1.0f) & 8) {
                 if (moby->next_seq != 2) {
-                    func_00310138(moby, 2, 0, 0xA);
+                    anim_start_blended(moby, 2, 0, 0xA);
                 }
-                func_00310418(moby, 2, 1);
+                moby_set_state(moby, 2, 1);
             }
             break;
         }
         vars->range = 0;
         if (vars->aim.found == 1 || vars->unk_238 != 0) {
-            if (func_003104E8(9) == 0) {
-                vars->unk_238 = func_00310528(0x12C, 0x168);
+            if (math_random_int_below(9) == 0) {
+                vars->unk_238 = math_random_int_range(0x12C, 0x168);
                 vars->range = vars->aim_range;
                 vars->aim_target = vars->far_record;
-                func_00310418(moby, 7, 0);
+                moby_set_state(moby, 7, 0);
             }
         } else if (moby->state == 6 && vars->attack_kind == 0) {
             vars->range = 0;
-            func_00310418(moby, 6, 2);
+            moby_set_state(moby, 6, 2);
         }
         break;
     case 7:
         switch (moby->behavior) {
         case 0:
             if (vars->wing_delay == 0) {
-                vars->wing_delay = func_00310528(0x1E, 0x5A);
+                vars->wing_delay = math_random_int_range(0x1E, 0x5A);
                 if (vars->wing_delay >= 7 && moby->next_seq != 3) {
-                    func_00310138(moby, 3, 0, 3);
+                    anim_start_blended(moby, 3, 0, 3);
                 }
                 vars->range = vars->aim_range;
                 vars->aim_target = vars->far_record;
-                func_00310418(moby, 7, 1);
+                moby_set_state(moby, 7, 1);
             }
             break;
         case 1:
-            if (func_003BE058(moby, 250.0f, 180.0f, 250.0f, 32.0f, 0.1f, 13.0f, vars->bob_height + 1.7f, 1.0f) & 8) {
+            if (moby_l01_steer_toward_target(moby, 250.0f, 180.0f, 250.0f, 32.0f, 0.1f, 13.0f, vars->bob_height + 1.7f, 1.0f) & 8) {
                 vars->wing_delay = 0;
             }
             if (vars->wing_delay == 0) {
-                func_003BDF28(moby);
-                vars->wing_delay = func_00310528(0, 0);
+                moby_pick_random_home_target(moby);
+                vars->wing_delay = math_random_int_range(0, 0);
                 if (vars->wing_delay >= 7 && moby->next_seq != 1) {
-                    func_00310138(moby, 1, 0, 3);
+                    anim_start_blended(moby, 1, 0, 3);
                 }
                 vars->range = vars->aim_range;
                 vars->aim_target = vars->far_record;
-                func_00310418(moby, 7, 0);
+                moby_set_state(moby, 7, 0);
             }
             break;
         }
@@ -302,18 +286,18 @@ void mutant_firefly_update(Moby *moby)
             vars->aim.found = 0;
             if (vars->unk_238 == 0) {
                 vars->range = 0;
-                func_00310418(moby, 6, 0);
+                moby_set_state(moby, 6, 0);
             }
         } else if (*(s32 *)vars->group_count < 3 && vars->call_delay == 0) {
             position = moby->position;
             target = vars->aim.position;
-            if (func_002E3650(position, target) < 12.0f &&
-                func_003165E8(position, vars->shape_index, vars->shape_b, vars->shape_c, -1) != 0) {
+            if (vec_distance_xy(position, target) < 12.0f &&
+                coll_test_point_against_shapes(position, vars->shape_index, vars->shape_b, vars->shape_c, -1) != 0) {
                 vars->unk_254 = 1;
                 qcopy(vars->goal, target);
                 vars->range = 0;
                 vars->aim_target = vars->far_record;
-                func_00310418(moby, 8, 0);
+                moby_set_state(moby, 8, 0);
                 *(s32 *)vars->group_count += 1;
             }
         }
@@ -322,138 +306,138 @@ void mutant_firefly_update(Moby *moby)
         qcopy(vars->goal, vars->aim.position);
         switch (moby->behavior) {
         case 0:
-            func_003BE058(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.4f, 0.5f);
-            if (func_002E3650(moby->position, vars->aim.position) < 1.0f &&
-                func_002E33E0(moby->position[2] - vars->aim.moby->position[2]) < 1.3f) {
+            moby_l01_steer_toward_target(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.4f, 0.5f);
+            if (vec_distance_xy(moby->position, vars->aim.position) < 1.0f &&
+                math_fabs(moby->position[2] - vars->aim.moby->position[2]) < 1.3f) {
                 if (moby->next_seq != 4) {
-                    func_00310138(moby, 4, 0, 0xA);
+                    anim_start_blended(moby, 4, 0, 0xA);
                 }
                 vars->range = 0;
                 vars->aim_target = vars->far_record;
-                func_00310418(moby, 8, 1);
+                moby_set_state(moby, 8, 1);
             }
             break;
         case 1:
-            func_003BE058(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.4f, 0.5f);
+            moby_l01_steer_toward_target(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.4f, 0.5f);
             vars->range = 0;
             vars->aim_target = vars->far_record;
-            func_00310418(moby, 8, 2);
+            moby_set_state(moby, 8, 2);
             break;
         case 2:
             speed = 0.4f;
-            func_003BE058(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, speed, 0.5f);
+            moby_l01_steer_toward_target(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, speed, 0.5f);
             if (moby->seq == 4) {
-                if (func_00306448(moby) > 19.5f && func_00306448(moby) < 29.0f) {
-                    func_00307390(moby, 1, vec);
-                    func_00311EB8(moby, vec, 0x4000001, 0, 1, 0, speed, vars->info.damage, 1.0f);
+                if (moby_get_anim_value(moby) > 19.5f && moby_get_anim_value(moby) < 29.0f) {
+                    moby_transform_joint_to_world(moby, 1, vec);
+                    coll_sweep_from_object(moby, vec, speed, 0x4000001, vars->info.damage, 1.0f, 0, 1, 0);
                 }
                 if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     vars->wing_delay = 0x78;
-                    vars->call_delay = func_00310528(0xB4, 0x104);
+                    vars->call_delay = math_random_int_range(0xB4, 0x104);
                     if (moby->next_seq != 1) {
-                        func_00310138(moby, 1, 0, 3);
+                        anim_start_blended(moby, 1, 0, 3);
                     }
                     vars->range = 0;
                     vars->aim_target = vars->far_record;
-                    func_00310418(moby, 8, 3);
+                    moby_set_state(moby, 8, 3);
                 }
             }
             break;
         case 3:
-            if (func_002E30E0(&vars->wing_delay) != 0) {
-                if (func_002E3650(moby->position, vars->aim.position) < 1.0f &&
-                    func_002E33E0(moby->position[2] - vars->aim.moby->position[2]) < 1.3f) {
+            if (fast_dec_word_timer(&vars->wing_delay) != 0) {
+                if (vec_distance_xy(moby->position, vars->aim.position) < 1.0f &&
+                    math_fabs(moby->position[2] - vars->aim.moby->position[2]) < 1.3f) {
                     if (moby->next_seq != 4) {
-                        func_00310138(moby, 4, 0, 3);
+                        anim_start_blended(moby, 4, 0, 3);
                     }
                     vars->range = 0;
                     vars->aim_target = vars->far_record;
-                    func_00310418(moby, 8, 1);
+                    moby_set_state(moby, 8, 1);
                 } else {
                     qcopy(vars->goal, vars->aim.position);
                     vars->range = 0;
                     vars->aim_target = vars->far_record;
-                    func_00310418(moby, 8, 0);
+                    moby_set_state(moby, 8, 0);
                 }
             }
             break;
         }
         vars->range = 0;
         vars->aim_target = vars->far_record;
-        in_range = func_003165E8(moby->position, vars->shape_index, vars->shape_b, vars->shape_c, -1) != 0;
+        in_range = coll_test_point_against_shapes(moby->position, vars->shape_index, vars->shape_b, vars->shape_c, -1) != 0;
         if (vars->aim.found == 0 || g_hero.state.current == HERO_STATE_RIDE ||
             g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE ||
             !in_range || g_hero_l01_control_mode == 2 || g_hero.state.current == HERO_STATE_STAND_STILL) {
             if (vars->unk_238 != 0) {
-                func_003BDBB0(moby);
+                moby_release_attack_slot(moby);
                 vars->wing_delay = 0;
                 if (moby->next_seq != 3) {
-                    func_00310138(moby, 3, 0, 3);
+                    anim_start_blended(moby, 3, 0, 3);
                 }
                 vars->range = 0;
-                func_00310418(moby, 6, 1);
+                moby_set_state(moby, 6, 1);
             } else {
-                func_003BDBB0(moby);
-                func_002E34A0(vars->goal, moby->position, vars->goal);
-                func_002E3470(vars->goal, vars->goal, moby->position);
-                func_002E3738(vars->goal, vars->goal, 5.0f);
-                func_003BDBE8(moby);
+                moby_release_attack_slot(moby);
+                FastVecSub(vars->goal, moby->position, vars->goal);
+                FastVecAdd(vars->goal, vars->goal, moby->position);
+                vec_scale_to_length(vars->goal, vars->goal, 5.0f);
+                moby_choose_wander_destination(moby);
                 vars->turn_speed *= 3.0f;
                 if (in_range) {
-                    func_003BE058(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.3f, 0.5f);
+                    moby_l01_steer_toward_target(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.3f, 0.5f);
                 } else {
-                    func_003BE058(moby, 780.0f, 180.0f, 810.0f, 32.0f, 0.2f, 3.5f, 0.3f, 0.5f);
+                    moby_l01_steer_toward_target(moby, 780.0f, 180.0f, 810.0f, 32.0f, 0.2f, 3.5f, 0.3f, 0.5f);
                 }
                 vars->wing_delay = 0;
                 if (moby->next_seq != 3) {
-                    func_00310138(moby, 3, 0, 3);
+                    anim_start_blended(moby, 3, 0, 3);
                 }
-                vars->call_delay = func_00310528(0xB4, 0x104);
+                vars->call_delay = math_random_int_range(0xB4, 0x104);
                 vars->range = vars->aim_range;
                 vars->aim_target = vars->far_record;
-                func_00310418(moby, 7, 1);
+                moby_set_state(moby, 7, 1);
             }
         }
         break;
     case 9:
         vars->frames_awake += 1;
-        flags = func_0031D548(moby, &vars->reaction.fade.timer);
+        flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
         if (flags & 1) {
-            func_00310418(moby, 0xB, -1);
+            moby_set_state(moby, 0xB, -1);
         } else if ((flags & 2) || vars->frames_awake >= 0x169) {
             vars->reaction.phase = 2;
             if (moby->next_seq != 1) {
-                func_00310138(moby, 1, 0, 3);
+                anim_start_blended(moby, 1, 0, 3);
             }
             vars->frames_awake = 0;
             qzero(&vars->movement);
             vars->range = vars->aim_range;
             vars->aim_target = vars->far_record;
-            func_00310418(moby, 7, 0);
+            moby_set_state(moby, 7, 0);
         }
         break;
     case 11:
-        func_003BDB28(moby);
+        moby_trigger_linked_groups(moby);
         if (vars->glow_slot != -1) {
             *(s32 *)&vars->glow_level = 0;
-            func_002F2A30(vars->glow_slot);
+            gfx_free_point_light(vars->glow_slot);
             vars->glow_slot = -1;
         }
         vars->unk_188 = 0;
-        func_003BD410(moby);
-        func_003BDBB0(moby);
+        part_spawn_water_splash_particles(moby);
+        moby_release_attack_slot(moby);
         vars->reaction.fade.normal[0] = 0x40;
         vars->reaction.fade.normal[1] = 0x40;
         vars->reaction.fade.normal[2] = 0x40;
-        func_003E9CF8(moby, 0, 0);
-        func_0030F920(moby, 0, 3);
-        func_00306250(moby);
+        part_queue_moby_for_glow(moby, 0, 0);
+        SetDeathBits(moby, 0, 3);
+        DeleteMoby(moby);
         return;
     }
-    func_003BE4D0(moby);
+    firefly_update_timers_and_color(moby);
     if (moby->position[0] < 30.0f || moby->position[0] > 993.0f ||
         moby->position[1] < 30.0f || moby->position[1] > 993.0f ||
         moby->position[2] < 30.0f || moby->position[2] > 993.0f) {
-        func_00306250(moby);
+        DeleteMoby(moby);
     }
 }

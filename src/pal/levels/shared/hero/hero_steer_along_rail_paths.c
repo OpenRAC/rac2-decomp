@@ -3,12 +3,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 extern char *g_launch_path_table[];
 typedef struct { int paths[20]; float velocity[4]; float speed, radius; int initialized, pad6C, count; } RailState;
-extern int find_nearest_path_point(void *, void *, void *, int *, float *, int, float, float, float);
-extern int Spline_AdvanceByDistance(void *, void *, int *, float *, int, float);
-extern float vec_length_xy(void *), fast_arc_tan(float, float), ApproachValue(float *, float, float), FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float), FastVecScale(void *, void *, float);
 /* Precomputes path segment lengths and steers the hero along the nearest active path. */
 typedef struct { float f[4]; } PV; typedef struct { char h[16]; PV p[1]; } PC;
 void hero_steer_along_rail_paths_pal(Moby *actor) {

@@ -1,6 +1,6 @@
 #include "common.h"
-/* func_PAL_L08_003FB594, the PAL copy of func_L08_003F6E18: the same C, with the block on the hero
- * before the D_L08_001CA080.state test added and the hero struct base moved. */
+/* tabora_progress_update_pal, the PAL copy of tabora_progress_update: the same C, with the block on the hero
+ * before the g_init_context.state test added and the hero struct base moved. */
 #include "pvars/progress.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -16,7 +16,7 @@
 #include "game/collision.h"
 
 extern Moby *g_moby_array;
-/* D_00139568_1 is D_00139568. gcse hashes a symbol's spelling, and the two PRE base registers in
+/* D_00139568_1 is g_item_slot_to_record. gcse hashes a symbol's spelling, and the two PRE base registers in
  * TaboraStageComplete tie at global priority, so their pseudo order depends on this name. */
 extern u8 g_game_flag_table[], D_00139568_1[];
 typedef struct { u8 pad[0x50]; int flags[2]; } TaboraProgress;
@@ -31,7 +31,6 @@ extern u8 g_moby_state_flags[] MACRO_ADDR;
 extern int g_current_map_index, g_tabora_seen_mask NOT_SDA;
 extern int g_voice_line_trigger_flag NOT_SDA;
 extern float g_level_pair_scale;
-extern void level_store_pair_with_increment(int,int);
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern int g_tabora_progress_mode NOT_SDA, g_cutscene_l08_active_flag, g_tabora_progress_flag;
 extern float g_tabora_float_param __attribute__((sda));
@@ -39,7 +38,6 @@ extern float g_tabora_ground_height NOT_SDA;
 extern char g_request_l08_queue[];
 extern char g_str_tabora_debug[], g_str_tabora_progress_first[], g_str_tabora_progress_second[], g_str_tabora_progress_third[], g_str_tabora_progress_fourth[], g_str_tabora_progress_fifth[], g_str_tabora_progress_sixth[], g_str_tabora_progress_seventh[], g_str_tabora_progress_mode[], g_str_tabora_progress_eighth[], g_str_tabora_progress_ninth[], g_str_tabora_progress_tenth[], g_str_tabora_progress_eleventh[], g_str_tabora_progress_twelfth[];
 extern void STUB_printf(char *, ...);
-extern void help_show_message_for_id(int);
 extern void gfx_run_screen_update_steps(int);
 extern void moby_disable_object_list_flags(void);
 extern void moby_replace_tracked(void *);

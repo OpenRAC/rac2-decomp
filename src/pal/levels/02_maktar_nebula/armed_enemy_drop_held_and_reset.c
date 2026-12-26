@@ -12,7 +12,7 @@ extern void moby_set_anim_type_three_pal(char *, int, int);
 extern void armed_enemy_release_held_object_pal(char *, VecQuad *);
 extern void enemy_release_effect_record(char *);
 
-/* func_PAL_L02_003D64F8, the PAL copy of func_L02_003D2488: the same C, where 1/60 and 0.05 become 0.02 and 0.06,
+/* armed_enemy_drop_held_and_reset_pal, the PAL copy of armed_enemy_drop_held_and_reset: the same C, where 1/60 and 0.05 become 0.02 and 0.06,
    and the 0x1000 flag at +0x34 is cleared after the word at +0x98. */
 void armed_enemy_drop_held_and_reset_pal(Moby *self, int flag1, int flag2) {
     ArmedEnemyVars *state = self->pvars;

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/render.h"
 #include "vector_math.h"
-/* func_L04_0040DCA8 (740 bytes, 6 places): builds a textured quad packet (corner vertices,
+/* gfx_l04_draw_billboard_sprite (740 bytes, 6 places): builds a textured quad packet (corner vertices,
  * UVs and colours). Own unit: -O2 -G0 -ffunction-sections -frac2-sched-clear-holds-store
  * (config/cflags.txt). The corners are stored in plain order, c0.y..c3.w. In retail the
  * quadword clear issued in a sched1 cycle takes that cycle's store slot, so the h stores reach
@@ -10,11 +10,8 @@
  */
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void FastVecSub(void *,void *,void *), vec_scale_to_length(void *,void *,float);
-extern void FastVecCross(void *,void *,void *), FastVecScale(void *,void *,float), FastVecAdd(void *,void *,void *);
 typedef struct { float u, v; } UVPair;
 typedef struct { float vertices[4][4]; int colors[4]; UVPair uv[4]; long state[4]; } B971Packet;
-extern float FastCos(float), FastSin(float);
 extern char g_camera_l04_position[];
 /* Draws a flat glowing sprite that faces the camera at a position. It can be turned by an angle and squashed. */
 void gfx_l04_draw_billboard_sprite(VecQuad *position, int texture, int color, int flags, float scale, float size, float angle, float skew)
@@ -22,7 +19,7 @@ void gfx_l04_draw_billboard_sprite(VecQuad *position, int texture, int color, in
     B971Packet packet;
     float tmp[2];
     float transform[4][4] __attribute__((aligned(16)));
-    /* scratch type shared with func_L30_0041B848, allowed by owner ruling */
+    /* scratch type shared with gfx_draw_screen_quad, allowed by owner ruling */
     struct { float angles[4]; float rotation[3][4]; } scratch;
     Vec4 corners[4];
     float cos_angle, sin_angle;

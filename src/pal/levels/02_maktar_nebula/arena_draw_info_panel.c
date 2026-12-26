@@ -13,7 +13,6 @@
 
 extern void arena_draw_menu_help_prompts(char *, int);
 extern void FontPrintScaled(float, float, long long, char *, float, int, long long, char *);
-extern unsigned int func_001157AC(char *);
 extern int sprintf(char *, char *, ...);
 extern int arena_get_challenge_save_index(int);
 extern unsigned char g_game_flag_table[0x100];
@@ -49,9 +48,9 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
     return result;
 }
 
-/* func_PAL_L02_00403FF0, the PAL copy of func_L02_003FF6E8 (src/levels/02_maktar_nebula/
-   L02_003FF6E8-g8.c) with this release's data and text ids; the first x is taken per language
-   from D_PAL_L02_001B14D0. Its data is named D_PAL_L02_<PAL address>: several D_L02_ spellings
+/* arena_draw_info_panel_pal, the PAL copy of arena_draw_info_panel (src/levels/02_maktar_nebula/
+   arena_draw_info_panel.c) with this release's data and text ids; the first x is taken per language
+   from g_text_l02_x_by_mode. Its data is named D_PAL_L02_<PAL address>: several D_L02_ spellings
    of these addresses already name other data in functions linked into this level. */
 void arena_draw_info_panel_pal(Moby *moby) {
     char buf1[0x20];
@@ -80,12 +79,12 @@ void arena_draw_info_panel_pal(Moby *moby) {
                   g_font_l02_window_param_c, 3);
     if (state->selected_challenge == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
         text = (char *)GetLocalizedString(0xE6B);
-        text_draw_window_large(buf1, g_text_l02_window_large_param, text, func_001157AC(text));
+        text_draw_window_large(buf1, g_text_l02_window_large_param, text, strlen(text));
     } else {
         text = (char *)GetLocalizedString(0xE87);
         msg = (char *)GetLocalizedString(0xE83);
         sprintf(buf2, g_str_level_debug_format, text, state->score, msg);
-        text_draw_window_large(buf1, g_text_l02_window_large_param, buf2, func_001157AC(buf2));
+        text_draw_window_large(buf1, g_text_l02_window_large_param, buf2, strlen(buf2));
     }
     text = (char *)GetLocalizedString(0xE6C);
     {
@@ -99,7 +98,7 @@ void arena_draw_info_panel_pal(Moby *moby) {
         FontSetWindow(buf1, r1, r2, g_font_l02_window_param_a, g_font_l02_window_param_b, g_font_l02_window_flags_b, r3,
                       g_font_l02_window_param_c, 3);
     }
-    text_draw_window_small(buf1, g_text_l02_window_small_param, text, func_001157AC(text));
+    text_draw_window_small(buf1, g_text_l02_window_small_param, text, strlen(text));
 }
 
 extern char *g_arena_challenge_table_2[] __attribute__((sda));
@@ -113,11 +112,6 @@ extern int arena_start_announcer_message(char *, int);
 extern s32 g_frame_l02_counter;
 extern s32 arena_start_announcer_message(char *, s32);
 extern u8 g_game_flag_table[];
-typedef struct {
-    char pad0[4];
-    u8 f4;
-    char pad1[0xDB];
-} Record;
 extern WeaponRow g_weapon_l02_table[];
 extern s32 hero_l00_set_move_state_pal(s32, s32);
 extern s32 arena_get_challenge_save_index(s32);
@@ -127,18 +121,18 @@ extern const s32 g_actor_idle_message_count_limit __attribute__((sda));
 extern s32 g_actor_message_delay_base __attribute__((sda));
 extern s32 g_player_stats;
 
-/* Calls func_PAL_L00_002C4480(0x6F, 1) unless *(s32 *)g_hero.state.current already is 0x6F.  When the input test
-   func_L00_0032EF10(0x40, 0x3C, 0) holds, the object changes state to 7 and its selection (state
-   half-word 0x118) moves to the next entry of the table at D_L02_001B1190 that is usable: the flag
-   of D_001395B8 at the index func_L02_003F9B70 gives for the entry's word at +8 is set, entries from
-   12 on also pass func_00288D58, and entries 7 and 8 need the byte at +4 of the record of
-   D_L02_00264A70 that D_00139568[0x1E] (0x2A) names.  The pick is kept in the state and in
-   D_001395B8[0x3C].  Otherwise, when func_L00_0032EF10(0x10, 0x3C, 0) holds, func_PAL_L02_004011D8
-   runs; if neither test holds the callback func_PAL_L02_00403FF0 is registered for the object. */
+/* Calls hero_l00_set_move_state_pal(0x6F, 1) unless *(s32 *)g_hero.state.current already is 0x6F.  When the input test
+   PadPressedWithin(0x40, 0x3C, 0) holds, the object changes state to 7 and its selection (state
+   half-word 0x118) moves to the next entry of the table at g_arena_challenge_table_2 that is usable: the flag
+   of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from
+   12 on also pass flag_is_byte_set, and entries 7 and 8 need the byte at +4 of the record of
+   g_weapon_l02_table that g_item_slot_to_record[0x1E] (0x2A) names.  The pick is kept in the state and in
+   g_game_flag_table[0x3C].  Otherwise, when PadPressedWithin(0x10, 0x3C, 0) holds, arena_cancel_challenge_menu_pal
+   runs; if neither test holds the callback arena_draw_info_panel_pal is registered for the object. */
 void menu_select_next_usable_pal(Moby *moby) {
     MaktarNebulaArenaVars *state = moby->pvars;
     s32 i;
-    Record *r;
+    WeaponRow *r;
 
     if (g_hero.state.current != HERO_STATE_STAND_STILL)
         hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
@@ -150,13 +144,13 @@ void menu_select_next_usable_pal(Moby *moby) {
             if (i >= 0xC && flag_is_byte_set() == 0)
                 continue;
             if (i == 7) {
-                r = (Record *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
-                if (r->f4 == 0)
+                r = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                if (r->level == 0)
                     continue;
             }
             if (i == 8) {
-                r = (Record *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
-                if (r->f4 == 0)
+                r = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
+                if (r->level == 0)
                     continue;
             }
             state->selected_challenge = i;

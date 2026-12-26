@@ -1,14 +1,15 @@
 #include "common.h"
+#include "game/ui.h"
 
-/* func_003512B8 : rounds a field to a multiple of 2048 under a semaphore */
-extern s32 WaitSema(s32);
+extern int DIntr(void);
+extern void SignalSema(int);
+extern int WaitSema(int);
 
-extern void SignalSema(s32);
+/* mpeg_vibuf_align_pending_bytes : rounds a field to a multiple of 2048 under a semaphore */
 
-/* func_00351268 : waits, then combines two fields shifted by 11 */
-extern s32 WaitSema(s32 a0);
 
-extern void SignalSema(s32 a0);
+/* mpeg_vibuf_get_queued_bytes : waits, then combines two fields shifted by 11 */
+
 
 extern int sceMpegAddStrCallback();
 
@@ -20,9 +21,8 @@ extern int mpeg_vibuf_get_queued_bytes(unsigned char *owner);
 
 extern int voBufIsFull(unsigned char *);
 
-extern s32 DIntr(void);
 
-extern void func_0011F628(void);
+extern void EIntr(void);
 
 /* Rounds the waiting byte count up to a whole 2048-byte sector. */
 void mpeg_vibuf_align_pending_bytes(u8 *buf) {
@@ -31,8 +31,6 @@ void mpeg_vibuf_align_pending_bytes(u8 *buf) {
     SignalSema(*(s32 *)(buf + 0x40));
 }
 
-/* func_00351578 is matched in 00351578.c. */
-
 typedef struct { unsigned long long first, second; int offset, count; } Transfer;
 
 extern int viBufModifyPts(void *, Transfer *);
@@ -40,7 +38,7 @@ extern int viBufModifyPts(void *, Transfer *);
 /* a % b as a helper: once inlined, its zero-divisor check is tested against $0 */
 static inline int ring_mod(int a, int b) { return a % b; }
 
-/* func_00351310 : walks the transfer ring, trimming one message out of the slots */
+/* viBufModifyPts : walks the transfer ring, trimming one message out of the slots */
 int viBufModifyPts(void *owner, Transfer *message)
 {
     char *self = (char *)owner;
@@ -112,8 +110,6 @@ int mpeg_vibuf_add_timestamp(void *owner, Transfer *message, int unusedArg)
     return result;
 }
 
-/* func_00351720 is matched in 00351720.c. */
-
 
 /* Calls an engine helper and returns 1. */
 s32 mpeg_add_stream_callback(void) {
@@ -180,7 +176,7 @@ int mpeg_dec_get_queued_bytes(unsigned char *owner)
 }
 
 
-/* func_00351960 : builds a 16-byte packet (a 4-byte header copied from D_001AE860 and a
+/* mpeg_dec_send_packet : builds a 16-byte packet (a 4-byte header copied from g_mpeg_packet_header and a
    12-byte body), asks the object for the two memory ranges it holds, and moves them into
    the packet.  The two addresses are turned into 32-bit engine addresses. */
 typedef struct { char tag[4]; } Header;
@@ -223,7 +219,6 @@ s32 mpeg_dec_send_packet(u8 *decoder)
 extern int mpeg_has_no_pictures_decoded(void *);
 
 
-
 extern int mpeg_vibuf_reset(void *);
 extern void mpeg_vobuf_reset(u8 *);
 extern int mpeg_dec_run_loop(void *);
@@ -249,8 +244,6 @@ extern char g_str_mpeg_dec_loop_debug[];
 extern int mpeg_read_indirect_word(void *);
 extern void sceMpegReset(void *);
 extern int mpeg_set_output_buffer(void *, void *, int);
-extern void mpeg_start_decoder_dma(void);
-extern void mpeg_set_debug_value(char *);
 extern void *mpeg_vobuf_get_next_frame(char *);
 extern void mpeg_vobuf_advance_write(u8 *);
 extern void mpeg_build_frame_packet(void *, void *, int, int, int);
@@ -299,7 +292,6 @@ int mpeg_dec_print_message(void *unusedArg, int *object) {
 /* Video decoder callback that adds more data to the input buffer. */
 int mpeg_dec_callback_add_dma(void)
 {
-    extern void mpeg_start_decoder_dma(void);
     extern char *g_movie_player_state[] __attribute__((sda));
     extern int viBufAddDMA(void *);
     mpeg_start_decoder_dma();
@@ -381,5 +373,5 @@ void mpeg_vobuf_advance_write(u8 *pool) {
     *(s32 *)(*(u8 **)(pool+4) + *(s32 *)(pool+8) * 0x138c0) = 2;
     *(volatile s32 *)(pool+0xc) += 1;
     *(volatile s32 *)(pool+8) = (*(volatile s32 *)(pool+8) + 1) % *(s32 *)(pool+0x10);
-    func_0011F628();
+    EIntr();
 }

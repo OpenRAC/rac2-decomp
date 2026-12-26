@@ -3,17 +3,17 @@
 #include "game/ui.h"
 #include "game/text.h"
 
-/* func_US2_002FBCEC, the v2.00 boot copy of func_002FAE68 and the C of func_US2_L00_0037A5D0, where D_001A7A20
+/* shop_step_message_states_us2, the v2.00 boot copy of shop_step_message_states and the C of shop_l00_step_message_states_us2, where g_special_items_bought_flags
  * is prev_state plain extern read with lui/lw. */
 
-/* Measured from func_002FAE68: the state it steps and the status block it tests. */
+/* Measured from shop_step_message_states: the state it steps and the status block it tests. */
 typedef struct { char pad[0x38]; int st; } CardPrompt;
 extern void *g_shop_message_state_labels[];
 extern CardPrompt g_vendor_menu_state;
 extern int g_special_items_bought_flags;
 extern void shop_mark_bought_special_items_owned(void);
 
-/* func_US2_002FBCEC, the v2.00 copy of func_002FAE68: the same state machine, where the
+/* shop_step_message_states_us2, the v2.00 copy of shop_step_message_states: the same state machine, where the
  * prompts are looked up in the text table. */
 void shop_step_message_states_us2(void) {
     {

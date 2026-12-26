@@ -7,8 +7,7 @@
 
 #define BLEND_SPARKLE 0x48 /* goes to clear at once and then is gone; the others fade */
 
-extern char *part_spawn_firework_spark(void *position, void *velocity, int color, int end_color, int life, int style,
-                                       int generation, float size, int flags, float burst_speed);
+extern char *part_spawn_firework_spark(void *position, void *velocity, int color, int end_color, float size, int life, int style, float burst_speed, int generation, int flags);
 extern char g_camera_eye_state[];
 extern float g_frame_time_scale MACRO_ADDR;
 
@@ -43,9 +42,7 @@ void part_update_firework(Particle *particle)
                     life = FloatToInt(firework->life * math_random_float_range(0.9f, 1.1f));
                     spark_style = firework->style;
                     speed_factor = math_random_float_range(0.85f, 1.0f);
-                    part_spawn_firework_spark(particle->position, firework->velocity, firework->color,
-                                              firework->end_color, life, spark_style, firework->generation + 1,
-                                              firework->size, firework->flags, firework->burst_speed * speed_factor);
+                    part_spawn_firework_spark(particle->position, firework->velocity, firework->color, firework->end_color, firework->size, life, spark_style, firework->burst_speed * speed_factor, firework->generation + 1, firework->flags);
                 } while (i >= 0);
             }
         }

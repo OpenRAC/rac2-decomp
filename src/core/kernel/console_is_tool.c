@@ -101,7 +101,7 @@ int clock_decimal_to_bcd_byte(int value) {
  * REVERTED (size mismatch: ours 28 bytes, retail 32). Semantics certain
  * -- BCD byte to binary:
  *
- *   int func_00131760(int arg0) {
+ *   int clock_bcd_to_decimal_byte(int arg0) {
  *       unsigned int v = arg0 & 0xFF;
  *       return (v - (v >> 4) * 6) & 0xFF;
  *   }

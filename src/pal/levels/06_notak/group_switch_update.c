@@ -25,9 +25,9 @@ extern int g_switch_explode_param_b __attribute__((sda));
 extern int g_switch_explode_param_c __attribute__((sda));
 #define GROUP (*(unsigned char *)(s1 + 0x21))
 #define FOR_EACH_ID(id_ptr) \
-    for (id_ptr = D_L06_001FB3A0[GROUP]; \
-         GROUP != 0xFF && GROUP <= D_L06_001B2838 && id_ptr != 0 && \
-         ((id_ptr != 0 && (short)id_ptr[-1] >= 0) || id_ptr == D_L06_001FB3A0[GROUP]); \
+    for (id_ptr = g_group_l06_id_lists[GROUP]; \
+         GROUP != 0xFF && GROUP <= g_moby_l06_group_count && id_ptr != 0 && \
+         ((id_ptr != 0 && (short)id_ptr[-1] >= 0) || id_ptr == g_group_l06_id_lists[GROUP]); \
          id_ptr++)
 
 /* Updates a switch-like object (moby classes 2155 and 2157) that controls a group of other mobys, turning them on and off (PAL: 50 Hz timings). */

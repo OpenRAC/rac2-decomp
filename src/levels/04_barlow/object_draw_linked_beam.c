@@ -10,6 +10,8 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "game/animation.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
 extern char g_water_l04_grid_data[];
 
@@ -20,8 +22,6 @@ typedef struct Buffer {
     float f[6];
     int z;
 } Buffer;
-
-/* func_L04_003E5298 is defined in L02_003CE9A8-g8.c. */
 
 typedef struct {
     char pad[0x280];
@@ -93,42 +93,36 @@ void group_run_shared_routine(void)
     render_water_grids(g_water_l04_grid_data, 10);
 }
 
-extern s32 func_00342228(void *, s32);
-extern s32 func_00382FF0(s32, s32, void *);
-extern s32 func_0033D168(s32, s32);
-extern void func_00382AF8(s32);
-extern void func_003317E8(void *);
-extern f32 func_0030EFA8(void *, void *);
 
 /* Keeps a sound playing for the object while the player is close, and stops it when the player moves away or the object ends. */
 void proximity_loop_sound_update(Moby *moby)
 {
     ProximityLoopVars *vars = moby->pvars;
 
-    if (func_00342228(g_hero.motion.pos, vars->cuboid) != 0) {
+    if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid) != 0) {
         VoicePoolRow *sound = VOICE_ROW(vars->sound_id);
         if ((u8 *)sound->voice.moby != moby || sound->voice.state == VOICE_FREE) {
-            vars->sound_id = func_00382FF0(0x17, 4, moby);
+            vars->sound_id = snd_start_in_slot(0x17, 4, moby);
         }
     }
-    if (func_0033D168(vars->sound, -1) < 7) {
+    if (moby_count_group_not_in_state(vars->sound, -1) < 7) {
         s32 soundId = vars->sound_id;
         if (soundId != -1) {
             VoicePoolRow *sound = VOICE_ROW(soundId);
             if ((u8 *)sound->voice.moby == moby && sound->voice.state != VOICE_FREE)
-                func_00382AF8(soundId);
+                snd_stop_voice(soundId);
         }
         vars->sound_id = -1;
-        func_003317E8(moby);
+        DeleteMoby(moby);
     } else {
         VoicePoolRow *sound = VOICE_ROW(vars->sound_id);
         if ((u8 *)sound->voice.moby == moby && sound->voice.state != VOICE_FREE) {
-            if (func_0030EFA8(moby->position, g_hero.motion.pos) > 50.0f) {
+            if (vec_distance_xy(moby->position, g_hero.motion.pos) > 50.0f) {
                 s32 soundId = vars->sound_id;
                 if (soundId != -1) {
                     VoicePoolRow *sound = VOICE_ROW(soundId);
                     if ((u8 *)sound->voice.moby == moby && sound->voice.state != VOICE_FREE)
-                        func_00382AF8(soundId);
+                        snd_stop_voice(soundId);
                 }
                 vars->sound_id = -1;
             }
@@ -182,23 +176,3 @@ void SelectRandomOtherLiveSlot(Moby *moby)
         vars->position = ((Record2338 *)g_linked_record_table)[vars->slots[vars->current]].position;
     }
 }
-
-/* func_L04_003E4C00 is defined in L04_003E4C00.c. */
-
-/* func_L04_003E5B10 is defined in L04_003E5B10.c. */
-
-/* func_L04_003E7E68 is defined in L04_003E7E68-g32.c. */
-
-/* func_L04_003E8010 is defined in L04_003E8010.c. */
-
-/* func_L04_003EB8D8 is defined in L04_003EB8D8.c. */
-
-/* func_L04_003EC140 is defined in L04_003EC140-g8.c. */
-
-/* func_L04_003ED3D8 is defined in L04_003ED3D8.c. */
-
-/* func_L04_003ED740 is defined in L04_003ED740.c. */
-
-/* Defined in L04_00412AF8.c. */
-
-/* func_L04_00422318 is defined in L04_00422318-g8.c. */

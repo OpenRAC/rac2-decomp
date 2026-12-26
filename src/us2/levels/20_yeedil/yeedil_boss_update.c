@@ -10,20 +10,17 @@
 #include "game/particles.h"
 #include "game/hero.h"
 #include "game/render.h"
-/* func_US2_L20_00441AD8, the USA v2.00 copy of func_L20_00440598: the same C, where the two text ids
+#include "game/save.h"
+#include "game/ui.h"
+/* yeedil_boss_update_us2, the USA v2.00 copy of yeedil_boss_update: the same C, where the two text ids
    0x325E and 0x3210 become 0x30F4 and 0x30A6, and state 5's spawn is guarded by a test of the saved
-   object pointer against the word after D_L20_001B2F9C (the object table's base). */
+   object pointer against the word after g_group_l20_member_table (the object table's base). */
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/hero.h"
-extern void menu_set_size_limits(int, int);
-extern void settings_store_four(int, int, int, int);
 extern void SetDeathBits_us2(void *, int, int);
 extern int coll_sweep_from_object(void *, void *, s32, s32, s32, s32, f32, f32, f32);
-extern void StepAngleTowardTarget(float *, int, f32, f32);
 extern s32 math_is_value_within_step_us2(u8 *, f32);
-extern int request_begin_slot(int, int, int, int, int);
-extern void level_clear_first_table_entry(void);
 extern void cutscene_start_scene(void);
 extern void trooper_destroy_parts(char *arg0);
 extern void electric_orb_set_position_mode(char *arg0, char *arg1, int arg2);
@@ -88,7 +85,7 @@ extern u8 g_request_l20_queue[];
 extern s32 g_level_mode[];
 extern s32 g_yeedil_boss_words[];
 extern s8 g_effect_color_table[] __attribute__((sda));
-/* Lane 3 of the D_L20_001B2100 vector, read absolutely. */
+/* Lane 3 of the g_yeedil_boss_vectors vector, read absolutely. */
 extern f32 g_yeedil_boss_vector_tail[] MACRO_ADDR;
 
 /* Runs the Yeedil boss each frame (moby class 4576): the main state machine that picks attacks, lobs shots, spawns minions and handles its death (USA v2.00). */

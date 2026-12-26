@@ -5,22 +5,23 @@
 #include "structs/vector.h"
 #include "structs/particles/spark.h"
 #include "vector_math.h"
-#include "game/particles.h"
+#include "game/math.h"
+
+extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
+    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 
 
 #define ORANGE 0x407FFF
 #define FAINT 64
 #define BRIGHT 96
 
-extern int func_001163B0(void); /* rand */
-extern Particle *part_spawn_spark(void *position, void *velocity, unsigned int color, int end_color, int life,
-                                  int has_trail, int texture, int blend, int position_w, float size);
+extern Particle *part_spawn_spark(void *position, void *velocity, unsigned int color, int end_color, float size, int life, int has_trail, int texture, int blend, int position_w);
 extern u8 *g_part_tex_l00_by_type[]; /* the pictures of each particle type */
 
 /* KEPT: through a pointer: only then does retail's conditional move come out, with 64 loaded inside the loop. */
 static inline void pick_alpha(int *alpha)
 {
-    if (func_001163B0() & 2) {
+    if (rand() & 2) {
         *alpha = FAINT;
     } else {
         *alpha = BRIGHT;
@@ -76,8 +77,7 @@ void part_spawn_spark_trail_between_points(Moby *moby, Vec4 *from, Vec4 *to)
         vec_add_random_offset(&spark_velocity, 0.016666668f);
         spark_velocity.f[2] += 0.025000002f;
         life = math_random_int_range(30, 45);
-        spark = part_spawn_spark(moby->position, &spark_velocity, 0x7F000000 | ORANGE, 255, life, 0, -1, -1, 0,
-                                 31500.002f);
+        spark = part_spawn_spark(moby->position, &spark_velocity, 0x7F000000 | ORANGE, 255, 31500.002f, life, 0, -1, -1, 0);
         if (spark) {
             ((SparkMotion *)spark->data)->gravity = 0.0016666667f;
             spark->texture = **(g_part_tex_l00_by_type + PARTICLE_SIZE_ALPHA_TWEEN);

@@ -37,8 +37,7 @@ typedef struct AnimationState {
     unsigned char *currentData, *nextData;
 } AnimationState;
 extern void level_build_data_block(AnimationState *, int, int, unsigned char *);
-extern void func_002A1130(unsigned char *, unsigned int, unsigned char *, int);
-extern void func_L00_00314D40(AnimationState *);
+extern void compute_model_joint_matrices(AnimationState *);
 /* Advances a moby's animation by rate times frame scale, stepping to later key frames (event
    flag 1 for a new frame, 2 for a wrap to the first one), then decodes or looks up the current
    and next poses and applies them. */
@@ -91,7 +90,7 @@ void AdvanceAndDecodeAnimationFrames(void *unused, AnimationState *state)
         if (track->extra == 0xff) {
             state->currentData = track->data[state->currentFrame].ptr;
         } else {
-            func_002A1130((unsigned char *)(track->data + track->frames) + track->extra * 4,
+            evaluate_moby_anim_pose((unsigned char *)(track->data + track->frames) + track->extra * 4,
                 track->data[state->currentFrame].word,
                 state->currentData, state->model->joints);
             FlushCache(0);
@@ -104,11 +103,11 @@ void AdvanceAndDecodeAnimationFrames(void *unused, AnimationState *state)
         if (track->extra == 0xff) {
             state->nextData = track->data[state->nextFrame].ptr;
         } else {
-            func_002A1130((unsigned char *)(track->data + track->frames) + track->extra * 4,
+            evaluate_moby_anim_pose((unsigned char *)(track->data + track->frames) + track->extra * 4,
                 track->data[state->nextFrame].word,
                 state->nextData, state->model->joints);
             FlushCache(0);
         }
     }
-    func_L00_00314D40(state);
+    compute_model_joint_matrices(state);
 }

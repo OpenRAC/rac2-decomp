@@ -1,9 +1,10 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-/* func_L00_002A7E60 (shared, 27 places): hero weapon-glow update, a switch on hero+0x1248 over 17 weapon ids.
+#include "game/moby.h"
+/* hero_update_item_glow (shared, 27 places): hero weapon-glow update, a switch on hero+0x1248 over 17 weapon ids.
  * One function (one prologue, one jr $ra); jump table jtbl_0029FEF0.
- * func_L00_0033E220 takes its two floats as the 4th and 7th parameters (EABI gives floats their own
+ * part_spawn_object_following_effect takes its two floats as the 4th and 7th parameters (EABI gives floats their own
  * registers, so the integer registers are unchanged): the argument moves are emitted in parameter order,
  * which is what puts case 42's first `mov.s $f12` / `mov.s $f13` among the integer moves.
  * Spellings that mattered: `ph = &hero->f124C` hoisted before the switch; one block-local `f32 t` per arm;
@@ -19,7 +20,6 @@
 #define NULL ((void *)0)
 
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void hero_queue_glow_point(void *, int, float, float);
 extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
 

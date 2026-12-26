@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 #include <stdarg.h>
 
 extern int r1_D_0012FD9C;
 
 extern int r1_D_0012FD9C NOT_SDA;
 
-extern s32 r1_func_00118C90(s32);
 
 extern int r1_func_001151B4();
 
@@ -18,7 +18,6 @@ extern int r1_D_0012FDA8;
 
 extern s32 iop_file_buffers_equal(void);
 
-extern void r1_func_001153FC(void *, int, int);
 
 extern int r1_D_0012FD94;
 
@@ -32,15 +31,7 @@ void iop_file_unlock(void) {
 
 ASM_FUNC("asm/core", func_0011DDD8);
 
-extern int r1_func_0011D960(void);
-extern void r1_func_0011D9A8(void);
-extern int r1_func_0011D960(void);           /* DI */
-extern void r1_func_0011D9A8(void);          /* EI */
-extern int r1_func_0011D960(void);
-extern void r1_func_0011D9A8(void);
-extern int r1_func_00118CB0(int);      /* WaitSema */
 typedef signed int s32_1B4C8;
-extern s32_1B4C8 r1_func_00118CB0();
 extern int r1_D_0012FDA0;
 extern char r1_D_00157E80[];
 extern s32 r1_D_0012FD98[];
@@ -56,11 +47,7 @@ extern int r1_D_0012FD94;
 extern void r1_func_0011B868();
 extern void r1_func_0011BC80();
 struct W4 { char b[4]; };
-extern s32 r1_func_00118C90(s32);
 extern void r1_func_0011AA38(int arg0, int arg1, int arg2);
-extern void r1_func_0011AE20(int);
-extern int r1_func_0011B2F8(void *, int, int);
-extern s32 r1_func_0011B4C8(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 extern void r1_func_0011B710(void);
 
 /* rac1-decomp src/core/00119D88.c: func_0011DE08 */

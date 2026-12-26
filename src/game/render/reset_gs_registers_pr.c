@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/vector.h"
-#include "game/text.h"
+
+extern void FontSetWindow(void *window, int y_min, int y_max, int x_min, int x_max, int x_anchor, int y_start,
+    int line_height, int flags);
+extern void *GetLocalizedString(int string_id);
+extern int text_draw_centered_medium(int, int y, u64 style, void *text, int length);
+extern void text_draw_medium(int, int y, u64 style, void *text, int length);
+extern void text_draw_window_medium(void *layout, u64 style, void *text, int length);
 
 /* Rotated sprite construction follows RAC1 draw.c (GPL-3.0). */
 typedef struct { unsigned int tag, addr, vif0, vif1; } QuadDmaTag;
@@ -25,7 +31,7 @@ extern void VU1_addGSregister(unsigned int reg, unsigned long value);
 extern void DrawCenteredCaptureBackground(int width, int height);
 
 /* Qwen draft (branch qwen/autonomy, 00dc80b4), checked by tools/check.py */
-/* Wrapper function that calls func_00284EA8 and returns.
+/* Wrapper function that calls gfx_append_draw_list_header and returns.
  * Stack frame is used only to save/restore the return address (ra).
  * The function follows standard MIPS ABI conventions:
  * - addiu sp,sp,-0x10 allocates 16 bytes on the stack
@@ -107,8 +113,6 @@ void gfx_call_sync_helper(void)
   return;
 }
 
-/* Defined in 0027BD70-g8.c. */
-
 
 /* Draws a frame with every basic layer switched on. */
 void gfx_render_frame_all_layers(void) {
@@ -148,10 +152,8 @@ void gfx_call_frame_helper_zero(void)
   return;
 }
 
-/* func_0027C540: defined in 0027B948-g8.c. */
+/* SetupGifPaging: defined in gfx_draw_screen_tint_step.c. */
 
-
-/* Defined in 0027C878-g8.c. */
 
 extern int g_world_draw_callback_count[] __attribute__((sda));
 extern fn_t g_world_draw_callbacks[];
@@ -252,17 +254,13 @@ void gfx_run_final_draw_callbacks(void) {
     }
 }
 
-/* Defined in 0027D160-g8.c. */
-
-/* Defined in 0027D330-g8.c. */
-
 extern int g_text_pulse_counter;
 
 extern unsigned char g_display_mode_flag __attribute__((sda));
 
 extern float FastCos(float);
 
-extern int FastTweenColor(float, int, int);
+extern int FastTweenColor(int, int, float);
 
 
 /* Draws a line of text that slowly changes colour back and forth. */
@@ -288,7 +286,7 @@ void text_draw_pulsing(void)
     }
     wave = FastCos(wave * 3.14159274f);
     wave = wave + 1.0f;
-    style = FastTweenColor(wave * 0.5f, 0x7FE0E0E0, 0x5FF0C070);
+    style = FastTweenColor(0x7FE0E0E0, 0x5FF0C070, wave * 0.5f);
     text = GetLocalizedString(0x2F20);
     text_draw_centered_medium(0x5A, y, style, text, -1);
 }
@@ -304,7 +302,7 @@ extern volatile unsigned char g_language[] __attribute__((sda));
 extern unsigned char g_toggle_option_b[] __attribute__((sda));
 extern int g_screen_width[] __attribute__((sda));
 extern unsigned char g_str_pulsing_window_text[];
-extern unsigned int func_001157AC(unsigned char *);
+extern unsigned int strlen(unsigned char *);
 extern void gfx_draw_rounded_box(int, int, int, int, int, int);
 
 /* Shows the subtitle that matches the current time, as plain text or in a dark box. */
@@ -351,7 +349,7 @@ void DrawSubtitles(void)
                 win[5] = g_screen_width[1] - ((h >> 1) + 0x19);
             gfx_draw_rounded_box((short)win[5] - hh, (short)win[5] + hh, 0x100 - hw, 0x100 + hw, 0x60, 0x40404);
             win[9] &= ~4;
-            if (func_001157AC(&g_scene_playback_state.subs[p->text[idx]]) < 0x96)
+            if (strlen(&g_scene_playback_state.subs[p->text[idx]]) < 0x96)
                 text_draw_window_medium(win, 0x80B0B0B0UL, &g_scene_playback_state.subs[p->text[idx]], -1);
             else
                 text_draw_window_medium(win, 0x80B0B0B0UL, g_str_pulsing_window_text, -1);
@@ -359,20 +357,6 @@ void DrawSubtitles(void)
         }
     }
 }
-
-/* Defined in 0027D900-g8.c. */
-
-/* Defined in 0027DB68-g8.c. */
-
-/* func_0027DDC0 is in 0027B948-g8.c (-G8: retail re-materialises the address of the
-   packet pointer for every access, which only that flag reproduces). */
-
-/* func_0027DE50 lives in 0027DE50-sdata.c. */
-
-/* Defined in 0027DE50-g8.c. */
-
-
-/* func_0027E018 is in 0027E018.c. */
 
 
 /* Adapted from OpenRAC/rac1-decomp src/game/draw.c's emit_textured_rectangle (GPL-3.0).
@@ -542,10 +526,6 @@ void AppendRotatedSpriteQuad(float center_x, float center_y, float quad_width, f
 }
 
 
-/* Defined in 0027E920.c. */
-
-/* Defined in 0027EA28.c. */
-
 /* Draws a rectangle given in screen pixels at depth `z`. `colors` holds two colors, probably one
    for the left edge and one for the right. */
 void gfx_draw_screen_rectangle(int left, int top, int right, int bottom, int z, void *colors)
@@ -600,6 +580,3 @@ void gfx_draw_box_outline(int top, int bottom, int left, int right, int color)
     gfx_draw_colored_rectangle(top + 3, bottom + 3, right - 1, right + 1, color);
     gfx_draw_colored_rectangle(top + 1, bottom - 3, right + 3, right + 5, color);
 }
-
-
-/* Defined in 0027EE58.c. */

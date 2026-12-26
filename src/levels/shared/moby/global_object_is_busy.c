@@ -2,11 +2,13 @@
 #include "pvars/placement_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "game/hero.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/gameplay.h"
+#include "game/collision.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+
 
 extern unsigned char *g_global_object_data __attribute__((sda));
 
@@ -68,8 +70,7 @@ extern int D_L00_001B19C8_1[] __attribute__((sda));
 extern char *D_L00_001B1EA8_1[] __attribute__((sda));
 extern float g_nearby_object_notify_range __attribute__((sda));
 
-extern float func_002EE2B0(char *a, char *b);
-extern void func_00381F80(char *a, char *b);
+extern int pickup_start_fly_if_idle(char *a, char *b);
 
 /* walks the object list once the shared flag is set, stopping at either special state and
    otherwise acting on the entries whose handle reports type 0x13 */
@@ -89,8 +90,8 @@ void nearby_typed_objects_notify(Moby *arg)
             return;
         if (o == 0 || *(int *)(o + 0x24) == 0 || *(short *)(*(int *)(o + 0x24) + 70) != 0x13)
             continue;
-        if (func_002EE2B0(o + 16, arg->position) < g_nearby_object_notify_range)
-            func_00381F80(o, arg);
+        if (fast_vec_dist(o + 16, arg->position) < g_nearby_object_notify_range)
+            pickup_start_fly_if_idle(o, arg);
     }
 }
 
@@ -98,18 +99,17 @@ extern int g_pad_held_flags __attribute__((nosda));
 extern int g_game_l00_mode;
 extern int g_input_lock_state;
 extern int g_hero_action_blocked_flag;
-extern void CalculateAimedLaunchVelocity(void *out, void *pos, int a, int b, float c, float d, float e, float f);
-extern int coll_trace_projectile_to_impact(void *a, void *b, void *c, void *d, void *e, void *f, void *g, float h);
+extern void CalculateAimedLaunchVelocity(void *out, void *pos, int a, float c, float d, float e, float f, int b);
 extern void moby_get_facing_direction(void *a, void *b);
 extern char *spider_bot_create(void *pos, void *offset);
-/* func_L00_002E6EF8 in most levels; another function in levels 08, 09, 19 and 30 */
+/* gfx_add_draw_callback_third in most levels; another function in levels 08, 09, 19 and 30 */
 extern void ref_L00_004029E8_00(void (*f)(char *), char *arg);
 extern void object_run_effect_if_active(char *arg);
 
 /* per-frame update of a four-state object: probes the ground below it (ctx+44 set means
    "not usable now": global flags, a blocking surface, some player states or attached/hit
    object types, or a ground normal too steep), then 0/1 wait for the player's input to
-   start (player+0x1E0 = 120 and a sound), 2 spawns a func_L00_004005B0 object after the
+   start (player+0x1E0 = 120 and a sound), 2 spawns a spider_bot_create object after the
    ctx+32 timer, 3 returns to 1 after the timer; g_hero is the player block */
 void placement_object_update(Moby *obj)
 {
@@ -125,8 +125,7 @@ void placement_object_update(Moby *obj)
             g_placement_object_current = 0;
         moby_transform_joint_to_world(obj, 0, pos);
         ctx->is_shown = 0;
-        CalculateAimedLaunchVelocity(offset, pos, 0, 0, 1.6f, player->state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f,
-                      0.13333334f, 0.0030555557f);
+        CalculateAimedLaunchVelocity(offset, pos, 0, 1.6f, player->state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f, 0.13333334f, 0.0030555557f, 0);
     }
     ctx->has_hit = coll_trace_projectile_to_impact(pos, offset, ctx, ctx->normal, obj, &hit, &surface, 0.0030555557f);
     blocked = weapon_get_group(surface);

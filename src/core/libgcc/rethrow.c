@@ -1,4 +1,5 @@
 #include "common.h"
+
 /* libgcc _eh.o: __rethrow, adapted from the public GNU EE libgcc2.c
  * (gnu-ee-binutils-gcc-1.1, GPL-2.0-or-later with the libgcc linking exception).
  * The sibling retained __throw establishes the same two frame_state objects;

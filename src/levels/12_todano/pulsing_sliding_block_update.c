@@ -16,7 +16,7 @@ extern float g_block_damping __attribute__((sda));
 typedef struct { char pad[0x78]; int color; } Actor;
 typedef struct { float origin[4]; float position, velocity, angle; } State;
 
-/* Todano's copy of func_L02_003EA180: the same pulsing actor and spring-driven slide. */
+/* Todano's copy of tether_anchor_update: the same pulsing actor and spring-driven slide. */
 /* Moby class 2731 and 2732 update: a glowing block that pulses, then slides out on a spring
    once the hero hits it. */
 void pulsing_sliding_block_update(Moby *actor) {

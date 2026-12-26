@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 /* The complete 64-byte corner table needs -G64 -Wa,-G64 for GP addressing.
- * Same packet and traversal as func_L00_00407C18, with this effect's data.
+ * Same packet and traversal as DrawTwoPassCameraQuad, with this effect's data.
  */
 #include "structs/hero.h"
 #include "structs/world_quad.h"
@@ -26,9 +26,9 @@ extern float g_lightning_spark_alphas[] __attribute__((sda));
 extern float g_lightning_spark_sizes[] __attribute__((sda));
 extern Vec4 g_lightning_spark_positions[] __attribute__((sda));
 extern Vec4 g_lightning_spark_directions[] __attribute__((sda));
-/* Two passes of a camera-facing quad placed from object + 0xD0 (scaled by D_L00_001B00E8) and
-   D_L00_002403C0: first with colour D_L00_001B00EC and corner scale D_L00_001B00E0, then
-   white with corner scale D_L00_001B00E4. */
+/* Two passes of a camera-facing quad placed from object + 0xD0 (scaled by g_quad_offset_length) and
+   g_lightning_beam_points: first with colour g_quad_l00_color and corner scale g_quad_inner_corner_scale, then
+   white with corner scale g_quad_outer_corner_scale. */
 void DrawBeamOriginCameraFacingQuads(char *object)
 {
     WorldQuad packet;
@@ -63,10 +63,10 @@ void DrawBeamOriginCameraFacingQuads(char *object)
     draw_world_quad(&packet, 0, 0);
 }
 
-/* Twin of func_L00_004079C8 with this level code's data: a quad for each of the three active
-   sparks of func_L00_003C6B98's table, basis from the spark's direction D_L00_001B2A50[i] and
-   the up vector D_0018A0E0, placed at D_L00_001B2A20[i], corners D_L00_001B00A0 scaled by
-   D_L00_001B2AB0[i], alpha from D_L00_001B2A90[i] and colour D_L00_001B003C. The spark tables
+/* Twin of DrawLightningArcSparks with this level code's data: a quad for each of the three active
+   sparks of lightning_l00_beam_update's table, basis from the spark's direction g_lightning_spark_directions[i] and
+   the up vector g_hero_state_block, placed at g_lightning_spark_positions[i], corners g_quad_l00_corner_table scaled by
+   g_lightning_spark_sizes[i], alpha from g_lightning_spark_alphas[i] and colour g_lightning_spark_color. The spark tables
    are incomplete sda arrays, which gives retail's unsplit lui/addiu addresses. */
 void DrawLightningArcSparks2(void)
 {

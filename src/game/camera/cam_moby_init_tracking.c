@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
 /* Initialize the camera tracking parameters and resolve its initial target. */
 #include "structs/moby.h"
 
@@ -20,7 +21,6 @@ typedef struct CamMobyVars {
 } CamMobyVars;
 
 extern int moby_get_joint_matrix(void *, void *, int, int);
-extern void vec_transform_by_object_or_given(void *, void *, void *, int);
 extern void moby_get_joint_midpoint(void *, int, void *);
 /* Sets up a new camera object's tracking values and finds its first target position. */
 void cam_moby_init_tracking(Moby *obj, int mode, int index, void *target, void *aim, unsigned char tag, float angle) {

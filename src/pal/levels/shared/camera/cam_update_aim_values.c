@@ -2,8 +2,9 @@
 #include "pvars/vehicle_handle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "game/math.h"
 #include "vector_math.h"
+#include "game/math.h"
+
 extern s32 g_saved_float_hold_active __attribute__((sda));
 extern f32 g_saved_float_hold_value __attribute__((sda));
 extern f32 g_saved_hold_float __attribute__((nosda));

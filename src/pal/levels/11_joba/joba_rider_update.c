@@ -1,4 +1,5 @@
-/* func_PAL_L11_00429B30, the PAL copy of func_L11_00424A60: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002AC728 becomes func_PAL_002AD288; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_L04_00451150 becomes func_PAL_L04_00456C90; rename func_002AB800 becomes func_PAL_002AC290; rename func_002A6C58 becomes func_PAL_002A7650. */
+#include "names.h"
+/* joba_rider_update_pal, the PAL copy of joba_rider_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename part_l04_spawn_spinning_pairs becomes part_l04_spawn_spinning_pairs_pal; rename gfx_start_color_fade becomes gfx_start_color_fade_pal; rename SetDeathBits becomes SetDeathBits_pal. */
 #include "common.h"
 #include "pvars/joba_tribesman.h"
 #include "structs/moby.h"
@@ -18,7 +19,6 @@ extern Vec4 g_camera_l11_position;
 extern char g_str_rider_debug_index[], g_str_debug_rider[];
 extern void STUB_printf(const char *, ...);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void func_002A0F48(void *);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void part_l04_spawn_spinning_pairs_pal(void *, int);
@@ -63,7 +63,7 @@ int joba_rider_update_pal(Moby *object)
 {
     Vec4 hit_position;
     JobaTribesmanVars *state = object->pvars;
-    char *other_state;
+    JobaTribesmanVars *other_state;
     int index, kind, result;
     float angle, altitude;
 
@@ -132,13 +132,13 @@ int joba_rider_update_pal(Moby *object)
         state->info.aim_height = 0.75f;
         state->info.morph = 1;
         if (state->can_attack != 0) {
-            char *mount;
+            Moby *mount;
             moby_set_state(object, 1, 5);
             if (state->linked_moby != -1) {
                 mount = (char *)(g_moby_l11_table + state->linked_moby * 0x100);
                 state->mount = mount;
-                qcopy(object->position, mount + 0x10);
-                qcopy(object->rot, mount + 0xf0);
+                qcopy(object->position, mount->position);
+                qcopy(object->rot, mount->rot);
                 object->collision = 0;
                 object->flags &= 0xafff;
                 *(char **)((u8 *)*(char **)((u8 *)((char *)state->mount) + 0x68) + 0x27c) = (char *)object;
@@ -146,7 +146,7 @@ int joba_rider_update_pal(Moby *object)
                 if ((void *)state->child_280 == 0) return 1;
                 state->child_280->update_dist = object->update_dist;
                 state->child_280->in_view = 0;
-                func_002A0F48((void *)state->child_280);
+                refresh_moby_spatial_bounds((void *)state->child_280);
                 {
                     Moby *child = (void *)state->child_280;
                     qcopy(child->position, object->position);
@@ -158,7 +158,7 @@ int joba_rider_update_pal(Moby *object)
                 state->child_278->draw_dist = (unsigned short)object->draw_dist;
                 state->child_278->in_view = 1;
                 *(long *)(((char *)(void *)state->child_278) + 0x38) = object->light;
-                func_002A0F48((void *)state->child_278);
+                refresh_moby_spatial_bounds((void *)state->child_278);
                 moby_copy_joint_transform_to_object(object, (void *)state->child_278, 1, 0);
                 state->damage_taken = 0;
             } else {
@@ -207,7 +207,7 @@ int joba_rider_update_pal(Moby *object)
             state->child_29C->draw_dist = (unsigned short)object->draw_dist;
             state->child_29C->in_view = 1;
             *(long *)(((char *)(void *)state->child_29C) + 0x38) = object->light;
-            func_002A0F48((void *)state->child_29C);
+            refresh_moby_spatial_bounds((void *)state->child_29C);
             state->child_29C->collision = 0;
             moby_copy_joint_transform_to_object(object, (void *)state->child_29C, 3, 0);
         }
@@ -218,7 +218,7 @@ int joba_rider_update_pal(Moby *object)
             state->child_278->draw_dist = (unsigned short)object->draw_dist;
             state->child_278->in_view = 1;
             *(long *)(((char *)(void *)state->child_278) + 0x38) = object->light;
-            func_002A0F48((void *)state->child_278);
+            refresh_moby_spatial_bounds((void *)state->child_278);
             moby_copy_joint_transform_to_object(object, (void *)state->child_278, 1, 0);
             state->damage_taken = 0;
         }
@@ -245,11 +245,11 @@ int joba_rider_update_pal(Moby *object)
             state->child_280 = 0;
         }
         if (object->command == 1) {
-            char *damaged = (char *)(g_moby_l11_table + state->linked_moby_3 * 0x100);
-            if (*(unsigned char *)((u8 *)damaged + 0x20) != 5) {
-                *(unsigned char *)((u8 *)damaged + 0x20) = 4;
+            Moby *damaged = (char *)(g_moby_l11_table + state->linked_moby_3 * 0x100);
+            if (damaged->state != 5) {
+                damaged->state = 4;
                 anim_start_blended_pal(damaged, 0, 0, 4);
-                *(float *)((u8 *)damaged + 0x48) = 1.0f;
+                damaged->anim_speed = 1.0f;
                 object->anim_speed = 1.0f;
                 object->command = 0;
             }
@@ -274,11 +274,11 @@ int joba_rider_update_pal(Moby *object)
                 g_enemy_spawn_enabled = 0;
         }
         if (object->command == 1 && result != 1) {
-            char *damaged = (char *)(g_moby_l11_table + state->linked_moby_3 * 0x100);
-            if (*(unsigned char *)((u8 *)damaged + 0x20) != 5) {
-                *(unsigned char *)((u8 *)damaged + 0x20) = 4;
+            Moby *damaged = (char *)(g_moby_l11_table + state->linked_moby_3 * 0x100);
+            if (damaged->state != 5) {
+                damaged->state = 4;
                 anim_start_blended_pal(damaged, 0, 0, 4);
-                *(float *)((u8 *)damaged + 0x48) = 1.0f;
+                damaged->anim_speed = 1.0f;
                 object->anim_speed = 1.0f;
                 object->command = 0;
             }
@@ -345,8 +345,8 @@ int joba_rider_update_pal(Moby *object)
                 id = *ids;
                 member = g_moby_l11_table + (id & 0x7fff) * 0x100;
                 other_state = member->pvars;
-                if (*(int *)((u8 *)other_state + 0x294) == 0) {
-                    *(int *)((u8 *)other_state + 0x294) = 1;
+                if (other_state->mood == 0) {
+                    other_state->mood = 1;
                     break;
                 }
                 ++ids;

@@ -57,7 +57,6 @@ typedef struct { char data[0x600]; } LargeBufferAED68;
 typedef struct { char data[0x400]; } SmallBufferAED68;
 extern LargeBufferAED68 g_item_large_anim_buffers[];
 extern SmallBufferAED68 g_item_small_anim_buffers[];
-extern ItemAnimSlot *allocate_moby_animation_slot(void *,int);
 extern int hero_get_item_aim_adjustment(int,float *);
 extern int hero_get_value_or_default(void *,int);
 /* Maintains the two extra animation slots the hero layers on for held items: each fades in or

@@ -1,9 +1,12 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "game/math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 #include "structs/moby.h"
 
@@ -18,15 +21,8 @@ typedef struct UpdateCollisionRingVars {
     /* 0x34 */ f32 unk_34;
 } UpdateCollisionRingVars;
 
-/* func_L07_003F4578 reads its parameters through $gp, so it has a -G8 unit of its own.
-   D_L07_001B0E78_4 is the absolute (macro) form of D_L07_001B0E78's address; retail
-   reads E78 through $gp and E7C through lui. `next` takes both the quotient and the
-   remainder of `% 32` (expand_divmod's target), which leaves that chain to global-alloc
-   as in retail. */
-
-typedef union { s32 q __attribute__((mode(TI))); f32 f[4]; } Vector;
 typedef struct {
-    Vector direction;
+    Vec4 direction;
     u8 *owner;
     s32 flags;
     u8 type, count;
@@ -36,11 +32,9 @@ typedef struct {
     f32 extra;
 } Query;
 typedef struct {
-    Vector points[33];
-    union { Query query; struct { Vector point, direction; } particle; } work;
+    Vec4 points[33];
+    union { Query query; struct { Vec4 point, direction; } particle; } work;
 } Frame;
-extern void make_hit_descriptor(void *, void *, s32, void *, f32);
-extern s32 CollLine(void *, void *, s32, void *, void *);
 extern u8 g_default_hit_direction[] MACRO_ADDR;
 extern s32 g_ring_particle_density __attribute__((sda));
 extern u32 g_trail_particle_color __attribute__((sda));

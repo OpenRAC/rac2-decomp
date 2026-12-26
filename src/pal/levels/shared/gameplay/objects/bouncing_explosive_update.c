@@ -1,11 +1,13 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/collision.h"
-/* func_PAL_L00_003F85D8, the PAL copy of func_L00_003F4210: the same C at 50 Hz, with the trail
+#include "game/particles.h"
+/* bouncing_explosive_update_pal, the PAL copy of UpdateBouncingExplosive: the same C at 50 Hz, with the trail
    lifetime scaled, per-frame speeds 0.02 instead of 1/60, and a slowdown scaled by 1.2.
    Updates a bouncing explosive projectile: flight with a particle trail, bounces that lose speed,
    a fading slide after the fourth bounce, then an explosion that damages everything in range.
@@ -28,13 +30,7 @@ typedef struct {
 } ProjectileState;
 /* The hit pointer is outside the GP-relative displacement range. */
 extern char *g_hit_l00_result NOT_SDA;
-typedef struct {
-    char pad[0x18];
-    char *owner;
-    int flags;
-    Vec4 position, pad30, normal;
-} Collision;
-extern Collision g_collision_result;
+extern CollisionHit g_collision_result;
 extern int g_hero_locked_flag;
 extern Vec4 g_default_vector __attribute__((sda)) NOT_SDA;
 extern char *g_area_hit_targets[];
@@ -46,12 +42,9 @@ extern float g_bouncing_explosive_min_time __attribute__((sda));
 extern float g_bouncing_explosive_slowdown __attribute__((sda));
 extern float g_bouncing_explosive_bounce_damping __attribute__((sda));
 extern float g_bouncing_explosive_friction __attribute__((sda));
-extern int FastDecTimer(short *);
 extern char *part_spawn_spinning_spark_pal(Vec4 *, float, float, float, int, const Vec4 *, float, int, int);
-extern int CollLine(Vec4 *, Vec4 *, int, char *, int);
 extern void SpawnExplosionEffects_pal(void *, float, void *, float, void *, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern void part_init_effect_record(char *, int, int, float);
 extern int coll_process_hit(Vec4 *, int, char *, HitInfo *, float);
 extern int weapon_start_health_drain_pal(char *, int, int);
 
@@ -115,21 +108,21 @@ void bouncing_explosive_update_pal(Moby *object)
             }
         }
         if (CollLine((Vec4 *)object->position, &scratch.motion.end, 0, object, 0) != 0 &&
-            (g_collision_result.owner == 0 || g_collision_result.owner != state->owner))
-            qcopy((Vec4 *)object->position, &g_collision_result.position);
+            (g_collision_result.moby == 0 || g_collision_result.moby != state->owner))
+            qcopy((Vec4 *)object->position, &g_collision_result.point);
         else
             qcopy((Vec4 *)object->position, &scratch.motion.end);
         if (g_hero_locked_flag != 0) {
-            FastVecSub(&point, (Vec4 *)object->position, &g_collision_result.position);
+            FastVecSub(&point, (Vec4 *)object->position, &g_collision_result.point);
             crossed = FastVecDot(&point, &scratch.motion.normal) > 0.0f;
         } else {
-            crossed = ((Vec4 *)object->position)->f[2] - g_collision_result.position.f[2] < 0.0f;
+            crossed = ((Vec4 *)object->position)->f[2] - g_collision_result.point.f[2] < 0.0f;
         }
         if (coll_test_point((Vec4 *)object->position, 0, object, g_bouncing_explosive_probe_radius) == 0) break;
         if (object->state != 0 && !crossed) break;
-        if (g_collision_result.owner != 0 && g_collision_result.owner == state->owner) break;
+        if (g_collision_result.moby != 0 && g_collision_result.moby == state->owner) break;
         vec_scale_to_length(&point, &g_collision_result.normal, g_bouncing_explosive_probe_radius);
-        FastVecAdd((Vec4 *)object->position, &g_collision_result.position, &point);
+        FastVecAdd((Vec4 *)object->position, &g_collision_result.point, &point);
         reflect_vector((&state->velocity), (&state->velocity), &g_collision_result.normal);
         PlayMobySound(1, 0, object);
         if (object->state == 0) {

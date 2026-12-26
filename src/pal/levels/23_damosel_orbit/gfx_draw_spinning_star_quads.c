@@ -1,4 +1,4 @@
-/* func_PAL_L23_0042F560, the PAL copy of func_L23_0042A018: the same C. */
+/* gfx_draw_spinning_star_quads_pal, the PAL copy of gfx_draw_spinning_star_quads: the same C. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -6,7 +6,7 @@
 #include "game/math.h"
 #include "game/render.h"
 
-/* func_PAL_L23_0042F560 is a unit of its own: it reads its globals through $gp (-G8) and needs
+/* gfx_draw_spinning_star_quads_pal is a unit of its own: it reads its globals through $gp (-G8) and needs
  * -frac2-hazard-labels (see config/cflags.txt). */
 
 

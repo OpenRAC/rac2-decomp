@@ -36,8 +36,7 @@
 extern f32 g_trail_sparkle_points[][4];
 extern f32 g_trail_sparkle_size __attribute__((sda));
 extern f32 g_trail_sparkle_red_size __attribute__((sda));
-extern Particle *part_spawn_ground_effect(void *position, s32 timer, s32 color, s32 spin_mode, s32 spin_step,
-                                          void *velocity, s32 position_w, f32 size, f32 end_size, f32 unk_data_18);
+extern Particle *part_spawn_ground_effect(void *position, s32 timer, f32 size, f32 end_size, s32 color, s32 spin_mode, s32 spin_step, void *velocity, f32 unk_data_18, s32 position_w);
 
 /* Spawns two sprites, a dull red one and a bright one, at each of the 50 points of a trail. The points also move back,
    away from where the hero faces. */
@@ -56,12 +55,12 @@ void part_init_trail_sparkle_pairs(void) {
     do {
         alpha = math_random_int_range(0, 111) << 24;
         point = g_trail_sparkle_points[index];
-        sprite = part_spawn_ground_effect(point, 12, alpha | 0x7F2020, 0, 1, zero_velocity, 0, g_trail_sparkle_size * 0.5f, g_trail_sparkle_size, 0.0f);
+        sprite = part_spawn_ground_effect(point, 12, g_trail_sparkle_size * 0.5f, g_trail_sparkle_size, alpha | 0x7F2020, 0, 1, zero_velocity, 0.0f, 0);
         if (sprite != NULL) {
             sprite->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }
         red_size = g_trail_sparkle_red_size;
-        sprite = part_spawn_ground_effect(point, 12, alpha | 0xFF4040, 1, 1, zero_velocity, 0, red_size * 0.5f, red_size, 0.0f);
+        sprite = part_spawn_ground_effect(point, 12, red_size * 0.5f, red_size, alpha | 0xFF4040, 1, 1, zero_velocity, 0.0f, 0);
         if (sprite != NULL) {
             sprite->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }

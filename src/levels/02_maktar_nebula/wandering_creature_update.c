@@ -18,7 +18,7 @@ extern float g_level_float_param_d __attribute__((sda));
 extern int moby_is_state_at_least_2(u8 *);
 extern void moby_start_idle_anim_variant(u8 *);
 
-/* Hand-adapted from func_L11_00474920. */
+/* Hand-adapted from arena_crowd_update. */
 extern float g_wandering_creature_state_2_score __attribute__((sda));
 extern float g_wandering_creature_state_3_score __attribute__((sda));
 extern float g_wandering_creature_state_1_score __attribute__((sda));

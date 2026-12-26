@@ -27,7 +27,7 @@ extern MenuSystem g_menu_system;
 extern int g_item_list_cursor __attribute__((sda));
 extern int g_item_list_prev_row __attribute__((sda));
 extern int g_item_list_next_row __attribute__((sda));
-/* Two halfword counts per row (see func_002A6AE0). */
+/* Two halfword counts per row (see moby_count_kill_or_event). */
 extern unsigned short g_kill_event_counts[][2];
 extern TableRow g_item_menu_table[];
 extern MenuCounter g_menu_counter_2;

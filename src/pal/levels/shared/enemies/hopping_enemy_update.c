@@ -1,4 +1,4 @@
-/* func_PAL_L12_0042C130, the PAL copy of func_L12_00426C08: the same C, with the rates and speeds
+/* hopping_enemy_update_pal, the PAL copy of hopping_enemy_update: the same C, with the rates and speeds
  * rescaled for 50 Hz and the random timers written with the 5/6 scale. */
 #include "common.h"
 #include "structs/moby.h"
@@ -9,6 +9,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "game/math.h"
 extern float g_hopping_enemy_hop_rate __attribute__((sda));
 extern float g_hopping_enemy_alt_hop_rate __attribute__((sda));
 /* A float pair (lower, upper) read through two address forms. The sda incomplete array has no
@@ -19,7 +20,6 @@ extern float g_hopping_enemy_random_range[] __attribute__((sda));
 extern float D_L12_001B21C8_gp[] SDATA(D_L12_001B21C8);
 extern int g_frame_l12_counter[] __attribute__((sda));
 extern void hopping_enemy_init_react_pal(void *);
-extern int FastDecTimer(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void hopping_enemy_play_death_blast_pal(void *);
 extern int moby_step_shared_movement_pal(void *,void *,int);

@@ -1,4 +1,4 @@
-/* func_PAL_L00_003FF050, the PAL copy of func_L00_003FA858: the same C, where the pvar 0x40 limit is scaled to 50 Hz. */
+/* draw_moby_glow_sprites_pal, the PAL copy of draw_moby_glow_sprites: the same C, where the pvar 0x40 limit is scaled to 50 Hz. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -64,8 +64,6 @@ extern f32 g_glow_edge_value_c __attribute__((sda));
 extern VecQuad g_billboard_corner_table[];
 extern char g_camera_l00_position[];
 
-extern void gfx_world_to_screen_unit(void *, void *, void *);
-extern int FastDecTimer(void *);
 
 /* result, packed, x and y start at zero: flow deletes those stores, but gcse counts them. They take the unit to 1450
  * RTL insns and 725 hash buckets, the first size at which sp+0x54 takes a lower PRE register than sp+0x1B0 and the

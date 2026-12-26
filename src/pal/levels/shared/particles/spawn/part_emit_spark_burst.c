@@ -3,7 +3,6 @@
 #include "vector_math.h"
 
 #include "structs/vector.h"
-extern float math_random_float_range(float,float), math_random_signed_float_range(float,float), math_random_angle(void);
 extern void *part_spawn_ground_effect(void *,int,int,int,int,void *,int,float,float,float);
 extern float g_spinning_spark_min_life __attribute__((sda));
 extern float g_spinning_spark_max_life __attribute__((sda));

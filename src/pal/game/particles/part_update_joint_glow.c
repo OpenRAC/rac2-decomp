@@ -1,9 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
-extern int FastDecTimer(void *timer);
-extern void part_kill(void *particle);
-extern void moby_transform_joint_to_world(void *object, int joint, void *out);
 extern char g_camera_eye_state[];
 extern unsigned char *g_part_tex_joint_glow_table;
 #define SIZE   (*(float *)(p + 0xC))

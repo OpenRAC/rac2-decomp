@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaGfxDraw2Vars {
@@ -23,7 +24,6 @@ extern unsigned int g_beam_strips_l11_middle_color __attribute__((sda));
 extern unsigned int g_beam_strips_l11_outer_color __attribute__((sda));
 extern unsigned int g_beam_strips_l11_inner_color __attribute__((sda));
 extern Vec4 g_beam_l11_camera_position;
-extern int func_001163B0(void);
 /* The packet initialiser: a different copy of the same body in each level. */
 extern void ref_L11_00459F30_3(void *);
 
@@ -41,7 +41,7 @@ void gfx_l11_draw_beam_strips(Moby *moby)
     middle_strip.texture=GetEffectTextureDescriptor(16);
     middle_strip.setup=setup;
     middle_strip.reserved=0;
-    middle_strip.state=0x8000000040ULL | ((u64)(func_001163B0()%2+1)<<2);
+    middle_strip.state=0x8000000040ULL | ((u64)(rand()%2+1)<<2);
     middle_strip.color[1]=g_beam_strips_l11_middle_color; middle_strip.color[0]=g_beam_strips_l11_middle_color; middle_strip.color[3]=g_beam_strips_l11_middle_color; middle_strip.color[2]=g_beam_strips_l11_middle_color;
     outer_strip.texture=GetEffectTextureDescriptor(16);
     outer_strip.setup=setup; outer_strip.state=state; outer_strip.reserved=0;

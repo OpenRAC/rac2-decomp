@@ -15,7 +15,6 @@ extern int func_0035CBA0(char *, int, int);
 
 extern void func_L06_0045BE30(char *, int, float, float, float, float);
 
-extern int func_003A0948(int, int, char *);
 
 extern void func_00350388(char *);
 
@@ -33,7 +32,6 @@ extern int g_facing_effect_kind_b __attribute__((sda));
 extern int g_facing_effect_odds __attribute__((sda));
 
 extern u8 *g_moby_l06_table MACRO_ADDR;
-extern void func_003514C8(void *, int, void *);
 extern char *chained_segment_spawn(char *);
 
 extern u8 *g_region_table MACRO_ADDR;
@@ -44,7 +42,6 @@ extern char g_str_spawn_link_debug_d[];
 extern u8 *g_path_list[];
 
 extern void STUB_printf(char *, ...);
-extern int func_001163B0(void);
 extern void path_l06_compute_segment_lengths(char *a0);
 extern int actor_classify_headroom(char *a0, char *a1);
 extern void actor_start_size_anim(unsigned char *a0, u8 *a1);
@@ -59,7 +56,7 @@ void linked_rotation_follower_update(Moby *moby) {
         vars->angle = moby->rot[2];
         vars->start_pitch = moby->rot[1];
         vars->sound = 0;
-        func_003514C8(moby, 0, tmp);
+        moby_transform_joint_to_world(moby, 0, tmp);
         FastVecSub(tmp, tmp, moby->position);
         {
             float length = FastVecLength(tmp);
@@ -85,7 +82,7 @@ void linked_rotation_follower_update(Moby *moby) {
                 if (vars->sound == 0) {
                     if (*(float *)link_vars != vars->last_amount && *(float *)link_vars != 1.0f && *(float *)link_vars != 0.0f) {
                         if (!snd_is_voice_playing_for_owner(moby, vars->voice_index))
-                            vars->voice_index = func_003A0948(0, 4, moby);
+                            vars->voice_index = PlayMobySound(0, 4, moby);
                     } else if (snd_is_voice_playing_for_owner(moby, vars->voice_index)) {
                         if (vars->voice_index != -1) {
                         VoicePoolRow *sound = VOICE_ROW(vars->voice_index);
@@ -97,7 +94,7 @@ void linked_rotation_follower_update(Moby *moby) {
                 vars->last_amount = *(float *)link_vars;
             }
         }
-        if (vars->sound) func_003514C8((void *)vars->sound, 0, moby->position);
+        if (vars->sound) moby_transform_joint_to_world((void *)vars->sound, 0, moby->position);
         break;
     }
 }
@@ -139,8 +136,8 @@ int spawn_record_resolve_links(Moby *moby, Moby4070Vars *vars)
     qcopy(vars->goal, g_region_table + 0x30 + (home_idx << 7));
     qcopy(vars->last_position, moby->position);
     actor_start_size_anim(moby, vars);
-    vars->timer = func_001163B0() % 120;
-    if (func_001163B0() & 1)
+    vars->timer = rand() % 120;
+    if (rand() & 1)
         vars->turn_step = 0.3490659f;
     else
         vars->turn_step = -0.3490659f;

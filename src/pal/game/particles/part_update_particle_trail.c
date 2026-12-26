@@ -2,10 +2,9 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
-/* func_PAL_002C7D8C, the PAL copy of func_002C7050: the same C, where rename func_002BCB00 becomes func_PAL_002BD790; scale func_002A7820(15,30). */
+#include "game/particles.h"
+/* part_update_particle_trail_pal, the PAL copy of UpdateParticleTrail: the same C, where rename part_spawn_spark becomes part_spawn_spark_pal; scale math_random_int_range(15,30). */
 #include "structs/vector.h"
-extern int FastDecTimer(short *);
-extern void part_kill(void *);
 extern int g_game_time[] __attribute__((sda));
 extern void *part_spawn_spark_pal(void *,void *,int,int,int,int,int,int,int,float);
 /* Trail particle that blends its colour over its life, spawns smaller fading sparks while

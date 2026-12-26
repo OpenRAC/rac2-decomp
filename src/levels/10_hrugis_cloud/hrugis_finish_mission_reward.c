@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/save.h"
 #include "game/hero.h"
+#include "game/audio.h"
 
 /* The owner record keeps its effect slot at +0x270. */
 typedef struct { u8 pad[0x270]; s32 effect; } RewardOwnerState;
@@ -28,19 +29,16 @@ extern u8 g_extras_unlocked_flag;
 extern u32 g_pad_held_flags;
 extern s32 g_selected_mission_index __attribute__((sda));
 
-extern void func_00373410(s32);
-extern void level_store_value_pair(s32, void *);
 extern s32 menu_draw_reward_panel(void);
 extern void mission_store_completion_counts(void);
 extern void hrugis_reset_mission_state(u8 *);
-extern int request_begin_slot(s32, s32, s32, s32, s32);
 
-/* Stops the owner's effect. Unless state D_L10_001A8F00 is 2, once func_00282948(s + 0x58)
-   reports done, the first pass with D_L10_001A904C set adds the kind's reward (times 10
-   when D_001A7A0A is set) to D_001A79F8 and counts the run. Then, once
-   func_00282948(s + 0x40) reports done, pad bit 0x40 (D_00138324) grades the runs 1..3
-   into D_L10_001B143C and calls func_L10_00423500, and bit 0x10 calls
-   func_002B49E0(3, 1, 4, 0, 0). One variable, tmp, holds the state and later the 0x40
+/* Stops the owner's effect. Unless state g_mission_reward_state is 2, once fast_dec_word_timer(s + 0x58)
+   reports done, the first pass with g_hud_sprite_table_base set adds the kind's reward (times 10
+   when g_extras_unlocked_flag is set) to g_player_bolts and counts the run. Then, once
+   fast_dec_word_timer(s + 0x40) reports done, pad bit 0x40 (g_pad_held_flags) grades the runs 1..3
+   into g_selected_mission_index and calls hrugis_reset_mission_state, and bit 0x10 calls
+   request_begin_slot(3, 1, 4, 0, 0). One variable, tmp, holds the state and later the 0x40
    test: retail allocates it that way (the test in $v1, the pad word kept in $v0). */
 void hrugis_finish_mission_reward(Moby *obj, s32 kind) {
     HrugisFinishMissionRewardVars *s = obj->pvars;
@@ -53,7 +51,7 @@ void hrugis_finish_mission_reward(Moby *obj, s32 kind) {
     if (id != -1) {
         u8 *record = g_effect_l10_record_table + id * 0x70;
         if (*(u8 **)(record + 0x88) == owner_moby && record[0x74])
-            func_00373410(id);
+            snd_stop_voice(id);
     }
     os->effect = -1;
     tmp = g_mission_reward_state;

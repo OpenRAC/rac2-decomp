@@ -8,7 +8,7 @@ extern void menu_draw_tab_screen_pal(void);
 extern int g_text_right_x_b __attribute__((sda));
 extern int g_text_right_y_b[] __attribute__((sda));
 
-/* func_PAL_002CE9BC, the PAL copy of func_002CDA20: the same centered panel text
+/* help_page_draw_pal, the PAL copy of help_page_draw: the same centered panel text
    draw, where the fixed x and scaled y become PAL's stored position and text
    0x2D4F becomes 0xB60. */
 int help_page_draw_pal(void)

@@ -1,9 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/electric_orb.h"
-#include "game/moby.h"
 #include "game/math.h"
+#include "game/moby.h"
 #include "game/render.h"
+
 
 extern float FastAddRotations(float, float);
 extern float FastSin(float);

@@ -3,11 +3,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "game/render.h"
 #include "game/camera.h"
 #include "game/gameplay.h"
-#include "game/ui.h"
 #include "game/moby.h"
-#include "game/math.h"
+#include "game/ui.h"
 
 
 typedef struct {
@@ -21,11 +23,9 @@ typedef struct {
     unsigned char pad20[0x20]; Vec4f normal;
 } ContactView;
 extern unsigned char g_collision_contact[];
-#define CONTACT ((ContactView *)D_L20_001C0400)
+#define CONTACT ((ContactView *)g_collision_contact)
 /* EE integer and FP argument banks retain their original order. */
 extern void hero_build_relative_point(float *, float, float, int, float);
-extern int CollLine(void *, void *, int, void *, void *);
-
 
 
 extern WeaponRow g_weapon_l20_table[];
@@ -40,20 +40,13 @@ extern void UpdateHeroSlotCallbacks(void);
 extern void hero_set_objects_flag_bit(void);
 extern void hero_clear_tracked_slots(void);
 extern void hero_clear_queued_anim(void);
-extern void func_002A677C(s32);
 extern s32 hero_l20_set_move_state(s32, s32);
-extern void set_hero_animation(f32, s32, s32);
+extern void set_hero_animation(s32, s32, f32);
 extern s32 g_pad_pressed_flags[];
 extern void UpdateYeedilHeroCollisionCapsule(void);
 
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
-
-
-/* func_L20_002B7A48 is defined in L20_002B7A48-selector.c. */
 
 /*W23E*/
-
-/* func_L20_002B93E0 is defined in L20_002B7A48-g8.c (it reaches data through $gp). */
 
 /* Puts the hero into a new mode (on foot or riding) and attaches it to the given object. */
 void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
@@ -94,7 +87,7 @@ void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
     hero->anim_speed = 1.0f;
     hero->anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
-    func_002A677C((s32)hero->moby);
+    light_moby_from_zones((s32)hero->moby);
     hero->condition_anim = state_id;
     switch (mode) {
     case 1:
@@ -111,13 +104,9 @@ void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
     }
     hero_l20_set_move_state(state_id, 2);
     if (mode == 4)
-        set_hero_animation(5.0f, 0xF, 0);
+        set_hero_animation(0xF, 0, 5.0f);
 }
 
-
-/* func_L20_002C5A48 is defined in L20_002C5A48-qcopy.c (its copies need the grouped-copy profile). */
-
-/* func_L20_002C5D00 is defined in L20_002B7A48-g8.c (it reaches data through $gp). */
 
 /* Grows or shrinks the hero collision capsule toward the size its current pose needs. */
 void UpdateYeedilHeroCollisionCapsule(void)

@@ -2,8 +2,8 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "game/audio.h"
-/* func_US2_002D8320, the USA v2.00 copy of func_002D7698: the same C, where opening a page's
-   special screen also requires the active menu to be D_0025E680 or D_0025A190. */
+/* mission_list_update_us2, the USA v2.00 copy of mission_list_update: the same C, where opening a page's
+   special screen also requires the active menu to be g_page_planet_missions or g_page_map. */
 #include "structs/menu.h"
 #include "structs/pad.h"
 
@@ -60,7 +60,6 @@ extern int g_current_map_index __attribute__((sda));
 extern int g_vram_frame_base __attribute__((sda));
 extern char g_loader_movie[];
 
-extern int map_find_table_index(int);
 extern int menu_list_active_entries_us2(int *, int *, int *, int);
 
 /* Handles buttons on the page list: moves between pages and rows, goes back, or opens the page's own screen. */

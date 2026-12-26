@@ -1,12 +1,12 @@
 #include "common.h"
 #include "vector_math.h"
 
-/* func_PAL_L01_003D2900, the PAL copy of func_L01_003CE7D8: the same C, with the
+/* math_step_damped_spring_pal, the PAL copy of math_step_damped_spring: the same C, with the
    damping scaled by 1.2 for 50 Hz. */
 
 
 /* Damped follow step: blends the velocity at a1 toward the spring term, then
-   advances the position at a0 and passes the remaining offset to func_00282C48. */
+   advances the position at a0 and passes the remaining offset to math_fabs. */
 float math_step_damped_spring_pal(f32 *value, f32 *velocity, f32 target, f32 strength, f32 damping, f32 range)
 {
     f32 work, speed, current;

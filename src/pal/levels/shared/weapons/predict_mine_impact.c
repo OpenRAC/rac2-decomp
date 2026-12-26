@@ -4,7 +4,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
-/* func_PAL_L00_003B1D70, the PAL copy of func_L00_003AE550: the same C, where 120 becomes 100;
+#include "game/collision.h"
+/* PredictMineImpact_pal, the PAL copy of PredictMineImpact: the same C, where 120 becomes 100;
    0.0027222224f becomes 0.00392f. */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,7 +16,6 @@ typedef float ArcVector[4] __attribute__((aligned(16)));
 extern int g_game_l00_mode MACRO_ADDR;
 extern CollisionHit g_collision_result;
 extern float g_camera_l00_position[];
-extern int CollLine(void *, void *, int, void *, int);
 extern void gfx_draw_spinning_quad_pair(void *);
 
 /* Steps a thrown object's arc until it lands and records the impact point;

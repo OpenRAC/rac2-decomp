@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/linked_object_watcher.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -8,7 +9,9 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 #include "game/math.h"
-#include "game/gameplay.h"
+extern int GetCollHitMaterial(void);
+extern void UpdateEquipmentPieces(struct Moby *object);
+extern void reflect_vector(void *, void *, void *);
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/ui.h"
@@ -30,11 +33,10 @@ extern void FastVecScale(void *, void *, float);
 extern void part_spawn_random_bubble(void *);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern void *g_fragment_model_ptr __attribute__((sda));
 extern int g_water_l19_ripple_surface __attribute__((sda)), g_water_l19_ripple_param __attribute__((sda));
-extern Collision g_ground_hit_info;
+extern CollisionHit g_ground_hit_info;
 extern WeaponRow g_weapon_l19_table[];
 extern void part_steer_effect_direction(int, void *, int);
 extern void part_emit_sparkle(void *);
@@ -57,7 +59,7 @@ extern void FastVecAdd(char *, char *, char *);
 
 extern int g_hero_l19_mode __attribute__((sda));
 
-/* The cutscene record: the group of L19_0042A860.c (entity count at 0x44,
+/* The cutscene record: the group of mystic_glow_all.c (entity count at 0x44,
  * entity list at 0x18C) with its state and frame counter at 0x30. */
 typedef struct {
     u8 pad0[0x30];
@@ -82,7 +84,7 @@ extern float g_cutscene_accum_a MACRO_ADDR;
 extern float g_cutscene_accum_b MACRO_ADDR;
 extern int g_cutscene_frame MACRO_ADDR;
 extern u8 g_particle_effect_template[] MACRO_ADDR;
-extern int FastTweenColor(float, int, int);
+extern int FastTweenColor(int, int, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void vec_build_spherical_offset(float *, float, float, float);
 extern u8 *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
@@ -167,7 +169,7 @@ void UpdateCutsceneEffects(void)
                     do {
                         int color, life, style;
                         float speed, other, angle;
-                        color = FastTweenColor(math_random_float_range(0.0f, 1.0f), 0x803c14, 0x400000);
+                        color = FastTweenColor(0x803c14, 0x400000, math_random_float_range(0.0f, 1.0f));
                         position.f[0] = 0.0f;
                         position.f[1] = 0.0f;
                         position.f[2] = g_cutscene_offset_y * -0.8f;
@@ -353,15 +355,15 @@ void falling_fragment_update_splash(Moby *fragment) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_ground_hit_info;
+            CollisionHit *collision = &g_ground_hit_info;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     reread = &g_ground_hit_info;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (model->update != g_fragment_model_ptr || model->oclass == 0x336) {
                         fragment->command = 1;
                         qcopy(fragment->position, &reread->point);
@@ -371,7 +373,7 @@ void falling_fragment_update_splash(Moby *fragment) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     fragment->command = 1;
                     qcopy(fragment->position, &collision->point);
                     reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -400,7 +402,7 @@ void falling_fragment_update(Moby *fragment) {
     FallingFragmentVars *vars = fragment->pvars;
     char *position = fragment->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -427,13 +429,13 @@ void falling_fragment_update(Moby *fragment) {
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, fragment, &frame.packet)) {
         collision = &g_ground_hit_info;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 reread = &g_ground_hit_info;
-                model = reread->hit;
+                model = reread->moby;
                 if (model->update != g_fragment_model_ptr || model->oclass == 0x336) {
                     fragment->command = 1;
                     {
@@ -448,7 +450,7 @@ void falling_fragment_update(Moby *fragment) {
             }
         } else {
             collision = &g_ground_hit_info;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 fragment->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -468,5 +470,3 @@ void falling_fragment_update(Moby *fragment) {
             part_l00_spawn_impact_burst(fragment, &frame.velocity, &frame.normal);
     }
 }
-
-

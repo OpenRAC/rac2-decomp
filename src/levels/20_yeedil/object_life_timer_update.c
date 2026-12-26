@@ -4,7 +4,7 @@
 #include "game/moby.h"
 
 extern void moby_change_class_from_tables(void *, int);
-extern s32 weapon_select_aim_target(void *, s32, s32, float, float, s32);
+extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 
 extern const float g_object_life_timer_scale __attribute__((sda));
 extern int g_pHeroMoby[];
@@ -33,7 +33,7 @@ void object_life_timer_update(Moby *obj)
         moby_set_state(obj, 1, -1);
     }
     zero = 0.0f;
-    weapon_select_aim_target(obj, state->aim_target, 0, zero, zero, 0);
+    weapon_select_aim_target(obj, state->aim_target, zero, zero, 0, 0);
     if ((s32)state->aim.moby == 0)
         *(s32 *)&state->aim.moby = g_pHeroMoby[0];
     step = moby_update_aim_target_strength(obj, moby_get_hit(obj, 0x10000, 0));

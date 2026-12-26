@@ -5,6 +5,7 @@
 
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/flight_motion.h"
 /* The grouped 16-byte transfer. As an inline its address argument is built in the parameter's own
    register, so a later use of the same record computes its address again, as retail does. */
 static __inline__ void GornCopyQuad(void *dst, void *src) {
@@ -38,7 +39,7 @@ void gorn_ships_reset_pal(Moby *self) {
     u16 *cursor;
     int id;
     char *state;
-    u8 *motion;
+    FlightMotion *motion;
     GornPath *path;
     u8 *velocity;
 
@@ -67,11 +68,11 @@ void gorn_ships_reset_pal(Moby *self) {
         GornCopyQuad(g_moby_base[0][id].position, path->points);
         *(int *)&g_moby_base[0][id].position[3] = 0;
         follower_set_state(&g_moby_base[0][id], 2);
-        velocity = motion + 0x90;
+        velocity = motion->velocity;
         follower_set_push_vector(&g_moby_base[0][id], &path->points[(*(int *)(state + 0x44C))++]);
-        FastVecSub(velocity, motion + 0x60, g_moby_base[0][id].position);
+        FastVecSub(velocity, motion->goal, g_moby_base[0][id].position);
         vec_scale_to_length(velocity, velocity, 0.020000001f);
-        *(int *)(motion + 0x130) = 1666667;
+        motion->state_timer = 1666667;
         *(int *)(state + 0x450) = 0;
         *(int *)(state + 0x454) = math_random_int_below(2);
     } while (*(short *)cursor++ >= 0);

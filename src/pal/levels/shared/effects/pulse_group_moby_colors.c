@@ -1,7 +1,8 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/moby.h"
 #include "game/render.h"
-#include "vector_math.h"
+
 
 #include "pvars/challenge_controller.h"
 #include "structs/moby.h"
@@ -57,4 +58,3 @@ void pulse_group_moby_colors_pal(Moby *obj, u32 color1, u32 color2) {
         }
     } while ((short)*list++ >= 0);
 }
-

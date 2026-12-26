@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/move_query.h"
 #include "pvars/bouncing_blast_projectile.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -13,19 +14,12 @@
 #include "game/hero.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "game/gameplay.h"
 
 #include "enums/item_id.h"
+#include "structs/moby_blocks.h"
 
 typedef struct { int ignored[3]; } CollisionShape;
-/* The swept sphere func_002FE9D0 takes; src/game/render/gfx_copy_image_to_gs_blocks.c names its fields. */
-typedef struct {
-    Vec4 previous, position, velocity;
-    char *moby;
-    CollisionShape *ignored;
-    int ignoredCount;
-    float radius, bounce, minFacing;
-    int pad48, collisionFlags, slideOnCreatures, surface, useOffset;
-} CollisionQuery;
 typedef union {
     struct { Vec4 point, work, delta, difference, projection, perpendicular; } math;
     HitInfo impact;
@@ -42,10 +36,7 @@ extern int g_hero_locked_flag, g_hero_action_blocked_flag;
 extern char *g_area_hit_targets[];
 
 extern int coll_process_hit(void *, float, int, void *, int);
-extern int FastDecTimer(void *);
-extern int StartAttachedEffect(void *, int, void *);
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int,
-                         int, int, int, int, float, float);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Resolve motion and contacts, select a nearby target, and apply the object's
  * impact response. The query and impact layouts reflect their measured fields. */
@@ -54,7 +45,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
 {
     Vec4 direction, previous;
     CollisionShape shape[1];
-    CollisionQuery query;
+    MoveQuery query;
     CollisionWorkspace workspace;
     BouncingBlastProjectileVars *state = object->pvars;
     char *position = object->position;
@@ -77,21 +68,21 @@ void UpdateBouncingBlastProjectile(Moby *object)
         sweep_radius = g_sweep_radius_a;
         if (state->range != 0)
             sweep_radius = g_sweep_radius_b;
-        qcopy(&query.previous, &previous);
-        qcopy(&query.position, position);
+        qcopy(&query.start, &previous);
+        qcopy(&query.end, position);
         qcopy(&query.velocity, state);
         query.radius = sweep_radius;
         query.ignored = shape;
-        query.ignoredCount = 3;
-        query.minFacing = min_facing;
-        query.bounce = (g_sweep_bounce_factor - 1.0f) + 1.0f;
+        query.ignored_count = 3;
+        query.bounce = min_facing;
+        query.friction = (g_sweep_bounce_factor - 1.0f) + 1.0f;
         query.moby = object;
-        query.pad48 = 0;
-        query.collisionFlags = 0;
-        query.useOffset = 0;
+        query.flags = 0;
+        query.mask = 0;
+        query.gravity = 0;
         contacts = CollideSweptSphere(&query);
         contact_kind = weapon_get_group(query.surface);
-        qcopy(position, &query.position);
+        qcopy(position, &query.end);
         qcopy(state, &query.velocity);
         vec_rotate_by_quaternion(object->rot_rows, object->rot_rows, state->quaternion);
         vec_rotate_by_quaternion(object->rot_rows[1], object->rot_rows[1], state->quaternion);
@@ -104,7 +95,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
                 best = -1;
                 for (i = 0; i < count; i++) {
                     Moby *target = g_area_hit_targets[i];
-                    char *description;
+                    TargetInfo *description;
                     if (target->in_view == 0 || moby_is_in_special_class_range(target) != 0)
                         continue;
                     description = moby_get_target_info(target);
@@ -120,15 +111,15 @@ void UpdateBouncingBlastProjectile(Moby *object)
                 }
                 if (best >= 0) {
                     Moby *target = g_area_hit_targets[best];
-                    char *description = moby_get_target_info(target);
+                    TargetInfo *description = moby_get_target_info(target);
                     float length, projection;
                     qcopy(&workspace.math.point, target->position);
                     if (g_hero_locked_flag != 0) {
                         FastVecScale(&workspace.math.work, target->rot_rows[2],
-                                      *(float *)(description + 0x10));
+                                      description->aim_height);
                         FastVecAdd(&workspace.math.point, &workspace.math.point, &workspace.math.work);
                     } else
-                        workspace.math.point.f[2] += *(float *)(description + 0x10);
+                        workspace.math.point.f[2] += description->aim_height;
                     projection = FastVecDot(&direction, state);
                     FastVecScale(&workspace.math.work, &direction, projection);
                     FastVecSub(&workspace.math.delta, state, &workspace.math.work);
@@ -179,10 +170,10 @@ void UpdateBouncingBlastProjectile(Moby *object)
                 count = coll_process_hit(object->position, range, 1, g_hero.moby, 0);
                 for (i = 0; i < count; i++) {
                     Moby *target = g_area_hit_targets[i];
-                    char *description = moby_get_target_info(target);
+                    TargetInfo *description = moby_get_target_info(target);
                     int special = moby_is_in_special_class_range(target);
                     if (special != 0 || (description != 0 && *(float *)description > 0.0f &&
-                                         *(short *)(description + 6) == 0)) {
+                                         description->hit_timer == 0)) {
                         QueueMobyImpact(target, &workspace.impact);
                         triggered = 1;
                         if (special == 0) {
@@ -206,8 +197,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
             blast_range = 0.6f;
             if (state->range != 0)
                 blast_range = 2.4f;
-            SpawnExplosion(object->position, 0, 6, 5, 6, 8, 10, 0, 0, 0, 0, g_active_tether_object,
-                          blast_range, 20.0f);
+            SpawnExplosion(object->position, blast_range, 0, 6, 5, 6, 8, 10, 0, 0, 0, 0, g_active_tether_object, 20.0f);
             effect_slot_free(state->effect_slot);
             DeleteMoby(object);
             return;

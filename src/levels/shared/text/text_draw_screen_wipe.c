@@ -10,7 +10,6 @@ extern DrawState_2958 g_fading_text_style;
 extern DrawRec_2958 g_fading_text_layouts[];
 extern void SetupGifPaging(int);
 /* The upload helper (src/game/render/gfx_copy_image_to_gs_blocks.c) returns a packed 64-bit texture descriptor. */
-extern long long tex_upload_blocks_return_setup(int,int,int,int);
 extern int g_vram_display_address __attribute__((section(".sdata")));
 extern float g_screen_black_fade_level __attribute__((section(".sdata")));
 extern void text_draw_fading_line(int,float);

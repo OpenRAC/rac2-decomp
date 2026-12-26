@@ -1,27 +1,34 @@
 #include "common.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/hero.h"
-#include "game/math.h"
-#include "game/render.h"
-#include "game/text.h"
 #include "game/animation.h"
 #include "game/camera.h"
 #include "game/collision.h"
-/* func_PAL_L11_004439E4, the PAL copy of func_L11_0043E1A0: the same C, where these change:
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/text.h"
+
+extern int TryClaimNotice(int owner, int text_id, int style);
+extern int flag_is_byte_set(void);
+extern int flag_set_first_pending(struct Moby *moby);
+extern void level_capture_checkpoint_state(void *vec_a, void *vec_b);
+extern void load_scene_chunk(int index, int argument);
+extern void script_queue_keyed_request(int request_key, int request_value);
+extern void state_set_flag_one(void);
+/* arena_controller_update_pal, the PAL copy of arena_controller_update: the same C, where these change:
  * timers 0x1F>0x1A, 0x3D>0x33, 0xB4>0x96, 0xB5>0x97, 0x168>0x12C, 0xF1>0xC9, 0x12D>0xFB;
  * frame limits 0x1519>0x1195, 0x2A31>0x2329, 0xE11>0xBB9, 0x1771>0x1389;
  * text ids 0x2F3C>0xE61, 0x2F61>0xE86, 0x3269>0x1B37, 0x326A>0x1B38;
  * floats 0.05f>0.05882353f, 0.016666668f>0.020000001f, 0.008333334f>0.010000001f,
  * 0.033333335f>0.040000003f;
- * and st->sound = 0 after func_002A7750(obj, 11, -1) on the class-9 and class-3/11 exits. */
-/* func_PAL_L11_004439E4 in its own unit (-G64 -Wa,-G64: the 56-byte class table is small data).
+ * and st->sound = 0 after moby_set_state(obj, 11, -1) on the class-9 and class-3/11 exits. */
+/* arena_controller_update_pal in its own unit (-G64 -Wa,-G64: the 56-byte class table is small data).
  * What decided the match:
  * - The state block and the object are real structs (JobaState, JobaObj), not byte views.
  * - Globals by retail form: lui/load in ordinary flow plus $gp in delay slots = a plain
  *   sized scalar; $gp everywhere = sda with its measured size; explicit %hi/%lo = an
- *   incomplete array. 0x001B3774 is element 1 of the sound pair D_L11_001B3770[2] (a
+ *   incomplete array. 0x001B3774 is element 1 of the sound pair g_arena_sound_handles[2] (a
  *   symbol+offset access never fills a slot); the height band's bounds are two sda scalars.
  * - The clear loops count up; the marks and limits loops share one counter.
  * - Case 2's shared tail is written out per arm; case 9's 13-or-5 code per arm with the
@@ -29,18 +36,18 @@
  * - The sound-slot blocks read st->sound before the slot test and pass the second slot's
  *   buffer as a pointer plus 0xE0; index-first sums where retail adds the index first.
  * - Case 8's wave end reads the class as (u16) into cls3 right after cls1.
- * - func_L00_0030DD70 is called for its effect only and declared void here: its ignored
+ * - level_l00_call_module_handler_with_arg_9 is called for its effect only and declared void here: its ignored
  *   $v0 result otherwise takes v0 from the case-9 light/lamp chain in local-alloc.
  *   (Its definition in src/levels/shared/gameplay/level/level_do_nothing_stub.c returns its argument or the
  *   helper's value.)
- * - Case 9's start flags are set D_L11_001A8FF4 first, then D_L11_001A8FF0.
+ * - Case 9's start flags are set g_hero_l11_input_blocked first, then g_hero_control_locked.
  */
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 
-/* func_PAL_L11_004439E4: the level's scripted-encounter driver, dispatched on the object's state
+/* arena_controller_update_pal: the level's scripted-encounter driver, dispatched on the object's state
    byte 0x20.  Built -G8 in its own unit: the class tables and their constants sit in the level's
    small data and are reached through $gp, while the controls declared MACRO_ADDR are macro
    operands that the assembler expands to lui/low-half in ordinary flow and to one $gp access in
@@ -179,17 +186,11 @@ extern JobaLight *g_joba_lights;
 extern JobaFlags g_camera_l11_state;
 extern s32 g_enemy_freeze_flag[];
 extern u8 g_enemy_damage_accum[];
-/* One 0xE0-byte record of the level's selection table. */
-typedef struct {
-    u8 pad0[4];
-    u8 enabled;
-    u8 pad5[0xE0 - 5];
-} JobaChoice;
 
 extern WeaponRow g_weapon_l11_table[];
 
 extern int sprintf(char *, const char *, ...);
-/* Defined returning int (L00_002FC7A0.c), but retail compiled this caller as a void call, as
+/* Defined returning int (level_do_nothing_stub.c), but retail compiled this caller as a void call, as
    the registers after the call show: the original header evidently declared it void. */
 extern void level_l00_call_module_handler_with_arg_9(int, int);
 extern void blast_call_helper_no_args(void);
@@ -496,7 +497,7 @@ void arena_controller_update_pal(u8 *obj) {
             choice = g_game_flag_table[0x49];
             if (choice != 0 && (g_game_flag_table[arena_get_challenge_flag_index(g_arena_challenge_table[choice]->id)] == 0 ||
                              (choice >= 11 && flag_is_byte_set() == 0) ||
-                             (choice == 8 && g_arena_choice_enabled[0][(JobaChoice *)&g_weapon_l11_table[0].is_weapon].enabled == 0))) {
+                             (choice == 8 && g_arena_choice_enabled[0][(WeaponRow *)&g_weapon_l11_table[0].is_weapon].level == 0))) {
                 choice = 0;
             }
             vars->result = choice;
@@ -979,4 +980,3 @@ void arena_controller_update_pal(u8 *obj) {
     }
     arena_end_frame(obj);
 }
-

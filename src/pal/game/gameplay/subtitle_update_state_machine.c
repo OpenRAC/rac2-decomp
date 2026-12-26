@@ -5,11 +5,11 @@
 #include "game/audio.h"
 
 /*
- * func_PAL_00289AA8, the PAL copy of func_00289178: the same C, where the
+ * subtitle_update_state_machine_pal, the PAL copy of subtitle_update_state_machine: the same C, where the
  * 120-frame start-up wait becomes 100, and the subtitle duration and the
  * recorded play times are scaled to 50 Hz. The subtitle setting is read
- * from the settings block D_001A7B90 at +4, as the subtitle renderer
- * (00288D88-render.c) reads it.
+ * from the settings block g_is_pal_video at +4, as the subtitle renderer
+ * (draw_subtitle_box.c) reads it.
  */
 
 typedef struct {
@@ -39,7 +39,7 @@ extern SubtitleStateUpdate g_subtitle_state;
 extern SubtitleEntryUpdate *g_subtitle_entries[] __attribute__((sda));
 extern SubtitleHistory g_subtitle_history[];
 extern SubtitleDiscToc g_copy_setup_data;
-/* The settings block func_00298E08 copies. Retail reads its subtitle halfword and byte at +4
+/* The settings block save_load_game_data_reset_menu copies. Retail reads its subtitle halfword and byte at +4
  * at an offset from the block (lui and a tied %lo load, never moved into a delay slot). */
 extern unsigned char g_is_pal_video[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
@@ -53,14 +53,14 @@ extern void text_mark_entry_recent(int);
 extern int Help_FindIndex(int);
 
 #define RECORD_SUBTITLE_TIME() { \
-    if (D_0018C958[D_00254E78.selection].count < 65535) \
-        D_0018C958[D_00254E78.selection].count++; \
-    if (((s32)(D_001A7390[0]) * 5 + 2) / 6 > D_0018C958[D_00254E78.selection].time) \
-        D_0018C958[D_00254E78.selection].time = ((s32)(D_001A7390[0]) * 5 + 2) / 6; \
+    if (g_subtitle_history[g_subtitle_state.selection].count < 65535) \
+        g_subtitle_history[g_subtitle_state.selection].count++; \
+    if (((s32)(g_frame_counter[0]) * 5 + 2) / 6 > g_subtitle_history[g_subtitle_state.selection].time) \
+        g_subtitle_history[g_subtitle_state.selection].time = ((s32)(g_frame_counter[0]) * 5 + 2) / 6; \
 }
 #define RECORD_SUBTITLE_LEVEL() \
-    (D_0018C958[D_00254E78.selection].levels = \
-        (D_0018C958[D_00254E78.selection].levels | (1u << D_001A79F0[0])) | 0x80000000u)
+    (g_subtitle_history[g_subtitle_state.selection].levels = \
+        (g_subtitle_history[g_subtitle_state.selection].levels | (1u << g_current_map_index[0])) | 0x80000000u)
 
 /* Runs the subtitle state machine each frame: opens, shows and closes subtitle boxes and records how long each was seen. */
 void subtitle_update_state_machine_pal(void)

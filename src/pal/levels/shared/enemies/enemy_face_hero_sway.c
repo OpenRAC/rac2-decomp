@@ -3,17 +3,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "vector_math.h"
 
-/* func_PAL_L09_003EE908, the PAL copy of func_L09_003EA360: the same C, where the frame time
+/* enemy_face_hero_sway_pal, the PAL copy of enemy_face_hero_sway: the same C, where the frame time
  * 0.016666668f becomes 0.020000001f, the three int cooldown settings are scaled by 5/6 and the
  * two aim channel values by 1.44f, and the projectile spawner is the PAL function. */
-extern float fast_vec_dist(void *,void *),vec_distance_xy(void *,void *),vec_length_xy(void *);
-extern float fast_arc_tan(float,float),fast_subtract_rotations(float,float),math_random_float_range(float,float);
-extern float IntToFloat(int),math_wrap_angle_to_pi(float),FastSin(float);
-extern void FastVecScale(void *,void *,float),vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern void vec_add_random_offset(void *,float),anim_start_blended(void *,int,int,int);
-extern void joint_turn_update(void *,void *,int,float,float);
 extern void *projectile_l09_spawn_pal(void *,void *,void *,int,int,float,float,float,float);
 extern int g_frame_l09_counter MACRO_ADDR;
 extern int D_L09_001B2388_gp SDATA(D_L09_001B2388);

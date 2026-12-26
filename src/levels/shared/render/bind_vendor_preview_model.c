@@ -24,7 +24,6 @@ extern PreviewModel g_purchase_menu_model;
 extern PreviewPose g_preview_pose_table[];
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern int menu_try_start_toc_entry(int, int);
-extern void func_002A0F48(unsigned char *);
 
 /* Once the selected preview resource is loaded: binds it to the preview object and sets its pose. */
 void BindVendorPreviewModel(void) {
@@ -103,7 +102,7 @@ void BindVendorPreviewModel(void) {
     }
     if (g_language_settings[1]) g_purchase_menu_model.state.position.f[2] -= 0.55f;
     g_purchase_menu_model.state.dirty = 1;
-    func_002A0F48(object);
+    refresh_moby_spatial_bounds(object);
     if (g_purchase_menu_model.state.state == 0 && g_purchase_menu_model.state.loading == g_purchase_menu_model.state.selected)
     g_purchase_menu_model.state.timer = 0;
 }

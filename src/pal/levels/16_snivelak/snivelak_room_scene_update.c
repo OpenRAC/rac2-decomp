@@ -3,16 +3,17 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/animation.h"
-#include "game/math.h"
 #include "game/gameplay.h"
-#include "game/particles.h"
+#include "game/math.h"
+#include "game/moby.h"
 
-/* func_PAL_L16_002F7B18, the PAL copy of func_L16_002F60B8: the same C, where the frame numbers
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+
+/* snivelak_room_scene_update_pal, the PAL copy of snivelak_room_scene_update: the same C, where the frame numbers
    820, 822 and 870 and the particle lifetimes 20 and 30 go through the 50 Hz scale, the effect
-   call's 0.0610865f becomes 0.0733038f, func_002E64A0 and func_002B0A68 take their PAL names,
-   and PAL adds the D_001A79F0 test. That test takes the first loop to 51 RTL insns; with `id` set
+   call's 0.0610865f becomes 0.0733038f, UpdateEquipmentPieces and part_spawn_masked_debris take their PAL names,
+   and PAL adds the g_current_map_index test. That test takes the first loop to 51 RTL insns; with `id` set
    before the load, 4000 has the lifetime for loop's first pass, so it stays ahead of the giv init
    while 0x33 waits for the second pass. */
 

@@ -2,8 +2,8 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 
-extern int func_001163B0(void);
 extern char *g_spark_effect_byte;
 #define FI(p, o) (*(int *)((char *)(p) + (o)))
 #define FF(p, o) (*(float *)((char *)(p) + (o)))
@@ -29,9 +29,9 @@ void part_spawn_spark_effect_pal(char *position, char *matrix, float speed)
             FastVecAdd(p->position,local,position);
         } else FastVecAdd(p->position,offset,position);
         FF(p,24)-=0.05f;
-        r=func_001163B0()%96; if (!r) r=1;
-        g=(func_001163B0()%r)%64; if (!g) g=1;
-        b=(func_001163B0()%g)%48;
+        r=rand()%96; if (!r) r=1;
+        g=(rand()%r)%64; if (!g) g=1;
+        b=(rand()%g)%48;
         FI(p,4)=(r+143)|((g+143)<<8)|((b+111)<<16);
         FB(p,9)=FloatToInt(4.0f)+64;
         FB(p,3)=72; FB(p,1)=0; FB(p,8)=0;
@@ -50,5 +50,3 @@ void part_spawn_spark_effect_pal(char *position, char *matrix, float speed)
         }
     }
 }
-
-

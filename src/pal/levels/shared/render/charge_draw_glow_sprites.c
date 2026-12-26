@@ -23,10 +23,10 @@ extern int g_item_ammo_counts[];
 /* Draws the object's glow: the level at +0x1A of its state (out of 90) blends the size
    between two tuning values, four times it (at most 96) plus a pulse from the phase at
    +0x20 gives the alpha, and the phase advances by 8 degrees. As many of the four
-   offset vectors as the ammo of the item selected by D_0018B068 (capped by the grade from
-   func_PAL_L00_00415648) are transformed by the object, and each draws two sprites.
+   offset vectors as the ammo of the item selected by g_weapon_slot (capped by the grade from
+   object_value_to_grade_pal) are transformed by the object, and each draws two sprites.
    The global loads pass the float phase store only under -fstrict-aliasing, and
-   D_0018B068, far from $gp, is split into %hi/%lo by nosda as retail does. */
+   g_weapon_slot, far from $gp, is split into %hi/%lo by nosda as retail does. */
 void charge_draw_glow_sprites_pal(Moby *object)
 {
     float position[4] __attribute__((aligned(16)));

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 
 /* Moby.pvars of the class that is spawned here. */
@@ -13,7 +14,6 @@ typedef struct {
 
 #define ATTACHED_EFFECT_CLASS 2456
 
-extern void func_002A0F48(Moby *moby);
 extern float g_attached_effect_scale __attribute__((sda));
 
 /* Spawns the effect moby of an owner at a position. It returns the moby, or 0 when there is no room. */
@@ -34,7 +34,7 @@ Moby *part_spawn_attached_effect(Moby *owner, VecQuad *position)
         qcopy(vars->position, position);
         qcopy(moby->position, position);
         vars->timer = 0;
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }

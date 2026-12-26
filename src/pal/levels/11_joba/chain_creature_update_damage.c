@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "pvars/chain_creature.h"
 #include "structs/moby.h"
@@ -129,8 +130,7 @@ void chain_creature_update_damage_pal(Moby *obj)
 
 
 extern unsigned char g_moby_l11_script_data[];
-extern void func_802F8AD0(void *a0, void *a1);
-extern void func_80338398(void *a0, void *a1, int a2, int a3, float f12);
+extern void value_set_and_smooth_pal(void *a0, void *a1, int a2, int a3, float f12);
 extern void rotor_tick_timers(char *p);
 extern void IntegrateVerletChain(char *p);
 extern void chain_creature_solve_length(char *p);
@@ -143,7 +143,7 @@ void chain_creature_update_body_pal(Moby *moby)
     ChainCreatureVars *state = moby->pvars;
     int i;
 
-    func_802F8AD0((void *)g_moby_l11_script_data, moby);
+    gfx_add_draw_callback_first((void *)g_moby_l11_script_data, moby);
 
     for (i = 12; i >= 0; i--)
         ;
@@ -158,6 +158,5 @@ void chain_creature_update_body_pal(Moby *moby)
     if (moby->state_time <= 0xFFFE) {
         (moby->state_time)++;
     }
-    func_80338398(moby, &state->joint1_turn, 1, 1, 2.5f);
+    value_set_and_smooth_pal(moby, &state->joint1_turn, 1, 1, 2.5f);
 }
-

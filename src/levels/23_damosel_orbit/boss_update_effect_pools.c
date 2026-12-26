@@ -3,8 +3,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/collision.h"
 
-/* func_L23_0041CD58 is a unit of its own: it reads $gp data and needs the opt-in quadword-copy
+/* boss_update_effect_pools is a unit of its own: it reads $gp data and needs the opt-in quadword-copy
    profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt).
    The one MACRO_ADDR count gives retail's absolute reads and its $gp write in a branch's delay
    slot. The row pointer is a local so its address lives long enough for loop.c to move it out
@@ -21,7 +22,6 @@ extern int boss_raise_stat_by_step(char *, int, int, int);
 extern float moby_get_scale_by_class(char *);
 extern int boss_pick_random_spawn_point(char *, int, float);
 extern void mothership_project_point_onto_surface(char *, float);
-extern int CollLine(void *, void *, int, void *, int);
 extern void part_spawn_random_row_effect(void *, int);
 
 /* Refresh the active effect pools, then choose a new free spawn position. */

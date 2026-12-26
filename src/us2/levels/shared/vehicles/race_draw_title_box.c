@@ -2,7 +2,7 @@
 #include "game/text.h"
 #include "game/render.h"
 
-/* func_US2_L04_00418348 (USA v2.00, levels 4 and 11): draws a framed menu box titled
+/* race_draw_title_box_us2 (USA v2.00, levels 4 and 11): draws a framed menu box titled
    0xA41, a highlight bar sized to the width of label 0x2DC2 (at least the box width), and
    that label centred below it. The coordinates go through the menu_coord and label_y
    helpers, whose display-mode tests have no effect on the result. The bar's scale is read

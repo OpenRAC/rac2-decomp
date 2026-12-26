@@ -7,10 +7,12 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/gameplay.h"
+#include "game/animation.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 #include "game/particles.h"
+
 
 extern void DeleteMoby(void *);
 
@@ -18,16 +20,6 @@ extern void *moby_get_hit(void *, int, int);
 
 extern void QueueMobyImpact(void *, void *);
 
-
-/* func_L01_003835D8 is defined in L01_003835D8-match.c. */
-
-/* func_L01_003839F0 is defined in L01_003839F0.c. */
-
-/* func_L01_003A5BB8 is defined in L01_003835D8-g8.c. */
-
-/* func_L01_003A6028 is defined in L01_003A6028-g8.c. */
-
-/* func_L01_003A6280 is defined in L01_003A6280-helper-g8.c. */
 
 /* Small helper object that follows its parent. If something hits it, it passes the hit on to the parent. It removes itself when the parent is gone. */
 void hit_relay_update(Moby *object) {
@@ -75,16 +67,8 @@ void hero_get_clamped_stick_tilt(float *out_x, float *out_y) {
         *out_y = -1.0f;
 }
 
-/* func_L01_003B1F08 lives in L01_003B1F08.c. */
 
-/* func_L01_003B4200 lives in L01_003B4200.c: its grouped copies and
-   global-address scheduling need a per-file profile. */
-
-/* func_L01_003B4480 lives in L01_003B4480.c: its 128-bit copy needs the grouped
-   copy profile, which is a per-file flag. */
-
-
-extern int coll_process_hit(float, char *, int, char *, int);
+extern int coll_process_hit(char *, float, int, char *, int);
 
 extern void *g_contact_moby_list[];
 
@@ -96,7 +80,7 @@ void swamp_beast_collect_nearby(Moby *object, void **list, int *found) {
 
     memset(list, 0, 4);
     *found = 0;
-    hit_count = coll_process_hit(3.5f, object->position, 1, (char *)object, 0);
+    hit_count = coll_process_hit(object->position, 3.5f, 1, (char *)object, 0);
     if (hit_count <= 0)
         return;
     for (i = 0; i < hit_count; i++) {
@@ -127,9 +111,6 @@ void swamp_beast_clear_collected_marks(char **list, int *count) {
     } while (i < *count);
 }
 
-/* func_L01_003B49D8 and func_L01_003B4AD0 live in L01_003B49D8.c: their clamp needs
-   -ffast-math (the retail's min.s), which is a per-file flag. */
-
 /* Gives back this creature's place in its group, if it had taken one. */
 void swamp_beast_release_group_slot(Moby *object) {
     OozlaSwampBeastVars *vars = object->pvars;
@@ -157,9 +138,6 @@ int swamp_beast_claim_group_slot(Moby *object) {
     return result;
 }
 
-/* func_L01_003B4C58 is defined in L01_003B4C58-g8.c. */
-
-extern void joint_turn_set_cheat_scale(u8 *, u8 *, s32, s32, f32);
 
 /* Throws a number of small particles around the object at the given height. A height of -1 means use the height of what it stands on. */
 void part_spawn_surface_particles(Moby *object, int count, float height)
@@ -215,15 +193,13 @@ void swamp_beast_update_timers(Moby *object) {
     joint_turn_set_cheat_scale(object, &vars->joint6_turn, 6, 1, 4.0f);
 }
 
-/* func_L01_003B53C8 is defined in L01_003835D8-g8.c. */
-
-/* func_L01_003B57A8 uses the SDA pointer to the position table. */
+/* swamp_beast_find_best_patrol_position uses the SDA pointer to the position table. */
 extern u8 *g_swamp_patrol_positions __attribute__((sda));
 
 /* Of the (up to four) positions whose indices are listed at the state's +0x310, copies the one
-   func_00282E80 rates highest against D_00189EA0 to OUT (its rating at +0xC), then stores
-   func_002A89A8's value for it at +0x8. A position is the 16-byte record at +0x30 of the
-   index's 0x80-byte entry in the D_L01_001B264C table. */
+   vec_distance_xy rates highest against g_hero_position to OUT (its rating at +0xC), then stores
+   coll_probe_ground_height_below's value for it at +0x8. A position is the 16-byte record at +0x30 of the
+   index's 0x80-byte entry in the g_swamp_patrol_positions table. */
 void swamp_beast_find_best_patrol_position(Moby *object, u8 *result) {
     s32 *index_list = (s32 *)(((OozlaSwampBeastVars *)object->pvars)->ids);
     u8 pos[16] __attribute__((aligned(16)));
@@ -244,11 +220,3 @@ void swamp_beast_find_best_patrol_position(Moby *object, u8 *result) {
     }
     *(f32 *)(result + 0x8) = coll_probe_ground_height_below(result, 0, 10.0f);
 }
-
-/* func_L01_003B5878 is defined in L01_003B5878-g8.c. */
-
-/* func_L01_003B9F30 is defined in L01_003B9F30-g16.c. */
-
-/* func_L01_003BAFB0 lives in the -g8 sibling file (it reads a float through $gp). */
-
-/* func_L01_003BAFB8 is defined in L01_003BAFB8-g8.c. */

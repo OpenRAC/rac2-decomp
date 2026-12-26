@@ -117,4 +117,3 @@ void actor_tear_down_pal(Moby *moby) {
     moby->flags =
         (moby->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
 }
-

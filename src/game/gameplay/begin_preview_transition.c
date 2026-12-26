@@ -5,7 +5,7 @@
 #include "enums/item_id.h"
 #include "vector_math.h"
 
-/* The start of the object preview's transition (func_002FF0D8), in a unit of
+/* The start of the object preview's transition (BeginPreviewTransition), in a unit of
    its own: it is built with -g, whose line label before the division keeps
    the two padding nops retail has in front of div.s. */
 

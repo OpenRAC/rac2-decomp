@@ -17,7 +17,6 @@ typedef struct {
     u64 mode;
 } Packet;
 
-extern void func_L03_002EFB60(void *, void *, float);
 extern int g_rotor_texture_a __attribute__((sda));
 extern int g_rotor_texture_b __attribute__((sda));
 extern int g_rotor_texture_c __attribute__((sda));
@@ -47,7 +46,7 @@ void rotor_draw(Moby *obj)
 
     copy_matrix_rotation(world_matrix, obj->rot_rows);
     if (state[0] != 1.0f)
-        func_L03_002EFB60(world_matrix, world_matrix, state[0]);
+        scale_matrix_rows(world_matrix, world_matrix, state[0]);
     qcopy(&world_matrix[12], obj->position);
     world_matrix[15] = 1.0f;
     blend = FastSin(state[1]) * 0.5f + 0.5f;

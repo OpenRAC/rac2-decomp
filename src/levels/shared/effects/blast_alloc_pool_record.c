@@ -1,3 +1,5 @@
+#include "names.h"
+#include "game/math.h"
 /* Takes a free record from the 128-byte pool, counts it against its owner, and fills it in one of
  * three ways by kind.
  *
@@ -9,7 +11,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_L00_003F0198: the 320-record pool of 128-byte records, owned through their last word. */
+/* blast_alloc_pool_record: the 320-record pool of 128-byte records, owned through their last word. */
 typedef struct {
     Vec4 position, velocity;
     float gravity, strength, randomA, randomB, angularSpeed, phase;
@@ -19,7 +21,6 @@ typedef struct {
     char *owner;
 } PoolRecord;
 extern PoolRecord *g_blast_l00_pool_2 __attribute__((sda));
-extern int func_001163B0(void);
 
 /* Finds an unused particle record in the pool of 320 and fills it with random values for one
    of three smoke or spark kinds. Returns null if the pool or the owner's limit is full. */
@@ -64,7 +65,7 @@ PoolRecord *blast_alloc_pool_record(char *owner, int kind, Vec4 *position, float
         slot->owner = owner;
         (*(int *)(owner + 0x38))++;
         slot->lifetime = slot->maximumLife = math_random_int_range(95, 127);
-        slot->mode = func_001163B0() % 2 + 1;
+        slot->mode = rand() % 2 + 1;
         slot->kind = kind;
         if (kind == 0) {
             int shade;

@@ -1,5 +1,8 @@
 #include "common.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -17,9 +20,7 @@ extern int g_museum_gadget_fx_count __attribute__((sda));
 extern int g_museum_gadget_fx_life __attribute__((sda));
 extern char g_museum_gadget_muzzle_offset[16] __attribute__((sda)), g_museum_gadget_effect_vec[16] __attribute__((sda));
 extern int cam_moby_update_pal(void *);
-extern void vec_clear_128(void *),set_vector_unit_z(void *),FastVecSub(void *,void *,void *),FastVecCross(void *,void *,void *),matrix_mul_vec3(void *,void *,void *),FastVecAdd(void *,void *,void *),euler_rotation_basis(void *,void *);
-extern void vec_set_length_xy(void *,void *,float),vec_scale_to_length(void *,void *,float);
-extern float FastSin(float),FastCos(float);
+extern void euler_rotation_basis(void *,void *);
 extern void part_spawn_glow_fade_effects_pal(void *,void *,float,int,int,void *,unsigned,int,float,float,float);
 extern void cam_moby_init_tracking_pal(void *,int,int,void *,void *,int,float);
 

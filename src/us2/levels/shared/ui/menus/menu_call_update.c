@@ -1,10 +1,10 @@
 #include "common.h"
 
-extern void func_3747B0(void);
+extern void UpdateShopMenuInput_us2(void);
 
 /* Calls the menu update step. */
 void menu_call_update_us2(void) {
-    func_3747B0();
+    UpdateShopMenuInput_us2();
 }
 
 extern int g_menu_dispatch_mode;

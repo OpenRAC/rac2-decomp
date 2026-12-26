@@ -1,12 +1,13 @@
 #include "common.h"
 #include "structs/vector.h"
+
 extern char *g_path_l05_entry_table MACRO_ADDR;
 extern char *g_feltzin_target_mobys MACRO_ADDR;
 extern char g_ship_record_position[] MACRO_ADDR;
 extern VecQuad g_projectile_pos_scratch;
 extern void FastVecScale(char *, char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
-extern int coll_process_hit(char *, int, char *, int, float);
+extern int coll_process_hit(char *, float, int, char *, int);
 
 /* Builds the object's 0x30 block from a bound record and, when the lookup succeeds,
    its colour constant. */
@@ -20,6 +21,6 @@ void ship_update_record_transform(char *object, float strength)
 
     FastVecScale((char *)local, object, entry, -strength);
     FastVecAdd(g_ship_record_position, g_ship_record_position, (char *)local);
-    if (coll_process_hit(object + 0x30, 0x10, record, 0, 0.25f) != 0)
+    if (coll_process_hit(object + 0x30, 0.25f, 0x10, record, 0) != 0)
         *(VecQuad *)(object + 0x30) = *(VecQuad *)&g_projectile_pos_scratch;
 }

@@ -4,6 +4,12 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 extern int g_arena_l02_active_flag NOT_SDA;
 extern char *g_hit_l02_result NOT_SDA;
 typedef struct { float amount; int unk4; int time; int phase; char pad[0x10]; } ShakeSlot;
@@ -15,13 +21,11 @@ extern int g_actor_stop_flag __attribute__((sda));
 /* One table: [0] is a bare small symbol ($gp), [1] and [2] are symbol + offset: two-word tied absolute loads. */
 extern int g_platform_pulse_colors[] __attribute__((sda));
 extern float g_explosion_scale __attribute__((sda));
-extern float coll_probe_ground_height_below(void *, int, float), fast_vec_dist(void *, void *), FastAddRotations(float, float), math_step_int_toward_target(int *, int, int);
-extern void pushable_moby_update(char *, void *, int, float, float, float), moby_set_state(u8 *, int, int), platform_respawn_timed(char *), grab_target_update_highlight(char *);
-extern int FloatToInt(float), flag_set_first_pending(u8 *), flag_is_third_pending_set(u8 *), fast_dec_word_timer(int *), PlayMobySound(int, int, char *), snd_play_from_class_bank(int, int, char *, int);
-extern int PulseColor(int, int, float), coll_test_point(void *, int, void *, float);
-extern int coll_sweep_from_object(void *, float, float *, int, float, float, int, int, int);
+extern void pushable_moby_update(char *, void *, float, float, float, int), platform_respawn_timed(char *), grab_target_update_highlight(char *);
+extern int PulseColor(int, int, float);
+extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
 /* Full constructor: (self + 0x10), seven register words, four stack words, and two FP inputs. */
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 /* Drives the timed platform through activation, falling, detonation and respawn. */
 void UpdateCountdownExplosive(Moby *self) {
     Vec4 point;
@@ -41,7 +45,7 @@ void UpdateCountdownExplosive(Moby *self) {
         qcopy(state->target_position,(self->position));
         break;
     case 1:
-        pushable_moby_update(self, (char *)state + 0x50, -1, 0.5f, 0.5f, 0.1f);
+        pushable_moby_update(self, (char *)state + 0x50, 0.5f, 0.5f, 0.1f, -1);
         if (g_actor_stop_flag) { g_actor_stop_flag = 0; moby_set_state((u8 *)self, 5, -1); break; }
         if (g_hero.lock_moby != self) break;
         g_moby_link_id = 0xFFFF; moby_set_state((u8 *)self, 2, -1);
@@ -49,7 +53,7 @@ void UpdateCountdownExplosive(Moby *self) {
         break;
     case 2:
         if (flag_set_first_pending((u8 *)self)) state->is_lit = 0;
-        pushable_moby_update(self, (char *)state + 0x50, -1, 0.5f, 0.5f, 0.1f);
+        pushable_moby_update(self, (char *)state + 0x50, 0.5f, 0.5f, 0.1f, -1);
         if (state->cuboid_index != -1 && g_hero.lock_moby == self) grab_target_update_highlight(self);
         timer = state->timer;
         if (timer % 60 == 10 || (timer < 120 && timer % 30 == 10)) snd_play_from_class_bank(1, 0, self, 0x1F9);
@@ -72,7 +76,7 @@ void UpdateCountdownExplosive(Moby *self) {
         break;
     case 5:
         if (flag_set_first_pending((u8 *)self)) {
-            SpawnExplosion((self->position), 1, 25, 20, 20, 20, 45, 0, 1, 1, 0, 0, g_explosion_scale, 20.0f);
+            SpawnExplosion((self->position), g_explosion_scale, 1, 25, 20, 20, 20, 45, 0, 1, 1, 0, 0, 20.0f);
             ((u8 *)self)[0x31] = 0; self->flags = (self->flags | 1) & 0xEFFF;
             PlayMobySound(1, 0, self);
             shake = (24.0f - fast_vec_dist(&g_camera_l02_position, (self->position))) * 0.0062500006f;
@@ -83,7 +87,7 @@ void UpdateCountdownExplosive(Moby *self) {
                 g_camera_l02_state.slot[1].amount = shake;
             }
         }
-        coll_sweep_from_object(self, (float)self->state_time * 0.5f, (float *)((self->position)), 0x830000, 5.0f, 1.0f, 0, 1, 0);
+        coll_sweep_from_object(self, (float *)((self->position)), (float)self->state_time * 0.5f, 0x830000, 5.0f, 1.0f, 0, 1, 0);
         if (g_hit_l02_result && *(short *)(g_hit_l02_result + 0xAA) == 0xC82 /* moby class 3202 */) math_step_int_toward_target((int *)&state->frames, 0, 4);
         if (self->state_time < 11) break;
         old = state->frames; state->frames = old + 1;
@@ -92,7 +96,7 @@ void UpdateCountdownExplosive(Moby *self) {
             state->radius = radius;
             if (radius > 1) state->radius = 1;
         } else state->radius = 0.333f;
-        coll_sweep_from_object(self, 6.0f, (float *)((self->position)), 0x830000, 10.0f, 1.0f, 0, 1, 0);
+        coll_sweep_from_object(self, (float *)((self->position)), 6.0f, 0x830000, 10.0f, 1.0f, 0, 1, 0);
         moby_set_state((u8 *)self, 6, -1); break;
     case 6:
         qcopy(&point,state->target_position); point.f[2] += 0.7f;

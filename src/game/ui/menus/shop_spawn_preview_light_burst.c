@@ -6,7 +6,7 @@ extern int g_vector_parent_moby __attribute__((sda));
 extern int moby_get_parent_transformed_point(int, int, int, int);
 
 
-/* func_00300048 lives in the boot and in every level, but the vector it scales, the
+/* shop_spawn_preview_light_burst lives in the boot and in every level, but the vector it scales, the
    four constants it passes and the five functions it calls all sit at a different
    address in every program.  They are therefore named without an address: the
    linker reads their value from the retail bytes of the program it builds.

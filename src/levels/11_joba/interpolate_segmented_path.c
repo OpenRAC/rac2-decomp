@@ -51,7 +51,6 @@ extern char g_effect_path_total_i[] __attribute__((sda));
 extern char g_effect_path_total_j[] __attribute__((sda));
 extern char g_path_l11_segment_velocities[];
 extern char g_path_l11_segment_velocities_2[];
-extern void func_00282D30_2(char *, char *, float);
 
 extern char *g_path_l11_table[];
 extern char g_str_curve_stub_a[], g_str_curve_stub_b[], g_str_curve_stub_c[];
@@ -238,7 +237,7 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
     point[0] = (float)origins[i * 2];
     point[1] = (float)origins[i * 2 + 1];
     point[2] = 0.0f;
-    func_00282D30_2((char *)delta, (char *)(velocities + i * 4), time - start);
+    FastVecScale((char *)delta, (char *)(velocities + i * 4), time - start);
     FastVecAdd(point, point, delta);
     *outX = (int)point[0];
     *outY = (int)point[1];

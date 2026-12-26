@@ -5,8 +5,8 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "game/audio.h"
+#include "game/math.h"
 
-extern void mat_apply_offset_to_object(void *, float, float, float);
 extern void part_spawn_masked_debris(char *, int, char *, float, float, float, float, int);
 
 /* A rotating trigger that waits to be hit, remembers if a certain object hit it, then bursts and removes itself. */

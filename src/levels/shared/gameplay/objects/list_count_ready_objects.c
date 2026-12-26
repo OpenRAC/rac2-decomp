@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "game/moby.h"
+#include "structs/flight_motion.h"
 
 extern unsigned short *g_spawn_list_table[];
 extern unsigned char *g_feltzin_target_mobys __attribute__((sda));
@@ -11,14 +12,14 @@ int list_count_ready_objects(Moby *object) {
     unsigned short *entry;
     int count = 0;
     int next;
-    unsigned char *state;
+    FlightMotion *state;
     if (head == 0) return 0;
     entry = (unsigned short *)head;
     do {
-        state = (unsigned char *)moby_get_motion_data(g_feltzin_target_mobys + ((*entry & 0x7FFF) << 8));
+        state = moby_get_motion_data(g_feltzin_target_mobys + ((*entry & 0x7FFF) << 8));
         if (state) {
             next = count + 1;
-            count = *(int *)(state + 0x110) != 1 ? count : next;
+            count = state->is_active != 1 ? count : next;
         }
     } while ((short)*entry++ >= 0);
     return count;

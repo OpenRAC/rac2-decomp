@@ -1,4 +1,4 @@
-/* func_PAL_L14_0042CCA4, the PAL copy of func_L14_004275E0: the same C, with the rates and speeds
+/* guard_l14_update_pal, the PAL copy of guard_l14_update: the same C, with the rates and speeds
  * rescaled for 50 Hz and the random timers written with the 5/6 scale. */
 #include "common.h"
 #include "structs/moby.h"
@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosPrisonGuardVars {
@@ -51,12 +52,11 @@ typedef struct AranosPrisonGuardVars {
 
 extern float g_guard_frame_scale __attribute__((sda));
 extern float g_guard_alt_frame_scale __attribute__((sda));
-/* A float pair (lower, upper), read through two address forms as in func_L12_00426C08. */
+/* A float pair (lower, upper), read through two address forms as in hopping_enemy_update. */
 extern float g_guard_random_range[] __attribute__((sda));
 extern float D_L14_001B18B8_gp[] SDATA(D_L14_001B18B8);
 extern int g_frame_tick_counter[] __attribute__((sda));
 extern void guard_update_common_pal(void *);
-extern int FastDecTimer(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void moby_l02_explode_and_remove_pal(void *);
 extern int moby_run_entry_hook_by_mode_pal(void *,void *,int);

@@ -4,22 +4,22 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/animation.h"
+#include "game/particles.h"
 
-/* A unit of its own so that the call to func_L02_003D2488 goes through its symbol: USA v2.00
+/* A unit of its own so that the call to armed_enemy_drop_held_and_reset goes through its symbol: USA v2.00
    has that function as assembly at an address of its own, and a call within one object can
    only reach the object's own copy. */
 
 extern char g_camera_l02_position;
 extern void armed_enemy_find_partner(char *);
 extern int armed_enemy_is_holding_in_attack(char *, void *);
-extern void part_spawn_dust_pairs(char *, int);
 extern void enemy_release_effect_record(char *);
 extern void armed_enemy_drop_held_and_reset(char *, int, int);
 
 /* State 0 of the actor: fills its state record (a random heading of 10 to 30 degrees, either
-   sign, then about twenty constants), queues func_L02_003D2390; then, while it is drawn, the
-   per-frame part (the pulse test against D_L02_001BA500, the 0x15/0x10 animation switch,
-   func_L02_003D2488 and func_L02_003D1998).
+   sign, then about twenty constants), queues enemy_release_effect_record; then, while it is drawn, the
+   per-frame part (the pulse test against g_camera_l02_position, the 0x15/0x10 animation switch,
+   armed_enemy_drop_held_and_reset and armed_enemy_find_partner).
    Spelling: the signed heading is a variable of its own, set after the coin flip and stored
    first. Its pseudo then crosses no call, so sched1 ties its store to that call by an
    anti-dependence (priority 3) and the zero store at 0x2F4 goes first, as in retail; stored

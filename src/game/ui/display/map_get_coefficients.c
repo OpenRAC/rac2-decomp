@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* func_00297F98 needs the small-data profile: it materialises the address of
+/* map_get_coefficients needs the small-data profile: it materialises the address of
    the pair of 16-byte records through $gp.  Its other globals stay absolute. */
 
 extern int g_current_map_index;

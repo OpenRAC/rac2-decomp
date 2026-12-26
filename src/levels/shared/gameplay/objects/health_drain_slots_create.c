@@ -1,15 +1,18 @@
 #include "common.h"
+#include "structs/point_light.h"
 #include "pvars/vaporizer_bolt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/render.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
 #include "game/collision.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+
+extern void DeleteMoby(void *object);
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDrawVars {
@@ -52,7 +55,6 @@ extern float g_vaporizer_chain_phase_step __attribute__((sda));
 
 extern void vaporizer_set_chain_joint_offset(char *rec, int index);
 
-extern int FastDecTimer(char *a0);
 
 /* Updates the Vaporizer joint chain each frame: it fires each joint, eases a shared offset back toward zero, and returns 1 when the chain timer has run out. */
 int vaporizer_update_joint_chain(Moby *moby)
@@ -93,7 +95,7 @@ int vaporizer_update_joint_chain(Moby *moby)
     return FastDecTimer(&state->timer_22) == 0;
 }
 
-/* func_L00_003EFA98 and func_L00_003EFD00: two 64-face quad renderers. Each builds a textured
+/* gfx_draw_quad_sphere_large and gfx_draw_quad_sphere_small: two 64-face quad renderers. Each builds a textured
    packet from the level's $gp tuning words, scales a diagonal matrix by the object's size, and
    per face takes four corners and UVs from the face table, transforms them through the matrix,
    the object's basis (0xC0) and position (0x10) plus an offset, and draws the quad. */
@@ -236,7 +238,7 @@ extern float g_vaporizer_joint_length __attribute__((sda));
 extern float g_vaporizer_joint_spin_min __attribute__((sda));
 extern float g_vaporizer_joint_spin_max __attribute__((sda));
 
-/* One 0x30-byte joint of the chain func_L00_003F5870 lays out. */
+/* One 0x30-byte joint of the chain vaporizer_set_chain_joint_offset lays out. */
 typedef struct {
     float offset[4];
     float position[4];
@@ -247,7 +249,7 @@ typedef struct {
 } L00Joint;
 
 /* Places one joint of a table entry's chain at `position`: its angle, length and two
-   rates come from level tuning values, then func_L00_003F5870 lays out its offset and
+   rates come from level tuning values, then vaporizer_set_chain_joint_offset lays out its offset and
    the entry's joint count advances. The record offset is computed once and added to the
    reloaded chain pointer at every store, as retail's addu order shows. */
 /* Adds one new joint to the Vaporizer chain at the given position with random-looking angle and speed values. */
@@ -268,7 +270,7 @@ void vaporizer_add_chain_joint(Moby *object, char *position)
     ((unsigned short)state->length)++;
 }
 
-/* BEGIN v2340 func_L00_003F0CC8 */
+/* BEGIN v2340 hero_lightning_burst_update */
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 
@@ -278,22 +280,15 @@ typedef struct {
     int light;
     float radius;
 } EffectState;
-typedef struct {
-    int reserved[2];
-    float intensity;
-    int flags;
-    Vec4 position;
-} Light;
 extern Vec4 g_camera_l00_position, g_hero_l00_position;
 extern float g_lightning_burst_angles[137][2];
 extern char *g_area_hit_targets[];
-extern Light g_light_table[];
+extern PointLight g_light_table[];
 extern int g_lightning_burst_object __attribute__((sda));
-extern int CollLine(Vec4 *, Vec4 *, int, char *, int);
 extern void part_claim_lightning_bolt(char *, Vec4 *, int);
 extern void part_claim_debris_piece(char *);
-extern int coll_process_hit(Vec4 *, int, char *, HitInfo *, float);
-extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
+extern int coll_process_hit(Vec4 *, float, int, char *, HitInfo *);
+extern void make_hit_descriptor(char *, int, int, Quad16 *, float);
 /* Retail passes the object in $a0 although the matched definition in src/game/hero/hero_check_hit_by_object.c
    takes no parameters, so this caller declares it without a prototype. */
 extern void math_init_random_direction_table();
@@ -301,7 +296,7 @@ extern void part_init_trail_sparkle_pairs(void *);
 extern void part_update_debris_pieces(int);
 extern void part_update_trail_nodes(s8 *);
 extern void part_update_lightning_bolts(char *);
-/* The binder: func_L00_002E6EF8 in most programs, a per-level variant in levels 08, 09, 19 and 30. */
+/* The binder: gfx_add_draw_callback_third in most programs, a per-level variant in levels 08, 09, 19 and 30. */
 extern void ref_L00_003F0CC8_00(void (*)(void *), void *);
 extern void gfx_update_screen_fade(void *);
 
@@ -314,7 +309,7 @@ void hero_lightning_burst_update(Moby *object)
     EffectState *state = object->pvars;
     char **hit;
     char *satellite;
-    Light *light;
+    PointLight *light;
     int count, remaining, i;
     float progress, first_angle, second_angle;
 
@@ -348,7 +343,7 @@ void hero_lightning_burst_update(Moby *object)
         if (fast_dec_word_timer(&state->timer) != 0) {
             state->timer = 120;
             object->state = 3;
-            count = coll_process_hit((Vec4 *)g_hero.motion.body_center, 0, object, 0, 15.0f);
+            count = coll_process_hit((Vec4 *)g_hero.motion.body_center, 15.0f, 0, object, 0);
             if (count > 0) {
                 hit = g_area_hit_targets;
                 remaining = count;
@@ -361,7 +356,7 @@ void hero_lightning_burst_update(Moby *object)
                         vec_scale_to_length(&point, &point, 1.0f);
                         /* The incoming request impulse is not initialized in retail. */
                         vec_scale_to_length(&req->push, &req->push, 1.0f);
-                        make_hit_descriptor((char *)req, (int)object, 0x830000, 30.0f, (Quad16 *)&point);
+                        make_hit_descriptor((char *)req, (int)object, 0x830000, (Quad16 *)&point, 30.0f);
                         request.push.q = point.q;
                         request.has_push = 1;
                         request.push.f[3] = HIT_PUSH_MARK;
@@ -424,9 +419,9 @@ void hero_lightning_burst_update(Moby *object)
         FastVecSub(&point, &g_camera_l00_position, &light->position);
         vec_scale_to_length(&point, &point, 0.15f);
         FastVecAdd(&light->position, &light->position, &point);
-        light->intensity = progress;
-        light->position.f[3] = 5.0f;
-        light->flags = 0;
+        light->blue = progress;
+        light->radius = 5.0f;
+        light->pad_0C = 0;
     }
     part_update_debris_pieces((int)object);
     part_update_trail_nodes((s8 *)object);

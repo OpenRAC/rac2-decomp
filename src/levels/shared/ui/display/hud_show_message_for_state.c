@@ -1,10 +1,10 @@
 #include "common.h"
 #include "pvars/teleporter.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
 
 /* Standalone declarations recovered from src/levels/shared/moby/moby_is_state_two.c. */
 
-extern void func_0032B890(int, int, int);
 
 /* Shows one of several on-screen messages, chosen by a number kept in the object. */
 void hud_show_message_for_state(Moby *object) {
@@ -42,5 +42,5 @@ void hud_show_message_for_state(Moby *object) {
         message_id = 0x2793;
         break;
     }
-    func_0032B890(0xB, message_id, 1);
+    TryClaimNotice(0xB, message_id, 1);
 }

@@ -7,11 +7,11 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-/* func_PAL_L00_0041AE28, the PAL copy of func_L00_00415DE8: the same C, where the
+/* part_l00_spawn_explosion_burst_2_pal, the PAL copy of part_l00_spawn_explosion_burst_2: the same C, where the
  * frame counts are scaled to 50 Hz and the per-frame rates grow by 6/5 (36/25 for
  * the acceleration). The two-pass emitter loops count up here: loop.c reverses them,
  * so their counter is set after the hoisted divisor, as retail has it. It is also
- * func_PAL_L13_004175B8's C with this level's colours. */
+ * part_l13_spawn_explosion_pal's C with this level's colours. */
 
 extern float g_explosion_burst2_inner_scale __attribute__((sda)), g_explosion_burst2_outer_scale __attribute__((sda));
 extern int g_explosion_burst2_flash_life __attribute__((sda));

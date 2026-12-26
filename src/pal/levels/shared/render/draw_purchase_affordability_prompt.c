@@ -5,7 +5,7 @@
 typedef struct { int id, kind; int rest[4]; } ActionItem;
 typedef struct { u8 pad[0x80]; int index, active; u8 gap[0xb8]; ActionItem items[0]; } ActionModel;
 extern ActionModel g_purchase_menu_model;
-#define MODEL ((u8 *)&D_L00_0022F7C0)
+#define MODEL ((u8 *)&g_purchase_menu_model)
 extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
 typedef struct {u8 pad[0x88]; unsigned short price; u8 pad2[4]; unsigned short limit; u8 rest[80];} ActionClass;
@@ -13,16 +13,16 @@ extern ActionClass g_weapon_l00_table[];
 extern int g_player_bolts;
 extern int g_is_pal_video;
 extern float g_menu_slide_scale;
-#define SELECTED (MODEL + D_L00_0022F7C0.index * 24)
+#define SELECTED (MODEL + g_purchase_menu_model.index * 24)
 #define KIND (*(int *)(SELECTED+0x144))
-#define ENTRY (&D_L00_00262570[D_00139568[*(int *)(SELECTED+0x140)]])
-#define CAPPED (D_00139688[*(int *)(SELECTED+0x140)] >= ENTRY->limit)
-#define AFFORDABLE (D_001A79F8 >= ENTRY->price)
+#define ENTRY (&g_weapon_l00_table[g_item_slot_to_record[*(int *)(SELECTED+0x140)]])
+#define CAPPED (g_item_ammo_counts[*(int *)(SELECTED+0x140)] >= ENTRY->limit)
+#define AFFORDABLE (g_player_bolts >= ENTRY->price)
 #define DRAW(X, ID) { \
-    int baseRow = (int)(D_L00_001B25E0 * 164.0f + 0.5f); \
+    int baseRow = (int)(g_menu_slide_scale * 164.0f + 0.5f); \
     int row = baseRow - 1; \
-    if (!D_001A7B90) row = baseRow; \
-    func_0027FB40((X), row, 0x80f0f0f0UL, (u8 *)func_00288FB8((ID)), -1); \
+    if (!g_is_pal_video) row = baseRow; \
+    text_draw_centered_medium((X), row, 0x80f0f0f0UL, (u8 *)GetLocalizedString((ID)), -1); \
 }
 
 /* Draws the buy and back prompts depending on the item kind, its limit and the bolt count. */

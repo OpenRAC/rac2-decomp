@@ -34,4 +34,3 @@ int item_list_get_alpha(UiItemList *unused, int max_alpha, float fade_edge, floa
     result = (int)scaled;
     return max_alpha < result ? max_alpha : result;
 }
-

@@ -6,7 +6,7 @@
 
 extern int g_far_target_flag __attribute__((nosda));
 
-/* Same body as func_L04_00422D40, with this function's own callees. */
+/* Same body as lens_flare_reset_light_position, with this function's own callees. */
 /* Puts the object's target point at a fixed spot far away and clears a level flag. */
 void moby_set_far_target_point(Moby *object) {
     ProgressVars *state=object->pvars;

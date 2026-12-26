@@ -1,10 +1,12 @@
-/* func_L00_003D2A00: aim the object at the level target and fade its alpha by distance. */
+/* weapon_fire_damage_ray: aim the object at the level target and fade its alpha by distance. */
 #include "common.h"
 #include "structs/hit_info.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 
 typedef struct {
     unsigned char pad_000[0x18];
@@ -14,9 +16,7 @@ typedef struct {
 } L00AimState;
 
 
-extern int CollLine(void *,void *,int,void *,void *);
 extern char *large_spark_trail_create(char *, char *, char *, int);
-extern int StartAttachedEffect(int, int, char *);
 extern unsigned char g_ray_weapon_index;
 extern L00AimState g_collision_result;
 

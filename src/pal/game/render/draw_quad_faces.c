@@ -1,5 +1,5 @@
-/* func_PAL_0032DB00, the PAL copy of func_0032C2E8: the same C. */
-/* func_PAL_0032DB00: -G8 unit. The counter steps through an inline helper so PRE leaves the increment
+/* DrawQuadFaces_pal, the PAL copy of DrawQuadFaces: the same C. */
+/* DrawQuadFaces_pal: -G8 unit. The counter steps through an inline helper so PRE leaves the increment
  * alone, and the second loop's table base uses the _1 alias so its %hi stays out of PRE. The initial
  * values fix the order and bucket count of the PRE expressions, which sets the two spill slots. */
 #include "common.h"
@@ -35,8 +35,6 @@ typedef struct {
     RenderVec matrix[4];
 } RenderPacket;
 
-
-extern void gfx_world_to_screen_unit(void *, float *, float *);
 
 extern RenderVec g_camera_eye_state;
 extern long long g_screen_fade_texture_desc;

@@ -2,6 +2,7 @@
 #define PVARS_SLIDING_GATE_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

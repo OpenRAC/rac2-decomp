@@ -51,5 +51,3 @@ void hit_l12_burst_update_pal(Moby *self)
         break;
     }
 }
-
-

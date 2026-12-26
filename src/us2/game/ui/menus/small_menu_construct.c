@@ -5,10 +5,6 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
-extern void *bar_construct(void *);
-extern void *icon_construct(void *);
-extern void *bar_construct(void *);
-extern void *icon_construct(void *);
 
 /* Constructs the sub-objects of a small menu and returns it. */
 u8 *small_grid_construct_us2(UiSmallGrid *self)
@@ -29,8 +25,6 @@ typedef struct {
     char reserved08[2];
 } MenuEntry;
 extern MenuEntry D_001FCE0[];
-
-/* func_00340D68 is in 0033F030-grid-g8.c. */
 
 /* Moves the selection of a menu grid and keeps the selected entry's value at
    0x214: the buttons 0x1000 and 0x4000 step the row (0x208, wrapping at the row
@@ -79,7 +73,7 @@ int small_grid_update_us2(UiSmallGrid *self, unsigned int buttons, MenuEntry *ta
 extern char *func_L00_0042BAD0_6(u8 *);
 extern char *func_L00_0042BFF8_5(u8 *);
 extern char *func_L00_0042C290_6(u8 *);
-extern unsigned long long func_00347EA0_1(u8 *);
+extern unsigned long long option_list_construct(u8 *);
 
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
 u8 *tab_screen_construct_us2(UiTabScreen *menu) {
@@ -90,7 +84,7 @@ u8 *tab_screen_construct_us2(UiTabScreen *menu) {
     func_L00_0042BAD0_6(&menu->cursor);
     func_L00_0042BFF8_5(&menu->icon);
     func_L00_0042C290_6(&menu->title);
-    func_00347EA0_1(&menu->list);
+    option_list_construct(&menu->list);
     return menu;
 }
 
@@ -100,4 +94,3 @@ void tab_screen_set_tables_us2(UiTabScreen *menu, s32 tables_first, s32 tables_s
 
 /* Measured target: byte-identical across all 27 levels. */
 void tab_screen_set_enabled_us2(UiTabScreen *menu, s32 enabled) { menu->enabled = enabled; }
-

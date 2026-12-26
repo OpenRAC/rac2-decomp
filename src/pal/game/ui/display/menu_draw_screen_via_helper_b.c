@@ -15,4 +15,3 @@ int help_log_page_draw_pal(void) {
     DoGifPaging();
     return 0;
 }
-

@@ -2,6 +2,7 @@
 #define PVARS_TRAILING_PROJECTILE_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

@@ -13,7 +13,6 @@ extern void part_spawn_radial_emitters(char *);
 extern void part_spawn_debris_pieces(char *);
 extern void object_ring_spin_update(char *);
 extern void value_set_entry_by_index_us2(int, int);
-extern char *part_spawn_shockwave_burst(char *, int, int, int, int, int, int, int, int, int, int, float);
 extern int g_machine_hit_counter;
 extern int g_machine_hit_flag[] __attribute__((sda));
 extern int D_L06_001B3758_gp SDATA(D_L06_001B3758);

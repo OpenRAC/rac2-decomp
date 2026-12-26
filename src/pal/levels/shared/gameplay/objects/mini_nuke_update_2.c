@@ -14,9 +14,8 @@
 #include "game/camera.h"
 
 typedef struct { unsigned int words[5]; } AimQueryConfig;
-typedef struct { char prefix[0x54]; float cooldown; char suffix[0xE0-0x58]; } AimTuning;
 typedef union { unsigned char b[0x2600]; short h[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; unsigned char *ptr[0x980]; } HeroView;
-#define PAD ((HeroView *)D_00138180)
+#define PAD ((HeroView *)g_pad_state)
 typedef struct RumbleWave {
     unsigned char b0,b1,b2,b3;
     unsigned short s4,s6,s8,s10,s12;
@@ -91,8 +90,8 @@ void mini_l04_nuke_update_pal(Moby *object) {
                 mini_nuke_projectile_spawn_pal((int)object, (char *)&position, (char *)&config);
                 PlayMobySound(0, 0, (char *)object);
                 {
-                AimTuning *tuning = (AimTuning *)&g_weapon_l00_table[g_gravity_bomb_weapon_index[0]].is_weapon;
-                state->timer = 1.0f / tuning->cooldown;
+                WeaponRow *tuning = (WeaponRow *)&g_weapon_l00_table[g_gravity_bomb_weapon_index[0]].is_weapon;
+                state->timer = 1.0f / tuning->shots_per_second;
             }
             } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_nuke_fire_held == 1) {
                 PlayMobySound(1, 0, (char *)object);

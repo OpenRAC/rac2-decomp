@@ -2,12 +2,12 @@
 #include "game/ui.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-/* func_PAL_L00_002D6408: the PAL copy of func_L00_002D5EB8 (src/levels/shared/hero/update_hero_held_object.c).
+/* hero_update_collection_progress_pal: the PAL copy of hero_update_collection_progress (src/levels/shared/hero/update_hero_held_object.c).
  * The same C with the 50 Hz duration 0x12C (300 frames) where v1.01 passes 0x168 (360), and
  * the callees that are the release's own functions:
- * func_00288508 is func_PAL_00288E20,
- * func_L00_0030C7F8 is func_PAL_L00_0030E648,
- * func_002B0A18 is func_PAL_002B1588.
+ * help_show_message_for_id is help_show_message_for_id_pal,
+ * module_l00_call_handler_with_arg_4 is module_l00_call_handler_with_arg_4_pal,
+ * msg_box_show_short_text_id is value_set_entry_by_index_pal.
  */
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -21,24 +21,11 @@ extern int g_help_entry_state[];
 extern int g_menu_choice_table[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 
-/* One 0xE0-byte entry of D_L00_00262570, indexed through D_00139568. */
-typedef struct {
-    int exists;                 /* 0x00 */
-    unsigned char state;        /* 0x04 */
-    char pad05[0x7];
-    int index;                  /* 0x0C */
-    char pad10[0x3A];
-    short value;                /* 0x4A */
-    char pad4C[0x20];
-    int limit;                  /* 0x6C */
-    char pad70[0x70];
-} Entry1269;
 
 extern int math_sum_table_entries_under_limit(int *, int *, int *);
 extern void effect_controller_spawn(void);
 extern void module_l00_call_handler_with_arg_4_pal(int);
 extern void value_set_entry_by_index_pal(int, int);
-extern int menu_count_chain_entries_after_head(int);
 extern void gfx_set_screen_pair_run_effect(int, int);
 extern void menu_advance_chain_entry(int);
 extern void help_show_message_for_id_pal(int);
@@ -60,9 +47,9 @@ static inline int special(int i)
     return r;
 }
 
-static inline int unlocked(Entry1269 *e, int i)
+static inline int unlocked(WeaponRow *e, int i)
 {
-    if (e->state >= 2 || (e->state == 1 && special(i)))
+    if (e->level >= 2 || (e->level == 1 && special(i)))
         return 1;
     return 0;
 }
@@ -113,18 +100,18 @@ void hero_update_collection_progress_pal(void)
                 continue;
         }
         {
-            Entry1269 *e = (Entry1269 *)&g_weapon_l00_table[g_item_slot_to_record[i]];
+            WeaponRow *e = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[i]];
             int sel = 0;
-            if (e->exists)
-                sel = e->state == 3;
+            if (e->is_weapon)
+                sel = e->level == 3;
             if (sel)
                 continue;
         }
         if (menu_count_chain_entries_after_head(i) <= 0)
             continue;
         {
-            Entry1269 *e = (Entry1269 *)&g_weapon_l00_table[g_item_slot_to_record[i]];
-            if ((g_help_entry_state[i] >> 5) < e->limit || e->limit <= 0)
+            WeaponRow *e = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[i]];
+            if ((g_help_entry_state[i] >> 5) < e->xp_next || e->xp_next <= 0)
                 continue;
             if (i == 31 || i == 9 || i == 45) {
                 gfx_set_screen_pair_run_effect(i, (&g_weapon_l00_table[g_item_slot_to_record[i]])->next_row);
@@ -133,15 +120,15 @@ void hero_update_collection_progress_pal(void)
             if (g_hero.items[0].item_id == i) {
                 if (!g_hero.grounded_frames)
                     continue;
-                if (g_menu_choice_table[e->index] != i)
+                if (g_menu_choice_table[e->slot] != i)
                     continue;
-                gfx_set_screen_pair_run_effect(i, e->value);
+                gfx_set_screen_pair_run_effect(i, e->next_row);
                 continue;
             }
         }
         if (flag_is_byte_set()) {
-            Entry1269 *e = (Entry1269 *)&g_weapon_l00_table[g_item_slot_to_record[i]];
-            if (!e->exists)
+            WeaponRow *e = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[i]];
+            if (!e->is_weapon)
                 continue;
             if (unlocked(e, i)) {
                 if (owned(i)) {

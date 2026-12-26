@@ -6,6 +6,7 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 
+
 typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; s64 d[0x4C0]; VecQuad q[0x260]; } HeroView;
 typedef struct { f32 f[0x300]; } Pose;
 
@@ -16,7 +17,6 @@ extern float hero_get_direction_angle_delta(void *, int);
 typedef struct { float f[4]; } __attribute__((aligned(16))) V_c;
 typedef struct { V_c r[4]; } M_c;
 typedef struct { VecQuad q[4]; } QM_c;
-extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
 
 /* HeroView pose tweaks by movement mode: per-mode joint offsets written to the level pose table, clamped (modes 2, 8, 0x82, and the 2/4 substates). */
 void hero_apply_mode_pose_offsets(void)
@@ -188,12 +188,6 @@ void hero_apply_mode_pose_offsets(void)
         ((Pose *)g_hero_item_attach_records)->f[0xB68 / 4] = ((Pose *)g_hero_item_attach_records)->f[0xAB8 / 4] = ((Pose *)g_hero_item_attach_records)->f[0xA08 / 4] = -turn_substate * 0.3f;
     }
 }
-
-/* func_L00_002B8930 is implemented in L00_002B8930-motion.c. */
-
-/* func_L00_002B8CB8 is implemented in L00_002B8CB8-g8.c. */
-
-/* func_L00_002B8E48 is matched in its own unit, src/levels/shared/hero/hero_compute_angles_to_local_dir.c (-frac2-qcopy -frac2-qcopy-barrier). */
 
 
 /* Starting from the hero's rotation matrix, tilts its up axis toward target_up: by the whole

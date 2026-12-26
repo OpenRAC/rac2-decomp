@@ -1,4 +1,4 @@
-/* func_L00_003EE920 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections). */
+/* gravity_bomb_projectile_update in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections). */
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/gravity_bomb.h"
@@ -11,6 +11,7 @@
 #include "game/ui.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "structs/moby_blocks.h"
 
 typedef struct {
     Vec4 previous, position, velocity;
@@ -21,7 +22,6 @@ typedef struct {
     int flags0, flags1, enabled, surface, active;
     float tolerance;
 } BounceQuery;
-extern int CollLine(void *, void *, int, void *, void *);
 extern char *blast_spawn(VecQuad *, VecQuad *);
 extern float g_gravity_bomb_speed;
 extern float g_gravity_bomb_query_response __attribute__((sda));
@@ -45,7 +45,8 @@ void gravity_bomb_projectile_update(Moby *object) {
     GravityBombVars *state = object->pvars;
     BounceWorkspace work;
     int collision;
-    char *info, *spawn;
+    TargetInfo *info;
+    char *spawn;
     short category;
     switch (object->state) {
     case 0:
@@ -81,11 +82,11 @@ void gravity_bomb_projectile_update(Moby *object) {
         if (work.query.hit) {
             category = *(short *)(*(char **)(work.query.hit + 0x24) + 0x46);
             if (category == 5 || category == 9 || (*(unsigned short *)(work.query.hit + 0x34) & 0x4000)) {
-                info = (char *)moby_get_target_info(work.query.hit);
+                info = moby_get_target_info(work.query.hit);
                 moby_get_facing_direction(work.query.hit + 0x10, work.normal.f);
                 qcopy(&work.point, object->position);
                 if (info) {
-                    FastVecScale(&work.offset, &work.normal, *(float *)(info + 0x10));
+                    FastVecScale(&work.offset, &work.normal, info->aim_height);
                     FastVecAdd(&work.point, &work.point, &work.offset);
                 }
                 FastVecScale(&work.normal, &work.normal, -3.0f);

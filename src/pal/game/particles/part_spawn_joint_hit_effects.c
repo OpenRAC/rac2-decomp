@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -18,8 +19,8 @@ extern unsigned char *part_spawn_cloud_pal(float *, float *, int, int, int, int,
                                     float, float, float, float, float);
 extern unsigned char *g_particle_texture_table[];
 
-/* Effect at an object's joint: func_002A8C28 at the joint and at two points along its axis,
-   three grey func_002C65A0 particles at the joint and one func_PAL_002C23B8 particle at the near
+/* Effect at an object's joint: coll_sweep_from_object at the joint and at two points along its axis,
+   three grey part_spawn_gravity_fade particles at the joint and one part_spawn_cloud_pal particle at the near
    point, which at random takes flags 0x48 and the 0x707070 tint. */
 void part_spawn_joint_hit_effects_pal(char *object, float *position, int joint, float intensity)
 {

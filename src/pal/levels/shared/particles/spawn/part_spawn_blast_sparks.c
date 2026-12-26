@@ -3,13 +3,12 @@
 #include "vector_math.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
-extern int func_001163B0(void);
 extern char g_camera_l00_position[];
 extern char g_camera_l00_position[];
 extern void ref_L00_003E5340_00(float *, float *, int, int, int);
 #include "structs/vector.h"
 
-/* Emits ten particles at POSITION: one thrown towards D_L00_001B8DC0 with a random spread, then
+/* Emits ten particles at POSITION: one thrown towards g_camera_l00_position with a random spread, then
    nine at random upward angles turned by the object's matrix, about a third of them (rand() % 3
    == 0) in mode 1. */
 void part_spawn_blast_sparks_pal(char *object, float *position)
@@ -42,10 +41,9 @@ void part_spawn_blast_sparks_pal(char *object, float *position)
         speed = math_random_float_range(8.0f, 12.0f);
         vec_build_spherical_offset(random, speed * 0.020000001f, yaw, pitch);
         random[2] += 0.060000002f;
-        if (func_001163B0() % divisor == 0)
+        if (rand() % divisor == 0)
             mode = 1;
         matrix_mul_vec3(random, random, object + 0xC0);
         ref_L00_003E5340_00(position, random, math_random_int_range(50, 75), mode, 0);
     }
 }
-

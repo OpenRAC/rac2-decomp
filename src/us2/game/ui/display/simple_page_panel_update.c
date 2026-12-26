@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
 
 extern UiState *g_ui;
-extern int help_log_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int simple_page_panel_update_us2(int value) {

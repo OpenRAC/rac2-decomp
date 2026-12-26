@@ -6,12 +6,18 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
+#include "pvars/timed_effect.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "game/render.h"
+
+extern f32 ApproachValue(void *value, float target, float step);
+extern float FastDiffRots(float, float);
+extern int fast_dec_word_timer(void *);
+extern float fast_subtract_rotations(float, float);
 
 typedef union { int quad __attribute__((mode(TI))); struct { float x, y, z, w; } f; } HopVector;
-/* Player (Ratchet) state block in the level's data, reached through D_L03_00189E20. */
+/* Player (Ratchet) state block in the level's data, reached through g_hero_l03_state_block. */
 typedef struct {
     HopVector field_0;
     unsigned char pad_10[0x10];
@@ -95,18 +101,18 @@ typedef struct {
 extern unsigned char g_hero_l03_state_alias[];
 extern void hero_build_move_impulse(float, float);
 extern void hero_approach_speed(float, float);
-extern void cam_set_view_space_vector_length(float, void *, void *);
+extern void cam_set_view_space_vector_length(void *, void *, float);
 extern void cam_offset_point_by_side_direction(void *, void *, float);
-extern void hero_steer_heading(float, float, float, int);
+extern void hero_steer_heading(int, float, float, float);
 extern void hero_approach_velocity(float);
-extern void cam_set_view_space_height(float, void *, void *);
-extern float math_approach_with_velocity(float *, float *, int, float, float, float, float);
+extern void cam_set_view_space_height(void *, void *, float);
+extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
 extern void hero_start_pose_offset(float, float, float);
 extern float cam_get_view_space_vector_length(void *);
 
 /* Object (moby) header: its state pointer and class id. */
 
-/* Particle record returned by func_002BDCE8; its payload follows at 0x20. */
+/* Particle record returned by SpawnSpinningSparkParticle; its payload follows at 0x20. */
 typedef struct {
     unsigned char pad_0[4];
     int mode;
@@ -131,9 +137,6 @@ extern int r1_D_L02_0015F04C MACRO_ADDR;
 
 extern int r1_D_L02_00169670[];
 
-extern int func_2EEC20(void *);
-
-extern void func_331270(void *);
 
 extern VecQuad g_default_quad;
 
@@ -141,22 +144,16 @@ extern void func_2EEFB0(void *, void *, void *);
 
 extern void func_2EF020(void *, float);
 
-extern void func_2ECA50(unsigned char *, int, int, int);
 
 extern int g_effect_init_flag __attribute__((sda));
 
-extern float func_2EF158(void *, void *);
 
-extern void func_2B8300(int, int, void *);
+extern void SetHeroMode(int, int, void *);
 
-extern int func_419B10(void *, void *, int, void *, void *, void *, float, float);
-
-extern void func_32D0F0(void *, int, float);
-
-extern float func_2EF670(float, float);
+extern int route_query_graph_heading(void *, void *, int, void *, void *, void *, float, float);
 
 
-/* func_L03_002ADC00 is in its dedicated zero-vector profile unit. */
+/* hero_place_held_object_in_front is in its dedicated zero-vector profile unit. */
 
 /* Copies a value from the hero into the object the hero is holding, when the hero has one. */
 void hero_copy_value_to_held_object(void) {
@@ -229,14 +226,14 @@ void HeroUpdateHopVelocity(void) {
         else
             (*(HopPlayer *)g_hero_l03_state_block).field_1B0 = 0.05833333730697632f;
         hero_approach_speed(0.012222222983837128f, 0.0125f);
-        cam_set_view_space_vector_length(0.0f, &(*(HopPlayer *)g_hero_l03_state_block).vel_x, &(*(HopPlayer *)g_hero_l03_state_block).vel_x);
+        cam_set_view_space_vector_length(&(*(HopPlayer *)g_hero_l03_state_block).vel_x, &(*(HopPlayer *)g_hero_l03_state_block).vel_x, 0.0f);
         cam_offset_point_by_side_direction(&(*(HopPlayer *)g_hero_l03_state_block).vel_x, &(*(HopPlayer *)g_hero_l03_state_block).vel_x, (*(HopPlayer *)g_hero_l03_state_block).field_1B4);
         return;
     }
 
     if ((*(HopPlayer *)g_hero_l03_state_block).state == 0x1B) {
         if ((*(HopPlayer *)g_hero_l03_state_block).state_time > 0x28) {
-            hero_steer_heading(0.04f, 0.2f, 0.2501639127731323f, 0);
+            hero_steer_heading(0, 0.04f, 0.2f, 0.2501639127731323f);
             hero_approach_velocity(0.0055555556900799274f);
         }
         if ((*(HopPlayer *)g_hero_l03_state_block).anim_time >= 13.0f && (*(HopPlayer *)g_hero_l03_state_block).anim_time <= 30.0f) {
@@ -269,7 +266,7 @@ void HeroUpdateHopVelocity(void) {
     if ((*(HopPlayer *)g_hero_l03_state_block).state == 0xB) {
         (*(HopPlayer *)g_hero_l03_state_block).facing_angle = (*(HopPlayer *)g_hero_l03_state_block).field_4C4;
         qcopy(&(*(HopPlayer *)g_hero_l03_state_block).field_190, &(*(HopPlayer *)g_hero_l03_state_block).field_480);
-        hero_steer_heading(0.04f, 0.2f, 0.116355299949646f, 0);
+        hero_steer_heading(0, 0.04f, 0.2f, 0.116355299949646f);
         if ((*(HopPlayer *)g_hero_l03_state_block).field_4D4 != 3)
             (*(HopPlayer *)g_hero_l03_state_block).field_1B4 = (*(HopPlayer *)g_hero_l03_state_block).field_4D8;
         else
@@ -292,9 +289,9 @@ void HeroUpdateHopVelocity(void) {
             (*(HopPlayer *)g_hero_l03_state_block).vel_y = FastSin((*(HopPlayer *)g_hero_l03_state_block).field_4C0);
             (*(HopPlayer *)g_hero_l03_state_block).vel_y *= (*(HopPlayer *)g_hero_l03_state_block).field_4DC;
         } else {
-            cam_set_view_space_vector_length((*(HopPlayer *)g_hero_l03_state_block).field_4DC, &temp, &(*(HopPlayer *)g_hero_l03_state_block).field_470);
-            cam_set_view_space_height(0.0f, &temp, &temp);
-            cam_set_view_space_vector_length(0.0f, &(*(HopPlayer *)g_hero_l03_state_block).vel_x, &(*(HopPlayer *)g_hero_l03_state_block).vel_x);
+            cam_set_view_space_vector_length(&temp, &(*(HopPlayer *)g_hero_l03_state_block).field_470, (*(HopPlayer *)g_hero_l03_state_block).field_4DC);
+            cam_set_view_space_height(&temp, &temp, 0.0f);
+            cam_set_view_space_vector_length(&(*(HopPlayer *)g_hero_l03_state_block).vel_x, &(*(HopPlayer *)g_hero_l03_state_block).vel_x, 0.0f);
             FastVecAdd(&(*(HopPlayer *)g_hero_l03_state_block).vel_x, &(*(HopPlayer *)g_hero_l03_state_block).vel_x, &temp);
         }
         if (!(*(HopPlayer *)g_hero_l03_state_block).field_22C3 && !(*(HopPlayer *)g_hero_l03_state_block).field_52D) {
@@ -311,13 +308,13 @@ void HeroUpdateHopVelocity(void) {
         (*(HopPlayer *)g_hero_l03_state_block).facing_angle = (*(HopPlayer *)g_hero_l03_state_block).field_4F0.f.w;
         qcopy(&(*(HopPlayer *)g_hero_l03_state_block).field_190, &(*(HopPlayer *)g_hero_l03_state_block).field_4F0);
         if ((*(HopPlayer *)g_hero_l03_state_block).state_time > 9)
-            hero_steer_heading(0.041999999433755875f, 0.2f, 0.1978040188550949f, -1);
+            hero_steer_heading(-1, 0.041999999433755875f, 0.2f, 0.1978040188550949f);
         if ((*(HopPlayer *)g_hero_l03_state_block).state_time > 8) {
             if (!(*(HopPlayer *)g_hero_l03_state_block).field_348) {
                 (*(HopPlayer *)g_hero_l03_state_block).vel_x = FastCos((*(HopPlayer *)g_hero_l03_state_block).facing_angle) * 0.08166667073965073f;
                 (*(HopPlayer *)g_hero_l03_state_block).vel_y = FastSin((*(HopPlayer *)g_hero_l03_state_block).facing_angle) * 0.08166667073965073f;
             } else {
-                cam_set_view_space_vector_length(0.0f, &(*(HopPlayer *)g_hero_l03_state_block).vel_x, &(*(HopPlayer *)g_hero_l03_state_block).vel_x);
+                cam_set_view_space_vector_length(&(*(HopPlayer *)g_hero_l03_state_block).vel_x, &(*(HopPlayer *)g_hero_l03_state_block).vel_x, 0.0f);
                 vec_scale_to_length(&temp, &(*(HopPlayer *)g_hero_l03_state_block).field_190, 0.08166667073965073f);
                 FastVecAdd(&(*(HopPlayer *)g_hero_l03_state_block).vel_x, &(*(HopPlayer *)g_hero_l03_state_block).vel_x, &temp);
             }
@@ -327,7 +324,7 @@ void HeroUpdateHopVelocity(void) {
     }
 
     if ((*(HopPlayer *)g_hero_l03_state_block).state == 0x81 && !g_hero_l03_block_flag[0]) {
-        hero_steer_heading(0.04f, 0.2f, (*(HopPlayer *)g_hero_l03_state_block).field_494, 0);
+        hero_steer_heading(0, 0.04f, 0.2f, (*(HopPlayer *)g_hero_l03_state_block).field_494);
         (*(HopPlayer *)g_hero_l03_state_block).field_1B4 = 0.0f;
         return;
     }
@@ -336,8 +333,7 @@ void HeroUpdateHopVelocity(void) {
         float angle = (*(HopPlayer *)g_hero_l03_state_block).rot_z;
         float delta;
 
-        (*(HopPlayer *)g_hero_l03_state_block).field_1A8 = math_approach_with_velocity(&angle, &(*(HopPlayer *)g_hero_l03_state_block).field_1A4, 0, (*(HopPlayer *)g_hero_l03_state_block).facing_angle,
-                                             0.017999999225139618f, 0.2f, 0.12217307090759277f);
+        (*(HopPlayer *)g_hero_l03_state_block).field_1A8 = math_approach_with_velocity(&angle, (*(HopPlayer *)g_hero_l03_state_block).facing_angle, &(*(HopPlayer *)g_hero_l03_state_block).field_1A4, 0.017999999225139618f, 0.2f, 0.12217307090759277f, 0);
         delta = fast_subtract_rotations(angle, (*(HopPlayer *)g_hero_l03_state_block).rot_z);
         hero_start_pose_offset(0.0f, 0.0f, delta);
     } else {
@@ -348,7 +344,7 @@ void HeroUpdateHopVelocity(void) {
             (*(HopPlayer *)g_hero_l03_state_block).facing_angle = (*(HopSavedState *)g_hero_l03_state_alias).angle;
             qcopy(&(*(HopPlayer *)g_hero_l03_state_block).field_190, &(*(HopSavedState *)g_hero_l03_state_alias).basis);
         }
-        hero_steer_heading(0.04f, 0.2f, (*(HopPlayer *)g_hero_l03_state_block).field_494, 0);
+        hero_steer_heading(0, 0.04f, 0.2f, (*(HopPlayer *)g_hero_l03_state_block).field_494);
         if ((*(HopPlayer *)g_hero_l03_state_block).field_1454) {
             (*(HopPlayer *)g_hero_l03_state_block).field_1458 = oldAngle;
             qcopy(&(*(HopPlayer *)g_hero_l03_state_block).field_1440, &temp);
@@ -367,7 +363,7 @@ void HeroUpdateHopVelocity(void) {
             float angle = cam_get_view_space_vector_length(&(*(HopPlayer *)g_hero_l03_state_block).vel_x);
 
             ApproachValue(&angle, 0.0f, brake);
-            cam_set_view_space_vector_length(angle, &(*(HopPlayer *)g_hero_l03_state_block).vel_x, &(*(HopPlayer *)g_hero_l03_state_block).vel_x);
+            cam_set_view_space_vector_length(&(*(HopPlayer *)g_hero_l03_state_block).vel_x, &(*(HopPlayer *)g_hero_l03_state_block).vel_x, angle);
             return;
         }
         if ((*(HopPlayer *)g_hero_l03_state_block).field_34A)
@@ -444,7 +440,7 @@ void EmitScaledObjectParticles(Moby *object)
                 particle->timer = duration;
                 payload->mode = mode;
                 payload->alpha = alpha;
-                payload->alpha_copy = (*(unsigned char *)((char *)particle + 0xA));
+                payload->alpha_copy = (*(unsigned char *)(&particle->timer));
             }
             i--;
         } while (i >= 0);
@@ -479,7 +475,7 @@ void EmitScaledObjectParticles(Moby *object)
                     particle->spin = math_random_int_below(255);
                     payload->mode = mode;
                     payload->alpha = alpha;
-                    payload->alpha_copy = (*(unsigned char *)((char *)particle + 0xA));
+                    payload->alpha_copy = (*(unsigned char *)(&particle->timer));
                 }
                 j--;
             } while (j >= 0);
@@ -488,24 +484,14 @@ void EmitScaledObjectParticles(Moby *object)
 }
 
 
-/* func_L03_00329EF0 is defined in L03_002AB5C8-region.c. */
-
-
-/* func_L03_00339128 is defined in L03_00339128-qcopy.c. */
-
 /* Starts an effect only when the entry is in use and the check on it passes. */
 void part_start_effect_if_active(unsigned char *effect) {
     if (*(short *)(effect + 0xA) == -1)
         return;
-    if (func_2EEC20(effect + 0xA) == 0)
+    if (FastDecTimer(effect + 0xA) == 0)
         return;
-    func_331270(effect);
+    part_kill(effect);
 }
-
-
-/* func_L03_0038AB30 is defined in L03_002AB5C8-ribbon.c (its own loop-pass flags). */
-
-/* func_L03_0038B238 is defined in L03_002AB5C8-g8.c (this unit has no $gp access for it). */
 
 
 /* Sets up an effect record with the same value in its first four slots and default scales. */
@@ -513,7 +499,7 @@ void part_l03_init_effect_record(unsigned char *effect, int param_a, int param_b
     WorldQuad *record = effect;
     int value = fill_value;
 
-    func_2ECA50(effect, param_a, param_b, 0x80);
+    gfx_init_quad_packet_state(effect, param_a, param_b, 0x80);
     record->colors[3] = value;
     record->colors[2] = value;
     record->colors[1] = value;
@@ -545,7 +531,7 @@ typedef struct {
 void moby_recenter_group_vertices(Moby *object)
 {
     float center[4];
-    VertexGroupState *state = (VertexGroupState *)object->pvars;
+    TimedEffectVars *state = object->pvars;
     float (**table)[4] = g_path_l03_entry_table;
     float (*vertices)[4];
     int i, j;
@@ -556,7 +542,7 @@ void moby_recenter_group_vertices(Moby *object)
             vec_average_list(center, vertices, state->count);
             for (j = 0; j < state->count; j++) {
                 FastVecSub(vertices + j + 1, vertices + j + 1, center);
-                FastVecAdd(vertices + j + 1, vertices + j + 1, state->offset);
+                FastVecAdd(vertices + j + 1, vertices + j + 1, state->origin);
             }
         }
     }
@@ -568,8 +554,8 @@ void moby_trigger_when_hero_near(unsigned char *object) {
     Hero *hero = g_hero_l03_state_block;
 
     if (hero->vehicle_mode == 0)
-        if (func_2EF158(&hero->motion, object + 0x10) < 1.7f)
-            func_2B8300(1, 0x3F, object);
+        if (fast_vec_dist(&hero->motion, object + 0x10) < 1.7f)
+            SetHeroMode(1, 0x3F, object);
 }
 
 
@@ -588,25 +574,14 @@ int bot_move_toward_waypoint(Moby *object, int index, int use_extra) {
 
     if (use_extra != 0)
         extra = bot_compute_speed_from_turn(object);
-    result = func_419B10((void *)state->route, object->position, index, &out, &state->route_start, &state->route_end, extra,
+    result = route_query_graph_heading((void *)state->route, object->position, index, &out, &state->route_start, &state->route_end, extra,
                     state->move.radius);
-    func_32D0F0(object, index, out);
+    moby_step_controller(object, index, out);
     return result;
 }
 
-/* func_L03_003C4240 is defined in L03_002AB5C8-g8.c (it reads two $gp constants). */
 
-/* func_L03_003C4368 is defined in L03_003C4368-g8.c. */
-
-/* func_L03_003C4468 is defined in L03_003C4468-flags.c. */
-
-/* func_L03_003C4578 is defined in L03_002AB5C8-g8.c (it reads $gp data). */
-
-
-/* func_L03_003C4A10 is defined in L03_002AB5C8-g8.c (it reads $gp data). */
-
-
-/* The level's own copy of the object's tilt routine (func_L03_003C4A10), at another address
+/* The level's own copy of the object's tilt routine (moby_aim_body_toward_point), at another address
    in every level that has it. */
 extern void ref_L03_003C4BD8_00(unsigned char *, void *);
 
@@ -669,14 +644,12 @@ typedef struct {
     unsigned int ref220;
 } L03GroupState;
 
-extern unsigned int moby_get_count_in_state_two(unsigned char *);
-
 
 /* Returns the entity nearest to the object, within 15.0, among its eight groups, that has bit 12
    of its flags at 0x34 set, a value of 5 at 0x46 of the record at 0x24, a height (at 0x18)
-   within 1.5 of the object's and that func_L03_00419BD8 accepts, or 0. */
+   within 1.5 of the object's and that route_check_points accepts, or 0. */
 unsigned char *moby_find_nearest_tilt_target(Moby *object) {
-    L03GroupState *vars = object->pvars;
+    BotVars *vars = object->pvars;
     unsigned short *id_list;
     Moby *entity;
     unsigned char *best = 0;
@@ -699,7 +672,7 @@ unsigned char *moby_find_nearest_tilt_target(Moby *object) {
             if (entity->flags & 0x1000) {
                 if (entity->pclass->type == 5) {
                     if (math_fabs(object->position[2] - entity->position[2]) < 1.5f) {
-                        if (route_check_points(vars->ref220, object->position, entity->position)) {
+                        if (route_check_points(vars->route, object->position, entity->position)) {
                             distance = vec_distance_xy(object->position, entity->position);
                             if (distance < best_distance) {
                                 best_distance = distance;
@@ -715,9 +688,9 @@ unsigned char *moby_find_nearest_tilt_target(Moby *object) {
 }
 
 /* Returns the entity of class 0xEF9 nearest to the object, within 15.0, among its eight groups
-   (func_L03_004197A8 and func_L03_00419BD8 must both accept it), or 0. */
+   (moby_get_count_in_state_two and route_check_points must both accept it), or 0. */
 unsigned char *moby_find_nearest_entity_a(Moby *object) {
-    L03GroupState *vars = object->pvars;
+    BotVars *vars = object->pvars;
     unsigned short *id_list;
     Moby *entity;
     unsigned char *best = 0;
@@ -735,7 +708,7 @@ unsigned char *moby_find_nearest_entity_a(Moby *object) {
                 break;
             if (entity->oclass == 0xEF9 /* moby class 3833 */) {
                 if (moby_get_count_in_state_two(entity)) {
-                    if (route_check_points(vars->ref220, object->position, entity->position)) {
+                    if (route_check_points(vars->route, object->position, entity->position)) {
                         distance = vec_distance_xy(object->position, entity->position);
                         if (distance < best_distance) {
                             best_distance = distance;
@@ -752,12 +725,12 @@ unsigned char *moby_find_nearest_entity_a(Moby *object) {
 extern unsigned int moby_check_against_stored_value(unsigned char *, unsigned char *);
 
 /* Returns the first entity of class 0x97A, in the object's eight groups, that
-   func_L03_003CAAC8 finds near the object or near the player, or 0. The group table is reached
+   moby_check_against_stored_value finds near the object or near the player, or 0. The group table is reached
    through a local pointer: with its address computed once outside the loops, the walk's other
    constants (0x97A, 0xFF, the player's address) all fit loop.c's budget for moving invariants
    out of the walk, as in retail. */
 unsigned char *moby_find_entity_nearby(Moby *object) {
-    L03GroupState *vars = object->pvars;
+    BotVars *vars = object->pvars;
     unsigned short **group_table = g_entity_id_lists;
     unsigned short *id_list;
     Moby *entity;
@@ -786,7 +759,7 @@ unsigned char *moby_find_entity_nearby(Moby *object) {
 /* Returns the entity of class 0xE87 or 0xE88 in state 1 nearest to the object, within 14.0,
    among its eight groups, or 0. */
 unsigned char *moby_find_nearest_entity_b(Moby *object) {
-    L03GroupState *vars = object->pvars;
+    BotVars *vars = object->pvars;
     unsigned short *id_list;
     Moby *entity;
     unsigned char *best = 0;
@@ -818,12 +791,12 @@ unsigned char *moby_find_nearest_entity_b(Moby *object) {
 
 extern int moby_is_in_state_one(unsigned char *);
 
-/* Returns the entity of class 0xB10, or of class 0xF4D that func_L03_003CA280 accepts (state 1),
+/* Returns the entity of class 0xB10, or of class 0xF4D that moby_is_in_state_one accepts (state 1),
    nearest to the object, within 10.0, among its eight groups (entities in state 0xFE or 0xFD are
-   skipped), or 0. The group table goes through a local pointer, as in func_L03_003C5128: that is
+   skipped), or 0. The group table goes through a local pointer, as in moby_find_entity_nearby: that is
    what leaves 0xFE out of loop.c's budget for hoisting the walk's constants, as in retail. */
 unsigned char *moby_find_nearest_pickup_target(Moby *object) {
-    L03GroupState *vars = object->pvars;
+    BotVars *vars = object->pvars;
     unsigned short **group_table = g_entity_id_lists;
     unsigned short *id_list;
     Moby *entity;
@@ -870,7 +843,7 @@ typedef struct {
 } L03SeekState;
 
 /* Picks the object's target or a nearer reachable entity (type 0x972) from its eight groups,
-   then copies that entity's position to a1 (height set by func_002A89A8) and its 0xF0 vector
+   then copies that entity's position to a1 (height set by coll_probe_ground_height_below) and its 0xF0 vector
    to a2. */
 void ChooseVisibleGroupTarget(Moby *object, float *out_position, float *out_forward) {
     L03SeekState *vars = object->pvars;
@@ -922,12 +895,10 @@ void ChooseVisibleGroupTarget(Moby *object, float *out_position, float *out_forw
 }
 
 
-/* func_L03_003C58F0 is defined in L03_002AB5C8-g8.c (it reads the group count through $gp). */
-
 /* Works out a speed-like value from the bot's turn amount, capped, times its count. */
 float bot_compute_speed_from_turn(unsigned char *object) {
     BotVars *vars = ((Moby *)object)->pvars;
-    float amount = func_2EF670(vars->move.target_distance, 1.5f);
+    float amount = fast_arc_tan(vars->move.target_distance, 1.5f);
     float count;
 
     if (amount > 1.4959966f)

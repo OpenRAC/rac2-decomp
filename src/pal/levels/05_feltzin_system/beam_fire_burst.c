@@ -1,19 +1,20 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 #include "pvars/feltzin_enemy_c.h"
 #include "structs/moby.h"
+#include "structs/flight_motion.h"
 
-typedef struct { char pad[0x160]; float strength; int unused; int timer, mode; } Camera05;
-extern Camera05 g_camera_l05_state;
+extern CameraShake g_camera_l05_state;
 extern struct { char pad[0x18]; char *hit; } g_collision_l05_result;
-extern int CollLine(void *a0, void *a1, int a2, char *a3, int a4);
 extern void hero_apply_damage_pal(float value);
 extern char g_beam_burst_colors[8];
 extern char *part_spawn_spinning_spark_pal(char *, float, float, float, float, int, char *, int, int);
-extern int func_001163B0(void);
 
 /* Once the record has a target and the state+0x268 countdown is clear: casts a ray over five
    times the offset to the target (shaking the camera on a 0xFBF hit), emits three random particles from
@@ -27,12 +28,12 @@ void beam_fire_burst_pal(Moby *object)
     char origin[16] __attribute__((aligned(16)));
     char colors[8];
     FeltzinEnemyCVars *state = object->pvars;
-    char *motion = moby_get_motion_data(object);
+    FlightMotion *motion = moby_get_motion_data(object);
     int i;
     char *position;
-    if (!motion || !*(char **)(motion + 0x120) || state->delay) return;
+    if (!motion || !*(char **)(&motion->target) || state->delay) return;
     position = object->position;
-    FastVecSub(delta, *(char **)(motion + 0x120) + 0x10, position);
+    FastVecSub(delta, *(char **)(&motion->target) + 0x10, position);
     {
         float speed = 0.70000005f;
         qcopy_nc(pos, position);
@@ -44,9 +45,9 @@ void beam_fire_burst_pal(Moby *object)
     if (CollLine(position, end, 0, object, 0)) {
         Moby *hit = g_collision_l05_result.hit;
         if (hit && hit->oclass == 0xFBF) {
-            g_camera_l05_state.strength = 0.05f;
-            g_camera_l05_state.timer = 25;
-            g_camera_l05_state.mode = 0;
+            g_camera_l05_state.shake = 0.05f;
+            g_camera_l05_state.shake_duration = 25;
+            g_camera_l05_state.shake_timer = 0;
             hero_apply_damage_pal(1.0f);
         }
     }
@@ -61,7 +62,7 @@ void beam_fire_burst_pal(Moby *object)
             if (particle) {
                 char *data = particle->data;
                 {
-                    int index = func_001163B0() % 2;
+                    int index = rand() % 2;
                     particle->blend = colors[index * 4];
                 }
                 particle->timer = 0x1D;

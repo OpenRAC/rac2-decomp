@@ -1,4 +1,7 @@
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -19,10 +22,9 @@ typedef struct {
     f32 f3C;
 } V_4198;
 extern s32 g_pad_pressed_flags;
-extern s32 stub_empty_29(s32), fast_dec_word_timer(void *);
-extern void DeleteMoby(void *), gfx_register_overlay_draw_callback(void *, void *);
+extern s32 stub_empty_29(s32);
 extern void draw_joint_aligned_beam_effect_pal(void), beam_spawn_trail_particles_pal(void *);
-extern s32 ref_PAL_0030A560_00(s32), fast_dec_word_timer(void *);
+extern s32 ref_PAL_0030A560_00(s32);
 
 /* Adapted from RAC1 update_beam_effect_lifecycle (OpenRAC, GPL-3.0). */
 void beam_effect_update_pal(void *obj) {

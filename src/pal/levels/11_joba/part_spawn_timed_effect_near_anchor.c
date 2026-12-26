@@ -2,13 +2,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-/* func_PAL_L11_0044CC18, the PAL copy of func_L11_004471A8: the same C, where the timer's reload
-   value is scaled to 50 Hz and 1.0f / 60.0f becomes 0.020000001f. D_L11_001B19A8 is a word: USA's
+/* part_spawn_timed_effect_near_anchor_pal, the PAL copy of part_spawn_timed_effect_near_anchor: the same C, where the timer's reload
+   value is scaled to 50 Hz and 1.0f / 60.0f becomes 0.020000001f. g_timed_effect_duration is a word: USA's
    halfword load is its narrowing to the u16 timer, which the scale here no longer allows. */
 
 
-extern s32 FastDecTimer(void *);
 extern float *arena_get_center_point(void *);
 extern char *joba_swirl_effect_create_pal(void *, void *, void *, float, float, float, float);
 extern s32 g_timed_effect_duration __attribute__((sda));

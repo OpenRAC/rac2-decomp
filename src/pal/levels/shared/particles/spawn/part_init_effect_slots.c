@@ -1,4 +1,4 @@
-/* func_PAL_L22_00400420, the PAL copy of func_L22_003FBBF0: the same C, where the slots'
+/* part_init_effect_slots_pal, the PAL copy of part_init_effect_slots: the same C, where the slots'
    initial value is an int scaled for 50 Hz, computed in a count-up loop. */
 #include "common.h"
 #include "structs/moby.h"
@@ -18,7 +18,6 @@ extern int ref_L22_003FBBF0_00 __attribute__((sda));
 extern float g_effect_anchor_init_length __attribute__((sda));
 extern u8 * g_effect_owner_moby;
 extern u8 g_effect_anchor_table[], g_effect_anchor_axes[];
-extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 
 /* Initialize the particle slots and their direction tables. */
 void part_init_effect_slots_pal(Moby *obj) {

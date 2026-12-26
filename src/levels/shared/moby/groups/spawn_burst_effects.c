@@ -1,7 +1,8 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/particles.h"
-/* func_L00_0040DF58: offset explosion burst (family F6, see func_L16_00406550). One flash group half
+/* SpawnBurstEffects: offset explosion burst (family F6, see part_l16_spawn_explosion_burst). One flash group half
  * a forward vector ahead of the object, then the configured particle groups. The two fire loops count
  * up in the source: the loop pass reverses them after hoisting the colour table address, which is what
  * orders the first loop's preheader. The emitters take their float parameters interleaved with the ints.
@@ -12,9 +13,8 @@
 extern float g_explosion_l00_inner_scale __attribute__((sda)), g_explosion_l00_outer_scale __attribute__((sda));
 extern int g_explosion_l00_particle_kind __attribute__((sda));
 extern float g_default_vector[4] MACRO_ADDR;
-typedef struct { u8 pad[0x140]; float target[4]; } CameraView;
 typedef struct { u8 pad[0xD4]; u8 *sparkColors; u8 pad2[0x98]; u8 *fireColors; } EffectTables;
-extern CameraView g_camera_l00_state;
+extern CameraPosition g_camera_l00_state;
 extern EffectTables g_part_tex_l00_by_type;
 typedef struct BurstPayload {
     u8 pad00[4];
@@ -31,7 +31,7 @@ typedef struct BurstParticle {
     u8 pad0C[0x14];
     BurstPayload payload;
 } BurstParticle;
-extern u8 *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, int, float, float);
+extern u8 *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 typedef struct BurstSettings {
     u8 pad00[0x14];
     float scale;
@@ -79,8 +79,8 @@ void SpawnBurstEffects(Moby *object, void *up)
             float heading, angle, size, speed;
             int phase, lifetime;
             u8 *effect;
-            heading = fast_arc_tan(g_camera_l00_state.target[0] - object->position[0],
-                g_camera_l00_state.target[1] - object->position[1]);
+            heading = fast_arc_tan(g_camera_l00_state.position[0] - object->position[0],
+                g_camera_l00_state.position[1] - object->position[1]);
             phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             lifetime = math_random_int_range(30, 50);
             position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * settings->scale;
@@ -107,8 +107,8 @@ void SpawnBurstEffects(Moby *object, void *up)
         for (i = 0; i < settings->count24; i++) {
             float heading, angle, size, speed;
             int phase, lifetime;
-            heading = fast_arc_tan(g_camera_l00_state.target[0] - object->position[0],
-                g_camera_l00_state.target[1] - object->position[1]);
+            heading = fast_arc_tan(g_camera_l00_state.position[0] - object->position[0],
+                g_camera_l00_state.position[1] - object->position[1]);
             phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             lifetime = math_random_int_range(30, 50);
             position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * settings->scale;
@@ -131,8 +131,8 @@ void SpawnBurstEffects(Moby *object, void *up)
         for (i = 0; i < settings->count28; i++) {
             float heading, angle, size, speed;
             int phase, lifetime;
-            heading = fast_arc_tan(g_camera_l00_state.target[0] - object->position[0],
-                g_camera_l00_state.target[1] - object->position[1]);
+            heading = fast_arc_tan(g_camera_l00_state.position[0] - object->position[0],
+                g_camera_l00_state.position[1] - object->position[1]);
             phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             lifetime = math_random_int_range(30, 50);
             position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * settings->scale;
@@ -159,8 +159,8 @@ void SpawnBurstEffects(Moby *object, void *up)
     {
         int sign = 1, i;
         float angle;
-        angle = fast_arc_tan(g_camera_l00_state.target[0] - object->position[0],
-            g_camera_l00_state.target[1] - object->position[1]);
+        angle = fast_arc_tan(g_camera_l00_state.position[0] - object->position[0],
+            g_camera_l00_state.position[1] - object->position[1]);
         for (i = 0; i < settings->count2C; i++) {
             float radius, roll, turn;
             u8 *effect;
@@ -172,8 +172,7 @@ void SpawnBurstEffects(Moby *object, void *up)
             roll = math_random_signed_float_range(0.0f, 1.3962636f);
             turn = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.5707965f));
             vec_build_spherical_offset(velocity, radius, turn, roll);
-            effect = SpawnSpinningSparkParticle(position, 0.0f, 1.0f, sign, velocity, 0x323232, 0, 1.01f,
-                settings->scale * 315000.0f);
+            effect = SpawnSpinningSparkParticle(position, 0.0f, 1.0f, 1.01f, sign, velocity, settings->scale * 315000.0f, 0x323232, 0);
             if (effect) {
                 BurstParticle *particle = (BurstParticle *)effect;
                 BurstPayload *payload = &particle->payload;

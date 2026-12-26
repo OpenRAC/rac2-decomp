@@ -1,4 +1,4 @@
-/* func_L02_003E7B58: -G8 so D_L02_001B0A00 (a small-data table) is a MACRO_ADDR la; the
+/* DrawScrollingTileBands: -G8 so g_effect_texture_ids (a small-data table) is a MACRO_ADDR la; the
  * assembler gives it the lui/addiu pair retail rematerialises in the texture loop. */
 #include "common.h"
 #include "structs/moby.h"

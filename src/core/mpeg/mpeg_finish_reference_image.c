@@ -2,7 +2,6 @@
 #include "structs/mpeg.h"
 
 
-
 /* Marks the MPEG picture decoder as finished with the current picture. */
 s32 mpeg_finish_reference_image(void *decoder) {
     MpegDecoder *dec = (MpegDecoder *)decoder;

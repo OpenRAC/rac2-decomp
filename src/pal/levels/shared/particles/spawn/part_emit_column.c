@@ -5,9 +5,9 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-/* func_PAL_L22_003F9B18, the PAL copy of func_L22_003F5688: the same C, where the kind and
+/* part_emit_column_pal, the PAL copy of part_emit_column: the same C, where the kind and
  * duration take the 50 Hz scale, the constant 60 becomes 50, and the duration's bounds are
- * read as words 1 and 2 of D_L22_001B0A48, absolute, instead of through $gp.
+ * read as words 1 and 2 of g_column_int_params_b, absolute, instead of through $gp.
  *
  * -fno-gcse: retail rebuilds the object offsets and the size table's GP base in
  * every iteration, which gcse's PRE would hoist into saved registers. */
@@ -24,7 +24,7 @@ extern int D_L22_001B0A48_gp[] SDATA(D_L22_001B0A48);
 
 /* The EE passes three vectors and five ints in registers, the ninth int on the stack. */
 
-/* Spawn func_002BAA28 entries along the object's height: the count scales with the
+/* Spawn part_spawn_trail entries along the object's height: the count scales with the
  * height and the level's density (a fifth of it unless fullDensity), each at a
  * random spread transformed into the object's frame, with random colours and size. */
 void part_emit_column_pal(Moby *object, int full_density)

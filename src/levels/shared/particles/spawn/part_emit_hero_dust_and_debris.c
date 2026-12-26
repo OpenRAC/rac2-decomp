@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game/moby.h"
-#include "game/particles.h"
+
+extern void part_emit_hero_splash(int ring_count, int drop_count, int with_moby);
+extern struct Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
 /* KEPT: the qcopy options keep retail's 16-byte copy, and with -fno-gcse each loop gets the hero's address again
    (config/cflags.txt). */
 #include "structs/particle.h"

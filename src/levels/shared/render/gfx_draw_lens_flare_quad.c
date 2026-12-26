@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 
-/* func_002820D0 (src/game/render/gfx_draw_billboard_quad_with_uv.c) with an explicit facing direction: the same quad
+/* gfx_draw_billboard_quad_with_uv (src/game/render/gfx_draw_billboard_quad_with_uv.c) with an explicit facing direction: the same quad
    packet, basis and UV handling, so this unit uses the same -frac2-qcopy profile. */
 typedef struct { float u, v; } TexCoord;
 typedef struct {
@@ -15,7 +15,6 @@ typedef struct {
 } QuadPacket;
 
 extern float g_quad_l18_corner_table[4][4];
-extern void gfx_world_to_screen_unit(s32, float *, float *);
 
 /* Draws a quad facing DIRECTION at POSITION, then redraws it textured, with the caller's four
    UV pairs or, without them, the projected corners pushed apart by SPREAD; UVs clamp to [0, 1]. */
@@ -76,7 +75,7 @@ void gfx_draw_lens_flare_quad(Vec4 *position, Vec4 *direction, s32 opacity, floa
                 packet.uv[i].u += spread;
             {
                 /* Assigning through the value leaves one store after the join, its address
-                   copied before the branch, as retail has it (see func_002820D0). */
+                   copied before the branch, as retail has it (see gfx_draw_billboard_quad_with_uv). */
                 float value = packet.uv[i].v;
                 packet.uv[i].v = value = (i & 1) ? value + spread : value - spread;
             }

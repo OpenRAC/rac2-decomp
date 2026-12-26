@@ -8,6 +8,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawBeamQuadsAndRingTrailVars {
@@ -35,8 +36,6 @@ extern float g_laser_beam_uvs[8] __attribute__((sda));
 extern float g_laser_beam_uv_v[] MACRO_ADDR;
 extern int g_laser_beam_colors[2] __attribute__((sda));
 extern int g_frame_l03_counter, g_laser_beam_color_end;
-extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern int CollLine(void *, void *, int, void *, void *);
 /* Draws the laser beam as glowing strips with a fading trail and plays its sound. */
 void DrawBeamQuadsAndRingTrail(Moby *obj)
 {
@@ -130,7 +129,7 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
     }
 }
 
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void fading_effect_update(void);
 typedef struct { u8 pad[0x120]; int entries[10]; int count; int active; } EntryGroup;
 extern u8 g_barrel_entry_groups[];
@@ -210,13 +209,13 @@ void endako_exploding_barrier_update(Moby *obj)
             state->timer = 230;
             for (i = -1; i < 2; i++) {
                 vec_local_offset_to_world(obj, pos, (float)(i << 3), -6.0f, 5.0f);
-                SpawnExplosion(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, 0, 0);
+                SpawnExplosion(pos, .75f, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 20.0f);
             }
             state->timer = 10;
         } else if (fast_dec_word_timer(&state->timer)) {
             for (i = -1; i < 2; i++) {
                 vec_local_offset_to_world(obj, pos, (float)(i << 3), -6.0f, 15.0f);
-                SpawnExplosion(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, 0, 0);
+                SpawnExplosion(pos, .75f, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 20.0f);
             }
             state->timer = 10;
             moby_set_state(obj, 3, -1);
@@ -226,7 +225,7 @@ void endako_exploding_barrier_update(Moby *obj)
         if (!fast_dec_word_timer(&state->timer)) break;
         for (i = -1; i < 2; i++) {
             vec_local_offset_to_world(obj, pos, (float)(i << 3), -6.0f, 25.0f);
-            SpawnExplosion(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, i == 0, 0);
+            SpawnExplosion(pos, .75f, 0, 5, 5, 5, 5, 5, 0, 0, 0, i == 0, 0, 20.0f);
         }
         if ((u16)obj->uid & 1) {
             counter = g_moby_nibble_table + ((obj->uid >> 1) + (g_current_map_index << 10));

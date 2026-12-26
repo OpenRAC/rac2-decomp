@@ -10,12 +10,12 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
+#include "structs/impact.h"
 
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
 extern char g_camera_l11_position[];
 extern float moby_update_aim_target_strength_pal(void *, void *);
 extern void gfx_start_color_fade_pal(void *, void *);
-extern float func_L00_002EE290(void *);
 extern void drone_update_lock_on(char *);
 extern void drone_reset_to_idle_pal(char *);
 extern u8 *arena_get_center_point(u8 *);
@@ -33,7 +33,7 @@ void drone_launcher_update_state_pal(Moby *moby)
     float dot;
     float length;
     int voice_index;
-    char *slot;
+    Impact *slot;
     VoicePoolRow *voice;
     u8 *effect_obj;
 
@@ -95,14 +95,14 @@ void drone_launcher_update_state_pal(Moby *moby)
         vars->move.flags &= ~0x10;
     else
         vars->move.flags |= 0x10;
-    slot = (char *)moby_get_hit(moby, 0x10000, 0);
+    slot = moby_get_hit(moby, 0x10000, 0);
     if (slot != 0) {
-        effect_obj = *(u8 **)(slot + 0x20);
+        effect_obj = *(u8 **)(&slot->source);
         if (effect_obj != 0) {
             if (*(short *)(effect_obj + 0xAA) == 0xA03)
-                *(int *)(slot + 0x2C) = 0;
+                *(int *)(&slot->damage) = 0;
             else if (moby->in_view == 0 && *(short *)(effect_obj + 0xAA) == 0xB89)
-                *(int *)(slot + 0x2C) = 0;
+                *(int *)(&slot->damage) = 0;
         }
     }
     aim_damage = moby_update_aim_target_strength_pal(moby, slot);
@@ -110,7 +110,7 @@ void drone_launcher_update_state_pal(Moby *moby)
     vars->info.health -= aim_damage;
     if (aim_damage != 0.0f) {
         if (moby->state != 3 && moby->state != 0xE) {
-            vec_scale_to_length((char *)push, slot + 0x10, 1.2f);
+            vec_scale_to_length((char *)push, slot->push, 1.2f);
             vec_random_direction(jitter, -0.2f, 0.2f);
             FastVecAdd(push, push, jitter);
             if (vars->mode == 0) {
@@ -150,7 +150,7 @@ void drone_launcher_update_state_pal(Moby *moby)
             effect_obj = arena_get_center_point(moby->parent);
             FastVecSub(push, moby->position, effect_obj);
             push[2] = 0.0f;
-            if (func_L00_002EE290(push) > 225.0f) {
+            if (vector_length_sq(push) > 225.0f) {
                 vec_scale_to_length((char *)push, push, 15.0f);
                 effect_obj = arena_get_center_point(moby->parent);
                 FastVecAdd(moby->position, push, effect_obj);

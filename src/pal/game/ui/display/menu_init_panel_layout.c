@@ -10,9 +10,3 @@ void menu_init_panel_layout_pal(u8 *panel) {
  *(s32 *)(panel+0x74)=-2;*(s32 *)(panel+0x78)=25;
  *(u16 *)(panel+0x48)=0;*(u16 *)(panel+0x4a)=0;*(s32 *)(panel+0x70)=0;
 }
-
-
-
-
-
-

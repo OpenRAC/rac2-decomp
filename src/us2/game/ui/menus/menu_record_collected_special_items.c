@@ -17,7 +17,7 @@ extern unsigned char g_special_item_collected_f[] __attribute__((sda));
 extern unsigned char g_special_item_collected_g[] __attribute__((sda));
 extern unsigned char g_special_item_collected_h[] __attribute__((sda));
 
-/* func_US2_002D2538, the v2.00 copy of func_002D1590: the same C, where the last test also needs D_001A79F0 > 0. */
+/* short_cuts_page_enter_us2, the v2.00 copy of short_cuts_page_enter: the same C, where the last test also needs g_current_map_index > 0. */
 int short_cuts_page_enter_us2(void)
 {
     if (g_ui[0] != 0 && ((unsigned char *)g_player_stats)[0xA] != 0) {

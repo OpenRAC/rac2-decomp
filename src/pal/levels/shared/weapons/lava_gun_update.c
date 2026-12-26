@@ -1,4 +1,4 @@
-/* func_PAL_L00_0041EF38, the PAL copy of func_L00_00419C98: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_0032D758 becomes func_PAL_0032F0B8; rename func_L00_002C42E0 becomes func_PAL_L00_002C4480; rename func_L00_0041A5C0 becomes func_PAL_L00_0041F868; rename func_L00_0041BAE8 becomes func_PAL_L00_00420D90; lit 10.0f becomes 12.0f. */
+/* lava_l00_l00_gun_update_pal, the PAL copy of lava_l00_gun_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename hero_l00_set_move_state becomes hero_l00_set_move_state_pal; rename lava_gun_update_blobs becomes lava_gun_update_blobs_pal; rename part_l00_update_effect_slots_2 becomes part_l00_update_effect_slots_2_pal; lit 10.0f becomes 12.0f. */
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -48,16 +48,11 @@ extern char *g_area_hit_targets[];
 extern int g_hero_locked_flag;
 extern int g_game_l00_mode;
 extern char ref_L00_00419C98_00[];
-extern unsigned char *mem_align_up_sixteen_alt(int);
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern int coll_process_hit(float, char *, int, char *, int);
-extern void make_hit_descriptor(void *, char *, int, void *, float);
 extern int StartAttachedEffect_pal(char *, int, char *);
 extern s32 hero_l00_set_move_state_pal(int, int);
-extern void AppendVectorRingEntry(char *, char *, void *, int);
 extern void lava_gun_update_blobs_pal(char *);
-extern void lava_gun_update_ring_entries(char *);
 extern void part_l00_update_effect_slots_2_pal(char *);
 extern void ref_L00_00419C98_01(void *, char *);
 

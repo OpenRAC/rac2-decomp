@@ -6,9 +6,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
+
 
 /* Projectile steering, collision response and impact effects shared by Barlow and Joba.
  * The aligned 0x50-byte template uses the compiler's normal quadword block move.
@@ -23,23 +24,19 @@ extern unsigned char g_camera_l04_state[];
 extern unsigned char g_special_moby_list[];
 extern char g_camera_l04_position[];
 extern HomingUpdateColors g_homing_rocket_colors_a, g_homing_rocket_colors_b;
-extern int FastDecTimer(void *);
-extern float math_approach_with_velocity(void *, float, void *, float, float, float, int);
 extern void * part_spawn_trailing_spark(void *, void *, int, int, int, int, float);
 extern unsigned char *part_spawn_cloud(void *, void *, int, int, int, int, float, float, float, float, float);
 extern unsigned char *bike_find_aim_target(void *, void *, void *, void *, void *, void *, float, float);
 extern void projectile_steer_around_walls(void *, void *, void *);
 extern void racer_update_event_streak(void);
 extern void *SweepProjectileCollision(void *, void *, void *, void *, void *, void *, void *);
-extern int coll_process_hit(void *, int, void *, float, int);
-extern void func_L03_002EFB60(void *, void *, float);
+extern int coll_process_hit(void *, float, int, void *, int);
 extern void level_draw_helper(void *, void *, void *);
-extern void * part_spawn_spark(void *, void *, int, int, int, int, int, int, int, float);
+extern void * part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 extern void * part_spawn_spinning_debris(void *, void *, int, int, int);
-extern void * part_spawn_firework_spark(void *, void *, int, int, int, int, float, float, int, int);
+extern void * part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
 extern void part_spawn_color_blend(void *, void *, int, int, int, float);
 extern void * part_spawn_shockwave_ring(void *, void *, void *, float, int, unsigned char, unsigned char, unsigned char, unsigned char);
-extern void *moby_spawn_template_effect(void *, void *, int, void *);
 extern void * part_spawn_blast_effect_moby(void *, void *, void *, float);
 /* Updates the homing rocket: it steers at its target, leaves a smoke trail, and blows up with sparks and a camera shake when it hits. */
 void homing_rocket_update(Moby *rocket) {
@@ -161,7 +158,7 @@ void homing_rocket_update(Moby *rocket) {
     if(!rocket->command) goto finish;
     snd_play_from_class_bank(11,0,rocket,0xBBC /* moby class 3004 */);
     if(target && target->oclass!=0xBBC /* moby class 3004 */) {
-        lifeA=coll_process_hit(rocket->position,16,rocket,2.0f,0);
+        lifeA=coll_process_hit(rocket->position, 2.0f, 16, rocket, 0);
         *(VecQuad *)&temp = *(VecQuad *)rocket->position;
         moby_queue_knockback_for_nodes(rocket,&temp,g_special_moby_list,lifeA,collision,0x30000,3,1,2,1,1);
     }
@@ -172,8 +169,8 @@ void homing_rocket_update(Moby *rocket) {
     multiply_matrix(crossSquared,cross,cross);
     for(i=0;i<10;i++) {
         angle=math_random_angle();
-        func_L03_002EFB60(matA,crossSquared,1-FastCos(angle));
-        func_L03_002EFB60(matB,cross,FastSin(angle));
+        scale_matrix_rows(matA,crossSquared,1-FastCos(angle));
+        scale_matrix_rows(matB,cross,FastSin(angle));
         level_draw_helper(matB,matB,matA);
         set_identity_matrix(matA);
         level_draw_helper(matC,matB,matA);
@@ -181,7 +178,7 @@ void homing_rocket_update(Moby *rocket) {
         vec_scale_to_length(&temp,&temp,math_random_float_range(8.5f,16.5f)*0.016666668f);
         temp.f[2]+=0.083333336f;
         FastVecAdd(&temp,&temp,&velocity);
-        part_spawn_spark(rocket->position,&temp,0x4F007FFF,0x1F00007F,math_random_int_range(60,120),1,-1,-1,0,40000);
+        part_spawn_spark(rocket->position, &temp, 0x4F007FFF, 0x1F00007F, 40000, math_random_int_range(60,120), 1, -1, -1, 0);
     }
     random.q = 0;
     random.f[0]=math_random_float_range(-1,1); random.f[1]=math_random_float_range(-1,1); random.f[2]=math_random_float_range(-1,1);
@@ -205,11 +202,11 @@ void homing_rocket_update(Moby *rocket) {
         {
             unsigned int *ca=colorsA.colors.v+math_random_int_below(6), *cb=colorsB.v+math_random_int_below(6);
             int la=math_random_int_range(15,20), lb=math_random_int_range(25,30);
-            part_spawn_firework_spark(rocket->position,&velocity,*ca,*cb,la,lb,400000,speed,0,0);
+            part_spawn_firework_spark(rocket->position, &velocity, *ca, *cb, 400000, la, lb, speed, 0, 0);
         }
         {
             int la=math_random_int_range(5,10), lb=math_random_int_range(15,20);
-            part_spawn_firework_spark(rocket->position,&velocity,0x7FFFFFFF,0xFFFFFF,la,lb,400000,speed*0.5f,0,0);
+            part_spawn_firework_spark(rocket->position, &velocity, 0x7FFFFFFF, 0xFFFFFF, 400000, la, lb, speed*0.5f, 0, 0);
         }
     }
     for(j=0;j<10;j++) {

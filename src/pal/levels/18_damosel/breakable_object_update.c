@@ -6,6 +6,7 @@
 #include "pvars/breakable_object4484.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/impact.h"
 extern float g_breakable_corner_table[16] __attribute__((sda));
 extern int g_breakable_piece_lifetime __attribute__((sda));
 extern float g_breakable_piece_spread_range[2] __attribute__((sda));
@@ -21,7 +22,8 @@ void breakable_l18_object_update_pal(Moby *obj) {
     float offset[4] __attribute__((aligned(16)));
     float corner_a[4] __attribute__((aligned(16)));
     float corner_b[4] __attribute__((aligned(16)));
-    u8 *state = obj->pvars, *effect;
+    u8 *state = obj->pvars;
+    Impact *effect;
     int i, x, y;
     float *corner, *corner_a_ptr, *corner_b_ptr;
 
@@ -55,8 +57,8 @@ void breakable_l18_object_update_pal(Moby *obj) {
             *(VecQuad *)corner_b = 0;
             corner_b[0] = 3.f;
             corner_b[1] = 3.f;
-            *(float *)(effect + 0x18) = .75f;
-            FastVecScale(offset, effect + 0x10, math_random_float_range(6.f, 8.f));
+            effect->push[2] = .75f;
+            FastVecScale(offset, effect->push, math_random_float_range(6.f, 8.f));
             qcopy(corner_a, offset);
             FastVecSub(offset, offset, corner_b);
             FastVecAdd(corner_a, corner_a, corner_b);

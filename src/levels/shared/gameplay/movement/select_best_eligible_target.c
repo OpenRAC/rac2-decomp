@@ -4,13 +4,14 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "structs/moby_blocks.h"
+#include "game/collision.h"
 
 extern char *g_target_l00_list[];
 extern unsigned char g_cam_follow_matrix[];
 
 extern float hero_score_target_by_heading(char *, float, float, float, float, int *);
 extern float hero_score_target_by_aim_axis(char *, void *, float, float, float, int *, void *);
-extern int CollLine(void *, void *, int, int, int);
 
 /* Select the best eligible hero target, optionally testing line of sight. */
 char *SelectBestEligibleTarget(void *axis, int type, int occlusion, float range,
@@ -32,8 +33,8 @@ char *SelectBestEligibleTarget(void *axis, int type, int occlusion, float range,
         if (type != -1 && object->pclass->type != type)
             continue;
         if (type == 5) {
-            float *data = moby_get_target_info(object);
-            if (!data || data[0] == 0.0f)
+            TargetInfo *data = moby_get_target_info(object);
+            if (!data || data->health == 0.0f)
                 continue;
         }
         if (!(object->flags & MOBY_IS_TARGET))

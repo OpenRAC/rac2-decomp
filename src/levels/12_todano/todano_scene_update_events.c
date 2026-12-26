@@ -6,6 +6,7 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 /* Per-frame Todano scene update: flag, refresh or rotate the tracked objects, register the
    tuning callback, then, in mode 5, emit effects at the two emitters and run the current event.
@@ -55,10 +56,8 @@ extern int g_scene_spawn_param_f[] __attribute__((sda));
 extern int g_scene_spawn_param_i[] __attribute__((sda));
 extern int g_scene_spawn_param_h[] __attribute__((sda));
 
-extern void gfx_add_draw_callback_first(void (*)(void), void *);
 extern void todano_refresh_scene_tuning(void);
-extern void moby_transform_joint_to_world(void *, int, void *);
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern unsigned char *part_l00_spawn_spinning(void *, void *, int);
 
 /* Todano cutscene scene update (runs every frame). It marks and refreshes the scene objects,
@@ -131,7 +130,7 @@ void todano_scene_update_events(void)
         g_hero_state_copy_a.time = 45;
         g_hero_state_copy_a.flag = 0;
         moby_transform_joint_to_world(g_trail_slice_state.objects[4], 0, &pos_a);
-        SpawnExplosion(&pos_a, 1, 25, 20, 20, 20, 45, 1, 0.666f, 20.0f, 1, 1, 0, 0);
+        SpawnExplosion(&pos_a, 0.666f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
         break;
     case 0x6F5:
         g_hero_state_copy_a.fade = 0.5f;
@@ -152,7 +151,7 @@ void todano_scene_update_events(void)
         g_hero_state_copy_a.flag = 0;
         matrix_mul_vec3(&pos_a, &pos_a, &g_hero_state_copy_a.rot);
         FastVecAdd(&pos_a, &pos_a, &g_hero_state_copy_a.pos);
-        SpawnExplosion(&pos_a, 1, 25, 20, 20, 20, 45, 1, 0.666f, 20.0f, 1, 1, 0, 0);
+        SpawnExplosion(&pos_a, 0.666f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
         for (spark_index = 24; spark_index >= 0; spark_index--) {
             qcopy(&pos_b, &pos_a);
             vec_add_random_offset(&pos_b, 0.3f);

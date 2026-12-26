@@ -3,6 +3,8 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "pvars/hoverbike_racer.h"
+#include "game/render.h"
 
 
 extern u8 *g_moby_l04_pool;
@@ -14,15 +16,15 @@ extern int g_race_time_ticks[] __attribute__((sda));
    the next racer in the ordered list. */
 void race_sort_racers_by_finish_time(Moby *player) {
     u8 *racers[24], **next_racer;
-    u8 *vars = player->pvars;
+    HoverbikeRacerVars *vars = player->pvars;
     Moby *racer;
     u8 *racer_vars, *route;
-    int *racer_slot = (int *)(vars + 0x1E4);
+    int *racer_slot = (int *)(vars->slots_1E4);
     int i, j, racer_count = 1, finish_a, finish_b, slots_left;
     float length, distance;
 
     next_racer = racers + 1;
-    *(u8 **)(vars + 0x39C) = player;
+    *(u8 **)(vars->pad_39C) = player;
     racers[0] = player;
     for (slots_left = 19; slots_left >= 0; slots_left--, racer_slot++) {
         if (*racer_slot != -1) {
@@ -31,7 +33,7 @@ void race_sort_racers_by_finish_time(Moby *player) {
             *next_racer++ = racer;
             racer_count++;
             if (*(int *)(racer_vars + 0x1A0) == 0) {
-                route = g_route_path_table[*(int *)(vars + 0x1A8)];
+                route = g_route_path_table[*(int *)(&vars->pad_1A0[8])];
                 length = (float)*(int *)route * *(float *)(route + 0x1C);
                 distance = length - *(float *)(racer_vars + 0x11C) +
                            length * (float)(g_current_lap[0] - *(int *)(racer_vars + 0x160));
@@ -76,17 +78,17 @@ void race_sort_racers_by_finish_time(Moby *player) {
             }
         }
     }
-    *(u8 **)(vars + 0x39C) = racers[0];
+    *(u8 **)(vars->pad_39C) = racers[0];
     for (i = 0; i < racer_count; i++) {
         Moby *racer;
         u8 *racer_vars;
         racer = racers[i];
         if (racer->oclass == 0xBBC /* moby class 3004 */) {
-            *(int *)(vars + 0x320) = i + 1;
+            vars->unk_320 = i + 1;
             if (i == racer_count - 1) {
-                *(u8 **)(vars + 0x3A0) = 0;
+                *(u8 **)(&vars->pad_39C[4]) = 0;
             } else {
-                *(u8 **)(vars + 0x3A0) = racers[i + 1];
+                *(u8 **)(&vars->pad_39C[4]) = racers[i + 1];
             }
         } else if (racer->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
             racer_vars = racer->pvars;
@@ -120,7 +122,6 @@ extern Trail g_racer_trail_pool[] __attribute__((sda));
 extern int g_race_bike_mode __attribute__((sda));
 extern void *g_race_controller __attribute__((sda));
 extern void trail_update_active_entries(void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 /* Moves the trails left behind by the racers: drops them to the ground, ages them, adds new points and fades finished ones away. */
 void racer_update_trails(void)
 {

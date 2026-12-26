@@ -5,9 +5,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 
 
-/* func_PAL_L04_003FA088, the PAL copy of func_L04_003F5F30: the same C, where the alpha steps take PAL's 50 Hz scale. */
+/* glow_l04_ring_init_pal, the PAL copy of glow_l04_ring_init: the same C, where the alpha steps take PAL's 50 Hz scale. */
 void glow_l04_ring_init_pal(Moby *moby) {
     RotatingEffectVars *vars = moby->pvars;
     float *phase;
@@ -19,22 +20,21 @@ void glow_l04_ring_init_pal(Moby *moby) {
     for (i = 3; i >= 0; i--) {
         *phase++ = (float)math_random_int_below(0xFF);
     }
-    vars->unk_24 = -1.0f;
-    vars->unk_28 = -2.25f;
-    vars->unk_2C = 1.25f;
-    vars->unk_30 = 2.5f;
+    vars->rate[0] = -1.0f;
+    vars->rate[1] = -2.25f;
+    vars->rate[2] = 1.25f;
+    vars->rate[3] = 2.5f;
     delay = (int *)((unsigned char *)vars + 0x34);
     for (j = 0; j < 4; j++) {
         delay[j] = ((0x3F + j * 0x40) * 5 + 2) / 6;
     }
-    vars->unk_44 = 2.0f;
-    vars->unk_48 = 2.5f;
-    vars->unk_4C = 2.5f;
-    vars->unk_50 = 2.0f;
+    vars->size[0] = 2.0f;
+    vars->size[1] = 2.5f;
+    vars->size[2] = 2.5f;
+    vars->size[3] = 2.0f;
 }
 
 extern unsigned char g_glow_ring_pulse_away_point[];
-extern void *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 typedef struct { char pad[0x14]; float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 
 /* Draws the glow ring: moves four pulsing sprites around the ring, fading their colour, and spawns one particle for each. */
@@ -70,7 +70,7 @@ void glow_ring_update_pal(Moby *moby)
     }
 }
 
-/* func_PAL_L04_003FD168, the PAL copy of func_L04_003F8FA0: the same C as func_PAL_L04_003FA088, every field four bytes lower. */
+/* glow_ring_init_variant_pal, the PAL copy of glow_ring_init_variant: the same C as glow_l04_ring_init_pal, every field four bytes lower. */
 void glow_ring_init_variant_pal(Moby *moby) {
     RaceItemBoxVars *vars = moby->pvars;
     float *phase;
@@ -82,17 +82,16 @@ void glow_ring_init_variant_pal(Moby *moby) {
     for (i = 3; i >= 0; i--) {
         *phase++ = (float)math_random_int_below(0xFF);
     }
-    vars->unk_20 = -1.0f;
-    vars->unk_24 = -2.25f;
-    vars->unk_28 = 1.25f;
-    vars->unk_2C = 2.5f;
+    vars->phase_step[0] = -1.0f;
+    vars->phase_step[1] = -2.25f;
+    vars->phase_step[2] = 1.25f;
+    vars->phase_step[3] = 2.5f;
     delay = (int *)((unsigned char *)vars + 0x30);
     for (j = 0; j < 4; j++) {
         delay[j] = ((0x3F + j * 0x40) * 5 + 2) / 6;
     }
-    vars->unk_40 = 2.0f;
-    vars->unk_44 = 2.5f;
-    vars->unk_48 = 2.5f;
-    vars->unk_4C = 2.0f;
+    vars->size[0] = 2.0f;
+    vars->size[1] = 2.5f;
+    vars->size[2] = 2.5f;
+    vars->size[3] = 2.0f;
 }
-

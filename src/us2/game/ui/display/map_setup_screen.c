@@ -1,9 +1,10 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-/* func_US2_002957C0: v2.00's copy of func_00294F10 (src/game/ui/display/map_setup_screen.c),
+#include "game/ui.h"
+/* map_setup_screen_us2: v2.00's copy of map_setup_screen (src/game/ui/display/map_setup_screen.c),
  * the map screen setup, with the same flags. The allocator's source-line arguments are
- * 8 higher, and func_0029D4D0 is v2.00's own func_US2_0029E308. */
+ * 8 higher, and fast_decompress is v2.00's own fast_decompress_us2. */
 #include "enums/item_id.h"
 extern unsigned int save_test_flag_bit(int);
 extern int g_map_overlay_state[];
@@ -30,7 +31,6 @@ extern char g_str_map_gfx_alloc_name[], g_str_map_hud_alloc_name[];
 extern unsigned char g_map_occlusion_data[];
 extern int gfx_alloc_buffer_slot(void *, int, int, char *);
 extern int fast_decompress_us2(void *, void *);
-extern void *hud_alloc_mem(int, int, char *, int);
 extern void map_decode_occlusion(char *, unsigned char *, int);
 extern void map_build_mask_bitmap(u8 *, u8 *, short *);
 

@@ -5,13 +5,14 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "game/audio.h"
-/* func_PAL_L19_00417318, the PAL copy of func_L19_00412140 (DrawGrelbinStatusHud): the same C,
-   where the four string ids change, the pickup timer D_L19_001B1A98 is scaled to 50 Hz, and the
-   counter text moves 24 pixels left when the language byte D_PAL_001A7C3C is 3.
+#include "game/hero.h"
+/* grelbin_status_hud_draw_pal, the PAL copy of DrawGrelbinStatusHud (DrawGrelbinStatusHud): the same C,
+   where the four string ids change, the pickup timer g_hud_bar_slide_frames is scaled to 50 Hz, and the
+   counter text moves 24 pixels left when the language byte g_pal_region_mode is 3.
 
    Draws the status bar and its two texture labels, the warning and counter texts, the pickup
-   icon and its labels. Built with -fno-gcse (as the HUD units func_0032F3D0 and
-   func_L02_003C43F0: `half`, `one`, `entry` and the label floats stay in registers) and -g
+   icon and its labels. Built with -fno-gcse (as the HUD units hud_draw_timer_b and
+   menu_draw_challenge: `half`, `one`, `entry` and the label floats stay in registers) and -g
    (the nop pair before div.vars).
 
    `hero` is one int local that holds the hero'vars address and later the counter colour. With two
@@ -63,14 +64,7 @@ extern unsigned int g_hud_color_start __attribute__((sda));
 extern unsigned int g_hud_color_end __attribute__((sda));
 extern float g_hud_label_y_base __attribute__((sda));
 extern float g_hud_l19_bar_threshold __attribute__((sda));
-extern int FastDecTimer(void *);
-extern s32 hero_begin_saved_float_hold(void);
-extern void hero_set_saved_float_and_update(void);
-extern s32 hero_end_saved_float_hold(void);
-extern void gfx_draw_scaled_object_two_axes(char *,int,float,float,float,float,float);
-extern void DrawCenteredScaledText(int,int,u64,void *,int,float);
 extern void thread_call_var_args_worker(void *,void *,int);
-extern int func_001157AC(void *);
 extern void radar_draw(void *);
 typedef struct { unsigned char pad[0xA4]; float level; } HudState;
 static __inline__ unsigned long PackGaugeFlag(unsigned long flags, unsigned char value, int shift)
@@ -262,7 +256,7 @@ int grelbin_status_hud_draw_pal(void)
                 y = g_screen_height-hud_coord(g_hud_scale_mode, (float)g_hud_label_y_inset, 0.5f, 1, -6.0f);
                 hero = 0x80FFDE8D; /* From here on `hero` is the counter'vars colour. */
                 hero = mask & hero;
-                text_draw_medium(x,y,(unsigned int)hero,line,func_001157AC(line));
+                text_draw_medium(x,y,(unsigned int)hero,line,strlen(line));
             } else if (g_pad_pressed_flags & 0x80) {
                 str = GetLocalizedString(0xe7c);
                 DrawCenteredScaledText(g_screen_width-g_hud_label_x_inset,g_screen_height-hud_coord(g_hud_scale_mode, (float)g_hud_label_y_inset, 0.5f, 1, -6.0f),

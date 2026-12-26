@@ -3,8 +3,8 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/particles.h"
+#include "game/audio.h"
 
-extern int sound_screen_update(void *, int);
 extern int g_sound_screen_prompt_ids[2] __attribute__((sda));
 extern char g_circle_menu_icon_data[];
 

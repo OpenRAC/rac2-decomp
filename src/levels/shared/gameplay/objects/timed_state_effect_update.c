@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/timed_effect.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -9,20 +10,6 @@
 #include "game/render.h"
 #include "vector_math.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct TimedStateVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 pool_index;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 timer;
-    /* 0x28 */ u8 pad_28[0x14];
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ u8 pad_40[0x98];
-    /* 0xD8 */ s32 handle;
-} TimedStateVars;
 
 extern void effect_init_moby_state(void *);
 extern void moby_recenter_group_vertices(void *);
@@ -31,12 +18,12 @@ extern void rope_update_strand_points(u8 *);
 typedef void (*EffectDrawCallback)(void *);
 
 extern void ref_L03_0038A6D8_00(void *);
-extern u8 *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,void *);
+extern u8 *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern unsigned short g_timed_effect_id;
 
 /* Updates a moby (class 2832) that cycles through three timed states, draws its effect, and blows up with a sound when destroyed. */
 void timed_state_effect_update(Moby *object) {
-    TimedStateVars *state = object->pvars;
+    TimedEffectVars *state = object->pvars;
     union { VecQuad quad; float values[4]; } position;
     int handle;
     switch (object->state) {
@@ -70,8 +57,8 @@ void timed_state_effect_update(Moby *object) {
         }
         break;
     }
-    if (!(state->unk_3C & 0x20)) {
-        if (!(state->unk_3C & 0x40))
+    if (!(state->flags & 0x20)) {
+        if (!(state->flags & 0x40))
             math_refresh_random_vector_table();
         rope_update_strand_points(object);
         gfx_add_draw_callback_third(ref_L03_0038A6D8_00, object);
@@ -80,7 +67,7 @@ void timed_state_effect_update(Moby *object) {
         position.quad = 0;
         position.values[2] = 1.0f;
         FastVecAdd(&position, &position, object->position);
-        SpawnExplosion(&position,0,0,0,0,0x14,0x2D,1,1.0f,20.0f,1,0,0,0);
+        SpawnExplosion(&position, 1.0f, 0, 0, 0, 0, 0x14, 0x2D, 1, 1, 0, 0, 0, 20.0f);
         if (state->pool_index != -1 && state->unk_14)
             route_set_node_enabled_flag(state->pool_index, object->position, 1);
         g_timed_effect_id = 0xFFFF;

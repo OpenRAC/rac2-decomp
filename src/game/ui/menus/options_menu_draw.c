@@ -5,8 +5,9 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 
-/* func_002D3FA0 (2,468 bytes, 28 places): the options page with three rectangles and labels.
+/* ship_page_draw (2,468 bytes, 28 places): the options page with three rectangles and labels.
  * Own unit: -O2 -G8 -ffunction-sections -fno-gcse -frac2-frame-pointer-liveness -frac2-la-fp-const-first
  * (config/cflags.txt; docs/build/compiler-notes.md). Rectangle 2's two y values go through
  * hud_coord5, the dead-test rounding helper with five tests: cse follows at most 9 jumps per
@@ -26,12 +27,9 @@ extern float g_hud_scale[] __attribute__((sda));
 typedef struct { unsigned char bytes[16]; } MenuCorners;
 extern MenuCorners g_options_menu_corners;
 extern char g_str_two_string_fmt[];
-extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
 extern int sprintf(char *, char *, ...);
 extern void DrawPreviewChoiceIcon(int, int);
-extern void DrawMobysSetup(void), mem_fill_scratch_area(void), mem_save_scratch_area(void);
-extern void tex_upload_object_textures(char *, int), mem_restore_scratch_area(void);
-extern void SetupGifPaging(int), DoGifPaging(void);
+extern void SetupGifPaging(int);
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_hud_mode;
 /* Returns value * scale + half truncated to an integer, a screen y coordinate; the handle and

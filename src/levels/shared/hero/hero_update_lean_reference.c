@@ -2,26 +2,20 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/camera.h"
+#include "game/collision.h"
 #include "game/hero.h"
 #include "game/moby.h"
-#include "game/gameplay.h"
-#include "game/audio.h"
-#include "game/camera.h"
 #include "game/animation.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+
 
 #ifndef RAC2_T_TI_F41EB487E
 #define RAC2_T_TI_F41EB487E
 typedef int Quadword __attribute__((mode(TI)));
 #endif
 
-extern void func_002830C0_2(void *a, void *b, void *c);
-
-extern void func_00282D30_4(void *a, void *b, float value);
-
-
-extern void func_00282CF0_3(void *a, void *b, void *c);
-
-extern void func_00282CC0_3(void *a, void *b, void *c);
 
 #ifndef RAC2_T_VEC4_F41EB487E
 #define RAC2_T_VEC4_F41EB487E
@@ -51,30 +45,6 @@ typedef struct {
 } ResidentState;
 #endif
 
-
-extern float func_L00_002D3A58_1(void *p);
-
-extern void func_L00_002D3B58_1(void *a, void *b, float f);
-
-extern void func_L00_002D3BD8_2(void *a, void *b, float f);
-
-extern void func_00282CC0_28(void *a, void *b, void *c);
-
-extern void func_00282C88_5(void *a);
-
-extern void  func_002AF000_1(char *p, float a, float b, float c);
-
-extern void  func_00282CC0_18(char *p, char *q, char *r);
-
-extern int   func_002761F8_1(void *a, void *b, int c, int d, int e);
-
-extern void  func_L00_002D36E0_1(void *p, int n, float a, float b, float c);
-
-extern void  func_00282CF0_8(void *dst, void *src, void *arg);
-
-extern float func_00283248_5(float a, float b);
-
-extern float func_00282E20_3(void *p);
 
 extern char  D_L00_001B8C80_2[];
 
@@ -137,11 +107,11 @@ void hero_update_lean_reference(void)
     old_center_offset.c = 0.8f;
     new_center_offset.c = 0.8f;
 
-    func_002830C0_2(&old_center_offset, &old_center_offset, ((ResidentState *)&g_hero));
+    transform_vector(&old_center_offset, &old_center_offset, ((ResidentState *)&g_hero));
 
     *(Quadword *)&target_up = *(Quadword *)(Quadword *)g_hero.ground_normal;
     if (g_hero.gravity_mode == HERO_GRAVITY_TOWARD_REFERENCE_POINT) {
-        func_00282D30_4(&target_up, g_hero.gravity_dir, -1.0f);
+        FastVecScale(&target_up, g_hero.gravity_dir, -1.0f);
     }
 
     if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL && (g_hero.air_frames < 10 || g_hero.ground_distance < 1.0f))
@@ -155,9 +125,9 @@ void hero_update_lean_reference(void)
     hero_apply_reference_tilt_rotation(&target_up, tilted_matrix, 0, hi, lo, 0.0f);
 
     if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL && g_hero.air_frames != 0) {
-        func_002830C0_2(&new_center_offset, &new_center_offset, tilted_matrix);
-        func_00282CF0_3(g_hero.motion.pos, g_hero.motion.pos, &new_center_offset);
-        func_00282CC0_3(g_hero.motion.pos, g_hero.motion.pos, &old_center_offset);
+        transform_vector(&new_center_offset, &new_center_offset, tilted_matrix);
+        FastVecSub(g_hero.motion.pos, g_hero.motion.pos, &new_center_offset);
+        FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, &old_center_offset);
     }
 }
 
@@ -169,18 +139,18 @@ void hero_shrink_vector_by_amount(float amount)
 {
     char *vector = g_hero.motion.momentum;
     float reduction = amount;
-    float length = func_L00_002D3A58_1(vector);
+    float length = cam_get_view_space_vector_length(vector);
     float new_length;
 
     if (0.001f < length) {
-        func_L00_002D3B58_1(vector, vector, 0.0f);
+        cam_set_view_space_height(vector, vector, 0.0f);
         new_length = length - reduction;
         if (new_length < 0.0f)
             new_length = 0.0f;
-        func_L00_002D3BD8_2(vector, vector, new_length);
-        func_00282CC0_28(vector - 112, vector - 112, vector);
+        cam_set_view_space_vector_length(vector, vector, new_length);
+        FastVecAdd(vector - 112, vector - 112, vector);
     } else {
-        func_00282C88_5(vector);
+        vec_clear_128(vector);
     }
 }
 
@@ -206,13 +176,13 @@ void hero_steer_reference_point(void)
     if (g_hero.impulse_speed > 0.0f) {
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy_nc(previous, (g_hero.move_impulse));
-        func_00282CC0_3(desired, desired, (g_hero.move_impulse));
-        func_00282C88_5((g_hero.move_impulse));
+        FastVecAdd(desired, desired, (g_hero.move_impulse));
+        vec_clear_128((g_hero.move_impulse));
     }
     opposition = -(g_hero.motion.velocity[0] * desired[0] + g_hero.motion.velocity[1] * desired[1]);
     if (opposition > 0.0f) {
-        opposition /= func_00282E20_3(desired);
-        opposition /= func_00282E20_3((g_hero.motion.velocity));
+        opposition /= vec_length_xy(desired);
+        opposition /= vec_length_xy((g_hero.motion.velocity));
     }
     if (opposition > 1.0f) opposition = 1.0f;
     if (opposition < 0.0f) opposition = 0.0f;
@@ -226,26 +196,26 @@ void hero_steer_reference_point(void)
         opposition = -FastVecDot(original, previous);
         length = FastVecLength(original);
         if (length > 0.0f) opposition /= length;
-        length = func_00282E20_3(previous);
+        length = vec_length_xy(previous);
         adjustment = (length - opposition) / length * 0.00083333335f;
         if (g_hero.stick_magnitude < 0.3f && adjustment < 0.00083333335f) adjustment = 0.00083333335f;
         if (limit < adjustment) limit = adjustment;
     }
-    func_00282CF0_3(delta, desired, (g_hero.motion.resolved_velocity_xy));
+    FastVecSub(delta, desired, (g_hero.motion.resolved_velocity_xy));
     delta[2] = 0.0f;
     if (FastVecLength(delta) > limit) vec_scale_to_length(delta, delta, limit);
-    func_00282CC0_3((g_hero.motion.velocity), (g_hero.motion.resolved_velocity_xy), delta);
+    FastVecAdd((g_hero.motion.velocity), (g_hero.motion.resolved_velocity_xy), delta);
     if (g_hero.ground_slope > 0.087266475f) {
-        angle = func_00283248_5(g_hero.ground_normal[0], g_hero.ground_normal[1]);
+        angle = fast_arc_tan(g_hero.ground_normal[0], g_hero.ground_normal[1]);
         scale = g_hero.ground_slope * 0.16976526f;
         step = g_hero.ground_slope * 0.0030062596779316664f;
         delta[0] = FastCos(angle) * scale;
         delta[1] = FastSin(angle) * scale;
         delta[2] = 0.0f;
-        func_00282CF0_3(correction, delta, (g_hero.motion.velocity));
+        FastVecSub(correction, delta, (g_hero.motion.velocity));
         correction[2] = 0.0f;
         if (FastVecLength(correction) > step) vec_scale_to_length(correction, correction, step);
-        func_00282CC0_3((g_hero.motion.velocity), (g_hero.motion.velocity), correction);
+        FastVecAdd((g_hero.motion.velocity), (g_hero.motion.velocity), correction);
     }
     qcopy_nc(delta, (g_hero.motion.velocity));
     delta[2] = 0.0f;
@@ -254,7 +224,7 @@ void hero_steer_reference_point(void)
     if (desired_length > 0.0f) g_hero.run_blend /= desired_length * 0.09833333641290665f;
     ref_L00_002B9598_0(0);
     if (g_hero.ice_ground_pitch < 0.017453294f && g_hero.ground_pitch > 0.087266475f)
-        func_00282D30_4((g_hero.motion.velocity), (g_hero.motion.velocity), FastCos(g_hero.ground_pitch));
+        FastVecScale((g_hero.motion.velocity), (g_hero.motion.velocity), FastCos(g_hero.ground_pitch));
     g_hero.ice_ground_pitch = g_hero.ground_pitch;
     if (math_fabs(g_hero.motion.pos[2] - g_hero.ground_z) < 0.15f) g_hero.motion.pos[2] = g_hero.ground_z;
 }
@@ -263,7 +233,7 @@ void hero_steer_reference_point(void)
 /* The resident block the slot table lives in, and the two vector helpers. */
 
 
-extern float math_shortest_angle_delta(float from, int selector, float to);
+extern float math_shortest_angle_delta(int selector, float from, float to);
 
 /* Transform the direction into resident space and return its selected angle delta. */
 float hero_get_direction_angle_delta(void *direction, int selector)
@@ -271,7 +241,7 @@ float hero_get_direction_angle_delta(void *direction, int selector)
     float local_direction[4];
 
     transform_vector(local_direction, direction, g_hero.inv_rot_matrix);
-    return math_shortest_angle_delta(fast_arc_tan(local_direction[0], local_direction[1]), selector, 0.0f);
+    return math_shortest_angle_delta(selector, fast_arc_tan(local_direction[0], local_direction[1]), 0.0f);
 }
 
 /* The resident id this forwards, and the helper it calls. */
@@ -303,7 +273,7 @@ void hero_queue_delayed_event(int event_id, int delay, int event_arg)
     }
 }
 
-/* The eight 8-byte entries func_L00_002B9C58 claims at resident +0x23EC. */
+/* The eight 8-byte entries hero_queue_delayed_event claims at resident +0x23EC. */
 typedef struct {
     short pending;
     short id;
@@ -321,8 +291,8 @@ extern struct {
 extern int FastDecTimer(void *);
 
 /* Ticks the timer of each of the eight entries; one whose timer reports 2 is cleared and
-   fires: id 0x16 calls func_L00_002A61C8 with the resident byte at +0x149D, any other id
-   goes to func_L00_002B9B88 with the entry's argument. */
+   fires: id 0x16 calls hero_play_footstep_sound_dust with the resident byte at +0x149D, any other id
+   goes to hero_play_sound with the entry's argument. */
 void UpdateDelayedSounds(void)
 {
     int i;
@@ -343,21 +313,15 @@ void UpdateDelayedSounds(void)
 
 extern int g_hero_ledge_move_flag;
 
-extern void func_00283410_1(void *a, void *b);
-
-extern void func_002833F0_1(void *a, void *b);
+extern void euler_to_matrix(void *a, void *b);
 
 
 extern void anim_start_object_at_frame(int a0, int a1);
 
-extern void hero_l00_update_ground_contact(void);
-
-extern float func_00282E48_1(void *a, void *b);
-
 
 extern void level_apply_nearest_env_preset(void *p);
 
-/* The resident block, as far as func_L00_002B9D60 touches it. */
+/* The resident block, as far as hero_reset_position_and_direction touches it. */
 typedef struct {
     u8 pad000[0x34E];
     short h34E;
@@ -383,8 +347,8 @@ void hero_reset_position_and_direction(void *position, void *direction, int soun
     qcopy(res->object + 0x10, position);
     qcopy(hero->rot, direction);
 
-    func_00283410_1(res, hero->rot);
-    func_002833F0_1(res->object + 0xC0, hero->rot);
+    euler_to_matrix(res, hero->rot);
+    euler_rotation_basis(res->object + 0xC0, hero->rot);
     hero_reset_speeds_and_vectors();
     moby_trail_end((char *)hero + 0x1860);
     moby_trail_end((char *)hero + 0x19B0);
@@ -410,7 +374,7 @@ void hero_reset_position_and_direction(void *position, void *direction, int soun
 
     hero_l00_update_ground_contact();
 
-    if (func_00282E48_1(g_hero.motion.pos, g_hero.ground_point) < 1.0f)
+    if (fast_vec_dist(g_hero.motion.pos, g_hero.ground_point) < 1.0f)
         qcopy(g_hero.motion.pos, g_hero.ground_point);
 
     tracked_moby_set_state(0, 0);
@@ -432,38 +396,36 @@ int hero_probe_ground_slope_ahead(void)
     Hero *hero;
     float angle;
 
-    func_002AF000_1(buf, 10.0f, *(float *)(view + 0x158), -*(float *)(view + 0x154));
-    func_00282CC0_18(buf, buf, view + 320);
+    vec_build_spherical_offset(buf, 10.0f, *(float *)(view + 0x158), -*(float *)(view + 0x154));
+    FastVecAdd(buf, buf, view + 320);
     hero = &g_hero;
-    if (func_002761F8_1(view + 320, buf, 4, (int)hero->moby, 0)) {
-        func_L00_002D36E0_1(buf + 16, 1, 0.5f, 0.0f, 0.5f);
-        func_00282CF0_8(buf + 32, g_hero_l00_position, buf + 16);
-        angle = func_00283248_5(*(float *)(buf + 0x20), *(float *)(buf + 0x24));
+    if (CollLine(view + 320, buf, 4, (int)hero->moby, 0)) {
+        hero_build_relative_point(buf + 16, 1, 0.5f, 0.0f, 0.5f);
+        FastVecSub(buf + 32, g_hero_l00_position, buf + 16);
+        angle = fast_arc_tan(*(float *)(buf + 0x20), *(float *)(buf + 0x24));
         hero->aim_yaw = angle;
-        angle = func_00282E20_3(buf + 32);
-        hero->aim_pitch = func_00283248_5(angle, *(float *)(buf + 0x28));
+        angle = vec_length_xy(buf + 32);
+        hero->aim_pitch = fast_arc_tan(angle, *(float *)(buf + 0x28));
         return 1;
     }
     return 0;
 }
 
-/* The resident fields func_L00_002BA508 reads and writes. */
+/* The resident fields hero_setup_attached_object_transform reads and writes. */
 
 
-/* The level vector at +0x150 of the block func_L00_002BA410 queries. */
+/* The level vector at +0x150 of the block hero_probe_ground_slope_ahead queries. */
 extern struct {
     u8 pad0[0x150];
     float x, y, z;
 } D_L00_001B8C80_A508;
 
-extern void cam_offset_point_by_side_direction(void *dst, void *src, float f);
 extern void euler_rotation_basis(void *dst, void *v);
 extern void multiply_matrix3x3(void *dst, void *a, void *b);
 extern void mat_get_euler_angles(void *src, void *dst);
-extern void moby_trail_add_copy(void *area, int a, int b, float f);
 
 /* Once per hero state, set up the object at resident +0x1220 (the special case uses a stored angle
-   and the level vector at +0x150 of the block func_L00_002BA410 queries, otherwise the unit scale
+   and the level vector at +0x150 of the block hero_probe_ground_slope_ahead queries, otherwise the unit scale
    and the parent transform) and pass the composed transform to the object at +0xF0.
    Does nothing once the byte at +0x123A is set. */
 void hero_setup_attached_object_transform(void)

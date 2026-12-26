@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/hero.h"
 
-/* func_PAL_L00_0042E68C, the PAL copy of func_L00_004291A0: the same C, with the duration scaled
+/* cam_path_motion_init_pal, the PAL copy of InitPathMotion: the same C, with the duration scaled
  * for 50 Hz at both uses and object + 0x30 named early, so it takes its stack slot ahead of gcse's
  * reaching registers. */
 

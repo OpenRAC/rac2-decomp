@@ -4,10 +4,8 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/particles.h"
-/* func_PAL_L23_0041F840, the PAL copy of func_L23_0041A7A0: the same C, where rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L23_0041E5B0 becomes func_PAL_L23_00423898; scale D_L23_001B15A4; scale D_L23_001B15A4 / 2. */
-/* func_PAL_L23_0041F840 is a unit of its own: it mixes $gp and absolute accesses to the same globals
- * (MACRO_ADDR declarations), which would conflict with the declarations in L23_00416388-g8.c. */
-
+#include "game/collision.h"
+/* mothership_update_energy_barrier_pal, the PAL copy of mothership_update_energy_barrier: the same C, where rename SpawnExplosion becomes SpawnExplosion_pal; rename cam_play_effect_on_target becomes cam_play_effect_on_target_pal; scale g_beam_frame_count; scale g_beam_frame_count / 2. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/mothership.h"
@@ -62,7 +60,6 @@ extern void mothership_spawn_field_beam_segments(char *, char *, char *, VecQuad
 extern void *ribbon_trail_create(unsigned char *, unsigned char *, unsigned char *, unsigned char, unsigned char, short, short, float, float, float, float, int, int, int, int, int);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern void cam_play_effect_on_target_pal(unsigned char *, int, int, VecQuad *, float *, int);
-extern int CollLine(void *, void *, int, void *, void *);
 
 /* Update the radial field, its linked effects and player contact response. */
 void mothership_update_energy_barrier_pal(Moby *object) {

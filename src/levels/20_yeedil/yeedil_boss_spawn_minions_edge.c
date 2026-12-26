@@ -8,7 +8,7 @@
 extern int g_yeedil_no_minions_flag __attribute__((sda));
 extern char *g_path_point_tables[];
 extern int group_count_live_members(int);
-extern float level_interpolate_by_counter(int, int, float, float);
+extern float level_interpolate_by_counter(int, float, float, int);
 extern u8 *trooper_spawn_from_free_slot(void *, int, const float *);
 
 /* Every so often tries to place new helper enemies at random spots along the edge of the arena, four at a time or six when the boss is angry. */
@@ -34,7 +34,7 @@ void yeedil_boss_spawn_minions_edge(Moby *object)
         return;
     rate = 60.0f;
     requested = 4;
-    interval = level_interpolate_by_counter(5, 20, 0.0f, rate);
+    interval = level_interpolate_by_counter(5, 0.0f, rate, 20);
     attempts = 0;
     spawned = 0;
     state->timer_1848 = FloatToInt((float)(int)(interval * rate)) + 1200;

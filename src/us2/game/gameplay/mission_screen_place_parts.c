@@ -5,11 +5,7 @@
 
 
 /* Returns early when a float field reached through a two-level pointer chain is exactly zero; otherwise dispatches on an integer state (0 or 2 selects one of two callees) and then always calls a third callee with the same object pointer. */
-/* func_00338F58 is matched in 00338F58.c. */
-
 /* Initialises eight sub-objects at byte offsets 8, 84, 160, 236 (step 76) and 312, 384, 456, 528 (step 72) of the argument with two different helpers and returns the argument. */
-/* func_00339078 is defined in 00339078-g16.c. */
-
 typedef struct { float x, y; } Float2;
 
 typedef struct {

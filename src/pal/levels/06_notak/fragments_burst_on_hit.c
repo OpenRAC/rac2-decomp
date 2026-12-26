@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
+#include "structs/impact.h"
 
 
 extern void SpawnExplosionEffects_pal(char *, char *, int, float, float, int, int, int,
@@ -14,8 +15,8 @@ extern char g_effect_vector[] __attribute__((sda));
 void fragments_burst_on_hit_pal(Moby *moby)
 {
     float fragment_vel[4];
-    char *hit = (char *)moby_get_hit(moby, 0x4010000, 0);
-    if (hit && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5) {
+    Impact *hit = moby_get_hit(moby, 0x4010000, 0);
+    if (hit && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5) {
         PlayMobySound(0, 0, moby);
         SpawnExplosionEffects_pal(moby, moby->position, 0, 0.0f, 0.0f, 10, 3, 9,
                       4.0f, 2.0f, 9.0f, 0.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
@@ -47,5 +48,3 @@ void fragments_burst_on_hit_pal(Moby *moby)
     }
     moby->hit_slot = MOBY_NO_HIT;
 }
-
-

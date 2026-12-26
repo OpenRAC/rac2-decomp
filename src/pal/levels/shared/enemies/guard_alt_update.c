@@ -4,16 +4,17 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/particles.h"
-/* func_PAL_L13_0040F08C, the PAL copy of func_L13_0040A720: the same C, where blend frame counts are
-   scaled by 5/6, the +0x240 timer reloads are scaled and its limit 300 becomes 250, func_002B60B0's
-   arguments and func_00282F20's factors take PAL's values, and states 21 and 22 call
-   func_PAL_L12_0040CBA0 unconditionally, as in USA v2.00. */
+#include "game/collision.h"
+/* guard_alt_update_pal, the PAL copy of guard_alt_update: the same C, where blend frame counts are
+   scaled by 5/6, the +0x240 timer reloads are scaled and its limit 300 becomes 250, moby_set_controller_speed_limits's
+   arguments and vec_scale_to_length's factors take PAL's values, and states 21 and 22 call
+   blast_projectile_spawn_pal unconditionally, as in USA v2.00. */
 #include "structs/moby.h"
 #include "pvars/guard.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-/* A 0x80-byte record of the level table at D_L13_001B2A0C; its point is at +0x30. */
+/* A 0x80-byte record of the level table at g_moby_slot_table; its point is at +0x30. */
 typedef struct { u8 pad0[0x30]; VecQuad point; u8 pad40[0x40]; } L13Cam;
 
 extern u8 *g_object_table_base __attribute__((section(".sdata")));
@@ -29,7 +30,6 @@ extern s32 g_current_map_index[] __attribute__((section(".sdata")));
 extern void STUB_printf(void *);
 extern void SetDeathBits_pal(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int CollLine(void *, void *, int, void *, int);
 extern int math_is_value_within_step_pal(void *, float);
 extern int path_follow_nodes_pal(void *, void *);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
@@ -42,7 +42,7 @@ extern int creature_move_along_ground_pal(char *, char *);
 extern int AdvancePathWaypoint_pal(void *, void *);
 extern void moby_turn_toward_hero_pal(void *);
 
-/* The per-frame update of the second level-13 guard kind, built like func_L13_00406F18:
+/* The per-frame update of the second level-13 guard kind, built like guard_l13_update:
    the action states (+0x95), the animation states (+0x20), then the shared timer update. */
 void guard_alt_update_pal(Moby *moby)
 {

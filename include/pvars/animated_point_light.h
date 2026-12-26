@@ -2,49 +2,63 @@
 #define PVARS_ANIMATED_POINT_LIGHT_H
 
 #include "common.h"
+#include "structs/vector.h"
+
+/* How one colour of the light goes up and down, in hundredths; rise and fall are for each frame. */
+typedef struct LightCycle {
+    /* 0x00 */ u8 initial;
+    /* 0x01 */ u8 maximum;
+    /* 0x02 */ u8 minimum;
+    /* 0x03 */ u8 rise;
+    /* 0x04 */ u8 fall;
+} LightCycle;
 
 /*
  * Class 639.
  * Its update: UpdateAnimatedPointLight.
+ * In the lists of four, 0 to 2 are for red, green and blue and 3 is for the radius.
  */
 typedef struct AnimatedPointLightVars {
-    /* 0x00 */ u8 pad_00[0x1C];
-    /* 0x1C */ u8 unk_1C;
-    /* 0x1D */ u8 pad_1D[0x3];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ u8 unk_24;
-    /* 0x25 */ u8 unk_25;
-    /* 0x26 */ u8 unk_26;
-    /* 0x27 */ u8 unk_27;
-    /* 0x28 */ u8 unk_28;
-    /* 0x29 */ u8 unk_29;
-    /* 0x2A */ u8 unk_2A;
-    /* 0x2B */ u8 unk_2B;
-    /* 0x2C */ u8 unk_2C;
-    /* 0x2D */ u8 unk_2D;
-    /* 0x2E */ u8 unk_2E;
-    /* 0x2F */ u8 unk_2F;
-    /* 0x30 */ u8 unk_30;
-    /* 0x31 */ u8 unk_31;
-    /* 0x32 */ u8 unk_32;
-    /* 0x33 */ u8 unk_33;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ s32 unk_48;
-    /* 0x4C */ s32 unk_4C;
-    /* 0x50 */ u8 pad_50[0x14];
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ u8 unk_68;
-    /* 0x69 */ u8 unk_69;
-    /* 0x6A */ u8 unk_6A;
-    /* 0x6B */ u8 unk_6B;
-    /* 0x6C */ u16 unk_6C;
-    /* 0x6E */ u16 unk_6E;
-    /* 0x70 */ u16 unk_70;
-    /* 0x72 */ u16 unk_72;
+    /* 0x00 */ Vec4 offset; /* w keeps a copy of flags */
+    /* 0x10 */ Vec4 origin; /* w is the delay before the light starts, a byte */
+    /* 0x20 */ void *parent;
+    /* 0x24 */ u8 intensity;
+    /* 0x25 */ LightCycle color[3];
+    /* 0x34 */ f32 initial_radius;
+    /* 0x38 */ f32 maximum_radius;
+    /* 0x3C */ f32 minimum_radius;
+    /* 0x40 */ f32 radius_rise;
+    /* 0x44 */ f32 radius_fall;
+    /* 0x48 */ s32 lifetime; /* -1: no end */
+    /* 0x4C */ u32 flags;
+    /* 0x50 */ s32 light; /* its row in the table of lights, or -1 */
+    /* 0x54 */ f32 rgb[3];
+    /* 0x60 */ f32 radius;
+    /* 0x64 */ s32 parent_index;
+    /* 0x68 */ u8 hold[4]; /* how long it stays at the top */
+    /* 0x6C */ u16 interval[4]; /* when it starts again; 0: never */
+    /* 0x74 */ u16 timer[4];
+    /* 0x7C */ u8 delay[4];
 } AnimatedPointLightVars;
+
+/* What moby_spawn_template_effect makes such a light from. */
+typedef struct LightTemplate {
+    /* 0x00 */ Vec4 offset;
+    /* 0x10 */ u8 intensity;
+    /* 0x11 */ LightCycle color[3];
+    /* 0x20 */ f32 initial_radius;
+    /* 0x24 */ f32 maximum_radius;
+    /* 0x28 */ f32 minimum_radius;
+    /* 0x2C */ f32 radius_rise;
+    /* 0x30 */ f32 radius_fall;
+    /* 0x34 */ s32 lifetime;
+    /* 0x38 */ u32 flags;
+    /* 0x3C */ u8 draw_dist;
+    /* 0x3D */ u8 color_hold[3];
+    /* 0x40 */ u16 color_interval[3];
+    /* 0x46 */ u16 radius_interval;
+    /* 0x48 */ u8 radius_hold;
+    /* 0x49 */ u8 delay;
+} LightTemplate;
 
 #endif /* PVARS_ANIMATED_POINT_LIGHT_H */

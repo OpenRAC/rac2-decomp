@@ -3,7 +3,7 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 
-/* func_L00_003769C0: vendor list rows with a colour search. Own unit, default
+/* shop_draw_vendor_item_list: vendor list rows with a colour search. Own unit, default
  * -O2 -G0 -ffunction-sections. The search's do/while(0) group starts with the
  * real `one` argument of the label call, so `top` sits inside the loop notes
  * while `j = 0` stays outside the group (its refs then tie with `wanted`, and
@@ -18,8 +18,8 @@ typedef struct { int words[0x744/4]; } Menu705;
 extern Menu705 g_purchase_menu_model[];
 typedef struct { int key; unsigned int color; } MenuColor;
 extern MenuColor g_menu_color_table[];
-#define MW(o) (D_L00_0022F7C0[0].words[(o)/4])
-#define MY(y) ((int)(D_L00_001B25E0[0]*(y)+0.5f)+(D_001A7B90[0]?4:0))
+#define MW(o) (g_purchase_menu_model[0].words[(o)/4])
+#define MY(y) ((int)(g_menu_slide_scale[0]*(y)+0.5f)+(g_is_pal_video[0]?4:0))
 /* Returns an alpha value for a list row from how far its y position is from 256: 128 at 256,
    falling by 0.75 per unit of distance. */
 static __inline__ int fade(int row_y)

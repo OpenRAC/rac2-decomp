@@ -1,4 +1,4 @@
-/* func_002CFBE8 in its own unit, a sibling of func_002D0930: the cursor goes through $gp, so the
+/* skill_points_page_update in its own unit, a sibling of cinematics_page_update: the cursor goes through $gp, so the
    file is compiled at -G32 (config/cflags.txt). The unlock table's address is built by one
    lui/addiu pair in one register, the assembler's la macro, so it is declared MACRO_ADDR. */
 #include "common.h"
@@ -7,14 +7,13 @@
 #include "game/audio.h"
 
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
-typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 typedef struct { short f0; short text; short f4; } TextEntry;
 
 extern MenuSystem g_menu_system;
 extern int g_skill_points_cursor __attribute__((sda));
 extern short g_sequence_active_flag[];
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
-extern MenuFields g_skill_menu_fields;
+extern MenuGrid g_skill_menu_fields;
 extern FlagTarget *g_skill_menu_flag_targets[];
 extern int g_skill_menu_text_slot[];
 extern TextEntry g_skill_text_entries[];
@@ -43,14 +42,14 @@ int skill_points_page_update(void)
             g_skill_points_cursor = 0;
     }
     {
-        MenuFields *menu = &g_skill_menu_fields;
-        menu->f58 = g_skill_points_cursor;
+        MenuGrid *menu = &g_skill_menu_fields;
+        menu->right = g_skill_points_cursor;
         if (g_item_enabled_flags[g_skill_points_cursor] != 0) {
             if (old_cursor == g_skill_points_cursor) {
                 if (g_sequence_active_flag[0] == 0) {
-                    if (menu->f50 == old_cursor && menu->f44 == 2) {
+                    if (menu->down == old_cursor && menu->cols == 2) {
                         g_skill_menu_flag_targets[0]->flags &= -5;
-                    } else if (menu->f54 == old_cursor && menu->f44 == 4) {
+                    } else if (menu->left == old_cursor && menu->cols == 4) {
                         g_skill_menu_flag_targets[0]->flags &= -5;
                     }
                 }

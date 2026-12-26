@@ -4,12 +4,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/gameplay.h"
 #include "game/collision.h"
-#include "game/render.h"
-#include "game/particles.h"
+#include "game/math.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/render.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct OozlaPartSpawn2Vars {
@@ -17,8 +18,6 @@ typedef struct OozlaPartSpawn2Vars {
     /* 0x224 */ f32 unk_224;
 } OozlaPartSpawn2Vars;
 
-extern int func_001163B0(void);
-extern int CollLine(void *, void *, int, void *, int);
 extern char *g_path_l01_table[];
 extern char g_coll_line_hit_point[];
 
@@ -53,9 +52,6 @@ typedef struct FireflyGlowLightMoby {
 } FireflyGlowLightMoby;
 
 
-extern void func_002A0F48(char *);
-
-
 extern void moby_choose_wander_destination(void *);
 
 
@@ -83,19 +79,8 @@ void moby_pick_random_home_target(char *moby)
     moby_choose_wander_destination(moby_ptr);
 }
 
-/* func_L01_003BB9D0 is in L01_003BB9D0-ocean-g8.c. */
 
-/* func_L01_003BBF68 is in L01_003BBF68-g8.c. */
-
-
-/* func_L01_003BC540 is in L01_003BB9D0-debris-g8.c. */
-
-/* func_L01_003BCA38 is in L01_003BCA38.c. */
-
-/* func_L01_003BCEC8 is in L01_003BB9D0-g8.c. */
-
-
-/* func_L01_003BD410 */
+/* part_spawn_water_splash_particles */
 /* Spawns five small splash particles near the water surface under the moby. */
 void part_spawn_water_splash_particles(Moby *moby)
 {
@@ -121,8 +106,6 @@ void part_spawn_water_splash_particles(Moby *moby)
 }
 
 
-/* func_L01_003BD6B0 is in L01_003BD6B0-g8.c. */
-
 typedef struct {
     char pad0[0x280];
     int f280;
@@ -133,21 +116,21 @@ typedef struct {
 /* Switches on the linked trigger groups of the moby and flags it as triggered. */
 void moby_trigger_linked_groups(Moby *moby)
 {
-    State *vars = moby->pvars;
+    MutantFireflyVars *vars = moby->pvars;
 
     if (moby->group != 0xFF) {
         moby_set_byte_on_group(moby->group, 1);
     }
-    if (vars->f280 != -1) {
-        moby_set_byte_on_group(vars->f280, 1);
+    if (vars->unk_280 != -1) {
+        moby_set_byte_on_group(vars->unk_280, 1);
     }
-    if (vars->f284 != -1) {
-        moby_set_byte_on_group(vars->f280, 1);
+    if (vars->unk_284 != -1) {
+        moby_set_byte_on_group(vars->unk_280, 1);
     }
     moby->command = 1;
 }
 
-/* func_L01_003BDBB0 */
+/* moby_release_attack_slot */
 
 /* Gives back the attack slot the moby was using, so another enemy can attack. */
 void moby_release_attack_slot(FireflyAttackSlotMoby *moby)
@@ -175,7 +158,7 @@ void moby_choose_wander_destination(void *object)
     }
     vars->reaction.area_path = index;
     if (!coll_test_point_against_shapes(vars->goal, index, vars->shape_b, vars->shape_c, -1)) {
-        if ((func_001163B0() & 1) || vars->aim.found != 1 || vars->call_delay) {
+        if ((rand() & 1) || vars->aim.found != 1 || vars->call_delay) {
             if (vec_distance_xy(vars->goal, moby->position) < 0.5f || !math_random_int_below(1)) {
                 qcopy(vars->goal, vars->ground_point);
                 vars->goal[2] += 1.7f;
@@ -192,10 +175,10 @@ void moby_choose_wander_destination(void *object)
         if ((vars->call_delay && vec_distance_xy(vars->goal, g_hero.motion.pos) < 3.0f) || vec_distance_xy(vars->goal, moby->position) < 0.5f) {
             offset = math_random_float_range(3.0f, 5.0f);
             coordinate = vars->goal[0];
-            vars->goal[0] = (func_001163B0() & 1) ? coordinate - offset : coordinate + offset;
+            vars->goal[0] = (rand() & 1) ? coordinate - offset : coordinate + offset;
             offset = math_random_float_range(3.0f, 5.0f);
             coordinate = vars->goal[1];
-            vars->goal[1] = (func_001163B0() & 1) ? coordinate - offset : coordinate + offset;
+            vars->goal[1] = (rand() & 1) ? coordinate - offset : coordinate + offset;
         }
     }
     if (CollLine(moby->position, vars->goal, 2, moby, 0)) {
@@ -205,9 +188,7 @@ void moby_choose_wander_destination(void *object)
     }
 }
 
-/* func_L01_003BE058 is in L01_003BB9D0-steer.c. */
-
-/* func_L01_003BE488 */
+/* moby_free_glow_light */
 
 /* Turns off the moby's glow light and clears its light slot. */
 void moby_free_glow_light(FireflyGlowLightMoby *moby)
@@ -234,7 +215,6 @@ typedef struct FireflyVars {
     int f290;
 } FireflyVars;
 
-extern int func_002E4600(unsigned int, unsigned int, float);
 
 /* Counts down the moby's timers and fades its colour towards the glow colour or back to dark. */
 void firefly_update_timers_and_color(Moby *moby)
@@ -267,10 +247,10 @@ void firefly_update_timers_and_color(Moby *moby)
     }
     if (vars->f290 != 0 && moby->state < 9) {
         target = 0x8040E0F0;
-        color = func_002E4600(color, target, 0.05f);
+        color = FastTweenColor(color, target, 0.05f);
     } else {
         target = 0x00404040;
-        color = func_002E4600(color, target, 0.08f);
+        color = FastTweenColor(color, target, 0.08f);
     }
     red = color & 0xFF;
     green = (color >> 8) & 0xFF;
@@ -278,9 +258,7 @@ void firefly_update_timers_and_color(Moby *moby)
     set_moby_color(moby, red, green, blue);
 }
 
-/* func_L01_003BE628 is in L01_003BE628.c. */
-
-/* func_L01_003BFDC8 */
+/* moby_set_animation_and_speed */
 
 /* Switches the moby to a new animation when it is not already playing it and sets its animation speed. */
 void moby_set_animation_and_speed(Moby *moby, int anim_index, int unused_param, int blend_frames)
@@ -297,19 +275,3 @@ void moby_set_animation_and_speed(Moby *moby, int anim_index, int unused_param, 
         obj->anim_speed = obj->anim_speed * 1.25f;
     }
 }
-
-/* func_L01_003BFE48 is in L01_003BFE48-g8.c. */
-
-/* func_L01_003C01C0 is in L01_003C01C0-g8.c. */
-
-/* func_L01_003C0408 is in L01_003C0408-g8.c. */
-
-/* func_L01_003C08A0 is in L01_003C08A0.c. */
-
-
-/* func_L01_003C2680 is in L01_003C2680-g8.c. */
-
-
-/* func_L01_003C97D8 is in L01_003C97D8-draw.c. */
-
-/* func_L01_003C9D00 is in L01_003C9D00.c. */

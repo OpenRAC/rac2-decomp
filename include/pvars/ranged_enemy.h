@@ -15,14 +15,16 @@ typedef struct RangedEnemyVars {
     /* 0x1F0 */ AimTarget aim;
     /* 0x210 */ JointTurn joint1_turn;
     /* 0x290 */ JointTurn joint2_turn;
-    /* 0x310 */ u8 pad_310[0x8];
+    /* 0x310 */ s16 unk_310;
+    /* 0x312 */ s16 unk_312;
+    /* 0x314 */ s32 unk_314;
     /* 0x318 */ s32 path;
-    /* 0x31C */ u8 pad_31C[0x4];
+    /* 0x31C */ s32 unk_31C;
     /* 0x320 */ s32 path_2;
     /* 0x324 */ s32 cuboid_index_324;
     /* 0x328 */ s32 group;
     /* 0x32C */ s32 cuboid_index_32C;
-    /* 0x330 */ u8 pad_330[0x4];
+    /* 0x330 */ s32 unk_330;
     /* 0x334 */ s32 home_cuboid;
     /* 0x338 */ u8 pad_338[0x4];
     /* 0x33C */ s32 was_called;
@@ -35,7 +37,7 @@ typedef struct RangedEnemyVars {
     /* 0x374 */ s16 call_delay;
     /* 0x376 */ s16 timer_376;
     /* 0x378 */ s16 timer_378;
-    /* 0x37A */ u8 pad_37A[0x2];
+    /* 0x37A */ s16 unk_37A;
     /* 0x37C */ f32 side_step;
     /* 0x380 */ s16 timer_380;
     /* 0x382 */ s16 idle_frames;

@@ -12,7 +12,6 @@
 
 extern char *g_route_polygons[];
 extern char g_zero_l02_vector[] MACRO_ADDR, g_camera_l02_position[];
-extern float fast_arc_tan(float,float), FastDiffRots(float,float);
 extern void *group_find_entity_in_state(int);
 extern void actor_reset_pose_register_child(void *,void *);
 extern void sway_apply_wobble_pal(char *),part_spawn_spark_bursts_pal(char *,void *);

@@ -4,7 +4,7 @@
 #include "game/audio.h"
 #include "game/animation.h"
 #include "game/particles.h"
-/* func_L03_0041CA78 is a unit of its own: it reads level data through $gp (-G8) and its
+/* sweeper_bot_update_core is a unit of its own: it reads level data through $gp (-G8) and its
    0x00000000FFFFFFFF sentinel needs the SN constant seed (addiu -1; dsrl32 0) selected by
    -Wa,--r5900-unsigned32-mask=sn (config/cflags.txt). The initialization stores are written
    in the order sched1 needs: stores whose value is reused later in the block come first. */
@@ -26,7 +26,7 @@ extern int g_bot_hit_count, g_bot_unused_word, g_bot_hit_flag;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,u8);
 extern void sweeper_bot_mark_stream(void *);
-extern int weapon_select_aim_target(void *,int,void *,int,float,float);
+extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 
 /* Sets up the sweeper bot on its first frame and handles its death when it is hit. */
 void sweeper_bot_update_core(Moby *moby) {
@@ -111,5 +111,5 @@ void sweeper_bot_update_core(Moby *moby) {
         moby_update_ground_check(moby);
         moby->shadow_range=22;
     }
-    if(moby->behavior<3) weapon_select_aim_target(moby,vars->aim_target,0,0,16,0);
+    if(moby->behavior<3) weapon_select_aim_target(moby, vars->aim_target, 16, 0, 0, 0);
 }

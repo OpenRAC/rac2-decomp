@@ -6,18 +6,17 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/math.h"
 
 extern void aim_get_target_heading_distances(void *, void *, f32 *, f32 *, f32 *);
 extern f32 *arena_get_center_point(s32);
 extern f32 math_signed_triangle_area(void *, void *, void *);
-extern f32 FastCos(f32), FastSin(f32), IntToFloat(s32);
-extern void copy_matrix3x4(void *, void *), multiply_matrix3x3(void *, void *, void *);
 extern void mat_build_direction_roll(void *, void *, f32);
 extern void joba_enemy_return_state(void *), joba_enemy_choose_attack_state(void *), joba_enemy_enter_hit_reaction(void *);
 extern void joba_enemy_reset(void *), joba_enemy_set_counters_one(void *), joba_enemy_set_counters_two(void *), joba_enemy_clear_counters(void *);
 extern int arena_launch_fighter_toward_target(s32, void *);
 extern s32 arena_get_fighter_count(s32);
-extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
+extern char *SpawnExplosion(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
 extern u8 g_hero_l11_state_data[];
 extern f32 g_joba_attack_min_value __attribute__((sda));
 extern f32 g_joba_attack_max_value __attribute__((sda));
@@ -44,7 +43,7 @@ static __inline__ unsigned long CounterPair(ArachnoidVars *state)
     return state->hits_left;
 }
 /* State machine: self[0x20] picks the state and self[0xBC] holds the sub-state. Each state's
-   setup runs when func_002B3868 reports the object's first pending flag as newly set. */
+   setup runs when flag_set_first_pending reports the object's first pending flag as newly set. */
 /* Runs the enemy's main state machine: waiting, turning, attacking, taking a hit and
    dying, and switches its animations to match. */
 void joba_enemy_update_state_machine(Moby *self) {
@@ -199,7 +198,7 @@ void joba_enemy_update_state_machine(Moby *self) {
         if (self->position[2]<arena_center[2]+5 || !math_random_int_below(0x1C2) || self->state_time>=301) {
             moby_set_anim_type_three(self,0,-1);
             joba_enemy_reset(self);
-            SpawnExplosion(self->position,0,25,15,30,20,30,0,3,0,1,1,0,0);
+            SpawnExplosion(self->position, 3, 0, 25, 15, 30, 20, 30, 0, 1, 1, 0, 0, 0);
             snd_play_from_class_bank(0,0,self,0xDF7);
         }
         break;

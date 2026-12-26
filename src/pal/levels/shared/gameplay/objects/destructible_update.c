@@ -60,4 +60,3 @@ void destructible_update_pal(Moby *moby, char *vars_in)
     moby->hit_slot = MOBY_NO_HIT;
     gfx_update_color_fade_pal(moby, vars + 0x50);
 }
-

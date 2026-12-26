@@ -1,18 +1,14 @@
-/* func_PAL_L10_0041C508, the PAL copy of func_L10_004177E8: the same C, where the
+/* part_spawn_smoke_puff_pal, the PAL copy of part_spawn_smoke_puff: the same C, where the
  * 1/60 and 4/60 speeds become 1/50 and 4/50 and two frame counts scale by 5/6. */
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
 
-typedef struct HrugisEffectCamera {
-    char pad00[0x140];
-    float position[4];
-} HrugisEffectCamera;
-
-extern HrugisEffectCamera g_effect_camera;
+extern CameraPosition g_effect_camera;
 extern unsigned char *SpawnSpinningSparkParticle(float, float, float, float,
                                     void *, int, void *, int, int);
 
@@ -49,6 +45,6 @@ void part_spawn_smoke_puff_pal(Moby *object, int joint, float radius) {
         *(float *)(data + 0x1C) = IntToFloat((math_random_int_range(1, 10) * 5 + 2) / 6);
         *(int *)(data + 4) = 3;
         data[0xA] = 0x7F;
-        data[0xB] = (*(unsigned char *)((char *)particle + 0xA));
+        data[0xB] = (*(unsigned char *)(&particle->timer));
     }
 }

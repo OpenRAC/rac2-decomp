@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 typedef struct {
     char unk_00[4];
@@ -15,11 +16,9 @@ extern int scePad2LinkDriver(int);
 
 extern int sceDbcGetDepNumber(int);
 
-extern void r1_func_00119288(void *, void *);
 
 extern void *pad_select_newer_buffer(int);
 
-extern void r1_func_00119288(void *a, void *b);
 
 extern int scePad2CheckDma(int);
 
@@ -76,7 +75,7 @@ void *pad_select_newer_buffer(int port) {
    0x330-stride table to its buffer p; the pair is p+0x7C and p+0x80+0x7C.
    If the first is zero, or both equal the cached pair r1_D_00132ED8[0..1],
    report 0; otherwise cache them and report 1. The two-slot stack array
-   is retail's (the same idiom as func_00128DB0). Exact under this file's
+   is retail's (the same idiom as pad_select_newer_buffer). Exact under this file's
    2.9-ee; under 2.95.3 it was a word long. */
 /* The old note's decode, exact since 001236F0.c builds with 2.9-ee. */
 /* Returns 1 if the controller data has changed since the last check, otherwise 0. */
@@ -180,14 +179,14 @@ int pad_send_command(int port, int dst) {
 extern void *func_001153D4(void *, const void *, unsigned int);
 
 /* libvib's command to the dbc send call, passed by value like
-   func_00128F48's: retail moves the whole 64-bit register into $a1
+   pad_send_command's: retail moves the whole 64-bit register into $a1
    (daddu), where an int view of it would be truncated (dsll32/dsra32,
-   as libpad2's func_00128B28 shows). */
+   as libpad2's pad_read_button_mask shows). */
 extern int dbc_send_vibration_command(int, Mode, int *, unsigned char *);
 
-/* The libvib sibling of func_00128F48: build command {0xB, 1, 3, 1}, pack
+/* The libvib sibling of pad_send_command: build command {0xB, 1, 3, 1}, pack
    both sizes and the two blocks (first, then second) into one packet and
-   send it through func_001286C8 with a 0x28-byte size word. Initialising
+   send it through dbc_send_vibration_command with a 0x28-byte size word. Initialising
    `result` before the bitfields gives retail's insert schedule; adding the
    packet's address to first_size gives retail's second destination. */
 int sceVibSetActParam(int port, int second_size, void *second, int first_size, void *first) {

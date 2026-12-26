@@ -7,12 +7,8 @@
 #include "game/collision.h"
 #include "game/camera.h"
 #include "game/moby.h"
+#include "game/math.h"
 
-typedef struct {
-    char pad00[0x8C];
-    unsigned short pickupAmount;
-    char pad8e[0x52];
-} AmmoSpawnWeapon;
 typedef struct {
     char pad00[0x60];
     int amount;
@@ -26,18 +22,16 @@ typedef struct {
 extern unsigned int stub_empty_19(int);
 extern int g_ground_check_inhibit;
 extern unsigned char g_extras_unlocked_flag;
-extern void vec_transform_and_set_height(char *, float *, float *, int, float);
 extern void UpdateWeaponAmmoPickup_us2(void *);
-extern void func_002A0F48(void *);
 
-/* Spawns an ammo pickup (class 0xCDB, updated by func_US2_00320A20) for a weapon at a position;
-   an amount of -1 takes the weapon's default, doubled while D_001A7A0A is set. */
+/* Spawns an ammo pickup (class 0xCDB, updated by UpdateWeaponAmmoPickup_us2) for a weapon at a position;
+   an amount of -1 takes the weapon's default, doubled while g_extras_unlocked_flag is set. */
 char *SpawnWeaponAmmoPickup_us2(float *position, int weapon, int amount, int extra)
 {
     float rotation[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     unsigned char *slots;
-    AmmoSpawnWeapon *weapons;
+    WeaponRow *weapons;
     int stride;
     Hero *hero;
     Moby *spawn;
@@ -46,8 +40,8 @@ char *SpawnWeaponAmmoPickup_us2(float *position, int weapon, int amount, int ext
 
     stub_empty_19(weapon);
     slots = g_item_slot_to_record;
-    weapons = (AmmoSpawnWeapon *)&g_weapon_table[0].is_weapon;
-    stride = sizeof(AmmoSpawnWeapon);
+    weapons = (WeaponRow *)&g_weapon_table[0].is_weapon;
+    stride = sizeof(WeaponRow);
     *(VecQuad *)velocity = 0;
     velocity[2] = math_random_angle();
     *(VecQuad *)rotation = *(VecQuad *)velocity;
@@ -69,8 +63,8 @@ char *SpawnWeaponAmmoPickup_us2(float *position, int weapon, int amount, int ext
         *(void (**)(void *))&spawn->update = UpdateWeaponAmmoPickup_us2;
         data = spawn->pvars;
         if (amount == -1)
-            data->amount = ((AmmoSpawnWeapon *)((char *)weapons
-                + slots[stub_empty_19(weapon)] * stride))->pickupAmount;
+            data->amount = ((WeaponRow *)((char *)weapons
+                + slots[stub_empty_19(weapon)] * stride))->pickup_rounds;
         else
             data->amount = amount;
         if (g_extras_unlocked_flag)
@@ -82,7 +76,7 @@ char *SpawnWeaponAmmoPickup_us2(float *position, int weapon, int amount, int ext
             data->groundZ = gravity_get_center_distance(spawn->position);
         else
             data->groundZ = spawn->position[2];
-        func_002A0F48(spawn);
+        refresh_moby_spatial_bounds(spawn);
         moby_copy_hero_light(spawn);
     }
     return spawn;

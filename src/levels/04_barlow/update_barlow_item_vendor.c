@@ -29,12 +29,10 @@ typedef struct { u8 pad[0x464]; u8 active[0]; } SlotFlagView;
 typedef struct { u8 pad[0x9c]; int x9c; } OtherVars;
 extern SlotFlagView g_slot_flag_view_a, g_slot_flag_view_b;
 extern void moby_reset_matching_effects_alt(char *);
-extern void func_002A0F48(void *);
-extern void level_apply_index_for_key(int);
 
-/* Offers the item in slot 0x27 of D_00139568 for sale: compares the currency with
+/* Offers the item in slot 0x27 of g_item_slot_to_record for sale: compares the currency with
    its cost, and on purchase plays a cutscene, charges the cost and clears the
-   linked object's flags. D_L04_001B2224[1] is set while the cutscene runs. */
+   linked object's flags. g_cutscene_flags[1] is set while the cutscene runs. */
 void UpdateBarlowItemVendor(Moby *object)
 {
     BarlowItemVendorVars *vars = object->pvars;
@@ -81,7 +79,7 @@ void UpdateBarlowItemVendor(Moby *object)
             (((char *)(void *)vars->child))[0x30] = (s8)object->update_dist;
             vars->child->draw_dist = object->draw_dist;
             (((char *)(void *)vars->child))[0x31] = 1;
-            func_002A0F48((void *)vars->child);
+            refresh_moby_spatial_bounds((void *)vars->child);
             moby_copy_hero_light((u8 *)(void *)vars->child);
         }
         moby_set_state(object,1,-1);

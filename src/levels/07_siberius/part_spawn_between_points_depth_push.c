@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_L07_002E2090 (112 bytes): spawns a record through func_L04_0030C4C0 (here
+/* part_spawn_between_points_depth_push (112 bytes): spawns a record through level_build_spawn_record (here
    ref_L07_002E2090_00) with two zeroed vectors whose z is +-0.4 of the z distance
    between the two points, and returns what the spawner returns. */
 

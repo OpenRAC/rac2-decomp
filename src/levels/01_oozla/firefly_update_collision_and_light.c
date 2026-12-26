@@ -6,7 +6,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 
-extern int weapon_select_aim_target(void *, int, void *, int, float, float);
+extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 extern void moby_update_floor_and_ceiling_heights(void *);
 extern void moby_release_attack_slot(void *), moby_trigger_linked_groups(void *), moby_free_glow_light(void *);
 extern u8 g_dynamic_light_table[];
@@ -22,7 +22,7 @@ void firefly_update_collision_and_light(Moby *moby)
     float effect_position[4] __attribute__((aligned(16)));
     float *object_position;
     int contact, active;
-    weapon_select_aim_target(moby, vars->aim_target, 0, 0, vars->range, 0.0f);
+    weapon_select_aim_target(moby, vars->aim_target, vars->range, 0.0f, 0, 0);
     moby_update_floor_and_ceiling_heights(moby);
     moby->scale = moby->pclass->scale * 1.25f;
     contact = moby_apply_damage_to_object(moby, &vars->reaction.fade.timer, 0);

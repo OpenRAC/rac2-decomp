@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/render.h"
-/* func_US2_L11_0044709C, the USA v2.00 copy of func_L11_004456A0: the same C, with v2.00's message ids,
-   and the x position read from an int table indexed by the byte D_US2_001A7BBC. */
+/* joba_menu_draw_header_count_box_us2, the USA v2.00 copy of joba_menu_draw_header_count_box: the same C, with v2.00's message ids,
+   and the x position read from an int table indexed by the byte g_display_mode_index. */
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -16,7 +16,6 @@ typedef struct JobaMenuDrawVars {
 extern void joba_menu_draw_help_prompts(char *, int);
 extern void FontPrintScaled(float, float, long long, char *, float, int, long long, char *);
 extern int arena_get_challenge_flag_index(int);
-extern unsigned int func_001157AC(char *);
 extern int sprintf(char *, char *, ...);
 
 extern float g_header_box_title_scale __attribute__((sda));
@@ -83,15 +82,15 @@ void joba_menu_draw_header_count_box_us2(Moby *moby) {
                   g_header_box_window_last_arg, 3);
     if (state->unk_1E8 == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] < 2) {
         text = (char *)GetLocalizedString(0x2E2C);
-        text_draw_window_large(buf1, g_header_box_large_window_color, text, func_001157AC(text));
+        text_draw_window_large(buf1, g_header_box_large_window_color, text, strlen(text));
     } else if (state->unk_1E8 == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] < 2) {
         text = (char *)GetLocalizedString(0x2E2D);
-        text_draw_window_large(buf1, g_header_box_large_window_color, text, func_001157AC(text));
+        text_draw_window_large(buf1, g_header_box_large_window_color, text, strlen(text));
     } else {
         text = (char *)GetLocalizedString(0x2DF8);
         msg = (char *)GetLocalizedString(0x2DF4);
         sprintf(buf2, g_str_count_line_format, text, state->unk_1E0, msg);
-        text_draw_window_large(buf1, g_header_box_large_window_color, buf2, func_001157AC(buf2));
+        text_draw_window_large(buf1, g_header_box_large_window_color, buf2, strlen(buf2));
     }
     text = (char *)GetLocalizedString(0x2DDD);
     {
@@ -105,5 +104,5 @@ void joba_menu_draw_header_count_box_us2(Moby *moby) {
         FontSetWindow(buf1, r1, r2, g_header_box_window_left, g_header_box_window_right, g_header_box_b_window_arg, r3,
                       g_header_box_window_last_arg, 3);
     }
-    text_draw_window_small(buf1, g_header_box_small_window_color, text, func_001157AC(text));
+    text_draw_window_small(buf1, g_header_box_small_window_color, text, strlen(text));
 }

@@ -16,7 +16,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern f32 func_2E5318(f32 a, f32 b);
 
 extern f32 func_2E4918(f32 a, f32 b);
 
@@ -125,14 +124,12 @@ extern u8 *g_matrix_l07_record_table;
 extern s32 g_ship_phase_state;
 
 
-extern void gfx_setup_scale_record(s32 id, s32 a1);
-
 /* Switches the object to its second phase. */
 void boss_enter_second_phase(Moby *moby)
 {
     f32 offset_copy[4];
     f32 offset[4];
-    SibGroups *state;
+    SiberiusShipVars *state;
     u16 *id_list;
     u16 *id_list_b;
     u8 *entry;
@@ -140,24 +137,24 @@ void boss_enter_second_phase(Moby *moby)
     *(VecQuad *)offset = 0;
     offset[2] = g_hero_reset_offset_z;
     *(VecQuad *)offset_copy = *(VecQuad *)offset;
-    state = (SibGroups *)moby->pvars;
+    state = moby->pvars;
     hero_reset_position_and_direction(&g_hero_l07_reset_position, offset_copy, 0, 1);
     moby->flags |= 2;
     moby->collision = 0;
-    for (id_list = g_group_l07_id_lists[state->groupD0];
-         id_list != 0 && ((s16)id_list[-1] >= 0 || id_list == g_group_l07_id_lists[state->groupD0]) &&
+    for (id_list = g_group_l07_id_lists[state->mode];
+         id_list != 0 && ((s16)id_list[-1] >= 0 || id_list == g_group_l07_id_lists[state->mode]) &&
          (entry = g_joint_record_table + ((*id_list & 0x7FFF) << 5)) != 0;
          id_list++) {
         entry[0x1E] &= 0xFB;
     }
-    for (id_list = g_group_l07_id_lists[state->groupCC];
-         id_list != 0 && ((s16)id_list[-1] >= 0 || id_list == g_group_l07_id_lists[state->groupCC]) &&
+    for (id_list = g_group_l07_id_lists[state->tie_group];
+         id_list != 0 && ((s16)id_list[-1] >= 0 || id_list == g_group_l07_id_lists[state->tie_group]) &&
          (entry = g_joint_record_table + ((*id_list & 0x7FFF) << 5)) != 0;
          id_list++) {
         entry[0x1E] |= 4;
     }
-    for (id_list_b = g_group_l07_id_lists[state->groupCC];
-         id_list_b != 0 && ((s16)id_list_b[-1] >= 0 || id_list_b == g_group_l07_id_lists[state->groupCC]) &&
+    for (id_list_b = g_group_l07_id_lists[state->tie_group];
+         id_list_b != 0 && ((s16)id_list_b[-1] >= 0 || id_list_b == g_group_l07_id_lists[state->tie_group]) &&
          (entry = g_matrix_l07_record_table + ((*id_list_b & 0x7FFF) << 6)) != 0;
          id_list_b++) {
         *(f32 *)(entry + 0x38) -= 100.0f;
@@ -193,18 +190,11 @@ void boss_setup_screen_effect(Moby *moby)
 }
 
 /* Arms the spinner on the first pass, otherwise steers its 0x20 angle down. */
-/* func_L07_003F6CF0 is defined in L07_003F4578-spin-g8.c. */
-
 /* Steers the 0x54 yaw toward the argument and refreshes the two 0xF8 angles. */
 
 /* Feeds the four 0xA8 ids to the shared geometry pass. */
-/* func_L07_0040F6B8 is defined in L07_003F4578-geometry-g8.c. */
 
-extern f32 func_2E49C8(f32 a, f32 b);
-
-extern f32 func_2E5360(f32 a, f32 b);
-
-extern void func_3144F0(void *a0, void *a1, f32 a2, f32 a3, f32 a4, f32 a5, s32 a6);
+extern float math_approach_target_with_direction_mode(void *a0, f32 a2, void *a1, f32 a3, f32 a4, f32 a5, s32 a6);
 
 /* The two level floats the scaling uses; the pointers are reached absolutely. */
 extern f32 g_aim_yaw_turn_accel __attribute__((sda));
@@ -246,22 +236,21 @@ void moby_steer_aim_yaw(Moby *moby)
     owner = *(u8 **)(world_info + 0x70);
     vars = moby->pvars;
     dir_xy = (f32 *)(owner + 0x160);
-    target_yaw = func_2E5318(*(f32 *)(target_obj + 0xF8), pi);
+    target_yaw = FastAddRotations(*(f32 *)(target_obj + 0xF8), pi);
     record = owner + 0x1C0;
-    dir_angle = func_2E49C8(dir_xy[0], dir_xy[1]);
-    aim_angle = func_2E5360(target_yaw, dir_angle);
+    dir_angle = fast_arc_tan(dir_xy[0], dir_xy[1]);
+    aim_angle = fast_subtract_rotations(target_yaw, dir_angle);
     turn_accel = g_aim_yaw_turn_accel * 0.0000048481375f;
     max_turn_speed = g_aim_yaw_max_turn_speed * 0.000290888245f;
     if (g_aim_yaw_init_flag == 0) {
-        aim_angle = func_2E5318(aim_angle, pi);
+        aim_angle = FastAddRotations(aim_angle, pi);
     }
-    func_3144F0(&aim_angle, &vars->aim_turn, 0.0f, turn_accel, turn_accel, max_turn_speed, 0);
+    math_approach_target_with_direction_mode(&aim_angle, 0.0f, &vars->aim_turn, turn_accel, turn_accel, max_turn_speed, 0);
     *(f32 *)(record + 0x1C) = 1.0f;
     *(f32 *)(record + 0x14) = -vars->aim_turn;
 }
 
 extern u32 g_frame_l07_counter MACRO_ADDR;
-extern void func_002A0F48(u8 *a);
 
 typedef struct { u8 pad[0xA8]; s32 ids[4]; } Rec;
 
@@ -279,7 +268,7 @@ void swingshot_nodes_update_attached(Moby *moby)
             continue;
         part = g_moby_l07_array + (id << 8);
         coll_apply_push_to_object(part, moby, (u8 *)vars + 0x120 + i * 0x10, (u8 *)vars + 0x160 + i * 0x10, part->position, part->rot);
-        func_002A0F48(part);
+        refresh_moby_spatial_bounds(part);
         if (part->oclass == MOBY_CLASS_SWINGSHOT_NODE) {
             Hero *hero = &g_hero;
             if (hero->state.control_mode == HERO_MODE_GRAPPLE && hero->grapple_target == part && hero->platform_moby != moby) {
@@ -304,10 +293,9 @@ extern f32 g_bomb_scale __attribute__((sda));
 extern char g_hero_position_block[];
 extern u8 *g_hit_object_list[];
 extern int coll_process_hit(void *, float, int, char *, void *);
-extern int coll_sweep_from_object(char *, char *, int, float, float, float, int, int, int);
+extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
 extern void homing_bomb_tick_fuse(u8 *a);
 extern void homing_bomb_move_to_target(u8 *self, float *target);
-extern void part_spawn_falling_puff(u8 *a0);
 
 /* Updates the homing bomb: it flies toward the player and, when it touches something, explodes with a sound and damage, then waits to be reset. */
 void homing_bomb_update(Moby *moby)
@@ -342,8 +330,8 @@ void homing_bomb_update(Moby *moby)
     case 3:
         snd_play_from_class_bank(6, 0, (char *)moby, 0xE5F);
         pos = moby->position;
-        coll_sweep_from_object((char *)moby, pos, 0x10000, 6.0f, 5.0f, 1.0f, 0, 1, 0);
-        coll_sweep_from_object((char *)moby, pos, 1, 4.0f, (f32)vars->info.damage, 1.0f, 0, 1, 0);
+        coll_sweep_from_object((char *)moby, pos, 6.0f, 0x10000, 5.0f, 1.0f, 0, 1, 0);
+        coll_sweep_from_object((char *)moby, pos, 4.0f, 1, (f32)vars->info.damage, 1.0f, 0, 1, 0);
         FastVecSub(dir, g_hero_position_block, pos);
         vec_scale_to_length(dir, dir, 1.0f);
         part_spawn_blast_effect_moby((char *)moby, pos, (char *)dir, 0.0f);

@@ -6,6 +6,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -29,8 +30,6 @@ extern int g_bouncing_shot_model_ptr __attribute__((sda));
 extern int g_bouncing_shot_ripple_x __attribute__((sda)), g_bouncing_shot_ripple_y __attribute__((sda));
 extern ProjectileCollision g_bouncing_shot_coll_result;
 extern WeaponRow g_bouncing_shot_weapon_table[];
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 
 /* Moves a flying shot each frame, bounces or splashes it on hits, and blows it up when it is done. (USA v2.00) */
 void bouncing_l04_shot_update_us2(Moby *obj) {
@@ -136,5 +135,3 @@ void bouncing_l04_shot_update_us2(Moby *obj) {
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
-
-

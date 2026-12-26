@@ -1,9 +1,9 @@
 /*
- * func_PAL_L08_0030A2B8, the PAL copy of func_L08_00308888: the same C at 50 Hz, with a
- * test of D_001A79F0 added to the first loop's last call.
- * Scripted level effects, one phase per D_L08_001BD800.phase.
+ * tabora_cutscene_update_effects_pal, the PAL copy of tabora_cutscene_update_effects: the same C at 50 Hz, with a
+ * test of g_current_map_index added to the first loop's last call.
+ * Scripted level effects, one phase per g_tabora_scene.phase.
  * Built with -G64 and gcse left on: the per-phase lui of the scene is reload
- * rematerializing PRE's spilled reaching register for %hi(D_L08_001BD800).
+ * rematerializing PRE's spilled reaching register for %hi(g_tabora_scene).
  * The unit adds -fcall-used-hi1 -fcall-used-lo1 -fcall-used-accum1 (the per-unit opt-out of
  * patch 0055): they restore loop.c's hoisting threshold from 61 to 64. Retail hoists the 0xFA0
  * compare in the first loop and the 20 of j*20 in the colour loop, which needs a threshold of
@@ -13,8 +13,8 @@
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/animation.h"
+#include "game/math.h"
 
 
 typedef struct TaboraParticleData {
@@ -87,7 +87,7 @@ extern unsigned char *part_spawn_fading(void *, int, int, int, int, int, int, fl
 void tabora_cutscene_update_effects_pal(void) {
     float v[4] __attribute__((aligned(16)));
     float w[4] __attribute__((aligned(16)));
-    /* Adjacent in the frame: func_002833F0 fills all three as rows of one matrix. */
+    /* Adjacent in the frame: euler_rotation_basis fills all three as rows of one matrix. */
     float matrix[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
     float forward[4] __attribute__((aligned(16)));

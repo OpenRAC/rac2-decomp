@@ -2,9 +2,10 @@
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
 #include "enums/item_id.h"
+#include "game/audio.h"
 #include "game/particles.h"
 #include "game/text.h"
-#include "game/audio.h"
+
 
 extern void *F449e2f67_FUN_003361A8(char *p);
 extern char *F449e2f67_FUN_00336968(char *p);
@@ -43,8 +44,8 @@ extern char g_info_panel_count_desc_first[], g_info_panel_count_desc_second[], g
 extern char g_menu_hud_desc_title[], g_menu_hud_label_desc_alt[], g_menu_icon_desc[];
 extern UiState *g_ui[] __attribute__((sda));
 
-/* func_PAL_00345A88, the PAL copy of func_00343A30: the same C, where the fields past 0x210 move, the
-   text ids change, func_00336A30(self + 0x2B8) takes 0, and three func_00335F88 calls at 0.7 are added. */
+/* item_screen_init_pal, the PAL copy of item_screen_init: the same C, where the fields past 0x210 move, the
+   text ids change, label_set_alignment(self + 0x2B8) takes 0, and three widget_set_scale calls at 0.7 are added. */
 void item_screen_init_pal(UiItemScreen *self, UiPool *arg)
 {
     int *buf;
@@ -312,4 +313,3 @@ int item_screen_get_selected_text_pal(UiItemScreen *state)
     }
     return value;
 }
-

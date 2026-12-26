@@ -1,14 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 
-/* func_PAL_0033F738, the PAL copy of func_0033D868: the same C, where template sibling func_PAL_L00_00437BA8; rename-macro func_0033AE28 becomes func_PAL_0033CD50; rename Fc558ca70_D_001A7B95 becomes D_PAL_001A7C3A; rename Fc558ca70_D_001A7B94 becomes D_PAL_001A7C3B. */
+/* controls_screen_update_pal, the PAL copy of controls_screen_update: the same C, where template sibling menu_handle_page_input_a_pal; rename-macro prompt_bar_update becomes prompt_bar_update_pal; rename Fc558ca70_D_001A7B95 becomes g_pal_language_flag_a; rename Fc558ca70_D_001A7B94 becomes g_pal_language_flag_b. */
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
 extern void Fc558ca70_FUN_0033AE28(char *p);
 extern void Fc558ca70_FUN_0033B018(char *p, float a, float b);
 extern int Fc558ca70_FUN_002E5E58(int a, int b, int c);
@@ -45,14 +39,3 @@ int controls_screen_update_pal(UiToggleScreen *object, int buttons)
     }
     return (buttons >> 6) & 1;
 }
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-

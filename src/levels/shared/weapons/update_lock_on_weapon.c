@@ -1,8 +1,10 @@
-/* func_L00_003C8A90 (UpdateLockOnWeapon): gathers the mobys in a cone ahead of the weapon, marks
+/* UpdateLockOnWeapon (UpdateLockOnWeapon): gathers the mobys in a cone ahead of the weapon, marks
  * each one, fires a shot at the target with a cooldown from the weapon table and sets a muzzle
  * light. It needs its own unit for -frac2-zero-ti-por and -frac2-hazard-labels.
  */
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/point_light.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -19,6 +21,7 @@
 #include "game/animation.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "structs/moby_blocks.h"
 
 
 typedef struct {
@@ -32,9 +35,6 @@ typedef struct {
     int sound;
 } Vars;
 
-typedef struct { float red, green, blue, pad0C; Vec4 pos; } Light;
-typedef struct { u8 pad00[0x54]; float rate; u8 pad58[0x88]; } WeaponEntry;
-typedef struct { int unknown00[6]; Moby *hit; } CollisionResult;
 typedef struct { int a, b, c; } AimConfig;
 typedef float Vec[4] __attribute__((aligned(16)));
 
@@ -43,19 +43,17 @@ extern int g_charge_weapon_fire_held;
 extern AimConfig g_charge_aim_config;
 extern float g_camera_l00_position[];
 extern Moby *g_area_hit_targets[];
-extern CollisionResult g_collision_result;
-extern Light g_light_table[];
+extern CollisionHit g_collision_result;
+extern PointLight g_light_table[];
 extern u8 g_lock_on_weapon_rumble_waves[];
 extern u8 g_default_vector[] __attribute__((sda));
 
 extern char *SelectBestTargetInCone(void *, void *, float, float, void *, void *, int, int, float, float, float, int, void *);
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
-extern int coll_process_hit(float, void *, int, void *, void *);
+extern int coll_process_hit(void *, float, int, void *, void *);
 extern void weapon_spawn_muzzle_burst(void *);
 extern char *pair_choose_owner_for_key(void *, void *, int, int *, int);
-extern void KeyOwnerTableInsert(void *, void *, int);
 extern Moby *SpawnAimedProjectile(void *, void *, void *, void *, float, float, float, float);
-extern int FastDecTimer(void *);
 
 
 /* Passes its arguments straight on to hud_add_moby_marker to put a marker on a target. */
@@ -123,10 +121,10 @@ void UpdateLockOnWeapon(Moby *moby)
     if (candidate_count > 0) {
         do {
             float height = 0.0f;
-            float *info = (float *)moby_get_target_info(candidate_list[i]);
+            TargetInfo *info = moby_get_target_info(candidate_list[i]);
 
             if (info != 0)
-                height = info[4];
+                height = info->aim_height;
             if ((s32)g_hero.lock_target == 0) {
                 float scaled_distance = fast_vec_dist(g_camera_l00_position, &candidate_list[i]->position) * 0.00666666683f;
 
@@ -146,7 +144,7 @@ void UpdateLockOnWeapon(Moby *moby)
             Vec start, side_offset, muzzle, offset;
             int hit_count;
             float target_height;
-            float *info;
+            TargetInfo *info;
             Moby *shot;
 
             start_equipped_item_animation();
@@ -154,7 +152,7 @@ void UpdateLockOnWeapon(Moby *moby)
             FastVecAdd(start, start, moby->position);
             FastVecScale(side_offset, moby->rot_rows, 0.275f);
             FastVecAdd(start, start, side_offset);
-            hit_count = coll_process_hit(1.0f, start, 1, g_hero.moby, 0);
+            hit_count = coll_process_hit(start, 1.0f, 1, g_hero.moby, 0);
             if (hit_count != 0) {
                 for (j = 0; j < hit_count; j++) {
                     Moby *hit = g_area_hit_targets[j];
@@ -163,7 +161,7 @@ void UpdateLockOnWeapon(Moby *moby)
                     if (hit->in_view != 0 && hit->draw_dist > 0 && hit != 0 && hit->state != 0xFE && hit->state != 0xFD &&
                         hit->oclass != 0xC87 /* moby class 3207 */ && hit->oclass != 0xECC /* moby class 3788 */ && hp != 0 &&
                         (*hp > 0.0f || moby_is_in_special_class_range(hit) != 0) && (hit->pclass == 0 || hit->pclass->type != 5)) {
-                        target = g_collision_result.hit;
+                        target = g_collision_result.moby;
                         vars->target = target;
                         break;
                     }
@@ -192,9 +190,9 @@ void UpdateLockOnWeapon(Moby *moby)
                 if (locked != 0)
                     KeyOwnerTableInsert(moby, target, 0x14);
             }
-            info = (float *)moby_get_target_info(target);
+            info = moby_get_target_info(target);
             if (info != 0)
-                target_height = info[4];
+                target_height = info->aim_height;
         fire:
             if (g_hero.aim_target != 0)
                 shot = SpawnAimedProjectile(moby, muzzle, g_hero.aim_target, g_default_vector, target_height, 2.0f, 5.0f, 0.6f);
@@ -216,9 +214,9 @@ void UpdateLockOnWeapon(Moby *moby)
             }
         }
         {
-            WeaponEntry *weapon = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_RYNO_II]].is_weapon;
+            WeaponRow *weapon = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_RYNO_II]].is_weapon;
 
-            vars->cooldown = 1.0f / weapon->rate;
+            vars->cooldown = 1.0f / weapon->shots_per_second;
         }
     }
     animation = moby->seq;
@@ -274,10 +272,10 @@ void UpdateLockOnWeapon(Moby *moby)
         if (vars->light_slot == -1) {
             vars->light_slot = part_l00_alloc_effect_slot_2(light_pos, 8.0f, 0.0f, red, green, blue);
         } else {
-            Light *light = &g_light_table[vars->light_slot];
+            PointLight *light = &g_light_table[vars->light_slot];
 
-            qcopy(&light->pos, light_pos);
-            light->pos.f[3] = 8.0f;
+            qcopy(&light->position, light_pos);
+            light->radius = 8.0f;
             light->red = red;
             light->green = green;
             light->blue = blue;

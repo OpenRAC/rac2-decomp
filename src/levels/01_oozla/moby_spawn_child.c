@@ -2,21 +2,19 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "game/moby.h"
 #include "vector_math.h"
+#include "pvars/bursting_pod.h"
+#include "game/moby.h"
 #include "game/animation.h"
 #include "game/audio.h"
-#include "game/ui.h"
 #include "game/math.h"
+#include "game/ui.h"
+
 
 extern u8 *g_moby_l01_table;
 
 extern u32 g_group_list_table[];
 
-extern u8 *func_00305EE8(int);
-extern s32 func_355780(u32 a0, u32 a1, void *a2);
-extern void func_00308938(void *);
-extern void func_00314D00(void *);
 extern float g_l01_moby_scale_factor __attribute__((sda));
 
 /* The spawned moby's vars (+0x68). Struct stores let the fixed scalar scale
@@ -34,7 +32,7 @@ typedef struct {
 /* Creates a child moby at a position and ties it to its owner. */
 u8 *moby_l01_spawn_child(Moby *owner, void *pos, void *vel, int cls, int index)
 {
-    Moby *child = func_00305EE8(cls);
+    Moby *child = CreateMoby(cls);
     if (child) {
         u8 *parent = owner->pvars;
         SpawnVars *state = child->pvars;
@@ -57,9 +55,9 @@ u8 *moby_l01_spawn_child(Moby *owner, void *pos, void *vel, int cls, int index)
             state->link = value;
         }
         state->timer = 0;
-        func_355780(2, 0, child);
-        func_00308938(child);
-        func_00314D00(child);
+        PlayMobySound(2, 0, child);
+        refresh_moby_spatial_bounds(child);
+        moby_copy_hero_light(child);
     }
     return child;
 }
@@ -124,14 +122,14 @@ void level_record_moby_collected(Moby *moby)
 }
 
 extern u8 g_water_l01_height[] MACRO_ADDR;
-/* The tails read the level number $gp-relative, case 0 through D_001A79F0's absolute address. */
+/* The tails read the level number $gp-relative, case 0 through g_current_map_index's absolute address. */
 extern int D_001A79F0_gp SDATA(D_001A79F0);
 extern float g_pod_scale_factor_a __attribute__((sda));
 extern float g_pod_scale_factor_b __attribute__((sda));
 extern float g_pod_scale_factor_c __attribute__((sda));
 extern float g_pod_scale_factor_d __attribute__((sda));
 extern float level_get_water_height(void);
-extern void *part_spawn_ripple(void *position, float size, void *owner, float spin, int color);
+extern void *part_spawn_ripple(void *position, void *owner, int color, float size, float spin);
 extern void part_spawn_water_splash(void *, int, int, int);
 extern void part_l01_spawn_burst(void *);
 
@@ -151,12 +149,12 @@ typedef struct {
 
 /* Per-state update: state 0 initialises by mode, 1 runs the mode's behaviour, 2 finishes.
    A persistent moby (save id at +0xB2) counts itself in the level's 3-bit collection
-   counters before it is deleted; any other one is recorded by func_L01_003D8AD0. */
+   counters before it is deleted; any other one is recorded by level_record_moby_collected. */
 /* Updates a moby that bursts open, with several modes. It makes sparkles, bursts into particles when it is hit and is removed after it is counted. */
 void bursting_pod_update(Moby *moby)
 {
-    HandlerState *state = moby->pvars;
-    u8 *linked_moby;
+    BurstingPodVars *state = moby->pvars;
+    Moby *linked_moby;
     VoicePoolRow *entry;
     int flag, hit, i, color, persist_id;
     float size;
@@ -170,20 +168,20 @@ void bursting_pod_update(Moby *moby)
             if (g_level_save_state_backup.collected[(short)id] ||
                 (bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)],
                  (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
-                if (state->childIndex != -1)
-                    DeleteMoby(g_moby_l01_table + (state->childIndex << 8));
+                if (state->child_index != -1)
+                    DeleteMoby(g_moby_l01_table + (state->child_index << 8));
                 DeleteMoby(moby);
                 return;
             }
         }
         moby->behavior = 0;
-        state->soundIndex = -1;
-        switch (state->mode) {
+        state->sound_index = -1;
+        switch (state->unk_50) {
         case 0:
             moby->draw_dist = 0x3FF;
             moby->update_dist = 255;
-            if (state->parentIndex != -1) {
-                Moby *parent = g_moby_l01_table + (state->parentIndex << 8);
+            if (state->parent_index != -1) {
+                Moby *parent = g_moby_l01_table + (state->parent_index << 8);
                 if (parent) {
                     if (parent->pvars && *(int *)(parent->pvars + 0xC8))
                         anim_start_immediate(moby, 6, 0);
@@ -200,8 +198,8 @@ void bursting_pod_update(Moby *moby)
         case 2:
             moby->scale = moby->pclass->scale * g_pod_scale_factor_c;
             anim_start_immediate(moby, 4, 0);
-            if (state->linkIndex != -1)
-                state->linkCount = moby_count_group_not_in_state(state->linkIndex, -1);
+            if (state->link_index != -1)
+                state->link_count = moby_count_group_not_in_state(state->link_index, -1);
             break;
         case 3:
             moby->collision = 0;
@@ -209,22 +207,22 @@ void bursting_pod_update(Moby *moby)
             anim_start_immediate(moby, 10, 0);
             break;
         }
-        if (state->parentIndex != -1) {
-            linked_moby = g_moby_l01_table + (state->parentIndex << 8);
+        if (state->parent_index != -1) {
+            linked_moby = g_moby_l01_table + (state->parent_index << 8);
             if (linked_moby) {
-                moby->frame = linked_moby[0x40];
-                moby->next_frame = linked_moby[0x41];
-                moby->anim_time = *(float *)(linked_moby + 0x44);
+                moby->frame = linked_moby->frame;
+                moby->next_frame = linked_moby->next_frame;
+                moby->anim_time = linked_moby->anim_time;
                 update_moby_animation_state(moby);
             }
         }
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        switch (state->mode) {
+        switch (state->unk_50) {
         case 1:
-            if (state->soundIndex == -1 && !math_random_int_below(79))
-                state->soundIndex = PlayMobySound(0, 0, moby);
+            if (state->sound_index == -1 && !math_random_int_below(79))
+                state->sound_index = PlayMobySound(0, 0, moby);
             if (moby->anim_flags & MOBY_ANIM_ENDED) {
                 if (!math_random_int_below(3)) {
                     if (moby->next_seq != 2)
@@ -238,15 +236,15 @@ void bursting_pod_update(Moby *moby)
                 position[2] = level_get_water_height();
                 size = math_random_float_range(0.2f, 2.0f);
                 color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-                part_spawn_ripple(position, size, g_water_l01_height, 10000.0f, color);
+                part_spawn_ripple(position, g_water_l01_height, color, size, 10000.0f);
             }
             hit = 0;
             if (moby_get_hit(moby, 0x10001, 0))
                 hit = 1;
-            if (IsPointInCuboid(g_hero.motion.pos, state->hitIndex))
+            if (IsPointInCuboid(g_hero.motion.pos, state->hit_index))
                 hit = 1;
             if (hit) {
-                state->soundIndex = PlayMobySound(0, 0, moby);
+                state->sound_index = PlayMobySound(0, 0, moby);
                 part_spawn_water_splash(moby, 3, 10, 1);
                 if (moby->next_seq != 3)
                     anim_start_blended(moby, 3, 0, 10);
@@ -256,22 +254,22 @@ void bursting_pod_update(Moby *moby)
         case 2:
             switch (moby->command) {
             case 0:
-                if (state->soundIndex == -1 && !math_random_int_below(89))
-                    state->soundIndex = PlayMobySound(0, 0, moby);
+                if (state->sound_index == -1 && !math_random_int_below(89))
+                    state->sound_index = PlayMobySound(0, 0, moby);
                 {
                     int detected = moby_get_hit(moby, 0x10001, 0);
                     flag = 0;
                     if (detected) {
                         flag = 1;
-                        muckdweller_flag_group(state->linkIndex);
+                        muckdweller_flag_group(state->link_index);
                     }
                 }
-                if (state->linkIndex != -1 && state->linkCount) {
-                    if (moby_count_group_not_in_state(state->linkIndex, -1) < state->linkCount)
+                if (state->link_index != -1 && state->link_count) {
+                    if (moby_count_group_not_in_state(state->link_index, -1) < state->link_count)
                         flag = 1;
                 }
                 if (flag) {
-                    state->soundIndex = PlayMobySound(0, 0, moby);
+                    state->sound_index = PlayMobySound(0, 0, moby);
                     part_l01_spawn_burst(moby);
                     part_l01_spawn_burst(moby);
                     part_l01_spawn_burst(moby);
@@ -293,16 +291,16 @@ void bursting_pod_update(Moby *moby)
             break;
         case 3:
             moby->collision = 0;
-            if (state->parentIndex != -1) {
-                linked_moby = g_moby_l01_table + (state->parentIndex << 8);
-                if (!linked_moby || linked_moby[0x20] == 254 || linked_moby[0x20] == 253) {
+            if (state->parent_index != -1) {
+                linked_moby = g_moby_l01_table + (state->parent_index << 8);
+                if (!linked_moby || linked_moby->state == 254 || linked_moby->state == 253) {
                     level_record_moby_collected(moby);
                 } else {
-                    qcopy(moby->position, linked_moby + 0x10);
-                    qcopy(moby->rot, linked_moby + 0xF0);
+                    qcopy(moby->position, linked_moby->position);
+                    qcopy(moby->rot, linked_moby->rot);
                 }
             }
-            if (IsPointInCuboid(g_hero.motion.pos, state->hitIndex)) {
+            if (IsPointInCuboid(g_hero.motion.pos, state->hit_index)) {
                 /* Retail shares state 2's counter and delete tails. */
                 if (state->persistent) {
                     if (moby->mission != MISSION_NONE) {
@@ -318,21 +316,21 @@ void bursting_pod_update(Moby *moby)
             }
             /* Falls through to the sound trigger used by mode zero. */
         case 0:
-            if (state->soundIndex == -1 && !math_random_int_below(89))
-                state->soundIndex = PlayMobySound(0, 0, moby);
+            if (state->sound_index == -1 && !math_random_int_below(89))
+                state->sound_index = PlayMobySound(0, 0, moby);
             break;
         }
         break;
     case 2:
-        if (state->mode == 2) {
+        if (state->unk_50 == 2) {
             part_l01_spawn_burst(moby);
-        } else if (state->mode == 1 && !math_random_int_below(4)) {
+        } else if (state->unk_50 == 1 && !math_random_int_below(4)) {
             part_spawn_water_splash(moby, 3, 10, 1);
             qcopy(position, moby->position);
             position[2] = level_get_water_height();
             size = math_random_float_range(0.2f, 2.0f);
             color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-            part_spawn_ripple(position, size, g_water_l01_height, 10000.0f, color);
+            part_spawn_ripple(position, g_water_l01_height, color, size, 10000.0f);
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (state->persistent) {
@@ -365,17 +363,17 @@ delete_cleanup:
         break;
     }
     /* Retail stores the index three times; the slot found by the scan is discarded. */
-    if (!snd_is_voice_playing_for_owner(moby, state->soundIndex)) {
-        state->soundIndex = -1;
+    if (!snd_is_voice_playing_for_owner(moby, state->sound_index)) {
+        state->sound_index = -1;
         for (i = 0; i < 52; i++) {
-            state->soundIndex = -1;
+            state->sound_index = -1;
             entry = VOICE_ROW(i);
             if ((u8 *)entry->voice.moby == moby && entry->voice.state) {
-                state->soundIndex = i;
+                state->sound_index = i;
                 break;
             }
         }
-        state->soundIndex = -1;
+        state->sound_index = -1;
     }
     if (moby->behavior) {
         if (state->persistent) {

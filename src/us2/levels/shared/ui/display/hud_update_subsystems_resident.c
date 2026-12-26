@@ -29,7 +29,6 @@ void resident_sub_39160_update_us2(void) {
 }
 
 
-
 extern void weapon_screen_draw_us2(void *);
 
 /* Runs the per-frame routine of the resident-data sub-object at +0x39620, if loaded. */
@@ -46,5 +45,3 @@ void resident_sub_39af0_update_us2(void) {
     if (g_ui[0] != 0)
         gadget_screen_draw_us2(&g_ui[0]->gadget_screen);
 }
-
-

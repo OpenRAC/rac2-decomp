@@ -3,7 +3,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
-/* func_PAL_L05_003D2D78, the PAL copy of func_L05_003CF040: the same C, where rename func_L05_003CFAB8 becomes func_PAL_L05_003D3800; rename func_L05_003CF350 becomes func_PAL_L05_003D3098; wrap (D_L05_001AFBE4 - 1.0f) (({e}) * 1.2f). */
+/* shot_update_pal, the PAL copy of space_debris_update_piece: the same C, where rename cam_shake_if_object_near becomes cam_shake_if_object_near_pal; rename space_debris_emit_on_hit becomes shot_spawn_impact_bursts_pal; wrap (g_burst_velocity_scale - 1.0f) (({e}) * 1.2f). */
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */

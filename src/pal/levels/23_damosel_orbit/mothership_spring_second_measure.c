@@ -29,4 +29,3 @@ void mothership_spring_second_measure_pal(Moby *boss) {
         state->height_speed = 0;
     }
 }
-

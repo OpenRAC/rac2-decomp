@@ -2,14 +2,13 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 #include "structs/hero.h"
 extern void cancel_hero_item_animation_pal(void);
 extern void UpdateHeroSlotCallbacks_pal(void);
-extern void func_002A677C(int);
 extern void cancel_hero_item_animation_pal(void);
 extern void UpdateHeroSlotCallbacks_pal(void);
-extern void func_002A677C(int a0);
 extern s32 SetHeroMoveState_pal(int a0, int a1);
 extern void hero_l01_update_blend_channels_pal(void);
 
@@ -44,9 +43,8 @@ void hero_switch_mode_and_moby_pal(int a0, int a1, int a2) {
         s2->anim_speed = 1.0f;
         s2->anim_frame_rate = 1.0f;
         hero_clear_queued_anim();
-        func_002A677C((int)s2->moby);
+        light_moby_from_zones((int)s2->moby);
         s2->condition_anim = a1;
     }
     SetHeroMoveState_pal(a1, 2);
 }
-

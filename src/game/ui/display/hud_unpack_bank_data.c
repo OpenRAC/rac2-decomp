@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/math.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -27,7 +28,6 @@
 extern s32 g_level_data_ptr __attribute__((sda));
 extern s32  g_hud_group_size_table[] __attribute__((sda));
 
-extern s32 fast_decompress();
 
 /* Unpacks the packed data of one HUD bank into the given memory address and clears that bank's flag. */
 void hud_unpack_bank_data(s32 bank_index, s32 target) {

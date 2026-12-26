@@ -6,4 +6,3 @@ extern void menu_draw_pause_panels(s64);
 void gfx_call_engine_routine_zero_us2(void) {
  menu_draw_pause_panels(0);
 }
-

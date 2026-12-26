@@ -32,7 +32,7 @@ void feltzin_mission_two_update(Moby *moby)
     if (g_feltzin_challenge_active == 0) {
         ((FeltzinState *)g_feltzin_challenge_state)->reset = 0;
         *(s32 *)g_feltzin_timer = 0x1C20;
-        vars->timer_44 = 0x1C20;
+        vars->delay = 0x1C20;
         g_feltzin_challenge_active = 1;
         music_Unpause();
         entry_init_all_registered();
@@ -62,6 +62,6 @@ void feltzin_mission_two_update(Moby *moby)
         UpdateFeltzinMissionReward(moby, 1);
         return;
     }
-    if (fast_dec_word_timer(&vars->timer_44) != 0)
+    if (fast_dec_word_timer(&vars->delay) != 0)
         feltzin_mission_handle_failure(moby, 1);
 }

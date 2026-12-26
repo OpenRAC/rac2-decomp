@@ -1,7 +1,7 @@
 #include "common.h"
 /*
  * A unit of its own because the moby pool and count are single-instruction macro loads of plain
- * scalars here (MACRO_ADDR), while L16_00403900.c declares the pool as an array. A fixed scalar
+ * scalars here (MACRO_ADDR), while path_follow_points.c declares the pool as an array. A fixed scalar
  * read does not alias the struct-member stores to part->flags, so loop.c hoists those reads out
  * of the later walks. The $gp form in retail is only the assembler's delay-slot macro load.
  */
@@ -30,11 +30,11 @@ extern u8 g_game_flag_table[];
 
 #define GROUP(off) (*(s32 *)(state + (off)))
 #define GROUP_HAS_ENTRY(entry, off)                                       \
-    ((GROUP(off) & 255) != 255 && GROUP(off) <= D_L16_001B2B38 &&         \
+    ((GROUP(off) & 255) != 255 && GROUP(off) <= g_group_id_limit &&         \
      (entry) != 0 &&                                                      \
      (((entry) != 0 && (s16)(entry)[-1] >= 0) ||                          \
-      (entry) == D_L16_001FB660[GROUP(off)]))
-#define GROUP_MOBY(index) ((GroupPart *)(D_L16_001B2B1C + (((index) & 0x7fff) << 8)))
+      (entry) == g_group_l16_id_lists[GROUP(off)]))
+#define GROUP_MOBY(index) ((GroupPart *)(g_moby_instance_table + (((index) & 0x7fff) << 8)))
 #define CHILD(off) ((GroupPart *)*(u8 **)(state + (off)))
 
 /* Turns this moby, its three linked parts and its three moby groups on or off. */

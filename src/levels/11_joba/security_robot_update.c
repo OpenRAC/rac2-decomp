@@ -10,6 +10,7 @@
 #include "game/particles.h"
 #include "game/animation.h"
 #include "game/hero.h"
+#include "game/collision.h"
 extern void security_robot_deactivate(char *);
 extern int g_hero_l11_input_blocked;
 extern void turret_enemy_update(char *);
@@ -25,9 +26,7 @@ extern void security_robot_destroy_held_item(char *,void *);
 extern float vec_normalized_direction_dot(char *,void *);
 extern char *arena_get_center_point(int);
 extern int arena_is_point_in_polygon(int,void *);
-extern int coll_check_move_to_point(char *,void *);
 extern void part_spawn_masked_debris(char *,int,void *,float,float,float,float,int);
-extern int moby_update_collision_controller(char *);
 
 /* Per-frame update of the Joba security robot (moby class 3480): it patrols, walks to the hero, attacks, gets knocked out and gets thrown away when destroyed. */
 void security_robot_update(Moby *self)

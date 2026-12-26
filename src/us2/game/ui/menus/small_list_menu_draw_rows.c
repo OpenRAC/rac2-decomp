@@ -8,7 +8,6 @@ extern int menu_get_word_c0_us2(void *);
 extern float g_small_list_row_spacing __attribute__((sda));
 extern float g_small_list_text_x_offset __attribute__((sda));
 extern int g_menu_input_flags[];
-extern int small_list_menu_get_selected(void *);
 extern void option_list_draw_rows_us2(void *);
 
 /* Draws the rows of a small list menu. */

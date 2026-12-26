@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 typedef struct {
     unsigned char unk00;
@@ -24,11 +26,9 @@ typedef struct {
         int unk1C;
     } motion;
 } Particle;
-extern Particle *part_alloc(int);
-extern int func_001163B0(void);
 extern unsigned char *g_part_tex_smoke_table;
 
-/* Spawns a grey smoke particle like func_002C0CC0, sized by scale; kinds below 5
+/* Spawns a grey smoke particle like part_spawn_smoke, sized by scale; kinds below 5
    get a random size and a shorter random life. */
 Particle *part_spawn_scaled_smoke_pal(VecQuad *position, VecQuad *velocity, unsigned char kind, int arg3,
                                  unsigned char scale, int shade)
@@ -47,14 +47,14 @@ Particle *part_spawn_scaled_smoke_pal(VecQuad *position, VecQuad *velocity, unsi
         f = math_random_angle();
         m->unk10 = f;
         p->unk08 = (int)(f * 256.0f);
-        p->unk02 = g_part_tex_smoke_table[func_001163B0() & 7];
+        p->unk02 = g_part_tex_smoke_table[rand() & 7];
         m->scale = scale;
         m->kind = kind;
         m->unk14 = 0;
         m->unk16 = 0;
         if (kind < 5) {
             p->unk0C = math_random_float_range(IntToFloat(m->scale) * 656.25f, IntToFloat(m->scale) * 937.5f);
-            p->life = 0xF - func_001163B0() % 12;
+            p->life = 0xF - rand() % 12;
         } else {
             p->unk0C = IntToFloat(m->scale) * 937.5f;
             p->life = 0xF;

@@ -3,7 +3,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
-/* func_PAL_L01_0039BF70, the PAL copy of func_L01_00398B50: the same C, where 0.01666666753590107f
+/* DrawShrinkingMobyRings_pal, the PAL copy of DrawShrinkingMobyRings: the same C, where 0.01666666753590107f
    becomes 0.020000001f. */
 #include "structs/moby.h"
 #include "structs/hero.h"

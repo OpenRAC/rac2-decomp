@@ -16,16 +16,10 @@ typedef struct {
 extern HeroStateView g_camera_l16_state;
 
 
-/* func_L16_002C6378 is in the sibling file L16_002C6378-decider.c (its own profile). */
-
-/* func_L16_002D2D10: 76 bytes against retail's 88 - the divisions and the stores
+/* transition_arm_shared: 76 bytes against retail's 88 - the divisions and the stores
    are now in retail's order, but retail's pair of `nop`s before each `div.s` is
    missing.  Deposited in nonmatching/levels/func_L16_002D2D10.c. */
-/* func_L16_002D2D10 is matched in its own unit, L16_002D2D10.c. */
-
-/* func_L16_002F60B8 is in L16_002F60B8-g8.c. */
-
-/* func_L16_00317C90 is in the sibling file L16_00317C90.c: it needs the -g profile, whose
+/* math_clamp_speed_to_braking_limit is in the sibling file math_clamp_speed_to_braking_limit.c: it needs the -g profile, whose
    line labels let the assembler reproduce the padding before its division. */
 
 /* runs the readiness helper once when the handle is in state 1 with flag 2 set */
@@ -37,21 +31,11 @@ void moby_restart_anim_when_ready(Moby *object) {
 }
 
 
-/* func_L16_003AA3F0 is in L16_003AA3F0-g8.c. */
-
-/* func_L16_003D6D00: 368 bytes against retail's 364; the prologue, the frame layout
+/* hero_pull_and_hurt_on_contact: 368 bytes against retail's 364; the prologue, the frame layout
    and every branch target from +0x44 on are retail's, but the byte test comes out
    as the annulling `bnel` (which repeats the pointer load) instead of retail's plain
    `bnez`, and the pointer and the base land in $s0/$s2 instead of $s2/$s1.
    Deposited in nonmatching/levels/func_L16_003D6D00.c. */
-
-/* func_L16_003E6E08 is in L16_003E6E08-g8.c (vector-copy profile). */
-
-/* func_L16_003E70E0 is defined in L16_002C6378-g8.c (it reads $gp data). */
-
-/* func_L16_003E7248 is defined in L16_003E7248-g8.c (it reads $gp data). */
-
-/* func_L16_003F4FA8 is defined in L16_003F4FA8.c (vector-copy profile). */
 
 
 extern void part_spawn_random_bursts_outside_box(char *);
@@ -82,6 +66,4 @@ void spawner_l16_update(char *object) {
     }
 }
 
-/* func_L16_003F55A0 is in L16_003F55A0-g8.c; its division needs -g. */
-
-/* func_L16_003F5708 is in L16_003F5708-g8.c. */
+/* part_spawn_random_bursts_outside_box is in part_spawn_random_bursts_outside_box.c; its division needs -g. */

@@ -1,10 +1,11 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
 #include "game/particles.h"
 #include "game/text.h"
-#include "game/gameplay.h"
-#include "game/moby.h"
-#include "game/math.h"
+
 
 extern float g_list_menu_cursor_y_step __attribute__((sda));
 extern float g_list_menu_cursor_y_base;

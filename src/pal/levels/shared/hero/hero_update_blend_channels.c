@@ -1,15 +1,16 @@
 #include "common.h"
-#include "game/camera.h"
-#include "game/math.h"
-#include "game/hero.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+
+extern void hero_resolve_stick_direction(int mode, float scale);
 
 #include "structs/collision.h"
 extern u8 g_hero[];
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
-/* Sets and eases the three hero blend channel targets from the hero state; PAL copy of func_L01_002B3D28: the same C with the step and rates at 50 Hz. */
+/* Sets and eases the three hero blend channel targets from the hero state; PAL copy of hero_l01_update_blend_channels: the same C with the step and rates at 50 Hz. */
 void hero_l01_update_blend_channels_pal(void) {
     int mode;
     int state;
@@ -90,11 +91,6 @@ extern CollisionHit g_collision_l01_hit;
 extern char g_hero_l01_velocity[];
 extern int g_collision_hit_count;
 extern void hero_build_relative_point(void *, float, float, float, int);
-extern int CollLine(void *, void *, int, void *, int);
-
-/* func_L01_002B3788 is defined in L01_002B3788-contact.c. */
-
-/* func_L01_002B3D28 is defined in L01_002B3D28.c. */
 
 
 /* Stops the hero against a wall: casts two rays along the movement direction (or the vector at
@@ -160,4 +156,3 @@ void ClipHeroVelocityAgainstWall_pal(int force)
         }
     }
 }
-

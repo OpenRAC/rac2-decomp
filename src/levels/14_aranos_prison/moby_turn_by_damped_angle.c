@@ -8,7 +8,7 @@
  */
 #include "structs/vector.h"
 
-extern float math_approach_target_with_direction_mode(float *, float, float *, int, float, float, float);
+extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, int);
 
 /* Turns the object by a damped amount toward its wanted angle and returns how much turn is left. */
 float moby_turn_by_damped_angle(char *object, char *state, VecQuad *input, char *transform) {
@@ -20,8 +20,7 @@ float moby_turn_by_damped_angle(char *object, char *state, VecQuad *input, char 
     scratch.vector.q = *input;
     angle_delta = vec_get_heading_angle(object, scratch.vector.f, transform);
     scratch.damping = 0.0f;
-    math_approach_target_with_direction_mode(&scratch.damping, angle_delta, (float *)(state + 0xB4), 0,
-                 *(float *)(state + 0x14), *(float *)(state + 0x18), 3.141592653589793f);
+    math_approach_target_with_direction_mode(&scratch.damping, angle_delta, (float *)(state + 0xB4), *(float *)(state + 0x14), *(float *)(state + 0x18), 3.141592653589793f, 0);
     qzero(&scratch.vector);
     scratch.vector.f[2] = *(float *)(state + 0xB4);
     rot_matrix = scratch.matrix;

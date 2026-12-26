@@ -1,4 +1,4 @@
-/* func_PAL_L11_0044BC30, the PAL copy of func_L11_004461E8: the same C, where 0.01666666753590107f
+/* joba_update_ribbon_scale_pal, the PAL copy of joba_update_ribbon_scale: the same C, where 0.01666666753590107f
    becomes 0.020000001f. */
 #include "common.h"
 #include "pvars/joba_arena.h"

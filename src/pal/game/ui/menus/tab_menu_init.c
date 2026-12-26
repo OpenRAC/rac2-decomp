@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/text.h"
-#include "game/gameplay.h"
+
 extern s32 *widget_get_colors(s8 *);
 extern void widget_set_scale(s8 *, f32, f32, f32, f32);
 extern void icon_set(s8 *, s32, s32);

@@ -8,8 +8,9 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "game/audio.h"
+#include "game/collision.h"
 
-/* func_L00_00403D58 and func_L00_00404DD8 are a unit of their own: both need the opt-in
+/* flying_l00_shot_update and shot_handle_impact are a unit of their own: both need the opt-in
    quadword-copy profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier,
    config/cflags.txt), which give retail's grouped `lq`/`sq` with register addresses and
    keep the instructions around the copy on their own side of it. */
@@ -51,7 +52,6 @@ void flying_l00_shot_update(Moby *arg)
     ref_L00_00403D58_00(smoky_spark_effect_update, arg);
 }
 
-extern int CollLine(void *a, void *b, int c, void *d, int e);
 extern VecQuad g_hero_l00_position;
 
 /* Removes the object if it leaves the map; if it hits something it snaps to a saved spot, plays a sound and enters its end state. */

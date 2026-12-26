@@ -4,18 +4,20 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-#include "game/moby.h"
-#include "game/camera.h"
+#include "game/render.h"
 #include "game/animation.h"
+#include "game/moby.h"
+#include "game/ui.h"
+
+extern void cam_scale_view_space_height(void *dst, void *src, float k);
+extern void cam_set_view_space_height(void *dst, void *src, float k);
 
 extern void cancel_hero_item_animation(void);
 extern void UpdateHeroSlotCallbacks(void);
-extern void func_L00_002F6BE0(int, int, char *, char *, char *, int, int);
 extern void hero_set_objects_flag_bit(void);
 extern void hero_clear_tracked_slots(void);
 extern void hero_update_collision_capsule(void);
 extern void hero_clear_queued_anim(void);
-extern void func_002A677C(char *);
 extern int hero_l00_set_move_state(int, int);
 extern int g_pad_pressed_flags[];
 extern char g_str_timed_state_text_a[];
@@ -28,7 +30,6 @@ extern void update_hero_held_items_and_orientation(void);
 
 extern void hero_update_status_icon_overlay(void);
 
-extern float func_00282C48_2(float d);
 
 #ifndef RAC2_T_ROW_F3392E4BC
 #define RAC2_T_ROW_F3392E4BC
@@ -37,7 +38,6 @@ typedef float MatrixRow[4];
 
 extern char g_hero_state_slot_chars[];
 
-extern void func_0029F338_1(void *moby);
 
 #ifndef RAC2_T_V4_FA012328C
 #define RAC2_T_V4_FA012328C
@@ -49,14 +49,11 @@ extern char g_hero_zero_vector[] __attribute__((sda));
 
 extern void hero_clear_speeds(void);
 
-extern void func_00282C88_4(void *p);
+
+extern void cam_scale_view_space_sideways(int, int);
 
 
-extern void func_L00_002D3CF8_1(int, int);
-
-extern void func_L00_002D3C68_1(int, int, float);
-
-extern void func_L00_002D3BD8_1(int, int);
+extern void cam_set_view_space_vector_length(int, int);
 
 
 extern u8 g_hero_state_byte_view[];
@@ -76,16 +73,6 @@ typedef struct {
 
 extern Vec4f g_hero_position_vectors[];
 
-extern void func_00283410_5(M4 *, Vec4f *);
-
-extern void func_00283788_3(M4 *, M4 *, Vec4f *);
-
-extern void func_002AB6D8_3(M4 *, Vec4f *);
-
-
-extern float func_00283248_1(float, float);
-
-extern float math_approach_with_velocity(float *, float, char *, float, float, float, int);
 
 extern void func_L00_002B3DC0_1(float, float, float);
 
@@ -97,7 +84,6 @@ extern char g_hero_steer_block[];
 
 extern Vec4f g_hero_state_vectors[];
 
-extern void func_00282D30_6(Vec4f *, Vec4f *, f32);
 
 typedef struct {
     char pad0[6];
@@ -158,7 +144,6 @@ typedef struct {
     char pad2[0x50];
 } HeroItemDefinition;
 extern HeroItemDefinition g_weapon_l00_table[];
-extern void SwitchCachedDiscAsset(int);
 extern char *tether_create_holder(int);
 
 /* calls three measured no-argument functions in sequence */
@@ -169,7 +154,7 @@ void hero_update_items_frame(void) {
  hero_update_status_icon_overlay();
 }
 
-#define ITEM_DEF(id) (&D_L00_00262570[D_00139568[id]])
+#define ITEM_DEF(id) (&g_weapon_l00_table[g_item_slot_to_record[id]])
 #define HERO_ITEMS (&D_00189E20_items)
 
 /* Spawns the mobys for the hero's equipped item slots, releasing disabled slots. */
@@ -268,7 +253,7 @@ void SpawnHeroItemMobies(void)
         || g_player_stats[0x42] || g_player_stats[0x4B] || g_player_stats[0x4A])
         disabled = 1;
     if (HERO_ITEMS->slots[2].moby && disabled) {
-        func_0029F338_1(HERO_ITEMS->slots[2].moby);
+        DeleteMoby(HERO_ITEMS->slots[2].moby);
         HERO_ITEMS->slots[2].moby = 0;
     }
     if (!HERO_ITEMS->slots[2].moby && !disabled) {
@@ -299,11 +284,11 @@ void SpawnHeroItemMobies(void)
         disabled = 1;
     if (disabled) {
         if (HERO_ITEMS->slots[1].moby) {
-            func_0029F338_1(HERO_ITEMS->slots[1].moby);
+            DeleteMoby(HERO_ITEMS->slots[1].moby);
             HERO_ITEMS->slots[1].moby = 0;
         }
         if (HERO_ITEMS->slots[1].other) {
-            func_0029F338_1(HERO_ITEMS->slots[1].other);
+            DeleteMoby(HERO_ITEMS->slots[1].other);
             HERO_ITEMS->slots[1].other = 0;
         }
     }
@@ -394,13 +379,9 @@ float mat_measure_difference(MatrixRow *matrixA, MatrixRow *matrixB)
 
     for (i = 0; i < 3; i++)
         for (j = 0; j < 3; j++)
-            sum += func_00282C48_2(matrixA[i][j] - matrixB[i][j]);
+            sum += math_fabs(matrixA[i][j] - matrixB[i][j]);
     return sum;
 }
-
-/* func_L00_002B0528 is in L00_002B0528-g8.c. */
-
-/* func_L00_002B0968 is in L00_002AFBC0-attach-g8.c. */
 
 /* for one fixed 80-byte slot: stores a value, rewrites a state word, dispatches through a function pointer at entry+100 unless the entry is null or carries a 253/254 sentinel, then releases two stored entry pointers, skipping the second when the slot index is 3 */
 /* Frees one hero item slot: lets the item run its last callback, then removes its game objects. */
@@ -434,12 +415,12 @@ void hero_release_item_slot(int slot, int value)
         *(int *)(slotBase + 0x1244) = 0;
         *(int *)(slotBase + 0x1248) = 0;
         if (entry != 0) {
-            func_0029F338_1(entry);
+            DeleteMoby(entry);
             *(char **)(slotBase + 0x1220) = 0;
         }
         entry = *(char **)(slotBase + 0x1224);
         if (entry != 0 && slot != 3) {
-            func_0029F338_1(entry);
+            DeleteMoby(entry);
             *(char **)(slotBase + 0x1224) = 0;
         }
     }
@@ -559,9 +540,6 @@ void UpdateHeroSlotCallbacks(void)
 }
 
 
-/* func_L00_002B2200 is in L00_002B2200-g8.c. */
-
-
 /* Reset the hero update state, install the requested mode and object, and update the mode-one counters. */
 void SetHeroMode(int mode, int value, char *object)
 {
@@ -589,7 +567,7 @@ void SetHeroMode(int mode, int value, char *object)
         *(int *)(heroAlias + 0xC14) = (int)object;
         *(int *)(heroAlias + 0x2290) = (int)object;
         if ((unsigned char)mode == 1 && (g_pad_pressed_flags[0] & 0x10) != 0) {
-            func_L00_002F6BE0(0x23, 0, g_str_timed_state_text_a,
+            hud_set_slot_contents(0x23, 0, g_str_timed_state_text_a,
                              g_str_timed_state_text_b, g_str_timed_state_text_c, 0, 0);
             level_run_slot_callback(3);
         }
@@ -602,7 +580,7 @@ void SetHeroMode(int mode, int value, char *object)
             *(unsigned short *)(*(char **)(heroBlock + 0x2290) + 0x34) |= 6;
             *(float *)(heroBlock + 0xC24) = *(float *)(heroBlock + 0xC20) = 1.0f;
             hero_clear_queued_anim();
-            func_002A677C(*(char **)(heroBlock + 0x2290));
+            light_moby_from_zones(*(char **)(heroBlock + 0x2290));
             *(short *)(heroBlock + 0x24F2) = (short)value;
             if (mode == 1) {
                 *(short *)(heroBlock + 0x24D4) = *(short *)(heroBlock + 0x24CC);
@@ -625,13 +603,13 @@ void hero_reset_speeds_and_vectors(void)
     *(volatile VecQuad *)g_hero_zero_vector = 0;
     hero_clear_speeds();
     block = g_hero_vector_block;
-    func_00282C88_4(block);
-    func_00282C88_4(block - 16);
-    func_00282C88_4(block + 16);
-    func_00282C88_4(block + 32);
-    func_00282C88_4(block + 48);
-    func_00282C88_4(block + 96);
-    func_00282C88_4(block - 96);
+    vec_clear_128(block);
+    vec_clear_128(block - 16);
+    vec_clear_128(block + 16);
+    vec_clear_128(block + 32);
+    vec_clear_128(block + 48);
+    vec_clear_128(block + 96);
+    vec_clear_128(block - 96);
     block = block - 256;
     *(int *)(block + 0x1A4) = 0;
     *(int *)(block + 0x178) = 0;
@@ -645,15 +623,13 @@ void hero_reset_speeds_and_vectors(void)
 void hero_flatten_push_vector(int vec, int useAlternate, float unusedScale, float scale)
 {
     if (useAlternate != 0) {
-        func_L00_002D3CF8_1(vec, vec);
-        func_L00_002D3C68_1(vec, vec, scale);
+        cam_scale_view_space_sideways(vec, vec);
+        cam_scale_view_space_height(vec, vec, scale);
     } else {
-        func_L00_002D3BD8_1(vec, vec);
+        cam_set_view_space_vector_length(vec, vec);
         cam_set_view_space_height(vec, vec, scale);
     }
 }
-
-/* func_L00_002B2CC8 is in L00_002B2CC8-interact.c. */
 
 typedef struct {
     u8 pad0[0x2294];
@@ -673,9 +649,9 @@ extern int g_play_counters[][16];
 extern void level_clear_entry_top_bits(void);
 
 /* Bumps the current level's counter and a global total, runs a helper, then for a valid slot at 0x22C6 bumps a
- * per-level per-slot counter (only once the counter at D_L00_001B19C8 reaches 900, or 1800 in modes 0x74 and 0x79,
+ * per-level per-slot counter (only once the counter at g_frame_l00_counter reaches 900, or 1800 in modes 0x74 and 0x79,
  * and while the slot's 0x80 flag is clear) and a 16-entry counter; always bumps the per-slot counter, calls
- * func_0027D330(0x10) and sets the byte at 0x22C1. */
+ * FadeToBlack(0x10) and sets the byte at 0x22C1. */
 /* Adds one to the play counters for the current level and slot, and marks the hero as having visited. */
 void hero_record_play_counters(void)
 {
@@ -736,12 +712,6 @@ int hero_is_turned_past_angle(float minAngle) {
     return 0;
 }
 
-/* func_L00_002B32F8 is in L00_002B32F8-hero.c. */
-
-/* func_L00_002B35A0 is in L00_002B35A0.c. */
-
-/* func_L00_002B36E0 is in L00_002B36E0-hero.c. */
-
 extern char g_player_state[];
 
 
@@ -792,10 +762,10 @@ void hero_rotate_matrix(f32 x, f32 y, f32 z) {
     rotation.x = x;
     rotation.y = y;
     rotation.z = z;
-    func_00283410_5(&rotationMatrix, &rotation);
-    func_00283410_5(&heroMatrix, &g_hero_position_vectors[1]);
-    func_00283788_3(&heroMatrix, &heroMatrix, &rotationMatrix);
-    func_002AB6D8_3(&heroMatrix, &g_hero_position_vectors[1]);
+    euler_to_matrix(&rotationMatrix, &rotation);
+    euler_to_matrix(&heroMatrix, &g_hero_position_vectors[1]);
+    multiply_matrix(&heroMatrix, &heroMatrix, &rotationMatrix);
+    mat_get_euler_angles(&heroMatrix, &g_hero_position_vectors[1]);
 }
 
 /* Fills a two-float scratch buffer from one region of a fixed global, passes it with three forwarded floats and an out-parameter to another callee, stores the returned float back into the global, then feeds that out value to a final callee. */
@@ -808,7 +778,7 @@ void hero_steer_heading_special(int index, float first, float second, float thir
     float angleToTarget;
 
     transform_vector(offsetXY, block, block - 336);
-    angleToTarget = func_00283248_1(offsetXY[0], offsetXY[1]);
+    angleToTarget = fast_arc_tan(offsetXY[0], offsetXY[1]);
     turnOut = 0.0f;
     *(float *)(block + 0x18) = math_approach_with_velocity(&turnOut, angleToTarget, block + 20, first, second, third, index);
     func_L00_002B3DC0_1(0.0f, 0.0f, turnOut);
@@ -822,8 +792,6 @@ void hero_steer_heading(int index, float first, float second, float third) {
         g_hero.f1A8 = math_approach_with_velocity(&g_hero.f98, g_hero.f1A0, (char *)&g_hero.f1A4, first, second, third, index);
 }
 
-
-/* func_L00_002B3F68 is in L00_002B3F68.c. */
 
 /* Moves the hero current speed toward the wanted speed, faster when speeding up than when slowing down. */
 void hero_approach_speed(float riseRate, float fallRate) {
@@ -842,14 +810,6 @@ void hero_set_push_direction(void *direction) {
     vec_scale_to_length(g_drive_velocity_view, direction, *(float *)(g_drive_velocity_view + 0xC4));
 }
 
-/* func_L00_002B4308 is in L00_002B4308.c. */
-
-/* func_L00_002B4458 is in L00_002AFBC0-surface.c. */
-
-/* func_L00_002B47A8 is in L00_002AFBC0-vectors.c. */
-
-/* func_L00_002B5250 is in L00_002AFBC0-snap.c. */
-
 
 /* Builds the hero movement push from the stick values and shrinks it, or clears it when it is very small. */
 void hero_build_move_impulse(float scale, float deadZone) {
@@ -866,24 +826,13 @@ void hero_build_move_impulse(float scale, float deadZone) {
 }
 
 
-/* func_L00_002B5B60 is in L00_002B5B60-motion.c. */
-
 /* scales four 16-byte records of a static table in place by a scalar, then multiplies one float field of a later record by the same scalar */
 /* Scales a few saved hero vectors by the same amount. */
 void hero_scale_saved_vectors(f32 scale) {
     Vec4f *vectors = &g_hero_state_vectors[17];
-    func_00282D30_6(vectors, vectors, scale);
-    func_00282D30_6(vectors + 1, vectors + 1, scale);
-    func_00282D30_6(vectors - 2, vectors - 2, scale);
-    func_00282D30_6(vectors + 5, vectors + 5, scale);
+    FastVecScale(vectors, vectors, scale);
+    FastVecScale(vectors + 1, vectors + 1, scale);
+    FastVecScale(vectors - 2, vectors - 2, scale);
+    FastVecScale(vectors + 5, vectors + 5, scale);
     g_hero_state_vectors[27].y = g_hero_state_vectors[27].y * scale;
 }
-
-/* func_L00_002B6198 is in L00_002AFBC0-velocity.c. */
-
-/* func_L00_002B6560 is in L00_002B6560.c. */
-
-
-/* func_L00_002B75A0 is in L00_002AFBC0-target.c. */
-
-/* func_L00_002B7718 is in L00_002B7718-g8.c. */

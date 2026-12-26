@@ -6,4 +6,3 @@ int sub_object_get_value_near_pal(char *object)
 {
     return option_list_get_selected(object + 16);
 }
-

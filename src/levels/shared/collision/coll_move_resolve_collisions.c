@@ -1,10 +1,13 @@
 #include "common.h"
 #include "structs/moby_blocks.h"
 #include "structs/moby.h"
-#include "game/math.h"
 #include "vector_math.h"
-#include "game/collision.h"
-/* func_L02_00332D28 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections). */
+
+extern int fast_dec_word_timer(void *);
+extern void vec_add_transformed_point(void *, void *, float, float, float);
+extern float vec_get_horizontal_offset_length(void *object, void *vector, void *matrix);
+extern float gravity_get_center_distance(void *position);
+/* coll_move_resolve_collisions in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections). */
 #include "structs/vector.h"
 
 extern int coll_check_sphere_hit(void *, void *);

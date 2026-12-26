@@ -5,6 +5,8 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "game/audio.h"
+#include "game/math.h"
+#include "game/render.h"
 
 typedef struct {
     char reserved[0xE0];
@@ -71,22 +73,18 @@ extern int g_current_map_index;
 extern unsigned char g_map_overlay_flag, g_map_unlocked_flags[];
 extern char g_map_occlusion_data[];
 extern int map_update_overlay_pan_zoom(void);
-extern int req_push_queue(void *, int), req_launch_queued(void *);
-extern int map_find_table_index(int), map_find_cache_slot_by_id(int), map_is_entry_available(int), map_choose_slot_to_reuse(void);
+extern int map_find_cache_slot_by_id(int), map_is_entry_available(int), map_choose_slot_to_reuse(void);
 extern void map_move_cache_slot(int, int);
-extern int fast_decompress(int, void *);
 extern int release_menu_stream_buffer(int);
-extern char *menu_stream_chunk_claim_free(int);
 extern void compose_bitmap_from_mask(void *, void *, void *, void *);
 extern void map_decode_occlusion(int, void *, void *), map_build_mask_bitmap(int, void *, void *);
 extern long register_8bit_texture(int, int, void *, void *, int, int);
-extern void func_0029D0E0(void), map_layout_markers(int, int);
+extern void flush_pending_texture_uploads(void), map_layout_markers(int, int);
 extern int map_select_first_usable_slot(void), PickNextMap(void);
-extern s32 gfx_upload_records_to_buffer_slot(int, void *, int, int, int);
 
-/* func_US2_002D7BA0, the USA v2.00 copy of func_002D6F38: the same C, except that both
-   func_00295C50 calls also run when D_001A79F0 is zero, and the last test first asks
-   func_00295870 about the current level. */
+/* map_page_update_us2, the USA v2.00 copy of map_page_update: the same C, except that both
+   map_set_current_and_refresh calls also run when g_current_map_index is zero, and the last test first asks
+   map_is_entry_available about the current level. */
 /* Updates the map screen: handles the buttons (close, back, switch map, play the map movie), then loads and draws the chosen map image and streams the next map in. */
 int map_page_update_us2(int unused_arg)
 {
@@ -186,7 +184,7 @@ close_map:
         g_map_overlay_state.texture[1] = register_8bit_texture(7, 7, tex + 32, layer1_pixels, g_map_overlay_state.clut_vram, g_map_overlay_state.texture_vram[1]);
         g_map_overlay_state.texture[2] = register_8bit_texture(7, 7, tex + 32, layer2_pixels, g_map_overlay_state.clut_vram, g_map_overlay_state.texture_vram[2]);
         if (stream_buf) register_8bit_texture(9, 9, pal, pal, 0x3FF000, g_map_overlay_state.image_vram);
-        func_0029D0E0();
+        flush_pending_texture_uploads();
         if (stream_buf) release_menu_stream_buffer(stream_buf);
         g_map_overlay_state.slots[0] = (int)pix;
         g_map_overlay_state.loaded = g_map_overlay_state.level;

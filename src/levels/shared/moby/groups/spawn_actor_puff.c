@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 
+
 extern float g_puff_random_min __attribute__((sda));
 
 extern float g_puff_random_max;
@@ -19,7 +20,7 @@ extern char g_zero_l02_vector[];
 
 
 /* The EE ABI preserves the integer and FP argument banks independently. */
-extern void part_spawn_growing_puff(void *, void *, float, u32, s32, s32);
+extern void part_spawn_growing_puff(void *, void *, u32, s32, s32, float);
 
 /* Spawns a puff of effect at the object with a random speed and count. */
 void SpawnActorPuff(void *moby_arg)
@@ -42,7 +43,5 @@ void SpawnActorPuff(void *moby_arg)
         local[0] = g_puff_local_word0;
         local[1] = g_puff_local_word1;
     }
-    part_spawn_growing_puff(moby->position, g_zero_l02_vector, speed, g_growing_puff_param_a, g_growing_puff_param_b, count);
+    part_spawn_growing_puff(moby->position, g_zero_l02_vector, g_growing_puff_param_a, g_growing_puff_param_b, count, speed);
 }
-
-

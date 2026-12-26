@@ -5,7 +5,8 @@
 #include "game/math.h"
 #include "game/text.h"
 #include "game/hero.h"
-/* func_PAL_L16_003C6A00, the PAL copy of func_L16_003C2C08: the same C, where rename func_L14_004272D8 becomes func_PAL_L14_0042C988; rename func_00288E18 becomes func_PAL_00289730; rename func_0032DA58 becomes func_PAL_0032F3B8; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_L00_0030DD70 becomes func_PAL_L00_0030FBC0. */
+#include "game/render.h"
+/* moby_state_update_pal, the PAL copy of moby_state_update: the same C, where rename part_spawn_spark_side becomes part_spawn_spark_side_pal; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal; rename part_spawn_blast_effect_moby becomes part_spawn_blast_effect_moby_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_pal. */
 #include "structs/voice.h"
 #include "structs/moby.h"
 typedef struct {
@@ -39,7 +40,6 @@ extern float moby_get_linked_float(const u8 *);
 extern void part_spawn_spark_side_pal(void *);
 extern int coll_sweep_from_object(u8 *,void *,int,int,int,int,float,float,float);
 extern int subtitle_request_voice_line_pal(int,int);
-extern void gfx_add_draw_callback_first(void (*)(void *),void *);
 extern void DrawRotatingGroupInstances(void *);
 extern char *part_spawn_blast_effect_moby_pal(void *,void *,void *,float);
 extern void part_spawn_masked_debris_pal(char *,int,float *,u8,float,float,float,float);
@@ -47,7 +47,7 @@ extern int sprintf(char *,char *,...);
 extern int level_l00_call_module_handler_with_arg_9_pal(char *,int);
 
 /* Object state machine: it moves along its direction as the level value from
- * func_L16_003960E8 rises, bursts once that value reaches 1 (effects, shake, a
+ * moby_get_linked_float rises, bursts once that value reaches 1 (effects, shake, a
  * formatted message with a count), then deletes itself when its timer runs out.
  * The idle colour pulses while the object is visible. */
 void moby_state_update_pal(Moby *object)

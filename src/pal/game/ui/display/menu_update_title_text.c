@@ -1,18 +1,19 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/gameplay.h"
 #include "game/ui.h"
-#include "game/text.h"
+
+extern void *GetLocalizedString(int string_id);
 
 
 extern int sprintf(char *, const char *, ...);
-extern unsigned int func_001157AC(const char *);
-extern char *strncpy(void *, int, int);
+extern unsigned int strlen(const char *);
 extern char g_str_string_format[];
 extern float g_menu_title_text_x_offset __attribute__((sda));
 extern float g_menu_title_text_y_offset;
 
-/* func_PAL_003456B0, the PAL copy of func_00343638: the same C, where the selector field moves, the
-   text ids change and each case formats one string through D_001ADBC8 instead of two. */
+/* item_list_screen_update_title_pal, the PAL copy of item_list_screen_update_title: the same C, where the selector field moves, the
+   text ids change and each case formats one string through g_str_string_format instead of two. */
 void item_list_screen_update_title_pal(UiItemListScreen *object)
 {
     char buffer[256];
@@ -29,7 +30,7 @@ void item_list_screen_update_title_pal(UiItemListScreen *object)
         sprintf(buffer, g_str_string_format, GetLocalizedString(0xB63));
         break;
     }
-    if (func_001157AC(buffer) >= 49)
+    if (strlen(buffer) >= 49)
         sprintf(object->title, g_str_string_format, GetLocalizedString(0));
     else
         strncpy(object->title, (int)buffer, 49);

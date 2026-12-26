@@ -2,12 +2,11 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* func_PAL_L01_004221D8, the PAL copy of func_L01_0041C970: the same C, with 50 Hz timestep and angle constants. */
+/* UpdateOozlaTiltingLift_pal, the PAL copy of UpdateOozlaTiltingLift: the same C, with 50 Hz timestep and angle constants. */
 #include "structs/hero.h"
 #include "structs/vector.h"
 
 extern f32 level_get_water_height_pal(void);
-extern f32 math_approach_with_velocity(void *,f32,void *,f32,f32,f32,s32);
 extern f32 g_muckdweller_ease_offset __attribute__((sda));
 extern f32 g_muckdweller_back_speed __attribute__((sda));
 extern f32 g_muckdweller_forward_speed __attribute__((sda));

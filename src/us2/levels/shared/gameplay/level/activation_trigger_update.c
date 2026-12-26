@@ -4,10 +4,10 @@
 #include "game/hero.h"
 #include "game/collision.h"
 #include "game/save.h"
-/* func_US2_L01_0040153C, the USA v2.00 copy of func_L01_003FFFE8: the same C, where the
-   func_L00_002B9D60 argument 0x6F becomes -1, case 4 tests before func_0029B3E0, and
-   func_002AF0A8 and func_L01_002BEB90 become func_US2_002AFF10 and ref_US2_L01_0040153C_00
-   (func_US2_L01_002BEEA8 in level 1, func_US2_L08_002D31F8 in level 8). */
+/* activation_trigger_update_us2, the USA v2.00 copy of activation_trigger_update: the same C, where the
+   hero_reset_position_and_direction argument 0x6F becomes -1, case 4 tests before MemcardSave, and
+   snd_play_indexed and SetHeroMoveState become snd_play_indexed_us2 and ref_US2_L01_0040153C_00
+   (SetHeroMoveState_us2 in level 1, hero_l08_set_move_state_us2 in level 8). */
 #include "pvars/activation_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"

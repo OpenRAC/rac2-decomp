@@ -13,14 +13,14 @@
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "pvars/part_l16_spawn_explosion_burst.h"
+#include "pvars/space_pickup_c.h"
+#include "pvars/space_pickup_home_and_reward_a.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "game/render.h"
 #include "game/collision.h"
+#include "game/render.h"
 
-extern int func_001163B0(void); /* rand */
-extern int func_332AB8(int below); /* math_random_int_below (assumed) */
-extern void func_002A10E8(void *moby); /* called after a moby has moved; what it does is not known */
 
 /* ---- Burst of points ---- */
 
@@ -60,8 +60,8 @@ void part_reset_emitter_slot_effect(Moby *moby)
         }
         qcopy_nc(g_emitter_group_positions[slot->slot][i], position);
         g_emitter_group_timers[slot->slot][i] = 6;
-        g_emitter_group_alphas[slot->slot][i] = func_001163B0() % 128 + 128;
-        g_emitter_group_fade_rates[slot->slot][i] = func_001163B0() % 2 + 6;
+        g_emitter_group_alphas[slot->slot][i] = rand() % 128 + 128;
+        g_emitter_group_fade_rates[slot->slot][i] = rand() % 2 + 6;
         /* KEPT: the offsets by hand; indexes compile to another order. */
         {
             float jitter = math_random_float_range(0.0f, 0.5f) + -0.25f;
@@ -166,63 +166,63 @@ void moby_sync_equipment_parts(Moby *moby)
     vars = moby->pvars;
     if (vars->mobys_40[0] != 0) {
         equipment_copy_owner_transform(moby, vars->mobys_40[0]);
-        func_002A10E8(vars->mobys_40[0]);
+        refresh_moby_spatial_bounds_from_basis(vars->mobys_40[0]);
     }
     if (vars->mobys_40[1] != 0) {
         equipment_copy_owner_transform(moby, vars->mobys_40[1]);
-        func_002A10E8(vars->mobys_40[1]);
+        refresh_moby_spatial_bounds_from_basis(vars->mobys_40[1]);
     }
     if (vars->mobys_40[2] != 0) {
         equipment_copy_owner_transform(moby, vars->mobys_40[2]);
-        func_002A10E8(vars->mobys_40[2]);
+        refresh_moby_spatial_bounds_from_basis(vars->mobys_40[2]);
     }
     if (vars->mobys_40[3] != 0) {
         equipment_copy_owner_transform(moby, vars->mobys_40[3]);
-        func_002A10E8(vars->mobys_40[3]);
+        refresh_moby_spatial_bounds_from_basis(vars->mobys_40[3]);
     }
     if (vars->mobys_40[4] != 0) {
         moby_copy_transform(moby, vars->mobys_40[4]);
-        func_002A10E8(vars->mobys_40[4]);
+        refresh_moby_spatial_bounds_from_basis(vars->mobys_40[4]);
     }
     if (vars->moby_AC != 0) {
         equipment_copy_owner_transform(moby, vars->moby_AC);
-        func_002A10E8(vars->moby_AC);
+        refresh_moby_spatial_bounds_from_basis(vars->moby_AC);
     }
     if (*(Moby **)((u8 *)vars + 0x1F0) != 0) {
         equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x1F0));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0x1F0));
+        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x1F0));
     }
     if (*(Moby **)((u8 *)vars + 0x1F4) != 0) {
         equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x1F4));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0x1F4));
+        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x1F4));
     }
     if (*(Moby **)((u8 *)vars + 0x1F8) != 0) {
         equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x1F8));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0x1F8));
+        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x1F8));
     }
     if (*(Moby **)((u8 *)vars + 0x1FC) != 0) {
         equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x1FC));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0x1FC));
+        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x1FC));
     }
     if (*(Moby **)((u8 *)vars + 0x200) != 0) {
         equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x200));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0x200));
+        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x200));
     }
     if (*(Moby **)((u8 *)vars + 0x204) != 0) {
         equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x204));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0x204));
+        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x204));
     }
     if (*(Moby **)((u8 *)vars + 0x208) != 0) {
         equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x208));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0x208));
+        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x208));
     }
     if (*(Moby **)((u8 *)vars + 0x274) != 0) {
         equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x274));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0x274));
+        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x274));
     }
     if (*(Moby **)((u8 *)vars + 0x278) != 0) {
         equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x278));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0x278));
+        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x278));
     }
 }
 
@@ -245,7 +245,7 @@ void glow_l05_ring_init_state(Moby *moby)
     int value;
 
     for (i = GLOW_RING_COUNT - 1; i >= 0; i--) {
-        *spin++ = (float)func_332AB8(255);
+        *spin++ = (float)math_random_int_below(255);
     }
     rings->spin_speed[0] = -1.0f;
     rings->spin_speed[1] = -2.25f;
@@ -276,7 +276,7 @@ void glow_l05_ring_init_state_2(Moby *moby)
     int value;
 
     for (i = GLOW_RING_COUNT - 1; i >= 0; i--) {
-        *spin++ = (float)func_332AB8(255);
+        *spin++ = (float)math_random_int_below(255);
     }
     rings->spin_speed[0] = -1.0f;
     rings->spin_speed[1] = -2.25f;
@@ -397,7 +397,7 @@ extern char g_camera_l05_position[];
 /* KEPT: called with two arguments; the function itself takes only the moby. */
 extern void part_spawn_large_explosion(void *moby, void *up);
 
-#define CAMERA ((CameraState *)(D_L05_001B96C0 - 0x140))
+#define CAMERA ((CameraState *)(g_camera_l05_position - 0x140))
 
 /* Makes an explosion that faces the camera, with a flash when it is in view within 128 units. With shake the camera
    shakes within 48 units. Returns the moby, or 0 when there is none left. */
@@ -483,10 +483,10 @@ extern void ref_L05_00424C88_01(void *draw, void *moby); /* linker name; a gfx_a
 /* Counts two timers down and draws the effect. When the first one has run out the moby is deleted. */
 void timed_effect_update(Moby *moby)
 {
-    TimedEffect *effect = moby->pvars;
+    PartL16SpawnExplosionBurstVars *effect = moby->pvars;
 
-    if (FastDecTimer(&effect->timer) == 0) {
-        FastDecTimer(&effect->timer_2);
+    if (FastDecTimer(&effect->unk_00) == 0) {
+        FastDecTimer(&effect->delay);
         ref_L05_00424C88_01(&ref_L05_00424C88_00, moby);
     } else {
         DeleteMoby(moby);
@@ -513,7 +513,7 @@ void glow_l05_ring_init_state_3(Moby *moby)
     int value;
 
     for (i = GLOW_RING_COUNT - 1; i >= 0; i--) {
-        *spin++ = (float)func_332AB8(255);
+        *spin++ = (float)math_random_int_below(255);
     }
     rings->spin_speed[0] = -1.0f;
     rings->spin_speed[1] = -2.25f;
@@ -536,7 +536,7 @@ void glow_l05_ring_init_state_3(Moby *moby)
 /* Draws the four red glows of a moby, in a short line that starts just above it and goes away from the camera. */
 void glow_ring_draw_sprites(Moby *moby)
 {
-    GlowRings *rings = moby->pvars;
+    SpacePickupHomeAndRewardAVars *rings = moby->pvars;
     float position[4];
     float step[4];
     float start[4];
@@ -560,11 +560,11 @@ void glow_ring_draw_sprites(Moby *moby)
         } else if (value <= 0.0f) {
             rings->spin[i] = value + GLOW_RING_TURN;
         }
-        if (fast_dec_word_timer(&rings->timer[i])) {
-            rings->timer[i] = GLOW_RING_PERIOD;
+        if (fast_dec_word_timer(&rings->unk_20[i])) {
+            rings->unk_20[i] = GLOW_RING_PERIOD;
         }
         /* From 0.5 down to 0 and back again. */
-        value = math_fabs(0.5f - IntToFloat(GLOW_RING_PERIOD - rings->timer[i]) * 0.003921569f /* 1 / 255 */);
+        value = math_fabs(0.5f - IntToFloat(GLOW_RING_PERIOD - rings->unk_20[i]) * 0.003921569f /* 1 / 255 */);
         color = FastTweenColor(0x502020FF, 0x102020FF, value);
         glow = part_spawn_fading(position, color, FloatToInt(rings->spin[i]) & 0xFF, PARTICLE_SIZE_ALPHA_TWEEN, 1, 2, 0,
                                  rings->size[i]);
@@ -586,7 +586,7 @@ void glow_l05_ring_init(Moby *moby)
     int value;
 
     for (i = GLOW_RING_COUNT - 1; i >= 0; i--) {
-        *spin++ = (float)func_332AB8(255);
+        *spin++ = (float)math_random_int_below(255);
     }
     rings->spin_speed[0] = -1.0f;
     rings->spin_speed[1] = -2.25f;
@@ -609,7 +609,7 @@ void glow_l05_ring_init(Moby *moby)
 /* Draws the four orange glows of a moby, in a short line that starts just above it and goes away from the camera. */
 void glow_l05_ring_draw(Moby *moby)
 {
-    GlowRings *rings = moby->pvars;
+    SpacePickupCVars *rings = moby->pvars;
     float position[4];
     float step[4];
     float start[4];
@@ -633,11 +633,11 @@ void glow_l05_ring_draw(Moby *moby)
         } else if (value <= 0.0f) {
             rings->spin[i] = value + GLOW_RING_TURN;
         }
-        if (fast_dec_word_timer(&rings->timer[i])) {
-            rings->timer[i] = GLOW_RING_PERIOD;
+        if (fast_dec_word_timer(&rings->unk_20[i])) {
+            rings->unk_20[i] = GLOW_RING_PERIOD;
         }
         /* From 0.5 down to 0 and back again. */
-        value = math_fabs(0.5f - IntToFloat(GLOW_RING_PERIOD - rings->timer[i]) * 0.003921569f /* 1 / 255 */);
+        value = math_fabs(0.5f - IntToFloat(GLOW_RING_PERIOD - rings->unk_20[i]) * 0.003921569f /* 1 / 255 */);
         color = FastTweenColor(0x50207FFF, 0x10207FFF, value);
         glow = part_spawn_fading(position, color, FloatToInt(rings->spin[i]) & 0xFF, PARTICLE_SIZE_ALPHA_TWEEN, 1, 2, 0,
                                  rings->size[i]);
@@ -659,7 +659,7 @@ void glow_l05_ring_init_2(Moby *moby)
     int value;
 
     for (i = GLOW_RING_COUNT - 1; i >= 0; i--) {
-        *spin++ = (float)func_332AB8(255);
+        *spin++ = (float)math_random_int_below(255);
     }
     rings->spin_speed[0] = -1.0f;
     rings->spin_speed[1] = -2.25f;

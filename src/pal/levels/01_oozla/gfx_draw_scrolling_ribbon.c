@@ -1,4 +1,4 @@
-/* func_PAL_L01_003D5C30, the PAL copy of func_L01_003D1A48: the same C, where 1.0f / 60.0f becomes
+/* gfx_draw_scrolling_ribbon_pal, the PAL copy of gfx_draw_scrolling_ribbon: the same C, where 1.0f / 60.0f becomes
    0.020000001f. */
 #include "common.h"
 #include "structs/moby.h"

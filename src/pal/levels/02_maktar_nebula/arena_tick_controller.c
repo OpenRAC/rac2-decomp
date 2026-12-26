@@ -22,4 +22,3 @@ void arena_tick_controller_pal(char *moby) {
         gfx_add_draw_callback_third(g_stage_draw_callback, self);
     module_l00_call_handler_2();
 }
-

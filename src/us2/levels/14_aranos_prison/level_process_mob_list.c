@@ -1,16 +1,10 @@
 #include "common.h"
+#include "structs/mob_list.h"
 #include "structs/moby.h"
 #include "game/animation.h"
 #include "game/math.h"
+#include "game/hero.h"
 
-typedef struct {
-    u8 pad00[0x30];
-    s32 mode;
-    u8 pad34[0x44 - 0x34];
-    s16 count;
-    u8 pad46[0x18C - 0x46];
-    Moby *mobs[1];
-} MobList;
 
 extern MobList g_l14_mob_list;
 
@@ -25,13 +19,12 @@ extern void UpdateEquipmentPieces_us2(void *);
 
 extern void moby_copy_group_word_to_members(void);
 
-extern void EmitScaledObjectParticles(int);
 
 /* Per-frame level update for Aranos Prison (USA v2.00): runs the startup animations, patches
    the mobs in the list and, on map 0xE, emits the scaled-object particles. */
-/* func_US2_L14_00305238, the USA v2.00 copy of func_L14_00304588: the same C, where the 0xFA0 mobs' call
-   is skipped in game state 0x33, func_002E64A0 becomes func_US2_002E72D8, and the mob pointer is read as
-   base + i * 4 + 0x18C rather than ref_L14_00304588_00.mobs[i], as in func_PAL_L14_00306108. */
+/* level_process_mob_list_us2, the USA v2.00 copy of level_process_mob_list: the same C, where the 0xFA0 mobs' call
+   is skipped in game state 0x33, UpdateEquipmentPieces becomes UpdateEquipmentPieces_us2, and the mob pointer is read as
+   base + i * 4 + 0x18C rather than ref_L14_00304588_00.mobs[i], as in level_process_mob_list_pal. */
 void level_process_mob_list_us2(void) {
     int i;
 

@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_PAL_0030E850, the PAL copy of func_0030D430: the same C, where wrap D_001AF000 (({e}) * 1.2f). */
+/* beam_draw_ribbons_level_pal, the PAL copy of beam_draw_ribbons_level: the same C, where wrap g_ribbon_scroll_step (({e}) * 1.2f). */
 
 /* Scrolls the sky layer's texture offset (wrapping it by 8) and draws its two layers
    with the current colours, the planet-specific colour pair and light set for planet

@@ -2,9 +2,10 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 
-/* func_PAL_L12_0041DF18, the PAL copy of func_L01_004110E0 in levels 12, 14, 17 and 19: the same C,
- * where both float arguments are scaled by 6/5 and case 1 first leaves when D_001A79F0 is 0x33.
- * func_PAL_L07_0040E120 is the same function for levels 7, 8, 9 and 26. */
+
+/* tv_l12_l01_screens_update_pal, the PAL copy of tv_l01_screens_update in levels 12, 14, 17 and 19: the same C,
+ * where both float arguments are scaled by 6/5 and case 1 first leaves when g_current_map_index is 0x33.
+ * tv_l07_screens_update_pal is the same function for levels 7, 8, 9 and 26. */
 
 extern s32 g_current_map_index MACRO_ADDR;
 extern s32 g_hero_l01_control_mode __attribute__((sda));

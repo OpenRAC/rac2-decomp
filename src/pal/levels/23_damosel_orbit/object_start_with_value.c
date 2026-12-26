@@ -8,4 +8,3 @@ void shared_object_start_with_value_pal(s32 mode) {
     cam_swingshot_update();
     cam_aim_at_hero(mode);
 }
-

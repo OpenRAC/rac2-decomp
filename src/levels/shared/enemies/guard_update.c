@@ -9,9 +9,10 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "game/collision.h"
 
 
-/* A 0x80-byte record of the level table at D_L13_001B2A0C; its point is at +0x30. */
+/* A 0x80-byte record of the level table at g_moby_slot_table; its point is at +0x30. */
 typedef struct { u8 pad0[0x30]; VecQuad v; u8 pad40[0x40]; } L13Cam;
 
 extern u8 *g_object_table_base __attribute__((section(".sdata")));
@@ -25,11 +26,8 @@ extern char g_str_guard_msg_d[];
 extern char g_str_guard_msg_e[];
 
 extern void STUB_printf(void *);
-extern int CollLine(void *, void *, int, void *, int);
-extern int path_check_entry_for_moby(void *, int);
 extern int rps_judge(void *);
 extern int guard_init_check(void *);
-extern int creature_move_along_ground(char *, char *);
 extern int AdvancePathWaypoint(void *, void *);
 extern void moby_turn_toward_hero(void *);
 extern void guard_update_hit_timer(void *);

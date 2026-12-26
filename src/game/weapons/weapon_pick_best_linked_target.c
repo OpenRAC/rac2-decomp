@@ -1,15 +1,15 @@
 #include "common.h"
-/* func_002B39A0 picks one of the candidates D_001B17BC[index] lists. It returns 0 when index is
- * outside 0..*(int *)D_001B17C0 - 1, when D_001B1688 is below 2 or when the list is empty. Before
+/* weapon_pick_best_linked_target picks one of the candidates g_weapon_target_candidates[index] lists. It returns 0 when index is
+ * outside 0..*(int *)g_weapon_target_records - 1, when g_game_time is below 2 or when the list is empty. Before
  * that last test it writes the short 10 at +0x0A of the 0x30-byte record 0x30 * (index + 1) of the
- * table D_001B17C0. A list of one gives that candidate's target and stores its value through out;
- * a longer one is rated with func_002B38C8 (against 9999999.0f to begin with) and gives the target
+ * table g_weapon_target_records. A list of one gives that candidate's target and stores its value through out;
+ * a longer one is rated with weapon_rate_aim_target (against 9999999.0f to begin with) and gives the target
  * and value of the lowest rating.
  *
- * Built with -G8 (the file name says so). D_001B17BC, D_001B17C0 and D_001B1688 are plain externs
+ * Built with -G8 (the file name says so). g_weapon_target_candidates, g_weapon_target_records and g_game_time are plain externs
  * of at most 8 bytes: bare symbols for cc1 (`lui $r,%hi ; lw $r,%lo($r)` in ordinary flow), which
  * gas turns into one-instruction $gp accesses wherever the load sits in a branch delay slot, as
- * retail's do. See func_002B4B70 (002B4B70-g8.c).
+ * retail's do. See request_end_slot (request_end_slot.c).
  */
 typedef struct {
     char pad_00[0x0A];

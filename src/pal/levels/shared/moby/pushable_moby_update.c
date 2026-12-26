@@ -3,7 +3,8 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-/* func_PAL_L01_0031C9C0, the PAL copy of func_L01_0031AB20: the same C, where 0.5333333611f
+#include "game/collision.h"
+/* pushable_moby_update_pal, the PAL copy of pushable_moby_update: the same C, where 0.5333333611f
    becomes 0.64000005f; 0.01388888899f becomes 0.020000001f; 0.2666666806f becomes 0.32000002f;
    0.06666667014f becomes 0.080000006f; 0.00555555569f becomes 0.008f; 0.1333333403f becomes
    0.16000001f; 0.002777777845f becomes 0.004f. */
@@ -45,11 +46,8 @@ extern int g_oozla_intro_stage[] __attribute__((sda));
 extern MotionPath *g_swamp_patrol_positions[] __attribute__((sda));
 extern float g_ground_l01_height;
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-extern int func_L00_002E0200(void *, float, float, int, void *);
+extern int coll_capsule(void *, float, float, int, void *);
 extern int moby_push_out_of_wall(void *, void *, void *, void *);
-
-
-extern int CollLine(void *, void *, int, void *, int);
 
 
 static inline void MotionLandingSpeed(float *speed, float rising, float falling)
@@ -178,7 +176,7 @@ void pushable_moby_update_pal(Moby *moby, MotionState *state, int path, float he
         coll_sweep_from_object(moby, &target, 0x4000000, 0, 1, 0, radius + 0.2f, 1, 1);
         qcopy(&change, moby->position);
         change.f[2] += height;
-        if (func_L00_002E0200(&change, radius, extent, 0, moby)) {
+        if (coll_capsule(&change, radius, extent, 0, moby)) {
             moby->position[0] = motionCollision.hitX;
             moby->position[1] = motionCollision.hitY;
         }

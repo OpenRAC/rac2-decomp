@@ -1,8 +1,10 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "game/particles.h"
 #include "game/moby.h"
 #include "vector_math.h"
-/* func_PAL_0032E268, the PAL copy of func_0032CA40: the same C, where the per-frame steps 1/60 become 1/50
+#include "game/math.h"
+/* EmitExplosionParticles_pal, the PAL copy of EmitExplosionParticles: the same C, where the per-frame steps 1/60 become 1/50
  * (0.0166667f, 0.0333333f, 0.0040556f, 0.133333f become 0.02f, 0.04f, 0.00584f, 0.16f) and frame counts
  * pass through the 50 Hz scale ((x) * 5 + 2) / 6.  The two fixed-count loops count up here. */
 #include "pvars/emit_explosion_particles.h"
@@ -21,18 +23,8 @@ typedef struct {
 } EffectTextures;
 extern unsigned char *g_particle_texture_table[];
 extern char g_default_effect_vector[] __attribute__((sda));
-typedef struct {
-    char pad[0x140];
-    float x, y, z;
-} EffectCamera;
-extern EffectCamera g_active_camera;
+extern CameraShake g_active_camera;
 /* These typed interleavings preserve the EE integer and floating-point argument banks. */
-extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
-extern int math_random_int_range(int, int), FloatToInt(float);
-extern float IntToFloat(int), fast_arc_tan(float, float);
-extern float FastAddRotations(float, float), FastCos(float), FastSin(float);
-extern void FastVecAdd(void *, void *, void *), FastVecScale(void *, void *, float);
-extern void math_build_axis_angle_quat(void *, void *, float), vec_rotate_by_quaternion(void *, void *, void *);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, float, int, void *, int, int);
 
 typedef struct {
@@ -82,7 +74,7 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
             int spin, life;
             char *particle;
             float facing, size, speed, angle;
-            facing = fast_arc_tan(g_active_camera.x - object->position[0], g_active_camera.y - object->position[1]);
+            facing = fast_arc_tan(g_active_camera.position[0] - object->position[0], g_active_camera.position[1] - object->position[1]);
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -108,7 +100,7 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
             int spin, life;
             char *particle;
             float facing, size, speed, angle;
-            facing = fast_arc_tan(g_active_camera.x - object->position[0], g_active_camera.y - object->position[1]);
+            facing = fast_arc_tan(g_active_camera.position[0] - object->position[0], g_active_camera.position[1] - object->position[1]);
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -132,7 +124,7 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
             int spin, life;
             char *particle;
             float facing, size, speed, angle;
-            facing = fast_arc_tan(g_active_camera.x - object->position[0], g_active_camera.y - object->position[1]);
+            facing = fast_arc_tan(g_active_camera.position[0] - object->position[0], g_active_camera.position[1] - object->position[1]);
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -179,7 +171,7 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
     {
         float angle;
         sign = 1;
-        angle = fast_arc_tan(g_active_camera.x - object->position[0], g_active_camera.y - object->position[1]);
+        angle = fast_arc_tan(g_active_camera.position[0] - object->position[0], g_active_camera.position[1] - object->position[1]);
         for (i = 0; i < state->debris_count; i++) {
             float size, turn, height;
             char *particle;

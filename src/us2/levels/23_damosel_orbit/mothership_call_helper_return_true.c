@@ -19,4 +19,3 @@ s32 mothership_call_helper_return_true_us2(void) {
     module_l00_call_handler();
     return 1;
 }
-

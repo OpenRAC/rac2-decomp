@@ -4,10 +4,16 @@
 #include "structs/vector.h"
 #include "enums/hero_state.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/moby.h"
 #include "game/collision.h"
+#include "game/moby.h"
 #include "game/particles.h"
+
+extern f32 ApproachValue(void *value, float target, float step);
+extern void euler_to_matrix(void *, void *);
+extern float fast_subtract_rotations(float, float);
+extern void math_store_angle_update_result(struct Moby *object, void *angle, int arg_a, int arg_b, float delta);
+extern void matrix_from_basis_rows(void *, void *);
+extern void vec_set_length_xy(void *, void *, float);
 
 typedef struct {
     unsigned char pad0[128];
@@ -61,15 +67,6 @@ typedef struct {
 
 extern char g_hero_state_object_view[];
 
-extern float func_00283180_6(float);
-
-extern float func_00283198_6(float);
-
-extern void func_00283410_4(float *m, char *src);
-
-extern void func_002830C0_6(float *dst, float *src, float *m);
-
-extern void func_00282CC0_16(VecQuad *out, VecQuad *in, float *v);
 
 #ifndef RAC2_T_V4_FE23FE324
 #define RAC2_T_V4_FE23FE324
@@ -77,21 +74,6 @@ extern void func_00282CC0_16(VecQuad *out, VecQuad *in, float *v);
 
 extern char g_hero_state_height_offset_view[];
 
-extern void func_00282C88_6();
-
-extern void func_00283410_10();
-
-extern void func_002830C0_11();
-
-extern void func_00282CC0_37();
-
-extern void func_00282F20_5(char *local, char *a, float k);
-
-extern float func_00282DB0_2(char *a, char *src);
-
-extern void func_00282D30_11(char *dst, char *src, float k);
-
-extern void func_00282CF0_8(char *dst, char *src, char *local);
 
 extern char g_hero_state_vector_view[];
 
@@ -103,22 +85,12 @@ extern char g_hero_state_vector_view[];
 
 extern unsigned char g_hero_state_transition_view[];
 
-extern float func_00282E20_1(char *object);
-
-extern void func_00283410_2(char *dst, char *src);
-
-extern void func_00283698_1(char *dst, char *src);
-
-extern void func_002830C0_1(char *dst, char *src, char *extra);
 
 extern unsigned char g_hero_state_basis_view[];
 
 
-extern void func_002830C0_5(char *a, char *b, char *c);
-
 extern char g_hero_state_height_scale_view[];
 
-extern void func_002830C0_9(char *dst, char *src, char *extra);
 
 #ifndef RAC2_T_V4_FD337D953
 #define RAC2_T_V4_FD337D953
@@ -126,7 +98,6 @@ extern void func_002830C0_9(char *dst, char *src, char *extra);
 
 extern char g_hero_state_sideways_scale_view[];
 
-extern void func_002830C0_10(void *a, void *b, void *c);
 
 #ifndef RAC2_T_PERSISTENT_F882F1178
 #define RAC2_T_PERSISTENT_F882F1178
@@ -154,12 +125,6 @@ extern Persistent g_hero_state_record;
 
 extern int g_game_l00_mode __attribute__((sda));
 
-extern float func_00283B98_4(float, float);
-
-extern float func_00283198_3(float);
-
-extern int func_00283D38_1(int, int, float);
-
 
 /* Dispatches on one byte of a fixed global table: when it is zero it copies a 16-byte block from the second argument to the first and then accumulates two table-derived floats, each scaled by the third argument, into the first two words of that block; when it is 1 or 2 it builds a 16-byte vector from two table-derived values and a zero, fills two 64-byte matrices through helper routines, composes them into a vector and passes that vector with the two pointers to a closing routine. */
 /* Moves a point sideways, by the distance given, relative to the current camera or view mode. */
@@ -174,8 +139,8 @@ void cam_offset_point_by_side_direction(VecQuad *out, VecQuad *in, float scale)
     switch (view_mode) {
     case 0:
         *out = *in;
-        *(float *)out += func_00283180_6(*(float *)(*(int *)(hero_base + 0x2290) + 248)) * scale;
-        *(float *)((char *)out + 4) += func_00283198_6(*(float *)(*(int *)(hero_base + 0x2290) + 248)) * scale;
+        *(float *)out += FastCos(*(float *)(*(int *)(hero_base + 0x2290) + 248)) * scale;
+        *(float *)((char *)out + 4) += FastSin(*(float *)(*(int *)(hero_base + 0x2290) + 248)) * scale;
         break;
     case 1:
     case 2: {
@@ -183,12 +148,12 @@ void cam_offset_point_by_side_direction(VecQuad *out, VecQuad *in, float scale)
         float v[4];
 
         zero = 0.0f;
-        v[0] = func_00283180_6(zero) * scale;
-        v[1] = func_00283198_6(zero) * scale;
+        v[0] = FastCos(zero) * scale;
+        v[1] = FastSin(zero) * scale;
         v[2] = zero;
-        func_00283410_4(m, (char *)*(int *)(hero_base + 0x2290) + 240);
-        func_002830C0_6(v, v, m);
-        func_00282CC0_16(out, in, v);
+        euler_to_matrix(m, (char *)*(int *)(hero_base + 0x2290) + 240);
+        transform_vector(v, v, m);
+        FastVecAdd(out, in, v);
         break;
     }
     }
@@ -213,11 +178,11 @@ void cam_offset_point_in_view_space(VecQuad *out, VecQuad *in, float amount)
         return;
     if (view_mode >= 3)
         return;
-    func_00282C88_6(offset);
+    vec_clear_128(offset);
     offset[2] = amount;
-    func_00283410_10(matrix, *(int *)(hero_base + 0x2290) + 240);
-    func_002830C0_11(offset, offset, matrix);
-    func_00282CC0_37(out, in, offset);
+    euler_to_matrix(matrix, *(int *)(hero_base + 0x2290) + 240);
+    transform_vector(offset, offset, matrix);
+    FastVecAdd(out, in, offset);
 }
 
 /* switches on a state byte in a shared table: copies 16 bytes and clears the third word, or computes a dot product that scales a vector and subtracts it into the destination */
@@ -235,15 +200,15 @@ void cam_project_vector_onto_view_plane(char *dst, char *src)
         *(int *)(dst + 8) = 0;
         break;
     case 1:
-        func_00282F20_5(projected, hero_base + 672, 1.0f);
-        dot = func_00282DB0_2(projected, src);
-        func_00282D30_11(projected, projected, dot);
-        func_00282CF0_8(dst, src, projected);
+        vec_scale_to_length(projected, hero_base + 672, 1.0f);
+        dot = FastVecDot(projected, src);
+        FastVecScale(projected, projected, dot);
+        FastVecSub(dst, src, projected);
         break;
     case 2:
-        dot = func_00282DB0_2(hero_base + 704, src);
-        func_00282D30_11(projected, hero_base + 704, dot);
-        func_00282CF0_8(dst, src, projected);
+        dot = FastVecDot(hero_base + 704, src);
+        FastVecScale(projected, hero_base + 704, dot);
+        FastVecSub(dst, src, projected);
         break;
     }
 }
@@ -259,15 +224,15 @@ float cam_get_view_space_vector_length(char *vec)
     int view_mode = hero_base[8899];
 
     if (view_mode == 0)
-        return func_00282E20_1(vec);
+        return vec_length_xy(vec);
     if (view_mode < 0)
         return 0.0f;
     if (view_mode >= 3)
         return 0.0f;
-    func_00283410_2(matrix, (char *)(*(int *)(hero_base + 0x2290) + 240));
-    func_00283698_1(inverse, matrix);
-    func_002830C0_1(result, vec, inverse);
-    return func_00282E20_1(result);
+    euler_to_matrix(matrix, (char *)(*(int *)(hero_base + 0x2290) + 240));
+    matrix_from_basis_rows(inverse, matrix);
+    transform_vector(result, vec, inverse);
+    return vec_length_xy(result);
 }
 
 
@@ -327,9 +292,9 @@ void cam_set_view_space_vector_length(char *vec, int source, float length)
         return;
     if (view_mode >= 3)
         return;
-    func_002830C0_5(vec, source, (char *)hero_base + 0x40);
+    transform_vector(vec, source, (char *)hero_base + 0x40);
     vec_set_length_xy(vec, vec, saved_length);
-    func_002830C0_5(vec, vec, (char *)hero_base);
+    transform_vector(vec, vec, (char *)hero_base);
 }
 
 /* Flag-gated record update: copies 16 bytes src->dst and scales dst+8 by k when a byte flag is zero, otherwise runs two helper calls with DATA0+64 and DATA0 offsets and scales the same field between them. */
@@ -348,9 +313,9 @@ void cam_scale_view_space_height(char *dst, char *src, float k)
         return;
     if (view_mode >= 3)
         return;
-    func_002830C0_9(dst, src, hero_base + 64);
+    transform_vector(dst, src, hero_base + 64);
     *(float *)(dst + 8) = *(float *)(dst + 8) * k;
-    func_002830C0_9(dst, dst, hero_base);
+    transform_vector(dst, dst, hero_base);
 }
 
 /* dispatches on one byte of a global table with a three-case switch: case 0 scales two floats of the destination by the incoming scale, cases 1 and 2 first run a helper over the destination with a table at +64, scale the same two floats and then run a second helper with the destination as both source and destination */
@@ -367,25 +332,18 @@ void cam_scale_view_space_sideways(float *dst, void *src, float scale)
         break;
     case 1:
     case 2:
-        func_002830C0_10(dst, src, hero_base + 64);
+        transform_vector(dst, src, hero_base + 64);
         dst[0] = dst[0] * scale;
         dst[1] = dst[1] * scale;
-        func_002830C0_10(dst, dst, hero_base);
+        transform_vector(dst, dst, hero_base);
         break;
     }
 
 }
 
-/* func_L00_002D3D98 is in L00_002D3798-3D98.c (block-order profile). */
-
 
 #ifndef RAC2_T_ENTRY_262570
 #define RAC2_T_ENTRY_262570
-typedef struct {
-    unsigned char pad0[142];
-    unsigned short f8E;
-    unsigned char rest[80];
-} Entry;
 #endif
 
 extern unsigned char g_weapon_ammo_type_table[];
@@ -400,15 +358,15 @@ int weapon_spend_ammo(int slot_index, int cost)
 {
     int slot = slot_index;
     unsigned char type_index;
-    Entry *entry;
+    WeaponRow *entry;
     int current;
 
     if (slot == -1)
         slot = g_weapon_slot;
     type_index = g_weapon_ammo_type_table[slot];
 
-    entry = (Entry *)&g_weapon_l00_table[type_index].is_weapon;
-    if (entry->f8E == 0)
+    entry = (WeaponRow *)&g_weapon_l00_table[type_index].is_weapon;
+    if (entry->max_ammo == 0)
         return 1;
     current = g_weapon_ammo_counts[slot];
     if (current < cost)
@@ -437,7 +395,7 @@ typedef struct {
     unsigned char pad0[142];
     unsigned short f8E;
     unsigned char rest[80];
-} Entry;
+} WeaponRow;
 #endif
 
 
@@ -450,14 +408,14 @@ int get_ammo(int slot_index)
 {
     int slot = slot_index;
     unsigned char type_index;
-    Entry *entry;
+    WeaponRow *entry;
 
     if (slot == -1)
         slot = g_weapon_slot;
     type_index = g_weapon_ammo_type_table[slot];
 
-    entry = (Entry *)&g_weapon_l00_table[type_index].is_weapon;
-    if (entry->f8E == 0)
+    entry = (WeaponRow *)&g_weapon_l00_table[type_index].is_weapon;
+    if (entry->max_ammo == 0)
         return 1;
     return g_weapon_ammo_counts[slot];
 }
@@ -684,14 +642,14 @@ void UpdateHeroAttachment(void)
 }
 
 
-extern int func_003425F8(int, float, char *, char *);
+extern int path_push_point_out_of_edges(int, float, char *, char *);
 
 /* Runs a check on the hero and, if it succeeds, sets a hero field to 4. */
 void hero_check_timed_condition(void)
 {
     char *hero_base = (char *)&g_hero_state_record;
 
-    if (func_003425F8(*(short *)(hero_base + 0x24FE), *(float *)(hero_base + 0x264), hero_base + 0x80, hero_base + 0x80)) {
+    if (path_push_point_out_of_edges(*(short *)(hero_base + 0x24FE), *(float *)(hero_base + 0x264), hero_base + 0x80, hero_base + 0x80)) {
         *(short *)(hero_base + 0x216) = 4;
     }
 }
@@ -706,11 +664,11 @@ void level_fade_glow_colors(void)
     node = (Node *)g_hero_state_record.p1360;
     if (node != 0) {
         if (g_glow_fade_mode == 2)
-            g_hero_state_record.f250C = func_00283B98_4(g_hero_state_record.f250C, 0.020362177863717079f);
+            g_hero_state_record.f250C = FastAddRotations(g_hero_state_record.f250C, 0.020362177863717079f);
         else
-            g_hero_state_record.f250C = func_00283B98_4(g_hero_state_record.f250C, 0.034906592220067978f);
-        node->field120 = func_00283D38_1(0xd2d2d2, 0x285050,
-                                 func_00283198_3(g_hero_state_record.f250C) * 0.5f + 0.5f);
+            g_hero_state_record.f250C = FastAddRotations(g_hero_state_record.f250C, 0.034906592220067978f);
+        node->field120 = FastTweenColor(0xd2d2d2, 0x285050,
+                                 FastSin(g_hero_state_record.f250C) * 0.5f + 0.5f);
     }
     node = (Node *)g_hero_state_record.p1364;
     if (node != 0) {
@@ -718,17 +676,17 @@ void level_fade_glow_colors(void)
             float angle;
             int target_color;
 
-            angle = func_00283B98_4(g_hero_state_record.f2510, 0.049451004713773727f);
+            angle = FastAddRotations(g_hero_state_record.f2510, 0.049451004713773727f);
             g_hero_state_record.f2510 = angle;
             target_color = 0x1ee628;
             if (angle > 0.0f && angle < 1.9198623895645142f) {
                 target_color = 0x1e1ed2;
             }
-            node->field120 = func_00283D38_1(node->field120, target_color, 0.070000000298023224f);
+            node->field120 = FastTweenColor(node->field120, target_color, 0.070000000298023224f);
         } else {
-            g_hero_state_record.f2510 = func_00283B98_4(g_hero_state_record.f2510, 0.026179943233728409f);
-            node->field120 = func_00283D38_1(0x1e1ed2, 0x1e1e50,
-                                     func_00283198_3(g_hero_state_record.f2510) * 0.5f + 0.5f);
+            g_hero_state_record.f2510 = FastAddRotations(g_hero_state_record.f2510, 0.026179943233728409f);
+            node->field120 = FastTweenColor(0x1e1ed2, 0x1e1e50,
+                                     FastSin(g_hero_state_record.f2510) * 0.5f + 0.5f);
         }
     }
     if (g_hero_state_record.p1368 != 0) {
@@ -775,22 +733,16 @@ void level_spawn_glow_object(char *object) {
     update_hero_item_mobys(object);
 }
 
-/* func_L00_002D4E58 is in L00_002D4E58-g8.c (-G8). */
-
-
-/* func_L00_002D5158 is in L00_002D3798-aim-g8.c (-G8 and division line labels). */
-
-/* func_L00_002D5940 is in L00_002D3798-g8.c (-G8). */
 
 extern short g_glow_object_limit_pairs[];
 
 extern int g_experience_points __attribute__((sda));
 
-/* Walks the halfword pairs of the table at D_L00_00262260 (a negative first half ends it, and
+/* Walks the halfword pairs of the table at g_glow_object_limit_pairs (a negative first half ends it, and
    so do 77 pairs): the first half of each pair is added to a running sum while the sum stays
-   within D_001A7A0C / 32, and each pair that passes adds its second half to *a2 and stores the
+   within g_experience_points / 32, and each pair that passes adds its second half to *a2 and stores the
    sum to *a0. *a1 gets the final sum. The retail unit returns int without setting it: $v0 is
-   live at the exit, which keeps the load of D_001A7A0C out of the exit branch's delay slot
+   live at the exit, which keeps the load of g_experience_points out of the exit branch's delay slot
    (a void function gives that slot to the load, as a $gp access). */
 /* Adds up table entries until the running total passes a limit. Reports the totals through the three pointers. */
 int math_sum_table_entries_under_limit(int *last_sum_out, int *total_out, int *bonus_out) {

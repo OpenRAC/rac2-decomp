@@ -26,10 +26,8 @@ extern void chain_creature_reset_projectile_seq(char *);
 extern void chain_creature_fire_projectile(char *);
 extern void LayOutVerletChain(char *);
 extern void chain_creature_update_body(char *);
-extern void func_3739C0(int);
-extern int func_373978(char *, int);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
-extern int weapon_select_aim_target(char *, int, int, int, float, float);
+extern int weapon_select_aim_target(char *, int, float, float, int, int);
 typedef struct { char pad[0x330]; int children[10]; char gap[0x28]; unsigned char flags[10]; } ChildSlots;
 
 void chain_creature_update_damage(char *);
@@ -53,7 +51,7 @@ void UpdateRotorGroupState(Moby *obj)
     switch (obj->behavior) {
     case 0: break;
     case 1:
-        if (!func_373978(obj,vars->sound)) vars->sound=PlayMobySound(0,4,obj);
+        if (!snd_is_voice_playing_for_owner(obj,vars->sound)) vars->sound=PlayMobySound(0,4,obj);
         break;
     }
     switch (obj->state) {
@@ -92,7 +90,7 @@ void UpdateRotorGroupState(Moby *obj)
             if (obj->next_seq!=4) anim_start_blended(obj,4,0,10);
             if (vars->sound!=-1) {
                 VoicePoolRow *entry = VOICE_ROW(vars->sound);
-                if ((char *)entry->voice.moby==obj && entry->voice.state) func_3739C0(vars->sound);
+                if ((char *)entry->voice.moby==obj && entry->voice.state) snd_stop_voice(vars->sound);
             }
             vars->sound=-1;
         }
@@ -146,4 +144,3 @@ void UpdateRotorGroupState(Moby *obj)
     }
     chain_creature_update_body(obj);
 }
-

@@ -4,18 +4,18 @@
 #include "game/math.h"
 #include "game/audio.h"
 /*
- * func_PAL_L01_003DC780, the PAL copy of func_L01_003D8358 (oozla, -G8
+ * water_raft_update_pal, the PAL copy of water_raft_update (oozla, -G8
  * profile): the same C, where the frame step 1/60 becomes 1/50, the two turn
  * rates grow by 6/5 and the spring gains are scaled by 1.44 and 1.2.
  *
- * Case 0 waits for a positive height from func_PAL_L01_003BEB40, then either
- * picks two random angles and moves to case 1 (linked object at s+0x8C) or calls func_0026FEB8 and
+ * Case 0 waits for a positive height from level_get_water_height_pal, then either
+ * picks two random angles and moves to case 1 (linked object at s+0x8C) or calls STUB_printf and
  * moves to case 2. Case 1 falls to case 2 once the linked object is gone or
  * in state 0xFE/0xFD. In case 2, when hero mode (0x34E) is 0 and hero+0x33C
- * points at this object, two func_002AA898 springs are driven by dot
+ * points at this object, two math_approach_with_velocity springs are driven by dot
  * products of the hero offset and the hero is moved by the resulting change;
  * otherwise the height eases towards s+0x84, the springs relax and a
- * one-shot func_002E5CF8 fires when the threshold is crossed.
+ * one-shot PlayMobySound fires when the threshold is crossed.
  *
  * Shape notes: height stays distinct from the first dot product. The scale
  * constant is its own variable (k), read once for -k*y and k*x; reusing one
@@ -41,7 +41,6 @@ extern f32 g_raft_level_approach_max_speed __attribute__((sda));
 extern f32 g_raft_level_approach_damping __attribute__((sda));
 extern f32 level_get_water_height_pal(void);
 extern void STUB_printf(void *,s32,s32);
-extern f32 math_approach_with_velocity(void *,f32,void *,f32,f32,f32,s32);
 /* Updates the water raft. It bobs on the water surface, tilts under the hero's weight, and splashes when it settles (PAL: 50 Hz rates). */
 void water_raft_update_pal(Moby *moby)
 {
@@ -53,7 +52,7 @@ void water_raft_update_pal(Moby *moby)
     f32 move[4] __attribute__((aligned(16)));
     WaterRaftVars *vars = moby->pvars;
     f32 tilt, height, previous, offset_x, offset_y, pitch, scale, speed, step;
-    u8 *linked_moby;
+    Moby *linked_moby;
     FastVecScale(delta,moby->position,-1.0f);
     qcopy(rotation,moby->rot);
     previous=moby->position[2];
@@ -78,7 +77,7 @@ void water_raft_update_pal(Moby *moby)
         break;
     case 1:
         linked_moby=g_moby_l01_table+(vars->linked_moby<<8);
-        if(!linked_moby || linked_moby[0x20]==0xFE || linked_moby[0x20]==0xFD) moby->state=2;
+        if(!linked_moby || linked_moby->state==0xFE || linked_moby->state==0xFD) moby->state=2;
         break;
     case 2:
         if(g_hero.air_frames==0 && g_hero.ground_moby==moby) {

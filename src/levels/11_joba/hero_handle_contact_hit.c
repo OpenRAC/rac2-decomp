@@ -32,7 +32,6 @@ extern int g_arena_state __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
-extern void hero_build_relative_point(float *, int, float, float, float);
 
 /* Checks whether the hero is being hit or pushed by something. If asked to apply it, it changes the hero state and knocks the hero away. */
 int hero_handle_contact_hit(long apply)

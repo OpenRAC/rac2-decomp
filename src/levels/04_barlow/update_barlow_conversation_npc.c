@@ -15,13 +15,12 @@
 
 extern u8 g_request_l04_queue[];
 extern int g_game_l04_mode;
-/* Shared conversation flags, as in func_L04_00439950. */
+/* Shared conversation flags, as in barlow_hint_npc_update. */
 extern int g_cutscene_flags[] __attribute__((sda));
 extern u8 g_cheats;
 /* Interface assumption: retain the incoming owner/key in a0. The current
  * linked wrapper is declared void(void), but its query forwards a live a0
  * key; removing this input is not independently justified. */
-extern void level_apply_index_for_key(int);
 extern u32 g_object_state_flags_a __attribute__((nosda));
 extern u8 g_level_event_flag_3;
 extern u8 g_bike_variant_flag __attribute__((nosda));

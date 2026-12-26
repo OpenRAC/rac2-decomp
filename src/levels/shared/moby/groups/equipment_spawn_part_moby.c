@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
-extern void func_002A0F48(char *a0);
 
 /* Arms the rung the factory returns: stamps the five flag bytes, binds the owner and the handle,
  * copies the owner's position and three matrix rows into the rung, folds the rate, then starts it. */
@@ -33,7 +33,7 @@ char *equipment_spawn_part_moby(Moby *owner, char *mirror, int kind, f32 size_sc
         }
         part->scale = part->pclass->scale * size_scale;
         *(char **)(part_vars + 4) = mirror;
-        func_002A0F48(part);
+        refresh_moby_spatial_bounds(part);
     }
     return part;
 }

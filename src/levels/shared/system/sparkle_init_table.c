@@ -1,9 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_L00_00382CE8: seed the sparkle table (owner, per-slot colour, life, phase and scale).
+/* sparkle_init_table: seed the sparkle table (owner, per-slot colour, life, phase and scale).
  * The grey base colour is a local set after the index, so each case adds it in its own register. */
-extern char *part_spawn_ground_effect(void *,int,unsigned int,int,int,void *,int,float,float,float);
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 typedef struct {
     void *owner;
     int active;

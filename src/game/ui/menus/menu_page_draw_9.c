@@ -10,9 +10,9 @@
  * Signature: int FUN_002cd220(void)
  * Behavior:
  *   - Saves RA on stack
- *   - Calls func_0027C540(0)
- *   - Calls func_0029C138()
- *   - Calls func_0027C660()
+ *   - Calls SetupGifPaging(0)
+ *   - Calls resident_choice_list_draw()
+ *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
  */
@@ -24,13 +24,13 @@ void SetupGifPaging(long);
 void DoGifPaging(void);
 
 /*
- * Function: func_002D2EE0
+ * Function: helpdesk_page_draw
  *
  * Disassembly summary:
  * - Saves return address on stack
- * - Calls func_0027C540(0) (with zero argument)
- * - Calls func_0029C7A0()
- * - Calls func_0027C660()
+ * - Calls SetupGifPaging(0) (with zero argument)
+ * - Calls resident_helpdesk_screen_draw()
+ * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
  *
@@ -139,8 +139,6 @@ int gadget_help_page_enter(void)
 }
 
 
-/* func_002D36A0 is in its -G8 sibling. */
-
 extern double __extendsfdf2(float);
 extern int __cmpdf2(double, double);
 extern double __subdf3(double, double);
@@ -209,10 +207,6 @@ void DrawPreviewChoiceIcon(int index, int x)
     hud_draw_sprite_gradient(texture, left, y, 40, height, colors);
 }
 
-/* func_002D3FA0 is defined in 002D3FA0-options-g8.c. */
-
-/* func_002D4948 is defined in 002D4948-options-g8.c. */
-
 /* Updates the saved choice number in the menu state using a helper. */
 int ship_page_leave(void)
 {
@@ -221,8 +215,6 @@ int ship_page_leave(void)
     *(int *)(p + 0x1CC) = F7cb419c1_FUN_002DE618(*(int *)(p + 0x1CC));
     return 0;
 }
-
-/* func_002D4E48 is in the -G8 sibling. */
 
 
 extern int g_menu_choice_counter;
@@ -235,7 +227,6 @@ int moves_list_enter(void) {
 
 
 extern UiState *g_ui[] __attribute__((sda));
-extern void *tab_screen_get_selected_value(void *);
 
 /* Stores the preview object of the open menu into the given menu item. */
 int options_page_text_update(char *object) {
@@ -244,12 +235,6 @@ int options_page_text_update(char *object) {
     return 0;
 }
 
-/* func_002D52D8 is in the -G8 sibling. */
-
-/* func_002D53F0 is defined in 002D53F0.c. */
-
-extern void tab_screen_set_tables(char *, char *, char *, char *);
-extern void tab_screen_switch_tab(char *, int);
 extern char g_help_rows[], g_options_rows[], g_special_rows[];
 
 /* Sets up the preview object of the open menu with its data tables and turns it on. */

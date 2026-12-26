@@ -26,7 +26,7 @@ typedef struct JobaTurretEnemyVars {
     /* 0x29C */ u8 pad_29C[0x4];
     /* 0x2A0 */ f32 flame_goal[4];
     /* 0x2B0 */ f32 pivot[4];
-    /* 0x2C0 */ u8 pad_2C0[0x4];
+    /* 0x2C0 */ s32 group;
     /* 0x2C4 */ void *target;
     /* 0x2C8 */ f32 turn_direction;
     /* 0x2CC */ s32 aim_target;

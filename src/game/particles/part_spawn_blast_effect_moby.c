@@ -25,7 +25,6 @@ typedef struct {
 } BlastEffect;
 
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
-extern int CollLine(void *from, void *to, int flags, void *skip, int hit);
 extern void part_emit_blast_and_shake(void *moby, void *unused);
 extern char g_camera_eye_state[];
 extern float g_blast_moby_height_limit __attribute__((sda));

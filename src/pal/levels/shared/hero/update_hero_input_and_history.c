@@ -31,7 +31,6 @@ typedef struct {
     char pad23cc[0x24b8 - 0x23cc];
     float speed, raw_speed;
 } HeroFrame;
-extern int FastDecTimer(void *);
 extern int hero_get_movement_mode_pal(void);
 extern void hero_l00_update_state_machine_pal(void);
 extern void hero_update_collision_capsule_pal(void);

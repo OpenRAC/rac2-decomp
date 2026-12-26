@@ -6,8 +6,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern void UpdateHeroAttachment_pal(u32, void *, void *);
-extern void cam_set_view_space_vector_length(char *, int, float);
-extern float cam_get_view_space_height(char *);
 extern void hero_probe_ground(void);
 extern void EaseHeroPositionToGoal_pal(void);
 

@@ -11,10 +11,9 @@
 
 extern int g_oozla_intro_stage;
 extern float level_get_water_height(void);
-extern void *part_spawn_ripple(void *, void *, int, float, float);
 extern float g_water_l01_height[];
 
-/* Same body as func_L01_003B4200, with this function's own callees. */
+/* Same body as part_spawn_water_splash_effects, with this function's own callees. */
 /* Makes a small water splash with bubbles and drops. It will not repeat for a few frames. */
 void part_spawn_water_splash(Moby *moby, int bubbles, int drops, int splash)
 {

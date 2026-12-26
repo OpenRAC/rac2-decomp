@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
-/* func_L03_0042B868 (156 bytes; levels 03, 06, 09): copies the two input vectors into the
-   object's controller block, interpolates them halfway (func_00282D08), keeps the result at
+/* moby_init_between_points (156 bytes; levels 03, 06, 09): copies the two input vectors into the
+   object's controller block, interpolates them halfway (lerp_vector), keeps the result at
    the object and stores their distance. The two entry copies are qcopy: across them the
    argument registers are reloaded from their saved copies, as in retail. */
 #include "pvars/effect_with.h"

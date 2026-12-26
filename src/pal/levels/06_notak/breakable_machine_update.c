@@ -1,7 +1,8 @@
 #include "common.h"
-#include "game/gameplay.h"
-#include "game/audio.h"
 #include "vector_math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+
 
 #include "pvars/breakable_machine.h"
 #include "structs/moby.h"
@@ -13,7 +14,7 @@ extern char *moby_get_hit(char *,int,int);
 extern void DeleteMoby(char *);
 extern void part_spawn_scaled_bolts_pal(char *,float,int);
 extern void moby_compute_local_point(char *,float,float,float,void *);
-extern void func_002A0F48(char *);
+extern void refresh_moby_spatial_bounds(char *);
 extern float moby_update_aim_target_strength_pal(char *,char *);
 extern void gfx_start_color_fade_pal(char *,void *);
 extern void gfx_update_color_fade_pal(char *,void *);
@@ -38,7 +39,7 @@ void breakable_machine_update_pal(Moby *moby) {
  vars->info.max_health=6; vars->info.health=6; vars->is_broken=0;
  *(VecQuad *)vec=0; vec[0]=0.080000006f; vec[2]=math_random_float_range(6,9)*0.020000001f;
  *(VecQuad *)pos=*(VecQuad *)vec;
- func_002A0F48(moby);
+ refresh_moby_spatial_bounds(moby);
  matrix_mul_vec3(vars->velocity,pos,moby->rot_rows);
  moby_set_state(moby,1,-1); break;
  case 1:

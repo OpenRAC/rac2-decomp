@@ -5,11 +5,11 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/collision.h"
 
 extern char g_spark_l00_records[];
 extern VecQuad g_hero_l00_position;
 extern void part_emit_spark_burst_at_moby_pal(char *);
-extern int CollLine(void *, void *, int, void *, int);
 extern void spark_record_claim_pal(char *, void *, int);
 extern void spark_records_update(char *);
 extern void part_spawn_drifting_particles_pal(char *);

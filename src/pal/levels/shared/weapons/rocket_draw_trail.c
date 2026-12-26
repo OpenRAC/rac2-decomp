@@ -6,18 +6,18 @@
 #include "structs/vector.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/render.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 
-/* The parts of a moby that func_L00_004208C8 reads. */
+/* The parts of a moby that TranslateObjectAndView reads. */
 
-/* The hero fields func_L00_004208C8 reads; ground is the moby the hero stands on. */
+/* The hero fields TranslateObjectAndView reads; ground is the moby the hero stands on. */
 
 
 #ifndef RAC2_T_CAMERAPOSITION
 #define RAC2_T_CAMERAPOSITION
-/* The level's camera at D_L00_001B8C80 (its address differs per level); only its
+/* The level's camera at g_camera_l00_state (its address differs per level); only its
    position at +0x140 is read here. */
 #endif
 
@@ -33,12 +33,6 @@
 
 /* shared native body of family 5a97ab89858c */
 /* shared native body of family 9a8a2404 */
-/* func_L00_0041B1B8 is in L00_0041ABB8-trail-g8.c. */
-
-/* func_L00_0041B840 is in L00_0041ABB8-ring-g8.c. */
-
-/* func_L00_0041BCC8 is in L00_0041ABB8-beam-g8.c. */
-
 extern unsigned char *level_get_slot_body(int id, int index);
 
 
@@ -46,7 +40,6 @@ extern int *level_get_slot_header(int id, int index);
 
 
 extern void rocket_draw_ribbon_strip(void *self, int flags, int mode);
-
 
 
 #ifndef RAC2_T_ENTRY_262570
@@ -96,16 +89,3 @@ void rocket_draw_trail_pal(void *moby)
                           0.0f, 3.0f, 0.0f);
     }
 }
-
-
-/* func_L00_0041EB38 is in L00_0041ABB8-shot-g8.c. */
-
-/* func_L00_0041EE58 is in L00_0041ABB8-homing.c. */
-
-
-/* func_L00_0041FC20 is defined in L00_0041FC20.c. */
-
-
-/* func_L00_00420C38 is built from L00_0041ABB8-anim-g8.c. */
-
-/* func_L00_00422268 is in L00_0041ABB8-g8.c. */

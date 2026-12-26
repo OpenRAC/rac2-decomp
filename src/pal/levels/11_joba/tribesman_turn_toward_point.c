@@ -99,7 +99,6 @@ int tribesman_turn_toward_point_pal(Moby *object, void *target, f32 desired_head
 }
 
 extern void gfx_update_color_fade_pal(char *object, char *p);
-extern int FastDecTimer(char *p);
 extern void value_set_and_smooth_pal(char *object, char *p, int kind, int a3, float f12);
 
 /* re-arms the object's two guard nodes and restarts its measurement window */
@@ -115,4 +114,3 @@ void tribesman_rearm_guard_nodes_pal(Moby *object)
     joint_turn_update(object, &vars->joint4_turn, 4, 0.0432f, 0.43200004f);
     value_set_and_smooth_pal(object, &vars->joint4_turn, 4, 1, 3.5f);
 }
-

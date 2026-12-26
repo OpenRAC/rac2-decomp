@@ -6,11 +6,10 @@
 #include "game/save.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
 extern void beam_l00_effect_update(char *);
 extern void beam_spawn_particle(void *, int);
-extern int beam_test_segment_hit(char *, void *);
-extern int FastDecTimer(void *);
 
 /* Advance a moving effect, clip its path and schedule its next update. */
 /* Per-frame update for the moving beam moby (class 1494): moves it, checks what it hits and removes it when done. */

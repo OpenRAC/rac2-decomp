@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
 
-/* func_PAL_L05_0037FEB0, the PAL copy of func_L05_0037D6E8: the same C, where two f14 values
+/* table_reset_working_values_pal, the PAL copy of table_reset_working_values: the same C, where two f14 values
    are scaled to 50 Hz. */
 
 struct S_L05_002A1800 {

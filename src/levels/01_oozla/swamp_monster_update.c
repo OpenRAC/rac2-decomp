@@ -5,11 +5,13 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/camera.h"
-/* func_L01_003C09C0 (Oozla, 7,360 bytes): a moby update with an outer switch on the state byte
+#include "game/collision.h"
+#include "game/particles.h"
+/* swamp_monster_update (Oozla, 7,360 bytes): a moby update with an outer switch on the state byte
    at 0x95 and per-state inner switches.  One function: one prologue, one return.
    Byte offsets into the moby (arg0) and its state block (+0x68) go through the UView union so the
    accesses are aggregate memory, which lets sched move gp-relative loads over them as retail
-   does; the two stores before the D_0018C0B4 test stay plain word accesses (retail keeps that
+   does; the two stores before the g_hero_current_state test stay plain word accesses (retail keeps that
    load behind them).  Tables are indexed as (index << n) + (s32)base, the operand order retail
    adds in.  Two addressing forms of the 0x1B255C and 0x1B264C pointers: the _sda names are the
    $gp form.  -frac2-hazard-labels gives the forward branch onto the 17.0f compare its hazard nop
@@ -19,8 +21,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef union { u8 b[0x800]; s8 c[0x800]; s16 h[0x400]; u16 uh[0x400]; s32 i[0x200]; u32 u[0x200]; f32 f[0x200]; void *p[0x200]; } UView;
-extern int CollLine(void *,void *,int,void *,void *);
-extern s32 coll_process_hit(f32, s32, s32, s32, s32);
+extern s32 coll_process_hit(s32, f32, s32, s32, s32);
 extern void swamp_monster_update_hit_reaction(void);
 extern void swamp_monster_init(void *);
 extern void swamp_monster_update_timers(void *);
@@ -33,12 +34,8 @@ extern void swamp_monster_hold_hero(void *);
 extern u8 *moby_spawn_thrown_object(void *, void *, void *, float);
 extern void *SpawnGoldBolt(void *, int, int, int);
 extern void UpdateCameraPoseTrigger(void *);
-extern int func_001163B0(void);
 #define NULL ((void *)0)
-extern void func_002A0F48(void *);
-extern void part_init_effect_record(void *a0, int a1, int a2, float a3);
-extern s32 coll_test_hit_at_bone(void *, f32, f32, s32, s32, f32, s32, s32, s32);
-extern f32 weapon_compute_shot_launch_speed(f32 *a, f32 *b, f32 *out, f32 d, f32 e);
+extern s32 coll_test_hit_at_bone(void *, s32, f32, f32, s32, f32, s32, s32, s32);
 extern float level_get_water_height(void);
 
 extern s32 g_current_map_index __attribute__((sda));
@@ -340,7 +337,7 @@ block_72:
                 case 6:                             /* switch 4 */
                     ((UView *)(moby))->i[0x26] = (s32) *(s32 *)(((u8 *)((UView *)(moby))->p[0x9]) + 0x10);
                     if ((distance_to_hero <= g_swamp_monster_range_c) && (turn_to_hero < (g_swamp_monster_aim_angle_near * 0.017453294f)) && (math_random_int_below(g_swamp_monster_attack_odds_a - 1) == 0) && (vars->near_attack_delay == 0)) {
-                        if ((g_swamp_monster_range_near < distance_to_hero) && (func_001163B0() & 1)) {
+                        if ((g_swamp_monster_range_near < distance_to_hero) && (rand() & 1)) {
                             swamp_monster_start_attack_b(moby);
                         } else {
                             swamp_monster_start_claw_attack(moby);
@@ -413,7 +410,7 @@ block_95:
                 ((UView *)(moby))->i[0x26] = (s32) *(s32 *)(((u8 *)((UView *)(moby))->p[0x9]) + 0x10);
                 if ((distance_to_hero <= g_swamp_monster_range_near) && (turn_to_hero < (g_swamp_monster_aim_angle_near * 0.017453294f))) {
                     if ((math_random_int_below(g_swamp_monster_attack_odds_a - 1) == 0) && (vars->near_attack_delay == 0)) {
-                        if (func_001163B0() & 1) {
+                        if (rand() & 1) {
                             swamp_monster_start_claw_attack(moby);
                         } else {
                             swamp_monster_start_attack_b(moby);
@@ -472,7 +469,7 @@ block_112:
                         part_init_effect_record((scratch + 8), (s32) moby, 1, (f32) vars->info.damage);
                         qcopy(scratch, scratch + 4);
                         moby_transform_joint_to_world(moby, joint_base + joint_step, scratch + 4);
-                        coll_process_hit(0.5f, (s32) (scratch + 4), 0, (s32) moby, (s32) (scratch + 8));
+                        coll_process_hit((s32) (scratch + 4), 0.5f, 0, (s32) moby, (s32) (scratch + 8));
                         scratch[4] += math_random_float_range(-0.3f, 0.3f);
                         scratch[5] += math_random_float_range(-0.3f, 0.3f);
                         scratch[6] += math_random_float_range(-0.3f, 0.3f);
@@ -493,8 +490,8 @@ block_112:
             break;
         case 3:                                     /* switch 5 */
             if ((anim_frame > 34.0f) && (anim_frame < 41.0f)) {
-                hit_flags = (func_001163B0() & 1) | 8;
-                coll_test_hit_at_bone(moby, 2.2f, (f32) vars->info.damage, hit_flags, 1, 1.0f, 0, 1, 0);
+                hit_flags = (rand() & 1) | 8;
+                coll_test_hit_at_bone(moby, hit_flags, 2.2f, (f32) vars->info.damage, 1, 1.0f, 0, 1, 0);
             }
             break;
         case 4:                                     /* switch 5 */
@@ -514,8 +511,8 @@ block_112:
 block_149:
                     if ((anim_frame > 17.0f) && (anim_frame < 19.0f)) {
                         ((UView *)(moby))->i[0x26] = (s32) *(s32 *)(((u8 *)((UView *)(moby))->p[0x9]) + 0x10);
-                        hit_flags = (func_001163B0() & 1) | 0xC;
-                        coll_test_hit_at_bone(moby, 2.0f, (f32) vars->info.attack_damage[0], hit_flags, 1, 1.0f, 0, 1, 0);
+                        hit_flags = (rand() & 1) | 0xC;
+                        coll_test_hit_at_bone(moby, hit_flags, 2.0f, (f32) vars->info.attack_damage[0], 1, 1.0f, 0, 1, 0);
                     }
                 }
             } else if (anim_frame > 19.0f) {
@@ -681,7 +678,7 @@ block_149:
             vec_scale_to_length(held_velocity, held_velocity, 2.5f);
             *(f32 *)(held_vars + 0x1C) = FastAddRotations(fast_arc_tan(*(f32 *)(held_vars + 0x10), *(f32 *)(held_vars + 0x14)), 3.1415927f);
             FastVecAdd(held_velocity, held_velocity, g_hero.motion.pos);
-            func_002A0F48(((u8 *)vars->grab_camera));
+            refresh_moby_spatial_bounds(((u8 *)vars->grab_camera));
             vars->target[3] = pull_progress;
         }
         held_moby = ((u8 *)vars->grab_camera);

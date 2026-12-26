@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L17_003D0990, the PAL copy of func_L17_003CC6A8: the same C, where the measured
+/* effect_l17_spawner_update_pal, the PAL copy of effect_l17_spawner_update: the same C, where the measured
    60.0f frame count becomes the 50 Hz (x * 300.0f + 2.0f) * 0.16666667f. */
 #include "pvars/effect_spawner.h"
 #include "structs/moby.h"

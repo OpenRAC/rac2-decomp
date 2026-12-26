@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "structs/flight_motion.h"
 
 typedef struct { float lim; char pad[0x2c]; float v[4]; char pad2[0x40]; } Rec128;
 extern Rec128 *g_follower_tuning_table[] __attribute__((sda));
@@ -13,7 +14,7 @@ extern unsigned int scene_get_state_word(void);
 /* Keeps a follower object inside its allowed range of its target. When its counter reaches 7 it resets the counter and throws out a burst of 20 sparks. */
 void follower_clamp_range_spawn_sparks_pal(Moby *a0)
 {
-    u8 *s2;
+    FlightMotion *s2;
     float v[4] __attribute__((aligned(16)));
     float w[4] __attribute__((aligned(16)));
     float r;
@@ -23,7 +24,7 @@ void follower_clamp_range_spawn_sparks_pal(Moby *a0)
     Rec128 *s0;
     float *s3;
 
-    s2 = (u8 *)moby_get_motion_data(a0);
+    s2 = moby_get_motion_data(a0);
     if (s2 != 0 && !scene_get_state_word() && follower_get_state(a0) != 2) {
         s0 = &g_follower_tuning_table[0][g_moby_motion_state_words[0]];
         s3 = s0->v;
@@ -36,9 +37,9 @@ void follower_clamp_range_spawn_sparks_pal(Moby *a0)
             vec_scale_to_length(v, v, lim - r);
             FastVecAdd(a0->position, v, s3);
         }
-        if (*(int *)(s2 + 0x15C) >= 7) {
-            reflect_vector(s2 + 0x90, s2 + 0x90, s2 + 0xD0);
-            *(int *)(s2 + 0x15C) = 0;
+        if (s2->wall_hits >= 7) {
+            reflect_vector(s2->velocity, s2->velocity, s2->hit_normal);
+            s2->wall_hits = 0;
             for (i = 0x13; i >= 0; i--) {
                 float a = math_random_angle();
                 float b = math_random_angle();
@@ -48,4 +49,3 @@ void follower_clamp_range_spawn_sparks_pal(Moby *a0)
         }
     }
 }
-

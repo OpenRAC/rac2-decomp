@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-extern float cam_get_view_space_height(char *);
+#include "game/camera.h"
 
 /* Returns the height reached by an object moving with the given velocity for the current
  * movement mode and optionally stores the quantized number of steps. */

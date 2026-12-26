@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "game/hero.h"
+#include "game/moby.h"
 
 
 extern s32 g_current_map_index[] __attribute__((sda));
 extern s32 g_hero_aim_speed_start[] __attribute__((sda));
 extern char g_pickup_entry_table[];
-extern void trail_reset_slots(void);
 
 /* Install this level's player parameters and start the shared subsystems. */
 void level_init_player_params(void)

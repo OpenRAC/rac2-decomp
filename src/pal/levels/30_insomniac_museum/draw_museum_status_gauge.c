@@ -46,7 +46,6 @@ extern unsigned char g_gauge_palette_ptr[4] __attribute__((sda));
 extern int g_low_health_blink_timer __attribute__((sda));
 extern int g_screen_height;
 extern unsigned g_palette_copy[];
-extern float FastVecLength(void *), math_fabs(float), FastAddRotations(float, float);
 static __inline__ unsigned long PackGaugeFlag(unsigned long flags,
                                               unsigned char value, int shift)
 {

@@ -16,6 +16,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/audio.h"
+#include "structs/moby_blocks.h"
 
 typedef struct { Vec4 row[3]; Vec4 position; } Frame;
 typedef struct {
@@ -26,7 +27,6 @@ typedef struct {
 } RenderPacket;
 
 extern Vec4 g_billboard_corner_table[4];
-extern void gfx_world_to_screen_unit(int, float *, float *);
 
 
 extern void part_l00_spawn_explosion_burst_2(char *, char *);
@@ -42,7 +42,7 @@ typedef struct SpawnState {
     float outer, inner, fade, size;
     int flags, control, kind, red, green, blue, enabled, extra;
 } SpawnState;
-/* SpawnState with an attachment parent, as func_L00_00414020 fills it. */
+/* SpawnState with an attachment parent, as parented_explosion_spawn fills it. */
 typedef struct ParentedSpawnState {
     short life;
     short timer;
@@ -52,32 +52,21 @@ typedef struct ParentedSpawnState {
     int flags, control, kind, red, green, blue, enabled, extra, extra2;
     char *parent;
 } ParentedSpawnState;
-/* The record func_L00_00416F68 fills; func_L00_00417D70 reads kind as a mode and parent. */
+/* The record spark_effect_spawn fills; spark_records_update reads kind as a mode and parent. */
 typedef struct AttachedSpawnState {
     int life;
     int kind;
     char *parent;
 } AttachedSpawnState;
 
-extern void func_00282CF0_9(char *local, char *first, char *second);
-
-extern void func_00282CC0_15(char *target, char *first, char *local);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
 #endif
 
-extern int func_00282978_5(char *handle);
-
-extern void func_0029F338_2(char *object);
-
-extern int func_002EDD78(char *handle);
 
 extern void func_002E6EF8(char *callback, char *object);
 
-extern void func_00310440(char *object);
-
-extern void func_00320DE0(char *object, int a, char *b, char *c, char *d, char *e);
 
 extern char ref_L00_00415A38_00[];
 
@@ -87,8 +76,8 @@ extern unsigned char *part_l00_spawn_spinning(void *, void *, int);
 extern char g_default_vector[] __attribute__((sda));
 typedef struct { char pad[0x140]; float x, y; } CameraHead;
 
-/* One of the twenty-four 0xB0-byte records at D_L00_0025A920 (claimed by func_L00_00417A40,
-   updated by func_L00_00417D70). Measured layout; field roles are inferred from those two. */
+/* One of the twenty-four 0xB0-byte records at g_spark_l00_records (claimed by spark_record_claim,
+   updated by spark_records_update). Measured layout; field roles are inferred from those two. */
 typedef struct {
     Vec4 out0;            /* 0x00: ang0 through the two angle helpers, times amp0 */
     Vec4 out1;            /* 0x10: the same for ang1 */
@@ -111,13 +100,11 @@ typedef struct {
 
 extern EffectRecord g_spark_l00_records[24];
 
-extern int FastDecTimer(void *);
 extern void UpdateWaveLineEffect(char *);
 /* Preserve the object argument passed to the empty callback in retail. */
 extern void func_L00_00414018_1(char *);
 extern VecQuad g_hero_l00_position;
 extern void part_emit_spark_burst_at_moby(char *);
-extern int CollLine(void *, void *, int, void *, int);
 extern void spark_record_claim(char *, void *, int);
 extern void part_spawn_drifting_particles(char *);
 extern void beam_glow_sprites_update_owned(char *);
@@ -131,7 +118,7 @@ void wave_line_update(Moby *object)
     char local[32];
     Moby *child;
     int code, index;
-    float *child_data;
+    TargetInfo *child_data;
     if (FastDecTimer(&state->life) != 0) {
         DeleteMoby(object);
         return;
@@ -149,7 +136,7 @@ void wave_line_update(Moby *object)
             qcopy(state->velocity, child->position);
             child_data = moby_get_target_info(child);
             if (child_data != 0) {
-                FastVecScale(local + 16, state->child->rot_rows[2], child_data[4]);
+                FastVecScale(local + 16, state->child->rot_rows[2], child_data->aim_height);
                 FastVecAdd(state->velocity, state->velocity, local + 16);
             }
         }
@@ -192,11 +179,11 @@ void wave_line_reset_effect(Moby *object)
         *(float *)(((char *)state->state_buffer) + i * 16 + 12) = 1.0f;
     }
 
-    state->unk_0C = 0;
+    state->phase2 = 0;
     state->unk_1C = 6;
-    state->unk_10 = 0;
+    state->phase3 = 0;
     state->unk_14 = 0;
-    state->unk_08 = 0;
+    state->phase1 = 0;
 }
 
 /* Empty callback that does nothing. */
@@ -281,14 +268,14 @@ void parented_explosion_update(Moby *object)
     ParentedExplosionVars *handle = object->pvars;
 
     if (handle->attached_effect != 0)
-        func_00320DE0(object, handle->attached_effect, object->position, object->rot,
+        moby_transform_point_and_rotation_by_parent(object, handle->attached_effect, object->position, object->rot,
                       object->position, object->rot);
 
-    if (func_002EDD78(handle) == 0) {
-        func_002EDD78(&handle->timer);
+    if (FastDecTimer(handle) == 0) {
+        FastDecTimer(&handle->timer);
         func_002E6EF8(ref_L00_00414350_00, object);
     } else {
-        func_00310440(object);
+        DeleteMoby(object);
     }
 }
 
@@ -479,11 +466,11 @@ void explosion_update(Moby *object)
 {
     PartL16SpawnExplosionBurstVars *handle = object->pvars;
 
-    if (func_002EDD78(handle) == 0) {
-        func_002EDD78(&handle->delay);
+    if (FastDecTimer(handle) == 0) {
+        FastDecTimer(&handle->delay);
         func_002E6EF8(ref_L00_00415A38_00, object);
     } else {
-        func_00310440(object);
+        DeleteMoby(object);
     }
 }
 
@@ -735,8 +722,8 @@ void curve_compute_next_neighbour_point(Vec4f *object, int index)
 {
     char local[16];
 
-    func_00282CF0_9(local, (char *)&object[index - 2], (char *)&object[index - 3]);
-    func_00282CC0_15((char *)&object[index - 1], (char *)&object[index - 2], local);
+    FastVecSub(local, (char *)&object[index - 2], (char *)&object[index - 3]);
+    FastVecAdd((char *)&object[index - 1], (char *)&object[index - 2], local);
 }
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
@@ -843,13 +830,11 @@ void explosion_release_handle(Moby *object)
 {
     char *handle = object->pvars;
 
-    if (func_00282978_5(handle) == 0)
-        func_00282978_5(handle + 4);
+    if (FastDecTimer(handle) == 0)
+        FastDecTimer(handle + 4);
     else
-        func_0029F338_2(object);
+        DeleteMoby(object);
 }
-
-/* func_L00_00418A80 is defined in L00_00418A80-g8.c. */
 
 /* Runs the destroy helper once the child's status goes negative; otherwise re-arms the module callback
    when the timer at 0x3C is zero or the sphere test accepts the record at 0x30. */
@@ -859,14 +844,12 @@ void effect_with_child_update(Moby *object)
     Moby *child = (void *)handle->child;
 
     if (child != 0 && (signed char)child->state < 0) {
-        func_00310440(object);
+        DeleteMoby(object);
     } else if (handle->length == 0.0f ||
                fast_bsphere_check((char *)handle + 0x30, (float)object->draw_dist) != 0) {
         func_002E6EF8(ref_L00_004195C8_00, object);
     }
 }
-
-/* func_L00_00419668 is in L00_00419668-dbg.c. */
 
 /* Marks the object as started and raises the high bit of its flag word, once. */
 void effect_moby_start(Moby *object)
@@ -876,8 +859,3 @@ void effect_moby_start(Moby *object)
         object->flags |= 0x800;
     }
 }
-
-/* func_L00_00419C98 is defined in L00_00419C98-g8.c. */
-
-/* func_L00_0041A490 is defined in L00_0041A490-dbg.c. */
-

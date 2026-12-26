@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/moby.h"
 #include "vector_math.h"
-/* func_PAL_L11_0043F9A8, the PAL copy of func_L11_0043A3F8: the same C, where the value at 0xAC and
-   the four func_002B60B0 arguments take their 50 Hz values. */
+/* drone_setup_and_hits_pal, the PAL copy of drone_setup_and_hits: the same C, where the value at 0xAC and
+   the four moby_set_controller_speed_limits arguments take their 50 Hz values. */
 #include "pvars/tumbling_fighter.h"
 #include "structs/moby.h"
 
@@ -58,4 +58,3 @@ void drone_setup_and_hits_pal(Moby *object) {
         }
     }
 }
-

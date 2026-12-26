@@ -1,3 +1,5 @@
+#include "names.h"
+#include "game/math.h"
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
 #include "common.h"
 #include "structs/particle.h"
@@ -6,7 +8,6 @@
 #include "vector_math.h"
 
 
-extern int func_001163B0(void); /* rand */
 extern u8 *g_spinning_particle_bytes; /* the pictures */
 
 /* Spawns a spark that falls and changes its colour, like part_spawn_spark but with gravity, in units per second
@@ -34,7 +35,7 @@ Particle *part_spawn_spinning_particle(float size, float gravity, VecQuad *posit
         }
         particle->shape = 0;
         particle->size = size;
-        particle->spin = func_001163B0();
+        particle->spin = rand();
         if (picture == -1) {
             particle->texture = *g_spinning_particle_bytes;
         } else {

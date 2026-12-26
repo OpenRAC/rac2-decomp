@@ -1,5 +1,6 @@
 /* Scoped weapon update: targeting, zoom, firing, reload and muzzle light. */
 #include "common.h"
+#include "structs/point_light.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -15,6 +16,8 @@
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/render.h"
+#include "pvars/pulse_rifle.h"
+#include "game/collision.h"
 
 typedef union { u8 b[0x200]; s32 i[0x80]; } GameState;
 typedef union { u8 b[0x70]; s32 i[0x1C]; char *p[0x1C]; } SoundSlot;
@@ -37,8 +40,6 @@ typedef struct {
     char *target;
 } ScopeState;
 
-typedef struct { f32 radius, spread, power, reserved; f32 position[4]; } MuzzleLight;
-typedef struct { u8 pad[0x54]; f32 rate; u8 tail[0x88]; } WeaponEntry;
 typedef struct { u8 b[0x10]; } TargetRecord;
 
 extern u16 g_trigger_id_word[];
@@ -57,23 +58,21 @@ extern f32 g_zoom_fov_value_d;
 extern f32 g_fast_math_ratio[];
 extern char g_camera_l00_position[];
 extern char *g_hit_l00_result[];
-extern MuzzleLight g_light_table[];
+extern PointLight g_light_table[];
 extern TargetRecord g_scoped_weapon_rumble_waves[];
 
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
-extern int CollLine(void *, void *, int, int, void *);
-extern int FastDecTimer(void *);
-extern int gfx_add_point_light(float, void *, u32, float);
+extern int gfx_add_point_light(void *, float, float, u32);
 extern void gfx_update_frame_time_scales(int);
 extern void beam_fire_with_muzzle_flash(void *);
 extern void beam_clear_particle_pool(int);
 
-#define GAME ((GameState *)D_00138180)
+#define GAME ((GameState *)g_pad_state)
 
 /* Per-frame update for the Pulse Rifle moby: lets the player zoom in, aim, fire and reload, and flashes the muzzle light. */
 void UpdateScopedWeapon(Moby *moby)
 {
-    ScopeState *st = moby->pvars;
+    PulseRifleVars *st = moby->pvars;
     float saved[4];
     float muzzle[4];
     float offset[4];
@@ -88,9 +87,9 @@ void UpdateScopedWeapon(Moby *moby)
         g_zoom_fov_value_d = g_zoom_saved_param_c;
         g_zoom_fov_value_a = g_zoom_saved_param_d;
         cam_set_value_target(0, 3, 1.1243411f, 0.005f, 0.2f, 0.0f);
-        if (st->light >= 0)
-            gfx_free_point_light(st->light);
-        st->light = -1;
+        if (st->muzzle_light >= 0)
+            gfx_free_point_light(st->muzzle_light);
+        st->muzzle_light = -1;
         g_render_state_word = 0xE0;
         gfx_update_frame_time_scales(1);
         return;
@@ -99,9 +98,9 @@ void UpdateScopedWeapon(Moby *moby)
         if (moby->state == 4)
             return;
         moby->state = 4;
-        if (st->light >= 0)
-            gfx_free_point_light(st->light);
-        st->light = -1;
+        if (st->muzzle_light >= 0)
+            gfx_free_point_light(st->muzzle_light);
+        st->muzzle_light = -1;
         g_zoom_fov_value_b = g_zoom_saved_param_a;
         g_zoom_fov_value_c = g_zoom_saved_param_b;
         g_zoom_fov_value_d = g_zoom_saved_param_c;
@@ -163,18 +162,18 @@ void UpdateScopedWeapon(Moby *moby)
         st->locked = 0;
         st->blink = 0;
         st->target = 0;
-        st->light = -1;
+        st->muzzle_light = -1;
         st->sound = -1;
-        st->hud = -1;
-        st->model = AcquireEntitySlot(moby, 0, &found);
+        st->unk_24 = -1;
+        st->handle = AcquireEntitySlot(moby, 0, &found);
         if (found == 0) {
-            char *record = level_get_slot_body(moby->oclass, st->model);
-            int *size = level_get_slot_header(moby->oclass, st->model);
+            char *record = level_get_slot_body(moby->oclass, st->handle);
+            int *size = level_get_slot_header(moby->oclass, st->handle);
             st->record = record;
             *size = mem_round_up_to_16(record + 0x2300) - (int)record;
         }
-        if (st->model >= 0)
-            beam_clear_particle_pool(st->model);
+        if (st->handle >= 0)
+            beam_clear_particle_pool(st->handle);
         break;
     }
     case 1: {
@@ -246,7 +245,7 @@ void UpdateScopedWeapon(Moby *moby)
         if (g_hero.item_use_locked == 0 && (g_pad_state.pressed & g_hero.items[0].button_mask) && fire) {
             if (weapon_spend_ammo(-1, 1) != 0) {
                 start_equipped_item_animation();
-                st->hud = actuator_play_waves(g_scoped_weapon_rumble_waves);
+                st->unk_24 = actuator_play_waves(g_scoped_weapon_rumble_waves);
                 st->fire_timer = 2;
                 moby->state = 2;
                 anim_start_blended(moby, 2, 0, 0);
@@ -255,9 +254,9 @@ void UpdateScopedWeapon(Moby *moby)
             }
         }
         if (!(g_pad_state.held & g_hero.items[0].button_mask) || get_ammo(-1) == 0 || g_hero.item_anim_active == 0) {
-            if (st->hud >= 0) {
-                actuator_end_looping_waves(st->hud);
-                st->hud = -1;
+            if (st->unk_24 >= 0) {
+                actuator_end_looping_waves(st->unk_24);
+                st->unk_24 = -1;
             }
         }
         break;
@@ -276,8 +275,8 @@ void UpdateScopedWeapon(Moby *moby)
             PlayMobySound(0, 0, moby);
             beam_fire_with_muzzle_flash(moby);
             {
-                WeaponEntry *weapon = (WeaponEntry *)&g_weapon_l00_table[g_beam_weapon_index[0]].is_weapon;
-                st->reload = 1.0f / weapon->rate;
+                WeaponRow *weapon = (WeaponRow *)&g_weapon_l00_table[g_beam_weapon_index[0]].is_weapon;
+                st->reload = 1.0f / weapon->shots_per_second;
             }
             moby->state = 3;
             if (++st->shots == 5)
@@ -291,13 +290,13 @@ void UpdateScopedWeapon(Moby *moby)
     }
     if (st->flash != 0) {
         if (fast_dec_word_timer(&st->flash) != 0) {
-            if (st->light >= 0)
-                gfx_free_point_light(st->light);
-            st->light = -1;
+            if (st->muzzle_light >= 0)
+                gfx_free_point_light(st->muzzle_light);
+            st->muzzle_light = -1;
         } else {
-            if (st->light == -1)
-                st->light = gfx_add_point_light(15.0f, moby->position, 0x7F608060, 0.0f);
-            if (st->light >= 0) {
+            if (st->muzzle_light == -1)
+                st->muzzle_light = gfx_add_point_light(moby->position, 15.0f, 0.0f, 0x7F608060);
+            if (st->muzzle_light >= 0) {
                 float flash_fraction;
                 if (g_hero.item_near_wall == 1) {
                     moby_transform_joint_to_world(moby, 0, muzzle);
@@ -308,14 +307,14 @@ void UpdateScopedWeapon(Moby *moby)
                 }
                 {
                     float (*positions)[8] = (float (*)[8])g_light_table[0].position;
-                    MuzzleLight *lights;
-                    FastVecAdd(positions[st->light], muzzle, offset);
-                    lights = (MuzzleLight *)((char *)positions - 0x10);
-                    lights[st->light].position[3] = 15.0f;
+                    PointLight *lights;
+                    FastVecAdd(positions[st->muzzle_light], muzzle, offset);
+                    lights = (PointLight *)((char *)positions - 0x10);
+                    lights[st->muzzle_light].position[3] = 15.0f;
                     flash_fraction = IntToFloat(st->flash) / IntToFloat(30);
-                    lights[st->light].spread = flash_fraction;
-                    lights[st->light].radius = flash_fraction * 0.75f;
-                    lights[st->light].power = lights[st->light].radius;
+                    lights[st->muzzle_light].green = flash_fraction;
+                    lights[st->muzzle_light].red = flash_fraction * 0.75f;
+                    lights[st->muzzle_light].blue = lights[st->muzzle_light].red;
                 }
             }
         }

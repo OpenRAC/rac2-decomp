@@ -1,10 +1,11 @@
 #include "common.h"
 #include "pvars/scrolling_ribbon.h"
 #include "structs/moby.h"
-#include "game/moby.h"
 #include "game/math.h"
-#include "game/render.h"
+#include "game/moby.h"
 #include "game/particles.h"
+#include "game/render.h"
+
 
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);

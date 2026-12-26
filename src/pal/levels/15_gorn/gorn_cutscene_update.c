@@ -7,22 +7,23 @@
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/save.h"
-/* func_PAL_L15_00436368, the PAL copy of func_L15_004307E0: the same C, where the timers scale
+#include "game/collision.h"
+/* gorn_cutscene_update_pal, the PAL copy of gorn_cutscene_update: the same C, where the timers scale
    to 50 Hz (30 to 25, 60 to 50, 10 to 8), the first frame also frees the two objects in
-   D_L15_001B1584 and D_L15_001B1588, the distance step runs along +0xC0 rather than +0xA0, and
-   the hand-back makes one more func_002AD7B8(0x10) call.
+   g_gorn_path_first_node and g_gorn_path_next_node, the distance step runs along +0xC0 rather than +0xA0, and
+   the hand-back makes one more moby_mark_flag_and_append_to_list(0x10) call.
 
    Gorn's cutscene controller. On the first frame it starts the scene and
    wakes every 0x1211 object, then, once the timer runs out, it builds the camera from the
-   object D_L15_001B261C points at (a ray towards it, the distance halved or pulled to -32, a
+   object g_moby_base points at (a ray towards it, the distance halved or pulled to -32, a
    basis from the facing and the up vector) and later hands control back.
 
    The camera position is taken $gp-relative (an SDATA view) but its z is read and written
-   absolutely (MACRO_ADDR), D_L15_00221E3C is NOT_SDA, and the basis w components are one
+   absolutely (MACRO_ADDR), g_gorn_cutscene_basis_flag is NOT_SDA, and the basis w components are one
    chained `= 0.0f` in the order 0, 1, 2 (retail stores a float zero with swc1).
 
-   func_0029B3E0 returns int, as its definition in src/game/save/memcard_save.c does and as
-   L00_002FC7A8-launch.c tests. With the value-returning call, local-alloc gives the counter
+   MemcardSave returns int, as its definition in src/game/save/memcard_save.c does and as
+   aranos_launch_update.c tests. With the value-returning call, local-alloc gives the counter
    decrement after it retail's registers (the table pointer in $v0, the counter in $v1); a
    void declaration swaps them. */
 
@@ -59,7 +60,6 @@ extern u8 *g_moby_base;
 extern CollisionHit g_hit_l15_result;
 
 extern void entry_spawn_list_objects_with_flag_pal(u8 *a0, s32 a1);
-extern int CollLine(void *, void *, int, void *, void *);
 extern void ship_start_transition_pal(void *, void *, int);
 extern void snd_clamp_copy_volumes(void);
 extern void gorn_finish_challenge_stage_pal(void *, int);

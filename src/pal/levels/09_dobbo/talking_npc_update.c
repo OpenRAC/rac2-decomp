@@ -2,13 +2,17 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/save.h"
-/* func_PAL_L09_0040F3A0, the PAL copy of func_L09_0040A2E8: the same eight-state object update, where
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/audio.h"
+/* talking_npc_update_pal, the PAL copy of talking_npc_update: the same eight-state object update, where
  * the random timers take the 50 Hz scale, the blend time 10 becomes 8, the 120 hold becomes 100, and
  * updateJoint() scales both speed and rate by 1.44f. rate is a local here, set beside each speed.
  * A -G8 unit of its own: it reads $gp data and has a jump table.
  *
  * What the bytes show about the source:
- * - D_L09_001B25A0[2] is an element of a small-data array, not a scalar: (mem (const (plus sym 8)))
+ * - g_dobbo_setting_flags[2] is an element of a small-data array, not a scalar: (mem (const (plus sym 8)))
  *   is not a simple memory operand, so its stores are two-word macros that never enter a delay slot.
  * - yawToHero() forms the hero's base only after the distance test, as a related value of its +0x80.
  * - status is a u64 local: a cast in the shift itself is narrowed back to a 32-bit srl.
@@ -39,21 +43,6 @@ extern char g_request_l09_queue[] NOT_SDA;
 extern int g_game_l09_mode MACRO_ADDR, g_frame_l09_counter MACRO_ADDR;
 extern int g_dobbo_setting_flags[] MACRO_ADDR;
 extern int g_talking_npc_greeted __attribute__((sda)), g_current_map_index __attribute__((sda));
-
-extern void moby_reset_matching_effects(char *);
-extern void moby_set_state(char *, int, int);
-extern void moby_reset_vars_defaults(char *);
-extern void level_apply_index_for_key(char *);
-extern void data_set_small_value_and_refresh(int, int), game_set_slowdown_factor(void), level_capture_checkpoint_state(void *, void *);
-extern void moby_mark_flag_and_append_to_list(int), snd_play_indexed(int), moby_mark_table_entry_flagged(int);
-extern void DeleteMoby(char *);
-extern int FastDecTimer(void *), FloatToInt(float);
-extern float math_random_float_range(float, float), vec_distance_xy(void *, void *), fast_arc_tan(float, float);
-extern float FastDiffRots(float, float), FastVecLength(void *), FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
-extern void anim_start_blended(char *, int, int, int), vec_build_spherical_offset(void *, float, float, float);
-extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-extern void joint_turn_update(char *, void *, int, float, float);
 
 
 static inline float yawToHero(Moby *obj) {

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-/* func_L12_002CF7B0, Todano's hero state decider: func_L00_002CB3A8 (src/levels/shared)
+/* hero_decide_todano_state, Todano's hero state decider: hero_l00_decide_state (src/levels/shared)
  * without the ledge-probe states 0x27..0x2A/0x3E and their 0x63C transitions.  Its own file
  * for the decider profile in config/cflags.txt. */
 #include "structs/voice.h"

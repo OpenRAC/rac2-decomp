@@ -1,5 +1,5 @@
-/* func_PAL_L00_002D5380, the PAL copy of func_L00_002D4E58: the same C with the callees are PAL's
-   func_PAL_L00_002D52C0 and func_PAL_L00_002D5150. */
+/* level_setup_glow_effects_pal, the PAL copy of level_setup_glow_effects: the same C with the callees are PAL's
+   level_spawn_glow_object_pal and level_update_glow_objects_pal. */
 #include "common.h"
 #include "enums/cheat.h"
 #include "structs/moby.h"
@@ -25,7 +25,7 @@ extern void level_update_glow_objects_pal(char *);
 /* Sets the two option-dependent scales, attaches manipulator 24 to the object (scaled 0.92, or
    0.97 of the first scale and the first scale itself) unless object kind 0xF6B, then either
    runs the one-shot spawn or attaches manipulators 22 and 23 at scale 0.01 and runs
-   func_PAL_L00_002D5150. */
+   level_update_glow_objects_pal. */
 void level_setup_glow_effects_pal(Moby *object, int spawn)
 {
     Manipulator4E58 *record;

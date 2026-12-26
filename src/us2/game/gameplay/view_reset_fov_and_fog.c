@@ -2,7 +2,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 
-/* func_US2_002CAFD8, v2.00's own: resets the view's field of view and fog, updates the
+/* view_reset_fov_and_fog, v2.00's own: resets the view's field of view and fog, updates the
    view context, then resets the active camera. */
 extern void cam_reset_active_position(void);
 
@@ -30,4 +30,3 @@ void view_reset_fov_and_fog(void) {
     cam_reset_active_position();
     gfx_build_view_matrices();
 }
-

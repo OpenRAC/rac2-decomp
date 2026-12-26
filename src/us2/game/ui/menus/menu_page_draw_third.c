@@ -15,4 +15,3 @@ int title_options_page_draw_us2(void) {
     DoGifPaging();
     return 0;
 }
-

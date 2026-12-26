@@ -3,11 +3,11 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-/* func_L01_003D1A48: builds GS packet words for a quad strip, then for five
+/* gfx_draw_scrolling_ribbon: builds GS packet words for a quad strip, then for five
  * passes (a switch over i, which owns the unit's five-entry jump table) sets a
  * base point, colour and v offset, and walks t from step to 1 emitting quads
- * through func_00280B90; each colour's top byte comes from func_00283CF0 of
- * func_002A7798(func_00283198(t*pi)). Profile -O2 -G8 -ffunction-sections -g;
+ * through draw_world_quad; each colour's top byte comes from FloatToInt of
+ * math_ease_out_quad(FastSin(t*pi)). Profile -O2 -G8 -ffunction-sections -g;
  * the copies use qcopy.
  * The RGB mask is a local constant declared inside the inner loop: its set is
  * then the first movable in the loop and loop.c hoists it on the first pass,

@@ -1,7 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L00_003D7400, the PAL copy of func_L00_003D3388: the same C, where scale D_L00_001B2B00[i]. */
-/* func_PAL_L00_003D7400: a unit of its own for -frac2-qcopy -frac2-qcopy-barrier. */
+#include "game/math.h"
+/* lightning_update_arcs_pal, the PAL copy of lightning_update_arcs: the same C, where scale g_lightning_arc_periods[i]. */
+/* lightning_update_arcs_pal: a unit of its own for -frac2-qcopy -frac2-qcopy-barrier. */
 #include "pvars/blitz_cannon.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -15,10 +16,6 @@ extern Vec4 g_lightning_arc_points[][5], D_L00_00247310_1[][5];
 extern char g_camera_l00_position[];
 extern Vec4 g_arc_axis_table[];
 extern float g_lightning_arc_scale __attribute__((sda));
-extern int FastDecTimer(short *);
-extern float math_random_float_range(float, float), math_random_signed_float_range(float, float), IntToFloat(int);
-extern void FastVecScale(void *, void *, float), math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 void lightning_update_arcs_pal(Moby *object)
 {
     Vec4 local, direction, position, eye, delta[5];

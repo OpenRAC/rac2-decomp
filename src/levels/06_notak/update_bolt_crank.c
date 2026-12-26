@@ -6,13 +6,16 @@
 #include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/gameplay.h"
-#include "game/hero.h"
-#include "game/camera.h"
-#include "game/moby.h"
 #include "game/animation.h"
 #include "game/audio.h"
+#include "game/camera.h"
 #include "game/collision.h"
+#include "game/hero.h"
+#include "game/moby.h"
+
+extern int PadPressedWithin(u32 mask, int, void *out);
+extern void divide_vector_xyz(void *, void *, float);
+extern void level_capture_checkpoint_state(void *vec_a, void *vec_b);
 extern char g_moby_nibble_table[], g_moby_group_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_cheat_mirrored_hero;
@@ -28,7 +31,6 @@ extern float g_hero_spring_distance SDATA(D_L06_001B06E8);
 extern char *D_L06_001B290C_sda SDATA(D_L06_001B290C);
 extern void object_set_kind_five_settings(float,float);
 extern void record_add_or_update_entry(void *,int,void *,int,void *);
-extern float math_spring_float_to_goal(void *,void *,float,float,float,float);
 /* EE argument banks preserve this ordering of the two integers and two floats. */
 extern void StepAngleTowardTarget(void *angle, float target, int direction, float step);
 /* Bolt crank interaction, completion tracking and player motion around the crank. */

@@ -3,8 +3,9 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-#include "game/particles.h"
-/* func_L20_0039F968 is a unit of its own: the history-copy loop needs -frac2-mult-add-no-flatten
+
+extern struct Particle *part_spawn_bluish_fade(void *position, int life, int mode, int transforms);
+/* electric_orb_update_trails is a unit of its own: the history-copy loop needs -frac2-mult-add-no-flatten
    (docs/build/compiler-notes.md) so its source cursor keeps retail's i*400 + (D - 16) grouping. */
 #include "structs/moby.h"
 #include "structs/vector.h"

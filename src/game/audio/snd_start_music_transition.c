@@ -1,15 +1,13 @@
 #include "common.h"
 #include "structs/music.h"
 
-/* music_Transition, apart from 002B6120.c for its flag: retail keeps the success
+/* music_Transition, apart from path_follow_nodes.c for its flag: retail keeps the success
    path's `return 1` in a block of its own after the call, which needs
    -frac2-keep-block-order (no cygnus_merge_blocks). */
 
 typedef struct { int offset, size; } SoundEntry;
 
 typedef struct { char pad[0x52fc]; int base; SoundEntry entries[1]; } SoundTable;
-
-
 
 
 extern int g_copy_setup_data[];

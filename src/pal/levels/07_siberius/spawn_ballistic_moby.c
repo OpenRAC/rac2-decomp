@@ -4,12 +4,12 @@
 #include "game/render.h"
 #include "game/camera.h"
 #include "vector_math.h"
+#include "game/hero.h"
 
 #include "pvars/siberius_beam.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern float weapon_compute_shot_launch_speed(float *a, float *b, float *out, float d, float e);
 extern float g_debris_l07_gravity __attribute__((sda));
 extern float g_debris_speed __attribute__((sda));
 extern float g_debris_l07_scale_factor __attribute__((sda));

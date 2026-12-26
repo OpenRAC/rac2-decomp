@@ -1,4 +1,4 @@
-/* func_PAL_L07_0041B7D8, the PAL copy of func_L07_00416510: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_0032D758 becomes func_PAL_0032F0B8; rename func_L07_002BE770 becomes func_PAL_L07_002BE8C8; rename func_L00_0041A5C0 becomes func_PAL_L00_0041F868; rename func_L00_0041BAE8 becomes func_PAL_L00_00420D90; lit 10.0f becomes 12.0f. */
+/* UpdateHeldBeamWeapon_pal, the PAL copy of UpdateHeldBeamWeapon: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename hero_l07_set_move_state becomes hero_l07_set_move_state_pal; rename lava_gun_update_blobs becomes lava_gun_update_blobs_pal; rename part_l00_update_effect_slots_2 becomes part_l00_update_effect_slots_2_pal; lit 10.0f becomes 12.0f. */
 #include "common.h"
 #include "pvars/damosel_lava_gun.h"
 #include "structs/voice.h"
@@ -10,14 +10,15 @@
 #include "structs/pad.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/audio.h"
-#include "game/render.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/animation.h"
+#include "game/audio.h"
 #include "game/camera.h"
 #include "game/hero.h"
-#include "game/moby.h"
+#include "game/render.h"
+
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 
 typedef struct { unsigned char pad[0x38]; int sound; unsigned char tail[4]; } UpdateArc;
 typedef struct { unsigned char pad[0x30]; int active; unsigned char tail[0xC]; } UpdatePoint;
@@ -31,16 +32,12 @@ extern unsigned char *g_update_arc_list __attribute__((sda));
 extern unsigned char *g_update_beam_list __attribute__((sda));
 extern int g_hero_l07_lock_flag;
 extern int g_game_l07_mode_state;
-extern unsigned char *mem_align_up_sixteen_alt(void *);
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_process_hit(float, void *, int, void *, int);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern int StartAttachedEffect_pal(void *, int, void *);
 extern s32 hero_l07_set_move_state_pal(int, int);
-extern void AppendVectorRingEntry(void *, void *, void *, int);
 extern void lava_gun_update_blobs_pal(void *);
-extern void lava_gun_update_ring_entries(void *);
 extern void part_l00_update_effect_slots_2_pal(void *);
 extern void ref_L07_00416510_00(void);
 

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 extern int r1_D_00154600;
 
@@ -7,7 +8,7 @@ extern int r1_D_00154600;
  * InitThread: start the kernel-side service thread once. Bail with -1 if
  * the thread id r1_D_0012FCF8 is already > 0; CreateSema (r1_func_00118C70,
  * maxCount 0xFF, initCount 0) into r1_D_00154600; CreateThread
- * (r1_func_00118B50) with entry topThread (func_0011B728), stack r1_D_00154200,
+ * (r1_func_00118B50) with entry topThread (kernel_service_thread_run), stack r1_D_00154200,
  * stackSize 0x400, gpReg &_gp (r1_D_00166D00), initPriority 0, its id into
  * r1_D_0012FCF8 (DeleteSema and -1 on failure); clear r1_D_00154608[0..1],
  * StartThread(tid, r1_D_00154608), ChangeThreadPriority(GetThreadId(), 1);
@@ -22,9 +23,7 @@ extern int r1_D_00154600;
  * with the store in the bltz slot. Under 2.95.3 the CreateThread failure
  * block is laid out after the success path (48/212, same size).
  */
-extern int r1_func_00118C70(void *);
 
-extern void r1_func_00118C80(int);
 
 extern int r1_func_00118B50(void *);
 
@@ -176,4 +175,3 @@ void deci2_close_channel(int sock) {
     int local = sock;
     r1_func_00118E90(0x10, &local);
 }
-

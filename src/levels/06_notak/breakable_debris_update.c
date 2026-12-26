@@ -5,10 +5,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/particles.h"
-extern int func_0035CBA0(char *,int,int);
-extern void func_00350388(char *);
-extern void *part_spawn_object_following_effect(void *,void *,unsigned int,int,int,int,int,int,float,float);
-extern void SpawnTintedEffects(char *,void *,int,float,int,void *,float,unsigned int,float,float,int);
+extern void *part_spawn_object_following_effect(void *, void *, unsigned int, float, int, int, float, int, int, int);
+extern void SpawnTintedEffects(char *, void *, float, int, int, void *, float, float, unsigned int, float, int);
 extern char g_debris_param_b[] SDATA(D_L06_001B1C08);
 extern char g_debris_param_c[] SDATA(D_L06_001B1C00);
 extern char g_debris_param_a[] SDATA(D_L06_001B1C10);
@@ -29,12 +27,12 @@ void breakable_l06_debris_update(Moby *obj)
     *(VecQuad *)pos = *(VecQuad *)vec_a;
     switch (state) {
     case 0:
-        part_spawn_object_following_effect(pos, obj, 0x50801420, -1, 0, -1, 0, 96, 430500.0f, 0.0f);
-        part_spawn_object_following_effect(pos, obj, 0x40801420, -1, 1, -1, 0, 96, 73500.0f, 0.75f);
+        part_spawn_object_following_effect(pos, obj, 0x50801420, 430500.0f, -1, 0, 0.0f, -1, 0, 96);
+        part_spawn_object_following_effect(pos, obj, 0x40801420, 73500.0f, -1, 1, 0.75f, -1, 0, 96);
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        hit = func_0035CBA0(obj, 0x4010000, 0);
+        hit = moby_get_hit(obj, 0x4010000, 0);
         if (hit && !vars->unbreakable) {
             *(VecQuad *)vec_a = 0;
             vec_a[1] = vec_a[0] = 3.0f;
@@ -61,9 +59,9 @@ void breakable_l06_debris_update(Moby *obj)
             vec_b[1] = (i % 2 * 2 - 1) * 0.0166666675f;
             vec_b[2] = 0.1166666746f;
             matrix_mul_vec3(vec_b, vec_b, obj->rot_rows);
-            SpawnTintedEffects(obj, vec_a, 3, 0, 1, vec_b, 5, 0x7FFF8080, 0.45f, 0.6f, 0);
+            SpawnTintedEffects(obj, vec_a, 0, 3, 1, vec_b, 5, 0.45f, 0x7FFF8080, 0.6f, 0);
         }
-        func_00350388(obj);
+        DeleteMoby(obj);
         break;
     }
 }

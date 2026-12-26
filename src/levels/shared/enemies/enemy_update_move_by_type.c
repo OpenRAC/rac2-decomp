@@ -3,7 +3,8 @@
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
-/* func_L18_003F6CA8 from L18_002C4000.c: dispatches on the object's byte at +0x42.
+#include "game/math.h"
+/* enemy_update_move_by_type from hero_update_frame_input.c: dispatches on the object's byte at +0x42.
  * Its own unit: the velocity snapshot needs -frac2-qcopy -frac2-qcopy-barrier, and the
  * selector switch's jump table is this unit's only .rodata.
  */
@@ -11,8 +12,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern float math_approach_target_with_direction_mode(float *, float *, int, float, float, float, float);
-extern float func_L00_002EE290(void *);
+extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, int);
 extern VecQuad g_normalize_scratch_vec;
 
 /* Moves an enemy depending on its current move type, such as walking, turning or being knocked back. */
@@ -47,8 +47,7 @@ void enemy_update_move_by_type(Moby *object)
             vec_scale_to_length(local, local, state->walk_speed * 0.016666668f);
             heading = fast_arc_tan(state->point[0] - object->position[0],
                                     state->point[1] - object->position[1]);
-            math_approach_target_with_direction_mode(rotation, (float *)&state->move.turn_velocity, 0, heading, state->move.turn_accel,
-                          state->move.turn_braking, state->move.max_turn_speed);
+            math_approach_target_with_direction_mode(rotation, heading, (float *)&state->move.turn_velocity, state->move.turn_accel, state->move.turn_braking, state->move.max_turn_speed, 0);
             hero_set_control_motion_and_step(object, local);
             return;
         }
@@ -95,7 +94,7 @@ void enemy_update_move_by_type(Moby *object)
         velocity = ((char *)state->move.velocity);
         hero_set_control_motion_and_step(object, velocity);
         state->move.radius = scale;
-        if (func_L00_002EE290(state->move.last_step) > 0.0f && (s32)state->move.wall_moby == 0) {
+        if (vector_length_sq(state->move.last_step) > 0.0f && (s32)state->move.wall_moby == 0) {
             (state->bite_count)++;
             position = object->position;
             FastVecAdd(position, position, state->move.last_step);

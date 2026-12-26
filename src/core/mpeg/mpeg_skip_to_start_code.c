@@ -96,7 +96,7 @@ void mpeg_read_picture_header(void *decoder_ptr) {
 
 /* rac1-decomp src/core/00125630.c: func_00128F90 (_pictureCodingExtension).
    Reached from the extension dispatcher func_0012CA68: extension id 0x8 calls
-   this function (func_00130300's table) -- it parses an MPEG-2 picture coding
+   this function (mpeg_read_sequence_header's table) -- it parses an MPEG-2 picture coding
    extension: the four f_codes, intra DC precision, q_scale_type, intra VLC
    format and alternate scan go straight into IPU_CTRL (0x10002010), the rest
    into the decoder state. The composite display fields are skipped. */

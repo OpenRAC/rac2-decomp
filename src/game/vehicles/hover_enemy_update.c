@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -6,53 +7,52 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/audio.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/animation.h"
+#include "game/audio.h"
+
+extern int IsPointInCuboid(void *point, int cuboid_index);
+extern void euler_rotation_basis(void *, void *);
+extern int fast_dec_word_timer(void *);
+extern int math_is_value_within_step(struct Moby *moby, float mark);
+extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
+    float maximum);
 
 extern int g_spark_slot_pool MACRO_ADDR;
-extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
-extern void vec_clear_128(void *), gravity_get_dir_at_object(void *, void *, int);
 extern char *moby_get_target_info(void *);
-extern int FloatToInt(float), math_random_int_range(int, int);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int CollLine(void *, void *, int, void *, int);
-extern void moby_set_state(void *, int, int), anim_start_blended(void *, int, int, int);
+extern void moby_set_state(void *, int, int);
 extern float g_coll_ground_height;
 
 
 extern char g_default_effect_vector[16] MACRO_ADDR;
 extern char g_str_hover_enemy_debug[];
 extern void STUB_printf(const char *, ...);
-extern void gfx_register_overlay_draw_callback(void (*)(char *), char *);
 extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
 extern void SetDeathBits(void *, int, int);
 extern float moby_turn_toward_position(void *, void *, void *, float, float, float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, int, float, float, float);
+extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, float, float, float, int);
 extern void path_sample_position(void *, int, void *, void *, int, float);
-extern void hover_enemy_update_body_group(char *);
-extern void hover_enemy_draw_effects(char *);
-extern void hover_enemy_tick_timers(char *);
 extern int group_claim_lead_token(char *);
 extern int group_pass_lead_token(char *);
 extern int group_is_moby_member(unsigned char *);
 extern int moby_is_target_outside_turn_limit(char *, float);
 extern void moby_turn_toward_target(char *);
 extern void *part_spawn_spinning_effect_moby(char *, void *, void *, int, int, float);
-extern void moby_wobble(float, float, char *, char *, float, char *);
+extern void moby_wobble(char *, char *, char *, float, float, float);
 
-/* One of the twelve 0xA0-byte records at *D_001B2758 that func_0031DEE8 steps for their
-   owner: the boot counterpart of the level records func_L00_003BBB68 updates. */
+/* One of the twelve 0xA0-byte records at *g_spark_slot_pool that spark_update_targeted steps for their
+   owner: the boot counterpart of the level records effect_update_spark_slots updates. */
 
 
 extern void make_hit_descriptor(void *packet, char *owner, int flags, void *direction, float amount);
 extern void QueueMobyImpact(char *target, void *packet);
 extern void part_spawn_hit_sparks(void *pos, int count, int mode);
-extern int StartAttachedEffect(char *target, int kind, int value);
 
 extern char F669d6320_D_001BAFC0[];
 
@@ -64,7 +64,6 @@ extern int F669d6320_FUN_002761F8(void *a, void *b, int mode, void *self, int fl
 
 extern void F669d6320_FUN_00282D30(void *out, void *in, float scale);
 
-extern void F2c74c194_FUN_00282D30(char *dst, char *src, float scale);
 
 extern void F5a19df7a_FUN_002FC560(unsigned int a, unsigned long b);
 
@@ -78,9 +77,6 @@ extern float F5a19df7a_FUN_002A7940(void);
 
 extern void F5a19df7a_FUN_0031EB00(char *a, int b, float e, char *c, float f, int d, int g);
 
-extern void Fc936841d_FUN_00282CF0(char *local, char *first, char *second);
-
-extern void Fc936841d_FUN_00282CC0(char *target, char *first, char *local);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
@@ -91,7 +87,7 @@ extern void Fc936841d_FUN_00282CC0(char *target, char *first, char *local);
 #define RAC2_T_BLOCK_0031A340
 #endif
 
-/* The 240-byte record func_0031A340 builds: a scaled matrix, a colour, the
+/* The 240-byte record gfx_draw_facing_glow_quad builds: a scaled matrix, a colour, the
    looked-up handle, the fixed fields and the two computed vectors. */
 #ifndef RAC2_T_LOC_0031A340
 #define RAC2_T_LOC_0031A340
@@ -100,24 +96,17 @@ extern void Fc936841d_FUN_00282CC0(char *target, char *first, char *local);
 /* The state block whose +0x140 holds the position the record is built around. */
 #ifndef RAC2_T_STATE_001B5200
 #define RAC2_T_STATE_001B5200
-typedef struct {
-    char pad_000[0x140];
-    float pos[3];
-} State;
 #endif
 
-extern State g_active_camera;
+extern CameraShake g_active_camera;
 
 
-extern int flyer_init_check_death(char *);
 extern int moby_dispatch_action_by_kind(char *, char *);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern void SetDeathBits(void *, int, int);
 extern void DeleteMoby(void *);
-extern void func_002A677C(void *);
 extern int moby_turn_toward_target_and_step(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
-extern void flyer_tick_timers(char *);
 extern char *g_path_table[];
 /* Keeps state 6's transition from cross-jumping into state 10's identical call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
@@ -125,13 +114,12 @@ extern char *g_path_table[];
 extern void changeMode3173Six(void *, int, int) __asm__("func_002A7750");
 
 
-extern void gfx_update_color_fade(char *, char *);
-extern void moby_bob(char *, float, float, char *, float, char *);
-extern void moby_wobble(float, float, char *, char *, float, char *);
+extern void moby_bob(char *, char *, char *, float, float, float);
+extern void moby_wobble(char *, char *, char *, float, float, float);
 
 /* A moby's per-frame update: pvars at moby+0x68, a switch on moby+0x95, a switch on the state at
    moby+0x20, then the sound-slot keep-alive on pvars+0x2C4. The template vector is MACRO_ADDR: retail
-   schedules its address as one `la`, not a split %hi/%lo pair. func_L00_003BD7E0 is the level twin. */
+   schedules its address as one `la`, not a split %hi/%lo pair. shooting_enemy_update is the level twin. */
 /* Updates one flying enemy each frame: picks its next action, moves it, aims and fires at the hero, and keeps its sound playing. */
 void hover_enemy_update(Moby *moby)
 {
@@ -260,7 +248,7 @@ void hover_enemy_update(Moby *moby)
         }
         break;
     case HOVER_ENEMY_AIMS:
-        moby_wobble(0.06981318f, 0.052359886f, moby, &pvars->aim_pitch, 0.013089972f, &pvars->aim_yaw);
+        moby_wobble(moby, &pvars->aim_pitch, &pvars->aim_yaw, 0.06981318f, 0.052359886f, 0.013089972f);
         break;
     case HOVER_ENEMY_DROPS:
         dive_target = pvars->aim.moby;
@@ -488,7 +476,7 @@ void hover_enemy_update(Moby *moby)
             sx = math_random_float_range(1.0f, 1.5f) * 210000.0f;
             sy = math_random_float_range(0.2f, 0.4f) * 210000.0f;
             sz = math_random_signed_float_range(0.0f, 0.1f);
-            part_spawn_gravity_fade(muzzle_pos, g_default_effect_vector, 4, 0x808080, 9, 0x4F, 0, 0, sx, sy, sz);
+            part_spawn_gravity_fade(muzzle_pos, g_default_effect_vector, 4, 0x808080, 9, 0x4F, 0, sx, sy, sz, 0);
         }
         break;
     }

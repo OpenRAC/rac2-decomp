@@ -3,11 +3,16 @@
 #include "structs/moby.h"
 #include "pvars/extermibot.h"
 #include "structs/vector.h"
-#include "game/moby.h"
+#include "pvars/sliding_door4526.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/hero.h"
 #include "game/audio.h"
-#include "game/particles.h"
-#include "game/render.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ExtermibotShrinkVars {
@@ -29,19 +34,10 @@ extern u8 *g_particle_template_table[];
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern float weapon_compute_shot_launch_speed(void *, void *, int, float, float);
 extern u8 *fireball_spawn(void *, void *, void *, int, float, float);
 
 
-/* func_L18_003F80A0 is in L18_003F80A0-state-g8.c. */
-
-/* func_L18_003F8A98 is in L18_003F8A98.c. */
-
-extern void func_0033A0B0(u8 *arg0, u8 *arg1);
-extern void func_0033DD38(u8 *arg0, u8 *arg1, s32 arg2, float arg3, float arg4);
-extern void func_00340BD8(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, float arg4);
-extern void func_00337920(u8 *arg0);
-extern float func_00308A98();
+extern float fast_vec_dist();
 extern u8 g_beam_target_vec[];
 
 /* Updates the enemy's body each frame: runs its animation helpers, clears its hit
@@ -49,12 +45,12 @@ extern u8 g_beam_target_vec[];
 void enemy_update_body_parts(u8 *moby) {
     Moby *thisMoby = moby;
     u8 *vars = thisMoby->pvars;
-    func_0033A0B0(moby, vars + 0x50);
-    func_0033DD38(thisMoby, vars + 0x680, 1, 0.029999999329447746f,
+    gfx_update_color_fade(moby, vars + 0x50);
+    joint_turn_update(thisMoby, vars + 0x680, 1, 0.029999999329447746f,
                   0.30000001192092896f);
-    func_0033DD38(thisMoby, vars + 0x600, 0, 0.029999999329447746f,
+    joint_turn_update(thisMoby, vars + 0x600, 0, 0.029999999329447746f,
                   0.30000001192092896f);
-    func_00340BD8(thisMoby, vars + 0x770, 2, 1, 2.5f);
+    joint_turn_set_cheat_scale(thisMoby, vars + 0x770, 2, 1, 2.5f);
     if (thisMoby->state_time <= 0xFFFEu) {
         thisMoby->state_time = thisMoby->state_time + 1;
     }
@@ -62,8 +58,8 @@ void enemy_update_body_parts(u8 *moby) {
     *(u16 *)(vars + 0x768) = 0;
     *(u16 *)(vars + 0x76A) = 0;
     if (thisMoby->in_view != 0) {
-        if (func_00308A98(thisMoby->position, g_beam_target_vec) < 24.0f) {
-            func_00337920(thisMoby);
+        if (fast_vec_dist(thisMoby->position, g_beam_target_vec) < 24.0f) {
+            moby_update_ground_check(thisMoby);
             thisMoby->shadow_range = 0x16;
         }
     }
@@ -77,14 +73,6 @@ void part_spawn_joint_glow_flashes(u8 *moby) {
     gfx_draw_billboard_quad(jointPos, 0x2E, 0x80FFFFFFu, 1, 0.25f, 0.0f, 0.0f);
     gfx_draw_billboard_quad(jointPos, 0xC, 0x80F0F020u, 1, 0.25f, 0.0f, 0.0f);
 }
-
-/* func_L18_003F90A0 is in L18_003F90A0-g8.c. */
-
-/* func_L18_003FB308 is in L18_003FB308-g8.c. */
-
-/* func_L18_003FB620 is in L18_003FB620-particles.c (-G32 settings record). */
-
-/* func_L18_003FD858 is in L18_003FD858-g8.c. */
 
 extern u16 *g_condition_target_lists[];
 extern u8 *g_moby_l18_table[] __attribute__((sda));
@@ -105,45 +93,45 @@ typedef struct {
 } DamosElState;
 
 /* Returns 0 while the word at 0x74 is -1 and 1 when it is 1, when the table byte of the object has
-   bit 7 set, or when func_002ACBC8 accepts one of the flagged ids of list a. Otherwise it walks
+   bit 7 set, or when IsPointInCuboid accepts one of the flagged ids of list a. Otherwise it walks
    the groups of the flagged ids of list b: it returns 1 only when there is such a group and none
    of its entities (state other than 0xFE and 0xFD) has bit 0 of its halfword at +0x34 clear, and
    then drops the ids of list b whose flag is set. */
 /* Checks whether the door's open condition is met. */
 s32 door_check_open_condition(Moby *moby, u8 *heroPos)
 {
-    DamosElState *state = moby->pvars;
+    SlidingDoor4526Vars *state = moby->pvars;
     s32 i;
     s32 all_clear;
     s32 has_group;
     u16 *id_entry;
     Moby *entity;
 
-    if (state->f74 == -1)
+    if (state->is_open == -1)
         return 0;
-    if (state->f74 == 1)
+    if (state->is_open == 1)
         return 1;
     if (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)
         return 1;
     for (i = 0; i < 4; i++) {
-        if (state->a[i] == -1)
+        if (state->unk_00[i] == -1)
             continue;
-        if (state->c[i] == 0)
+        if (state->unk_20[i] == 0)
             continue;
-        if (IsPointInCuboid(heroPos, state->a[i]))
+        if (IsPointInCuboid(heroPos, state->unk_00[i]))
             return 1;
     }
     has_group = 0;
     all_clear = 1;
     for (i = 0; i < 4 && all_clear; i++) {
-        if (state->b[i] == -1)
+        if (state->unk_10[i] == -1)
             continue;
-        if (state->d[i] == 0)
+        if (state->unk_28[i] == 0)
             continue;
         has_group = 1;
-        for (id_entry = g_condition_target_lists[state->b[i]];
-             (state->b[i] & 0xFF) != 0xFF && state->b[i] <= g_max_l18_group_index[0] &&
-             id_entry != 0 && ((s16)id_entry[-1] >= 0 || id_entry == g_condition_target_lists[state->b[i]]);
+        for (id_entry = g_condition_target_lists[state->unk_10[i]];
+             (state->unk_10[i] & 0xFF) != 0xFF && state->unk_10[i] <= g_max_l18_group_index[0] &&
+             id_entry != 0 && ((s16)id_entry[-1] >= 0 || id_entry == g_condition_target_lists[state->unk_10[i]]);
              id_entry++) {
             entity = g_moby_l18_table[0] + ((*id_entry & 0x7FFF) << 8);
             if (entity == 0)
@@ -160,51 +148,51 @@ s32 door_check_open_condition(Moby *moby, u8 *heroPos)
     }
     if (all_clear && has_group) {
         for (i = 0; i < 4; i++) {
-            if (state->d[i] != 0)
-                state->b[i] = -1;
+            if (state->unk_28[i] != 0)
+                state->unk_10[i] = -1;
         }
     }
     return all_clear && has_group;
 }
 
 /* The same test with the flags read the other way round: 1 while the word at 0x74 is -1, 0 when it
-   is 1 or the table byte has bit 7 set, 1 when func_002ACBC8 accepts one of the unflagged ids of
-   list a, and the group walk of func_L18_003FDAB8 over the unflagged ids of list b. */
+   is 1 or the table byte has bit 7 set, 1 when IsPointInCuboid accepts one of the unflagged ids of
+   list a, and the group walk of door_check_open_condition over the unflagged ids of list b. */
 /* Checks whether the door's close condition is met. */
 s32 door_check_close_condition(Moby *moby, u8 *heroPos)
 {
-    DamosElState *state = moby->pvars;
+    SlidingDoor4526Vars *state = moby->pvars;
     s32 i;
     s32 all_clear;
     s32 has_group;
     u16 *id_entry;
     Moby *entity;
 
-    if (state->f74 == -1)
+    if (state->is_open == -1)
         return 1;
-    if (state->f74 == 1)
+    if (state->is_open == 1)
         return 0;
     if (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)
         return 0;
     for (i = 0; i < 4; i++) {
-        if (state->a[i] == -1)
+        if (state->unk_00[i] == -1)
             continue;
-        if (state->c[i] != 0)
+        if (state->unk_20[i] != 0)
             continue;
-        if (IsPointInCuboid(heroPos, state->a[i]))
+        if (IsPointInCuboid(heroPos, state->unk_00[i]))
             return 1;
     }
     has_group = 0;
     all_clear = 1;
     for (i = 0; i < 4 && all_clear; i++) {
-        if (state->b[i] == -1)
+        if (state->unk_10[i] == -1)
             continue;
-        if (state->d[i] != 0)
+        if (state->unk_28[i] != 0)
             continue;
         has_group = 1;
-        for (id_entry = g_condition_target_lists[state->b[i]];
-             (state->b[i] & 0xFF) != 0xFF && state->b[i] <= g_max_l18_group_index[0] &&
-             id_entry != 0 && ((s16)id_entry[-1] >= 0 || id_entry == g_condition_target_lists[state->b[i]]);
+        for (id_entry = g_condition_target_lists[state->unk_10[i]];
+             (state->unk_10[i] & 0xFF) != 0xFF && state->unk_10[i] <= g_max_l18_group_index[0] &&
+             id_entry != 0 && ((s16)id_entry[-1] >= 0 || id_entry == g_condition_target_lists[state->unk_10[i]]);
              id_entry++) {
             entity = g_moby_l18_table[0] + ((*id_entry & 0x7FFF) << 8);
             if (entity == 0)
@@ -221,16 +209,12 @@ s32 door_check_close_condition(Moby *moby, u8 *heroPos)
     }
     if (all_clear && has_group) {
         for (i = 0; i < 4; i++) {
-            if (state->d[i] != 0)
-                state->b[i] = -1;
+            if (state->unk_28[i] != 0)
+                state->unk_10[i] = -1;
         }
     }
     return all_clear && has_group;
 }
-
-/* func_L18_0042EBB8 is in L18_0042EBB8-g8.c. */
-
-/* func_L18_0042F308 is in L18_0042F308.c. */
 
 extern int *g_path_l18_table[];
 
@@ -244,10 +228,6 @@ void leader_start_moving(Moby *moby) {
     moby->collision = classDef[4];
     moby_set_state(moby, 3, -1);
 }
-
-/* func_L18_0042F7B8 is in L18_0042F7B8-g8.c. */
-
-/* func_L18_0042FBC8 is in L18_0042FBC8-g8.c. */
 
 extern void extermibot_init_parts(u8 *a0);
 extern void extermibot_update_hits(u8 *a0);
@@ -270,14 +250,6 @@ void extermibot_update_subsystems(Moby *moby) {
     extermibot_update_parts(moby);
 }
 
-/* func_L18_004302B0 is in L18_004302B0.c. */
-
-/* func_L18_004308F0 is matched in L18_004308F0.c (built with -frac2-hazard-labels). */
-
-
-/* func_L18_00432070 is in L18_00432070.c. */
-
-/* func_L18_00432310 is in L18_00432310.c. */
 
 extern float fast_arc_tan(float, float);
 
@@ -304,10 +276,8 @@ float extermibot_get_position_length_offset(Moby *moby) {
     return length - 10.0f;
 }
 
-extern float func_00308FB0(float arg0, float arg1);
-extern float func_003099E8(float arg0, float arg1);
 
-/* Like func_L18_00432718, the flag at +0x7FC selects an arm, but here both arms
+/* Like extermibot_is_facing_point, the flag at +0x7FC selects an arm, but here both arms
    compile to the same code: cross-jumping after scheduling merges them, and only
    the flag's lh (unused in retail) and the separately scheduled blocks remain. */
 /* Returns the angle the target must turn to face the given point (minus a quarter turn). */
@@ -319,17 +289,16 @@ float extermibot_get_turn_angle_to_point(Moby *moby, float *point)
 
     if (vars->cable_state != 0) {
         target = (void *)vars->target_7C0;
-        angle = func_00308FB0(point[0] - target->position[0], point[1] - target->position[1]);
-        angle = func_003099E8(target->rot[2], angle);
+        angle = fast_arc_tan(point[0] - target->position[0], point[1] - target->position[1]);
+        angle = FastDiffRots(target->rot[2], angle);
         return angle - 1.5707964897155762f;
     }
     target = (void *)vars->target_7C0;
-    angle = func_00308FB0(point[0] - target->position[0], point[1] - target->position[1]);
-    angle = func_003099E8(target->rot[2], angle);
+    angle = fast_arc_tan(point[0] - target->position[0], point[1] - target->position[1]);
+    angle = FastDiffRots(target->rot[2], angle);
     return angle - 1.5707964897155762f;
 }
 
-extern s32 CollLine(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* Returns 1 when nothing blocks the line from the linked part to the given point. */
 s32 extermibot_is_path_to_point_clear(Moby *moby, s32 point) {
@@ -352,14 +321,14 @@ done:
 
 /* Returns 1 when the target is facing the given point within a small angle. */
 s32 extermibot_is_facing_point(Moby *moby, float *point) {
-    float angle = func_00308FB0(point[0] - moby->position[0],
+    float angle = fast_arc_tan(point[0] - moby->position[0],
                             point[1] - moby->position[1]);
     ExtermibotVars *vars = moby->pvars;
     if (vars->cable_state != 0) {
-        return func_003099E8(vars->target_7C0->rot[2], angle) <
+        return FastDiffRots(vars->target_7C0->rot[2], angle) <
                0.03490658849477768f;
     }
-    return func_003099E8(vars->target_7C0->rot[2], angle) <
+    return FastDiffRots(vars->target_7C0->rot[2], angle) <
            0.00872664712369442f;
 }
 
@@ -424,9 +393,7 @@ void extermibot_set_fast_limits(u8 *moby) {
 }
 
 extern u8 g_data_block_base[];
-extern char *SpawnExplosion(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
-                           s32 arg6, s32 arg7, float arg8, float arg9, s32 arg10, s32 arg11,
-                           s32 arg12, s32 arg13);
+extern char *SpawnExplosion(void *arg0, float arg8, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg10, s32 arg11, s32 arg12, s32 arg13, float arg9);
 
 /* Destroys a piece and its three linked parts, stops its sound, and makes an explosion. */
 void extermibot_destroy_piece_and_parts(Moby *moby) {
@@ -443,7 +410,7 @@ void extermibot_destroy_piece_and_parts(Moby *moby) {
         }
     }
     vars->voice_slot = -1;
-    SpawnExplosion(moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+    SpawnExplosion(moby->position, 1.0f, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
     PlayMobySound(6, 0, moby);
     if ((u32)(void *)vars->target_7C0) {
         DeleteMoby((void *)vars->target_7C0);
@@ -558,22 +525,21 @@ done:
     return result;
 }
 
-extern void func_00335388(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Plays the same animation on the object and its two linked parts unless they already show it. */
 void extermibot_set_anim_on_parts(Moby *moby, s32 animId, s32 a2, s32 a3) {
     ExtermibotVars *vars = moby->pvars;
     if (moby->next_seq != animId) {
-        func_00335388(moby, animId, a2, a3);
+        anim_start_blended(moby, animId, a2, a3);
     }
     if ((void *)vars->target_7C0 != 0) {
         if (vars->target_7C0->next_seq != animId) {
-            func_00335388((void *)vars->target_7C0, animId, a2, a3);
+            anim_start_blended((void *)vars->target_7C0, animId, a2, a3);
         }
     }
     if ((void *)vars->child_7C4 != 0) {
         if (vars->child_7C4->next_seq != animId) {
-            func_00335388((void *)vars->child_7C4, animId, a2, a3);
+            anim_start_blended((void *)vars->child_7C4, animId, a2, a3);
         }
     }
 }

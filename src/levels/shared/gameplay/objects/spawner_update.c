@@ -8,6 +8,7 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/collision.h"
+#include "game/hero.h"
 
 extern void destructible_update(void *,void *);
 extern int g_frame_l08_counter;
@@ -16,10 +17,7 @@ extern u8 *g_path_list_table[];
 extern u8 *g_collision_box_table __attribute__((sda));
 extern float g_spawner_speed_divisor __attribute__((sda));
 extern u8 g_normalize_length_vec[] MACRO_ADDR;
-extern int FastDecTimer(void *);
-extern int FindHeroOrMobyTarget(void *,void *,void *,int,void *,int,float);
 extern int list_count_entries(void *,void *);
-extern float weapon_compute_shot_launch_speed(void *,void *,int,float,float);
 extern u8 *pool_alloc_owned_object(void *,void *,void *);
 extern int knockback_step(void *,void *);
 typedef struct { u8 pad[0x120]; float speed; int path,object; u16 delay, timer; u8 limit,count,nearest,pad2; int children[2]; int pad3; int targets[4]; } FVars;

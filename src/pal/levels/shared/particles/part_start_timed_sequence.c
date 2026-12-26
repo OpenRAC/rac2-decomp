@@ -6,7 +6,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 
-/* func_PAL_L18_003FDF30, the PAL copy of func_L18_003F9E50: the same C, where rename func_L18_002E0070 becomes func_PAL_L18_002E01E0; scale *(s32 *)((char *)&D_L18_001B04E0 + (*(s16 *)(state + 0xAE) << 2)). */
+/* part_start_timed_sequence_pal, the PAL copy of part_start_timed_sequence: the same C, where rename hero_l18_set_move_state becomes hero_l18_set_move_state_pal; scale *(s32 *)((char *)&g_camera_mode_table + (*(s16 *)(state + 0xAE) << 2)). */
 
 extern s32 g_camera_pose_table __attribute__((sda));
 extern s32 g_camera_pose_target_table __attribute__((sda));

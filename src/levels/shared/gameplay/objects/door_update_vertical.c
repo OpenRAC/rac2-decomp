@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/render.h"
 
 /* Three 0x90-byte quad packets (the RAC1 layout: four positions, four colours,
    eight UVs, then tag, TEX0, TEX1 and ALPHA register words). */
@@ -39,9 +40,7 @@ extern float g_flare_z_offset __attribute__((sda));
 extern u8 *g_flare_last_moby __attribute__((sda));
 extern u8 g_moby_group_flags[], g_hero[];
 extern int g_current_map_index;
-extern unsigned long GetEffectTextureDescriptor(int texture);
 extern void DrawLayeredDoorQuads(void *moby);
-extern void gfx_add_draw_callback_first(void (*callback)(void *), void *moby);
 
 /* The four measured state floats occupy one 16-byte parameter block. */
 typedef struct { float upper, lower, phase, rate; } DoorState;

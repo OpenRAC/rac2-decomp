@@ -39,7 +39,7 @@ int sheep_board_create_objects(Moby *owner)
         ++i;
         ++slot;
     } while (i < 2);
-    (work->unk_74) = 0.5f;
+    (work->drop) = 0.5f;
     slot = g_sheep_board_tiles;
     basis = &g_sheep_board_basis;
     j = 23;

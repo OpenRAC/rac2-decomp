@@ -1,4 +1,4 @@
-/* func_PAL_L06_0047FE00, the PAL copy of func_L06_0047A408: the same C. */
+/* volume_camera_swing_pal, the PAL copy of volume_camera_swing: the same C. */
 /* Follow camera swing volume update, shared by levels 06, 12 and 13.
  * A unit of its own because it needs -cam_base and hazard labels, and flags are per file. */
 #include "common.h"
@@ -39,7 +39,6 @@ extern char g_swing_camera_state_block[];
 extern float g_swing_camera_yaw, ref_L06_0047A408_04;
 extern char g_hero_state_block[];
 extern s32 g_pad_pressed_flags[];
-extern void follow_camera_lock_stick(void);
 extern void cam_set_follow_distance(f32);
 
 extern int cam_is_hero_in_volume(void *);

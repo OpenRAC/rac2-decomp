@@ -7,7 +7,7 @@
 
 extern char g_spark_l00_records[];
 
-/* Claims the first free record of the twenty-four 0xB0-byte records at D_L00_0025A920 for the
+/* Claims the first free record of the twenty-four 0xB0-byte records at g_spark_l00_records for the
    owner, starts it at the owner (or at an offset from the owner's parent) and fills it with
    eighteen drawn values. */
 void spark_record_claim(Moby *owner, char *vel, int life)

@@ -39,5 +39,3 @@ void turning_fading_moby_update_pal(char *object)
         break;
     }
 }
-
-

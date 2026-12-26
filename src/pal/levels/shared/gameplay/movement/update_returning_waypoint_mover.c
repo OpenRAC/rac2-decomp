@@ -19,7 +19,7 @@ extern void STUB_printf(void *, int, int);
 extern void parts_turn_to_target_angles_pal(void *);
 extern void part_spawn_below_object_pal(void *);
 typedef struct { char pad[0x74]; u8 active; char gap[0x13]; char *owner; } SoundSlot;
-#define SLOT(i) (D_00188660 + (i)*0x70)
+#define SLOT(i) (g_sound_state + (i)*0x70)
 #define SOUND_SLOT(i) ((SoundSlot *)SLOT(i))
 
 /* Moves to the selected waypoint while ridden, then returns to its starting position. */

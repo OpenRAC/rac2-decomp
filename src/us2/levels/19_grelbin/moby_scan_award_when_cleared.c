@@ -14,7 +14,7 @@ extern void value_set_entry_by_index_us2(int, int);
 
 /* USA v2.00's own function, no v1.01 twin: walks the moby list 40 entries per call, counting live
    mobies of classes 0x11C7, 0x1266 and 0xF57. A full pass that finds none sets the flag at
-   D_001A7A60[6] and runs the same award sequence as func_L19_00423548, then returns 1. */
+   g_item_enabled_flags[6] and runs the same award sequence as UpdateHomingCollectible, then returns 1. */
 int moby_scan_award_when_cleared_us2(void)
 {
     int i;

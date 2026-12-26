@@ -43,8 +43,6 @@ typedef struct DriveSettings {
     unsigned char pad15C[0x370 - 0x15C]; VecQuad direction;
 } DriveSettings;
 extern DriveSettings g_camera_l01_state;
-extern void cam_offset_point_by_side_direction(VecQuad *, VecQuad *, float);
-extern void cam_set_view_space_vector_length(void *, const void *, float);
 
 /* Update directional movement for the active player locomotion state. */
 void UpdateHeroVelocityForState(void)

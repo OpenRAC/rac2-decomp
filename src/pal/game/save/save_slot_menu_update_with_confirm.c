@@ -4,10 +4,12 @@
 #include "structs/memcard.h"
 #include "game/ui.h"
 #include "game/save.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
-/* func_PAL_002DE110, the PAL copy of func_002DD400 (src/game/save/save_slot_menu_update_with_confirm.c, where its notes are):
-   the same C, where the flag D_001B1A3C goes through func_PAL_00299518 and func_PAL_00299520, the
-   field at D_001A8CFC moves to 0x3CF50 and the delay is 0xC0D. Compiled at -G32 like v1.01's unit
+/* save_slot_menu_update_with_confirm_pal, the PAL copy of save_slot_menu_update_with_confirm (src/game/save/save_slot_menu_update_with_confirm.c, where its notes are):
+   the same C, where the flag g_map_state_flag goes through menu_get_pending_value_pal and menu_take_pending_value_pal, the
+   field at g_ui moves to 0x3CF50 and the delay is 0xC0D. Compiled at -G32 like v1.01's unit
    (config/cflags.txt). */
 typedef struct { char p00[0x14]; char *owner; int value; char p1c[0xC4]; char *screen; int fe4; char pe8[0x4C]; int fallback; int busy; int delay; char p140[0x24]; int ready; } MenuRoot;
 typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } PadState;
@@ -35,10 +37,7 @@ extern char g_page_save[];
 extern void popup_set_row_pal(char *, int);
 extern void level_restart_keep_progress_pal(int);
 extern void save_clear_slot_and_start_pal(int, int);
-extern void load_data_and_setup_callback(void);
 extern int menu_send_request_pal(int, char *);
-extern int request_begin_slot(int, int, int, int, int);
-extern void func_PAL_002DFF60(int, int);
 extern int menu_get_pending_value_pal(void);
 extern int menu_take_pending_value_pal(void);
 
@@ -186,6 +185,6 @@ done:
         }
     }
     if (menu->cursor != old)
-        func_PAL_002DFF60(1, 0x11);
+        snd_play_menu_sound_if_enabled(1, 0x11);
     return 0;
 }

@@ -10,8 +10,8 @@ extern PanelColors g_menu_panel_colors;
 extern int g_menu_call_state_words[] __attribute__((sda));
 extern int g_screen_width __attribute__((sda));
 extern int g_bolt_count __attribute__((sda));
-/* PAL-only mode word and scale of the top counter, 0x120 and 0x124 past D_L00_001B25E0; the shared
-   D_L00_001B2700 is another variable in levels 5, 10, 15 and 25. */
+/* PAL-only mode word and scale of the top counter, 0x120 and 0x124 past g_menu_slide_scale; the shared
+   g_hud_coord_active is another variable in levels 5, 10, 15 and 25. */
 extern int ref_PAL_L00_0037A4B0_00 __attribute__((sda));
 extern float ref_PAL_L00_0037A4B0_01 __attribute__((sda));
 
@@ -67,7 +67,7 @@ void shop_draw_price_and_description_pal(void) {
 }
 
 
-/* func_PAL_L00_0037A4B0, the PAL copy of func_L00_003778F0: the same C, where the top counter and
+/* draw_selected_item_info_panel_pal, the PAL copy of DrawSelectedItemInfoPanel: the same C, where the top counter and
    its icon take PAL's vertical adjustments and the label text id becomes 0x10A0. */
 void draw_selected_item_info_panel_pal(void) {
     PanelColors colors;
@@ -110,8 +110,8 @@ void draw_selected_item_info_panel_pal(void) {
 }
 
 
-/* func_PAL_L00_0037B1A0, the PAL copy of func_L00_00378578: the same panel, with its prompts drawn
-   through func_PAL_002802D8 at scale 0.7 and moved up when D_001A7B90 is set. Retail really tests
+/* draw_selected_item_purchase_panel_pal, the PAL copy of DrawSelectedItemPurchasePanel: the same panel, with its prompts drawn
+   through text_draw_centered_small_fitted at scale 0.7 and moved up when g_is_pal_video is set. Retail really tests
    the language byte and carries both arms in full, although they draw the same two strings. */
 void draw_selected_item_purchase_panel_pal(void) {
     UpgradeModel *model = (UpgradeModel *)g_purchase_menu_model;

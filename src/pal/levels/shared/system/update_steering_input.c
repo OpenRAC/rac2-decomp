@@ -1,9 +1,10 @@
-/* func_PAL_L05_00448CA8, the PAL copy of func_L05_00442A58: the same C, where the roll and combo
+/* UpdateSteeringInput_pal, the PAL copy of UpdateSteeringInput: the same C, where the roll and combo
    timers scale to 50 Hz (the tunables are read as ints) and roll_inverse is stored before roll_delay. */
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/hero.h"
 
 /* The steering input reader. The controller block's analog stick and button words are read
    through the plain symbol (lui/addiu), its small tunables through $gp, so the unit is -G8.
@@ -66,10 +67,8 @@ extern int g_ship_combo_delay __attribute__((sda));
 extern int g_ship_state __attribute__((sda));
 extern int g_ship_combo_enabled __attribute__((nosda));
 extern void cam_load_parameter_set(char *);
-extern int hero_get_state_value_b(void);
 extern int path_is_touching_linked_point(char *);
 extern int ship_update_turn_animation_pal(char *);
-extern int FastDecTimer(short *);
 
 /* Reads the stick and buttons into pitch and yaw rates for the ship, and handles the barrel roll and double-tap combo timers (PAL: 50 Hz). */
 void UpdateSteeringInput_pal(char *obj, float *yaw_rate, float *pitch_rate)

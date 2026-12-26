@@ -6,8 +6,9 @@
 #include "game/render.h"
 #include "game/animation.h"
 #include "game/audio.h"
+#include "game/collision.h"
 
-/* func_0030F7B0: follower state machine (22 states) chasing the hero's
+/* swingshot_update: follower state machine (22 states) chasing the hero's
  * targets at 0xAA4/0xAD4/0xB10.  -g gives the pre-div.s nop pair (line
  * label floor); the 5/7 divisor is a conditional move after the call. */
 
@@ -25,7 +26,6 @@ extern u32 g_pad_pressed_flags;
 extern unsigned int stub_empty(int);
 extern void stub_empty_12(int, int, float);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
-extern int CollLine(void *, void *, int, void *, void *);
 extern void gfx_register_world_draw_callback(void (*)(char *), char *);
 extern s32 swingshot_hook_spawn(s32 arg0, f32 fparg0);
 extern void gfx_draw_wavy_link_strip(char *);

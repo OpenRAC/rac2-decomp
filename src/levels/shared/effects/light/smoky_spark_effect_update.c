@@ -31,4 +31,3 @@ void smoky_spark_effect_update(Moby *arg) {
         DrawOrientedQuadsAtPoints(arg, v, 1, 0x7F801010, 0x00801010, 0.1f, 1.2f, *(float *)(vars + 0x14), 0x17);
     }
 }
-

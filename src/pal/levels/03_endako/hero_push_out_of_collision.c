@@ -1,7 +1,8 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/hero.h"
 #include "game/camera.h"
-#include "vector_math.h"
+
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -16,7 +17,7 @@ typedef struct {
     VecQuad normal;
 } CollisionView;
 extern unsigned char g_collision_view_buffer[];
-#define HIT ((CollisionView *)D_L03_001BFDD0)
+#define HIT ((CollisionView *)g_collision_view_buffer)
 typedef struct {
     unsigned char pad_0[0x20];
     Vec basis;
@@ -53,9 +54,8 @@ typedef struct {
     short path_constrain_pending;
 } PlayerView;
 extern int g_hero_l03_block_flag __attribute__((sda));
-extern void hero_build_relative_point(float *, int, float, float, float);
 extern int coll_test_point(float, void *, int, void *);
-extern int func_L00_002E0200(float, void *, int, void *, float);
+extern int coll_capsule(float, void *, int, void *, float);
 extern int coll_process_triangles(void *, float);
 
 /* Moves the hero out of any wall or moby it overlaps, returning -1 if the push was too big. (PAL) */
@@ -113,7 +113,7 @@ int hero_l03_push_out_of_collision_pal(int mode)
             } else {
                 extent = player->capsule_top - player->capsule_bottom;
                 if (extent < 0.05f) extent = 0.05f;
-                hit = func_L00_002E0200(player->capsule_radius, &player->position, 0xd24,
+                hit = coll_capsule(player->capsule_radius, &player->position, 0xd24,
                                         player->moby, extent);
                 if (!player->locked)
                     hit |= coll_process_triangles(&player->position, player->capsule_radius);
@@ -143,4 +143,3 @@ int hero_l03_push_out_of_collision_pal(int mode)
     }
     return 1;
 }
-

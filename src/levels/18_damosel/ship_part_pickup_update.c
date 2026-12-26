@@ -8,16 +8,14 @@
 #include "game/text.h"
 
 extern u8 g_game_flag_table[];
-/* Read as D_001A7AF8[0x37] (0x001A7B2F): an sda incomplete array with a nonzero
+/* Read as g_item_owned_flags[0x37] (0x001A7B2F): an sda incomplete array with a nonzero
  * index gives retail's unsplit `lui; lbu` pair, kept out of the delay slot. */
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 *g_moby_l18_table;
-extern float FastAddRotations(float, float), math_random_float_range(float, float), math_random_angle(void), math_random_signed_float_range(float, float), vec_distance_xy(void *, void *);
-extern void vec_build_spherical_offset(void *, float, float, float), DeleteMoby(void *), msg_box_show_short_text_id(int, int);
-extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
+extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 
 /* State 0: unless already collected, spin and emit two particle pairs per frame;
- * within 1.5 units of D_00189EA0, set the collected flag and signal the linked
+ * within 1.5 units of g_hero_position, set the collected flag and signal the linked
  * moby (or delete itself). Otherwise, once the linked moby is in state 0xFE/0xFD
  * (or there is none), wait 41 frames, make the two closing calls and delete itself. */
 /* Updates the ship part pickup (moby class 4682): it spins and sparkles, is collected when the hero gets close, then shows a message and removes itself. */
@@ -43,8 +41,8 @@ void ship_part_pickup_update(Moby *obj) {
                 point[0] += math_random_signed_float_range(0.0f, 0.15f);
                 point[1] += math_random_signed_float_range(0.0f, 0.15f);
                 point[2] += math_random_signed_float_range(0.0f, 0.15f);
-                part_spawn_ground_effect(point, 3, 0x208020ff, 0, sign, velocity, size * 0.1f, size, 0.006f, 0);
-                part_spawn_ground_effect(point, 3, 0x20ffffff, 1, -sign, velocity, size * 0.03f, size * 0.3f, 0.006f, 0);
+                part_spawn_ground_effect(point, 3, size * 0.1f, size, 0x208020ff, 0, sign, velocity, 0.006f, 0);
+                part_spawn_ground_effect(point, 3, size * 0.03f, size * 0.3f, 0x20ffffff, 1, -sign, velocity, 0.006f, 0);
             }
             if (vec_distance_xy(obj->position, g_hero.motion.pos) < 1.5f) {
                 g_game_flag_table[0x86] = 1;

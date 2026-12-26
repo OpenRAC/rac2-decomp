@@ -67,5 +67,3 @@ void levitator_l11_pad_update_pal(Moby *obj)
             obj->glow_color = glow | 0x80000000;
     }
 }
-
-

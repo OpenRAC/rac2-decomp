@@ -33,4 +33,3 @@ void lightning_arcs_update_owned_pal(char *moby)
         }
     }
 }
-

@@ -30,13 +30,12 @@ extern int g_widget_effect_arg_a __attribute__((sda));
 
 extern int g_widget_effect_arg_b;
 
-extern void func_2EEFB0(char *, int, char *, char *, int, int, int, int, float);
 
 /* Hands the actor's four widget slots to the effect scheduler. */
 void widget_submit_effects(Moby *moby) {
     WidgetVars *vars = moby->pvars;
 
-    func_2EEFB0(g_widget_effect_params, 4, (char *)vars + 0x2A0, (char *)vars + 0x3A0,
+    part_draw_trail_ribbon(g_widget_effect_params, 4, (char *)vars + 0x2A0, (char *)vars + 0x3A0,
                 vars->unk_4D4, vars->unk_4D0, g_widget_effect_arg_a,
                 g_widget_effect_arg_b, vars->unk_4D8);
 }
@@ -109,7 +108,7 @@ int group_are_mobys_settled(Moby *moby) {
 
 extern int g_group_max_index __attribute__((sda));
 
-/* The word D_L02_001B359C, read here through $gp; the walks above reach it as a bare symbol. */
+/* The word g_moby_l02_pool, read here through $gp; the walks above reach it as a bare symbol. */
 extern char *D_L02_001B359C_gp;
 
 extern unsigned short *g_entity_group_lists[];
@@ -132,9 +131,9 @@ void group_reset_moby_hit_points(Moby *moby) {
     }
 }
 
-/* Walks the entities of the actor's group (D_L02_001FC060[actor[0x21]], ids masked with 0x7FFF,
-   0x100-byte records at D_L02_001B359C, the list ends after an id with bit 15 set). Each entity
-   of class 0xAAF has its effect (func_002AD0B0) handed to func_002AD6F0; the result says whether
+/* Walks the entities of the actor's group (g_entity_group_lists[actor[0x21]], ids masked with 0x7FFF,
+   0x100-byte records at g_moby_l02_pool, the list ends after an id with bit 15 set). Each entity
+   of class 0xAAF has its effect (moby_get_ride) handed to moby_ride_from_poses; the result says whether
    one of them is the entity g_hero tracks at +0x33C while its flag at +0x340 is set.
 
    The loop condition tests p twice, the second time as the guard of the p[-1] read, as a list
@@ -189,7 +188,7 @@ extern void STUB_printf(const char *, ...);
 
 
 /* Rolls the state's mode (+0x5C) against the six weights, turns mode 4 into 1 when the two
-   reference words agree and mode 5 into 1 while the counter at D_001395B8[0x8F] is under 4,
+   reference words agree and mode 5 into 1 while the counter at g_game_flag_table[0x8F] is under 4,
    copies it into the three slots at +0x90, and for mode 0 rolls three values from 1 to 5 until
    they are not all the same. The jump pass peels the loop's first test in front of it; the unit
    is built with -frac2-gcse-unsplit-edges (config/cflags.txt), so the two high halves gcse hoists
@@ -256,7 +255,7 @@ void trigger_l02_update(Moby *moby) {
     }
 }
 
-/* D_L02_001CAA80 is read as the first word of a larger object: cc1 then splits the address and
+/* g_arena_l02_active_flag is read as the first word of a larger object: cc1 then splits the address and
    retail's `lui $v0` / `lw $v1,%lo($v0)` come out in two registers, where a one-word extern is a bare
    symbol that gas expands in one. */
 extern int g_arena_l02_active_flag[3];
@@ -279,12 +278,12 @@ extern float g_piece_explode_param_a __attribute__((sda));
 extern void DrawRotatingObjectGroupEffects();
 
 
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Per-frame update for moby class 2724. One step of an actor, by its state byte (+0x20). State 0 marks the actor (+0x30), moves it to
-   state 1 and lowers the counter D_L02_001AEC78 when its private word is set. Unless
-   D_L02_001CAA80 is 1, state 1 registers the callback func_L02_003E80F8 once per value of
-   D_L02_001B30C8 and, when func_002A9640 finds something and the private word is clear, lowers
+   state 1 and lowers the counter g_hovering_object_count when its private word is set. Unless
+   g_arena_l02_active_flag is 1, state 1 registers the callback DrawRotatingObjectGroupEffects once per value of
+   g_frame_l02_counter and, when moby_get_hit finds something and the private word is clear, lowers
    the counter and moves to state 2; it always ends by setting the byte at +0xA8. State 2 starts
    the effects and moves to state 3, which sets the half-word at +0x7C. */
 void effect_l02_spawner_update(Moby *moby) {
@@ -315,7 +314,7 @@ void effect_l02_spawner_update(Moby *moby) {
         part_explode_object_into_pieces(moby, &g_piece_explode_param_a, &g_piece_explode_param_b, &g_piece_explode_param_c, 0xFFFF, 0,
                           g_spawner_explode_param, 1, 0xFFFF, 0xFF, 0);
         part_spawn_scaled_bolts(moby, 5, 0.5f);
-        SpawnExplosion(moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+        SpawnExplosion(moby->position, 1.0f, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
         moby_set_state(moby, 3, -1);
         break;
     case 3:
@@ -333,10 +332,10 @@ extern float g_hero_puff_scale_max;
 
 /* Looks for a trigger in the hero block (g_hero): its half-word at +0x1490 is 10, its word at
    +0x340 is set, and either its words at +0x1B8 and +0x2294 are 1 and 2 (the selector then comes
-   from func_002A77E0) or the object at +0x2290 has kind 3 or 4 (byte +0x43), the word at +0xC2C
-   is clear and func_L00_002B3998 accepts one of two distances (selector 0 or 1). On a trigger it
+   from math_random_int_below) or the object at +0x2290 has kind 3 or 4 (byte +0x43), the word at +0xC2C
+   is clear and math_is_below_plane_within_depth accepts one of two distances (selector 0 or 1). On a trigger it
    places a point on the object's joint (selector + 0x16), moved by the hero's heading (+0x98)
-   and raised, and hands it to func_002C3D80. The block's address is taken three times, once for
+   and raised, and hands it to part_spawn_puff. The block's address is taken three times, once for
    each of the tests, the kind switch and the effect, as three separate pointers. */
 void hero_trigger_spawn_effect(void) {
     int found = 0;

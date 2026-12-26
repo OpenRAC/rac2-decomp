@@ -6,6 +6,8 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/moby_blocks.h"
+#include "game/camera.h"
 typedef struct CameraParams {
     short h0;
     short flags;
@@ -89,20 +91,10 @@ extern float g_cam_follow_timer_threshold __attribute__((sda)), g_cam_follow_spe
 extern int g_cam_follow_mode_flag __attribute__((sda));
 extern float g_follow_cam_lerp_factor;
 extern int cam_update_overrides(void);
-extern int FastDecTimer(short *);
-extern float math_fabs(float), FastCos(float), FastSin(float);
-extern float FastAddRotations(float,float), FastDiffRots(float,float), IntToFloat(int);
-extern void FastVecAdd(void *,void *,void *), FastVecSub(void *,void *,void *);
-extern int coll_process_hit(void *,int,int,int,float);
+extern int coll_process_hit(void *, float, int, int, int);
 extern void cam_follow_update_orientation(int);
-/* func_L00_00424BB8 in every level; levels 16, 22, 23 and 26 also have the q+0x20 setter func_L16_0042FB10. */
+/* follow_camera_set_up_spring in every level; levels 16, 22, 23 and 26 also have the q+0x20 setter moby_push_axis_to_linked_node. */
 extern void ref_L00_004224D0_00(float,float);
-extern void follow_camera_set_auto_pitch(float);
-extern void follow_camera_lock_stick(void),follow_camera_start_slide(void),follow_camera_no_pull_back(void);
-extern void follow_camera_turn_to_direction_at(char *,float,float),follow_camera_turn_to_point_at(char *,float,float);
-extern void follow_camera_set_height(float,float),follow_camera_set_distance(int,float,float);
-extern void follow_camera_set_look_height(int,float,float),follow_camera_set_lateral_spring(float,float);
-extern void set_follow_camera_orbit_clamp_mode(int);
 
 /* Updates the follow camera each frame: sets its distance, height and speed to suit what the hero is doing, eases toward a locked-on target, and tracks whether something is blocking the view. */
 void cam_follow_update(CameraMoby *camera_moby)
@@ -284,12 +276,12 @@ void cam_follow_update(CameraMoby *camera_moby)
         }
     }
     state[4]=0;
-    hit_count=coll_process_hit(g_hero.motion.pos,1,(int)g_hero.moby,0,15.0f);
+    hit_count=coll_process_hit(g_hero.motion.pos, 15.0f, 1, (int)g_hero.moby, 0);
     if (hit_count>0) {
     int targetIndex;
     for(targetIndex=0;targetIndex<hit_count;targetIndex++) {
-        char *target_vars=moby_get_target_info(g_area_hit_targets[targetIndex]);
-        if (target_vars && (float)*(unsigned char *)((u8 *)target_vars + 0xd)!=0.0f) { state[4]=1;break; }
+        TargetInfo *target_vars=moby_get_target_info(g_area_hit_targets[targetIndex]);
+        if (target_vars && (float)*(unsigned char *)(&target_vars->unk_0B[2])!=0.0f) { state[4]=1;break; }
     }
     }
 }

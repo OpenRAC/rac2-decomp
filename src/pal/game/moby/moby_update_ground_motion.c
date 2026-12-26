@@ -1,8 +1,9 @@
 #include "common.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+
 
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
@@ -10,12 +11,10 @@
 extern float coll_probe_ground_height_below(void *,float,int);
 extern float coll_get_ground_height_under_object(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern int math_solve_quadratic(float *,float *,float,float,float);
 extern int CollLine(void *,void *,int,void *,int);
 extern float math_approach_target_with_direction_mode(void *,void *,int,float,float,float,float);
 extern int coll_sweep_from_object(void *,float,void *,int,float,float,int,int,int);
 extern int coll_test_point(void *,float,int,void *);
-extern void moby_queue_hit_default_push(void *,int,int,void *,float);
 typedef struct ImpactQueueState { char pad[20]; int index; int hit; int flags; VecQuad point, offset, normal; } ImpactQueueState;
 extern ImpactQueueState g_collision_hit;
 
@@ -33,7 +32,7 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
     float t, ground, accel, response, distance;
     int flags=0;
     int fallback;
-    char *record;
+    TargetInfo *record;
 
     if (state->phase==0) state->velocity[2]=state->velocity[2]-state->gravity_now;
     else state->velocity[2]=state->velocity[2]-state->fall_gravity_now;
@@ -136,7 +135,7 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
                         record=moby_get_target_info(object);
                         if (record) {
                             FastVecAdd(impact,object->rot_rows,object->position);
-                            moby_queue_hit_default_push(object,0,0x110000,impact,(float)*(short *)(record+4));
+                            moby_queue_hit_default_push(object,0,0x110000,impact,(float)*(short *)(&record->max_health));
                         }
                     }
                 }

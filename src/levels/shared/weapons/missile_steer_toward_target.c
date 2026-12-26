@@ -4,7 +4,6 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern float FastSin(float),FastCos(float);
 /* Turns a missile toward a target, limited by how fast it can turn. Returns how sharply it is turning, from 0 to 1. */
 float missile_steer_toward_target(Moby *object,void *target,void *up)
 {

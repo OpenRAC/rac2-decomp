@@ -15,7 +15,7 @@ extern float g_platform_rotation_speed_degrees __attribute__((sda));
 /* Integer duration counter, in PAL read and written $gp-relative. */
 extern int g_snd_emitter_cooldown __attribute__((sda));
 
-/* func_PAL_L02_003DAEE0, the PAL copy of func_L02_003D6DF8: the same C, where the rate constant becomes
+/* platform_init_pal, the PAL copy of platform_init: the same C, where the rate constant becomes
    0.0003490659f and the duration gets the 50 Hz scale. */
 void platform_init_pal(char *moby) {
     Moby *moby_ref = moby;

@@ -20,7 +20,6 @@ extern u8 g_level_marker_flags[] MACRO_ADDR;
 typedef struct { u8 pad[0x464]; u8 slot[1]; } SlotTable;
 extern SlotTable g_marker_slot_table;
 extern SlotTable g_trigger_active_table;
-extern void offset_moby_class_point_pairs(unsigned char *, int, int);
 
 /* Shows a glowing level marker that fades out when its linked object is activated, then removes itself. */
 void level_marker_update_fading(Moby *actor)

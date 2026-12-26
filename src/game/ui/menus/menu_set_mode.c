@@ -1,7 +1,9 @@
 #include "common.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
-/* -G8 sibling for src/game/ui/menus/menu_get_saved_state.c: func_002858C0 stores through $gp into the
-   small-data word D_001A8A5C, which only comes out gp-relative in a file built
+/* -G8 sibling for src/game/ui/menus/menu_get_saved_state.c: menu_set_mode stores through $gp into the
+   small-data word g_menu_mode, which only comes out gp-relative in a file built
    with -G8. */
 
 
@@ -25,11 +27,7 @@ extern s32 g_modal_state_word[];
 extern s32 g_current_game_mode;
 extern s32 g_menu_mode __attribute__((sda));
 
-extern s32 mode_get_stack_top(void);
-extern void snd_PauseAllSoundsInGroup(s32);
 extern s32 menu_is_state_seven(void);
-extern void music_Pause(s32);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 
 /* Switches the menu to a new mode. It clears the menu counters, plays the menu sound and may start a pause. */
 void menu_set_mode(s32 newMode, s32 modeArg)

@@ -17,7 +17,7 @@ extern void boss_find_nearest_path_point(char *, char *, int);
 extern void enemy_reset_calm(char *);
 
 /* Eight ways to place the offset vector v[6] (which of the two vectors at 0xC0 and 0xD0 of the
-   target, or the average of two of them), picked by func_002A77E0(8). The dispatch reads the
+   target, or the average of two of them), picked by math_random_int_below(8). The dispatch reads the
    level's own jump table (eight code addresses in the level's data at 0x2AB170); `cases` only
    keeps the labels alive. */
 void enemy_relocate_near_hero_pal(Moby *moby) {

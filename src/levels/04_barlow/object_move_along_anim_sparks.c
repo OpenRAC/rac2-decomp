@@ -5,7 +5,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 
-extern char *SpawnSpinningSparkParticle(void *, int, float, float, void *, float, int, int, float);
+extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 extern float g_object_anim_sparks_table[];
 
 /* Moves the object along its animation toward a target point and turns it to face that point. On two key frames it also sprays a burst of sparks. */
@@ -53,7 +53,7 @@ void object_move_along_anim_sparks(Moby *moby, float *targetPos)
         spawn[0] = pos[0] + math_random_signed_float_range(0.0f, 0.3f);
         spawn[1] = pos[1] + math_random_signed_float_range(0.0f, 0.3f);
         spawn[2] = pos[2] + math_random_signed_float_range(0.0f, 0.3f);
-        particle = SpawnSpinningSparkParticle(spawn, sparkKind, 0.0f, 1.0f, random, 1.01f, 0x406080, 0, brightness);
+        particle = SpawnSpinningSparkParticle(spawn, 0.0f, 1.0f, 1.01f, sparkKind, random, brightness, 0x406080, 0);
         if (particle) {
             particle->timer = lifetime;
             particleData = particle->data;
@@ -62,7 +62,7 @@ void object_move_along_anim_sparks(Moby *moby, float *targetPos)
             *(float *)(particleData + 0x1c) = IntToFloat(5);
             *(int *)(particleData + 4) = 3;
             particleData[0xa] = 0x20;
-            particleData[0xb] = (*(char *)((char *)particle + 0xa));
+            particleData[0xb] = (*(char *)(&particle->timer));
         }
     }
 }

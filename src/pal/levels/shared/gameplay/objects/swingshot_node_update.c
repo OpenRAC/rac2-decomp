@@ -14,9 +14,9 @@ typedef struct SwingshotL03NodeUpdateVars {
     /* 0x3C */ s32 unk_3C;
 } SwingshotL03NodeUpdateVars;
 
-/* func_PAL_L03_003A7720, the PAL copy of func_L03_003A40A0: the same C, where the turn rates
+/* swingshot_l03_node_update_pal, the PAL copy of swingshot_node_update: the same C, where the turn rates
  * 0.0017453294f and 0.20943955f become 0.0025132746f and 0.25132746f, and the particle time
- * D_L03_001AF510 is read through the 50 Hz scale (x * 5 + 2) / 6 at both of its uses. */
+ * g_swingshot_particle_scale is read through the 50 Hz scale (x * 5 + 2) / 6 at both of its uses. */
 extern unsigned char g_hero_l03_state_block[] __attribute__((nosda));
 extern unsigned char *g_moby_record_base __attribute__((sda));
 extern int g_frame_l03_counter[] __attribute__((sda));

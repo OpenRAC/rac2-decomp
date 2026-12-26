@@ -5,11 +5,13 @@
 #include "structs/vector.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
+#include "game/animation.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
 #include "game/math.h"
-#include "game/animation.h"
 #include "game/particles.h"
+
 
 extern float g_sweeper_bot_speed_fast SDATA(D_L03_001B1BA4) __attribute__((sda));
 extern float g_sweeper_bot_speed_slow SDATA(D_L03_001B1BA0) __attribute__((sda));
@@ -22,7 +24,7 @@ extern u8 g_effect_descriptor_default[] NOT_SDA __attribute__((sda));
 extern float D_L03_001B1B98_abs[] __asm__("D_L03_001B1B98") __attribute__((sda));
 extern int g_bot_hit_count;
 extern int g_bot_hit_flag[] __attribute__((sda));
-/* The 32 skill-point flags scanned by func_002B0E90. */
+/* The 32 skill-point flags scanned by save_count_nonzero_flags. */
 extern u8 g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
 /* The same path-table pointer is read absolutely and through GP. */
 extern u8 *g_linked_effect_records[] __attribute__((sda));
@@ -30,20 +32,16 @@ extern u8 *D_L03_001B2B0C_gp SDATA(D_L03_001B2B0C) __attribute__((sda));
 extern u8 *g_collision_hit_result NOT_SDA;
 extern void sweeper_bot_update_core(void *);
 extern void moby_set_state(void *,int,int);
-extern int flag_set_second_pending(void *);
 extern int moby_dispatch_action_by_kind(void *,void *);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,int);
 extern void msg_box_show_short_text_id(int,int);
 extern void SetDeathBits(void *,int,int);
 extern void DeleteMoby(void *);
-extern float math_random_float_range(float,float),math_random_angle(void),FastCos(float),FastSin(float);
-extern void path_clamp_move_to_area(void *,void *,void *,int,float);
-extern int flag_set_first_pending(void *),moby_l01_turn_toward_target(void *,void *);
+extern int moby_l01_turn_toward_target(void *,void *);
 extern int moby_start_effect_from_entry(void *,float);
-extern int fast_dec_word_timer(void *),flag_is_third_pending_set(void *);
 extern int enemy_aim_toward_target(void *,void *,int,float,float,float);
 extern int moby_move_to_target_temp_limits(void *,void *,int,float,float,float);
-extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void moby_set_flag_bit(void *,int),sweeper_bot_reset_delays(void *);
 extern int moby_fuse_linked_objects(void *,void *,void *,int,int);
 extern int path_check_point_reached(void *);
@@ -181,7 +179,7 @@ void UpdateEndakoRespawningEnemy(Moby *moby) {
             moby_set_state(moby,5,-1); if(moby->next_seq) anim_start_blended(moby,0,0,10);
         } else if(moby->state_time>10) {
             qcopy(&a,moby->position); a.f[2]+=0.25f;
-            coll_sweep_from_object(moby,&a,0x4000001,0,1,0,speed*1.25f,(float)vars->info.damage,1.0f);
+            coll_sweep_from_object(moby, &a, speed*1.25f, 0x4000001, (float)vars->info.damage, 1.0f, 0, 1, 0);
         }
         {
             float *target=(f32 *)vars->aim.position;
@@ -206,7 +204,7 @@ void UpdateEndakoRespawningEnemy(Moby *moby) {
                     moby->flags=(moby->flags&0xffbe)|0x1000; moby->collision=moby->pclass->collision;
                     if(moby->next_seq)anim_start_blended(moby,0,0,0);
                     vars->reaction.flags=0;
-                    coll_sweep_from_object(moby,&b,0x10001,0,1,0,vars->move.radius,2.0f,1.0f);
+                    coll_sweep_from_object(moby, &b, vars->move.radius, 0x10001, 2.0f, 1.0f, 0, 1, 0);
                     moby_fuse_linked_objects(moby,&a,g_linked_effect_records[0]+vars->home_cuboid*128+0x70,0,0);
                 } else {vars->timer_2D8=math_random_int_range(10,20);}
             } else if(vec_distance_xy(g_hero.motion.pos,vars->home)>5.0f) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/audio.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -25,7 +26,6 @@
  */
 #include "enums/snd_command.h"
 
-extern void snd_SendIOPCommandNoWait();
 
 /* Pauses VAG stream STREAM. */
 void snd_PauseVAGStream(s32 stream) {

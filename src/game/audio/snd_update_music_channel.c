@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/math.h"
+#include "game/audio.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -28,7 +29,6 @@
 extern void snd_stop_sound(int);
 extern void snd_SoundIsStillPlaying_CB(int, s8 *, long);
 extern void snd_PauseVAGStream(int);
-extern void snd_ContinueVAGStream(int);
 extern void snd_GetVAGStreamTimeRemaining_CB(int, s8 *, long);
 extern void snd_IsVAGStreamBuffered_CB(int, s8 *, long);
 extern s8 music_channel_ready_callback[], request_store_result_once[], music_remaining_time_callback[];

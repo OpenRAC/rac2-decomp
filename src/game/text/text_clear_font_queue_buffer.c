@@ -1,11 +1,12 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* -G8 siblings for src/game/text/measure_text_width.c: these need the small-data addressing
    mode (absolute lui forms and gp-relative loads). */
 
 
-extern void FastMemSet(void *, int, int);
 extern char g_font_queue_buffer[];
 extern int g_font_queue_count;
 
@@ -37,12 +38,11 @@ int text_measure_width_scaled(u8 *text, int length, u8 *table, float scale) {
 
 extern s32 g_widescreen_flag;
 extern s32 g_is_pal_video;
-extern s32 func_00124418(void);
 extern void sceGsResetGraph(s32,s32,s32,s32);
 
 /* Updates the display mode when the screen type changes. */
 void gfx_update_display_mode_from_screen_type(void) {
-    func_00124418();
+    sceGsResetPath();
     if (g_is_pal_video != 0) g_widescreen_flag = 0;
     if (g_widescreen_flag != 0) sceGsResetGraph(0,0,0x50,1);
     else sceGsResetGraph(0,1,g_is_pal_video != 0 ? 3 : 2,0);

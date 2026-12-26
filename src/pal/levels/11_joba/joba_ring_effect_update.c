@@ -72,4 +72,3 @@ void joba_ring_effect_update_pal(Moby *obj)
         }
     }
 }
-

@@ -6,7 +6,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-/* The cutscene record: the group of L19_0042A860.c (entity count at 0x44,
+
+/* The cutscene record: the group of mystic_glow_all.c (entity count at 0x44,
  * entity list at 0x18C) with its state and frame counter at 0x30. */
 typedef struct {
     u8 pad0[0x30];
@@ -43,7 +44,7 @@ extern int math_random_int_range(int, int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(char *, char *, char *);
 
-/* func_US2_L19_002FABB0, the USA v2.00 copy of func_L19_002FA1A8: the same C,
+/* UpdateCutsceneEffects_us2, the USA v2.00 copy of UpdateCutsceneEffects: the same C,
  * with the actor 4000 effect left out in level 51. */
 /* Runs the cutscene effects: marks some actors and spawns sparks and bursts at set frames of the scene (USA v2.00 copy). */
 void UpdateCutsceneEffects_us2(void)

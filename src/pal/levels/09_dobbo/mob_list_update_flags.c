@@ -19,7 +19,7 @@ extern int g_current_map_index __attribute__((sda));
 extern void update_equipment_pieces_pal(void *);
 extern void gfx_draw_state_nine_pulsing_quad_pal(void *);
 
-/* func_PAL_L09_002FAA98, the PAL copy of func_L09_002F8FD8: the same C, with a game-state
+/* mob_list_update_flags_pal, the PAL copy of mob_list_update_flags: the same C, with a game-state
    test before the 0xFA0 mob's call and its angle 0.0610865355f becoming 0.07330384f. */
 void mob_list_update_flags_pal(void) {
     int i;

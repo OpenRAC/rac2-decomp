@@ -36,7 +36,6 @@ typedef struct JobaSmasherRobotVars {
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void func_PAL_002A0F68(char *);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
-extern int moby_spawn_linked(char *, int, float, float);
 extern u16 *g_group_id_lists[];
 extern u8 *g_moby_l11_table __attribute__((sda));
 
@@ -143,4 +142,3 @@ void smasher_robot_deactivate_pal(Moby *object) {
     object->collision = 0;
     object->flags = (object->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
 }
-

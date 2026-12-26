@@ -12,13 +12,8 @@ extern s32 g_trigger_event_list_head __attribute__((sda));
 extern u8 g_unused_level_byte __attribute__((sda));
 extern s32 g_trigger_event_flag __attribute__((sda));
 extern s32 g_unused_l22_level_word __attribute__((sda));
-extern int FastDecTimer();
 extern u8 *g_space_ship_owner_moby[] __attribute__((sda));
 extern f32 g_space_ship_param_y __attribute__((sda));
-
-/* func_L22_0040C888 is in L22_0040C888-g8.c. */
-
-/* func_L22_0040D638 lives in L22_00358778-state-g8.c. */
 
 /* Updates a ship enemy: ticks its timers, counts its age, attaches the manipulator and spins its rotation. */
 void l22_manipulator_spin_update_pal(s32 moby_arg) {
@@ -62,8 +57,6 @@ void ship_fire_trail_effects_pal(u8 *ship, f32 *target_pos, f32 scale_arg) {
 }
 
 
-extern int moby_copy_vector_to_child();
-
 /* Steers a moby toward a target point, optionally keeping the step inside the arena. */
 void moby_steer_toward_point_pal(s32 moby, s32 target, s32 push_out, f32 speed_arg) {
     u8 step[0x10];
@@ -82,4 +75,3 @@ void moby_steer_toward_point_pal(s32 moby, s32 target, s32 push_out, f32 speed_a
     moby_check_target_point_from_offset(moby, target);
     moby_copy_vector_to_child(moby, step);
 }
-

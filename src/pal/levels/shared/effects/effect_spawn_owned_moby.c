@@ -1,8 +1,9 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/animation.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
-#include "game/animation.h"
-#include "vector_math.h"
+
 
 #include "pvars/homing_projectile1497.h"
 #include "structs/weapon_row.h"

@@ -1,10 +1,13 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/collision.h"
+#include "game/math.h"
+
 
 #include "structs/hero.h"
+#include "pvars/crate_drop_loot.h"
 typedef struct {
     char pad00[0x50];
     char f50[0x40];              
@@ -25,18 +28,13 @@ typedef struct {
     char pad00[0x3C];
     int flags;                   
 } AttachmentInfo;
-typedef struct {
-    char pad00[0x20];
-    float point[4];              
-} Collision;
 extern int g_game_time __attribute__((sda));
-extern Collision g_collision_hit;
+extern CollisionHit g_collision_hit;
 extern int moby_is_in_special_class_range(Moby *moby);
 extern void DestroyCrate(Moby *moby, int, int);
 extern void crate_drop_loot_us2(Moby *moby);
 extern void moby_ride_from_poses(void *, void *movement, void *previous_rotation, void *rotation);
 extern AttachmentInfo *moby_get_ride(void *attachment);
-extern int CollLine(void *start, void *end, int, void *moby, int);
 
 /* Adapted from RAC1 update_crate_stack_motion (GPL-3.0).
  * Moves a stack of crates once a frame, from the bottom crate up: breaks a crate the hero
@@ -52,7 +50,7 @@ void UpdateCrateStackMotion_us2(Moby *moby)
     float previous_position[4] __attribute__((aligned(16)));
     float previous_rotation[4] __attribute__((aligned(16)));
     float movement[4] __attribute__((aligned(16)));
-    CrateVars *vars;
+    CrateDropLootVars *vars;
     Moby *bottom;
     Moby *next;
     Moby *below;
@@ -115,22 +113,22 @@ void UpdateCrateStackMotion_us2(Moby *moby)
                                       math_fabs(vars->velocity[3])) == 0.0f)
                         vars->velocity[3] = 0.0f;
                 }
-                qcopy(attach_position, vars->attachOffset);
+                qcopy(attach_position, vars->attach_offset);
                 attach_position[2] += vars->lift;
                 if (moby != 0)
                     moby->occlusion = 0x7F80;
                 qcopy(previous_position, moby->position);
                 qcopy(previous_rotation, moby->rot);
-                coll_apply_push_to_object(moby, vars->attachment, attach_position, vars->attachRotation,
+                coll_apply_push_to_object(moby, vars->attachment, attach_position, vars->attach_rotation,
                               moby->position, moby->rot);
                 if (moby_get_ride(vars->attachment)->flags & 4) {
-                    qcopy(vars->attachOffset, attach_position);
-                    vars->attachOffset[2] -= vars->lift;
+                    qcopy(vars->attach_offset, attach_position);
+                    vars->attach_offset[2] -= vars->lift;
                 }
                 FastVecSub(movement, moby->position, previous_position);
                 movement[3] = vars->velocity[3];
                 qcopy(vars->velocity, movement);
-                moby_ride_from_poses(vars->f50, vars->velocity, previous_rotation, moby->rot);
+                moby_ride_from_poses(vars->pad_050, vars->velocity, previous_rotation, moby->rot);
             } else {
                 /* Fall until the line down from the crate hits the ground, or onto the crate
                  * below. */
@@ -140,7 +138,7 @@ void UpdateCrateStackMotion_us2(Moby *moby)
                     start[2] += vars->height * 0.75f;
                     end[2] += vars->velocity[2];
                     landed = CollLine(start, end, 2, 0, 0);
-                    qcopy(hit, g_collision_hit.point);
+                    qcopy(hit, g_collision_hit.point.f);
                 } else {
                     qcopy(hit, vars->below->position);
                     hit[2] += 1.0f;

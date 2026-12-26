@@ -3,12 +3,11 @@
 #include "game/render.h"
 #include "game/audio.h"
 
-/* func_US2_00292928, the USA v2.00 copy of func_00292078: the same C, where the
+/* tex_load_pack_to_vram_us2, the USA v2.00 copy of tex_load_pack_to_vram: the same C, where the
    four pack flags sit 8 bytes higher. */
 
 
 typedef struct { long w[12]; } GsLoadImage __attribute__((aligned(16)));
-extern int func_00126288(GsLoadImage *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
 /* The disc table of contents: sectors are relative to base. */
 typedef struct { int sector, size, sector2, size2; } DiscPack;
@@ -50,7 +49,7 @@ typedef struct {
     char pixels[1];   /* 0x420 */
 } TextureRecord;
 
-/* Loads the texture pack of a program: see func_00292078. */
+/* Loads the texture pack of a program: see tex_load_pack_to_vram. */
 void tex_load_pack_to_vram_us2(int pack)
 {
     GsLoadImage work;
@@ -94,7 +93,7 @@ void tex_load_pack_to_vram_us2(int pack)
         record = (TextureRecord *)((char *)buffer + *cursor);
         clut_page = clut_vram >> 8;
         clut = record->clut;
-        func_00126288(&work, clut_page, 1, 0, 0, 0, 16, 16);
+        sceGsSetDefLoadImage(&work, clut_page, 1, 0, 0, 0, 16, 16);
         FlushCache(0);
         sceGsExecLoadImage(&work, clut);
         gfx_wait_paths_idle(0, 0);
@@ -104,7 +103,7 @@ void tex_load_pack_to_vram_us2(int pack)
         if (tbw < 1)
             tbw = 1;
         image_page = image_vram >> 8;
-        func_00126288(&work, image_page, tbw, 0x1B, 0, 0, record->width, record->height);
+        sceGsSetDefLoadImage(&work, image_page, tbw, 0x1B, 0, 0, record->width, record->height);
         FlushCache(0);
         sceGsExecLoadImage(&work, record->pixels);
         gfx_wait_paths_idle(0, 0);

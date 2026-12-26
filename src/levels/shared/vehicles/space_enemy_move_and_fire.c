@@ -6,8 +6,9 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "structs/flight_motion.h"
 
-/* The fields this update uses in the object's own state and in the block func_002ED688 returns. */
+/* The fields this update uses in the object's own state and in the block moby_get_motion_data returns. */
 typedef struct {
     char pad000[0x1B0];
     int target;                 /* 0x1B0: index of the object it aims at, or -1 */
@@ -30,12 +31,9 @@ typedef struct {
 
 
 extern void moby_init_reach_and_position(char *);
-extern void level_append_object(char *, void *, int, int);
 extern void moby_activate_link_list(void);
 extern int g_feltzin_target_mobys __attribute__((sda));
 extern void moby_spawn_effect_once(char *);
-extern int moby_can_take_next_step(char *);
-extern void moby_start_movement_state(char *);
 extern void space_draw_tail_trails(char *);
 
 /* Update of a space enemy. State 0 initializes it; states 1 and 2 move it, handle hits, fire at
@@ -46,7 +44,7 @@ void space_enemy_move_and_fire(Moby *moby)
     float scratch[4] __attribute__((aligned(16)));
     float bounds[4] __attribute__((aligned(16)));
     ObjVars *pvars = moby->pvars;
-    ObjCommon *motion = moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_motion_data(moby);
     switch (moby->state) {
     case 0:
         moby->update_dist = 255;
@@ -59,19 +57,19 @@ void space_enemy_move_and_fire(Moby *moby)
         moby_update_movement_state(moby);
         if (moby_process_collision_hit(moby, 0, 0, 0) == 1) snd_play_from_class_bank(1, 0, moby, 0x957);
         moby_check_player_in_view_and_range(moby, 0, 176.0f);
-        if (motion->state110 == 1) {
+        if (motion->is_active == 1) {
             if (pvars->target != -1) {
                 char *target;
-                motion->hasTarget = 1;
+                motion->wants_side_offset = 1;
                 target = (char *)(g_feltzin_target_mobys + (pvars->target << 8));
-                motion->targetObject = target;
+                motion->target = target;
                 if (fast_vec_dist(target + 0x10, moby->position) < 10.0f) {
                     VoicePoolRow *sound = VOICE_ROW(pvars->nearSound);
                     if (((char *)sound->voice.moby != moby || sound->voice.state == VOICE_FREE) && math_random_int_below(400) == 0)
                         pvars->nearSound = snd_play_from_class_bank(14, 0, moby, 0xFBF);
                 }
             }
-            if (motion->target_visible && motion->target_in_view_cone) moby_spawn_effect_once(moby);
+            if (motion->is_on_screen && motion->sees_target) moby_spawn_effect_once(moby);
             if (moby_can_take_next_step(moby)) moby_start_movement_state(moby);
             fast_dec_word_timer(pvars->block1B8);
             qcopy(bounds, moby->position);
@@ -83,8 +81,8 @@ void space_enemy_move_and_fire(Moby *moby)
         moby_update_movement_state(moby);
         if (moby_process_collision_hit(moby, 0, 0, 0) == 1) snd_play_from_class_bank(1, 0, moby, 0x957);
         moby_check_player_in_view_and_range(moby, 0, 176.0f);
-        if (motion->state110 == 1) {
-            if (motion->target_in_view_cone) moby_spawn_effect_once(moby);
+        if (motion->is_active == 1) {
+            if (motion->sees_target) moby_spawn_effect_once(moby);
             if (moby_can_take_next_step(moby)) moby_start_movement_state(moby);
             fast_dec_word_timer(pvars->block1B8);
             space_draw_tail_trails(moby);

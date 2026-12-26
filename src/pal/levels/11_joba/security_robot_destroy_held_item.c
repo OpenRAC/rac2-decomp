@@ -60,11 +60,10 @@ void security_robot_destroy_held_item_pal(Moby *self, VecQuad *pos) {
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void func_PAL_002A0F68(char *);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
-extern int moby_spawn_linked(char *, int, float, float);
 extern u16 *g_group_id_lists[];
 extern u8 *g_moby_l11_table __attribute__((sda));
 
-/* func_L11_00449330 is in L11_00449330.c: PAL's level 11 has other code at its place,
+/* security_robot_destroy_held_item is in security_robot_destroy_held_item.c: PAL's level 11 has other code at its place,
    so the calls to it from this unit go through its symbol. */
 
 /* Resets the security robot to a fresh active state: health, speed limits, animation and
@@ -115,4 +114,3 @@ void security_robot_init_pal(Moby *object, int mode, int active) {
         set_moby_color(state->unk_354, colors[0], green, blue);
     }
 }
-

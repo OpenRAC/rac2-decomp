@@ -9,7 +9,7 @@ typedef struct DrawObjectRibbonPair2Vars {
     /* 0x38 */ s32 unk_38;
 } DrawObjectRibbonPair2Vars;
 
-/* func_PAL_L11_00472280, the PAL copy of func_L11_0046C118: the same C, where wrap D_L11_001B2604 (({e}) * 1.2f). */
+/* draw_object_ribbon_pair_pal, the PAL copy of DrawObjectRibbonPair: the same C, where wrap g_trail_scroll_step (({e}) * 1.2f). */
 
 /* Level 11's own data: the addresses are the ones in level 11, and every other
  * level that holds this function reads its own copy of them. */

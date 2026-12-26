@@ -3,6 +3,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/flight_motion.h"
 extern float g_follower_speed_limit __attribute__((sda));
 
 typedef float Vec000[4] __attribute__((aligned(16)));
@@ -22,7 +23,7 @@ extern char *g_camera_state_ptr NOT_SDA;
 /* Tilts an object to lean into its turns, based on how it is moving. */
 void UpdateBankedOrientation(Moby *owner)
 {
-    ObjectView *obj = (ObjectView *)moby_get_motion_data(owner);
+    FlightMotion *obj = moby_get_motion_data(owner);
     Vec000 old;
     Vec000 temp;
     float sign;
@@ -57,7 +58,7 @@ void UpdateBankedOrientation(Moby *owner)
     } else {
         char *p = g_camera_state_ptr;
 
-        vec_scale_to_length(owner->rot_rows, p + 0x10, obj->axis_scale);
+        vec_scale_to_length(owner->rot_rows, p + 0x10, obj->circle_direction);
         vec_scale_to_length(owner->rot_rows[2], p, -1.0f);
         vec_scale_to_length(owner->rot_rows[1], p + 0x20, -1.0f);
     }
@@ -66,15 +67,15 @@ void UpdateBankedOrientation(Moby *owner)
 /* Measures how fast the object is moving and caps it at the top speed. */
 void follower_limit_speed(unsigned char *owner)
 {
-    char *data = (char *)moby_get_motion_data(owner);
+    FlightMotion *data = moby_get_motion_data(owner);
     if (data) {
-        char *vector = data + 0x90;
+        char *vector = data->velocity;
         float length = FastVecLength(vector);
         float limit = g_follower_speed_limit;
-        *(float *)(data + 0x124) = length;
+        data->speed = length;
         if (limit < length) {
             vec_scale_to_length(vector, vector, limit);
-            *(float *)(data + 0x124) = g_follower_speed_limit;
+            data->speed = g_follower_speed_limit;
         }
     }
 }

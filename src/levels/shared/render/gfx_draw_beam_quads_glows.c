@@ -74,7 +74,7 @@ extern float g_beam_l16_camera_position[];
 extern void part_reset_quad_record_b(L23Quad *);
 
 
-/* Same body as func_L23_00428490, with this function's own callees. */
+/* Same body as gfx_l23_draw_glowing_beam, with this function's own callees. */
 extern void ref_L16_00405818_00(L23Quad *);
 /* Draws a glowing beam as several scrolling, spinning quads plus two glows at the start. */
 void gfx_draw_beam_quads_glows(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3, s32 unused_arg4, Moby *object) {

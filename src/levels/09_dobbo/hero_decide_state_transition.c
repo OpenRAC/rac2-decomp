@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
-/* func_L09_002C9738 (Dobbo): the hero's state-transition decider, a 141-way switch on the
+/* hero_l09_decide_state_transition (Dobbo): the hero's state-transition decider, a 141-way switch on the
    state at 0x2294 (jump table 0x002A3E10; 17480 bytes, level 9 only).  One function: one
    prologue (frame 0xA0), one return.
 
-   Ported from Grelbin's func_L19_002CAAB0 (this body is 98.8% contained in it): symbols renamed
+   Ported from Grelbin's hero_l19_decide_state_transition (this body is 98.8% contained in it): symbols renamed
    by aligning the two retail listings (jal and hi/lo votes; the level data tables sit 0x680
    lower here), Grelbin's water states 0x8D-0x94 and its 0x91 transitions cut, its 0x7C cut,
-   and states 0x65 and 0x78 (absent there) taken from the func_L00_002CB3A8 draft.  The idioms
-   behind the exact spots are listed in func_L19_002CAAB0's header.
+   and states 0x65 and 0x78 (absent there) taken from the hero_l00_decide_state draft.  The idioms
+   behind the exact spots are listed in hero_l19_decide_state_transition's header.
 
    The unit's flags (config/cflags.txt): -G16 -Wa,-G16 for the 16-byte sda records,
    -frac2-zero-ti-por, -frac2-qcopy -frac2-qcopy-barrier for the 128-bit copies,

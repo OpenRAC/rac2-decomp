@@ -1,11 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 
-extern void part_kill(char *);
 extern int g_particle_fade_lifetime __attribute__((sda));
 
-/* func_PAL_002BC6A0, the PAL copy of func_002BBA38: the same C, with the frame count scaled to 50 Hz. */
+/* part_update_fade_in_out_pal, the PAL copy of part_update_fade_in_out: the same C, with the frame count scaled to 50 Hz. */
 void part_update_fade_in_out_pal(char *particle)
 {
     char *state = particle + 32;

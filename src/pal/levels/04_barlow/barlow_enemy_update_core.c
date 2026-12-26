@@ -85,7 +85,7 @@ int barlow_enemy_update_core_pal(Moby *moby)
         moby_set_state(moby, 1, 0);
         if (vars->home_slot != -1) {
             moby->scale = moby->pclass->scale * 0.4f;
-            vars->unk_306 = 0;
+            vars->current = 0;
             *(VecQuad *)vars->aim_direction = *(VecQuad *)moby->position =
                 ((PositionRecord *)g_linked_record_table)[vars->home_slot].position;
             barlow_creature_start_paired_anims(moby, 1, 1,

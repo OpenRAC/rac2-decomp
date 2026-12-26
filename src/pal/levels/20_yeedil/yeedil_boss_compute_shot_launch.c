@@ -46,5 +46,3 @@ void yeedil_boss_compute_shot_launch_pal(Moby *moby, char *out_position, char *o
     FastVecScale(out_velocity, (char *)&scratch, 0.019867549f);
     *aim_angle = *aim_angle * throw_base.f.y;
 }
-
-

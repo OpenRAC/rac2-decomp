@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/museum_exhibit_selector.h"
 #include "pvars/museum_trigger.h"
 #include "structs/music.h"
@@ -20,6 +21,8 @@
 #include "game/render.h"
 #include "game/animation.h"
 #include "game/camera.h"
+#include "game/text.h"
+#include "game/save.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct InsomniacProjectileStepVars {
@@ -31,15 +34,12 @@ typedef struct InsomniacProjectileStepVars {
     /* 0x1C */ s32 unk_1C;
 } InsomniacProjectileStepVars;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern unsigned char g_bouncing_weapon_index;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_thrown_l30_model_id __attribute__((sda));
 extern int g_ripple_pos_x __attribute__((sda)), g_ripple_pos_y __attribute__((sda));
-extern Collision g_collision_l30_result;
+extern CollisionHit g_collision_l30_result;
 extern WeaponRow g_weapon_l30_table[];
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 
 
 extern char g_museum_water_grids[];
@@ -48,11 +48,6 @@ extern char g_museum_water_grid_points[];
 extern char g_museum_entry_vec[];
 extern char g_museum_trigger_table[];
 extern char g_museum_exhibit_models[];
-extern int func_2FB3C8(int);
-extern void func_3132D8(void *, unsigned int, int, int, int, int, int, int, int, int);
-extern void func_316DB8(char *);
-extern int func_32C0D0(char *, int);
-extern void func_320FD0(char *, int, int);
 
 typedef struct {
     float x;
@@ -62,10 +57,6 @@ typedef struct {
     float v;
     float w;
 } Vec6;
-
-
-
-extern float func_321018(float);
 
 
 /* Blends smoothly between two numbers; the third number says how far along to go, from 0 to 1. */
@@ -97,19 +88,9 @@ void museum_water_init_grid(void) {
     }
 }
 
-/* func_L30_00382FB8 is defined in L30_00382FB8-g8.c. */
-
-/* func_L30_003830D8 needs the -g8 sibling: it reaches its globals through $gp.
+/* museum_water_step_shape needs the -g8 sibling: it reaches its globals through $gp.
    Its C is in nonmatching/levels/ for now. */
 
-
-/* func_L30_003831E8 is defined in L30_003831E8-g8.c. */
-
-/* func_L30_00383398 is in L30_00383398-g8.c. */
-
-/* func_L30_00383928 is in L30_00383928-g8.c. */
-
-/* func_L30_003840E0 uses small data in L30_0032AAF0-g8.c. */
 
 /* Updates a museum trigger object (moby class 4839). It starts up, then watches a value and switches between its two waiting states as the value turns on and off. */
 void museum_trigger_update(Moby *obj) {
@@ -118,29 +99,27 @@ void museum_trigger_update(Moby *obj) {
     switch (obj->state) {
     case 0:
         if (vars->index == -1) {
-            func_316DB8(obj);
+            DeleteMoby(obj);
         } else {
-            func_320FD0(obj, 1, -1);
+            moby_set_state(obj, 1, -1);
         }
         break;
     case 1:
-        if (func_32C0D0(g_museum_trigger_table, vars->index) != 0) {
+        if (coll_point_inside_region(g_museum_trigger_table, vars->index) != 0) {
             g_hero.item_use_locked = 1;
-            func_320FD0(obj, 2, -1);
+            moby_set_state(obj, 2, -1);
         }
         break;
     case 2:
-        if (func_32C0D0(g_museum_trigger_table, vars->index) != 0) {
+        if (coll_point_inside_region(g_museum_trigger_table, vars->index) != 0) {
             g_hero.item_use_locked = 1;
         } else {
             g_hero.item_use_locked = 0;
-            func_320FD0(obj, 1, -1);
+            moby_set_state(obj, 1, -1);
         }
         break;
     }
 }
-
-/* func_L30_003844C8 is in L30_003844C8-g8.c. */
 
 /* Walks the context's 27-word handle table and adopts the first live one the shared probe
    accepts, stamping its index at +0x144 and the handle at +0x140; -1 when none is live. */
@@ -170,8 +149,8 @@ void museum_draw_selected_exhibit_entry(Moby *obj) {
     g_hero.move_lock_timer = 5;
     g_hero.item_use_locked = 1;
     buf = *(Vec6 *)g_museum_entry_vec;
-    model = func_2FB3C8(*(int *)(g_museum_exhibit_models + vars->slot * 4));
-    func_3132D8(&buf, 0x80F0F0F0, model, 1, 0, -1, 0, 0, 0, 0);
+    model = GetLocalizedString(*(int *)(g_museum_exhibit_models + vars->slot * 4));
+    level_forward_draw_args(&buf, 0x80F0F0F0, model, 1, 0, -1, 0, 0, 0, 0);
 }
 
 
@@ -194,8 +173,6 @@ int museum_start_exhibit_entry_timer(Moby *obj) {
     }
     return 0;
 }
-
-/* func_L30_00386300 lives in the -g8 sibling: it reaches its globals through $gp. */
 
 /* Moves a thrown object for one frame and checks what it hits. It bounces off surfaces and sprays sparks when it lands. */
 void projectile_step_thrown_sparks(Moby *obj) {
@@ -265,15 +242,15 @@ void projectile_step_thrown_sparks(Moby *obj) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_collision_l30_result;
+            CollisionHit *collision = &g_collision_l30_result;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
                     reread = &g_collision_l30_result;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_thrown_l30_model_id || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
@@ -283,7 +260,7 @@ void projectile_step_thrown_sparks(Moby *obj) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     obj->command = 1;
                     qcopy(obj->position, &collision->point);
                     reflect_vector(&frame.velocity, ctx, &collision->normal);
@@ -312,7 +289,7 @@ void projectile_step_thrown(Moby *obj) {
     InsomniacProjectileStepVars *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -339,13 +316,13 @@ void projectile_step_thrown(Moby *obj) {
     (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_l30_result;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
                 reread = &g_collision_l30_result;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_thrown_l30_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
@@ -360,7 +337,7 @@ void projectile_step_thrown(Moby *obj) {
             }
         } else {
             collision = &g_collision_l30_result;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 obj->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);
@@ -386,7 +363,7 @@ void projectile_step_thrown(Moby *obj) {
 void hover_read_inputs_basic(float *stick_x, float *stick_y, float *stick_z, float *button) {
     *stick_x = -g_hero.stick_x;
     *stick_z = -g_hero.stick_y;
-    *stick_y = func_321018(g_pad_state.analog[10]) - func_321018(g_pad_state.analog[9]);
+    *stick_y = math_ease_out_quad(g_pad_state.analog[10]) - math_ease_out_quad(g_pad_state.analog[9]);
     *button = g_pad_state.analog[11];
     if (*stick_x > 1.0f) {
         *stick_x = 1.0f;
@@ -399,10 +376,6 @@ void hover_read_inputs_basic(float *stick_x, float *stick_y, float *stick_z, flo
         *stick_y = -1.0f;
     }
 }
-
-/* func_L30_003B3F70 uses small data in L30_003B3F70-g8.c. */
-
-/* func_L30_003BE478 uses small data in L30_0032AAF0-g8.c. */
 
 /* Moves a museum info stand to its next state and plays the matching animation and sound. */
 void museum_info_stand_advance_state(Moby *obj) {
@@ -425,18 +398,8 @@ void museum_info_stand_advance_state(Moby *obj) {
 }
 
 
-/* func_L30_003D9E60 is defined in L30_003D9E60-g8.c. */
+/* part_spawn_dust_puff_pair needs the -g8 sibling too; its C is in nonmatching/levels/. */
 
-/* func_L30_003DA040 is matched in its own unit, src/levels/shared/moby/sliding_object_update.c (-frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L30_003E1BA0 is defined in L30_003E1BA0-g8.c. */
-
-/* func_L30_003E1E78 uses small data in L30_003E1E78-g8.c. */
-
-/* func_L30_00404608 needs the -g8 sibling too; its C is in nonmatching/levels/. */
-
-
-/* func_L30_0040AE38 is defined in L30_0040AE38-g8.c. */
 
 extern int g_current_map_index MACRO_ADDR;
 
@@ -446,7 +409,7 @@ void hover_read_inputs_full(float *stick_x, float *stick_y, float *stick_z, floa
 
     *stick_x = -g_hero.stick_x;
     *stick_z = -g_hero.stick_y;
-    *stick_y = func_321018(g_pad_state.analog[10]) - func_321018(g_pad_state.analog[9]);
+    *stick_y = math_ease_out_quad(g_pad_state.analog[10]) - math_ease_out_quad(g_pad_state.analog[9]);
     mode = g_current_map_index;
     if (mode == 8 || mode == 0x10 || mode == 0x15 || mode == 0x1E) {
         *button_a = g_pad_state.analog[11];
@@ -455,7 +418,7 @@ void hover_read_inputs_full(float *stick_x, float *stick_y, float *stick_z, floa
         *button_b = g_pad_state.analog[11];
         *button_a = 0.0f;
     }
-    *strafe = func_321018(g_pad_state.analog[14]) - func_321018(g_pad_state.analog[15]);
+    *strafe = math_ease_out_quad(g_pad_state.analog[14]) - math_ease_out_quad(g_pad_state.analog[15]);
     if (*stick_x > 1.0f) {
         *stick_x = 1.0f;
     } else if (*stick_x < -1.0f) {
@@ -472,8 +435,3 @@ void hover_read_inputs_full(float *stick_x, float *stick_y, float *stick_z, floa
         *strafe = -1.0f;
     }
 }
-
-
-/* func_L30_0040B9D8 is defined in L30_0040B9D8-g8.c. */
-
-/* func_L30_0040C270 is defined in L30_0040C270-g8.c. */

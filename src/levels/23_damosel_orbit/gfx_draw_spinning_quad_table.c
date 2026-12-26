@@ -1,11 +1,12 @@
 #include "common.h"
-#include "game/render.h"
 #include "game/math.h"
+#include "game/render.h"
+
 /* Draws 40 quads from the level's quad table at the state object: refreshes the scale, spin and
    alpha, then transforms each quad's four corners. A unit of its own: its symbols mix macro addresses
    and $gp, and -frac2-hazard-labels keeps the label of the division guard on its padding nop. The
    non-clobbering copies write only private stack rows, so the state pointer read and its +0xE0
-   address stay live through to func_L22_002F3B38's third argument. */
+   address stay live through to multiply_vectors_xyz's third argument. */
 
 #include "structs/moby.h"
 #include "structs/world_quad.h"
@@ -35,9 +36,8 @@ extern Pair g_spinning_quad_corner_pairs[][4];
 
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
-extern void func_L22_002F3B38(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(float, void *, void *);
+extern void FastVecScale(void *, void *, float);
 
 /* Advances the spin angle and pulsing alpha, then draws the 40 quads of the level's quad table,
    oriented with the boss moby and lifted along its up axis. Does nothing without a boss. */
@@ -87,7 +87,7 @@ void gfx_draw_spinning_quad_table(Moby *moby) {
         v4[3] = 1.0f;
         v4[2] = g_quad_l23_depth;
         *(VecQuad *)offset = *(VecQuad *)v4;
-        func_L22_002F3B38(offset, offset, g_mothership_boss_moby + 0xE0);
+        multiply_vectors_xyz(offset, offset, g_mothership_boss_moby + 0xE0);
         FastVecAdd(position, g_mothership_boss_moby + 0x10, offset);
         qzero_nc(v4);
         v4[2] = pvars->angle;
@@ -101,7 +101,7 @@ void gfx_draw_spinning_quad_table(Moby *moby) {
         for (i = 0; i < 40; i++) {
             for (j = 0; j < 4; j++) {
                 uv_index = g_spinning_quad_corner_pairs[i][j].b;
-                FastVecScale(g_spinning_quad_scale, &quad.corners[j], g_spinning_quad_vertices[g_spinning_quad_corner_pairs[i][j].a]);
+                FastVecScale(&quad.corners[j], g_spinning_quad_vertices[g_spinning_quad_corner_pairs[i][j].a], g_spinning_quad_scale);
                 quad.uv[j][0] = g_spinning_quad_uvs[uv_index][0];
                 quad.uv[j][1] = g_spinning_quad_uvs[uv_index][1];
             }

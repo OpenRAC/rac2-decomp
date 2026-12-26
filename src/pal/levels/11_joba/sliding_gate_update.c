@@ -3,16 +3,13 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* func_PAL_L11_0041BA00, the PAL copy of func_L11_00416D70: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L11_00417340 becomes func_PAL_L11_0041C088; scale D_L11_001B0D98; scale D_L11_001B0D98; scale D_L11_001B0D98; scale D_L11_001B0D90; wrap D_L11_001B0D98 (((int)({e}) * 5 + 2) / 6). */
+/* sliding_l11_gate_update_pal, the PAL copy of sliding_l11_gate_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename joba_place_child_mobys becomes joba_place_child_mobys_pal; scale g_l11_gate_slide_frame_count; scale g_l11_gate_slide_frame_count; scale g_l11_gate_slide_frame_count; scale g_l11_gate_open_timer_init; wrap g_l11_gate_slide_frame_count (((int)({e}) * 5 + 2) / 6). */
 #include "pvars/sliding_gate.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 extern float g_l11_gate_local_offset[4] __attribute__((sda));
 extern void anim_start_blended_pal(char *, int, int, int);
-extern void func_002A0F48(char *);
-extern void func_002A10E8(char *);
-extern int FastDecTimer(void *);
 extern void joba_place_child_mobys_pal(char *);
 
 typedef struct { char pad[0x48]; float f48; } Obj48;
@@ -55,7 +52,7 @@ void sliding_l11_gate_update_pal(Moby *self) {
         {
             char *child = (void *)state->child_1C;
             qcopy(child + 0x10, position);
-            func_002A0F48(child);
+            refresh_moby_spatial_bounds(child);
         }
         {
             VecQuad *row = (VecQuad *)self->rot_rows;
@@ -69,7 +66,7 @@ void sliding_l11_gate_update_pal(Moby *self) {
             } while (count < 3);
         }
         mat_normalize_columns(state->child_1C->rot_rows);
-        func_002A10E8((void *)state->child_1C);
+        refresh_moby_spatial_bounds_from_basis((void *)state->child_1C);
         state->child_1C->flags |= 6;
         break;
     case 1:
@@ -131,7 +128,7 @@ void sliding_l11_gate_update_pal(Moby *self) {
         {
             char *child = (void *)state->child_1C;
             qcopy(child + 0x10, updated);
-            func_002A0F48(child);
+            refresh_moby_spatial_bounds(child);
         }
         {
         char *childMatrix = (void *)state->child_1C;
@@ -144,7 +141,7 @@ void sliding_l11_gate_update_pal(Moby *self) {
         }
         mat_normalize_columns(childMatrix + 0xC0);
         }
-        func_002A10E8((void *)state->child_1C);
+        refresh_moby_spatial_bounds_from_basis((void *)state->child_1C);
         state->child_1C->flags |= 6;
     }
 }

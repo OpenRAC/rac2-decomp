@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/world_quad.h"
+#include "game/gameplay.h"
 extern int g_flicker_sprite_frame[] __attribute__((sda));
 extern float g_flicker_uv_table[8] __attribute__((sda));
 extern struct { char pad[0x158]; short texture; } g_screen_adjust_offsets;
 extern int g_vram_fb_offset;
-extern int func_002F4BA8(int);
 extern void gfx_l30_draw_facing_sprite(void *,void *,float,float);
 /* Draws a flickering sprite at the object's position, with texture coordinates that change over time. */
 void gfx_draw_flicker_sprite(char *moby) {
@@ -20,8 +20,8 @@ void gfx_draw_flicker_sprite(char *moby) {
     packet.uv[3][0]=1.0f-g_flicker_uv_table[(uv_index+=1)&7];
     packet.uv[3][1]=1.0f-g_flicker_uv_table[(uv_index+=1)&7];
     packet.colors[3]=packet.colors[2]=packet.colors[1]=packet.colors[0]=0x60808080;
-    width_log2=func_002F4BA8(g_screen_adjust_offsets.texture);
-    height_log2=func_002F4BA8(0x200);
+    width_log2=log2dim(g_screen_adjust_offsets.texture);
+    height_log2=log2dim(0x200);
     packet.tex0=((s64)g_vram_fb_offset>>8);
     packet.tex0 |= ((s64)(g_screen_adjust_offsets.texture>>6)<<14);
     packet.tex0 |= ((s64)width_log2<<26);

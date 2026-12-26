@@ -3,7 +3,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
-extern void func_002A0F48(void *);
+#include "game/moby.h"
 
 /* Spawns a piece of flying debris from a parent moby with random speed, spin and lifetime. */
 unsigned char *debris_spawn(Moby *parent, int kind, void *position, void *rotation, int lifetime, int flags, void *velocity, void *spin, void *scale, float gravity, float width)
@@ -57,7 +57,7 @@ unsigned char *debris_spawn(Moby *parent, int kind, void *position, void *rotati
             scratch[3] = scratch[3] * scale_factor;
             qcopy((debris_vars->probe_offset), scratch);
         } else qcopy((debris_vars->probe_offset), scale);
-        func_002A0F48(debris);
+        refresh_moby_spatial_bounds(debris);
     }
     return debris;
 }

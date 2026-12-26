@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/hero.h"
-/* func_PAL_L00_002B9508, the PAL copy of func_L00_002B9598: the same C, where rename-macro func_L00_002B4458 becomes func_PAL_L00_002B4380; lit 0.2f becomes 0.28800002f; rename func_00282CC0_3 becomes func_00282CC0; rename func_00282C88_5 becomes func_00282C88; rename func_00282E20_3 becomes func_00282E20; rename func_00282CF0_3 becomes func_00282CF0; rename func_00283248_5 becomes func_00283248; rename func_00282D30_4 becomes func_00282D30. */
+/* hero_steer_reference_point_pal, the PAL copy of hero_steer_reference_point: the same C, where rename-macro DeflectHeroOffSteepSurface becomes DeflectHeroOffSteepSurface_pal; lit 0.2f becomes 0.28800002f; rename func_00282CC0_3 becomes FastVecAdd; rename func_00282C88_5 becomes vec_clear_128; rename func_00282E20_3 becomes vec_length_xy; rename func_00282CF0_3 becomes FastVecSub; rename func_00283248_5 becomes fast_arc_tan; rename func_00282D30_4 becomes FastVecScale. */
 #include "structs/hero.h"
 #include "structs/vector.h"
 
@@ -141,18 +141,18 @@ void hero_steer_reference_point_pal(void)
 /* Claims the first free slot of the eight 8-byte entries at resident +0x23EC: a slot whose
    leading short is clear takes the three arguments, a pending marker and its two extra
    fields, and the search stops at the first one taken. */
-/* The eight 8-byte entries func_L00_002B9C58 claims at resident +0x23EC. */
+/* The eight 8-byte entries hero_queue_delayed_event claims at resident +0x23EC. */
 /* Ticks the timer of each of the eight entries; one whose timer reports 2 is cleared and
-   fires: id 0x16 calls func_L00_002A61C8 with the resident byte at +0x149D, any other id
-   goes to func_L00_002B9B88 with the entry's argument. */
-/* The resident block, as far as func_L00_002B9D60 touches it. */
+   fires: id 0x16 calls hero_play_footstep_sound_dust with the resident byte at +0x149D, any other id
+   goes to hero_play_sound with the entry's argument. */
+/* The resident block, as far as hero_reset_position_and_direction touches it. */
 /* Reset the hero position and direction, the resident movement state and the related level objects. */
 /* queries a resident table with a stack request and blends a vector back into the resident record */
-/* The resident fields func_L00_002BA508 reads and writes. */
+/* The resident fields hero_setup_attached_object_transform reads and writes. */
 
 
-/* The level vector at +0x150 of the block func_L00_002BA410 queries. */
+/* The level vector at +0x150 of the block hero_probe_ground_slope_ahead queries. */
 /* Once per hero state, set up the object at resident +0x1220 (the special case uses a stored angle
-   and the level vector at +0x150 of the block func_L00_002BA410 queries, otherwise the unit scale
+   and the level vector at +0x150 of the block hero_probe_ground_slope_ahead queries, otherwise the unit scale
    and the parent transform) and pass the composed transform to the object at +0xF0.
    Does nothing once the byte at +0x123A is set. */

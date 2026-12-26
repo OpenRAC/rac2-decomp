@@ -19,7 +19,7 @@ extern void snivelak_copy_position_pair_after_setup(u8 *);
 extern void anim_play_on_self_or_child(u8 *, int, int, float);
 extern void snivelak_clean_up_arena_mobys(u8 *);
 extern void snivelak_play_voice_cues(u8 *);
-extern int weapon_select_aim_target(u8 *, int, void *, void *, float, float);
+extern int weapon_select_aim_target(u8 *, int, float, float, void *, void *);
 
 /* Initializes the boss hierarchy and applies damage, phase changes and speech. */
 void UpdateSnivelakBossDamage(Moby *moby)
@@ -132,5 +132,5 @@ void UpdateSnivelakBossDamage(Moby *moby)
     (((u8 *)state->body))[0xa8] = 255;
     (((u8 *)state->first_light))[0xa8] = 255;
     (((u8 *)state->second_light))[0xa8] = 255;
-    weapon_select_aim_target(moby, -1, 0, 0, 128.0f, 0.0f);
+    weapon_select_aim_target(moby, -1, 128.0f, 0.0f, 0, 0);
 }

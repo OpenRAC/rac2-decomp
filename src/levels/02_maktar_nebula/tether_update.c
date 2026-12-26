@@ -9,6 +9,7 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/render.h"
 
 extern char *g_moby_l02_pool;
 /* Prefix of the resident hero: position, captured actor and capture mode. */
@@ -24,13 +25,11 @@ extern float g_tether_strand_params[4] __attribute__((sda, aligned(16)));
 /* The vector address uses GP; its fourth component uses the absolute view. */
 extern float effectOffset003E87D8[4] SDATA(D_L02_001B0BF0);
 typedef struct { char pad[0x34]; unsigned short flags; } Actor;
-extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void tether_pull_entity(void *);
-extern void follow_camera_turn_to_point_at(char *, float, float);
 extern int tether_swing_entity(void *);
 extern void path_enemy_start_fall(void *, void *);
 extern void platform_start_fall(void *, void *);
-extern void gfx_add_draw_callback_first(void (*)(char *), void *);
 extern void DrawMirroredRibbons(char *);
 /* Updates a tether actor's capture, release, turning and attached effect. */
 void tether_update(Moby *actor) {
@@ -74,7 +73,7 @@ void tether_update(Moby *actor) {
                 angle = FastAddRotations(angle, 3.1415927f);
             turnStep = g_tether_turn_step * 0.0000048481375f;
             turnLimit = g_tether_turn_limit * 0.00029088825f;
-            math_approach_target_with_direction_mode(&actor->rot[2], &state->turn_speed, 0, angle, turnStep, turnStep * 3.0f, turnLimit);
+            math_approach_target_with_direction_mode(&actor->rot[2], angle, &state->turn_speed, turnStep, turnStep * 3.0f, turnLimit, 0);
             tether_pull_entity(actor);
             separation = vec_distance_xy(actor->position, g_hero.motion.pos);
             if (g_hero.lock_moby != target || separation > g_tether_break_separation) {

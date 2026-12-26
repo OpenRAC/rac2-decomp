@@ -17,9 +17,7 @@ extern int g_current_map_index __attribute__((sda));
 extern int g_game_l00_mode __attribute__((sda));
 extern char *g_aranos_launch_poses __attribute__((sda));
 extern int g_turn_state_table[];
-extern void StepAngleTowardTarget(void *,int,float,float);
 extern void hero_reset_position_and_direction_pal(void *,void *,int,int);
-extern int cam_is_trigger_ready(int);
 
 /* Turns the object by a set angle when triggered, with a sound and an optional camera cut, then settles at the final angle (PAL copy). */
 void triggered_turn_update_pal(Moby *obj) {

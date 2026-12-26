@@ -3,19 +3,19 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "game/text.h"
-/* func_002FA270 (1,552 bytes, 28 places): draws the ammo and item list rows of the vendor
- * menu, the icon with its overlay and the count text. -G8 sibling of 002F9BC0.c.
+/* DrawAmmoSelectList (1,552 bytes, 28 places): draws the ammo and item list rows of the vendor
+ * menu, the icon with its overlay and the count text. -G8 sibling of text_format_number_with_separators.c.
  * Own unit: -O2 -G8 -ffunction-sections -frac2-fix-scratch-reuse (config/cflags.txt).
- * - The first D_00239BA0 lookup is (IconInfo *)((char *)D_00239BA0 + idx * 224): addu v0,v0,s2.
+ * - The first g_weapon_table lookup is (IconInfo *)((char *)g_weapon_table + idx * 224): addu v0,v0,s2.
  * - alpha1 <<= 24; alpha0 <<= 24; before the colour stores, as retail's in-place sll.
- * - x = y + (D_001AD3B4 + b) as a temp for the first call gives retail's grouping.
+ * - x = y + (g_ammo_icon_offset_x + b) as a temp for the first call gives retail's grouping.
  * - The icon height h is rounded by a fix_truncsfsi2 right after the y rounding. Its integer
  *   scratch is never emitted on the R5900, but the register reload names for it decides which
  *   loads sched2 may lift above it. Retail's order is the one obtained when the second of two
  *   consecutive truncations reuses the first one's scratch: -frac2-fix-scratch-reuse
  *   (docs/build/compiler-notes.md; it changes no other USA v1.01 function). Allowed by owner
  *   ruling, 12 November 2026.
- * The small-data names follow retail's $gp (0x1AEFF0): D_001AD3B0..D_001AD3C8.
+ * The small-data names follow retail's $gp (0x1AEFF0): g_ammo_icon_base_y..g_ammo_icon_base_x.
  */
 #include "structs/weapon_row.h"
 typedef struct { int id, kind, spare[3], locked; } ItemRow;

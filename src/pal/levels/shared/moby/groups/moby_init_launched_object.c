@@ -50,4 +50,3 @@ void moby_init_launched_object_pal(Moby *moby, struct LaunchState *launch, int a
     else
         anim_start_blended_pal(moby, animation, frames, flags);
 }
-

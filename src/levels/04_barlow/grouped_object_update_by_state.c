@@ -13,9 +13,6 @@ extern int g_grouped_object_out_value_a __attribute__((sda));
 extern int g_grouped_object_out_value_b __attribute__((sda));
 extern char g_water_l04_grid_data[], g_grouped_object_call_arg_b[], g_grouped_object_call_arg_c[], g_grouped_object_call_arg_d[];
 extern void group_run_shared_routine(void);
-extern void water_update_controller(void *);
-extern void water_advance_controller_state(void *);
-extern void water_update_ripple_patches(void *);
 
 /* Runs the shared per-frame code for an object that belongs to a group, calling a different routine for each of its states. */
 void grouped_object_update_by_state(Moby *moby)

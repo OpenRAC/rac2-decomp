@@ -6,10 +6,10 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/math.h"
 
 
-extern void mat_apply_offset_to_object(void *, float, float, float);
-extern void part_spawn_masked_debris(char *, int, float *, unsigned char, float, float, float, float);
+extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
 
 /* A trigger that waits to be hit, remembers if a certain object hit it, then bursts and removes itself. */
 void rotating_trigger_burst_update(Moby *obj)
@@ -45,7 +45,7 @@ void rotating_trigger_burst_update(Moby *obj)
             offset[0] = 0.16666667f;
         }
         matrix_mul_vec3(offset, offset, obj->rot_rows);
-        part_spawn_masked_debris((char *)obj, 7, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+        part_spawn_masked_debris((char *)obj, 7, offset, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         PlayMobySound(0, 0, (char *)obj);
         DeleteMoby(obj);
         break;

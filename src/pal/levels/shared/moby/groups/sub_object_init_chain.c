@@ -44,4 +44,3 @@ char *sub_object_init_chain_copy_pal(char *object)
     F449e2f67_FUN_00336968(object + 1048);
     return object;
 }
-

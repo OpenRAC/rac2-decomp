@@ -26,5 +26,3 @@ void synthenoid_emit_exhaust_pal(Moby *object)
         part_spawn_object_relative_particle(object, &position, &velocity, &g_particle_params_c, 1);
     }
 }
-
-

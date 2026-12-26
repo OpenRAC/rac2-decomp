@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game/gameplay.h"
-/* func_PAL_L00_003AB208, the PAL copy of func_L00_003A7AF0: the same C, where 0.1f becomes 0.4166667f and both arms scale for 50 Hz. */
+/* lancer_init_pal, the PAL copy of lancer_init: the same C, where 0.1f becomes 0.4166667f and both arms scale for 50 Hz. */
 #include "pvars/lancer.h"
 #include "structs/moby.h"
 

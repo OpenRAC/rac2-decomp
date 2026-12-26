@@ -1,8 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
 
-extern int CollLine(const void *, const void *, int, void *, const void *);
-extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern unsigned char g_spark_origin_quad[];
 typedef struct {
     float point[4];

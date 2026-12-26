@@ -105,5 +105,3 @@ void menu_build_page_c_pal(char *object, UiPool *parent)
     *(int *)(object + 0x2D8) = 0;
     menu_update_two_part_flags_c_pal(object, 0);
 }
-
-

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/save.h"
 
 extern float g_fade_level_sda;
 
@@ -8,7 +9,6 @@ extern int ref_L00_0037E670_01;
 /* The same state word where it is NOT small data: the retail materialises its address. */
 extern float g_fade_level;
 
-extern void func_32B2C8(int, int, int, int, int);
 
 extern short g_screen_pair_x;
 extern short g_screen_pair_y;
@@ -44,5 +44,5 @@ void gfx_set_screen_pair_run_effect(int x, int y)
 {
     g_screen_pair_x = x;
     g_screen_pair_y = y;
-    func_32B2C8(8, 2, 0, 0, 0);
+    request_begin_slot(8, 2, 0, 0, 0);
 }

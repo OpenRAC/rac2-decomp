@@ -1,8 +1,10 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
-#include "game/render.h"
 #include "game/math.h"
+#include "game/render.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw11Vars {
@@ -26,27 +28,26 @@ typedef struct GfxDraw11Vars {
     /* 0xD0 */ f32 unk_D0;
 } GfxDraw11Vars;
 
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) RibbonVector;
 extern void part_l03_init_effect_record(unsigned char *, int, int, int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
 extern float math_fabs(float);
-extern int FastTweenColor(float, int, int);
+extern int FastTweenColor(int, int, float);
 extern void FastVecCross(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
-extern RibbonVector g_glow_ribbon_offset;
-extern RibbonVector g_camera_pose_buffer;
+extern Vec4A g_glow_ribbon_offset;
+extern Vec4A g_camera_pose_buffer;
 
 /* Draws a glowing ribbon through a list of points: a bright inner strip with a wider glow, brighter where a pulse passes. */
-void gfx_draw_glow_ribbon(Moby *object, RibbonVector *points, int count,
+void gfx_draw_glow_ribbon(Moby *object, Vec4A *points, int count,
                       int colorA, int colorB, int glowA, int glowB,
                       float innerA, float innerB, float outerA, float outerB, float extension) {
     GfxDraw11Vars *state = object->pvars;
-    RibbonVector view;
+    Vec4A view;
     WorldQuad outer, inner;
-    RibbonVector direction, side, origin, offset;
+    Vec4A direction, side, origin, offset;
     float phase = 0.0f;
     float startBlend, endBlend, delta, distance, width, length;
     float startInner, endInner, startOuter, endOuter;
@@ -95,12 +96,12 @@ void gfx_draw_glow_ribbon(Moby *object, RibbonVector *points, int count,
                 endBlend = 1.0f - distance / state->phase_width;
         }
         width = 1.0f;
-        startColor = FastTweenColor(startBlend, colorA, colorB);
-        startGlow = FastTweenColor(startBlend, glowA, glowB);
+        startColor = FastTweenColor(colorA, colorB, startBlend);
+        startGlow = FastTweenColor(glowA, glowB, startBlend);
         startInner = math_lerp_float(innerA, innerB, startBlend);
         startOuter = math_lerp_float(outerA, outerB, startBlend);
-        endColor = FastTweenColor(endBlend, colorA, colorB);
-        endGlow = FastTweenColor(endBlend, glowA, glowB);
+        endColor = FastTweenColor(colorA, colorB, endBlend);
+        endGlow = FastTweenColor(glowA, glowB, endBlend);
         endInner = math_lerp_float(innerA, innerB, endBlend);
         endOuter = math_lerp_float(outerA, outerB, endBlend);
         if (state->unk_3C & 4) {
@@ -116,26 +117,26 @@ void gfx_draw_glow_ribbon(Moby *object, RibbonVector *points, int count,
         FastVecCross(&side, &direction, &view);
         inner.colors[0] = inner.colors[1] = inner.colors[2] = inner.colors[3] = startColor;
         vec_scale_to_length(&side, &side, width * startInner * length);
-        FastVecAdd((RibbonVector *)inner.corners[0], &points[i], &side);
-        FastVecSub((RibbonVector *)inner.corners[1], &points[i], &side);
+        FastVecAdd((Vec4A *)inner.corners[0], &points[i], &side);
+        FastVecSub((Vec4A *)inner.corners[1], &points[i], &side);
         inner.colors[0] = inner.colors[1] = inner.colors[2] = inner.colors[3] = endColor;
         vec_scale_to_length(&side, &side, width * endInner * length);
-        FastVecAdd((RibbonVector *)inner.corners[2], &points[i + 1], &side);
-        FastVecSub((RibbonVector *)inner.corners[3], &points[i + 1], &side);
+        FastVecAdd((Vec4A *)inner.corners[2], &points[i + 1], &side);
+        FastVecSub((Vec4A *)inner.corners[3], &points[i + 1], &side);
         draw_world_quad(&inner, 0, 0);
         outer.colors[0] = outer.colors[1] = outer.colors[2] = outer.colors[3] = startGlow;
         vec_scale_to_length(&side, &side, width * startOuter * length);
-        FastVecAdd((RibbonVector *)outer.corners[0], &points[i], &side);
-        FastVecSub((RibbonVector *)outer.corners[1], &points[i], &side);
+        FastVecAdd((Vec4A *)outer.corners[0], &points[i], &side);
+        FastVecSub((Vec4A *)outer.corners[1], &points[i], &side);
         outer.colors[0] = outer.colors[1] = outer.colors[2] = outer.colors[3] = endGlow;
         vec_scale_to_length(&side, &side, width * endOuter * length);
-        FastVecAdd((RibbonVector *)outer.corners[2], &points[i + 1], &side);
-        FastVecSub((RibbonVector *)outer.corners[3], &points[i + 1], &side);
+        FastVecAdd((Vec4A *)outer.corners[2], &points[i + 1], &side);
+        FastVecSub((Vec4A *)outer.corners[3], &points[i + 1], &side);
         FastVecScale(&direction, &direction, extension);
-        FastVecSub((RibbonVector *)outer.corners[0], (RibbonVector *)outer.corners[0], &direction);
-        FastVecSub((RibbonVector *)outer.corners[1], (RibbonVector *)outer.corners[1], &direction);
-        FastVecAdd((RibbonVector *)outer.corners[2], (RibbonVector *)outer.corners[2], &direction);
-        FastVecAdd((RibbonVector *)outer.corners[3], (RibbonVector *)outer.corners[3], &direction);
+        FastVecSub((Vec4A *)outer.corners[0], (Vec4A *)outer.corners[0], &direction);
+        FastVecSub((Vec4A *)outer.corners[1], (Vec4A *)outer.corners[1], &direction);
+        FastVecAdd((Vec4A *)outer.corners[2], (Vec4A *)outer.corners[2], &direction);
+        FastVecAdd((Vec4A *)outer.corners[3], (Vec4A *)outer.corners[3], &direction);
         draw_world_quad(&outer, 0, 0);
     }
     VU1_addGSregister(0x47, 0x5360B);

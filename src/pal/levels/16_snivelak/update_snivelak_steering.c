@@ -24,8 +24,8 @@ extern struct {
     char pad[0x1fb0];
     float x, y;
 } g_hero;
-#define D_0018BDD0 g_hero.x
-#define D_0018BDD4 g_hero.y
+#define g_player_state g_hero.x
+#define g_pad_stick_y g_hero.y
 extern float g_steering_filtered_turn __attribute__((sda));
 extern float g_steering_accel_rate __attribute__((sda));
 extern float g_steering_accel_rate_alt[] MACRO_ADDR;

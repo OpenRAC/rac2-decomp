@@ -1,4 +1,4 @@
-/* func_PAL_L12_00422B60, the PAL copy of func_L12_0041D808: the same C, where template us2 func_US2_L12_0041EC70; rename func_L01_002C98B8 becomes func_PAL_L01_002C9B28; lit 0.0028000001f becomes 0.6f; lit 0.5f becomes 0.6f; lit 0.6f becomes 0.0028000001f. */
+/* UpdateTodanoRotatingLift_pal, the PAL copy of UpdateTodanoRotatingLift: the same C, where template us2 UpdateTodanoRotatingLift_us2; rename hero_set_move_state_by_speed becomes hero_set_move_state_by_speed_pal; lit 0.0028000001f becomes 0.6f; lit 0.5f becomes 0.6f; lit 0.6f becomes 0.0028000001f. */
 
 #include "common.h"
 #include "structs/voice.h"

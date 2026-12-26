@@ -1,9 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/flight_motion.h"
+#include "vector_math.h"
+
 
 extern char *moby_get_motion_data(char *object, int flag);
 
-extern void func_00282C88_2(char *target);
 
 extern void moby_clear_links(char *object);
 
@@ -20,7 +22,7 @@ extern int g_feltzin_challenge_state[];
 /* Initialises a spawned sub-object from the owner's fields and increments a shared counter, then runs three follow-up calls and conditionally two more. */
 void moby_init_spawned_sub_object(Moby *object, int flag)
 {
-    char *sub;
+    FlightMotion *sub;
     int **slotPtr;
 
     sub = moby_get_motion_data(object, flag);
@@ -31,17 +33,17 @@ void moby_init_spawned_sub_object(Moby *object, int flag)
     object->update_dist = 255;
     object->flags = object->flags & 0xfffc;
     object->collision = object->pclass->collision;
-    *(int *)(sub + 0x110) = 1;
-    *(int *)(sub + 0xF8) = 0;
-    func_00282C88_2(sub + 112);
-    *(int *)(sub + 0x10C) = 0;
-    *(int *)(sub + 0x118) = 0;
-    *(int *)(sub + 0xFC) = 0;
-    *(int *)(sub + 0x134) = 0;
-    *(int *)(sub + 0x14C) = 1;
-    *(int *)(sub + 0x15C) = 0;
+    sub->is_active = 1;
+    sub->unk_0F8 = 0;
+    vec_clear_128(sub->side_offset);
+    sub->unk_10C = 0;
+    sub->is_attacking = 0;
+    sub->has_side_offset = 0;
+    *(int *)(&sub->circle_angle) = 0;
+    sub->shows_marker = 1;
+    sub->wall_hits = 0;
     slotPtr = object->pvars;
-    *(float *)*slotPtr = (float)*(int *)(sub + 0x148);
+    *(float *)*slotPtr = (float)*(int *)(&sub->max_health);
     g_feltzin_challenge_state[4] = g_feltzin_challenge_state[4] + 1;
     moby_clear_links(object);
     follower_set_state(object, 1);
@@ -56,19 +58,9 @@ void moby_init_spawned_sub_object(Moby *object, int flag)
 /* Returns the stored value of an object, or zero if it has none. */
 int moby_get_sub_object_stored_value(char *object, int flag)
 {
-    char *sub = moby_get_motion_data(object, flag);
+    FlightMotion *sub = moby_get_motion_data(object, flag);
 
     if (sub == 0)
         return 0;
-    return *(int *)(sub + 0x110);
+    return sub->is_active;
 }
-
-/* func_L05_0037B108 is defined in L05_0037B108.c for its absolute-symbol profile. */
-
-/* func_L05_0037B210 is defined in L05_0037AEC0-g8.c (this unit has no $gp access for it). */
-
-/* func_L05_0037B3A0 uses the verified one-argument state-query interface in L05_0037B3A0.c. */
-
-
-
-/* func_L05_0037B538 is defined in L05_0037B538.c. */

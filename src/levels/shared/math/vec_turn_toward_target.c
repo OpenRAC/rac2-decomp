@@ -1,6 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/math.h"
+
+extern float FastArcSin(float);
+extern float math_step_spring_damper_stored(void *velocity, float current, float target, float spring, float damping,
+    float limit);
 
 
 /* Turns a facing vector part of the way toward a target, easing the turn, and can give back the rotation used. */

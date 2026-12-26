@@ -5,7 +5,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/audio.h"
-/* func_PAL_L07_003FB840, the PAL copy of func_L07_003F7048: the same C, where rename func_L07_003F7BF0 becomes func_PAL_L07_003FC408; rename func_L07_003F8780 becomes func_PAL_L07_003FCFE0; rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L07_003F80B8 becomes func_PAL_L07_003FC8D0; rename func_L07_003F9028 becomes func_PAL_L07_003FD928; rename func_L07_003F8908 becomes func_PAL_L07_003FD168; rename func_L07_003F9088 becomes func_PAL_L07_003FD988; rename func_002AEB60 becomes func_PAL_002AF6C0; rename func_L07_003F8CD0 becomes func_PAL_L07_003FD5D0; rename func_002A7470 becomes func_PAL_002A7E68; rename func_002A6C58 becomes func_PAL_002A7650; rename func_L07_003F8D90 becomes func_PAL_L07_003FD690; .... */
+/* boss_update_pal, the PAL copy of boss_update: the same C, where rename UpdatePhasedDamageState becomes UpdatePhasedDamageState_pal; rename boss_setup_screen_effect becomes boss_setup_screen_effect_pal; rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename boss_move_toward_target becomes boss_move_toward_target_pal; rename boss_select_idle_anim becomes boss_select_idle_anim_pal; rename enemy_choose_action becomes enemy_choose_action_pal; rename boss_select_attack_anim becomes boss_select_attack_anim_pal; rename math_is_value_within_step becomes math_is_value_within_step_pal; rename group_launch_members becomes group_launch_members_pal; rename anim_start_blended becomes anim_start_blended_pal; rename SetDeathBits becomes SetDeathBits_pal; rename siberius_gun_update_aim becomes siberius_gun_update_aim_pal; .... */
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"

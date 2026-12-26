@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* func_PAL_L09_004005A8, the PAL copy of func_L09_003FB9F8: the same C, where rename func_L08_0034A078 becomes func_PAL_L08_0034C4A8. */
+/* UpdateBeamLinkStrips_pal, the PAL copy of UpdateBeamLinkStrips: the same C, where rename part_spawn_short_lived becomes part_spawn_short_lived_pal. */
 #include "structs/vector.h"
 
 extern char *part_spawn_short_lived_pal(void *, void *, int, void *);

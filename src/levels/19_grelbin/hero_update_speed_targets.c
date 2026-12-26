@@ -3,10 +3,6 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_L19_002B0148 is defined in L19_002B0148-flags.c. */
-
-
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Sets the hero's target speeds for walking and turning each frame and eases the speed values toward them. */
 void hero_l19_update_speed_targets(void) {
@@ -72,6 +68,3 @@ slow:
             0.06666667f);
     }
 }
-
-
-/* func_L19_002B7820 is defined in L19_002A88C8-ground-g8.c. */

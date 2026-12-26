@@ -2,7 +2,8 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
-/* func_PAL_L00_004266C8, the PAL copy of func_L00_004212B8: the same C, where the 15 and 16 frame limits
+#include "game/camera.h"
+/* cam_follow_compute_position_pal, the PAL copy of cam_follow_compute_position: the same C, where the 15 and 16 frame limits
    become 12 and 13 and the timers are scaled by (D * 5 + 2) / 6. */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -31,11 +32,8 @@ typedef struct {
     s16 hEC;
     s16 hEE;
 } Ctl;
-extern int FastDecTimer(void *);
 extern void hero_copy_vector_to_out(void *, void *);
-extern int cam_resolve_position(void *, int);
 extern float cam_compute_signed_angle_to_point(void *, float);
-extern void cam_compute_offset(void *, int, float);
 extern int g_hero_locked_flag MACRO_ADDR;
 extern float g_cam_follow_distance_max __attribute__((sda));
 extern float g_cam_follow_distance_min __attribute__((sda));

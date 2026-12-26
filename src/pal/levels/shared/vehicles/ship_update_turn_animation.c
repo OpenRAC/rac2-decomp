@@ -1,9 +1,8 @@
-/* func_PAL_L05_00449258, the PAL copy of func_L05_00442F90: the same C, with the turn time scaled for 50 Hz. */
+/* ship_update_turn_animation_pal, the PAL copy of ship_update_turn_animation: the same C, with the turn time scaled for 50 Hz. */
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-extern int FastDecTimer(void *);
 extern int g_ship_turn_anim_early __attribute__((sda)), g_ship_turn_anim_default __attribute__((sda));
 /* Runs the ship's turn animation: when it is facing upside down it starts a timed blend of the ship's basis, returning 1 while it plays (PAL: 50 Hz). */
 int ship_update_turn_animation_pal(char *object)

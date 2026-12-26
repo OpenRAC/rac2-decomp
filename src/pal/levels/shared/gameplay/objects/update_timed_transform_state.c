@@ -3,7 +3,7 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
-/* func_PAL_L05_00448114, the PAL copy of func_L05_00441F30: the same C, where rename func_L05_00442A58 becomes func_PAL_L05_00448CA8; rename func_L05_004432E0 becomes func_PAL_L05_004495C8; rename func_L05_00443740 becomes func_PAL_L05_00449A28; rename func_L00_002B30E8 becomes func_PAL_L00_002B3000; rename func_L05_00442560 becomes func_PAL_L05_00448790; scale D_L05_001B1ADC - 20. */
+/* UpdateTimedTransformState_pal, the PAL copy of UpdateTimedTransformState: the same C, where rename UpdateSteeringInput becomes UpdateSteeringInput_pal; rename cam_update_chase_position becomes cam_update_chase_position_pal; rename UpdateDrivenMobyTransform becomes UpdateDrivenMobyTransform_pal; rename hero_record_play_counters becomes hero_record_play_counters_pal; rename ship_respawn_at_best_saved_slot becomes ship_respawn_at_best_saved_slot_pal; scale g_ship_crash_recovery_time - 20. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 

@@ -13,7 +13,7 @@ typedef struct {
 extern void gfx_init_beam_packet(void *);
 extern Vec4 g_camera_l05_position;
 
-/* The func_L05_0037D7D8 strip with this level's own setup helper: one strip from start
+/* The gfx_draw_glowing_strip strip with this level's own setup helper: one strip from start
    to end, one colour, a caller texture and each end's basis taken from that end. */
 /* Draws a flat coloured strip between two points, facing the camera. */
 void gfx_l05_draw_beam_strip(Vec4 *start, Vec4 *end, unsigned int color, int texture, float width)

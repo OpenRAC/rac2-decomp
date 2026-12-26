@@ -1,9 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
-/* func_L11_00438880: skips set entries in the 13-byte flag table at state+0x380,
+/* chain_creature_draw_ribbon: skips set entries in the 13-byte flag table at state+0x380,
  * then for each pair of points state+0x100+prev*16 / state+0x100+next*16
- * fills a four-corner quad record twice (func_00281DE8 setup, func_00280B90
+ * fills a four-corner quad record twice (gfx_init_quad_packet_state setup, draw_world_quad
  * submit) with different widths, colours and UVs, and
  * finally advances the scrolling UV offset at state+0x35C, wrapping to [-1,1].
  * Built -G8 -g -mno-split-addresses in its own unit (SDATA UV base, absolute

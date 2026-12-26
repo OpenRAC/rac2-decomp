@@ -34,7 +34,6 @@ typedef struct {
 } T3F9568_Obj;
 
 extern char g_collision_hit_object[];
-extern s32 CollLine(void *, void *, int, void *, int);
 
 /* Checks whether the enemy has a clear line to its target. Returns 1 if something blocks the view. */
 s32 enemy_check_line_of_sight(T3F9568_Obj *moby, s32 checkSolid, s32 fromPathPoint, s32 lowShot)

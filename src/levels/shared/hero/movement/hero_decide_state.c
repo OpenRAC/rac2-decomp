@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
-/* func_L00_002CB3A8 (26432 bytes, 11 places: levels 0, 2, 5, 6, 10, 14, 15, 24, 25, 26, 30), the hero
+/* hero_l00_decide_state (26432 bytes, 11 places: levels 0, 2, 5, 6, 10, 14, 15, 24, 25, 26, 30), the hero
  * state decider of the shared level code.  Its own file for the decider profile in
- * config/cflags.txt (as func_L19_002CAAB0).
+ * config/cflags.txt (as hero_l19_decide_state_transition).
  *
  * The probe loop of states 0x28/0x29: `pos` is computed at the top of the loop body, so
  * loop.c hoists it after gcse's PRE insertions of the &sp48..&sp5C call arguments; that gives

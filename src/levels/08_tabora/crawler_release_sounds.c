@@ -5,16 +5,20 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/gameplay.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/collision.h"
-#include "game/render.h"
-#include "game/particles.h"
 #include "game/animation.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 #include "game/hero.h"
-#include "game/ui.h"
+#include "game/render.h"
 #include "game/save.h"
+#include "game/ui.h"
+
+extern struct Particle *part_l01_spawn_glow(void *position, int start_color, int end_color, float start_size,
+    float end_size, int life);
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 typedef struct {
     u8 pad00[0x20];
@@ -24,7 +28,6 @@ typedef struct {
 } CollisionResult;
 
 extern CollisionResult g_collision_l08_result;
-extern int CollLine(void *, void *, int, void *, int);
 
 
 typedef struct { u8 pad_0[0x20]; u8 flags; } FlareMoby;
@@ -42,10 +45,8 @@ extern int g_lens_l08_flare_base_size;
 extern ScreenExtent g_screen_width __attribute__((sda));
 
 
-extern int func_001163B0(void);
-extern int coll_test_hit_at_bone(void *, int, int, int, int, int, float, float, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
-extern int coll_cast_object_line(void *, void *, void *, int, int, int, int, float, float);
+extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
+extern int coll_cast_object_line(void *, void *, void *, int, float, float, int, int, int);
 
 /* the level's object-handle table entry: 0x100 bytes, indexed by the handle */
 typedef struct {
@@ -113,7 +114,7 @@ typedef struct {
     s32 f484;
     s32 f488;
     u8  f48C[8];
-} Moby;
+} CrawlerData;
 
 /* the 16-byte block at Ent+0x10 the driver works on */
 typedef struct {
@@ -130,52 +131,34 @@ typedef struct {
     f32 f24;
 } Sub24;
 
-extern s32 func_2F9A60();
 extern int func_2F9A90();
-extern void func_328A38(s32, s32);
-extern s32 func_327898(s32, s32);
 extern s32 func_2EA300(void *, void *, s32, s32, s32);
-extern void func_3347E0(Ent *, void *, s32, s32, f32);
-extern s32 func_3357E8(Ent *, void *, s32);
 extern void func_329EC0(Ent *, f32);
-extern f32 func_3278F0(f32, f32);
-extern f32 func_2FA3C8(f32);
-extern f32 func_2FA3E0(f32);
-extern void func_2F9DF0(void *, void *, void *);
-extern void func_2F9E20(void *, void *, void *);
-extern void func_2FA0B8(void *, void *, f32);
 extern void sandfly_pick_flight_target(Ent *);
 extern f32 g_ground_height_result;
 
-extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
 extern void vehicle_compute_height_limits(Ent *);
 extern void sandfly_release_sounds(Ent *);
-
-/* func_L08_003D8348 is defined in L08_003D8348-init.c. */
 
 /* the entry's sound handle and both of the moby's own handles are released */
 /* Stops the sounds this creature is playing and marks it as finished. */
 void crawler_release_sounds(Ent *moby)
 {
-    Moby *vars = moby->f68;
+    CrawlerData *vars = moby->f68;
     s32 done, second_handle;
 
-    if (moby->f21 != 0xFF) func_328A38(moby->f21, 1);
-    if (vars->f484 != -1) func_328A38(vars->f484, 1);
+    if (moby->f21 != 0xFF) moby_set_byte_on_group(moby->f21, 1);
+    if (vars->f484 != -1) moby_set_byte_on_group(vars->f484, 1);
     second_handle = vars->f488;
     done = 1;
     if (second_handle == -1) {
         done = 1;
     } else {
-        func_328A38(vars->f484, 1);
+        moby_set_byte_on_group(vars->f484, 1);
         done = 1;
     }
     moby->fBC = done;
 }
-
-/* func_L08_003D8AB0 uses -fno-gcse in L08_003D8AB0.c. */
-
-/* func_L08_003D8CA8 is matched in its own unit, src/levels/08_tabora/crawler_choose_goal.c (-g). */
 
 
 /* Walks the Spitting Dune Crawler toward its goal at the given speed and turn rate, switches its wobble now and then, and sets its animation speed from how fast it moves. */
@@ -218,27 +201,27 @@ int crawler_move_toward_goal(u8 *object, float accel, float unused1, float dampi
 /* Counts down the crawler's timers and ages it by one frame. */
 void crawler_tick_timers(Ent *moby)
 {
-    Moby *vars = moby->f68;
+    CrawlerData *vars = moby->f68;
     u16 age;
 
     if (moby->fBC != 0) {
         moby->fBC = 0;
         if (vars->f448 < 200) {
-            vars->f448 = func_327898(300, 360);
+            vars->f448 = math_random_int_range(300, 360);
             vars->f40E = 12;
         }
     }
     age = moby->f96;
     if (vars->f254 == 2) {
-        if (func_2F9A60(&vars->f448)) vars->f40E = 3;
+        if (fast_dec_word_timer(&vars->f448)) vars->f40E = 3;
     }
     age = moby->f96;
     if (age <= 0xFFFDu) moby->f96 = age + 1;
     if (moby->f20 == 8) {
-        if (moby->f95 == 0) func_2F9A60(&vars->f48C);
+        if (moby->f95 == 0) fast_dec_word_timer(&vars->f48C);
     }
-    func_2F9A60(&vars->f440);
-    func_2F9A60(&vars->f44C);
+    fast_dec_word_timer(&vars->f440);
+    fast_dec_word_timer(&vars->f44C);
 }
 
 typedef struct {
@@ -254,7 +237,7 @@ extern HeightGate g_init_context;
 extern char g_collision_aim_vector[];
 extern void moby_store_ground_height(void *);
 /* EE ABI interleaving of (f32 *, f32 *, s32, f32, f32, f32, f32): each bank keeps its order. */
-extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
 /* Handles hits on the Spitting Dune Crawler and turns its body and three joints to face the hero. */
 void crawler_update_hits_aim(u8 *object)
@@ -288,7 +271,7 @@ void crawler_update_hits_aim(u8 *object)
     }
     *(float *)(object + 0x2C) +=
         (*(float *)(*(char **)(object + 0x24) + 0x24) * 1.7f - *(float *)(object + 0x2C)) * 0.05f;
-    hit = func_3357E8((Ent *)object, state + 0x50, 0);
+    hit = moby_apply_damage_to_object((Ent *)object, state + 0x50, 0);
     if (hit) {
         if (hit == 5) *(int *)(state + 0xE0) = 0;
         *(int *)(state + 0x48C) = 240;
@@ -304,14 +287,12 @@ void crawler_update_hits_aim(u8 *object)
         matrix_from_basis_rows(inverse, matrix);
         matrix_from_basis_rows(other, object + 0xC0);
         coll_probe_ground_height_below(object + 0x10, 0, 0.5f);
-        func_2FA0B8(angles, g_collision_aim_vector, 1.0f);
+        vec_scale_to_length(angles, g_collision_aim_vector, 1.0f);
         matrix_mul_vec3(angles, angles, inverse);
         target = fast_arc_tan(angles[2], angles[0]);
-        math_approach_target_with_direction_mode(pitchAngle, state + 0x460, target, 0.0017453294713050127f,
-                      0.0017453294713050127f, 0.10471977293491364f, 0);
+        math_approach_target_with_direction_mode(pitchAngle, target, state + 0x460, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977293491364f, 0);
         target = -fast_arc_tan(angles[2], angles[1]);
-        math_approach_target_with_direction_mode(rollAngle, state + 0x464, target, 0.0017453294713050127f,
-                      0.0017453294713050127f, 0.10471977293491364f, 0);
+        math_approach_target_with_direction_mode(rollAngle, target, state + 0x464, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977293491364f, 0);
     }
     if (object[0x20] == 8 && !object[0x95]) {
         moby_transform_joint_to_world(object, 1, point);
@@ -355,7 +336,7 @@ void crawler_spawn_spit_effect(char *object)
     char *state = *(char **)(object + 0x68), *particle;
     float heading, angle;
     int fade_in, hold, fade_out;
-    coll_test_hit_at_bone(object,1,1,0,1,0,0.5f,(float)*(u8 *)(state+0x34),1.0f);
+    coll_test_hit_at_bone(object, 1, 0.5f, (float)*(u8 *)(state+0x34), 1, 1.0f, 0, 1, 0);
     copy_matrix_rotation(matrix,object+0xC0);
     moby_transform_joint_to_world(object,1,point);
     qcopy_nc(origin,point);
@@ -370,17 +351,17 @@ void crawler_spawn_spit_effect(char *object)
     }
     FastVecAdd(end,end,start);
     effect_create_timed(end,object,1,0x808080,127,30,255,0.5f);
-    coll_cast_object_line(object,start,end,1,0,1,0,(float)*(u8 *)(state+0x34),1.0f);
+    coll_cast_object_line(object, start, end, 1, (float)*(u8 *)(state+0x34), 1.0f, 0, 1, 0);
     vec_scale_to_length(step,matrix+4,0.1f);
     FastVecAdd(start,start,step);
     FastVecAdd(end,end,step);
     end[2]+=math_random_float_range(-0.2f,0.2f);
-    coll_cast_object_line(object,start,end,1,0,1,0,(float)*(u8 *)(state+0x34),1.0f);
+    coll_cast_object_line(object, start, end, 1, (float)*(u8 *)(state+0x34), 1.0f, 0, 1, 0);
     vec_scale_to_length(step,matrix+4,-0.2f);
     FastVecAdd(start,start,step);
     FastVecAdd(end,end,step);
     end[2]+=math_random_float_range(-0.2f,0.2f);
-    coll_cast_object_line(object,start,end,1,0,1,0,(float)*(u8 *)(state+0x34),1.0f);
+    coll_cast_object_line(object, start, end, 1, (float)*(u8 *)(state+0x34), 1.0f, 0, 1, 0);
     heading=*(float *)(object+0xF8);
     velocity[3]=0.6f; accel[3]=1.5f;
     { int i; for(i=1;i>=0;i--) {
@@ -401,7 +382,7 @@ void crawler_spawn_spit_effect(char *object)
         hold=FloatToInt(math_random_float_range(12,14.40000057220459f));
         fade_out=FloatToInt(math_random_float_range(200,240.00001525878906f));
         particle=part_spawn_trail(position,velocity,accel,0x40101080,0x10101080,fade_in,hold,fade_out,-1);
-        if(particle && (func_001163B0()&1)) particle[3]=0x48;
+        if(particle && (rand()&1)) particle[3]=0x48;
     }
     }
     velocity[3]=0.05f; accel[3]=0.07f;
@@ -424,24 +405,15 @@ void crawler_spawn_spit_effect(char *object)
         hold=FloatToInt(math_random_float_range(20,24));
         fade_out=FloatToInt(math_random_float_range(200,240.00001525878906f));
         particle=part_spawn_trail(position,velocity,accel,0x801010FF,0x801010FF,fade_in,hold,fade_out,-1);
-        if(particle && (func_001163B0()&1)) particle[3]=0x48;
+        if(particle && (rand()&1)) particle[3]=0x48;
     }
     }
 }
 
 
-/* func_L08_003D9F68 is defined in L08_003D9F68-g8.c. */
-
-/* func_L08_003F6D30 is defined in L08_003F6D30-g8.c. */
-
-/* func_L08_003F6E18 is defined in L08_003F6E18-g8.c. */
-
-
 extern u32 g_far_target_flag;
 
 /* 128-bit copies reach lq/sq only through TImode. */
-
-/* func_L08_003F79E0 is defined in L08_003F79E0-qcopy-barrier.c. */
 
 /* Projects the flare object to the screen and draws its 12 sprites along the line
    through the screen centre, faded by distance and by how far off-centre it is
@@ -559,8 +531,6 @@ void glider_update(u8 *self) {
     }
 }
 
-/* func_L08_0040F9D0 is matched in its own unit, src/levels/shared/moby/groups/moby_spawn_spinning_object.c (-frac2-qcopy -frac2-qcopy-barrier). */
-
 /* Moves a thrown object by its speed, bounces it off walls, carries its mount along, and removes it when it stops or leaves the level. */
 void thrown_l08_object_update(char *object)
 {
@@ -607,8 +577,6 @@ void thrown_l08_object_update(char *object)
 }
 
 
-extern int func_001163B0(void);
-
 /* Sprays a ring of dust puffs around a point, flying outward and upward. */
 void part_spawn_dust_burst(char *moby, void *position, int count,
                       float speed, float rise, float maxRadius, float minRadius,
@@ -642,7 +610,7 @@ void part_spawn_dust_burst(char *moby, void *position, int count,
             hold = FloatToInt(math_random_float_range(20.0f, 40.0f));
             fade_out = FloatToInt(math_random_float_range(30.0f, 60.0f));
             particle = part_spawn_trail(offset, velocity, accel, 0x50204050, 0x7F7F7F, fade_in, hold, fade_out, -1);
-            if (particle && (func_001163B0() & 1))
+            if (particle && (rand() & 1))
                 particle->blend = 0x48;
         }
     }
@@ -653,7 +621,7 @@ void part_spawn_dust_burst(char *moby, void *position, int count,
 /* Drops five small sparkles around the creature that float up from the ground. */
 void part_spawn_ground_sparkles(Ent *moby)
 {
-    Moby *vars = moby->f68;
+    CrawlerData *vars = moby->f68;
     f32 position[4];
     f32 angle, radius, first, second;
     int life, i;
@@ -678,17 +646,17 @@ void part_spawn_ground_sparkles(Ent *moby)
 /* Stops the sounds this creature is playing and marks it as finished. */
 void sandfly_release_sounds(Ent *moby)
 {
-    Moby *vars = moby->f68;
+    CrawlerData *vars = moby->f68;
     s32 done, second_handle;
 
-    if (moby->f21 != 0xFF) func_328A38(moby->f21, 1);
-    if (vars->f1D8 != -1) func_328A38(vars->f1D8, 1);
+    if (moby->f21 != 0xFF) moby_set_byte_on_group(moby->f21, 1);
+    if (vars->f1D8 != -1) moby_set_byte_on_group(vars->f1D8, 1);
     second_handle = vars->f1DC;
     done = 1;
     if (second_handle == -1) {
         done = 1;
     } else {
-        func_328A38(vars->f1D8, 1);
+        moby_set_byte_on_group(vars->f1D8, 1);
         done = 1;
     }
     moby->fBC = done;
@@ -698,10 +666,10 @@ void sandfly_release_sounds(Ent *moby)
 /* Stops the creature's queued sound and clears its flag. */
 void snd_stop_queued(Ent *moby)
 {
-    Moby *vars = moby->f68;
+    CrawlerData *vars = moby->f68;
 
     if (vars->f18C != 0) {
-        func_2F9A60(vars->f1CC);
+        fast_dec_word_timer(vars->f1CC);
         vars->f18C = 0;
     }
 }
@@ -715,8 +683,8 @@ void sandfly_pick_flight_target(Ent *object) {
     char *state = object->f68;
 
     if (!coll_test_point_against_shapes(state + 0x160, *(int *)(state + 0x1A8), -1, -1, -1)) {
-        if ((func_001163B0() & 1) || *(int *)(state + 0x144) == 2 || *(short *)(state + 0x1BC)) {
-            if (*(int *)(state + 0x184) == -1 || (func_001163B0() & 1)) {
+        if ((rand() & 1) || *(int *)(state + 0x144) == 2 || *(short *)(state + 0x1BC)) {
+            if (*(int *)(state + 0x184) == -1 || (rand() & 1)) {
                 qcopy(state + 0x160, state + 0x150);
             } else {
                 *(float *)(state + 0x160) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
@@ -743,10 +711,10 @@ void sandfly_pick_flight_target(Ent *object) {
         if (*(short *)(state + 0x1BC) && vec_distance_xy(state + 0x160, g_hero.motion.pos) < 3.0f) {
             float offset = math_random_float_range(3.0f, 5.0f);
             float value = *(float *)(state + 0x160);
-            *(float *)(state + 0x160) = (func_001163B0() & 1) ? value - offset : value + offset;
+            *(float *)(state + 0x160) = (rand() & 1) ? value - offset : value + offset;
             offset = math_random_float_range(3.0f, 5.0f);
             value = *(float *)(state + 0x164);
-            *(float *)(state + 0x164) = (func_001163B0() & 1) ? value - offset : value + offset;
+            *(float *)(state + 0x164) = (rand() & 1) ? value - offset : value + offset;
         }
     } else if (*(int *)(state + 0x1A8) == -1) {
         math_closest_point_on_polygon_edge(state + 0x160, state + 0x160, g_path_segment_list + 0x10, *(int *)g_path_segment_list);
@@ -763,49 +731,43 @@ void sandfly_pick_flight_target(Ent *object) {
 /* Picks a random spot around the sandfly (kept away from the hero), then picks its final flight point. */
 void sandfly_pick_random_target(Ent *moby)
 {
-    Moby *vars = moby->f68;
+    CrawlerData *vars = moby->f68;
     Quad local;
     f32 min_angle = -3.1415927f;
     f32 max_angle = 3.1415927f;
     f32 angle;
 
-    angle = func_3278F0(min_angle, max_angle);
-    vars->f160 = func_2FA3C8(angle) * (f32)vars->f189;
-    angle = func_3278F0(min_angle, max_angle);
-    vars->f164 = func_2FA3E0(angle) * (f32)vars->f189;
+    angle = math_random_float_range(min_angle, max_angle);
+    vars->f160 = FastCos(angle) * (f32)vars->f189;
+    angle = math_random_float_range(min_angle, max_angle);
+    vars->f164 = FastSin(angle) * (f32)vars->f189;
     vars->f168 = 0.0f;
-    func_2F9DF0((char *)vars + 0x160, (char *)vars + 0x160, (char *)vars + 0x150);
+    FastVecAdd((char *)vars + 0x160, (char *)vars + 0x160, (char *)vars + 0x150);
     vars->f168 = vars->f168 + 1.7f;
     if (vars->f1BC != 0) {
-        func_2F9E20(&local, (char *)vars + 0x160, g_hero.motion.pos);
+        FastVecSub(&local, (char *)vars + 0x160, g_hero.motion.pos);
         *(s32 *)((char *)&local + 8) = 0;
-        func_2FA0B8(&local, &local, 8.0f);
-        func_2F9DF0((char *)vars + 0x160, (char *)vars + 0x160, &local);
+        vec_scale_to_length(&local, &local, 8.0f);
+        FastVecAdd((char *)vars + 0x160, (char *)vars + 0x160, &local);
     }
     sandfly_pick_flight_target(moby);
 }
-
-/* func_L08_00423010 is in its own unit. */
-
-/* func_L08_004233E0 is defined in L08_004233E0-init.c. */
-
-/* func_L08_004237F0 is matched in its own unit, src/levels/08_tabora/sandfly_tick_timers.c (default flags). */
 
 /* the driver is primed, the entry follows its mount and then its own update runs */
 /* Checks the sandfly for hits: when it is hurt a timer starts or it begins to die, and its sounds are stopped. */
 void sandfly_check_hit(Ent *moby)
 {
-    Moby *vars = moby->f68;
+    CrawlerData *vars = moby->f68;
     Sub24 *sub;
     f32 half_size;
     s32 hit_result;
 
-    func_3347E0(moby, vars->f1E0, 2, 1, 2.5f);
+    joint_turn_set_cheat_scale(moby, vars->f1E0, 2, 1, 2.5f);
     vehicle_compute_height_limits(moby);
     sub = moby->f24;
     half_size = sub->f24 * 0.5f;
     moby->f2C = half_size;
-    hit_result = func_3357E8(moby, vars->f50, 0);
+    hit_result = moby_apply_damage_to_object(moby, vars->f50, 0);
     if (hit_result != 0) {
         if (vars->f20 <= 0.0f) {
             vars->f88 |= 2;

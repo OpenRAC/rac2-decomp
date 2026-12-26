@@ -6,11 +6,12 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/gameplay.h"
-#include "game/render.h"
-#include "game/hero.h"
+#include "game/math.h"
 #include "game/audio.h"
+#include "game/hero.h"
+#include "game/render.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartSpawnVars {
@@ -99,11 +100,6 @@ extern int AdvancePointAlongPolyline(char *object, unsigned int entry, void *out
 
 extern char g_projectile_draw_callback[];
 
-extern void sprite_reset_large_record(void *p);
-
-
-extern float func_00282E80_1(char *a, char *b);
-
 
 extern char D_L09_001BF98C0[];
 
@@ -117,7 +113,6 @@ extern void func_002EA4D0(char *dst, char *src, char *extra, float f);
 
 extern int func_002E2828(int id);
 
-extern int func_001163B0(void);
 
 extern int func_00316A68(int lo, int hi);
 
@@ -141,21 +136,12 @@ extern int func_L09_0033E8B0_1(char *object, int index, void *out, int a, int b,
 
 extern int path_move_moby_turn_speed(char *object, void *buf, float f);
 
-extern float func_00282E48_2(char *a, int b);
-
-extern int func_L06_00382850_1(char *object, unsigned int entry, float value);
-
-extern int func_002B6228_1(char *object, unsigned int entry, int value, int flag);
-
-extern int FastDecTimer(void *p);
-
 
 extern void SetDeathBits(char *a, int b, int c);
 
 extern void DeleteMoby(void *entry);
 
-extern char *SpawnExplosion(void *p, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
-                          float f1, float f2, int s1, int s2, int s3, int s4);
+extern char *SpawnExplosion(void *p, float f1, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int s1, int s2, int s3, int s4, float f2);
 
 
 extern void moby_update_ground_check(void *object);
@@ -214,10 +200,6 @@ int path_apply_entry_to_moby(char *object, int index, int count, int value)
     return path_set_follower_nodes(object, (void *)entry, count, value);
 }
 
-/* func_L09_003364E0 is matched in its own unit, src/levels/shared/particles/spawn/part_spawn_sized.c (default flags). */
-
-/* func_L09_0033E658 is matched in L09_0033E658-rc2.c. */
-
 /* Looks up the entry for an index in the level table and measures the object against it. Returns -1 if there is no entry. */
 int path_measure_moby_against_entry(char *object, int index, float base)
 {
@@ -257,16 +239,6 @@ int path_step_along_entry(char *object, int index, void *out, int current, int d
     return AdvancePointAlongPolyline(object, entry, out, current, direction, step);
 }
 
-/* func_L09_0037FCE8 is defined in L09_0037FCE8-g8.c. */
-
-/* func_L09_003A01D8 is matched in src/levels/shared/particles/spawn/part_spawn_falling.c (-G8). */
-
-/* func_L09_003A06B0 is defined in L09_003A06B0-helpers.c. */
-
-/* func_L09_003AE8C8 is matched in its own unit, src/levels/shared/weapons/shots/projectile_spawn.c (-g). */
-
-/* func_L09_003AEA88 is matched in its own unit, src/levels/shared/weapons/shots/projectile_update_2.c (default flags). */
-
 /* Sets up the starting direction and size of a new projectile. */
 void projectile_init_direction(Moby *object)
 {
@@ -282,14 +254,14 @@ void projectile_init_direction(Moby *object)
 /* rebuilds the object's orientation matrix from its stored angles and hands it to the stage */
 void projectile_update_orientation(Moby *object)
 {
-    Projectile2Vars *vars = object->pvars;
+    Projectile4Vars *vars = object->pvars;
     float matrix[4];
     char *position = object->position;
     char *basis = &vars->unk_10;
 
-    vec_scale_to_length((char *)matrix, vars->unk_30, 1.0f);
+    vec_scale_to_length((char *)matrix, vars->velocity, 1.0f);
     math_build_axis_angle_quat(matrix, matrix, vars->angle);
-    FastVecScale(basis, vars, vars->unk_50);
+    FastVecScale(basis, vars, vars->blast_radius);
     vec_rotate_by_quaternion(basis, basis, (char *)matrix);
     vars->unk_20[0] = -vars->unk_10;
     vars->unk_20[1] = -vars->unk_14;
@@ -299,8 +271,6 @@ void projectile_update_orientation(Moby *object)
     vars->angle = fast_subtract_rotations(vars->angle, 0.3141593039035797f);
     gfx_add_draw_callback_first(g_projectile_draw_callback, object);
 }
-
-/* func_L09_003AF060 is defined in L09_003AF060.c. */
 
 /* the effect's record: four blocks, four colour words, a matrix and a vector */
 
@@ -326,7 +296,7 @@ void part_spawn_targeted_spark_quad(Moby *object)
     local.v220 = 0.0f;
     local.f216 = fast_arc_tan(data->aim.position[0] - object->position[0],
                                data->aim.position[1] - object->position[1]);
-    len = func_00282E80_1(object->position, &data->aim);
+    len = vec_distance_xy(object->position, &data->aim);
     local.f212 = -fast_arc_tan(len, data->aim.position[2] - object->position[2]);
     local.v208 = math_random_angle();
     euler_to_matrix(&local.m00, &local.v208);
@@ -361,14 +331,14 @@ void part_spawn_targeted_trail_sparks(Moby *object)
     local.v120 = GetEffectTextureDescriptor(11);
     local.v128 = 0xFF9000000260LL;
     local.v112 = 0;
-    local.v136 = 0x0000008000000040LL | ((long long)(func_001163B0() % 2 + 1) << 2);
+    local.v136 = 0x0000008000000040LL | ((long long)(rand() % 2 + 1) << 2);
     color = math_random_int_range(0x40, 0x7F) << 24;
     local.v220 = 0.0f;
     local.k0 = local.k1 = local.k2 = local.k3 = color + 0x103080;
     data = g_hero_l09_aux_state;     /* the level's target point: three floats at +0x140 */
     local.f216 = fast_arc_tan(data->aim.position[0] - pos[0],
                                data->aim.position[1] - pos[1]);
-    len = func_00282E80_1(pos, &data->aim);
+    len = vec_distance_xy(pos, &data->aim);
     local.f212 = -fast_arc_tan(len, data->aim.position[2] - pos[2]);
     local.v208 = math_random_angle();
     euler_to_matrix(&local.m00, &local.v208);
@@ -391,15 +361,7 @@ void part_spawn_targeted_trail_sparks(Moby *object)
     part_spawn_spark_strips(object, pos);
 }
 
-/* func_L09_003B6550 is in L09_003B6550-zp-g8.c. */
-
 /* snapshots the object's frame and re-seeds its four steering angles from the new one */
-/* func_L09_003E99E0 is matched in its own unit, src/levels/shared/moby/moby_ease_turn_angles.c (-frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L09_003E9AA0 is matched in src/levels/shared/particles/spawn/part_spawn_falling.c ($gp-relative small data). */
-
-/* Defined in L09_003E9E60.c. */
-
 /* steps the run's frame index and hands the sample it lands on to the linked stage */
 int path_advance_index_and_move(Moby *object, int index) {
     HoverTankVars *frame = object->pvars;
@@ -414,11 +376,9 @@ int path_advance_index_and_move(Moby *object, int index) {
         func_L09_0033E8B0_1(object, index, buf, value, dir, frame->move.max_speed * 10.0f);
     base = g_path_l09_table[index];
     off = (frame->move.path_goal << 4) + 0x10;
-    distance = func_00282E48_2(object->position, base + off);
+    distance = fast_vec_dist(object->position, base + off);
     return path_move_moby_turn_speed(object, buf, distance);
 }
-
-/* func_L09_003EA108 is in L09_003EA108-qcopy.c. */
 
 /* Starts the object moving along the level table entry for an index. Returns the current point, or -1 if there is no entry. */
 int path_start_moby_on_entry(Moby *object, int index, int value)
@@ -428,17 +388,13 @@ int path_start_moby_on_entry(Moby *object, int index, int value)
     int result;
 
     if (entry != 0) {
-        result = func_L06_00382850_1(object->position, entry, 0.0f);
-        result = func_002B6228_1(object, entry, value, result);
+        result = vec_find_point_nearest_wanted_distance(object->position, entry, 0.0f);
+        result = path_set_follower_nodes(object, entry, value, result);
         return vars->move.path_point;
     }
     vars->move.path_point = 0;
     return -1;
 }
-
-/* func_L09_003EA360 is defined in L09_003EA360-g8.c. */
-
-/* func_L09_003EA798 is defined in L09_003EA798-g8.c. */
 
 /* Adds one to the object frame counter (up to its limit) and restarts two timers. */
 void enemy_bump_frame_counter(Moby *object)
@@ -457,14 +413,9 @@ void moby_destroy_with_explosion(Moby *object)
 {
     PlayMobySound(2, 0, object);
     SetDeathBits(object, 0, 3);
-    SpawnExplosion(object->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1,
-                  1.0f, 20.0f, 1, 1, 0, 0);
+    SpawnExplosion(object->position, 1.0f, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
     DeleteMoby(object);
 }
-
-/* func_L09_003F65E0 is in L09_003F65E0-g8.c. */
-
-/* Defined in L09_003F65E0.c. */
 
 /* Per-frame update for trooper torso objects: when the hero is close, wakes them up and switches them to their next state. */
 void trooper_torso_update(Moby *object)
@@ -477,13 +428,7 @@ void trooper_torso_update(Moby *object)
     }
 }
 
-/* func_L09_003F71C8 is defined in L09_002B7238-g8.c (it reads the group count through $gp). */
-
-/* func_L09_003F72A8 is defined in L09_002B7238-g8.c (it reads the group count through $gp). */
-
 /* spawns one measured stage with the object's placement lifted by DY */
-/* func_L09_003F7370 is matched in its own unit, src/levels/shared/particles/spawn/part_spawn_small_burst.c (default flags). */
-
 /* Gives back the shared counter this object was holding, if it had taken one. */
 void shared_counter_release(Moby *object)
 {
@@ -568,8 +513,6 @@ void trooper_copy_owner_value_self_torso(Moby *moby)
     linked->collision = *(int *)(linkedOwner + 0x10);
 }
 
-/* func_L09_003F7518 is in L09_003F7518-g8.c. */
-
 /* Copies the color of one object onto another. */
 void moby_copy_color(char *object, char *target)
 {
@@ -614,10 +557,6 @@ int path_is_entry_reachable(Moby *object, int index) {
     return entry;
 }
 
-/* func_L09_003F7CE0 is defined in L09_003F7CE0-g8.c. */
-
-/* func_L09_003F8598 is defined in L09_003F8598-g8.c. */
-
 /* Marks every Megacorp Trooper Legs object in a group so it knows to react. */
 void trooper_flag_legs_in_group(char *unused, int index)
 {
@@ -646,7 +585,3 @@ void enemy_apply_stored_values_helper(Moby *object)
     ref_L09_003F8858_00(object, object->group);
     ref_L09_003F8858_00(object, vars->unk_308);
 }
-
-/* func_L09_003F8898 lives in the L09_002B7238-g8.c sibling: its four counters are small data. */
-
-/* func_L09_003F9108 is defined in L09_003F9108-partner.c. */

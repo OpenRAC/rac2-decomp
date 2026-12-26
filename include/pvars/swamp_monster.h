@@ -16,7 +16,10 @@ typedef struct SwampMonsterVars {
     /* 0x130 */ MoveController move;
     /* 0x220 */ u8 pad_220[0x80];
     /* 0x2A0 */ f32 target[4];
-    /* 0x2B0 */ u8 pad_2B0[0x1C];
+    /* 0x2B0 */ u8 pad_2B0[0x10];
+    /* 0x2C0 */ s32 unk_2C0;
+    /* 0x2C4 */ s32 unk_2C4;
+    /* 0x2C8 */ s32 unk_2C8;
     /* 0x2CC */ s32 patrol_index;
     /* 0x2D0 */ u8 pad_2D0[0xA];
     /* 0x2DA */ s16 grab_delay;

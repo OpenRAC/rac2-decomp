@@ -2,14 +2,13 @@
 #include "game/camera.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "vector_math.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
 extern char *g_camera_def_table __attribute__((section(".sdata")));
 extern char *g_follow_camera_object;
-extern float math_fabs(float);
-extern float vec_distance_xy(char *, char *);
 typedef struct { char pad[0x30]; char pos[16]; char rest[0x40]; } Entry_b0898;
 extern Entry_b0898 *g_aranos_launch_poses __attribute__((section(".sdata")));
 
@@ -56,12 +55,6 @@ typedef struct Row {
     float yaw;
     char *params;
 } Row;
-extern float fast_arc_tan(float, float), FastDiffRots(float, float);
-extern float fast_subtract_rotations(float, float), FastSin(float), FastCos(float);
-extern void FastVecSub(char *, char *, char *);
-extern float FastVecDot(char *, char *), FastVecLength(char *);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
 extern int cam_test_trigger_volumes_pal(char *);
 extern int g_pad_pressed_flags;
 extern void follow_camera_set_view_offset_pal(float, float, float);
@@ -204,4 +197,3 @@ int cam_update_entry_reset_pal(Camera *trigger)
     UpdateVolumeAimCamera_pal(trigger);
     return 0;
 }
-

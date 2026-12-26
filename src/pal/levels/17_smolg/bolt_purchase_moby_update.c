@@ -3,7 +3,12 @@
 #include "game/hero.h"
 #include "game/animation.h"
 #include "game/save.h"
-/* func_PAL_L17_00423A58, the PAL copy of func_L17_0041E208: the same C, with the frame counts, the
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/text.h"
+/* bolt_purchase_moby_update_pal, the PAL copy of UpdateBoltPurchaseMoby: the same C, with the frame counts, the
    random timers and the joint speed and rate scaled for 50 Hz, and 0x27d7/0x27d8 becoming 0x1329/0x132a. */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,24 +28,8 @@ extern u8 g_request_l17_queue[];
 typedef struct { char pad[0x30]; s32 lo; s32 hi; } PriceTable;
 extern PriceTable g_vendor_l17_price_table;
 extern s32 g_vendor_price_low NOT_SDA, g_vendor_price_high NOT_SDA;
-#define PRICE_LT(m) (D_L17_001A7C88[7] ? (m) < D_L17_0028C584 : (m) < D_L17_0028C580)
+#define PRICE_LT(m) (g_price_flag_block[7] ? (m) < g_vendor_price_high : (m) < g_vendor_price_low)
 
-
-extern void moby_reset_matching_effects(s32);
-extern void moby_set_state(s32, s32, s32);
-extern void moby_reset_vars_defaults(s32);
-extern int IsPointInCuboid(void *, s32);
-extern void level_apply_index_for_key(s32);
-extern void module_call_table_handler(s32), text_print_localized_formatted(s32, s32, s32);
-extern void moby_mark_flag_and_append_to_list(s32), snd_play_indexed(s32), DeleteMoby(s32);
-extern int FastDecTimer(s32), fast_dec_word_timer(s32);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern float vec_distance_xy(s32, void *), fast_arc_tan(float, float), FastDiffRots(float, float);
-extern float FastVecLength(void *), FastAddRotations(float, float);
-extern void vec_build_spherical_offset(s32, float, float, float), FastVecAdd(s32, s32, s32);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
 
 /* Runs a machine that sells something for bolts: it checks the price, takes the bolts and gives the item, while its head follows the player (PAL: 50 Hz timings). */
 void bolt_purchase_moby_update_pal(Moby *obj) {

@@ -3,17 +3,18 @@
 #include "pvars/extermibot.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/particles.h"
+#include "game/hero.h"
 #include "game/audio.h"
 
-/* func_PAL_L18_00438248, the PAL copy of func_L18_004331D0: the same C, where the two particle
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+
+/* extermibot_fire_shot_at_target_pal, the PAL copy of extermibot_fire_shot_at_target: the same C, where the two particle
  * arguments 3 become 2, the integer argument 30 becomes 25, 0.0019444445f (both signs) becomes
  * 0.0028000001f (times 36/25) and the two 0.25f become 0.3f. That last edit makes them the same
  * value as the 0.3f before them, so all three share $f20 and z moves to $f21. */
 
 extern u8 g_explosion_effect_desc[] __attribute__((sda));
 extern u8 *g_particle_template_table[];
-extern float weapon_compute_shot_launch_speed(void *, void *, int, float, float);
 extern u8 *fireball_spawn(void *, void *, void *, int, float, float);
 
 /* Fires a shot: spawns two sparkles, then a projectile aimed toward a target point, with a sound. (PAL: 50 Hz values) */

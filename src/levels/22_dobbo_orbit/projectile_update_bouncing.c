@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/impact.h"
 #include "pvars/timed_record.h"
 #include "pvars/flying_enemy.h"
@@ -10,10 +11,17 @@
 #include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/particles.h"
-#include "game/math.h"
+extern int fast_dec_word_timer(void *);
+extern float fast_subtract_rotations(float, float);
+extern void vec_add_object_direction_scaled(void *object, void *destination, float scale);
+extern void vec_set_length_xy(void *, void *, float);
+extern void vec_transform_or_copy(void *dest, void *source);
 #include "game/audio.h"
-#include "game/gameplay.h"
-#include "game/collision.h"
+extern int GetCollHitMaterial(void);
+extern void arena_push_point_out(void *point, float extra);
+extern void build_axis_rotation_quaternion(void *, int, float);
+extern void reflect_vector(void *, void *, void *);
+extern void gravity_get_up_direction(void *origin, void *out_dir, int flag);
 #include "game/ui.h"
 #include "game/render.h"
 
@@ -28,12 +36,10 @@ typedef struct DobboProjectileVars {
 } DobboProjectileVars;
 
 extern void *moby_get_hit(void *a0, s32 a1, s32 a2);
-extern void part_spawn_masked_debris(char *a0, s32 a1, f32 *a2, u8 a3, f32 f12, f32 f13, f32 f14,
-                        f32 f15);
+extern void part_spawn_masked_debris(char *a0, s32 a1, f32 *a2, f32 f12, f32 f13, f32 f14, f32 f15, u8 a3);
 extern void DeleteMoby(char *a0);
 
 extern unsigned char g_bouncing_weapon_index;
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_bouncing_projectile_model __attribute__((sda));
 extern int g_water_surface __attribute__((sda)), g_water_l22_ripple_state __attribute__((sda));
@@ -49,27 +55,18 @@ extern u8 g_unused_level_byte __attribute__((sda));
 extern s32 g_trigger_event_flag __attribute__((sda));
 
 extern void func_31FBB8();
-extern void func_3300E8();
+extern int moby_copy_vector_to_child();
 extern s32 g_unused_l22_level_word __attribute__((sda));
 
-extern s32 func_2F36F0(s32);
-extern void func_2F3720();
-extern void func_2F3AB0(void *, void *, void *);
-extern void func_2F3D60(void *, void *, f32);
-extern void func_2F3A80(void *, void *, void *);
+extern int FastDecTimer();
 extern void func_2F9E20(s32, s32);
-extern void func_32F330(s32, s32);
-extern void func_3A2988(void *, f32);
-extern void func_2F4788(s32, s32, f32);
-extern f32 func_2F4AD0(f32, f32);
-extern void func_3167E8(s32, s32, s32);
+extern int moby_check_target_point_from_offset(s32, s32);
+extern void AttachManipulator(s32, s32, s32);
 extern void func_362E98(s32, s32, s32);
 extern void func_32AE80(s32, s32);
 
 extern void text_show_message_at_moby(s32, s32, s32);
 extern void text_show_message_with_sound(s32, s32, s32);
-
-/* func_L22_00385F40 is in L22_00385F40.c. */
 
 /* Moves a thrown projectile one step. It bounces off what it hits and sprays sparks when it lands in the water or hits the ground. */
 void projectile_l22_update_bouncing(Moby *moby) {
@@ -119,7 +116,7 @@ void projectile_l22_update_bouncing(Moby *moby) {
             vars->unk_08 = -0.025000002f;
             work.position.f[0] = moby->position[0];
             work.position.f[1] = moby->position[1];
-            work.position.f[2] = ((Collision *)&g_collision_l22_result)->point.f[2];
+            work.position.f[2] = ((CollisionHit *)&g_collision_l22_result)->point.f[2];
             splash = moby_spawn_scaled_effect(&work.position, 2.0f);
             if (splash)
                 splash[0x23] = 0x70;
@@ -139,15 +136,15 @@ void projectile_l22_update_bouncing(Moby *moby) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = ((Collision *)&g_collision_l22_result);
+            CollisionHit *collision = ((CollisionHit *)&g_collision_l22_result);
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
-                    reread = ((Collision *)&g_collision_l22_result);
-                    model = reread->hit;
+                    reread = ((CollisionHit *)&g_collision_l22_result);
+                    model = reread->moby;
                     if (((int)model->update) != g_bouncing_projectile_model || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
@@ -157,7 +154,7 @@ void projectile_l22_update_bouncing(Moby *moby) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     moby->command = 1;
                     qcopy(moby->position, &collision->point);
                     reflect_vector(&work.velocity, vars, &collision->normal);
@@ -185,7 +182,7 @@ void projectile_update_motion(Moby *moby) {
     DobboProjectileVars *vars = moby->pvars;
     char *position = moby->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     work.velocity.q = 0;
     work.velocity.f[2] = 0.033333335f;
@@ -211,14 +208,14 @@ void projectile_update_motion(Moby *moby) {
     work.packet.strength = 1;
     (vars->unk_14)++;
     if (CollLine(&work.old, position, 0x10, moby, (int)&work.packet)) {
-        collision = ((Collision *)&g_collision_l22_result);
-        hit = collision->hit;
+        collision = ((CollisionHit *)&g_collision_l22_result);
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
-                reread = ((Collision *)&g_collision_l22_result);
-                model = reread->hit;
+                reread = ((CollisionHit *)&g_collision_l22_result);
+                model = reread->moby;
                 if (((int)model->update) != g_bouncing_projectile_model || model->oclass == 0x336) {
                     moby->command = 1;
                     {
@@ -232,8 +229,8 @@ void projectile_update_motion(Moby *moby) {
                 }
             }
         } else {
-            collision = ((Collision *)&g_collision_l22_result);
-            if (collision->count > 0) {
+            collision = ((CollisionHit *)&g_collision_l22_result);
+            if (collision->surface > 0) {
                 moby->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&work.velocity, vars, &collision->normal);
@@ -253,12 +250,6 @@ void projectile_update_motion(Moby *moby) {
             part_l00_spawn_impact_burst(moby, &work.velocity, &work.normal);
     }
 }
-
-/* func_L22_003A6620 lives in the -g8 sibling file (it reaches a global through $gp). */
-
-/* func_L22_003D0840 is in L22_003D0840.c. */
-
-/* func_L22_003E87B8 is in L22_003E87B8.c. */
 
 /* Shows the message effect for this object and clears one of its flags. */
 void text_show_message_clear_flag(Moby *moby) {
@@ -280,8 +271,8 @@ void text_show_message_with_sound(s32 moby_addr, s32 unused1, s32 unused2)
     snd_play_from_class_bank(math_random_int_below(3) + 0xC, 0, moby, 0xE0B);
     part_spawn_explosion_with_sparks((u8 *)moby, moby->position, -1, 2.0f, 13.0f);
     PlayMobySound(0, 0, moby);
-    func_2F3D60(offset, target->push, 0.25f);
-    part_spawn_masked_debris(moby, 3, (f32 *)offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+    vec_scale_to_length(offset, target->push, 0.25f);
+    part_spawn_masked_debris(moby, 3, (f32 *)offset, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     DeleteMoby(moby);
 }
 
@@ -293,23 +284,19 @@ void text_show_message_sound_clear_flag(Moby *moby) {
     moby->update_dist = 0xFF;
 }
 
-/* func_L22_0040C888 is in L22_0040C888-g8.c. */
-
-/* func_L22_0040D638 lives in L22_00358778-state-g8.c. */
-
 /* Updates the timers and animation of an object each frame, and ages it by one tick. */
 void flyer_update_timers_anim(s32 moby) {
     Moby *moby_copy = moby;
     FlyingEnemyVars *vars = (u32)moby_copy->pvars;
 
-    func_2F36F0((int)&vars->attack_delay);
-    func_2F3720((s32)vars + 0x25C);
+    fast_dec_word_timer((int)&vars->attack_delay);
+    FastDecTimer((s32)vars + 0x25C);
     if (moby_copy->state_time <= 0xFFFE)
         moby_copy->state_time = moby_copy->state_time + 1;
     if (vars->unk_211 == 0)
-        func_3167E8(moby_copy, 7, (s32)vars + 0x210);
-    func_2F4788((s32)vars + 0x220, 2, vars->rotor_angle);
-    vars->rotor_angle = func_2F4AD0(vars->rotor_angle, 0.41597018f);
+        AttachManipulator(moby_copy, 7, (s32)vars + 0x210);
+    build_axis_rotation_quaternion((s32)vars + 0x220, 2, vars->rotor_angle);
+    vars->rotor_angle = fast_subtract_rotations(vars->rotor_angle, 0.41597018f);
 }
 
 /* Steers an object toward a target position, scaled by speed and the frame time. */
@@ -318,20 +305,18 @@ void moby_l22_steer_toward_target(s32 moby, s32 target, s32 use_offset, f32 spee
     u8 adjusted[0x10];
     f32 step = speed;
 
-    func_2F3AB0(steer, (void *)target, (void *)(moby + 0x10));
+    FastVecSub(steer, (void *)target, (void *)(moby + 0x10));
     step = step * 0.016666668f;
-    func_2F3D60(steer, steer, step);
+    vec_scale_to_length(steer, steer, step);
     if (use_offset != 0) {
-        func_2F3A80(adjusted, (void *)(moby + 0x10), steer);
-        func_3A2988(adjusted, 7.2f);
-        func_2F3AB0(steer, adjusted, (void *)(moby + 0x10));
-        func_2F3D60(steer, steer, step);
+        FastVecAdd(adjusted, (void *)(moby + 0x10), steer);
+        arena_push_point_out(adjusted, 7.2f);
+        FastVecSub(steer, adjusted, (void *)(moby + 0x10));
+        vec_scale_to_length(steer, steer, step);
     }
-    func_32F330(moby, target);
-    func_3300E8(moby, steer);
+    moby_check_target_point_from_offset(moby, target);
+    moby_copy_vector_to_child(moby, steer);
 }
-
-/* The existing implementation is in L22_0040DD20-rc2.c. */
 
 /* Spawns moby 0xF5D at pos moving along vel: copies both in, sets its colour and life
    from *scale, and builds its three-point trail (vel, vel + offset from the pos's
@@ -444,12 +429,3 @@ void projectile_check_hit_explode(Moby *moby, u8 *old_pos) {
     }
     moby->state = 2;
 }
-
-/* func_L22_0040E098 uses the profile in L22_0040E098-g8.c. */
-
-/* func_L22_0040F1C0 is in L22_00358778-f7-g8.c. */
-
-/* func_L22_004135F8 is in L22_004135F8-g8.c. */
-
-/* func_L22_00413B70 is in L22_00413B70-g8.c. */
-

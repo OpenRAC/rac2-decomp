@@ -4,17 +4,16 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/animation.h"
-extern float coll_probe_ground_height_below(void *,float,int);
+#include "game/gameplay.h"
+
+extern float coll_probe_ground_height_below(void *, int, float);
 extern float coll_get_ground_height_under_object(void *);
-extern int math_solve_quadratic(float *,float *,float,float,float);
 extern int CollLine(void *,void *,int,void *,int);
-extern float math_approach_target_with_direction_mode(void *,void *,int,float,float,float,float);
-extern int coll_sweep_from_object(void *,float,void *,int,float,float,int,int,int);
-extern int coll_test_point(void *,float,int,void *);
-extern void moby_queue_hit_default_push(void *,int,int,void *,float);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
+extern int coll_test_point(void *, int, void *, float);
 typedef struct ImpactQueueState { char pad[20]; int index; int hit; int flags; VecQuad point, offset, normal; } ImpactQueueState;
 extern ImpactQueueState g_collision_hit;
 /* Steps motion, animation speed and collision response; returns motion flags. */
@@ -32,7 +31,7 @@ int moby_update_ground_motion(Moby *object,HitReaction *state)
     float fall_time, ground_height, anim_speed_target, bounce_scale, distance;
     int flags=0;
     int fallback;
-    char *record;
+    TargetInfo *record;
 
     if (state->phase==0) state->velocity[2]=state->velocity[2]-state->gravity_now;
     else state->velocity[2]=state->velocity[2]-state->fall_gravity_now;
@@ -48,7 +47,7 @@ int moby_update_ground_motion(Moby *object,HitReaction *state)
     offset[2]=state->height;
     matrix_mul_vec3(offset,offset,object->rot_rows);
     FastVecAdd(original,offset,object->position);
-    ground_height=coll_probe_ground_height_below(original,0.5f,0);
+    ground_height=coll_probe_ground_height_below(original, 0, 0.5f);
     if (!GetCollHitMaterial()) {
         if (!state->water_frames && ground_height<=original[2] && original[2]+state->velocity[2]<ground_height) state->water_frames=1;
         ground_height=coll_get_ground_height_under_object(object->position);
@@ -103,17 +102,17 @@ int moby_update_ground_motion(Moby *object,HitReaction *state)
             break;
         }
     }
-    math_approach_target_with_direction_mode(&object->rot[2],&state->turn_velocity,0,state->yaw,0.013962635770440102f,0.0034906589426100254f,3.140000104904175f);
+    math_approach_target_with_direction_mode(&object->rot[2], state->yaw, &state->turn_velocity, 0.013962635770440102f, 0.0034906589426100254f, 3.140000104904175f, 0);
     FastVecAdd(object->position,object->position,state->velocity);
     FastVecAdd(destination,original,state->velocity);
     FastVecScale(start,state->velocity,3.0f);
     FastVecAdd(start,start,destination);
-    coll_sweep_from_object(object,state->radius,start,0x4000000,1.0f,1.0f,0,1,0);
+    coll_sweep_from_object(object, start, state->radius, 0x4000000, 1.0f, 1.0f, 0, 1, 0);
     if (state->radius<FastVecLength(state->velocity)) {
         if (CollLine(original,destination,0x24,object,0)) qcopy(destination,&g_collision_hit.point);
     }
     fallback=0;
-    if (!coll_test_point(destination,state->radius,0x24,object)) {
+    if (!coll_test_point(destination, 0x24, object, state->radius)) {
         int hit=CollLine(destination,object->position,0x24,object,0);
         fallback=1;
         if (!hit) goto finish;
@@ -135,7 +134,7 @@ int moby_update_ground_motion(Moby *object,HitReaction *state)
                         record=moby_get_target_info(object);
                         if (record) {
                             FastVecAdd(impact,object->rot_rows,object->position);
-                            moby_queue_hit_default_push(object,0,0x110000,impact,(float)*(short *)(record+4));
+                            moby_queue_hit_default_push(object,0,0x110000,impact,(float)*(short *)(&record->max_health));
                         }
                     }
                 }

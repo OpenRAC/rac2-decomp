@@ -21,4 +21,3 @@ int scene_load_chunk_data_pal(int index)
     }
     return 1;
 }
-

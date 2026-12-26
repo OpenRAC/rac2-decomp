@@ -8,7 +8,6 @@
 #include "vector_math.h"
 /* Shuts the scene down: runs the helpers, clears the resident flag and, when the scene record has no active entry, lifts the copy of its next record (third component adjusted) before the final transition. */
 extern char g_hero_moby_default[];
-extern void stub_empty_4(void);
 extern void stub_empty_9(int);
 extern void stub_empty_18(void);
 

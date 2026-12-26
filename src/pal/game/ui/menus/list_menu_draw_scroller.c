@@ -10,4 +10,3 @@ void list_menu_draw_scroller_pal(UiListMenu *menu)
   option_list_draw_rows(&menu->list);
   return;
 }
-

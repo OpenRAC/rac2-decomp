@@ -12,8 +12,6 @@
 
 typedef struct { char pad[0x38]; float height; char tail[0x44]; } Projection;
 
-extern void func_321F58();
-extern void func_328DA8(void *, void *, void *, void *);
 extern void gfx_draw_moby_edge_lines(char *, int);
 extern void lift_clamp_group_riders(char *);
 extern int group_is_linked_to_owner(char *), group_is_misaligned(char *);
@@ -45,7 +43,7 @@ void elevator_platform_update(Moby *self) {
             vars->original_height = originalHeight;
         }
         gfx_draw_moby_edge_lines(self, 0);
-        func_321F58(self, 1, -1);
+        moby_set_state(self, 1, -1);
         break;
     case 1:
         active = 0;
@@ -75,7 +73,7 @@ void elevator_platform_update(Moby *self) {
             }
         }
         if (active) {
-            func_321F58(self, 2, -1);
+            moby_set_state(self, 2, -1);
             vars->goes_up = (vars->goes_up + 1) & 1;
             gfx_draw_moby_edge_lines(self, 1);
         }
@@ -96,18 +94,18 @@ void elevator_platform_update(Moby *self) {
         if (!blocked && math_fabs(self->position[2] - target) <= vars->speed) {
             self->position[2] = target;
             vars->speed = 0.0f;
-            func_321F58(self, 1, -1);
+            moby_set_state(self, 1, -1);
             gfx_draw_moby_edge_lines(self, 0);
             {
                 char *collision = &vars->ride;
-                func_328DA8(collision, g_identity_l14_matrix, self->rot, self->rot);
+                moby_ride_from_poses(collision, g_identity_l14_matrix, self->rot, self->rot);
             }
         } else {
             math_step_value_toward_target(&self->position[2], &vars->speed, target, 0.00055555557f, speed, 0.166666672f);
             velocity.q = 0;
             velocity.f[2] = vars->speed;
             move_delta.q = velocity.q;
-            func_328DA8(&vars->ride, &move_delta, self->rot, self->rot);
+            moby_ride_from_poses(&vars->ride, &move_delta, self->rot, self->rot);
         }
         break;
     }

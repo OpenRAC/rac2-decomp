@@ -2,10 +2,12 @@
 #include "structs/ui.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/animation.h"
 #include "game/particles.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/text.h"
+
 
 extern float *widget_get_position(char *);
 extern void meter_update_experience(char *);
@@ -72,13 +74,9 @@ extern char *Faac80289_FUN_00336968(char *p);
 extern char *D_L00_001A904C_3 __attribute__((sda));
 
 
-extern char *func_00288FB8_2(int a);
-
 extern void func_L00_0042C360_1(char *a, int b);
 
 extern void func_003495D8_1(char *o, int n, float a, float b, float c, float d, float e);
-
-extern void keyframes_set_tangents(char *o, int n, float a, float b);
 
 
 typedef struct {
@@ -103,7 +101,7 @@ typedef struct { u8 prefix[0x2c]; JammingGridGroup groups[2]; } JammingGridObjec
 
 extern void func_00349630_2(char *, int);
 
-/* func_0034CA68: owner ABI/declaration review retained. */
+/* hud_get_ring_icon_alpha: owner ABI/declaration review retained. */
 extern int *widget_get_colors(unsigned char *field);
 
 extern void F72a1dff5_FUN_00349AB8(char *p, int a);
@@ -168,15 +166,6 @@ char *gadget_screen_construct(UiGadgetScreen *menu)
     F449e2f67_FUN_00336968(&menu->group_titles[3]);
     return menu;
 }
-
-/* func_00345490 is built from 00345358-init.c. */
-
-
-/* func_00345F70 is built from 00345358-layout-g8.c. */
-
-/* func_003462A8 is built from 00345358-descriptor-g8.c for small-data access. */
-
-/* func_003463C8 and func_003464D0 are built from 00345358-g8.c for small-data access. */
 
 
 /* Draws every part of a bigger menu screen when it is switched on. */
@@ -266,10 +255,6 @@ void weapon_screen_update_marks(UiWeaponScreen *menu)
     widget_set_position(second_label, x2, y2, 0.0f, 0.0f);
 }
 
-/* func_00347468 is built from 00345358-selection-g8.c. */
-
-/* func_003478F0 is defined in 003478F0-grid-g8.c. */
-
 /* Passes a value to a helper and gives the same value back. */
 unsigned long long option_list_construct(unsigned long long handle)
 {
@@ -303,8 +288,6 @@ void option_list_init(UiOptionList *menu, UiPool *items)
     menu->marks_selected = 0;
     menu->marked_row = -1;
 }
-
-/* func_00347F80 is built from 00345358-wrap.c. */
 
 
 /* Points the menu at a table of entries and counts how many are in use. */
@@ -355,8 +338,6 @@ s32 option_list_get_selected(u8 *menu) { return ((UiOptionList *)menu)->selected
 /* Measured target: byte-identical across all 27 levels. */
 /* Gives back how many entries a menu has. */
 s32 option_list_get_count(UiOptionList *menu) { return menu->count; }
-
-/* func_00348138 is built from 00345358-menu.c. */
 
 /* Sets up the seven sprites and seven labels of a menu screen. */
 char *choice_list_construct(UiChoiceList *menu)
@@ -410,12 +391,8 @@ void choice_list_set_texts(UiChoiceList *menu, int count, int *iconIds)
 
     menu->count = count;
     for (i = 0; i < count; i++)
-        func_L00_0042C360_1(&menu->labels[i], func_00288FB8_2(iconIds[i]));
+        func_L00_0042C360_1(&menu->labels[i], GetLocalizedString(iconIds[i]));
 }
-
-/* func_003486A8 is built from 00345358-children.c. */
-
-/* func_003489E8 is built from 00345358-list-g8.c. */
 
 
 /* Gives back the object it was given. */
@@ -433,8 +410,6 @@ void direction_list_init(UiDirectionList *menu) {
  }while(i>=0);
  menu->is_chosen=0;menu->wait=0;
 }
-
-/* func_00349190 is built from 00345358-input-g8.c. */
 
 /* Clears a menu field. */
 void direction_list_reset(UiDirectionList *menu)
@@ -532,8 +507,6 @@ void keyframes_set_loop(UiKeyframes *effect, unsigned int value)
 /* Sets the speed of a fade. */
 void keyframes_set_speed(UiKeyframes *fade, f32 speed) { fade->speed = speed; }
 
-/* func_00349680 is built with float min/max in 00345358-interpolation.c. */
-
 /* Clears two groups of three rows to zero and gives the block back. */
 u8 *morph_construct(UiMorph *block) {
  s32 *word=(s32 *)block->from; s32 i=1;
@@ -609,7 +582,6 @@ void morph_start_backward(UiMorph *fade,s32 startEmpty) {
 /* Sets the current amount of a fade. */
 void morph_set_speed(UiMorph *fade, f32 amount) { fade->speed = amount; }
 
-extern void *bar_construct(char *);
 extern char *object_init_type_pointer(char *);
 extern char g_meter_vtable_b[] __attribute__((sda));
 extern char g_meter_vtable_a[] __attribute__((sda));
@@ -722,10 +694,6 @@ float meter_get_layout(UiMeter *screen, int type, int *columns, int *rows,
     }
     return result;
 }
-
-/* func_0034A808 is in 0034A808.c. */
-
-/* func_0034AA30 is built from 0034AA30.c. */
 
 /* Moves the labels to follow the screen position, updates the meter and counts down the show timer. */
 void meter_update(UiMeter *meter)
@@ -862,8 +830,6 @@ void meter_show(UiMeter *menu, int value)
     func_00349630_2(&menu->frame_scale, 1);
 }
 
-
-/* func_0034B2C8 is defined in 0034B2C8-hud.c. */
 
 /* Reads the top byte of the color of the label at the end of the screen. */
 unsigned int hud_get_ring_icon_alpha(UiHud *screen)

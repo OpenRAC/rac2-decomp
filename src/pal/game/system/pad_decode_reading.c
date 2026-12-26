@@ -208,4 +208,3 @@ void pad_poll_ports_pal(void) {
     poll_pad_device_state(&g_pad_state);
     poll_pad_device_state(&g_pad_device_state);
 }
-

@@ -7,6 +7,7 @@
 
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "pvars/scripted_pickup.h"
 extern void group_raise_from_saved_heights(void *);
 extern void hero_exit_vehicle_mode_pal(void *);
 extern void group_lower_save_heights(void *);
@@ -23,7 +24,7 @@ typedef struct {
 
 /* Updates moby class 1352: a scripted pickup. It waits for a linked moby to reach a state, records it in the save data, plays a sound, and finishes after two seconds. */
 void scripted_pickup_update_pal(Moby *self) {
-    ScriptState *state = self->pvars;
+    ScriptedPickupVars *state = self->pvars;
 
     switch (self->state) {
     case 0: {
@@ -54,7 +55,7 @@ void scripted_pickup_update_pal(Moby *self) {
         if (*(u8 *)((state->target << 8) + (s32)g_group_l20_member_table + 0x20) == state->expected_state) {
             uid = (u16)self->uid;
         } else {
-            if (!state->flag15 || !flag_is_third_pending_set(self))
+            if (!state->unk_15 || !flag_is_third_pending_set(self))
                 break;
             uid = (u16)self->uid;
         }
@@ -69,28 +70,28 @@ void scripted_pickup_update_pal(Moby *self) {
             if ((*entry & 7) != 7)
                 ++*entry;
         }
-        if (state->flag17)
+        if (state->unk_17)
             moby_mark_table_entry_flagged(self->mission);
         self->state = 2;
-        state->timer = 100;
+        state->frames = 100;
         {
             float duration = IntToFloat(100);
-            state->inverse_duration = 1.0f / duration;
+            state->step = 1.0f / duration;
         }
         cam_lock_entry(state->parameter);
         break;
     }
     case 2:
-        fast_dec_word_timer(&state->timer);
+        fast_dec_word_timer(&state->frames);
         group_raise_from_saved_heights(self);
-        if (state->timer == 0) {
+        if (state->frames == 0) {
             Hero *hero = &g_hero;
 
             if (hero->state.current == HERO_STATE_STAND_STILL)
                 break;
             if (state->exit_vehicle)
                 hero_exit_vehicle_mode_pal(0);
-            if (state->flag17)
+            if (state->unk_17)
                 level_capture_checkpoint_state(&hero->motion, hero->motion.rot);
             self->state = 3;
         }

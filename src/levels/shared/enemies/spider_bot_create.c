@@ -5,16 +5,16 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
-/* func_L00_004005B0 is a unit of its own: it needs the opt-in quadword-copy profile and
+/* spider_bot_create is a unit of its own: it needs the opt-in quadword-copy profile and
    its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which
    give retail's grouped `lq`/`sq` with register addresses and keep the instructions
    around the copy on their own side of it.  The unit is a -G8 one: the body reaches the
    level's globals through $gp. */
 
 
-extern int part_alloc_effect_slot(char *a, int b, float x, float y, float z);
-extern void func_002A0F48(char *a);
 extern char *g_global_object_data __attribute__((sda));
 extern int g_object_effect_slot;
 
@@ -60,7 +60,7 @@ char *spider_bot_create(char *position, char *velocity)
 
         g_object_effect_slot = part_alloc_effect_slot(obj, 0, 1.0f, 1.0f, 1.0f);
         *(float *)(rec + 0x7C) = 1.75f;
-        func_002A0F48(obj);
+        refresh_moby_spatial_bounds(obj);
     }
     return obj;
 }

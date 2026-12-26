@@ -1,10 +1,12 @@
 #include "common.h"
-#include "game/audio.h"
-#include "game/hero.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+
 
 #include "structs/voice.h"
+#include "structs/impact.h"
 typedef struct JobaGroupMoby {
     char pad00[0x10];
     float position[4];      
@@ -37,7 +39,7 @@ extern char *moby_get_hit(void *moby, int mask, int arg);
 extern void part_spawn_masked_debris_pal(void *moby, int a1, float f12, float f13, float f14, float f15, void *vec, int a3);
 extern void part_spawn_explosion_with_sparks_pal(void *moby, float f12, float f13, void *position, int a2);
 extern void DeleteMoby(void *moby);
-#define GROUP_MEMBER(entry) ((JobaGroupMoby *)(D_L11_001B359C + (((entry) & 0x7FFF) << 8)))
+#define GROUP_MEMBER(entry) ((JobaGroupMoby *)(g_moby_l11_table + (((entry) & 0x7FFF) << 8)))
 #define HIDE_MEMBER(m) { (m)->flags = ((m)->flags & 0xEFFF) | 0x43; (m)->update = 0; }
 #define ACTIVATE_MEMBER(m)                         \
     (m)->flags = ((m)->flags & 0xFFBE) | 0x1000;   \
@@ -49,7 +51,7 @@ extern void DeleteMoby(void *moby);
 #define HIDE_GROUP(n, type1, type2, type3)                                        \
     {                                                                             \
         short *entries, *list;                                                    \
-        if (data[n] == 255 || (entries = D_L11_001FC420[data[n]]) == 0) goto done; \
+        if (data[n] == 255 || (entries = g_group_id_lists[data[n]]) == 0) goto done; \
         list = entries;                                                           \
         do {                                                                      \
             JobaGroupMoby *m = GROUP_MEMBER(*list);                               \
@@ -74,7 +76,7 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
     int *data = self->vars;
     JobaGroupMoby *parent = (JobaGroupMoby *)(g_moby_l11_table + (data[0] << 8));
     short *list;
-    char *event;
+    Impact *event;
     float health;
 
     if (self->state == 0) {
@@ -125,7 +127,7 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
         event = moby_get_hit(self, 0x10000, 0);
         if (event) {
             vec_scale_to_length(vec, self->target, 0.50000006f);
-            if ((*(JobaGroupMoby **)(event + 0x20))->type == 0xDD9) {
+            if ((*(JobaGroupMoby **)(&event->source))->type == 0xDD9) {
                 short *entries, *list;
                 PlayMobySound(0, 0, self);
                 self->timer = 0;

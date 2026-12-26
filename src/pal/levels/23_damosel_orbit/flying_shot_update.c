@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/glow_rings.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -8,42 +9,23 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "game/camera.h"
+#include "game/collision.h"
 
-/* func_L23_00427CE8 is a unit of its own: it reads $gp data (-G8) and needs the opt-in
+/* flying_l23_shot_update is a unit of its own: it reads $gp data (-G8) and needs the opt-in
    quadword-copy profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier,
    config/cflags.txt), which give retail's grouped `lq`/`sq` with register addresses and keep
    the instructions around those copies on their own side of them. The copy into vecB goes
    through a TI16 temporary, which keeps it the plain displaced `lq`/`sq` retail has there. */
 
 
-/* the probe record func_002A8C00 fills: only its tail bytes are set by the caller */
-typedef struct {
-    u8 pad0[0x18];
-    u8 b18;
-    u8 b19;
-    u16 id;
-    u8 pad1C[0x14];
-} L23Probe;
-
-
 /* the last ray hit: the object struck at +0x18 and the point at +0x20 */
-
-/* the flight state at object + 0x68 */
-typedef struct {
-    float dir[4];
-    u8 pad10[4];
-    float radius;
-    u8 pad18[0xC];
-    s32 frames;
-    u8 pad28[8];
-    float vel[4];
-} L23Flight;
 
 
 extern CollisionHit g_last_ray_hit;
 
 /* sda on this 16-byte array keeps its address one unsplit `la` (the assembler's lui/addiu
-   pair), which no delay slot takes: retail's `beql` after func_002761F8 then fills from the
+   pair), which no delay slot takes: retail's `beql` after CollLine then fills from the
    no-hit arm */
 extern float g_player_target_point[4] __attribute__((sda));
 
@@ -68,17 +50,11 @@ extern float g_flying_shot_spin_degrees __attribute__((sda));
 extern float g_flying_shot_hit_distance __attribute__((sda));
 
 
-extern void make_hit_descriptor(void *, u8 *, s32, void *, float);
-
-extern s32 CollLine(void *, void *, s32, void *, s32);
-
 /* returns the spawned effect (`daddu $v0,$s4` before its return); with a void prototype the
    call keeps `$v0 = 1`'s stack store tied to the next `lq $v0`, and sched2 issues it early */
 extern void *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float, s32, s32, s32, s32);
 
 extern char *part_create_flash(void *, s32, s32, s32, s32, s32, s32, s32, float, s32, s32);
-
-extern void cam_play_effect_on_target(u8 *, s32, s32, void *, s32, s32);
 
 
 extern void blast_projectile_draw_glow(u8 *);
@@ -92,16 +68,16 @@ extern void blast_projectile_draw_glow(u8 *);
 /* Per-frame update of a flying shot. It checks what the shot hits, plays hit effects and
    removes it, or moves it on and turns it. */
 void flying_l23_shot_update_pal(Moby *moby) {
-    L23Flight *vars = moby->pvars;
+    GlowRings *vars = moby->pvars;
     VecQuad target[1];
-    L23Probe rayProbe;
+    HitInfo rayProbe;
     VecQuad vecA[1];
     VecQuad vecB[1];
-    L23Probe missProbe;
+    HitInfo missProbe;
 
     if (moby->command == 0) {
-        vars->frames += 1;
-        if (vars->frames > 0xF0) {
+        vars->timer[1] += 1;
+        if (vars->timer[1] > 0xF0) {
             if (moby->command == 0) {
                 moby_set_state(moby, 1, -1);
             }
@@ -109,8 +85,8 @@ void flying_l23_shot_update_pal(Moby *moby) {
         switch (moby->state) {
         case 0: {
             FastVecAdd(target, moby->position, vars);
-            make_hit_descriptor(&rayProbe, moby, 0x90003, vars, vars->radius);
-            rayProbe.id = (u16)moby->oclass;
+            make_hit_descriptor(&rayProbe, moby, 0x90003, vars, vars->spin_speed[1]);
+            rayProbe.source_class = (u16)moby->oclass;
             if (CollLine(moby->position, target, 0, moby, 0) != 0) {
                 float dist = fast_vec_dist(g_player_target_point, g_last_ray_hit.point.f);
                 u8 *player = g_hero.moby;
@@ -123,7 +99,7 @@ void flying_l23_shot_update_pal(Moby *moby) {
                     FastVecScale(vecA, player + 0xE0, 3.5f);
                     FastVecAdd(vecA, vecA, (g_hero.motion.pos));
                     SpawnExplosion(vecA, 1, 5, 5, 5, 0x19, 0x4B, 0, 1.5f, 20.0f, 0, 1, 0, 0);
-                    radius = (s32)vars->radius;
+                    radius = (s32)vars->spin_speed[1];
                     posCopy = *(VecQuad *)moby->position;
                     vecB[0] = posCopy;
                     cam_play_effect_on_target(moby, 0x10007, radius, vecB, 0, 0);
@@ -138,10 +114,10 @@ void flying_l23_shot_update_pal(Moby *moby) {
                     FastVecScale(vecA, vecA, 3.0f);
                     ((float *)vecA)[2] = 1.0f;
                     ((float *)vecA)[3] = HIT_PUSH_MARK;
-                    make_hit_descriptor(&missProbe, moby, 0x90003, vecA, vars->radius);
-                    missProbe.b19 = 1;
-                    missProbe.id = (u16)moby->oclass;
-                    missProbe.b18 = 0;
+                    make_hit_descriptor(&missProbe, moby, 0x90003, vecA, vars->spin_speed[1]);
+                    missProbe.strength = 1;
+                    missProbe.source_class = (u16)moby->oclass;
+                    missProbe.kind = 0;
                     if (moby->command == 0) {
                         moby_set_state(moby, 1, -1);
                     }
@@ -161,21 +137,21 @@ void flying_l23_shot_update_pal(Moby *moby) {
             return;
         }
     }
-    vars->vel[0] += g_flying_shot_vel_step_a;
-    vars->vel[1] += g_flying_shot_vel_step_b;
-    vars->vel[2] += g_flying_shot_vel_step_c;
-    vars->vel[3] += g_flying_shot_vel_step_d;
-    if (vars->vel[0] > g_flying_shot_vel_max_a) {
-        vars->vel[0] = g_flying_shot_vel_max_a;
+    vars->size[0] += g_flying_shot_vel_step_a;
+    vars->size[1] += g_flying_shot_vel_step_b;
+    vars->size[2] += g_flying_shot_vel_step_c;
+    vars->size[3] += g_flying_shot_vel_step_d;
+    if (vars->size[0] > g_flying_shot_vel_max_a) {
+        vars->size[0] = g_flying_shot_vel_max_a;
     }
-    if (vars->vel[1] > g_flying_shot_vel_max_b) {
-        vars->vel[1] = g_flying_shot_vel_max_b;
+    if (vars->size[1] > g_flying_shot_vel_max_b) {
+        vars->size[1] = g_flying_shot_vel_max_b;
     }
-    if (vars->vel[2] > g_flying_shot_vel_max_c) {
-        vars->vel[2] = g_flying_shot_vel_max_c;
+    if (vars->size[2] > g_flying_shot_vel_max_c) {
+        vars->size[2] = g_flying_shot_vel_max_c;
     }
-    if (vars->vel[3] > g_flying_shot_vel_max_d) {
-        vars->vel[3] = g_flying_shot_vel_max_d;
+    if (vars->size[3] > g_flying_shot_vel_max_d) {
+        vars->size[3] = g_flying_shot_vel_max_d;
     }
     math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_flying_shot_spin_degrees * 0.017453294f);
     math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_flying_shot_spin_degrees * 0.017453294f);

@@ -2,11 +2,10 @@
 #include "structs/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
-extern void transform_vector(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void func_002A10E8(void *);
 
 /* Places the attached child object relative to its parent: eases its height value toward 0.45 and sets its matrix and position. (PAL: 50 Hz step) */
 void tether_attach_to_parent_pal(char *parent, char *context)
@@ -31,7 +30,7 @@ void tether_attach_to_parent_pal(char *parent, char *context)
     copy_matrix3x4((*(char **)(context+0x20))+0xC0,matrices);
     transform_vector(&result,&offset,matrices);
     FastVecAdd((*(char **)(context+0x20))+0x10,&result,parent+0x10);
-    func_002A10E8(*(char **)(context+0x20));
+    refresh_moby_spatial_bounds_from_basis(*(char **)(context+0x20));
 }
 
 
@@ -40,9 +39,6 @@ extern EffectPalette g_tether_impact_palette_a, g_tether_impact_palette_b;
 extern char g_camera_l00_position[];
 extern float g_effect_fade_value_a MACRO_ADDR;
 extern void *part_spawn_flash_pal(void *, int, int, float, float, float, float, float);
-extern void FastVecSub(void *, void *, void *), vec_clear_128(Quad *);
-extern float FastVecLength(void *), math_random_float_range(float, float);
-extern int FloatToInt(float), math_random_int_below(s32), math_random_int_range(s32, s32);
 extern void *part_spawn_firework_spark(void *, void *, int, int, int, int, int, int, float, float);
 extern char *part_spawn_shockwave_ring_pal(void *, void *, void *, int, int, int, int, int, float);
 
@@ -87,5 +83,3 @@ void tether_spawn_impact_effects_pal(char *actor, int fragments) {
     part_spawn_shockwave_ring_pal(actor, actor + 0x10, velocity, 22, 0x60, 0x10, 0, 0x40, 2.0f);
     part_spawn_shockwave_ring_pal(actor, actor + 0x10, velocity, 24, 0x20, 0, 0, 0x20, 1.0f);
 }
-
-

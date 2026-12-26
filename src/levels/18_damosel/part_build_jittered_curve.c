@@ -11,7 +11,7 @@
 /* The five-pointer/one-FP interpolation leaf differs between programs. */
 extern void ref_L18_0043F130_00(void *, void *, void *, void *, void *, float);
 
-/* Same body as func_L11_00397C08, with this function's own callees. */
+/* Same body as curve_build_jittered_points, with this function's own callees. */
 /* Builds a lightning-like curve of points along a smooth path, with small random wobble on the middle points. */
 void part_build_jittered_curve(Vec4 *points, int count, Vec4 *control, float noise) {
     Vec4 first, second, jitter;

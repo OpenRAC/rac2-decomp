@@ -1,4 +1,4 @@
-/* func_PAL_002E7B78, the PAL copy of func_002E6D88: the same C, where rename func_0026F748 becomes func_PAL_0026F5B8; rename func_0026F720 becomes func_0026F728; rename func_00293F98 becomes func_PAL_002948A8; rename func_002E4AC8 becomes func_PAL_002E5898; lit 6 becomes 5. */
+/* level_transition_scene_start_pal, the PAL copy of level_transition_scene_start: the same C, where rename stub_empty_8 becomes func_PAL_0026F5B8; rename stub_empty_3 becomes stub_empty_4; rename load_parts_set_from_disc becomes load_parts_set_from_disc_pal; rename UpdateSoundVoices becomes UpdateSoundVoices_pal; lit 6 becomes 5. */
 #include "common.h"
 #include "structs/music.h"
 #include "structs/hero.h"
@@ -46,7 +46,6 @@ extern float g_screen_fade;
 extern int g_screen_flash_alpha __attribute__((sda));
 extern Moby *g_moby_pool_end;
 
-extern void stub_empty_3(void);
 extern void load_parts_set_from_disc_pal(int, int);
 extern int UpdateSoundVoices_pal(void);
 /* The callee ignores a0; retain the caller's explicit zero argument. */

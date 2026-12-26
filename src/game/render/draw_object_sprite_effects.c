@@ -38,9 +38,9 @@ void DrawObjectSpriteEffects(Moby *obj)
     DrawAndReleaseObjectParticles(obj);
 }
 
-/* Draws the glow of every particle record (100 x 0x40 bytes at D_0022B0A0) owned by obj:
+/* Draws the glow of every particle record (100 x 0x40 bytes at g_spark_records) owned by obj:
  * the record's +0x30 angle, shifted by pi, gives a 0..1 sine level; 128 times that
- * becomes the shared intensity of two func_00328F18 quads. */
+ * becomes the shared intensity of two gfx_draw_facing_sprite_near_cam quads. */
 void DrawParticleGlows(char *obj)
 {
     int i;

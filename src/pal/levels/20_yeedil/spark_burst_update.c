@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 typedef struct YeedilEffectState {
     char pad00[0x30];
@@ -14,7 +15,6 @@ extern YeedilEffectState g_yeedil_state_prefix;
 extern int g_hero_vehicle_mode[] __attribute__((sda));
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
                          int, int, int, int, float, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
 
 /* Updates a spark-spraying effect (moby class 3882) during a Yeedil scene. At a set moment it fires a burst, then it keeps shooting sparks from a scene object while the scene runs. (PAL version) */
@@ -51,5 +51,3 @@ void spark_l20_burst_update_pal(unsigned char *object)
         break;
     }
 }
-
-

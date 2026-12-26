@@ -16,7 +16,6 @@ extern Reset g_vendor_menu_state;
 extern int g_current_game_mode __attribute__((sda));
 extern Vec4 g_shop_camera_vec __attribute__((sda));
 extern void hud_tick_countdown(void);
-extern void stub_empty_4(void);
 extern void shop_clear_preview(void);
 
 /* Leaves the vendor menu: stops its two sounds, sets the game mode back to 0, clears the shop

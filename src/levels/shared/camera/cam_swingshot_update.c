@@ -4,11 +4,11 @@
 #include "structs/camera.h"
 #include "vector_math.h"
 
+
 typedef struct CameraGlobals {char pad[0x190];char *follow;} CameraGlobals;
 extern CameraGlobals D_L00_001B8C80_1;
 /* Bank order as the callers set it up: the object pointer travels in a0 either way. */
 extern float math_step_spring_damper_stored(float, float, char *, float, float, float);
-extern void func_00282CC0_4(char *, char *, char *);
 extern f32 ApproachValue(char *,float,float);
 extern int FastDecTimer(char *);
 extern int g_current_map_index MACRO_ADDR;
@@ -76,6 +76,6 @@ void cam_swingshot_update(Camera *camera)
  part->dir[2]=0.0f;part->dir[3]=part->dir[2];
  vec_scale_to_length(out,part->dir,-*(float *)cfg);
  *(float *)(out+8)+=*(float *)(cfg+0x10);
- func_00282CC0_4(out,out,g_hero.motion.pos);
+ FastVecAdd(out,out,g_hero.motion.pos);
  if(FastDecTimer(&vars->unk_1E)) {qcopy(camera->pos,out);} else {qcopy(camera->pos,out);}
 }

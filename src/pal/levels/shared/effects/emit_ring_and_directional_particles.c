@@ -16,8 +16,6 @@ extern float ref_L00_003DC3E0_10(int);
 extern int ref_L00_003DC3E0_11(int, int);
 extern unsigned char *ref_L00_003DC3E0_12(char *, float *, float, int, int);
 
-/* func_L00_003DBF50 lives in L00_003D37E8-g8.c. */
-
 
 /* Starts a burst of particles and sparks in a direction from a point (PAL: 50 Hz timings). */
 void EmitRingAndDirectionalParticles_pal(Moby *object, int unused, char *pos, char *direction)
@@ -56,4 +54,3 @@ void EmitRingAndDirectionalParticles_pal(Moby *object, int unused, char *pos, ch
     }
     qcopy(state, c);
 }
-

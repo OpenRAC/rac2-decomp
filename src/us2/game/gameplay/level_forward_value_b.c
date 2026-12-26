@@ -34,4 +34,3 @@ int level_has_value_pair_us2(void) {
     }
     return 0;
 }
-

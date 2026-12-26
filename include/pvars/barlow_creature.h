@@ -57,7 +57,7 @@ typedef struct BarlowCreatureVars {
     /* 0x2F4 */ u8 pad_2F4[0xC];
     /* 0x300 */ s16 timer_300;
     /* 0x302 */ u8 pad_302[0x4];
-    /* 0x306 */ u8 unk_306;
+    /* 0x306 */ u8 current;
     /* 0x307 */ u8 unk_307;
     /* 0x308 */ s32 is_beam_on;
     /* 0x30C */ s32 unk_30C;

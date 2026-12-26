@@ -1,9 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
+
 
 #include "structs/moby.h"
 extern void *moby_get_vars_word_18(char *a0);
-extern int FastDecTimer(short *p);
 extern int moby_move_to_target_temp_limits(char *a0, char *a1, float f12, char *a2, float turn_arg_a, float turn_arg_b);
 
 /* Aim the record at the shape the caller found. */
@@ -26,4 +27,3 @@ int enemy_aim_toward_target_pal(Moby *self, float *target, char *third, float am
     }
     return moby_move_to_target_temp_limits(self, target, angle, third, turn_arg_a, turn_arg_b);
 }
-

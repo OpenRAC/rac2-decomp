@@ -3,11 +3,12 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/audio.h"
 #include "game/moby.h"
 #include "game/particles.h"
-#include "game/audio.h"
 
-/* func_L02_00423520 is a unit of its own: retail clears its vector as plain C, with the zero
+
+/* breakable_piece_update is a unit of its own: retail clears its vector as plain C, with the zero
    materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps
    (config/cflags.txt). */
 
@@ -18,8 +19,8 @@ extern float D_L02_001B2020_1[8] __attribute__((sda));
 extern float g_breakable_piece_size_min __attribute__((sda));
 extern float D_L02_001B2040_1[4] __attribute__((sda));
 
-extern char *cam_moby_create(char *, int, int, int, char *, char *, float *, float, float, int);
-extern void SpawnTintedEffects(char *, char *, float, int, int, char *, float, int, int, float, float);
+extern char *cam_moby_create(char *, int, int, int, char *, char *, float *, int, float, float);
+extern void SpawnTintedEffects(char *, char *, float, int, int, char *, float, float, int, float, int);
 extern void part_throw_spark_burst(u8 *, float, float);
 
 /* A breakable object (moby class 3341). It waits to be hit, then flies apart into pieces with a puff of sparks, and goes away. */
@@ -59,7 +60,7 @@ void breakable_piece_update(Moby *moby) {
                 velocity[1] = math_random_signed_float_range(D_L02_001B2020_1[1], D_L02_001B2020_1[5]) * 0.016666668f;
                 velocity[2] = math_random_float_range(D_L02_001B2020_1[2], D_L02_001B2020_1[6]) * 0.016666668f;
                 matrix_mul_vec3(velocity, velocity, moby->rot_rows);
-                cam_moby_create((char *)moby, 2, 0xD0D /* moby class 3341 */, i, (char *)moby->position, (char *)moby->rot, velocity, sizeB, sizeA, 0xFF);
+                cam_moby_create((char *)moby, 2, 0xD0D /* moby class 3341 */, i, (char *)moby->position, (char *)moby->rot, velocity, 0xFF, sizeB, sizeA);
             }
         }
         *(VecQuad *)velocity = 0;
@@ -68,7 +69,7 @@ void breakable_piece_update(Moby *moby) {
         matrix_mul_vec3(velocity, velocity, moby->rot_rows);
         FastVecAdd(velocity, velocity, moby->position);
         vec_scale_to_length(backDir, moby->rot_rows, -0.083333336f);
-        SpawnTintedEffects((char *)moby, (char *)velocity, 0.25f, 4, 1, (char *)backDir, 5.0f, 0x50404040, 0, 0.5f, 1.0f);
+        SpawnTintedEffects((char *)moby, (char *)velocity, 0.25f, 4, 1, (char *)backDir, 5.0f, 0.5f, 0x50404040, 1.0f, 0);
         part_throw_spark_burst(moby, -0.083333336f, -0.25f);
         moby_set_state(moby, 3, -1);
         break;

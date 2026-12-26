@@ -1,5 +1,6 @@
-/* func_PAL_L00_0040A210, the PAL copy of func_L00_00405808: the same C, where the frame counts 40, 15, 30 and 20 become 33, 12, 25 and 17, 0.016666668f becomes 0.020000001f, the time compared with and stored in best takes the 50 Hz scale, and five callees take their PAL names. */
+/* morphoray_update_pal, the PAL copy of MorphorayUpdate: the same C, where the frame counts 40, 15, 30 and 20 become 33, 12, 25 and 17, 0.016666668f becomes 0.020000001f, the time compared with and stored in best takes the 50 Hz scale, and five callees take their PAL names. */
 #include "common.h"
+#include "structs/point_light.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -14,17 +15,15 @@
 #include "game/ui.h"
 #include "game/render.h"
 #include "game/animation.h"
+#include "structs/moby_blocks.h"
 
-typedef struct { float x,y,z,w; } __attribute__((aligned(16))) Vec;
 typedef struct { char pad[0x360]; unsigned short kills, pad362; unsigned int best, levels; } Stats;
-typedef struct { int present; unsigned char type; char pad[219]; } Upgrade;
-typedef struct { float color[4]; float pos[3]; float radius; } Light;
 typedef struct { float pos[4]; char *target; float total, left; short timer, seen;
     char pad20[0x44-0x20]; int delay; float yaw,pitch; } Ray;
 extern Stats g_statistics_table;
 typedef struct { unsigned char pad0[0x10]; unsigned char current; unsigned char pad11[0x48-0x11]; unsigned char equipped; } Inventory;
 extern char g_camera_l00_state[];
-extern Light g_light_table[];
+extern PointLight g_light_table[];
 extern int g_frame_counter MACRO_ADDR, g_current_map_index MACRO_ADDR;
 extern unsigned char g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
 extern int g_pad_pressed_flags __attribute__((nosda));
@@ -37,7 +36,6 @@ extern float g_sheepinator_l00_drain_rate_2 __attribute__((sda));
 extern float g_sheepinator_gauge_fraction __attribute__((sda));
 extern int g_sheepinator_l00_beam_reset_2 __attribute__((sda));
 extern int g_collection_progress_flag;
-extern int FastDecTimer(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern s32 hero_l00_set_move_state_pal(int,int);
 extern char *sheepinator_find_target(void *,void *,void *,void *);
@@ -49,12 +47,13 @@ extern int gfx_add_point_light(void *,float,float,unsigned int);
 /* Updates the Black Sheepinator (moby class 3757): while the button is held, it fires the beam, locks onto a target and turns it into a sheep when the charge runs out. (PAL: 50 Hz timings) */
 void morphoray_update_pal(Moby *object)
 {
-    Vec offset;
-    Vec direction;
-    Vec matrix[3];
-    Vec basis[4];
+    Vec4A offset;
+    Vec4A direction;
+    Vec4A matrix[3];
+    Vec4A basis[4];
     Ray *state=object->pvars;
-    char *target, *info; Light *entry;
+    char *target;
+    TargetInfo *info; PointLight *entry;
     int special=0;
     float rate, value;
     int index;
@@ -119,18 +118,18 @@ clear_target:
                 info=moby_get_target_info(target);
                 if (target!=state->target && !state->delay) {
                     state->target=target;
-                    state->total=IntToFloat(*(short *)((u8 *)info + 4));
-                    state->left=*(float *)((u8 *)info + 0);
+                    state->total=IntToFloat(info->max_health);
+                    state->left=info->health;
                     state->delay=25;
                     if (state->total<=1.0f) state->left=0;
                 }
             }
             {
             Inventory *inventory=(Inventory *)g_item_slot_to_record;
-            Upgrade *upgrades=(Upgrade *)&g_weapon_l00_table[0].is_weapon;
+            WeaponRow *upgrades=(WeaponRow *)&g_weapon_l00_table[0].is_weapon;
             rate=1.0f;
-            if (upgrades[inventory->equipped].type) rate=1.33f;
-            boosted=upgrades[inventory->current].present!=0 && upgrades[inventory->current].type==3;
+            if (upgrades[inventory->equipped].level) rate=1.33f;
+            boosted=upgrades[inventory->current].is_weapon!=0 && upgrades[inventory->current].level==3;
             }
             g_sheepinator_l00_drain_rate_2=boosted?50.0f:12.5f;
             state->left-=g_sheepinator_l00_drain_rate_2*(rate*0.020000001f);
@@ -154,8 +153,8 @@ clear_target:
             g_sheepinator_l00_light_timer_2=17;
             vec_scale_to_length(matrix,object->rot_rows[1],-0.5f);
             FastVecAdd(&matrix[1],state,matrix);
-            { Light *light=&g_light_table[g_sheepinator_l00_light_2];
-            float x=matrix[1].x, y=matrix[1].y, z=matrix[1].z; light->pos[0]=x; light->pos[1]=y; light->pos[2]=z; light->radius=7.5f; }
+            { PointLight *light=&g_light_table[g_sheepinator_l00_light_2];
+            float x=matrix[1].x, y=matrix[1].y, z=matrix[1].z; light->position[0]=x; light->position[1]=y; light->position[2]=z; light->radius=7.5f; }
         }
         if (!snd_is_voice_playing_for_owner(object,g_sheepinator_l00_sound_2)) g_sheepinator_l00_sound_2=PlayMobySound(1,4,object);
     } else {
@@ -164,10 +163,10 @@ clear_target:
             vec_scale_to_length(&offset,object->rot_rows[1],-0.5f);
             FastVecAdd(&direction,state,&offset);
             entry=&g_light_table[g_sheepinator_l00_light_2];
-            { float x=direction.x, y=direction.y, z=direction.z; entry->pos[0]=x; entry->pos[1]=y; entry->pos[2]=z; entry->radius=7.5f; }
+            { float x=direction.x, y=direction.y, z=direction.z; entry->position[0]=x; entry->position[1]=y; entry->position[2]=z; entry->radius=7.5f; }
             value=IntToFloat(g_sheepinator_l00_light_timer_2)*0.05f;
             entry=&g_light_table[g_sheepinator_l00_light_2];
-            entry->color[0]=value; entry->color[1]=value; entry->color[2]=value*0.25f;
+            entry->red=value; entry->green=value; entry->blue=value*0.25f;
             if (fast_dec_word_timer(&g_sheepinator_l00_light_timer_2)) { gfx_free_point_light(g_sheepinator_l00_light_2); g_sheepinator_l00_light_2=-1; }
         }
     if (g_sheepinator_l00_light_2>=0 && !g_sheepinator_l00_light_timer_2) { gfx_free_point_light(g_sheepinator_l00_light_2); g_sheepinator_l00_light_2=-1; }

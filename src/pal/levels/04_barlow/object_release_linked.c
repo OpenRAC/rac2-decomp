@@ -15,4 +15,3 @@ void object_release_linked_pal(Moby *moby)
         state->target_moby = 0;
     }
 }
-

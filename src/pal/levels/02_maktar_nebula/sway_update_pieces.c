@@ -19,12 +19,12 @@ extern s32 g_group_max_index[] __attribute__((sda));
 extern s32 g_group_max_index[] __attribute__((sda));
 extern s16 moby_get_vars_counter(char *);
 
-/* Runs func_L02_003F5430 first when bit 0 of D_L02_001B30C8 is set. The angle at +0x88 is stepped
-   (func_002AA2E8, 0.05 degree) towards the target at +0x8C when func_00282948 reports the timer at
+/* Runs sway_update_piece_mask first when bit 0 of g_frame_l02_counter is set. The angle at +0x88 is stepped
+   (ApproachValue, 0.05 degree) towards the target at +0x8C when fast_dec_word_timer reports the timer at
    +0x90 idle or just run out, and towards zero while it is still counting down. When the target lies
    between zero and the angle, the timer gets a random 30..90 and the target a random size with the
-   opposite sign. The angle is then the third word of a vector func_002833F0 turns into a matrix,
-   which multiplies the 64-byte records of D_L02_001B3B00 that the entries of the list at +0x40 name,
+   opposite sign. The angle is then the third word of a vector euler_rotation_basis turns into a matrix,
+   which multiplies the 64-byte records of g_sway_piece_table that the entries of the list at +0x40 name,
    for each bit set in the mask at +0x84. */
 void sway_update_pieces_pal(Moby *moby) {
     CameraPointActorVars *state = moby->pvars;
@@ -67,4 +67,3 @@ void sway_update_pieces_pal(Moby *moby) {
         mat_multiply_rotation(piece_record, piece_record, matrix);
     }
 }
-

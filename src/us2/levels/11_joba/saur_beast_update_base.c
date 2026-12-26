@@ -4,8 +4,8 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/animation.h"
-/* func_US2_L11_00433090, the USA v2.00 copy of func_L11_00431860: the same C, where the
-   counter increment is guarded by the release-only D_US2_001A9050 and type 0xed8 is also tested. */
+/* saur_beast_update_base_us2, the USA v2.00 copy of saur_beast_update_base: the same C, where the
+   counter increment is guarded by the release-only g_level_event_state and type 0xed8 is also tested. */
 #include "pvars/saur_beast.h"
 #include "structs/moby.h"
 

@@ -6,12 +6,14 @@
 #include "structs/vector.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/collision.h"
+#include "structs/moby_blocks.h"
 #include "game/animation.h"
 #include "game/audio.h"
-#include "game/math.h"
+#include "game/collision.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 
 extern float g_moby_probe_length __attribute__((sda));
 
@@ -67,8 +69,6 @@ void swamp_beast_alert_group(Moby *object) {
         entry += 2;
     }
 }
-
-/* func_L01_003B57A8 is defined in L01_003835D8.c. */
 
 extern void *g_path_l01_table[];
 extern float g_flying_target_speed_scale __attribute__((sda));
@@ -157,7 +157,7 @@ void path_flying_target_update(Moby *object)
 
 extern float g_camera_l01_position[];
 extern int g_oozla_intro_stage MACRO_ADDR;
-extern int weapon_select_aim_target(void *,int,int,int,float,float);
+extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void swamp_beast_release_group_slot(void *);
 extern void swamp_beast_spawn_bubbles(void *);
 /* Main behaviour for a swimming creature. It checks for the player, steers toward its goal, makes bubbles near the surface and picks its group mates. */
@@ -167,7 +167,7 @@ void swamp_beast_update_awareness(Moby *object)
     Moby *iterator;
     OozlaSwampBeastVars *common;
     OozlaSwampBeastVars *state = object->pvars;
-    u8 *detail;
+    TargetInfo *detail;
     Moby *target;
     float angle, distance, best;
     if (object->in_view && fast_vec_dist(object->position,g_camera_l01_position) < 24.0f) {
@@ -176,7 +176,7 @@ void swamp_beast_update_awareness(Moby *object)
     }
     saved[0] = *(VecQuad *)state->aim.position;
     saved[1] = *(VecQuad *)&state->aim.moby;
-    if (weapon_select_aim_target(object,state->aim_target,0,0,state->range,0.5f) != 1 && ((int *)saved)[5] == 1) {
+    if (weapon_select_aim_target(object, state->aim_target, state->range, 0.5f, 0, 0) != 1 && ((int *)saved)[5] == 1) {
         target = ((u8 **)saved)[4];
         if (target && (target->state) != 254 && (target->state) != 253 && vec_distance_xy(object->position,target->position) < state->attack_distance) {
             *(VecQuad *)state->aim.position = saved[0];
@@ -186,8 +186,8 @@ void swamp_beast_update_awareness(Moby *object)
                 qcopy(state->aim.position, g_hero.motion.near_ground_point);
             } else {
                 qcopy(state->aim.position, target->position);
-                detail = (u8 *)moby_get_target_info(target);
-                if (detail) state->aim.position[2] += *(float *)((u8 *)detail + 0x10);
+                detail = moby_get_target_info(target);
+                if (detail) state->aim.position[2] += detail->aim_height;
             }
         }
     }

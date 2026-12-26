@@ -18,4 +18,3 @@ void armed_enemy_return_to_idle_pal(Moby *self) {
             anim_start_blended(self, 1, 0, 0x8);
     }
 }
-

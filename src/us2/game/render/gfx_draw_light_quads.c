@@ -1,8 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
-/* func_US2_0027D7D0, the v2.00 copy of func_0027D160: the same C, with an early return when
-   D_001B163C is 0 and func_0027C878 becoming func_US2_0027CED8. */
+/* gfx_draw_light_quads_us2, the v2.00 copy of DrawLightQuads: the same C, with an early return when
+   g_ground_shadow_count is 0 and GetEffectTextureDescriptor becoming tex_get_effect_descriptor_us2. */
 /* Adapted from RAC1 draw_light_quads (src/game/draw.c). */
 typedef float FVec4[4] __attribute__((aligned(16)));
 typedef struct { FVec4 v; } FRow;

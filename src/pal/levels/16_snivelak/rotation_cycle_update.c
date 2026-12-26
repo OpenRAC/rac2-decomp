@@ -7,7 +7,7 @@
 
 extern void rotation_cycle_apply_wobble_pal(char *);
 
-/* func_PAL_L16_00421AFC, the PAL copy of func_L16_0041C7A0: the same C, where the two rates are scaled for 50 Hz. */
+/* rotation_cycle_update_pal, the PAL copy of rotation_cycle_update: the same C, where the two rates are scaled for 50 Hz. */
 void rotation_cycle_update_pal(Moby *self) {
     RotationCycleVars *vars = self->pvars;
     f32 first_rate, second_rate, angle;

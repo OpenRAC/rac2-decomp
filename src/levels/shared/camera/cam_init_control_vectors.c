@@ -4,8 +4,8 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "game/math.h"
+#include "game/moby.h"
 
-extern void moby_zero_five_words(char *p);
 extern void cam_orbit_init(char *p);
 
 

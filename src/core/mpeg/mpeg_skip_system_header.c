@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-extern int r1_func_0012AAA8(void *, int);
 
 extern int r1_func_0012AB60(void *arg0, int arg1);
 
@@ -40,13 +40,9 @@ struct PES_TBL {
 
 extern void mpeg_report_error(void *, void *);
 
-extern int r1_func_0011D960(void);
-
-extern void r1_func_0011D9A8(void);
 
 extern void r1_func_0012D068(void);
 
-extern void r1_func_001153FC(void *, int, int);
 
 /* memset returns its pointer: the unused return moves the first temporary
    after the call from $v0 to $v1. */
@@ -267,15 +263,15 @@ void sceMpegInit(void) {
 /*
  * sceMpegCreate (libmpeg.a:mpeg.o): clear the caller's work area
  * (memset), align it up to 4 and carve the decoder object out of it. Less
- * than 0x10C0 usable bytes is reported through func_00130288 and returns
+ * than 0x10C0 usable bytes is reported through mpeg_report_error and returns
  * 0. Otherwise: wrapper->0x40 = the object; a heap descriptor at +0x108
- * (func_0012FB48) covers the space past 0x10C0; the fields are reset
+ * (mpeg_init_counters) covers the space past 0x10C0; the fields are reset
  * (-1 "unset" sentinels or 0); 0x600 bytes are allocated from that heap
- * (func_0012FB80) into +0x44; handler slots +0x1C/+0x24 get the two
- * callback trampolines (r1_func_0012CC70/r1_func_0012CC80); func_00130118,
- * sceMpegReset (func_0012F9C8) and func_0012FA18 run; the three 0x10-byte
+ * (mpeg_alloc_aligned) into +0x44; handler slots +0x1C/+0x24 get the two
+ * callback trampolines (r1_func_0012CC70/r1_func_0012CC80); mpeg_set_scratchpad_buffers,
+ * sceMpegReset (sceMpegReset) and mpeg_clear_buffer_flags run; the three 0x10-byte
  * entries at +0x1B8 get pointers into nine 0x68-byte regions; and
- * func_0012FB60 closes the heap. Success falls off the end (retail
+ * mpeg_copy_counter closes the heap. Success falls off the end (retail
  * leaves 0x70003600 in $v0).
  *
  * The trampoline store at +0x24 is written before the allocation so it

@@ -1,15 +1,14 @@
 #include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 /* Draws the menu panel: header box, value line, count line and labels. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
 extern void joba_menu_draw_help_prompts(void *,int);
-extern int arena_get_challenge_title_text_id(int), arena_get_challenge_flag_index(int), func_L11_00442958(int), flag_is_byte_set(void);
-extern char *GetLocalizedString(int);
-extern int func_001157AC(char *);
+extern int arena_get_challenge_title_text_id(int), arena_get_challenge_flag_index(int);
 extern int sprintf(char *,char *,...);
-extern void text_draw_medium(int,int,u64,char *,int), text_draw_small(int,int,u64,char *,int);
-extern void FontSetWindow(void *,int,int,int,int,int,int,int,int),text_draw_window_large(void *,u64,char *,int);
 extern int g_selection_panel_header_color __attribute__((sda));
 extern int g_selection_panel_window_arg_d __attribute__((sda));
 extern int g_selection_panel_height __attribute__((sda));
@@ -90,37 +89,37 @@ void joba_menu_draw_selection_panel(Moby *moby) {
     window_y=hud_coord((float)g_selection_panel_y, g_hud_label_y_param, 0.5f);
     window_height=hud_coord((float)g_selection_panel_height, g_hud_label_y_param, 0.5f);
     FontSetWindow(window,window_x,window_y,g_selection_panel_window_arg_a,g_selection_panel_window_arg_b,g_selection_panel_window_arg_d,window_height,g_selection_panel_window_arg_c,3);
-    header_color=g_selection_panel_header_color; text_draw_window_large(window,header_color,text,func_001157AC(text));
+    header_color=g_selection_panel_header_color; text_draw_window_large(window,header_color,text,strlen(text));
     if (SEL != 0 || g_game_flag_table[arena_get_challenge_flag_index(0)]) {
         if (SEL != one || g_game_flag_table[arena_get_challenge_flag_index(one)]) {
             {
                 do {
-                    text=((char *)GetLocalizedString(0x2f44)); unit=((char *)GetLocalizedString(0x2f5e)); value=func_L11_00442958(SEL);
+                    text=((char *)GetLocalizedString(0x2f44)); unit=((char *)GetLocalizedString(0x2f5e)); value=moby_compute_scaled_entry_value(SEL);
                     if(value<10000) { sprintf(buffer,g_str_count_line_format,text,value,unit); line_text=buffer; goto draw1; }
                     sprintf(buffer,g_str_challenge_label_format,text,value);
                 } while(0);
                 line_text=buffer;
             draw1:
-                value_y=hud_coord((float)g_selection_panel_value_y, g_hud_label_y_param, 0.5f); value_color=g_selection_panel_value_color; text_draw_medium(g_selection_panel_value_x,value_y,value_color,line_text,func_001157AC(line_text));
+                value_y=hud_coord((float)g_selection_panel_value_y, g_hud_label_y_param, 0.5f); value_color=g_selection_panel_value_color; text_draw_medium(g_selection_panel_value_x,value_y,value_color,line_text,strlen(line_text));
             }
         }
     }
     if(g_game_flag_table[arena_get_challenge_flag_index(SEL)]) {
         label_text=((char *)GetLocalizedString(0x2f3e));
         sprintf(buffer,g_str_challenge_label_format,label_text,g_game_flag_table[arena_get_challenge_flag_index(SEL)]); line_text=buffer;
-        count_y=(int)((float)g_selection_panel_count_y * g_hud_label_y_param + 0.5f); do { count_color=g_selection_panel_count_color; } while(0); text_draw_medium(g_selection_panel_count_x,count_y,count_color,line_text,func_001157AC(line_text));
+        count_y=(int)((float)g_selection_panel_count_y * g_hud_label_y_param + 0.5f); do { count_color=g_selection_panel_count_color; } while(0); text_draw_medium(g_selection_panel_count_x,count_y,count_color,line_text,strlen(line_text));
     }
-    if(SEL!=0) { label_text=((char *)GetLocalizedString(0x2f40)); prev_hint_y=hud_coord((float)g_selection_panel_prev_hint_y, g_hud_label_y_param, 0.5f); prev_hint_color=g_selection_panel_prev_hint_color; text_draw_small(g_selection_panel_prev_hint_x,prev_hint_y,prev_hint_color,label_text,func_001157AC(label_text)); }
+    if(SEL!=0) { label_text=((char *)GetLocalizedString(0x2f40)); prev_hint_y=hud_coord((float)g_selection_panel_prev_hint_y, g_hud_label_y_param, 0.5f); prev_hint_color=g_selection_panel_prev_hint_color; text_draw_small(g_selection_panel_prev_hint_x,prev_hint_y,prev_hint_color,label_text,strlen(label_text)); }
     /* Looks for any later challenge that can be picked, to decide whether to show the next hint. */
     for(i=SEL+1;i<13;i++) {
         half=0.5f;
         if(!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i][2])]) continue;
         if(i>=11 && !flag_is_byte_set()) continue;
         if(i==8 && !(&g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
-        next_hint_text=((char *)GetLocalizedString(0x2f41)); next_hint_y=hud_coord((float)g_selection_panel_next_hint_y, g_hud_label_y_param, half); next_hint_color=g_selection_panel_next_hint_color; text_draw_small(g_selection_panel_next_hint_x,next_hint_y,next_hint_color,next_hint_text,func_001157AC(next_hint_text)); break;
+        next_hint_text=((char *)GetLocalizedString(0x2f41)); next_hint_y=hud_coord((float)g_selection_panel_next_hint_y, g_hud_label_y_param, half); next_hint_color=g_selection_panel_next_hint_color; text_draw_small(g_selection_panel_next_hint_x,next_hint_y,next_hint_color,next_hint_text,strlen(next_hint_text)); break;
     }
     half=0.5f;
-    text=((char *)GetLocalizedString(0x2f3f)); hint_y1=hud_coord((float)g_selection_panel_hint_a_y, g_hud_label_y_param, half); hint_color1=g_selection_panel_hint_a_color; text_draw_small(g_selection_panel_hint_a_x,hint_y1,hint_color1,text,func_001157AC(text));
-    text=((char *)GetLocalizedString(0x2f42)); hint_y2=hud_coord((float)g_selection_panel_hint_b_y, g_hud_label_y_param, half); hint_color2=g_selection_panel_hint_b_color; text_draw_small(g_selection_panel_hint_b_x,hint_y2,hint_color2,text,func_001157AC(text));
-    text=((char *)GetLocalizedString(0x2f43)); hint_y3=hud_coord((float)g_selection_panel_hint_c_y, g_hud_label_y_param, half); hint_color3=g_selection_panel_hint_c_color; text_draw_small(g_selection_panel_hint_c_x,hint_y3,hint_color3,text,func_001157AC(text));
+    text=((char *)GetLocalizedString(0x2f3f)); hint_y1=hud_coord((float)g_selection_panel_hint_a_y, g_hud_label_y_param, half); hint_color1=g_selection_panel_hint_a_color; text_draw_small(g_selection_panel_hint_a_x,hint_y1,hint_color1,text,strlen(text));
+    text=((char *)GetLocalizedString(0x2f42)); hint_y2=hud_coord((float)g_selection_panel_hint_b_y, g_hud_label_y_param, half); hint_color2=g_selection_panel_hint_b_color; text_draw_small(g_selection_panel_hint_b_x,hint_y2,hint_color2,text,strlen(text));
+    text=((char *)GetLocalizedString(0x2f43)); hint_y3=hud_coord((float)g_selection_panel_hint_c_y, g_hud_label_y_param, half); hint_color3=g_selection_panel_hint_c_color; text_draw_small(g_selection_panel_hint_c_x,hint_y3,hint_color3,text,strlen(text));
 }

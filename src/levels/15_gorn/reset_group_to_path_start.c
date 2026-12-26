@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "structs/flight_motion.h"
 
 
 /* The grouped 16-byte transfer. As an inline its address argument is built in the parameter's own
@@ -44,7 +45,7 @@ void ResetGroupToPathStart(Moby *self) {
     u16 *entry;
     int id;
     char *state;
-    u8 *owner;
+    FlightMotion *owner;
     GornPath *path;
     u8 *velocity;
 
@@ -73,11 +74,11 @@ void ResetGroupToPathStart(Moby *self) {
         GornCopyQuad(g_moby_base[0][id].position, path->points);
         *(int *)&g_moby_base[0][id].position[3] = 0;
         follower_set_state(&g_moby_base[0][id], 2);
-        velocity = owner + 0x90;
+        velocity = owner->velocity;
         follower_set_push_vector(&g_moby_base[0][id], &path->points[(*(int *)(state + 0x44C))++]);
-        FastVecSub(velocity, owner + 0x60, g_moby_base[0][id].position);
+        FastVecSub(velocity, owner->goal, g_moby_base[0][id].position);
         vec_scale_to_length(velocity, velocity, 0.016666668f);
-        *(int *)(owner + 0x130) = 2000000;
+        owner->state_timer = 2000000;
         *(int *)(state + 0x450) = 0;
         *(int *)(state + 0x454) = math_random_int_below(2);
     } while (*(short *)entry++ >= 0);

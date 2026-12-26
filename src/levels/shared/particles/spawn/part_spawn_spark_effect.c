@@ -1,6 +1,8 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 
 /* Particle.data of PARTICLE_GLOW_PULSE. */
 typedef struct {
@@ -11,7 +13,6 @@ typedef struct {
     f32 velocity[4];
 } GlowPulse;
 
-extern int func_001163B0(void); /* rand */
 extern u8 *g_spark_effect_byte; /* the picture */
 
 /* Spawns a small glow of a random warm colour near a position. With a matrix it flies along the first axis of it at
@@ -37,15 +38,15 @@ void part_spawn_spark_effect(void *position, void *matrix, float speed)
         }
         particle->position[2] -= 0.05f;
         /* There is never more green than red, or more blue than green, before the base is added. */
-        red = func_001163B0() % 96;
+        red = rand() % 96;
         if (!red) {
             red = 1;
         }
-        green = (func_001163B0() % red) % 64;
+        green = (rand() % red) % 64;
         if (!green) {
             green = 1;
         }
-        blue = (func_001163B0() % green) % 48;
+        blue = (rand() % green) % 48;
         particle->color = (red + 143) | ((green + 143) << 8) | ((blue + 111) << 16);
         particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
         particle->blend = PARTICLE_ADDS;

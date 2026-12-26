@@ -330,7 +330,7 @@ static inline UDItype __udivmoddi4(UDItype numerator, UDItype denominator, UDIty
     return quotient.ll;
 }
 
-/* --- libgcc2.c, the L_umoddi3 part (renamed: __umoddi3 is func_001220F0) ---------- */
+/* --- libgcc2.c, the L_umoddi3 part (renamed: __umoddi3 is __umoddi3) ---------- */
 
 UDItype __udivmoddi4();
 

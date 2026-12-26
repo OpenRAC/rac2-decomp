@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "pvars/moving_effect.h"
 
 typedef struct {
     f32 v0[4];
@@ -34,7 +35,7 @@ extern Orbit g_orbit_spark_records[16];
 /* Spins each orbiting spark owned by this moby around it and frees the ones that finish. */
 void spark_update_orbit(Moby *self) {
     f32 tmp[4] __attribute__((aligned(16)));
-    Vars *vars = self->pvars;
+    MovingEffectVars *vars = self->pvars;
     f32 *pos = self->position;
     Orbit *table = g_orbit_spark_records;
     Orbit *entry;
@@ -60,7 +61,7 @@ void spark_update_orbit(Moby *self) {
             FastVecAdd(entry->out, tmp, pos);
             if (fast_dec_word_timer(&entry->timer)) {
                 entry->owner = 0;
-                vars->count--;
+                vars->trail_count--;
             }
         }
     }

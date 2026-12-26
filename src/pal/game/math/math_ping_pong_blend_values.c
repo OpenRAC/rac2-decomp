@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_002A9FA0, the PAL copy of func_002A9588: the same C, with span scaled to 50 Hz at each use. */
+/* math_ping_pong_blend_values_pal, the PAL copy of math_ping_pong_blend_values: the same C, with span scaled to 50 Hz at each use. */
 extern int g_ping_pong_counter_a __attribute__((sda));
 extern int g_ping_pong_counter_b __attribute__((sda));
 

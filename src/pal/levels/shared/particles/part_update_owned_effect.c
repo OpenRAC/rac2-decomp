@@ -5,10 +5,10 @@
 #include "game/math.h"
 #include "game/collision.h"
 
-/* func_PAL_L00_003EAE90, the PAL copy of func_L00_003E6C10: the same C, where the
+/* part_update_owned_effect_pal, the PAL copy of part_update_owned_effect: the same C, where the
    fade threshold 38 becomes 32, the fade length is scaled to 50 Hz and 30/55 become 25/46.
-   The twin of func_L00_003F0680 over its own effect table; the offset step follows a
-   direction taken from the owner's object (func_002AFFD8).
+   The twin of blast_update_pool_records over its own effect table; the offset step follows a
+   direction taken from the owner's object (gravity_get_up_direction).
    -fno-rerun-loop-opt: retail loads the divisor 6 at the division. The second loop pass
    would hoist it out of the loop (life 3 * threshold about 61 >= 181 insns) and reload would
    then load it twice. */

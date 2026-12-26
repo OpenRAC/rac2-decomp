@@ -1,17 +1,18 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/collision.h"
 
 #include "structs/vector.h"
+#include "structs/flight_motion.h"
 typedef struct { VecQuad position, next, offset, origin; char *owner; int mode; float progress; int hit; } Entry05;
-typedef struct { char pad[0x160]; float strength; int unused; int timer, mode; } Camera05;
 extern Entry05 g_beam_records[];
-extern Camera05 g_camera_l05_state;
+extern CameraShake g_camera_l05_state;
 extern struct { char pad[0x18]; char *hit; } g_collision_l05_result;
 extern int g_feltzin_challenge_state[];
-extern int CollLine(void *a0, void *a1, int a2, char *a3, int a4);
 extern void hero_apply_damage_pal(float value);
 
 /* Updates the beam records owned by this object: each one sweeps from the object toward its target and back, and hurts the player on a hit. */
@@ -23,18 +24,18 @@ void beam_update_records_pal(char *obj)
     char *position;
     for (i = 0; i < 128; i++) {
         Entry05 *rec = &g_beam_records[i];
-        char *state;
+        FlightMotion *state;
         if (rec->owner != obj) continue;
         position = (char *)&rec->position;
         state = moby_get_motion_data(obj);
-        if (g_feltzin_challenge_state[11] == 1 || *(int *)(state + 0x110) == 0) {
+        if (g_feltzin_challenge_state[11] == 1 || state->is_active == 0) {
             rec->owner = 0;
             continue;
         }
         moby_transform_joint_to_world(obj, 0, (char *)&rec->origin);
-        qcopy(target_pos, *(char **)(state + 0x120) + 0x10);
+        qcopy(target_pos, *(char **)(&state->target) + 0x10);
         FastVecAdd(target_pos, (char *)&rec->offset, target_pos);
-        FastVecScale(half_extent, *(char **)(state + 0x120) + 0xC0, 0.5f);
+        FastVecScale(half_extent, *(char **)(&state->target) + 0xC0, 0.5f);
         FastVecSub(target_pos, target_pos, half_extent);
         switch (rec->mode) {
         case 0: {
@@ -61,9 +62,9 @@ void beam_update_records_pal(char *obj)
         if (rec->hit == 0 && CollLine(rec, (char *)&rec->next, 4, obj, 0)) {
             Moby *hit = g_collision_l05_result.hit;
             if (hit && hit->oclass == 0xFBF) {
-                g_camera_l05_state.timer = 25;
-                g_camera_l05_state.strength = 0.05f;
-                g_camera_l05_state.mode = 0;
+                g_camera_l05_state.shake_duration = 25;
+                g_camera_l05_state.shake = 0.05f;
+                g_camera_l05_state.shake_timer = 0;
                 hero_apply_damage_pal(1.0f);
                 rec->hit = 1;
             }

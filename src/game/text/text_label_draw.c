@@ -1,14 +1,15 @@
 #include "common.h"
 #include "structs/ui.h"
-#include "game/particles.h"
 #include "game/gameplay.h"
-#include "game/render.h"
+#include "game/particles.h"
+
+extern void gfx_draw_rounded_box(int top, int bottom, int left, int right, int alpha, int rgb);
 
 extern int label_get_width(void *);
 
 extern int func_0027C878_2(int);
 
-extern void FontPrintScaled(float, float, float, int, int, int, int, int);
+extern void FontPrintScaled(float, float, int, int, int, float, int, int);
 
 
 extern void g_assert_fail(char *assertion, int line, char *file);
@@ -26,13 +27,12 @@ extern void D_00115E38_1(char *a0, int a1, char *a2);
 
 extern int text_measure_width_first_set(char *, int);
 
-extern char *func_00115AC0_1(void *, int, int);
 
 extern void func_00337E98_1(void *, int, int, float, float);
 
 extern int text_measure_width_small(unsigned char *text, int length); /* text width */
 
-/* Text box laid out by func_00337C10/func_00337E30: text at +0xA8, its line table at +0x1D8. */
+/* Text box laid out by text_panel_init/msg_box_init_state: text at +0xA8, its line table at +0x1D8. */
 
 extern int sprintf(char *, char *, ...); /* formats into a buffer */
 extern char g_str_framed_box_fmt_single_spaced[], g_str_framed_box_fmt_double_spaced[], g_str_framed_box_fmt_single_plain[], g_str_framed_box_fmt_double_plain[];
@@ -76,8 +76,7 @@ void label_draw(UiLabel *label)
     depthPos = (char *)label->base.scale;
     fontId = *(int *)label->base.colors;
     color = func_0027C878_2(*(int *)&label->style);
-    FontPrintScaled(drawX, *(float *)(position + 4), *(float *)(depthPos), fontId, (int)label->text,
-            textWidth, color, (int)label->font);
+    FontPrintScaled(drawX, *(float *)(position + 4), fontId, (int)label->text, textWidth, *(float *)(depthPos), color, (int)label->font);
 }
 
 /* Complete boot bodies from liolu PRs #72 and #75; refreshed in one combined batch. */
@@ -222,10 +221,10 @@ extern char g_str_text_top_name[]; /* "aTxTop" */
 extern UiState *g_ui[] __attribute__((sda));
 
 /* Initialises a text panel: clears its state and, when a pool is given, takes four 16-byte
-   cells from it with func_00336E40/func_00336DA8 (255,108 / colour 0x60442D00 / two cleared
+   cells from it with pool_alloc_cell/ui_use_cell (255,108 / colour 0x60442D00 / two cleared
    cells), then sets up the "aTxBrack" and "aTxTop" widgets at +0x10 and +0x5C with
-   D_001A8CFC[0] + 0x8710 and colour 0x55F0C070. The cleared cells store word 0 last, as in
-   func_00339078; the colour cell is cleared as floats before its integer colour is stored. */
+   g_ui[0] + 0x8710 and colour 0x55F0C070. The cleared cells store word 0 last, as in
+   mission_screen_init; the colour cell is cleared as floats before its integer colour is stored. */
 /* Sets up a text panel that shows a message: its position, colours and border pieces. */
 void text_panel_init(UiTextBox *panel, UiPool *pool)
 {
@@ -307,7 +306,7 @@ void msg_box_init_state(UiTextBox *box, int a1, int duration, float x, float y)
 }
 
 /* Sets the box's text up: position, duration, then splits the text at each 1 byte into the line
-   table, measuring every line with func_0027F178 and keeping the widest in maxWidth. */
+   table, measuring every line with text_measure_width_small and keeping the widest in maxWidth. */
 void LayoutTextBoxLines(UiTextBox *box, int unused, int duration, float x, float y)
 {
     unsigned char line[0x100];
@@ -362,7 +361,7 @@ void msg_box_init_long(UiTextBox *screen, int textValue, int requestedDuration)
     int duration = (requestedDuration == -1) ? 360 : requestedDuration;
     int textBox = (int)screen + 8124;
 
-    func_00115AC0_1((void *)((int)screen + 8292), textValue, 255);
+    strncpy((void *)((int)screen + 8292), textValue, 255);
     func_00337E98_1((void *)textBox, 1, duration, 255.0f, 80.0f);
 }
 
@@ -443,7 +442,7 @@ extern ViewState g_view_params;
 extern int widget_get_id(void);
 extern void gfx_draw_scaled_object_two_axes(int, float, float, unsigned int, float, float, float);
 
-/* Draws a frame when the level object exists: with the view scale at +0xB0 of D_001B9040
+/* Draws a frame when the level object exists: with the view scale at +0xB0 of g_view_params
    set to 0.62 (restored afterwards), the two sprites at +0x220C go at the left and right
    ends and the four of +0x2210 at the corners, inset by 16; the last argument is computed
    from the frame's height, then from its width. Colour = alpha << 24 | color. */

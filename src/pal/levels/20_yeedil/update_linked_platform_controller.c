@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/save.h"
+#include "game/render.h"
 
 #include "pvars/linked_platform.h"
 #include "structs/moby.h"
@@ -20,7 +21,6 @@ extern int g_hero_vehicle_mode;
 extern void load_scene_chunk_pal(int, int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern void trooper_legs_destroy_group(s32);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void hero_load_state_by_game_mode(int);
 
 /* The platform controller records switch edges and raises its linked platform. */

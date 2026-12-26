@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 extern void mpeg_wait_ipu_idle(void *);
 
-extern void r1_func_0012C468(void *, void *);
 
-/* func_0012C508 returns a short: its epilogue sign-extends $v0. */
+/* mpeg_read_ipu_vlc_code returns a short: its epilogue sign-extends $v0. */
 extern short mpeg_read_ipu_vlc_code(int, int);
 
 extern void mpeg_skip_bits(void *, int);
@@ -157,7 +157,7 @@ int mpeg_decode_macroblock_modes(void *decoder_ptr, int *mb_type_out, int *motio
 /* decode_motion_vector (libmpeg.a:mpc.o): ISO/IEC 13818-2 motion_vector()
  * component reconstruction, matching mpeg2decode reference source
  * (motion.c) decode_motion_vector() line for line. full_pel_vector is
- * MPEG-1 (ISO/IEC 11172-1) support; called from func_0012C230
+ * MPEG-1 (ISO/IEC 11172-1) support; called from mpeg_read_motion_vector
  * (motionVector, already matched in this file).
  */
 /* Adds a motion vector change read from the stream to the previous vector, wrapping it around when it goes out of range. */
@@ -184,8 +184,8 @@ void mpeg_decode_motion_vector(int *predictor, int r_size, int motion_code, int 
  * motion_vectors(), matching mpeg2decode reference source (motion.c)
  * almost line for line, with the bitstream-state pointer threaded through
  * explicitly as the new first argument (this file's convention) instead
- * of read from a global. func_0012C230 is motionVector (already matched
- * in this file); func_0012C878 is Get_Bits.
+ * of read from a global. mpeg_read_motion_vector is motionVector (already matched
+ * in this file); mpeg_read_bits is Get_Bits.
  */
 /* Reads the motion vectors of one macroblock for forward or backward prediction and stores them in the vector table. */
 void mpeg_read_motion_vectors(void *decoder_ptr, int pmv[][2][2], int *dmvector, int field_select[][2],

@@ -5,7 +5,7 @@
 #include "game/animation.h"
 #include "vector_math.h"
 
-/* func_US2_L02_00417BEC, the USA v2.00 copy of func_L02_004164A8: the same C, with the released child's
+/* capture_lift_update_us2, the USA v2.00 copy of capture_lift_update: the same C, with the released child's
    save records cleared. */
 
 typedef struct { u8 *child; float speed,turn,height; } CaptureState;

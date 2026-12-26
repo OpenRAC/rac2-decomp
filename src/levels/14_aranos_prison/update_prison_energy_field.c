@@ -6,6 +6,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/hero.h"
+#include "game/render.h"
 
 typedef struct {
     char pad00[0x5C];
@@ -41,11 +42,9 @@ typedef struct {
     int animation;
 } FieldMob;
 
-extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern void moby_copy_pos_rot(void *, void *, void *);
 extern void moby_record_ride(void *, void *, void *);
 extern void moby_rebuild_matrix_scaled(void *);
-extern float moby_get_state_progress(void *);
 extern void DrawFadingField(char *self);
 extern void part_l14_spawn_flash(void *);
 
@@ -172,4 +171,3 @@ void UpdatePrisonEnergyField(FieldMob *self) {
         break;
     }
 }
-

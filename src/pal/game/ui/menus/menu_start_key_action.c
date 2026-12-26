@@ -60,7 +60,7 @@ int title_page_update_pal(void)
     return result;
 }
 
-/* func_PAL_002D5FF0, the PAL copy of func_002D53F0: a centred text draw at y = 329 less a word
+/* options_page_draw_pal, the PAL copy of options_page_draw: a centred text draw at y = 329 less a word
    reached through $gp (-G8), with text id 0xB60 where USA draws 0x2D4F at a scaled y. */
 extern int g_ui_y_offset __attribute__((sda));
 extern void SetupGifPaging(long);

@@ -3,11 +3,11 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 
 extern int g_shot_moby_count __attribute__((sda));
-extern int part_alloc_effect_slot(void *object, void *position, float x, float y, float z);
-extern void func_002A0F48(void *object);
 
 /* Initialize a kind-0xA82 object and its private record. */
 char *shot_moby_create(void *position, void *direction,
@@ -51,7 +51,7 @@ char *shot_moby_create(void *position, void *direction,
         else
             data->unk_7C = 0;
         data->effect_slot = part_alloc_effect_slot(object, 0, 1.0f, 1.0f, 1.0f);
-        func_002A0F48(object);
+        refresh_moby_spatial_bounds(object);
     }
     return object;
 }

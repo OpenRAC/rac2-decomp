@@ -8,8 +8,8 @@
 #include "structs/vector.h"
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
 extern char *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
-extern void func_L00_002EE078(void *, void *, void *);
-extern void func_L00_002EE058(void *, void *, void *);
+extern void vector_min(void *, void *, void *);
+extern void vector_max(void *, void *, void *);
 
 /* Transforms and scatters the pieces of an object, remapping their positions into a box (PAL). */
 void ScatterObjectPieces_pal(Moby *object, float *box, float *speed, float *spread,
@@ -52,8 +52,8 @@ void ScatterObjectPieces_pal(Moby *object, float *box, float *speed, float *spre
         FastVecAdd(&delta, state + 0x20, (*piece) + 0x10);
         FastVecSub(&position, &delta, &scaled);
         if (!(flags & 8)) transform_vector(&position, &position, inverse);
-        func_L00_002EE078(&low, &low, &position);
-        func_L00_002EE058(&high, &high, &position);
+        vector_min(&low, &low, &position);
+        vector_max(&high, &high, &position);
     }
     for (i = 0; i < count; ++i) {
         char *current = storage.pieces[i];

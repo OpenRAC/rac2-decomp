@@ -1,7 +1,9 @@
 #include "common.h"
 #include "game/render.h"
 #include "vector_math.h"
-/* func_002CBC58 (2,100 bytes, 28 places): draws the pause-menu panels. -G8 sibling of 002C7748.c.
+#include "game/ui.h"
+#include "game/gameplay.h"
+/* menu_draw_pause_panels (2,100 bytes, 28 places): draws the pause-menu panels. -G8 sibling of 002C7748.c.
  * The crop arithmetic follows the renderer in RAC1's src/game/pause.c.
  * Retail keeps `panels` zero from the entry and selects the page's list with movn. gcse's constant
  * propagation would fold that entry zero into a conditional move formed by the jump pass after
@@ -10,8 +12,8 @@
  * `none` is a set-once zero (allowed by owner ruling, 9 November 2026). The arm is two insns for
  * the first jump pass; cprop turns the add into a no-op, the jump pass before cse2 (the only one
  * that deletes dead sets, jump.c after_regscan) leaves one insn and forms the cmov there.
- * The D_0025A058 arm is empty: its test leaves retail's dead load of D_001AB910.
- * The bounds loop reads the page after the D_001AA450[j] test through a loop-local `st`, which
+ * The g_page_quick_select arm is empty: its test leaves retail's dead load of g_pause_menu_busy_flag.
+ * The bounds loop reads the page after the g_pause_panel_enabled_flags[j] test through a loop-local `st`, which
  * gives retail's beqz slot and preheader order.
  */
 #include "structs/menu.h"
@@ -52,16 +54,14 @@ extern PanelCBC58 g_pause_panel;
 extern char g_str_pause_debug_a[], g_str_pause_debug_b[];
 extern void (*g_pause_panels_draw_hook)(void) __attribute__((nosda));
 extern void gfx_upload_image_to_gs_packets(void *, int, int);
-extern void SetupGifPaging(int), DoGifPaging(void);
-extern void hud_update_record_handlers(void), resident_menus_draw_us2(void), mission_screen_draw_parts_call_us2(void), list_screen_draw_call_us2(void);
-extern void DrawMobysSetup(void), mem_fill_scratch_area(void), mem_save_scratch_area(void);
+extern void SetupGifPaging(int);
+extern void resident_menus_draw_us2(void), mission_screen_draw_parts_call_us2(void), list_screen_draw_call_us2(void);
 extern void STUB_printf(void *);
 extern int menu_set_clip_rect(PanelCBC58 *), menu_faded_picture_draw(PanelCBC58 *);
 extern int menu_list_draw_us2(PanelCBC58 *), menu_picture_draw_us2(PanelCBC58 *);
 extern void gfx_setup_screen_copy_draw_state(int,int,int,float);
 extern void gfx_draw_screen_rect_with_depth(int,int,int,int,long,int,int);
 extern void gfx_refresh_engine_and_view_us2(void);
-extern void mem_restore_scratch_area(void),PatchMobyGifs(void);
 
 /* Draws all the panels of the pause menu and fades the screen. */
 void menu_draw_pause_panels_us2(int mode)

@@ -8,11 +8,11 @@
  * Its update: UpdateInterpolatedParticleEmitter.
  */
 typedef struct InterpolatedParticleEmitterVars {
-    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x00 */ f32 offset_start[4];
     /* 0x10 */ f32 offset_end[4];
     /* 0x20 */ f32 progress;
     /* 0x24 */ f32 progress_step;
-    /* 0x28 */ u8 pad_28[0x4];
+    /* 0x28 */ s32 unk_28;
     /* 0x2C */ f32 scroll_a;
     /* 0x30 */ f32 scroll_b;
     /* 0x34 */ f32 strength;

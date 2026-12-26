@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/camera.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -7,22 +8,21 @@
 #include "structs/vector.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/render.h"
-#include "game/moby.h"
+#include "game/ui.h"
 #include "game/math.h"
+#include "game/moby.h"
 #include "game/particles.h"
+#include "game/render.h"
 
-
-extern int func_2DB350(VecQuad *dst, float f);
 
 extern void func_L00_0041AEF8_1(void *dst);
 
 
-/* The parts of a moby that func_L00_004208C8 reads. */
+/* The parts of a moby that TranslateObjectAndView reads. */
 
-/* The hero fields func_L00_004208C8 reads; ground is the moby the hero stands on. */
+/* The hero fields TranslateObjectAndView reads; ground is the moby the hero stands on. */
 
-/* The level object at D_L00_001B8E20, as func_L00_004208C8 reads it. */
+/* The level object at g_camera_move_state, as TranslateObjectAndView reads it. */
 typedef struct {
     char pad0[0x30];
     VecQuad axis;                   /* 0x30 */
@@ -57,7 +57,7 @@ typedef struct {
     float f1E0;                   /* 0x1E0 */
 } MoveState;
 
-/* The object whose position and state func_L00_004208C8 moves. */
+/* The object whose position and state TranslateObjectAndView moves. */
 typedef struct {
     char pad0[0x30];
     VecQuad position;               /* 0x30 */
@@ -75,17 +75,9 @@ extern int g_coll_grid_limit;
 
 #ifndef RAC2_T_CAMERAPOSITION
 #define RAC2_T_CAMERAPOSITION
-/* The level's camera at D_L00_001B8C80 (its address differs per level); only its
-   position at +0x140 is read here. */
-typedef struct {
-    char pad[0x140];
-    float f140;
-    float f144;
-    float f148;
-} CameraPosition;
 #endif
 
-extern CameraPosition g_camera_l00_state;
+extern CameraShake g_camera_l00_state;
 
 #ifndef RAC2_T_BLOCK_F043C77A5
 #define RAC2_T_BLOCK_F043C77A5
@@ -115,9 +107,6 @@ typedef struct {
     float v208, f212, f216, v220;
 } LOC;
 #endif
-
-
-extern float func_002702C8_1(int *dst, float a, float b, float c, float d, float e);
 
 
 /* shared native body of family 5a97ab89858c */
@@ -169,10 +158,10 @@ void gfx_init_sprite_packet_large(WorldQuad *packet)
 }
 
 
-/* The Lava Gun's muzzle glow (class 1481, drawn twice by func_L00_0041AE28).
+/* The Lava Gun's muzzle glow (class 1481, drawn twice by lava_gun_draw_shot).
    Draws a camera-facing sprite (texture 44) at A: fills a local record with the level's
-   fixed fields, turns it to face the camera position at D_L00_001B8C80 + 0x140, moves it
-   a quarter of the way from A toward the camera, and hands the quad to func_00280B90
+   fixed fields, turns it to face the camera position at g_camera_l00_state + 0x140, moves it
+   a quarter of the way from A toward the camera, and hands the quad to draw_world_quad
    to draw. */
 void lava_gun_draw_glow_sprite(void *unused, float *position, int color, float scale)
 {
@@ -198,12 +187,12 @@ void lava_gun_draw_glow_sprite(void *unused, float *position, int color, float s
     packet.k0 = color;
     packet.v112 = 0;
     packet.v220 = 0.0f;
-    packet.f216 = fast_arc_tan(g_camera_l00_state.f140 - position[0], g_camera_l00_state.f144 - position[1]);
-    flat_distance = vec_distance_xy(position, &g_camera_l00_state.f140);
-    packet.f212 = -fast_arc_tan(flat_distance, g_camera_l00_state.f148 - position[2]);
+    packet.f216 = fast_arc_tan(g_camera_l00_state.position[0] - position[0], g_camera_l00_state.position[1] - position[1]);
+    flat_distance = vec_distance_xy(position, &g_camera_l00_state.position[0]);
+    packet.f212 = -fast_arc_tan(flat_distance, g_camera_l00_state.position[2] - position[2]);
     packet.v208 = math_random_angle();
     euler_to_matrix(&packet.m00, &packet.v208);
-    FastVecSub(to_camera, &g_camera_l00_state.f140, position);
+    FastVecSub(to_camera, &g_camera_l00_state.position[0], position);
     vec_scale_to_length(to_camera, to_camera, 0.25f);
     packet.v192 = position[0] + to_camera[0];
     packet.v196 = position[1] + to_camera[1];
@@ -215,12 +204,6 @@ void lava_gun_draw_glow_sprite(void *unused, float *position, int color, float s
     FastVecScale(&packet.b3, &packet.b3, scale);
     draw_world_quad(&packet, &packet.m00, 0);
 }
-
-/* func_L00_0041B1B8 is in L00_0041ABB8-trail-g8.c. */
-
-/* func_L00_0041B840 is in L00_0041ABB8-ring-g8.c. */
-
-/* func_L00_0041BCC8 is in L00_0041ABB8-beam-g8.c. */
 
 /* Draws a sprite with effect texture 11 at `position`, rotated to point along `direction`, in
    the given color and with its corners scaled by `scale`. */
@@ -273,7 +256,6 @@ extern int *level_get_slot_header(int id, int index);
 extern void rocket_draw_ribbon_strip(void *self, int flags, int mode);
 
 
-
 #ifndef RAC2_T_ENTRY_262570
 #define RAC2_T_ENTRY_262570
 #endif
@@ -322,13 +304,6 @@ void rocket_draw_trail(void *moby)
     }
 }
 
-
-/* func_L00_0041EB38 is in L00_0041ABB8-shot-g8.c. */
-
-/* func_L00_0041EE58 is in L00_0041ABB8-homing.c. */
-
-
-/* func_L00_0041FC20 is defined in L00_0041FC20.c. */
 
 extern float g_camera_l00_position[];
 
@@ -396,13 +371,13 @@ int coll_is_point_in_grid(VecQuad *point)
     VecQuad point_copy;
 
     point_copy = *point;
-    return func_2DB350(&point_copy, 0.0f) != 0;
+    return FindIntersectingGridPrimitive(&point_copy, 0.0f) != 0;
 }
 
 /* Moves the object, its state's vectors and the view by the input step. While the hero
    stands on the same moby (hero +0x33C), a rise of that moby's height (+0x18) since the
    last frame raises the step's height. Then the step's component along the axis at
-   D_L00_001B8E20 + 0x30 goes to the view's vector at +0x10, and in hero states 11 and 12
+   g_camera_move_state + 0x30 goes to the view's vector at +0x10, and in hero states 11 and 12
    the off-axis part is cancelled again with the vector at +0x80 scaled by +0xA4. */
 void TranslateObjectAndView(MoveObject *camera, VecQuad *movement)
 {
@@ -465,8 +440,6 @@ void TranslateObjectAndView(MoveObject *camera, VecQuad *movement)
     }
 }
 
-/* func_L00_00420C38 is built from L00_0041ABB8-anim-g8.c. */
-
 /* Eases each of the three components of `value` toward `goal` with a spring-damper step, keeping
    the three velocities in the camera's private data at +0x100. `limit` caps the step when it is
    not zero. */
@@ -475,10 +448,7 @@ void cam_ease_vector_toward(Camera *camera, float *value, float *goal,
 {
     int *vars = camera->state_buf;
 
-    value[0] = func_002702C8_1(vars + 64, value[0], goal[0], spring, damping, limit);
-    value[1] = func_002702C8_1(vars + 65, value[1], goal[1], spring, damping, limit);
-    value[2] = func_002702C8_1(vars + 66, value[2], goal[2], spring, damping, limit);
+    value[0] = math_step_spring_damper_clamped(vars + 64, value[0], goal[0], spring, damping, limit);
+    value[1] = math_step_spring_damper_clamped(vars + 65, value[1], goal[1], spring, damping, limit);
+    value[2] = math_step_spring_damper_clamped(vars + 66, value[2], goal[2], spring, damping, limit);
 }
-
-
-/* func_L00_00422268 is in L00_0041ABB8-g8.c. */

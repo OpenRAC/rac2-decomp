@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/font_window.h"
 #include "structs/memcard.h"
 #include "structs/weapon_row.h"
 #include "game/text.h"
@@ -6,7 +7,6 @@
 #include "game/gameplay.h"
 
 
-typedef struct { short field[12]; } TextLayout;
 typedef struct { int id; int kind; int rest[4]; } ShopEntry;
 typedef struct {
     char prefix[0x80];
@@ -31,20 +31,20 @@ extern PanelColors g_menu_panel_colors;
 extern int g_menu_call_state_words[] __attribute__((sda));
 extern int g_screen_width __attribute__((sda));
 extern int g_bolt_count __attribute__((sda));
-/* The top counter's mode word and scale: the shared D_L00_001B2700 is another variable in some levels. */
+/* The top counter's mode word and scale: the shared g_hud_coord_active is another variable in some levels. */
 extern int ref_US2_L00_00378C38_00 __attribute__((sda));
 extern float ref_US2_L00_00378C38_01 __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
 
-/* Measured from func_002FAE68: the state it steps and the status block it tests. */
+/* Measured from shop_step_message_states: the state it steps and the status block it tests. */
 typedef struct { char pad[0x38]; int st; } CardPrompt;
 extern void *g_shop_message_state_labels[];
 extern CardPrompt g_vendor_menu_state;
 extern int g_special_items_bought_flags __attribute__((sda));
 extern void shop_mark_bought_special_items_owned(void);
 
-/* func_US2_L00_00378C38, the v2.00 copy of func_L00_003778F0: the same panel, where the top
- * counter's y depends on ref_US2_L00_00378C38_00 and its icon's y and height on D_001A7B90. */
+/* shop_draw_selected_item_info_panel_us2, the v2.00 copy of DrawSelectedItemInfoPanel: the same panel, where the top
+ * counter's y depends on ref_US2_L00_00378C38_00 and its icon's y and height on g_is_pal_video. */
 /* Draws the selected item's info panel: corner art, price, name and the top bolt counter (USA v2.00 positions). */
 void shop_draw_selected_item_info_panel_us2(void) {
     PanelColors colors;
@@ -96,8 +96,8 @@ typedef struct {
 } UpgradeModel;
 extern void text_draw_shrunk_to_width_us2(int, int, unsigned long long, unsigned char *, int, int, float);
 
-/* func_US2_L00_00379928, the v2.00 copy of func_L00_00378578: the same panel, with its prompts drawn
- * through func_US2_00280440 at scale 0.7 and moved up when D_001A7B90 is set. */
+/* shop_draw_selected_item_purchase_panel_us2, the v2.00 copy of DrawSelectedItemPurchasePanel: the same panel, with its prompts drawn
+ * through text_draw_shrunk_to_width_us2 at scale 0.7 and moved up when g_is_pal_video is set. */
 void shop_draw_selected_item_purchase_panel_us2(void) {
     UpgradeModel *model = (UpgradeModel *)&g_purchase_menu_model;
     int index = model->index;
@@ -135,18 +135,12 @@ void shop_draw_selected_item_purchase_panel_us2(void) {
                   (unsigned char *)GetLocalizedString(0x30A9), -1);
 }
 
-/* func_L00_00377C50 is defined in L00_00377C50-g8.c. */
-
-/* func_L00_003781B0 is defined in L00_003781B0.c. */
-
-
-/* func_L00_00378578 is defined in L00_00378578.c. */
 
 /* Draws the selected purchase prompt, quantity, total price and bolt icon. */
 void shop_draw_vendor_purchase_panel_us2(void) {
-    TextLayout copy;
+    FontWindow copy;
     /* This 24-byte workspace becomes the four-color array after drawing text. */
-    union { TextLayout layout; unsigned int colors[4]; } seed;
+    union { FontWindow layout; unsigned int colors[4]; } seed;
     char text[256];
     PurchaseModel *model = (PurchaseModel *)&g_purchase_menu_model;
     int index;
@@ -154,27 +148,27 @@ void shop_draw_vendor_purchase_panel_us2(void) {
     unsigned short unit_price;
     if (model->active == 0) return;
     memset(&seed.layout, 0, 24);
-    seed.layout.field[0] = 120;
-    seed.layout.field[1] = (short)(g_menu_slide_scale * 200.0f + 0.5f);
-    seed.layout.field[2] = 160;
-    seed.layout.field[3] = 352;
-    seed.layout.field[4] = 256;
-    seed.layout.field[5] = (short)(g_menu_slide_scale * 160.0f + 0.5f);
-    seed.layout.field[6] = 184;
-    seed.layout.field[7] = (short)(g_menu_slide_scale * 72.0f + 0.5f);
-    seed.layout.field[8] = 16;
-    seed.layout.field[9] = 3;
+    seed.layout.top = 120;
+    seed.layout.bottom = (short)(g_menu_slide_scale * 200.0f + 0.5f);
+    seed.layout.left = 160;
+    seed.layout.right = 352;
+    seed.layout.x = 256;
+    seed.layout.y = (short)(g_menu_slide_scale * 160.0f + 0.5f);
+    seed.layout.text_width = 184;
+    seed.layout.text_height = (short)(g_menu_slide_scale * 72.0f + 0.5f);
+    seed.layout.line_height = 16;
+    seed.layout.flags = 3;
     copy = seed.layout;
     index = model->index;
     if (model->entries[index].kind == 1) {
         int selected_id = model->entries[index].id;
         unit_price = g_weapon_l00_table[g_item_slot_to_record[selected_id]].round_price;
         if ((int)unit_price <= g_player_bolts) {
-            copy.field[9] = 1;
-            copy.field[5] = (short)((float)(copy.field[0] + 12) * g_menu_slide_scale + 0.5f);
+            copy.flags = 1;
+            copy.y = (short)((float)(copy.top + 12) * g_menu_slide_scale + 0.5f);
             text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x31B3), -1);
             sprintf(text, g_str_menu_value_format, g_menu_call_number);
-            copy.field[5] = (short)((float)(copy.field[0] + 40) * g_menu_slide_scale + 0.5f);
+            copy.y = (short)((float)(copy.top + 40) * g_menu_slide_scale + 0.5f);
             text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)text, -1);
             sprintf(text, g_str_number_plain_format, (unsigned int)g_menu_call_number *
                 g_weapon_l00_table[g_item_slot_to_record[model->entries[model->index].id]].round_price);
@@ -190,8 +184,8 @@ void shop_draw_vendor_purchase_panel_us2(void) {
         message = 0x31B4;
     } else {
         if (g_player_bolts >= GetSelectedShopItemPrice()) {
-            copy.field[9] = 1;
-            copy.field[5] = (short)((float)(copy.field[0] + 6) * g_menu_slide_scale + 0.5f);
+            copy.flags = 1;
+            copy.y = (short)((float)(copy.top + 6) * g_menu_slide_scale + 0.5f);
             message = 0x31B5;
         } else goto no_money;
     }
@@ -213,8 +207,8 @@ typedef struct {
 
 /* Draws the confirmation prompt, with another message and layout when the price is affordable. */
 void shop_draw_purchase_affordability_prompt_us2(void) {
-    TextLayout copy;
-    TextLayout layout;
+    FontWindow copy;
+    FontWindow layout;
     ConfirmModel *model = (ConfirmModel *)&g_purchase_menu_model;
     int top;
     float scale;
@@ -222,20 +216,20 @@ void shop_draw_purchase_affordability_prompt_us2(void) {
     memset(&layout, 0, sizeof(layout));
     top = 314;
     scale = g_menu_slide_scale;
-    layout.field[0] = (short)(scale * 120.0f + 0.5f);
-    layout.field[1] = (short)(scale * top + 0.5f);
-    layout.field[2] = top;
-    layout.field[3] = 486;
-    layout.field[4] = 400;
-    layout.field[5] = (short)(scale * 217.0f + 0.5f);
-    layout.field[6] = 164;
-    layout.field[7] = (short)(scale * 186.0f + 0.5f);
-    layout.field[8] = 16;
-    layout.field[9] = 3;
+    layout.top = (short)(scale * 120.0f + 0.5f);
+    layout.bottom = (short)(scale * top + 0.5f);
+    layout.left = top;
+    layout.right = 486;
+    layout.x = 400;
+    layout.y = (short)(scale * 217.0f + 0.5f);
+    layout.text_width = 164;
+    layout.text_height = (short)(scale * 186.0f + 0.5f);
+    layout.line_height = 16;
+    layout.flags = 3;
     copy = layout;
     if (g_player_bolts >= model->rows[model->index].price) {
-        copy.field[9] = 1;
-        copy.field[5] = (short)((float)(copy.field[0] + 40) * scale + 0.5f);
+        copy.flags = 1;
+        copy.y = (short)((float)(copy.top + 40) * scale + 0.5f);
         text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x31B5), -1);
     } else {
         text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x31B4), -1);
@@ -243,7 +237,7 @@ void shop_draw_purchase_affordability_prompt_us2(void) {
 }
 
 
-/* func_US2_L00_0037A5D0, the v2.00 copy of func_002FAE68: the same state machine, where the
+/* shop_l00_step_message_states_us2, the v2.00 copy of shop_step_message_states: the same state machine, where the
  * prompts are looked up in the text table. */
 void shop_l00_step_message_states_us2(void) {
     {

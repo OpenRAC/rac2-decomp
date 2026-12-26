@@ -6,11 +6,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-typedef struct {
-    u8 pad00[4];
-    u8 f4;
-    u8 pad05[0xE0 - 5];
-} Weapon;
 
 typedef struct {
     u8 pad00[0x10];
@@ -44,12 +39,10 @@ extern s32 g_enemy_ai_frozen[] __attribute__((sda));
 extern s32 g_hero_height_zone_active[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
 
-extern Moby *CreateMoby(int);
-extern void func_002A0F48(void *);
 extern void SetDeathBits_pal(void *, int, int);
 extern void sheep_add_to_active_list(void *);
 
-/* func_PAL_L00_00408110, the PAL copy of func_L00_00403730: the same C, with the delay range and
+/* sheep_spawn_from_object_pal, the PAL copy of sheep_spawn_from_object: the same C, with the delay range and
  * the 0x70/0x74 times scaled to 50 Hz, the flags test on self, and mode 2 accepted as well as 1. */
 /* Spawns moby 0xE7D at self's position: random scale, orientation copied from self's matrix or randomised, then starts it in state 4. */
 Moby *sheep_spawn_from_object_pal(Moby *self) {
@@ -57,7 +50,7 @@ Moby *sheep_spawn_from_object_pal(Moby *self) {
     Moby *new_moby;
     Vars *vars;
     Link *link;
-    Weapon *weapon;
+    WeaponRow *weapon;
     f32 rate;
 
     new_moby = CreateMoby(0xE7D);
@@ -85,9 +78,9 @@ Moby *sheep_spawn_from_object_pal(Moby *self) {
         new_moby->state = 4;
         sheep_add_to_active_list(new_moby);
         new_moby->collision = ((Class *)new_moby->pclass)->f10;
-        weapon = (Weapon *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
+        weapon = (WeaponRow *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
         rate = 1.0f;
-        if (weapon->f4 != 0) {
+        if (weapon->level != 0) {
             rate = 4.0f;
         }
         vars->rate = rate;
@@ -102,7 +95,7 @@ Moby *sheep_spawn_from_object_pal(Moby *self) {
         } else {
             DeleteMoby(self);
         }
-        func_002A0F48(new_moby);
+        refresh_moby_spatial_bounds(new_moby);
     }
     return new_moby;
 }

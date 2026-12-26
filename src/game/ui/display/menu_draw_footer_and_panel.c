@@ -11,15 +11,6 @@ extern void resident_weapon_screen_draw(void);
 extern UiState *g_ui[] __attribute__((sda));
 
 
-extern void DrawMobysSetup(void);
-
-extern void mem_fill_scratch_area(void);
-
-extern void mem_save_scratch_area(void);
-
-extern void mem_restore_scratch_area(void);
-
-
 extern void hud_init_lighting_colors(void *);
 
 extern void hud_reset_render_state(void *);

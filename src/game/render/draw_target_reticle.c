@@ -5,9 +5,10 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "structs/moby_blocks.h"
 
 /* The target reticle needs -g for the nop pair before its div.s, and retail's macro-form
-   absolute reads of D_001A7348 beside $gp-relative tunables. */
+   absolute reads of g_reticle_screen_params beside $gp-relative tunables. */
 
 
 extern char g_camera_eye_state[];
@@ -42,7 +43,7 @@ void DrawTargetReticle(void)
     unsigned int colors[4];
     unsigned int uv[4];
     Moby *obj;
-    char *info;
+    TargetInfo *info;
     float *pos;
     float health;
     float maxHealth;
@@ -83,9 +84,9 @@ void DrawTargetReticle(void)
     maxHealth = health;
     info = moby_get_target_info(obj);
     if (info) {
-        vec_scale_to_length(position, obj->rot_rows[2], *(float *)(info + 0x10));
+        vec_scale_to_length(position, obj->rot_rows[2], info->aim_height);
         FastVecAdd(position, position, obj->position);
-        maxHealth = *(short *)(info + 4);
+        maxHealth = info->max_health;
         health = *(float *)info;
         pos = position;
     } else {
@@ -95,7 +96,7 @@ void DrawTargetReticle(void)
     gfx_project_world_point_to_screen(screen, pos);
     offset[0] = (screen[0] - IntToFloat(g_reticle_screen_params[2])) * 0.0625f;
     offset[1] = (screen[1] - IntToFloat(g_reticle_screen_params[3])) * 0.0625f;
-    radius = *(float *)(info + 0x10);
+    radius = info->aim_height;
     if (radius > 2.0f) {
         radius = 2.0f;
     }

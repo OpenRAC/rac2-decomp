@@ -14,31 +14,31 @@
 #include "game/collision.h"
 #include "game/animation.h"
 #include "game/camera.h"
-/* func_L02_003F9C10 in its own unit (-G8 -Wa,-G64 with the qcopy profile: the class table
+#include "game/particles.h"
+#include "game/render.h"
+/* UpdateArenaController in its own unit (-G8 -Wa,-G64 with the qcopy profile: the class table
  * and the loadout bytes are small data reached through $gp).
- * The Maktar arena's encounter driver, the counterpart of Joba's func_L11_0043E1A0
+ * The Maktar arena's encounter driver, the counterpart of Joba's arena_controller_update
  * (src/levels/11_joba/arena_controller_update.c), and matched with the same idioms:
  * - The state block and the object are real structs (MaktarState, MaktarObj): struct
  *   accesses let the scheduler move global stores past them as retail does.
  * - The 0x284/0x288 owner record is a struct view, owner stored before timer.
  * - The sound-slot blocks read st->owner before the slot test; 0x001B3774 is element 1 of
- *   the slot pair at D_L02_001B3770 (an incomplete sda array: symbol+offset never fills a
+ *   the slot pair at g_boss_owner_slots (an incomplete sda array: symbol+offset never fills a
  *   slot; a sized one goes to $gp everywhere) and the second slot's buffer is passed as a
  *   pointer plus 0xE0.
- * - 0x1A7A00 is the word at +0x10 of the player-progress block D_001A79F0, read as an
+ * - 0x1A7A00 is the word at +0x10 of the player-progress block g_current_map_index, read as an
  *   element of it: retail never puts it in a delay slot (symbol+offset is length 2).
  * - The hero's 0x24A4 float is stored through the HeroView view of g_hero, as in Joba; the
  *   early bare %hi(g_hero) orders gcse's insertions in the case 8 setup as retail has them.
  * - Case 8's clear loops count up; the counts loop has a counter of its own, the marks and
  *   loadout loops share one. Its wave end reads the class into cls1 and (u16) cls3 first.
  * - Case 7 clears the choice only when it is non-zero, and indexes the selection table
- *   index-first (D_00139586[D_L02_00264A70]), as retail adds the index first.
+ *   index-first (g_arena_choice_enabled[g_weapon_l02_table]), as retail adds the index first.
  */
 
 
 extern int sprintf(char *, const char *, ...);
-extern void gfx_add_draw_callback_first(void (*)(char *), char *);
-extern int level_l00_call_module_handler_with_arg_9(char *, int);
 extern void chainblade_reset_to_idle(char *);
 extern void chainblade_set_helper(char *, char *);
 extern void chainblade_advance_health_phase(char *);
@@ -77,7 +77,6 @@ extern void gfx_draw_screen_wipe(char *);
 extern int arena_start_announcer_message(char *, int);
 extern void actor_pick_watched_message(char *);
 extern void arena_notify_mobys_challenge_start(void);
-extern void part_queue_moby_for_glow(char *, int, void (*)(char *));
 extern unsigned char g_arena_choice_enabled __attribute__((section(".data")));
 extern unsigned char g_gravity_bomb_weapon_index __attribute__((section(".data")));
 extern unsigned char g_game_flag_table[] __attribute__((section(".data")));
@@ -158,16 +157,10 @@ typedef struct MaktarObj {
 
 typedef struct { u8 pad0[0x284]; char *owner; s32 timer; } MaktarFlags;
 
-/* The persistent player-progress block starts at D_001A79F0 (the level index); its word at
+/* The persistent player-progress block starts at g_current_map_index (the level index); its word at
    +0x10 (0x1A7A00) is read here as an element of it. */
 extern int g_current_map_index[] __attribute__((sda));
 
-/* One 0xE0-byte record of the level's selection table. */
-typedef struct {
-    u8 pad0[4];
-    u8 enabled;          /* 0x04 */
-    u8 pad5[0xE0 - 5];
-} MaktarChoice;
 extern WeaponRow g_weapon_l02_table[] __attribute__((section(".data")));
 
 /* The hero block at g_hero; 0x80 is the position read as g_hero.motion.pos elsewhere. */
@@ -322,8 +315,8 @@ void UpdateArenaController(char *actor) {
             choice=g_game_flag_table[0x3c];
             if (choice && (!g_game_flag_table[arena_get_challenge_save_index(*(int *)((g_arena_challenge_table_2[choice]) + 8))] ||
                            (choice>=12 && !flag_is_byte_set()) ||
-                           (choice==7 && !g_arena_choice_enabled[(MaktarChoice *)&g_weapon_l02_table[0].is_weapon].enabled) ||
-                           (choice==8 && !g_gravity_bomb_weapon_index[(MaktarChoice *)&g_weapon_l02_table[0].is_weapon].enabled))) choice=0;
+                           (choice==7 && !g_arena_choice_enabled[(WeaponRow *)&g_weapon_l02_table[0].is_weapon].level) ||
+                           (choice==8 && !g_gravity_bomb_weapon_index[(WeaponRow *)&g_weapon_l02_table[0].is_weapon].level))) choice=0;
             arena->menu_choice=choice;
             arena_start_announcer_message(actor,math_random_int_below(2));
         }

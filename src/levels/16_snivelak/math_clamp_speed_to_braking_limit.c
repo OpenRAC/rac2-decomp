@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
-extern f32 square_root(f32 t);
 
 /* Clamps the measured value at P into the band the two arguments describe: the value is
    pulled down to the square root of twice the radius times the rate when it lies above it,

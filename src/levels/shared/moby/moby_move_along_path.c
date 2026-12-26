@@ -16,7 +16,7 @@ extern float g_path_yaw_rate __attribute__((sda));
 extern float g_path_turn_rate __attribute__((sda));
 extern float g_path_roll_rate __attribute__((sda));
 extern float g_path_speed_factor __attribute__((sda));
-extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
 /* Moves a moby along a numbered path one point at a time, turning and tilting it, and plays a hum while it moves. Returns 1 when it reaches the end. */
 int moby_move_along_path(Moby *moby, int path, int *sound)
@@ -53,18 +53,10 @@ int moby_move_along_path(Moby *moby, int path, int *sound)
     if (angle > 0.2617994248867035f) angle = 0.2617994248867035f;
     else if (angle < -0.2617994248867035f) angle = -0.2617994248867035f;
     yaw = &moby->rot[2];
-    math_approach_target_with_direction_mode(&moby->rot[1], &st->pitch_velocity, 0, angle,
-        g_path_turn_rate * 0.000004848137291264255f,
-        g_path_turn_rate * 0.000004848137291264255f, 0.20943954586982727f);
+    math_approach_target_with_direction_mode(&moby->rot[1], angle, &st->pitch_velocity, g_path_turn_rate * 0.000004848137291264255f, g_path_turn_rate * 0.000004848137291264255f, 0.20943954586982727f, 0);
     angle = fast_arc_tan(target.f[0] - moby->position[0], target.f[1] - moby->position[1]);
-    math_approach_target_with_direction_mode(yaw, &st->turn_speed, 0, angle,
-        g_path_pitch_rate * 0.000004848137291264255f,
-        g_path_pitch_rate * 0.000004848137291264255f,
-        g_path_yaw_rate * 0.0002908882452175021f);
-    math_approach_target_with_direction_mode(moby->rot, &st->roll_velocity, 0,
-        st->turn_speed * st->speed * g_path_speed_factor,
-        g_path_roll_rate * 0.000004848137291264255f,
-        g_path_roll_rate * 0.000004848137291264255f, 0.20943954586982727f);
+    math_approach_target_with_direction_mode(yaw, angle, &st->turn_speed, g_path_pitch_rate * 0.000004848137291264255f, g_path_pitch_rate * 0.000004848137291264255f, g_path_yaw_rate * 0.0002908882452175021f, 0);
+    math_approach_target_with_direction_mode(moby->rot, st->turn_speed * st->speed * g_path_speed_factor, &st->roll_velocity, g_path_roll_rate * 0.000004848137291264255f, g_path_roll_rate * 0.000004848137291264255f, 0.20943954586982727f, 0);
     if (!done) {
         if (!snd_is_voice_playing_for_owner(moby, *sound) && g_sound_flag_bytes[0] != 0xFF)
             *sound = snd_play_from_class_bank(0, 4, moby, 0x330);

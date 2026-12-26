@@ -5,10 +5,12 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/hero.h"
 
 extern char *g_moby_instance_table __attribute__((sda));
 extern char *D_L16_001B2B1C_2;
-extern s32 func_00319BE8(char *, s32);
 
 /* runs the object's start-up state once and marks the four sub-objects it carries as alive */
 void moby_activate_linked(Moby *moby) {
@@ -29,7 +31,7 @@ void moby_activate_linked(Moby *moby) {
                 return;
         }
     }
-    if (func_00319BE8(g_hero.motion.pos, vars->cuboid) == 0)
+    if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
         return;
     if (vars->linked_moby != -1)
         *(u8 *)(g_moby_instance_table + (vars->linked_moby << 8) + 0xBC) = 1;
@@ -72,42 +74,36 @@ extern s32 func_00313EA0(s32);
 extern s32 func_003320E0(char *, char *, u32, u32, f32, u32, u32);
 extern f32 func_00313F38(f32, f32);
 extern void func_002E7450(char *);
-extern void func_002E7488(char *, char *, char *);
 
 extern s32 g_snivelak_target __attribute__((sda));
-extern void func_002C4368(s32);
-extern void func_00433698(s32);
 
 /* clears the level state word and reseeds the two engine subsystems */
 void turret_reset_camera_state(void) {
     *(s32 *)&g_hero.ship_moby = 0;
     g_snivelak_target = 0;
-    func_002C4368(0);
-    func_00433698(3);
+    hero_start_move_state_walk_or_run(0);
+    cam_set_mode_state(3);
 }
 
 extern f32 g_subobject_spin_param __attribute__((sda));
 extern f32 g_subobject_angle_scale __attribute__((sda));
-extern void func_0031C698(char *, char *, char *, f32, f32, f32);
 
 /* submits the sub-object at 0x68 with the level's angle scale */
 void gfx_submit_subobject_angle_scale(char *moby) {
     Moby *self = moby;
     RotationCycleVars *st = self->pvars;
 
-    func_0031C698(self, &st->angle, st, g_subobject_spin_param, g_subobject_angle_scale * 0.000290888245f, -1.0f);
+    moby_bob(self, &st->angle, st, g_subobject_spin_param, g_subobject_angle_scale * 0.000290888245f, -1.0f);
 }
 
 extern s32 g_turret_local_offset __attribute__((sda));
-extern void func_002E7968(char *, s32 *, char *);
-extern void func_002E7488(char *, char *, char *);
 
 /* installs the two level matrices on the shared render object */
 void turret_set_camera_matrices(Moby *moby) {
     HeroMotion *obj = &g_hero.motion;
 
-    func_002E7968(obj, &g_turret_local_offset, moby->rot_rows);
-    func_002E7488(obj, obj, moby->position);
+    matrix_mul_vec3(obj, &g_turret_local_offset, moby->rot_rows);
+    FastVecAdd(obj, obj, moby->position);
     obj->rot[2] = moby->rot[2];
 }
 
@@ -151,19 +147,18 @@ void gfx_init_quad_packet_table(char *table) {
     *(float *)(table + 0x3C) = 1.0f;
 }
 
-/* The id-list walk below reads D_L16_001B2B1C as a bare symbol (a second name for the 4-byte
+/* The id-list walk below reads g_moby_instance_table as a bare symbol (a second name for the 4-byte
    `sda` pointer above, declared as a 12-byte array so the assembler keeps its loads absolute),
-   while D_L16_001B2B38 is a plain int: its `.extern` comes last in the file, which leaves a load
+   while g_group_id_limit is a plain int: its `.extern` comes last in the file, which leaves a load
    in a branch delay slot on $gp and every other load on `lui`/`lw`. */
 extern unsigned char *D_L16_001B2B1C_base[3] __asm__("D_L16_001B2B1C") __attribute__((sda));
 extern s32 g_group_id_limit;
 extern unsigned short *g_group_l16_id_lists[];
 extern s32 g_moby_spin_offset_vec __attribute__((sda));
-extern void vec_transform_by_object_or_given(char *, char *, char *, s32);
 
 /* Builds a transform in buf0 from the object's +0xC0 and +0x10 blocks, then, for every entity of
    the object's group (byte 0x21): derives buf1 from buf0 and the entity's position, has
-   func_002AFDD8 fill buf2, stores the argument at +0xF4 (negated for class 0x125D) and rewrites
+   vec_transform_by_object_or_given fill buf2, stores the argument at +0xF4 (negated for class 0x125D) and rewrites
    the entity's +0x10 block from its +0xC0 frame and the two buffers. */
 void moby_spin_group_entities(Moby *self, f32 spin) {
     char buf0[0x10];
@@ -197,9 +192,6 @@ void moby_spin_group_entities(Moby *self, f32 spin) {
 }
 
 extern s32 g_player_stats;
-extern void func_002E7788(char *, char *, f32);
-extern void func_00315728(char *, char *, s32, char *, f32);
-extern void func_00315948(char *, char *);
 
 /* next frame: arms the object once the shared render state names it, then hands its box to the collision pass */
 void trigger_box_update(Moby *moby) {
@@ -225,8 +217,8 @@ void trigger_box_update(Moby *moby) {
     *(f32 *)(extent + 4) = 1.0f;
     *(s32 *)(extent + 8) = 0;
     *(f32 *)(extent + 0xC) = 1.0f;
-    func_002E7788(extent, extent, 10.0f);
-    func_00315728(buf, moby, 1, extent, (f32)(g_player_stats * 200));
+    vec_scale_to_length(extent, extent, 10.0f);
+    make_hit_descriptor(buf, moby, 1, extent, (f32)(g_player_stats * 200));
     *(u16 *)(buf + 0x1A) = (u16)moby->oclass;
-    func_00315948(hero->moby, buf);
+    QueueMobyImpact(hero->moby, buf);
 }

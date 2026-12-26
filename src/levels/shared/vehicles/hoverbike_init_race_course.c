@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
 typedef struct {
     int v[9];
@@ -19,7 +20,6 @@ extern char g_race_course_records[];
 extern int g_race_ruler_scroll_offset;
 extern int g_current_race_index __attribute__((sda));
 extern char *g_moby_l04_pool[] __attribute__((sda));
-extern void racer_reset_state(void *, int);
 extern void InitRaceParticipants(void *);
 
 /* Reset the controller state, snapshot the object's position and matrix,

@@ -7,6 +7,7 @@
 #include "game/camera.h"
 #include "game/math.h"
 
+
 typedef struct { float x, y, z, w; } Vec __attribute__((aligned(16)));
 
 /* Collision query output; the push-out loop reads position, normal and point. */
@@ -20,7 +21,7 @@ typedef struct {
 } CollisionView;
 
 extern unsigned char g_coll_view_buffer[];
-#define HIT ((CollisionView *)D_L16_001BFF50)
+#define HIT ((CollisionView *)g_coll_view_buffer)
 
 /* Field names follow RAC1's hero collision step (hero_collision.c). */
 typedef struct {
@@ -59,21 +60,19 @@ typedef struct {
     short path_constrain_pending;
 } PlayerView;
 
-extern PlayerView D_00189E20_view __asm__("D_00189E20");   /* the player record, as func_L16_002B59A0 reads it */
+extern PlayerView D_00189E20_view __asm__("D_00189E20");   /* the player record, as hero_l16_push_out_of_collision reads it */
 extern int g_hero_l16_block_flag __attribute__((sda));
 
-extern void hero_build_relative_point(float *, int, float, float, float);
 extern int coll_test_point(float, void *, int, void *);
-extern int func_L00_002E0200(float, void *, int, void *, float);
+extern int coll_capsule(float, void *, int, void *, float);
 extern int coll_process_triangles(void *, float);
 
 
 extern int g_current_map_index __attribute__((sda));
 extern int g_hero_special_enter_flag __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
-extern int hero_l16_set_move_state(int, int);
 
-/* Same body as func_L11_002C51D0, with this function's own callees. */
+/* Same body as hero_process_input_command, with this function's own callees. */
 /* Reads the controller command for the player and starts the attack, jump or hover state it asks for. */
 void hero_read_command_start_action(void)
 {
@@ -184,7 +183,7 @@ int hero_l16_push_out_of_collision(int mode)
             } else {
                 extent = player->capsule_top - player->capsule_bottom;
                 if (extent < 0.05f) extent = 0.05f;
-                hit = func_L00_002E0200(player->capsule_radius, &player->position, 0x324,
+                hit = coll_capsule(player->capsule_radius, &player->position, 0x324,
                                         player->moby, extent);
                 if (!player->locked)
                     hit |= coll_process_triangles(&player->position, player->capsule_radius);
@@ -214,4 +213,3 @@ int hero_l16_push_out_of_collision(int mode)
     }
     return 1;
 }
-

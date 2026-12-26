@@ -1,9 +1,9 @@
 #include "common.h"
+#include "game/collision.h"
 
-extern s32 CollLine(void *first, void *second, s32 mode, void *object, s32 flags);
 extern float g_ground_height_result;
 
-/* func_L08_003D8290 with a floor (-ffast-math for the max.s): the clear result is the floor, a hit is raised to it. */
+/* coll_find_ground_height_between with a floor (-ffast-math for the max.s): the clear result is the floor, a hit is raised to it. */
 float coll_find_ground_height_floor(void *position, float first, float second, float floor)
 {
     float endpoints[2][4] __attribute__((aligned(16)));

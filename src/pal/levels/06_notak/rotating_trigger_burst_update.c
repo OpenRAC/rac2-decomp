@@ -3,11 +3,11 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/math.h"
 
 #include "pvars/rotating_trigger_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void mat_apply_offset_to_object(void *, float, float, float);
 extern void part_spawn_masked_debris_pal(char *, int, float *, unsigned char, float, float, float, float);
 
 /* A trigger that waits to be hit, remembers if a certain object hit it, then bursts and removes itself. */

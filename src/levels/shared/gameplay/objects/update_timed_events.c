@@ -14,7 +14,6 @@ extern int g_ring_blocked;
 extern int g_ring_growth_frames;
 extern float g_ring_growth_rate;
 
-extern int FastDecTimer(void *);
 
 /* Runs the ten timed ring events. A pending burst request clears all slots and works out the
    event length in frames from the orb speed and rate. Unless blocked, each expiry of the ring

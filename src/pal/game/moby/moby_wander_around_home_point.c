@@ -4,12 +4,12 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/collision.h"
+#include "game/gameplay.h"
 #include "game/math.h"
+#include "game/collision.h"
+
 
 extern int moby_move_over_ground(char *, char *, float *, int, float, float, float, float);
-extern void StepAngleTowardTarget(float *, int, float, float);
-extern int FastDecTimer(char *);
 
 /* Runs the timer state, then integrates a copied position vector through two sine helpers
    and applies the result to the object's 0x24 field, either from the target position or from

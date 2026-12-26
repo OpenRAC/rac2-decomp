@@ -2,6 +2,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "pvars/impact_projectile.h"
 #include "structs/moby.h"
@@ -13,10 +14,7 @@ extern int g_ground_effect_texture_b __attribute__((sda));
 extern char *g_aim_target_moby[];
 extern char g_particle_template[] __attribute__((sda));
 extern int coll_sweep_from_object(float, float, float, void *, void *, int, int, int, int);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern int CollLine(void *, void *, int, void *, void *);
 extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void gfx_draw_two_layered_sprites(void *);
 
 /* Updates the moving object, handles impact/timeout, and emits its death particles. */

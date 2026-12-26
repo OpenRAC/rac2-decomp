@@ -2,6 +2,7 @@
 #include "structs/hero.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 extern u8 *g_mothership_boss_moby __attribute__((sda));
 extern u8 *D_L23_001B1484_2;
@@ -20,7 +21,6 @@ extern s32 g_boss_fight_start_value __attribute__((sda));
 extern s32 g_charged_shot_color_a[3] __attribute__((sda));
 extern s32 g_charged_shot_color_b[3] __attribute__((sda));
 extern s32 g_hero_special_mode;
-extern u8 *CreateMoby(s32);
 extern s32 g_trail_ribbon_color_scale_a __attribute__((sda));
 extern s32 g_trail_ribbon_color_scale_b __attribute__((sda));
 extern s32 g_trail_ribbon_halo_value __attribute__((sda));

@@ -4,9 +4,12 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-/* func_PAL_L01_003B93DC, the PAL copy of func_L01_003B5878: a creature's per-frame state machine on object[0x95] (idle, waiting, airborne
+#include "game/particles.h"
+#include "game/collision.h"
+#include "game/hero.h"
+/* mutant_swamp_beast_update_pal, the PAL copy of mutant_swamp_beast_update: a creature's per-frame state machine on object[0x95] (idle, waiting, airborne
  * leap, pursuit, attack, dispatch, removal), followed by the head-tracking ease of the angles at
- * +0xF4/+0xF0, each clamped to 40 degrees; same template as func_L01_003DAE58.
+ * +0xF4/+0xF0, each clamped to 40 degrees; same template as muckdweller_update.
  * Its own unit: it needs -G8 ($gp reads) and -fno-expensive-optimizations, which keeps constant
  * call arguments out of pseudos (preserve_subexpressions_p), so they are rematerialised per call.
  * Reading the state words by index marks them as aggregate elements (MEM_IN_STRUCT_P), which lets
@@ -31,10 +34,7 @@ extern void anim_start_blended_pal(u8 *,int,int,int);
 extern void swamp_beast_move_pal(u8 *,void *);
 extern int swamp_beast_move_with_speed_pal(u8 *,void *,float *);
 extern void swamp_beast_find_best_patrol_position(u8 *,void *);
-extern float weapon_compute_shot_launch_speed(void *,void *,float *,float,float);
 extern void MobySpringTurn(void *,float,float,float,float,void *);
-extern int coll_check_object_inside_polygon(unsigned char *);
-extern int func_001163B0(void);
 extern void part_spawn_surface_particles(char *,int,float);
 extern int moby_step_at_own_position_pal(char *);
 extern int moby_step_at_own_position_factor_pal(u8 *,float);
@@ -46,7 +46,6 @@ extern void swamp_beast_spawn_bubbles_pal(u8 *);
 extern void swamp_beast_alert_group(u8 *);
 extern void SetDeathBits_pal(u8 *,int,int);
 /* Called with a null callback; a callback would receive the object. */
-extern void part_queue_moby_for_glow(u8 *,int,void (*)(u8 *));
 extern void swamp_beast_update_timers_pal(u8 *);
 typedef struct { u8 prefix[0x18]; u8 *object; } CollisionQueryPrefix;
 /* Mixed absolute/GP reads of the same mutable frame counter. */
@@ -177,16 +176,16 @@ pursuit_idle:
         if (!moby->command) {
             STATE_INT(0x32C)=150;
             animation=moby->next_seq;
-            if (animation!=(func_001163B0()&1)) {
-                animation=func_001163B0()&1;
+            if (animation!=(rand()&1)) {
+                animation=rand()&1;
                 blend_frames=math_random_int_range(30,40);
                 anim_start_blended_pal(moby,animation,0,blend_frames);
             }
         } else {
             STATE_INT(0x32C)=100;
             animation=moby->next_seq;
-            if (animation!=(func_001163B0()&1)+6)
-                anim_start_blended_pal(moby,(func_001163B0()&1)+6,0,math_random_int_range(30,40));
+            if (animation!=(rand()&1)+6)
+                anim_start_blended_pal(moby,(rand()&1)+6,0,math_random_int_range(30,40));
         }
         moby_set_state(moby,1,-1);
     }
@@ -230,8 +229,8 @@ pursuit_straight:
     part_spawn_surface_particles((char *)moby,1,-1.0f);
     if ((moby->anim_flags&MOBY_ANIM_ENDED) && (*(u64 *)&state->move.ground_height&0x18000000000ULL)!=0x10000000000ULL) {
         animation=moby->next_seq;
-        if (animation!=(func_001163B0()&1)) {
-            animation=func_001163B0()&1;
+        if (animation!=(rand()&1)) {
+            animation=rand()&1;
             blend_frames=math_random_int_range(30,40);
             anim_start_blended_pal(moby,animation,0,blend_frames);
         }
@@ -291,8 +290,8 @@ cancel_pursuit:
         swamp_beast_release_group_slot(moby);
         moby->command=0;
         animation=moby->next_seq;
-        if (animation!=(func_001163B0()&1)) {
-            animation=func_001163B0()&1;
+        if (animation!=(rand()&1)) {
+            animation=rand()&1;
             blend_frames=math_random_int_range(30,40);
             anim_start_blended_pal(moby,animation,0,blend_frames);
         }

@@ -11,8 +11,8 @@ extern StateTransitionView g_menu_transition_state;
 
 /* Owner-reviewed Qwen backlog: observed operations, not recovered original object boundaries. */
 
-/* func_00285840: owner ABI/declaration review retained. */
-/* extern declaration for global variable referenced in func_00285840 */
+/* menu_get_saved_state: owner ABI/declaration review retained. */
+/* extern declaration for global variable referenced in menu_get_saved_state */
 extern unsigned int g_menu_saved_state;
 
 /* Change resident state word from1 to2 only when the mode word equals7 */

@@ -1,11 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/collision.h"
 
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern float g_projectile_speed __attribute__((sda));
-extern int CollLine(void *a, void *b, int c, void *d, int e);
 
 extern float g_object_direction_scale __attribute__((sda));
 
@@ -24,5 +24,3 @@ void megaturret_update_fall_pal(void *obj)
     if (CollLine(&local, position, 0x10, moby, 0) != 0)
         moby->state = 8;
 }
-
-

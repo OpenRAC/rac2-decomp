@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 
-/* A unit of its own so that the call to func_00290628 goes through its symbol: PAL and USA v2.00 have has
+/* A unit of its own so that the call to gauge_popup_poll_input goes through its symbol: PAL and USA v2.00 have has
    that function as assembly at an address of its own, and a call within one object can only
    reach the object's own copy. */
 

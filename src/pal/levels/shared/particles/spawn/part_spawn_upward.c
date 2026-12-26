@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 typedef struct ParticleSettings {
     void *color_range;
@@ -13,7 +14,6 @@ typedef struct ParticleSettings {
 } ParticleSettings;
 extern f32 g_upward_particle_offset[4] __attribute__((sda));
 extern ParticleSettings g_upward_particle_settings __attribute__((sda));
-extern void *enemy_spawn_record(void *, void *, void *, void *, int);
 
 /* Spawns a few upward-moving particles from the object's transformed effect point. */
 void part_spawn_upward_pal(char *self) {

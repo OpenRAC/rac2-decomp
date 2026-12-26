@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_00279B70: the per-level table is a two-dimensional array (0x400 bytes a level) and
+/* stat_scale_by_nibble_lookup: the per-level table is a two-dimensional array (0x400 bytes a level) and
  * the level index an sda word, read with the lw macro as retail does.
  * Takes a three-bit field out of the byte at the given index (the high nibble's low three
  * bits for an odd index, the low three bits for an even one), looks that field up in a

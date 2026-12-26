@@ -1,4 +1,4 @@
-/* func_PAL_L01_003D7098, the PAL copy of func_L01_003D2E50: the same C, where the frame counts,
+/* item_vendor_update_pal, the PAL copy of UpdateItemVendorMoby: the same C, where the frame counts,
    sound ids and random timers take PAL's values and both turn rates are scaled by 1.44f at the
    calls, which keeps the 0.3f limit in a local beside turnRate. */
 
@@ -61,17 +61,14 @@ extern struct {
 } D_L01_001B22A0 MACRO_ADDR;
 
 extern void cutscene_scale_joint_of_class(void *, s32, s32, f32);
-extern void func_002A0F48(void *);
-extern void level_apply_index_for_key(void *);
 extern void hero_reset_position_and_direction_pal(void *, void *, s32, s32);
 extern void value_set_entry_by_index_pal(s32, s32);
 extern int subtitle_request_voice_line_pal(s32, s32);
-extern s32 FastDecTimer(void *);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 
 #define STATE_CHILD (*(u8 **)(state + 0x128))
 
-/* An item vendor: offers the current item table entry, compares its cost with D_001A79F8, takes
+/* An item vendor: offers the current item table entry, compares its cost with g_player_bolts, takes
    the cost on purchase and removes itself. */
 void item_vendor_update_pal(PurchaseMoby *moby)
 {
@@ -106,7 +103,7 @@ void item_vendor_update_pal(PurchaseMoby *moby)
             child->update_dist = moby->field_30;
             *(u16 *)(STATE_CHILD + 0x32) = moby->field_32;
             STATE_CHILD[0x31] = 1;
-            func_002A0F48(STATE_CHILD);
+            refresh_moby_spatial_bounds(STATE_CHILD);
             moby_copy_hero_light(STATE_CHILD);
         }
         break;

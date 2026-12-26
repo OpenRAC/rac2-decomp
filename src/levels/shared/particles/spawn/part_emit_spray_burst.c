@@ -7,8 +7,7 @@
 /* KEPT: built with -fno-gcse, which holds the two constants of the random offset in registers. */
 
 
-extern Particle *part_spawn_ground_effect(void *position, int life, int color, int turn, int spin_speed,
-                                          void *velocity, int carry, f32 end_size, f32 start_size, f32 gravity);
+extern Particle *part_spawn_ground_effect(void *position, int life, f32 end_size, f32 start_size, int color, int turn, int spin_speed, void *velocity, f32 gravity, int carry);
 
 /* The names say "dist", "life", "left", "right" and "type"; they are speeds in units a second, sizes, two colours and
    the life in frames. */
@@ -60,10 +59,8 @@ void part_emit_spray_burst(f32 *position, f32 *direction, int count)
             point[0] += math_random_signed_float_range(offset_min, offset_max);
             point[1] += math_random_signed_float_range(offset_min, offset_max);
             point[2] += math_random_signed_float_range(offset_min, offset_max);
-            part_spawn_ground_effect(point, g_spray_ground_effect_life, g_spray_ground_effect_left, 0, spin_side,
-                                     velocity, 0, size * 0.1f, size, g_spray_burst_gravity);
-            part_spawn_ground_effect(point, g_spray_ground_effect_life, g_spray_ground_effect_right, 1, -spin_side,
-                                     velocity, 0, size * 0.07f, size * 0.7f, g_spray_burst_gravity);
+            part_spawn_ground_effect(point, g_spray_ground_effect_life, size * 0.1f, size, g_spray_ground_effect_left, 0, spin_side, velocity, g_spray_burst_gravity, 0);
+            part_spawn_ground_effect(point, g_spray_ground_effect_life, size * 0.07f, size * 0.7f, g_spray_ground_effect_right, 1, -spin_side, velocity, g_spray_burst_gravity, 0);
         }
     }
 }

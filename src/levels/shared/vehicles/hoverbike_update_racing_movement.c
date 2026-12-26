@@ -5,29 +5,26 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
 #include "game/particles.h"
+
 extern char ref_L04_00400EE0_00[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_race_time_ticks __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
 extern float g_scratch_direction_quad[];
 extern char g_effect_default_params[] __attribute__((sda));
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
-extern float math_approach_with_velocity(float *position, float target, float *velocity,
-                           float acceleration, float damping, float limit, int direction);
 extern void hoverbike_select_route_point(u8 *, u8 *, int);
 extern void part_spawn_impact_smoke_and_sparks(Vec4 *, int, int, float, float);
-extern int vec_apply_scaled_value(u8 *, float);
 extern void mat_aim_with_spring(void *a0, void *a1, void *a2, void *a3, float f1, float f2, float f3);
 extern int ResolveVehicleMovementCollisions(u8 *, u8 *, u8 *, u8 *, Vec4 *, Vec4 *, Vec4 *, u8 *, int, int *,
                              float, float, float, float, float);
 extern int racer_is_in_jump_window(int a0, int a1, float f12);
 extern void *moby_get_hit(void *, int, int);
 extern u8 *debris_spawn(u8 *, int, Vec4 *, u8 *, int, int, float, Vec4 *, char *, float, char *);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 /* Struct views for the rider lookup: retail schedules these loads as struct-field accesses
  * (no alias with the stack slot of `flag`), unlike plain pointer casts. */
 typedef struct { u8 pad[0x68]; u8 *rider; } TrackTarget;
@@ -381,7 +378,7 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
         add_vectors(matrix[2].f, matrix[1].f, crash_velocity.f);
         debris_spawn(object, 0xB40, matrix, object->rot, 0, 0, 0.0f, &matrix[1], g_effect_default_params, 0.1f, g_effect_default_params);
         object->flags = (object->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xFBFF;
-        SpawnExplosion(matrix, 0, 4, 4, 4, 8, 4, 0, 0.42f, 20.0f, 1, 0, 0, 0);
+        SpawnExplosion(matrix, 0.42f, 0, 4, 4, 4, 8, 4, 0, 1, 0, 0, 0, 20.0f);
         if ((u8 *)bike->child != 0) bike->child->flags |= 0x41;
         break;
     }

@@ -48,4 +48,3 @@ void part_spawn_ring_sparkles_pal(Moby *obj) {
     FLD(state, float, 0) = ref_L05_004247C8_09(FLD(state, float, 0), 0.16057032f);
     ref_L05_004247C8_10(FLD(state, float, 0));
 }
-

@@ -10,6 +10,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/collision.h"
 
 typedef struct {
     unsigned char pad0[0x18];
@@ -20,14 +21,10 @@ typedef struct {
     Vec4 normal;
 } WallContactHit;
 extern WallContactHit g_collision_result;
-extern float cam_get_view_space_height(char *);
-extern void cam_set_view_space_vector_length(char *, int, float);
-extern int hero_find_ledge_grab(void *, void *, void *);
 extern int hero_test_reach_blend(float *, float, float);
 /* EE argument banks: a0 = output, a1 = flag, f12/f13/f14 = scale/angle/height.
  * The floating arguments retain their order independently of the integer bank. */
 extern void hero_build_relative_offset(float *output, float scale, float angle, float height, int flag);
-extern int CollLine(void *, void *, unsigned int, void *, void *);
 /* Predict the next ledge contact, then validate the two obstruction probes. */
 void ProbeHeroAirborneWallContact(void)
 {

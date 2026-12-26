@@ -4,6 +4,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,7 +15,6 @@ extern int g_hero_mode_state[] __attribute__((sda));
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
 extern char g_surface_table[];
-extern void hero_build_relative_point(void *,int,float,float,float);
 extern s32 hero_l04_set_move_state_us2(int,int);
 extern void AdjustPlayerHealth_us2(int);
 typedef union {
@@ -24,11 +24,8 @@ typedef union {
     float f[0x940];
     char *p[0x940];
 } GroundHero;
-extern u32 FastDecTimer(u8 *);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
-extern f32 math_approach_with_velocity(f32 *position, f32 target, f32 *velocity,
-                         f32 acceleration, f32 damping, f32 limit, s32 direction);
 typedef struct {
     u8 pad00[0x7A8];
     f32 field7A8;
@@ -41,7 +38,6 @@ typedef struct {
 } D00189E20;
 extern u32 g_part_tex_sparkle;
 extern u32 g_part_tex_streak;
-extern s32 func_001163B0(void);
 extern u8 *g_part_tex_joint_follow[];
 extern f32 g_water_texture_coords[];
 extern f32 g_water_base_texture_coords[];
@@ -49,7 +45,6 @@ extern s32 g_water_scroll_flags[];
 extern f32 func_30F3A0(f32 x);
 extern f32 func_30F3B8(f32 x);
 extern f32 func_30FE40(f32 a, f32 b);
-extern u32 FastDecTimer(u8 *ptr);
 extern f32 g_particle_speeds[];
 extern f32 g_particle_sizes[];
 extern f32 g_particle_uv_offsets[];

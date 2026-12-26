@@ -9,4 +9,3 @@ int pad_run_input_update_return_zero_pal(void)
     module_l00_call_handler_with_arg_15(g_menu_input_flags);
     return 0;
 }
-

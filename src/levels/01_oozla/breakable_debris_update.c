@@ -5,11 +5,10 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/animation.h"
+#include "vector_math.h"
 
 /* Debris burst of an Oozla moby: kept in its own -G8 -g unit. */
 
-extern float math_random_float_range(float, float), math_random_angle(void), FastAddRotations(float, float);
-extern void vec_scale_to_length(void *, void *, float), FastVecAdd(void *, void *, void *);
 extern void *breakable_spawn_copy(void *, void *);
 extern char *debris_l01_spawn_piece(char *, int, void *, void *, int, int, void *, void *, void *, float);
 
@@ -18,7 +17,7 @@ typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
 extern LevelSaveState g_level_save_state_backup;
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
-/* Its address is rebuilt (unsplit la) before each spawn call, as in L01_00388FD0-tether-g8.c. */
+/* Its address is rebuilt (unsplit la) before each spawn call, as in hero_lock_on_tether_update.c. */
 extern float g_zero_l01_vector[] MACRO_ADDR;
 
 /* Updates the breakable Oozla object. When it is hit it bursts into spinning debris pieces, plays a sound, removes itself and records that it was destroyed. */

@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
 
 /* KEPT: a unit of its own, for its compiler options (config/cflags.txt). */
 
@@ -17,7 +18,6 @@ typedef struct {
     /* 0x1E */ s16 alpha;
 } ExplosionEffectVars;
 
-extern void func_002A0F48(void *moby);
 
 /* Creates the moby of an explosion, turned at random. It starts at size 0; its full size is scale times that of its
    class. Returns it, or 0. */
@@ -57,7 +57,7 @@ Moby *part_create_explosion(int parent, VecQuad *position, VecQuad *velocity, in
         vars->alpha = alpha;
         vars->duration = duration;
         vars->timer = *(u16 *)&vars->duration; /* KEPT: reads it back from memory, as 16 bits */
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }

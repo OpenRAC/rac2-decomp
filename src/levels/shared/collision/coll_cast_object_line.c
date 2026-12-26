@@ -3,12 +3,12 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 /* Known 36-byte query fields; alignment supplies the measured 48-byte slot. */
-extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
-extern int CollLine(char *, char *, int, char *, void *);
+extern void make_hit_descriptor(char *, int, int, Quad16 *, float);
 
 /* Casts a collision line from start to end for an object, aimed along the way the object faces, and returns what it hit. */
 int coll_cast_object_line(void *owner, void *start, void *end, s32 queryMode,
@@ -26,7 +26,7 @@ int coll_cast_object_line(void *owner, void *start, void *end, s32 queryMode,
     FastVecScale(&direction, &direction, scale);
     direction.f[2] = 1.0f;
     direction.f[3] = HIT_PUSH_MARK;
-    make_hit_descriptor((char *)&query, (int)object, queryMode, distance, (Quad16 *)&direction);
+    make_hit_descriptor((char *)&query, (int)object, queryMode, (Quad16 *)&direction, distance);
     query.kind = first;
     query.strength = second;
     query.source_class = (u16)object->oclass;

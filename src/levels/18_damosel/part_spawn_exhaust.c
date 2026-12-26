@@ -2,7 +2,7 @@
 #include "pvars/leader.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-extern void *enemy_spawn_record(void *,void *,void *,int,int);
+#include "game/math.h"
 extern float g_leader_exhaust_speed __attribute__((sda));
 extern short g_exhaust_drift_scale_alt __attribute__((sda));
 extern short g_exhaust_drift_scale __attribute__((sda));

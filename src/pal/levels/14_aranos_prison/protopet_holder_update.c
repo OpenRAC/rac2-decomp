@@ -2,11 +2,12 @@
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "game/moby.h"
 #include "vector_math.h"
-#include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/gameplay.h"
 #include "game/math.h"
+#include "game/moby.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PrisonActorStateUpdateVars {
@@ -77,9 +78,9 @@ extern int g_enemy_random_chance_range __attribute__((sda));
 
 /*
  * Updates the actor's animation, movement phases and hit response.
- * func_PAL_L14_004288B0, the PAL copy of func_L14_00423358: the same C, where the animation blend
- * of 10 frames becomes 8, the four rates passed to func_002B60B0 are rescaled for 50 Hz, and the
- * idle timer's limit D_L14_001B16B4 is scaled by 5/6.
+ * prison_actor_state_update_pal, the PAL copy of UpdatePrisonActorState: the same C, where the animation blend
+ * of 10 frames becomes 8, the four rates passed to moby_set_controller_speed_limits are rescaled for 50 Hz, and the
+ * idle timer's limit g_enemy_random_timer_max is scaled by 5/6.
  */
 void prison_actor_state_update_pal(Moby *moby)
 {

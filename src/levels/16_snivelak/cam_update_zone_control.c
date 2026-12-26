@@ -12,12 +12,12 @@
 #include "structs/camera.h"
 #include "structs/pad.h"
 
-/* func_L23_004402D8 is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
+/* cam_update_control_zone is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line labels make the assembler pad its two divisions with two nops each, as retail
-   has them (the same effect as func_L23_003BF9B0). Each division stays on a line of its own.
+   has them (the same effect as flying_enemy_init_and_update). Each division stays on a line of its own.
    The structs are partial layouts measured from this function.
    Measured on this body:
-   - the plain (unmarked) externs D_L16_001B24C4, D_L16_001A8FF0, D_001A79F0 and D_L16_001B26CC
+   - the plain (unmarked) externs g_moby_entry_table, g_hero_l16_block_flag, g_current_map_index and g_zone_cam_mode
      come out absolute (`lui`+op) outside delay slots and $gp-relative inside them, as retail;
      the floats marked sda are $gp-relative everywhere;
    - the entry address is an integer sum with the scaled index first, which gives retail's
@@ -74,7 +74,6 @@ extern s32 g_hero_l16_block_flag;
 extern s32 g_current_map_index;
 
 
-
 extern CameraSystem g_camera_l16_state;
 
 extern s32 g_zone_cam_mode;
@@ -111,7 +110,7 @@ extern f32 g_zone_cam_gravity_radius __attribute__((sda));
 extern f32 hero_solve_fall_collision_time(f32, f32, f32);
 
 
-/* Same body as func_L23_004402D8, with this function's own callees. */
+/* Same body as cam_update_control_zone, with this function's own callees. */
 /* Controls the camera while the player is near this spot, choosing distance and angle from what the player is doing. */
 void cam_update_zone_control(MobyView *moby)
 {

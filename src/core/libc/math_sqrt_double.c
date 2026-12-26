@@ -12,7 +12,7 @@
  *
  * The do { } while (0) in each of the two blocks below is fdlibm's own
  * EXTRACT_WORDS and INSERT_WORDS macro, written out (libm/common/fdlibm.h,
- * little-endian arm), as the neighbouring func_001313C8 does.
+ * little-endian arm), as the neighbouring math_is_finite_double does.
  *
  * `double` is the 64-bit DFmode soft-float type here, so x*x+x compiles to
  * dpmul/dpadd, (x-x)/(x-x) to dpsub/dpdiv, and the two comparisons against

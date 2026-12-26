@@ -5,14 +5,11 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "pvars/nanotech_ball.h"
+#include "pvars/linked.h"
 
 /* ---- Sparkles ---- */
 
-/* The part of Moby.pvars that part_spawn_sparkles reads. */
-typedef struct {
-    u8 unk_00[0x57];
-    /* 0x57 */ u8 other_color;
-} SparkleVars;
 
 extern char g_camera_eye_state[];
 extern float g_sparkle_time_min __attribute__((sda)); /* factors of the speed, a second */
@@ -23,8 +20,7 @@ extern int g_sparkle_effect_third __attribute__((sda));
 extern int g_sparkle_other_color __attribute__((sda));
 extern float g_sparkle_scale __attribute__((sda));
 extern float g_sparkle_scale_third __attribute__((sda));
-extern Particle *part_spawn_hero_relative(void *position, void *velocity, int color, int life, int spin, int mode,
-                                          float size);
+extern Particle *part_spawn_hero_relative(void *position, void *velocity, int color, float size, int life, int spin, int mode);
 
 /* Spawns two sparkles at a moby that fly off together, in a random direction across the view. */
 void part_spawn_sparkles(Moby *moby)
@@ -32,7 +28,7 @@ void part_spawn_sparkles(Moby *moby)
     char to_camera[16];
     char speed[16];
     char velocity[16];
-    SparkleVars *vars;
+    NanotechBallVars *vars;
     char *basis;
     int color;
     u8 life;
@@ -45,23 +41,18 @@ void part_spawn_sparkles(Moby *moby)
                  math_random_float_range(g_sparkle_time_min * 0.016666668f, g_sparkle_time_max * 0.016666668f));
     math_apply_axis_rotation_to_quat(velocity, speed, to_camera, math_random_angle());
 
-    color = (vars->other_color != 0) ? g_sparkle_other_color : g_sparkle_default_color;
+    color = (vars->uses_second_colors != 0) ? g_sparkle_other_color : g_sparkle_default_color;
     life = g_sparkle_life;
     spin = math_random_int_below(255);
-    part_spawn_hero_relative(moby->position, velocity, color, life, spin, 1, g_sparkle_scale);
+    part_spawn_hero_relative(moby->position, velocity, color, g_sparkle_scale, life, spin, 1);
 
     life = g_sparkle_life;
     spin = math_random_int_below(255);
-    part_spawn_hero_relative(moby->position, velocity, g_sparkle_effect_third, life, spin, 1, g_sparkle_scale_third);
+    part_spawn_hero_relative(moby->position, velocity, g_sparkle_effect_third, g_sparkle_scale_third, life, spin, 1);
 }
 
 /* ---- The linked moby ---- */
 
-/* The part of its Moby.pvars that is set here. */
-typedef struct {
-    u8 unk_00[0x28];
-    /* 0x28 */ s32 is_set;
-} LinkedVars;
 
 extern Moby *g_linked_moby_private_data __attribute__((sda));
 
@@ -73,7 +64,7 @@ void moby_set_linked_flag(void)
     if (moby != 0) {
         LinkedVars *vars = moby->pvars;
 
-        vars->is_set = 1;
+        vars->links[4] = 1;
     }
 }
 

@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 
+
 extern char g_facing_hero_state[];
 extern int g_facing_use_axis_point __attribute__((sda));
 extern float g_facing_axis_point[];
@@ -266,18 +267,10 @@ void append_dma_tag(int tag) {
     p->w[3] = 0;
 }
 
-/* func_002FCFC8 is in 002FC8D0-g8.c. */
-
-/* func_002FD1B8 is in 002FC8D0-disturb-g8.c. */
-
-/* func_002FD828 is in its own G8 unit. */
+/* SampleSurfaceHeightMap is in its own G8 unit. */
 
 
-/* func_002FDBD8 is in 002FC8D0-billboard-g8.c. */
-
-/* func_002FDF40 is in 002FDF40-g8.c. */
-
-/* func_002FE5A0 is in its own G8 unit. */
+/* coll_trace_projectile_to_impact is in its own G8 unit. */
 
 extern void moby_get_facing_direction(void *, float *);
 
@@ -317,7 +310,7 @@ void moby_get_facing_direction(void *object, float *destination)
 /* A sphere moved along a velocity and tested for collisions: the contact
    normal, the position and velocity it updates, the moby it belongs to (then
    the moby it hit) and the ids of mobys to ignore. Field names describe how
-   func_002FE9D0 uses them. */
+   CollideSweptSphere uses them. */
 typedef struct {
     float normal[4];
     float position[4];
@@ -468,8 +461,6 @@ extern void moby_detach_manipulator(char *, char *);
 void manipulator_free(unsigned int index) { if (index < 64u) { char *p = g_object_slot_table + index * 0x50; moby_detach_manipulator(*(char **)(p + 0x40), p); *(char **)(p + 0x40) = 0; } }
 
 
-/* func_002FED90 is matched in its own unit, src/game/particles/part_alloc_effect_slot.c (-frac2-qcopy). */
-
 extern char g_effect_slot_table[];
 
 /* Clears the flag word of one entry in a table of small records. */
@@ -480,8 +471,6 @@ void effect_slot_free(int index) {
     p[7] = 0;
 }
 
-/* func_002FEE70 is defined in 002FEE70.c. */
-
 
 /* Does nothing. */
 void game_noop(void)
@@ -490,7 +479,7 @@ void game_noop(void)
 
 extern void moby_init_instance(void *, int);
 extern void FastMemSet(unsigned int *, unsigned int, int);
-extern void func_002A0F48(void *);
+extern void refresh_moby_spatial_bounds(void *);
 extern char *g_private_data_moby_base __attribute__((sda));
 extern char *g_private_data_pool __attribute__((sda));
 /* Sets up an object of the given kind and gives it a cleared 128-byte block of private data. */
@@ -502,10 +491,8 @@ void moby_init_with_pvars(Moby *object, int kind)
     object->pvars = data;
     FastMemSet((unsigned int *)data, 0, 128);
     if ((object->flags & 4) == 0)
-        func_002A0F48(object);
+        refresh_moby_spatial_bounds(object);
 }
-
-/* func_002FF300 is matched in its own unit, src/game/particles/part_init_effect_object.c (default flags). */
 
 extern char *g_effect_object __attribute__((sda));
 extern void moby_init_with_pvars(Moby *, int);
@@ -523,8 +510,6 @@ void shop_setup_preview_object(void)
     object->position[1] = 5.0f;
     object->position[0] = 5.0f;
 }
-
-/* func_002FF450 is matched in its own unit, src/game/moby/update_object_preview_sequence.c (-g). */
 
 /* The camera's eye position and view direction. */
 
@@ -545,7 +530,7 @@ typedef struct {
 extern CameraSystem g_active_camera;
 extern PreviewState g_object_preview_state __attribute__((sda));
 /* Distances along the preview's basis rows, separate small-data floats
-   (retail loads D_001AD814 in a branch delay slot, so it is not an offset
+   (retail loads g_preview_basis_scale_d in a branch delay slot, so it is not an offset
    from a common base). */
 extern float g_preview_basis_scale_a SDATA(D_001AD808) __attribute__((sda));
 extern float g_preview_basis_scale_b SDATA(D_001AD80C) __attribute__((sda));
@@ -598,11 +583,9 @@ void PlaceObjectBeforeCamera(Moby *object)
         FastVecScale(temporary, basis + 8, g_preview_basis_scale_c);
         FastVecAdd(object->position, object->position, temporary);
     }
-    func_002A0F48(object);
+    refresh_moby_spatial_bounds(object);
     shop_spawn_preview_light_burst(object);
 }
-
-/* func_002FFCF8 is in 002FC8D0-fade.c. */
 
 typedef struct {
     float velocity[3], gravity, size_delta;
@@ -623,8 +606,8 @@ extern float g_preview_size_scale SDATA(D_001AD81C) __attribute__((sda));
 extern float g_default_effect_vector[] MACRO_ADDR;
 extern unsigned char *g_part_tex_ground_effect;
 extern void lerp_vector(float *, float *, float *, float);
-/* The particle constructor of 002BF6F0-c65a0.c, declared with its three
-   float parameters after the first five integers (as 0032DD40-g8.c does):
+/* The particle constructor of part_spawn_gravity_fade.c, declared with its three
+   float parameters after the first five integers (as part_emit_blast_and_shake.c does):
    each register bank keeps its order, and retail sets up the arguments in
    this order. */
 
@@ -718,7 +701,7 @@ void slot_list_remove(ExtraIndexState48 *state, int index) {
 }
 
 /* The 64-entry table of the family above: two rows of 64 words, eight more words, and
-   three counters.  (The same table is indexed as words by func_00300280: 0x88 -> 0x220,
+   three counters.  (The same table is indexed as words by slot_list_add: 0x88 -> 0x220,
    0x89 -> 0x224.) */
 typedef struct {
     int row0[64];
@@ -830,7 +813,7 @@ int game_is_id_in_list(int value)
     return found;
 }
 
-/* func_00300540 : dispatch: weapon category selected by the identifier */
+/* weapon_get_group : dispatch: weapon category selected by the identifier */
 /* Sorts a weapon id into a group: 2, 1, or 0 for all others. */
 s32 weapon_get_group(s32 weapon_id) {
     s32 group = 0;
@@ -838,4 +821,3 @@ s32 weapon_get_group(s32 weapon_id) {
     else if (weapon_id == 1 || weapon_id == 3 || weapon_id == 11 || weapon_id == 12) group = 1;
     return group;
 }
-

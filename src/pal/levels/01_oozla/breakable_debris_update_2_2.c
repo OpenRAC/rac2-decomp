@@ -4,12 +4,12 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
-/* func_PAL_L01_00414828, the PAL copy of func_L01_0040F5A8: the same C, where func_L00_0032A258
-   becomes func_PAL_L00_0032C328; 0.016666668f becomes 0.020000001f; 0.083333336f becomes
-   0.10000001f; func_00273730 becomes func_PAL_002735D0; 0.015000000596046448f becomes
-   0.018000001f; func_L01_002E1680 becomes func_PAL_L01_002E2968; 0.0066666672937572f becomes
-   0.008f; func_002B0A68 becomes func_PAL_002B15D8; func_L00_00326110 becomes
-   func_PAL_L00_003281C0; 0x78 becomes 0x64. */
+/* breakable_l01_debris_update_2_pal, the PAL copy of breakable_l01_debris_update_2: the same C, where part_explode_object_into_pieces
+   becomes part_explode_object_into_pieces_pal; 0.016666668f becomes 0.020000001f; 0.083333336f becomes
+   0.10000001f; cam_moby_create becomes cam_moby_create_pal; 0.015000000596046448f becomes
+   0.018000001f; part_l01_spawn_spark_burst becomes part_l01_spawn_spark_burst_pal; 0.0066666672937572f becomes
+   0.008f; part_spawn_masked_debris becomes part_spawn_masked_debris_pal; part_spawn_scaled_bolts becomes
+   part_spawn_scaled_bolts_pal; 0x78 becomes 0x64. */
 #include "pvars/breakable_debris3890.h"
 #include "structs/vector.h"
 #include "structs/moby.h"

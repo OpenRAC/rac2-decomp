@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "pvars/path_walker.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -6,22 +7,18 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 
-/* In its own unit: level 00's copy calls func_L00_003BAAD0 where the boot calls
-   func_003181E0, so that callee must stay an external here. */
+/* In its own unit: level 00's copy calls heavy_lancer_update where the boot calls
+   flyer_alert_group_on_death, so that callee must stay an external here. */
 
 #ifndef RAC2_T_STATE_001B5200
 #define RAC2_T_STATE_001B5200
-typedef struct {
-    char pad_000[0x140];
-    float pos[3];
-} State;
 #endif
 
-extern State g_active_camera;
+extern CameraShake g_active_camera;
 extern short *g_moby_group_lists[];
 extern u8 *g_moby_pool_start MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;
-extern int weapon_select_aim_target(void *, int, void *, float, float, int);
+extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 extern void flyer_alert_group_on_death(void *);
 
 /* Sets up the enemy on its first frame, then checks its health each frame. Returns 1 when it has died. */
@@ -80,7 +77,7 @@ int flyer_init_check_death(Moby *self)
         moby_set_state(self, 2, 0);
         if (self->next_seq) anim_start_blended(self, 0, 0, 0);
     }
-    if (self->in_view && fast_vec_dist(self->position, g_active_camera.pos) < 48.0f) {
+    if (self->in_view && fast_vec_dist(self->position, g_active_camera.position) < 48.0f) {
         moby_update_ground_check(self); self->shadow_range = 45;
     }
     dead = (unsigned char)*(char *)&data->info.morph == 2;
@@ -93,9 +90,9 @@ int flyer_init_check_death(Moby *self)
                 do {
                     other = g_moby_pool_start + ((*p & 0x7FFF) << 8);
                     if (other->oclass == 0x99C /* moby class 2460 */) {
-                        char *otherData = other->pvars;
-                        if (!*(int *)(otherData + 0x2AC)) {
-                            *(int *)(otherData + 0x2AC) = 1;
+                        PathWalkerVars *otherData = other->pvars;
+                        if (!otherData->can_attack) {
+                            otherData->can_attack = 1;
                             break;
                         }
                     }
@@ -104,7 +101,7 @@ int flyer_init_check_death(Moby *self)
         }
     }
     if (dead) { flyer_alert_group_on_death(self); return 1; }
-    data->sees_target = weapon_select_aim_target(self, data->aim_target, 0, data->force_268, 10.0f, 0);
-    data->sees_target_2 = weapon_select_aim_target(self, data->aim_target_2, 0, data->force_26C, 10.0f, 0);
+    data->sees_target = weapon_select_aim_target(self, data->aim_target, data->force_268, 10.0f, 0, 0);
+    data->sees_target_2 = weapon_select_aim_target(self, data->aim_target_2, data->force_26C, 10.0f, 0, 0);
     return 0;
 }

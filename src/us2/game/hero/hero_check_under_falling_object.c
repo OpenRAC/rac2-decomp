@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 #include "pvars/falling_chunk.h"
 #include "structs/music.h"
@@ -11,8 +13,6 @@ extern void STUB_printf(const char *, ...);
 extern char g_str_hero_under_falling_debug[];
 extern int g_surface_height_tiles[] __attribute__((sda));
 extern int g_surface_box_count[] __attribute__((sda));
-extern int SampleSurfaceHeightMap(float *, float *, float, float, float);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 extern int stub_empty_30(void);
 
 /* Checks whether a falling object is above a surface-grid object and records on it whether it landed, sinking or was over water (v2.00 copy). */
@@ -22,7 +22,7 @@ void hero_check_under_falling_object_us2(Moby *moby)
     FallingChunkVars *state = moby->pvars;
     Moby *object;
     unsigned char *object_vars;
-    char *probe;
+    FallingChunkVars *probe;
     float aux[4];
     float result[4];
     MusicStreamState *context;
@@ -46,7 +46,7 @@ void hero_check_under_falling_object_us2(Moby *moby)
                 else
                     SampleSurfaceHeightMap(result, aux, state->wave_position[0], state->wave_position[1], state->wave_position[2]);
                 probe = object->pvars;
-                if (moby->position[2] > result[0] && *(float *)(probe + 0xC) == 0.0f) {
+                if (moby->position[2] > result[0] && probe->velocity[3] == 0.0f) {
                     state->player = object;
                     state->lock_mode = 2;
                     return;
@@ -76,4 +76,3 @@ void hero_check_under_falling_object_us2(Moby *moby)
         state->lock_mode = 0;
     }
 }
-

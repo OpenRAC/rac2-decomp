@@ -2,7 +2,6 @@
 #include "game/render.h"
 #include "vector_math.h"
 /* Emit sixteen textured annular quads between the two radii and angles. */
-extern float FastAddRotations(float,float),FastCos(float),FastSin(float);
 extern void AppendDisplayListEntry(const long *,const int *,const int *,unsigned long,int);
 /* Draws a ring or pie slice with a picture, made from 16 small curved pieces. */
 void DrawTexturedArc(int x,int y,int inner,int outer,int *colors,int *uv,int textureId,int segments,float start,float end)

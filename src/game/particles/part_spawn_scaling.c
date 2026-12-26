@@ -1,5 +1,7 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 /* Particle.data of PARTICLE_SCALING. */
 typedef struct {
@@ -11,7 +13,6 @@ typedef struct {
     s32 life; /* what the timer started with */
 } ScalingParticle;
 
-extern int func_001163B0(void); /* rand */
 extern u8 **g_scaling_particle_texture[];
 
 /* Spawns a particle that slows down, grows by size_gain over its life and changes from color to end_color. With adds
@@ -29,7 +30,7 @@ Particle *part_spawn_scaling(void *position, void *velocity, int color, int end_
         particle->blend = adds ? PARTICLE_ADDS : PARTICLE_BLENDS;
         particle->shape = 0;
         particle->texture = **(u8 **)g_scaling_particle_texture;
-        particle->spin = func_001163B0();
+        particle->spin = rand();
         particle->size = 0.0f;
         scaling = (ScalingParticle *)particle->data;
         qcopy(particle->position, position);

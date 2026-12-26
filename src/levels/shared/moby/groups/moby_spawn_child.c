@@ -3,7 +3,7 @@
 #include "structs/vector.h"
 
 
-extern void func_002A0F48(void *);
+extern void refresh_moby_spatial_bounds(void *);
 
 /* Creates a child object of the given kind at the parent's position and rotation, scaled like the parent, and starts it in the given state. */
 char *moby_l00_spawn_child(Moby *parent, int kind, int state)
@@ -19,7 +19,7 @@ char *moby_l00_spawn_child(Moby *parent, int kind, int state)
         child->light = parent->light;
         child->update_dist = state;
         child->flags = 0;
-        func_002A0F48(child);
+        refresh_moby_spatial_bounds(child);
         return child;
     } else {
         return 0;

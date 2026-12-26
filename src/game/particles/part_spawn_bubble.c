@@ -7,7 +7,6 @@
 #include "vector_math.h"
 
 
-
 #define HERO_STATE_48 48 /* the hero moves near the surface (assumed) */
 #define SURFACE_AT_HERO -1.0f
 

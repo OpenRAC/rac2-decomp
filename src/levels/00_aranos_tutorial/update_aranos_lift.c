@@ -47,8 +47,6 @@ struct LiftContext {
 };
 
 extern unsigned char g_sound_state[];
-extern void func_002A0F48(void *);
-extern float math_spring_float_to_goal(void *, void *, float, float, float, float);
 
 typedef struct {
     unsigned char pad00[0x74];
@@ -60,18 +58,18 @@ typedef struct {
 #define STOP_SOUND() { \
     handle = ctx->sound; \
     if (handle != -1) { \
-        LiftSound *sound = (LiftSound *)(handle * 0x70 + (int)D_00188660); \
-        if (sound->owner == obj && sound->active) func_002E59F8(handle); \
+        LiftSound *sound = (LiftSound *)(handle * 0x70 + (int)g_sound_state); \
+        if (sound->owner == obj && sound->active) snd_stop_voice(handle); \
     } \
     ctx->sound = -1; \
 }
 #define START_SOUND() \
-    if (!func_002E59B0(obj, ctx->sound)) ctx->sound = func_002E5CF8(0, 4, obj)
+    if (!snd_is_voice_playing_for_owner(obj, ctx->sound)) ctx->sound = PlayMobySound(0, 4, obj)
 #define SET_ACTIVE(s) \
-    func_002A7750(obj, s, -1); \
-    if (obj->animation != 2) func_002A7470(obj, 2, 0, 6); \
+    moby_set_state(obj, s, -1); \
+    if (obj->animation != 2) anim_start_blended(obj, 2, 0, 6); \
     ctx->child->color = 0x8000DF2A; \
-    func_002E5DA0(0, 0, obj, 0x8A1); \
+    snd_play_from_class_bank(0, 0, obj, 0x8A1); \
     ctx->child->animationData = 0
 
 /* Moves the lift between its two heights and updates its child and looping sound. */
@@ -114,7 +112,7 @@ void UpdateAranosLift(LiftObject *obj) {
         child = ctx->child;
         qcopy(&child->position, &obj->position);
         child->position.f[2] += 0.15f;
-        func_002A0F48(ctx->child);
+        refresh_moby_spatial_bounds(ctx->child);
         if (obj->animation != 2) anim_start_blended(obj, 2, 0, 0);
         ctx->phase = math_random_angle();
         break;

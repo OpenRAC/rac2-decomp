@@ -1,15 +1,16 @@
 #include "common.h"
+#include "game/render.h"
+
+extern void text_draw_line(int, int y, u64 color, void *text, int character_limit, u64 texture, void *metrics);
 
 extern int g_screen_flag_enabled __attribute__((nosda));
 extern int g_text_color_table[8] __attribute__((sda));
 extern int measure_text_width(u8 *, int, u8 *);
-extern void FontPrintScaled(u64, u8 *, int, u64, u8 *, float, float, float);
-extern void text_draw_line(int, int, u64, u8 *, int, u64, u8 *);
+extern void FontPrintScaled(float, float, u64, u8 *, int, float, u64, u8 *);
 extern int g_current_game_mode __attribute__((section(".sdata")));
 extern int g_text_flag_enabled __attribute__((sda));
 extern int g_screen_width __attribute__((nosda));
 extern int g_screen_height __attribute__((nosda));
-extern void gfx_set_scissor_clamped(int, int, int, int);
 
 struct FontWindow {
     short y_min, y_max, x_min, x_max, x_anchor, y_start;
@@ -125,8 +126,7 @@ void FontPrintWindow(unsigned short *window, u64 color, u8 *string, int max_char
                         fx = (dw->x_anchor - (w >> 1)) + dw->x_sub * 0.0625f;
                     else
                         fx = dw->x_anchor + dw->x_sub * 0.0625f;
-                    FontPrintScaled((long)g_text_color_table[line_color[k]], text + line_start[k], line_length, font_texture, glyphs,
-                                  fx, y + dw->y_sub * 0.0625f, 1.0f);
+                    FontPrintScaled(fx, y + dw->y_sub * 0.0625f, (long)g_text_color_table[line_color[k]], text + line_start[k], line_length, 1.0f, font_texture, glyphs);
                 } else if (dw->flags & 1) {
                     text_draw_line(dw->x_anchor - (w >> 1), y, (long)g_text_color_table[line_color[k]],
                                   text + line_start[k], line_length, font_texture, glyphs);

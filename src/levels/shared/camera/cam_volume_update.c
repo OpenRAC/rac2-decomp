@@ -6,9 +6,6 @@ extern s32 *ref_L06_0047AC68_00[] __attribute__((sda));
 extern void ref_L06_0047AC68_01(s32);
 
 
-
-
-
 extern int g_current_map_index;
 
 /* Checks whether a camera volume moby may trigger, from its type and the game state, then runs the shared handler. */

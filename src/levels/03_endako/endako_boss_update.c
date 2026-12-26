@@ -1,12 +1,16 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/audio.h"
 #include "game/animation.h"
-#include "game/particles.h"
+#include "game/audio.h"
 #include "game/camera.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+
+extern int flag_set_first_pending(struct Moby *moby);
+extern int req_launch_queued(void *queue);
+extern int req_push_queue(void *queue, int value);
+extern void script_queue_keyed_request(int request_key, int request_value);
 /* The 15-state per-frame update of one Endako entity. -G8 for its small data;
  * -g (config/cflags.txt) gives the two nops retail has before state 12's div.s.
  *
@@ -37,7 +41,7 @@ extern u8 *spark_shot_spawn(void *,void *,void *,int);
 extern void endako_boss_add_target(void *,int);
 extern u8 *object_spawn_and_init(void *,void *,void *,void *,int,float,float,int,int,float);
 extern char *part_create_interpolated_emitter(void *,int,void *,void *,void *,int,int,int);
-extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,int,int,int,int,float,float);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern float StepAngleTowardTarget(void *,int,float,float);
 extern void endako_boss_update_parts(void *);
 
@@ -215,7 +219,7 @@ void endako_boss_update(Moby *moby) {
         if(moby->state_time%45==0) {
             *(VecQuad *)((u8 *)b + 0)=0;b[0]=math_random_float_range(-2,2);b[1]=math_random_float_range(-4,4);b[2]=math_random_float_range(-1,3);
             *(VecQuad *)((u8 *)a + 0)=*(VecQuad *)((u8 *)b + 0);matrix_mul_vec3(a,a,moby->rot_rows);FastVecAdd(a,a,moby->position);PlayMobySound(2,0,moby);
-            SpawnExplosion(a,0,25,20,20,20,45,1,0,0,0,0,1,20);
+            SpawnExplosion(a, 1, 0, 25, 20, 20, 20, 45, 1, 0, 0, 0, 0, 20);
         }
         StepAngleTowardTarget(vars->base_rotation,0,0.26179942f,0.0014544413425028324f);
         vars->base_rotation[1]=vars->base_rotation[0];vars->path_point=vars->path_target;
@@ -230,7 +234,7 @@ void endako_boss_update(Moby *moby) {
         if(moby->state_time%15==0) {
             *(VecQuad *)((u8 *)b + 0)=0;b[0]=math_random_float_range(-2,2);b[1]=math_random_float_range(-2,2);b[2]=math_random_float_range(0,3);
             *(VecQuad *)((u8 *)a + 0)=*(VecQuad *)((u8 *)b + 0);matrix_mul_vec3(a,a,moby->rot_rows);FastVecAdd(a,a,moby->position);PlayMobySound(2,0,moby);
-            SpawnExplosion(a,0,25,20,20,20,45,0,0,0,0,0,1,20);
+            SpawnExplosion(a, 1, 0, 25, 20, 20, 20, 45, 0, 0, 0, 0, 0, 20);
         }
         StepAngleTowardTarget(vars->base_rotation,0,0.78539824f,0.02617994323372841f);StepAngleTowardTarget(&vars->base_rotation[1],0,1.5707965f,0.02617994323372841f);
         state_time=IntToFloat(moby->state_time);vars->blend-=state_time*9.259259968530387e-05f;vars->base_position[2]+=vars->blend;

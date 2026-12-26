@@ -5,7 +5,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 
-/* func_PAL_L14_0042E5F8, the PAL copy of func_L14_00428E68: the same C, with the timers at 50 Hz. */
+/* climbing_enemy_update_pal, the PAL copy of climbing_enemy_update: the same C, with the timers at 50 Hz. */
 #include "pvars/climbing_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "structs/camera.h"
 typedef struct { u8 pad00[0xC]; u8 kind; u8 pad0D[3]; f32 w0[4]; } CamRec;
@@ -13,10 +14,6 @@ extern u8 g_cheats;
 extern f32 g_cutscene_camera_scale;
 extern f32 g_cutscene_camera_blend;
 extern f32 g_camera_shake_states[12];
-extern void func_00129178(f32 *);
-extern void pad_vib_routine_f(f32 *, f32 *, f32);
-extern void pad_vib_routine_g(f32 *, f32 *, f32);
-extern void pad_vib_routine_e(f32 *, f32 *, f32);
 extern void cam_update_shake_pal(f32 *, int);
 
 u8 cutscene_apply_camera_key_pal(void)
@@ -38,7 +35,7 @@ u8 cutscene_apply_camera_key_pal(void)
         g_view_params.scale = scale * g_cutscene_camera_scale;
     UpdateViewContext();
     qcopy(g_active_camera.pos, rec);
-    func_00129178(rot_matrix);
+    sceVu0UnitMatrix(rot_matrix);
     pad_vib_routine_f(rot_matrix, rot_matrix, angles[0]);
     pad_vib_routine_g(rot_matrix, rot_matrix, angles[1]);
     pad_vib_routine_e(rot_matrix, rot_matrix, angles[2]);

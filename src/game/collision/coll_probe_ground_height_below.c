@@ -1,5 +1,6 @@
 #include "common.h"
-/* func_002A89A8: both copies of the object position are qcopy(), so the destinations
+
+/* coll_probe_ground_height_below: both copies of the object position are qcopy(), so the destinations
  * are held in registers and the 0.01f store sits between them, as in retail. */
 #include "structs/vector.h"
 

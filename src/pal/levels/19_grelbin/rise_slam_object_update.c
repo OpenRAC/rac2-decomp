@@ -9,7 +9,7 @@
 #include "game/audio.h"
 #include "vector_math.h"
 
-/* func_PAL_L19_00427570, the PAL copy of func_L19_00421E80: the same behaviour, where the first
+/* rise_slam_object_update_pal, the PAL copy of rise_slam_object_update: the same behaviour, where the first
    countdown becomes ((x + 60) * 5 + 2) / 6 and its 60 becomes 50. The division's trap check keeps
    stores from crossing it, so the setup here runs in field order. */
 /* The resident position is copied as a complete 16-byte vector elsewhere. */

@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/camera.h"
 #include "game/hero.h"
+#include "pvars/megarocket_cannon.h"
 
 typedef struct {
     int count0;
@@ -22,7 +23,7 @@ extern int g_sequenced_child_flag __attribute__((nosda));
 /* Spawns the next piece of a timed sequence at a spot picked from a table, then counts the sequence down. Ends the sequence when nothing more can be spawned. (PAL: 50 Hz timings) */
 void sequenced_child_spawn_pal(Moby *self)
 {
-    Node *vars = self->pvars;
+    MegarocketCannonVars *vars = self->pvars;
     float offset[4];
     float position[4];
     float sign;
@@ -30,23 +31,23 @@ void sequenced_child_spawn_pal(Moby *self)
     Moby *child;
 
     if (get_ammo(-1) == 0) {
-        vars->n = -1;
+        vars->count_minus_one_28 = -1;
         return;
     }
-    index = vars->n;
+    index = vars->count_minus_one_28;
     sign = (float)(index & 1);
     if (sign == 0.0f)
         sign = -1.0f;
-    vars->n = index - 1;
+    vars->count_minus_one_28 = index - 1;
     matrix_mul_vec3(offset, g_sequenced_child_offset_table[index], self->rot_rows[0]);
     FastVecAdd(position, self->position, offset);
-    if (vars->n == -1) {
-        if (vars->count0 != 0) {
+    if (vars->count_minus_one_28 == -1) {
+        if (vars->slot != 0) {
             offset[2] = 0.0f;
             offset[0] = 0.0f;
         }
     }
-    child = (Moby *)projectile_spawn_targeted_pal((int)self, position, vars->count0, (char *)offset, vars->f8, 4.0f, 8.0f, 0.5f);
+    child = (Moby *)projectile_spawn_targeted_pal((int)self, position, vars->slot, (char *)offset, vars->turn_rate, 4.0f, 8.0f, 0.5f);
     if (child != 0) {
         Sub *child_vars;
         weapon_spend_ammo(-1, 1);

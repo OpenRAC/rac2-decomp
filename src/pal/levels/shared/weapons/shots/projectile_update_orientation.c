@@ -41,4 +41,3 @@ void projectile_update_orientation_pal(Moby *object)
     vars->angle = fast_subtract_rotations(vars->angle, 0.37699118f);
     gfx_add_draw_callback_first(g_projectile_draw_callback, object);
 }
-

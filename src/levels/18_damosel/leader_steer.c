@@ -6,7 +6,7 @@
 #include "game/math.h"
 #include "game/render.h"
 
-extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void part_l18_spawn_exhaust(void *, void *);
 extern void gfx_draw_beams_both_tables(void *);
 extern u8 *g_moby_l18_table;
@@ -72,10 +72,7 @@ void leader_steer(Moby *moby, int turn, int tilt)
         u8 *heading = &moby->rot[2];
         float angle = fast_arc_tan(vars->target[0] - moby->position[0],
                                     vars->target[1] - moby->position[1]);
-        math_approach_target_with_direction_mode(heading, &vars->turn_velocity, angle,
-                      g_leader_roll_limit * 0.0000048481374f,
-                      g_leader_roll_rate * 0.0000048481374f,
-                      g_leader_sway_limit * 0.00029088824f, 0);
+        math_approach_target_with_direction_mode(heading, angle, &vars->turn_velocity, g_leader_roll_limit * 0.0000048481374f, g_leader_roll_rate * 0.0000048481374f, g_leader_sway_limit * 0.00029088824f, 0);
     }
     {
         int *ids = (int *)(vars->ids);

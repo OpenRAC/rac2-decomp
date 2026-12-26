@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/audio.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -25,7 +26,6 @@
  */
 #include "enums/snd_command.h"
 
-extern void snd_SendIOPCommandNoWait();
 
 /* Sets the mixer mode. The meaning of the two arguments is the one in the public PC port of Jak and Daxter
    (jak-project, sndshim.h), which uses the same library. */

@@ -3,6 +3,7 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 
+
 extern char *part_spawn_spinning_spark_pal(void *, int, void *, float, float, unsigned int, float, float, int);
 extern char g_default_vector[] __attribute__((section(".sdata")));
 
@@ -43,11 +44,6 @@ void seeker_spawn_impact_sparks_pal(void *unused, void *position)
 }
 
 
-typedef struct {
-    char pad[0x50];
-    float angle;
-    char tail[0x8C];
-} AngleRecord;
 extern unsigned char g_seeker_weapon_index[];
 extern char g_cam_follow_matrix[];
 extern void vec_compute_object_to_target(void *, void *, void *, int, float);
@@ -57,12 +53,12 @@ extern char *effect_spawn_owned_moby_pal(void *, void *, void *, void *);
 char *hero_fire_effect_from_facing_pal(char *position, char *moby) {
     float velocity[4];
     float angle;
-    AngleRecord *entry;
+    WeaponRow *entry;
     Hero *hero;
     void *target;
 
-    entry = (AngleRecord *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
-    angle = entry->angle * 0.020000001f;
+    entry = (WeaponRow *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
+    angle = entry->shot_speed * 0.020000001f;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         vec_scale_to_length(velocity, g_cam_follow_matrix, angle);
     } else if (g_hero.item_near_wall == 1) {
@@ -78,5 +74,3 @@ char *hero_fire_effect_from_facing_pal(char *position, char *moby) {
     }
     return effect_spawn_owned_moby_pal(position, velocity, moby, target);
 }
-
-

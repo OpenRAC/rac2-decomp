@@ -4,16 +4,17 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "game/render.h"
 
 
 extern float g_glow_trail_drift __attribute__((sda));
 
-extern void *part_spawn_hero_relative(void *, void *, int, u8, u8, int, float);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
+extern void *part_spawn_hero_relative(void *, void *, int, float, u8, u8, int);
 extern void part_draw_glow_trail(void *);
 
 /* Measured level-state prefix; no full allocation size is inferred. */
@@ -64,11 +65,7 @@ extern int g_level_script_upper_b __attribute__((sda));
 extern Vec4 g_level_script_offset_vec SDATA(D_L20_001A9420);
 extern int g_level_script_flags[] __attribute__((sda));
 extern void anim_start_startup_animations(void *);
-extern void InitializeBoltPointChain(void *);
-extern void beam_update_chain_points(void *);
-extern void gfx_add_draw_callback_third(void (*)(void *),void *);
-extern void EmitScaledObjectParticles(void *);
-extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Updates the glowing particle effect (moby class 4802). It fades the effect in while its owner is close, spawns drifting sparks
  * every frame, and removes itself once it has faded out. */
@@ -149,7 +146,7 @@ skip:
     {
         u8 particle_count = lifetime;
         color_seed = math_random_int_below(255);
-        part_spawn_hero_relative(&vel, &pos, 0x60107080, particle_count, color_seed & 0xFF, 0, fade_rand);
+        part_spawn_hero_relative(&vel, &pos, 0x60107080, fade_rand, particle_count, color_seed & 0xFF, 0);
     }
     gfx_add_draw_callback_first(part_draw_glow_trail, moby);
     return;
@@ -253,7 +250,7 @@ void level_script_update(void *incoming)
         if (g_yeedil_state_prefix.mode == 3 && g_yeedil_state_prefix.state == g_level_script_state_limit) {
             qcopy(matrix,(u8 *)g_yeedil_state_prefix.refs.named.target+0x10);
             FastVecAdd(matrix,matrix,&g_level_script_offset_vec);
-            SpawnExplosion(matrix,0,0x19,0x14,0x14,0x14,0x2D,1,1.0f,20.0f,1,1,0,0);
+            SpawnExplosion(matrix, 1.0f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
             {
                 YeedilEffectPrefix *effect = &g_hero_l20_extra_state;
                 effect->scale1 = 0.09f;
@@ -266,7 +263,7 @@ void level_script_update(void *incoming)
     }
 }
 
-/* func_L20_0039BEC8 (1,252 bytes, Yeedil): the trail packet renderer. This unit builds with
+/* part_draw_glow_trail (1,252 bytes, Yeedil): the trail packet renderer. This unit builds with
  * -frac2-gcse-hash-fp-112 (config/cflags.txt): PRE's reaching registers, and so the spill slots at
  * sp+0x148..0x168, are created in retail's order (docs/build/compiler-notes.md). Owner standard
  * of 12 November 2026. */
@@ -291,18 +288,18 @@ void level_script_update(void *incoming)
 /* 9 November 2026 (Sonnet round, s48): re-measured 1252/1252, 3 masked / 27 unmasked rows (all PRE spill-slot order). Every -frac2-* and -fno-gcse/-fno-cse-follow-jumps/-fno-rerun-loop-opt singly and in pairs: none better (qcopy, -fno-gcse break size; zero-ti-barrier 55). do-while(0) groups of 1-3 statements around each simple statement (116 variants): none better. */
 /* 8 November 2026 (Sonnet round, lesson 49 + declaration sweep): re-measured 1252/1252, 28 differing words. Locals checked: object/arg copy (writing ((char *)arg) everywhere is byte-identical, pseudo numbers do not move), width as expression (204/123 words, worse), vars set later (300, worse), negw temp (28, tie). Every single declaration move among packet/matrix/rotated/direction/tangent/normal/vars/color: no gain. Permuter (-j2, 1500 s) only junk (undefined helpers). Still the PRE slot order plus the loop-3 neg.s register. */
 /* 8 November 2026 (Sonnet round, lesson 48 sweep): every single statement move of 1-6 places inside a run of simple statements, every top-level simple statement moved up to 6 top-level items, and pairs of the best singles: no variant beats the base (27 words); moves either tie or get worse. */
-/* 8 November 2026 (named-local slot order, the func_00281A08 technique): slots 0x148..0x168 hold, in retail, &normal, &packet.color, rotated, &uv.x, &uv.y, rotated+12, (obj+0x10 at 0x160), &direction, &tangent; ours put &tangent first, the rest in the same order. Named locals take slots before every PRE register (arg 0x140, vars 0x144 already do), so one named pointer can only move &tangent earlier, not last; moving it last would need eight named stack pointers, which get hard registers or fold back (as in func_L00_0038E880 and func_L13_0041AD00). Not pursued further. */
+/* 8 November 2026 (named-local slot order, the part_draw_trail_ribbon technique): slots 0x148..0x168 hold, in retail, &normal, &packet.color, rotated, &uv.x, &uv.y, rotated+12, (obj+0x10 at 0x160), &direction, &tangent; ours put &tangent first, the rest in the same order. Named locals take slots before every PRE register (arg 0x140, vars 0x144 already do), so one named pointer can only move &tangent earlier, not last; moving it last would need eight named stack pointers, which get hard registers or fold back (as in part_l00_spawn_impact_burst and gfx_draw_electric_beam). Not pursued further. */
 /* 8 November 2026 (round 12): size is already 1252/1252; only the PRE spill-slot order and the loop-3 neg.s register differ. gcse hash of (plus (reg R) c) is (14029 + R + c) mod N (frame reg 1); over N 11..999 only N=129 (max_cuid 256..259, ours 268..271) gives retail's order, with the obj+0x10 base pseudo in 113..127. A late `char *object = arg;` after loop 1 (top uses via arg) gives base 149, plus per-iteration pos/color pointers 133, code unchanged but the insn count is not. Pointer-cursor loops reach base 113/115 and 261..265 insns but give 1212/1228 bytes (retail reloads sp+0x40/0x50/0x54 from PRE slots before loop 2, so its loops are indexed). Single-table `D_L20_001AEC80_gp[i].y` / `D_L20_001AECB8_gp[i].y` with -Wa,--r5900-la-addend=sn gives the same output as the D_..84/BC NOT_SDA views. No -f flag tried (cse-follow-jumps, expensive-optimizations, force-addr, thread-jumps, ...) gives 129 buckets; the color ternary on loads or an if/else around the loop-3 call changes size. No RAC1 twin found. */
 /* 7 November 2026 (round 9): -fcall-used-hi1/lo1/accum1 do not change the gcse PRE order here; no constant pseudo-number or cuid offset shared by the hash-order near misses fixes it (docs/build/compiler-notes.md, patch 0055). */
 /*
- * func_L20_0039BEC8 -- non-matching draft
+ * part_draw_glow_trail -- non-matching draft
  * Tier: Claude Opus 5.5, xhigh effort, task v2204 (opus-1).
  * Target file: src/levels/20_yeedil/update_yeedil_particle_emitter.c (-G8), replacing
- *   INCLUDE_ASM("asm/levels", func_L20_0039BEC8);
+ *   INCLUDE_ASM("asm/levels", part_draw_glow_trail);
  * Best check.py: "20_yeedil: instruction at +0x8c differs" /
- *   "func_L20_0039BEC8: 0 of 1 places match"; 1252/1252 bytes.
+ *   "part_draw_glow_trail: 0 of 1 places match"; 1252/1252 bytes.
  * What differs (all else, incl. prologue, loop-1 allocation and the four
- *   D_L20_001AECD8 colour loads, matches apart from relocations):
+ *   g_glow_trail_tween_colors colour loads, matches apart from relocations):
  *   - PRE spill-slot order of the hoisted sp+X addresses (0x148..0x168).
  *     Retail order normal,color,rotated,uv.x,uv.y,rotated+12,obj+0x10,dir,
  *     tangent is reproduced by the gcse hash model only with a 129-bucket
@@ -314,9 +311,9 @@ void level_script_update(void *incoming)
  *     loads into $f12 (preference through the neg). Shared outer `width`
  *     changes nothing.
  * Needs from the g8 file: u32/u64, qcopy, SDATA/NOT_SDA, and the existing
- *   externs func_002A7878(float,float) and func_002A7940(void).
- * FastTweenColor (func_00283D38) prototype (int from, int to, float t) is
- *   what fixes loop-1 s6/s7/fp; D_L20_001AECD8 as incomplete sda array
+ *   externs math_random_float_range(float,float) and math_random_angle(void).
+ * FastTweenColor (FastTweenColor) prototype (int from, int to, float t) is
+ *   what fixes loop-1 s6/s7/fp; g_glow_trail_tween_colors as incomplete sda array
  *   (indices 1..3 become unsplit CONST lui/lw loads) plus a SDATA view
  *   for index 0 reproduces the colour-argument loads.
  */
@@ -332,11 +329,6 @@ extern u32 D_L20_001AECD8_gp SDATA(D_L20_001AECD8) __attribute__((sda));
 extern u32 g_glow_trail_tween_colors[] __attribute__((sda));
 extern float g_glow_trail_quad_scale_a __attribute__((sda)), g_glow_trail_quad_scale_b;
 extern float g_camera_l20_position[4];
-extern u64 GetEffectTextureDescriptor(int);
-extern void gfx_transform_and_draw_entries(void *,int,void *,int,void *);
-extern void vec_transform_by_object_or_given(char *,char *,char *,char *);
-extern void draw_world_quad(void *,void *,int);
-extern void gfx_draw_billboard_quad(void *,int,u32,int,float,float,float);
 
 
 /* Draws the glowing trail for the particle effect: two crossed ribbons and some sparkles, faded by the effect's strength. */
@@ -420,5 +412,3 @@ void part_draw_glow_trail(void *arg)
     gfx_draw_billboard_quad(&normal, 11, color, 1, g_glow_trail_quad_scale_b, 0.0f, math_random_angle());
     gfx_draw_billboard_quad(object->position, 49, color, 1, g_glow_trail_quad_scale_b, 0.0f, math_random_angle());
 }
-
-/* func_L20_002DEBE0 is in the sibling file L20_002DEBE0-decider.c. */

@@ -4,7 +4,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/camera.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
+    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 
 
 extern float g_debris_burst_back_speed __attribute__((sda)), g_debris_burst_radius_max __attribute__((sda)), g_debris_burst_vertical_speed_range __attribute__((sda)), g_debris_burst_param_a_range __attribute__((sda)), g_debris_burst_param_b_range __attribute__((sda));
@@ -18,8 +20,6 @@ extern float g_debris_burst_rise_speed __attribute__((sda));
 extern float D_L03_001B05F0_1[] MACRO_ADDR, D_L03_001B0600_1[] MACRO_ADDR, D_L03_001B0608_1[] MACRO_ADDR, D_L03_001B0628_1[] MACRO_ADDR, D_L03_001B0620_1[] MACRO_ADDR;
 extern int D_L03_001B0630_1[] MACRO_ADDR, D_L03_001B0638_1[] MACRO_ADDR;
 extern char g_debris_burst_context[];
-extern float FastCos(float), FastSin(float);
-extern int math_random_int_range(int, int), math_random_int_below(int);
 
 /* Emits twelve objects followed by the configured randomized particle burst. */
 void part_emit_debris_burst(Moby *obj)

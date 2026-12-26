@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+
 extern int g_ground_check_inhibit[] __attribute__((sda));
 extern int g_hero_effect_inhibit[] __attribute__((sda));
 extern Vec4 g_camera_vector_scratch;

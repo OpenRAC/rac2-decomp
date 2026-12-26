@@ -15,7 +15,6 @@ extern void ref_L03_002AD540_02(void);
 extern void ref_L03_002AD540_03(char *a0, char *a1, char *a2);
 extern void ref_L03_002AD540_04(void);
 extern void ref_L03_002AD540_05(void);
-extern void hero_clear_objects_flag_bit(void);
 extern void UpdateDelayedSounds_pal(void);
 extern void UpdateHeroEasingTargetsAndPointEffects_pal(void);
 extern void cam_update_blend_angles_pal(void);
@@ -25,17 +24,13 @@ extern void UpdateHeroIdleRandomRotationTargets_pal(void);
 extern void ClampHeroControlAndUpdateEffects_pal(void);
 extern void UpdateHeroGlowAndExtraManipulators_pal(void);
 extern void UpdateHeroTiltPoseTargets_pal(void);
-extern void update_hero_moby(void);
 extern void hero_update_items_and_flags_pal(void);
 extern void hero_update_lock_on_weapon_fire_pal(void);
 extern void hero_play_voice_line_for_progress_pal(void);
-extern void hero_update_items_frame(void);
 extern void hero_update_stat_trackers_pal(void);
 extern void hero_update_collection_progress_pal(void);
 extern void hero_check_targeting_triggers_pal(void);
 extern void UpdateHeroAimAndTransitions_pal(void);
-extern int hero_is_in_swing_or_grind_mode(void);
-extern void func_002A677C(int a0);
 extern void ref_L03_002AD540_06(void);
 
 /* Runs one frame of the level: updates the hero, camera, effects and every game system, then the sound and the HUD. (PAL: 50 Hz timings) */
@@ -99,9 +94,8 @@ void level_update_frame_pal(void) {
     }
     {
         Hero *state = &g_hero;
-        func_002A677C((int)state->moby);
+        light_moby_from_zones((int)state->moby);
     }
     ref_L03_002AD540_06();
     UpdateHeroMobyProbedHeightBounds();
 }
-

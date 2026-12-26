@@ -17,7 +17,6 @@ extern Items *g_radial_menu_pages;
 extern UiState *g_ui;
 extern int g_help_entry_state[];
 extern struct { char pad[0x1C4]; int buttons; } g_pad_state;
-extern char *menu_return_object_unchanged(void *);
 extern void menu_set_word_40_us2(void *, int);
 extern void quick_select_screen_move_weapon(void *, int);
 extern void quick_select_screen_move_gadget(void *, int);

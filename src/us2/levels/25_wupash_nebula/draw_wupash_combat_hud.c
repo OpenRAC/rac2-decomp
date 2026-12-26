@@ -5,7 +5,7 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "game/math.h"
-/* func_US2_L25_0040E7A8, the USA v2.00 copy of func_L25_0040D208: the same C, where rename func_L05_003263F8 becomes func_US2_L05_00327640; rename func_L00_0030CF60 becomes func_US2_0029CC48. */
+/* DrawWupashCombatHud_us2, the USA v2.00 copy of DrawWupashCombatHud: the same C, where rename level_set_counter_plus_one becomes level_store_value_plus_one_us2; rename module_l00_call_handler_2 becomes hud_draw_scaled_us2. */
 
 extern char g_hud_l25_state[] __attribute__((nosda));
 extern char g_str_hud_message_format[] __attribute__((nosda)), g_str_l25_hud_ammo_format[] __attribute__((nosda));
@@ -31,11 +31,10 @@ extern void hud_draw_fading_icon_pairs(int,int,int,int);
 extern int sprintf(char *,char *,...);
 extern void level_store_value_plus_one_us2(int);
 extern void hud_draw_scaled_us2(void);
-extern void hud_draw_object_markers(void);
 
-/* func_US2_L25_0040E7A8 draws this level's HUD: two counters, the gauges of the selected item, its
+/* DrawWupashCombatHud_us2 draws this level's HUD: two counters, the gauges of the selected item, its
    icon panels and the last three sprites. A unit of its own: its .rodata holds the panel colours.
-   func_00300968 (src/game/gameplay/data_relocate_header_and_pack_rows.c) is declared object, x, y, colour: each register bank keeps
+   gfx_draw_scaled_object (src/game/gameplay/data_relocate_header_and_pack_rows.c) is declared object, x, y, colour: each register bank keeps
    the definition's order. */
 typedef struct { char pad[0x10]; int count1, count2; char pad2[0x10]; int health; } HudState;
 

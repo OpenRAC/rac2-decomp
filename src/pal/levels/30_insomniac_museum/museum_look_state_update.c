@@ -1,13 +1,13 @@
 #include "common.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 extern float g_museum_look_angle_rate __attribute__((sda));
 extern float g_museum_look_param __attribute__((sda));
 extern char g_str_museum_look_debug[];
 extern void STUB_printf(const char *, ...);
-extern void func_001163A0(unsigned int);
 
 /* Steps one record: with the state byte clear it copies the record's own angle into the
    state block, and once the state index reaches thirteen it redraws the record with a fresh
@@ -29,7 +29,7 @@ void museum_look_state_update_pal(Moby *object) {
             unsigned int ticks = T1_COUNT;
 
             STUB_printf(g_str_museum_look_debug, value_a, value_b);
-            func_001163A0(ticks);
+            srand(ticks);
             *(int *)state = math_random_int_below(13);
         }
         object->parts_left = 1 << *(int *)state;

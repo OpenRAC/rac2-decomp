@@ -5,11 +5,12 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
+#include "game/collision.h"
 #include "game/gameplay.h"
-#include "game/particles.h"
-extern int CollLine(void *, void *, int, void *, void *);
+#include "game/math.h"
+#include "game/moby.h"
+
+extern struct Particle *part_spawn_velocity_particle(void *position, void *velocity, int color, int life, float size);
 extern char g_spark_origin_quad[];
 extern char g_scratch_direction_quad[];
 extern char g_effect_default_params[];

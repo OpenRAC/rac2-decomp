@@ -11,7 +11,7 @@ extern char *part_spawn_flying_fragment_pal(char *, int, char *, char *, int, in
 extern char g_zero_l02_vector[] __attribute__((sda));
 
 /* When the actor is drawn and still holds its sub-object, builds a vector from 0.1 and 1/6,
-   offsets it by the vector at D_L02_001A8F20 and passes both to func_PAL_L02_0032D5F8 with the
+   offsets it by the vector at g_zero_l02_vector and passes both to part_spawn_flying_fragment_pal with the
    sub-object's +0x10 and +0xF0 records; then releases the sub-object in every case. The
    caller's quadword is copied to the stack (as retail does) and not read again. */
 void armed_enemy_release_held_object_pal(Moby *self, VecQuad *pos) {
@@ -29,4 +29,3 @@ void armed_enemy_release_held_object_pal(Moby *self, VecQuad *pos) {
     DeleteMoby((void *)state->child);
     state->child = 0;
 }
-

@@ -16,10 +16,6 @@ typedef struct L02PairWordB {
 extern L02PairWordB g_chickenbot_spark_params;
 
 
-typedef struct L02Vec4 {
-    float x, y, z, w;
-} L02Vec4;
-
 typedef struct L02PushBlock {
     char pad0[0x220];
     char m[0x104];
@@ -49,7 +45,7 @@ typedef struct L02PushObject {
    its matrix at +0x220; the color blends between two colors by the value at +0x32C. */
 void chickenbot_emit_sparks(L02PushObject *owner)
 {
-    L02Vec4 offset;
+    Vec4f offset;
     L02PairWordB spark_colors;
     float spark_position[4];
     unsigned short *group_list;

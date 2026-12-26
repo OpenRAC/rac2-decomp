@@ -7,6 +7,7 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/math.h"
+#include "structs/impact.h"
 
 extern float g_spark_burst_threshold __attribute__((sda));
 extern float g_level_float_param __attribute__((sda));
@@ -15,7 +16,7 @@ extern void part_l01_spawn_ring_of_sparks(char *, int, float, float, float, floa
 /* When hit, bursts into a spray of pieces and removes itself. */
 void burst_on_hit_update_pal(Moby *moby)
 {
-    char *hit;
+    Impact *hit;
     int ring_count;
 
     if (moby->state == 0) {
@@ -23,8 +24,8 @@ void burst_on_hit_update_pal(Moby *moby)
         moby->flags |= 0x800;
     }
 
-    hit = (char *)moby_get_hit(moby, 0x4010000, 0);
-    if (hit != 0 && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5) {
+    hit = moby_get_hit(moby, 0x4010000, 0);
+    if (hit != 0 && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5) {
         ring_count = 3;
         if (g_spark_burst_threshold < 0.8999999761581421f && g_level_float_param < 0.8999999761581421f)
             ring_count = 0xE;
@@ -66,16 +67,13 @@ void flying_fragment_update_pal(Moby *moby)
 
 /* Keep this absolute address as one assembler macro under -G0. */
 extern char g_effect_vector[] __attribute__((sda));
-extern int func_0035CBA0(char *, int, int);
-extern int func_003A0948(int, int, char *);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
                                    float, float, int, int, int, int);
 extern void part_spawn_masked_debris_pal(char *, int, void *, int, float, float, float, float);
 extern void part_spawn_scaled_bolts_pal(char *, int, float);
-extern void func_00350388(char *);
 extern void part_emit_facing_pal(char *);
 
-/* func_PAL_L06_00461504, the PAL copy of func_L06_0045C3E8: the same C, where the three
+/* particle_l06_emitter_update_pal, the PAL copy of particle_l06_emitter_update: the same C, where the three
    countdowns written to state take the 50 Hz scale. */
 void particle_l06_emitter_update_pal(Moby *moby)
 {
@@ -86,19 +84,19 @@ void particle_l06_emitter_update_pal(Moby *moby)
     if (!vars) {
         return;
     }
-    hit = (char *)func_0035CBA0(moby, 0x4010000, 0);
+    hit = (char *)moby_get_hit(moby, 0x4010000, 0);
     if (hit && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5) {
         if (moby->state == 1) {
             moby_set_byte_on_group(moby->group, 0);
         }
-        func_003A0948(1, 0, moby);
+        PlayMobySound(1, 0, moby);
         *(VecQuad *)pos = 0;
         pos[2] = 1.0f;
         FastVecAdd(pos, pos, moby->position);
         SpawnExplosion_pal(pos, 1, 25, 20, 20, 20, 45, 1, 1.25f, 20.0f, 1, 1, 0, 0);
         part_spawn_masked_debris_pal(moby, 0x7F, g_effect_vector, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
-        func_00350388(moby);
+        DeleteMoby(moby);
     }
     switch (moby->state) {
     case 0:
@@ -130,7 +128,7 @@ void particle_l06_emitter_update_pal(Moby *moby)
             vars->spark_delay = ((s32)(math_random_int_range(200, 250)) * 5 + 2) / 6;
             snd = VOICE_ROW(vars->voice_index);
             if ((char *)snd->voice.moby != moby || !snd->voice.state) {
-                vars->voice_index = func_003A0948(0, 4, moby);
+                vars->voice_index = PlayMobySound(0, 4, moby);
             }
             moby->state = 1;
             moby_set_byte_on_group(moby->group, 1);
@@ -139,5 +137,3 @@ void particle_l06_emitter_update_pal(Moby *moby)
     }
     moby->hit_slot = 0xFF;
 }
-
-

@@ -1,9 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-/* func_PAL_L02_003D3AF4, the PAL copy of func_L02_003CFAC8: the same C at 50 Hz, where
-   func_L01_0031AB20 becomes func_PAL_L01_0031C9C0, func_0032C700 becomes func_PAL_L00_003FB330
-   and func_L02_003D02F0 becomes func_PAL_L02_003D4340. */
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+/* UpdateCountdownExplosive_pal, the PAL copy of UpdateCountdownExplosive: the same C at 50 Hz, where
+   pushable_moby_update becomes pushable_moby_update_pal, SpawnExplosion becomes SpawnExplosion_pal
+   and grab_target_update_highlight becomes grab_target_update_highlight_pal. */
 #include "pvars/countdown_explosive.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -18,10 +24,7 @@ extern int g_actor_stop_flag __attribute__((sda));
 /* One table: [0] is a bare small symbol ($gp), [1] and [2] are symbol + offset: two-word tied absolute loads. */
 extern int g_platform_pulse_colors[] __attribute__((sda));
 extern float g_explosion_scale __attribute__((sda));
-extern float coll_probe_ground_height_below(void *, int, float), fast_vec_dist(void *, void *), FastAddRotations(float, float), math_step_int_toward_target(int *, int, int);
-extern void pushable_moby_update_pal(char *, void *, int, float, float, float), moby_set_state(u8 *, int, int), platform_respawn_timed(char *), grab_target_update_highlight_pal(char *);
-extern int FloatToInt(float), flag_set_first_pending(u8 *), flag_is_third_pending_set(u8 *), fast_dec_word_timer(int *), PlayMobySound(int, int, char *), snd_play_from_class_bank(int, int, char *, int);
-extern int PulseColor(int, int, float), coll_test_point(void *, int, void *, float);
+extern void pushable_moby_update_pal(char *, void *, int, float, float, float), platform_respawn_timed(char *), grab_target_update_highlight_pal(char *);
 extern int coll_sweep_from_object(void *, float, float *, int, float, float, int, int, int);
 /* Full constructor: (self + 0x10), seven register words, four stack words, and two FP inputs. */
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);

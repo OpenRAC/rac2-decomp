@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -11,6 +12,9 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/render.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/animation.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShellVars {
@@ -20,7 +24,7 @@ typedef struct ShellVars {
     /* 0x1C */ s32 unk_1C;
 } ShellVars;
 
-extern int func_419CA0(int);
+extern int mothership_is_value_not_in_slots(int);
 
 extern const int g_moby_idle_link_count __attribute__((sda));
 
@@ -31,25 +35,19 @@ extern int *g_path_lists[];
 
 extern void path_push_piece_history(Moby *arg0, int arg1);
 
-extern void func_3242D0(int, int, int);
 
 extern void moby_stop_effects(Moby *arg0);
 
 extern int g_selected_moby __attribute__((sda));
 
-/* func_L23_00394218 is defined in L23_00394218.c. */
-
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 
 extern unsigned char g_bouncing_weapon_index;
 
 extern int g_shell_model_pointer __attribute__((sda));
 
-extern Collision g_last_ray_hit;
+extern CollisionHit g_last_ray_hit;
 
 extern WeaponRow g_weapon_l23_table[];
-
-extern int CollLine(void *, void *, int, void *, void *);
 
 
 /* Moves a thrown shell one step, checks what it hits, and on impact makes it bounce or burst. */
@@ -61,7 +59,7 @@ void shell_update_thrown(Moby *shell) {
     ShellVars *pvars = shell->pvars;
     char *position = shell->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -90,13 +88,13 @@ void shell_update_thrown(Moby *shell) {
     (pvars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, shell, &frame.packet)) {
         collision = &g_last_ray_hit;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || pvars->timer < 0x122) {
                 reread = &g_last_ray_hit;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_shell_model_pointer || model->oclass == 0x336) {
                     shell->command = 1;
                     {
@@ -111,7 +109,7 @@ void shell_update_thrown(Moby *shell) {
             }
         } else {
             collision = &g_last_ray_hit;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 shell->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, pvars, &collision->normal);
@@ -132,29 +130,17 @@ void shell_update_thrown(Moby *shell) {
     }
 }
 
-/* func_L23_003BDA20 is defined in L23_003BDA20-g8.c ($gp, -ffast-math). */
-
-/* func_L23_003BEA00 is defined in L23_003BEA00-g8.c ($gp). */
-
-/* func_L23_003BF9B0 is defined in L23_003BF9B0-g8.c ($gp, and -g for its division padding). */
-
-extern void func_2F7DD0(char *);
-
-extern void func_2F7E00(char *);
 
 /* Updates two timers of an object and counts its frame age up (stopping at the limit). */
 void moby_tick_timers(Moby *moby) {
     DamoselEnemy2Vars *pvars = moby->pvars;
 
-    func_2F7DD0(&pvars->unk_250);
-    func_2F7E00(&pvars->timer_254);
+    fast_dec_word_timer(&pvars->unk_250);
+    FastDecTimer(&pvars->timer_254);
     if (moby->state_time <= 0xFFFE)
         moby->state_time += 1;
 }
 
-/* func_L23_003BFE90 is matched in L23_003BFE90.c (built with -frac2-zero-ti-barrier). */
-
-extern void func_323FF0(char *, int, int, int);
 
 /* Plays animation anim_id on the moby (bit 0 of target_bits) and/or on the linked moby held at
    pvars+0x2A0 (bit 1). arg2, arg3 and arg5 are ignored. */
@@ -162,12 +148,11 @@ void moby_play_anim_and_link(Moby *moby, int anim_id, int arg2, int arg3, int ta
     DamoselEnemy2Vars *pvars = moby->pvars;
 
     if (target_bits & 1)
-        func_323FF0(moby, anim_id, 0, 4);
+        anim_start_blended(moby, anim_id, 0, 4);
     if (target_bits & 2)
-        func_323FF0(pvars->target_moby, anim_id, 0, 4);
+        anim_start_blended(pvars->target_moby, anim_id, 0, 4);
 }
 
-extern void func_367150(int);
 
 /* Puts an object back to its idle look: clears its links and effects and starts the idle animation. */
 void moby_reset_idle_clear_links(Moby *moby) {
@@ -181,25 +166,17 @@ void moby_reset_idle_clear_links(Moby *moby) {
     *(int *)(((char *)pvars->target_moby) + 0x98) = 0;
     moby->collision = 0;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
-    func_3242D0(moby, 0xD, 4);
+    moby_set_state(moby, 0xD, 4);
     pvars->unk_25C = 0;
     if (pvars->sound != none) {
-        func_367150(pvars->sound);
+        snd_stop_voice(pvars->sound);
         pvars->sound = none;
     }
 }
 
-/* func_L23_003C00D0 is matched in L23_003C00D0.c (built with -g). */
-
-/* func_L23_003C01F8 is matched in L23_003C01F8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L23_003C02C8 is defined in L23_003C02C8-g8.c ($gp). */
-
-/* func_L23_003C0A60 is defined in L23_003C0A60-g8.c ($gp). */
-
 /* Finds the path point nearest to a probe point 4 units from the moby on its far side from the
    hero. Each closer point found pushes its piece into the moby's history and stores the point
-   number at pvars+0x2B6; only_allowed skips pieces that func_419CA0 rejects. */
+   number at pvars+0x2B6; only_allowed skips pieces that mothership_is_value_not_in_slots rejects. */
 void SelectNearestPathNode(Moby *moby, int only_allowed) {
     struct {
         VecQuad a;
@@ -220,7 +197,7 @@ void SelectNearestPathNode(Moby *moby, int only_allowed) {
         int *path;
         int k;
 
-        if (only_allowed != 0 && func_419CA0(i) == 0)
+        if (only_allowed != 0 && mothership_is_value_not_in_slots(i) == 0)
             continue;
         path = g_path_lists[g_path_piece_table[i]];
         for (k = 0; k < *path; k++) {
@@ -235,7 +212,7 @@ void SelectNearestPathNode(Moby *moby, int only_allowed) {
     }
 }
 
-extern int func_419CA0(int);
+extern int mothership_is_value_not_in_slots(int);
 
 /* Lists the numbers of all bits that are set in a 64-bit mask, optionally skipping the ones that are not allowed. Returns how many were found. */
 int math_list_set_bit_indices(int moby, unsigned long long mask, int *out_ids, int only_allowed) {
@@ -245,7 +222,7 @@ int math_list_set_bit_indices(int moby, unsigned long long mask, int *out_ids, i
 
     while (i < 0x40) {
         if (mask & 1) {
-            if (only_allowed == 0 || func_419CA0(i) != 0) {
+            if (only_allowed == 0 || mothership_is_value_not_in_slots(i) != 0) {
                 *next_id = i;
                 count++;
                 next_id++;
@@ -263,7 +240,7 @@ extern int *g_path_lists[];
 
 extern char g_path_end_masks[];
 
-extern int func_419070(long long v, char *arg);
+extern int math_get_mask_bit(long long v, char *arg);
 
 /* Picks the end at which to enter a path piece coming from current_piece. Returns 0 (the first
    point) if current_piece is in the connection mask of the first end, otherwise the number of
@@ -274,11 +251,11 @@ int path_get_piece_end(int moby, int piece_index, char *current_piece) {
     int last_point;
 
     piece_a = g_path_piece_table[piece_index];
-    if (func_419070(*(long long *)(g_path_end_masks + (piece_a << 4)), current_piece) != 0)
+    if (math_get_mask_bit(*(long long *)(g_path_end_masks + (piece_a << 4)), current_piece) != 0)
         return 0;
     piece_b = g_path_piece_table[piece_index];
     last_point = *g_path_lists[piece_b] - 1;
-    func_419070(*(long long *)(g_path_end_masks + (piece_b << 4) + 8), current_piece);
+    math_get_mask_bit(*(long long *)(g_path_end_masks + (piece_b << 4) + 8), current_piece);
     return last_point;
 }
 
@@ -446,7 +423,6 @@ void moby_clear_selected(char *moby) {
     moby_stop_effects(moby);
 }
 
-extern void func_31A108(int);
 
 /* Stops the two effects held by an object and empties their slots. */
 void moby_stop_effects(Moby *moby) {
@@ -457,31 +433,21 @@ void moby_stop_effects(Moby *moby) {
         int effect = *effect_slot;
 
         if (effect != 0) {
-            func_31A108(effect);
+            DeleteMoby(effect);
             *effect_slot = 0;
         }
         effect_slot++;
     }
 }
 
-/* func_L23_003C19E0 is defined in L23_0035CE90-g8.c (this unit has no $gp access for it). */
-
 /* Starts an animation on an object and marks it as the selected object. */
 void moby_select_play_anim(int moby) {
-    func_3242D0(moby, 9, 2);
+    moby_set_state(moby, 9, 2);
     g_selected_moby = moby;
 }
-
-/* func_L23_003C1B58 is matched in L23_003C1B58.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L23_003C1E88 is defined in L23_003C1E88-g8.c. */
-
-/* func_L23_00415988 is in L23_0035CE90-f7-g8.c. */
 
 /* Counts the frame age of an object up by one (stopping at the limit). */
 void moby_increment_age(Moby *moby) {
     if (moby->state_time <= 0xFFFE)
         moby->state_time += 1;
 }
-
-/* func_L23_004160B0 is matched in L23_004160B0-g8.c (built with -g). */

@@ -3,9 +3,9 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "game/render.h"
-/* func_US2_00290920 (1,404 bytes): the USA v2.00 copy of func_002900B8
+/* gauge_popup_draw_us2 (1,404 bytes): the USA v2.00 copy of gauge_popup_draw
  * (src/game/ui/display/gauge_popup_draw.c), the HUD panel with two scale bars and three text rows. v2.00
- * also draws it while D_001A9004 is 2, whatever the subtitle state. Built with the v1.01
+ * also draws it while g_gauge_popup_mode is 2, whatever the subtitle state. Built with the v1.01
  * unit's flags (config/cflags.txt); the hud_coord dead-test helper is allowed by owner ruling
  * (7 November 2026).
  */
@@ -35,7 +35,6 @@ extern Subtitle g_subtitle_state;
 extern Hud g_view_params;
 extern float g_hud_scale[] __attribute__((sda));
 extern int g_gauge_popup_state __attribute__((sda));
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 
 extern int g_hud_mode;
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)

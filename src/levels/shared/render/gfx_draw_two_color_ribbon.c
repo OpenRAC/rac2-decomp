@@ -3,16 +3,12 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/render.h"
 
 extern char g_camera_l00_position[];
 
 extern void ref_L00_003BC468_00(void *, int);
 extern void ref_L00_003BC468_01(char *);
-extern long long func_002E67A0_2(int);
-extern void func_802EE138_1(float *, float *, char *);
-extern void func_802EE3D0_1(float *, float *, float);
-extern void func_002EE178_1(char *, char *, float);
-extern void func_802EAC30_1(char *, float *, int);
 /* Draws two colored, scrolling ribbons along the supplied polyline. */
 void gfx_draw_two_color_ribbon(int unused, int intensity, Vec4f *points, int count)
 {
@@ -24,12 +20,12 @@ void gfx_draw_two_color_ribbon(int unused, int intensity, Vec4f *points, int cou
     int halo_color = 0x400072FF;
     unsigned long long texture_state = 0xFF9000000260ULL;
     float fraction, tex_start, tex_end;
-    core_quad.tex0 = func_002E67A0_2(43);
+    core_quad.tex0 = GetEffectTextureDescriptor(43);
     core_quad.tex1 = texture_state;
     core_quad.alpha = ((unsigned long long)(unsigned int)intensity << 32) | 0x68;
     core_quad.clamp = 0;
     core_quad.colors[0] = core_quad.colors[1] = 0x7F0072FF;
-    halo_quad.tex0 = func_002E67A0_2(43);
+    halo_quad.tex0 = GetEffectTextureDescriptor(43);
     halo_quad.tex1 = texture_state;
     halo_quad.clamp = 0;
     halo_quad.alpha = ((unsigned long long)(unsigned int)(intensity / 3) << 32) | 0x68;
@@ -47,31 +43,31 @@ void gfx_draw_two_color_ribbon(int unused, int intensity, Vec4f *points, int cou
     core_quad.uv[2][0] = 1; core_quad.uv[2][1] = 0; core_quad.uv[3][0] = 1; core_quad.uv[3][1] = 1;
     halo_quad.uv[0][0] = 0; halo_quad.uv[0][1] = 0; halo_quad.uv[1][0] = 0; halo_quad.uv[1][1] = 1;
     halo_quad.uv[2][0] = 0.33f; halo_quad.uv[2][1] = 0; halo_quad.uv[3][0] = 0.33f; halo_quad.uv[3][1] = 1;
-    func_802EE138_1(basis[0], (float *)&points[1], (char *)points);
-    func_802EE3D0_1(basis[0], basis[0], 1.0f);
-    func_802EE138_1(basis[1], (float *)g_camera_l00_position, (char *)points);
+    FastVecSub(basis[0], (float *)&points[1], (char *)points);
+    vec_scale_to_length(basis[0], basis[0], 1.0f);
+    FastVecSub(basis[1], (float *)g_camera_l00_position, (char *)points);
     FastVecCross(basis[2], basis[1], basis[0]);
-    func_802EE3D0_1(basis[2], basis[2], 1.0f);
+    vec_scale_to_length(basis[2], basis[2], 1.0f);
     FastVecCross(basis[1], basis[0], basis[2]);
     qcopy(basis[3], points);
     qcopy(core_quad.corners[0], core_edge);
-    func_002EE178_1((char *)core_quad.corners[1], (char *)core_quad.corners[0], -1.0f);
+    FastVecScale((char *)core_quad.corners[1], (char *)core_quad.corners[0], -1.0f);
     transform_vector(core_quad.corners[0], core_quad.corners[0], basis[0]);
     transform_vector(core_quad.corners[1], core_quad.corners[1], basis[0]);
     qcopy(halo_quad.corners[0], halo_edge);
-    func_002EE178_1((char *)halo_quad.corners[1], (char *)halo_quad.corners[0], -1.0f);
+    FastVecScale((char *)halo_quad.corners[1], (char *)halo_quad.corners[0], -1.0f);
     transform_vector(halo_quad.corners[0], halo_quad.corners[0], basis[0]);
     transform_vector(halo_quad.corners[1], halo_quad.corners[1], basis[0]);
     for (i = 1; i < count - 1; i++) {
         qcopy(core_quad.corners[2], core_edge);
-        func_002EE178_1((char *)core_quad.corners[3], (char *)core_quad.corners[2], -1.0f);
+        FastVecScale((char *)core_quad.corners[3], (char *)core_quad.corners[2], -1.0f);
         qcopy(halo_quad.corners[2], halo_edge);
-        func_002EE178_1((char *)halo_quad.corners[3], (char *)halo_quad.corners[2], -1.0f);
-        func_802EE138_1(basis[0], (float *)&points[i + 1], (char *)&points[i]);
-        func_802EE3D0_1(basis[0], basis[0], 1.0f);
-        func_802EE138_1(basis[1], (float *)g_camera_l00_position, (char *)&points[i]);
+        FastVecScale((char *)halo_quad.corners[3], (char *)halo_quad.corners[2], -1.0f);
+        FastVecSub(basis[0], (float *)&points[i + 1], (char *)&points[i]);
+        vec_scale_to_length(basis[0], basis[0], 1.0f);
+        FastVecSub(basis[1], (float *)g_camera_l00_position, (char *)&points[i]);
         FastVecCross(basis[2], basis[1], basis[0]);
-        func_802EE3D0_1(basis[2], basis[2], 1.0f);
+        vec_scale_to_length(basis[2], basis[2], 1.0f);
         FastVecCross(basis[1], basis[0], basis[2]);
         qcopy(basis[3], &points[i]);
         transform_vector(core_quad.corners[2], core_quad.corners[2], basis[0]);
@@ -84,8 +80,8 @@ void gfx_draw_two_color_ribbon(int unused, int intensity, Vec4f *points, int cou
         core_quad.colors[2] = core_quad.colors[3] = FastTweenColor(0x7F0072FF, 0x7FDDB973, fraction);
         halo_quad.colors[2] = halo_quad.colors[3] = FastTweenColor(0x7F0072FF, 0x40FF0000, fraction);
 
-        func_802EAC30_1((char *)&core_quad, 0, 0);
-        func_802EAC30_1((char *)&halo_quad, 0, 0);
+        draw_world_quad((char *)&core_quad, 0, 0);
+        draw_world_quad((char *)&halo_quad, 0, 0);
         tex_start = IntToFloat(i) * 0.33f;
         tex_end = tex_start + 0.33f;
         if (tex_start >= 1.0f) { tex_start -= 1.0f; tex_end -= 1.0f; }
@@ -102,7 +98,7 @@ void gfx_draw_two_color_ribbon(int unused, int intensity, Vec4f *points, int cou
 
 extern void ref_L00_003BCF88_00(Vec4f *, int);
 extern void ref_L00_003BCF88_01(char *);
-/* The same two ribbons as func_L00_003BC468, an eighth as wide, with the
+/* The same two ribbons as gfx_draw_two_color_ribbon, an eighth as wide, with the
    last segment's edges drawn together at their midpoint. */
 /* Draws a thinner copy of the two-color ribbon, with the far end pinched to a point. */
 void DrawTaperedTwoLayerRibbon(int unused, int intensity, Vec4f *points, int count)
@@ -115,12 +111,12 @@ void DrawTaperedTwoLayerRibbon(int unused, int intensity, Vec4f *points, int cou
     int halo_color = 0x400072FF;
     unsigned long long texture_state = 0xFF9000000260ULL;
     float fraction, tex_start, tex_end;
-    core_quad.tex0 = func_002E67A0_2(43);
+    core_quad.tex0 = GetEffectTextureDescriptor(43);
     core_quad.tex1 = texture_state;
     core_quad.alpha = ((unsigned long long)(unsigned int)intensity << 32) | 0x68;
     core_quad.clamp = 0;
     core_quad.colors[0] = core_quad.colors[1] = 0x7F0072FF;
-    halo_quad.tex0 = func_002E67A0_2(43);
+    halo_quad.tex0 = GetEffectTextureDescriptor(43);
     halo_quad.tex1 = texture_state;
     halo_quad.clamp = 0;
     halo_quad.alpha = ((unsigned long long)(unsigned int)(intensity / 3) << 32) | 0x68;
@@ -138,31 +134,31 @@ void DrawTaperedTwoLayerRibbon(int unused, int intensity, Vec4f *points, int cou
     core_quad.uv[2][0] = 1; core_quad.uv[2][1] = 0; core_quad.uv[3][0] = 1; core_quad.uv[3][1] = 1;
     halo_quad.uv[0][0] = 0; halo_quad.uv[0][1] = 0; halo_quad.uv[1][0] = 0; halo_quad.uv[1][1] = 1;
     halo_quad.uv[2][0] = 0.33f; halo_quad.uv[2][1] = 0; halo_quad.uv[3][0] = 0.33f; halo_quad.uv[3][1] = 1;
-    func_802EE138_1(basis[0], (float *)&points[1], (char *)points);
-    func_802EE3D0_1(basis[0], basis[0], 1.0f);
-    func_802EE138_1(basis[1], (float *)g_camera_l00_position, (char *)points);
+    FastVecSub(basis[0], (float *)&points[1], (char *)points);
+    vec_scale_to_length(basis[0], basis[0], 1.0f);
+    FastVecSub(basis[1], (float *)g_camera_l00_position, (char *)points);
     FastVecCross(basis[2], basis[1], basis[0]);
-    func_802EE3D0_1(basis[2], basis[2], 1.0f);
+    vec_scale_to_length(basis[2], basis[2], 1.0f);
     FastVecCross(basis[1], basis[0], basis[2]);
     qcopy(basis[3], points);
     qcopy(core_quad.corners[0], core_edge);
-    func_002EE178_1((char *)core_quad.corners[1], (char *)core_quad.corners[0], -1.0f);
+    FastVecScale((char *)core_quad.corners[1], (char *)core_quad.corners[0], -1.0f);
     transform_vector(core_quad.corners[0], core_quad.corners[0], basis[0]);
     transform_vector(core_quad.corners[1], core_quad.corners[1], basis[0]);
     qcopy(halo_quad.corners[0], halo_edge);
-    func_002EE178_1((char *)halo_quad.corners[1], (char *)halo_quad.corners[0], -1.0f);
+    FastVecScale((char *)halo_quad.corners[1], (char *)halo_quad.corners[0], -1.0f);
     transform_vector(halo_quad.corners[0], halo_quad.corners[0], basis[0]);
     transform_vector(halo_quad.corners[1], halo_quad.corners[1], basis[0]);
     for (i = 1; i < count - 1; i++) {
         qcopy(core_quad.corners[2], core_edge);
-        func_002EE178_1((char *)core_quad.corners[3], (char *)core_quad.corners[2], -1.0f);
+        FastVecScale((char *)core_quad.corners[3], (char *)core_quad.corners[2], -1.0f);
         qcopy(halo_quad.corners[2], halo_edge);
-        func_002EE178_1((char *)halo_quad.corners[3], (char *)halo_quad.corners[2], -1.0f);
-        func_802EE138_1(basis[0], (float *)&points[i + 1], (char *)&points[i]);
-        func_802EE3D0_1(basis[0], basis[0], 1.0f);
-        func_802EE138_1(basis[1], (float *)g_camera_l00_position, (char *)&points[i]);
+        FastVecScale((char *)halo_quad.corners[3], (char *)halo_quad.corners[2], -1.0f);
+        FastVecSub(basis[0], (float *)&points[i + 1], (char *)&points[i]);
+        vec_scale_to_length(basis[0], basis[0], 1.0f);
+        FastVecSub(basis[1], (float *)g_camera_l00_position, (char *)&points[i]);
         FastVecCross(basis[2], basis[1], basis[0]);
-        func_802EE3D0_1(basis[2], basis[2], 1.0f);
+        vec_scale_to_length(basis[2], basis[2], 1.0f);
         FastVecCross(basis[1], basis[0], basis[2]);
         qcopy(basis[3], &points[i]);
         transform_vector(core_quad.corners[2], core_quad.corners[2], basis[0]);
@@ -180,8 +176,8 @@ void DrawTaperedTwoLayerRibbon(int unused, int intensity, Vec4f *points, int cou
             qcopy(core_quad.corners[3], core_quad.corners[2]);
             qcopy(halo_quad.corners[3], halo_quad.corners[2]);
         }
-        func_802EAC30_1((char *)&core_quad, 0, 0);
-        func_802EAC30_1((char *)&halo_quad, 0, 0);
+        draw_world_quad((char *)&core_quad, 0, 0);
+        draw_world_quad((char *)&halo_quad, 0, 0);
         {
             float step = 0.33f;
             tex_start = IntToFloat(i) * step;

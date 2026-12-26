@@ -28,10 +28,8 @@ typedef struct {
     float v208, f212, f216, v220;
 } LOC;
 
-extern void func_00282D30_2(char *dst, char *src, float scale);
 
-
-extern void part_draw_glow_sprite_flares(void *a0, unsigned int color, float f, int rand, float a, int a3,
+extern void part_draw_glow_sprite_flares(void *a0, unsigned int color, float f, int random, float a, int a3,
                               int a4, float one, void *a5);
 
 extern void ref_L11_00458DF0_00(char *p);
@@ -44,23 +42,11 @@ extern float g_camera_l11_state[];
 
 extern unsigned char g_hero_l11_state_data[];
 
-/* func_L11_002C5E80 lives in L11_002C5E80-nearby-g8.c. */
-
-/* func_L11_002CDE10 lives in L11_002CDE10-motion.c. */
-
 /* Passes the object and two data blocks inside it (at +0x10 and +0xC0) to a shared helper. */
 int moby_update_collision_controller(Moby *moby)
 {
     return coll_update_controller(moby, moby->position, moby->rot_rows);
 }
-
-/* func_L11_00397C08 lives in L11_00397C08-helpers.c. */
-
-/* func_L11_00397E68 lives in L11_00397E68-g8.c. */
-
-/* func_L11_003CF250 lives in L11_003CF250-trigger.c. */
-
-/* func_L11_003F4198 lives in L11_003F4198-helpers.c. */
 
 /* Cubic interpolation of x, y and z from start to end by t, shaped by the points before and
    after them; sets w to 0, or copies start or end whole when t is exactly 0 or 1. */
@@ -99,10 +85,10 @@ void vec_l11_interpolate_cubic(float *out, float *start, float *end, float *prev
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
 void vec_l11_scale_four_3(char *vectors, float scale)
 {
-    func_00282D30_2(vectors, vectors, scale);
-    func_00282D30_2(vectors + 16, vectors + 16, scale);
-    func_00282D30_2(vectors + 32, vectors + 32, scale);
-    func_00282D30_2(vectors + 48, vectors + 48, scale);
+    FastVecScale(vectors, vectors, scale);
+    FastVecScale(vectors + 16, vectors + 16, scale);
+    FastVecScale(vectors + 32, vectors + 32, scale);
+    FastVecScale(vectors + 48, vectors + 48, scale);
 }
 
 /* Works out how long a thrown object takes to land, from the height gap, its launch speed and gravity. */
@@ -112,8 +98,6 @@ int projectile_compute_flight_time(float start_height, float end_height, float l
 
     return FloatToInt((launch_speed + square_root(launch_speed * launch_speed + height_term)) / gravity);
 }
-
-/* func_L11_0044FFA0 lives in L11_0044FFA0-g8.c. */
 
 /* Draws the record's two markers, the scaled radius and the two colours, for each of the
    two record kinds the byte at 0x20 selects. */
@@ -165,8 +149,6 @@ void part_reset_quad_record(WorldQuad *record)
     record->corners[1][1] = -1.0f;
     record->corners[3][3] = 1.0f;
 }
-
-/* func_L11_004507B0 lives in L11_004507B0-g8.c. */
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 void part_reset_quad_record_b(WorldQuad *record)
@@ -293,16 +275,6 @@ void part_reset_quad_record_c(WorldQuad *record)
     record->corners[3][3] = 1.0f;
 }
 
-/* func_L11_00460258 is defined in L11_00460258-g32.c. */
-
-/* func_L11_0046B9F0 lives in L11_0046B9F0-g8.c. */
-
-/* func_L11_0046BC08 lives in L11_0046BC08-g8.c. */
-
-/* func_L11_0046BD18 is defined in L11_0046BD18-g8.c. */
-
-/* func_L11_0046C1E0 lives in L11_002C5E80-trail-g8.c. */
-
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 void part_reset_quad_record_d(WorldQuad *record)
 {
@@ -333,8 +305,6 @@ void part_reset_quad_record_d(WorldQuad *record)
     record->corners[1][1] = -1.0f;
     record->corners[3][3] = 1.0f;
 }
-
-/* func_L11_00472090 is defined in L11_00472090-curve.c. */
 
 /* Checks that the hero is in state 0x82 on this object, then repeats one hero helper call nine times. */
 void hero_check_state_repeat_helper(Moby *moby)

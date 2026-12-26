@@ -1,9 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 extern char *part_spawn_spinning_spark_pal(float, float, float, float, char *, int, char *,
                      unsigned int, int);
-extern char *moby_spawn_template_effect(void *, void *, void *, void *);
 extern char g_muzzle_spark_burst_template[];
 
 /* Twenty rounds that spawn a particle at the second argument: each round draws a radius
@@ -56,7 +56,7 @@ typedef struct AnalysisConditionalContext {
     unsigned int field_20;
     unsigned int active_24;
 } AnalysisConditionalContext;
-extern void func_002FDBD8_6(float scale, AnalysisConditionalContext *context,
+extern void part_draw_spinning_billboard_pair_pal(float scale, AnalysisConditionalContext *context,
                                     float *vector, int mode);
 
 /* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
@@ -64,6 +64,6 @@ void moby_draw_attached_effect_pal(AnalysisOwner *owner)
 {
     AnalysisConditionalContext *context = owner->context_68;
     if (context->active_24 != 0) {
-        func_002FDBD8_6(1.0f, context, context->vector_10, 0);
+        part_draw_spinning_billboard_pair_pal(1.0f, context, context->vector_10, 0);
     }
 }

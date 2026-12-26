@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 typedef struct {
     unsigned char type;
@@ -16,7 +17,6 @@ extern int r1_D_00154600;
 
 extern char r1_D_001527E8[];
 
-extern int r1_func_00118CB0(int);
 
 extern int r1_func_00118C10(int);
 

@@ -99,7 +99,7 @@ extern u16 *g_entity_id_lists[];
 extern int g_frame_l03_counter;
 extern void moby_compute_point_ahead(void *, void *);
 extern void moby_add_id_to_frame_list(int);
-extern u8 *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,void *);
+extern u8 *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
 extern void ChooseVisibleGroupTarget(u8 *, float *, float *);
 extern u8 *moby_find_entity_nearby(u8 *);
@@ -108,7 +108,6 @@ extern u8 *moby_find_nearest_pickup_target(u8 *);
 extern u8 *moby_find_nearest_tilt_target(u8 *);
 extern u8 *moby_find_nearest_entity_a(u8 *);
 extern void moby_compute_point_ahead_unit(void *, void *);
-extern void moby_compute_opposite_points(void *, void *, void *);
 extern void mat_compute_side_step_offset(void *, void *, void *);
 extern void moby_compute_point_ahead_scaled(void *, void *);
 extern int group_is_state_word_matching(void *);
@@ -216,7 +215,7 @@ void UpdateCommandedMoby(Moby *object)
             point.f[2] = 0.5f;
             g_bot_last_frame = g_frame_l03_counter;
             FastVecAdd(&point, &point, mob->position);
-            SpawnExplosion(mob->position,0,5,5,5,10,20,0,0.25f,20.0f,1,0,0,0);
+            SpawnExplosion(mob->position, 0.25f, 0, 5, 5, 5, 10, 20, 0, 1, 0, 0, 0, 20.0f);
             if (mob->type == MOBY_CLASS_GADGEBOT)
                 part_spawn_masked_debris((char *)object, 15, (float *)(state + 0x1B0), 3.0f, 6.0f, 3.0f, 6.0f, 255);
             moby_set_state(object, 4, 1);

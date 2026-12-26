@@ -7,10 +7,11 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/camera.h"
+#include "pvars/scripted_pickup.h"
 
-/* func_L20_003C0048: a scripted moby's three states. Its unit is -G8, so the global
-   loads are single macro instructions (absolute for D_L20_001B2F9C, $gp for the
-   D_001A79F0 read the assembler finds in a delay slot), and -g (retail has the two
+/* scripted_pickup_update: a scripted moby's three states. Its unit is -G8, so the global
+   loads are single macro instructions (absolute for g_group_l20_member_table, $gp for the
+   g_current_map_index read the assembler finds in a delay slot), and -g (retail has the two
    nops -g leaves before the div.s). */
 
 extern void group_raise_from_saved_heights(void *);
@@ -30,7 +31,7 @@ typedef struct {
 
 /* Updates moby class 1352: a scripted pickup. It waits for a linked moby to reach a state, records it in the save data, plays a sound, and finishes after two seconds. */
 void scripted_pickup_update(Moby *self) {
-    ScriptState *state = self->pvars;
+    ScriptedPickupVars *state = self->pvars;
 
     switch (self->state) {
     case 0: {
@@ -58,10 +59,10 @@ void scripted_pickup_update(Moby *self) {
     case 1: {
         u16 uid;
 
-        if (*(u8 *)((state->target << 8) + (s32)g_group_l20_member_table + 0x20) == state->expectedState) {
+        if (*(u8 *)((state->target << 8) + (s32)g_group_l20_member_table + 0x20) == state->expected_state) {
             uid = (u16)self->uid;
         } else {
-            if (!state->flag15 || !flag_is_third_pending_set(self))
+            if (!state->unk_15 || !flag_is_third_pending_set(self))
                 break;
             uid = (u16)self->uid;
         }
@@ -76,28 +77,28 @@ void scripted_pickup_update(Moby *self) {
             if ((*entry & 7) != 7)
                 ++*entry;
         }
-        if (state->flag17)
+        if (state->unk_17)
             moby_mark_table_entry_flagged(self->mission);
         self->state = 2;
-        state->timer = 120;
+        state->frames = 120;
         {
             float duration = IntToFloat(120);
-            state->inverseDuration = 1.0f / duration;
+            state->step = 1.0f / duration;
         }
         cam_lock_entry(state->parameter);
         break;
     }
     case 2:
-        fast_dec_word_timer(&state->timer);
+        fast_dec_word_timer(&state->frames);
         group_raise_from_saved_heights(self);
-        if (state->timer == 0) {
+        if (state->frames == 0) {
             Hero *hero = &g_hero;
 
             if (hero->state.current == HERO_STATE_STAND_STILL)
                 break;
-            if (state->exitVehicle)
+            if (state->exit_vehicle)
                 hero_exit_vehicle_mode(0);
-            if (state->flag17)
+            if (state->unk_17)
                 level_capture_checkpoint_state(&hero->motion, hero->motion.rot);
             self->state = 3;
         }

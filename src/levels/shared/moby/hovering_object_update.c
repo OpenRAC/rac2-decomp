@@ -15,6 +15,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/impact.h"
 
 extern int g_hovering_object_count MACRO_ADDR;
 /* Two (low, high) spin-rate ranges in small data. */
@@ -25,9 +26,7 @@ extern float g_hovering_object_tilt_y_amplitude __attribute__((sda));
 extern float g_hovering_object_sway_radius __attribute__((sda));
 extern u8 g_zero_l02_vector[] MACRO_ADDR;
 extern float clamp_float(float,float,float);
-extern int CollLine(void *,void *,int,void *,int);
-extern int FastDecTimer(short *);
-extern void part_spawn_masked_debris(char *,int,float *,u8,float,float,float,float);
+extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, u8);
 extern void moby_pick_evasive_anim_state(void *);
 
 /* Advance the hovering object's idle, launch and impact states. */
@@ -41,7 +40,7 @@ void hovering_object_update(Moby *object)
     } workspace;
     Vec4 destination;
     HoveringObjectVars *effect=object->pvars;
-    u8 *hit;
+    Impact *hit;
     int mode;
     switch(object->state) {
     case 0:
@@ -87,7 +86,7 @@ void hovering_object_update(Moby *object)
         {
         g_hovering_object_count--;
         effect->timer=math_random_int_range(30,60);
-        qcopy(effect->origin,hit+0x10);
+        qcopy(effect->origin,hit->push);
         vec_scale_to_length(effect->origin,effect->origin,0.25f);
         FastVecSub(&delta,hit,object->position);
         matrix_from_basis_rows(workspace.inverse,object->rot_rows);
@@ -117,7 +116,7 @@ void hovering_object_update(Moby *object)
     case 3:
         if(effect->is_blocked) vec_clear_128(effect->origin);
         SpawnExplosionEffects(object,g_zero_l02_vector,object->position,0.0f,0.0f,10,5,15,0.0f,0.0f,9.0f,object->scale*10.0f,-1,0.0f,0,0,-1,0,0x810001);
-        part_spawn_masked_debris((char *)object,0x3FFF,effect->origin,255,3.0f,6.0f,3.0f,6.0f);
+        part_spawn_masked_debris((char *)object, 0x3FFF, effect->origin, 3.0f, 6.0f, 3.0f, 6.0f, 255);
         part_spawn_scaled_bolts(object,3,0.0f);
         PlayMobySound(1,0,object);
         DeleteMoby(object);

@@ -9,7 +9,7 @@
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
 
-/* Hand-adapted from func_L11_002C51D0. */
+/* Hand-adapted from hero_process_input_command. */
 /* Reads the latest player input and turns it into button flags. It starts an attack or a glide-type move when the hero is in the right state. */
 void hero_read_input_command_flags(void)
 {

@@ -5,7 +5,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-#include "game/moby.h"
+#include "pvars/timed_path_puzzle.h"
+#include "game/math.h"
+
+extern void DeleteMoby(void *object);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
 typedef struct {
     u32 field00;
@@ -18,7 +22,7 @@ extern NativeCallbackTimer g_callback_timer;
 extern f32 g_timer_tick_step __attribute__((sda));
 
 /* The group count is read through $gp here; the group table and the resident word are
-   absolute, and the entity base (D_L03_001B2A1C in the -G0 sibling) is the bare `lui`/`lw` pair,
+   absolute, and the entity base (g_moby_record_base in the -G0 sibling) is the bare `lui`/`lw` pair,
    a second name sized over 8 bytes with `sda` in this -G8 unit. */
 
 extern int g_object_group_count __attribute__((sda));
@@ -26,9 +30,6 @@ extern int g_object_group_count __attribute__((sda));
 extern u8 *D_L03_001B2A1C_1[3] __attribute__((sda));
 
 extern unsigned short *g_entity_id_lists[];
-
-
-extern void vec_transform_by_object_or_given(u8 *, float *, float *, int);
 
 
 /* Puts into state 5 every entity of the object's group (state byte other than 1, kind byte
@@ -124,7 +125,7 @@ extern f32 g_attached_child_speed __attribute__((sda));
 extern u8 g_moby_basis_matrix[] __attribute__((nosda));
 
 
-extern void func_002A0F48(u8 *);
+extern void refresh_moby_spatial_bounds(u8 *);
 
 /* Computes two points on opposite sides of the object, one along its direction and one against it. */
 void moby_compute_opposite_points(Moby *obj, u8 *outA, u8 *outB) {
@@ -146,7 +147,7 @@ void moby_update_attached_child(Moby *obj) {
     FastVecAdd(child->position, child->position, g_moby_basis_matrix - 0x230);
     if ((u32)child->update != 0)
         (vars->child->update)(child);
-    func_002A0F48((void *)vars->child);
+    refresh_moby_spatial_bounds((void *)vars->child);
 }
 
 /* updates the registered countdown state and clears its original completion flags */
@@ -174,7 +175,7 @@ void moby_compute_point_ahead_scaled(Moby *obj, u8 *out) {
     FastVecAdd(out, out, obj->position);
 }
 
-/* The same body with func_00282F20 and 1.0f. */
+/* The same body with vec_scale_to_length and 1.0f. */
 void moby_compute_point_ahead_unit(u8 *obj, u8 *out) {
     vec_scale_to_length(out, obj + 0xC0, g_point_ahead_length);
     FastVecAdd(out, out, obj + 0x10);
@@ -222,13 +223,13 @@ extern s32 g_path_puzzle_step_count __attribute__((sda));
 
 extern s32 SelectUnusedTableEntry(u8 *, u32, s32, u32 *, s32);
 
-/* Clears the entries of the first D_L03_001B0B50 path steps and refills them by type, with
-   func_L03_003E2D98 (a neighbour of a node that is not on the path): type 1 picks one
+/* Clears the entries of the first g_path_puzzle_step_count path steps and refills them by type, with
+   SelectUnusedTableEntry (a neighbour of a node that is not on the path): type 1 picks one
    neighbour of the step's path node, type 2 also a neighbour of that pick, type 3 a second
    neighbour of the path node other than the first. */
 /* Fills in the path choices for each step: picks one or two neighbouring nodes depending on the step type. */
 void SelectPathStepNodes(Moby *obj) {
-    PathState *state = obj->pvars;
+    TimedPathPuzzleVars *state = obj->pvars;
     s32 i;
     u32 node, prev, prev2;
 

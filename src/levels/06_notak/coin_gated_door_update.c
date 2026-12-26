@@ -2,6 +2,15 @@
 #include "pvars/coin_gated.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/text.h"
+#include "game/save.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/animation.h"
 
 extern char g_request_l06_queue[];
 extern char g_str_coin_door_message[];
@@ -13,20 +22,12 @@ extern int g_player_bolts MACRO_ADDR;
 extern struct { int pad; int flag; } g_coin_door_flags MACRO_ADDR;
 extern struct { int normal, challenge; } g_coin_door_costs NOT_SDA;
 extern char *g_moby_l06_table;
-extern int func_360F58(char *,int);
-extern void func_35C8F8(char *), func_36F678(char *), func_3335E0(char *,int), func_333728(char *);
-extern void func_35A550(char *,int,int), func_34BC10(int), func_36F4F8(int,int,int);
-extern int func_3B1C70(void), func_36F588(char *,int,float);
-extern void func_2F94E0(void *,void *,int,int), func_35B810(int,int), func_2E3EF0(char *);
-extern void func_3623D0(int), func_364178(int), func_34B958(int,int), func_350388(char *);
-extern int func_32D268(char *),func_32D238(char *),func_35A660(int,int),func_32E728(float);
-extern float func_35A6B8(float,float),func_32D7C0(char *,char *),func_32DC80(float,float),func_32E6B8(float,float),func_32D710(char *),func_32E5D0(float,float),func_32E618(float,float),func_32D740(char *);
-extern void func_35A270(char *,int,int,int),func_364090(char *,float,float,float),func_32D5C8(char *,char *,char *),func_32D5F8(char *,char *,char *),func_363CD8(char *,char *,int,float,float);
-/* Forwards to func_363CD8 to step one of the moby's turning joints, probably toward the angles
+extern void STUB_printf(char *);
+/* Forwards to joint_turn_update to step one of the moby's turning joints, probably toward the angles
    held in joint, at the given speed and limit. */
 static __inline__ void joint_step(char *obj,CoinGatedVars *joint,int index,float speed,float limit)
 {
-    func_363CD8(obj,joint,index,speed,limit);
+    joint_turn_update(obj,joint,index,speed,limit);
 }
 
 /* Updates a coin-gated door: waits for the hero, asks for payment, takes the coins and opens. */
@@ -39,50 +40,50 @@ void coin_gated_door_update(Moby *moby)
     switch(moby->state) {
     case 0:
         if(g_door_destroy_flag) goto destroy;
-        func_35C8F8(moby);
-        if(vars->is_open) func_35A550(moby,6,-1);
-        else if(g_object_state_flags_c&0x400) func_35A550(moby,2,-1);
-        else func_35A550(moby,1,-1);
+        moby_reset_vars_defaults(moby);
+        if(vars->is_open) moby_set_state(moby,6,-1);
+        else if(g_object_state_flags_c&0x400) moby_set_state(moby,2,-1);
+        else moby_set_state(moby,1,-1);
         break;
     case 1:
-        if(func_360F58(((char *)g_hero.motion.pos),vars->cuboid_index)) {
-            func_36F678(moby);
-            func_3335E0(g_request_l06_queue,0x4a);
-            func_333728(g_request_l06_queue);
-            func_35A550(moby,2,-1);
+        if(IsPointInCuboid(((char *)g_hero.motion.pos),vars->cuboid_index)) {
+            level_apply_index_for_key(moby);
+            req_push_queue(g_request_l06_queue,0x4a);
+            req_launch_queued(g_request_l06_queue);
+            moby_set_state(moby,2,-1);
         }
         break;
     case 2: {
         g_coin_door_flags.flag=1;
         if(g_coin_door_state==2) {moby->in_view=0;moby->flags|=MOBY_HIDDEN;}
-        if(func_3B1C70()) break;
+        if(game_is_either_mode_two()) break;
         g_coin_door_flags.flag=0;
         moby->flags&=~MOBY_HIDDEN; moby->in_view=1;
         target[0]=456.0800f;target[1]=251.2400f;target[2]=68.9200f;
         origin[2]=-2.094395399093628f;
-        func_2F94E0(target,origin,0,1);
+        hero_reset_position_and_direction(target,origin,0,1);
         {
             int challenge = g_challenge_mode_flag;
             int coins = g_player_bolts;
             if(challenge) {
-                if(coins>=g_coin_door_costs.challenge) {func_35A550(moby,4,-1);break;}
+                if(coins>=g_coin_door_costs.challenge) {moby_set_state(moby,4,-1);break;}
             } else if(coins>=g_coin_door_costs.normal) goto state4;
-            func_35A550(moby,3,-1);
+            moby_set_state(moby,3,-1);
             break;
         state4:
-            func_35A550(moby,4,-1);break;
+            moby_set_state(moby,4,-1);break;
         }
     }
     case 3: {
         int challenge = g_challenge_mode_flag;
         int coins = g_player_bolts;
         if(challenge ? g_coin_door_costs.challenge<coins : g_coin_door_costs.normal<coins) {
-            func_35A550(moby,4,-1); break;
+            moby_set_state(moby,4,-1); break;
         }
-        if(func_36F588(moby,10,2.5f)) {
-            func_34BC10(180);
-            func_36F4F8(0x27ce,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
-            func_36F678(moby);
+        if(hero_is_reachable_for_count(moby,10,2.5f)) {
+            module_call_table_handler(180);
+            text_print_localized_formatted(0x27ce,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
+            level_apply_index_for_key(moby);
         }
         break;
     }
@@ -90,14 +91,14 @@ void coin_gated_door_update(Moby *moby)
         int challenge = g_challenge_mode_flag;
         int coins = g_player_bolts;
         if(challenge ? coins<g_coin_door_costs.challenge : coins<g_coin_door_costs.normal) {
-            func_34BC10(180);func_35A550(moby,3,-1);break;
+            module_call_table_handler(180);moby_set_state(moby,3,-1);break;
         }
-        if(func_36F588(moby,10,2.5f)) {
-            func_34BC10(180);
-            func_36F4F8(0x27cf,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
-            func_36F678(moby);
+        if(hero_is_reachable_for_count(moby,10,2.5f)) {
+            module_call_table_handler(180);
+            text_print_localized_formatted(0x27cf,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
+            level_apply_index_for_key(moby);
             if(g_pad_held_flags&0x10) {
-                func_3335E0(g_request_l06_queue,0x4b);func_3335E0(g_request_l06_queue,7);func_3335E0(g_request_l06_queue,0x4c);func_333728(g_request_l06_queue);func_35A550(moby,5,-1);
+                req_push_queue(g_request_l06_queue,0x4b);req_push_queue(g_request_l06_queue,7);req_push_queue(g_request_l06_queue,0x4c);req_launch_queued(g_request_l06_queue);moby_set_state(moby,5,-1);
             }
         }
         break;
@@ -105,13 +106,13 @@ void coin_gated_door_update(Moby *moby)
     case 5:
         g_coin_door_flags.flag=1;
         if(g_coin_door_state==2) {moby->in_view=0;moby->flags|=MOBY_HIDDEN;}
-        if(func_3B1C70()) break;
+        if(game_is_either_mode_two()) break;
         g_coin_door_flags.flag=0;moby->in_view=1;moby->flags&=~MOBY_HIDDEN;
-        if(moby->group!=MOBY_NO_GROUP) func_35B810(moby->group,1);
-        func_2E3EF0(g_str_coin_door_message);
+        if(moby->group!=MOBY_NO_GROUP) moby_set_byte_on_group(moby->group,1);
+        STUB_printf(g_str_coin_door_message);
         g_coin_door_flag=1;
         if(!g_door_destroy_flag) {
-            func_3623D0(7);func_364178(7);
+            moby_mark_flag_and_append_to_list(7);snd_play_indexed(7);
             {
                 int challenge = g_challenge_mode_flag;
                 int coins = g_player_bolts;
@@ -120,49 +121,49 @@ void coin_gated_door_update(Moby *moby)
                 else left=coins-g_coin_door_costs.normal;
                 g_player_bolts=left;
             }
-            func_34BC10(180);
+            module_call_table_handler(180);
         }
         if(vars->linked_moby!=-1) *(unsigned char *)(g_moby_l06_table + ((vars->linked_moby<<8)+0xbc))=1;
-        func_34B958(0,-1);
-        func_350388(moby);
+        MemcardSave(0,-1);
+        DeleteMoby(moby);
         return;
     case 6:
         if(g_coin_door_state==2) {moby->in_view=0;moby->flags|=MOBY_HIDDEN;}
         else {moby->in_view=1;moby->flags&=~MOBY_HIDDEN;}
-        if(g_door_destroy_flag) {destroy:func_350388(moby);return;}
+        if(g_door_destroy_flag) {destroy:DeleteMoby(moby);return;}
         break;
     }
     if(moby->state) {
-        if(moby->next_seq==2 && func_32D268(&vars->idle_delay)) {
-            vars->idle_delay=func_32E728(func_35A6B8(1200,2400));
-            if(moby->next_seq!=3) func_35A270(moby,3,0,func_35A660(10,20));
+        if(moby->next_seq==2 && FastDecTimer(&vars->idle_delay)) {
+            vars->idle_delay=FloatToInt(math_random_float_range(1200,2400));
+            if(moby->next_seq!=3) anim_start_blended(moby,3,0,math_random_int_range(10,20));
         } else if(moby->anim_flags&MOBY_ANIM_ENDED) {
-            if(moby->next_seq!=2) func_35A270(moby,2,0,func_35A660(10,20));
-            moby->anim_speed=func_35A6B8(0.9f,1.1f);
+            if(moby->next_seq!=2) anim_start_blended(moby,2,0,math_random_int_range(10,20));
+            moby->anim_speed=math_random_float_range(0.9f,1.1f);
         }
     }
     speed=0.02f;
     active=0;
     if(moby->next_seq==2) {
         active=1;
-        if(func_32D7C0(moby->position,((char *)g_hero.motion.pos))<8.0f && func_32E6B8(moby->rot[2],func_32DC80(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1]))<1.5707964897155762f) {
-            if(func_32D710(g_hero.motion.displacement)>0.01f) vars->look_frames=120;
-            else func_32D238(&vars->look_frames);
+        if(vec_distance_xy(moby->position,((char *)g_hero.motion.pos))<8.0f && FastDiffRots(moby->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1]))<1.5707964897155762f) {
+            if(FastVecLength(g_hero.motion.displacement)>0.01f) vars->look_frames=120;
+            else fast_dec_word_timer(&vars->look_frames);
         } else if(vars->look_frames) {vars->look_frames=0;qcopy(vars->look_target,g_hero.motion.body_center);}
-        if(func_32D238(&vars->look_delay)) {
-            vars->look_delay=func_32E728(func_35A6B8(180,300));
-            angle=func_32E5D0(moby->rot[2],func_35A6B8(-90,90)*0.01745329424738884f);
-            func_364090(vars->look_target,6,angle,func_35A6B8(0,30)*0.01745329424738884f);
-            func_32D5C8(vars->look_target,vars->look_target,moby->position);
+        if(fast_dec_word_timer(&vars->look_delay)) {
+            vars->look_delay=FloatToInt(math_random_float_range(180,300));
+            angle=FastAddRotations(moby->rot[2],math_random_float_range(-90,90)*0.01745329424738884f);
+            vec_build_spherical_offset(vars->look_target,6,angle,math_random_float_range(0,30)*0.01745329424738884f);
+            FastVecAdd(vars->look_target,vars->look_target,moby->position);
         }
         if(vars->look_frames) {qcopy(target,g_hero.motion.body_center);speed=0.04f;}
         else qcopy(target,vars->look_target);
     }
     if(active) {
         qcopy(origin,moby->position);origin[2]+=2;
-        func_32D5F8((char *)delta,(char *)target,(char *)origin);
-        yaw=func_32E618(func_32DC80(delta[0],delta[1]),moby->rot[2]);
-        pitch=-func_32DC80(func_32D740((char *)delta),delta[2]);
+        FastVecSub((char *)delta,(char *)target,(char *)origin);
+        yaw=fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),moby->rot[2]);
+        pitch=-fast_arc_tan(vec_length_xy((char *)delta),delta[2]);
         if(yaw>1.5707964897155762f) yaw=1.5707964897155762f;
         else if(yaw< -1.5707964897155762f) yaw= -1.5707964897155762f;
         if(pitch>0.523598849773407f) pitch=0.523598849773407f;

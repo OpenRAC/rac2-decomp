@@ -6,6 +6,7 @@
 #include "game/particles.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/hero.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -18,7 +19,6 @@ extern float g_default_hit_direction[] __attribute__((sda));
 extern void shooter_entity_base_update_b(void *);
 extern void entity_spawn_death_effects_b(void *);
 extern void entity_tick_timers_ride_platform(void *);
-extern int hero_adjust_jump_speed_to_target(void *, float, float, float);
 extern int math_is_value_within_step_us2(void *, float);
 
 /* Update the phase and behavior state, then run the common update pass. */

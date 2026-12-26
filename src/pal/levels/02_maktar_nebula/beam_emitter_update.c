@@ -23,15 +23,15 @@ extern s32 g_hovering_object_count __attribute__((sda));
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 
-/* Steps the actor by its kind byte (+0x20). Kind 0 releases it (func_0029F338) when the table byte
-   of its owner (D_0019B2E8, indexed by the byte at +0xB0 and D_001A79F0) has bit 7 set; otherwise
+/* Steps the actor by its kind byte (+0x20). Kind 0 releases it (DeleteMoby) when the table byte
+   of its owner (g_moby_group_flags, indexed by the byte at +0xB0 and g_current_map_index) has bit 7 set; otherwise
    it takes twice the size at +0x24 of its type record, sets or clears bit 15 of its flags at +0x34
-   by func_002A77E0(2), starts state 1 and draws the block's two phases (+4 and +0x14) with
-   func_002A7940. Kind 1 keeps its slot record (the index at +0x18 of the block) alive, eases the
-   block's float at +0xC to 0 or 1 by whether func_00282E80 puts the actor farther than 64.0 from
-   D_L02_001BA500, registers func_PAL_L02_004176A8 while it is nonzero, and when the entity found by
-   func_002A9640 (a record whose halfword at +0xAA is 0x9C8) is within 5.0 starts state 2 and gives
-   the slot up. Kind 2 only runs the common tail, which steps the two phases (func_00283B98), puts
+   by math_random_int_below(2), starts state 1 and draws the block's two phases (+4 and +0x14) with
+   math_random_angle. Kind 1 keeps its slot record (the index at +0x18 of the block) alive, eases the
+   block's float at +0xC to 0 or 1 by whether vec_distance_xy puts the actor farther than 64.0 from
+   g_camera_l02_position, registers beam_draw_wavy_to_target_pal while it is nonzero, and when the entity found by
+   moby_get_hit (a record whose halfword at +0xAA is 0x9C8) is within 5.0 starts state 2 and gives
+   the slot up. Kind 2 only runs the common tail, which steps the two phases (FastAddRotations), puts
    0.5 * sin(phase) + the base at +8 into the actor's float at +0x18 and runs the counter at +0x10
    down by 1/15, wrapping it into [-1, 1]. The first slot lookup is a separate block-local pointer
    from the one in the state-2 arm (retail keeps them in different registers). */
@@ -108,4 +108,3 @@ void beam_emitter_update_pal(Moby *moby) {
     else if (value < -1.0f)
         vars->fall = value + 1.0f;
 }
-

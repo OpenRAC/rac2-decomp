@@ -1,11 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
-#include "game/math.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-/* func_US2_L00_003EC540, the USA v2.00 copy of func_L00_003EB0C0: the same C, where the entry
+
+/* rotating_parts_update_us2, the USA v2.00 copy of rotating_parts_update: the same C, where the entry
    count drops from 80 to 79 and the freed slot (0x40 + 79 * 0x50 = 0x18F0) keeps the z read at
-   init, which replaces the -1.0f passed to func_002AEE70. */
+   init, which replaces the -1.0f passed to moby_bob. */
 
 extern int g_tutorial_points;
 

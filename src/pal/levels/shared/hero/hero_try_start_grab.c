@@ -1,16 +1,12 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "game/hero.h"
 #include "game/math.h"
 
 #include "structs/hero.h"
 #include "structs/pad.h"
-typedef struct {
-    u8 pad0[0x28];
-    void *moby;
-    u8 pad2C[0xE0 - 0x2C];
-} Entry;
 extern u8 g_item_slot_to_record[];
-extern Entry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern void cancel_hero_item_animation_pal(void);
 extern int hero_l00_set_move_state_pal(int a0, int a1);
 extern void set_hero_animation_pal(void *, int, f32);
@@ -28,7 +24,7 @@ int hero_try_start_grab_pal(void)
         cancel_hero_item_animation_pal();
         return 0;
     }
-    moby = (g_weapon_l00_table + g_item_slot_to_record[idx])->moby;
+    moby = (g_weapon_l00_table + g_item_slot_to_record[idx])->fire_anim;
     if (hero_l00_set_move_state_pal(HERO_STATE_IDLE, 0) == 0)
         return 0;
     vec_clamp_length((h->motion.momentum), 0.030000001f);
@@ -44,7 +40,6 @@ int hero_try_start_grab_pal(void)
 }
 
 extern int g_input_block_flag __attribute__((section(".sdata")));
-extern s32 FastDecTimer(s32);
 extern void level_set_flag_d_true(void);
 
 /* Counts down the hero's button-hold timers and starts the special action when the button is pressed again in time. */
@@ -79,10 +74,7 @@ void hero_update_button_hold_timers_pal(void)
     }
 }
 
-extern int hero_pick_linked_anim_pair(int, void *, void *);
 extern void anim_start_blended_pal(void *, int, int, int);
-
-/* func_L00_002CB3A8 is in the sibling file L00_002CB3A8-decider.c (its own profile). */
 
 /* loads two object pointers from fixed data, bails out when either is null or when the first object's byte 67 differs from 1, fills two stack ints through a helper, then applies a four-argument operation to each object with those ints */
 void hero_set_linked_objects_anim_pal(void)

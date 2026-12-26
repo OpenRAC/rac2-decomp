@@ -4,13 +4,14 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/render.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
+#include "game/render.h"
+
 
 extern char *g_moby_array __attribute__((sda));
 
-/* Tuning words read by func_L08_003D3EF8. */
+/* Tuning words read by SpawnParticlesAndDrawGlowRings. */
 extern float g_seesaw_spark_speed_min __attribute__((sda));
 extern float g_seesaw_spark_speed_max __attribute__((sda));
 extern float g_seesaw_step_speed_min __attribute__((sda));
@@ -28,7 +29,7 @@ extern int g_seesaw_ring_size_param __attribute__((sda));
 extern int g_frame_l08_counter MACRO_ADDR;
 extern char g_hero_position_vec[];
 
-extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
+extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
 
 /* Returns the height of the object with the given index, or 0 when there is none. */
@@ -49,7 +50,7 @@ int moby_is_linked_switched_on(int moby_index) {
     return 0;
 }
 
-/* The parameter block of the shared spawn routines (func_L04_003A1A78 and its siblings). */
+/* The parameter block of the shared spawn routines (water_init_object and its siblings). */
 typedef struct {
     int kind;
     int count;
@@ -76,13 +77,10 @@ extern u16 g_water_small_spawn_table[] SDATA(D_L08_001B01C8);
 extern int g_water_small_spawn_value_a __attribute__((sda));
 extern int g_water_small_spawn_value_b __attribute__((sda));
 extern void water_start_effect(void);
-extern void water_update_controller(L08SpawnBlock *);
-extern void water_advance_controller_state(L08SpawnBlock *);
-extern void water_update_ripple_patches(L08SpawnBlock *);
 
 /* Runs the shared spawn routines for the object, unless the level's player (the entity at
    g_hero.ship_moby, kind 0x45) is alive while the mode word at +0x2294 is 0x31. The count
-   is the state's +0x10 plus an entry of D_L08_001B01B8 picked by +0x18 (1 when -1); state
+   is the state's +0x10 plus an entry of g_water_spawn_counts picked by +0x18 (1 when -1); state
    0 sets the object up first and then shares state 1's step, state 2 has its own. */
 /* Water object: runs the shared spawn routines that make the water splash and ripple effects. */
 void water_update(Moby *owner)
@@ -162,12 +160,12 @@ void SpawnParticlesAndDrawGlowRings(Moby *moby)
     if (math_random_int_below(4) == 0) {
         vec_random_direction(&spark_velocity, g_seesaw_spark_speed_min * 0.016666668f, g_seesaw_spark_speed_max * 0.016666668f);
         angle_byte = g_seesaw_spark_angle_byte;
-        part_spawn_hero_relative(&joint_pos, &spark_velocity, g_seesaw_spark_color_a, angle_byte, math_random_int_below(255), 0, g_seesaw_spark_size_a);
+        part_spawn_hero_relative(&joint_pos, &spark_velocity, g_seesaw_spark_color_a, g_seesaw_spark_size_a, angle_byte, math_random_int_below(255), 0);
         for (spark_index = 2; spark_index >= 0; spark_index--) {
             vec_random_direction(&velocity_step, g_seesaw_step_speed_min * 0.016666668f, g_seesaw_step_speed_max * 0.016666668f);
             FastVecAdd(&spark_velocity, &spark_velocity, &velocity_step);
             angle_byte = g_seesaw_spark_angle_byte;
-            part_spawn_hero_relative(&joint_pos, &spark_velocity, g_seesaw_spark_color_b, angle_byte, math_random_int_below(255), 0, g_seesaw_spark_size_b);
+            part_spawn_hero_relative(&joint_pos, &spark_velocity, g_seesaw_spark_color_b, g_seesaw_spark_size_b, angle_byte, math_random_int_below(255), 0);
         }
     }
     FastVecSub(&ring_pos, g_hero_position_vec, &joint_pos);

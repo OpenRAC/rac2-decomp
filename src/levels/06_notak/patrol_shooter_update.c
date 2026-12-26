@@ -7,10 +7,10 @@
 #include "game/collision.h"
 #include "game/audio.h"
 #include "game/animation.h"
+#include "game/particles.h"
 
 extern void actor_init_and_check_hits(char *);
 extern void actor_choose_idle_anim(char *);
-extern void func_L06_004294A0(char *, int, int);
 extern int *g_path_list[];
 
 extern void part_emit_spark_burst_remove(char *);
@@ -20,7 +20,7 @@ extern char *g_hit_l06_result;
 extern void *g_child_slot_used[6];
 extern void part_spawn_colored_burst(float *, int);
 extern char *moby_spawn_child_in_slot(char *, float *, float *, int, float);
-extern int coll_sweep_from_object(char *, void *, int, int, int, int, float, float, float);
+extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
 extern void actor_aim_body_at_target(char *);
 
 /* Updates the actor's alert mode, movement and attack animation states. */
@@ -71,7 +71,7 @@ void patrol_shooter_update(Moby *moby)
         hit_flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
         if (hit_flags & 1) {
             SetDeathBits(moby, 0, 3);
-            func_L06_004294A0(moby, 0, 0);
+            part_queue_moby_for_glow(moby, 0, 0);
             return;
         }
         if (hit_flags & 2) {
@@ -324,7 +324,7 @@ void patrol_shooter_update(Moby *moby)
             target[2] += 2.0f;
             lerp_vector(direction, pos, target, 0.5f);
             direction[3] = fast_vec_dist(direction, target) * 0.75f;
-            coll_sweep_from_object(moby, direction, 1, 0, 1, 0, direction[3], vars->distance, 1.0f);
+            coll_sweep_from_object(moby, direction, direction[3], 1, vars->distance, 1.0f, 0, 1, 0);
         } else if ((s8)moby->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_state(moby, 13, -1);
             if (moby->next_seq != 11)

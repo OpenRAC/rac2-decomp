@@ -12,7 +12,7 @@ extern float g_camera_l02_position[4];
 extern void brawler_advance_damage_stage(char *);
 extern void arena_set_current_boss(void *, void *);
 extern void chainblade_reset_to_idle(char *);
-extern int weapon_select_aim_target(char *, int, int, int, float, float);
+extern int weapon_select_aim_target(char *, int, float, float, int, int);
 
 /* Sets up the Chainblade's starting values on its first frame, then handles the hits it takes and the hurt animations. */
 void chainblade_handle_hits(Moby *self) {
@@ -57,7 +57,7 @@ void chainblade_handle_hits(Moby *self) {
         if (damage) {
             if (self->state < 5 ||
                 (self->state == 10 && state->previous_state < 5))
-                *(int *)((char *)damage + 0x2C) = 0;
+                *(int *)(&damage->damage) = 0;
             {
                 Moby *source = damage->source;
                 if (source) {
@@ -94,6 +94,6 @@ void chainblade_handle_hits(Moby *self) {
             chainblade_reset_to_idle(self);
         }
     }
-    state->sees_target = weapon_select_aim_target(self, state->aim_target, 0, 0, 100.0f, 100.0f);
+    state->sees_target = weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
     *(int *)&state->target = (s32)state->aim.moby;
 }

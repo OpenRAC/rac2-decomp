@@ -3,9 +3,10 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/render.h"
 
-/* func_PAL_L10_0042A5C8, the PAL copy of func_L10_00424CD0 (DrawFadingHudIconPairs): the same C, where
-   the timer's 300 becomes 250 and the fourth pair, when the language is 3 or 4 and D_L10_001B13A0 is 2,
+/* draw_fading_hud_icon_pairs_pal, the PAL copy of DrawFadingHudIconPairs (DrawFadingHudIconPairs): the same C, where
+   the timer's 300 becomes 250 and the fourth pair, when the language is 3 or 4 and g_selected_mission_kind is 2,
    is drawn further right and larger (LANGUAGE_SPRITE). It draws two sprite pairs, the timed pair (faded
    in and out over its first and last ten frames, otherwise drawn in full with its icon and count), and
    two more pairs.
@@ -42,7 +43,6 @@ extern int g_screen_layout_mode;
 extern Block g_hud_color_block_active;
 extern char g_str_hud_map_format[] MACRO_ADDR;
 /* (sprite, color, x, y, scale, alpha, angle) */
-extern void gfx_draw_scaled_object_two_axes(void *, u32, f32, f32, f32, f32, f32);
 extern s32 sprintf(char *, const char *, ...);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
@@ -79,9 +79,9 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* One sprite of a pair at (x, y): its y scaled for the display. */
 #define HUD_SPRITE(id, color, x, y, scale, alpha, angle)                                       \
     {                                                                                          \
-        sprite = func_00336D50(D_L10_001A904C + 0x8710, id);                                   \
-        func_00300A00(sprite, color, (f32)(x),                                                 \
-                      (f32)label_y(sprite, (f32)(y), D_L10_001B2D84, 0.5f, 1), scale, alpha, angle); \
+        sprite = image_table_find(g_hud_sprite_table_base + 0x8710, id);                                   \
+        gfx_draw_scaled_object_two_axes(sprite, color, (f32)(x),                                                 \
+                      (f32)label_y(sprite, (f32)(y), g_screen_l10_scale, 0.5f, 1), scale, alpha, angle); \
     }
 
 /* The fourth pair's sprite in the language-3/4 layout: moved right and enlarged, its y scaled for the
@@ -90,11 +90,11 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
     {                                                                                          \
         s32 x;                                                                                 \
                                                                                                \
-        sprite = func_00336D50(D_L10_001A904C + 0x8710, id);                                   \
-        x = D_L10_001B14C0;                                                                    \
-        func_00300A00(sprite, color, (f32)(D_001A7B90.language == 4 ? x + 28 : x + 19),        \
-                      (f32)label_y(sprite, (f32)D_L10_001B14C4, D_L10_001B2D84, 0.5f, 1),      \
-                      D_001A7B90.language == 4 ? 1.7f : 1.55f, 1.0f, 0.0f);                    \
+        sprite = image_table_find(g_hud_sprite_table_base + 0x8710, id);                                   \
+        x = g_hud_panel_third_x;                                                                    \
+        gfx_draw_scaled_object_two_axes(sprite, color, (f32)(g_is_pal_video.language == 4 ? x + 28 : x + 19),        \
+                      (f32)label_y(sprite, (f32)g_hud_panel_third_y, g_screen_l10_scale, 0.5f, 1),      \
+                      g_is_pal_video.language == 4 ? 1.7f : 1.55f, 1.0f, 0.0f);                    \
     }
 
 /* Draws the mission HUD icon pairs (PAL); see the note above. */

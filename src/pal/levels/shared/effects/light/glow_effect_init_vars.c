@@ -6,9 +6,8 @@
 #include "vector_math.h"
 #include "game/ui.h"
 
-extern int func_002A77E0_3(int x);
 
-/* func_PAL_L00_004040D8, the PAL copy of func_L00_003FF7B8: four random floats, four fixed ones,
+/* glow_effect_init_vars_pal, the PAL copy of glow_effect_init_vars: four random floats, four fixed ones,
    then the fade table at +0x20 scaled to 50 Hz, which turns its loop into a count-up one. */
 void glow_effect_init_vars_pal(Moby *self)
 {
@@ -20,14 +19,14 @@ void glow_effect_init_vars_pal(Moby *self)
 
     for (i = 3; i >= 0; i--)
     {
-        *cursor = (float)func_002A77E0_3(255);
+        *cursor = (float)math_random_int_below(255);
         cursor++;
     }
 
-    vars->unk_10 = -1.0000000000000000000000e+00f;
-    vars->unk_14 = -2.2500000000000000000000e+00f;
-    vars->unk_18 = 1.2500000000000000000000e+00f;
-    vars->unk_1C = 2.5000000000000000000000e+00f;
+    vars->rate[0] = -1.0000000000000000000000e+00f;
+    vars->rate[1] = -2.2500000000000000000000e+00f;
+    vars->rate[2] = 1.2500000000000000000000e+00f;
+    vars->rate[3] = 2.5000000000000000000000e+00f;
 
     timers = (int *)((float *)vars + 8);
     for (j = 0; j < 4; j++)
@@ -35,10 +34,10 @@ void glow_effect_init_vars_pal(Moby *self)
         timers[j] = ((s32)(j * 64 + 63) * 5 + 2) / 6;
     }
 
-    vars->unk_30 = 2.5000000000000000000000e+00f;
-    vars->unk_34 = 3.0000000000000000000000e+00f;
-    vars->unk_3C = 2.5000000000000000000000e+00f;
-    vars->unk_38 = 3.0000000000000000000000e+00f;
+    vars->size[0] = 2.5000000000000000000000e+00f;
+    vars->size[1] = 3.0000000000000000000000e+00f;
+    vars->size[3] = 2.5000000000000000000000e+00f;
+    vars->size[2] = 3.0000000000000000000000e+00f;
 }
 
 
@@ -84,5 +83,3 @@ void charge_boots_pickup_update_pal(Moby *moby)
         break;
     }
 }
-
-

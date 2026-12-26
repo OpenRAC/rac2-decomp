@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "game/render.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DobboGfxDrawVars {
@@ -17,11 +19,6 @@ typedef struct DobboGfxDrawVars {
 extern float g_quad_l09_corner_table[4][4] __attribute__((sda)); /* quad corners */
 extern char g_camera_l09_position[]; /* camera position */
 
-extern float FastCos(float), FastSin(float);
-extern float fast_arc_tan(float, float), vec_length_xy(void *), FastAddRotations(float, float);
-extern void FastVecSub(void *, void *, void *), euler_rotation_basis(void *, void *);
-extern void FastVecScale(void *, void *, float), transform_vector(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *), draw_world_quad(void *, void *, int);
 
 /* Draws sixteen pairs of camera-facing quads offset along the object's spin direction, each pair
    larger and more transparent than the last, then advances the spin angle. */

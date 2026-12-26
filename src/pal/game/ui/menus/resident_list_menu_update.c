@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
 
 extern UiState *g_ui;
 extern int list_menu_update(void *, int);
@@ -19,7 +20,6 @@ void resident_menu_draw_if_active(void) {
         menu_draw_if_active(&g_ui->list_menu);
 }
 
-extern int small_list_menu_set_selected(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_list_menu_set_selection(int value) {

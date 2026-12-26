@@ -6,10 +6,11 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/text.h"
-/* func_US2_L15_00432488, the v2.00 copy of func_L15_004307E0: the same C, where the first pass
-   also stops the owner's sound and clears its slot id, then deletes D_L15_001B1584 and
-   D_L15_001B1588 when their field 0x34 is set. The last stage drops the D_L15_001B1520 count,
-   func_L15_00432008 and func_0029B3E0, and calls func_002AD7B8 first instead of last. */
+#include "game/collision.h"
+/* gorn_cutscene_update_us2, the v2.00 copy of gorn_cutscene_update: the same C, where the first pass
+   also stops the owner's sound and clears its slot id, then deletes g_gorn_path_first_node and
+   g_gorn_path_next_node when their field 0x34 is set. The last stage drops the g_challenge_completed_a count,
+   snd_clamp_copy_volumes and MemcardSave, and calls moby_mark_flag_and_append_to_list first instead of last. */
 
 #include "pvars/gorn_controller.h"
 #include "structs/voice.h"
@@ -34,8 +35,6 @@ extern int g_gorn_challenge_count;
 extern u8 *g_moby_base;
 extern CollisionHit g_hit_l15_result;
 
-extern int CollLine(void *, void *, int, void *, void *);
-extern void ship_start_transition(void *, void *, int);
 extern void gorn_finish_challenge_stage_us2(void *, int);
 
 /* Gorn challenge stage 1 setup and check (USA v2.00): on the first pass starts the scene, then

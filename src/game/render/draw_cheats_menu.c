@@ -1,10 +1,8 @@
 #include "common.h"
+#include "structs/font_window.h"
 #include "game/text.h"
 #include "game/gameplay.h"
 #include "game/render.h"
-/* Adapted from RAC1 src/game/pause.c, DrawCheatsMenu (GPL-3.0),
- * which credits Lombyte src/textbin/ui/menus/draw_cheats_menu.c. */
-typedef struct { short s[12]; } FontWindow;
 struct CheatMenuEntry { int text_id; unsigned char *enabled_flag; int enabled_text_id, disabled_text_id, reserved10; };
 struct CheatsMenu { char pad[0x20]; int width,height; char pad28[8]; int flags; struct CheatMenuEntry *entries; int selected_entry; };
 extern void SetupGifPaging(int);

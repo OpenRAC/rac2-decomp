@@ -10,8 +10,10 @@
 #include "game/hero.h"
 #include "game/animation.h"
 #include "game/text.h"
+#include "game/save.h"
+#include "game/ui.h"
 
-/* func_PAL_L04_0043ECD0, the PAL copy of func_L04_00439950: the same C at 50 Hz, with the timers
+/* barlow_hint_npc_update_pal, the PAL copy of barlow_hint_npc_update: the same C at 50 Hz, with the timers
  * and blend times rescaled and both rates passed times 1.44 (6/5 squared). */
 
 extern u8 *g_moby_l04_pool MACRO_ADDR;
@@ -22,16 +24,12 @@ extern u8 g_cheats MACRO_ADDR;
 /* Interface assumption: retain the incoming owner/key in a0. The current
  * linked wrapper is declared void(void), but its query forwards a live a0
  * key; removing this input is not independently justified. */
-extern void level_apply_index_for_key(int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern u32 g_object_state_flags_b;
 typedef union { u8 b[0x200]; u32 w[0x80]; } GameFlags;
 extern u8 g_game_flag_table[];
 extern void conversation_clear_target_on_talk(void *);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
-extern void settings_store_four(int, int, int, int);
-extern void menu_set_size_limits(int, int);
-extern int request_begin_slot(int, int, int, int, unsigned char *);
 
 /* Talking character that waits for the player, plays a conversation and a hint message once, then turns its head toward the player (PAL: 50 Hz timings). */
 void barlow_hint_npc_update_pal(Moby *moby) {

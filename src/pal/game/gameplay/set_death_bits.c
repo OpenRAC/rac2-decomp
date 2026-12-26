@@ -1,11 +1,12 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/moby.h"
-/* func_PAL_002A7650, the PAL copy of func_002A6C58: the same C, where rename func_002A6AE0 becomes func_PAL_002A74D8; rename func_0029B720 becomes func_PAL_0029C0B8; rename func_002ADB78 becomes func_PAL_002AE6D8. */
+/* SetDeathBits_pal, the PAL copy of SetDeathBits: the same C, where rename moby_count_kill_or_event becomes moby_count_kill_or_event_pal; rename hud_meter_show becomes level_forward_value_b_pal; rename moby_spawn_bolt_pickups becomes moby_spawn_bolt_pickups_pal. */
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
 
 void gfx_pack_render_command_fields(unsigned long long *command_words, unsigned long long upper_field, unsigned long long middle_field, unsigned long long low_field, unsigned long long tail_field);
 
@@ -53,7 +54,7 @@ void SetDeathBits_pal(Moby *moby, int flags, int arg)
     int multiplier;
     int slot, bonus, reward, extra, i, j, total;
     unsigned short count;
-    char *info;
+    TargetInfo *info;
     float bolts;
     int dropflags;
     if (moby->uid < 0 || (moby->bolt_source & 0x80)) return;
@@ -80,7 +81,7 @@ void SetDeathBits_pal(Moby *moby, int flags, int arg)
             else reward = stat_scale_by_nibble_lookup(g_reward_scale_table_a, (short)count, moby->uid);
         }
         info = moby_get_target_info(moby);
-        if (info && (unsigned char)info[0x17] != 255) {
+        if (info && (unsigned char)info->hit_kind != 255) {
             if (slot >= 0) {
                 total = 0;
                 for (i = 0; i < 56; i++) total += g_reward_weight_table[slot][i];
@@ -88,7 +89,7 @@ void SetDeathBits_pal(Moby *moby, int flags, int arg)
                     for (j = 0; j < 56; j++) g_help_entry_state[j] += g_reward_weight_table[slot][j] * (reward + bonus) / total;
                 }
                 g_reward_moby_slots[slot] = 0;
-            } else g_help_entry_state[(unsigned char)info[0x17]] += reward + bonus;
+            } else g_help_entry_state[(unsigned char)info->hit_kind] += reward + bonus;
         }
         g_player_stats.reserve -= bonus;
         g_player_stats.earned += reward + bonus;
@@ -149,5 +150,3 @@ void SetDeathBits_pal(Moby *moby, int flags, int arg)
 
 
 extern VecQuad ref_L00_002A7470_00[];
-
-

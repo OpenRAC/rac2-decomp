@@ -1,6 +1,6 @@
 /*
- * func_US2_L00_003C3BE8, the USA v2.00 copy of func_L00_003C27A0: the same C, with a saved Z at 0x1FB4
- * (vars->base_z = follower + 0x18 at setup) passed to func_002AEE70 where USA v1.01 passes -1.0f.
+ * target_l00_follower_update_us2, the USA v2.00 copy of target_l00_follower_update: the same C, with a saved Z at 0x1FB4
+ * (vars->base_z = follower + 0x18 at setup) passed to moby_bob where USA v1.01 passes -1.0f.
  */
 #include "common.h"
 #include "structs/moby.h"
@@ -73,7 +73,7 @@ void target_l00_follower_update_us2(Moby *follower)
     u8 *matrix_row;
     u8 *tie_record;
     u8 *reset_record;
-    u8 *child;
+    Moby *child;
     s32 id;
     s32 i;
 

@@ -8,8 +8,9 @@
 #include "enums/item_id.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
-/* -ffast-math gives retail's min.s for the radius; D_001B0954 is reached through $gp. */
+/* -ffast-math gives retail's min.s for the radius; g_shockwave_ring_duration is reached through $gp. */
 
 typedef struct {
     Vec4 vector;
@@ -26,9 +27,7 @@ typedef struct {
 extern float g_shockwave_ring_duration __attribute__((sda));
 extern char *g_nearby_mobys[];
 
-extern int coll_process_hit(float, void *, int, void *, int);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern int StartAttachedEffect(void *, int, int);
+extern int coll_process_hit(void *, float, int, void *, int);
 
 /* Hurts every enemy and breakable thing near the object, pushing it away from the blast. It skips the player's own vehicle. */
 void QueueRadialMobyImpacts(Moby *object)
@@ -40,7 +39,7 @@ void QueueRadialMobyImpacts(Moby *object)
     Moby *target;
     float radius = ((TimedGroundActorVars *)object->pvars)->radius_64;
 
-    count = coll_process_hit(radius < g_shockwave_ring_duration ? radius : g_shockwave_ring_duration, object->position, 0, object, 0);
+    count = coll_process_hit(object->position, radius < g_shockwave_ring_duration ? radius : g_shockwave_ring_duration, 0, object, 0);
     for (i = 0; i < count; i++) {
         target = g_nearby_mobys[i];
         if ((moby_get_target_info(target) || (target->flags & MOBY_TAKES_HITS))

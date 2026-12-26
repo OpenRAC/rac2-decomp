@@ -1,6 +1,7 @@
 #ifndef PVARS_HOVERBIKE_RACER_H
 #define PVARS_HOVERBIKE_RACER_H
 
+#include "structs/moby_trail.h"
 #include "structs/moby_blocks.h"
 
 /*
@@ -13,7 +14,11 @@ typedef struct HoverbikeRacerVars {
     /* 0x110 */ u8 pad_110[0x88];
     /* 0x198 */ s32 start_moby;
     /* 0x19C */ s32 second_moby;
-    /* 0x1A0 */ u8 pad_1A0[0x3C];
+    /* 0x1A0 */ u8 pad_1A0[0x8];
+    /* 0x1A8 */ s32 primary;
+    /* 0x1AC */ s32 branches[4];
+    /* 0x1BC */ s32 links[4];
+    /* 0x1CC */ s32 parents[4];
     /* 0x1DC */ s32 linked_moby;
     /* 0x1E0 */ s32 third_moby;
     /* 0x1E4 */ s32 slots_1E4[21];
@@ -24,52 +29,51 @@ typedef struct HoverbikeRacerVars {
     /* 0x264 */ u8 pad_264[0x8];
     /* 0x26C */ f32 bounce_z;
     /* 0x270 */ s32 node;
-    /* 0x274 */ s16 unk_274;
-    /* 0x276 */ u8 pad_276[0x2];
+    /* 0x274 */ s16 is_airborne;
+    /* 0x276 */ s16 air_frames;
     /* 0x278 */ s32 start_delay;
-    /* 0x27C */ s32 unk_27C;
-    /* 0x280 */ s32 unk_280;
+    /* 0x27C */ f32 boost_speed; /* added to speed */
+    /* 0x280 */ f32 moved; /* over the ground in the last frame */
     /* 0x284 */ u8 pad_284[0x4];
-    /* 0x288 */ s32 unk_288;
+    /* 0x288 */ f32 speed_change; /* of the spring that moves speed */
     /* 0x28C */ f32 unk_28C;
-    /* 0x290 */ f32 vec_290[4];
-    /* 0x2A0 */ f32 vec_2A0[4];
-    /* 0x2B0 */ u8 pad_2B0[0x8];
-    /* 0x2B8 */ f32 unk_2B8;
-    /* 0x2BC */ u8 pad_2BC[0x14];
+    /* 0x290 */ f32 velocity[4];
+    /* 0x2A0 */ f32 last_velocity[4];
+    /* 0x2B0 */ f32 up[4]; /* the bike turns to it */
+    /* 0x2C0 */ f32 stick_input[4];
     /* 0x2D0 */ f32 unk_2D0[4];
     /* 0x2E0 */ f32 unk_2E0[4];
-    /* 0x2F0 */ f32 vec_2F0[4];
+    /* 0x2F0 */ f32 push_velocity[4]; /* from a hit, while push_frames runs */
     /* 0x300 */ s32 unk_300;
-    /* 0x304 */ s32 unk_304;
-    /* 0x308 */ s32 unk_308;
-    /* 0x30C */ s32 unk_30C;
+    /* 0x304 */ f32 tilt_change;
+    /* 0x308 */ f32 yaw_change;
+    /* 0x30C */ f32 speed;
     /* 0x310 */ f32 race_distance;
     /* 0x314 */ s32 anim_id;
     /* 0x318 */ s32 anim_frame;
     /* 0x31C */ s32 unk_31C;
     /* 0x320 */ s32 unk_320;
-    /* 0x324 */ s32 unk_324;
-    /* 0x328 */ s32 unk_328;
-    /* 0x32C */ s32 unk_32C;
+    /* 0x324 */ s32 scrape_frames; /* until scrape_voice stops */
+    /* 0x328 */ s32 scrape_voice;
+    /* 0x32C */ s32 scrape_sound;
     /* 0x330 */ s32 sound;
     /* 0x334 */ s32 unk_334;
     /* 0x338 */ s32 unk_338;
     /* 0x33C */ s32 unk_33C;
     /* 0x340 */ s32 finish_count;
     /* 0x344 */ s32 win_count;
-    /* 0x348 */ u8 pad_348[0x1];
-    /* 0x349 */ u8 unk_349;
-    /* 0x34A */ s16 unk_34A;
-    /* 0x34C */ s32 unk_34C;
+    /* 0x348 */ u8 is_drift_ready;
+    /* 0x349 */ u8 is_landing;
+    /* 0x34A */ s16 rider_lean_anim; /* of the rider after a wall hit */
+    /* 0x34C */ s32 landing_frames;
     /* 0x350 */ u8 pad_350[0x4];
-    /* 0x354 */ s32 unk_354;
-    /* 0x358 */ s32 unk_358;
+    /* 0x354 */ f32 landing_pitch; /* added to the pitch each frame */
+    /* 0x358 */ f32 fall_speed;
     /* 0x35C */ u8 pad_35C[0x4];
     /* 0x360 */ s32 unk_360;
     /* 0x364 */ s32 unk_364;
     /* 0x368 */ s32 unk_368;
-    /* 0x36C */ s32 unk_36C;
+    /* 0x36C */ s32 rider_lean_frames;
     /* 0x370 */ u8 pad_370[0x18];
     /* 0x388 */ s32 unk_388;
     /* 0x38C */ f32 angle;
@@ -83,7 +87,7 @@ typedef struct HoverbikeRacerVars {
     /* 0x3B0 */ s32 unk_3B0;
     /* 0x3B4 */ s32 unk_3B4;
     /* 0x3B8 */ s32 unk_3B8;
-    /* 0x3BC */ s32 unk_3BC;
+    /* 0x3BC */ s32 slide_voice; /* on the ground */
     /* 0x3C0 */ u8 pad_3C0[0x81];
     /* 0x441 */ u8 in_air;
     /* 0x442 */ u8 pad_442[0x3E];
@@ -104,11 +108,13 @@ typedef struct HoverbikeRacerVars {
     /* 0x4C8 */ u8 pad_4C8[0x10];
     /* 0x4D8 */ s32 unk_4D8;
     /* 0x4DC */ s32 unk_4DC;
-    /* 0x4E0 */ u8 pad_4E0[0x160];
+    /* 0x4E0 */ MobyTrail trail;
+    /* 0x630 */ u8 pad_630[0xC];
+    /* 0x63C */ f32 turn_scale; /* while it has a bomb */
     /* 0x640 */ s32 unk_640;
     /* 0x644 */ s32 unk_644;
     /* 0x648 */ s32 unk_648;
-    /* 0x64C */ s32 unk_64C;
+    /* 0x64C */ s32 push_frames;
     /* 0x650 */ s32 unk_650;
     /* 0x654 */ u8 pad_654[0xC];
     /* 0x660 */ f32 unk_660;
@@ -116,19 +122,21 @@ typedef struct HoverbikeRacerVars {
     /* 0x668 */ f32 unk_668;
     /* 0x66C */ f32 unk_66C;
     /* 0x670 */ u8 pad_670[0x30];
-    /* 0x6A0 */ f32 lean;
-    /* 0x6A4 */ f32 lean_target;
-    /* 0x6A8 */ u8 pad_6A8[0x18];
+    /* 0x6A0 */ f32 route_point[4]; /* on the route ahead; after a trick an offset */
+    /* 0x6B0 */ u8 pad_6B0[0x10];
     /* 0x6C0 */ f32 vec_6C0[4];
     /* 0x6D0 */ void *path;
     /* 0x6D4 */ u8 pad_6D4[0x4];
     /* 0x6D8 */ f32 ahead;
-    /* 0x6DC */ u8 pad_6DC[0x30];
-    /* 0x70C */ s32 unk_70C;
+    /* 0x6DC */ u8 pad_6DC[0x4];
+    /* 0x6E0 */ s32 links_6E0[6];
+    /* 0x6F8 */ s32 branches_6F8[4];
+    /* 0x708 */ s32 unk_708;
+    /* 0x70C */ s32 wall_frames; /* against a wall */
     /* 0x710 */ u8 pad_710[0x4];
     /* 0x714 */ s32 crash_effect;
     /* 0x718 */ s32 unk_718;
-    /* 0x71C */ u8 pad_71C[0x4];
+    /* 0x71C */ s32 push_is_added;
     /* 0x720 */ s32 is_drifting;
     /* 0x724 */ s32 has_crashed;
     /* 0x728 */ s32 combo;
@@ -139,9 +147,9 @@ typedef struct HoverbikeRacerVars {
     /* 0x73C */ s32 boost_slot;
     /* 0x740 */ f32 stick;
     /* 0x744 */ s32 is_grinding;
-    /* 0x748 */ s32 unk_748;
-    /* 0x74C */ s32 unk_74C;
-    /* 0x750 */ s32 unk_750;
+    /* 0x748 */ s32 water_voice;
+    /* 0x74C */ s32 water_voice_2;
+    /* 0x750 */ s32 stuck_frames;
     /* 0x754 */ s32 unk_754;
     /* 0x758 */ s32 turn_direction;
     /* 0x75C */ u8 pad_75C[0x8];

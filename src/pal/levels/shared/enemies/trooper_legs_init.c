@@ -1,7 +1,11 @@
 #include "common.h"
-#include "game/hero.h"
+#include "game/math.h"
+#include "game/moby.h"
 #include "game/collision.h"
-/* func_PAL_L09_003FC670, the PAL copy of func_L09_003F7CE0: the same C, where rename func_L02_0032B468 becomes func_PAL_L02_0032D5F8; rename func_002B3380 becomes func_PAL_002B3F18; rename func_L09_003F7518 becomes func_PAL_L09_003FBDF0. */
+#include "game/gameplay.h"
+#include "game/hero.h"
+
+/* trooper_legs_init_pal, the PAL copy of trooper_legs_init: the same C, where rename part_spawn_flying_fragment becomes part_spawn_flying_fragment_pal; rename part_spawn_damage_debris becomes part_spawn_damage_debris_pal; rename enemy_set_animation_state becomes enemy_set_animation_state_pal. */
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 typedef struct { float data[12]; } InitBlock;
@@ -10,12 +14,10 @@ extern void *g_path_l09_table[];
 extern u8 g_trooper_param_defaults[] SDATA(D_L09_001B10D0);
 extern float g_trooper_legs_scale __attribute__((sda));
 extern float g_trooper_limit_turn_a __attribute__((sda)),g_trooper_limit_turn_b __attribute__((sda)),g_trooper_limit_turn_c __attribute__((sda)),g_trooper_limit_turn_d __attribute__((sda)),g_trooper_legs_acceleration __attribute__((sda)),g_trooper_default_param __attribute__((sda));
-extern int FloatToInt(float),func_001163B0(void),math_random_int_range(int,int);
+extern int FloatToInt(float),math_random_int_range(int,int);
 extern u8 *part_spawn_flying_fragment_pal(void *,int,void *,void *,int,int,void *,void *,void *,float);
-extern void moby_set_controller_speed_limits(u8 *,float,float,float,float);
-extern int part_spawn_damage_debris_pal(void *,void *,void *),enemy_select_path(void *,int,int);
-extern void moby_transform_joint_point(void *,int,void *), copy_matrix3x4(void *,void *), func_002A0F48(void *), mat_normalize_columns(void *), func_002A10E8(void *);
-extern void FastVecSub(void *,void *,void *),shared_counter_release(void *),moby_set_state(void *,int,int),enemy_set_animation_state_pal(void *,int,int,int);
+extern int part_spawn_damage_debris_pal(void *,void *,void *);
+extern void FastVecSub(void *,void *,void *),enemy_set_animation_state_pal(void *,int,int,int);
 /* Initialises a new trooper legs object: sets its tuning values, creates the linked torso and arm effect mobys, and starts its first path and animation (PAL). */
 void trooper_legs_init_pal(Moby *moby) {
     TrooperVars *vars=moby->pvars;
@@ -79,7 +81,7 @@ void trooper_legs_init_pal(Moby *moby) {
         torso_vars->info.health=vars->info.health;torso_vars->info.max_health=(u16)vars->info.max_health;torso_vars->info.weight=vars->info.weight;
         torso_vars->info.unk_0F=stage;torso_vars->info.aim_height=0.7f;torso_vars->info.radius=2;torso_vars->info.unk_2D=1;torso_vars->info.look_height=3;torso_vars->info.morph=1;torso_vars->legs=moby;
         moby_transform_joint_point(moby,0,transform);copy_matrix3x4(torso->rot_rows,transform);
-        func_002A0F48(torso);mat_normalize_columns(torso->rot_rows);func_002A10E8(torso);
+        refresh_moby_spatial_bounds(torso);mat_normalize_columns(torso->rot_rows);refresh_moby_spatial_bounds_from_basis(torso);
         for(i=0;i<2;i++) {
             Moby *child;
             moby_transform_joint_to_world(vars->torso,i,pos);FastVecSub(pos,pos,vars->torso->position);
@@ -90,7 +92,7 @@ void trooper_legs_init_pal(Moby *moby) {
         }
         parameters=&torso_vars->parts;
         for(j=0;j<10;j++)parameters[j]=g_trooper_param_defaults[j];
-        switch(func_001163B0()%3) {
+        switch(rand()%3) {
         case 0:parameters[4]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters[8]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
         case 1:parameters[5]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters[9]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
         case 2:parameters[7]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);break;
@@ -126,7 +128,7 @@ void trooper_legs_init_pal(Moby *moby) {
             enemy_set_animation_state_pal(moby,13,0,math_random_int_range(10,20));
         vars->area=vars->sleep_area;
     } else {
-        int state;moby_set_state(moby,5,1);state=func_001163B0()&1;
+        int state;moby_set_state(moby,5,1);state=rand()&1;
         enemy_set_animation_state_pal(moby,state,0,math_random_int_range(10,20));
         vars->area=vars->sleep_area;
     }

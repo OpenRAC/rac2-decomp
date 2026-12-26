@@ -2,7 +2,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/hero.h"
-/* func_L08_002BE8E8: the level 8 copy of the hero trigger reset (func_L18_002CA350 in
+/* hero_refresh_action_triggers: the level 8 copy of the hero trigger reset (hero_reset_mode_flags in
  * src/levels/18_damosel/hero_reset_mode_flags.c is the level 18 copy). As there, the two arms on
  * the busy field at +0x340 are one in retail: jump2 cross-jumps them, the branch goes and its
  * load stays as the dead lw, which also ends the extended block, so later blocks rebuild the

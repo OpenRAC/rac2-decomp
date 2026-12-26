@@ -4,7 +4,7 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 
-/* func_L23_00429DC8 is a unit of its own: retail clears its start vector as plain C, with the
+/* effect_controller_init_link_table is a unit of its own: retail clears its start vector as plain C, with the
    zero materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps,
    and copies it with the grouped quadword copy and its scheduling barrier (-frac2-qcopy
    -frac2-qcopy-barrier; config/cflags.txt). */
@@ -16,7 +16,7 @@ extern s16 g_effect_sound_handle_b __attribute__((sda));
 extern s32 g_trail_spawn_index __attribute__((sda));
 extern s32 g_effect_link_count[4] __attribute__((sda));
 extern s32 g_effect_link_cursor[4] __attribute__((sda));
-extern s32 D_L23_001B3934_2[4] __attribute__((sda)); /* the same word as D_L23_001B3934 */
+extern s32 D_L23_001B3934_2[4] __attribute__((sda)); /* the same word as g_effect_link_count */
 extern s32 g_trail_effect_cursors[16] __attribute__((sda));
 extern float g_trail_ribbon_dirs[][4];
 extern s32 g_effect_link_active_flags[];

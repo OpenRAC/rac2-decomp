@@ -4,15 +4,13 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "vector_math.h"
+#include "game/camera.h"
 
-extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
-extern float FastCos(float), FastSin(float);
-extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
-extern void object_copy_vector_to_selected(void *), cam_set_state_rotation(void *);
 extern char *g_swamp_patrol_positions __attribute__((sda));
 
 /* Blend the configured cameras, or orbit the player when either endpoint is absent. */
-/* Same body as func_L01_00416E78, with this function's own callees. */
+/* Same body as gold_bolt_cam_update, with this function's own callees. */
 void cam_blend_moby_update(Moby *object)
 {
     int *state = object->pvars;

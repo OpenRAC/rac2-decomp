@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 
+
 #include "structs/hero.h"
 extern void *moby_get_hit(void *a0, s32 a1, s32 a2);
 extern void part_spawn_explosion_with_sparks_pal(u8 *a0, void *a1, s32 a2, f32 f12, f32 f13);

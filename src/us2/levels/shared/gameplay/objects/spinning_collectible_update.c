@@ -7,7 +7,8 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/camera.h"
-/* func_US2_L05_0042DB38, the USA v2.00 copy of func_L05_0042BDB0: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
+#include "game/particles.h"
+/* spinning_collectible_update_us2, the USA v2.00 copy of spinning_collectible_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2. */
 #include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -28,9 +29,6 @@ extern u8 *g_pickup_first_moby __attribute__((sda));
 extern int g_collectible_spin_timer __attribute__((sda));
 extern int g_collectible_state_word __attribute__((sda));
 extern int g_collectible_flags[] __attribute__((sda));
-extern void moby_init_randomized_vars(void *);
-extern void part_draw_bolt_glow_rings(void *);
-extern void part_spawn_sparkle_drift(void *);
 extern void value_set_entry_by_index_us2(int, int);
 extern void cam_blend_moby_update(void *);
 extern void bobbing_l01_moby_update(void *);

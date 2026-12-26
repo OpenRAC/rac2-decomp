@@ -3,11 +3,12 @@
 #include "pvars/spark_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-#include "game/math.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "game/math.h"
 #include "game/moby.h"
-#include "game/particles.h"
+
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 extern void ref_L00_003FC228_00(void (*)(void *), void *);
 extern char g_default_vector[] MACRO_ADDR;
 extern unsigned char *g_effect_param_pointer_b;

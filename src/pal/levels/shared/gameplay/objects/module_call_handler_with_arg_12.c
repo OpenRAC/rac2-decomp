@@ -13,4 +13,3 @@ int module_l00_call_handler_with_arg_12_pal(int argument)
     }
     return 0;
 }
-

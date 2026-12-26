@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 
 /* Moby.pvars of the class that is spawned here. The names are (assumed): its update function was not read. */
@@ -16,9 +18,6 @@ typedef struct {
 
 #define SPINNING_DEBRIS_CLASS 121
 
-extern int part_alloc_effect_slot(Moby *owner, void *position, float ground_weight, float hero_weight,
-                                  float attached_weight);
-extern void func_002A0F48(Moby *moby);
 
 /* Spawns a piece of debris with a velocity, turned at random on all three axes. It returns the moby, or 0 when there
    is no room. */
@@ -47,7 +46,7 @@ Moby *part_l00_spawn_spinning_debris(VecQuad *position, VecQuad *velocity)
         moby->rot[1] = math_random_float_range(min_angle, max_angle);
         moby->rot[2] = math_random_float_range(min_angle, max_angle);
         moby->rot[3] = 0;
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
         vars->effect_slot = part_alloc_effect_slot(moby, 0, 1.0f, 1.0f, 1.0f);
     }
     return moby;

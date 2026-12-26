@@ -1,9 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-/* func_L09_003C0DF8 of L09_002F8BA0.c, in a unit of its own: its MACRO_ADDR declarations of
-   D_001A79F0 and the record bases are not the ones the rest of that file uses. Retail reads each
+/* target_mover_update of mob_list_update_flags.c, in a unit of its own: its MACRO_ADDR declarations of
+   g_current_map_index and the record bases are not the ones the rest of that file uses. Retail reads each
    of them with the absolute `lui`/`lw` pair in ordinary flow and with one $gp-relative `lw` where
    reorg puts the load in a branch delay slot; a single MACRO_ADDR declaration gives exactly that
    mix (docs/build/compiler-notes.md, small data). */
@@ -42,12 +44,10 @@ typedef struct {
    member lets retail's later loads of the record base (a scalar global) be scheduled before it. */
 extern Moby *g_moby_record_table MACRO_ADDR; /* the level's mobys, 0x100 bytes each */
 
-extern void FastVecSub(void *, void *, void *), FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
-extern float FastCos(float), math_move_angle_toward_target(float, float, float);
 
 /* A moby that glides to a target point once another moby arms it, and stays there afterwards.
    State 0 records where it starts; if it was triggered before (its flag byte, or its count in
-   D_0019B4A8) it is put on the target at once (state 3), otherwise it waits (state 1). State 1
+   g_moby_nibble_table) it is put on the target at once (state 3), otherwise it waits (state 1). State 1
    waits for the trigger moby to be armed and alive, passes the arming on to the linked moby,
    raises its own count (up to 7) and starts moving. State 2 eases position and rotation towards
    the target over `time` frames with a cosine curve. State 3 sets flag 2 of the moby when there

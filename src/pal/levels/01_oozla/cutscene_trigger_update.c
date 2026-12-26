@@ -11,7 +11,7 @@
 #include "game/camera.h"
 #include "game/text.h"
 
-/* func_PAL_L01_003D2EF0, the PAL copy of func_L01_003CEDA0: the same C, where the turn rate takes
+/* cutscene_trigger_update_pal, the PAL copy of cutscene_trigger_update: the same C, where the turn rate takes
    6/5, the subtitle timer's 180 frames and each read of the frame counter take the 5/6 scale. */
 extern u8 *g_moby_l01_table __attribute__((sda));
 extern u8 g_swamp_cutscene_flag __attribute__((sda));

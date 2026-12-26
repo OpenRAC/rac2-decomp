@@ -7,13 +7,14 @@
 #include "pvars/smasher_robot.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 #include "game/moby.h"
+#include "game/audio.h"
+#include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-#include "game/audio.h"
-#include "game/animation.h"
-#include "game/math.h"
-#include "game/collision.h"
+
+extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaSmasherRobotVars {
@@ -41,27 +42,14 @@ typedef struct JobaSmasherRobotVars {
     /* 0x4D2 */ s16 active;
 } JobaSmasherRobotVars;
 
-extern void *part_spawn_ground_effect(void *, unsigned int, int, unsigned int, int, char *, float, float, float, int);
+extern void *part_spawn_ground_effect(void *, unsigned int, float, float, int, unsigned int, int, char *, float, int);
 extern char g_identity_l11_matrix[] __attribute__((sda));
 
-extern void func_002A05A8(char *);
-extern int moby_spawn_linked(char *, int, float, float);
 
-
-extern void func_00282D30_2(char *dst, char *src, float scale);
-
-extern void func_32C9E0();
-extern void func_32C700();
-extern void func_324560(char *a0);
 extern void arena_add_waiting_fighter(s32 a0, int a1);
-extern void func_323688(char *a0, char *a1);
 extern void security_robot_destroy_held_item(char *self, VecQuad *pos);
-extern char *func_3224B0(int a0);
-extern void func_324F00(char *a0);
-extern void func_3362A8(char *a0, s32 a1, int a2, int a3);
-extern void func_300180(void *a0);
 extern void gfx_draw_two_layer_glow_sprite(char *a0, char *a1, float a2, int a3, int a4, int a5);
-extern void func_338398(char *a0, char *a1, float a2, int a3, int a4);
+extern void joint_turn_set_cheat_scale(char *a0, char *a1, int a3, int a4, float a2);
 extern void func_32E480(char *a0, char *a1, float f12, float f13, float f14,
                         int a2, int a3, int a4, int a5);
 extern void func_2FD7E8(void *a0, int a1, void *a2, void *a3, int a4, int a5,
@@ -70,31 +58,19 @@ extern void func_32EB98(void *a0, void *a1);
 extern s32 func_441868(s32 a0, s32 a1);
 extern s32 func_33C800(char *a0, s32 a1, s32 a2, s32 a3, float f12, float f13);
 
-/* func_L11_004465F8 is defined in L11_004465F8-g32.c. */
-
-/* func_L11_00446C78 is defined in L11_00446C78-g16.c. */
-
-/* func_L11_00446EB8 is defined in L11_004465F8-loop-g8.c. */
-
-/* func_L11_004471A8 is defined in L11_004465F8-g8.c. */
-
-/* func_L11_004475A0 is defined in L11_004475A0-g8.c. */
-
-/* func_L11_004484A8 is defined in L11_004465F8-g8.c. */
-
 /* Finishes the robot's frame: lets go of its held item, counts up the state timer and refreshes its shadow and light effects. */
 void security_robot_finish_frame(Moby *object)
 {
     SecurityRobotVars *state = object->pvars;
 
-    func_300180(&state->timer_364);
+    FastDecTimer(&state->fire_timer);
     if (state->child != 0) {
-        func_3362A8(object, state->child, 2, 0);
+        moby_copy_joint_transform_to_object(object, state->child, 2, 0);
         *(u16 *)((char *)(long)state->child + 0x34) &= 0xFFFD;
     }
     if (object->state_time < 0xFFFF)
         object->state_time = object->state_time + 1;
-    func_338398(object, &state->joint4_turn, 3.5f, 4, 1);
+    joint_turn_set_cheat_scale(object, &state->joint4_turn, 4, 1, 3.5f);
     func_32E480(object, object->position, 1.5f, 1.0f, 1.0f, 0x4000000, 0, 1, 0);
 }
 
@@ -102,17 +78,15 @@ void security_robot_finish_frame(Moby *object)
 void security_robot_play_idle(Moby *object)
 {
     if (((SecurityRobotVars *)object->pvars)->child != 0) {
-        func_32C9E0(object, 4, 2);
+        moby_set_state(object, 4, 2);
         if (object->next_seq != 0)
-            func_32C700(object, 0, 0, 0xA);
+            anim_start_blended(object, 0, 0, 0xA);
     } else {
-        func_32C9E0(object, 5, 2);
+        moby_set_state(object, 5, 2);
         if (object->next_seq != 1)
-            func_32C700(object, 1, 0, 0xA);
+            anim_start_blended(object, 1, 0, 0xA);
     }
 }
-
-/* func_L11_00448AA8 is in L11_00448AA8.c. */
 
 /* Tells whether the robot holds an item and is in one of its attack or throw states. */
 s32 security_robot_is_holding_item_attacking(Moby *object)
@@ -128,9 +102,9 @@ s32 security_robot_is_holding_item_attacking(Moby *object)
     return result;
 }
 
-/* The id lists: halfwords whose low 15 bits index the 256-byte records of D_L11_001B359C, the
+/* The id lists: halfwords whose low 15 bits index the 256-byte records of g_moby_l11_table, the
    last one with its sign bit set; a walk stops when the object's group byte (+0x21) is 0xFF or
-   above the limit at D_L11_001B35B8. The records' base is read bare (`lui`/`lw` in one register:
+   above the limit at g_tribe_group_limit. The records' base is read bare (`lui`/`lw` in one register:
    `sda` in this -G0 unit), the limit is a $gp word. */
 extern u16 *g_group_id_lists[];
 extern u8 *g_moby_l11_table __attribute__((sda));
@@ -142,8 +116,8 @@ extern s32 weapon_select_aim_target(u8 *, s32, f32, f32, s32, s32);
 
 /* The pairing step of a kind-0xD98 object (state block at +0x68: partner +0x350, phase +0x366,
    the halfword at +0x36A). Below state 4 it forgets its partner and its phase. In phase 1 it
-   runs func_002B3BA8 (result to +0x36A) and takes its partner from +0x220; from any other phase
-   it enters phase 1 (and does the same) when func_L11_00441868 grants a counter of its kind from
+   runs weapon_select_aim_target (result to +0x36A) and takes its partner from +0x220; from any other phase
+   it enters phase 1 (and does the same) when arena_consume_waiting_fighter grants a counter of its kind from
    the owner at +0xB8. In phase 2 with a partner it stays paired (+0x36A of both set to 2) while
    the partner is alive (state byte not 0xFE or 0xFD, byte +0x95 above 1), is in the same phase
    and points back at it; otherwise it drops the partner and goes back to phase 0. Without a
@@ -159,8 +133,8 @@ void security_robot_update_pairing(Moby *self)
     Moby *entry;
     Moby *best;
     Moby *partner;
-    u8 *partner_state;
-    u8 *best_state;
+    SecurityRobotVars *partner_state;
+    SecurityRobotVars *best_state;
     f32 best_distance;
     u16 group;
 
@@ -186,10 +160,10 @@ void security_robot_update_pairing(Moby *self)
                 if (partner->state != MOBY_DELETED) {
                     if (partner->behavior != 0) {
                         if (partner->behavior != 1) {
-                            if (*(s16 *)(partner_state + 0x366) == state->alert_kind) {
-                                if (*(u8 **)(partner_state + 0x350) == self) {
+                            if (partner_state->alert_kind == state->alert_kind) {
+                                if (partner_state->partner == self) {
                                     state->shots_left = 2;
-                                    *(s16 *)(partner_state + 0x36A) = 2;
+                                    partner_state->shots_left = 2;
                                     return;
                                 }
                             }
@@ -227,16 +201,16 @@ void security_robot_update_pairing(Moby *self)
             state->alert_kind = 2;
             state->shots_left = 2;
             best_state = best->pvars;
-            *(u8 **)(best_state + 0x350) = self;
-            *(s16 *)(best_state + 0x366) = 2;
-            *(s16 *)(best_state + 0x36A) = 2;
+            best_state->partner = self;
+            best_state->alert_kind = 2;
+            best_state->shots_left = 2;
             return;
         }
     }
     state->alert_kind = 0;
 }
 
-extern int coll_sweep_from_object(char *, void *, int, float, float, float, int, int, int);
+extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
 
 /* While the robot swings its arm, hurts the hero if the arm sweeps through the hero's position. */
 void security_robot_damage_along_arm_swing(Moby *object)
@@ -260,15 +234,12 @@ void security_robot_damage_along_arm_swing(Moby *object)
             fraction = 0.0f;
         if (fraction > 1.0f)
             fraction = 1.0f;
-        if (coll_sweep_from_object(object, closest, 0x10001,
-                         fraction * 0.35f + 0.15f,
-                         (float)state->info.damage, 1.0f, 0, 1, 0)
+        if (coll_sweep_from_object(object, closest, fraction * 0.35f + 0.15f, 0x10001, (float)state->info.damage, 1.0f, 0, 1, 0)
             && state->has_fired == 0) {
             PlayMobySound(5, 0, object);
             state->has_fired = 1;
         }
-        coll_sweep_from_object(object, end, 0x10001, 0.5f,
-                      (float)state->info.damage, 1.0f, 0, 1, 0);
+        coll_sweep_from_object(object, end, 0.5f, 0x10001, (float)state->info.damage, 1.0f, 0, 1, 0);
     }
 }
 
@@ -276,7 +247,7 @@ void security_robot_damage_along_arm_swing(Moby *object)
 void security_robot_spawn_held_item(Moby *object)
 {
     SecurityRobotVars *state = object->pvars;
-    s32 child = (s32)(long)func_3224B0(0x9D8 /* moby class 2520 */);
+    s32 child = (s32)(long)CreateMoby(0x9D8 /* moby class 2520 */);
 
     state->child = child;
     if (child == 0)
@@ -285,12 +256,12 @@ void security_robot_spawn_held_item(Moby *object)
     *(u16 *)((char *)(long)state->child + 0x32) = (u16)object->draw_dist;
     *(u8 *)((char *)(long)state->child + 0x31) = 1;
     *(u64 *)((char *)(long)state->child + 0x38) = object->light;
-    func_324F00((char *)(long)state->child);
+    refresh_moby_spatial_bounds((char *)(long)state->child);
     *(s32 *)((char *)(long)state->child + 0x98) = 0;
     *(s32 *)(*(char **)((char *)(long)state->child + 0x68) + 0x3C) = 1;
 }
 
-/* func_L11_00449330 is in L11_00449330.c: PAL's level 11 has other code at its place,
+/* security_robot_destroy_held_item is in security_robot_destroy_held_item.c: PAL's level 11 has other code at its place,
    so the calls to it from this unit go through its symbol. */
 
 /* Sets the security robot up when it appears: its turn speeds, starting pose, flags and held item. */
@@ -314,7 +285,7 @@ void security_robot_init(Moby *object, int mode, int active) {
         moby_set_state(object, 4, 2);
         object->flags |= 0x100;
         anim_start_blended(object, 0, 0, 0);
-        func_002A05A8(object);
+        MobyAnimAdvance(object);
         moby_spawn_linked(object, 0, 2.0f, 2.0f);
     } else {
         if (object->next_seq != 0)
@@ -348,9 +319,9 @@ void security_robot_deactivate(char *object_arg)
     SecurityRobotVars *state;
     VecQuad item_pos;
 
-    func_32C9E0(object_arg, 1, 0);
-    func_32C700(object_arg, 0, 0, 3);
-    func_324560(object_arg);
+    moby_set_state(object_arg, 1, 0);
+    anim_start_blended(object_arg, 0, 0, 3);
+    MobyAnimAdvance(object_arg);
     object->flags = (object->flags & 0xEFFF) | 0x47;
     object->in_view = 0;
     object->collision = 0;
@@ -370,7 +341,7 @@ void security_robot_deactivate(char *object_arg)
         state->part_2B0.scale[2] = unit;
         state->part_2B0.scale[1] = unit;
         state->part_2B0.scale[0] = unit;
-        func_323688(object, &state->part_2B0);
+        moby_detach_manipulator(object, &state->part_2B0);
         FastMemSet(&state->part_2B0, 0, 0x40);
     }
 }
@@ -418,14 +389,6 @@ void security_robot_kill(Moby *object, int skip_fade, int reset_now)
         security_robot_deactivate(object);
 }
 
-/* func_L11_00449AD8 is defined in L11_00449AD8-helpers.c. */
-
-/* func_L11_00449C70 is defined in L11_004465F8-aim-g8.c. */
-
-/* func_L11_0044AFC8 is defined in L11_0044AFC8-g8.c. */
-
-/* func_L11_0044BD68 is in L11_0044BD68-g8.c. */
-
 /* Finishes the smasher robot's frame: counts up the state timer and refreshes its shadow and light effects. */
 void smasher_robot_finish_frame(Moby *object)
 {
@@ -433,20 +396,16 @@ void smasher_robot_finish_frame(Moby *object)
 
     if (object->state_time < 0xFFFF)
         object->state_time = object->state_time + 1;
-    func_338398(object, &state->joint7_turn, 4.0f, 7, 1);
+    joint_turn_set_cheat_scale(object, &state->joint7_turn, 7, 1, 4.0f);
     func_32E480(object, object->position, 1.3f, 1.0f, 1.0f, 0x4000000, 0, 1, 0);
 }
 
 /* advances the sub-object's ring cursor, hands the new slot of the 0x370 table to the scene
    manager, and refreshes the matching slot of the 0x270 table from the live 0x4A4 record */
-/* func_L11_0044C180 is defined in L11_0044C180-helpers.c. */
-
-/* func_L11_0044C220 is defined in L11_004465F8-g8.c (its globals are reached through $gp). */
-
 /* state handler: clears the 0x490 word while the frame byte is out of the 0..3 window, otherwise
    arms the 0x4CA gate through the 0xB8 handle and runs the 100-unit smash into it */
 /*W23B*/
-/* Same body as func_L02_003F16F0, with this function's own callees. */
+/* Same body as actor_update_loop_effect, with this function's own callees. */
 void smasher_robot_update_pairing(Moby *object) {
     SmasherRobotVars *state = object->pvars;
 
@@ -495,7 +454,7 @@ void smasher_robot_init(Moby *object, int mode, int active) {
         moby_set_state(object, 4, 2);
         object->flags |= 0x100;
         anim_start_blended(object, 2, 0, 0);
-        func_002A05A8(object);
+        MobyAnimAdvance(object);
         moby_spawn_linked(object, 0, 2.0f, 2.0f);
     } else {
         moby_set_state(object, 3, 0);
@@ -525,8 +484,7 @@ void smasher_robot_init(Moby *object, int mode, int active) {
 }
 
 extern void arena_add_waiting_fighter(int, int);
-extern char *SpawnExplosion(char *, int, int, int, int, int, int, int,
-                         float, float, int, int, int, int);
+extern char *SpawnExplosion(char *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, int);
 
 /* Puts the smasher robot to rest: lets go of its pairing, shows a burst of effects and hides it. */
@@ -541,8 +499,7 @@ void smasher_robot_deactivate(Moby *object) {
     state->alert_kind = 0;
     state->target_moby = 0;
     if (object->in_view != 0) {
-        SpawnExplosion(object->position, 0, 0x1E, 5, 5, 5, 0x2D, 1,
-                     0.5f, 0.0f, 1, 0, 0, 0);
+        SpawnExplosion(object->position, 0.5f, 0, 0x1E, 5, 5, 5, 0x2D, 1, 1, 0, 0, 0, 0.0f);
         snd_play_from_class_bank(0, 0, object, 0xDF7);
         vec_random_direction(direction, 0.033333335071802139f, 0.083333335816860199f);
         FastVecAdd(direction, direction, state->reaction.velocity);
@@ -558,14 +515,12 @@ void smasher_robot_deactivate(Moby *object) {
         slot++;
     }
     anim_start_blended(object, 0, 0, 3);
-    func_002A05A8(object);
+    MobyAnimAdvance(object);
     moby_set_state(object, 1, 0);
     object->in_view = 0;
     object->collision = 0;
     object->flags = (object->flags & 0xEFFF) | 0x47;
 }
-
-/* func_L11_0044C688 is defined in L11_0044C688-helpers.c. */
 
 /* Remembers what the smasher robot was doing and makes it turn around. */
 void smasher_robot_start_turn_around(Moby *object)
@@ -574,10 +529,8 @@ void smasher_robot_start_turn_around(Moby *object)
 
     state->last_state = object->state;
     state->sub_state = object->behavior;
-    func_32C9E0(object, 6, 4);
+    moby_set_state(object, 6, 4);
 }
-
-/* func_L11_0044C850 is defined in L11_004465F8-aim-0044C850-g8.c. */
 
 /* Spawns a small flying bit from the robot with the given speed, spin and position. */
 char *robot_spawn_debris(Moby *owner, VecQuad *velocity, VecQuad *position, float life_scale)
@@ -608,8 +561,8 @@ char *robot_spawn_debris(Moby *owner, VecQuad *velocity, VecQuad *position, floa
         projectile->flags |= 0x200;
         size = math_random_float_range(2.0f, 4.0f);
         projectile->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-        part_spawn_ground_effect(projectile->position, 4, 0x801060E0, 0, 10, g_identity_l11_matrix, size * 0.3f, size, 0.0f, 0);
-        part_spawn_ground_effect(projectile->position, 4, -1, 1, -10, g_identity_l11_matrix, size * 0.04f, size * 0.4f, 0.0f, 0);
+        part_spawn_ground_effect(projectile->position, 4, size * 0.3f, size, 0x801060E0, 0, 10, g_identity_l11_matrix, 0.0f, 0);
+        part_spawn_ground_effect(projectile->position, 4, size * 0.04f, size * 0.4f, -1, 1, -10, g_identity_l11_matrix, 0.0f, 0);
     }
     return projectile;
 }
@@ -617,15 +570,11 @@ char *robot_spawn_debris(Moby *owner, VecQuad *velocity, VecQuad *position, floa
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
 void vec_l11_scale_four(WorldQuad *vectors, float scale)
 {
-    func_00282D30_2(vectors, vectors, scale);
-    func_00282D30_2(vectors->corners[1], vectors->corners[1], scale);
-    func_00282D30_2(vectors->corners[2], vectors->corners[2], scale);
-    func_00282D30_2(vectors->corners[3], vectors->corners[3], scale);
+    FastVecScale(vectors, vectors, scale);
+    FastVecScale(vectors->corners[1], vectors->corners[1], scale);
+    FastVecScale(vectors->corners[2], vectors->corners[2], scale);
+    FastVecScale(vectors->corners[3], vectors->corners[3], scale);
 }
-
-/* func_L11_00451178 is in L11_00451178-gu-g8.c. */
-
-/* func_L11_00452450 is defined in L11_004465F8-g8.c. */
 
 /* Finishes the flamethrower robot's frame: counts up the state timer and refreshes its shadow and light effects. */
 void flamethrower_robot_finish_frame(Moby *object)
@@ -634,7 +583,7 @@ void flamethrower_robot_finish_frame(Moby *object)
 
     if (object->state_time < 0xFFFF)
         object->state_time = object->state_time + 1;
-    func_338398(object, &state->joint5_turn, 4.0f, 5, 1);
+    joint_turn_set_cheat_scale(object, &state->joint5_turn, 5, 1, 4.0f);
     func_32E480(object, object->position, 1.3f, 1.0f, 1.0f, 0x4000000, 0, 1, 0);
 }
 
@@ -672,7 +621,7 @@ void flamethrower_robot_init(Moby *object, int mode, int active) {
         moby_set_state(object, 4, 2);
         object->flags |= 0x100;
         anim_start_blended(object, 2, 0, 0);
-        func_002A05A8(object);
+        MobyAnimAdvance(object);
         moby_spawn_linked(object, 0, 2.0f, 2.0f);
     } else {
         moby_set_state(object, 3, 0);
@@ -699,27 +648,22 @@ void flamethrower_robot_deactivate(Moby *object) {
     state->was_hit = 0;
     *(int *)&state->target = 0;
     if (object->in_view != 0) {
-        SpawnExplosion(object->position, 0, 5, 5, 25, 20, 10, 1,
-                     0.5f, 0.0f, 1, 0, 0, 0);
+        SpawnExplosion(object->position, 0.5f, 0, 5, 5, 25, 20, 10, 1, 1, 0, 0, 0, 0.0f);
         snd_play_from_class_bank(0, 0, object, 0xDF7);
         vec_random_direction(direction, 0.083333335816860199f, 0.11666667461395264f);
         FastVecAdd(direction, direction, state->reaction.velocity);
         part_spawn_masked_debris(object, 0xFF0, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     anim_start_blended(object, 0, 0, 3);
-    func_002A05A8(object);
+    MobyAnimAdvance(object);
     moby_set_state(object, 1, 0);
     object->in_view = 0;
     object->collision = 0;
     object->flags = (object->flags & 0xEFFF) | 0x47;
 }
 
-/* func_L11_00452F30 is defined in L11_00452F30-helpers.c. */
-
 /* Makes the flamethrower robot turn around. */
 void flamethrower_robot_start_turn_around(char *object)
 {
-    func_32C9E0(object, 6, 3);
+    moby_set_state(object, 6, 3);
 }
-
-/* func_L11_004530E0 is defined in L11_004465F8-aim-004530E0-g8.c. */

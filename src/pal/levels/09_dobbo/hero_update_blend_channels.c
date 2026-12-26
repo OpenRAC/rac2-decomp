@@ -1,12 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 extern u8 g_hero[];
 
-extern float ApproachValue(float *, float, float);
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
-/* func_PAL_L09_002B5C80, the PAL copy of func_L09_002B5CE8: the same C, where the
+/* hero_l09_update_blend_channels_pal, the PAL copy of hero_l09_update_blend_channels: the same C, where the
    ramp step 0.02f becomes 0.024f and the last call's 0.02f, 0.3f and 0.06666667f become
    0.028800001f, 0.43200004f and 0.080000006f. */
 
@@ -76,4 +75,3 @@ slow:
             0.080000006f);
     }
 }
-

@@ -11,23 +11,11 @@ int menu_always_return_true(void) {
 extern void *g_active_menu_object;
 extern char g_page_title[];
 
-/* Returns true when the current menu screen is the one at D_00259458. */
+/* Returns true when the current menu screen is the one at g_page_title. */
 int menu_is_known_screen_active(void) {
     return g_active_menu_object == g_page_title;
 }
 
-
-
-/* func_002DF3F8 is in 002DF1B8-capture.c. */
-
-
-/* func_002DF7A8 is matched in 002DF1B8-g8.c (-G8 small data). */
-
-/* func_002DF838 is in 002DF1B8-packet.c. */
-
-/* func_002DF9E0 is in 002DF1B8-clear.c. */
-
-/* func_002DFBB0 is in 002DF1B8-render-g8.c. */
 
 ASM_FUNC("asm/game", func_002DFD88);
 
@@ -41,5 +29,3 @@ ASM_FUNC("asm/game", func_002E0558);
 ASM_FUNC("asm/game", func_002E0BA8);
 
 ASM_FUNC("asm/game", func_002E0C40);
-
-/* func_002E0F98 is in 002DF1B8-g8.c. */

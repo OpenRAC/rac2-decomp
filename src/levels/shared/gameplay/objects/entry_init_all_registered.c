@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
-#include "game/moby.h"
+#include "structs/flight_motion.h"
+
+extern void *moby_get_motion_data(struct Moby *);
+extern void moby_init_spawned_sub_object(struct Moby *object, int flag);
+extern void moby_reset_action_state(struct Moby *moby);
 
 /* Built with -G8: the spawn counter at 0x1AC4D8 and the object table base at 0x1B251C are
    reached through $gp in retail, so those two bodies live here. */
@@ -140,8 +144,8 @@ char *SpawnFreeLevelObjectById(int id, int flag)
             entry = (short *)list;
             do {
                 unsigned int offset = (*entry & 0x7FFF) << 8;
-                char *v = (char *)moby_get_motion_data(g_feltzin_target_mobys + offset);
-                if (v != 0 && *(int *)(v + 0x110) == 0) {
+                FlightMotion *v = moby_get_motion_data(g_feltzin_target_mobys + offset);
+                if (v != 0 && v->is_active == 0) {
                     spawned = g_feltzin_target_mobys + offset;
                     moby_init_spawned_sub_object(spawned, flag);
                     break;

@@ -10,4 +10,3 @@ void hero_set_move_state_by_speed_pal(void) {
     else
         SetHeroMoveState_pal(3, 1);
 }
-

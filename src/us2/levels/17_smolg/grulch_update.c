@@ -1,6 +1,6 @@
 /*
- * func_US2_L17_003E47A8, the USA v2.00 copy of func_L17_003E31E8: the same C, where each
- * func_002A6C58(object,0,3) now tests the short at 0xB4 and passes 0x1000 when it is zero.
+ * grulch_update_us2, the USA v2.00 copy of grulch_update: the same C, where each
+ * SetDeathBits(object,0,3) now tests the short at 0xB4 and passes 0x1000 when it is zero.
  * The two qzero stores become qzero_nc: with qzero the second arm merges whole into the first.
  */
 
@@ -32,10 +32,7 @@ extern void grulch_activate_group_members(char *);
 extern void grulch_turn_and_fall(char *);
 extern void grulch_update_animation(char *);
 extern int grulch_update_pulled_in(char *);
-extern int FastDecTimer(short *);
-extern void StepAngleTowardTarget(float *,int,float,float);
 extern int coll_sweep_from_object(char *,float,void *,int,float,float,int,int,int);
-extern float FastCos(float),FastSin(float);
 extern float MobySpringTurn(char *,float,float *,float,float,float);
 
 /* Updates a Grulch (moby class 2952): it wanders, notices the player, walks up, attacks and

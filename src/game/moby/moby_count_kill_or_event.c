@@ -4,7 +4,7 @@
 
 extern short g_item_menu_table[64][12];
 
-/* Partial view of the resident global at D_001A7A00. Its fields are reached as
+/* Partial view of the resident global at g_player_stats. Its fields are reached as
    symbol+offset with the section-only small-data model: the assembler expands
    each access to an absolute lui pair ($at for stores), and the compiler keeps
    them out of delay slots. */
@@ -20,8 +20,8 @@ extern Global g_player_stats __attribute__((section(".sdata")));
 extern int g_reward_slot_index;
 extern unsigned short g_kill_event_counts[][2];
 
-/* Finds the row of D_00264630 whose first four ids hold the object's id at +0xAA,
-   then counts it in column `type` of D_00188510 (capped at 9999). */
+/* Finds the row of g_item_menu_table whose first four ids hold the object's id at +0xAA,
+   then counts it in column `type` of g_kill_event_counts (capped at 9999). */
 void moby_count_kill_or_event(Moby *moby, int type)
 {
     int found = -1, i, j;
@@ -52,4 +52,3 @@ found_it:
         if (g_kill_event_counts[found][1] < 9999) g_kill_event_counts[found][1]++;
     }
 }
-

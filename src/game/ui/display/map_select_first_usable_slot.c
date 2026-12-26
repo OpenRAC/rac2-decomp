@@ -1,8 +1,8 @@
 #include "common.h"
 /* Carried from rac3-decomp (src/levels/shared/L01_0042DB28.c, func_L01_0042E1D8): the
-   same instructions with rac2's offsets. Returns func_00295680(1) when it is non-zero;
+   same instructions with rac2's offsets. Returns map_find_free_slot(1) when it is non-zero;
    otherwise picks the first of slots 1-4 whose flags lack 0x1000 and whose word is set
-   (5 when none is), hands it to func_00295788(0, slot) and returns it. */
+   (5 when none is), hands it to map_move_cache_slot(0, slot) and returns it. */
 
 
 typedef struct {

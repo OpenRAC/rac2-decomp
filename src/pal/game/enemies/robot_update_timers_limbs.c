@@ -1,24 +1,24 @@
 #include "common.h"
 #include "game/animation.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
+#include "pvars/robot.h"
 extern void gfx_update_color_fade_pal(char *, char *);
-extern int FastDecTimer(void *);
 extern void value_set_and_smooth_pal(char *, char *, int, int, float);
 
 /* Does per-frame upkeep for the enemy: counts its timers down, moves its two limb chains and adds one to its age. */
 void robot_update_timers_limbs_pal(Moby *object)
 {
-    char *data = object->pvars;
+    HoveringRobotVars *data = object->pvars;
     char *first;
-    gfx_update_color_fade_pal(object, data + 0x50);
-    first = data + 0x3D0;
-    FastDecTimer(data + 0x270);
-    FastDecTimer(data + 0x272);
+    gfx_update_color_fade_pal(object, &data->fade);
+    first = &data->left_turn;
+    FastDecTimer(&data->alert_timer);
+    FastDecTimer(&data->action_delay);
     joint_turn_update(object, first, 5, 0.0432f, 0.43200004f);
-    joint_turn_update(object, data + 0x450, 6, 0.0432f, 0.43200004f);
+    joint_turn_update(object, &data->right_turn, 6, 0.0432f, 0.43200004f);
     if (object->state_time < 65535)
         (object->state_time)++;
     value_set_and_smooth_pal(object, first, 5, 1, 2.5f);
 }
-

@@ -1,11 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/collision.h"
 
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern float g_projectile_speed __attribute__((sda));
-extern int CollLine(void *a, void *b, int c, void *d, int e);
 
 /* Copies the owner's position, asks the vector unit whether it is inside the
    field, and marks the object when it is. */

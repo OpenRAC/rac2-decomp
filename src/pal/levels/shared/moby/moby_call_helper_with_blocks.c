@@ -7,4 +7,3 @@ int moby_call_helper_with_blocks_pal(Moby *moby)
 {
     return coll_update_controller(moby, moby->position, moby->rot_rows);
 }
-

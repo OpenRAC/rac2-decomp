@@ -4,7 +4,8 @@
 #include "game/animation.h"
 #include "game/particles.h"
 #include "game/moby.h"
-/* func_PAL_L12_00301DD8, the PAL copy of func_L12_00300410: the same C, with a level test of 0x33
+#include "game/render.h"
+/* todano_scene_update_events_pal, the PAL copy of todano_scene_update_events: the same C, with a level test of 0x33
    around the 0xFA0 objects' update, 1/60 becoming 0.02, the emitters' spawn counts and the
    event timers scaled to 50 Hz and the 0xFA0 update's float going to 0.07330384f (x 6/5).
    The object is read as base + i * 4 + 0x18C rather than objects[i]: without a separate
@@ -63,9 +64,7 @@ extern int g_scene_spawn_param_i[] __attribute__((sda));
 extern int g_scene_spawn_param_h[] __attribute__((sda));
 
 extern void update_equipment_pieces_pal(void *);
-extern void gfx_add_draw_callback_first(void (*)(void), void *);
 extern void todano_refresh_scene_tuning(void);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern char *part_spawn_blast_effect_moby_pal(void *, void *, void *, float);
 extern unsigned char *part_l00_spawn_spinning_pal(void *, void *, int);

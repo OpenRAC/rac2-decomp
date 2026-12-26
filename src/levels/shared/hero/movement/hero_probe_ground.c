@@ -5,6 +5,8 @@
 #include "game/moby.h"
 #include "game/hero.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
 
 /* Adapted from public OpenRAC/rac1-decomp hero_collision.c (GPL-3.0),
  * with the measured Going Commando fields and additional gravity probes. */
@@ -65,11 +67,6 @@ extern char g_collision_l09_hit_point[];
 extern int g_current_map_index;
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern int g_enemy_ai_frozen;
-extern int CollLine(void *, void *, int, int, int);
-extern int func_L00_002E2048(void), GetCollHitMaterial(void);
-extern void func_001290E0(void *, void *);
-extern float cam_get_view_space_angle(void *), fast_arc_tan(float, float);
-extern void FastVecScale(void *, void *, float), vec_scale_to_length(void *, void *, float);
 /* The EE integer and FP argument banks retain their original order. */
 extern void hero_build_relative_offset(void *, float, float, float, int);
 
@@ -111,7 +108,7 @@ void hero_probe_ground(void) {
     if (CollLine(&probe_top, &probe_bottom, 2, (int)g_hero.moby, 0) == 0) {
         goto tail;
     }
-    surface_type = func_L00_002E2048();
+    surface_type = get_coll_hit_surface_kind();
 
     g_hero.ground_sound_class = surface_type;
     if (g_collision_l09_result.moby != 0) g_hero.ground_sound_class = 0;
@@ -125,7 +122,7 @@ void hero_probe_ground(void) {
         if (CollLine(&probe_top, &probe_bottom, 0x24, (int)g_hero.moby, 0) == 0) {
             goto tail;
         }
-        surface_type = func_L00_002E2048();
+        surface_type = get_coll_hit_surface_kind();
         g_hero.ground_sound_class = surface_type;
     }
     if (g_hero.ground_type == GROUND_QUICKSAND) {
@@ -159,7 +156,7 @@ void hero_probe_ground(void) {
         if (g_hero_height_zone_active) g_hero.ground_z = gravity_get_center_distance(&g_collision_l09_result.point);
         g_hero.ground_distance = fast_vec_dist(g_hero.motion.pos, g_hero.ground_point);
         *(int *)&g_hero.ground_moby = g_collision_l09_result.moby;
-        func_001290E0(g_hero.ground_normal, (u8 *)&g_collision_l09_result.f40);
+        sceVu0Normalize(g_hero.ground_normal, (u8 *)&g_collision_l09_result.f40);
         g_hero.ground_slope = cam_get_view_space_angle((u8 *)&g_collision_l09_result.f40);
         g_hero.downhill_yaw = fast_arc_tan(g_collision_l09_result.f40, g_collision_l09_result.f44);
         FastVecSub(&local_vector, g_hero.ground_point, g_hero.motion.pos);
@@ -243,7 +240,7 @@ tail:
             if (0.4f < math_fabs((g_hero.foot_height)[i])) {
                 (g_hero.foot_height)[i] = 0.0f;
             }
-            func_001290E0(&side_normal, (u8 *)&g_collision_l09_result.f40);
+            sceVu0Normalize(&side_normal, (u8 *)&g_collision_l09_result.f40);
             hero_compute_angles_to_local_dir(&side_normal, &side_angles);
             if (-0.785398244f < side_angles.f[1] && side_angles.f[1] < 0.785398244f) {
                 (g_hero.foot_pitch)[i] = side_angles.f[1];

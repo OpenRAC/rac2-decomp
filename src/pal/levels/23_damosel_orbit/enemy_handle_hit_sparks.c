@@ -2,6 +2,7 @@
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 
@@ -19,7 +20,6 @@ extern float g_mothership_hit_damage_scale __attribute__((sda));
 extern float g_mothership_hit_damage_floor __attribute__((sda));
 extern char *g_mothership_boss_moby __attribute__((sda));
 extern char g_hero_l23_state_block[];
-extern int FastDecTimer(char *);
 extern int mothership_is_held(void);
 extern void boss_start_fight_once_pal(void);
 extern void gfx_start_color_fade_pal(char *, char *);
@@ -62,7 +62,7 @@ void enemy_handle_hit_sparks_pal(Moby *moby) {
         }
         if (vars->damage_ratio <= g_mothership_hit_damage_floor)
             vars->damage_ratio = g_mothership_hit_damage_floor;
-        if (*(short *)(*(char **)((char *)hit + 0x20) + 0xAA) != 0x118F)
+        if (*(short *)(*(char **)(&hit->source) + 0xAA) != 0x118F)
             vars->timer = 0x11;
         if (moby->parts_left != 0) {
             float health_ratio;

@@ -25,7 +25,6 @@ extern char *D_001B18E0_1;
 extern int g_moby_context_fourth;
 extern char ref_L00_0028AB70_00[];
 extern char *D_001B18DC_1 __attribute__((sda));
-extern char *hud_alloc_mem(int, int, char *, int);
 extern void weapon_menu_init_slots(void);
 extern void hud_reset_bolt_counter_display(void);
 

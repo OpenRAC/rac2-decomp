@@ -10,12 +10,12 @@ extern s32 g_spray_piece_table_b __attribute__((sda));
 extern s32 g_spray_piece_table_c __attribute__((sda));
 extern s32 g_spray_piece_param __attribute__((sda));
 extern void vec_local_to_world(char *, void *, float, float, float);
-extern void *part_spawn_object_following_effect(void *, char *, s32, s32, float, float, s32, s32, s32, s32);
-extern char *SpawnExplosion(void *, s32, s32, s32, float, float, s32, s32, s32, s32, s32, s32, s32, s32);
+extern void *part_spawn_object_following_effect(void *, char *, s32, float, s32, s32, float, s32, s32, s32);
+extern char *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, float);
 
-/* The func_L20_00449178 three-state effect for level 17: the start point is taken from the
-   object (func_L17_00326F38) and the closing spray is sized by the object's scale.
-   func_L00_0032A258 is void here: a value-returning prototype moves the 0xFFFF
+/* The triggered_l20_burst_update_2 three-state effect for level 17: the start point is taken from the
+   object (vec_local_to_world) and the closing spray is sized by the object's scale.
+   part_explode_object_into_pieces is void here: a value-returning prototype moves the 0xFFFF
    argument's load. */
 /* Runs a three-step effect: starts a glow, waits for it to finish, then sprays a burst and removes the object. */
 void spray_effect_update(Moby *object)
@@ -27,7 +27,7 @@ void spray_effect_update(Moby *object)
     switch (object->state) {
     case 0:
         vec_local_to_world(object, &origin, 0.0f, 0.0f, 20.0f);
-        part_spawn_object_following_effect(&origin, object, 0x10008080, -1, 336000.0f, 0.75f, 1, -1, 0, 0x60);
+        part_spawn_object_following_effect(&origin, object, 0x10008080, 336000.0f, -1, 1, 0.75f, -1, 0, 0x60);
         moby_set_state(object, 1, -1);
         return;
     case 1:
@@ -38,7 +38,7 @@ void spray_effect_update(Moby *object)
     case 2:
         part_explode_object_into_pieces(object, &g_spray_piece_table_c, &g_spray_piece_table_b, &g_spray_piece_table_a, 0xFFFF, 0, g_spray_piece_param, 0, 0xFFFF, 0xFF, 0);
         vec_local_offset_to_world(object, &origin, 0.0f, 0.0f, 20.0f);
-        SpawnExplosion(&origin, 0, 0xC, 0xA, object->scale * 10.0f, 20.0f, 0xA, 0xA, 0, 0, 1, 0, 0, 0);
+        SpawnExplosion(&origin, object->scale * 10.0f, 0, 0xC, 0xA, 0xA, 0xA, 0, 0, 1, 0, 0, 0, 20.0f);
         DeleteMoby(object);
         return;
     }

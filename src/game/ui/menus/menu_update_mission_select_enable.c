@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/render.h"
 
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_mission_select_enabled __attribute__((sda));
 extern char g_mission_menu_field __attribute__((sda));
 extern char g_mission_circle_menu __attribute__((sda));
 extern char g_mission_menu_items[];
-extern int stub_empty_23(void), stub_empty_24(void);
 extern void menu_clear_level_choice(void), RefreshMissionMenuItems(void);
 extern void menu_set_field_144(void *, int);
 extern void circle_menu_init_entries(void *,void *,void *);

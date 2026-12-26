@@ -2,10 +2,10 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "game/moby.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern int snd_start_from_weights(int, int, int, int, int, int);
-extern void moby_transform_joint_to_world(char *, int, char *);
 typedef struct ObjectView ObjectView;
 extern ObjectView *part_spawn_glow_effect(char *, int, float);
 

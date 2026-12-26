@@ -6,13 +6,11 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "game/gameplay.h"
+#include "game/collision.h"
 
-/* func_PAL_L00_002B6B38, the PAL copy of func_L00_002B6BC8: the same C, where speeds become x6/5,
+/* hero_update_airborne_steering_pal, the PAL copy of hero_update_airborne_steering: the same C, where speeds become x6/5,
    accelerations x36/25 and frame counts x5/6 for 50 Hz. */
 
-extern int CollLine(void *, void *, int, void *, void *);
-extern void cam_offset_point_by_side_direction(void *, void *, float);
-extern void cam_set_view_space_vector_length(void *, void *, float);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
 extern unsigned char g_camera_l00_state[];
@@ -99,8 +97,6 @@ typedef struct {
     Vec4 direction;
 } HopSavedState;
 
-extern f32 math_approach_with_velocity(f32 *position, f32 target, f32 *velocity,
-                         f32 acceleration, f32 damping, f32 limit, s32 direction);
 
 /* Per-state airborne steering; shares the hop-velocity state cases with
    rac1-decomp's hero_update_hop_velocity. */

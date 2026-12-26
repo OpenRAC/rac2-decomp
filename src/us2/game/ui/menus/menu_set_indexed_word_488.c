@@ -1,13 +1,12 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 #include "game/text.h"
+#include "game/ui.h"
 
 
 /* lot6 -- measured bodies with sizes recorded in the catalogue. */
 void menu_set_indexed_word_488_us2(u8 *a0, s32 a1, s32 a2) { a0 += a1 * 4; *(s32 *)(a0 + 0x488) = a2; }
 
-
-extern void label_set_text(char *a, int b);
 
 /* stores the count in a field, then loops count times calling one helper on each successive 72-byte slot and passing the result to a second helper. */
 /* Sets the page's label count and fills each label with the localized string for its text id. */

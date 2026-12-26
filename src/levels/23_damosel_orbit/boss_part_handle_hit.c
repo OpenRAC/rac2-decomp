@@ -4,16 +4,19 @@
 #include "structs/hero.h"
 #include "pvars/damosel_orbit_boss_part.h"
 #include "vector_math.h"
-#include "game/render.h"
+#include "game/math.h"
+#include "game/particles.h"
 #include "game/moby.h"
+#include "game/render.h"
 
-/* func_L23_004278D8 is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
+
+/* boss_part_handle_hit is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line label in front of the division makes the assembler pad it with retail's two nops
-   (the effect func_L23_004160B0 uses). The division stays in a statement of its own.
+   (the effect enemy_handle_hit_sparks uses). The division stays in a statement of its own.
    Measured on this body:
-   - D_L23_001B36FC is a plain extern: it comes out absolute (`lui $at` + `lwc1`) outside a delay
+   - g_mothership_max_health is a plain extern: it comes out absolute (`lui $at` + `lwc1`) outside a delay
      slot, as retail; marked sda it would be one $gp-relative load;
-   - the particle emitter is func_L23_004160B0's, with its constants in the same order (90.0f,
+   - the particle emitter is enemy_handle_hit_sparks's, with its constants in the same order (90.0f,
      1/60, pi/180 as locals of the loop body) and `vec[2]` stored twice. */
 
 extern u8 *g_mothership_boss_moby __attribute__((sda));
@@ -26,16 +29,11 @@ extern float g_mothership_max_health;
 extern char g_hero_l23_state_block[];
 
 
-extern int FastDecTimer(u8 *);
-
 extern s32 mothership_is_attack_state(void);
 
 extern s32 mothership_is_held(void);
 
 extern void boss_start_fight_once(void);
-
-
-extern void part_l23_spawn_hit_sparks(u8 *);
 
 
 extern u8 *cam_moby_create(u8 *, s32, s32, s32, u8 *, u8 *, float *, float, float, s32);
@@ -72,7 +70,7 @@ void boss_part_handle_hit(Moby *moby) {
             vars->reaction.fade.color[0] = 0xFF;
             gfx_start_color_fade(moby, &vars->reaction.fade.timer);
             part_l23_spawn_hit_sparks(hit->source);
-            if (*(s16 *)(*(u8 **)((char *)hit + 0x20) + 0xAA) != 0x118F)
+            if (*(s16 *)(*(u8 **)(&hit->source) + 0xAA) != 0x118F)
                 vars->info.hit_timer = 0x14;
             if (moby->parts_left != 0) {
                 float health_ratio;

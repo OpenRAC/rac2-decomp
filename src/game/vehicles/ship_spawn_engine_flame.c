@@ -1,10 +1,9 @@
 #include "common.h"
+#include "structs/effect_record.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-extern void vec_fast_helper_e(void *, unsigned long long);
-extern void vec_copy_helper_b(void *, void *, void *);
 extern void part_draw_sprite_trail(void *, void *, int, float, float, float, unsigned int);
 extern void part_update_effect_records(void *);
 extern void part_add_effect_record(void *, void *);
@@ -12,17 +11,12 @@ extern float g_engine_flame_offsets __attribute__((sda));
 extern float g_engine_flame_velocity[4];
 extern char g_scene_playback_state[];
 
-typedef struct {
- float pos[4], velocity[4];
- float angle, rotation, size; unsigned int color;
- int unknown, life, unknown2, flags, first, last, unknown3, type;
-} Effect76;
 
 /* Draws one engine flame of the ship and adds a smoky puff behind it. */
 void ship_spawn_engine_flame(void *object, int index, int alternate)
 {
  float pos[4], step[4], matrix[12], first[4], second[4], combined[4];
- Effect76 effect;
+ EffectRecord effect;
  Moby *o = object;
  unsigned long long next;
  float strength, count, radius, small, start, end, inner, outer, width;
@@ -31,7 +25,7 @@ void ship_spawn_engine_flame(void *object, int index, int alternate)
  unsigned int color1, color2;
 #ifdef OPENRAC_HOSTGEN
  /* OpenRAC: the new record's colour and alpha now (+0x30, +0x38) are never set here: it is drawn once
-    with what the stack held, before func_002ED368 sets them. Retail's stack held 0x001A0000 and 0x001C0000
+    with what the stack held, before part_update_effect_records sets them. Retail's stack held 0x001A0000 and 0x001C0000
     there at every spawn of a New Game flight, an alpha byte of 0, so that draw changes no pixel; the host's
     held float bits, a puff of alpha up to 0xFD at the engine every tick. */
  effect.unknown = 0x001A0000;
@@ -68,21 +62,21 @@ void ship_spawn_engine_flame(void *object, int index, int alternate)
   part_draw_sprite_trail(pos, step, count2, outer, inner, 0.07499999552965164f, color2);
  }
  part_update_effect_records(object);
- effect.color = FastTweenColor(0x2f7f, 0x7f7f, math_random_float_range(0.0f, 1.0f));
+ effect.start_color = FastTweenColor(0x2f7f, 0x7f7f, math_random_float_range(0.0f, 1.0f));
  if (alternate) { low = 24; high = 40; }
  else { low = 31; high = 63; }
- effect.life = math_random_int_range(low, high);
+ effect.max_alpha = math_random_int_range(low, high);
  effect.size = math_random_float_range(1.0f, 2.0f);
- qcopy(effect.pos, pos);
- effect.pos[0] += math_random_float_range(-0.025f, 0.025f);
- effect.pos[1] += math_random_float_range(-0.025f, 0.025f);
- effect.pos[2] += math_random_float_range(-0.025f, 0.025f);
+ qcopy(effect.position, pos);
+ effect.position[0] += math_random_float_range(-0.025f, 0.025f);
+ effect.position[1] += math_random_float_range(-0.025f, 0.025f);
+ effect.position[2] += math_random_float_range(-0.025f, 0.025f);
  vec_clear_128(effect.velocity);
  qcopy(effect.velocity, g_engine_flame_velocity);
- effect.rotation = math_random_angle();
- effect.angle = math_random_float_range(90.0f, 180.0f) * 0.0002908882452175021f;
- effect.first = effect.last = math_random_int_range(70, 90);
- effect.type = 5;
+ effect.angle = math_random_angle();
+ effect.turn = math_random_float_range(90.0f, 180.0f) * 0.0002908882452175021f;
+ effect.timer = effect.life = math_random_int_range(70, 90);
+ effect.texture = 5;
  effect.flags = 1;
  if (!alternate) effect.flags = ((*(int *)(g_scene_playback_state + 0x34) % 2 + 1) << 1) | 1;
  part_add_effect_record(object, &effect);

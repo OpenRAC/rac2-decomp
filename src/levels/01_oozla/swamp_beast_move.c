@@ -45,7 +45,7 @@ void swamp_beast_move(Moby *object, void *input) {
     }
 }
 
-/* The same as func_L01_003B49D8, with the extra helper call the object asks for. */
+/* The same as swamp_beast_move, with the extra helper call the object asks for. */
 /* Same as the function above but uses a different move helper and returns its result. */
 int swamp_beast_move_with_speed(Moby *object, void *input, f32 *speed) {
     OozlaSwampBeastVars *vars = object->pvars;

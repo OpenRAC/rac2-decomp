@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/particle.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -44,14 +45,12 @@ typedef struct AgingProjectileVars {
 
 extern unsigned char g_bouncing_weapon_index;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_projectile_model_id __attribute__((sda));
 extern int g_splash_ripple_param_a __attribute__((sda)), g_splash_ripple_param_b __attribute__((sda));
-extern Collision g_collision_l17_result;
+extern CollisionHit g_collision_l17_result;
 extern WeaponRow g_weapon_l17_table[];
 extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 
 /* Read once as a GP macro load in a delay slot and otherwise as lui/lw, as at -G0 in retail. */
 extern int g_spark_effect_state __attribute__((sda));
@@ -70,20 +69,6 @@ extern char g_path_l17_table[];
 extern char g_path_point_template[];
 
 extern char g_path_transform_template[];
-
-
-extern void func_2EEEB8(void *, void *, void *);
-
-extern int func_2EEB28(char *);
-
-extern int func_2F00C0(float);
-
-extern float func_2EF4E0(float);
-
-
-extern float func_2F00B0(int);
-
-extern void func_332E48(char *);
 
 
 extern void falling_object_wake_up();
@@ -151,14 +136,14 @@ void part_update_fading(Particle *particle)
     if (particle == 0)
         return;
     extra = particle->data;
-    if (func_2EEB28(&particle->data[4]) != 0) {
-        func_332E48(particle);
+    if (FastDecTimer(&particle->data[4]) != 0) {
+        part_kill(particle);
         return;
     }
-    life_ratio = func_2F00B0(*(short *)(extra + 4)) / func_2F00B0(*(short *)(extra + 6));
-    wave = func_2EF4E0(life_ratio * 6.283186f);
+    life_ratio = IntToFloat(*(short *)(extra + 4)) / IntToFloat(*(short *)(extra + 6));
+    wave = FastSin(life_ratio * 6.283186f);
     particle->color = (particle->color & 0x00FFFFFF)
-                       + (func_2F00C0(math_fabs(func_2F00B0(*(int *)(extra + 0xC)) * wave)) << 24);
+                       + (FloatToInt(math_fabs(IntToFloat(*(int *)(extra + 0xC)) * wave)) << 24);
 }
 
 
@@ -328,15 +313,15 @@ void splash_projectile_update(Moby *obj) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_collision_l17_result;
+            CollisionHit *collision = &g_collision_l17_result;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     reread = &g_collision_l17_result;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_projectile_model_id || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
@@ -346,7 +331,7 @@ void splash_projectile_update(Moby *obj) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     obj->command = 1;
                     qcopy(obj->position, &collision->point);
                     reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -376,7 +361,7 @@ void aging_projectile_update(Moby *obj) {
     AgingProjectileVars *vars = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -403,13 +388,13 @@ void aging_projectile_update(Moby *obj) {
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_l17_result;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 reread = &g_collision_l17_result;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_projectile_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
@@ -424,7 +409,7 @@ void aging_projectile_update(Moby *obj) {
             }
         } else {
             collision = &g_collision_l17_result;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 obj->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -446,18 +431,8 @@ void aging_projectile_update(Moby *obj) {
 }
 
 
-/* func_L17_003A14A0 is defined in L17_0032C070-burst-g8.c. */
-
-/* func_L17_003A4740 is defined in L17_0032C070-grid.c. */
-
-/* func_L17_003BCBC8 is defined in L17_0032C070-g8.c: the -G8 profile of that
+/* flashing_update is defined in platform_update_bob_sway.c: the -G8 profile of that
    unit is what makes its register allocation come out right. */
-
-/* func_L17_003BCC30 is defined in L17_0032C070-path.c. */
-
-/* func_L17_003BCEC0 is defined in L17_0032C070-path.c. */
-
-/* func_L17_003BD310 is defined in L17_0032C070-hazard-g8.c. */
 
 /* runs seven two-stage transforms over a record reached from an id in the sub-object; the id -1
    aborts, and the last id is echoed into the shared resident word */
@@ -488,19 +463,12 @@ void platform_attach_path_to_lift(Moby *moby)
     for (i = 6; i >= 0; i--) {
         matrix_mul_vec3(point, template, matrix);
         template += 0x10;
-        func_2EEEB8(point, point, position);
+        FastVecAdd(point, point, position);
         point += 0x10;
     }
     hero = &g_hero;
     hero->path_constrain_pending = *(unsigned short *)&vars->path_ref_D0;
 }
-
-/* func_L17_003C3330 is defined in L17_0032C070-lift-g8.c. */
-
-
-/* func_L17_003C4090 is defined in L17_0032C070-motion-g8.c. */
-
-/* func_L17_003C45A0 is defined in L17_0032C070-carrier-g8.c. */
 
 
 /* raises the state word to 0x920 and runs a three-argument setup, or, when it is already 0x929,
@@ -553,8 +521,8 @@ zero:
     return 0;
 }
 
-/* twin of func_L17_003C3250 on the 0x128 sub-object id and its own table */
-/* Same as func_L17_003C3250, but for the second path of the platform. */
+/* twin of platform_attach_path_to_lift on the 0x128 sub-object id and its own table */
+/* Same as platform_attach_path_to_lift, but for the second path of the platform. */
 void platform_attach_path_to_transform(Moby *moby)
 {
     SmolgPathLiftVars *vars;
@@ -580,7 +548,7 @@ void platform_attach_path_to_transform(Moby *moby)
     for (i = 6; i >= 0; i--) {
         matrix_mul_vec3(point, template, matrix);
         template += 0x10;
-        func_2EEEB8(point, point, position);
+        FastVecAdd(point, point, position);
         point += 0x10;
     }
     hero = &g_hero;
@@ -588,22 +556,12 @@ void platform_attach_path_to_transform(Moby *moby)
 }
 
 
-/* func_L17_003C69A8 is defined in its dedicated-g8.c source. */
-
-/* func_L17_003C6CE8 is defined in its dedicated-g8.c source. */
-
-/* func_L17_003C7018 is defined in L17_0032C070-g8.c (this unit has no $gp access for it). */
-
-/* func_L17_003C71B0 is matched in L17_003C71B0.c (built with -mno-split-addresses). */
-
 /* Stores the second argument in the object's sub-record at 0xA4. */
 void platform_set_path_index(Moby *moby, int path_index)
 {
     *(int *)(moby->pvars + 0xA4) = path_index;
 }
 
-
-/* func_L17_003C7680 is matched in L17_0032C070-platform-g8.c. */
 
 /* true when the sub-object word at 0xBC holds the value two */
 /* Returns 1 when the platform's second path is in its waiting stage (stage 2). */

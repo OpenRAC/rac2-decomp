@@ -2,11 +2,12 @@
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/moby.h"
+#include "game/audio.h"
 #include "game/math.h"
-#include "game/particles.h"
+#include "game/moby.h"
 
-extern int func_003A0948(int, int, char *);
+extern struct Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
+
 extern float g_debris_spawn_height __attribute__((sda));
 
 /* Makes a big burst of debris and particles flying outward when the machine crashes to the ground. */
@@ -19,7 +20,7 @@ void part_spawn_crash_debris(Moby *self)
     int i;
     Particle *particle;
 
-    func_003A0948(2, 0, self);
+    PlayMobySound(2, 0, self);
     qcopy(pos, self->position);
     g_debris_spawn_height = pos[2];
     moby_spawn_scaled_effect(pos, 11.25f);

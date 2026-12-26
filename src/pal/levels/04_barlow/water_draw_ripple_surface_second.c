@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "game/text.h"
 #include "game/particles.h"
-/* func_PAL_L04_0040C050, the PAL copy of func_L04_00407B80: the same C, where the 1/60 time step becomes
+/* water_draw_ripple_surface_second_pal, the PAL copy of water_draw_ripple_surface_second: the same C, where the 1/60 time step becomes
    0.020000001f, the wave rate is scaled to 50 Hz as (x * 5 + 2) / 6, and the phase factor grows by 6/5. */
 #include "structs/moby.h"
 typedef struct { float x, y; } WaveUV;

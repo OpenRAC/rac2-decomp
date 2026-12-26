@@ -54,4 +54,3 @@ int arena_launch_fighter_toward_target_pal(Moby *object, float *target)
     } while ((short)*cursor++ >= 0);
     return 0;
 }
-

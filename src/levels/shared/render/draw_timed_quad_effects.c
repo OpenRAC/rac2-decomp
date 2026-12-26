@@ -2,27 +2,23 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/effect.h"
 #include "game/render.h"
 
 
 /* A quadword vector: .q moves all four floats at once. */
 
-/* A textured quad as func_00280B90 draws it (func_00281DE8 fills the same layout). */
+/* A textured quad as draw_world_quad draws it (gfx_init_quad_packet_state fills the same layout). */
 typedef struct {
     Vec4 corners[4];          /* 0x00 */
     u32 colors[4];              /* 0x40: one per corner */
     float uv[4][2];             /* 0x50: u, v per corner */
     u64 f70;                    /* 0x70 */
-    u64 tex0;                   /* 0x78: from func_0027C878 */
+    u64 tex0;                   /* 0x78: from GetEffectTextureDescriptor */
     u64 tex1;                   /* 0x80 */
     u64 alpha;                  /* 0x88: GS ALPHA blend (0x48 additive, 0x44 normal) */
 } EffectQuad;
 
-/* The effect's instance data. */
-typedef struct {
-    u8 pad00[8];
-    short age;                  /* 0x08: frames since the effect started */
-} EffectVars;
 
 typedef struct {
     int f00;
@@ -53,14 +49,14 @@ extern int FloatToInt(float value);
 extern void FastVecSub(void *out, void *a, void *b);
 extern void FastVecAdd(void *out, void *a, void *b);
 extern void vec_scale_to_length(void *out, void *in, float length);
-extern void FastVecScale(void *out, float scale, void *in);
+extern void FastVecScale(void *out, void *in, float scale);
 extern void FastVecCross(void *out, void *a, void *b);
 extern void transform_vector(void *out, void *point, void *matrix);
 extern void MeshDrawFourSigns(Moby *moby, float fade);
 extern void jitter_trail_draw(void);
 
 /* Draws the active rings, growing and fading with age, and a flickering core quad, all
-   facing D_L00_001B8DC0; the effect fades out over the last 30 frames of its life. */
+   facing g_camera_l00_position; the effect fades out over the last 30 frames of its life. */
 void DrawTimedQuadEffects(Moby *moby)
 {
     EffectQuad quad;
@@ -80,7 +76,7 @@ void DrawTimedQuadEffects(Moby *moby)
     EffectVars *vars = moby->pvars;
 
     if (moby->state != 2) {
-        age = vars->age;
+        age = (*(s16 *)(&vars->unk_08));
         if (age >= g_effect_lifetime_frames - 30)
             fade = IntToFloat(g_effect_lifetime_frames - age) / IntToFloat(30);
         else
@@ -99,11 +95,11 @@ void DrawTimedQuadEffects(Moby *moby)
         quad.uv[3][0] = 1.0f;
         quad.uv[3][1] = 1.0f;
 
-        /* A matrix facing D_L00_001B8DC0, placed at the moby. */
+        /* A matrix facing g_camera_l00_position, placed at the moby. */
         FastVecSub(billboard, &g_camera_l00_position, moby->position);
         vec_scale_to_length(billboard, billboard, 1.0f);
         billboard[3].q = (*(VecQuad *)moby->position);
-        FastVecScale(&billboard[2], -1.0f, ((Vec4 *)g_hero.gravity_dir));
+        FastVecScale(&billboard[2], ((Vec4 *)g_hero.gravity_dir), -1.0f);
         FastVecCross(&billboard[1], billboard, &billboard[2]);
         vec_scale_to_length(&billboard[1], &billboard[1], 1.0f);
         FastVecCross(&billboard[2], &billboard[1], billboard);
@@ -121,7 +117,7 @@ void DrawTimedQuadEffects(Moby *moby)
             quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3]
                 = (g_ring_color & 0xFFFFFF) | ((u32)alpha << 24);
             for (j = 0; j < 4; ++j) {
-                FastVecScale(&corner, size, &g_ring_quad_corners[j]);
+                FastVecScale(&corner, &g_ring_quad_corners[j], size);
                 transform_vector(&quad.corners[j], &corner, billboard);
             }
             draw_world_quad(&quad, 0, 0);
@@ -136,7 +132,7 @@ void DrawTimedQuadEffects(Moby *moby)
         FastVecAdd(&billboard[3], &billboard[3], moby->position);
         radius = g_ring_core_size + math_random_signed_float_range(0.0f, 0.1f);
         for (k = 0; k < 4; ++k) {
-            FastVecScale(&corner, radius, &g_ring_quad_corners[k]);
+            FastVecScale(&corner, &g_ring_quad_corners[k], radius);
             transform_vector(&quad.corners[k], &corner, billboard);
         }
         draw_world_quad(&quad, 0, 0);

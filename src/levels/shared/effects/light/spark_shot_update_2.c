@@ -3,8 +3,9 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/math.h"
+#include "game/moby.h"
+
 typedef union { u8 b[0x30]; u16 h[0x18]; int i[0xC]; float f[0xC]; void *p[0xC]; } View;
 typedef union { u8 b[0x40]; float f[0x10]; int i[0x10]; } State;
 extern float g_spark_hit_value_a MACRO_ADDR;
@@ -15,11 +16,10 @@ extern Params g_spark_params;
 extern int g_tether_l18_hit_result NOT_SDA;
 extern u8 g_explosion_effect_desc[] MACRO_ADDR;
 extern void *part_spawn_cloud(void *,void *,int,int,int,int,float,float,float,float,float);
-extern int func_001163B0(void);
 extern void *part_spawn_trailing_spark(void *,void *,int,int,float,int,int);
 extern int CollLine(void *,void *,int,int,void *);
 extern int coll_test_point(float,void *,int,int);
-extern int coll_process_hit(void *,int,int,float,void *);
+extern int coll_process_hit(void *, float, int, int, void *);
 /* Per-frame update for moby class 4707 (a spark shot). */
 /* Drifts a spark shot, spawns its effects, and explodes it on contact or timeout unless the hit is its owner. */
 void spark_l18_shot_update(Moby *moby) {
@@ -51,7 +51,7 @@ void spark_l18_shot_update(Moby *moby) {
         *(VecQuad *)spark_dir = *(VecQuad *)local_offset;
         matrix_mul_vec3(spark_dir,spark_dir,moby->rot_rows);
         math_apply_axis_rotation_to_quat(spark_dir,spark_dir,moby->rot_rows,math_random_angle());
-        if (func_001163B0() & 1)
+        if (rand() & 1)
             part_spawn_trailing_spark(path_point,spark_dir,g_spark_params.i[13],g_spark_params.i[14],(float)g_spark_params.i[15],g_spark_params.i[16],g_spark_params.i[17]);
         }
     }
@@ -70,7 +70,7 @@ void spark_l18_shot_update(Moby *moby) {
     if (CollLine(moby->position,next_pos,0,pvars->i[4],&hit) || coll_test_point(0.2f,next_pos,0,pvars->i[4]) || fast_dec_word_timer(pvars->b+0x34)) {
         if (g_tether_l18_hit_result) {
             if (g_tether_l18_hit_result != pvars->i[4]) {
-                coll_process_hit(moby->position,0,pvars->i[4],0.5f,&hit);
+                coll_process_hit(moby->position, 0.5f, 0, pvars->i[4], &hit);
                 SpawnExplosionEffects(moby,g_explosion_effect_desc,0,0.0f,0.0f,0,2,10,0.0f,0.0f,9.0f,0.666f,0,0.0f,0,1,-1,0,0x810001);
                 DeleteMoby(moby);
                 return;

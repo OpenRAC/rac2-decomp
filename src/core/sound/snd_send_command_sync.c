@@ -13,7 +13,6 @@ extern int g_snd_quiet_flag __attribute__((sda));
 extern int g_snd_active_buffer_index __attribute__((sda));
 extern int g_snd_dma_busy __attribute__((sda));
 extern int *g_snd_command_buffers[2] __attribute__((sda));
-extern void snd_PrepareReturnBuffer(void *, int);
 extern int sif_rpc_is_handle_valid(void *);
 extern void printf(char *, ...);
 extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, int, int);

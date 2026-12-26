@@ -10,16 +10,12 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/audio.h"
-
-/* func_PAL_L00_00391958 lives in L00_00391958-g8.c. */
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
 
 extern int g_frame_l00_counter __attribute__((section(".sdata")));
-extern void FastVecScale(void *, void *, float);
-extern void vec_random_direction(float *, float, float);
-extern void FastVecAdd(void *, void *, void *), vec_clear_128(VecQuad *);
-extern float math_random_float_range(float, float);
-extern int FastTweenColor(int, int, float), FloatToInt(float);
-/* func_PAL_L00_00392250, the PAL copy of func_L00_0038F178: the same C, where the kind, duration and size take the 50 Hz scale, 0.016666668f becomes 0.020000001f and 0.0011111111f becomes 0.0016000001f. */
+/* part_emit_sparkle_pal, the PAL copy of part_emit_sparkle: the same C, where the kind, duration and size take the 50 Hz scale, 0.016666668f becomes 0.020000001f and 0.0011111111f becomes 0.0016000001f. */
 void part_emit_sparkle_pal(Moby *actor) {
     char *state = actor->pvars;
     float offset[4], velocity[4], jitter[4];
@@ -53,16 +49,6 @@ extern void F6eb4f363_FUN_00282D30(char *local, int value, float scale);
 extern float F6eb4f363_FUN_002A7878(float low, float high);
 extern void *F6eb4f363_FUN_002BF728(char *object, char *local, float amount, float base);
 
-/* func_00303568 is defined in 00303568.c. */
-
-/* func_00303E20 is defined in 00303E20.c. */
-
-/* func_00304128 is defined in 00304128.c. */
-
-/* func_00304210 is defined in 00304210-g8.c. */
-
-/* func_00304AD0 uses the profile in 00304AD0-g8-qcopy.c. */
-
 /* Sometimes spawns a small puff of bubbles on the ground under the object. */
 void part_spawn_random_bubble_pal(Moby *object)
 {
@@ -77,7 +63,6 @@ void part_spawn_random_bubble_pal(Moby *object)
     F6eb4f363_FUN_002BF728(object->position, local, F6eb4f363_FUN_002A7878(0.05f, 0.1f) * 210000.0f, base);
 }
 
-extern int math_random_int_below(int mode);
 typedef struct {
     u8 pad00[0x23];
     u8 field23;
@@ -86,12 +71,6 @@ typedef struct {
 } NativeUpdate775View;
 typedef struct { int color[4]; } ParticleUpdateColors;
 extern ParticleUpdateColors g_spark_particle_colors;
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastAddRotations(float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float IntToFloat(int);
-extern int FastDecTimer(short *);
 
 /* Per-frame update of a drifting spark particle: sheds colored sparks, slows down, and removes itself when it fades or leaves the map (PAL). */
 void spark_particle_update_pal(Moby *object)
@@ -123,8 +102,8 @@ void spark_particle_update_pal(Moby *object)
                          0x4FFF, 37, 50, 120, 1);
         }
     }
-    object->rot[0] = FastAddRotations(object->rot[0], state->unk_10);
-    object->rot[1] = FastAddRotations(object->rot[1], state->unk_14);
+    object->rot[0] = FastAddRotations(object->rot[0], state->spin[0]);
+    object->rot[1] = FastAddRotations(object->rot[1], state->spin[1]);
     FastVecAdd(object->position, object->position, state);
     moby_mix_on_inner_data(object, state, state, 0.00584f);
     if (object->position[0] < 0.0f || object->position[1] < 0.0f ||
@@ -134,14 +113,14 @@ void spark_particle_update_pal(Moby *object)
     }
     if (state->timer < state->unk_1A / 4) {
         float amount = IntToFloat(state->timer);
-        object->scale = state->unk_1C * amount /
+        object->scale = state->scale * amount /
                                   IntToFloat(state->unk_1A / 4);
     }
     if (FastDecTimer((short *)&state->timer))
         DeleteMoby((NativeUpdate775View *)object);
 }
 
-/* func_PAL_L00_003929E0, the PAL copy of func_L00_0038F8B8: the same C, where 40, 23 and 60 become 33, 19 and 50, and the time stat takes the 50 Hz scale at each read. */
+/* visibomb_gun_update_pal, the PAL copy of visibomb_gun_update: the same C, where 40, 23 and 60 become 33, 19 and 50, and the time stat takes the 50 Hz scale at each read. */
 /* Partial resident view: only fields observed by the launch gate are named. */
 typedef struct { char pad00[0xA8]; unsigned short launches; char padAA[2]; unsigned int bestTime, mask; } LaunchStats;
 extern LaunchStats g_statistics_table;
@@ -149,9 +128,6 @@ extern int g_game_l00_mode[] __attribute__((sda)), g_input_lock_state[] __attrib
 extern unsigned int g_frame_counter __attribute__((section(".sdata")));
 extern unsigned int g_current_map_index[] __attribute__((sda));
 extern char *g_follow_camera_object;
-extern int fast_dec_word_timer(int *), weapon_spend_ammo(int, int);
-extern float vec_length_xy(void *), fast_arc_tan(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float), FastVecAdd(void *, void *, void *);
 extern void anim_start_blended_pal(void *, int, int, int), level_start_timed_object_once_pal(void);
 extern char *visibomb_create_missile_pal(char *, char *, float, float);
 /* Starts the tether when the shared input and movement gates permit it. */

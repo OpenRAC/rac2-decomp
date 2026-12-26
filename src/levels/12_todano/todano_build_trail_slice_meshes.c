@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/ui.h"
 
 extern int g_hero_l12_control_mode __attribute__((nosda));
 
@@ -15,8 +16,6 @@ extern char *g_level_pointer_unused __attribute__((sda));
    Near miss: nonmatching/levels/func_L12_00388038.c */
 
 extern int g_current_map_index;
-
-extern void *tv_screen_find_nearest(float, float, float);
 
 
 extern char g_trail_slice_mesh[];

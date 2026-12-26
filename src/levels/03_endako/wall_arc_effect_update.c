@@ -12,8 +12,7 @@
 extern int g_arc_effect_count;
 extern int g_wall_arc_flag_bit __attribute__((sda));
 extern float g_wall_arc_piece_lifetimes[8] SDATA(D_L03_001B1AF0) __attribute__((sda)), g_wall_arc_piece_spin[2] SDATA(D_L03_001B1AE8) __attribute__((sda)), g_wall_arc_piece_speeds[2] SDATA(D_L03_001B1AE0) __attribute__((sda));
-extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-extern void SpawnParticleBurst(void *,void *,void *,void *,void *,int,int);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern u8 *moby_create_configured(void *,void *,int,void *,int,int);
 extern void SpawnTintedEffects(void *,void *,int,int,float,float,float,float,void *,int,int);
 
@@ -45,7 +44,7 @@ void wall_arc_effect_update(Moby *moby) {
     case 2:
         part_explode_object_into_pieces(moby,g_wall_arc_piece_lifetimes,g_wall_arc_piece_spin,g_wall_arc_piece_speeds,63,0,g_wall_arc_flag_bit,0,65535,255,0);
         vec_local_offset_to_world(moby,&p,0,0,0);
-        SpawnExplosion(moby->position,0,25,20,20,20,45,1,0.75f,20,1,1,0,0);
+        SpawnExplosion(moby->position, 0.75f, 0, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20);
         PlayMobySound(0,0,moby);
         moby_compute_local_point(moby,&a,moby->scale*12,moby->scale*-15,moby->scale*20);
         b.f[0]=0; b.f[1]=-0.050000004f; b.f[2]=0;

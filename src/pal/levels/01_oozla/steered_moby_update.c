@@ -5,12 +5,13 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/particles.h"
-/* func_PAL_L01_003A9CB8, the PAL copy of func_L01_003A6638: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002ABBB8 becomes func_PAL_002AC718; rename func_L01_002BEB90 becomes func_PAL_L01_002BEC60; scale (*(u16 *)(object+0x34) | 0x41); wrap (vertical*maximum-F(state,0x4C)) (({e}) * 1.2f); lit 6 becomes 5; lit 5 becomes 2; rewrap object; rewrap D_L01_001AF878. */
-/* func_PAL_L01_003A9CB8: the update of a moby steered with the stick, by its state byte at +0x20.
+#include "game/collision.h"
+/* steered_moby_update_pal, the PAL copy of UpdateSteeredMoby: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename SetHeroMoveState becomes SetHeroMoveState_pal; scale (*(u16 *)(object+0x34) | 0x41); wrap (vertical*maximum-F(state,0x4C)) (({e}) * 1.2f); lit 6 becomes 5; lit 5 becomes 2; rewrap object; rewrap g_hover_state_flags. */
+/* steered_moby_update_pal: the update of a moby steered with the stick, by its state byte at +0x20.
  * State 0 copies the yaw at +0x18 to +0x44 and starts animation 1. State 1 turns and moves the
  * moby, probes the move with collision lines and slides along what they hit; on Circle it spawns
  * an explosion, damages the mobys in range and starts the timer at +0x40 (state 2). State 2 waits
- * for the timer, then calls func_003355A8 and func_PAL_L01_002BEC60 and deletes the moby, as state 1
+ * for the timer, then calls cam_set_mode_state and SetHeroMoveState_pal and deletes the moby, as state 1
  * does when the moby leaves the 2..1021 box. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -54,8 +55,6 @@ extern void anim_start_blended_pal(void *,int,int,int);
 extern void hero_get_clamped_stick_tilt(float *,float *);
 extern void moby_move_with_collision(void *);
 extern void gfx_draw_vehicle_beam(void *,void *);
-extern int CollLine(void *,void *,int,void *,void *);
-extern s32 func_L00_002EE4D8(void *,void *,float);
 extern void SpawnExplosionEffects_pal(char *owner, void *direction, float *position,
     float radius, float damage, int sparks, int flashes, int smoke,
     float glow, float white, float cutoff, float scale, int sound, float blast,
@@ -76,9 +75,9 @@ void steered_moby_update_pal(Moby *moby)
     int line_flags = 0;          /* CollLine flags */
     void *line_packet = 0;       /* CollLine result packet: none */
     int detonate = 0x20;        /* PAD_CIRCLE in the pressed mask */
-    int sphere_flags = 0x10;     /* func_00277F48 flags */
-    void *sphere_hit = 0;        /* func_00277F48 result: none */
-    int spared = 0;             /* func_002A9850: no moby is left out */
+    int sphere_flags = 0x10;     /* coll_process_hit flags */
+    void *sphere_hit = 0;        /* coll_process_hit result: none */
+    int spared = 0;             /* moby_queue_knockback_for_nodes: no moby is left out */
     float *explosion_at = 0;     /* SpawnExplosionEffects position: the owner's */
     int sparks = 10, flashes = 3, smoke = 16;
 
@@ -184,7 +183,7 @@ void steered_moby_update_pal(Moby *moby)
             matrix_from_basis_rows(inverse,moby->rot_rows);
             FastVecSub(displacement,moby->position,previous);
             transform_vector(displacement,displacement,inverse);
-            func_L00_002EE4D8(displacement,displacement,math_fabs(state->speed));
+            clamp_vec_length_xy(displacement,displacement,math_fabs(state->speed));
             matrix_mul_vec3(displacement,displacement,moby->rot_rows);
             FastVecAdd(moby->position,previous,displacement);
             if (g_pad_state.pressed & detonate) {

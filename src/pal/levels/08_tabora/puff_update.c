@@ -29,4 +29,3 @@ void puff_update_pal(Moby *moby) {
         break;
     }
 }
-

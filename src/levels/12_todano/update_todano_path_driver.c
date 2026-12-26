@@ -2,13 +2,14 @@
 #include "common.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
-#include "game/moby.h"
 #include "vector_math.h"
-#include "game/audio.h"
-#include "game/math.h"
 #include "game/animation.h"
+#include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
 #include "game/particles.h"
+
 
 typedef struct {
     u8 pad[0x50];
@@ -44,13 +45,13 @@ extern float g_driver_tilt_x_speed __attribute__((sda));
 extern float g_driver_turn_speed __attribute__((sda));
 extern float g_driver_move_speed __attribute__((sda));
 extern void part_spawn_driver_spark_bursts(void *);
-extern float coll_probe_ground_height_below(float,void *,int);
+extern float coll_probe_ground_height_below(void *, int, float);
 extern int space_tourist_launch(int,void *,void *);
 extern int space_tourist_all_idle(int);
 extern void moby_reset_to_saved_position(void *);
 extern int path_is_at_last_point(void *);
 
-#define SOUND_ENTRY(index) ((DriverSound *)((s32)D_00188660 + (index) * 0x70))
+#define SOUND_ENTRY(index) ((DriverSound *)((s32)g_sound_state + (index) * 0x70))
 #define SOUND_LIVE(index) (SOUND_ENTRY(index)->owner == self && SOUND_ENTRY(index)->active)
 /* Stops the driver's sound if its voice slot is still active and still belongs to this moby,
    then forgets the slot (-1). */
@@ -131,7 +132,7 @@ void UpdateTodanoPathDriver(Moby *self)
             matrix_mul_vec3(launch_end,g_driver_sight_end_local,self->rot_rows);
             FastVecAdd(launch_end,launch_end,self->position);
             launch_end[2] += 2.0f;
-            launch_end[2] = coll_probe_ground_height_below(0.5f,launch_end,0);
+            launch_end[2] = coll_probe_ground_height_below(launch_end, 0, 0.5f);
             if (!space_tourist_launch(state->trigger,launch_start,launch_end)) {
                 moby_reset_to_saved_position(g_moby_list_start + (state->child << 8));
                 moby_set_state(self,4,-1);

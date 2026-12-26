@@ -10,17 +10,17 @@
 #include "game/collision.h"
 #include "game/particles.h"
 
-/* func_PAL_L11_0042AFE0, the PAL copy of func_L11_00425F10: the same C at 50 Hz. Animation
+/* tribe_fighter_update_pal, the PAL copy of tribe_fighter_update: the same C at 50 Hz. Animation
    blend frames and the 0x260 timer are scaled by ((s32)(x) * 5 + 2) / 6 (constants folded:
    10 -> 8, 30 -> 25, 40 -> 33, the 300 timer limit -> 250), per-frame speeds are x6/5 and
    per-frame accelerations x36/25; the 15-degree facing test stays, the shared vector scale
    0.5f becomes 0.6f and the two 11.0f animation-frame tests become 14.0f and 12.0f.
    PAL-own callees take their func_PAL_ names. */
 
-/* func_L11_00425F10: the level's two-switch AI update (state 0x95, then animation state 0x20).
-   Built -G8 -g in its own unit: D_L11_001B0FEC/0FF8/0FFC are $gp-relative in ordinary flow,
+/* tribe_fighter_update: the level's two-switch AI update (state 0x95, then animation state 0x20).
+   Built -G8 -g in its own unit: g_tribe_fighter_spark_color_a/0FF8/0FFC are $gp-relative in ordinary flow,
    while the incomplete sda arrays below keep retail's lui form outside delay slots (and the
-   $gp store of D_L11_001AED04 inside one). -g supplies the pre-div.s nop pair.
+   $gp store of g_active_rider_count inside one). -g supplies the pre-div.s nop pair.
    The moby table base is read-only here; its const qualifier lets sched1 order the
    0x548 load before the 0x290 store as retail does. */
 
@@ -44,8 +44,6 @@ extern s32 moby_step_controller_pal(u8 *, void *, f32);
 extern s32 path_follow_nodes_pal(u8 *, void *);
 extern int moby_l01_turn_toward_target_pal(u8 *, void *);
 extern s32 moby_turn_toward_target_and_step_pal(u8 *, void *, f32);
-extern f32 vec_spring_to_target(void *, void *, void *, f32, f32, f32);
-extern f32 math_spring_float_to_goal(void *, void *, f32, f32, f32, f32);
 extern s32 math_is_value_within_step_pal(u8 *, f32);
 extern char *SpawnStateVectorMoby(u8 *, f32 *, f32 *, f32);
 extern void *part_spawn_ground_effect(void *, u32, u32, u32, s32, void *, f32, f32, f32, s32);
@@ -53,7 +51,6 @@ extern int coll_sweep_from_object(void *, void *, s32, f32, f32, f32, s32, s32, 
 extern void SetDeathBits_pal(u8 *, s32, s32);
 extern void part_spawn_explosion_with_sparks_pal(u8 *, void *, f32, f32, s32);
 extern s32 tribesman_tick_linked_clock(u8 *);
-extern void func_002A0F48(void *);
 extern void saur_beast_prepare_two_stage_anim_pal(u8 *arg0);
 extern int saur_beast_walk_to_target_pal(u8 *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin);
 
@@ -101,7 +98,7 @@ void tribe_fighter_update_pal(Moby *moby) {
     u16 *member_ptr;
     u8 *moby_table;
     Moby *member;
-    u8 *member_vars;
+    TribeFighterVars *member_vars;
     f32 member_distance;
     Moby *mount;
     u8 *mount_vars;
@@ -110,7 +107,7 @@ void tribe_fighter_update_pal(Moby *moby) {
     u8 *mount_c;
     s32 *path_point;
     s32 *path_point_b;
-    u8 *mount_d;
+    Moby *mount_d;
     f32 f2_19;
     f32 f2_20;
     s32 roll_b;
@@ -384,7 +381,7 @@ void tribe_fighter_update_pal(Moby *moby) {
                 vars->child_29C->draw_dist = (u16)moby->draw_dist;
                 (((u8 *)(void *)vars->child_29C))[0x31] = 1;
                 vars->child_29C->light = moby->light;
-                func_002A0F48((void *)vars->child_29C);
+                refresh_moby_spatial_bounds((void *)vars->child_29C);
                 vars->child_29C->collision = 0;
                 moby_copy_joint_transform_to_object(moby, (void *)vars->child_29C, 3, 0);
                 vars->has_shot = 1;
@@ -637,10 +634,10 @@ void tribe_fighter_update_pal(Moby *moby) {
                     do {
                         member = moby_table + ((*member_ptr & 0x7FFF) << 8);
                         member_vars = member->pvars;
-                        if (*(s32 *)(member_vars + 0x294) == 0) {
+                        if (member_vars->mood == 0) {
                             member_distance = vec_distance_xy(member->position, g_hero.motion.pos);
-                            if (member_distance < vec_distance_xy(moby->position, g_hero.motion.pos) && *(f32 *)(member_vars + 0x20) > 0.0f) {
-                                *(s32 *)(member_vars + 0x294) = 1;
+                            if (member_distance < vec_distance_xy(moby->position, g_hero.motion.pos) && member_vars->info.health > 0.0f) {
+                                member_vars->mood = 1;
                                 vars->mood = 0;
                                 if (moby->next_seq != 2)
                                     anim_start_blended_pal(moby, 2, 0, 0x8);
@@ -745,10 +742,10 @@ void tribe_fighter_update_pal(Moby *moby) {
             mount_d = g_moby_l11_table[0] + (vars->linked_moby_3 << 8);
             moby_step_controller_pal(moby, moby->position, fast_arc_tan(*(f32 *)((u8 *)path_point + 0x10) - moby->position[0],
                                                            *(f32 *)((u8 *)path_point + 0x14) - moby->position[1]));
-            moby->position[0] = *(f32 *)(mount_d + 0x10);
-            moby->position[1] = *(f32 *)(mount_d + 0x14);
-            moby->position[2] = *(f32 *)(mount_d + 0x18) + 1.5f;
-            euler_rotation_basis(mount_d + 0xC0, moby->rot);
+            moby->position[0] = mount_d->position[0];
+            moby->position[1] = mount_d->position[1];
+            moby->position[2] = mount_d->position[2] + 1.5f;
+            euler_rotation_basis(mount_d->rot_rows, moby->rot);
             path_point_b = (s32 *)((u8 *)g_path_l11_table[vars->route_path] + vars->route_point * 0x10);
             if (fast_arc_tan(*(f32 *)((u8 *)path_point_b + 0x10) - moby->position[0],
                               *(f32 *)((u8 *)path_point_b + 0x14) - moby->position[1]) <= 0.6108653f) {

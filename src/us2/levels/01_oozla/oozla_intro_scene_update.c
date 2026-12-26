@@ -6,9 +6,11 @@
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
+#include "game/render.h"
+#include "game/ui.h"
 
-/* func_US2_L01_002F3140, the USA v2.00 copy of func_L01_002F2570: the same C, where the 0xFA0
- * test also requires D_001A79F0 != 0x33. kind holds 0xFA0 ahead of its compare: its longer life
+/* oozla_intro_scene_update_us2, the USA v2.00 copy of oozla_intro_scene_update: the same C, where the 0xFA0
+ * test also requires g_current_map_index != 0x33. kind holds 0xFA0 ahead of its compare: its longer life
  * lets loop.c hoist it in the first pass, past the threshold the new test's insns would miss. */
 /* The clear proves an 80-byte state span; this view covers that span. */
 typedef struct TrailCamera {
@@ -36,12 +38,7 @@ extern SceneManager g_ship_trail_state;
 extern TrailCamera g_trail_camera;
 
 extern void UpdateEquipmentPieces_us2(char *);
-extern void InitializeBoltPointChain(char *);
-extern void beam_update_chain_points(char *);
 extern void ship_build_trail_mesh(void *);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
-extern char *tv_screen_find_nearest(float, float, float);
 
 /* Updates the Oozla intro scene objects and the trail camera each frame. */
 void oozla_intro_scene_update_us2(void)

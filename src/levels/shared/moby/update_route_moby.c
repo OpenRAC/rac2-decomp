@@ -20,7 +20,7 @@ typedef struct { char pad0[0x464]; u8 collected[1]; } RouteLevelState;
 extern RouteLevelState g_level_collected_flags;
 extern int taxi_is_flying(void *);
 extern void table_set_entry_field(void *, int);
-extern float MobySpringTurn(void *, void *, float, float, float, float);
+extern float MobySpringTurn(void *, float, void *, float, float, float);
 extern int moby_move_along_path(void *, int, void *);
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void hud_show_event_notice(void *, int);
@@ -138,7 +138,7 @@ void UpdateRouteMoby(char *moby)
                     moby_fuse_linked_objects(moby,g_path_list[st->depart[i]]+16,rot,0,0);
                     st->baseHeight=F(g_path_list[st->depart[i]],0x18);
                 }
-                MobySpringTurn(moby,&st->yawRate,fast_arc_tan(F(g_path_list[st->depart[i]],0x20)-F(moby,0x10),F(g_path_list[st->depart[i]],0x24)-F(moby,0x14)),0.00116355298087f,0.00116355298087f,0.104719772935f);
+                MobySpringTurn(moby, fast_arc_tan(F(g_path_list[st->depart[i]],0x20)-F(moby,0x10),F(g_path_list[st->depart[i]],0x24)-F(moby,0x14)), &st->yawRate, 0.00116355298087f, 0.00116355298087f, 0.104719772935f);
             }
             M->route=i; M->state=2; M->flags32=0x80;
             st->timer=g_path_wait_seconds*(1.0f/60); st->moving=1; st->forcedRoute=-1;
@@ -153,7 +153,7 @@ void UpdateRouteMoby(char *moby)
         break;
     case 3: {
         int i;
-        MobySpringTurn(moby,&st->yawRate,fast_arc_tan(F(g_path_list[st->depart[M->route]],0x20)-F(moby,0x10),F(g_path_list[st->depart[M->route]],0x24)-F(moby,0x14)),0.000581776490435f,0.000581776490435f,0.0203621778637f);
+        MobySpringTurn(moby, fast_arc_tan(F(g_path_list[st->depart[M->route]],0x20)-F(moby,0x10),F(g_path_list[st->depart[M->route]],0x24)-F(moby,0x14)), &st->yawRate, 0.000581776490435f, 0.000581776490435f, 0.0203621778637f);
         math_approach_target_with_direction_mode(moby+0xF4,0,&st->pitchRate,g_path_pitch_rate*0.000004848137291264255f,g_path_pitch_rate*0.000004848137291264255f,0.20943954586982727f,0);
         math_approach_target_with_direction_mode(moby+0xF0,0,&st->rollRate,g_path_roll_rate*0.000004848137291264255f,g_path_roll_rate*0.000004848137291264255f,0.20943954586982727f,0);
         if(g_hero.ground_moby==moby && !g_hero.air_frames) {
@@ -177,7 +177,7 @@ void UpdateRouteMoby(char *moby)
                     moby_fuse_linked_objects(moby,g_path_list[st->depart[i]]+16,rot,0,0);
                     st->baseHeight=F(g_path_list[st->depart[i]],0x18);
                 }
-                MobySpringTurn(moby,&st->yawRate,fast_arc_tan(F(g_path_list[st->depart[i]],0x20)-F(moby,0x10),F(g_path_list[st->depart[i]],0x24)-F(moby,0x14)),0.00116355298087f,0.00116355298087f,0.104719772935f);
+                MobySpringTurn(moby, fast_arc_tan(F(g_path_list[st->depart[i]],0x20)-F(moby,0x10),F(g_path_list[st->depart[i]],0x24)-F(moby,0x14)), &st->yawRate, 0.00116355298087f, 0.00116355298087f, 0.104719772935f);
             }
             M->route=i; M->state=2; M->flags32=0x80;
             st->timer=g_path_wait_seconds*(1.0f/60); st->moving=1; st->forcedRoute=-1;

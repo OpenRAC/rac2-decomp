@@ -5,6 +5,7 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
+#include "structs/impact.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyApplyHitDamageGameVars {
@@ -25,17 +26,17 @@ extern void gfx_update_color_fade_pal(char *, char *);
 void moby_apply_hit_damage_game_pal(Moby *object)
 {
     MobyApplyHitDamageGameVars *state = object->pvars;
-    char *hit = moby_get_hit(object, 0x30001, 0);
+    Impact *hit = moby_get_hit(object, 0x30001, 0);
     float direction[4];
 
     fast_dec_word_timer((int *)&state->timer_28);
     fast_dec_word_timer((int *)&state->timer_2C);
-    if (hit != 0 && (*(int *)(hit + 0x20) != state->unk_34 ||
+    if (hit != 0 && (hit->source != state->unk_34 ||
                      state->timer_28 == 0)) {
-        state->unk_34 = *(int *)(hit + 0x20);
+        state->unk_34 = hit->source;
         state->timer_28 = 25;
         if (state->timer_2C == 0) {
-            if (*(unsigned short *)(hit + 0x28) == 0x101 && state->unk_30 == 0) {
+            if (*(unsigned short *)(&hit->kind) == 0x101 && state->unk_30 == 0) {
                 state->timer_2C = 83;
                 state->unk_30 = 1;
             } else {
@@ -43,7 +44,7 @@ void moby_apply_hit_damage_game_pal(Moby *object)
             }
         }
         PlayMobySound(0, 0, object);
-        state->unk_24 -= *(float *)(hit + 0x2C);
+        state->unk_24 -= hit->damage;
         gfx_start_color_fade_pal(object, state);
         if (state->unk_24 < 0.0f) {
             vec_add_random_offset(direction, 0.6f);
@@ -55,7 +56,3 @@ void moby_apply_hit_damage_game_pal(Moby *object)
     ((unsigned char *)object)[0xA8] = 0xFF;
     gfx_update_color_fade_pal(object, state);
 }
-
-
-/* func_PAL_0030FCE8 is defined in 0030F2B0-spring.c. */
-

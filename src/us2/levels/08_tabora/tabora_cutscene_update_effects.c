@@ -1,10 +1,10 @@
 /*
- * func_US2_L08_003093B8, the USA v2.00 copy of func_L08_00308888: the same C, where the
- * 0xFA0 actors' effect is also skipped when D_001A79F0 is 0x33, and func_002E64A0 is
- * this release's func_US2_002E72D8.
- * Scripted level effects, one phase per D_L08_001BD800.phase.
+ * tabora_cutscene_update_effects_us2, the USA v2.00 copy of tabora_cutscene_update_effects: the same C, where the
+ * 0xFA0 actors' effect is also skipped when g_current_map_index is 0x33, and UpdateEquipmentPieces is
+ * this release's UpdateEquipmentPieces_us2.
+ * Scripted level effects, one phase per g_tabora_scene.phase.
  * Built with -G64 and gcse left on: the per-phase lui of the scene is reload
- * rematerializing PRE's spilled reaching register for %hi(D_L08_001BD800).
+ * rematerializing PRE's spilled reaching register for %hi(g_tabora_scene).
  * The 0xFA0 class held in `kind` inside `if (p)` lives four insns in one block, so the
  * first loop pass hoists it ahead of the actor-list giv; 0x33 follows in the rerun pass.
  */
@@ -12,8 +12,8 @@
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/animation.h"
+#include "game/math.h"
 
 
 typedef struct TaboraParticleData {
@@ -86,7 +86,7 @@ extern unsigned char *part_spawn_fading(void *, int, int, int, int, int, int, fl
 void tabora_cutscene_update_effects_us2(void) {
     float v[4] __attribute__((aligned(16)));
     float w[4] __attribute__((aligned(16)));
-    /* Adjacent in the frame: func_002833F0 fills all three as rows of one matrix. */
+    /* Adjacent in the frame: euler_rotation_basis fills all three as rows of one matrix. */
     float matrix[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
     float forward[4] __attribute__((aligned(16)));

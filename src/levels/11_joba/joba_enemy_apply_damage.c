@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/math.h"
+#include "game/animation.h"
 
 #include "pvars/arachnoid.h"
 #include "pvars/sliding_gate.h"
@@ -28,12 +29,9 @@ extern void joba_beams_draw(u8 *arg0);
 extern void UpdateJobaFourFramePoses(u8 *arg0);
 
 
-extern void joint_turn_set_cheat_scale(u8 *arg0, void *arg1, f32 arg2, s32 arg3, s32 arg4);
-
-
 /* The prototype returns a value: that keeps $v0 busy after the call, as the retail has it. */
 
-extern s32 weapon_select_aim_target(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5);
+extern s32 weapon_select_aim_target(u8 *arg0, s32 arg1, f32 arg4, f32 arg5, s32 arg2, s32 arg3);
 
 extern void joba_enemy_reset(u8 *arg0);
 
@@ -83,7 +81,7 @@ void joba_enemy_apply_damage(u8 *moby_arg) {
         *(s32 *)&vars->info.health = 0;
         joba_enemy_reset(moby);
     }
-    vars->has_aim = weapon_select_aim_target(moby, vars->aim_target, 0, 0, 200.0f, 200.0f);
+    vars->has_aim = weapon_select_aim_target(moby, vars->aim_target, 200.0f, 200.0f, 0, 0);
 }
 
 /* Arms the object's two state records through two callbacks and the class setup, then, when

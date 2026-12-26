@@ -38,7 +38,6 @@ extern char g_swing_camera_state_block[];
 extern float g_swing_camera_yaw, ref_L06_0047A408_04;
 extern char g_hero_state_block[];
 extern s32 g_pad_pressed_flags[];
-extern void follow_camera_lock_stick(void);
 extern void cam_set_follow_distance(f32);
 
 extern int cam_is_hero_in_volume(void *);

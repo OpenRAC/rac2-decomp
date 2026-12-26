@@ -1,22 +1,15 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 #include <stdarg.h>
 
-extern void r1_func_0011AD70(void *addr, s32 size);
-
-extern int r1_func_00118C70(void *);
 
    /* CreateSema */
-extern void r1_func_00118C80(int);
 
      /* DeleteSema */
-extern int r1_func_00118CB0(int);
 
 typedef signed int s32_1B4C8;
 
-extern s32_1B4C8 r1_func_00118C70();
-
-extern s32_1B4C8 r1_func_00118CB0();
 
 extern int r1_D_0012FDA4;
 
@@ -31,11 +24,6 @@ struct SifFileSlot {
     s32 reservedC;
 };
 
-extern s32 r1_func_00118C90(s32);
-
-extern s32 r1_func_00118CB0(s32);
-
-extern s32 r1_func_0011B4C8(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
 typedef struct {
     int sema;
@@ -51,7 +39,6 @@ extern char r1_D_001575C0[];
 
 extern char r1_D_00158080[];
 
-extern int r1_func_0011B4C8();
 
 struct SemaphoreParameters2 {
     s32 count;
@@ -101,7 +88,6 @@ extern s32 r1_func_00118C70_1C5C0(struct SemaphoreParameters2 *) __asm__("r1_fun
 
 extern s32 r1_func_00118C80_1C5C0(s32) __asm__("r1_func_00118C80");
 
-extern void r1_func_0011AD70(void *, s32);
 
 /* rac1-decomp src/core/00119D88.c: func_0011C5C0 */
 /* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/sdk/library/sceRead.c, sceRead. */

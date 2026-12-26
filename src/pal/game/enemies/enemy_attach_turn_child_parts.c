@@ -27,4 +27,3 @@ void enemy_attach_turn_child_parts_pal(float angle, char *parent, char **childre
         children++;
     }
 }
-

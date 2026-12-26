@@ -4,9 +4,9 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/render.h"
 
-extern int coll_process_hit(void *, int, void *, void *, float);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
+extern int coll_process_hit(void *, float, int, void *, void *);
 extern void target_marker_draw(void *);
 extern unsigned char *g_impact_l09_moby_table[];
 
@@ -15,7 +15,7 @@ extern unsigned char *g_impact_l09_moby_table[];
 
    When the object is within twice its 0x32 range of the sub-object's 0x140 point: refreshes
    the sub-object's 0x340 block, aims its 0x278/0x3DC and 0x274/0x3E0 angles along the
-   0x370 to 0x390 direction, copies 0x390 to 0x330, optionally registers func_L09_003FD7D0
+   0x370 to 0x390 direction, copies 0x390 to 0x330, optionally registers target_marker_draw
    when the 1.4 * 0x434 sphere test hits, and records in 0x3AC/0x44C the last hit whose
    type is 0xCB, 0x76C or 0xEB0. Returns whether it was in range. */
 int aim_update_at_target(Moby *moby, int register_overlay) {
@@ -55,7 +55,7 @@ int aim_update_at_target(Moby *moby, int register_overlay) {
                 gfx_add_draw_callback_third(target_marker_draw, moby);
             }
         }
-        count = coll_process_hit(hit_point, 0, 0, 0, vars->hit_radius * 0.9f);
+        count = coll_process_hit(hit_point, vars->hit_radius * 0.9f, 0, 0, 0);
         if (count > 0) {
             for (i = 0; i < count; i++) {
                 if (g_impact_l09_moby_table[i] != 0) {

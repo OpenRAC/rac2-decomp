@@ -1,5 +1,7 @@
 #include "common.h"
-#include "game/gameplay.h"
+#include "game/text.h"
+
+extern void *memset(void *, int, int);
 
 /* libgcc single-precision software floating point, EE build - vendored copy.
  *
@@ -517,9 +519,6 @@ static __inline__ void *read_pointer(void *p) {
 static __inline__ struct dwarf_cie *get_cie(fde *f) {
     return (struct dwarf_cie *)((void *)&f->CIE_delta - f->CIE_delta);
 }
-
-extern int func_00115544(const char *, const char *);
-extern unsigned int func_001157AC(const char *);
 
 
 static __inline__ unsigned int read_1byte(void *p) { return *(unsigned char *)p; }

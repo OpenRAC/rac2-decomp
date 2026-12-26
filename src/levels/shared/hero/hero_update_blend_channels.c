@@ -3,7 +3,6 @@
 #include "game/math.h"
 
 extern u8 g_hero[];
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Sets the target values for the hero's three blend channels from what the hero is doing, then eases the channels toward those targets. */
 void hero_l01_update_blend_channels(void) {

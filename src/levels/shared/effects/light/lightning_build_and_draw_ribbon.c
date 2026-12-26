@@ -6,6 +6,10 @@
 #include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers. */
 
@@ -54,7 +58,7 @@ void lightning_build_and_draw_ribbon(char *moby, char *state)
         DrawTaperedTwoLayerRibbon(moby, math_random_int_range(0, 0x40), points, 9);
 }
 
-/* One of the thirty 0xA0-byte records at D_L00_0023DDA0 that func_L00_003BBB68 updates for
+/* One of the thirty 0xA0-byte records at g_spark_slot_records that effect_update_spark_slots updates for
    its owner. Measured layout; the field roles are inferred from this function alone. */
 typedef struct {
     float out0[4];          /* 0x00: ang0 through the two angle helpers, times amp0 */
@@ -77,41 +81,17 @@ typedef struct {
 
 extern Slot g_spark_slot_records[];
 
-/* The 0xE0-byte class records; D_00139568 maps a class number to its record. */
-typedef struct {
-    char pad_00[0x74];
-    float f74;
-    char pad_78[0xE0 - 0x78];
-} Class;
-
-
-extern void func_00282D30_6(void *out, void *in, float scale);
-extern void func_00282CC0_6(void *out, void *in1, void *in2);
-extern void func_00282CF0_9(char *out, char *first, char *second);
-extern void func_00282F20_2(void *out, void *in, float scale);
-extern float func_00283B98_8(float angle, float step);
-extern float func_00283180_8(float angle);
-extern float func_00283198_8(float angle);
-extern char *func_002AB1F0_8(char *object);
-extern void func_00282D08_8(void *out, void *from, void *to, float t);
-extern float func_00283CE0_8(int ticks);
-extern int func_00282948_8(void *timer);
-extern void func_002A8C00_8(void *packet, char *owner, int flags, void *direction, float amount);
-extern void func_002A8E20_8(char *target, void *packet);
-extern int func_0032D758_8(char *target, int kind, int value);
-extern int func_002E5CF8_8(int index, int mode, char *object);
-extern void part_l00_spawn_spark_burst_2(void *pos, void *direction, int count, unsigned int color);
 
 /* Returns the weapon table record at the given index. */
-static inline Class *Class3BBB68At(int index)
+static inline WeaponRow *Class3BBB68At(int index)
 {
-    return (Class *)&g_weapon_l00_table[index].is_weapon;
+    return (WeaponRow *)&g_weapon_l00_table[index].is_weapon;
 }
 
 /* Steps every record the owner holds: refreshes its start from the owner, advances the two
    angle triples (faster while the approach timer runs), and while it has a target moves its
    position towards it. When the approach timer expires and the target is still live, it
-   sends one hit packet (func_002A8C00/func_002A8E20) and marks the record; when the life
+   sends one hit packet (make_hit_descriptor/QueueMobyImpact) and marks the record; when the life
    timer expires the record is released and the owner's count drops. */
 /* Updates every spark slot owned by this effect: it spins them, moves them toward the target,
    deals damage when they arrive, and frees them when their time runs out. */
@@ -137,56 +117,56 @@ void effect_update_spark_slots(Moby *owner)
         slot = &g_spark_slot_records[i];
         slot->start = *(VecQuad *)owner->position;
         if (slot->time) {
-            slot->ang0[0] = func_00283B98_8(slot->ang0[0], slot->rate0[0] * 100.0f);
-            slot->ang0[1] = func_00283B98_8(slot->ang0[1], slot->rate0[1] * 100.0f);
-            slot->ang0[2] = func_00283B98_8(slot->ang0[2], slot->rate0[2] * 100.0f);
-            slot->ang1[0] = func_00283B98_8(slot->ang1[0], slot->rate1[0] * 100.0f);
-            slot->ang1[1] = func_00283B98_8(slot->ang1[1], slot->rate1[1] * 100.0f);
-            slot->ang1[2] = func_00283B98_8(slot->ang1[2], slot->rate1[2] * 100.0f);
+            slot->ang0[0] = FastAddRotations(slot->ang0[0], slot->rate0[0] * 100.0f);
+            slot->ang0[1] = FastAddRotations(slot->ang0[1], slot->rate0[1] * 100.0f);
+            slot->ang0[2] = FastAddRotations(slot->ang0[2], slot->rate0[2] * 100.0f);
+            slot->ang1[0] = FastAddRotations(slot->ang1[0], slot->rate1[0] * 100.0f);
+            slot->ang1[1] = FastAddRotations(slot->ang1[1], slot->rate1[1] * 100.0f);
+            slot->ang1[2] = FastAddRotations(slot->ang1[2], slot->rate1[2] * 100.0f);
         } else {
-            slot->ang0[0] = func_00283B98_8(slot->ang0[0], slot->rate0[0]);
-            slot->ang0[1] = func_00283B98_8(slot->ang0[1], slot->rate0[1]);
-            slot->ang0[2] = func_00283B98_8(slot->ang0[2], slot->rate0[2]);
-            slot->ang1[0] = func_00283B98_8(slot->ang1[0], slot->rate1[0]);
-            slot->ang1[1] = func_00283B98_8(slot->ang1[1], slot->rate1[1]);
-            slot->ang1[2] = func_00283B98_8(slot->ang1[2], slot->rate1[2]);
+            slot->ang0[0] = FastAddRotations(slot->ang0[0], slot->rate0[0]);
+            slot->ang0[1] = FastAddRotations(slot->ang0[1], slot->rate0[1]);
+            slot->ang0[2] = FastAddRotations(slot->ang0[2], slot->rate0[2]);
+            slot->ang1[0] = FastAddRotations(slot->ang1[0], slot->rate1[0]);
+            slot->ang1[1] = FastAddRotations(slot->ang1[1], slot->rate1[1]);
+            slot->ang1[2] = FastAddRotations(slot->ang1[2], slot->rate1[2]);
         }
-        slot->out0[0] = func_00283180_8(slot->ang0[0]) * slot->amp0[0];
-        slot->out0[1] = func_00283198_8(slot->ang0[1]) * slot->amp0[1];
-        slot->out0[2] = -func_00283198_8(slot->ang0[2]) * slot->amp0[2];
-        slot->out1[0] = func_00283180_8(slot->ang1[0]) * slot->amp1[0];
-        slot->out1[1] = func_00283198_8(slot->ang1[1]) * slot->amp1[1];
-        slot->out1[2] = -func_00283198_8(slot->ang1[2]) * slot->amp1[2];
+        slot->out0[0] = FastCos(slot->ang0[0]) * slot->amp0[0];
+        slot->out0[1] = FastSin(slot->ang0[1]) * slot->amp0[1];
+        slot->out0[2] = -FastSin(slot->ang0[2]) * slot->amp0[2];
+        slot->out1[0] = FastCos(slot->ang1[0]) * slot->amp1[0];
+        slot->out1[1] = FastSin(slot->ang1[1]) * slot->amp1[1];
+        slot->out1[2] = -FastSin(slot->ang1[2]) * slot->amp1[2];
         if (slot->target) {
-            other = func_002AB1F0_8(slot->target);
+            other = moby_get_target_info(slot->target);
             if (other) {
                 moby_forward_position_call(slot->target, v, 1);
-                func_00282D30_6(v, v, *(float *)(other + 0x10));
-                func_00282CC0_6(&slot->pos, v, slot->target + 0x10);
+                FastVecScale(v, v, *(float *)(other + 0x10));
+                FastVecAdd(&slot->pos, v, slot->target + 0x10);
             } else {
                 slot->pos = *(VecQuad *)(slot->target + 0x10);
             }
-            ratio = func_00283CE0_8(slot->time);
-            ratio /= func_00283CE0_8(slot->duration);
-            func_00282D08_8(&slot->pos, &slot->start, &slot->pos, 1.0f - ratio);
+            ratio = IntToFloat(slot->time);
+            ratio /= IntToFloat(slot->duration);
+            lerp_vector(&slot->pos, &slot->start, &slot->pos, 1.0f - ratio);
         }
-        if (!func_00282948_8(&slot->time))
+        if (!fast_dec_word_timer(&slot->time))
             continue;
         if (*(int *)(slot->target + 0x98) && !slot->hit) {
-            func_00282CF0_9((char *)v, (char *)&slot->pos, (char *)&slot->start);
-            func_00282F20_2(v, v, 0.033333335f);
-            func_002A8C00_8(&packet, owner, 0x210000, v, Class3BBB68At(g_item_slot_to_record[ITEM_PLASMA_COIL])->f74);
+            FastVecSub((char *)v, (char *)&slot->pos, (char *)&slot->start);
+            vec_scale_to_length(v, v, 0.033333335f);
+            make_hit_descriptor(&packet, owner, 0x210000, v, Class3BBB68At(g_item_slot_to_record[ITEM_PLASMA_COIL])->damage_more[0]);
             packet.kind = 1;
             packet.mode = 3;
             packet.id = owner->oclass;
-            func_002A8E20_8(slot->target, &packet);
-            func_0032D758_8(slot->target, 0x3E, (int)owner->parent);
-            func_002E5CF8_8(1, 0, owner);
-            func_00282F20_2(v, v, -1.0f);
+            QueueMobyImpact(slot->target, &packet);
+            StartAttachedEffect(slot->target, 0x3E, (int)owner->parent);
+            PlayMobySound(1, 0, owner);
+            vec_scale_to_length(v, v, -1.0f);
             part_l00_spawn_spark_burst_2(&slot->pos, v, 9, 0xFF0000);
             slot->hit = 1;
         }
-        if (func_00282948_8(&slot->life)) {
+        if (fast_dec_word_timer(&slot->life)) {
             slot->owner = 0;
             --ctx->delay;
         }

@@ -1,6 +1,6 @@
-/* func_L23_004177F8: boss set-up and per-frame refresh for Damosel orbit.
+/* mothership_update: boss set-up and per-frame refresh for Damosel orbit.
  * Quad v[10] reproduces retail's 0x100 frame; v[2..9] are never touched (allowed by owner
- * ruling of 8 November 2026, precedent L09_002F8BA0-g8.c).
+ * ruling of 8 November 2026, precedent moby_rescale_vector.c).
  * The state->health store after i188 sets local-alloc so that 0.4 takes $f7 and 1.5708 $f3,
  * with sw 0x88 before swc1 0x60 as in retail. */
 #include "common.h"
@@ -14,6 +14,7 @@
 #include "game/hero.h"
 #include "game/text.h"
 #include "game/collision.h"
+#include "game/save.h"
 
 
 typedef struct L23Class {
@@ -176,15 +177,12 @@ extern L23Moby *g_mothership_beam_end_handles[8][3];
 extern VecQuad g_mothership_barrier_points[8][3];
 extern L23Moby *g_mothership_crowd_mobys[];
 extern unsigned char g_path_end_masks[0xFE0];
-extern void func_001163A0(unsigned int);
 extern void mothership_project_point_onto_surface(void *, float);
 extern void mothership_link_touching_path_ends(L23Moby *);
 extern void part_spawn_random_path_effects(L23Moby *);
 extern void mothership_advance_scan_slot(L23Moby *);
-extern void level_store_value_pair(int, int);
 extern int mothership_call_helper_return_true(void);
 extern int L23_DrawEncounterHud(void);
-extern int level_l00_call_module_handler_with_arg_9(int, int);
 extern void UpdateShieldHitsAndStrength(L23Moby *);
 
 /* Initialize the encounter objects and refresh their shared presentation state. */
@@ -238,7 +236,7 @@ void mothership_update(L23Moby *moby) {
         state->i59C = 0;
         g_path_piece_table = state->t230;
         state->b1B7 = 1;
-        func_001163A0(T1_COUNT);
+        srand(T1_COUNT);
         g_boss_hud_stat_index = -1;
         g_boss_hud_display_timer = 0;
         state->i408 = 0;

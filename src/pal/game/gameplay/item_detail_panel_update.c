@@ -1,14 +1,11 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
+#include "game/text.h"
+#include "game/moby.h"
 
-/* func_PAL_00349600, the PAL copy of func_00347468: the same C, where the fields past 0x2e8 move, the
-   string ids and sizes change, and the draw call becomes func_PAL_002802D8 with a width limit. */
-extern void widget_set_visible(void *, int);
-extern void widget_set_position(void *,float,float,float,float);
-extern void sprite_draw(void *),label_draw(void *),icon_draw(void *);
-extern void icon_set(void *,int,int);
-extern void label_set_text(void *,int);
-extern char *GetLocalizedString(int);
+/* weapon_screen_update_detail_pal, the PAL copy of weapon_screen_update_detail: the same C, where the fields past 0x2e8 move, the
+   string ids and sizes change, and the draw call becomes text_draw_centered_small_fitted with a width limit. */
 extern void text_draw_centered_small_fitted(int,int,unsigned long,int,int,int,float);
 typedef struct {int x,y;} MenuIntegerPair;
 extern MenuIntegerPair g_item_detail_icon_position[];

@@ -39,11 +39,13 @@ typedef struct BrawlerLegsVars {
     /* 0x282 */ s16 phase;
     /* 0x284 */ s16 sees_target;
     /* 0x286 */ s16 delay;
-    /* 0x288 */ u8 pad_288[0x2];
+    /* 0x288 */ s16 unk_288;
     /* 0x28A */ s16 previous_state;
-    /* 0x28C */ s16 unk_28C;
+    /* 0x28C */ s16 saved_anim;
     /* 0x28E */ s16 previous_behavior;
-    /* 0x290 */ u8 pad_290[0x90];
+    /* 0x290 */ s16 forced;
+    /* 0x292 */ s16 unk_292;
+    /* 0x294 */ u8 pad_294[0x8C];
 } BrawlerLegsVars;
 
 typedef char BrawlerLegsVarsSizeCheck[(sizeof(BrawlerLegsVars) == 0x320) ? 1 : -1];

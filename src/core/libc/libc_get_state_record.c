@@ -93,7 +93,7 @@ int malloc_lock_acquire(void) {
 }
 
 /* Sets the starting number for the random number generator. */
-void func_001163A0(unsigned int value)
+void srand(unsigned int value)
 {
     *(unsigned int *)((unsigned char *)g_libc_state_record + 0x58) = value;
 }

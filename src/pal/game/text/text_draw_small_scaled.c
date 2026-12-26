@@ -1,6 +1,6 @@
 #include "common.h"
+#include "game/render.h"
 
-extern u64 GetEffectTextureDescriptor(int);
 extern void FontPrintScaled_pal(float, float, u64, u8 *, int, float, u64, u8 *);
 extern u8 g_font_glyphs_small[];
 

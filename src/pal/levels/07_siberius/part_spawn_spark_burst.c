@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 extern u8 g_flag_block __attribute__((sda));
 extern f32 func_2E49C8(f32 a, f32 b);
@@ -8,7 +9,6 @@ extern f32 func_2E5360(f32 a, f32 b);
 extern f32 g_lift_state[];
 extern u8 *g_moby_l07_array[] __attribute__((sda));
 extern s32 g_entity_group_count[] __attribute__((sda));
-extern u8 *moby_find_active_in_group(u8 *a);
 extern u8 g_moby_update_inhibit_flag __attribute__((sda));
 extern char *part_spawn_drifting_2_pal(void *a, void *b, s32 c);
 extern f32 g_spark_burst_scale __attribute__((sda));
@@ -39,4 +39,3 @@ void part_l07_spawn_spark_burst_pal(u8 *moby)
         part_spawn_drifting_2_pal(position, velocity, 0x190);
     }
 }
-

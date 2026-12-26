@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/math.h"
 
 extern int g_menu_mode __attribute__((sda));
 extern int g_pal_return_value_a __attribute__((sda));
@@ -11,8 +12,6 @@ int get_pal_return_value_a(void) {
     return g_pal_return_value_a;
 }
 
-
-extern int FastDecTimer(short *);
 
 /* Turns the moby toward a target point (with a wobble) and steps the controller (PAL). */
 int moby_turn_toward_target_and_step_pal(Moby *self, float *target, float amount)
@@ -39,4 +38,3 @@ int moby_turn_toward_target_and_step_pal(Moby *self, float *target, float amount
 int moby_step_at_own_position_pal(Moby *moby) {
     return moby_step_controller(moby, moby->position, moby->rot[2]);
 }
-

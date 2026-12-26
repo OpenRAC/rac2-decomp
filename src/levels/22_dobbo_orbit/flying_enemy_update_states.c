@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "pvars/flying_enemy.h"
 #include "vector_math.h"
@@ -7,7 +8,6 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-typedef union { unsigned int q __attribute__((mode(TI))); float f[4]; } Vec;
 extern int lane_pick_random_point_away_from_ship(void *,int,float);
 extern char *g_space_ship_owner_moby;
 extern short g_space_ship_mode;
@@ -18,7 +18,7 @@ extern int g_flyer_default_state __attribute__((sda));
 extern char *g_collision_l22_hit __attribute__((section(".data")));
 /* State machine of a flying enemy. It sets up its stats at the start, then picks where to spawn or respawn near the hero and starts its animations. */
 void flying_enemy_update_states(Moby *obj) {
-    Vec offset;
+    Vec4 offset;
     int state = obj->state;
     FlyingEnemyVars *ctx = obj->pvars;
     if (state == 0) {

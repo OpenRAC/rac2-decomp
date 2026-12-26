@@ -7,6 +7,7 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
 
 typedef struct {
     unsigned char pad0[0x30];
@@ -20,9 +21,6 @@ extern float g_yeedil_grab_turn_scale __attribute__((sda));
 extern float g_yeedil_jump_velocity_scale __attribute__((sda));
 
 extern Rec_42550 *g_linked_moby_table;
-
-
-extern void StepAngleTowardTarget(char *, int, float, float);
 
 
 /* Makes the enemy fall and bounce on the ground while it turns toward the hero or its target. Returns 1 when the bouncing has stopped. */

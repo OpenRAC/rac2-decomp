@@ -25,4 +25,3 @@ int hero_try_start_transition_pal(void)
     }
     return 0;
 }
-

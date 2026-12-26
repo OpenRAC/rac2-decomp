@@ -4,9 +4,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/ui.h"
-#include "game/animation.h"
 #include "game/moby.h"
+#include "game/ui.h"
+
+extern void joint_turn_update(void *, void *, int, float, float);
 
 
 extern void yeedil_boss_update_camera(char *);
@@ -17,7 +18,7 @@ extern void yeedil_boss_spawn_minions_edge(char *);
 extern void *yeedil_boss_spawn_minion_at_point(char *);
 
 
-extern void joint_turn_set_cheat_scale(void *, float *, float, int, int);
+extern void joint_turn_set_cheat_scale(void *, float *, int, int, float);
 
 extern float g_local_to_world_vec[] SDATA(D_L20_001B20B0);
 
@@ -81,5 +82,5 @@ copy:
     if (frames <= 0xFFFE) {
         moby->state_time = frames + 1;
     }
-    joint_turn_set_cheat_scale(moby, (float *)(&vars->joint0_turn), g_yeedil_smoothed_value, 0, 1);
+    joint_turn_set_cheat_scale(moby, (float *)(&vars->joint0_turn), 0, 1, g_yeedil_smoothed_value);
 }

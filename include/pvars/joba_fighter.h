@@ -17,12 +17,14 @@ typedef struct JobaFighterVars {
     /* 0x210 */ AimTarget aim;
     /* 0x230 */ f32 goal[4];
     /* 0x240 */ s32 target;
-    /* 0x244 */ u8 pad_244[0x8];
+    /* 0x244 */ s32 group;
+    /* 0x248 */ f32 turn_rate;
     /* 0x24C */ s32 unk_24C;
-    /* 0x250 */ u8 pad_250[0x4];
+    /* 0x250 */ Moby *aim_target;
     /* 0x254 */ s16 unk_254;
     /* 0x256 */ s16 is_awake;
-    /* 0x258 */ u8 pad_258[0x8];
+    /* 0x258 */ s16 idle_delay;
+    /* 0x25A */ u8 pad_25A[0x6];
 } JobaFighterVars;
 
 typedef char JobaFighterVarsSizeCheck[(sizeof(JobaFighterVars) == 0x260) ? 1 : -1];

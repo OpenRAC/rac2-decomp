@@ -4,9 +4,9 @@
 #include "game/text.h"
 #include "game/moby.h"
 #include "game/hero.h"
+#include "game/ui.h"
 
 extern void item_list_draw(void *a0);
-extern void label_set_text(void *a0, int a1);
 
 /* Draws the item menu's parts, list and the name of the selected item when the menu is shown (PAL). */
 void item_list_screen_draw_pal(UiItemListScreen *self)

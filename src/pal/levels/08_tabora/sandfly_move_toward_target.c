@@ -2,12 +2,12 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* func_PAL_L08_00428528, the PAL copy of func_L08_00423010: the same C, where lit 0.0008726647356525064f becomes 0.0010471977f. */
+#include "game/collision.h"
+/* sandfly_move_toward_target_pal, the PAL copy of sandfly_move_toward_target: the same C, where lit 0.0008726647356525064f becomes 0.0010471977f. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/sandfly.h"
 typedef struct { float unk_0, unk_4, unk_8, unk_C; } Quad;
-extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
 /* The EE ABI assigns integer and FP argument registers independently. */
 extern float MobySpringTurn(void *, float, float, float, float, void *);
 

@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
-/* func_L19_002CAAB0 (Grelbin): the hero's state-transition decider, a switch on the state at
+/* hero_l19_decide_state_transition (Grelbin): the hero's state-transition decider, a switch on the state at
    0x2294 (19192 bytes, level 19 only).  One function: one prologue (frame 0xA0), one return.
 
-   Ported from the func_L00_002CB3A8 draft (this body is about 96.7% contained in it): symbol
+   Ported from the hero_l00_decide_state draft (this body is about 96.7% contained in it): symbol
    renames from the two retail listings, L00-only states cut, L00's water states renumbered
    (0x3F..0x4E -> 0x8D..0x94) and their bodies written from this listing.
 
@@ -15,7 +15,7 @@
      (eq ? 0 : 1) and reload ties the 1 (retail's daddu a0,a1 + movz a0,$zero);
    - case 0x92: lo as s32, giving retail's v1/a0;
    - the state-0xE/0xF/0xD test reads 0x2294 directly (no st3 local), so jump threading sends
-     0xE straight to the D_001A7AF8 test as in retail;
+     0xE straight to the g_item_owned_flags test as in retail;
    - stores in reverse order (0xF8/0x118, 0x22BF/0x22BC) and pi/18 as 0.17453295f.
 
    The unit's flags (config/cflags.txt): -G16 -Wa,-G16 for the 16-byte sda records,

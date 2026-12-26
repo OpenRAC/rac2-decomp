@@ -7,8 +7,6 @@
 #include "game/save.h"
 
 extern void SetupGifPaging(long);
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern int func_001157AC(char *);
 extern UiState *g_ui;
 extern int g_screen_width;
 extern float g_menu_alpha_scale;
@@ -66,7 +64,7 @@ locked:
                 sprintf(buf, g_str_count_fmt, limit, GetLocalizedString(0x2E10));
             style = color;
             gfx_disable_screen_flag();
-            r = func_001157AC(buf);
+            r = strlen(buf);
             text_draw_centered_medium(0x195, y, style, buf, r);
             gfx_enable_screen_flag();
         }

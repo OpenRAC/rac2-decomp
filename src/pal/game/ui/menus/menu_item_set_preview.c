@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
 
 extern UiState *g_ui[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
-extern void *tab_screen_get_selected_value(void *);
 
 /* Stores the selected tab menu value in the preview object (PAL). */
 int options_page_text_update_pal(char *object) {
@@ -12,4 +12,3 @@ int options_page_text_update_pal(char *object) {
         *(void **)(object + 0x34) = tab_screen_get_selected_value(&g_ui[0]->tab_screen);
     return 0;
 }
-

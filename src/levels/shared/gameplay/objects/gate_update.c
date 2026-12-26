@@ -2,16 +2,17 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "game/animation.h"
 #include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 typedef struct { char pad[0x10]; int collision; } GateClass;
 typedef struct { int child[4]; int destroy_on_child; int close_volume; int block_volume; int group; } GateContext;
 extern short *g_turn_state_table[];
 extern Moby *g_moby_array_base;
 extern char g_default_vector[] MACRO_ADDR;
-extern int coll_test_point(void *,float,int,void *);
+extern int coll_test_point(void *, int, void *, float);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,int);
 /* Updates a gate: opens when the player is near, closes again, and breaks if a linked object is destroyed. */
 void gate_l00_update(Moby *gate)
@@ -91,7 +92,7 @@ void gate_l00_update(Moby *gate)
         /* The two side offsets are never assigned; the vectors computed just above into the work
            vector are not used. */
         FastVecAdd(probe_left,probe_left,left_offset);FastVecAdd(probe_right,probe_right,right_offset);
-        if(coll_test_point(probe_mid,0.6f,0,gate) || coll_test_point(probe_left,0.68f,0,gate) || coll_test_point(probe_right,0.68f,0,gate)) {
+        if(coll_test_point(probe_mid, 0, gate, 0.6f) || coll_test_point(probe_left, 0, gate, 0.68f) || coll_test_point(probe_right, 0, gate, 0.68f)) {
             PlayMobySound(2,0,gate);
             SpawnExplosionEffects(gate,g_default_vector,probe_mid,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
             {

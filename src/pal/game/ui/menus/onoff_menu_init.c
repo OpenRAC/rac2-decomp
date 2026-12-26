@@ -267,5 +267,3 @@ void single_toggle_e_init_pal(UiToggleScreen *object, UiPool *owner)
     object->selected = 0;
     single_toggle_e_update_pal(object, 0);
 }
-
-

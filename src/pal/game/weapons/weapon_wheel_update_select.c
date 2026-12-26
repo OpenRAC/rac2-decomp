@@ -1,4 +1,4 @@
-/* func_PAL_0028C7C8, the PAL copy of func_0028BE00: the same C, where the timeout becomes 150 and the frame record is scaled to 50 Hz. */
+/* weapon_wheel_update_select_pal, the PAL copy of weapon_wheel_update_select: the same C, where the timeout becomes 150 and the frame record is scaled to 50 Hz. */
 #include "common.h"
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
@@ -8,8 +8,9 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
-typedef struct { char pad[0x14]; int name; char pad18[0x70]; unsigned short valid; char pad8a[4]; unsigned short ammo; char pad90[0x50]; } Info;
 typedef struct { char pad[0xf0]; unsigned short uses; char padf2[2]; unsigned int maxFrame, levels; } Stats;
 typedef struct { int f0; int f4; int f8; int fC; int f10; int f14; int f18; } Slot;
 typedef struct { char pad[0x64]; int handle; char pad68[4]; int timer; unsigned char fade[4]; int selected, state, timeout; } Selector;
@@ -32,17 +33,15 @@ extern Stats g_progress_statistics;
 extern unsigned int g_frame_counter;
 extern int g_current_map_index;
 extern short g_sequence_active_flag NOT_SDA;
-extern int menu_is_state_seven(void), hud_is_open_done(void);
-extern void hud_request_open(void), menu_set_state_word_three(void);
+extern int menu_is_state_seven(void);
+extern void hud_request_open(void);
 extern void hud_show_ring_pal(void *, int);
-extern int FastDecTimer(void *);
-extern float square_root(float), fast_arc_tan(float, float), IntToFloat(int), fast_subtract_rotations(float, float), FastDiffRots(float, float), FastNormalizeAngle(float);
-extern void STUB_printf(void *), load_request_disc_read_break(void);
-extern void LoadClassIntoFreeCacheSlot(int), menu_advance_state_in_mode_seven(void), hud_clear_flag_b(void), hud_clear_flag_a(void);
+extern void STUB_printf(void *);
+extern void menu_advance_state_in_mode_seven(void), hud_clear_flag_b(void), hud_clear_flag_a(void);
 
-static inline Info *InfoOf(int id)
+static inline WeaponRow *InfoOf(int id)
 {
-    return (Info *)&g_weapon_table[g_item_slot_to_record[id]].is_weapon;
+    return (WeaponRow *)&g_weapon_table[g_item_slot_to_record[id]].is_weapon;
 }
 
 /* Updates the round weapon-select menu: reads the stick, picks a slot, plays the click sound and equips the chosen weapon when the button is let go (PAL: timeout 150, 50 Hz frame record). */
@@ -149,19 +148,19 @@ void weapon_wheel_update_select_pal(Selector *selector)
         fade[1] = 0;
         snd_play_from_global_bank(3, 0, 0);
     } else if (fade[1] < 8) fade[1]++;
-    if (selector->selected >= 0 && !load_is_class_cached(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18)->name)) {
-        LoadClassIntoFreeCacheSlot(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18)->name);
+    if (selector->selected >= 0 && !load_is_class_cached(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18)->moby_class[0])) {
+        LoadClassIntoFreeCacheSlot(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18)->moby_class[0]);
     } else {
         if (!(g_pad_state.held_unmasked & PAD_TRIANGLE) && !g_sequence_active_flag) {
             if (fade[0]) fade[0]--;
             if (fade[0] == 0 && selector->selected >= 0 && (weapon_id = g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18) != 0) {
-                Info *info;
+                WeaponRow *info;
                 if (g_hero.items[0].item_id != weapon_id && g_progress_statistics.uses < 0xFFFF) g_progress_statistics.uses++;
                 if (g_progress_statistics.maxFrame < ((s32)(g_frame_counter) * 5 + 2) / 6) g_progress_statistics.maxFrame = ((s32)(g_frame_counter) * 5 + 2) / 6;
                 g_progress_statistics.levels = g_progress_statistics.levels | (1 << g_current_map_index) | 0x80000000;
                 g_hero.pending_item[0] = weapon_id;
                 info = InfoOf(weapon_id);
-                if (info->valid && info->ammo < g_item_ammo_counts[weapon_id]) g_item_ammo_counts[weapon_id] = info->ammo;
+                if (info->round_price && info->max_ammo < g_item_ammo_counts[weapon_id]) g_item_ammo_counts[weapon_id] = info->max_ammo;
             }
             if (g_language_settings[3]) menu_advance_state_in_mode_seven();
             else {

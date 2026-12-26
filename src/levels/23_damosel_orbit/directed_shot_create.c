@@ -7,9 +7,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 
-/* func_L23_0041E418 is defined in L23_0041E418-g8.c (this unit has no $gp access for it). */
-
-/* func_L23_0041E5B0 is defined in its dedicated source unit. */
+/* cam_play_effect_on_target is defined in its dedicated source unit. */
 
 /* Creates a shot object that flies in a direction and carries a damage amount. */
 char *directed_shot_create(char *pos, char *dir, float *damage) {
@@ -39,28 +37,6 @@ char *directed_shot_create(char *pos, char *dir, float *damage) {
     }
     return obj;
 }
-
-/* func_L23_00422668 is matched in L23_00422668.c (built with -frac2-qcopy -frac2-no-annulled-wide-stores). */
-
-/* func_L23_00422798 is matched in L23_00422798-g8.c (built with -frac2-zero-ti-por). */
-
-/* func_L23_00422A30 is defined in L23_00422A30-g8.c. */
-
-/* func_L23_00422E08 is defined in L23_00422E08-g8.c. */
-
-/* func_L23_00423380 is defined in L23_0041E418-g8.c (this unit has no $gp access for it). */
-
-/* func_L23_004234C0 is defined in L23_0041E418-g8.c (this unit has no $gp access for it). */
-
-/* func_L23_004236B8 is matched in L23_004236B8-g8.c (built with -ffast-math). */
-
-/* func_L23_00425568 is matched in L23_00425568.c (built with -frac2-qcopy). */
-
-/* func_L23_004256F0 is matched in L23_004256F0.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L23_00425848 is matched in L23_00425848.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L23_00425AF8 is defined in L23_00425AF8-g8.c. */
 
 
 extern float g_camera_l23_position[];
@@ -95,9 +71,6 @@ void math_compute_curve_control_point(Moby *obj, float *dst, VecQuad *src1, VecQ
     FastVecAdd(dst, (float *)loc, (float *)&loc[5]);
 }
 
-/* func_L23_00426248 is defined in L23_00426248-g8.c. */
-
-/* func_L23_004265D0 is defined in L23_004265D0-g8.c. */
 extern void boss_part_init_health(u8 *);
 extern void boss_part_count_frame(u8 *);
 
@@ -106,8 +79,6 @@ void boss_part_update(u8 *moby) {
     boss_part_init_health(moby);
     boss_part_count_frame(moby);
 }
-
-/* func_L23_004277E8 is matched in L23_0041E418-g8.c */
 
 /* increments the 16-bit counter at object + 0x96 while it stays below 0xFFFF */
 /* Counts one more frame for the object, stopping at the largest value. */
@@ -120,19 +91,7 @@ void boss_part_count_frame(u8 *moby) {
     }
 }
 
-/* func_L23_004278D8 is matched in L23_004278D8-g8.c (built with -g). */
-
-/* func_L23_00427CE8 is matched in L23_00427CE8-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L23_00428490 is defined in L23_00428490-g8.c. */
-
-/* func_L23_00428CF8 is matched in L23_00428CF8-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier -frac2-no-annulled-wide-stores). */
-
-/* func_L23_00429098 is defined in L23_00429098-g8.c. */
-
-/* func_L23_00429430 is defined in its dedicated source unit. */
-
-/* func_L23_00429DC8 is matched in L23_00429DC8-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier -frac2-zero-ti-por). */
+/* gfx_draw_fading_glowing_beam is defined in its dedicated source unit. */
 
 /* increments the 16-bit counter at object + 0x96 while it stays below 0xFFFF */
 /* Counts one more frame for the object, stopping at the largest value. */
@@ -145,14 +104,6 @@ void effect_controller_count_frame(Moby *moby) {
     }
 }
 
-/* func_L23_0042A018 is defined in L23_0042A018-g8.c. */
-
-/* func_L23_0042A438 is defined in L23_0042A438-g8.c. */
-
-/* func_L23_0042A8C0 is defined in L23_0042A8C0-g8.c. */
-
-/* Defined in L23_0042AD10.c. */
-
 /* increments the 16-bit counter at object + 0x96 while it stays below 0xFFFF */
 /* Counts one more frame for the object, stopping at the largest value. */
 void counter_effect_count_frame(u8 *moby) {
@@ -164,8 +115,6 @@ void counter_effect_count_frame(u8 *moby) {
     }
 }
 
-/* func_L23_0042ADB0 is defined in L23_0042ADB0-g8.c. */
-
 extern void cam_swingshot_update(void);
 
 extern void cam_aim_at_hero(s32);
@@ -176,5 +125,3 @@ void shared_object_start_with_value(s32 param) {
     cam_swingshot_update();
     cam_aim_at_hero(param);
 }
-
-/* func_L23_004402D8 is matched in L23_004402D8-g8.c (built with -g). */

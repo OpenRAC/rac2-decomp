@@ -15,7 +15,7 @@ extern SparkColours g_spark_colours;
 extern SparkKinds g_spark_kinds;
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 
-/* func_PAL_L02_00417490, the PAL copy of func_L02_00412808: the same C, where the per-frame
+/* part_throw_front_sparks_pal, the PAL copy of part_throw_front_sparks: the same C, where the per-frame
    0.016666668f becomes 0.020000001f and the spark kind is scaled to 50 Hz. */
 void part_throw_front_sparks_pal(u8 *moby) {
     SparkRange range = g_spark_l02_range_2;
@@ -42,5 +42,3 @@ void part_throw_front_sparks_pal(u8 *moby) {
                   (u8)(((s32)math_random_int_range(kinds.b[2], kinds.b[3]) * 5 + 2) / 6),
                   (u8)math_random_int_below(0xFF), 0, sizes.f[1]);
 }
-
-

@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-/* func_PAL_L26_003D881C, the PAL copy of func_L26_003D4590: the same C, where the angular scale
+/* orbiting_moby_update_pal, the PAL copy of orbiting_moby_update: the same C, where the angular scale
  * 0.00029088825f becomes 0.0003490659f (6/5) and the reset timer is scaled for 50 Hz. It reaches
  * its small globals through $gp (-G8) and clears a stack vector with por (-frac2-zero-ti-por).
  * Each random range is a two-float block: a read at a nonzero offset of an sda block is a tied

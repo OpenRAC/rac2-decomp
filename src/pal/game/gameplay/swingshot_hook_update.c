@@ -8,7 +8,6 @@
 
 extern unsigned char g_swingshot_peer_flag;
 extern int D_L00_002A27F0[];
-extern void func_002A10E8(void *);
 
 /* Updates the Swingshot hook. It copies the Swingshot's state into matching animations and removes itself when the Swingshot is gone (PAL build). */
 void swingshot_hook_update_pal(Moby *self)
@@ -95,7 +94,7 @@ activate_one:
     self->state = 1;
 c6:
 finish:
-    func_002A10E8(self);
+    refresh_moby_spatial_bounds_from_basis(self);
 }
 
 extern char *g_turret_target_moby __attribute__((sda));
@@ -124,4 +123,3 @@ void moby_fade_out_update_pal(Moby *self)
         break;
     }
 }
-

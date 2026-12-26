@@ -7,10 +7,8 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-extern int CollLine(void *,void *,int,void *,int);
-extern void func_002A0F48(void *);
 extern void group_alert_peers_type_b(void *);
-extern int weapon_select_aim_target(void *,int,void *,float,float,int);
+extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 extern void enemy_destroy_child_cleanup_b(void *);
 extern float g_coll_ground_height NOT_SDA;
 extern int g_moby_group_count MACRO_ADDR;
@@ -76,7 +74,7 @@ int group_enemy_init_update(Moby *self)
             *(long long *)&vars->hit_box->light=*(long long *)&self->light;
             vars->hit_box->flags|=0x41;
             qcopy_nc(vars->hit_box->position,self->position);
-            func_002A0F48(vars->hit_box);
+            refresh_moby_spatial_bounds(vars->hit_box);
         }
         if(vars->drop_point!=-1) {
             moby_set_state(self,ROBOT_STROLLS,ROBOT_IS_CALM);
@@ -131,8 +129,8 @@ int group_enemy_init_update(Moby *self)
         }
     }
     if(vars->falls_away && self->position[0]<170.7f && self->behavior!=ROBOT_FALLS_AWAY) moby_set_state(self,ROBOT_DROPS_OUT,ROBOT_FALLS_AWAY);
-    vars->target_near=weapon_select_aim_target(self,vars->near_area,0,vars->near_range,10.0f,0);
-    vars->target_far=weapon_select_aim_target(self,vars->far_area,0,vars->far_range,10.0f,0);
+    vars->target_near=weapon_select_aim_target(self, vars->near_area, vars->near_range, 10.0f, 0, 0);
+    vars->target_far=weapon_select_aim_target(self, vars->far_area, vars->far_range, 10.0f, 0, 0);
     if(self->position[2]<90.0f) {
         group_destroy_attached_parts(self,vars->blades);
         part_spawn_explosion_with_sparks(self,self->position,-1,0.5f,13.0f);

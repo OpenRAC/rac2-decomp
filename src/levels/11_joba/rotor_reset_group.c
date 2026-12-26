@@ -61,9 +61,9 @@ extern void rotor_reaim_random_spin(void *);
 
 /* The record of the level's 256-byte table that the state lists at `i`, and the one it links to. */
 #define LISTED_RECORD(obj, i) \
-    ((struct RotorObject *)(D_L11_001B359C + ((obj)->state->records[i] << 8)))
+    ((struct RotorObject *)(g_moby_l11_table + ((obj)->state->records[i] << 8)))
 #define LINKED_RECORD(obj) \
-    ((struct RotorObject *)(((obj)->state->linked << 8) + (int)D_L11_001B359C))
+    ((struct RotorObject *)(((obj)->state->linked << 8) + (int)g_moby_l11_table))
 
 /* Resets the ten rotors: re-arms the object and the ten records its state lists (each re-aimed
    and given the object's colour), reloads the twelve default weights, refreshes the linked

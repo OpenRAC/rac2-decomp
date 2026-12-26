@@ -9,9 +9,9 @@
 #include "game/particles.h"
 #include "game/collision.h"
 
-/* func_PAL_L12_0041A100, the PAL copy of func_L12_00415128: the same C, with its eleven
+/* todano_guard_update_pal, the PAL copy of todano_guard_update: the same C, with its eleven
    timers and thresholds scaled to 50 Hz (f300 < 5 becomes < 4), the sweep step at 6/5 and
-   D_L12_001B1828 read as a word. */
+   g_guard_attack_sequence_value read as a word. */
 
 
 typedef struct GuardVars GuardVars;
@@ -111,9 +111,6 @@ extern char g_str_guard_alarm_debug[];
 extern char g_str_guard_debug_b[];
 
 extern void STUB_printf(const char *, ...);
-extern int func_001163B0(void);
-extern s32 FastDecTimer(s16 *);
-extern void shared_counter_release(void *);
 extern void shared_counter_acquire(void *);
 extern int enemy_walk_to_next_path_point(void *, int);
 extern void guard_clear_hit_value(void *);
@@ -336,7 +333,7 @@ void todano_guard_update_pal(Moby *moby)
     case 5:
         vars->f2EC = fast_arc_tan(vars->f200->position[0] - moby->position[0], vars->f200->position[1] - moby->position[1]);
         if (vars->f302 & 2) {
-            int side = func_001163B0() & 1;
+            int side = rand() & 1;
             guard_switch_animation(moby, side, 0, math_random_int_range(0xA, 0x14));
             shared_counter_release(moby);
             vars->f2E0 = ((s32)math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max) * 5 + 2) / 6;
@@ -346,7 +343,7 @@ void todano_guard_update_pal(Moby *moby)
         if (vars->f204 != 1 && vars->f2E0 == 0) {
             int side;
             shared_counter_release(moby);
-            side = func_001163B0() & 1;
+            side = rand() & 1;
             guard_switch_animation(moby, side, 0, math_random_int_range(0xA, 0x14));
             moby_set_state(moby, 5, 6);
         }
@@ -362,7 +359,7 @@ void todano_guard_update_pal(Moby *moby)
             int side;
             shared_counter_release(moby);
             enemy_select_path(moby, vars->f2B8, 0);
-            side = func_001163B0() & 1;
+            side = rand() & 1;
             guard_switch_animation(moby, side, 0, math_random_int_range(0xA, 0x14));
             moby_set_state(moby, 4, 4);
         }
@@ -544,7 +541,7 @@ void todano_guard_update_pal(Moby *moby)
         break;
     case 13:
         if (moby->anim_flags & 2) {
-            int anim = (func_001163B0() & 1) ? 0xA : 0x13;
+            int anim = (rand() & 1) ? 0xA : 0x13;
             guard_switch_animation(moby, anim, 0, math_random_int_range(0x19, 0x2D));
         }
         if (moby->seq == 0xA || moby->seq == 0x13)

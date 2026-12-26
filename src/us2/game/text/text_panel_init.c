@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
-#include "game/particles.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
+
 
 extern int *widget_get_colors(void *);
 extern void widget_set_visible(void *, int);
@@ -10,10 +11,10 @@ extern char g_str_text_top_name[];
 extern UiState *g_ui[] __attribute__((sda));
 
 /* Initialises a text panel: clears its state and, when a pool is given, takes four 16-byte
-   cells from it with func_00336E40/func_00336DA8 (255,108 / colour 0x60442D00 / two cleared
+   cells from it with pool_alloc_cell/ui_use_cell (255,108 / colour 0x60442D00 / two cleared
    cells), then sets up the "aTxBrack" and "aTxTop" widgets at +0x10 and +0x5C with
-   D_001A8CFC[0] + 0x8710 and colour 0x55F0C070. The cleared cells store word 0 last, as in
-   func_00339078; the colour cell is cleared as floats before its integer colour is stored. */
+   g_ui[0] + 0x8710 and colour 0x55F0C070. The cleared cells store word 0 last, as in
+   mission_screen_init; the colour cell is cleared as floats before its integer colour is stored. */
 void text_panel_init_us2(UiTextBox *obj, UiPool *pool)
 {
     UiSprite *top;
@@ -95,7 +96,6 @@ void msg_box_init_state_us2(UiTextBox *panel, int mode, int duration, float x, f
     *(float *)((int)panel->fade) = 1.0f;
 }
 
-extern char *strncpy(void *, int, int);
 extern void layout_text_box_lines_us2(void *, int, int, float, float);
 
 /* Copies the long message text into the box and lays it out; a duration of -1 means the default 360 frames (v2.00 version of msg_box_init_long). */
@@ -118,4 +118,3 @@ void msg_box_init_short_us2(UiTextBox *screen, int text, int requested_duration)
     strncpy((void *)((int)screen + 7732), text, 254);
     layout_text_box_lines_us2((void *)text_box, 2, duration, 255.0f, 123.0f);
 }
-

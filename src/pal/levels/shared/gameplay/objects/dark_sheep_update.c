@@ -17,7 +17,6 @@ extern void moby_explode_and_hurt_nearby_pal(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void *FindBestTargetByReach(void *, float, float, float, float);
 extern void MobySpringTurn(float, void *, void *, float, float, float);
-extern int CollLine(void *, void *, int, void *, int);
 
 /* Updates a Dark Sheep (moby class 3760): it wanders, chases nearby targets, and is removed if it cannot move. (PAL: 50 Hz timings) */
 void dark_sheep_update_pal(Moby *object)

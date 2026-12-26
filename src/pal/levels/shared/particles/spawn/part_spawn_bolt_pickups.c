@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_overlay_bolt_limit_flags[] __attribute__((section(".sdata")));
@@ -21,10 +22,6 @@ extern char *g_overlay_path_table[];
 extern char g_overlay_str_bolt_rate_very_low[], g_overlay_str_bolt_rate_low[], g_overlay_str_bolt_rate_high[], g_overlay_str_bolt_count_negative[];
 extern void STUB_printf(char *, ...);
 extern double __extendsfdf2(float);
-extern float math_random_angle(void), FastCos(float), FastSin(float), math_random_float_range(float,float);
-extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-extern int math_solve_quadratic(float *, float *, float, float, float);
-extern int SegmentCrossPolyline(int, void *, void *, void *);
 extern void *moby_spawn_bolt_pickup_pal(void *, void *, void *, int, int, int);
 
 /* Spawns bolt pickups worth a random amount between low and high, split into the largest bolt values (PAL). */

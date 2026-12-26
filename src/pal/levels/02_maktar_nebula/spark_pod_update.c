@@ -80,5 +80,3 @@ void spark_pod_update_pal(Moby *moby) {
         break;
     }
 }
-
-

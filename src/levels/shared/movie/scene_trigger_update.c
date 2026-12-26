@@ -15,7 +15,6 @@ extern s32 g_gorn_challenge_vars[];
 extern u8 *g_scene_object_base[] __attribute__((sda));
 extern s32 g_gorn_challenge_count[] __attribute__((sda));
 
-extern void *SpawnFreeLevelObjectById(int, int);
 extern int CountActiveLinkedListObjects(int);
 extern void gorn_finish_challenge_stage(void *, int);
 extern void ResetGroupToPathStart(void *);

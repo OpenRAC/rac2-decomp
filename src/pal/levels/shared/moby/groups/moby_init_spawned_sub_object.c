@@ -1,8 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/flight_motion.h"
+#include "vector_math.h"
+
 
 extern char *moby_get_motion_data(char *object, int flag);
-extern void func_00282C88_2(char *target);
 extern void moby_clear_links(char *object);
 extern void follower_set_state(char *object, int value);
 extern void moby_l05_set_state_value(char *object, int value);
@@ -13,7 +15,7 @@ extern int g_feltzin_challenge_state[];
 /* Initialises a spawned sub-object from the owner'vars fields and increments a shared counter, then runs three follow-up calls and conditionally two more. */
 void moby_init_spawned_sub_object_pal(Moby *object, int flag)
 {
-    char *vars;
+    FlightMotion *vars;
     int **slot;
 
     vars = moby_get_motion_data(object, flag);
@@ -24,17 +26,17 @@ void moby_init_spawned_sub_object_pal(Moby *object, int flag)
     object->update_dist = 255;
     object->flags = object->flags & ~(MOBY_HIDDEN | MOBY_NO_UPDATE);
     object->collision = object->pclass->collision;
-    *(int *)(vars + 0x110) = 1;
-    *(int *)(vars + 0xF8) = 0;
-    func_00282C88_2(vars + 112);
-    *(int *)(vars + 0x10C) = 0;
-    *(int *)(vars + 0x118) = 0;
-    *(int *)(vars + 0xFC) = 0;
-    *(int *)(vars + 0x134) = 0;
-    *(int *)(vars + 0x14C) = 1;
-    *(int *)(vars + 0x15C) = 0;
+    vars->is_active = 1;
+    vars->unk_0F8 = 0;
+    vec_clear_128(vars->side_offset);
+    vars->unk_10C = 0;
+    vars->is_attacking = 0;
+    vars->has_side_offset = 0;
+    *(int *)(&vars->circle_angle) = 0;
+    vars->shows_marker = 1;
+    vars->wall_hits = 0;
     slot = object->pvars;
-    *(float *)*slot = (float)*(int *)(vars + 0x148);
+    *(float *)*slot = (float)*(int *)(&vars->max_health);
     g_feltzin_challenge_state[4] = g_feltzin_challenge_state[4] + 1;
     moby_clear_links(object);
     follower_set_state(object, 1);
@@ -44,4 +46,3 @@ void moby_init_spawned_sub_object_pal(Moby *object, int flag)
     if (g_feltzin_challenge_state[13] == 1)
         moby_reset_action_state(object);
 }
-

@@ -15,4 +15,3 @@ void sub_object_get_value_second_us2(char *p)
 {
     text_panel_draw_scaled(p + 0x1D8C);
 }
-

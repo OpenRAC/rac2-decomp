@@ -12,4 +12,3 @@ int setup_l00_run_three_return_zero_5_pal(void)
     DoGifPaging();
     return 0;
 }
-

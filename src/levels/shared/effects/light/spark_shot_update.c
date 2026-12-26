@@ -1,10 +1,14 @@
 #include "common.h"
 #include "pvars/spark_shot.h"
 #include "structs/moby.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "game/moby.h"
 #include "game/particles.h"
 
-extern void FastVecAdd(void *,void *,void *),FastVecScale(void *,void *,float),make_hit_descriptor(void *,u8 *,int,void *,float),moby_set_state(u8 *,u8,int),part_l00_spawn_spark_burst_3(void *,int,int),vec_random_direction(float *,float,float),DeleteMoby(u8 *);
-extern int CollLine(void *,void *,int,int,void *),FastDecTimer(void *),math_random_int_below(int);
+
+extern void FastVecAdd(void *,void *,void *),FastVecScale(void *,void *,float),vec_random_direction(float *,float,float);
+extern intFastDecTimer(void *),math_random_int_below(int);
 extern float math_random_float_range(float,float);
 extern u8 g_effect_descriptor_default[] __attribute__((sda));
 extern u8 g_collision_start_point[];

@@ -1,14 +1,13 @@
 #include "common.h"
 
-/* func_003512B8 : rounds a field to a multiple of 2048 under a semaphore */
-extern s32 WaitSema(s32);
+extern void SignalSema(int);
+extern int WaitSema(int);
 
-extern void SignalSema(s32);
+/* mpeg_vibuf_align_pending_bytes : rounds a field to a multiple of 2048 under a semaphore */
 
-/* func_00351268 : waits, then combines two fields shifted by 11 */
-extern s32 WaitSema(s32 a0);
 
-extern void SignalSema(s32 a0);
+/* mpeg_vibuf_get_queued_bytes : waits, then combines two fields shifted by 11 */
+
 
 extern int mpeg_vibuf_get_queued_bytes(unsigned char *owner);
 

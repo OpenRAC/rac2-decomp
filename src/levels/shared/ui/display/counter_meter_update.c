@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
 
 /* the object last armed, the frame counter and the mode word */
 extern u8 *g_counter_meter_current __attribute__((sda));
@@ -11,7 +12,6 @@ extern s32 g_cutscene_l08_active_flag;
 
 extern s32 mode_get_setting(void);
 extern s32 counter_meter_draw(void);
-extern s32 level_set_game_state_pair(s32, void *, s32);
 
 /* Keeps a counter meter object (moby class 2547) next to the hero, showing a count that
    climbs or falls one step at a time. */

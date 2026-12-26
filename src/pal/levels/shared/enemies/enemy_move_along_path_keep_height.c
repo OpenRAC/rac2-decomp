@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 
+
 #include "structs/moby.h"
 #include "pvars/robot_guard.h"
 extern char *g_path_zone_table[];

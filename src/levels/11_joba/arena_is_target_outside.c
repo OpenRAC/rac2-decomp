@@ -36,4 +36,3 @@ s32 arena_is_target_outside(Moby *controller, Moby *target, s32 skip_outer_zone)
     }
     return result;
 }
-

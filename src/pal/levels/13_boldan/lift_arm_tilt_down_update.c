@@ -89,4 +89,3 @@ void lift_arm_tilt_down_update_pal(Moby *moby) {
         }
     }
 }
-

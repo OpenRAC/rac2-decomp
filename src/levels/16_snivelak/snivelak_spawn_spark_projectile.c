@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 
-extern u8 *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float, float, float, s32);
+extern u8 *part_spawn_ground_effect(void *, s32, float, float, s32, s32, s32, void *, float, s32);
 extern float g_snivelak_spark_value __attribute__((sda));
 extern s32 g_snivelak_spark_part_id_a __attribute__((sda));
 extern s32 g_snivelak_spark_part_id_b __attribute__((sda));
@@ -42,8 +42,8 @@ u8 *snivelak_spawn_spark_projectile(Moby *owner, VecQuad *velocity, VecQuad *pos
         obj->flags |= MOBY_OWN_MATRIX;
         state->frames = 0;
         scale = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(pos, 15, g_snivelak_spark_part_id_a, 0, 10, g_particle_template, scale * 0.3f, scale, 0.0f, 0);
-        part_spawn_ground_effect(pos, 15, g_snivelak_spark_part_id_b, 1, -10, g_particle_template, scale * 0.04f, scale * 0.4f, 0.0f, 0);
+        part_spawn_ground_effect(pos, 15, scale * 0.3f, scale, g_snivelak_spark_part_id_a, 0, 10, g_particle_template, 0.0f, 0);
+        part_spawn_ground_effect(pos, 15, scale * 0.04f, scale * 0.4f, g_snivelak_spark_part_id_b, 1, -10, g_particle_template, 0.0f, 0);
     }
     return obj;
 }

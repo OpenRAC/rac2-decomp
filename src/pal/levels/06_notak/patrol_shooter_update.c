@@ -4,7 +4,8 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/audio.h"
-/* func_PAL_L06_00422184, the PAL copy of func_L06_0041DED8: the same C with its timers and animation
+#include "game/particles.h"
+/* patrol_shooter_update_pal, the PAL copy of patrol_shooter_update: the same C with its timers and animation
    lengths scaled to 50 Hz, and 0.1666667f becoming 0.20000002f. */
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
@@ -13,10 +14,8 @@ extern void anim_start_blended_pal(char *, int, int, int);
 extern void actor_init_and_check_hits_pal(char *);
 extern void actor_choose_idle_anim_pal(char *);
 extern void SetDeathBits_pal(char *, int, int);
-extern void func_L06_004294A0(char *, int, int);
 extern int *g_path_list[];
 
-extern int FastDecTimer(char *);
 extern void part_emit_spark_burst_remove_pal(char *);
 extern int actor_find_path_area_point(char *, char *);
 extern int actor_steer_toward_goal_pal(char *, char *, float, float, float, float);
@@ -76,7 +75,7 @@ void patrol_shooter_update_pal(Moby *obj)
         hit = moby_dispatch_action_by_kind(obj, &state->reaction.fade.timer);
         if (hit & 1) {
             SetDeathBits_pal(obj, 0, 3);
-            func_L06_004294A0(obj, 0, 0);
+            part_queue_moby_for_glow(obj, 0, 0);
             return;
         }
         if (hit & 2) {

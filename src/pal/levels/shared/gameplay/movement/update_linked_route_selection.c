@@ -5,7 +5,7 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 
-/* func_PAL_L04_00417578, the PAL copy of func_L04_00412EC0: the same C, where the switch timers scale
+/* update_linked_route_selection_pal, the PAL copy of UpdateLinkedRouteSelection: the same C, where the switch timers scale
  * from 180 and 120 to 150 and 100, and the route timer becomes (x * 300 + 2) / 6 in float. The second loop's
  * route is its own block-scoped local: one local across both loops outranks state in global allocation. */
 
@@ -63,7 +63,6 @@ extern s32 g_racer_route_race_index __attribute__((sda));
 extern RouteFlags g_race_challenge_table[];
 
 /* The EE ABI assigns the float and integer argument banks independently. */
-extern f32 func_L00_002EE290(void *);
 
 /* Selects linked routes near the object and returns completed routes to the main route. */
 void update_linked_route_selection_pal(Moby *object)
@@ -134,7 +133,7 @@ void update_linked_route_selection_pal(Moby *object)
             if (state->links[i] != -1) {
                 route = g_route_path_table[state->links[i]];
                 FastVecSub(delta, route->point0, state->pos);
-                if (func_L00_002EE290(delta) < 25.0f) {
+                if (vector_length_sq(delta) < 25.0f) {
                     if (math_random_int_below(2) == 0)
                         state->route = route;
                     else
@@ -147,7 +146,7 @@ void update_linked_route_selection_pal(Moby *object)
                 if (state->alt_links[i] != -1) {
                     Route *alt_route = g_route_path_table[state->alt_links[i]];
                     FastVecSub(delta, alt_route->point0, state->pos);
-                    if (func_L00_002EE290(delta) < 25.0f) {
+                    if (vector_length_sq(delta) < 25.0f) {
                         if (math_random_int_below(2) == 0)
                             state->route = alt_route;
                         else

@@ -1,4 +1,4 @@
-/* func_PAL_L17_003CB770, the PAL copy of func_L17_003C7680: the same C, where each time X * 60 becomes (X * 300 + 2) / 6. */
+/* update_two_trigger_path_platform_pal, the PAL copy of UpdateTwoTriggerPathPlatform: the same C, where each time X * 60 becomes (X * 300 + 2) / 6. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -7,6 +7,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/collision.h"
 
 
 /* The platform's per-object variables (object + 0x68). */
@@ -40,7 +41,6 @@ extern float g_platform_wait_seconds __attribute__((sda));
 extern float g_platform_speed_step __attribute__((sda));
 extern float g_platform_height NOT_SDA;
 extern void platform_move_along_path_by_timer_pal(void *, void *, void *, float);
-extern int CollLine(void *, void *, int, void *, void *);
 
 /* Pulses the colour, then runs the two controllers: timed travel along each path, and for the
  * second one a hold, a fall and a landing. */
@@ -62,13 +62,13 @@ void update_two_trigger_path_platform_pal(Moby *object)
             *(VecQuad *)object->position = *(VecQuad *)(g_path_l17_table[state->path2] + 16);
     }
     if (state->trigger1 != -1 && state->path1 != -1) {
-        char *trigger = g_moby_l17_pool + state->trigger1 * 256;
+        Moby *trigger = g_moby_l17_pool + state->trigger1 * 256;
         char *path = g_path_l17_table[state->path1];
 
         switch (state->state1) {
         case 0:
-            if (!trigger || *(u8 *)((u8 *)trigger + 0x20) == 254 || *(u8 *)((u8 *)trigger + 0x20) == 253 ||
-                *(u8 *)((u8 *)trigger + 0x20) == state->target) {
+            if (!trigger || trigger->state == 254 || trigger->state == 253 ||
+                trigger->state == state->target) {
                 state->timer = 0;
                 state->state1 = 1;
             }
@@ -89,7 +89,7 @@ void update_two_trigger_path_platform_pal(Moby *object)
             state->wait += 1.0f;
             if (state->wait >= (g_platform_wait_seconds * 300.0f + 2.0f) * 0.16666667f) {
                 state->state1 = 3;
-                *(u8 *)((u8 *)trigger + 0xbc) = 0;
+                trigger->command = 0;
                 state->timer = (g_platform_move_seconds_a * 300.0f + 2.0f) * 0.16666667f;
             }
             break;
@@ -105,7 +105,7 @@ void update_two_trigger_path_platform_pal(Moby *object)
     }
     if (state->trigger2 != -1 && state->path2 != -1) {
         char *path = g_path_l17_table[state->path2];
-        char *trigger = g_moby_l17_pool + state->trigger2 * 256;
+        Moby *trigger = g_moby_l17_pool + state->trigger2 * 256;
         int allow;
         float height;
 
@@ -119,8 +119,8 @@ void update_two_trigger_path_platform_pal(Moby *object)
 
                 if (index != -1 && *(u8 *)((u8 *)(g_moby_l17_pool + index * 256) + 0x20) != 3)
                     allow = 0;
-                if (allow && (!trigger || *(u8 *)((u8 *)trigger + 0x20) == 254 || *(u8 *)((u8 *)trigger + 0x20) == 253 ||
-                              *(u8 *)((u8 *)trigger + 0x20) == state->target)) {
+                if (allow && (!trigger || trigger->state == 254 || trigger->state == 253 ||
+                              trigger->state == state->target)) {
                     state->timer = 0;
                     state->state2 = 1;
                 }
@@ -142,7 +142,7 @@ void update_two_trigger_path_platform_pal(Moby *object)
                 if (!IsPointInCuboid(g_hero.motion.pos, state->player)) {
                     state->state2 = 3;
                     snd_play_from_class_bank(1, 0, object, 0x93b);
-                    *(u8 *)((u8 *)trigger + 0xbc) = 0;
+                    trigger->command = 0;
                     state->speed = 0;
                 } else {
                     state->speed -= 1.0f;

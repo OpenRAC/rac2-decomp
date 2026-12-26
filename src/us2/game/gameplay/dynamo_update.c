@@ -1,5 +1,6 @@
-/* func_US2_00316C20, the USA v2.00 copy of func_00315E20: the same C, where rename func_0026F748 becomes func_US2_0026F750; rename func_0026F758 becomes func_0026F760. */
+/* dynamo_update_us2, the USA v2.00 copy of dynamo_update: the same C, where rename stub_empty_8 becomes func_US2_0026F750; rename stub_empty_10 becomes stub_empty_11. */
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,22 +12,21 @@
 #include "game/moby.h"
 
 
-/* One of the three 0xA0-byte effect slots of D_0022AA10, filled by func_00316400. */
+/* One of the three 0xA0-byte effect slots of g_pool_effect_slots, filled by AllocEffectSlot. */
 typedef struct {
     char pad0[0x8C];
     void *owner;                /* 0x8C: 0 for a free slot */
     char pad90[0x10];
 } PoolEffect;
 
-typedef struct { u16 count; u16 pad; u32 maximum; u32 levels; } Statistics;
 
-/* The launch record func_002A8E20 takes. */
+/* The launch record QueueMobyImpact takes. */
 
 /* The launcher's state. */
 typedef struct { char pad0[0x18]; char *target; } State;
 
 extern PoolEffect g_pool_effect_slots[3];
-extern Statistics g_statistics_table[];
+extern UsageStat g_statistics_table[];
 extern char g_dynamo_joint_position[] __attribute__((sda));
 extern char g_emitter_origin[] __attribute__((sda));
 extern char g_camera_eye_state[];
@@ -35,8 +35,6 @@ extern int g_pad_held_flags __attribute__((nosda));
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
 extern u8 g_dynamo_weapon_index __attribute__((nosda));
-/* One 0xE0-byte entry per weapon level. */
-typedef struct { char pad0[0x70]; float range; char pad74[0x6C]; } Level;
 
 
 extern char *FindNearestEligibleTarget(void *);
@@ -102,7 +100,7 @@ void dynamo_update_us2(Moby *moby)
         break;
     case 2: {
         Hero *hero;
-        Level *level;
+        WeaponRow *level;
 
         if (!fast_dec_word_timer(&g_dynamo_launch_mode))
             break;
@@ -110,12 +108,12 @@ void dynamo_update_us2(Moby *moby)
         *(int *)&hero->anim_speed = 0;
         if (g_statistics_table[36].count < 0xFFFF)
             g_statistics_table[36].count++;
-        if (g_frame_counter > g_statistics_table[36].maximum)
-            g_statistics_table[36].maximum = g_frame_counter;
-        level = (Level *)&g_weapon_table[g_dynamo_weapon_index].is_weapon;
+        if (g_frame_counter > g_statistics_table[36].last_time)
+            g_statistics_table[36].last_time = g_frame_counter;
+        level = (WeaponRow *)&g_weapon_table[g_dynamo_weapon_index].is_weapon;
         launch.flags = 0x10000;
-        g_statistics_table[36].levels = g_statistics_table[36].levels | (1 << g_current_map_index) | 0x80000000;
-        launch.damage = level->range;
+        g_statistics_table[36].level_mask = g_statistics_table[36].level_mask | (1 << g_current_map_index) | 0x80000000;
+        launch.damage = level->damage;
         launch.has_push = 1;
         launch.source = moby;
         qcopy(&launch, dir);

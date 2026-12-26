@@ -21,7 +21,6 @@ typedef struct {
 } CameraView;
 extern CameraView g_hero_l23_state_block;
 extern void boss_pick_strongest_generator(void);
-extern int FastDecTimer(void *);
 extern void boss_start_fight_once_pal(void);
 extern void gfx_start_color_fade_pal(void *, void *);
 extern char *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, float, float, unsigned char);

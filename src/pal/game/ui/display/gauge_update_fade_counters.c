@@ -42,4 +42,3 @@ void gauge_update_fade_counters_pal(Gauge *gauge)
         }
     }
 }
-

@@ -1,22 +1,11 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/particles.h"
+#include "game/ui.h"
 
 
+extern void *pool_alloc_cell (s32, s32);
 
-
-extern void *func_00336E40_2 (s32, s32);
-
-extern void *func_00336DA8_2 (s32, s32);
-
-extern void func_0033ABD8_2 (s32, s32, const void *);
-
-extern void func_0033B030_2 (s32, f32, f32, f32, f32, f32, f32);
-
-extern void sprite_init (s32, const void *, s32);
-
-extern int *func_00335E20_2 (s32);
-
-extern void sprite_set_image (s32, const void *, s32);
 
 extern void popup_init_texts_hidden (s32);
 
@@ -33,7 +22,7 @@ void popup_init (UiPopup *popup, UiPool *parent)
   *(s32 *)&popup->pool = parent;
   if (parent != 0)
     {
-      cell = func_00336DA8_2 (16, func_00336E40_2 (parent, parent));
+      cell = ui_use_cell (16, pool_alloc_cell (parent, parent));
       *(s32 *)&popup->position = cell;
       ((s32 *) cell)[1] = 0;
       ((s32 *) cell)[2] = 0;
@@ -43,10 +32,10 @@ void popup_init (UiPopup *popup, UiPool *parent)
   ((f32 *) (s32)popup->position)[0] = 256.0f;
   ((f32 *) (s32)popup->position)[1] = 212.0f;
   popup->row = 0;
-  func_0033ABD8_2 (&popup->prompts, parent, &g_popup_layout_data);
-  func_0033B030_2 (&popup->prompts, 64.0f, -164.0f, 10.0f, 136.0f, 10.0f, 99.0f);
+  prompt_bar_init (&popup->prompts, parent, &g_popup_layout_data);
+  prompt_bar_set_text_offsets (&popup->prompts, 64.0f, -164.0f, 10.0f, 136.0f, 10.0f, 99.0f);
   sprite_init (&popup->highlight, g_popup_derived_arrays, parent);
-  cell = func_00335E20_2 (&popup->highlight);
+  cell = widget_get_colors (&popup->highlight);
   *(s32 *) cell = 0x70FFFEED;
   sprite_set_image (&popup->highlight, g_popup_resource_table + 0x8710, 214);
   popup_init_texts_hidden (popup);

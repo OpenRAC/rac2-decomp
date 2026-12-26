@@ -4,11 +4,12 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/gameplay.h"
 #include "game/camera.h"
-#include "game/render.h"
+#include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/render.h"
+
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct {
@@ -66,8 +67,6 @@ extern float F391de845_FUN_00282E48(char *a, char *b);
 extern int snd_compute_falloff(void *curve, float distance, float near_distance, float far_distance);
 
 
-
-
 extern u8 g_sound_voice_records[];
 
 
@@ -114,8 +113,6 @@ void patch_shrub_gifs(void)
     }
 }
 
-/* func_002E11C0 is matched in its own unit, src/game/render/gfx_begin_render_setup.c (default flags). */
-
 ASM_FUNC("asm/game", func_002E1228);
 
 ASM_FUNC("asm/game", func_002E2988);
@@ -145,8 +142,6 @@ void gfx_update_all_view_transforms(void)
     }
 }
 
-
-/* func_002E35E0 is in 002E35E0-g8.c. */
 
 /* shared native body of family 060b9f2017649e67 */
 /* Starts a new buffer block and clears every entry of the resident table. */
@@ -267,8 +262,6 @@ int snd_compute_voice_pan(void *voice, void *position)
     return FloatToInt(angleToSource * 57.2957763671875f);
 }
 
-/* func_002E48E8 is defined in 002E10B8-sound.c. */
-
 extern int g_snd_status_value;
 extern int g_current_map_index __attribute__((sda));
 extern char g_str_sound_status[];
@@ -337,8 +330,6 @@ s32 snd_find_free_voice(s32 id)
     }
     return (id != limit) ? id : 52;
 }
-
-/* func_002E5AD0 is defined in 002E5AD0.c. */
 
 /* Plays a numbered sound from the sound list of a moby and links the voice to that moby. */
 int PlayMobySound(int index, int flags, Moby *moby)
@@ -418,9 +409,6 @@ int snd_play_from_global_bank(int index, int value, void *object)
     }
     return result;
 }
-
-
-/* func_002E5F00 is matched in its own unit, src/game/audio/snd_set_voice_offset.c (-frac2-qcopy). */
 
 
 /* Sets the pitch bend of one sound voice. */
@@ -512,14 +500,3 @@ void hero_destroy_equipment_pieces(void)
         *entry++ = 0;
     } while (count >= 0);
 }
-
-/* func_002E6178 is in 002E6178.c. */
-
-/* func_002E64A0 is in 002E64A0.c. */
-
-
-/* func_002E6A60 is in 002E6A60.c. */
-
-/* func_002E6B78 is in 002E6B78-g8.c. */
-
-/* func_002E6D88 is in 002E10B8-transition-g8.c. */

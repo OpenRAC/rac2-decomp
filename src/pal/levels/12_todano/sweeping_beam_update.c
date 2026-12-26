@@ -1,6 +1,10 @@
 #include "common.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/collision.h"
 
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -33,15 +37,8 @@ extern float D_L12_001B1D00_gp[] SDATA(D_L12_001B1D00);
 extern float D_L12_001B1D10_gp[] SDATA(D_L12_001B1D10);
 extern u8 g_sweeping_beam_draw_callback[];
 extern void helper_clear_states(u8 *), beam_restore_child_collision(u8 *), helper_push_objects(u8 *);
-extern void DeleteMoby(void *);
-extern float math_random_float_range(float, float), FastVecLength(void *), math_fabs(float);
-extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern int CollLine(void *, void *, int, void *, int);
-extern void moby_init_child_from_parent(void *, void *), euler_rotation_basis(void *, void *), matrix_from_basis_rows(void *, void *);
-extern void func_002A0F48(void *), matrix_mul_vec3(void *, void *, void *);
-extern int IsPointInCuboid(void *, int), tracked_object_is_open(void), tracked_moby_is_active(void), second_tracked_object_is_open(void);
-extern void make_hit_descriptor(void *, void *, int, void *, float), QueueMobyImpact(void *, void *);
-extern void tracked_moby_set_state_pal(int, int), global_object_start_pal(int, int), gfx_add_draw_callback_first(void *, void *);
+extern int tracked_object_is_open(void), second_tracked_object_is_open(void);
+extern void tracked_moby_set_state_pal(int, int), global_object_start_pal(int, int);
 
 /* Runs a beam that sweeps through its volume. It hurts the hero and the buddy when they stand in it, and plays a humming sound while the way is clear (PAL: 50 Hz timings). */
 void sweeping_beam_update_pal(Moby *self)
@@ -116,7 +113,7 @@ Destroy:
                 matrix_mul_vec3(delta, local, &g_path_waypoint_table[state->index]);
                 FastVecAdd(obj->position, delta, g_path_waypoint_table[state->index].position);
                 obj->position[2] += i * 3.0f;
-                func_002A0F48(obj);
+                refresh_moby_spatial_bounds(obj);
                 {
                     float radius = obj->pclass->bsphere[3];
 

@@ -5,7 +5,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
-/* func_PAL_L00_0039C438, the PAL copy of func_0030ECC8: the same C, with PAL's callee names and
+/* ammo_pickup_update_pal, the PAL copy of ammo_pickup_update: the same C, with PAL's callee names and
  * the 50 Hz values: per-frame rates and speeds scaled by 6/5 or (6/5)^2, timers by 5/6, 30.0f
  * becoming 25.0f and 1.2f becoming 1.24f. The modulus % 60 stays. */
 #include "pvars/ammo_pickup.h"
@@ -24,8 +24,6 @@ extern s32 g_ammo_pickup_time[] __attribute__((sda));
 extern s32 D_001B24A8_gp SDATA(D_001B24A8);
 extern u32 weapon_add_ammo(s32, s32);
 extern void value_forward_three_args_pal(s32, s32, s32);
-extern f32 func_002A0558(void *, void *);
-extern s32 CollLine(void *, void *, s32, s32, s32);
 
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo (PAL). */
 void ammo_pickup_update_pal(Moby *moby)
@@ -102,7 +100,7 @@ void ammo_pickup_update_pal(Moby *moby)
             }
         } else {
             if (moby->alpha<255) moby->alpha++;
-            if (func_002A0558(moby,((Hero *)&g_hero)->moby)<=-0.2f) {
+            if (moby_bounds_distance(moby,((Hero *)&g_hero)->moby)<=-0.2f) {
                 moby->state=3;
                 vars->delay=50;
             }
@@ -137,7 +135,7 @@ void ammo_pickup_update_pal(Moby *moby)
         pulse=FloatToInt(ease*5.0f+5.0f)+10;
         ApproachValue(&alpha,(f32)pulse,5.0f);
         moby->alpha=FloatToInt(alpha);
-        if (!(func_002A0558(moby,g_hero.moby)>=0.0f)) {
+        if (!(moby_bounds_distance(moby,g_hero.moby)>=0.0f)) {
             item=vars->sound_item;
             mapping=g_item_slot_to_record;
             counts=g_item_ammo_counts;

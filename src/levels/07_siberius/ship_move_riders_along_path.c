@@ -5,7 +5,8 @@
 #include "game/particles.h"
 #include "game/moby.h"
 #include "game/hero.h"
-/* func_L07_0040EC08: the five path riders' update (Siberius). A unit of its own for -G8 and
+#include "game/camera.h"
+/* ship_move_riders_along_path: the five path riders' update (Siberius). A unit of its own for -G8 and
  * -frac2-frame-pointer-liveness (config/cflags.txt): without the option flow keeps $fp, which
  * holds the rider index here, live after the loop, and reorg annuls the slot of the first
  * player-mode test (bnel where retail has bne, docs/build/compiler-notes.md). */
@@ -15,14 +16,10 @@
 #include "structs/hero.h"
 
 extern void path_compute_heading_and_tilt(void *,f32,void *,f32);
-extern void func_002A0F48(void *);
 extern void snow_emitter_update_effect(f32);
-extern void cam_mode_noop(void *);
 extern void swingshot_nodes_update_attached(void *);
 extern void path_upload_points_to_world(void *,s32);
-extern void moby_build_matrix(void *);
 extern void ship_update_attached_parts(void *);
-extern void vec_transform_by_object_or_given(void *,void *,void *,s32);
 extern s32 *g_path_l07_table[];
 extern u8 *g_snowfall_target_moby MACRO_ADDR;
 extern u8 g_ship_sound_table[];
@@ -64,7 +61,7 @@ void ship_move_riders_along_path(Moby *moby)
   bend=g_ship_rider_bend;
   child->position[2]+=g_ship_rider_height_step;
   path_compute_heading_and_tilt(path,path_state->pathpos[i],child->rot,bend);
-  func_002A0F48(child);
+  refresh_moby_spatial_bounds(child);
   path_state->pathpos[i]+=vars->fly_height;
   if(path_state->pathpos[i]>=(f32)path[0]) path_state->pathpos[i]-=(f32)path[0];
   step=g_ship_rider_turn_step*0.000290888245f;

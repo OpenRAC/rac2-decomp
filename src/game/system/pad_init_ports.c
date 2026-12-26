@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/pad.h"
 
-/* func_002B8548: the two-word request block at 0x1B1D70 is an sda array (assembler
+/* pad_init_ports: the two-word request block at 0x1B1D70 is an sda array (assembler
  * macro stores through $at) whose address is held in a local, as retail keeps it in $s3;
- * the callees are func_001282A8, func_001288C0 and func_00128900(void *, char *), whose
+ * the callees are sceDbcInit, pad_init_socket_table and scePad2CreateSocket(void *, char *), whose
  * result is stored, and the two clears of each state are in retail's store order. */
 typedef struct {
     char reserved[0x194];

@@ -20,7 +20,7 @@ typedef struct LeaderVars {
     /* 0xD0 */ f32 wobble_phase;
     /* 0xD4 */ f32 wobble_turn;
     /* 0xD8 */ f32 turn_velocity;
-    /* 0xDC */ u8 pad_DC[0x4];
+    /* 0xDC */ s32 voice;
 } LeaderVars;
 
 typedef char LeaderVarsSizeCheck[(sizeof(LeaderVars) == 0xE0) ? 1 : -1];

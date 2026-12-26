@@ -2,6 +2,7 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "pvars/portal.h"
 #include "structs/moby.h"
@@ -18,7 +19,6 @@ extern unsigned char g_message_queue[];
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void part_start_record_effect_by_index_pal(int, int);
 extern void snd_play_indexed_pal(int);
-extern void vec_transform_by_object_or_given(void *, void *, void *, int);
 extern void moby_call_helper_two_one(void);
 extern void game_set_stored_value_pair(void (*)(void), void *);
 

@@ -9,7 +9,6 @@
 #include "pvars/spring_holder.h"
 #include "structs/moby.h"
 
-extern s32 FastDecTimer(void *);
 extern f32 g_spring_holder_params[];
 extern f32 g_collision_hit_height[];
 extern s32 g_pad_held_flags[];
@@ -18,13 +17,11 @@ extern f32 g_spring_holder_decay_rate __attribute__((sda));
 extern f32 g_spring_holder_length_limits[3] __attribute__((sda));
 extern f32 g_spring_holder_min_height;
 extern char *g_collision_hit_result[];
-extern s32 CollLine(char *, char *, s32, char *, s32);
 extern void moby_start_fall_state(char *, char *);
 extern void laser_bot_set_state_copy_vector(char *, char *);
 extern void held_platform_move_by_input_pal(char *);
 extern void object_store_mode_release(char *, s32);
 extern void robot_set_speed_state(char *, char *);
-extern void func_002A0F48(char *);
 
 /* Updates the held object, vertical spring motion and three track scales. */
 void spring_holder_update_pal(Moby *moby)
@@ -227,6 +224,6 @@ void spring_holder_update_pal(Moby *moby)
             *(f32 *)((char *)vars + 0x58 + j * 0x40) = length * 1024.0f / moby->scale;
         }
     }
-    func_002A0F48(moby);
+    refresh_moby_spatial_bounds(moby);
     moby->bsphere[3] *= 4.0f;
 }

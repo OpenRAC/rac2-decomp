@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "game/math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -39,17 +40,14 @@ typedef struct SmolgGfxDrawVars {
     /* 0x140 */ s32 unk_140;
 } SmolgGfxDrawVars;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern int g_projectile_model_ref __attribute__((sda));
 extern int g_ripple_object __attribute__((sda)), g_ripple_param __attribute__((sda));
-extern Collision g_collision_result;
+extern CollisionHit g_collision_result;
 extern void part_emit_sparkle_pal(void *);
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 extern void *part_spawn_water_drop_pal(void *, void *, int, int);
 extern void part_spawn_big_explosion_pal(void *, void *, void *);
 
-/* func_PAL_L17_00388C38, the PAL copy of func_L17_00385DE8: the same C, where the sparks' life of
+/* cutscene_update_spark_effects_pal, the PAL copy of cutscene_update_spark_effects: the same C, where the sparks' life of
    16 frames becomes 13 and the second spark's spin stays a literal 16. */
 /* Read once as a GP macro load in a delay slot and otherwise as lui/lw, as at -G0 in retail. */
 extern int g_spark_effect_state __attribute__((sda));
@@ -226,15 +224,15 @@ void splash_projectile_update_pal(Moby *obj) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_collision_result;
+            CollisionHit *collision = &g_collision_result;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0xF1) {
                     reread = &g_collision_result;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
@@ -244,7 +242,7 @@ void splash_projectile_update_pal(Moby *obj) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     obj->command = 1;
                     qcopy(obj->position, &collision->point);
                     reflect_vector(&frame.velocity, ctx, &collision->normal);
@@ -278,7 +276,7 @@ void aging_projectile_update_pal(Moby *obj) {
     AgingProjectileVars *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.040000003f;
@@ -305,13 +303,13 @@ void aging_projectile_update_pal(Moby *obj) {
     (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_result;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0xF2) {
                 reread = &g_collision_result;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                     obj->command = 1;
                     {
@@ -326,7 +324,7 @@ void aging_projectile_update_pal(Moby *obj) {
             }
         } else {
             collision = &g_collision_result;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 obj->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);
@@ -348,7 +346,7 @@ void aging_projectile_update_pal(Moby *obj) {
 }
 
 
-/* func_PAL_L17_003A7DB0, the PAL copy of func_L17_003A4740: the same C, where the 90-tick fade
+/* gfx_draw_fading_tile_grid_pal, the PAL copy of gfx_draw_fading_tile_grid: the same C, where the 90-tick fade
  * becomes 75. */
 
 extern int g_screen_width[] MACRO_ADDR;
@@ -387,5 +385,3 @@ void gfx_draw_fading_tile_grid_pal(Moby *self) {
         }
     }
 }
-
-

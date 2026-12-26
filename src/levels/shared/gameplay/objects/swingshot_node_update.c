@@ -7,9 +7,9 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 
-/* func_L03_003A40A0 (716 bytes, 12 places). The turn call uses func_002AAA00's real prototype,
- * float (void *out, float, float, float, float, void *in, int), and func_L03_0043AC40 takes the
- * object. D_L03_001B2548 and D_001A79F0 are read in retail's absolute macro form (lui/lw into
+/* swingshot_node_update (716 bytes, 12 places). The turn call uses math_approach_target_with_direction_mode's real prototype,
+ * float (void *out, float, float, float, float, void *in, int), and global_record_reset takes the
+ * object. g_frame_l03_counter and g_current_map_index are read in retail's absolute macro form (lui/lw into
  * one register): sda incomplete arrays read as [0]. The case 0 stores are written 0x30, 0x34,
  * 0x20, and the table index is the field plus the row. */
 extern unsigned char g_hero_l03_state_block[] __attribute__((nosda));
@@ -22,8 +22,8 @@ extern int g_swingshot_particle_type __attribute__((sda));
 extern float g_swingshot_particle_size __attribute__((sda));
 extern float g_swingshot_offset_scale __attribute__((sda));
 extern void global_record_reset(void *);
-extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
-extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
+extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
 extern void cam_update_aim_target_candidate(void *);
 
 /* Updates a Swingshot node moby: sets it up, aims it at the hero, shoots sparks, and re-arms it when its trigger turns on. */
@@ -60,7 +60,7 @@ void swingshot_node_update(Moby *object) {
             anglePointer = &object->rot[2];
             angle = fast_arc_tan(((Hero *)g_hero_l03_state_block)->motion.pos[0] - object->position[0],
                                   ((Hero *)g_hero_l03_state_block)->motion.pos[1] - object->position[1]);
-            math_approach_target_with_direction_mode(anglePointer, angle, 0.0017453294713050127f, 0.0017453294713050127f, 0.20943955f, &state->turn_velocity, 0);
+            math_approach_target_with_direction_mode(anglePointer, angle, &state->turn_velocity, 0.0017453294713050127f, 0.0017453294713050127f, 0.20943955f, 0);
             inputBits = g_frame_l03_counter[0];
             if ((inputBits & 1) && object->in_view) {
                 direction = 1.0f;
@@ -71,7 +71,7 @@ void swingshot_node_update(Moby *object) {
                 FastVecAdd(&position, &position, object->position);
                 color = FloatToInt(g_swingshot_particle_scale) & 0xFF;
                 random = math_random_int_below(0xFF) & 0xFF;
-                part_spawn_hero_relative(&position, &velocity, g_swingshot_particle_type, color, random, 0, g_swingshot_particle_size);
+                part_spawn_hero_relative(&position, &velocity, g_swingshot_particle_type, g_swingshot_particle_size, color, random, 0);
             }
         }
         if (((Hero *)g_hero_l03_state_block)->state.current != HERO_STATE_GRAPPLE_SWING)

@@ -3,7 +3,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/moby.h"
-/* func_PAL_L08_003D81E8, the PAL copy of func_L08_003D4190: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L08_003D3EF8 becomes func_PAL_L08_003D7F30; scale D_L08_001B0370; wrap *(float *)(*(u8 **)(object + 0x24) + 0x24) (({e}) * 1.2. */
+/* raritanium_pickup_update_pal, the PAL copy of raritanium_pickup_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename SpawnParticlesAndDrawGlowRings becomes spawn_particles_and_draw_glow_rings_pal; scale g_raritanium_pickup_timer; wrap *(float *)(*(u8 **)(object + 0x24) + 0x24) (({e}) * 1.2. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"

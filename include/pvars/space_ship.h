@@ -29,7 +29,7 @@ typedef struct SpaceShipVars {
     /* 0x334 */ f32 quat_y;
     /* 0x338 */ f32 quat_z;
     /* 0x33C */ f32 quat_w;
-    /* 0x340 */ u8 pad_340[0x4];
+    /* 0x340 */ s32 other_id;
     /* 0x344 */ s32 has_new_goal;
     /* 0x348 */ u8 pad_348[0x4];
     /* 0x34C */ s16 was_hit;
@@ -42,7 +42,7 @@ typedef struct SpaceShipVars {
     /* 0x35E */ s16 unk_35E;
     /* 0x360 */ f32 approach_point[4];
     /* 0x370 */ u8 pad_370[0x8];
-    /* 0x378 */ s16 unk_378;
+    /* 0x378 */ s16 avoiding;
     /* 0x37A */ u8 pad_37A[0x2];
     /* 0x37C */ s32 delay;
     /* 0x380 */ s16 hit_delay;
@@ -58,7 +58,7 @@ typedef struct SpaceShipVars {
     /* 0x3A8 */ f32 approach_speed;
     /* 0x3AC */ Moby *lane_target;
     /* 0x3B0 */ f32 lane_position[4];
-    /* 0x3C0 */ u8 pad_3C0[0x10];
+    /* 0x3C0 */ s8 previous[16];
     /* 0x3D0 */ s32 facing_hero;
     /* 0x3D4 */ s32 can_attack;
     /* 0x3D8 */ s32 path_is_clear;
@@ -91,7 +91,10 @@ typedef struct SpaceShipVars {
     /* 0x464 */ s32 has_landed;
     /* 0x468 */ s16 hurt_line_said;
     /* 0x46A */ s16 low_health_line_said;
-    /* 0x46C */ u8 pad_46C[0x80];
+    /* 0x46C */ u8 pad_46C[0x74];
+    /* 0x4E0 */ s32 unk_4E0;
+    /* 0x4E4 */ s32 unk_4E4;
+    /* 0x4E8 */ s32 unk_4E8;
     /* 0x4EC */ s32 needs_levitator;
 } SpaceShipVars;
 

@@ -8,15 +8,15 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/ui.h"
+#include "game/gameplay.h"
 
-typedef struct { char pad[0x14]; int class_id; char pad18[0x70]; unsigned short sells_ammo; char pad8a[4]; unsigned short max_ammo; char pad90[0x50]; } Info;
 typedef struct { char pad[0xf0]; unsigned short uses; char padf2[2]; unsigned int maxFrame, levels; } Stats;
 typedef struct { int f0; int f4; int f8; int fC; int f10; int f14; int f18; } Slot;
 typedef struct { char pad[0x64]; int handle; char pad68[4]; int timer; unsigned char fade[4]; int selected, state, timeout; } Selector;
 
 extern int g_notice_owner;
 extern unsigned char g_language_settings[] __attribute__((sda));
-#define D_001A7BB3 D_001A7BB0[3]
+#define g_weapon_wheel_enabled g_language_settings[3]
 extern UiState *g_ui;
 extern int g_wheel_fade_count __attribute__((sda));
 extern int g_radial_menu_page_index __attribute__((sda));
@@ -33,17 +33,16 @@ extern Stats g_progress_statistics;
 extern unsigned int g_frame_counter;
 extern int g_current_map_index;
 extern short g_sequence_active_flag NOT_SDA;
-extern int menu_is_state_seven(void), hud_is_open_done(void);
-extern void hud_request_open(void), menu_set_state_word_three(void);
+extern int menu_is_state_seven(void);
+extern void hud_request_open(void);
 extern void hud_show_ring(void *, int);
-extern float square_root(float), fast_arc_tan(float, float), IntToFloat(int), fast_subtract_rotations(float, float), FastDiffRots(float, float), FastNormalizeAngle(float);
-extern void STUB_printf(void *), load_request_disc_read_break(void);
-extern void LoadClassIntoFreeCacheSlot(int), menu_advance_state_in_mode_seven(void), hud_clear_flag_b(void), hud_clear_flag_a(void);
+extern void STUB_printf(void *);
+extern void menu_advance_state_in_mode_seven(void), hud_clear_flag_b(void), hud_clear_flag_a(void);
 
 /* Returns the weapon record of item `item_id`, found through the item-to-record table. */
-static inline Info *InfoOf(int item_id)
+static inline WeaponRow *InfoOf(int item_id)
 {
-    return (Info *)&g_weapon_table[g_item_slot_to_record[item_id]].is_weapon;
+    return (WeaponRow *)&g_weapon_table[g_item_slot_to_record[item_id]].is_weapon;
 }
 
 /* Updates the round weapon-select menu: reads the stick, picks a slot, plays the click sound and equips the chosen weapon when the button is let go. */
@@ -150,19 +149,19 @@ void weapon_wheel_update_select(Selector *selector)
         fade[1] = 0;
         snd_play_from_global_bank(3, 0, 0);
     } else if (fade[1] < 8) fade[1]++;
-    if (selector->selected >= 0 && !load_is_class_cached(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18)->class_id)) {
-        LoadClassIntoFreeCacheSlot(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18)->class_id);
+    if (selector->selected >= 0 && !load_is_class_cached(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18)->moby_class[0])) {
+        LoadClassIntoFreeCacheSlot(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18)->moby_class[0]);
     } else {
         if (!(g_pad_state.held_unmasked & PAD_TRIANGLE) && !g_sequence_active_flag) {
             if (fade[0]) fade[0]--;
             if (fade[0] == 0 && selector->selected >= 0 && (weapon_id = g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18) != 0) {
-                Info *info;
+                WeaponRow *info;
                 if (g_hero.items[0].item_id != weapon_id && g_progress_statistics.uses < 0xFFFF) g_progress_statistics.uses++;
                 if (g_progress_statistics.maxFrame < g_frame_counter) g_progress_statistics.maxFrame = g_frame_counter;
                 g_progress_statistics.levels = g_progress_statistics.levels | (1 << g_current_map_index) | 0x80000000;
                 g_hero.pending_item[0] = weapon_id;
                 info = InfoOf(weapon_id);
-                if (info->sells_ammo && info->max_ammo < g_item_ammo_counts[weapon_id]) g_item_ammo_counts[weapon_id] = info->max_ammo;
+                if (info->round_price && info->max_ammo < g_item_ammo_counts[weapon_id]) g_item_ammo_counts[weapon_id] = info->max_ammo;
             }
             if (g_weapon_wheel_enabled) menu_advance_state_in_mode_seven();
             else {

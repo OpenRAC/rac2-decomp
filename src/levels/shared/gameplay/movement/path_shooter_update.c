@@ -18,7 +18,7 @@ extern L12GlobalState g_path_shooter_state;
 extern char *g_path_zone_table[];
 extern void path_enemy_init_scale(void *);
 extern int enemy_claim_attack_turn(void *,int);
-/* The wrapper leaves func_002B50E0's integer status in the return register. */
+/* The wrapper leaves moby_step_controller's integer status in the return register. */
 extern void tourist_increment_counters(int);
 extern int path_find_next_stop_point(void *,int);
 extern int AimAtPathCursorAndAdvance(void *);

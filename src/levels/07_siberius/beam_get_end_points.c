@@ -2,8 +2,8 @@
 #include "pvars/siberius_beam.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
 
 /* Gets the world positions of the two ends of the beam, following its support object if it has one. */
 void beam_get_end_points(Moby *moby, u8 *start, u8 *end)

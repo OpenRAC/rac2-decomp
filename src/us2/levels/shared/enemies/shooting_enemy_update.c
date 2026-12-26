@@ -5,18 +5,23 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/gameplay.h"
-#include "game/audio.h"
 #include "game/animation.h"
+#include "game/audio.h"
 #include "game/collision.h"
+#include "game/render.h"
+
+extern int IsPointInCuboid(void *point, int cuboid_index);
+extern void euler_rotation_basis(void *, void *);
+extern int fast_dec_word_timer(void *);
+extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
+    float maximum);
 
 
 extern char g_default_effect_vector[16] MACRO_ADDR;
 extern char *g_path_table[];
 extern char g_str_hover_enemy_debug[];
 extern void STUB_printf(const char *, ...);
-extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
 extern void SetDeathBits_us2(void *, int, int);
@@ -29,9 +34,6 @@ extern int moby_dispatch_action_by_kind(void *, void *);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, int, float, float, float);
 extern void path_sample_position(void *, int, void *, void *, int, float);
-extern void hover_enemy_update_body_group(char *);
-extern void hover_enemy_draw_effects(char *);
-extern void hover_enemy_tick_timers(char *);
 extern int group_claim_lead_token(char *);
 extern int group_pass_lead_token(char *);
 extern int group_is_moby_member(unsigned char *);
@@ -42,7 +44,7 @@ extern void moby_wobble(float, float, char *, char *, float, char *);
 
 /* A moby's per-frame update: pvars at moby+0x68, a switch on moby+0x95, a switch on the state at
    moby+0x20, then the sound-slot keep-alive on pvars+0x2C4. The template vector is MACRO_ADDR: retail
-   schedules its address as one `la`, not a split %hi/%lo pair. func_00318340 is the boot twin. */
+   schedules its address as one `la`, not a split %hi/%lo pair. hover_enemy_update is the boot twin. */
 /* Per-frame update of the moby class 2484 enemy: it picks animations, turns toward the hero,
    walks, jumps and shoots depending on its state. */
 void shooting_enemy_update_us2(Moby *moby)

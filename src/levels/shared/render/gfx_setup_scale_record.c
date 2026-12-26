@@ -1,10 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 extern char *g_scale_record_table __attribute__((section(".sdata")));
 extern char *g_moby_pool_base __attribute__((section(".sdata")));
 extern char *g_tie_class_table[];
-extern float math_max_float(float, float);
 /* Sets up a size and scale record from a matrix block, and can mark it as done. */
 void gfx_setup_scale_record(int index, int flag)
 {

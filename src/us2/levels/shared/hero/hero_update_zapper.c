@@ -5,10 +5,13 @@
 #include "structs/vector.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/math.h"
+#include "game/collision.h"
 #include "game/moby.h"
-#include "game/particles.h"
 #include "game/hero.h"
+#include "game/math.h"
+
+extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
+    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 
 
 typedef struct {
@@ -32,15 +35,7 @@ typedef struct {
 extern unsigned char g_inventory_have_flags[] __attribute__((sda));
 extern Obj2318 *g_target_l00_list[];
 extern unsigned char g_weapon_misc_byte;
-typedef struct {
-    char pad0[4];
-    unsigned char flag;
-    char pad1[0x58 - 5];
-    int count;
-    char pad2[224 - 0x5c];
-} Record2318;
 extern void *clank_zapper_spawn(void *, int, void *, int);
-extern void moby_transform_joint_to_world(void *, int, void *);
 typedef struct {
     char pad[0x64];
     unsigned char *owner;
@@ -48,7 +43,6 @@ typedef struct {
 extern Owner2318 g_part_tex_l00_by_type;
 extern char g_default_vector[] MACRO_ADDR;
 
-extern int CollLine(void *, void *, int, int, int);
 
 /* Clank zapper: picks a nearby target, fires the zapper at it on a timer, and spawns charging sparks around the weapon. */
 void hero_update_zapper_us2(void) {
@@ -62,7 +56,7 @@ void hero_update_zapper_us2(void) {
     int j;
     int k;
     Particle *effect;
-    Record2318 *record;
+    WeaponRow *record;
 
     if (g_hero.state.current == HERO_STATE_RIDE) {
         g_hero.beam_hit = 0;
@@ -82,13 +76,13 @@ void hero_update_zapper_us2(void) {
                     && CollLine((g_hero.glow_pos[3]), (((Obj2318 *)g_hero.beam_target))->pos, 0, (int)g_hero.moby, 0)) {
                     FastVecSub(v, (((Obj2318 *)g_hero.beam_target))->pos, (g_hero.motion.pos));
                     if (vec_length_xy(v) < 16.0f) {
-                        record = (Record2318 *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
-                        if (record->count > 0) {
-                            if (record->flag) clank_zapper_spawn((g_hero.glow_pos[3]), (int)g_hero.moby, g_hero.beam_target, 1);
+                        record = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
+                        if (record->unk_58 > 0) {
+                            if (record->level) clank_zapper_spawn((g_hero.glow_pos[3]), (int)g_hero.moby, g_hero.beam_target, 1);
                             else clank_zapper_spawn((g_hero.glow_pos[3]), (int)g_hero.moby, g_hero.beam_target, 0);
-                            { Record2318 *r = (Record2318 *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
+                            { WeaponRow *r = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
                             g_hero.beam_timer = 120;
-                            r->count--; }
+                            r->unk_58--; }
                         } else {
                             g_hero.beam_hit = 0;
                             g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].unk_58 = 30;
@@ -131,10 +125,10 @@ void hero_update_zapper_us2(void) {
                         a[0] = v[0] + math_random_signed_float_range(0.0f, 0.04f);
                         a[1] = v[1] + math_random_signed_float_range(0.0f, 0.04f);
                         a[2] = v[2] + math_random_signed_float_range(0.0f, 0.04f);
-                        record = (Record2318 *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
+                        record = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
                         /* Identical arms: retail still reads this flag into $v0 and the next call clobbers it, the
                            dead load jump2's cross-jump leaves. One arm is 36 bytes short of retail. */
-                        if (record->flag) {
+                        if (record->level) {
                             effect = part_spawn_cloud(a, g_default_vector, 2, 127, 0x20ff20, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 31500.002f, 500.0f, 1.0f, 0.0f, 0.0f);
                             if (effect) effect->texture = *g_part_tex_l00_by_type.owner;
                         } else {

@@ -8,7 +8,6 @@ extern float g_tfrag_scale_params[];
 extern int g_tfrag_header_word __attribute__((nosda));
 extern unsigned char *g_tfrag_render_data __attribute__((section(".sdata")));
 extern int g_vram_clut_third __attribute__((section(".sdata")));
-extern void SetTfragDists(void);
 typedef struct { int x0; int x4; float scale; int extra; } TfragRenderHeader;
 typedef struct {
     char pad0[0x10];
@@ -83,7 +82,7 @@ void initialize_tfrag_render_data(TfragRenderHeader *hdr, char *textures) {
             vram_base = g_vram_clut_third >> 8;
             /* The s64/u64 casts keep every OR chain at three operands of one type, so
                fold's reduce_expression_tree_depth leaves the left-to-right GS word trees
-               as written (the same idiom as func_L00_002FFAB8). */
+               as written (the same idiom as RegisterShrubRenderClass). */
             tex0 = (s64)((u64)((s64)buffer_width << 14 | (s64)0x13 << 20 | (s64)log2_width << 26)
                          | (u64)log2_height << 30 | (u64)1 << 34 | (u64)(texture->clut_offset + vram_base) << 37)
                    | (s64)4 << 61;

@@ -2,9 +2,9 @@
 #include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 extern float g_surface_grid_points[][4];
-extern float FloatFraction(float);
 /* Picks a random point on the surface grid and returns its position. */
 void surface_grid_random_point(Moby *obj, float *out)
 {

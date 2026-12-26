@@ -1,7 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_PAL_L11_0045DCE0 (2,500 bytes): the PAL copy of func_L11_004580E8
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/collision.h"
+/* joba_shot_update_pal (2,500 bytes): the PAL copy of joba_shot_update
  * (src/levels/11_joba/joba_shot_update.c). 50 Hz changes: gravity 1/360 -> 0.004, particle
  * life 120 -> 100, spark frame count spin -> (spin * 5 + 2) / 6, case 5 rates and the spin clamp
  * (0.004..0.12) rescaled. A `Quad *c` for scratch.v.c makes gcse PRE number sp+0x40 before sp+0x30.
@@ -15,20 +18,15 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 
-extern float IntToFloat(int),math_random_float_range(float,float),vec_length_xy(void *),FastAddRotations(float,float),vec_distance_squared_xy(void *,void *);
-extern int math_random_int_below(int),CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),flag_set_first_pending(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
-extern void *moby_get_hit(void *,unsigned int,int);
-extern int moby_turn_toward_target_and_step(void *,void *,float);
-extern int FastDecTimer(void *);
-extern void moby_set_state(void *,int,int),FastVecAdd(void *,void *,void *),vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float),reflect_vector(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),part_init_effect_record(void *,void *,int,float);
-extern void gfx_add_draw_callback_third(void (*)(void *),void *);
+extern float vec_distance_squared_xy(void *,void *);
+extern intCollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),flag_set_first_pending(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
+extern void reflect_vector(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),part_init_effect_record(void *,void *,int,float);
 extern int coll_process_hit(float,void *,int,void *,void *);
 typedef struct { int unused; int mode; short unused8; u8 alpha, duration; } ParticleAttributes;
 typedef struct { char unused[10]; s16 lifetime; char unused12[20]; ParticleAttributes attributes; } Particle;
 extern Particle *SpawnSpinningSparkParticle(void *,int,float,float,float,void *,unsigned,int,float);
 extern char *arena_get_center_point(void *);
 extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-extern void moby_set_controller_speed_limits(void *,float,float,float,float);
 extern void joba_shot_spawn_smoke(void *);
 extern CollisionHit g_collision_l11_result;
 /* Whether the moby hit belongs to the same class as this one's owner. */

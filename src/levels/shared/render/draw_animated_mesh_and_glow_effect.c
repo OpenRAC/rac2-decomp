@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -18,8 +19,7 @@ extern float g_effect_slot_state __attribute__((sda));
 extern int g_quad_l05_color __attribute__((sda));
 extern struct { char pad[0x140]; float pos[4]; } g_camera_l05_state;
 extern int g_emitter_group_timers[][4], g_emitter_group_alphas[][4], g_emitter_group_fade_rates[][4];
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) VectorD2618;
-extern VectorD2618 g_emitter_group_positions[][4];
+extern Vec4A g_emitter_group_positions[][4];
 extern float g_emitter_vertex_speeds[][4][137];
 extern float g_emitter_vertex_offsets[][4][137][4];
 extern float g_glow_quad_offsets[][4];
@@ -71,8 +71,8 @@ static inline void FaceCameraD2618(float *rotation, Moby *object)
 }
 
 /* Faces the camera, then draws four layers of a 128-quad mesh, a growing flash quad and, in mode 0,
-   two spinning glow quads. Once func_00282948 reports on D_L05_001B2FE8 and the alpha at
-   D_L05_001B2FA0 falls below zero, calls func_0029F338 and returns; otherwise calls func_002FC560. */
+   two spinning glow quads. Once fast_dec_word_timer reports on g_glow_effect_timers and the alpha at
+   g_glow_effect_blends falls below zero, calls DeleteMoby and returns; otherwise calls VU1_addGSregister. */
 void DrawAnimatedMeshAndGlowEffect(Moby *object)
 {
     EmitterGlowQuad q;

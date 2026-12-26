@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw3Vars {
@@ -17,13 +18,12 @@ typedef struct {
     unsigned long tag, tex, alpha, test;
 } Beam;
 
-extern int func_001163B0(void);
 extern void ref_L02_004230B0_00(void *);
 extern Vec4 g_camera_l02_position;
 extern unsigned int g_spark_streak_inner_color __attribute__((sda));
 extern unsigned int g_spark_streak_outer_color __attribute__((sda));
 
-/* The func_L09_003AF9E8 spark with its colours from two level words (the second one's
+/* The part_spawn_spark_strips spark with its colours from two level words (the second one's
    edge masked to RGB) and the owner's scale at +0x60. */
 /* Draws a short bright spark streak starting at a point, with a wider glow behind it. */
 void gfx_draw_spark_streak(Moby *object, Vec4 *start)
@@ -42,7 +42,7 @@ void gfx_draw_spark_streak(Moby *object, Vec4 *start)
     first.tex = GetEffectTextureDescriptor(23);
     first.alpha = 0xFF9000000260UL;
     first.tag = 0;
-    test = ((unsigned long)(func_001163B0() % 2 + 1) << 2) | 0x8000000040UL;
+    test = ((unsigned long)(rand() % 2 + 1) << 2) | 0x8000000040UL;
     first.color[0] = first.color[1] = g_spark_streak_inner_color;
     first.color[2] = first.color[3] = g_spark_streak_inner_color;
     first.test = test;
@@ -63,7 +63,7 @@ void gfx_draw_spark_streak(Moby *object, Vec4 *start)
     farSize.f[2] *= work->unk_60;
     ref_L02_004230B0_00(&first);
     ref_L02_004230B0_00(&second);
-    if (func_001163B0() & 1) {
+    if (rand() & 1) {
         first.uv[0] = 0; first.uv[1] = 0; first.uv[2] = 0; first.uv[3] = 1;
         first.uv[4] = 1; first.uv[5] = 0; first.uv[6] = 1; first.uv[7] = 1;
         second.uv[0] = 0; second.uv[1] = 0; second.uv[2] = 0; second.uv[3] = 1;

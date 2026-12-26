@@ -15,7 +15,7 @@
 #include "game/save.h"
 
 /* A unit of its own: the jump table and float constants are this function's .rodata, and its
-   global declarations differ from the ones the rest of L01_003CAFE0.c depends on. */
+   global declarations differ from the ones the rest of swamp_monster_release_attack_slot.c depends on. */
 
 
 typedef struct {
@@ -59,8 +59,6 @@ extern struct {
 } D_L01_001B22A0 MACRO_ADDR;
 
 extern void cutscene_scale_joint_of_class(void *, s32, s32, f32);
-extern void func_002A0F48(void *);
-extern void level_apply_index_for_key(void *);
 
 #define STATE_CHILD (*(u8 **)(state + 0x128))
 
@@ -71,7 +69,7 @@ static __inline__ void TurnJoint(void *moby, void *joint, s32 index, f32 rate)
     joint_turn_update(moby, joint, index, rate, 0.3f);
 }
 
-/* An item vendor: offers the current item table entry, compares its cost with D_001A79F8, takes
+/* An item vendor: offers the current item table entry, compares its cost with g_player_bolts, takes
    the cost on purchase and removes itself. */
 void UpdateItemVendorMoby(PurchaseMoby *moby)
 {
@@ -106,7 +104,7 @@ void UpdateItemVendorMoby(PurchaseMoby *moby)
             child->update_dist = moby->field30;
             *(u16 *)(STATE_CHILD + 0x32) = moby->field32;
             STATE_CHILD[0x31] = 1;
-            func_002A0F48(STATE_CHILD);
+            refresh_moby_spatial_bounds(STATE_CHILD);
             moby_copy_hero_light(STATE_CHILD);
         }
         break;

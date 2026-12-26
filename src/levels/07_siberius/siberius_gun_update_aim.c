@@ -8,8 +8,6 @@
 #include "game/animation.h"
 
 extern void ship_attach_parts(void *);
-extern void vec_transform_by_object_or_given(void *, void *, void *, s32);
-extern void joint_turn_set_cheat_scale(void *, void *, s32, s32, f32);
 extern f32 g_gun_muzzle_offset[4] __attribute__((sda));
 extern f32 g_gun_aim_vector[4] __attribute__((sda));
 extern f32 g_gun_pitch_limit __attribute__((sda));

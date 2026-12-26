@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/aranos_projectile_falling.h"
 #include "pvars/path_walker.h"
 #include "pvars/random_turner.h"
@@ -26,7 +27,7 @@ typedef struct {
     float f24;
 } AranosModel;
 
-/* Context of the child objects spawned by func_L00_003CFB00. */
+/* Context of the child objects spawned by aranos_spark_burst_update. */
 
 /* The generic object these functions work on: position at 0x10, state at 0x20, context at 0x68. */
 typedef struct AranosMoby {
@@ -60,19 +61,15 @@ typedef struct AranosMoby {
 
 extern float g_effect_fade_value_a __attribute__((sda));
 extern float g_effect_fade_value_b __attribute__((sda));
-extern int coll_scatter_points_in_shapes(void *, int, void *, int, float);
 extern void glow_fade_update(void *);
 
 
 extern unsigned char g_bouncing_weapon_index;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_projectile_model_ref __attribute__((sda));
 extern int g_ripple_object __attribute__((sda)), g_ripple_param __attribute__((sda));
-extern Collision g_collision_result;
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
+extern CollisionHit g_collision_result;
 
 extern unsigned char *g_aranos_spark_table[];
 
@@ -162,7 +159,6 @@ typedef struct { char pad[0xC0]; float matrix[3][4]; } AranosMatrixView;
 
 extern AranosMoby *g_launch_moby_list[];
 extern int g_game_l00_mode __attribute__((sda));
-extern void func_002A10E8(void *);
 
 /* Moves every attached object of the null-terminated list onto obj, taking its orientation. */
 void SnapMobyListToParent(AranosMoby *obj) {
@@ -200,7 +196,7 @@ void SnapMobyListToParent(AranosMoby *obj) {
                 qcopy(&g_launch_moby_list[i]->position, &transformed);
             }
             mat_get_euler_angles(g_launch_moby_list[i]->matrix, &g_launch_moby_list[i]->rotation);
-            func_002A10E8(g_launch_moby_list[i]);
+            refresh_moby_spatial_bounds_from_basis(g_launch_moby_list[i]);
             if (g_game_l00_mode != 0) {
                 g_launch_moby_list[i]->f98 = 0;
             } else if (obj->f98) {
@@ -279,15 +275,15 @@ void projectile_falling_update(Moby *obj) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_collision_result;
+            CollisionHit *collision = &g_collision_result;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer_18 <= 0x121) {
                     reread = &g_collision_result;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
@@ -297,7 +293,7 @@ void projectile_falling_update(Moby *obj) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     obj->command = 1;
                     qcopy(obj->position, &collision->point);
                     reflect_vector(&frame.velocity, ctx, &collision->normal);
@@ -325,7 +321,7 @@ void projectile_bouncing_update(Moby *obj) {
     AranosProjectileFallingVars *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -352,13 +348,13 @@ void projectile_bouncing_update(Moby *obj) {
     (ctx->fade_frames)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_result;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer_18 < 0x122) {
                 reread = &g_collision_result;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                     obj->command = 1;
                     {
@@ -373,7 +369,7 @@ void projectile_bouncing_update(Moby *obj) {
             }
         } else {
             collision = &g_collision_result;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 obj->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);
@@ -394,12 +390,9 @@ void projectile_bouncing_update(Moby *obj) {
     }
 }
 
-/* The level's copy of func_003173B0 (src/game/gameplay/flyer_update_states.c): same instructions, its own path table. */
-extern int flyer_init_check_death(char *);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
-extern void func_002A677C(void *);
+/* The level's copy of flyer_update_states (src/game/gameplay/flyer_update_states.c): same instructions, its own path table. */
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
-extern void flyer_tick_timers(char *);
 extern char *g_launch_path_table[];
 /* Keeps state 6's transition from cross-jumping into state 10's identical call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
@@ -415,7 +408,7 @@ void path_walker_update(Moby *self)
     float target[4], delta[4];
     float f, height, savedHeight;
     /* Written out here and at the end of state 3, not shared through a label: cross-jumping
-       merges the two after sched1, which has to see func_0029F338 in the same block as the
+       merges the two after sched1, which has to see DeleteMoby in the same block as the
        explosion's calls for it to set a3..t3 up before a0..a2. */
     if (flyer_init_check_death(self)) {
         DeleteMoby(self);
@@ -469,7 +462,7 @@ void path_walker_update(Moby *self)
                 if ((char *)sound->voice.moby==self && sound->voice.state) snd_stop_voice(n);
             }
             d->voice=-1;
-            SpawnExplosion(self->position,0,0,0,0,20,45,1,0.3f,20.0f,1,0,0,0);
+            SpawnExplosion(self->position, 0.3f, 0, 0, 0, 0, 20, 45, 1, 1, 0, 0, 0, 20.0f);
             PlayMobySound(0,0,self);
             SetDeathBits(self,0,3);
             DeleteMoby(self);
@@ -516,7 +509,7 @@ void path_walker_update(Moby *self)
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
             d->unk_28C=self->position[2];
-            func_002A677C(self);
+            light_moby_from_zones(self);
         }
         self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
         break;
@@ -536,7 +529,7 @@ void path_walker_update(Moby *self)
     case 8:
         height=1.75f;
         self->anim_speed=height;
-        for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,d->hit_damage,1,1.0f,0,1,0);
+        for (i=0;i<4;i++) coll_test_hit_at_bone(self, i, 0.17f, d->hit_damage, 1, 1.0f, 0, 1, 0);
         if (g_hero.damage_source_moby==self) moby_set_state(self,9,-1);
         if (vec_distance_xy(self->position,d->aim.moby->position)>1.3f && (float)self->state_time>120.0f) {
             if (self->next_seq) anim_start_blended(self,0,0,15);
@@ -569,13 +562,7 @@ void path_walker_update(Moby *self)
     flyer_tick_timers(self);
 }
 
-/* func_L00_003CD160 is defined in L00_003CD160.c. */
-
-/* func_L00_003CD8E0 is defined in L00_003CD8E0-lift-g8.c. */
-
-/* func_L00_003CE278 is defined in L00_003CE278-update.c. */
-
-/* Context of func_L00_003CF530's object: the flag that starts it and a frame counter. */
+/* Context of aranos_drift_update's object: the flag that starts it and a frame counter. */
 typedef struct {
     unsigned int flag;
     int frames;
@@ -611,9 +598,6 @@ void aranos_drift_update(AranosMoby *obj) {
     DeleteMoby(obj);
 }
 
-/* func_L00_003CF610 is defined in L00_003CF610-update.c. */
-
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Slowly turns the object to random angles and pauses between turns. */
 void random_turner_update(Moby *obj) {
@@ -643,7 +627,7 @@ void random_turner_update(Moby *obj) {
     }
 }
 
-/* Context of func_L00_003CFB00's object: the sparks it spawned and their decay rates. */
+/* Context of aranos_spark_burst_update's object: the sparks it spawned and their decay rates. */
 typedef struct {
     AranosMoby *sparks[16];
     float decay[16];
@@ -763,7 +747,3 @@ void aranos_spark_burst_update(AranosMoby *obj) {
         return;
     }
 }
-
-/* func_L00_003D0008 is in L00_002FC7A8-lift.c. */
-
-/* func_L00_003D0910 is in L00_002FC7A8-exhaust-g8.c. */

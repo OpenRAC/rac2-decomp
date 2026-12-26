@@ -1,4 +1,4 @@
-/* func_0030CCD0: beam chain update, the small cousin of the F4 family's chain loop. */
+/* beam_update_chain_points: beam chain update, the small cousin of the F4 family's chain loop. */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -30,7 +30,7 @@ extern Vec4 g_chain_beam_points[2][20], g_chain_beam_end[], g_chain_beam_deltas[
 extern float g_chain_wave_offsets[], g_chain_wave_values[];
 extern char g_default_vector[] MACRO_ADDR;
 
-extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 extern unsigned int beam_get_glow_color(void);
 
 /* Moves the twenty points of the beam chain so they trail from the start toward the locked target. The chain waves about and sheds spark particles. */
@@ -168,11 +168,11 @@ void beam_update_chain_points(Actor *actor)
     if (math_random_int_below(2))
         spin = -spin;
     wave = math_random_float_range(0.2f, 0.6f);
-    part_spawn_ground_effect(beam, 0xF, wave * 0.3f, wave, beam_get_glow_color() | 0x7F000000, 0, spin, &tip, 0, 0.0f);
-    part_spawn_ground_effect(beam, 0xF, wave * 0.15f, wave * 0.5f, 0x307F7F7F, 0, -spin, &tip, 0, 0.0f);
+    part_spawn_ground_effect(beam, 0xF, wave * 0.3f, wave, beam_get_glow_color() | 0x7F000000, 0, spin, &tip, 0.0f, 0);
+    part_spawn_ground_effect(beam, 0xF, wave * 0.15f, wave * 0.5f, 0x307F7F7F, 0, -spin, &tip, 0.0f, 0);
     spin = math_random_int_range(1, 8);
     if (math_random_int_below(2))
         spin = -spin;
     wave = math_random_float_range(0.15f, 3.0f);
-    part_spawn_ground_effect(&beam->end, 0xC, wave * 0.1f, wave, beam_get_glow_color() | 0x7F000000, 0, spin, g_default_vector, 0, 0.0f);
+    part_spawn_ground_effect(&beam->end, 0xC, wave * 0.1f, wave, beam_get_glow_color() | 0x7F000000, 0, spin, g_default_vector, 0.0f, 0);
 }

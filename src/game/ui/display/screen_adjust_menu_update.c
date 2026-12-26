@@ -2,6 +2,7 @@
 #include "structs/ui.h"
 #include "game/text.h"
 #include "game/ui.h"
+#include "game/gameplay.h"
 
 extern void Fe524d931_FUN_0033AE28(char *p);
 
@@ -13,7 +14,6 @@ extern void Fe524d931_FUN_00284E40(void);
 
 extern short Fe524d931_D_001A6480[];
 
-extern int Ffb202470_FUN_0033AB50(char *p);
 
 /* Updates the screen-adjust menu: moves the screen offset with the d-pad (within limits) and plays a sound when it changes. */
 int progressive_scan_screen_update(UiToggleScreen *object, int mask)
@@ -65,8 +65,6 @@ int progressive_scan_screen_update(UiToggleScreen *object, int mask)
     return (mask >> 6) & 1;
 }
 
-/* func_0033C028 is matched in its own unit, src/game/ui/menus/progressive_scan_screen_draw.c (-frac2-qcopy -frac2-qcopy-barrier). */
-
 /* Cleans up the button prompt bar inside the screen-adjust menu and gives the menu back. */
 char *widescreen_screen_construct(UiToggleScreen *object)
 {
@@ -104,4 +102,3 @@ char *camera_screen_construct(UiToggleScreen *object)
     Ffb202470_FUN_0033AB50(&object->prompts);
     return object;
 }
-

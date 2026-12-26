@@ -2,15 +2,13 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/particles.h"
+#include "vector_math.h"
 typedef struct { int color[6]; } EffectPalette;
 extern EffectPalette g_tether_impact_palette_a, g_tether_impact_palette_b;
 extern char g_camera_l00_position[];
 extern float g_effect_fade_value_a MACRO_ADDR;
 extern void *part_spawn_flash(void *, int, int, float, float, float, float, float);
-extern void FastVecSub(void *, void *, void *), vec_clear_128(VecQuad *);
-extern float FastVecLength(void *), math_random_float_range(float, float);
-extern int FloatToInt(float), math_random_int_below(s32), math_random_int_range(s32, s32);
-extern void *part_spawn_firework_spark(void *, void *, int, int, int, int, int, int, float, float);
+extern void *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
 /* Emits the tether's impact smoke, distance-weighted sparks and colored fragments. */
 void visibomb_spawn_explosion(Moby *actor, int fragments) {
     float point[4] __attribute__((aligned(16)));
@@ -41,8 +39,7 @@ void visibomb_spawn_explosion(Moby *actor, int fragments) {
         lastColor = second.color + math_random_int_below(6);
         startLife = math_random_int_range(15, 20);
         endLife = math_random_int_range(25, 30);
-        part_spawn_firework_spark(actor->position, velocity, *firstColor, *lastColor, startLife, endLife, 0, 0,
-                      400000.0f, speed);
+        part_spawn_firework_spark(actor->position, velocity, *firstColor, *lastColor, 400000.0f, startLife, endLife, speed, 0, 0);
     }
     if (g_effect_fade_value_a < 0.95f) {
         part_spawn_shockwave_ring(actor, actor->position, velocity, 15, 0x7F, 0x7F, 0x7F, 0x20, 3.0f);

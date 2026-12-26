@@ -4,7 +4,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-/* func_PAL_L04_00413590, the PAL copy of func_L04_0040EF50: the same C, where rename func_L04_0040E460 becomes func_PAL_L04_00412AA0; rename func_L04_0040C0C0 becomes func_PAL_L04_00410678; rename func_L04_003F9320 becomes func_PAL_L04_003FD4F8; rename func_L04_003FA5A8 becomes func_PAL_L04_003FE7B0; rename func_L04_003FBD80 becomes func_PAL_L04_003FFF88; lit 3 becomes 2. */
+/* racer_update_item_use_pal, the PAL copy of racer_update_item_use: the same C, where rename racer_update_boost becomes racer_update_boost_pal; rename part_l04_spawn_burst becomes part_l04_spawn_burst_pal; rename SpawnHomingShot becomes SpawnHomingShot_pal; rename homing_rocket_spawn becomes homing_rocket_spawn_pal; rename shield_dome_spawn becomes shield_dome_spawn_pal; lit 3 becomes 2. */
 
 /* Bodies whose retail bytes reach their globals through $gp: this file is built -G8.
    Measured here: cc1 emits `sw $r,SYM` as a macro and GAS expands it. Outside a delay
@@ -13,14 +13,14 @@
    form with a GPREL16 relocation, whose symbol must therefore be named GP + the retail
    displacement. `sda` only adds `.extern SYM,size`. */
 
-/* func_L04_0040AC30 reaches its globals off $gp too, but its body is not matched
-   yet; its marker stays in L04_00402D90.c and the attempt is in the wave-8 drafts. */
+/* racer_release_link_state reaches its globals off $gp too, but its body is not matched
+   yet; its marker stays in bike_animate_boost_flame_streak.c and the attempt is in the wave-8 drafts. */
 
-/* 0x001A8ED0 is absolute in func_L04_0040AC80 and $gp-relative here, so it is
+/* 0x001A8ED0 is absolute in race_set_state_flags_a and $gp-relative here, so it is
    reached under a second name, declared small data.  The store to 0x001A8EE4 is
    written last in the source: cc1 emits the last store of a straight-line run
    first and then the source order, which is the order retail has. */
-/* The record func_L04_004044B8 walks: the fields it uses, at the retail's offsets. */
+/* The record racer_update_checkpoint_progress walks: the fields it uses, at the retail's offsets. */
 /* 0x001A7B90 is the boot's resident data, reached off $gp in the delay slot. */
 /* Updates the record's flag from the two point tests, prints the message when the
    record has one and its counter runs, then advances the counter and the value. */
@@ -47,9 +47,7 @@ extern unsigned char *g_special_moby_list[];
 extern int g_current_race_index __attribute__((sda));
 extern int g_pad_pressed_flags NOT_SDA,g_pad_held_flags NOT_SDA;
 extern int coll_process_hit(void *,float,int,void *,int);
-extern void moby_queue_hit(void *,void *,int,void *,void *,float);
 extern void racer_update_boost_pal(void *);
-extern float func_L00_002EE290(void *);
 extern void part_l04_spawn_burst_pal(void *,void *,int,int);
 extern unsigned char *SpawnHomingShot_pal(void *,void *,void *,int);
 extern unsigned char *bike_find_aim_target(void *,void *,void *,void *,void *,void *,float,float);
@@ -77,7 +75,7 @@ void racer_update_item_use_pal(Moby *moby)
   while(target) {
    if(*(short *)(target + 0xaa)==MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX) {
     item_box_vars=*(unsigned char **)(target + 0x68);FastVecSub(delta,target+16,moby->position);
-    if(!*(int *)(item_box_vars + 0) && func_L00_002EE290(delta)<1) {
+    if(!*(int *)(item_box_vars + 0) && vector_length_sq(delta)<1) {
      choice=vars->state;state=choice;
      if(*(int *)(item_box_vars + 4)==-1) do {choice=math_random_int_range(1,4);} while(state==choice && *(int *)(item_box_vars + 4)==-1);
      if(choice==4) {vars->alternate=1;vars->alternate_timer=choices.v[4];}
@@ -115,7 +113,7 @@ void racer_update_item_use_pal(Moby *moby)
    target=bike_find_aim_target(moby,origin,dir,&aim_pitch,&aim_yaw,&extra,0.78539824f,30);
    if(target) {
     FastVecSub(delta,origin,target+16);
-    if(func_L00_002EE290(delta)<25) {pitch=aim_pitch;yaw=aim_yaw;}
+    if(vector_length_sq(delta)<25) {pitch=aim_pitch;yaw=aim_yaw;}
    } else {aim_pitch=pitch;aim_yaw=yaw;extra=0.2f;}
    actuator_play_pattern(47);add_vectors(temp,origin,dir);
    homing_rocket_spawn_pal(moby,origin,target,aim_pitch,aim_yaw,extra,pitch,yaw);PlayMobySound(8,0,moby);

@@ -2,6 +2,7 @@
 #include "structs/ui.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 
 /* This unit is built with -ffast-math because the retail clamps the morph progress with the
@@ -11,8 +12,6 @@
    compiler, -funsafe-math-optimizations, -fno-math-errno, -fassociative-math and
    -fno-signed-zeros all still emit c.lt.s. The retail's ordinary 32-bit stores in the parent
    unit are folded, so the flag is specific to the 128-bit and float-clamp shapes. */
-
-extern float math_eval_cubic_hermite(float, float, float, float, float);
 
 
 typedef struct {

@@ -12,7 +12,7 @@ extern u8 *g_moby_array_end __attribute__((sda));
 extern u8 *g_moby_array __attribute__((sda));
 
 /* Scaled FontPrintCenter: x is moved left by half the scaled text width, then
- * the text is drawn with font texture 1. func_US2_0027FCB0 is declared with its
+ * the text is drawn with font texture 1. text_draw_scaled_us2 is declared with its
  * integer and float parameters interleaved; each register bank keeps its
  * order, and the interleaving sets the order of the argument moves. */
 void text_draw_centered_small_scaled_us2(int x, int y, u64 color, u8 *text, int length, float scale) {
@@ -51,4 +51,3 @@ extern void FontPrintWindow_us2(float);
 void text_print_window_unit_scale_us2(void) {
     FontPrintWindow_us2(1.0f);
 }
-

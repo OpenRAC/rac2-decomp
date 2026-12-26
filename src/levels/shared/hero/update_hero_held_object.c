@@ -10,9 +10,7 @@
 #include "game/ui.h"
 #include "game/moby.h"
 #include "game/audio.h"
-
-/* func_L00_002D5940 is here rather than in L00_002D3798.c because its tuning floats are read
-   through $gp (-G8). */
+#include "game/collision.h"
 
 
 typedef struct {
@@ -63,16 +61,7 @@ extern const float g_turn_rate_scale __attribute__((sda));
 extern float g_hero_item_time_scale __attribute__((sda)), g_hero_item_step_scale __attribute__((sda));
 
 extern int hero_is_slot_item_wrench(int);
-extern void func_002A0F48(void *);
 extern char *level_get_table_entry_address(int);
-extern float FastAddRotations(float, float), FastSin(float);
-extern void transform_vector(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern void euler_to_matrix(void *, void *), multiply_matrix3x3(void *, void *, void *);
-extern void mat_get_euler_angles(void *, void *), mat_build_rotation_from_angles(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *), lerp_vector(void *, void *, void *, float);
-extern void quaternion_nlerp(void *, void *, void *, float), quaternion_to_rotation_basis(void *, void *);
-extern void FastVecScale(void *, void *, float), vec_scale_to_length(void *, void *, float);
-extern int CollLine(void *, void *, int, int, int);
 
 /* Places the hero's held object (g_hero.object): from the weapon's mount offset and
    rotation, a turning bob angle, the blend from the transition pose while blend < 1, and a
@@ -101,7 +90,7 @@ void UpdateHeroHeldObject(void) {
         obj->in_view = 0;
         if (obj->update)
             obj->update(obj);
-        func_002A0F48(obj);
+        refresh_moby_spatial_bounds(obj);
         return;
     }
 
@@ -145,7 +134,7 @@ void UpdateHeroHeldObject(void) {
 
     obj->in_view = 1;
     obj->flags &= ~1;
-    func_002A0F48(obj);
+    refresh_moby_spatial_bounds(obj);
 
     if ((g_frame_l00_counter[0] ^ 1) & 1) {
         scale = 0.0009765625f;
@@ -180,7 +169,7 @@ void UpdateHeroHeldObject(void) {
         ((Hero5940 *)&g_hero)->flags &= ~5;
 }
 
-/* func_L00_002D5EB8 */
+/* hero_update_collection_progress */
 extern unsigned char g_player_stats[] __attribute__((sda));
 extern unsigned char g_collection_progress_flags[] MACRO_ADDR;
 extern int g_collection_progress_flag;
@@ -189,25 +178,11 @@ extern int g_help_entry_state[];
 extern int g_menu_choice_table[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 
-/* One 0xE0-byte entry of D_L00_00262570, indexed through D_00139568. */
-typedef struct {
-    int exists;                 /* 0x00 */
-    unsigned char state;        /* 0x04 */
-    char pad05[0x7];
-    int index;                  /* 0x0C */
-    char pad10[0x3A];
-    short value;                /* 0x4A */
-    char pad4C[0x20];
-    int limit;                  /* 0x6C */
-    char pad70[0x70];
-} Entry1269;
 
 extern int math_sum_table_entries_under_limit(int *, int *, int *);
 extern void effect_controller_spawn(void);
-extern int menu_count_chain_entries_after_head(int);
 extern void gfx_set_screen_pair_run_effect(int, int);
 extern void menu_advance_chain_entry(int);
-extern void help_show_message_for_id(int);
 extern int g_frame_l00_counter_sda __attribute__((sda));
 
 /* Returns 1 for item ids 12, 14, 17, 18 and 53, which count as unlocked or owned one step
@@ -230,9 +205,9 @@ static inline int special(int item)
 
 /* Returns 1 if the item's table entry is in state 2 or higher, or in state 1 for one of the
    special ids. */
-static inline int unlocked(Entry1269 *entry, int item)
+static inline int unlocked(WeaponRow *entry, int item)
 {
-    if (entry->state >= 2 || (entry->state == 1 && special(item)))
+    if (entry->level >= 2 || (entry->level == 1 && special(item)))
         return 1;
     return 0;
 }
@@ -285,18 +260,18 @@ void hero_update_collection_progress(void)
                 continue;
         }
         {
-            Entry1269 *entry = (Entry1269 *)&g_weapon_l00_table[g_item_slot_to_record[item]];
+            WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]];
             int is_state_3 = 0;
-            if (entry->exists)
-                is_state_3 = entry->state == 3;
+            if (entry->is_weapon)
+                is_state_3 = entry->level == 3;
             if (is_state_3)
                 continue;
         }
         if (menu_count_chain_entries_after_head(item) <= 0)
             continue;
         {
-            Entry1269 *entry = (Entry1269 *)&g_weapon_l00_table[g_item_slot_to_record[item]];
-            if ((g_help_entry_state[item] >> 5) < entry->limit || entry->limit <= 0)
+            WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]];
+            if ((g_help_entry_state[item] >> 5) < entry->xp_next || entry->xp_next <= 0)
                 continue;
             if (item == 31 || item == 9 || item == 45) {
                 gfx_set_screen_pair_run_effect(item, (&g_weapon_l00_table[g_item_slot_to_record[item]])->next_row);
@@ -305,15 +280,15 @@ void hero_update_collection_progress(void)
             if (g_hero.items[0].item_id == item) {
                 if (!g_hero.grounded_frames)
                     continue;
-                if (g_menu_choice_table[entry->index] != item)
+                if (g_menu_choice_table[entry->slot] != item)
                     continue;
-                gfx_set_screen_pair_run_effect(item, entry->value);
+                gfx_set_screen_pair_run_effect(item, entry->next_row);
                 continue;
             }
         }
         if (flag_is_byte_set()) {
-            Entry1269 *entry = (Entry1269 *)&g_weapon_l00_table[g_item_slot_to_record[item]];
-            if (!entry->exists)
+            WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]];
+            if (!entry->is_weapon)
                 continue;
             if (unlocked(entry, item)) {
                 if (owned(item)) {

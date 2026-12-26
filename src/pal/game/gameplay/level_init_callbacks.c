@@ -46,5 +46,3 @@ void level_init_callbacks_pal(void)
         ((SubBf *)(obj + 0x38000))->cb2 = menu_draw_hud_subsystems_pal;
     }
 }
-
-

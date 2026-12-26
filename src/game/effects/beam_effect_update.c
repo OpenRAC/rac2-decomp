@@ -2,6 +2,9 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
 typedef struct {
     s32 i0;
     char pad4[4];
@@ -18,8 +21,7 @@ typedef struct {
     f32 f3C;
 } V_4198;
 extern s32 g_pad_pressed_flags;
-extern s32 stub_empty_29(s32), fast_dec_word_timer(void *);
-extern void DeleteMoby(void *), gfx_register_overlay_draw_callback(void *, void *);
+extern s32 stub_empty_29(s32);
 extern void draw_joint_aligned_beam_effect(void), beam_spawn_trail_particles(void *);
 /* Adapted from RAC1 update_beam_effect_lifecycle (OpenRAC, GPL-3.0). */
 /* Switches the beam effect on and off depending on what the player is doing. It grows and shrinks while it is on. */

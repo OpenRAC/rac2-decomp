@@ -2,6 +2,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "pvars/thrown_shot.h"
 #include "structs/voice.h"
@@ -9,16 +10,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "structs/moby_blocks.h"
 
 extern int g_spark_slot_pool MACRO_ADDR;
-extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
-extern void vec_clear_128(void *), gravity_get_dir_at_object(void *, void *, int);
 extern char g_default_effect_vector[16] MACRO_ADDR;
 extern u8 *g_moby_pool_start MACRO_ADDR;
-
-/* func_0031D3E0 is in 0031D3E0.c. */
-
-/* func_0031D588 is in 0031D588-g8.c. */
 
 /* Starts a new spark on a free slot, flying toward the target with random spin and speed. */
 void spark_spawn_targeted_pal(Moby *self, Moby *target, int count)
@@ -28,7 +24,7 @@ void spark_spawn_targeted_pal(Moby *self, Moby *target, int count)
     char *target_position = target->position;
     ThrownShotVars *data = self->pvars;
     char *slot;
-    char *info;
+    TargetInfo *info;
     float offset[4];
     int i;
     for (i = 0; i < 12; i++) {
@@ -65,7 +61,7 @@ void spark_spawn_targeted_pal(Moby *self, Moby *target, int count)
             info = moby_get_target_info(target);
             if (info) {
                 gravity_get_dir_at_object(target, offset, 1);
-                FastVecScale(offset, offset, *(float *)(info + 0x10));
+                FastVecScale(offset, offset, info->aim_height);
                 FastVecAdd(slot + 0x30, offset, target->position);
             } else {
                 qcopy(slot + 0x30, target_position);
@@ -93,23 +89,17 @@ typedef struct {
     int duration;            
     int hit;                 
 } Slot;
-typedef struct {
-    char pad_00[0x74];
-    float f74;
-    char pad_78[0xE0 - 0x78];
-} Class;
-extern void make_hit_descriptor(void *packet, char *owner, int flags, void *direction, float amount);
 extern void part_spawn_hit_sparks_pal(void *pos, int count, int mode);
 extern int StartAttachedEffect_pal(char *target, int kind, int value);
-static inline Class *Class31DEE8At(int index)
+static inline WeaponRow *Class31DEE8At(int index)
 {
-    return (Class *)&g_weapon_table[index].is_weapon;
+    return (WeaponRow *)&g_weapon_table[index].is_weapon;
 }
 
 /* Steps every record the owner holds: refreshes its start from the owner, advances the two
    angle triples (faster while the approach timer runs), and while it has a target moves its
    position towards it. When the approach timer expires and the target is still live, it
-   sends one hit packet (func_002A8C00/func_002A8E20) and marks the record; when the life
+   sends one hit packet (make_hit_descriptor/QueueMobyImpact) and marks the record; when the life
    timer expires the record is released and the owner's count drops. */
 void spark_update_targeted_pal(Moby *owner)
 {
@@ -173,7 +163,7 @@ void spark_update_targeted_pal(Moby *owner)
         if (*(int *)(slot->target + 0x98) && !slot->hit) {
             FastVecSub(offset, slot->pos, slot->start);
             vec_scale_to_length(offset, offset, 0.040000003f);
-            damage = Class31DEE8At(g_item_slot_to_record[ITEM_PLASMA_COIL])->f74;
+            damage = Class31DEE8At(g_item_slot_to_record[ITEM_PLASMA_COIL])->damage_more[0];
             make_hit_descriptor(&packet, owner, 0x210000, offset, damage);
             packet.kind = 1;
             packet.mode = 3;
@@ -189,4 +179,3 @@ void spark_update_targeted_pal(Moby *owner)
         }
     }
 }
-

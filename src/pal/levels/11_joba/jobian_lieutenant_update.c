@@ -17,9 +17,7 @@ extern char g_str_debug_lieutenant[];
 extern char g_camera_l11_position[];
 extern s32 g_enemy_spawn_enabled, g_tribe_group_limit, g_arena_progress_level;
 extern void anim_start_blended_pal(void *, s32, s32, s32);
-extern void func_002A0F48(void *);
 extern void func_PAL_002A0F68(void *);
-extern void func_002A10E8(void *);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, f32, f32, s32);
 extern s32 moby_apply_damage_to_object_pal(void *, void *, s32);
 extern void part_l11_spawn_paired_sparks_pal(void *, s32);
@@ -113,7 +111,7 @@ s32 jobian_lieutenant_update_pal(Moby *object) {
                 if (!(void *)data->child_280) return 1;
                 (((u8 *)(void *)data->child_280))[0x30] = object->update_dist;
                 (((u8 *)(void *)data->child_280))[0x31] = 0;
-                func_002A0F48((void *)data->child_280);
+                refresh_moby_spatial_bounds((void *)data->child_280);
                 qcopy_nc(data->child_280->position, object->position);
                 data->child_280->position[2] += 0.75f;
                 data->child_278 = CreateMoby(0xFF9);
@@ -122,7 +120,7 @@ s32 jobian_lieutenant_update_pal(Moby *object) {
                 data->child_278->draw_dist = (u16)object->draw_dist;
                 (((u8 *)(void *)data->child_278))[0x31] = 1;
                 data->child_278->light = object->light;
-                func_002A0F48((void *)data->child_278);
+                refresh_moby_spatial_bounds((void *)data->child_278);
                 moby_copy_joint_transform_to_object(object, (void *)data->child_278, 1, 0);
                 data->has_shot = 0;
             } else {
@@ -156,7 +154,7 @@ s32 jobian_lieutenant_update_pal(Moby *object) {
             data->child_29C->draw_dist = (u16)object->draw_dist;
             (((u8 *)(void *)data->child_29C))[0x31] = 1;
             data->child_29C->light = object->light;
-            func_002A0F48((void *)data->child_29C);
+            refresh_moby_spatial_bounds((void *)data->child_29C);
             data->child_29C->collision = 0;
             moby_copy_joint_transform_to_object(object, (void *)data->child_29C, 3, 0);
             data->child_278 = CreateMoby(0xFF9);
@@ -165,7 +163,7 @@ s32 jobian_lieutenant_update_pal(Moby *object) {
             data->child_278->draw_dist = (u16)object->draw_dist;
             (((u8 *)(void *)data->child_278))[0x31] = 1;
             data->child_278->light = object->light;
-            func_002A0F48((void *)data->child_278);
+            refresh_moby_spatial_bounds((void *)data->child_278);
             moby_copy_joint_transform_to_object(object, (void *)data->child_278, 2, 0);
         }
         qcopy_nc(data->target, object->position);
@@ -197,11 +195,11 @@ s32 jobian_lieutenant_update_pal(Moby *object) {
         moby_transform_joint_point(object, 2, vectors);
         qcopy_nc(data->child_278->position, vectors + 12);
         func_PAL_002A0F68((void *)data->child_278);
-        func_002A0F48((void *)data->child_278);
+        refresh_moby_spatial_bounds((void *)data->child_278);
         copy_matrix3x4(data->child_278->rot_rows, vectors);
         math_apply_axis_rotation_to_quat(data->child_278->rot_rows[1], data->child_278->rot_rows[1], data->child_278->rot_rows[2], 3.14159298f);
         mat_normalize_columns(data->child_278->rot_rows);
-        func_002A10E8((void *)data->child_278);
+        refresh_moby_spatial_bounds_from_basis((void *)data->child_278);
         data->child_278->flags |= 6;
     }
     if (data->info.health <= 1.0f) {
@@ -264,9 +262,9 @@ s32 jobian_lieutenant_update_pal(Moby *object) {
         if (g_tribe_group_limit >= object->group && moby_count_group_not_in_state(object->group, -1) >= 2) {
             u16 *deathIds = g_group_id_lists[object->group];
             do {
-                u8 *entry = g_moby_l11_table + ((*deathIds & 0x7FFF) << 8);
-                if (!*(s32 *)(*(u8 **)(entry + 0x68) + 0x294)) {
-                    *(s32 *)(*(u8 **)(entry + 0x68) + 0x294) = 1;
+                Moby *entry = g_moby_l11_table + ((*deathIds & 0x7FFF) << 8);
+                if (!*(s32 *)(entry->pvars + 0x294)) {
+                    *(s32 *)(entry->pvars + 0x294) = 1;
                     break;
                 }
             } while (*(s16 *)deathIds++ >= 0);

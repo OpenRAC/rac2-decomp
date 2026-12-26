@@ -8,11 +8,11 @@
 #include "game/audio.h"
 #include "game/animation.h"
 
-/* func_L03_0041EAE0 reaches several level words through $gp, so it needs -G8.
+/* laser_bot_init_check_hit reaches several level words through $gp, so it needs -G8.
  * Its state record is written through struct members: their MEMs are
  * in-struct, which lets the scheduler place the $gp scalar loads above the
  * record's stores as retail does. */
-extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,u8);
 extern u8 *g_path_l03_entry_table[] NOT_SDA;
 extern float g_robot_speed_scale __attribute__((sda));
@@ -152,7 +152,7 @@ void laser_bot_init_check_hit(Moby *entity) {
     if(moby_apply_damage_to_object(entity,st->f60,0) && st->f20<=0) {
         matrix_mul_vec3(point,g_laser_bot_beam_point,entity->rot_rows);
         FastVecAdd(point,point,entity->position);
-        SpawnExplosion(point,0,25,20,20,20,45,0,0.5f,20.0f,1,0,0,0);
+        SpawnExplosion(point, 0.5f, 0, 25, 20, 20, 20, 45, 0, 1, 0, 0, 0, 20.0f);
         vec_scale_to_length(velocity,st->fE0,0.06666667f);
         part_spawn_masked_debris(entity,31,velocity,3,6,3,6,255);
         if(g_hero.state.current==HERO_STATE_RIDE) {

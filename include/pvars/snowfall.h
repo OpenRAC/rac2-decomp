@@ -10,7 +10,13 @@
 typedef struct SnowfallVars {
     /* 0x00 */ f32 drift_speed;
     /* 0x04 */ f32 fall_speed;
-    /* 0x08 */ u8 pad_08[0x58];
+    /* 0x08 */ s32 enabled;
+    /* 0x0C */ f32 scale;
+    /* 0x10 */ s32 group;
+    /* 0x14 */ u8 pad_14[0x1C];
+    /* 0x30 */ f32 axis_a[4];
+    /* 0x40 */ f32 axis_b[4];
+    /* 0x50 */ f32 origin[4];
     /* 0x60 */ f32 center[4];
 } SnowfallVars;
 

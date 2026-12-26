@@ -2,9 +2,9 @@
 #include "pvars/progress.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 extern char *g_moby_array SDATA(D_L08_001B29DC);
-extern void func_002A0F48(void *), DeleteMoby(void *);
 
 /* Replaces a tracked object with a fresh one of another kind that copies its position, rotation and size, then removes the old one. */
 void moby_replace_tracked(Moby *object)
@@ -28,7 +28,7 @@ void moby_replace_tracked(Moby *object)
         replacement->scale = scale * ratio;
         *(VecQuad *)replacement->rot = *(VecQuad *)source->rot;
         *(VecQuad *)replacement->position = *(VecQuad *)source->position;
-        func_002A0F48(replacement);
+        refresh_moby_spatial_bounds(replacement);
         if (state->linked_moby != -1)
             DeleteMoby(g_moby_array + state->linked_moby * 256);
         state->linked_moby = -1;

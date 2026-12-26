@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "structs/vector.h"
 extern float g_camera_l18_position[];
-extern int func_001163B0(void);
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 extern void part_spawn_large_spark_smoke(char *,int);
 
@@ -37,7 +37,7 @@ void part_spawn_large_spark_smoke_pal(char *pos, int count) {
         point[0] += math_random_signed_float_range(0.0f, 0.15f);
         point[1] += math_random_signed_float_range(0.0f, 0.15f);
         point[2] += math_random_signed_float_range(0.0f, 0.15f);
-        if (!(func_001163B0() & 1)) {
+        if (!(rand() & 1)) {
             FastVecScale(velocity, velocity, 1.5f);
             particle = part_spawn_ground_effect(point, 50, size * 0.35f, size, 0x7F800000, 0, sign, velocity, 0, 0.0028800003f);
             if (particle)
@@ -56,4 +56,3 @@ void part_spawn_large_spark_smoke_pal(char *pos, int count) {
             particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
-

@@ -40,5 +40,3 @@ void tail_trail_spawn_marks_a_pal(Moby *moby)
     drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.020000001f) * sideways_scale;
     part_spawn_object_relative_particle(moby, &mark3, &drift, &g_mark_particle_params_c, 1);
 }
-
-

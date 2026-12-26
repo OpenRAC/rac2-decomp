@@ -15,7 +15,6 @@ typedef struct {
 extern CameraView g_active_camera;
 extern s32 g_current_game_mode __attribute__((sda));
 extern f32 g_coll_hit_position[4];
-extern s32 CollLine(void *, void *, s32, void *, s32);
 
 /* Probe down from the camera target for up to six hits; grounded when a floor is within reach. */
 void cam_update_grounded(void)

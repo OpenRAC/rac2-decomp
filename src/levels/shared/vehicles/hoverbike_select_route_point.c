@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 /* This body reads a small-data word through $gp. */
 
@@ -57,16 +58,16 @@ void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 sna
     *(s32 *)(rider_vars + 0x4C4) = 0;
 }
 
-/* A route of D_L04_001FE340: a point count, then the points. */
+/* A route of g_route_path_table: a point count, then the points. */
 typedef struct {
     int count;                  /* 0x00 */
     u8 pad04[0x10 - 0x04];
     float points[1][4];         /* 0x10: count points */
 } Route;
 
-/* The moby, as far as func_L04_00400AB0 reads it. */
+/* The moby, as far as FindNearestRoutePointIndex reads it. */
 
-/* A racer's instance data: route indices in D_L04_001FE340, -1 when unused (a group of
+/* A racer's instance data: route indices in g_route_path_table, -1 when unused (a group of
    six, then one of four). */
 typedef struct {
     u8 pad00[0x54];
@@ -79,7 +80,6 @@ typedef struct {
     int routes[10];             /* 0x6E0 */
 } RacerVarsBBC;
 
-extern float func_L00_002EE290(void *v);
 extern char ref_L04_00400AB0_00[];     /* an absolute symbol: 4 in level 04 */
 
 /* Returns the index of the point of path nearest to the moby: a coarse pass over every
@@ -99,7 +99,7 @@ int FindNearestRoutePointIndex(Moby *moby, Route *path, int clamp)
 
     for (i = 0; i < path->count; i += 5) {
         FastVecSub(delta, moby->position, path->points[i]);
-        distance = func_L00_002EE290(delta);
+        distance = vector_length_sq(delta);
         if (distance < nearest) {
             nearest = distance;
             best = i;
@@ -114,7 +114,7 @@ int FindNearestRoutePointIndex(Moby *moby, Route *path, int clamp)
         else if (index >= count)
             index -= count;
         FastVecSub(delta, moby->position, path->points[index]);
-        distance = func_L00_002EE290(delta);
+        distance = vector_length_sq(delta);
         if (distance < nearest) {
             best = index;
             nearest = distance;

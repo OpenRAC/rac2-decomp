@@ -29,7 +29,6 @@ typedef struct JobaEnemyInitVars {
 
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void func_PAL_002A0F68(char *);
-extern int moby_spawn_linked(char *, int, float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void func_PAL_002A0F68(char *);
 

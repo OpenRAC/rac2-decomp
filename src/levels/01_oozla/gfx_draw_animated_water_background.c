@@ -3,7 +3,7 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_L01_003CAFE0 needs -G16 small data, quadword copies and -g line labels
+/* gfx_draw_animated_water_background needs -G16 small data, quadword copies and -g line labels
  * (the nop pairs before both div.s); -frac2-hazard-labels keeps the second
  * division guard's label on its padding.  The frame entries are block-local,
  * so local allocation ties them to their index chains. */
@@ -37,8 +37,6 @@ extern unsigned char g_water_bg_packet_data[] SDATA(D_L01_001B0300);
 extern int g_vram_cursor;
 extern unsigned short g_water_vu_data_size[];
 extern unsigned char g_water_vu_program[];
-extern void UpdateViewContext(void), gfx_build_view_matrices(void);
-extern void mem_copy_aligned(void *, void *, int), FastMemCopy(void *, void *, int);
 extern void oozla_run_asm_routine(unsigned char *, unsigned char *, unsigned char *, unsigned char *, unsigned char *, int, float);
 /* Builds the draw commands for the animated background water: it blends between two animation frames and adds the camera matrix. */
 void gfx_draw_animated_water_background(void)

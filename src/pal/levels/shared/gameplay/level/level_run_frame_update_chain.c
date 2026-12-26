@@ -3,6 +3,7 @@
 #include "game/text.h"
 #include "game/audio.h"
 #include "game/particles.h"
+#include "game/save.h"
 
 extern unsigned int g_save_menu_flags __attribute__((sda));
 extern int g_level_game_mode __attribute__((sda));
@@ -11,7 +12,6 @@ typedef struct Object {
     void (*field64)(struct Object *);
 } Object;
 extern Object *g_level_update_object __attribute__((sda));
-extern int request_begin_slot(int a, int b, int c, int d, int e);
 extern void level_count_active_records(void);
 extern unsigned int ref_L00_0036FA68_00(void);
 extern void subtitle_update_state_machine(void);
@@ -38,5 +38,3 @@ void level_run_frame_update_chain_pal(void)
     game_update_idle_frame_counters();
     subtitle_update_state_machine();
 }
-
-

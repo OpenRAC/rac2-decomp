@@ -7,8 +7,8 @@
 #include "game/particles.h"
 #include "game/math.h"
 extern unsigned char g_camera_target_view[];
-extern char *part_spawn_object_following_effect(void *,void *,unsigned int,int,int,int,int,int,float,float);
-extern void part_l00_spawn_spark_burst(void *,void *,void *,int,int,float,float,float,float,float);
+extern char *part_spawn_object_following_effect(void *, void *, unsigned int, float, int, int, float, int, int, int);
+extern void part_l00_spawn_spark_burst(void *, void *, float, void *, float, int, int, float, float, float);
 /* Two complete vectors supply the lower and upper component ranges. */
 extern Vec4 g_lamp_piece_vectors[2] __attribute__((sda));
 extern float g_lamp_piece_params_b[2] __attribute__((sda));
@@ -23,7 +23,7 @@ void lamp_update(Moby *object)
     switch(object->state) {
     case 0:
         FastVecScale(&velocity,&velocity,(object->scale));
-        part_spawn_object_following_effect(&velocity,object,0x32608080,-1,1,-1,0,96,(object->scale)*5250000,(object->scale)*15);
+        part_spawn_object_following_effect(&velocity, object, 0x32608080, (object->scale)*5250000, -1, 1, (object->scale)*15, -1, 0, 96);
         moby_set_state(object,1,-1); break;
     case 1:
         if(moby_get_hit(object,0x4010000,0) && !work->unbreakable)moby_set_state(object,2,-1);
@@ -32,7 +32,7 @@ void lamp_update(Moby *object)
         part_explode_object_into_pieces(object,g_lamp_piece_vectors,g_lamp_piece_params_b,g_lamp_piece_params_c,65535,0,g_lamp_piece_color,0,65535,255,0);
         zero.q=0; vec_local_offset_to_world((char *)object,(char *)&zero,velocity.f[0],velocity.f[1],velocity.f[2]);
         acceleration.q=0; acceleration.f[2]=-0.083333336f;
-        part_l00_spawn_spark_burst(object,&velocity,&acceleration,40,0,(object->scale)+(object->scale),0.20000002f,1,5,1);
+        part_l00_spawn_spark_burst(object, &velocity, (object->scale)+(object->scale), &acceleration, 0.20000002f, 40, 0, 1, 5, 1);
         DeleteMoby(object); break;
     }
 }

@@ -5,15 +5,16 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/animation.h"
-/* func_PAL_L11_00425B68, the PAL copy of func_L11_00420C88: the same C, where the
+#include "game/particles.h"
+/* tribesman_l11_update_pal, the PAL copy of tribesman_l11_update: the same C, where the
  * per-frame float rates, the blend lengths (10 -> 8, 5 -> 4, 20 -> 17, 40 -> 33) and
- * one func_002A7750 argument (0x10 -> 0x13) change, and each func_002A7820 random length is scaled
+ * one moby_set_state argument (0x10 -> 0x13) change, and each math_random_int_range random length is scaled
  * to 50 Hz. The Joba NPC state machine (two switches over the object's
  * mode bytes 0x95 and 0x20). Its own unit for the -frac2-qcopy profile
  * (config/cflags.txt). Control-flow notes: each arm that ends in a
- * func_002A7750 call has its own call and break, so jump2 cross-jumps only the
+ * moby_set_state call has its own call and break, so jump2 cross-jumps only the
  * shared call; float compares are strict (x < c); case-local pointers keep
- * object, state and path in $s2, $s3 and $s1. func_002B60B0 returns nothing
+ * object, state and path in $s2, $s3 and $s1. moby_set_controller_speed_limits returns nothing
  * (src/game/moby/moby_set_controller_speed_limits.c; no retail call reads $v0), so the index load after it
  * may take $v0 (cases 14, 15 and 22).
  */
@@ -34,7 +35,6 @@ extern Vector g_camera_l11_position;
 extern char g_str_rider_debug_index[], g_str_debug_rider[];
 extern void STUB_printf(const char *, ...);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void func_002A0F48(void *);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
 extern void SetDeathBits_pal(void *, int, int);
 
@@ -44,10 +44,7 @@ extern char *g_path_l11_table[];
 extern char g_str_tribesman_debug[];
 extern int joba_rider_update_pal(unsigned char *);
 extern int moby_step_controller_pal(void *, void *, float);
-extern void part_queue_moby_for_glow(void *, int, void (*)(void *));
 extern int joba_enemy_apply_source_damage(unsigned char *);
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern int moby_l01_turn_toward_target_pal(char *, char *);
 extern float MobySpringTurn(struct family_27f9_object *, float *, float, float, float, float);
 extern int moby_turn_toward_target_and_step_pal(char *, float *, float);
@@ -456,7 +453,7 @@ void tribesman_l11_update_pal(Moby *object)
                 (state->child_29C->draw_dist) = ((unsigned short)object->draw_dist);
                 (state->child_29C->in_view) = 1;
                 *(long *)(((char *)state->child_29C) + 0x38) = *(long *)&object->light;
-                func_002A0F48(((char *)state->child_29C));
+                refresh_moby_spatial_bounds(((char *)state->child_29C));
                 (state->child_29C->collision) = 0;
                 moby_copy_joint_transform_to_object(object, ((char *)state->child_29C), 3, 0);
                 state->damage_taken = 1;
@@ -470,7 +467,7 @@ void tribesman_l11_update_pal(Moby *object)
         }
         break;
     case 7: {
-        char *other_state;
+        JobaTribesmanVars *other_state;
         Moby *linked;
 
         linked = (char *)(g_moby_l11_table + (state->linked_moby_3) * 0x100);
@@ -490,8 +487,8 @@ void tribesman_l11_update_pal(Moby *object)
             pitch = fast_arc_tan(distance, g_hero.motion.near_ground_point[2] - (object->position[2]));
             if (pitch < -0.52359885f) pitch = -0.52359885f;
             else if (pitch > 0.52359885f) pitch = 0.52359885f;
-            (*(float *)((char *)(other_state) + 0xb4)) = -pitch;
-            joint_turn_update(linked, other_state + 0x70, 2, 0.0432f, 0.43200004f);
+            (other_state->reaction.top_anim_time) = -pitch;
+            joint_turn_update(linked, &other_state->reaction.state, 2, 0.0432f, 0.43200004f);
         }
         (object->position[0]) = (linked->position[0]);
         (object->position[1]) = (linked->position[1]);
@@ -748,7 +745,7 @@ void tribesman_l11_update_pal(Moby *object)
         }
         break;
     case 28: {
-        char *other_state;
+        JobaTribesmanVars *other_state;
 
         if (vec_distance_xy((((char *)object->position)), (Vector *)g_hero.motion.pos) < 3.5f && (state->info.health) > 1.0f) {
             state->damage_taken = 1;
@@ -779,16 +776,16 @@ void tribesman_l11_update_pal(Moby *object)
 
             ids = g_group_id_lists[(object->group)];
             do {
-                char *partner;
+                Moby *partner;
 
                 id = *ids;
                 partner = (char *)(g_moby_l11_table + (id & 0x7fff) * 0x100);
-                other_state = (*(char **)((char *)(partner) + 0x68));
-                if ((*(int *)((char *)(other_state) + 0x294)) == 0) {
-                    distance = vec_distance_xy(partner + 0x10, (Vector *)g_hero.motion.pos);
+                other_state = (partner->pvars);
+                if ((other_state->mood) == 0) {
+                    distance = vec_distance_xy(partner->position, (Vector *)g_hero.motion.pos);
                     other_angle = vec_distance_xy((((char *)object->position)), (Vector *)g_hero.motion.pos);
-                    if (distance < other_angle && (*(float *)((char *)(other_state) + 0x20)) > 0.0f) {
-                        (*(int *)((char *)(other_state) + 0x294)) = 1;
+                    if (distance < other_angle && (other_state->info.health) > 0.0f) {
+                        (other_state->mood) = 1;
                         state->mood = 0;
                         ((object->next_seq) != 14 ? anim_start_blended_pal(object, 14, 0, 8) : (void)0);
                         moby_set_state(object, 0x18, 3);
@@ -801,7 +798,7 @@ void tribesman_l11_update_pal(Moby *object)
         break;
     }
     case 29: {
-        char *other_state;
+        JobaTribesmanVars *other_state;
         Moby *linked;
 
         linked = (char *)(g_moby_l11_table + (state->linked_moby_3) * 0x100);
@@ -996,7 +993,7 @@ void tribesman_l11_update_pal(Moby *object)
             if (((char *)state->child_280) != 0) {
                 (state->child_280->update_dist) = (object->update_dist);
                 (state->child_280->in_view) = 0;
-                func_002A0F48(((char *)state->child_280));
+                refresh_moby_spatial_bounds(((char *)state->child_280));
                 {
                     Moby *carrier = ((char *)state->child_280);
 

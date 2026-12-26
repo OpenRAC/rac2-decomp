@@ -8,23 +8,24 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/particles.h"
-#include "game/math.h"
-#include "game/save.h"
 #include "game/collision.h"
-#include "game/hero.h"
 #include "game/audio.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/moby.h"
 #include "game/render.h"
+#include "game/save.h"
 
-/* Homing shot, the twin of func_L00_003E2510 (L00_003D37E8-missile.c), with the same shape: the
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+extern void part_steer_effect_direction(int, void *, int);
+
+/* Homing shot, the twin of UpdateHomingMissile (update_homing_missile.c), with the same shape: the
  * lead correction and the length call share a tail that jump2 cross-jumps, and the store to t on
  * the other arm stops gcse propagating t over tracking_delta past the join. */
 extern int moby_is_target_dead(char *);
-extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_impact_spark_burst_2(void *, int, int);
 extern void rocket_spawn_smoke_burst(void *);
-/* func_L00_002E6EF8 in 23 programs, its twin in levels 08, 09, 19 and 30. */
+/* gfx_add_draw_callback_third in 23 programs, its twin in levels 08, 09, 19 and 30. */
 extern void ref_L00_0041EE58_00(void (*)(void *), void *);
 extern CollisionHit g_collision_result;
 extern char g_default_vector[] __attribute__((sda));

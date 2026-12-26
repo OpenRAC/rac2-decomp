@@ -3,6 +3,8 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/render.h"
+#include "game/collision.h"
 
 #include "pvars/fragment_shockwave.h"
 #include "structs/moby.h"
@@ -12,11 +14,9 @@ extern char g_aim_target_position[];
 extern f32 g_shockwave_growth_rate __attribute__((sda));
 extern f32 g_shockwave_radius_limit __attribute__((sda));
 extern void part_spawn_spinning_fragment_pal(char *);
-extern s32 CollLine(char *, char *, s32, s32, s32);
 extern char *SpawnExplosion_pal(char *, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern int coll_sweep_from_object(char *, char *, f32, f32, u32, s32, s32, s32, f32);
 extern void SweepAndDrawRibbonRing(char *);
-extern void gfx_add_draw_callback_first(void (*)(char *), char *);
 
 /* Moves a fragment until impact and runs its fading shock-wave effect. */
 void fragment_shockwave_update_pal(Moby *self) {

@@ -2,12 +2,12 @@
 #include "structs/vector.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 extern void coll_probe_ground_ahead(void *, void *);
 extern u8 g_arena_anchor_pos[] MACRO_ADDR;
 extern float math_facing_angle_from_vector(void *, void *, const void *);
 extern int coll_is_object_well_above_ground(void *, void *);
-extern void moby_queue_hit_default_push(void *, int, int, void *, float);
 
 typedef struct {
     char pad0[0x10];

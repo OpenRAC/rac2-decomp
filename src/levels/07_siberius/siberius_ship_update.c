@@ -9,8 +9,9 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/hero.h"
+#include "game/camera.h"
 
-/* func_L07_0040E198's state machine. A unit of its own: $gp data, a jump table and float
+/* siberius_ship_update's state machine. A unit of its own: $gp data, a jump table and float
  * constants, with the copy and gcse options it needs (config/cflags.txt). */
 
 
@@ -58,10 +59,7 @@ extern void ship_move_riders_along_path(void *);
 extern void ship_run_sequence_events(void *);
 extern void ship_update_attached_parts(void *);
 extern void boss_enter_second_phase(void *);
-extern void moby_build_matrix(void *);
-extern void func_L07_00423B28(void *);
-extern void func_L07_00423B80(void *);
-extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
 extern int g_ship_update_pending_flag __attribute__((sda));
 extern int g_cutscene_l07_active_flag NOT_SDA;
@@ -145,8 +143,7 @@ void siberius_ship_update(Moby *ship)
         if (g_hero.ground_moby == ship) {
             if (vars->f110 >= 0.5f)
                 PlayMobySound(1, 0, ship);
-            math_approach_target_with_direction_mode(&vars->f110, &vars->f118, -1.0f, 0.0017453294713050127f,
-                          0.0017453294713050127f, 0.10471977f, 0);
+            math_approach_target_with_direction_mode(&vars->f110, -1.0f, &vars->f118, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977f, 0);
             if (vars->f110 <= -1.0f) {
                 timer_start_countdown(1, 10.0f);
                 if (g_ship_fade_amount >= 1.0f) {
@@ -161,8 +158,7 @@ void siberius_ship_update(Moby *ship)
                 }
             }
         } else {
-            math_approach_target_with_direction_mode(&vars->f110, &vars->f118, 0.5f, 0.0017453294713050127f,
-                          0.0017453294713050127f, 0.10471977f, 0);
+            math_approach_target_with_direction_mode(&vars->f110, 0.5f, &vars->f118, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977f, 0);
         }
         break;
     case 5:
@@ -216,7 +212,7 @@ void siberius_ship_update(Moby *ship)
         v.q = *(VecQuad *)g_hero_position_block;
         v.f[0] += offset_x;
         v.f[2] += g_ship_velocity_z_param * 0.016666668f;
-        func_L07_00423B28(&v);
+        object_copy_vector_to_selected(&v);
 
         qzero_nc(&w);
         x.q = *(VecQuad *)ship->position;
@@ -224,7 +220,7 @@ void siberius_ship_update(Moby *ship)
         w.f[2] = fast_arc_tan(ship->position[0] - g_hero_l07_state_block.pos[0], ship->position[1] - g_hero_l07_state_block.pos[1]);
         w.f[1] = fast_arc_tan(vec_distance_xy(&x, g_hero_l07_state_block.pos), g_hero_l07_state_block.pos[2] - x.f[2]);
         w.f[0] = g_ship_angular_speed_deg * 0.017453294f;
-        func_L07_00423B80(&w);
+        cam_set_state_rotation(&w);
 
         moby_build_matrix(ship);
 

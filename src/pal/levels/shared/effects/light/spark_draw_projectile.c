@@ -9,8 +9,6 @@ typedef struct SparkDrawVars {
     /* 0x4C */ f32 unk_4C;
 } SparkDrawVars;
 
-extern float func_002A7878_2(float a, float b);
-extern unsigned int func_002A7820_1(int a, int b);
 extern void effect_draw_slot_sprites(char *a0);
 extern void spark_process_owned_records(char *a0);
 
@@ -24,22 +22,22 @@ void spark_draw_projectile_pal(Moby *moby)
     VU1_addGSregister(0x47, 0x00053001);
 
     gfx_draw_billboard_quad(moby->position, 0x2C,
-                  (func_002A7820_1(0x80, 0xC8) << 24) | 0x72FF, 1,
-                  func_002A7878_2(0.38500002f, 0.415f) * ctx->unk_4C,
+                  (math_random_int_range(0x80, 0xC8) << 24) | 0x72FF, 1,
+                  math_random_float_range(0.38500002f, 0.415f) * ctx->unk_4C,
                   -0.01f, math_random_angle());
     gfx_draw_billboard_quad(moby->position, 0x2D,
-                  (func_002A7820_1(4, 0x28) << 24) | 0x00DDB973, 1,
+                  (math_random_int_range(4, 0x28) << 24) | 0x00DDB973, 1,
                   ctx->unk_4C * 1.225f, 0.0f, math_random_angle());
     gfx_draw_billboard_quad(moby->position, 0x29,
-                  (func_002A7820_1(4, 0x28) << 24) | 0x00DDB973, 1,
+                  (math_random_int_range(4, 0x28) << 24) | 0x00DDB973, 1,
                   ctx->unk_4C * 0.6f, 0.0f, math_random_angle());
     gfx_draw_billboard_quad(moby->position, 0x2A,
-                  (func_002A7820_1(4, 0x2D) << 24) | 0x00DDB973, 1,
-                  func_002A7878_2(0.975f, 1.025f) * ctx->unk_4C,
+                  (math_random_int_range(4, 0x2D) << 24) | 0x00DDB973, 1,
+                  math_random_float_range(0.975f, 1.025f) * ctx->unk_4C,
                   0.0f, math_random_angle());
     gfx_draw_billboard_quad(moby->position, 0x2A,
-                  (func_002A7820_1(4, 0x2D) << 24) | 0x00DDB973, 1,
-                  func_002A7878_2(0.975f, 1.025f) * ctx->unk_4C,
+                  (math_random_int_range(4, 0x2D) << 24) | 0x00DDB973, 1,
+                  math_random_float_range(0.975f, 1.025f) * ctx->unk_4C,
                   0.0f, math_random_angle());
     effect_draw_slot_sprites(moby);
     spark_process_owned_records(moby);

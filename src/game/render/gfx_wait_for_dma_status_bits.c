@@ -47,8 +47,6 @@ void VU1_addDataRef(u32 data_address, u32 tag_bits)
     g_data_ref_dma_cursor += 16;
 }
 
-/* func_002FC468 is matched in 002FC468.c (-G0: D_001B22A8 is loaded absolutely). */
-
 /* Adds one 16-byte entry to the packet list that carries a single command word. */
 void vu1_add_vif_code(u32 final_word)
 {
@@ -75,11 +73,6 @@ void VU1_addGSregister(u32 final_word, u64 value)
     *(u32 *)(g_gs_register_dma_cursor + 0x2C) = 0;
     g_gs_register_dma_cursor += 48;
 }
-
-/* func_002FC620 is matched in 002FC620.c (-G0: its globals are read absolutely). */
-
-
-
 
 
 /* Adds two entries to the packet list that send a fixed block of eleven 16-byte pieces of data. */

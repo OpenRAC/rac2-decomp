@@ -1,3 +1,8 @@
+#include "names.h"
+#include "game/math.h"
+
+extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
+    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
 #include "common.h"
 #include "pvars/homing_shot2.h"
@@ -5,7 +10,6 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "game/particles.h"
 
 
 /* KEPT: vector_math.h is not used, as the scale comes first here; it goes to a register of its own. */
@@ -16,7 +20,6 @@ extern void vec_scale_to_length(void *out, void *vector, float length);
 extern float math_random_signed_float_range(float low, float high);
 extern float math_random_float_range(float low, float high);
 extern int math_random_int_range(int low, int high);
-extern int func_1163B0(void); /* rand */
 extern float IntToFloat(int value);
 extern int FloatToInt(float value);
 
@@ -58,7 +61,7 @@ void part_emit_shot_trail(Moby *moby, void *previous_position)
             FastVecScale(-(math_random_float_range(0.2f, 1.0f) * (1.0f / 60.0f)), velocity, g_hero.gravity_dir);
             life = math_random_int_range(30, 45);
             size_step = math_random_float_range(200.0f, 1000.0f);
-            if (func_1163B0() & 2) {
+            if (rand() & 2) {
                 alpha = ALPHA_DARK;
                 color = 0x404040;
                 size_step += size_step;

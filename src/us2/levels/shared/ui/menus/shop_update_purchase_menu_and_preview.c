@@ -6,8 +6,12 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/save.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/particles.h"
+#include "game/ui.h"
 
-/* func_US2_L00_00375F40, the USA v2.00 copy of func_L00_00374C18: the same C with two more calls. */
+/* shop_update_purchase_menu_and_preview_us2, the USA v2.00 copy of UpdatePurchaseMenuAndPreview: the same C with two more calls. */
 
 /* Partial layouts measured from the menu, controller and resource accesses. */
 typedef struct {
@@ -71,17 +75,13 @@ typedef struct {
 extern MenuResourceTable g_copy_setup_data[];
 extern short g_load_entry_index NOT_SDA;
 extern void module_l00_call_handler_with_arg_2(int);
-extern void SwitchCachedDiscAsset(int);
-extern void game_reset_frame_counters(void),moby_update_visible_objects(void),snd_run_callbacks(void);
+extern void moby_update_visible_objects(void);
 extern void hero_l00_update_frame_2_us2(void);
-extern void part_update_all(void),UpdateLightingEnvironment(void),game_update_idle_frame_counters(void);
-extern int hud_update_record_timers(int);
-extern void object_copy_vector_to_selected(void *),cam_set_state_rotation(void *);
-extern float func_L00_002EDCF0(float);
-extern void func_002A0F48(void *);
+extern void cam_set_state_rotation(void *);
+extern float multiply_global_scale(float);
 extern void BindVendorPreviewModel(void),PrepareVendorSelectionPreview_us2(void);
 extern void menu_dispatch_by_mode_us2(void),shop_dispatch_purchase_confirm_us2(void);
-extern void module_l00_call_handler_with_arg_3(int),module_l00_call_handler_with_arg(int,int),module_call_table_handler(int);
+extern void module_l00_call_handler_with_arg_3(int),module_l00_call_handler_with_arg(int,int);
 extern void resident_menus_update_us2(void);
 /* Advances the purchase menu and its model previews, then runs the shared update. */
 void shop_update_purchase_menu_and_preview_us2(void)
@@ -174,7 +174,7 @@ void shop_update_purchase_menu_and_preview_us2(void)
                 else
                     m->alpha = g_purchase_menu_model[0].f94;
                 if (g_purchase_menu_model[0].f50 != 2) {
-                    m->rot[2] = FastAddRotations(m->rot[2], func_L00_002EDCF0(0.01f));
+                    m->rot[2] = FastAddRotations(m->rot[2], multiply_global_scale(0.01f));
                 } else {
                     x = g_pad_state.analog_unmasked[0] * stick_scale;
                     y = g_pad_state.analog_unmasked[1] * stick_scale;
@@ -205,12 +205,12 @@ void shop_update_purchase_menu_and_preview_us2(void)
                         g_purchase_menu_model[0].fa4 = 180;
                     }
                 }
-                func_002A0F48(m);
+                refresh_moby_spatial_bounds(m);
                 if (g_purchase_menu_model[0].f50 != 2) {
                     FastVecScale(vec, m, 0.0009765625f);
                     m->position[0] += m->position[0] - vec[0];
                     m->position[1] += m->position[1] - vec[1];
-                    func_002A0F48(m);
+                    refresh_moby_spatial_bounds(m);
                 }
             }
             if (g_purchase_menu_model[0].fa4 > 0)

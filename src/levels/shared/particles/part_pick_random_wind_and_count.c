@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vector_math.h"
 
 #define PER_SECOND 0.016666668f /* 1 / 60 */
 
@@ -13,9 +14,6 @@ extern int g_wind_particle_count MACRO_ADDR;
 extern float swing_vector __asm__("D_L01_001B2EF0") MACRO_ADDR;
 
 /* Aliases that are part of the object. */
-extern float func_00310580(float low, float high); /* math_random_float_range */
-extern float func_002E35D0(void *vector); /* vec_length_xy (assumed), and the next one the same */
-extern float func_002E35A0(void *vector);
 
 /* Picks a new random wind, the delay before the next change, and how many drops fall in each frame: more in a strong
    wind. Type 0 is rain, the others are lighter weather. */
@@ -46,12 +44,12 @@ void part_pick_random_wind_and_count(int weather_type)
         float max_speed = wind_speed * PER_SECOND;
         float strongest_wind[4];
 
-        g_wind_x = func_00310580(-max_speed, max_speed);
-        g_wind_y[0] = func_00310580(-max_speed, max_speed);
-        g_wind_change_delay = func_00310580(change_delay_min, 10.0f);
+        g_wind_x = math_random_float_range(-max_speed, max_speed);
+        g_wind_y[0] = math_random_float_range(-max_speed, max_speed);
+        g_wind_change_delay = math_random_float_range(change_delay_min, 10.0f);
         strongest_wind[0] = max_speed;
         strongest_wind[1] = max_speed;
-        g_wind_particle_count = (int)((func_002E35D0(&swing_vector) / func_002E35A0(strongest_wind))
+        g_wind_particle_count = (int)((vec_length_xy(&swing_vector) / FastVecLength(strongest_wind))
                                       * (max_count - min_count) + min_count);
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,13 +20,11 @@ typedef struct BouncingShotVars {
     /* 0x1C */ s32 unk_1C;
 } BouncingShotVars;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern unsigned char g_bouncing_weapon_index;
 /* Keep the model load as one macro instruction, as in retail. */
 extern int g_shot_l13_model_id __attribute__((sda));
-extern Collision g_collision_l13_result;
+extern CollisionHit g_collision_l13_result;
 extern WeaponRow g_weapon_l13_table[];
-extern int CollLine(void *, void *, int, void *, void *);
 
 /* Moves a bouncing shot, checks what it hits, and on impact starts a bounce or a bigger burst after enough hits. */
 void bouncing_l13_shot_update(Moby *obj) {
@@ -36,7 +35,7 @@ void bouncing_l13_shot_update(Moby *obj) {
     BouncingShotVars *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -63,13 +62,13 @@ void bouncing_l13_shot_update(Moby *obj) {
     (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_l13_result;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != 0xC0) || ctx->timer < 0x122) {
                 reread = &g_collision_l13_result;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_shot_l13_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
@@ -84,7 +83,7 @@ void bouncing_l13_shot_update(Moby *obj) {
             }
         } else {
             collision = &g_collision_l13_result;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 obj->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);

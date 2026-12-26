@@ -2,21 +2,13 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
-/* func_PAL_00322DA0, the PAL copy of func_003216E8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002AC728 becomes func_PAL_002AD288; rename func_002A6C58 becomes func_PAL_002A7650; expr 0.004166667f becomes 0.006f; expr 0.06666667f becomes 0.080000006f; expr 0.008333334f becomes 0.012f; expr 0.13333334f becomes 0.16000001f. */
+/* robot_init_check_health_pal, the PAL copy of robot_init_check_health: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal; rename SetDeathBits becomes SetDeathBits_pal; expr 0.004166667f becomes 0.006f; expr 0.06666667f becomes 0.080000006f; expr 0.008333334f becomes 0.012f; expr 0.13333334f becomes 0.16000001f. */
 #include "structs/moby.h"
 #include "pvars/robot.h"
 
 /* Camera position used by the facing-vector helpers. */
-/* func_0031F210 is in 0031F210-ribbon.c. */
-
-/* func_0031FC28 is in 0031F210-pickup-g8.c. */
-
-/* func_003202E8 is in 0031F210-g8.c. */
-
-extern void func_002A0F48(void *);
 extern void group_alert_peers_type_a(char *);
 extern void robot_destroy_child_cleanup(char *);
-extern int CollLine(void *, void *, int, char *, int);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
 extern void part_spawn_explosion_with_sparks_pal(char *, void *, int, float, float);
@@ -100,7 +92,7 @@ int robot_init_check_health_pal(Moby *object)
             *(long long *)&data->hit_box->light=*(long long *)&object->light;
             data->hit_box->flags|=0x41;
             qcopy_nc(data->hit_box->position,object->position);
-            func_002A0F48(data->hit_box);
+            refresh_moby_spatial_bounds(data->hit_box);
         }
         if(data->drop_point!=-1) {
             moby_set_state((unsigned char *)object,2,0);
@@ -158,31 +150,11 @@ extern void group_alert_peers_type_a(char *);
 
 void robot_destroy_child_cleanup(char *object);
 
-/* func_00321FE0 is in the -G8 sibling. */
-
-/* func_00322138 is in 0031F210-q.c. */
-
 /* Integer and FP arguments keep their order in the separate EE banks. */
-/* Effect at an object's joint: func_002A8C28 at the joint and at two points along its axis,
-   three grey func_002C65A0 particles at the joint and one func_002C16C0 particle at the near
+/* Effect at an object's joint: coll_sweep_from_object at the joint and at two points along its axis,
+   three grey part_spawn_gravity_fade particles at the joint and one part_spawn_cloud particle at the near
    point, which at random takes flags 0x48 and the 0x707070 tint. */
-/* func_003248A8 is in 0031F210-init.c. */
-
-/* func_00325158 is in 0031F210-turn-g8.c. */
-
-/* func_00325320 is in the -G8 sibling. */
-
-/* func_00325A88 (cursor bookkeeping and a 16-byte copy) is a near miss:
+/* enemy_record_position_trail (cursor bookkeeping and a 16-byte copy) is a near miss:
    nonmatching/game/func_00325A88.c */
-/* func_00325B28 is in the -G8 sibling. */
-
-extern void func_002A0F48(void *);
-
-/* func_00325D30 and func_00325DA0 are in 0031F210-group-g8.c. */
-
-/* func_00325EC0 is in 0031F210-effects-g8.c. */
-
-/* func_00326198 is in 0031F210-state-g8.c. */
 
 /* negates two floats read from a fixed global table, clamps each to [-1,1] into an object reached through the parameter's +104 pointer, packs the pair into a two-float stack buffer, passes it to two callees and stores the second callee's float return value at object+48 */
-/* func_00326EC0 is in 0031F210-basis-g8.c. */

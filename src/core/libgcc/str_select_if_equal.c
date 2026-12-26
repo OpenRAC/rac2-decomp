@@ -1,11 +1,12 @@
 #include "include_asm.h"
 #include "names.h"
 
-extern int func_00115544(const char *, const char *);
+
+extern int strcmp(const char *, const char *);
 
 /* Returns the given value if two strings match, otherwise zero. */
 void *str_select_if_equal(const char *first, const char *second, void *value) {
-    return func_00115544(first, second) ? 0 : value;
+    return strcmp(first, second) ? 0 : value;
 }
 /* Does nothing. */
 void empty_function(void) {
@@ -74,7 +75,6 @@ int eh_get_record_field2(short *record) {
 }
 
 
-
 extern void *eh_get_saved_register_addr(int, void *, int);
 extern void *func_001153D4(void *, const void *, unsigned int);
 
@@ -95,11 +95,11 @@ void eh_unwinding_cleanup(void)
    L_eh section of GCC's libgcc2.c (GPL version 2-or-later with the libgcc
    linking exception; the source is the public archive the qualified
    compiler is built from, gnu-ee-binutils-gcc-1.1, gcc/libgcc2.c). Its
-   neighbours in the same object are in this file: func_001203C0 is
-   __empty, func_00120368 is __terminate, func_00120BC8 is
+   neighbours in the same object are in this file: empty_function is
+   __empty, call_terminate_handler is __terminate, eh_unwinding_cleanup is
    __unwinding_cleanup, and next_stack_level, get_reg_addr, copy_reg,
    find_exception_handler and old_find_exception_handler live in
-   src/core/libgcc/eh_next_stack_level.c, src/core/libgcc/eh_get_saved_register_addr.c (with func_00120AB8 here),
+   src/core/libgcc/eh_next_stack_level.c, src/core/libgcc/eh_get_saved_register_addr.c (with eh_copy_saved_register here),
    src/core/libgcc/eh_find_handler.c and src/core/libgcc/eh_find_old_handler.c.
 
    `frame_state` is frame.h's with FIRST_PSEUDO_REGISTER 79 (the archive's
@@ -295,8 +295,3 @@ void *eh_throw_helper(struct eh_context *eh, void *pc, frame_state *my_udata,
   *udata_p = udata;
   return handler;
 }
-
-/* func_00120F00 lives in 00120F00-unwind.c. */
-
-/* func_001210E0 lives in 001210E0-unwind.c. */
-

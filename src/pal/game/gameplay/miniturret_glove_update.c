@@ -1,11 +1,13 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 #include "game/render.h"
-#include "game/particles.h"
+#include "game/animation.h"
+#include "game/audio.h"
 #include "game/collision.h"
 #include "game/hero.h"
-#include "game/audio.h"
-#include "game/animation.h"
-#include "vector_math.h"
+
+extern void part_steer_effect_direction(int, void *, int);
 
 #include "pvars/miniturret.h"
 #include "structs/moby.h"
@@ -36,9 +38,7 @@ extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern void vec_add_object_direction_scaled(float, void *, void *);
 extern void vec_transform_or_copy(void *, void *);
-extern void RippleDisturb(void *, int, int, float, float, float, float);
 extern unsigned char *moby_spawn_scaled_effect(float, void *);
-extern signed char slot_list_add(void *, void *);
 extern void projectile_cleanup_table(void);
 extern void matrix_from_basis_rows(void *, void *);
 extern float moby_get_anim_value(void *);
@@ -50,7 +50,6 @@ extern void projectile_move_check_hit_pal(void *);
 extern void projectile_apply_random_push_pal(void *);
 extern void part_spawn_explosion_with_sparks_pal(float, float, void *, void *, int);
 extern void manipulator_free(int);
-extern void slot_list_remove(void *, int);
 extern void DeleteMoby(void *);
 extern void part_advance_grow_effect(void *);
 extern int fast_dec_float_timer(void *);
@@ -253,12 +252,12 @@ check_attached:
             object->anim_speed = -1.0f;
             manipulator_free(state->slot);
             state->slot = -1;
-            state->unk_4C = 1;
+            state->trigger = 1;
             state->recoil_frames = 0;
             state->unk_44 = 0;
             *(int *)&state->target = 0;
             qcopy(state->ground_normal, state->normal);
-            qcopy(&state->timer_20, state->normal);
+            qcopy(&state->velocity, state->normal);
         }
     }
     if (object->state < 8 && state->attached)

@@ -1,22 +1,23 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/collision.h"
 #include "game/math.h"
 
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vector;
 
 /* One bolt's row of the level's vertex table (640 bytes): the jittered points
  * along the path, then the same points displaced by the wave. */
-typedef struct { Vector core[20]; Vector wave[20]; } BoltBuffer;
+typedef struct { Vec4A core[20]; Vec4A wave[20]; } BoltBuffer;
 
 /* An entry of the level's path table: a point count, then the points. */
-typedef struct { int count; int pad[3]; Vector points[1]; } Path;
+typedef struct { int count; int pad[3]; Vec4A points[1]; } Path;
 
 /* The bolt's state record (object + 0x68). */
 typedef struct {
-    Vector start;   /* 0x00 */
-    Vector end;     /* 0x10 */
+    Vec4A start;   /* 0x00 */
+    Vec4A end;     /* 0x10 */
     char pad20[12];
     int count;      /* 0x2C */
     int pad30;
@@ -41,23 +42,22 @@ extern float g_lightning_l14_noise_max __attribute__((sda));
 extern char g_identity_l14_matrix[] __attribute__((sda));
 typedef struct { char pad[0x18]; void *owner; } Controller;
 extern Controller g_projectile_l14_collision;
-extern void make_hit_descriptor(void *, void *, int, float, void *);
-extern int CollLine(void *, void *, int, void *, void *);
+extern void make_hit_descriptor(void *, void *, int, void *, float);
 
 /* Rebuilds a lightning bolt along its path: each point gets a random jitter
  * (core), a copy of it is displaced by a travelling wave (wave), and every
  * second segment spawns a spark effect. */
 void part_rebuild_lightning_bolt(Moby *object)
 {
-    Vector position;
-    Vector direction;
-    Vector delta;
-    Vector step;
-    Vector perpendicular;
+    Vec4A position;
+    Vec4A direction;
+    Vec4A delta;
+    Vec4A step;
+    Vec4A perpendicular;
     char effect[48] __attribute__((aligned(16)));
     BoltState *state;
     Path *path;
-    Vector *wave, *prev;
+    Vec4A *wave, *prev;
     float phase, angle, amplitude, horizontalAmplitude, nx, nz, ny, f;
     float scale = g_lightning_length / (float)g_ribbon_l14_segment_count;
     int i;
@@ -102,7 +102,7 @@ void part_rebuild_lightning_bolt(Moby *object)
         wave = g_ribbon_buffers[state->row].wave;
         FastVecAdd(&wave[i], &wave[i], &perpendicular);
         if (i > 1 && (i == g_ribbon_l14_segment_count - 1 || !(i & 1))) {
-            make_hit_descriptor(effect, object, 1, 0.0f, g_identity_l14_matrix);
+            make_hit_descriptor(effect, object, 1, g_identity_l14_matrix, 0.0f);
             *(unsigned short *)(effect + 0x1A) = (u16)object->oclass;
             if (CollLine(&path->points[i - 2], &path->points[i], 17, object, effect)) {
                 if (g_projectile_l14_collision.owner == g_hero.moby) {

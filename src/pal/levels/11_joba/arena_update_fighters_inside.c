@@ -9,6 +9,7 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 extern u8 g_moby_l11_script_data_2[];
 extern u8 *g_group_id_lists[];
@@ -27,17 +28,16 @@ extern u8 *g_arena_camera_table __attribute__((sda));
 extern s32 g_tribe_group_limit[] __attribute__((sda));
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(p, off) \
-    for (p = (u16 *)D_L11_001FC420[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
+    for (p = (u16 *)g_group_id_lists[GROUP(off)]; \
+         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= g_tribe_group_limit[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_group_id_lists[GROUP(off)]); \
          p++)
 extern s16 moby_get_vars_counter(u8 *);
 extern s32 arena_is_target_outside(u8 *, u8 *, s32);
 extern void security_robot_kill(u8 *, s32, s32);
 extern s32 drone_is_state_at_least_four(u8 *);
-extern void part_queue_moby_for_glow(u8 *, s32, void (*)(u8 *));
 
-/* Hands every entity of the object's group (state word 0xC0) that the shared test func_L11_00441FB8
+/* Hands every entity of the object's group (state word 0xC0) that the shared test arena_is_target_outside
    accepts, and whose state byte is not 0xFE, 0xFD or below 3, to the handler of its class (the
    halfword at +0xAA); then runs the test once more on the entity g_hero holds at +0x2290. */
 void arena_update_fighters_inside_pal(Moby *object) {
@@ -132,4 +132,3 @@ void arena_reset_encounter_pal(Moby *obj) {
     g_arena_challenge_display_id = -1;
 
 }
-

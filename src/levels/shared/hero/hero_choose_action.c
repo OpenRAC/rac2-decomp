@@ -6,7 +6,7 @@
 extern unsigned int g_pad_pressed_flags[];
 extern int g_hero_landing_anim_id __attribute__((sda));
 
-/* Hand-adapted from func_L00_002CA898. */
+/* Hand-adapted from hero_choose_next_move_after_landing. */
 /* Chooses the hero's next move from the timer, speed and level, such as a jump, a roll or a swing, and starts its animation. */
 void hero_choose_action(void)
 {

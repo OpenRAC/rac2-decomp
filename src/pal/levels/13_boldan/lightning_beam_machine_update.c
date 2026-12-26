@@ -2,7 +2,7 @@
 #include "game/math.h"
 #include "game/render.h"
 /*
- * func_PAL_L13_0041F0C0, the PAL copy of func_L13_0041A398: the same C, with the
+ * lightning_beam_machine_update_pal, the PAL copy of lightning_beam_machine_update: the same C, with the
  * 50 Hz scale on the two timers stored at state + 0x10, and 4 where v1.01 has 5.
  */
 #include "pvars/lightning_beam.h"
@@ -12,7 +12,6 @@ extern s32 g_lightning_beam_countdown __attribute__((sda));
 extern s32 g_lightning_beam_machine_flag __attribute__((sda));
 extern s32 g_streak_fade_end __attribute__((sda));
 extern s32 g_lightning_beam_machine_blocked __attribute__((sda));
-extern s32 FastDecTimer(void *a0);
 extern void lightning_beam_build_pal(u8 *a0);
 extern void streak_effect_update(u8 *a0);
 extern u8 gfx_draw_electric_beam[];

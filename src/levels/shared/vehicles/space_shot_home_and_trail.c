@@ -4,12 +4,14 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/audio.h"
-#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+
+extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
+    int has_trail, float size);
 
 extern float g_turn_rate __attribute__((sda));
 extern float g_turn_l05_limit __attribute__((sda));
@@ -18,7 +20,6 @@ extern float g_collision_radius_alt __attribute__((sda));
 extern char g_projectile_pos_scratch[], g_projectile_target_pos[];
 /* Trail particles use byte 7 of texture record 97. */
 extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
-extern int CollLine(void *, void *, int, void *, int);
 extern void moby_build_timer_vectors_from_matrix(void *,void *,void *,void *,float,float,float);
 extern void space_shot_apply_hit(void *,void *,void *);
 /* Steers the projectile, tests its lifetime and collisions, and emits its trail. */

@@ -1,8 +1,8 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern void func_0031E6A0(void *, int, int);
-extern int func_0031E770(int);
-extern void func_0031E3C0(void *, int, int, int);
+extern void anim_start_blended_pal(void *, int, int, int);
 
 /* Restarts the record's resident effect once it has settled, picking the
    variant by the resident query and the record's own byte 0x43. */
@@ -11,13 +11,12 @@ void moby_start_idle_anim_variant_pal(u8 *moby) {
 
     if (*(u8 *)(record + 0x20) != 0)
         return;
-    func_0031E6A0(record, 1, -1);
-    if (func_0031E770(2) != 0) {
+    moby_set_state(record, 1, -1);
+    if (math_random_int_below(2) != 0) {
         if (*(u8 *)(record + 0x43) != 0)
-            func_0031E3C0(record, 0, 0, 0x8);
+            anim_start_blended_pal(record, 0, 0, 0x8);
     } else {
         if (*(u8 *)(record + 0x43) != 1)
-            func_0031E3C0(record, 1, 0, 0x8);
+            anim_start_blended_pal(record, 1, 0, 0x8);
     }
 }
-

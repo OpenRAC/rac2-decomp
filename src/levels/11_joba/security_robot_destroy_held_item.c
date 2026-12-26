@@ -2,12 +2,11 @@
 #include "structs/moby.h"
 #include "pvars/security_robot.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/moby.h"
 
 
-extern void func_31EA58(char *, float, float);
-extern void func_002F1F70(void *, void *, void *);
-extern void func_0032B468(char *, int, char *, char *, int, int, float *, void *, void *, float);
-extern void func_003144D8(char *);
 extern char g_identity_l11_matrix[] __attribute__((sda));
 
 /* Removes the item the robot is holding, with a small burst of effect if the robot is visible. */
@@ -18,11 +17,11 @@ void security_robot_destroy_held_item(Moby *self, VecQuad *pos) {
 
     *(VecQuad *)copy = *pos;
     if (self->in_view != 0) {
-        func_31EA58((char *)vec, 0.10000000894069672f, 0.16666667163372040f);
-        func_002F1F70(vec, vec, g_identity_l11_matrix);
-        func_0032B468(self, 0x9D8, (char *)state->child + 0x10, (char *)state->child + 0xF0,
+        vec_random_direction((char *)vec, 0.10000000894069672f, 0.16666667163372040f);
+        FastVecAdd(vec, vec, g_identity_l11_matrix);
+        part_spawn_flying_fragment(self, 0x9D8, (char *)state->child + 0x10, (char *)state->child + 0xF0,
                     0, 0, vec, g_identity_l11_matrix, g_identity_l11_matrix, 0.0027777778450399637f);
     }
-    func_003144D8((char *)state->child);
+    DeleteMoby((char *)state->child);
     *(char **)&state->child = 0;
 }

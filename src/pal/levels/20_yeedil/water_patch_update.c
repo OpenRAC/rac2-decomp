@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game/hero.h"
 #include "game/moby.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 #include "pvars/water_patch.h"
 #include "structs/moby.h"
@@ -17,11 +19,8 @@ extern int g_water_patch_buffer[];
 typedef struct { int id, offsets[2], size; } WaterHeaderSlot;
 extern WaterHeaderSlot g_water_header_slots[];
 extern void level_start_fixed_effect(void);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void water_init_object_pal(u8 *);
 extern void water_update_controller_pal(char *);
-extern void water_advance_controller_state(u8 *);
-extern void water_update_ripple_patches(u8 *);
 typedef struct {
     int count, active_count;
     u8 *tiles;

@@ -1,10 +1,10 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 typedef struct { u32 items[5]; } NativeTable20;
 
 extern const NativeTable20 g_level_native_table;
 
-extern void req_reset_queue(unsigned char *);
 
 /* indexed copy of overlay-owned five-entry table */
 u32 level_get_native_table_entry(s32 index) {

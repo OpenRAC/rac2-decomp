@@ -16,7 +16,6 @@ extern int g_vram_image_address[] __attribute__((sda));
 extern long g_tex_fill_table[] __attribute__((sda));
 extern short snd_pump_music_and_disc_read_pal(int);
 extern int load_read_disc_with_pause_pal(void *, int, int);
-extern int func_00126288(void *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(void *, void *);
 
 /* Reads the second part of pack index into the load buffer and uploads the
@@ -43,7 +42,7 @@ void LoadPackSingleTexture_pal(int index)
     clut = base + 0x30;
     table = &g_copy_setup_data;
     load_read_disc_with_pause_pal(base, table->packs[index].c + table->base, table->packs[index].d);
-    func_00126288(packet, g_vram_clut_first[0] >> 8, 1, 0, 0, 0, 16, 16);
+    sceGsSetDefLoadImage(packet, g_vram_clut_first[0] >> 8, 1, 0, 0, 0, 16, 16);
     FlushCache(0);
     sceGsExecLoadImage(packet, clut);
     gfx_wait_paths_idle(0, 0);
@@ -51,7 +50,7 @@ void LoadPackSingleTexture_pal(int index)
     width = *(int *)(hdr + 8) >> 6;
     if (width < 1)
         width = 1;
-    func_00126288(packet, g_vram_image_address[0] >> 8, width, 27, 0, 0, *(short *)(hdr + 8), *(short *)(hdr + 0xC));
+    sceGsSetDefLoadImage(packet, g_vram_image_address[0] >> 8, width, 27, 0, 0, *(short *)(hdr + 8), *(short *)(hdr + 0xC));
     FlushCache(0);
     sceGsExecLoadImage(packet, base + 0x430);
     gfx_wait_paths_idle(0, 0);

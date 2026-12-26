@@ -1,4 +1,4 @@
-/* func_US2_L00_00375270, the USA v2.00 copy of func_L00_00373F48: the same C, where rename func_002FB1A0 becomes func_US2_002FC008. */
+/* UpdateItemPurchaseConfirmation_us2, the USA v2.00 copy of UpdateItemPurchaseConfirmation: the same C, where rename PrepareVendorSelectionPreview becomes PrepareVendorSelectionPreview_us2. */
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/pad.h"

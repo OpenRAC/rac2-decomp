@@ -11,4 +11,3 @@ void part_start_random_scale_effect_pal(u8 *moby) {
     f32 scale = math_random_float_range(0.8f, 1.2f);
     SpawnExplosion(moby, 0, 5, 4, 4, 4, 4, 0, 0, 0, 0, 0, scale, 20.0f);
 }
-

@@ -3,8 +3,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-/* func_US2_002E5520, the USA v2.00 copy of func_002E4708: the same C, where adding the yaw at
-   D_L00_001B8DC0[6] to the angle becomes rotating buf by func_002836E8 of the matrix at +0x230. */
+/* snd_compute_voice_pan_us2, the USA v2.00 copy of snd_compute_voice_pan: the same C, where adding the yaw at
+   g_camera_l00_position[6] to the angle becomes rotating buf by invert_rotation_matrix of the matrix at +0x230. */
 
 extern float g_camera_l00_position[];
 

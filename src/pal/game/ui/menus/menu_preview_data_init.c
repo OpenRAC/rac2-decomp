@@ -4,8 +4,10 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/ui.h"
+#include "game/render.h"
+#include "game/save.h"
 
-/* func_PAL_002D6058, the PAL copy of func_002D5480: the same C, where the object offset 0x3BE08
+/* options_page_enter_pal, the PAL copy of options_page_enter: the same C, where the object offset 0x3BE08
    becomes 0x3C210 and the callees are PAL's own. */
 extern UiState *g_ui[] __attribute__((sda));
 extern void tab_screen_set_tables_pal(char *, char *, char *, char *);
@@ -22,7 +24,7 @@ int options_page_enter_pal(void)
     return 0;
 }
 
-/* func_PAL_002D60C8, the PAL copy of func_L00_0034E950: the same C, calling PAL's func_PAL_0029D8A0. */
+/* planets_map_update_pal, the PAL copy of input_l00_update_return_zero: the same C, calling PAL's resident_popup_update_position. */
 extern int g_menu_input_flags;
 extern int resident_popup_update_position(int);
 
@@ -141,12 +143,7 @@ extern int g_current_map_index __attribute__((sda));
 extern volatile unsigned char g_mission_active_flag __attribute__((sda));
 extern int g_selected_map_index;
 extern int g_map_overlay_state[];
-extern void menu_set_pause_scale_inverse(float);
-extern int stub_empty_24(void);
-extern int stub_empty_24(void);
-extern int request_begin_slot(int, int, int, int, int);
 extern int menu_update_info_panel_pal(int);
-extern int stub_empty_23(void);
 
 /* Handles input on the map page: close, select or move the map target, starting the level load or message when a new target is chosen (PAL). */
 int planet_info_update_pal(void)
@@ -212,13 +209,11 @@ extern int g_map_targets[];
 extern int g_message_panel_flags;
 extern void *g_menu_request_jump_table[];
 extern void menu_clear_confirm_pending(void);
-extern void settings_store_four(int, int, int, int);
-extern void menu_set_size_limits(int, int);
 
 /* Handles a request by type (0 and 1 do nothing): the others set a state code and its parameters in
-   the block at D_001F2840, change the flags of D_001A7424 or call the helpers. Types 6 to 11 store 0
+   the block at g_menu_system, change the flags of g_save_menu_flags or call the helpers. Types 6 to 11 store 0
    through `result` and return 1 (type 7 falls through into type 8). The dispatch reads the table
-   retail already has at D_0026CD60 (fourteen code addresses, one per type; types 0 and 1 go to the
+   retail already has at g_menu_request_jump_table (fourteen code addresses, one per type; types 0 and 1 go to the
    common return); `cases` only keeps the labels alive. */
 int menu_process_request_pal(int type, int value, int *result)
 {
@@ -337,5 +332,3 @@ int menu_process_selected_row_request_pal(char *object, int arg, int *result)
 void menu_process_entry_request_pal(char *object, int *result) {
     menu_process_request_pal(*(short *)(object + 2), *(int *)(object + 4), result);
 }
-
-

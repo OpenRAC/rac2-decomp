@@ -29,4 +29,3 @@ void part_scatter_around_camera_pal(Moby *moby)
     FastVecScale(ahead, g_hero_position_block + 0x230, 4.0f);
     FastVecAdd(vars->center, ahead, g_hero_position_block);
 }
-

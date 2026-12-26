@@ -6,6 +6,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+
 extern char *g_path_point_tables[];
 extern CameraSystem g_hero_l20_extra_state;
 extern int g_yeedil_force_minion_spawn __attribute__((sda));

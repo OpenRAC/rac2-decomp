@@ -1,4 +1,4 @@
-/* func_PAL_0029FA60, the PAL copy of func_0029F0C8: the same C, plus one arm. A
+/* moby_init_instance_pal, the PAL copy of moby_init_instance: the same C, plus one arm. A
  * class of animation mode 1 whose first sequence has two or more frames and whose
  * moby has no update routine starts at animation speed 5/6, the 50 Hz scale.
  * Adapted from OpenRAC/rac1-decomp src/game/mobyfunc.c,

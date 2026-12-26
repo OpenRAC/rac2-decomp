@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_L02_003E8CE8 is a unit of its own: it needs the opt-in quadword-copy profile and its
+/* tether_pull_entity is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it;
    -g gives the two nops retail has before its `div.s` (a -g unit's line labels). */
@@ -20,13 +20,13 @@ extern float g_tether_pull_damping __attribute__((sda));
 
 
 /* Steers the entity named by the state's first word toward the actor's position (lifted by
-   D_L02_001B0C00): when it is the entity the player holds, the offset is first eased through
-   func_002AA2E8; the entity's position then gets a spring term (distance times 1/3600 times
-   D_L02_001B0C08) and a damping term (the speed over D_L02_001B0C0C) added to the velocity at
+   g_tether_pull_height): when it is the entity the player holds, the offset is first eased through
+   ApproachValue; the entity's position then gets a spring term (distance times 1/3600 times
+   g_tether_spring_stiffness) and a damping term (the speed over g_tether_pull_damping) added to the velocity at
    state+0x10, and the velocity added to the position. */
 void tether_pull_entity(Moby *actor) {
     TetherVars *state = actor->pvars;
-    char *target = g_moby_l02_pool[0] + (state->linked_moby << 8);
+    Moby *target = g_moby_l02_pool[0] + (state->linked_moby << 8);
     float pos[4];
     float vec[4];
     float diff[4];
@@ -49,7 +49,7 @@ void tether_pull_entity(Moby *actor) {
         *(VecQuad *)vec = *(VecQuad *)pos;
     }
     goal = vec;
-    FastVecSub(diff, target + 0x10, goal);
+    FastVecSub(diff, target->position, goal);
     distance = FastVecLength(diff);
     speed = FastVecLength(state->velocity);
     distance = distance * 0.00027777778f;
@@ -58,5 +58,5 @@ void tether_pull_entity(Moby *actor) {
     vec_scale_to_length(damp, state->velocity, -speed);
     FastVecAdd(state->velocity, state->velocity, spring);
     FastVecAdd(state->velocity, state->velocity, damp);
-    FastVecAdd(target + 0x10, target + 0x10, state->velocity);
+    FastVecAdd(target->position, target->position, state->velocity);
 }

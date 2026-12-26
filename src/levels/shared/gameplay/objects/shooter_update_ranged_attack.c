@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShooterVars {
@@ -21,15 +24,8 @@ extern u8 g_shooter_burst_count __attribute__((sda));
 extern int g_shooter_burst_delay_min __attribute__((sda)), g_shooter_burst_delay_max __attribute__((sda));
 extern u32 g_pad_pressed_flags[];
 extern char g_str_debug_stub[];
-extern float vec_distance_xy(void *, void *), fast_arc_tan(float, float);
-extern int moby_step_at_own_position_factor(void *, float);
-extern int moby_step_at_own_position(void *);
-extern int moby_l01_turn_toward_target(void *, void *), enemy_aim_at_target(void *);
-extern int FastDecTimer(short *), fast_dec_byte_timer(u8 *);
-extern void SetDeathBits(void *, int, int), moby_set_state(void *, int, int);
-extern void moby_start_or_forward_anim(void *, int, int, float), moby_apply_pending_speed_limits(void *);
+extern int enemy_aim_at_target(void *);
 extern u8 *shooter_fire_shot(void *, int);
-extern int math_random_int_range(int, int), func_001163B0(void);
 extern void STUB_printf(const char *, ...);
 
 /* Advance the shared enemy's ranged attack and its two muzzle timers. */
@@ -109,7 +105,7 @@ int shooter_update_ranged_attack(Moby *object)
                     state->delay = delay;
                     state->cooldown = cooldown;
                 }
-                moby_start_or_forward_anim(object, (func_001163B0() & 1) | 4, 0, 10.0f);
+                moby_start_or_forward_anim(object, (rand() & 1) | 4, 0, 10.0f);
                 moby_set_state(object, 2, 6);
             }
             break;

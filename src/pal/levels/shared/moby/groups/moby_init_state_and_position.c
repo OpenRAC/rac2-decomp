@@ -10,10 +10,6 @@ extern int g_feltzin_challenge_state[];
 extern char *g_feltzin_enemy_table __attribute__((sda));
 extern void moby_init_spawned_sub_object_pal(char *, int);
 
-/* func_L05_003D1368 is in L05_003D1368-g8.c. */
-
-/* func_L05_003D15E8 is in L05_003D15E8.c. */
-
 /* Sets the object up in its second mode (mode 5) and places it at a random point in the cone of the current challenge record (PAL). */
 void moby_init_state_and_position_pal(Moby *obj)
 {

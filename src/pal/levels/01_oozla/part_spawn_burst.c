@@ -2,7 +2,10 @@
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/particles.h"
+#include "game/math.h"
+
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 typedef struct {
     int color;          /* 0x00 */
@@ -25,10 +28,9 @@ typedef struct {
 } ParticleConfig;
 
 extern const ParticleConfig g_burst_particle_config;
-extern int func_001163B0(void);
 
 
-/* func_PAL_L01_003DCCC8, the PAL copy of func_L01_003D8830: the same C, where 0.016666668f becomes 0.020000001f and x, y and z take the 50 Hz scale. */
+/* part_l01_spawn_burst_pal, the PAL copy of part_l01_spawn_burst: the same C, where 0.016666668f becomes 0.020000001f and x, y and z take the 50 Hz scale. */
 void part_l01_spawn_burst_pal(Moby *moby)
 {
     float pos[4] __attribute__((aligned(16)));
@@ -61,8 +63,8 @@ void part_l01_spawn_burst_pal(Moby *moby)
         pos[2] += g_burst_particle_config.height;
         vel[3] = g_burst_particle_config.velW;
         acc[3] = g_burst_particle_config.accW;
-        use_alt = func_001163B0() & 1;
-        if (!use_alt && (func_001163B0() & 1)) {
+        use_alt = rand() & 1;
+        if (!use_alt && (rand() & 1)) {
             color = g_burst_particle_config.altColor;
             color2 = g_burst_particle_config.altColor2;
         }

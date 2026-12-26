@@ -5,16 +5,17 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/hero.h"
-/* func_PAL_L11_00458F28, the PAL copy of func_L11_00453358: the same C, where rename func_L11_00454508 becomes func_PAL_L11_0045A0D8; rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L02_00333438 becomes func_PAL_L02_00335630; rename func_002B4FF0 becomes func_PAL_002B5BA8; rename-macro func_L02_003FC248 becomes func_PAL_L02_004009A0; rename func_L11_00454DD8 becomes func_PAL_L11_0045A9A8; rename func_L11_00441A38 becomes func_PAL_L02_004009A0. */
-/* func_PAL_L11_00458F28: the Joba drone's state machine (patrol path, chase, grab, release, fall).
- * Own -G8 unit: the level gate D_L11_001A8FF4 and D_L11_001B1D40 are $gp-relative, and its jump
+#include "game/render.h"
+/* drone_update_pal, the PAL copy of drone_update: the same C, where rename drone_launcher_update_state becomes drone_launcher_update_state_pal; rename moby_l01_turn_toward_target becomes moby_l01_turn_toward_target_pal; rename anim_start_blended becomes anim_start_blended_pal; rename moby_aim_at_target_offset becomes moby_aim_at_target_offset_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal; rename-macro moby_set_anim_type_three becomes moby_set_anim_type_three_pal; rename drone_reset_to_idle becomes drone_reset_to_idle_pal; rename func_L11_00441A38 becomes moby_set_anim_type_three_pal. */
+/* drone_update_pal: the Joba drone's state machine (patrol path, chase, grab, release, fall).
+ * Own -G8 unit: the level gate g_hero_l11_input_blocked and g_drone_target_angle_a are $gp-relative, and its jump
  * table and float pool need a .rodata of their own.
  * The four spilled pointers (self+0x10, self+0xC0, self+0xF0, pv+0x1B0) are gcse reaching
  * registers; their stack slots follow gcse's hash-bucket order, which depends on the insn count
  * at gcse. The anim() and turn() helpers are inlined; written as helpers they give retail's count
  * (539 buckets) without changing any instruction.
  * Case 9's `height = 0.0f;` is the same construct as case 9 of the matched twin
- * func_L02_0040BE08: it keeps case 9's tail apart from case 13's in jump2's cross-jumping.
+ * blade_ball_update: it keeps case 9's tail apart from case 13's in jump2's cross-jumping.
  */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -74,8 +75,6 @@ extern f32 g_drone_target_angle_b;
 extern f32 g_drone_target_angle_c;
 extern u8 *g_path_l11_table[];
 
-extern int CollLine(void *, void *, int, void *, void *);
-extern void func_002A677C(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int, int);
 extern int coll_test_hit_at_bone(void *, int, int, float, float, float, int, int, int);
@@ -223,7 +222,7 @@ void drone_update_pal(Moby *self)
             }
             if (vars->unk_1D4 >= *(s32 *)path - 6 && vars->unk_1D8 >= 0.120000005f)
                 vars->unk_1D8 = vars->unk_1D8 - 0.0036000002f;
-            func_002A677C(self);
+            light_moby_from_zones(self);
             if (vars->mode != 0) {
                 moby_aim_at_target_offset_pal(self, goal);
             } else {

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/moby.h"
-/* func_PAL_002EF2D8, the PAL copy of func_002EE3B0: the same C, with the 60 Hz values scaled by 6/5
+#include "structs/flight_motion.h"
+/* follower_load_tuning_for_state_pal, the PAL copy of follower_load_tuning_for_state: the same C, with the 60 Hz values scaled by 6/5
  * for 50 Hz and both rates multiplied by 1.2f at the end. */
 
 extern float g_follower_height_scale __attribute__((sda));
@@ -10,13 +11,13 @@ extern float g_follower_max_scale __attribute__((sda));
 /* Loads the follow speed, pull and range settings that match the follower's current state (PAL: scaled for 50 Hz). */
 void follower_load_tuning_for_state_pal(unsigned char *owner)
 {
-    char *object = moby_get_motion_data(owner);
+    FlightMotion *object = moby_get_motion_data(owner);
     int state;
 
     if (!object)
         return;
-    if (*(unsigned char **)(object + 0x10))
-        state = follower_get_state(*(unsigned char **)(object + 0x10));
+    if (*(unsigned char **)(&object->leader))
+        state = follower_get_state(*(unsigned char **)(&object->leader));
     else
         state = follower_get_state(owner);
     if (state == 3) {
@@ -60,12 +61,12 @@ void follower_load_tuning_for_state_pal(unsigned char *owner)
         g_follower_pull_speed = 0.02f;
         g_follower_max_scale = 0.1f;
     } else if (state == 12) {
-        float *duration = *(float **)(object + 0x154);
+        float *duration = *(float **)(&object->path_speed);
         g_follower_height_scale = duration ? *duration * 0.020000001f : 0.20000002f;
         g_follower_pull_speed = 0.005f;
         g_follower_max_scale = 0.025f;
     }
-    if (*(int *)(object + 0x108) && state != 11 && state != 2 && state != 12) {
+    if (object->is_on_screen && state != 11 && state != 2 && state != 12) {
         g_follower_pull_speed *= 0.7f;
         g_follower_max_scale *= 0.7f;
     }

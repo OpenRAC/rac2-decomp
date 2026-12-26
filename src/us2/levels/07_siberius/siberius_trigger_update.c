@@ -6,8 +6,9 @@
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/math.h"
+#include "structs/impact.h"
+#include "game/collision.h"
 
-extern s32 CollLine(void *, void *, s32, void *, s32);
 extern void part_l07_spawn_spark_burst(void *);
 extern void value_set_entry_by_index_us2(s32, s32);
 extern u8 g_trigger_explode_part_bytes_a[16] __attribute__((sda));
@@ -26,7 +27,7 @@ void siberius_trigger_update_us2(Moby *moby)
 {
     f32 my_pos[4], target_pos[4];
     SiberiusTriggerVars *vars = moby->pvars;
-    u8 *target;
+    Impact *target;
     s32 blocked;
     switch (moby->state) {
     case 0:
@@ -39,8 +40,8 @@ void siberius_trigger_update_us2(Moby *moby)
                 qcopy(my_pos, moby->position);
                 my_pos[2] += 0.5f;
                 blocked = 1;
-                if (*(u8 **)(target + 0x20)) {
-                    qcopy(target_pos, *(u8 **)(target + 0x20) + 0x10);
+                if (*(u8 **)(&target->source)) {
+                    qcopy(target_pos, *(u8 **)(&target->source) + 0x10);
                     target_pos[2] += 0.5f;
                     if (fast_vec_dist(target_pos, my_pos) < 64.0f) {
                         blocked = 0;

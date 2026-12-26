@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
 
 extern UiState *g_ui;
 extern void hud_update_subsystems(void *);
@@ -26,7 +27,6 @@ void menu_draw_centered_list_pal(void) {
         choice_list_draw(&g_ui->choice_list);
 }
 
-extern int choice_list_update(void *, int);
 
 /* Updates the choice list menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int menu_update_choice_list_pal(int value) {

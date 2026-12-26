@@ -1,9 +1,10 @@
 #include "common.h"
 #include "structs/ui.h"
-#include "game/text.h"
-#include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
 #include "game/particles.h"
+#include "game/text.h"
+
 
 extern int g_menu_prompt_flag_a __attribute__((sda));
 
@@ -11,7 +12,7 @@ extern int g_menu_prompt_flag_b __attribute__((sda));
 
 extern void prompt_bar_set_extras_enabled(int *p, int flag);
 
-extern void func_0033AF48_1(int *p);
+extern void prompt_bar_draw(int *p);
 
 
 extern char *func_L00_0042BAD0_1(char *object);
@@ -51,7 +52,7 @@ void popup_draw(UiPopup *obj)
         prompt_bar_set_extras_enabled(&obj->prompts, 0);
     if (obj->unk_2FC == 1)
         prompt_bar_set_extras_enabled(&obj->prompts, 1);
-    func_0033AF48_1(&obj->prompts);
+    prompt_bar_draw(&obj->prompts);
     sprite_draw(&obj->highlight);
 }
 
@@ -76,9 +77,6 @@ char *list_screen_construct(UiListScreen *object)
 }
 
 
-/* func_00339AD0 is matched in 003399B0-g8.c (-G8 small data). */
-
-
 typedef struct {
     float x, y;
 } Point2;
@@ -93,7 +91,7 @@ extern char g_circle_menu_icon_data[];
 
 /* Lays the screen out: scales the six list widgets, places every widget at its offset from
    the position block, then labels the zoom widget from the current planet's text id (" " when
-   it has none). The second argument is unused. func_00115484 (memset) and func_002DF1F8 must
+   it has none). The second argument is unused. memset (memset) and text_format_location_name must
    be declared as returning a value: the $v0 they set right before the struct copies and the
    table lookup is what pushes those registers to retail's $v1/$v0 choice. */
 int list_screen_layout(UiListScreen *screen, int unused)
@@ -242,10 +240,6 @@ void circle_menu_init(UiCircleMenu *obj, UiPool *arg)
     widget_set_scale(&obj->label, 0.7f, 0.7f, 0.0f, 0.0f);
 }
 
-/* func_0033A688 is matched in 003399B0-g8.c (-G8 small data). */
-
-/* func_0033A6D8 is matched in 003399B0-g8.c (-G8 small data). */
-
 /* Measured target: byte-identical across all 27 levels. */
 /* Sets how wide the circle of menu entries is. */
 void circle_menu_set_radius(UiCircleMenu *menu, f32 radius) { menu->radius = radius; }
@@ -278,8 +272,6 @@ int prompt_bar_construct(int bar)
 	return bar;
 }
 
-
-/* func_0033ABD8 is matched in 003399B0-g8.c (-G8 small data). */
 
 /* Measured target: byte-identical across all 27 levels. */
 /* Turns the text labels of the button prompt bar on or off. */

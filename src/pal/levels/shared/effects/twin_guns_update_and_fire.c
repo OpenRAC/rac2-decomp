@@ -7,18 +7,15 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/audio.h"
+#include "game/particles.h"
 
 /* Trail object spawners. The object's 0x68 work block and the fields below are measured
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
 
-extern char *CreateMoby(int);
-extern void func_002A0F48(void *);
-extern int part_alloc_effect_slot(void *, void *, float, float, float);
 
 extern unsigned char g_miniturret_weapon_index[];
 extern int g_megaturret_shot_value __attribute__((sda));
 extern int g_miniturret_shot_value __attribute__((sda));
-
 
 
 /* Fields of objects whose layouts are not identified yet. */
@@ -66,9 +63,9 @@ static inline int pad_buttons(int i)
 /* Updates two objects held in the owner's work area: places them from their basis
    vectors, scales and animates them. Then, for each, eases basis[i].z by the input
    axis (clamped to [-0.45, 0.35]), sets its alpha to 128 or pulses it depending on
-   func_00282948 of a global counter, and when func_00282948 of its own counter is
+   fast_dec_word_timer of a global counter, and when fast_dec_word_timer of its own counter is
    true, its alpha is 128 and a button in 0xE0 is down, sets that counter to 45 and
-   calls func_L00_00384CA8 with a position and velocity taken from the object. The copy source is set before the loop: it gets no
+   calls sheep_board_create_child with a position and velocity taken from the object. The copy source is set before the loop: it gets no
    register and reload rematerializes it at the copy. */
 void twin_guns_update_and_fire_pal(char *owner)
 {
@@ -85,7 +82,7 @@ void twin_guns_update_and_fire_pal(char *owner)
             FIELD(float, FIELD(char *, work->objects[i], 0x24), 0x24) * g_shot_scale_table[i];
         moby_set_light_color(work->objects[i], g_shot_light_colors[i]);
         func_PAL_002A0F68(work->objects[i]);
-        func_002A0F48(work->objects[i]);
+        refresh_moby_spatial_bounds(work->objects[i]);
     }
     scale = g_twin_guns_speed * 0.020000001f;
     step = g_twin_guns_step_rate * 0.00040000002f;

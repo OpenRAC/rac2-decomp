@@ -4,9 +4,9 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "game/particles.h"
-/* func_L20_0039F560: draws the object's effect. It builds a basis from the object's
- * position, transforms the 290-vertex mesh into D_L20_0023D8D0 and submits it in three
- * overlapping strips, then draws 32 quads whose corners come from D_L20_0029FD60. */
+/* electric_orb_draw_ball: draws the object's effect. It builds a basis from the object's
+ * position, transforms the 290-vertex mesh into g_electric_orb_transformed_verts and submits it in three
+ * overlapping strips, then draws 32 quads whose corners come from g_electric_orb_quad_faces. */
 #include "structs/moby.h"
 #include "pvars/electric_orb.h"
 #include "structs/vector.h"

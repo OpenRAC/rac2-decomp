@@ -38,7 +38,7 @@ struct LoadSlots_L00 {
 extern struct LoadSlots_L00 g_load_slots;
 extern int ref_L00_00304AE8_00 __attribute__((sda));
 
-/* The level's copy of the load-slot release: same body as func_00294130 with the slot cursor in the level's small data. */
+/* The level's copy of the load-slot release: same body as load_release_class_cache_slot with the slot cursor in the level's small data. */
 void load_release_slot(int *entry, int doRelease)
 {
     if (doRelease != 0) {
@@ -51,7 +51,6 @@ void load_release_slot(int *entry, int doRelease)
     }
     *entry = -1;
 }
-
 
 
 /* A relocatable pointer block: `count` items whose `ptr` fields hold offsets from the block start. */

@@ -1,15 +1,12 @@
-/* func_PAL_L15_0043ABF0, the PAL copy of func_L15_00434F90: the same C with 50 Hz speeds and lifetimes. */
+/* gorn_part_spawn_puff_pal, the PAL copy of gorn_part_spawn_puff: the same C with 50 Hz speeds and lifetimes. */
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
-typedef struct HrugisEffectCamera {
-    char pad00[0x140];
-    float position[4];
-} HrugisEffectCamera;
 
-extern HrugisEffectCamera g_hero_l15_state_floats;
+extern CameraPosition g_hero_l15_state_floats;
 extern unsigned char *SpawnSpinningSparkParticle(float, float, float, float,
                                     void *, int, void *, int, int);
 
@@ -46,6 +43,6 @@ void gorn_part_spawn_puff_pal(Moby *object, int joint, int spread_mode, float ra
         *(float *)(data + 0x1C) = IntToFloat(((s32)(math_random_int_range(1, 10)) * 5 + 2) / 6);
         *(int *)(data + 4) = 3;
         data[0xA] = 0x7F;
-        data[0xB] = (*(unsigned char *)((char *)particle + 0xA));
+        data[0xB] = (*(unsigned char *)(&particle->timer));
     }
 }

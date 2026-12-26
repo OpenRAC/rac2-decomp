@@ -2,6 +2,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,7 +10,6 @@ extern u8 *g_moby_list_start __attribute__((sda));
 extern u16 *g_moby_l12_group_lists[];
 extern s32 g_tourist_wait_counter __attribute__((sda));
 extern void anim_start_blended_pal(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void StepAngleTowardTarget(u8 *arg0, s32 arg1, f32 x, f32 y);
 extern void part_spawn_explosion_with_sparks_pal(void *arg0, void *arg1, s32 arg2, f32 x, f32 y);
 extern s32 g_slot_timer_threshold __attribute__((sda));
 extern s32 g_guard_cooldown_min __attribute__((sda));

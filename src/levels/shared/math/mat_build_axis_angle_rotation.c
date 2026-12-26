@@ -2,15 +2,14 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
-/* The default-profile sibling of L04_002CC748.c: this body's two quadword copies
+/* The default-profile sibling of hero_start_turn_sway_anim.c: this body's two quadword copies
    are a separate lq and sq, not the grouped copy that file's -frac2-qcopy emits. */
 #include "structs/vector.h"
 
-extern void func_L03_002EFB60(void *dst, void *src, f32 scale);
 extern void level_draw_helper(void *dst, void *a, void *b);
 
 /* Builds the rotation by angle about axis, I + sin(angle) K + (1 - cos(angle)) K K
-   with K the skew matrix of axis, and hands it to func_002AB6D8 with this
+   with K the skew matrix of axis, and hands it to mat_get_euler_angles with this
    function's own copy of rotation. Both vectors are copied on entry, the way
    16-byte arguments passed by value arrive. */
 /* Turns an object by an angle around an axis. */
@@ -51,8 +50,8 @@ void mat_build_axis_angle_rotation(f32 angle, void *axis, void *rotation) {
     skew[15] = 0;
 
     multiply_matrix(square, skew, skew);
-    func_L03_002EFB60(cosine, square, 1.0f - FastCos(angle));
-    func_L03_002EFB60(sine, skew, FastSin(angle));
+    scale_matrix_rows(cosine, square, 1.0f - FastCos(angle));
+    scale_matrix_rows(sine, skew, FastSin(angle));
     level_draw_helper(sine, sine, cosine);
     set_identity_matrix(cosine);
     level_draw_helper(result, sine, cosine);

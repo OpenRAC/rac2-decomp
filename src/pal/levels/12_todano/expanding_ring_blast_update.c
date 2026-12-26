@@ -1,7 +1,12 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/moby.h"
+#include "game/collision.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
+
+extern void *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
 
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -37,16 +42,8 @@ extern s32 g_ring_blast_spark_enabled __attribute__((sda));
 extern void DrawAnimatedRings(void *);
 extern s32 tracked_object_is_open(void);
 extern void tracked_moby_set_state_pal(s32, s32);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
-extern s32 CollLine(void *, void *, s32, void *, void *);
 extern void make_hit_descriptor(void *, void *, s32, f32, void *);
-extern s32 second_tracked_object_is_open(void), flag_set_first_pending(void *), fast_dec_word_timer(s32 *);
-extern f32 fast_vec_dist(void *, void *), vec_distance_xy(void *, void *), FastAddRotations(f32, f32);
-extern f32 math_random_float_range(f32, f32), FastSin(f32), FastCos(f32), math_random_angle(void);
-extern s32 FloatToInt(f32), FastTweenColor(s32, s32, f32), math_random_int_below(s32);
-extern f32 ApproachValue(f32 *, f32, f32);
-extern float math_step_value_toward_target(f32 *, f32 *, f32, f32, f32, f32);
-extern void vec_scale_to_length(void *, void *, f32), vec_random_direction(void *, f32, f32);
+extern s32 second_tracked_object_is_open(void);
 extern void *part_spawn_hero_relative(void *, void *, s32, f32, u8, u8, s32);
 extern char *part_spawn_flying_fragment_pal(void *, s32, void *, void *, s32, s32, void *, void *, void *, f32);
 extern void global_object_start_pal(s32, s32);

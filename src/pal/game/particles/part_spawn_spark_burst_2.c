@@ -1,27 +1,14 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/particles.h"
+
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 #include "structs/vector.h"
 extern f32 g_default_effect_vector[] __attribute__((sda));
 extern unsigned char *g_particle_texture_table[];
 extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
 extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
-
-/* func_003304D8 is defined in 0032EB28-ground-g8.c. */
-
-
-/* func_00330BC0 uses small data in 0032EB28-g8.c. */
-
-/* func_00330CA0 is in 0032EB28-damage-g8.c. */
-
-
-/* func_00330E48 is in 0032EB28-g8.c. */
-
-/* func_00330EC0 is in 0032EB28-ring-g8.c. */
-
-/* func_00331238 is in 0032EB28-spark.c. */
 
 
 /* Spawns eight pairs of coloured puffs around a point halfway along direction (PAL: same as USA v1.01). */
@@ -76,4 +63,3 @@ void part_spawn_flash_puffs_pal(f32 *pos, f32 scale)
         effect->texture = g_part_tex_flash_puffs_table[5];
     }
 }
-

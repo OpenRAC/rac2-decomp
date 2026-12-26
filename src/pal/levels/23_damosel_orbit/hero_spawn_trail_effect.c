@@ -39,7 +39,6 @@ extern u8 g_trail_effect_byte_b __attribute__((sda));
 extern s16 g_trail_effect_short_a __attribute__((sda));
 extern s16 g_trail_effect_short_b __attribute__((sda));
 extern s32 mothership_is_blast_cooling_down(void);
-extern void func_L03_002EFB60(void *, void *, float);
 extern void *ribbon_trail_create(void *, u8 *, void *, u8, u8, s16, s16, float, float, float, float, s32, s32, s32,
                                s32, s32);
 
@@ -92,7 +91,7 @@ void hero_spawn_trail_effect_pal(Moby *moby) {
         qcopy_nc(matrix + 4, boss + 0xD0);
         qcopy_nc(matrix + 8, boss + 0xE0);
         qzero_nc(matrix + 12);
-        func_L03_002EFB60(matrix, matrix, g_trail_matrix_param);
+        scale_matrix_rows(matrix, matrix, g_trail_matrix_param);
         qcopy(matrix + 12, g_mothership_boss_moby + 0x10);
         matrix[15] = 1.0f;
         matrix_ptr = matrix;

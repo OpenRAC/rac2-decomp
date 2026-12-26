@@ -4,7 +4,6 @@
 #include "game/moby.h"
 #include "game/collision.h"
 
-extern int CollLine(void *, void *, int, void *, int);
 /* Partial contact view; the external allocation remains incomplete. */
 typedef struct { char prefix[0x18]; char *target; char reserved[0xC]; float height; } ContactView;
 extern char g_ground_snap_collision_hit[];

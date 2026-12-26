@@ -11,8 +11,7 @@
 
 extern float g_tracking_head_value __attribute__((sda));
 extern float g_tracking_head_max_yaw __attribute__((sda));
-extern void func_002A0F48(void *);
-extern float math_approach_target_with_direction_mode(void *, float, void *, int, float, float, float);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
 /* Updates a moby of class 2154. It turns its head to follow the hero while the hero is close,
    plays a looping effect while it turns, and removes itself when hit. */
@@ -88,9 +87,9 @@ void hero_tracking_head_update(Moby *moby) {
         vars->effect_id = -1;
     }
     acceleration = 0.03f;
-    math_approach_target_with_direction_mode(&vars->yaw, yaw, &vars->yaw_velocity, 0, 0.0017453295f, 0.0017453295f, 0.10471977f);
+    math_approach_target_with_direction_mode(&vars->yaw, yaw, &vars->yaw_velocity, 0.0017453295f, 0.0017453295f, 0.10471977f, 0);
     damping = 0.3f;
-    math_approach_target_with_direction_mode(&vars->pitch, pitch, &vars->pitch_velocity, 0, 0.0017453295f, 0.0017453295f, 0.10471977f);
+    math_approach_target_with_direction_mode(&vars->pitch, pitch, &vars->pitch_velocity, 0.0017453295f, 0.0017453295f, 0.10471977f, 0);
     half_pitch = vars->pitch * 0.5f;
     half_yaw = vars->yaw * 0.5f;
     vars->unk_068 = half_yaw;
@@ -99,6 +98,6 @@ void hero_tracking_head_update(Moby *moby) {
     vars->head_turn.goal[2] = half_yaw;
     joint_turn_update(moby, vars, 0, acceleration, damping);
     joint_turn_update(moby, &vars->head_turn, 1, acceleration, damping);
-    func_002A0F48(moby);
+    refresh_moby_spatial_bounds(moby);
     moby->bsphere[3] = g_tracking_head_value;
 }

@@ -3,7 +3,7 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 
-/* func_PAL_002CAAF0, the PAL copy of func_002C9CF8: the same C, with the flag at 0x1F4 added. */
+/* menu_init_pause_state_pal, the PAL copy of menu_init_pause_state: the same C, with the flag at 0x1F4 added. */
 
 extern char g_menu_system[];
 

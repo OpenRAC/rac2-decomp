@@ -3,15 +3,16 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/gameplay.h"
 #include "game/math.h"
-#include "game/particles.h"
+#include "game/moby.h"
 
-/* func_L16_002F60B8 has a unit of its own (-G8, the quadword copy profile, gcse on): retail
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+
+/* snivelak_room_scene_update has a unit of its own (-G8, the quadword copy profile, gcse on): retail
    keeps the scene's %hi in $s7 for the whole body and adds %lo at each use, which is gcse's
-   hoisted high part; D_001A79F0 is a bare symbol, $gp in the annulled slot and absolute after
+   hoisted high part; g_current_map_index is a bare symbol, $gp in the annulled slot and absolute after
    the first loop. In the particle loop one size variable carries both calls' pair of sizes:
    being set twice, loop does not hoist the constants (retail rebuilds each in $f12 and copies
    it to $f13), and the step call comes before the count decrement, which fills its slot. */

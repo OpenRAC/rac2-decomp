@@ -1,6 +1,6 @@
 #include "common.h"
+#include "game/audio.h"
 
-extern int snd_play_from_global_bank(int, int, void *);
 typedef struct {
     u8 pad00[0x60];
     int selection;

@@ -9,8 +9,6 @@
 #include "game/gameplay.h"
 
 extern float g_sliding_platform_local_offset[4] __attribute__((sda));
-extern void func_002A0F48(char *);
-extern void func_002A10E8(char *);
 extern void chainblade_release_held_actors(char *);
 
 /* Per-frame update for moby class 2581. Updates a lift-like moby that slides along its direction while its animation plays, and keeps a child moby stuck to its joint. */
@@ -47,7 +45,7 @@ void sliding_l02_platform_update(Moby *moby) {
         {
             char *child = (void *)vars->child;
             qcopy(child + 0x10, joint_pos);
-            func_002A0F48(child);
+            refresh_moby_spatial_bounds(child);
         }
         {
             VecQuad *row = (VecQuad *)moby->rot_rows;
@@ -61,7 +59,7 @@ void sliding_l02_platform_update(Moby *moby) {
             } while (count < 3);
         }
         mat_normalize_columns(vars->child->rot_rows);
-        func_002A10E8((void *)vars->child);
+        refresh_moby_spatial_bounds_from_basis((void *)vars->child);
         vars->child->flags |= 6;
         break;
     case 1:
@@ -123,7 +121,7 @@ void sliding_l02_platform_update(Moby *moby) {
         {
             char *child = (void *)vars->child;
             qcopy(child + 0x10, move_delta);
-            func_002A0F48(child);
+            refresh_moby_spatial_bounds(child);
         }
         {
         Moby *childMatrix = (void *)vars->child;
@@ -136,7 +134,7 @@ void sliding_l02_platform_update(Moby *moby) {
         }
         mat_normalize_columns(childMatrix->rot_rows);
         }
-        func_002A10E8((void *)vars->child);
+        refresh_moby_spatial_bounds_from_basis((void *)vars->child);
         vars->child->flags |= 6;
     }
 }

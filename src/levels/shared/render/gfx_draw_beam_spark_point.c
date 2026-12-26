@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
@@ -15,11 +16,8 @@ typedef struct GfxDraw7Vars {
 } GfxDraw7Vars;
 
 extern void ref_L02_00422D68_00(char *);
-extern int func_001163B0(void);
 extern void gfx_draw_spark_streak(u8 *,void *);
-/* Observed target prefix: retail addresses its position at base + 0x140. */
-typedef struct { u8 reserved[0x140]; float position[4]; } FlareTargetView;
-extern FlareTargetView g_camera_l02_state __attribute__((nosda));
+extern CameraShake g_camera_l02_state __attribute__((nosda));
 extern u32 g_beam_spark_color __attribute__((sda));
 extern u32 g_spark_streak_inner_color __attribute__((sda));
 
@@ -42,7 +40,7 @@ void gfx_draw_beam_spark_point(Moby *object)
     packet.tex0=GetEffectTextureDescriptor(11);
     packet.tex1=0xFF9000000260ULL;
     packet.clamp=0;
-    packet.alpha=0x8000000040ULL | ((u64)(func_001163B0()%2+1)<<2);
+    packet.alpha=0x8000000040ULL | ((u64)(rand()%2+1)<<2);
     alpha=math_random_int_range(64,127);
     color=g_beam_spark_color;
     color&=0xFFFFFF;

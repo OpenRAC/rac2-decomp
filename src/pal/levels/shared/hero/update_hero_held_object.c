@@ -1,4 +1,4 @@
-/* func_PAL_L00_002D5E90, the PAL copy of func_L00_002D5940: the same C. */
+/* UpdateHeroHeldObject_pal, the PAL copy of UpdateHeroHeldObject: the same C. */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -7,9 +7,8 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "vector_math.h"
-
-/* func_PAL_L00_002D5E90 is here rather than in L00_002D3798.c because its tuning floats are read
-   through $gp (-G8). */
+#include "game/collision.h"
+#include "game/moby.h"
 
 
 typedef struct {
@@ -58,16 +57,7 @@ extern const float g_turn_rate_scale __attribute__((sda));
 extern float g_hero_item_time_scale __attribute__((sda)), g_hero_item_step_scale __attribute__((sda));
 
 extern int hero_is_slot_item_wrench(int);
-extern void func_002A0F48(void *);
 extern char *level_get_table_entry_address(int);
-extern float FastAddRotations(float, float), FastSin(float);
-extern void transform_vector(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern void euler_to_matrix(void *, void *), multiply_matrix3x3(void *, void *, void *);
-extern void mat_get_euler_angles(void *, void *), mat_build_rotation_from_angles(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *), lerp_vector(void *, void *, void *, float);
-extern void quaternion_nlerp(void *, void *, void *, float), quaternion_to_rotation_basis(void *, void *);
-extern void FastVecScale(void *, void *, float), vec_scale_to_length(void *, void *, float);
-extern int CollLine(void *, void *, int, int, int);
 
 /* Places the hero's held object (g_hero.object): from the weapon's mount offset and
    rotation, a turning bob angle, the blend from the transition pose while blend < 1, and a
@@ -96,7 +86,7 @@ void UpdateHeroHeldObject_pal(void) {
         obj->in_view = 0;
         if (obj->update)
             obj->update(obj);
-        func_002A0F48(obj);
+        refresh_moby_spatial_bounds(obj);
         return;
     }
 
@@ -140,7 +130,7 @@ void UpdateHeroHeldObject_pal(void) {
 
     obj->in_view = 1;
     obj->flags &= ~1;
-    func_002A0F48(obj);
+    refresh_moby_spatial_bounds(obj);
 
     if ((g_frame_l00_counter[0] ^ 1) & 1) {
         scale = 0.0009765625f;

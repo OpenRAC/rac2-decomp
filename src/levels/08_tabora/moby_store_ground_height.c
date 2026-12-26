@@ -1,6 +1,6 @@
 #include "common.h"
 /* Copies the quad at +0x10 of the object to the stack with the approved qcopy helper and
-   stores func_L08_003D8290(&copy, v + 3, v - 20), v the float at +0x3E8 of its state, at
+   stores coll_find_ground_height_between(&copy, v + 3, v - 20), v the float at +0x3E8 of its state, at
    +0x434 of the state. */
 #include "pvars/crawler.h"
 #include "structs/moby.h"

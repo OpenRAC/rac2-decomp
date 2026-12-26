@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs.h"
 
+
 extern int r1_func_0011B4C8();
 
 extern char r1_D_0015B108[];
@@ -44,7 +45,7 @@ extern void r1_func_00119288(void *a, void *b);
 extern char r1_D_001537A0[];
 
 /* rac1-decomp src/core/001236F0.c: func_001247E8 */
-/* Same RPC shape as func_00128250 above (9 args: $4-$11 plus one stack
+/* Same RPC shape as dbc_get_server_version above (9 args: $4-$11 plus one stack
    slot), but with a different command id and an error path.
 
    The request word goes into the buffer at +4. It has to be written
@@ -115,7 +116,7 @@ int sceDbcCreateSocket(void *socket_record, int port, int mode) {
  * copy its first 0x40 bytes into the link-state table r1_D_0015B600. A port
  * whose state is not 1 (linked) returns -12. Otherwise RPC 0x80000903
  * with the port as the request word; returns the reply's second word, or
- * reports the failure (func_00128898) and returns 0.
+ * reports the failure (debug_print_stub) and returns 0.
  *
  * The RPC buffer is re-taken as &r1_D_0015B180 for the call's arguments and
  * `buf` is only assigned where it is used, so the table base and the

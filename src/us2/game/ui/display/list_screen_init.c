@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
-#include "game/text.h"
 #include "game/particles.h"
+#include "game/text.h"
+
 
 extern int *ui_use_cell(int, int);
 extern void label_init(void *, void *, void *);

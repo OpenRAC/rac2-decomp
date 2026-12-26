@@ -4,12 +4,12 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/animation.h"
-/* func_US2_L03_004201B8, the USA v2.00 copy of func_L03_0041EAE0: the same C, where rename func_002B0A18 becomes func_US2_002B1880; rename func_002A6C58 becomes func_US2_002A7AA8. */
+/* laser_bot_init_check_hit_us2, the USA v2.00 copy of laser_bot_init_check_hit: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2; rename SetDeathBits becomes SetDeathBits_us2. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
 
-/* func_US2_L03_004201B8 reaches several level words through $gp, so it needs -G8.
+/* laser_bot_init_check_hit_us2 reaches several level words through $gp, so it needs -G8.
  * Its state record is written through struct members: their MEMs are
  * in-struct, which lets the scheduler place the $gp scalar loads above the
  * record's stores as retail does. */

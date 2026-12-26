@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
-/* func_L23_003C1B58 is a unit of its own: it needs the opt-in quadword-copy profile and its
+/* enemy_relocate_near_hero is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
@@ -33,7 +33,7 @@ extern void enemy_reset_calm(char *);
 
 
 /* Eight ways to place the offset vector v[6] (which of the two vectors at 0xC0 and 0xD0 of the
-   target, or the average of two of them), picked by func_002A77E0(8). The dispatch reads the
+   target, or the average of two of them), picked by math_random_int_below(8). The dispatch reads the
    level's own jump table (eight code addresses in the level's data at 0x2AB170); `cases` only
    keeps the labels alive. */
 /* Moves the enemy to a random spot near the hero and restarts its attack. The spawn counters go up by one. */

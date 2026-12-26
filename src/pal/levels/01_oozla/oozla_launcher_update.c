@@ -6,7 +6,7 @@
 #include "game/math.h"
 #include "game/camera.h"
 
-/* func_PAL_L01_003D6A78, the PAL copy of func_L01_003D2890: the same C, with the launcher timers scaled to 50 Hz. */
+/* oozla_launcher_update_pal, the PAL copy of oozla_launcher_update: the same C, with the launcher timers scaled to 50 Hz. */
 
 typedef struct {
     float f0, f4, f8, f12, f16, f20;

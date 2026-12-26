@@ -1,11 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/moby.h"
-/* func_PAL_L20_0044E630, the PAL copy of func_L20_00448A18: the same C, where scale func_002A7820(D_L20_001B2388, D_L20_001B238C). */
+/* debris_l20_spawn_piece_pal, the PAL copy of debris_l20_spawn_piece: the same C, where scale math_random_int_range(g_debris_l20_life_min, g_debris_l20_life_max). */
 #include "pvars/yeedil_debris.h"
 #include "structs/moby.h"
-
-extern void func_002A0F48(void *);
 
 
 extern float g_debris_l20_scale_max __attribute__((nosda));
@@ -32,7 +30,7 @@ char *debris_l20_spawn_piece_pal(char *parent, char *position, char *rotation, c
         qcopy(debris->position, position);
         qcopy(debris->rot, rotation);
         qcopy(state, velocity);
-        func_002A0F48(debris);
+        refresh_moby_spatial_bounds(debris);
         vec_random_direction((float *)state->spin, g_debris_l20_angle_min * 0.0003490659f,
                       g_debris_l20_angle_max * 0.0003490659f);
         value = math_random_float_range(g_debris_speed_min, g_debris_speed_max);

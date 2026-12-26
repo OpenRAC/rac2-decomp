@@ -1,8 +1,11 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/ui.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/render.h"
 
-/* func_PAL_L08_003DF82C (levels 8 and 19), the PAL copy of func_L08_003DB518
+/* counter_meter_draw_pal (levels 8 and 19), the PAL copy of counter_meter_draw
    (src/levels/shared/ui/display/counter_meter_draw.c): the same C, where the fade step is scaled by 1.2f (50 Hz).
 
    Fades a meter in, draws the two centred labels when the text table is loaded, then the
@@ -28,13 +31,9 @@ extern s32 g_screen_height MACRO_ADDR;
 extern Style g_counter_meter_style;
 extern char g_str_counter_meter_count[];
 
-extern void gfx_append_draw_list_packet_b(void), hero_set_saved_float_and_update(void);
-extern s32 hero_begin_saved_float_hold(void);
-extern s32 hero_end_saved_float_hold(void);
-extern void gfx_draw_scaled_object_two_axes(char *, s32, f32, f32, f32, f32, f32);
-extern s32 mode_get_selector(void), GetIconFrame(s32, s32), FloatToInt(f32);
+extern void gfx_append_draw_list_packet_b(void);
+extern s32 mode_get_selector(void);
 extern s32 sprintf(char *, char *, ...);
-extern u32 func_001157AC(char *);
 
 /* A screen y scaled for the display and rounded, four pixels lower in display mode 1. */
 static __inline__ s32 screen_y(f32 v, f32 scale, f32 half, s32 active)
@@ -45,7 +44,7 @@ static __inline__ s32 screen_y(f32 v, f32 scale, f32 half, s32 active)
 }
 
 /* A size scaled for the display and rounded. The display-mode test has no effect on the
-   result, but it is real: it goes at flow2, after allocation (as func_L11_004456A0). */
+   result, but it is real: it goes at flow2, after allocation (as joba_menu_draw_header_count_box). */
 static __inline__ s32 hud_round(f32 value, f32 scale, f32 half, s32 active)
 {
     f32 scaled = value * scale + half;
@@ -101,6 +100,6 @@ s32 counter_meter_draw_pal(void)
     sprintf(text, g_str_counter_meter_count, state->count);
     x2 = FloatToInt(g_counter_meter_x_offset + (f32)g_counter_meter_width);
     y2 = FloatToInt(bottom) + screen_y((f32)g_counter_meter_bottom_offset, g_hud_l08_scale, half2, one2);
-    text_draw_centered_small(x2, y2, 0x80F0F0F0UL, text, func_001157AC(text));
+    text_draw_centered_small(x2, y2, 0x80F0F0F0UL, text, strlen(text));
     return 0;
 }

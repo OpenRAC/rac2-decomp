@@ -9,10 +9,6 @@ extern float g_menu_list_row_offset_y;
 
 extern float g_menu_list_row_height __attribute__((sda));
 
-extern void func_00335E38_5(void *, float, float, float, float);
-
-
-extern void func_00336828_1(void *);
 
 /* Draws the rows of a menu list one under the other, giving the fourth row a different label. */
 void menu_list_draw_rows(UiListMenu *menu)
@@ -23,7 +19,7 @@ void menu_list_draw_rows(UiListMenu *menu)
         float *origin = (float *)(int)menu->position;
         int labelId;
 
-        func_00335E38_5(&menu->icon, origin[0] + g_menu_list_row_offset_x,
+        widget_set_position(&menu->icon, origin[0] + g_menu_list_row_offset_x,
                 (origin[1] + g_menu_list_row_offset_y) + g_menu_list_row_height * (float)row, 0.0f, 0.0f);
         if (row == 3)
             labelId = 0xEA9E;
@@ -31,7 +27,7 @@ void menu_list_draw_rows(UiListMenu *menu)
             labelId = 0xEAA6;
         menu->icon_id = labelId;
         icon_set(&menu->icon, labelId, ((int *)(int)menu->icon_frames)[row]);
-        func_00336828_1(&menu->icon);
+        icon_draw(&menu->icon);
     }
 }
 

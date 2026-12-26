@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 #include "pvars/barrier_pieces.h"
 #include "structs/moby.h"
@@ -20,17 +22,11 @@ extern int g_barrier_seen_classes[];
 extern u8 ref_L22_003F45D8_11[] __attribute__((sda));
 extern u8 *g_barrier_moby_array_base;
 extern int g_current_map_index;
-extern float vec_distance_xy(void *,void *), fast_vec_dist(void *,void *);
-extern int FloatToInt(float), fast_dec_word_timer(void *);
-extern u8 *moby_get_hit(void *,int,int);
-extern void DeleteMoby(void *),euler_rotation_basis(void *,void *);
-extern void FastVecScale(void *,void *,float),func_002A0F48(void *);
-extern void BuildObjectAttachmentTransforms(void *,void *,int,int,int,int,int,int);
-extern void moby_init_child_from_parent(void *,void *);
+extern void euler_rotation_basis(void *,void *);
+extern void refresh_moby_spatial_bounds(void *);
 extern void sway_start_pal(void *),sway_update_decaying_pal(void *),moby_toggle_linked_by_distance(void *);
-extern void multiply_matrix3x3(void *,void *,void *),moby_update_attached_transforms(void *,void *);
 extern void part_spray_height(void *), part_emit_column_pal(void *,int);
-extern void SpawnRandomKindAt(void *,int),ref_L22_003F45D8_13(void *,int);
+extern void ref_L22_003F45D8_13(void *,int);
 typedef struct {
     VecQuad basis;
     int group;
@@ -122,12 +118,12 @@ void barrier_pieces_update_pal(Moby *obj) {
                     FastVecScale(created->rot_rows,created->rot_rows,scale);
                     FastVecScale(created->rot_rows[1],created->rot_rows[1],scale);
                     created->flags|=0x4100;
-                    func_002A0F48(created);
+                    refresh_moby_spatial_bounds(created);
                     *(u8 **)((u8 *)vars + (0x18+layer*4))=created;
                 }
                 scale*=1.08f;
             }
-            BuildObjectAttachmentTransforms(obj,(u8 *)vars+0xd0,90,-1,vars->nearest,vars->group,7,0);
+            BuildObjectAttachmentTransforms(obj,vars->pad_0D0,90,-1,vars->nearest,vars->group,7,0);
             vars->unk_11D=1;
             vars->hits_left=50.0f;
             obj->update_dist=255;
@@ -270,7 +266,7 @@ void barrier_pieces_update_pal(Moby *obj) {
                 multiply_matrix3x3(obj->rot_rows,obj->rot_rows,matrix);
             }
             moby_toggle_linked_by_distance(obj);
-            if(vars->amplitude!=0.0f || vars->is_moving) moby_update_attached_transforms(obj,(u8 *)vars+0xd0);
+            if(vars->amplitude!=0.0f || vars->is_moving) moby_update_attached_transforms(obj,vars->pad_0D0);
             break;
         }
         case 2:

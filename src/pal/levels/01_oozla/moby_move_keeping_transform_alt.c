@@ -7,7 +7,7 @@ extern void enemy_update_wander_heading_pal(void *, void *, void *);
 extern void moby_follow_attached_pal(u8 *, void *);
 extern void muckdweller_clear_marked_objects(void *, void *);
 
-/* func_L01_003DCDD8 around the other move step (func_PAL_L01_0031A4D0, with the state's
+/* moby_move_keeping_transform around the other move step (enemy_update_wander_heading_pal, with the state's
    block at +0x1C0). */
 void moby_move_keeping_transform_alt_pal(Moby *moby, void *target)
 {
@@ -27,7 +27,7 @@ void moby_move_keeping_transform_alt_pal(Moby *moby, void *target)
 
 extern s32 moby_l01_turn_toward_target_pal(u8 *, void *);
 
-/* Runs the shared move step (func_PAL_L01_00323068) with the object's position saved before
+/* Runs the shared move step (moby_l01_turn_toward_target_pal) with the object's position saved before
    it; when the state's flag at +0x3E4 is set, the transform is saved before and restored
    after. */
 s32 moby_move_keeping_transform_pal(Moby *moby, void *target)

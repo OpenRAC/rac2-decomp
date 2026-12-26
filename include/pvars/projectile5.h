@@ -2,6 +2,7 @@
 #define PVARS_PROJECTILE5_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

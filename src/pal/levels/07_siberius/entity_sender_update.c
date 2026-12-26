@@ -1,9 +1,11 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/audio.h"
 #include "vector_math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+
 
 #include "pvars/siberius_entity_sender.h"
 #include "structs/moby.h"
@@ -15,7 +17,6 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern unsigned char *entity_find_last_idle_member(int, int *);
 extern int coll_test_point(void *, float, int, void *);
 extern void entity_send_and_shrink(void *, void *, void *, int);
-extern void gfx_add_draw_callback_first(void (*)(char *), void *);
 extern void entity_draw_glow_disc(char *);
 extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
 typedef struct Collision1310 { char pad[0x18]; void *object; } Collision1310;

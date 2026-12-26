@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/math.h"
-/* func_PAL_L08_003D1540, the PAL copy of func_L08_003CD708: the same C, where the smoothing
+#include "vector_math.h"
+/* vehicle_update_steering_pal, the PAL copy of vehicle_update_steering: the same C, where the smoothing
  * rates are scaled by 1.44 and the limits by 1.2 for 50 Hz, and the angle constants change. */
 #include "pvars/vehicle_handle.h"
 #include "structs/hero.h"
@@ -32,9 +33,6 @@ extern float g_vehicle_bank_limit_degrees __attribute__((sda));
 extern float g_vehicle_turn_step_scale __attribute__((sda));
 extern float g_vehicle_tick_turn_scale __attribute__((sda));
 extern float g_vehicle_bank_approach_rate __attribute__((sda));
-extern float math_spring_float_to_goal(float *,float *,float,float,float,float);
-extern float math_approach_with_velocity(float *,float,float *,float,float,float,int);
-extern float fast_subtract_rotations(float,float),FastAddRotations(float,float),math_fabs(float);
 
 typedef struct { unsigned char pad[0x20]; unsigned char mode; } SteeringObject;
 

@@ -32,7 +32,7 @@ typedef struct RecordView {
 } RecordView;
 extern RecordView g_lightning_bolts[];
 
-/* Claims the first free record of the twelve 0xB0-byte records at D_002351A0, keeps the owner's
+/* Claims the first free record of the twelve 0xB0-byte records at g_lightning_bolts, keeps the owner's
    pointer in it, copies two quadwords in and fills the drawn values. */
 void part_claim_lightning_bolt_pal(char *owner, char *src, int timer)
 {

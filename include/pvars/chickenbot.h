@@ -29,7 +29,8 @@ typedef struct ChickenbotVars {
     /* 0x320 */ f32 unk_320;
     /* 0x324 */ f32 body_scale;
     /* 0x328 */ f32 angle;
-    /* 0x32C */ u8 pad_32C[0x8];
+    /* 0x32C */ f32 unk_32C;
+    /* 0x330 */ s32 unk_330;
     /* 0x334 */ f32 unk_334;
     /* 0x338 */ s16 on_planet;
     /* 0x33A */ s16 timer;

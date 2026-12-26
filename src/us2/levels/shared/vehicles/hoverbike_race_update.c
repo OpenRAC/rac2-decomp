@@ -10,8 +10,8 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/ui.h"
-/* func_US2_L04_0041B01C, the USA v2.00 copy of func_L04_00419918, the hoverbike race controller of
- * Barlow and Joba: the same C, where func_002B0C28's id becomes 0x12F3, and flag word [5] is set in
+/* hoverbike_race_update_us2, the USA v2.00 copy of UpdateHoverbikeRace, the hoverbike race controller of
+ * Barlow and Joba: the same C, where TryClaimNotice's id becomes 0x12F3, and flag word [5] is set in
  * case 1 and cleared in cases 2 and 4 instead of in case 3.
  * Its own -G8 unit, built with -g (config/cflags.txt): the line notes give retail's nop pair before
  * case 2's div.s. */
@@ -32,7 +32,7 @@ extern int g_race_init_flag MACRO_ADDR;
 extern float g_race_float_param MACRO_ADDR;
 extern int g_race_state_value MACRO_ADDR;
 extern int g_race_state_flags MACRO_ADDR;
-/* The race flag words; [5] is the flag func_L04_00402D90 sets. */
+/* The race flag words; [5] is the flag UpdateRacerRouteChoice sets. */
 extern int D_L04_001A8ED0_flags[] __asm__("D_L04_001A8ED0") MACRO_ADDR;
 extern int g_game_l04_mode MACRO_ADDR;
 extern int g_game_mode_alt MACRO_ADDR;
@@ -49,7 +49,7 @@ extern int g_race_voice_busy_flag __attribute__((sda));
 extern int g_race_voice_state __attribute__((sda));
 extern int g_race_state_request __attribute__((sda));
 extern int g_current_race_index __attribute__((sda));
-/* D_L04_001B0910 in Barlow; in Joba that name is bound to another variable. */
+/* g_race_state_flag_b in Barlow; in Joba that name is bound to another variable. */
 extern int g_race_end_request __attribute__((sda));
 extern u8 *g_race_controller __attribute__((sda));
 extern int g_race_progress_counter __attribute__((sda));
@@ -74,12 +74,8 @@ extern float g_projection_scale_float NOT_SDA;
 extern int hero_l04_set_move_state_us2(int, int);
 extern int subtitle_request_voice_line_us2(int, int);
 extern void level_store_value_pair_us2(int, void *);
-extern void func_002A05A8(void *);
-extern void func_002A0F48(void *);
 extern int level_release_matching_resource(int);
-extern int race_get_course_finish_count(int);
 extern void part_refresh_active_records(void *);
-extern void racer_reset_state(void *, int);
 extern void racer_activate_linked(void *);
 extern void race_reset_controller_us2(void *, int);
 extern void racer_release_link_state(void *, void *);
@@ -96,7 +92,7 @@ extern void hoverbike_update_rail_grind_trick(void *, void *);
 extern void hoverbike_init_race_course(void *);
 extern void barlow_init_animation_paths(void);
 extern void race_set_state_flags_a(void);
-/* func_L04_0040AC98 in Barlow; Joba places its copy elsewhere. */
+/* race_set_state_flag_b in Barlow; Joba places its copy elsewhere. */
 extern void ref_L04_00419918_00(void);
 extern void race_set_state_flags_c(void);
 extern int race_draw_results_panel(void);
@@ -112,8 +108,8 @@ extern s32 DrawRaceStandingsHud(void);
 typedef struct { u8 b[0x100]; } MobyRec;
 typedef struct { int v[1]; } IdList;
 typedef struct { u8 b[0x80]; } NodeRec;
-#define MOBY(i) (((MobyRec *)D_L04_001B24DC)[i].b)
-#define NODE(i) (((NodeRec *)D_L04_001B25CC)[i].b)
+#define MOBY(i) (((MobyRec *)g_moby_l04_pool)[i].b)
+#define NODE(i) (((NodeRec *)g_linked_record_table)[i].b)
 
 /* The hoverbike race controller of Barlow and Joba: spawns the bikes and the course, waits for
    the hero to mount, runs the countdown, the race and the finish, and puts everything back. */
@@ -400,8 +396,8 @@ void hoverbike_race_update_us2(Moby *moby)
                 Q(o, 0xF0) = Q(moby, 0xF0);
                 o[0x30] = 0;
                 anim_start_immediate(o, 0, 0);
-                func_002A05A8(o);
-                func_002A0F48(o);
+                MobyAnimAdvance(o);
+                refresh_moby_spatial_bounds(o);
             }
             H(moby, 0x34) &= ~0x41;
             g_race_banner_timer = 0;
@@ -505,8 +501,8 @@ void hoverbike_race_update_us2(Moby *moby)
                 Q(o, 0x10) = Q(moby, 0x10);
                 Q(o, 0xF0) = Q(moby, 0xF0);
                 o[0x30] = 0;
-                func_002A05A8(o);
-                func_002A0F48(o);
+                MobyAnimAdvance(o);
+                refresh_moby_spatial_bounds(o);
                 H(o, 0x34) |= 6;
             }
             if (--H(moby, 0x96) != 0) {
@@ -549,8 +545,8 @@ void hoverbike_race_update_us2(Moby *moby)
                 Q(o, 0x10) = Q(moby, 0x10);
                 Q(o, 0xF0) = Q(moby, 0xF0);
                 anim_start_immediate(o, 0, 0);
-                func_002A05A8(o);
-                func_002A0F48(o);
+                MobyAnimAdvance(o);
+                refresh_moby_spatial_bounds(o);
                 H(o, 0x34) &= ~0x41;
                 if (g_race_bike_child_moby != 0) {
                     H(g_race_bike_child_moby, 0x34) &= ~0x41;

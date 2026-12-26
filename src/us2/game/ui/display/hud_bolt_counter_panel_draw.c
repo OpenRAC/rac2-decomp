@@ -1,7 +1,8 @@
 #include "common.h"
 #include "game/moby.h"
 #include "game/text.h"
-/* func_US2_0034E8D8, the USA v2.00 copy of func_0034DB98 (src/game/ui/display/hud_item_bolt_draw.c): the same C,
+
+/* hud_bolt_counter_panel_draw_us2, the USA v2.00 copy of DrawBoltCounterPanel (src/game/ui/display/hud_item_bolt_draw.c): the same C,
    where panel100 grows by 0x10 (every later member moves up 0x10), the gap after the text
    element grows from 8 to 0x18 bytes, and language 4 also takes the "." separator. */
 

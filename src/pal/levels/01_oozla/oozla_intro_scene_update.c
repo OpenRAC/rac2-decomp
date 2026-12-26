@@ -5,9 +5,11 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/animation.h"
+#include "game/render.h"
+#include "game/ui.h"
 
-/* func_PAL_L01_002F3E90, the PAL copy of func_L01_002F2570: the same C, where the frame limits take the
-   50 Hz scale, the step and angle constants change, and the third actor test also requires D_001A79F0 != 0x33. */
+/* oozla_intro_scene_update_pal, the PAL copy of oozla_intro_scene_update: the same C, where the frame limits take the
+   50 Hz scale, the step and angle constants change, and the third actor test also requires g_current_map_index != 0x33. */
 /* The clear proves an 80-byte state span; this view covers that span. */
 typedef struct TrailCamera {
     float target[4];
@@ -38,9 +40,6 @@ extern void initialize_bolt_point_chain_pal(char *);
 extern void beam_update_chain_points_pal(char *);
 extern void beam_draw_ribbons_level_pal(void *);
 extern void ship_build_trail_mesh(void *);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
-extern char *tv_screen_find_nearest(float, float, float);
 
 /* Per-frame update of the Oozla intro scene: sets up the scene objects and moves the ship trail camera (PAL: 50 Hz frame limits). */
 void oozla_intro_scene_update_pal(void)

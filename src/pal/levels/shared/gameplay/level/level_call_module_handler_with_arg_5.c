@@ -3,8 +3,8 @@
 extern int D_L00_001A904C_2 __attribute__((sda));
 extern int list_menu_update_pal(char *, int);
 
-/* func_PAL_L00_0030F998, the PAL copy of func_L00_0030DB48: the same C, where the base offset
- * 0x3E1D8 becomes 0x3E810 and func_003424C0 becomes func_PAL_00344528. */
+/* level_l00_call_module_handler_with_arg_5_pal, the PAL copy of level_l00_call_module_handler_with_arg_5: the same C, where the base offset
+ * 0x3E1D8 becomes 0x3E810 and list_menu_update becomes list_menu_update_pal. */
 /* Passes the bound module (plus a PAL offset) and an argument to the list menu update; returns 0 when none is bound. */
 int level_l00_call_module_handler_with_arg_5_pal(int argument)
 {
@@ -23,4 +23,3 @@ void level_l00_call_module_handler_6_pal(void)
     if (value != 0)
         menu_draw_if_active(value + 0x3E810);
 }
-

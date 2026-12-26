@@ -1,8 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/audio.h"
-/* func_L00_00384678: built with -G8 (gp-relative vectors) and the qcopy/zero-TI
+#include "game/math.h"
+
+/* sheep_board_update: built with -G8 (gp-relative vectors) and the qcopy/zero-TI
  * profile in config/cflags.txt.  The `scan = 0` declaration init sizes gcse's
  * expression table (167 buckets), which numbers the gp-vector PRE copy before
  * &st->timer (retail s0/s1).  `one` and `half` hold the clamp constants so that
@@ -44,8 +45,8 @@ extern char g_camera_l00_position[];
 
 extern void *moby_get_hit(void *, s32, s32);
 extern void part_spawn_goal_score(char *, void *);
-extern void func_002A05A8(char *);
-extern void func_002A0F48(char *);
+extern void MobyAnimAdvance(char *);
+extern void refresh_moby_spatial_bounds(char *);
 extern char *hoverbomb_create_projectile(char *, void *, void *);
 
 /* Runs the board of 24 sheep: sways the grid, lifts hit sheep up and, when some are still standing, launches a Hoverbomb Projectile. */
@@ -118,8 +119,8 @@ void sheep_board_update(Moby *owner)
                 FastVecAdd(vc, vc, g_sheep_board_tiles[i] + 0x10);
                 part_spawn_goal_score(g_sheep_board_tiles[i], vc);
             }
-            func_002A05A8(g_sheep_board_tiles[i]);
-            func_002A0F48(g_sheep_board_tiles[i]);
+            MobyAnimAdvance(g_sheep_board_tiles[i]);
+            refresh_moby_spatial_bounds(g_sheep_board_tiles[i]);
         }
     }
     chosen = math_random_int_below(hit);

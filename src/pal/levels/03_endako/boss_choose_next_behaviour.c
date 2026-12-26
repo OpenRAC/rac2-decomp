@@ -4,12 +4,12 @@
 #include "game/moby.h"
 #include "vector_math.h"
 
-/* func_PAL_L03_003FAB20, the PAL copy of func_L03_003F62C8: the same C, where scale D_L03_001B1058. */
+/* boss_choose_next_behaviour_pal, the PAL copy of boss_choose_next_behaviour: the same C, where scale g_endako_boss_initial_timer. */
 
 
-/* These bodies reach D_L03_001B2A1C with `lw $a2,0x3A2C($gp)`, which only a
+/* These bodies reach g_moby_record_base with `lw $a2,0x3A2C($gp)`, which only a
  * -G8 unit emits; the same symbol is reached with an absolute `lui`/`lw` pair
- * inside func_L03_003F66D8 and func_L03_0041D128, so those stay in the -G0 file. */
+ * inside endako_boss_process_group and sweeper_bot_reset_delays, so those stay in the -G0 file. */
 /* The two words the entity's state is chosen by, both reached through $gp. */
 extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
 extern u32 g_endako_boss_initial_timer __attribute__((sda));
@@ -69,8 +69,8 @@ void boss_choose_next_behaviour_pal(Moby *entity) {
 }
 
 /* Walks the entity's stream, storing 1 at +0x2D6 of every record whose halfword
- * at +0xAA is 0xFFC.  Twin of func_L01_003B5290 (same file layout, level 1). */
-/* Same walk as func_L03_0041D0A8 after seeding two state halfwords. */
+ * at +0xAA is 0xFFC.  Twin of swamp_beast_alert_group (same file layout, level 1). */
+/* Same walk as sweeper_bot_mark_stream after seeding two state halfwords. */
 /* Sets the entity's two blend channels up, then fires two particles: the engine builds
  * each one from the state's direction, a random count and a colour, and the caller fills
  * the record's own fields in.  The two blocks fill the FIRST particle's header again, and

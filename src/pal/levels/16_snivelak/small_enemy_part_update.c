@@ -20,9 +20,9 @@ extern u8 *g_moby_instance_table[] __attribute__((sda));
 extern s32 g_group_id_limit[] __attribute__((sda));
 
 /* Object update: on the first frame (+0x20 still zero) sets the state's defaults and
-   rates; then, with +0x31 set and the object within 32 units of D_L16_001B9B00, runs
-   func_002A93B0 and sets +0x6F to 30; marks the group when func_PAL_002B1A50 reports, and
-   runs func_002B3BA8 on the state's two slots, keeping the object's +0x18 across them. */
+   rates; then, with +0x31 set and the object within 32 units of g_camera_l16_position, runs
+   moby_update_ground_check and sets +0x6F to 30; marks the group when moby_apply_damage_to_object_pal reports, and
+   runs weapon_select_aim_target on the state's two slots, keeping the object's +0x18 across them. */
 void small_enemy_part_update_pal(Moby *moby)
 {
     SnivelakActivationVars *state;

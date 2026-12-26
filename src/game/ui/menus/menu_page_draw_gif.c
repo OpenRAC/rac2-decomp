@@ -3,16 +3,19 @@
 #include "structs/ui.h"
 #include "structs/pad.h"
 #include "game/gameplay.h"
+#include "game/render.h"
+#include "game/save.h"
 #include "game/audio.h"
+
 
 /*
  * Disassembled at 0x002cd220
  * Signature: int FUN_002cd220(void)
  * Behavior:
  *   - Saves RA on stack
- *   - Calls func_0027C540(0)
- *   - Calls func_0029C138()
- *   - Calls func_0027C660()
+ *   - Calls SetupGifPaging(0)
+ *   - Calls resident_choice_list_draw()
+ *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
  */
@@ -24,13 +27,13 @@ void SetupGifPaging(long);
 void DoGifPaging(void);
 
 /* 
- * Function: func_002D2EE0
+ * Function: helpdesk_page_draw
  * 
  * Disassembly summary:
  * - Saves return address on stack
- * - Calls func_0027C540(0) (with zero argument)
- * - Calls func_0029C7A0()
- * - Calls func_0027C660()
+ * - Calls SetupGifPaging(0) (with zero argument)
+ * - Calls resident_helpdesk_screen_draw()
+ * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
  *
@@ -57,14 +60,10 @@ long long card_prompts_draw(void)
     return 0;
 }
 
-/* func_002D5570 is matched in 002D5540-g8.c (-G8 small data). */
-
 /* Does nothing and returns zero. */
 int card_prompts_leave(void) {
     return 0;
 }
-
-/* func_002D55E0 uses small data in 002D5540-g8.c. */
 
 extern void resident_small_list_menu_draw_rows_alt(void);
 
@@ -182,9 +181,6 @@ extern volatile unsigned char g_mission_active_flag __attribute__((sda));
 extern int g_selected_map_index;
 extern int g_map_overlay_state[];
 extern void menu_set_pause_scale_inverse(float);
-extern int stub_empty_23(void);
-extern int stub_empty_24(void);
-extern int request_begin_slot(int, int, int, int, int);
 extern int resident_planet_screen_update(int);
 
 /* Reads the buttons on the page-select menu: cancel closes, confirm picks the highlighted page and plays a sound or starts the change. */
@@ -248,13 +244,12 @@ extern int g_map_targets[];
 extern int g_message_panel_flags;
 extern void *g_menu_request_jump_table[];
 extern void menu_clear_confirm_pending(void);
-extern void settings_store_four(int, int, int, int);
 extern void menu_set_size_limits(int, int);
 
 /* Handles a request by type (0 and 1 do nothing): the others set a state code and its parameters in
-   the block at D_001F2840, change the flags of D_001A7424 or call the helpers. Types 6 to 11 store 0
+   the block at g_menu_system, change the flags of g_save_menu_flags or call the helpers. Types 6 to 11 store 0
    through `result` and return 1 (type 7 falls through into type 8). The dispatch reads the table
-   retail already has at D_0026CD60 (fourteen code addresses, one per type; types 0 and 1 go to the
+   retail already has at g_menu_request_jump_table (fourteen code addresses, one per type; types 0 and 1 go to the
    common return); `cases` only keeps the labels alive. */
 int menu_process_request(int type, int value, int *result)
 {

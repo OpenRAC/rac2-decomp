@@ -30,11 +30,9 @@ typedef struct {
     char b1;           /* 0x3E9 */
 } AimState6A28;
 
-extern int hero_is_allowed_for_mode(int);
 extern void camera_select_remote_view(char *, void *, void *);
 extern void console_start_remote_view(char *);
 extern void console_end_remote_view(char *);
-extern void level_clear_table_entry(int);
 extern int entity_prepare_shot(void *);
 extern int level_set_table_entry(void *, void *, int);
 extern int menu_draw_two_line_panel(void);
@@ -63,7 +61,7 @@ void camera_console_update(Moby *obj)
             DeleteMoby(obj);
             break;
         }
-        vars->unk_030 = -1;
+        vars->current = -1;
         obj->collision = 0;
         obj->flags |= MOBY_HIDDEN;
         obj->in_view = 0;

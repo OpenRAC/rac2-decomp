@@ -8,6 +8,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
 typedef struct { Vec4 previous,normal,start; HitInfo impact; } BeamQuery;
 typedef struct { u8 reserved[0x18]; u8 *other; u32 reserved1c; Vec4 position; } HitView;
@@ -15,13 +16,10 @@ extern HitView g_collision_l02_result __attribute__((nosda));
 extern float g_impact_size_min __attribute__((sda)),g_impact_size_max __attribute__((sda));
 extern float g_ground_effect_gravity __attribute__((sda));
 extern u32 g_ground_effect_color_a __attribute__((sda)),g_ground_effect_color_b __attribute__((sda));
-extern int CollLine(void *,void *,int,void *,int);
 extern void part_spawn_impact_particles(void *,int,int);
 extern void SpawnSparkRingBurst(u8 *,void *);
-extern void part_init_effect_record(char *,int,int,float);
-extern int coll_process_hit(void *,int,void *,void *,float);
-extern int func_001163B0(void);
-extern u8 *part_spawn_ground_effect(void *,int,u32,float,float,int,int,void *,int,float);
+extern int coll_process_hit(void *, float, int, void *, void *);
+extern u8 *part_spawn_ground_effect(void *, int, float, float, u32, int, int, void *, float, int);
 extern void moby_update_spinning_frame_orientation(u8 *);
 
 /* Move and test the beam endpoint, then emit its fading or impact particles.
@@ -55,7 +53,7 @@ void UpdateBeamEndpointAndParticles(Moby *object)
             part_init_effect_record((char *)&impact,(int)object,0x810001,state->speed);
             impact.kind=2;impact.strength=1;
             impact.source_class=state->owner->oclass;
-            coll_process_hit(&g_collision_l02_result.position,16,object,&impact,0.8f);
+            coll_process_hit(&g_collision_l02_result.position, 0.8f, 16, object, &impact);
             DeleteMoby(object);
             return;
         }
@@ -73,8 +71,8 @@ void UpdateBeamEndpointAndParticles(Moby *object)
             query.impact.push.f[0]=math_random_float_range(-1.0f,1.0f);
             vec_scale_to_length(&query.impact.push,&query.impact.push,0.025f);
             query.impact.push.f[2]=math_random_float_range(0,0.1f);
-            part_spawn_ground_effect(position,60,g_ground_effect_color_a,size*0.35f,size,0,sign,&query.impact.push,0,g_ground_effect_gravity);
-            part_spawn_ground_effect(position,60,g_ground_effect_color_b,size*0.245f,size*0.7f,1,sign,&query.impact.push,0,g_ground_effect_gravity);
+            part_spawn_ground_effect(position, 60, size*0.35f, size, g_ground_effect_color_a, 0, sign, &query.impact.push, g_ground_effect_gravity, 0);
+            part_spawn_ground_effect(position, 60, size*0.245f, size*0.7f, g_ground_effect_color_b, 1, sign, &query.impact.push, g_ground_effect_gravity, 0);
             sign=-sign;
         } while(--left>=0);
         DeleteMoby(object);
@@ -82,7 +80,7 @@ void UpdateBeamEndpointAndParticles(Moby *object)
     }
     if(state->timer<16) {
         state->progress=IntToFloat(state->timer)/IntToFloat(15);
-        if(func_001163B0()%3==0) {
+        if(rand()%3==0) {
             int sign;
             float size;
             sign=math_random_int_below(2);if(sign==0)sign--;
@@ -91,8 +89,8 @@ void UpdateBeamEndpointAndParticles(Moby *object)
             query.impact.push.f[1]=math_random_float_range(-1.0f,1.0f);
             query.impact.push.f[0]=math_random_float_range(-1.0f,1.0f);
             vec_scale_to_length(&query.impact.push,&query.impact.push,0.025f);
-            part_spawn_ground_effect(object->position,60,g_ground_effect_color_a,size*0.05f,size,0,sign,&query.impact.push,0,g_ground_effect_gravity);
-            part_spawn_ground_effect(object->position,60,g_ground_effect_color_b,size*0.0035f,size*0.035f,1,sign,&query.impact.push,0,g_ground_effect_gravity);
+            part_spawn_ground_effect(object->position, 60, size*0.05f, size, g_ground_effect_color_a, 0, sign, &query.impact.push, g_ground_effect_gravity, 0);
+            part_spawn_ground_effect(object->position, 60, size*0.0035f, size*0.035f, g_ground_effect_color_b, 1, sign, &query.impact.push, g_ground_effect_gravity, 0);
         }
     }
     if(object->position[0]<2.0f || object->position[0]>1021.0f ||

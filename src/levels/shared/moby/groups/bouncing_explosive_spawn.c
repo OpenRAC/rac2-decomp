@@ -1,12 +1,12 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/moby.h"
 /* Reconstructed from retail; standalone all-placement checks pass in all three releases.
  * The lead must still verify strict linked builds. */
 #include "structs/moby.h"
 #include "pvars/bouncing_explosive.h"
 #include "structs/vector.h"
-extern void func_002A0F48(char *);
 extern unsigned short g_bouncing_explosive_timer __attribute__((sda));
 extern float g_bouncing_explosive_speed_scale __attribute__((sda));
 
@@ -32,13 +32,13 @@ char *bouncing_explosive_spawn(int owner, char *position, char *velocity, int va
         state->velocity[3] = scale;
         state->unk_20 = value;
         state->timer = timer;
-        state->unk_2A = 0;
+        state->bounces = 0;
         *(int *)object->rot = 0;
         *(int *)&object->rot[1] = 0;
         angle = fast_arc_tan(*(float *)velocity, *(float *)(velocity+4));
         object->scale *= g_bouncing_explosive_speed_scale;
         object->rot[2] = angle;
-        func_002A0F48(object);
+        refresh_moby_spatial_bounds(object);
     }
     return object;
 }

@@ -5,7 +5,7 @@
 #include "game/math.h"
 
 
-extern int coll_process_hit(void *, int, int, void *, float);
+extern int coll_process_hit(void *, float, int, int, void *);
 extern int g_collision_hero_owner;
 
 typedef struct S {
@@ -40,5 +40,5 @@ void shot_damage_around(char *moby, char *vars, char *position) {
     hit.b18 = 3;
     hit.b19 = 2;
     hit.h1A = (u16)owner->oclass;
-    coll_process_hit(center, 1, g_collision_hero_owner, &hit, *(float *)(shot + 0x30));
+    coll_process_hit(center, *(float *)(shot + 0x30), 1, g_collision_hero_owner, &hit);
 }

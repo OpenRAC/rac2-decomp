@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "game/hero.h"
 
 
 extern u8 g_item_slot_to_record[];
 extern char g_weapon_records[];
-extern int func_002CB1C8(int);
 
 typedef struct {
     u8 pad[0x28];
@@ -22,7 +22,7 @@ int hero_get_screen_id(Hero *hero)
     if (heroBase->vehicle_mode == 4)
         return 0xD;
     if (hero != 0 && heroBase->item_anim_held != 0 && heroBase->item_near_wall == 0) {
-        int weaponIndex = func_002CB1C8(0);
+        int weaponIndex = hero_slot_item_id(0);
         return ((WeaponEntry *)(g_weapon_records + g_item_slot_to_record[weaponIndex] * 224))->v;
     }
     hero = &g_hero;
@@ -30,5 +30,3 @@ int hero_get_screen_id(Hero *hero)
         return hero->on_ice_ground ? 0x67 : 0;
     return 0x51;
 }
-
-/* func_L18_002CA350 is defined in L18_002C2D48-reset.c. */

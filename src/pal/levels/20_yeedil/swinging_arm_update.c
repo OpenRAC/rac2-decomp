@@ -81,4 +81,3 @@ void swinging_l20_arm_update_pal(Moby *obj) {
         FastVecAdd(pos, pos, (char *)&side);
     }
 }
-

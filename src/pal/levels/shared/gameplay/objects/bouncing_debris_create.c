@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/moby.h"
-/* func_PAL_L16_003C7820, the PAL copy of func_L16_003C3A10: the same C, where scale func_002A7820(D_L16_001B0410,D_L16_001B0414). */
+/* bouncing_debris_create_pal, the PAL copy of bouncing_debris_create: the same C, where scale math_random_int_range(g_debris_l16_life_min,g_debris_l16_life_max). */
 #include "pvars/bouncing_debris2.h"
 #include "structs/moby.h"
 #include "structs/vector.h"

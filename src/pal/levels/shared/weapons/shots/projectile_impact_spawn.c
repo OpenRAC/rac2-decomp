@@ -18,8 +18,8 @@ extern char *g_hit_l05_result __attribute__((nosda));
 extern int coll_process_hit(void *, float, int, char *, void *);
 extern char *part_spawn_spinning_spark_pal(void *, float, float, float, float, int, void *, u32, int);
 
-/* Queues an impact request (func_00277F48) from the object at pos, then, when the
-   object in D_L05_001BFB18 has class 0x956, spawns twenty spark particles there. */
+/* Queues an impact request (coll_process_hit) from the object at pos, then, when the
+   object in g_hit_l05_result has class 0x956, spawns twenty spark particles there. */
 void projectile_l05_impact_spawn_pal(Moby *object, Projectile4482Vars *state, float *pos)
 {
     HitInfo params;
@@ -81,7 +81,7 @@ extern void part_spawn_blue_explosion_pal(void *);
 
 /* spawns object 0x1193 at pos with parent's orientation, when one of the five slots is free:
    fills its vars from the arguments and, if it is in view, grades it against the reference
-   point at D_L05_001B9580 + 0x140 */
+   point at g_camera_l05_state + 0x140 */
 void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 vars_20, s32 vars_24, s32 vars_28,
                         s32 vars_2c, s32 vars_30, s32 vars_18, s32 vars_34, s32 vars_1c, s32 vars_38, s32 vars_48) {
     VecQuad sphere;
@@ -168,7 +168,6 @@ void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s
 
 extern int g_glow_ring_draw_target_moby __attribute__((sda));
 extern int g_current_map_index;
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern void slot_add_value_clamped(int, int);
 extern void resident_msg_box_init_localized_pal(int, int, int);
 extern void glow_l05_ring_draw_2_pal(void *);

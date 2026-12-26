@@ -1,16 +1,12 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
-typedef struct HrugisEffectCamera {
-    char pad00[0x140];
-    float position[4];
-} HrugisEffectCamera;
 
-extern HrugisEffectCamera g_hero_l15_state_floats;
-extern unsigned char *SpawnSpinningSparkParticle(float, float, float, float,
-                                    void *, int, void *, int, int);
+extern CameraPosition g_hero_l15_state_floats;
+extern unsigned char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
 /* Spawns one short-lived puff particle near a joint of the object and flings it away from the camera heading. */
 void gorn_part_spawn_puff(Moby *object, int joint_index, int joint, float radius) {
@@ -35,8 +31,7 @@ void gorn_part_spawn_puff(Moby *object, int joint_index, int joint, float radius
     }
     yaw = FastAddRotations(heading, math_random_signed_float_range(0, 1.5707964897155762f));
     vec_build_spherical_offset(velocity, speed, yaw, tilt);
-    particle = SpawnSpinningSparkParticle(0, 1.0f, 1.01f, radius * 210000.0f,
-                             point, -one, velocity, 0x101010, 0);
+    particle = SpawnSpinningSparkParticle(point, 0, 1.0f, 1.01f, -one, velocity, radius * 210000.0f, 0x101010, 0);
     if (particle != 0) {
         particle->blend = 0x44;
         particle->timer = math_random_int_range(40, 70);
@@ -45,6 +40,6 @@ void gorn_part_spawn_puff(Moby *object, int joint_index, int joint, float radius
         *(float *)(data + 0x1C) = IntToFloat(math_random_int_range(1, 10));
         *(int *)(data + 4) = 3;
         data[0xA] = 0x7F;
-        data[0xB] = (*(unsigned char *)((char *)particle + 0xA));
+        data[0xB] = (*(unsigned char *)(&particle->timer));
     }
 }

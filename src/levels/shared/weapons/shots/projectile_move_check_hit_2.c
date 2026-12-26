@@ -3,13 +3,13 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/collision.h"
 
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
 
 extern float g_hit_check_projectile_speed __attribute__((sda));
-extern int CollLine(void *a, void *b, int c, void *d, int e);
 
-/* The level's copy of func_00304AD0: same body, the $gp word is the level's. */
+/* The level's copy of projectile_move_check_hit: same body, the $gp word is the level's. */
 /* Moves the projectile forward and checks if it hit something; if so it switches to its hit state. */
 void projectile_l00_move_check_hit_2(void *moby)
 {

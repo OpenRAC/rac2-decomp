@@ -4,8 +4,9 @@
 #include "game/audio.h"
 #include "game/particles.h"
 #include "game/moby.h"
-/* func_PAL_L07_00413B40, the PAL copy of func_L07_0040EC08: the same C, where rename func_L07_0040F0D0 becomes func_PAL_L07_00414008; rename func_L00_002B30E8 becomes func_PAL_L00_002B3000. */
-/* func_PAL_L07_00413B40: the five path riders' update (Siberius). A unit of its own for -G8 and
+#include "game/camera.h"
+/* ship_move_riders_along_path_pal, the PAL copy of ship_move_riders_along_path: the same C, where rename ship_update_attached_parts becomes ship_update_attached_parts_pal; rename hero_record_play_counters becomes hero_record_play_counters_pal. */
+/* ship_move_riders_along_path_pal: the five path riders' update (Siberius). A unit of its own for -G8 and
  * -frac2-frame-pointer-liveness (config/cflags.txt): without the option flow keeps $fp, which
  * holds the rider index here, live after the loop, and reorg annuls the slot of the first
  * player-mode test (bnel where retail has bne, docs/build/compiler-notes.md). */
@@ -15,14 +16,10 @@
 #include "structs/hero.h"
 
 extern void path_compute_heading_and_tilt(void *,f32,void *,f32);
-extern void func_002A0F48(void *);
 extern void snow_emitter_update_effect(f32);
-extern void cam_mode_noop(void *);
 extern void swingshot_nodes_update_attached(void *);
 extern void path_upload_points_to_world(void *,s32);
-extern void moby_build_matrix(void *);
 extern void ship_update_attached_parts_pal(void *);
-extern void vec_transform_by_object_or_given(void *,void *,void *,s32);
 extern void hero_record_play_counters_pal(void);
 extern s32 *g_path_l07_table[];
 extern u8 *g_snowfall_target_moby MACRO_ADDR;
@@ -65,7 +62,7 @@ void ship_move_riders_along_path_pal(Moby *moby)
   bend=g_ship_rider_bend;
   child->position[2]+=g_ship_rider_height_step;
   path_compute_heading_and_tilt(path,ship_state->pathpos[i],child->rot,bend);
-  func_002A0F48(child);
+  refresh_moby_spatial_bounds(child);
   ship_state->pathpos[i]+=vars->fly_height;
   if(ship_state->pathpos[i]>=(f32)path[0]) ship_state->pathpos[i]-=(f32)path[0];
   step=g_ship_rider_turn_step*0.0003490659f;

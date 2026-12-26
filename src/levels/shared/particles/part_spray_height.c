@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "pvars/barrier_pieces.h"
 
 typedef union {
     int q __attribute__((mode(TI)));
@@ -23,7 +24,7 @@ extern Moby *bouncing_debris_create(Moby *moby, void *position, void *rotation);
    hero is near. */
 void part_spray_height(Moby *moby)
 {
-    SprayVars *vars = moby->pvars;
+    BarrierPiecesVars *vars = moby->pvars;
     f32 nearness = 60.0f / fast_vec_dist(g_camera_l22_position, moby->position);
     f32 count;
     f32 step_size;

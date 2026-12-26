@@ -14,8 +14,6 @@ typedef struct {
 extern Record g_effect_records[24];
 extern void gfx_draw_jittered_curve_pal(char *, char *);
 
-/* func_L05_00397F48 is in L05_00397F48-g8.c. */
-
 /* Walks the twenty-four records, and for each one the object owns updates it and, while it is
    not active, lays the three colours over its vector. */
 void record_update_owned_effects_pal(char *owner)
@@ -34,5 +32,3 @@ void record_update_owned_effects_pal(char *owner)
         }
     }
 }
-
-

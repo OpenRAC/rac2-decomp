@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/particle_emitter.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
@@ -15,31 +16,6 @@ typedef struct {
     u8 unk_40[0x40];
 } LevelBox;
 
-/* The emitter's own data. */
-typedef struct {
-    /* 0x00 */ s16 first; /* its first particle in the shared tables */
-    /* 0x02 */ s16 count;
-    /* 0x04 */ s32 box; /* the box it fills, -1: none */
-    /* 0x08 */ u8 unk_08[0x18];
-    /* 0x20 */ f32 spark_speed; /* upwards, units per second */
-    /* 0x24 */ f32 spark_size_min;
-    /* 0x28 */ f32 spark_size_max;
-    /* 0x2C */ s16 spark_alpha_min;
-    /* 0x2E */ s16 spark_alpha_max;
-    /* 0x30 */ s32 spark_life_min;
-    /* 0x34 */ s32 spark_life_max;
-    /* 0x38 */ s32 color; /* made from the next three */
-    /* 0x3C */ u8 red;
-    /* 0x3D */ u8 green;
-    /* 0x3E */ u8 blue;
-    /* 0x3F */ u8 unk_3F;
-    /* 0x40 */ s16 simple_count; /* how many more follow that part_init_simple sets up */
-    /* 0x42 */ s16 makes_sparks;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 radius; /* the longer of the first two sides */
-    /* 0x4C */ u8 unk_4C[4];
-    /* 0x50 */ f32 unk_50; /* half the length of the third side */
-} BoxEmitter;
 
 enum EmitterState { EMITTER_STARTS = 0, EMITTER_RUNS = 1 };
 
@@ -56,8 +32,7 @@ extern float g_spark_particle_param_a __attribute__((sda));
 extern float g_spark_particle_param_b __attribute__((sda));
 extern f32 g_camera_l04_position[];
 /* KEPT: the floats stand between the others, which sets up the arguments in retail's order. */
-extern Particle *SpawnSpinningSparkParticle(float jitter, void *position, int spin_speed, float min_growth,
-                                            void *velocity, float max_growth, int color, float size, int position_w);
+extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float min_growth, float max_growth, int spin_speed, void *velocity, float size, int color, int position_w);
 extern void ref_L04_003C3BA0_00(void *draw, Moby *moby); /* linker name; a gfx_add_draw_callback function */
 extern void DrawEmitterParticles(void *moby);
 extern void part_init_from_ranges(Moby *moby, int index);
@@ -69,7 +44,7 @@ extern u32 math_add_to_running_total(u32 count);
 void particle_l04_emitter_update(Moby *moby)
 {
     Vec4 bound, velocity, position;
-    BoxEmitter *emitter = moby->pvars;
+    ParticleEmitterVars *emitter = moby->pvars;
     LevelBox *box;
     int i, end, color, spin_speed;
     float size, length;
@@ -84,13 +59,13 @@ void particle_l04_emitter_update(Moby *moby)
             DeleteMoby(moby);
             return;
         }
-        emitter->radius = FastVecLength(g_linked_record_table[emitter->box].sides[1]);
+        emitter->link_radius = FastVecLength(g_linked_record_table[emitter->box].sides[1]);
         length = FastVecLength(g_linked_record_table[emitter->box].sides[0]);
-        if (emitter->radius < length) {
-            emitter->radius = length;
+        if (emitter->link_radius < length) {
+            emitter->link_radius = length;
         }
         /* KEPT: unk_44 through a raw offset, which stores it later, as retail does. */
-        *(f32 *)((char *)emitter + 0x44) = emitter->simple_count ? emitter->radius : 3.0f;
+        *(f32 *)((char *)emitter + 0x44) = emitter->simple_count ? emitter->link_radius : 3.0f;
         emitter->unk_50 = FastVecLength(g_linked_record_table[emitter->box].sides[2]) * 0.5f;
         emitter->first = math_add_to_running_total(emitter->count + emitter->simple_count);
         end = emitter->first + emitter->count;
@@ -111,7 +86,7 @@ void particle_l04_emitter_update(Moby *moby)
             }
         }
         g_linked_record_table[emitter->box].position[3] = 1.0f;
-        emitter->color = (emitter->blue << 16) | (emitter->green << 8) | emitter->red;
+        emitter->color = (emitter->blue << 16) | (emitter->green << 8) | emitter->unk_3C;
         break;
     case EMITTER_RUNS: {
         int j;
@@ -139,8 +114,7 @@ void particle_l04_emitter_update(Moby *moby)
                 color = (math_random_int_range(emitter->spark_alpha_min, emitter->spark_alpha_max) << 24)
                         | g_spark_color_rgb;
                 spin_speed = math_random_int_range(g_spark_spin_speed_min, g_spark_spin_speed_max);
-                particle = SpawnSpinningSparkParticle(g_spark_particle_param_a, &position, spin_speed, 1.0f, &velocity,
-                                                      g_spark_particle_param_b, color, size, 0);
+                particle = SpawnSpinningSparkParticle(&position, g_spark_particle_param_a, 1.0f, g_spark_particle_param_b, spin_speed, &velocity, size, color, 0);
                 if (particle) {
                     puff = (FadingPuff *)particle->data;
                     particle->timer = math_random_int_range(emitter->spark_life_min, emitter->spark_life_max);

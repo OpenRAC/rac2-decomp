@@ -36,10 +36,10 @@ extern f32 g_helper_offset_c_x __attribute__((sda));
 extern f32 g_helper_offset_c_y __attribute__((sda));
 extern f32 g_helper_offset_c_z __attribute__((sda));
 
-/* In state 8 the actor's 0xC0 object is created through func_PAL_L00_002D7850(5) when missing,
+/* In state 8 the actor's 0xC0 object is created through cam_alloc_override_slot_pal(5) when missing,
    otherwise it gets one of three float triples: by the class (+0xAA, MOBY_CLASS_CHAINBLADE or MOBY_CLASS_B2_BRAWLER_LEGS) of the
    0xD0 object, or the default one when there is none. In any other state the object is
-   released through func_L00_002D7140 and the slot cleared.
+   released through cam_end_override and the slot cleared.
    Each branch writes its own triple; the y and z stores (re-reading 0xC0) come out as one tail
    through cross-jumping after reload, which is why z keeps its own register ($f2). The stores
    are struct fields so the sda loads are not ordered behind them. */

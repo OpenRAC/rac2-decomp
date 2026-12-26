@@ -1,4 +1,4 @@
-/* func_L00_002D2168 (set_hero_animation) in its own unit: the curve frame table is read through
+/* set_hero_animation (set_hero_animation) in its own unit: the curve frame table is read through
    $gp, so the unit needs -G8 (given by its name). */
 #include "common.h"
 #include "structs/hero.h"
@@ -7,6 +7,8 @@
 #include "game/ui.h"
 #include "vector_math.h"
 #include "game/hero.h"
+#include "game/animation.h"
+#include "game/moby.h"
 
 typedef struct {
     u8 pad0[0x10]; u8 count; u8 sound; u8 triggers;
@@ -14,21 +16,18 @@ typedef struct {
 typedef struct { u8 pad[0x48]; AnimEntry *seqs[1]; } AnimModel;
 
 
-/* The resident hero state; the fields are those AdvanceHeroAnimation (func_L00_002D24E8) uses. */
+/* The resident hero state; the fields are those AdvanceHeroAnimation (AdvanceHeroAnimation) uses. */
 
 /* Mirror flag: swaps the two facing animations. Incomplete with sda: retail reads it through an
    absolute macro load that uses its destination as the address temporary. */
 extern u8 g_cheat_mirrored_hero[] __attribute__((sda));
 extern u8 g_hero_current_anim_buffer[];
 extern u8 g_hero_next_anim_buffer[];
-/* One 16-byte record per animation id returned by func_0029FA88. */
+/* One 16-byte record per animation id returned by moby_alloc_object_slot. */
 extern u8 g_hero_l00_animation_table[];
 /* Frame counts per animation curve (two entries, the next symbol is 8 bytes on). */
 extern s32 g_hero_anim_speed_table[2] __attribute__((sda));
 
-extern s32 moby_alloc_object_slot(void *);
-extern void func_002A2450(void *, s32);
-extern s32 anim_copy_entry_data(char *, s32, s32, s32);
 extern void hero_sync_linked_object_anims(s32, s32, float);
 extern void hero_clear_anim_flags(void);
 extern void hero_start_linked_object_anim(s32, s32, float);
@@ -53,7 +52,7 @@ void set_hero_animation(s32 seq, s32 frame, float speed)
 
     id = moby_alloc_object_slot(obj);
     if (id >= 0) {
-        func_002A2450(obj, id | 0x300);
+        capture_moby_blend_pose(obj, id | 0x300);
         FlushCache(0);
         qcopy(g_hero_l00_animation_table + id * 16, obj);
         if (obj->seq != 0xFF)

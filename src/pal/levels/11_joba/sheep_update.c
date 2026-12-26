@@ -5,12 +5,12 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/particles.h"
-/* func_PAL_L11_00466178, the PAL copy of func_L00_00402E50: the same C, where rename func_003320F0 becomes func_PAL_00333CD8; rename func_002A7470 becomes func_PAL_002A7E68; scale func_002A7820(400,600); scale func_002A7820(180,360); scale func_002A7820(120,600); scale func_002A7820(400,600). */
-/* func_PAL_L11_00466178 is the level programs' copy of func_00331800
+/* sheep_update_l11_pal, the PAL copy of sheep_update: the same C, where rename explosion_effect_update becomes explosion_effect_update_pal; rename anim_start_blended becomes anim_start_blended_pal; scale math_random_int_range(400,600); scale math_random_int_range(180,360); scale math_random_int_range(120,600); scale math_random_int_range(400,600). */
+/* sheep_update_l11_pal is the level programs' copy of wandering_creature_update
  * (src/game/gameplay/wandering_creature_update.c). It has its own unit for its jump table and
  * -frac2-hazard-labels, without which it does not match.
  *
- * func_002A7CA0 is void (see src/game/gameplay/creature_update_target_seeking.c). With a float
+ * MobySpringTurn is void (see src/game/gameplay/creature_update_target_seeking.c). With a float
  * declaration the call sets F0, which ends the F12 copy's dependence on the
  * later calls, and sched2 issues that copy after F14/F15, A0 and A1.
  * The arguments interleave by bank; each bank keeps its order. */
@@ -29,7 +29,6 @@ extern int g_hero_locked_flag, g_hero_action_blocked_flag;
 extern void explosion_effect_update_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void MobySpringTurn(float,void *,void *,float,float,float);
-extern int CollLine(void *,void *,int,void *,int);
 
 
 /* Per-frame update of a Sheep (moby class 3709) in level 11: it idles, wanders over the ground and reacts when the player comes near (PAL: 50 Hz timings). */

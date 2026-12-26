@@ -1,7 +1,7 @@
 #include "common.h"
 /* libgcc _eh.o: get_reg_addr, from the L_eh section of GCC's libgcc2.c, carried from
    rac3-decomp's src/boot_elf/core/libgcc/_eh.c (func_00126EB8), the same instructions
-   there. frame_state is frame.h's with FIRST_PSEUDO_REGISTER 79, as in 00120390.c;
+   there. frame_state is frame.h's with FIRST_PSEUDO_REGISTER 79, as in str_select_if_equal.c;
    in_reg_window is the target's `return 0` variant. abort is func_00115E28.
    GPL-2.0-or-later with the libgcc linking exception below. No proprietary SDK
    source is used. */

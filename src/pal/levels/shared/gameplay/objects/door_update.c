@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/render.h"
 
 #include "structs/moby.h"
 typedef struct { u8 header[0x40]; unsigned int colour[4]; float uv[8]; unsigned long tag, tex0, tex1, alpha; } DoorPacket;
@@ -37,9 +38,7 @@ extern float g_flare_z_offset __attribute__((sda));
 extern u8 *g_flare_last_moby __attribute__((sda));
 extern u8 g_moby_group_flags[], g_hero[];
 extern int g_current_map_index;
-extern unsigned long GetEffectTextureDescriptor(int texture);
 extern void DrawLayeredDoorQuads(void *object);
-extern void gfx_add_draw_callback_first(void (*callback)(void *), void *object);
 typedef struct { float upper, lower, phase, rate; } DoorState;
 
 /* Updates a door: sets up the drawing data at the start, opens it when triggered, moves it up and down, and registers it for drawing (PAL: 50 Hz timings). */

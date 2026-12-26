@@ -27,4 +27,3 @@ void field_override_update_pal(Moby *object)
         }
     }
 }
-

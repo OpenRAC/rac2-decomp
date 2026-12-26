@@ -1,13 +1,12 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-/* func_0012C508 returns a short: its epilogue sign-extends $v0. */
+/* mpeg_read_ipu_vlc_code returns a short: its epilogue sign-extends $v0. */
 extern short mpeg_read_ipu_vlc_code(int, int);
 
 extern int r1_D_00132F70[];
-
-extern void r1_func_0012BCC8(int);
 
 
 extern int mpeg_peek_bits(void *, int);
@@ -61,7 +60,6 @@ short mpeg_read_ipu_vlc_code(int decoder_addr, int tbl) {
 extern int mpeg_peek_bits(void *arg, int count);
 extern int mpeg_peek_bits(void *, int);
 extern int r1_D_00132F70[];
-extern void r1_func_0012BCC8(int);
 extern long r1_func_00128638(void *arg0);
 
 /* rac1-decomp src/core/00125630.c: func_0012C680 */
@@ -93,8 +91,6 @@ int mpeg_peek_bits(void *decoder_ptr, int count) {
 
 extern void mpeg_skip_bits(MpegDecoder *arg0, int arg1);
 extern long r1_func_00128638();
-
-
 
 
 /* rac1-decomp src/core/00125630.c: func_00128968 */
@@ -129,8 +125,6 @@ void mpeg_skip_bits(MpegDecoder *decoder_ptr, int bit_count) {
 }
 
 extern int mpeg_read_bits(void *arg0, int n);
-
-
 
 
 /* rac1-decomp src/core/00125630.c: func_00128A58 */
@@ -171,4 +165,3 @@ int mpeg_read_bits(void *decoder_ptr, int n) {
     s->bit_buffer = r1_func_00128638(s);
     return result;
 }
-

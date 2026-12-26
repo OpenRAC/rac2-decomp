@@ -3,6 +3,7 @@
 #include "structs/weapon_row.h"
 #include "game/math.h"
 
+
 typedef struct vec2 {
     float x;
     float y;
@@ -14,13 +15,13 @@ typedef struct quad {
 
 
 extern int g_selected_item_material __attribute__((sda));
-/* D_001A7A18 is read as element 4 of the 8-byte object at D_001A7A10: an index past a small-data object
+/* g_current_texture_pack is read as element 4 of the 8-byte object at g_player_state_shorts: an index past a small-data object
    makes cc1 emit the two-word absolute load (not delay-slot material) that retail has, where a plain short
    comes out $gp-relative in the call's delay slot */
 extern short g_player_state_shorts[4];
 extern unsigned char g_item_owned_flags[];
-/* incomplete arrays and a 16-byte struct are not small data: D_00138344 stays a lui/lw pair on two registers and
-   the copy sources D_001AE270/D_001AE2A8 are reached through a lui/addiu address, as in retail */
+/* incomplete arrays and a 16-byte struct are not small data: g_menu_input_flags stays a lui/lw pair on two registers and
+   the copy sources g_grid_menu_quad_template/g_grid_menu_offsets are reached through a lui/addiu address, as in retail */
 extern int g_menu_input_flags[];
 extern quad g_grid_menu_quad_template;
 extern vec2 g_grid_menu_offsets[];
@@ -48,7 +49,7 @@ extern int *widget_get_colors(char *);
 extern void item_screen_place_widgets(char *);
 
 /* menu update: clears the index at +0x444, dispatches on the mode at +0x448 (0 to 3), stores the id of the
-   selected entry in D_001ADB10, then repositions ten widgets from the position pointer at +0x430; returns 0 */
+   selected entry in g_selected_item_material, then repositions ten widgets from the position pointer at +0x430; returns 0 */
 int item_screen_update(UiItemScreen *menu, unsigned int buttons)
 {
     menu->selected = 0;

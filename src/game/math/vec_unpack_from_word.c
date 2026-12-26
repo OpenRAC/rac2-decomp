@@ -1,8 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_002AE838: normalises a byte-colour vector: subtracts (127, 127, 127, 0) from the
- * vector func_002830F0 builds and scales it by w * 0.0001 into the first argument.
- * func_00282D30 takes (dst, src, scale), and the scale is read before the subtraction,
+/* vec_unpack_from_word: normalises a byte-colour vector: subtracts (127, 127, 127, 0) from the
+ * vector FastVectorFromPackedChars builds and scales it by w * 0.0001 into the first argument.
+ * FastVecScale takes (dst, src, scale), and the scale is read before the subtraction,
  * as in retail. The (127, 127, 127, 0) vector is written through its float fields, so
  * its address is rebuilt at the call instead of being held in a saved register. */
 typedef __attribute__((mode(TI))) int TI;

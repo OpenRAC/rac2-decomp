@@ -1,4 +1,4 @@
-/* func_PAL_L03_003CEFA8, the PAL copy of func_L02_003EB8F8: the same C. */
+/* elevator_l03_l02_update_pal, the PAL copy of elevator_l02_update: the same C. */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"

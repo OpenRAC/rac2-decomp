@@ -1,7 +1,7 @@
-/* -G8 for the $gp reads of D_L14_001A8FF0 and D_L14_001B18B0; -frac2-qcopy for
+/* -G8 for the $gp reads of g_aim_l14_blocked_flag and g_guard_frame_scale; -frac2-qcopy for
  * the position copy into +0x2E0.
  * Absolute data uses incomplete sda arrays (tied lui/lw and a single la macro).
- * The state is a struct so its field stores do not alias D_L14_001B18B0.
+ * The state is a struct so its field stores do not alias g_guard_frame_scale.
  * Store order in the init block is the order sched1's register-weight tie-break
  * needs (shared constants' first uses first; 0.05 early so it gets $f0).
  */
@@ -75,7 +75,7 @@ typedef struct {
 
 
 extern void group_marker_alert_guards(unsigned char *);
-extern int weapon_select_aim_target(char *self, int index, void *point, int force, float range, float height);
+extern int weapon_select_aim_target(char *self, int index, float range, float height, void *point, int force);
 
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_aim_l14_blocked_flag;
@@ -171,7 +171,7 @@ void guard_update_common(Moby *self)
     if (self->state != 12 && vars->i1D8 == 1)
         moby_set_state(self, 12, -1);
     if ((u8)(self->behavior - 3) >= 2)
-        vars->h314 = weapon_select_aim_target(self, vars->i210, 0, 0, 16.0f, 0.0f);
+        vars->h314 = weapon_select_aim_target(self, vars->i210, 16.0f, 0.0f, 0, 0);
     if (vars->h338 != 0)
         gravity_get_up_direction(self->position, vars->area300, 0);
 }

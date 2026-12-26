@@ -17,9 +17,9 @@ extern void DrawRotatingObjectGroupEffects();
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
 /* One step of an actor, by its state byte (+0x20). State 0 marks the actor (+0x30), moves it to
-   state 1 and lowers the counter D_L02_001AEC78 when its private word is set. Unless
-   D_L02_001CAA80 is 1, state 1 registers the callback func_L02_003E80F8 once per value of
-   D_L02_001B30C8 and, when func_002A9640 finds something and the private word is clear, lowers
+   state 1 and lowers the counter g_hovering_object_count when its private word is set. Unless
+   g_arena_l02_active_flag is 1, state 1 registers the callback DrawRotatingObjectGroupEffects once per value of
+   g_frame_l02_counter and, when moby_get_hit finds something and the private word is clear, lowers
    the counter and moves to state 2; it always ends by setting the byte at +0xA8. State 2 starts
    the effects and moves to state 3, which sets the half-word at +0x7C. */
 void effect_l02_spawner_update_pal(Moby *moby) {

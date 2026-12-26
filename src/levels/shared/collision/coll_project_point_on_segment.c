@@ -1,11 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
 
-/* func_L00_0031BDC0 is a unit of its own: it needs -ffast-math, the flag that lets the
+/* coll_project_point_on_segment is a unit of its own: it needs -ffast-math, the flag that lets the
    fold turn the clamp into the retail's `max.s` and `min.s` (the float MIN/MAX class of
    docs/build/compiler-notes.md). The flag changes every other body of a shared unit, so the
    function lives here alone. */
-
 
 
 /* Projects the first vector on the segment the second one draws, clamps the ratio

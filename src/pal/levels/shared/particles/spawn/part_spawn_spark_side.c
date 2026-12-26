@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L14_0042C988, the PAL copy of func_L14_004272D8: the same C, where the particle count
+/* part_spawn_spark_side_pal, the PAL copy of part_spawn_spark_side: the same C, where the particle count
    n gets the 50 Hz scale. Built with -g: the line label before the div.s gives retail's two nops. */
 
 extern f32 g_spark_side_float_params[2] __attribute__((sda));

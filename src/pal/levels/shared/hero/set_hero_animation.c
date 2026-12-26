@@ -3,6 +3,8 @@
 #include "game/ui.h"
 #include "vector_math.h"
 #include "game/hero.h"
+#include "game/animation.h"
+#include "game/moby.h"
 
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -15,9 +17,7 @@ extern u8 g_hero_current_anim_buffer[];
 extern u8 g_hero_next_anim_buffer[];
 extern u8 g_hero_l00_animation_table[];
 extern s32 g_hero_anim_speed_table[2] __attribute__((sda));
-extern s32 moby_alloc_object_slot(void *);
 extern void func_PAL_002A2E30(void *, s32);
-extern s32 anim_copy_entry_data(char *, s32, s32, s32);
 extern void hero_sync_linked_object_anims_pal(s32, s32, float);
 extern void hero_clear_anim_flags(void);
 extern void hero_start_linked_object_anim_pal(s32, s32, float);

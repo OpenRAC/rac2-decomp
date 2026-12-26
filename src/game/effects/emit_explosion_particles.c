@@ -1,10 +1,12 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "pvars/emit_explosion_particles.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/particles.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 extern float g_explosion_angle_scale __attribute__((sda));
 extern float g_explosion_size_scale __attribute__((sda));
@@ -18,19 +20,9 @@ typedef struct {
 } EffectTextures;
 extern unsigned char *g_particle_texture_table[];
 extern char g_default_effect_vector[] __attribute__((sda));
-typedef struct {
-    char pad[0x140];
-    float x, y, z;
-} EffectCamera;
-extern EffectCamera g_active_camera;
+extern CameraShake g_active_camera;
 /* These typed interleavings preserve the EE integer and floating-point argument banks. */
-extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
-extern int math_random_int_range(int, int), FloatToInt(float);
-extern float IntToFloat(int), fast_arc_tan(float, float);
-extern float FastAddRotations(float, float), FastCos(float), FastSin(float);
-extern void FastVecAdd(void *, void *, void *), FastVecScale(void *, void *, float);
-extern void math_build_axis_angle_quat(void *, void *, float), vec_rotate_by_quaternion(void *, void *, void *);
-extern char *SpawnSpinningSparkParticle(void *, float, float, float, float, int, void *, int, int);
+extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
 typedef struct {
     int unused, mode;
@@ -79,7 +71,7 @@ void EmitExplosionParticles(Moby *object, void *radial, void *attachment, float 
             int spin, life;
             char *particle;
             float facing, size, speed, angle;
-            facing = fast_arc_tan(g_active_camera.x - object->position[0], g_active_camera.y - object->position[1]);
+            facing = fast_arc_tan(g_active_camera.position[0] - object->position[0], g_active_camera.position[1] - object->position[1]);
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -105,7 +97,7 @@ void EmitExplosionParticles(Moby *object, void *radial, void *attachment, float 
             int spin, life;
             char *particle;
             float facing, size, speed, angle;
-            facing = fast_arc_tan(g_active_camera.x - object->position[0], g_active_camera.y - object->position[1]);
+            facing = fast_arc_tan(g_active_camera.position[0] - object->position[0], g_active_camera.position[1] - object->position[1]);
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -129,7 +121,7 @@ void EmitExplosionParticles(Moby *object, void *radial, void *attachment, float 
             int spin, life;
             char *particle;
             float facing, size, speed, angle;
-            facing = fast_arc_tan(g_active_camera.x - object->position[0], g_active_camera.y - object->position[1]);
+            facing = fast_arc_tan(g_active_camera.position[0] - object->position[0], g_active_camera.position[1] - object->position[1]);
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -176,7 +168,7 @@ void EmitExplosionParticles(Moby *object, void *radial, void *attachment, float 
     {
         float angle;
         sign = 1;
-        angle = fast_arc_tan(g_active_camera.x - object->position[0], g_active_camera.y - object->position[1]);
+        angle = fast_arc_tan(g_active_camera.position[0] - object->position[0], g_active_camera.position[1] - object->position[1]);
         for (i = 0; i < state->debris_count; i++) {
             float size, turn, height;
             char *particle;
@@ -189,7 +181,7 @@ void EmitExplosionParticles(Moby *object, void *radial, void *attachment, float 
             height = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.5707964897155762f));
             vec_build_spherical_offset(&velocity, size, height, turn);
             FastVecAdd(&velocity, &velocity, attachment);
-            particle = SpawnSpinningSparkParticle(&pos, 0.0f, 1.0f, 1.0099999904632568f, state->spread * 315000.0f, sign, &velocity, 0x7F60A0FF, 0);
+            particle = SpawnSpinningSparkParticle(&pos, 0.0f, 1.0f, 1.0099999904632568f, sign, &velocity, state->spread * 315000.0f, 0x7F60A0FF, 0);
             if (particle) {
                 EffectParticleData *data = (EffectParticleData *)(particle + 0x20);
                 *(short *)(particle + 0xA) = math_random_int_range(40, 70);

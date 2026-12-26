@@ -5,8 +5,9 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "game/math.h"
 
-/* func_PAL_L18_002C4000, the PAL copy of func_L18_002C41F0: the same C, where the resident
+/* hero_l18_update_frame_pal, the PAL copy of hero_l18_update_frame: the same C, where the resident
    counter is scaled to 50 Hz at each use, every read of it goes through $gp, and the 0xB5
    threshold becomes 0x97. */
 
@@ -20,13 +21,11 @@ extern int D_001A7390_sda __attribute__((sda));
 extern void AdvanceHeroAnimation_pal(void);
 extern void hero_update_frame_input_pal(void);
 extern void ref_L18_002C41F0_00(void);
-extern int FastDecTimer(int a0);
 extern void ref_L18_002C41F0_01(int a0, int a1);
 extern int subtitle_request_voice_line_pal(int a0, int a1);
 extern void ref_L18_002C41F0_02(void);
 extern void UpdateDelayedSounds_pal(void);
 extern s32 receiver_bot_start_sequence(void *a0);
-extern void func_002A677C(int a0);
 
 /* Runs once per frame for the hero: handles the frame input, the held-object timer, sounds, attachments and the collision cleanup (PAL: 50 Hz timings). */
 void hero_l18_update_frame_pal(void)
@@ -85,5 +84,5 @@ void hero_l18_update_frame_pal(void)
     }
     UpdateHeroMobyProbedHeightBounds();
     hero = &g_hero;
-    func_002A677C((int)hero->moby);
+    light_moby_from_zones((int)hero->moby);
 }

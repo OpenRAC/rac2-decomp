@@ -23,4 +23,3 @@ void chainblade_steer_toward_pal(Moby *self, VecQuad *goal, float heading, float
                 state->move.turn_braking, state->move.max_turn_speed, 0);
     moby_bob(self, &state->random_angle, &state->orbit_speed, 0.5f, 0.10471977f, -1.0f);
 }
-

@@ -3,6 +3,7 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
+#include "game/math.h"
 
 /* The background sky effects (rac1's update_sky_effects twin): seeds 256 effects
    on the first frame - 10 orbiting stars and 246 twinkling points on the shell -
@@ -44,7 +45,6 @@ typedef struct {
 extern SkyEffectData *g_sky_effect_data[] __attribute__((sda));
 extern float g_sky_effect_matrix[] MACRO_ADDR;
 
-extern int func_001163B0(void);
 extern void gfx_draw_sky_effects(void);
 
 /* Updates and draws the background sky effects. The first call seeds 256 of them (10 orbiting
@@ -84,15 +84,15 @@ void sky_update_effects(void)
             if (i >= 0xF6) {
                 effect->randomize_color = 0;
                 angles = &effect->state.angles.azimuth;
-                effect->state.angles.azimuth = (short)(func_001163B0() >> 16);
-                angles[1] = (short)(func_001163B0() >> 16);
+                effect->state.angles.azimuth = (short)(rand() >> 16);
+                angles[1] = (short)(rand() >> 16);
                 effect->size = 0.16f;
                 effect->texture_index = 1;
                 effect->flags = effect_flags;
             } else {
                 effect->randomize_color = 3;
                 effect->state.angles.azimuth = math_random_int_below(0x100);
-                effect->texture_index = (func_001163B0() >> 16) & 1;
+                effect->texture_index = (rand() >> 16) & 1;
                 effect->flags = effect_flags;
                 effect->angle = math_random_angle();
                 effect->size = IntToFloat(math_random_int_below(0x30) + 0x20) * 0.00390625f;
@@ -113,7 +113,7 @@ void sky_update_effects(void)
                 effect->position_z = trig_product;
                 color_delta = math_random_int_below(0x18);
                 alpha_delta = math_random_int_below(0x20) << 24;
-                if ((func_001163B0() >> 16) & 1)
+                if ((rand() >> 16) & 1)
                     effect->state.base_color = alpha_delta + ((color_delta << 16) + base_color);
                 else
                     effect->state.base_color = (alpha_delta + ((color_delta << 8) + base_color)) | color_delta;
@@ -146,7 +146,7 @@ void sky_update_effects(void)
             u32 color_value;
             u32 color_offset;
 
-            random_bits = func_001163B0() >> 16;
+            random_bits = rand() >> 16;
             color_offset = ((random_bits & 0x1F00) << 10) + 0xFFDFDFE0;
             color_value = effect->state.base_color + color_offset;
             color_value += (random_bits & 0x1F0) << 6;

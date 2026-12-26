@@ -1,8 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "structs/hero.h"
-extern void func_001290E0(int *, int *);
 
 /* When the hero runs into a wall, takes away the part of the hero speed that goes into it and slows the hero down a little. */
 void hero_cancel_velocity_into_wall_pal(void)
@@ -29,7 +29,7 @@ void hero_cancel_velocity_into_wall_pal(void)
         return;
     qcopy(vector, p->wall_contact_normal);
     vector[2] = 0.0f;
-    func_001290E0((int *)vector, (int *)vector);
+    sceVu0Normalize((int *)vector, (int *)vector);
     value = -p->motion.velocity[0] * vector[0] - p->motion.velocity[1] * vector[1];
     if (value > 0.0f) {
         FastVecScale((char *)vector, (char *)vector, value);
@@ -37,5 +37,3 @@ void hero_cancel_velocity_into_wall_pal(void)
         p->motion.velocity[2] -= 0.0432f;
     }
 }
-
-

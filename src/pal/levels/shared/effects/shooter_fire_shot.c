@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
-/* func_PAL_L18_0042D088, the PAL copy of func_L18_00428428: the same C, where rename-macro func_002ABBB8 becomes func_PAL_002AC718; rename func_002C27F0 becomes func_0026FEB8; rename func_0032C5E0 becomes func_0029FCC0; rename func_00336F00 becomes func_002A8C28; rename func_0033A400 becomes func_PAL_002AC718; rename func_002FB998 becomes func_00277F48; rename func_00308BD8 becomes func_00282F20; rename func_00308AD0 becomes func_00282E80. */
+/* shooter_fire_shot_pal, the PAL copy of shooter_fire_shot: the same C, where rename-macro SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename func_002C27F0 becomes STUB_printf; rename func_0032C5E0 becomes moby_transform_joint_to_world; rename func_00336F00 becomes coll_sweep_from_object; rename func_0033A400 becomes SpawnExplosionEffects_pal; rename func_002FB998 becomes coll_process_hit; rename func_00308BD8 becomes vec_scale_to_length; rename func_00308AD0 becomes vec_distance_xy. */
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"

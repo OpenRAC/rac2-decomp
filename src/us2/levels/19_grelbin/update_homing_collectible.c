@@ -4,7 +4,8 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/moby.h"
-/* func_US2_L19_00424878, the USA v2.00 copy of func_L19_00423548: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
+#include "game/text.h"
+/* UpdateHomingCollectible_us2, the USA v2.00 copy of UpdateHomingCollectible: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2. */
 #include "pvars/homing_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -22,7 +23,6 @@ extern PlayerStats g_player_stats MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_warp_triggered_flags[] MACRO_ADDR;
 extern void EmitGrelbinGlowSprites(void *);
-extern int text_sum_subtitle_lengths(void);
 extern void value_set_entry_by_index_us2(int, int);
 
 /* A pickup that floats until the hero is close, then flies to the hero, shrinks, and adds a bolt when it arrives (USA v2.00 copy). */

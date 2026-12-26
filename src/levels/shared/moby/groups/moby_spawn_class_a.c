@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 /* The parts of a moby this unit touches. */
 
@@ -10,7 +11,6 @@ extern Moby *g_glow_effect_target_moby __attribute__((sda));
 /* The head of the moby list. */
 extern Moby *g_moby_l05_list_head;
 
-extern Moby *CreateMoby(int);
 extern void glow_l05_ring_init_state_3(Moby *);
 
 /* Spawns a moby of class 0x117C at the caller's position with a random turn, remembers the

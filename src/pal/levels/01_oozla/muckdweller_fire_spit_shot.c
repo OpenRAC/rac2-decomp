@@ -5,11 +5,10 @@
 #include "game/math.h"
 #include "game/particles.h"
 
-/* func_PAL_L01_003E0710, the PAL copy of func_L01_003DC078: the same C, where speeds and
+/* muckdweller_fire_spit_shot_pal, the PAL copy of muckdweller_fire_spit_shot: the same C, where speeds and
    accelerations grow by 6/5, and particle lifetimes take (x * 5 + 2) / 6 for 50 Hz. */
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32, s32);
-extern s32 func_001163B0(void);
 
 void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
     f32 pos[4] __attribute__((aligned(16)));
@@ -65,10 +64,10 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
         velocity[3] = 0.2f;
         acceleration[3] = 1.0f;
         for (i = 0; i < 2; i++) {
-            variant = func_001163B0() & 1;
+            variant = rand() & 1;
             color1 = 0x50608040;
             color2 = 0x10608040;
-            if (!variant && (func_001163B0() & 1)) {
+            if (!variant && (rand() & 1)) {
                 color1 = 0x30304020;
                 color2 = 0x30304020;
             }
@@ -100,10 +99,10 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
         velocity[3] = 0.05f;
         acceleration[3] = 0.09f;
         for (i = 0; i < 3; i++) {
-            variant = func_001163B0() & 1;
+            variant = rand() & 1;
             color1 = 0x8050FF30;
             color2 = 0x3050FF30;
-            if (!variant && (func_001163B0() & 1)) {
+            if (!variant && (rand() & 1)) {
                 color1 = 0x80306000;
                 color2 = 0x30304000;
             }

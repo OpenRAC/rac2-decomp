@@ -31,4 +31,3 @@ s32 SelectHeroStateAnimation(s32 allow_weapon)
         return hero->on_ice_ground ? 0x67 : 0;
     return 0x51;
 }
-

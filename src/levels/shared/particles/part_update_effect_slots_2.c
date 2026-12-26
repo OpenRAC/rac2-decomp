@@ -1,5 +1,7 @@
 #include "common.h"
-#include "game/math.h"
+
+extern int fast_dec_word_timer(void *);
+extern void vec_transform_or_copy(void *dest, void *source);
 
 /* A beam of the Lava Gun. */
 typedef struct {

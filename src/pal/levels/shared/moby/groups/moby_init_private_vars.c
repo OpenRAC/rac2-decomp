@@ -4,9 +4,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 
 
-/* func_PAL_L05_003D1160, the PAL copy of func_L05_003CD4C0: the same C, where the alpha steps take PAL's 50 Hz scale. */
+/* moby_init_private_vars_pal, the PAL copy of space_pickup_init_glow: the same C, where the alpha steps take PAL's 50 Hz scale. */
 void moby_init_private_vars_pal(Moby *object)
 {
     SpacePickupHomeAndHealVars *state = object->pvars;
@@ -17,23 +18,22 @@ void moby_init_private_vars_pal(Moby *object)
 
     for (i = 3; i >= 0; i--)
         *f++ = (float)math_random_int_below(0xFF);
-    state->unk_10 = -1.0f;
-    state->unk_14 = -2.25f;
-    state->unk_18 = 1.25f;
-    state->unk_1C = 2.5f;
+    state->rate[0] = -1.0f;
+    state->rate[1] = -2.25f;
+    state->rate[2] = 1.25f;
+    state->rate[3] = 2.5f;
     w = (int *)((char *)state + 0x20);
     for (j = 0; j < 4; j++) {
         w[j] = ((0x3F + j * 0x40) * 5 + 2) / 6;
     }
-    state->unk_30 = 2.8f;
-    state->unk_34 = 3.5f;
-    state->unk_3C = 2.8f;
-    state->unk_38 = 3.5f;
+    state->size[0] = 2.8f;
+    state->size[1] = 3.5f;
+    state->size[3] = 2.8f;
+    state->size[2] = 3.5f;
 }
 
 extern unsigned char g_pickup_glow_away_point[];
 typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
-extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 typedef struct { float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 
 /* Draws the glow sprites of a pickup: four fading sprites trailing behind it (PAL: 50 Hz timings). */
@@ -71,4 +71,3 @@ void pickup_draw_glow_sprites_pal(Moby *moby)
         FastVecAdd(m, m, q);
     }
 }
-

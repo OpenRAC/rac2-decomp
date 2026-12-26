@@ -1,10 +1,12 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/animation.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
 #include "game/math.h"
-#include "game/animation.h"
 #include "game/particles.h"
-#include "vector_math.h"
+
 
 #include "pvars/endako_respawning_enemy.h"
 #include "structs/moby.h"
@@ -28,17 +30,13 @@ extern u8 *D_L03_001B2B0C_gp SDATA(D_L03_001B2B0C) __attribute__((sda));
 extern u8 *g_collision_hit_result NOT_SDA;
 extern void sweeper_bot_update_core_us2(void *);
 extern void moby_set_state(void *,int,int);
-extern int flag_set_second_pending(void *);
 extern int moby_dispatch_action_by_kind(void *,void *);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,int);
 extern void value_set_entry_by_index_us2(int,int);
 extern void SetDeathBits_us2(void *,int,int);
 extern void DeleteMoby(void *);
-extern float math_random_float_range(float,float),math_random_angle(void),FastCos(float),FastSin(float);
-extern void path_clamp_move_to_area(void *,void *,void *,int,float);
-extern int flag_set_first_pending(void *),moby_l01_turn_toward_target(void *,void *);
+extern int moby_l01_turn_toward_target(void *,void *);
 extern int moby_start_effect_from_entry(void *,float);
-extern int fast_dec_word_timer(void *),flag_is_third_pending_set(void *);
 extern int enemy_aim_toward_target(void *,void *,int,float,float,float);
 extern int moby_move_to_target_temp_limits(void *,void *,int,float,float,float);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);

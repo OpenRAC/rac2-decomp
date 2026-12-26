@@ -32,7 +32,6 @@ extern float g_tabora_ground_height NOT_SDA;
 extern char g_request_l08_queue[];
 extern char g_str_tabora_debug[], g_str_tabora_progress_first[], g_str_tabora_progress_second[], g_str_tabora_progress_third[], g_str_tabora_progress_fourth[], g_str_tabora_progress_fifth[], g_str_tabora_progress_sixth[], g_str_tabora_progress_seventh[], g_str_tabora_progress_mode[], g_str_tabora_progress_eighth[], g_str_tabora_progress_ninth[], g_str_tabora_progress_tenth[], g_str_tabora_progress_eleventh[], g_str_tabora_progress_twelfth[];
 extern void STUB_printf(char *, ...);
-extern void help_show_message_for_id(int);
 extern void gfx_run_screen_update_steps(int);
 extern void moby_disable_object_list_flags(void);
 extern void moby_replace_tracked(void *);

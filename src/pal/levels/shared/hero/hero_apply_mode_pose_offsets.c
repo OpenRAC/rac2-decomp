@@ -12,7 +12,7 @@ typedef struct { f32 f[0x300]; } Pose;
 extern char g_hero_item_attach_records[];
 
 
-/* func_PAL_L00_002B7AF0, the PAL copy of func_L00_002B7B80: the same C, where 40 becomes 33, 10.526316f becomes
+/* hero_apply_mode_pose_offsets_pal, the PAL copy of hero_apply_mode_pose_offsets: the same C, where 40 becomes 33, 10.526316f becomes
    8.771929f (x5/6), and the pose constants 0.27f, 0.037f, 0.025f, 0.055f, 0.3f and 0.07f are scaled by 36/25. */
 /* HeroView pose tweaks by movement mode: per-mode joint offsets written to the level pose table, clamped (modes 2, 8, 0x82, and the 2/4 substates). */
 void hero_apply_mode_pose_offsets_pal(void)
@@ -251,4 +251,3 @@ void UpdateHeroMotionResponseParameters_pal(void)
         ((MotionPose *)g_hero_item_attach_records)->f1198 = turn * 0.87f;
     }
 }
-

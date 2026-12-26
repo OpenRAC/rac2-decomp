@@ -1,5 +1,6 @@
 /* KEPT: built with -G8, as retail reads g_moby_group_count and g_turret_part_scale through $gp. */
 #include "structs/three_part_turret.h"
+#include "names.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -18,11 +19,9 @@ typedef struct {
 extern void three_part_turret_alert_group(Moby *moby);
 extern u16 *g_moby_group_lists[]; /* each entry: the number of a moby, the last one with the top bit set */
 extern char *g_moby_pool_start;
-extern int CollLine(void *from, void *to, int flags, void *skip, int hit);
 extern char g_coll_hit_position[];
 extern char *g_vec_record_table; /* records of 0x80 bytes with a position at 0x30 */
 extern float g_turret_part_scale __attribute__((sda));
-extern void func_002A0F48(void *moby);
 extern int g_moby_group_count __attribute__((sda));
 extern int hero_check_distance_zones(void *moby, Moby **out_hero, int near_area, int far_area, void *position, float near_distance, float far_distance);
 
@@ -123,7 +122,7 @@ void three_part_turret_init_update(Moby *moby)
         vars->rotors[0]->in_view = 1;
         vars->rotors[0]->light = moby->light;
         vars->rotors[0]->scale *= g_turret_part_scale;
-        func_002A0F48(vars->rotors[0]);
+        refresh_moby_spatial_bounds(vars->rotors[0]);
         moby_copy_joint_transform_to_object(moby, vars->rotors[0], 0, 0);
         vars->rotors[1] = CreateMoby(ROTOR_CLASS);
         vars->rotors[1]->update_dist = moby->update_dist;
@@ -131,7 +130,7 @@ void three_part_turret_init_update(Moby *moby)
         vars->rotors[1]->in_view = 1;
         vars->rotors[1]->light = moby->light;
         vars->rotors[1]->scale *= g_turret_part_scale;
-        func_002A0F48(vars->rotors[1]);
+        refresh_moby_spatial_bounds(vars->rotors[1]);
         moby_copy_joint_transform_to_object(moby, vars->rotors[1], 1, 0);
         vars->rotors[2] = CreateMoby(ROTOR_CLASS);
         vars->rotors[2]->update_dist = moby->update_dist;
@@ -139,7 +138,7 @@ void three_part_turret_init_update(Moby *moby)
         vars->rotors[2]->in_view = 1;
         vars->rotors[2]->light = moby->light;
         vars->rotors[2]->scale *= g_turret_part_scale;
-        func_002A0F48(vars->rotors[2]);
+        refresh_moby_spatial_bounds(vars->rotors[2]);
         moby_copy_joint_transform_to_object(moby, vars->rotors[2], 2, 0);
     }
     start_position = vars->start_position;

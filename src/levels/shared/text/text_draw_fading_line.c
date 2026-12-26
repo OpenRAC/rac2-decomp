@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 /* Draws the selected item with its fade and repeated outline strokes. */
 typedef struct UIFadeState {
@@ -19,7 +20,6 @@ typedef struct UIFadeEntry {
     int tail;
 } UIFadeEntry;
 extern UIFadeEntry g_fading_text_layouts[];
-extern int AdvanceGroupedTableOffset(int, int *, int *);
 extern int text_find_level_by_key(int);
 extern void DrawSlidingTextLine(char *text, float t, int mode, int color, int y, int pass);
 /* Fades one line of text in or out as progress runs from 0 to 1, with a soft outline. */

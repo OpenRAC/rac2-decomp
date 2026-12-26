@@ -25,7 +25,6 @@ extern float g_tab_screen_list_offset_x __attribute__((sda));
 extern float g_tab_screen_list_offset_y;
 extern float g_tab_screen_list_setting_first __attribute__((sda));
 extern float g_tab_screen_list_setting_second __attribute__((sda));
-extern void option_list_set_row_places(void *, int, int);
 /* Updates the scrolling list of the selected tab and plays a sound when the choice changes. */
 void tab_screen_update_list(UiTabScreen *self, int arg)
 {
@@ -43,7 +42,7 @@ void tab_screen_update_list(UiTabScreen *self, int arg)
         math_ping_pong_blend_values(0, 0, 1, 0, 1);
 }
 
-/* func_00341610 -- the object's index picks one of three per-index records.
+/* tab_screen_switch_tab -- the object's index picks one of three per-index records.
    The first table is in the program's small data (reached through $gp), the
    second one in the program's data segment; both move with the program, so
    both are externs.  The retail's guard is an UNSIGNED comparison (sltiu), so
@@ -51,8 +50,6 @@ void tab_screen_update_list(UiTabScreen *self, int arg)
 extern int g_tab_screen_tab_values __attribute__((sda));
 extern char g_tab_screen_records[];
 extern void option_list_set_selected(void *, int);
-extern void option_list_set_rows(unsigned char *, float *);
-extern void label_set_text(void *, unsigned int);
 
 /* Switches the menu to one of its three tabs and sets up the text, icon and entries for it. */
 void tab_screen_switch_tab(UiTabScreen *self, int idx)

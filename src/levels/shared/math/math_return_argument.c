@@ -62,4 +62,3 @@ void *attachment_get_owner_by_kind(int kind)
         return g_hero.items[0].moby;
     return 0;
 }
-

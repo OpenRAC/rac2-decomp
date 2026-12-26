@@ -16,7 +16,6 @@ extern char *g_linked_object_table[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern char g_request_l19_queue[];
-extern void level_apply_index_for_key(char *a0);
 extern void snd_play_indexed_us2(s32 a0);
 
 /* Per-frame update for a warp trigger. When triggered it fades the screen and moves the hero to a linked spot (USA v2.00). */

@@ -3,8 +3,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/collision.h"
 extern float g_hero_ground_height;
-extern int CollLine(void *, void *, int, void *, int);
 /* Checks whether there is a ledge or step just in front of the hero that it can step onto. */
 int hero_check_step_ahead(void)
 {

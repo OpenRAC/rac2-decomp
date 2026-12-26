@@ -1,6 +1,6 @@
-/* func_PAL_L00_003C64E8, the PAL copy of func_L00_003C27A0: the same C at 50 Hz (rates scaled by 6/5), with a
- * saved Z at 0x1FB4 passed to func_002AEE70 where USA v1.01 passes -1.0f, and 7 for 8 in func_L00_00323448's call.
- * The same C as func_PAL_L02_003D3388.
+/* target_l00_follower_update_pal, the PAL copy of target_l00_follower_update: the same C at 50 Hz (rates scaled by 6/5), with a
+ * saved Z at 0x1FB4 passed to moby_bob where USA v1.01 passes -1.0f, and 7 for 8 in BuildObjectAttachmentTransforms's call.
+ * The same C as target_l02_follower_update_pal.
  */
 #include "common.h"
 #include "structs/moby.h"
@@ -75,7 +75,7 @@ void target_l00_follower_update_pal(Moby *self)
     u8 *zero_matrix;
     u8 *tie_rec;
     u8 *spot;
-    u8 *moby;
+    Moby *moby;
     s32 id;
     s32 i;
 

@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/collision.h"
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
@@ -16,15 +17,7 @@ int moby_step_at_own_position_factor(Moby *owner, float factor)
 }
 
 
-/* func_002B52A0 is defined in 002B52A0-g8.c. */
-
-/* func_002B5678 is defined in 002B5678-copy.c. */
-
-/* func_002B5828 is matched in 002B5828.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-
 extern char g_collision_hit[];
-extern int CollLine(void *, void *, int, void *, const void *);
 
 /* Looks for ground under the object and stores what it found (slope, ground object, surface) in the controller. */
 void coll_find_ground_below_object(Moby *self, MoveController *ctl, float factor)
@@ -69,12 +62,3 @@ void coll_check_ground_object_touch(Moby *first, MoveController *second) {
 
 /* Returns the movement controller of an object. */
 void *moby_get_controller(Moby *moby) { return ((MobyBlocks *)moby->pvars)->move; }
-
-
-/* func_002B5E48 is matched in 002B5E48.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_002B5EF8 is matched in 002B5EF8.c (built with -g). */
-
-
-/* func_002B60B0 is matched in 002B60B0.c. */
-

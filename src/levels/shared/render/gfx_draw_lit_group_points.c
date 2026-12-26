@@ -2,6 +2,7 @@
  * The local snapshots remain complete 16-byte vectors in the stack workspace.
  */
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -28,16 +29,7 @@ typedef struct GfxDraw13Vars {
 } GfxDraw13Vars;
 
 
-/* Partial global view with the complete vector consumed by the math helper. */
-typedef struct {
-    char reserved_000[0x140];
-    float x_140;
-    float y_144;
-    float z_148;
-    float w_14C;
-} Aimvec_F0b10;
-
-extern Aimvec_F0b10 g_camera_l00_state;
+extern CameraPosition g_camera_l00_state;
 
 extern void gfx_append_point_and_color(char *, int *, char *, int *, int *);
 extern void DrawOffsetBillboardBatch(int, void *, void *, float, float);
@@ -88,7 +80,7 @@ void gfx_draw_lit_group_points(Moby *obj)
             gfx_append_point_and_color(group_point, (int *)&vars->unk_30, buf0, (int *)buf1, &count);
             continue;
         }
-        FastVecSub(scratch, (char *)&g_camera_l00_state.x_140, group_point);
+        FastVecSub(scratch, (char *)&g_camera_l00_state.position[0], group_point);
         vec_scale_to_length(scratch, scratch, 1.0f);
         *(VecQuad *)facing_base = 0;
         *(float *)(facing_base + 0) = vars->unk_40;

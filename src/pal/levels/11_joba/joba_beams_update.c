@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 #include "structs/vector.h"
 #include "structs/voice.h"
@@ -14,8 +16,6 @@ typedef struct JobaBeamsUpdateVars {
 } JobaBeamsUpdateVars;
 
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
-extern void make_hit_descriptor(void *, void *, s32, void *, f32);
-extern s32 CollLine(void *, void *, s32, void *, void *);
 extern s32 joba_beam_pick_target_point(void *, void *, void *);
 extern void part_spawn_beam_hit_sparks_pal(void *, s32);
 extern void UpdateTwinRecordAnglesAndPositions(void *);

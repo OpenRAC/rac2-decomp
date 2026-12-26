@@ -3,11 +3,11 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 
-/* Default -G0 profile, no cflags line. D_001A7B90 and the scalars are `sda`: cc1 emits them as
+/* Default -G0 profile, no cflags line. g_is_pal_video and the scalars are `sda`: cc1 emits them as
    bare symbols (one `la` for the buffer, a plain load or store for each scalar) and the
-   assembler expands them in place, which is retail's shape. D_0014B540 is a struct global read
+   assembler expands them in place, which is retail's shape. g_copy_setup_data is a struct global read
    through its members so that cc1 forms its base address in $s0 directly instead of copying it
-   from a temporary. Measured: declaring func_002B7CE0 as void changes the schedule, and the
+   from a temporary. Measured: declaring snd_pump_music_and_disc_read as void changes the schedule, and the
    five stores at the end are written in an order that schedules to retail's. */
 typedef struct {
     char pad_00[0x32C];

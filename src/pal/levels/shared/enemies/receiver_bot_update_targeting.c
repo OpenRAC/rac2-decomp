@@ -8,7 +8,7 @@
 #include "game/gameplay.h"
 #include "game/camera.h"
 
-/* func_PAL_L18_0042C768, the PAL copy of func_L18_00427BE0: the same C, where the frame counts take the 50 Hz scale. */
+/* receiver_bot_update_targeting_pal, the PAL copy of receiver_bot_update_targeting: the same C, where the frame counts take the 50 Hz scale. */
 
 /* Typed views cover the fields this update reads; unknown fields retain their offsets. */
 typedef union {

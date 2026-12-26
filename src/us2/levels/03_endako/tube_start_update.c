@@ -7,15 +7,14 @@
 #include "game/collision.h"
 #include "game/camera.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "pvars/tube.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern int hero_is_allowed_for_mode(int);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern s32 hero_l03_set_move_state_us2(int, int);
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void tube_start_draw_effect(void *);
 extern unsigned char g_tube_start_flags[];
 extern int g_pad_held_flags[];

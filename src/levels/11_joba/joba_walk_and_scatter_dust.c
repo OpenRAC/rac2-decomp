@@ -59,7 +59,7 @@ void joba_walk_and_scatter_dust(Moby *obj, float *target)
                 *(float *)(data + 0x1C) = IntToFloat(5);
                 *(int *)(data + 4) = 3;
                 data[0xA] = 0x20;
-                data[0xB] = (*(char *)((char *)particle + 0xA));
+                data[0xB] = (*(char *)(&particle->timer));
             }
         }
     }

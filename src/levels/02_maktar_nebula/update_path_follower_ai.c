@@ -3,7 +3,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 #include "game/hero.h"
+#include "game/moby.h"
+
 
 extern Vec4 g_camera_l02_position;
 extern struct { Vec4 point, normal; } g_surface_hit;
@@ -12,13 +18,8 @@ extern float g_controller_scale __attribute__((sda)), g_controller_rotate_rate _
 extern float g_controller_speed_limit_b __attribute__((sda)), g_controller_spin_rate __attribute__((sda));
 extern int g_pulse_color_pair[2];
 extern int g_frame_l02_counter[] MACRO_ADDR;
-extern float fast_vec_dist(void *, void *), vec_distance_xy(void *, void *), FastVecDot(void *, void *), vec_length_xy(void *), fast_arc_tan(float, float), FastAddRotations(float, float);
-extern void moby_update_ground_check(char *), moby_set_state(u8 *, int, int), anim_start_blended(char *, int, int, int);
-extern int flag_set_first_pending(u8 *), flag_is_third_pending_set(u8 *), math_random_int_below(int), moby_start_effect_from_entry(int, float);
-extern int path_build_route_nodes(void *, int, void *, int), path_find_route_node_containing_point(void *, void *, int, int *), enemy_follow_path_toward_point(char *, int), IsPointInCuboid(void *, int), coll_test_point(void *, int, float, void *);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
+extern int enemy_follow_path_toward_point(char *, int), coll_test_point(void *, int, float, void *);
 extern void path_enemy_pick_patrol_point(char *, void *), path_enemy_refresh_timer(char *);
-extern void FastVecAdd(void *, void *, void *), vec_clear_128(VecQuad *), vec_set_length_xy(void *, void *, float), vec_scale_to_length(void *, void *, float), reflect_vector(void *, void *, void *), FastVecScale(void *, void *, float);
 /* Updates a path-following enemy through idle, patrol, pursuit and falling states. */
 /* Measured field-at-use prefix; no whole resident allocation size is inferred. */
 typedef struct { int id; u8 gap[0xC]; Vec4 position; } L02_PathRef;

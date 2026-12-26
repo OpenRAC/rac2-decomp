@@ -7,11 +7,12 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/moby.h"
 
 
 extern unsigned char g_hero_state_target_view[];
 
-/* Hero held-item animation state (func_L00_002AF568, func_L00_002AF860). Adapted from RAC1's
+/* Hero held-item animation state (start_equipped_item_animation, update_hero_held_items_and_orientation). Adapted from RAC1's
  * start_equipped_item_animation and update_hero_held_items_and_orientation
  * (OpenRAC/rac1-decomp src/overlays/shared/hero_animation_slots.c at 9bf26d62, GPL-3.0; the
  * first credits Lombyte's ui_help_0020c758.c, FUN_L00_0020e4c8). The RAC2 offsets, item rules,
@@ -19,7 +20,7 @@ extern unsigned char g_hero_state_target_view[];
 /* One of the hero's two held-item animation slots. */
 typedef struct {
     char reserved00[5];
-    unsigned char state;            /* bit 1 is tested by func_L00_002AF860 */
+    unsigned char state;            /* bit 1 is tested by update_hero_held_items_and_orientation */
     char reserved06[2];
     float weight;
     char reserved0C[0x17];
@@ -63,14 +64,6 @@ typedef struct {
     char reserved24B8[0x34];
     short suppressed;
 } HeldAnimationHero;
-/* An item definition (224 bytes), reached through the D_00139568 item map. */
-typedef struct {
-    char reserved00[0x1C];
-    int category;
-    char reserved20[8];
-    int primaryAnimation, heldAnimation, alternateAnimation, flags;
-    char reserved38[0xA8];
-} HeldAnimationItem;
 /* Each slot's pair of matrix workspaces. */
 typedef struct {
     unsigned char first[0x600];
@@ -78,27 +71,13 @@ typedef struct {
 } HeldMatrixBuffers;
 extern HeldAnimationHero g_hero;
 extern HeldMatrixBuffers g_item_matrix_buffers[];
-/* What func_L00_00310BC8 allocates for each of the two slots, addressed $gp-relative. */
+/* What allocate_moby_animation_slot allocates for each of the two slots, addressed $gp-relative. */
 extern int D_L00_001A7D00[2] __asm__("D_L00_001A7D00__gp") __attribute__((section(".sdata")));
-extern HeldAnimationSlot *allocate_moby_animation_slot(void *, int);
-extern void initialize_moby_animation_blend(void *, HeldAnimationSlot *, int, int, int, int);
-
-/* func_L00_002AE388 is defined in a sibling unit. */
-
-/* func_L00_002AE5F0 is defined in L00_002AE388-score.c. */
-
-/* func_L00_002AE888 is defined in a sibling unit. */
 
 /* maps values one, two and three to identifiers 0x72, 0x70 and 0x6e */
 s32 hero_get_item_icon_id(s32 value) {
  switch(value) {case 1:return 0x72;case 2:return 0x70;case 3:return 0x6e;default:return 0;}
 }
-
-/* func_L00_002AEB18 is defined in a sibling unit. */
-
-/* func_L00_002AED68 is defined in a sibling unit. */
-
-/* func_L00_002AF3D8 is defined in a sibling unit. */
 
 /* starts the equipped item's animation: the hero's own animation in the default control mode,
  * otherwise a held animation in one slot (two for a dual item) with its matrix workspaces */
@@ -106,19 +85,19 @@ void start_equipped_item_animation(void)
 {
     int duration, item, primary, held, blendDuration, i;
     HeldAnimationSlot *slot;
-    HeldAnimationItem *definition;
+    WeaponRow *definition;
 
     item = hero_slot_item_id(0);
     if (item == -1 || item == 0)
         return;
     g_hero.item = item;
-    definition = (HeldAnimationItem *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
-    primary = definition->primaryAnimation;
-    held = definition->heldAnimation;
+    definition = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
+    primary = definition->fire_anim;
+    held = definition->fire_anim_arms;
     if (g_hero.controlMode == 12)
-        held = definition->alternateAnimation;
+        held = definition->fire_anim_arms_crouch;
     g_hero.active = 1;
-    { int flags = definition->flags; g_hero.flags = flags; }
+    { int flags = definition->firing_held; g_hero.flags = flags; }
     duration = -1;
     if (g_weapon_l00_table[g_item_slot_to_record[item]].hold_type == 0)
         duration = 11;
@@ -197,10 +176,10 @@ void update_hero_held_items_and_orientation(void)
         (*slot)->secondMatrices = g_item_matrix_buffers[i].second;
         item = hero_slot_item_id(0);
         if (item == slotOwner->item) {
-            HeldAnimationItem *definition = (HeldAnimationItem *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
-            animation = definition->heldAnimation;
+            WeaponRow *definition = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
+            animation = definition->fire_anim_arms;
             if (slotOwner->controlMode == 12)
-                animation = definition->alternateAnimation;
+                animation = definition->fire_anim_arms_crouch;
             if (animation != -1 && (*slot)->animation != animation) {
                 slotOwner->animation = animation;
                 initialize_moby_animation_blend(slotOwner->moby, *slot, slotOwner->animation, 0, 8, 1);

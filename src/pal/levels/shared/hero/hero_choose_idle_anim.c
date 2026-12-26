@@ -1,5 +1,5 @@
-/* func_PAL_L00_002CA888, the PAL copy of func_L00_002CA4E0: the same C. */
-/* func_PAL_L00_002CA888: picks a weighted idle choice for the hero.
+/* hero_choose_idle_anim_pal, the PAL copy of hero_choose_idle_anim: the same C. */
+/* hero_choose_idle_anim_pal: picks a weighted idle choice for the hero.
  * Built with -fno-rerun-loop-opt: one loop pass leaves -1 inside the first loop (retail
  * keeps the origin pointer in $fp), and the count-down sum loop gives retail's order.
  * The group around `draw = value` ends cse1's block after the call, so the sampling
@@ -12,6 +12,7 @@
 #include "enums/item_id.h"
 #include "game/hero.h"
 #include "vector_math.h"
+#include "game/collision.h"
 extern int g_current_map_index __attribute__((sda));
 extern int g_menu_choice_table __attribute__((sda));
 typedef struct {
@@ -22,7 +23,6 @@ typedef struct {
 } ChoiceRecord;
 extern ChoiceRecord g_hero_idle_choice_table[4];
 extern int g_hero_idle_block_flag;
-extern int CollLine(void *, void *, int, void *, int);
 
 int hero_choose_idle_anim_pal(int *selected)
 {

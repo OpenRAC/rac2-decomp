@@ -3,20 +3,19 @@
 #include "structs/hero.h"
 #include "game/render.h"
 #include "game/gameplay.h"
-typedef struct { char pad[12]; int state; int pad10; int handle; char rest[200]; } RequestRow224;
 extern short g_sequence_active_flag;
 /* Finds the request slot for an index and records the index by the slot state. It starts the
    request if it is idle. Returns 1 if the slot was handled. */
 int moby_handle_request_slot_state(int index)
 {
-    RequestRow224 *rows = (RequestRow224 *)&g_weapon_table[0].is_weapon;
+    WeaponRow *rows = (WeaponRow *)&g_weapon_table[0].is_weapon;
     unsigned char *key = &g_item_slot_to_record[index];
     int result = 0;
-    int state = rows[*key].state;
+    int state = rows[*key].slot;
     if (state == 0) {
-        if (load_is_class_cached(rows[*key].handle) || !g_sequence_active_flag) {
+        if (load_is_class_cached(rows[*key].moby_class[0]) || !g_sequence_active_flag) {
             g_hero.pending_item[0] = index;
-            if (!load_is_class_cached(rows[*key].handle)) LoadClassIntoFreeCacheSlot(rows[*key].handle);
+            if (!load_is_class_cached(rows[*key].moby_class[0])) LoadClassIntoFreeCacheSlot(rows[*key].moby_class[0]);
             result = 1;
         }
     } else if (state == 3) { g_hero.pending_item[3] = index; result = 1; }

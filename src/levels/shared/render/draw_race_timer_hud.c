@@ -1,12 +1,11 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/render.h"
-/* func_L04_00417028 (levels 04 and 11): the timer box. It formats the elapsed time, draws the box
+/* DrawRaceTimerHud (levels 04 and 11): the timer box. It formats the elapsed time, draws the box
    (corners through menu_coord) and the centred text, whose y goes through label_y. */
 
 extern int g_current_lap __attribute__((sda));
 extern int sprintf(char *, const char *, ...);
-extern int func_001157AC(char *);
 extern void hud_draw_box_frame(float, float, float, float, int, int);
 extern int D_L04_001B0920_gp __asm__("D_L04_001B0920__gp") __attribute__((section(".sdata")));
 extern char g_str_race_time_label_format[];
@@ -73,5 +72,5 @@ void DrawRaceTimerHud(void) {
     hud_draw_box_frame(top_f, bottom_f, 50.0f, (float)(g_screen_width - 50), 96, 0x55F0C070);
     center_x = g_screen_width / 2;
     text_y = label_y((void *)center_x, 118.0f, g_race_hud_layout_scale, half, 1);
-    text_draw_centered_large(center_x, text_y, 0x80F0F0F0ULL, text, func_001157AC(text));
+    text_draw_centered_large(center_x, text_y, 0x80F0F0F0ULL, text, strlen(text));
 }

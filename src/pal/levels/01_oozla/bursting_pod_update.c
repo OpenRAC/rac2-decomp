@@ -1,14 +1,16 @@
 #include "common.h"
-#include "game/moby.h"
 #include "vector_math.h"
-#include "game/audio.h"
 #include "game/animation.h"
-#include "game/ui.h"
+#include "game/audio.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/ui.h"
+
 
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "pvars/bursting_pod.h"
 extern u8 *g_moby_l01_table;
 extern u32 g_group_list_table[];
 extern u8 *func_00305EE8(int);
@@ -44,11 +46,11 @@ typedef struct {
 
 /* Per-state update: state 0 initialises by mode, 1 runs the mode's behaviour, 2 finishes.
    A persistent moby (save id at +0xB2) counts itself in the level's 3-bit collection
-   counters before it is deleted; any other one is recorded by func_L01_003D8AD0. */
+   counters before it is deleted; any other one is recorded by level_record_moby_collected. */
 void bursting_pod_update_pal(Moby *moby)
 {
-    HandlerState *state = moby->pvars;
-    u8 *parent;
+    BurstingPodVars *state = moby->pvars;
+    Moby *parent;
     VoicePoolRow *entry;
     int flag, hit, i, color, persist_id;
     float size;
@@ -70,7 +72,7 @@ void bursting_pod_update_pal(Moby *moby)
         }
         moby->behavior = 0;
         state->sound_index = -1;
-        switch (state->mode) {
+        switch (state->unk_50) {
         case 0:
             moby->draw_dist = 0x3FF;
             moby->update_dist = 255;
@@ -104,16 +106,16 @@ void bursting_pod_update_pal(Moby *moby)
         if (state->parent_index != -1) {
             parent = g_moby_l01_table + (state->parent_index << 8);
             if (parent) {
-                moby->frame = parent[0x40];
-                moby->next_frame = parent[0x41];
-                moby->anim_time = *(float *)(parent + 0x44);
+                moby->frame = parent->frame;
+                moby->next_frame = parent->next_frame;
+                moby->anim_time = parent->anim_time;
                 update_moby_animation_state(moby);
             }
         }
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        switch (state->mode) {
+        switch (state->unk_50) {
         case 1:
             if (state->sound_index == -1 && !math_random_int_below(79))
                 state->sound_index = PlayMobySound(0, 0, moby);
@@ -187,11 +189,11 @@ void bursting_pod_update_pal(Moby *moby)
             moby->collision = 0;
             if (state->parent_index != -1) {
                 parent = g_moby_l01_table + (state->parent_index << 8);
-                if (!parent || parent[0x20] == 254 || parent[0x20] == 253) {
+                if (!parent || parent->state == 254 || parent->state == 253) {
                     level_record_moby_collected(moby);
                 } else {
-                    qcopy(moby->position, parent + 0x10);
-                    qcopy(moby->rot, parent + 0xF0);
+                    qcopy(moby->position, parent->position);
+                    qcopy(moby->rot, parent->rot);
                 }
             }
             if (IsPointInCuboid(g_hero.motion.pos, state->hit_index)) {
@@ -216,9 +218,9 @@ void bursting_pod_update_pal(Moby *moby)
         }
         break;
     case 2:
-        if (state->mode == 2) {
+        if (state->unk_50 == 2) {
             part_l01_spawn_burst_pal(moby);
-        } else if (state->mode == 1 && !math_random_int_below(4)) {
+        } else if (state->unk_50 == 1 && !math_random_int_below(4)) {
             part_spawn_water_splash_pal(moby, 3, 10, 1);
             qcopy(pos, moby->position);
             pos[2] = level_get_water_height_pal();

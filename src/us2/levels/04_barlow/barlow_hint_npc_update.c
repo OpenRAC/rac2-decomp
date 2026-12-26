@@ -6,6 +6,8 @@
 #include "game/animation.h"
 #include "game/text.h"
 #include "vector_math.h"
+#include "game/save.h"
+#include "game/ui.h"
 
 #include "pvars/barlow_hint_npc.h"
 #include "structs/moby.h"
@@ -17,14 +19,10 @@ extern u8 g_request_l04_queue[];
 extern int g_game_l04_mode MACRO_ADDR;
 extern int g_cutscene_flags[] __attribute__((sda));
 extern u8 g_cheats MACRO_ADDR;
-extern void level_apply_index_for_key(int);
 extern u32 g_object_state_flags_b;
 typedef union { u8 b[0x200]; u32 w[0x80]; } GameFlags;
 extern u8 g_game_flag_table[];
 extern void conversation_clear_target_on_talk(void *);
-extern void settings_store_four(int, int, int, int);
-extern void menu_set_size_limits(int, int);
-extern int request_begin_slot(int, int, int, int, unsigned char *);
 
 /* Per-frame update of Barlow's hint NPC: advances its conversation states and turns toward the hero or a periodically chosen idle target. */
 void barlow_hint_npc_update_us2(Moby *moby) {

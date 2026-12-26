@@ -1,11 +1,12 @@
-/* func_PAL_L11_0043C288, the PAL copy of func_L11_00436D08: the same C, where func_L01_00321178
-   becomes func_PAL_L01_00323068. */
+/* enemy_aim_at_group_entity_in_cone_short_pal, the PAL copy of enemy_aim_at_group_entity_in_cone_short: the same C, where moby_l01_turn_toward_target
+   becomes moby_l01_turn_toward_target_pal. */
 #include "common.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "pvars/joba_enemy3.h"
 
 
 typedef struct {
@@ -36,7 +37,7 @@ extern int moby_l01_turn_toward_target_pal(void *, void *);
    found turns the object toward it and runs the follow-up call with a tiny turn rate. */
 s32 enemy_aim_at_group_entity_in_cone_short_pal(Moby *obj)
 {
-    AimState *state = obj->pvars;
+    JobaEnemy3Vars *state = obj->pvars;
     float copy[4];
     float vec[4];
     u16 *ids;
@@ -83,10 +84,10 @@ s32 enemy_aim_at_group_entity_in_cone_short_pal(Moby *obj)
                       fast_subtract_rotations(obj->rot[2], angle) >= 0.0f ? -turn : turn);
         FastVecAdd(vec, vec, entity->position);
 
-        saved_turn_rate = state->turn_rate;
-        state->turn_rate = 0.0001f;
+        saved_turn_rate = state->move.arrive_distance;
+        state->move.arrive_distance = 0.0001f;
         moby_l01_turn_toward_target_pal(obj, vec);
-        state->turn_rate = saved_turn_rate;
+        state->move.arrive_distance = saved_turn_rate;
         return 1;
     }
     return 0;

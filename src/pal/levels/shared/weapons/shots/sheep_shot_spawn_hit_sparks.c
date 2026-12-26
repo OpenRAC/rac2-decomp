@@ -1,6 +1,12 @@
 #include "common.h"
-#include "game/render.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "game/ui.h"
+
+extern void DeleteMoby(void *object);
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 
 #include "pvars/exploding_trail_projectile.h"
 #include "structs/moby.h"
@@ -16,8 +22,8 @@ extern void *part_spawn_spinning_particle_pal(void *pos, void *velocity, float s
                               int c, int d);
 extern char g_camera_l00_position[];
 
-/* one func_PAL_L00_0041D8A8 effect at pos, then two func_PAL_L00_00340CA0 particles with random
-   velocities; before each, pos moves 0.3 of the way towards D_L00_001B8DC0 (FastVecSub,
+/* one blue_explosion_spawn_pal effect at pos, then two part_spawn_spinning_particle_pal particles with random
+   velocities; before each, pos moves 0.3 of the way towards g_camera_l00_position (FastVecSub,
    scale, FastVecAdd) */
 void sheep_shot_spawn_hit_sparks_pal(float *pos, int unused, int mode)
 {
@@ -47,19 +53,15 @@ void sheep_shot_spawn_hit_sparks_pal(float *pos, int unused, int mode)
     }
 }
 
-extern void FastVecAdd(void *,void *,void *),vec_transform_or_copy(char *,char *);
-extern void part_steer_effect_direction(int,int *,int),effect_slot_free(int),DeleteMoby(char *);
+extern void effect_slot_free(int);
 extern void ref_L00_004045E8_00(void (*)(char *),char *);
-extern void shop_trigger_current_state_effect(void *,void *),vec_add_object_direction_scaled(void *,void *,float);
 extern void shot_handle_impact(void *,void *),part_spawn_spark_trail_between_points_pal(void *,void *,void *),shot_draw_glow_sparks(char *);
 extern char *explosion_spawn_pal(void *,float,int,int,int,int,int,int,int,int,int);
 extern int coll_process_hit(void *,int,void *,int,float);
 extern char *g_area_hit_targets[];
 extern char g_item_slot_to_record[],g_weapon_l00_table[],g_light_table[];
-extern void FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float);
-extern void make_hit_descriptor(void *,void *,float,int,void *),QueueMobyImpact(void *,void *);
+extern void make_hit_descriptor(void *,void *,float,int,void *);
 extern int StartAttachedEffect_pal(void *,int,int);
-extern int part_l00_alloc_effect_slot_2(void *,float,float,float,float,float);
 
 /* Moves a projectile, applies its explosion hit to nearby objects, and updates
  * its persistent trail record while active. */
@@ -147,4 +149,3 @@ void UpdateExplodingTrailProjectile_pal(Moby *moby)
         *(float *)(light+8)=0.25f; *(int *)(light+0xC)=0;
     }
 }
-

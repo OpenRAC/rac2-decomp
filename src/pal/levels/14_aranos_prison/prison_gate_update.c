@@ -1,8 +1,9 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 
 #include "structs/hero.h"
 extern char g_identity_l14_matrix[] __attribute__((sda));

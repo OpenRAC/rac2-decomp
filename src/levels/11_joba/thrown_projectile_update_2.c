@@ -9,7 +9,7 @@
 #include "game/render.h"
 
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_two_glow_effects(void);
 extern float g_projectile_coll_radius __attribute__((sda));
 extern int g_spark_l11_puff_color __attribute__((sda));
@@ -50,11 +50,11 @@ void thrown_l11_projectile_update_2(Moby *moby)
         break;
     case 1:
         coll_sweep_from_object(moby, moby->position, 3.0f, 0x10001, vars->damage, 1.0f, 0, 1, 0);
-        SpawnExplosion(moby->position, 1, 2, 2, 5, 10, 2, 1, 3.0f, 0.0f, 0, 1, 0, 0);
+        SpawnExplosion(moby->position, 3.0f, 1, 2, 2, 5, 10, 2, 1, 0, 1, 0, 0, 0.0f);
         DeleteMoby(moby);
         return;
     case 2:
-        SpawnExplosion(moby->position, 0, 10, 2, 10, 5, 2, 1, 2.0f, 0.0f, 0, 1, 0, 0);
+        SpawnExplosion(moby->position, 2.0f, 0, 10, 2, 10, 5, 2, 1, 0, 1, 0, 0, 0.0f);
         DeleteMoby(moby);
         return;
     }

@@ -7,7 +7,6 @@
  * Upload the palette and mip levels, then construct TEX0, TEX1 and MIPTBP1.
  * The per-file block-order option preserves the palette switch layout. */
 typedef struct { long w[12]; } GsLoadImage __attribute__((aligned(16)));
-extern int func_00126288(GsLoadImage *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
 extern int g_vram_cursor __attribute__((sda));
 typedef struct {
@@ -93,10 +92,10 @@ s32 UploadMipTexture(MipTexture *tex, unsigned long *regs)
         upload.palette_block = g_vram_cursor >> 8;
         if (tex->psm == 0x14) {
             g_vram_cursor += 0x100;
-            func_00126288(&load_image, upload.palette_block, 1, tex->palette_psm, 0, 0, 8, 2);
+            sceGsSetDefLoadImage(&load_image, upload.palette_block, 1, tex->palette_psm, 0, 0, 8, 2);
         } else {
             g_vram_cursor += upload.palette_size;
-            func_00126288(&load_image, upload.palette_block, 1, tex->palette_psm, 0, 0, 16, 16);
+            sceGsSetDefLoadImage(&load_image, upload.palette_block, 1, tex->palette_psm, 0, 0, 16, 16);
         }
         FlushCache(0);
         sceGsExecLoadImage(&load_image, (void *)upload.palette_address);
@@ -113,7 +112,7 @@ s32 UploadMipTexture(MipTexture *tex, unsigned long *regs)
             *width = 1;
         }
         upload.blocks[i] = g_vram_cursor >> 8;
-        func_00126288(&load_image, upload.blocks[i], *width, tex->psm, 0, 0,
+        sceGsSetDefLoadImage(&load_image, upload.blocks[i], *width, tex->psm, 0, 0,
                       tex->width >> i, tex->height >> i);
         FlushCache(0);
         sceGsExecLoadImage(&load_image, (void *)upload.mip_addresses[i]);
@@ -146,4 +145,3 @@ s32 UploadMipTexture(MipTexture *tex, unsigned long *regs)
     regs[2] = mip;
     return -1;
 }
-

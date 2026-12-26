@@ -13,7 +13,7 @@ typedef struct {
 extern void ref_0031EC68_00(void *);
 extern Vec4 g_camera_eye_state;
 
-/* A two-strip beam from start to end (the func_L00_0038ADD0 layout): textures 0x2F and
+/* A two-strip beam from start to end (the gfx_l00_draw_twin_beam_ribbons_2 layout): textures 0x2F and
    0x30, the alpha in the top byte of both colours, the strip's u running from u0 to u0+1,
    half width at the far end. */
 void gfx_draw_two_strip_beam(Vec4 *start, Vec4 *end, int unused2, int alpha, int unused4, int mode,

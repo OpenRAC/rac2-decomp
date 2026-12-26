@@ -1,5 +1,5 @@
-/* func_PAL_L14_0042C5AC, the PAL copy of func_L14_00426F28: the same C, where the two sound names become
-   text lookups (func_00288FB8(0xFE0)/(0xFE1)), 240 becomes 200, 181 becomes 151, the 1/60 step becomes
+/* searchlight_update_pal, the PAL copy of searchlight_update: the same C, where the two sound names become
+   text lookups (GetLocalizedString(0xFE0)/(0xFE1)), 240 becomes 200, 181 becomes 151, the 1/60 step becomes
    0.020000001f, the period is scaled by 5/6 and read before the tick counter, and the callee is PAL's own. */
 
 #include "common.h"

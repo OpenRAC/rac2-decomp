@@ -37,7 +37,6 @@ extern int g_low_health_blink_timer __attribute__((sda));
 
 extern int g_screen_height;
 extern unsigned g_palette_copy[];
-extern float FastVecLength(void *), math_fabs(float), FastAddRotations(float, float);
 /* The EE assigns integer and float arguments to independent register banks. */
 
 /* Returns flags with value ORed in at the given bit position; used to assemble graphics register

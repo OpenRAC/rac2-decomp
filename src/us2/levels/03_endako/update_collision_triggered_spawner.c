@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/camera.h"
 
 #include "pvars/collision_triggered_spawner.h"
 #include "structs/moby.h"
@@ -28,10 +29,6 @@ extern void value_set_entry_by_index_us2(int, int);
 extern void cam_moby_init_tracking(char *, int, int, void *, void *, u8, float);
 extern void part_spawn_masked_debris(char *, int, void *, u8, float, float, float, float);
 extern void trash_can_debris_update(char *);
-extern int math_random_int_below(int), cam_moby_update(char *);
-extern char *cam_moby_create(char *, int, int, int, void *, void *, void *, u8, float, float);
-extern float FastSin(float), FastVecDot(void *, void *), FastVecLength(void *);
-extern float math_random_signed_float_range(float, float), math_random_float_range(float, float), math_random_angle(void);
 
 /* Initializes the triggered motion, sheds debris while moving, and emits the
  * final twenty-object burst when the collision magnitude reaches its threshold. */

@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
+#include "game/ui.h"
 
-/* 0xE0-byte class records indexed through D_00139568. */
+/* 0xE0-byte class records indexed through g_item_slot_to_record. */
 typedef struct {
     int active;
     char pad04[0x94];
@@ -33,8 +34,6 @@ extern unsigned char g_movie_seen_flags[] __attribute__((sda));
 extern Menu g_special_rows;
 extern char g_help_rows[], g_options_rows[];
 extern char g_page_short_cuts[], g_page_random_stuff[], g_page_first_person[];
-extern void tab_screen_set_tables(char *, char *, char *, char *);
-extern void tab_screen_switch_tab(char *, int);
 
 /* Works out which Extras sections are unlocked from game progress and fills in the three-entry Extras menu. */
 int special_page_enter(void)

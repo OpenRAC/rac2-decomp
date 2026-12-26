@@ -2,7 +2,7 @@
 #include "vector_math.h"
 
 /* Damped follow step: blends the velocity at a1 toward the spring term, then
-   advances the position at a0 and passes the remaining offset to func_00282C48. */
+   advances the position at a0 and passes the remaining offset to math_fabs. */
 /* Moves a value toward a target with a springy pull that slows over time. */
 float math_step_damped_spring(f32 *value, f32 *velocity, f32 target, f32 strength, f32 damping, f32 range)
 {

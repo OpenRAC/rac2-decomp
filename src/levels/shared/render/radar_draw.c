@@ -1,12 +1,13 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/text.h"
 #include "game/render.h"
-/* func_L08_004207D0: the radar HUD (levels 08 and 19): three labels, an anchor sprite and one
- * sprite per nearby entity of the anchor's list. Own unit for -g and -frac2-zero-ti-por.
- * label_y/hud_coord are the dead-test HUD helpers (allowed by owner rulings of 7 and 8 November 2026). */
-typedef union { s32 q __attribute__((mode(TI))); f32 f[4]; } Vector;
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/ui.h"
 extern u8 *g_hud_l08_text_table MACRO_ADDR, *g_moby_array MACRO_ADDR;
 extern f32 g_hud_l08_scale MACRO_ADDR;
 extern f32 g_radar_origin_x __attribute__((sda)), g_radar_origin_y __attribute__((sda));
@@ -18,12 +19,6 @@ extern f32 g_radar_max_range __attribute__((sda));
 extern u32 g_radar_dot_color __attribute__((sda));
 extern u16 *g_moby_l08_group_lists[];
 extern u8 g_hero_l08_matrix[];
-extern s32 hero_begin_saved_float_hold(void), hero_end_saved_float_hold(void);
-extern void hero_set_saved_float_and_update(void);
-extern void gfx_draw_scaled_object_two_axes(char *, u32, f32, f32, f32, f32, f32);
-extern void AppendSubpixelTexturedScreenQuad(f32, f32, f32, f32, s32, s32, s32, s32, u64, u64);
-extern void euler_rotation_basis(void *, void *), FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32), invert_rotation_matrix(void *, void *);
 
 extern int g_hud_l08_layout_mode;
 /* Scales a vertical HUD coordinate for the display and returns it truncated to an integer. The
@@ -68,7 +63,7 @@ static __inline__ int hud_coord(float value, float scale, float half)
    nearby object, placed by its direction and distance from the hero's vehicle. */
 void radar_draw(Moby *vehicle)
 {
-    Vector offset, euler;
+    Vec4 offset, euler;
     f32 rotation[12], inverse[12];
     u8 *vars, *blip, *anchor_obj;
     char *label1, *label2, *label3;

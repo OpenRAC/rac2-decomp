@@ -1,7 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/collision.h"
-/* func_PAL_L04_0033EB40, the PAL copy of func_L04_0033CC00: the same C with the per-frame values
+
+/* moby_move_toward_target_pal, the PAL copy of moby_move_toward_target: the same C with the per-frame values
    scale by (60/50)^2: the fall step 0.0025 becomes 0.0036000002f (0x3B6BEDFB) and the -0.01 drop
    speed -0.012. */
 #include "structs/vector.h"

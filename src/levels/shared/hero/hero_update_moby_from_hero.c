@@ -5,14 +5,14 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/moby.h"
 
-/* func_L00_002A9600 in its own unit for the grouped lq/sq profile. Its first two
+/* hero_update_moby_from_hero in its own unit for the grouped lq/sq profile. Its first two
    callees differ by level (ref_ names). */
 
 
 extern void ref_L00_002A9600_00(void);
 extern void ref_L00_002A9600_01(void);
-extern void func_002A0F48(void *);
 
 /* Places the hero's moby at the hero and, when it is standing on something,
    updates its two foot contacts. */
@@ -33,7 +33,7 @@ void hero_update_moby_from_hero(void)
     *(VecQuad *)mobyPtr->position = *(VecQuad *)&g_hero.motion;
     *(VecQuad *)mobyPtr->rot = *(VecQuad *)g_hero.motion.rot;
     mem_copy_aligned(mobyPtr->rot_rows, &g_hero, 0x30);
-    func_002A0F48(g_hero.moby);
+    refresh_moby_spatial_bounds(g_hero.moby);
     if (g_hero.collision_off_frames != 0 || g_hero.moby->collision == 0)
         return;
     *(VecQuad *)footPos = *(VecQuad *)&g_hero.motion;

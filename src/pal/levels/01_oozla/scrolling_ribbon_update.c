@@ -1,8 +1,9 @@
 #include "common.h"
-#include "game/moby.h"
 #include "game/math.h"
-#include "game/render.h"
+#include "game/moby.h"
 #include "game/particles.h"
+#include "game/render.h"
+
 
 #include "pvars/scrolling_ribbon.h"
 #include "structs/moby.h"

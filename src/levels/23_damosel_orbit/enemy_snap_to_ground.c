@@ -2,8 +2,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
+#include "game/collision.h"
 
-/* func_L23_003C01F8 is a unit of its own: it needs the opt-in quadword-copy profile and its
+/* enemy_snap_to_ground is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
@@ -16,7 +17,6 @@ extern VecQuad g_coll_line_hit_point_2;
 
 extern void mothership_project_point_onto_surface(VecQuad *, float);
 
-extern int CollLine(VecQuad *, VecQuad *, int, int, int);
 
 /* Starts the walking animation when needed, and optionally drops the enemy onto the ground below it. */
 void enemy_snap_to_ground(Moby *mobyOrProbeEnd, int snapToGround) {

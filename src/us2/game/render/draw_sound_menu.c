@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "names.h"
 
+
 typedef unsigned char u8;
 typedef unsigned long long u64;
 extern int g_effects_volume, g_music_volume, g_audio_mode_option;

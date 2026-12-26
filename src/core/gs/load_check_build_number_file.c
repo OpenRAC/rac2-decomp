@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 extern int r1_func_0011BF80(void *path, int mode);
 
@@ -42,7 +43,6 @@ int load_check_build_number_file(void) {
 
 ASM_FUNC("asm/core", func_00125A10);
 
-extern void r1_func_0011A6C8();
 typedef struct {
     short interMode;
     short outMode;
@@ -56,7 +56,6 @@ typedef struct {
     unsigned long display;
     unsigned long bgcolor;
 } GsDispEnv;
-extern GsGParam *r1_func_00121D08(void);
 extern void r1_func_00121DB8(int, int *, int *, int *, int *);
 extern char r1_D_00153140[];
 extern int r1_func_00121D18(void);
@@ -164,4 +163,3 @@ void sceGsPutDispEnv(GsDispEnv *env) {
         GS_BGCOLOR = env->bgcolor;
     }
 }
-

@@ -6,7 +6,9 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 typedef struct {
     char pad[0x30];
@@ -29,8 +31,8 @@ extern int g_part_duration_range[] __attribute__((sda));
 extern int g_part_size_range[] __attribute__((sda));
 extern void UpdateEquipmentPieces_us2(void *);
 
-/* func_US2_L26_002FD970, the USA v2.00 copy of func_L26_002FCCC0: the same C, where the id 4000 call
-   to func_L00_00326048 also requires D_001A79F0 != 51, and func_002E64A0 becomes func_US2_002E72D8. */
+/* hero_update_part_objects_us2, the USA v2.00 copy of hero_update_part_objects: the same C, where the id 4000 call
+   to math_store_angle_update_result also requires g_current_map_index != 51, and UpdateEquipmentPieces becomes UpdateEquipmentPieces_us2. */
 void hero_update_part_objects_us2(void) {
     Vec4 transform[4];
     Vec4 position;

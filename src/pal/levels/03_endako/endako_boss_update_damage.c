@@ -3,9 +3,11 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/impact.h"
 typedef struct {
     u8 pad00[0x20];
     float health;
@@ -48,7 +50,6 @@ typedef struct {
     int target;
 } DamageState;
 typedef struct { int count; u8 pad[0xC]; float point[1][4]; } EntityPath;
-extern int level_get_difficulty_scaled(int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void endako_boss_process_group(void *);
 extern float moby_update_aim_target_strength_pal(void *, void *);
@@ -67,7 +68,8 @@ extern float g_endako_boss_damage_scale __attribute__((sda));
    points), then takes hits, sheds armour pieces as health drops and dies at zero. */
 void endako_boss_update_damage_pal(Moby *entity) {
     DamageState *state = entity->pvars;
-    u8 *hit, *effect;
+    Impact *hit;
+    u8 *effect;
     EntityPath *path;
     int index, count, part, i, bit;
     float amount;
@@ -124,7 +126,7 @@ void endako_boss_update_damage_pal(Moby *entity) {
     entity->scale = entity->pclass->scale * g_endako_boss_damage_scale;
 
     hit = moby_get_hit(entity, 0x10000, 0);
-    if (hit && *(u8 **)(hit + 0x20) && *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) == 0x9DF) {
+    if (hit && *(u8 **)(&hit->source) && *(s16 *)(*(u8 **)(&hit->source) + 0xAA) == 0x9DF) {
         hit = 0;
     }
     amount = moby_update_aim_target_strength_pal(entity, hit);

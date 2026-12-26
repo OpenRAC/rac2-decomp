@@ -3,10 +3,11 @@
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/collision.h"
-#include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/camera.h"
+#include "game/gameplay.h"
 #include "game/render.h"
+
 
 typedef struct RouteNode {
     int path;
@@ -20,14 +21,6 @@ extern int path_find_route_node_containing_point(void *, RouteNode *, int, int *
 extern float moby_clamp_heading_to_gap(void *, void *, void *, float, float);
 
 
-/* func_L02_002DCEA0 is matched in its own unit, src/levels/shared/system/timer_start_countdown.c (-g). */
-
-
-/* func_L02_002EF968 is defined in L02_002EF968-helpers.c. */
-
-/* func_L02_002EFB60 is defined in L02_002EFB60-g8.c. */
-
-
 /* Subtracts one 4-number vector from another and stores the result. */
 ASM_FUNC("asm/levels", func_L02_002F1FB8);
 
@@ -37,7 +30,7 @@ ASM_FUNC("asm/levels", func_L02_002F21C0);
 /* Returns scale * (1 - r*r) for a random r in [0, 1), so results cluster near the full scale. */
 float math_random_curved_scale(float scale)
 {
-  float random_fraction = ((float) (0xFFF & (func_001163B0() >> 16))) * (1.0f / 4096.0f);
+  float random_fraction = ((float) (0xFFF & (rand() >> 16))) * (1.0f / 4096.0f);
   float curve;
   curve = random_fraction * random_fraction;
   curve = 1.0f - curve;
@@ -121,8 +114,6 @@ void part_start_record_effect_by_level_kind(char *first, char *second, int extra
         cam_reset_entry(extra);
 }
 
-/* func_L02_00329410 is matched in its own unit, L02_00329410.c. */
-
 
 /* Makes a vector of the given length that points the way the object faces. */
 void moby_build_forward_vector(char *object, float *outVec, float length) {
@@ -145,8 +136,6 @@ float moby_measure_step_angle(char *object, TI128 *input, char *transform) {
 
     return math_fabs(vec_get_heading_angle(object, (float *)&localCopy, transform));
 }
-
-/* func_L02_0032B468 is defined in L02_0032B468.c. */
 
 extern int moby_count_group_side_toward_target(Moby *a0, float *a1, int a2);
 
@@ -196,8 +185,6 @@ int moby_count_group_side_toward_target(Moby *object, float *target, int index) 
     } while (*p++ >= 0);
     return count;
 }
-
-/* func_L02_0032E508 is matched in its own unit, src/levels/shared/gameplay/movement/path_build_route_nodes.c (-g). */
 
 /* Finds a route through linked areas to the target and turns the heading toward the next gap. */
 int ComputeRegionRouteHeading(float *position, float *target, float *heading, RouteNode *nodes, int count, int *sourceNode, int *targetNode, float override, float margin) {
@@ -268,7 +255,7 @@ int ComputeRegionRouteHeading(float *position, float *target, float *heading, Ro
 extern float fast_subtract_rotations(float a, float b);
 
 /* Clamps a heading towards the gap between two points as seen from the position: its
-   difference from the middle direction is limited by func_00282C48 of half the gap's angle.
+   difference from the middle direction is limited by math_fabs of half the gap's angle.
    The heading argument itself holds the clamped difference, so it lives across blocks and is
    allocated globally, after the block-local first direction has taken $f21, as in retail. */
 /* Turns a heading toward a gap between two points without turning too far. */
@@ -335,8 +322,6 @@ int path_find_route_node_containing_point(void *point, RouteNode *nodes, int cou
     *index = -1;
     return 0;
 }
-
-/* func_L02_0032EF10 is defined in L02_0032EF10-helpers.c. */
 
 
 extern void *moby_get_vars_word_18(char *a0);
@@ -406,7 +391,6 @@ int moby_check_move_target_reachable(char *moby, char *offset) {
 
 
 extern void *moby_get_vars_word_18(char *a0);
-extern float weapon_compute_shot_launch_speed(char *a0, char *a1, int a2, float f12, float f13);
 
 /* Launches the moby's movement controller toward a point: stores the gravity value, sets a
    horizontal velocity of the given speed and the vertical launch speed needed to reach the
@@ -462,7 +446,7 @@ extern void moby_build_forward_vector(char *, float *, float);
 extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
 extern void vec_clamp_length(float *, float);
 extern float vec_get_horizontal_offset_length(char *, char *, char *);
-/* This wrapper forwards its live a1/a2/f12 into func_002B00D8. */
+/* This wrapper forwards its live a1/a2/f12 into gravity_offset_position. */
 extern void moby_mix_on_inner_data(u8 *, float *, float *, float);
 extern float vec_get_vertical_offset(char *, char *, char *);
 extern void math_approach_target_with_braking(float *, float, float, float, float);
@@ -522,9 +506,6 @@ void moby_l02_steer_toward_target(Moby *object, MoveController *data, void *targ
 }
 
 
-/* func_L02_00333218 is defined in L02_00333218.c. */
-
-extern int CollLine(char *a0, char *a1, int mode, char *self, int flag);
 extern char g_scratch_vec;
 
 /* Casts a line through the moby along the direction at its position, from just above to just
@@ -566,11 +547,9 @@ int moby_aim_at_target_offset(Moby *object, char *target) {
     return coll_update_controller(object, target, offset);
 }
 
-/* func_L02_00333480 is matched in its own unit, L02_00333480.c. */
-
 extern int math_lerp_int_fraction(int a0, int a1, float f12);
 extern unsigned char *g_enemy_spawn_id_ptr;
-extern int func_001163B0(void);
+extern int rand(void);
 
 /* Build one enemy record: pick its kind, place it, and aim it. */
 void *enemy_spawn_record(void *origin, void *direction, void *config, void *flag, int extra) {
@@ -589,7 +568,7 @@ void *enemy_spawn_record(void *origin, void *direction, void *config, void *flag
         rec->blend = (flag != 0) ? 0x48 : 0x44;
         rec->shape = 0;
         rec->texture = *g_enemy_spawn_id_ptr;
-        rec->spin = (unsigned char)func_001163B0();
+        rec->spin = (unsigned char)rand();
         roll = math_random_float_range(0.0f, 1.0f);
 
         range = *(short **)((char *)config + 8);
@@ -616,14 +595,6 @@ void *enemy_spawn_record(void *origin, void *direction, void *config, void *flag
     return rec;
 }
 
-/* func_L02_00348420 is defined in L02_00348420-helpers.c. */
-
-/* func_L02_00349BD8 is matched in its own unit, L02_00349BD8.c. */
-
-/* func_L02_00389F70 is matched in its own unit, L02_00389F70.c. */
-
-/* func_L02_0038A008 is matched in its own unit, L02_0038A008.c. */
-
 
 /* sda: the bare load `lui $v1 ; lw $v1,%lo($v1)` retail has twice; a plain extern keeps the %hi
    in a saved register across the calls. */
@@ -638,9 +609,9 @@ extern void lamp_draw_all_glows(void *arg0);
 
 /* State machine of the controller object that owns a group id list. On level 13 it retires
    itself (+0x30 = 0xFF, bits 0 and 6 of +0x34 set, bit 12 cleared) once the resident float is
-   past 89 or the resident word is 0x74. State 0 runs func_L02_0038BD00; state 1 switches the
+   past 89 or the resident word is 0x74. State 0 runs InitRailGroupMembers; state 1 switches the
    whole group off (+0x31 cleared, bit 0 of +0x34 set) when the record test passes, then runs
-   func_L02_0038C998 and queues func_L02_0038DA00; state 2 switches the group back on. */
+   target_update_moving_on_path and queues lamp_draw_all_glows; state 2 switches the group back on. */
 void lamp_controller_update(Moby *controller) {
     LampControllerVars *vars = controller->pvars;
 
@@ -705,12 +676,6 @@ void lamp_controller_update(Moby *controller) {
     }
 }
 
-/* func_L02_0038BD00 is defined in L02_0038BD00-g8.c. */
-
-/* func_L02_0038C998 is defined in L02_002B5F50-g8.c (it reads $gp data). */
-
-/* func_L02_0038CDE8 is defined in L02_002B5F50-lamps.c. */
-
 extern int FastDecTimer(void *p);
 
 /* Toggle the lamp and hand the new state to the colour routine. */
@@ -750,8 +715,7 @@ void lamp_draw_all_glows(void *controller) {
 }
 
 extern int fast_bsphere_check(void *buf, float value);
-extern void DrawOrientedQuadsAtPoints(void *a0, void *a1, int a2, unsigned int a3,
-                              float f12, float f13, float f14, int t0, int t1);
+extern void DrawOrientedQuadsAtPoints(void *a0, void *a1, int a2, unsigned int a3, int t0, int t1, float f12, float f13, float f14);
 extern char *g_level_string_table[];
 
 /* Walks the object's group id list: every entity of kind 0x9B0 in state 1 that passes the
@@ -785,8 +749,7 @@ void lamp_draw_group_glows_a(Moby *controller) {
                     if (*(float *)(vars + 0x1C) <= -8.0f)
                         *(float *)(vars + 0x1C) += 8.0f;
                 }
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 3, 0x60804040, *(float *)(vars + 0x78) * 0.8f,
-                                  *(float *)(vars + 0x78) * 5.0f, *(float *)(vars + 0x1C), 0x204090, 0x17);
+                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 3, 0x60804040, 0x204090, 0x17, *(float *)(vars + 0x78) * 0.8f, *(float *)(vars + 0x78) * 5.0f, *(float *)(vars + 0x1C));
             }
         }
         idPtr++;
@@ -824,15 +787,14 @@ void scenery_ship_draw_group_glows(Moby *controller) {
                     if (*(float *)(vars + 0x1C) <= -8.0f)
                         *(float *)(vars + 0x1C) += 8.0f;
                 }
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, *(float *)(vars + 0x78),
-                                  *(float *)(vars + 0x78) * 7.0f, *(float *)(vars + 0x1C), 0xC0, 0x17);
+                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, 0xC0, 0x17, *(float *)(vars + 0x78), *(float *)(vars + 0x78) * 7.0f, *(float *)(vars + 0x1C));
             }
         }
         idPtr++;
     }
 }
 
-/* The same walk as func_L02_0038DC68, for the entities of kind 0xB15. */
+/* The same walk as scenery_ship_draw_group_glows, for the entities of kind 0xB15. */
 void lamp_draw_group_glows_b(Moby *controller) {
     float bounds[4];
     unsigned short *idPtr;
@@ -861,15 +823,14 @@ void lamp_draw_group_glows_b(Moby *controller) {
                     if (*(float *)(vars + 0x1C) <= -8.0f)
                         *(float *)(vars + 0x1C) += 8.0f;
                 }
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, *(float *)(vars + 0x78),
-                                  *(float *)(vars + 0x78) * 7.0f, *(float *)(vars + 0x1C), 0xC0, 0x17);
+                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, 0xC0, 0x17, *(float *)(vars + 0x78), *(float *)(vars + 0x78) * 7.0f, *(float *)(vars + 0x1C));
             }
         }
         idPtr++;
     }
 }
 
-/* Like func_L02_0038DA60 for kind 0x134B: one effect call, with the scale 2.1000001f
+/* Like lamp_draw_group_glows_a for kind 0x134B: one effect call, with the scale 2.1000001f
    (0x40066667, one above 2.1f). */
 void lamp_draw_group_glows_c(Moby *controller) {
     unsigned short *idPtr;
@@ -899,8 +860,7 @@ void lamp_draw_group_glows_c(Moby *controller) {
                     if (*(float *)(vars + 0x1C) <= -8.0f)
                         *(float *)(vars + 0x1C) += 8.0f;
                 }
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x60804040, *(float *)(vars + 0x78) * 0.3f,
-                                  *(float *)(vars + 0x78) * 2.1000001f, *(float *)(vars + 0x1C), 0x204090, 0x17);
+                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x60804040, 0x204090, 0x17, *(float *)(vars + 0x78) * 0.3f, *(float *)(vars + 0x78) * 2.1000001f, *(float *)(vars + 0x1C));
             }
         }
         idPtr++;
@@ -934,15 +894,14 @@ void part_draw_group_glows_a(Moby *controller) {
                 *(float *)(vars + 0x1C) -= 0.1f;
                 if (*(float *)(vars + 0x1C) <= -8.0f)
                     *(float *)(vars + 0x1C) += 8.0f;
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, *(float *)(vars + 0x78) * 0.4f,
-                                  *(float *)(vars + 0x78) * 4.0f, *(float *)(vars + 0x1C), 0xC0, 0x17);
+                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, 0xC0, 0x17, *(float *)(vars + 0x78) * 0.4f, *(float *)(vars + 0x78) * 4.0f, *(float *)(vars + 0x1C));
             }
         }
         idPtr++;
     }
 }
 
-/* The same walk as func_L02_0038E250, for the entities of kind 0x128B (the effect's second
+/* The same walk as part_draw_group_glows_a, for the entities of kind 0x128B (the effect's second
    scale is 3 times the object's +0x78 instead of 4 times). */
 void part_draw_group_glows_b(Moby *controller) {
     float bounds[4];
@@ -968,15 +927,14 @@ void part_draw_group_glows_b(Moby *controller) {
                 *(float *)(vars + 0x1C) -= 0.1f;
                 if (*(float *)(vars + 0x1C) <= -8.0f)
                     *(float *)(vars + 0x1C) += 8.0f;
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, *(float *)(vars + 0x78) * 0.4f,
-                                  *(float *)(vars + 0x78) * 3.0f, *(float *)(vars + 0x1C), 0xC0, 0x17);
+                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, 0xC0, 0x17, *(float *)(vars + 0x78) * 0.4f, *(float *)(vars + 0x78) * 3.0f, *(float *)(vars + 0x1C));
             }
         }
         idPtr++;
     }
 }
 
-/* Like func_L02_0038DA60 for kind 0x1290, without the flag word: the phase always advances
+/* Like lamp_draw_group_glows_a for kind 0x1290, without the flag word: the phase always advances
    and two effect calls follow, the second one at +0xC0 with both scales times 1.5. */
 void part_draw_group_glows_double(Moby *controller) {
     unsigned short *idPtr;
@@ -1006,16 +964,15 @@ void part_draw_group_glows_double(Moby *controller) {
                     *(float *)(vars + 0x1C) += 8.0f;
                 scaleA = *(float *)(vars + 0x78) * 0.4f;
                 scaleB = *(float *)(vars + 0x78) * 3.0f;
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x60804020, scaleA, scaleB, *(float *)(vars + 0x1C), 0xC00000, 0x17);
-                DrawOrientedQuadsAtPoints(entity, vars + 0xC0, 1, 0x60804020, scaleA * 1.5f, scaleB * 1.5f, *(float *)(vars + 0x1C), 0xC00000,
-                                  0x17);
+                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x60804020, 0xC00000, 0x17, scaleA, scaleB, *(float *)(vars + 0x1C));
+                DrawOrientedQuadsAtPoints(entity, vars + 0xC0, 1, 0x60804020, 0xC00000, 0x17, scaleA * 1.5f, scaleB * 1.5f, *(float *)(vars + 0x1C));
             }
         }
         idPtr++;
     }
 }
 
-/* Like func_L02_0038DA60 for kind 0x1340: one effect call whose first scale is the +0x78
+/* Like lamp_draw_group_glows_a for kind 0x1340: one effect call whose first scale is the +0x78
    field itself and the second is seven times it. */
 void part_draw_group_glows_c(Moby *controller) {
     unsigned short *idPtr;
@@ -1045,8 +1002,7 @@ void part_draw_group_glows_c(Moby *controller) {
                     if (*(float *)(vars + 0x1C) <= -8.0f)
                         *(float *)(vars + 0x1C) += 8.0f;
                 }
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, *(float *)(vars + 0x78), *(float *)(vars + 0x78) * 7.0f,
-                                  *(float *)(vars + 0x1C), 0xC0, 0x17);
+                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x605696FF, 0xC0, 0x17, *(float *)(vars + 0x78), *(float *)(vars + 0x78) * 7.0f, *(float *)(vars + 0x1C));
             }
         }
         idPtr++;
@@ -1114,8 +1070,6 @@ void nanotech_crate_init(Moby *moby) {
     moby->unk_7F = 0;
 }
 
-/* func_L02_003A8770 is defined in L02_002B5F50-quad.c. */
-
 extern void part_kill(void *p);
 extern void DeleteMoby(void *e);
 extern void *g_retiring_moby __attribute__((sda));
@@ -1138,11 +1092,3 @@ void moby_release_slots_retire(Moby *moby) {
     else
         DeleteMoby(moby);
 }
-
-
-/* func_L02_003C0890 is defined in L02_003C0890-helpers.c. */
-
-
-/* func_L02_003C4068 is defined in L02_003C4068.c. */
-
-/* func_L02_003C4280 is defined in L02_003C4280.c. */

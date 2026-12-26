@@ -12,8 +12,6 @@ extern AttachObject *g_moby_l01_table __attribute__((sda));
 extern u8 *g_path_l01_table[] NOT_SDA;
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32, s32);
-extern s32 func_001163B0(void);
-extern void moby_follow_attached(void *, void *);
 extern f32 func_310648();
 extern f32 func_310580(f32 x, f32 y);
 extern s32 func_310528(s32 a, s32 b);
@@ -77,5 +75,3 @@ void moby_follow_attached_pal(void *arg, void *fallback) {
         }
     }
 }
-
-

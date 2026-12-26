@@ -1,6 +1,7 @@
 /* Family F7: one body per level (L02, L05, L06, L10, L11, L12, L13, L15, L18, L22, L23), the
    same opcodes in each. Built with -malign-loops=2 (config/cflags.txt): see the print below. */
 #include "common.h"
+#include "pvars/item_trigger.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
@@ -9,16 +10,6 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/hero.h"
-
-typedef struct {
-    int msg;          /* 0x0 */
-    int link;         /* 0x4 */
-    unsigned char idx;   /* 0x8 */
-    signed char item;    /* 0x9 */
-    unsigned char on;    /* 0xA */
-    signed char count;   /* 0xB */
-    union { int word; signed char low; struct { char pad[1]; unsigned char quiet; char pad2; unsigned char had; } b; } tail; /* 0xC */
-} TriggerVars;
 
 
 extern void STUB_printf(const char *, ...);
@@ -39,7 +30,7 @@ extern char g_str_debug_trigger[];
 /* Updates a trigger moby: it waits for the hero to step in, checks the needed items, plays the message, gives the reward item and then removes itself. */
 void item_l11_trigger_update(Moby *moby)
 {
-    TriggerVars *vars = moby->pvars;
+    ItemTriggerVars *vars = moby->pvars;
     int notify, i, missing, fail;
     int played;
 
@@ -52,12 +43,12 @@ void item_l11_trigger_update(Moby *moby)
         }
         moby_set_state(moby, 1, -1);
     case 1:
-        if (vars->on == 0 && flag_is_third_pending_set(moby) == 0 && moby->command == 0)
+        if (vars->is_on == 0 && flag_is_third_pending_set(moby) == 0 && moby->command == 0)
             break;
-        vars->on = 1;
+        vars->is_on = 1;
         moby_set_state(moby, 2, -1);
     case 2:
-        if (vars->on == 0) {
+        if (vars->is_on == 0) {
             moby_set_state(moby, 1, -1);
             break;
         }
@@ -67,22 +58,22 @@ void item_l11_trigger_update(Moby *moby)
             break;
         if (g_arena_state != 0)
             break;
-        if (vars->msg != -1 && IsPointInCuboid(g_hero.motion.pos, vars->msg) == 0)
+        if (vars->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
             break;
         fail = 1;
         missing = 1;
-        if (g_trigger_entry_lists_by_map[g_current_map_index] != 0 && g_trigger_entry_lists_by_map[g_current_map_index][vars->idx] != 0) {
-            for (i = 0; g_trigger_entry_lists_by_map[g_current_map_index][vars->idx][i] != -1; i++) {
-                int entry = g_trigger_entry_lists_by_map[g_current_map_index][vars->idx][i];
+        if (g_trigger_entry_lists_by_map[g_current_map_index] != 0 && g_trigger_entry_lists_by_map[g_current_map_index][vars->request_list] != 0) {
+            for (i = 0; g_trigger_entry_lists_by_map[g_current_map_index][vars->request_list][i] != -1; i++) {
+                int entry = g_trigger_entry_lists_by_map[g_current_map_index][vars->request_list][i];
 
                 missing = 0;
-                if (vars->tail.b.quiet == 0) {
+                if (vars->tail.b.repeats == 0) {
                     int bit = 1 << (entry & 0x1F);
                     if (g_request_flag_table[(unsigned int)entry >> 2] & bit)
                         continue;
                 }
                 if (req_push_queue(g_request_l11_queue, entry) == 0 && i == 0) {
-                    STUB_printf(g_str_debug_trigger, moby->oclass, moby->uid, g_current_map_index, vars->idx, entry);
+                    STUB_printf(g_str_debug_trigger, moby->oclass, moby->uid, g_current_map_index, vars->request_list, entry);
                     return;
                 }
                 fail = 0;
@@ -94,16 +85,16 @@ void item_l11_trigger_update(Moby *moby)
            on an 8-byte boundary. */
         do {
             if (missing != 0)
-                STUB_printf(g_str_l11_item_trigger_debug, g_current_map_index, vars->idx);
+                STUB_printf(g_str_l11_item_trigger_debug, g_current_map_index, vars->request_list);
         } while (0);
         if (fail != 0) {
-            vars->tail.b.had = 0;
+            vars->tail.b.has_request = 0;
             moby_set_state(moby, 4, -1);
             break;
         }
-        vars->tail.b.had = 1;
+        vars->tail.b.has_request = 1;
         req_launch_queued(g_request_l11_queue);
-        if (g_arena_progress_level < 5 || (g_current_map_index == 6 && vars->idx == 0))
+        if (g_arena_progress_level < 5 || (g_current_map_index == 6 && vars->request_list == 0))
             game_set_slowdown_factor();
         moby_set_state(moby, 3, -1);
         break;
@@ -141,7 +132,7 @@ void item_l11_trigger_update(Moby *moby)
         }
         if (vars->tail.low != -1)
             data_set_small_value_and_refresh(vars->tail.low, 1);
-        else if (notify != 0 || vars->tail.b.had != 0)
+        else if (notify != 0 || vars->tail.b.has_request != 0)
             MemcardSave(0, -1);
         break;
     case 4:
@@ -165,7 +156,7 @@ void item_l11_trigger_update(Moby *moby)
         }
         if (vars->tail.low != -1)
             data_set_small_value_and_refresh(vars->tail.low, 1);
-        else if ((played != 0 || vars->tail.b.had != 0) && vars->count != vars->tail.low)
+        else if ((played != 0 || vars->tail.b.has_request != 0) && vars->count != vars->tail.low)
             MemcardSave(0, -1);
         DeleteMoby(moby);
         break;

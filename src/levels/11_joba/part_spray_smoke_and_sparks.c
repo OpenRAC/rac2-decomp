@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "pvars/joba_shot2.h"
 #include "pvars/joba_beam_shot.h"
@@ -7,12 +8,14 @@
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
+#include "structs/impact.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "game/render.h"
 #include "game/audio.h"
-#include "game/gameplay.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaEffectSpawnVars {
@@ -37,21 +40,12 @@ extern void gfx_init_square_packet(char *p);
 extern void part_spawn_random_spark_beam(char *p, float *v);
 
 
-extern int func_001163B0(void);
-
 extern int g_effect_quad_color __attribute__((sda));
 
 extern int g_joba_quad_color_base __attribute__((sda));
 
-/* The vector the aim helpers read, at 0x001BA780 in joba. */
-typedef struct {
-    char pad_000[0x140];
-    float x_140;
-    float y_144;
-    float z_148;
-} L11AimVector;
 
-extern L11AimVector g_camera_l11_state;
+extern CameraShake g_camera_l11_state;
 
 extern void *g_ring_effect_sprite __attribute__((sda));
 
@@ -78,8 +72,6 @@ extern s32 g_hero_l11_input_blocked __attribute__((sda));
 extern char g_camera_l11_position[];
 
 
-extern float func_L00_002EE290(void *);
-
 extern void drone_update_lock_on(char *);
 
 extern void drone_reset_to_idle(char *);
@@ -89,9 +81,9 @@ extern u8 *arena_get_center_point(u8 *);
 extern int arena_is_point_in_inner_zone(u8 *, u8 *);
 
 
-extern char *part_spawn_ground_effect(void *, int, int, float, float, float, int, int, void *, int);
+extern char *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 
-extern void *part_spawn_spinning_particle(void *, void *, int, int, float, float, int, int, int, int, int);
+extern void *part_spawn_spinning_particle(float, float, void *, void *, int, int, int, int, int, int, int);
 
 extern float g_smoke_spray_speed_min __attribute__((sda));
 extern float g_smoke_spray_speed_max __attribute__((sda));
@@ -132,36 +124,36 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
         pos[1] += math_random_signed_float_range(0, 0.15f);
         pos[2] += math_random_signed_float_range(0, 0.15f);
         if (!mode) {
-            if (!(func_001163B0() & 1)) {
+            if (!(rand() & 1)) {
                 FastVecScale((char *)vel, vel, 1.5f);
-                effect = part_spawn_ground_effect(pos, 60, g_ground_effect_kind_a, size * 0.35f, size, g_ground_effect_param, 0, sign, vel, 0);
+                effect = part_spawn_ground_effect(pos, 60, size * 0.35f, size, g_ground_effect_kind_a, 0, sign, vel, g_ground_effect_param, 0);
                 if (effect)
                     effect->draw_range = FloatToInt(4.0f) + 112;
-                effect = part_spawn_ground_effect(pos, 60, g_ground_effect_kind_b, size * 0.245f, size * 0.7f, g_ground_effect_param, 1, -sign, vel, 0);
+                effect = part_spawn_ground_effect(pos, 60, size * 0.245f, size * 0.7f, g_ground_effect_kind_b, 1, -sign, vel, g_ground_effect_param, 0);
             } else {
                 FastVecSub(a, g_camera_l11_position, pos);
                 vec_scale_to_length((char *)a, a, speed);
                 FastVecAdd(vel, vel, a);
-                effect = part_spawn_ground_effect(pos, 40, g_ground_effect_kind_a, size * 2.05f, size, g_ground_effect_param, 0, sign, vel, 0);
+                effect = part_spawn_ground_effect(pos, 40, size * 2.05f, size, g_ground_effect_kind_a, 0, sign, vel, g_ground_effect_param, 0);
                 if (effect)
                     effect->draw_range = FloatToInt(4.0f) + 112;
-                effect = part_spawn_ground_effect(pos, 40, g_ground_effect_kind_b, size * 1.4350000619888306f, size * 0.7f, g_ground_effect_param, 1, -sign, vel, 0);
+                effect = part_spawn_ground_effect(pos, 40, size * 1.4350000619888306f, size * 0.7f, g_ground_effect_kind_b, 1, -sign, vel, g_ground_effect_param, 0);
             }
         } else {
-            if (!(func_001163B0() & 1)) {
+            if (!(rand() & 1)) {
                 FastVecScale((char *)vel, vel, 1.5f);
-                effect = part_spawn_ground_effect(pos, 60, g_ground_effect_kind_a, size * 0.3f, size, g_ground_effect_param, 0, sign, vel, 0);
+                effect = part_spawn_ground_effect(pos, 60, size * 0.3f, size, g_ground_effect_kind_a, 0, sign, vel, g_ground_effect_param, 0);
                 if (effect)
                     effect->draw_range = FloatToInt(4.0f) + 112;
-                effect = part_spawn_ground_effect(pos, 60, g_ground_effect_kind_b, size * (0.3f * 0.7f), size * 0.7f, g_ground_effect_param, 1, -sign, vel, 0);
+                effect = part_spawn_ground_effect(pos, 60, size * (0.3f * 0.7f), size * 0.7f, g_ground_effect_kind_b, 1, -sign, vel, g_ground_effect_param, 0);
             } else {
                 FastVecSub(a, g_camera_l11_position, pos);
                 vec_scale_to_length((char *)a, a, speed);
                 FastVecAdd(vel, vel, a);
-                effect = part_spawn_ground_effect(pos, 40, g_ground_effect_kind_a, size * 0.25f, size, g_ground_effect_param, 0, sign, vel, 0);
+                effect = part_spawn_ground_effect(pos, 40, size * 0.25f, size, g_ground_effect_kind_a, 0, sign, vel, g_ground_effect_param, 0);
                 if (effect)
                     effect->draw_range = FloatToInt(4.0f) + 112;
-                effect = part_spawn_ground_effect(pos, 40, g_ground_effect_kind_b, size * 0.175f, size * 0.7f, g_ground_effect_param, 1, -sign, vel, 0);
+                effect = part_spawn_ground_effect(pos, 40, size * 0.175f, size * 0.7f, g_ground_effect_kind_b, 1, -sign, vel, g_ground_effect_param, 0);
             }
         }
         if (effect)
@@ -179,9 +171,9 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
         out[1] = center[1] + math_random_signed_float_range(0, 0.15f);
         out[2] = center[2] + math_random_signed_float_range(0, 0.15f);
         if (mode)
-            part_spawn_spinning_particle(out, a, 0x4F93E5FF, 0x102434EE, size, 0.5f, math_random_int_range(10, 20), 1, -1, -1, 0);
+            part_spawn_spinning_particle(size, 0.5f, out, a, 0x4F93E5FF, 0x102434EE, math_random_int_range(10, 20), 1, -1, -1, 0);
         else
-            part_spawn_spinning_particle(out, a, 0x4F93E5FF, 0x102434EE, size, 0.5f, math_random_int_range(25, 60), 1, -1, -1, 0);
+            part_spawn_spinning_particle(size, 0.5f, out, a, 0x4F93E5FF, 0x102434EE, math_random_int_range(25, 60), 1, -1, -1, 0);
     }
 }
 
@@ -228,7 +220,7 @@ void joba_effect_spawn_quad(Moby *moby)
     *(long long *)(pkt + 128) = 0x0000FF9000000260LL;
     *(long long *)(pkt + 112) = 0LL;
 
-    parity = func_001163B0();
+    parity = rand();
     *(long long *)(pkt + 136) = ((long long)((parity % 2) + 1) << 2) | 0x8000000040LL;
     alpha_shift = math_random_int_range(0x40, 0x7F) << 24;
     *(int *)(pkt + 0x4C) = (g_effect_quad_color & 0xFFFFFF) + alpha_shift;
@@ -237,9 +229,9 @@ void joba_effect_spawn_quad(Moby *moby)
     *(int *)(pkt + 0x40) = (g_effect_quad_color & 0xFFFFFF) + alpha_shift;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l11_state.x_140 - point[0], g_camera_l11_state.y_144 - point[1]);
-    quat[1] = -fast_arc_tan(vec_distance_xy((char *)point, &g_camera_l11_state.x_140),
-                             g_camera_l11_state.z_148 - point[2]);
+    quat[2] = fast_arc_tan(g_camera_l11_state.position[0] - point[0], g_camera_l11_state.position[1] - point[1]);
+    quat[1] = -fast_arc_tan(vec_distance_xy((char *)point, &g_camera_l11_state.position[0]),
+                             g_camera_l11_state.position[2] - point[2]);
     quat[0] = math_random_angle();
     euler_to_matrix(matrix, quat);
 
@@ -281,7 +273,7 @@ void drone_launcher_update_state(Moby *moby)
     float dot;
     float len;
     int slot;
-    char *hit;
+    Impact *hit;
     VoicePoolRow *entry;
     Moby *other;
 
@@ -343,14 +335,14 @@ void drone_launcher_update_state(Moby *moby)
         vars->move.flags &= ~0x10;
     else
         vars->move.flags |= 0x10;
-    hit = (char *)moby_get_hit(moby, 0x10000, 0);
+    hit = moby_get_hit(moby, 0x10000, 0);
     if (hit != 0) {
-        other = *(u8 **)(hit + 0x20);
+        other = *(u8 **)(&hit->source);
         if (other != 0) {
             if (other->oclass == 0xA03 /* moby class 2563 */)
-                *(int *)(hit + 0x2C) = 0;
+                *(int *)(&hit->damage) = 0;
             else if (moby->in_view == 0 && other->oclass == 0xB89 /* moby class 2953 */)
-                *(int *)(hit + 0x2C) = 0;
+                *(int *)(&hit->damage) = 0;
         }
     }
     damage = moby_update_aim_target_strength(moby, hit);
@@ -358,7 +350,7 @@ void drone_launcher_update_state(Moby *moby)
     vars->info.health -= damage;
     if (damage != 0.0f) {
         if (moby->state != 3 && moby->state != 0xE) {
-            vec_scale_to_length((char *)vec0, hit + 0x10, 0.8333333730697632f);
+            vec_scale_to_length((char *)vec0, hit->push, 0.8333333730697632f);
             vec_random_direction(vec1, -0.1388888955116272f, 0.1388888955116272f);
             FastVecAdd(vec0, vec0, vec1);
             if (vars->mode == 0) {
@@ -398,7 +390,7 @@ void drone_launcher_update_state(Moby *moby)
             other = arena_get_center_point(moby->parent);
             FastVecSub(vec0, moby->position, other);
             vec0[2] = 0.0f;
-            if (func_L00_002EE290(vec0) > 225.0f) {
+            if (vector_length_sq(vec0) > 225.0f) {
                 vec_scale_to_length((char *)vec0, vec0, 15.0f);
                 other = arena_get_center_point(moby->parent);
                 FastVecAdd(moby->position, vec0, other);
@@ -412,7 +404,6 @@ void drone_launcher_update_state(Moby *moby)
 }
 
 extern unsigned short g_joba_shot_lifetime __attribute__((sda));
-extern void func_002A0F48(char *p);
 
 /* Initialises a spawned object: clears its state flags, copies the two start vectors and the
    caller's parameters into the object and its state block, and aims it along the first vector. */
@@ -430,7 +421,7 @@ void joba_shot_init(Moby *moby, int owner, int controller, int goal_object, floa
     moby->update_dist = 0xFF;
     moby->draw_dist = 0xFF;
     moby->state = 2;
-    *(int *)((char *)vars + 0x15C) = owner;
+    vars->unbreakable = owner;
     *(int *)&moby->parent = controller;
     qcopy(moby->position, start_pos);
     qcopy(vars->move.velocity, velocity);
@@ -442,8 +433,8 @@ void joba_shot_init(Moby *moby, int owner, int controller, int goal_object, floa
     *(int *)&moby->rot[1] = 0;
     moby->rot[2] = fast_arc_tan(velocity[0], velocity[1]);
     vars->damage = damage;
-    func_002A0F48(moby);
-    *(int *)((char *)vars + 0x164) = goal_object;
+    refresh_moby_spatial_bounds(moby);
+    vars->target = goal_object;
     moby->glow_color = 0xFF84E643;
 }
 

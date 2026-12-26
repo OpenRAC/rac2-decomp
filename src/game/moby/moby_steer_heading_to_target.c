@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_00327848: func_00327848 with the turn state in the record (+0x34 flag, +0x38 slack). */
+/* moby_steer_heading_to_target: moby_steer_heading_to_target with the turn state in the record (+0x34 flag, +0x38 slack). */
 #include "pvars/spider_bot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"

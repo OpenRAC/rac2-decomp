@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/collision.h"
 /* GPT-6.1 Sol high, task v0887; USA v1.01.
  * Best: 1144/1144 bytes, 0/1 places. Profile: -O2 -G8 -ffunction-sections -g.
  * Frame and saved-register set agree; object is s4 instead of s2, with the
@@ -23,13 +24,13 @@
  * from 54 rows to 14 (object in s2, retail's frame and order). Left: the two
  * impact branches are bnel with a0=object where retail has bnez with a0=impact
  * in the slot (reorg's simple pass, fall-through), and two mov.s/t2 orders.
- * Writing func_L11_00434F48 per arm makes the a0 load right but keeps bnel.
+ * Writing part_l11_spawn_impact_burst per arm makes the a0 load right but keeps bnel.
  */
 #include "structs/moby.h"
 #include "pvars/thrown_projectile.h"
 #include "structs/vector.h"
 
-/* func_L11_00434580: a thrown projectile's per-frame update. Each frame it advances along its
+/* thrown_l11_projectile_update: a thrown projectile's per-frame update. Each frame it advances along its
    velocity and tests for a hit; frames below 25 always spawn the trail particles, frames 25-33
    only while the projectile is still moving, and at 34 it expires. On a hit it snaps to the
    impact point and, unless the predicate says otherwise, bursts (6 or 3 pieces) and is removed.
@@ -38,8 +39,6 @@
    which is why the object keeps $s2 and each arm loads the impact pointer before the shared
    burst call. The particle call's last two arguments are declared float-then-int (the same
    $t2/$f14 registers) so the $t2 zero lands in the call's delay slot as in retail. */
-extern void make_hit_descriptor(void *,void *,int,void *,float);
-extern int CollLine(void *,void *,int,void *,void *);
 extern void part_l11_spawn_impact_burst(float *,int);
 extern void *part_spawn_ground_effect(void *,int,float,float,unsigned int,int,int,void *,float,int);
 extern char g_aim_position[];

@@ -18,7 +18,7 @@ void joba_boss_pick_action_by_target(Moby *moby) {
         action = -1;
         if (target->oclass != MOBY_CLASS_ARACHNOID) {
             if (target->oclass == 0xD4A /* moby class 3402 */) {
-                char *targetState = target->pvars;
+                JobaArenaVars *targetState = target->pvars;
                 if ((float)g_hero.health.hp <= 0.0f) {
                     action = math_random_int_below(3) + 0xC;
                     if (((JobaCounters46020 *)state)->counters[action] != 0) {
@@ -31,7 +31,7 @@ void joba_boss_pick_action_by_target(Moby *moby) {
                     }
                 }
                 if (state->unk_2C0 == 0) {
-                    if (*(float *)(targetState + 0x20) <= 0.0f) {
+                    if (targetState->info.health <= 0.0f) {
                         if (state->active == 0) {
                             action = 0x10;
                         }
@@ -39,7 +39,7 @@ void joba_boss_pick_action_by_target(Moby *moby) {
                 }
             }
         } else {
-            char *targetState = target->pvars;
+            JobaArenaVars *targetState = target->pvars;
             if ((float)g_hero.health.hp <= 0.0f) {
                 action = math_random_int_below(2) + 6;
                 if (((JobaCounters46020 *)state)->counters[action] != 0) {
@@ -52,7 +52,7 @@ void joba_boss_pick_action_by_target(Moby *moby) {
                 }
             }
             if (state->unk_2B2 == 0) {
-                if (*(float *)(targetState + 0x20) <= 0.0f) {
+                if (targetState->info.health <= 0.0f) {
                     action = 9;
                 }
             }

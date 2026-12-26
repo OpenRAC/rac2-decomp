@@ -2,13 +2,14 @@
 #include "structs/ui.h"
 #include "game/text.h"
 #include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 extern unsigned char g_toggle_option_b __attribute__((sda));
 typedef struct { int ids[2]; } SolTextPair;
 
 extern SolTextPair g_sound_screen_text_pair;
 extern char g_str_sound_screen_format[];
-extern void bar_draw(void *);
 
 extern char g_str_toggle_menu_format[];
 extern int DrawOptionText(int, int, unsigned long, char *, int) __asm__("func_0027FAA8");
@@ -24,7 +25,6 @@ extern volatile unsigned char Fc558ca70_D_001A7B95 __attribute__((sda));
 
 extern volatile unsigned char Fc558ca70_D_001A7B94 __attribute__((sda));
 
-extern int Ffb202470_FUN_0033AB50(char *p);
 
 extern void F5979c03f_FUN_0033AE28 (char *object);
 
@@ -92,15 +92,12 @@ int helpdesk_screen_update(UiToggleScreen *object, int flags)
 /* Cleans up the two-switch option menu. */
 char *sound_screen_construct(UiSoundScreen *object)
 {
-    extern void *bar_construct(void *);
     prompt_bar_construct(&object->prompts);
     bar_construct(&object->first_bar);
     bar_construct(&object->second_bar);
     return object;
 }
 
-
-/* func_0033D028 uses small data in 0033D028-g8.c. */
 
 /* Draws the audio options menu: the two volume sliders and the sound mode line. */
 void sound_screen_draw(UiSoundScreen *object)

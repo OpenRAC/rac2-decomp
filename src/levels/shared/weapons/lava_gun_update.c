@@ -17,6 +17,7 @@
 #include "game/render.h"
 #include "game/camera.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
 typedef struct { char pad[0x30]; int active; char rest[12]; } EffectParticleSlot;
 typedef struct { char pad[0x514]; int active; char rest[24]; } EffectLargeSlot;
@@ -28,15 +29,7 @@ extern char *g_area_hit_targets[];
 extern int g_hero_locked_flag;
 extern int g_game_l00_mode;
 extern char ref_L00_00419C98_00[];
-extern unsigned char *mem_align_up_sixteen_alt(int);
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
-extern int coll_process_hit(float, char *, int, char *, int);
-extern void make_hit_descriptor(void *, char *, int, void *, float);
-extern int StartAttachedEffect(char *, int, char *);
-extern void AppendVectorRingEntry(char *, char *, void *, int);
-extern void lava_gun_update_blobs(char *);
-extern void lava_gun_update_ring_entries(char *);
-extern void part_l00_update_effect_slots_2(char *);
+extern int coll_process_hit(char *, float, int, char *, int);
 extern void ref_L00_00419C98_01(void *, char *);
 
 /* Initializes the effect tables on first update, processes nearby targets while active,
@@ -81,7 +74,7 @@ void lava_l00_gun_update(Moby *moby)
         ++vars->fire_frames;
         if (!snd_is_voice_playing_for_owner(moby,vars->handle)) vars->handle=PlayMobySound(0,4,moby);
         if (((unsigned char *)moby)[0x43]!=2) anim_start_blended(moby,2,0,0);
-        hit_count=coll_process_hit(0.5f,vars,16,moby,0);
+        hit_count=coll_process_hit(vars, 0.5f, 16, moby, 0);
         if (hit_count>0) { int remaining; target=g_area_hit_targets; remaining=hit_count; do {
             if (*target!=g_hero.moby) {
             FastVecSub(&direction,*target+0x10,moby->position);

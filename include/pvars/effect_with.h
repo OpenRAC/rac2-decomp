@@ -2,6 +2,7 @@
 #define PVARS_EFFECT_WITH_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

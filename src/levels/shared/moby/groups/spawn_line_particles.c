@@ -5,14 +5,16 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/particles.h"
+#include "game/math.h"
+
+extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
+    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 typedef struct { char pad[0x5c]; u8 *texture; } ParticleResources;
 extern ParticleResources g_part_tex_l00_by_type;
-extern s32 func_001163B0(void);
 
 /* Lays a line of grey particles from ORIGIN towards the object's position (+0x10), about
    0.4 units apart over the length at +0x18 of the object's state, each with a random spin,
-   size, lifetime and a small velocity against D_0018A0E0. The velocity's scale is computed in
+   size, lifetime and a small velocity against g_hero_state_block. The velocity's scale is computed in
    its own statement, so the vector's address is formed after that call and stays a plain
    stack address there, while the emitter's copy of it is kept in a saved register. */
 void SpawnLineParticles(Moby *self, Vec4 *origin)
@@ -46,7 +48,7 @@ void SpawnLineParticles(Moby *self, Vec4 *origin)
         FastVecScale((float *)&velocity, g_hero.gravity_dir, speed);
         life = math_random_int_range(30, 50);
         size = math_random_float_range(200.0f, 1000.0f);
-        if (func_001163B0() & 2) {
+        if (rand() & 2) {
             color = 0x404040;
             alpha = 0x50;
         } else {

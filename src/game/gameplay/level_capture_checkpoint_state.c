@@ -89,4 +89,3 @@ void level_capture_checkpoint_state(void *vec_a, void *vec_b) {
         g_bolt_collection_checkpoint.values[3] = g_checkpoint_float_d;
     }
 }
-

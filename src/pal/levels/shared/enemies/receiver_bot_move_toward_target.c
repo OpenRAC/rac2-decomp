@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 extern u8 *g_moby_l18_table MACRO_ADDR;
 extern int g_moby_l18_table_base __attribute__((sda));
 extern int g_enemy_timer_reset_value __attribute__((sda));
@@ -15,9 +16,8 @@ extern int ref_L18_00428AE8_01(void *, int);
 extern int moby_toggle_anim_helper(void *);
 extern void moby_start_or_forward_anim_pal(void *, int, int, float);
 extern int enemy_try_notice_player_pal(void *);
-extern int func_001163B0(void);
 extern void SetDeathBits_pal(void *, int, int);
-/* func_PAL_L18_0042D7E0, the PAL copy of func_L18_00428AE8: the same C, with both reloads of the timer
+/* receiver_bot_move_toward_target_pal, the PAL copy of receiver_bot_move_toward_target: the same C, with both reloads of the timer
    scaled to 50 Hz. */
 /* Moves the receiver bot toward its target or wanders: turns, steps, switches between idle and shooting states, and updates its linked object (PAL: 50 Hz timers). */
 void receiver_bot_move_toward_target_pal(Moby *moby) {
@@ -69,7 +69,7 @@ void receiver_bot_move_toward_target_pal(Moby *moby) {
                 case RECEIVER_BOT_SLEEPS:
                     moby_toggle_anim_helper(moby);
                     if (moby->anim_flags & MOBY_ANIM_ENDED) {
-                        moby_start_or_forward_anim_pal(moby,func_001163B0() & 1,0,10.0f);
+                        moby_start_or_forward_anim_pal(moby,rand() & 1,0,10.0f);
                         moby_set_state(moby,RECEIVER_BOT_STANDS,-1);
                     }
                     break;
@@ -94,7 +94,7 @@ wander:
             enemy_update_wander_heading_pal(moby,&vars->wander,&vars->move);
             if (vars->state_timer == 0) {
                 vars->state_timer = (g_receiver_wander_timer * 5 + 2) / 6;
-                moby_start_or_forward_anim_pal(moby,func_001163B0() & 1,0,10.0f);
+                moby_start_or_forward_anim_pal(moby,rand() & 1,0,10.0f);
                 moby_set_state(moby,RECEIVER_BOT_STANDS,-1);
             }
         }

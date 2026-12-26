@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -25,7 +26,7 @@
  */
 
 extern s32 GetEffectTextureDescriptor(s32);
-extern void AppendRotatedSpriteQuad(f32, f32, s32, s32, s32, s32, s32, f32, f32, s32, s32, f32, f32, f32);
+extern void AppendRotatedSpriteQuad(f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
 
 /* Draws a sprite on screen at the given position, as one image, a spread of copies, or a 2x2 tile set. */
 void gfx_draw_screen_sprite(s8 *sprite, f32 screen_x, f32 screen_y)
@@ -46,9 +47,7 @@ void gfx_draw_screen_sprite(s8 *sprite, f32 screen_x, f32 screen_y)
         if ((*(s16 *)((s8 *)(sprite) + (0x26))) > 0) {
             i = 0;
             do {
-                AppendRotatedSpriteQuad(screen_x, screen_y, 63, 63, texture, 0xFFFFF3, (*(s32 *)((s8 *)(sprite) + (0x14))),
-                              base_size * (*(f32 *)((s8 *)(sprite) + (0x10))), base_size * (*(f32 *)((s8 *)(sprite) + (0x10))), 0, 0,
-                              angle, 0.0f, 0.0f);
+                AppendRotatedSpriteQuad(screen_x, screen_y, base_size * (*(f32 *)((s8 *)(sprite) + (0x10))), base_size * (*(f32 *)((s8 *)(sprite) + (0x10))), angle, 63, 63, texture, 0xFFFFF3, (*(s32 *)((s8 *)(sprite) + (0x14))), 0, 0, 0.0f, 0.0f);
                 i++;
                 angle = FastAddRotations(angle, (*(f32 *)((s8 *)(sprite) + (0x28))));
             } while (i < (*(s16 *)((s8 *)(sprite) + (0x26))));

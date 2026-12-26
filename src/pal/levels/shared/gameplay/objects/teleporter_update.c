@@ -12,7 +12,6 @@
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 extern void moby_increment_saved_switch_counter(char *), moby_hide_with_linked_parts(char *);
-extern void moby_set_state_in_list(int,int);
 extern struct { char pad[0x464]; unsigned char disabled[0]; } g_level_save_state_backup;
 extern unsigned char g_moby_group_flags[];
 extern u8 g_player_stats[] __attribute__((sda));
@@ -28,7 +27,6 @@ extern float g_teleporter_step_rate_c SDATA(D_L01_001AF590);
 extern void DrawShrinkingMobyRings(char *);
 extern void moby_show_with_linked_parts(char *), level_apply_table_entry(char *), moby_position_carried_objects(char *);
 extern int coll_sweep_from_object(char *, void *, int, int, int, int, float, float, float);
-extern void hero_set_move_state_by_speed(void);
 typedef struct {
  int target, event, unlock, unk0C, unk10;
  char *children[3];
@@ -176,4 +174,3 @@ flags_checked:
  }
  ;
 }
-

@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_PAL_L09_00409AC8, the PAL copy of func_L09_00404BF0: the same C, where rename-macro func_002A7470 becomes func_PAL_002A7E68; scale blend_time; rename func_L08_00316678 becomes func_PAL_002A7E68; rename D_L09_001B13F4 becomes D_PAL_001B1420. */
+/* dobbo_start_fast_move_anim_pal, the PAL copy of dobbo_start_slow_move_anim: the same C, where rename-macro anim_start_blended becomes anim_start_blended_pal; scale blend_time; rename func_L08_00316678 becomes anim_start_blended_pal; rename g_dobbo_slow_move_speed becomes g_level_float_scale_a. */
 #include "pvars/wandering.h"
 #include "structs/moby.h"
 
@@ -27,8 +27,8 @@ void dobbo_start_fast_move_anim_pal(char *moby, s32 blend_time) {
 
 extern f32 g_level_float_scale_b __attribute__((sda));
 
-/* func_PAL_L09_00409B48, the same C as func_PAL_L09_00409AC8, where state 7 becomes 6, 3.0f becomes
-   1.75f and D_PAL_001B1420 becomes D_PAL_001B1424. */
+/* dobbo_start_slow_move_anim_pal, the same C as dobbo_start_fast_move_anim_pal, where state 7 becomes 6, 3.0f becomes
+   1.75f and g_level_float_scale_a becomes g_level_float_scale_b. */
 /* Sets the slow move speed and starts the slow walk animation if it is not already playing (PAL: 50 Hz speed). */
 void dobbo_start_slow_move_anim_pal(char *moby, s32 blend_time) {
     Moby *self = moby;
@@ -51,36 +51,36 @@ void dobbo_start_slow_move_anim_pal(char *moby, s32 blend_time) {
    through $gp: the two references name the same word, one small and one not. */
 /* Releases the record the sub-object holds once the resident mode word says 9, then
    rebuilds the sub-object's effect. */
-/* The same release as func_L09_00404E58, with this level's own calls: when the
+/* The same release as dobbo_update_release_record, with this level's own calls: when the
    resident mode word says 9 the record the sub-object holds is released, then the
-   record's update runs with the value func_002B0ED8 returned, and the sub-object's
+   record's update runs with the value moby_apply_damage_to_object returned, and the sub-object's
    effect is rebuilt from the sub-object's own index and position. */
 /* The walks below read the group table of id lists absolute. The group count and the entity base
    are plain externs here, which come out as bare `lui`/`lw` pairs in ordinary flow and as $gp
-   loads in a branch delay slot; the base takes a second name because D_L09_001B285C above is the
+   loads in a branch delay slot; the base takes a second name because g_moby_record_table above is the
    $gp form. */
 /* The vector the scaled copy starts from: small data, so its address is a $gp offset. */
-/* The colour pair func_00283D38 blends. */
+/* The colour pair FastTweenColor blends. */
 typedef struct {
     s32 a, b;
 } ColorPair;
 
 /* The object's blended colour word: a member store, which the scheduler knows cannot alias the
-   scalar global D_L09_001B2388 (a plain cast store it must keep in front of that load). */
+   scalar global g_frame_l09_counter (a plain cast store it must keep in front of that load). */
 extern ColorPair g_dobbo_tint_colors[2];
 
 void dobbo_draw_pulsing_glows(u8 *moby);
 
 /* Steps the object's pulse: the angle at +0x348 advances by 2*pi/30 through the resident angle
-   blend, its sine is mapped to 0..1 and kept at +0x34C, and the colour pair D_L09_001B1400 is
+   blend, its sine is mapped to 0..1 and kept at +0x34C, and the colour pair g_dobbo_tint_colors is
    blended by it into the object's word at +0x78. When the state's stamp (+0x350) differs from
-   D_L09_001B2388, every visible class-0xD90 entity of the object's group that is not in state
-   0xFE or 0xFD gets its point refreshed (func_0029FC20, selector 0) into its vector at +0x240
-   and the same stamp; then func_L09_00405490 is registered as the object's callback. */
-/* Callback of func_L09_004052F8 for every class-0xD90 entity of the object's group that is not
+   g_frame_l09_counter, every visible class-0xD90 entity of the object's group that is not in state
+   0xFE or 0xFD gets its point refreshed (moby_transform_joint_point, selector 0) into its vector at +0x240
+   and the same stamp; then dobbo_draw_pulsing_glows is registered as the object's callback. */
+/* Callback of dobbo_update_pulsing_tint for every class-0xD90 entity of the object's group that is not
    hidden (byte 0x31) or in state 0xFE or 0xFD: scales the sub-object's vector by its float at
    +0x344, transforms it by the matrix at +0x240, blends the colour pair by the float at +0x34C
-   and hands the result to func_L00_00325AE8 with the +0x344 float scaled by 0.2. */
+   and hands the result to gfx_l00_draw_billboard_quad with the +0x344 float scaled by 0.2. */
 void dobbo_draw_pulsing_glows(u8 *moby);
 
 typedef struct { u8 pad[0x464]; u8 spent[1]; } L09_CellFlags;

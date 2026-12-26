@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
+#include "game/save.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -27,7 +28,7 @@
  */
 #include "structs/hero.h"
 
-/* func_US2_002CC908, the USA v2.00 copy of func_002CB950: the same C, where
+/* menu_handle_command_us2, the USA v2.00 copy of menu_handle_command: the same C, where
  * case 4 also sets a v2.00-only flag. */
 
 /* The resident table already holds the retail label addresses. The unused
@@ -39,7 +40,6 @@ extern s32 g_menu_action_callback_b;
 extern s8 g_page_options[];
 extern s32 g_menu_flags[];
 extern void request_set_setting_b(s32);
-extern s32 request_begin_slot(s32, s32, s32, s32, s32);
 
 /* Handles one of five menu commands by number. Some call an optional callback, others open a sub screen (USA v2.00: command 4 also sets a flag). */
 s32 menu_handle_command_us2(s32 command) {

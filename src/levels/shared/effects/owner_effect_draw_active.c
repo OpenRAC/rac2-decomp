@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,6 +11,7 @@
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "game/particles.h"
 
 
 typedef struct {
@@ -23,7 +25,6 @@ typedef struct {
 } L00PickupState;
 
 
-extern int math_l00_return_argument_2(int);
 extern int weapon_add_ammo(int, int);
 extern int g_item_ammo_counts[];
 extern void part_reset_effects(int, int, int);
@@ -32,12 +33,6 @@ extern int g_pickup_sound_last_frame[] __attribute__((sda));
 
 #define RAC2_T_VEC16_FC936841D
 
-typedef struct {
-    char pad_000[0x140];
-    float x_140;
-    float y_144;
-    float z_148;
-} L00AimVector;
 
 typedef struct AnalysisOwner {
     unsigned char prefix_00[0x68];
@@ -58,16 +53,8 @@ typedef struct ClearedRecord {
     unsigned char suffix_4C[4];
 } ClearedRecord;
 
-extern L00AimVector g_camera_l00_state;
+extern CameraShake g_camera_l00_state;
 
-extern void func_002FDBD8_3(float scale, AnalysisConditionalContext *context,
-                                    float *vector, int mode);
-
-extern void func_00282D30_2(char *dst, char *src, float scale);
-
-extern void func_00282CF0_9(char *local, char *first, char *second);
-
-extern void func_00282CC0_15(char *target, char *first, char *local);
 
 extern ClearedRecord g_spark_record_table[];
 
@@ -82,33 +69,15 @@ extern void ref_L00_003CC030_00(char *);
 /* Measured partial layout; original type and game role are unknown. */
 
 
-/* Defined in L00_003C6A88-g8.c. */
-
-
-/* Defined in L00_003C79F8-g8.c. */
-
-/* func_L00_003C7DF0 is defined in L00_003C6298-ribbon-g8.c. */
-
-/* func_L00_003C83E0 is defined in L00_003C8608-g64.c. */
-
-/* Defined in L00_003C8608-g64.c. */
-
-/* Defined in L00_003C8828-input.c. */
-
 /* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
 /* Draws the owner's effect while it is active. */
 void owner_effect_draw_active(AnalysisOwner *owner)
 {
     AnalysisConditionalContext *context = owner->context_68;
     if (context->active_24 != 0) {
-        func_002FDBD8_3(1.0f, context, context->vector_10, 0);
+        part_draw_spinning_billboard_pair(1.0f, context, context->vector_10, 0);
     }
 }
-
-
-/* func_L00_003C94D8 is defined in L00_003C6298-burst-g8.c. */
-
-/* func_L00_003C9978 is defined in L00_003C6298-seeker.c. */
 
 
 /* Clears one word of each of three hundred 80-byte records, from the last one down. */
@@ -120,10 +89,6 @@ void part_clear_spark_records(void)
         g_spark_record_table[i].field_48 = 0;
 }
 
-/* func_L00_003CA730 is defined in L00_003C6298-shot-g8.c. */
-
-
-/* func_L00_003CB980 is defined in L00_003C6298-pool-g8.c. */
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 void gfx_reset_render_state(WorldQuad *record)
@@ -156,15 +121,13 @@ void gfx_reset_render_state(WorldQuad *record)
     record->corners[3][3] = 1.0f;
 }
 
-/* func_L00_003CBD08 is defined in L00_003CBD08-curve.c. */
-
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
 void vec_l00_scale_four(char *vectors, float scale)
 {
-    func_00282D30_2(vectors, vectors, scale);
-    func_00282D30_2(vectors + 16, vectors + 16, scale);
-    func_00282D30_2(vectors + 32, vectors + 32, scale);
-    func_00282D30_2(vectors + 48, vectors + 48, scale);
+    FastVecScale(vectors, vectors, scale);
+    FastVecScale(vectors + 16, vectors + 16, scale);
+    FastVecScale(vectors + 32, vectors + 32, scale);
+    FastVecScale(vectors + 48, vectors + 48, scale);
 }
 
 /* Sets the render state of a position: resets a work record, takes the two aim angles from the
@@ -195,12 +158,12 @@ void gfx_l00_draw_billboard_sprite(char *position, int color, float scale, char 
     *(long long *)(work + 0x70) = 0;
 
     *(int *)(work + 0xDC) = 0;
-    first_angle = fast_arc_tan(g_camera_l00_state.x_140 - *(float *)(position + 0),
-                                g_camera_l00_state.y_144 - *(float *)(position + 4));
+    first_angle = fast_arc_tan(g_camera_l00_state.position[0] - *(float *)(position + 0),
+                                g_camera_l00_state.position[1] - *(float *)(position + 4));
     *(float *)(work + 0xD8) = first_angle;
 
-    distance = vec_distance_xy(position, &g_camera_l00_state.x_140);
-    second_angle = fast_arc_tan(distance, g_camera_l00_state.z_148 - *(float *)(position + 8));
+    distance = vec_distance_xy(position, &g_camera_l00_state.position[0]);
+    second_angle = fast_arc_tan(distance, g_camera_l00_state.position[2] - *(float *)(position + 8));
     *(float *)(work + 0xD0) = alpha;
     *(float *)(work + 0xD4) = -second_angle;
 
@@ -218,8 +181,8 @@ void vec_compute_from_neighbours(Vec4f *object, int index)
 {
     char edge[16];
 
-    func_00282CF0_9(edge, (char *)&object[index - 2], (char *)&object[index - 3]);
-    func_00282CC0_15((char *)&object[index - 1], (char *)&object[index - 2], edge);
+    FastVecSub(edge, (char *)&object[index - 2], (char *)&object[index - 3]);
+    FastVecAdd((char *)&object[index - 1], (char *)&object[index - 2], edge);
 }
 
 /* Does nothing. */
@@ -254,8 +217,6 @@ void proximity_trigger_update(char *object)
         }
     }
 }
-
-/* Defined in L00_003D1258-g8.c. */
 
 
 /* Checks whether a pickup object has just added to the stock counter of its item kind: plays the
@@ -302,10 +263,3 @@ int pickup_check_stock_increase(Moby *object)
     }
     return result;
 }
-
-
-/* func_L00_003D2C00 is defined in L00_003C6298-strip.c. */
-
-/* func_L00_003D2ED0 is defined in L00_003D2ED0-g8.c. */
-
-/* func_L00_003D3388 is defined in L00_003C6298-arc-g8.c. */

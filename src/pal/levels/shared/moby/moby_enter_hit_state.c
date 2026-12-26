@@ -21,4 +21,3 @@ s32 moby_enter_hit_state_pal(Moby *self, s32 effect) {
     }
     return 1;
 }
-

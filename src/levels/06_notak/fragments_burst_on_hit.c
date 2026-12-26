@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "structs/impact.h"
 
 /* Emit the collision burst and six fragments, then retire the triggering object. */
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, int);
@@ -12,8 +13,8 @@ extern char g_effect_vector[] __attribute__((sda));
 void fragments_burst_on_hit(Moby *obj)
 {
     float fragmentVel[4];
-    char *hit = (char *)moby_get_hit(obj, 0x4010000, 0);
-    if (hit && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5 /* moby class 4069 */) {
+    Impact *hit = moby_get_hit(obj, 0x4010000, 0);
+    if (hit && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5 /* moby class 4069 */) {
         PlayMobySound(0, 0, obj);
         SpawnExplosionEffects(obj, obj->position, 0, 0.0f, 0.0f, 10, 3, 9,
                       4.0f, 2.0f, 9.0f, 0.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);

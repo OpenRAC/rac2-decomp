@@ -2,9 +2,11 @@
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
 #include "enums/item_id.h"
+#include "game/hero.h"
+#include "game/audio.h"
 #include "game/particles.h"
 #include "game/text.h"
-#include "game/audio.h"
+
 
 extern void *F449e2f67_FUN_003361A8(char *p);
 
@@ -41,7 +43,6 @@ extern int *widget_get_colors(void *);
 extern void label_set_alignment(void *, int);
 extern void widget_set_scale(void *, float, float, float, float);
 extern void label_set_text(void *, int);
-extern int item_screen_update();
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[], g_menu_widget_desc_third[], g_menu_widget_desc_fourth[], g_menu_frame_desc[], g_menu_panel_desc[];
 extern char g_info_panel_count_desc_first[], g_info_panel_count_desc_second[], g_info_panel_count_desc_third[], g_menu_hud_desc_body[], g_grid_menu_widget_defaults[];
 extern char g_menu_hud_desc_title[], g_menu_hud_label_desc_alt[], g_menu_icon_desc[];
@@ -276,7 +277,7 @@ void item_screen_move_single(UiItemScreen *menu, unsigned int buttons)
 
 /* Per-mode lookup of the selected entry's id (the short at +0x42 of a 0xE0-byte record).
    Retail reads the mode 1 flag byte through a bare small-data symbol, so it is declared sda
-   under its own name (D_001A7AFE, the byte at +6 of the D_001A7AF8 flags) in this -G0 file. */
+   under its own name (g_starting_items_granted, the byte at +6 of the g_item_owned_flags flags) in this -G0 file. */
 extern unsigned char g_item_owned_flags[];
 extern unsigned char g_starting_items_granted __attribute__((sda));
 /* The four text ids, copied from their retail data: the build keeps no compiler .rodata. */
@@ -314,4 +315,3 @@ int item_screen_get_selected_text(UiItemScreen *state)
     }
     return value;
 }
-

@@ -13,7 +13,7 @@ extern int g_moby_l02_pool[] __attribute__((sda));
 extern const int D_L02_001B359C_1[] __attribute__((sda));
 extern int g_boss_damage_totals[];
 extern void brawler_switch_off_actor(char *);
-extern int weapon_select_aim_target(char *, int, int, int, float, float);
+extern int weapon_select_aim_target(char *, int, float, float, int, int);
 extern void chainblade_advance_health_phase(char *);
 extern void arena_set_current_boss(void *, void *);
 extern void walker_boss_update_movement_shake(char *);
@@ -34,7 +34,7 @@ void walker_boss_update_damage(Moby *moby) {
     Moby *owner_moby;
     Moby *body_part;
     char *legs_moby;
-    char *legs_moby2;
+    BrawlerLegsVars *legs_moby2;
     Impact *hit_info;
     Moby *hit_source;
     float damage_amount;
@@ -89,9 +89,9 @@ void walker_boss_update_damage(Moby *moby) {
             if (damage_amount > 3.0f && moby->state == 6 && moby->seq == 7) {
                 vars->previous_state = moby->state;
                 legs_moby2 = (char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + D_L02_001B359C_1[0]);
-                vars->unk_28C =
-                    *(unsigned char *)(legs_moby2 + 0x43) != 255 ? *(unsigned char *)(legs_moby2 + 0x43)
-                                                               : *(unsigned char *)(legs_moby2 + 0x42);
+                vars->saved_anim =
+                    legs_moby2->info.unk_20[3] != 255 ? legs_moby2->info.unk_20[3]
+                                                               : legs_moby2->info.unk_20[2];
                 vars->previous_behavior = moby->command;
                 moby_set_state(moby, 9, -1);
                 vars->turn_limit = 0.1939255f;
@@ -107,7 +107,7 @@ void walker_boss_update_damage(Moby *moby) {
     legs_moby = (char *)(g_moby_l02_pool[0] + (((BrawlerLegsVars *)moby->pvars)->body << 8));
     if (legs_moby && (char *)((BrawlerLegsVars *)moby->pvars)->top)
         moby_copy_joint_transform_to_object(legs_moby, (char *)((BrawlerLegsVars *)moby->pvars)->top, 4, 0);
-    vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, 0, 0, 100.0f, 100.0f);
+    vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, 100.0f, 100.0f, 0, 0);
     body_part = (void *)vars->aim.moby;
     *(void **)&vars->body_part = body_part;
     if (moby->state != 3)

@@ -1,10 +1,11 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/particles.h"
 
-/* func_PAL_L06_00407B38, the PAL copy of func_L06_00403DA8: the same C, where the two velocity
-   ranges are scaled by 6/5 and the func_00283CF0 argument by 5/6 as x * 5 + 2 over 6. */
+extern struct Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
+
+/* part_spawn_splash_burst_pal, the PAL copy of part_spawn_splash_burst: the same C, where the two velocity
+   ranges are scaled by 6/5 and the FloatToInt argument by 5/6 as x * 5 + 2 over 6. */
 extern void *part_spawn_random_tinted_effect(char *, char *, int, float, float);
 extern float g_splash_burst_data MACRO_ADDR;
 extern char g_effect_vector[] MACRO_ADDR;

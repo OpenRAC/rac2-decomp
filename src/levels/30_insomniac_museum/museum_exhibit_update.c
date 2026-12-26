@@ -8,6 +8,11 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/animation.h"
+#include "game/save.h"
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_focus_lock_flag;
@@ -23,16 +28,8 @@ extern int g_museum_effect_mode;
 extern int g_museum_effect_timer MACRO_ADDR, g_museum_effect_end_time MACRO_ADDR, g_museum_effect_duration MACRO_ADDR, g_museum_effect_limit MACRO_ADDR;
 extern int g_track_slot_table[][4];
 extern char g_str_effect_settings[],g_str_effect_duration[],g_str_effect_limit[],g_str_track_id_a[],g_str_track_id_b[],g_str_track_id_c[],g_str_track_id_d[],g_str_track_id_e[],g_str_track_id_f[],g_str_track_id_g[],g_str_track_id_h[],g_str_track_id_i[],g_str_track_id_j[],g_str_track_id_k[],g_str_track_id_l[],g_str_track_id_m[],g_str_track_id_n[];
-extern void moby_set_state(char *,int,int), moby_set_flag_bit(char *,int);
 extern void museum_effect_object_spawn(char *),museum_effect_holder_update(char *),museum_effect_object_release(char *);
-extern void LoadClassIntoFreeCacheSlot(int), hero_start_loader_state(int);
-extern void matrix_mul_vec3(void *,void *,void *),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern float FastAddRotations(float,float),fast_arc_tan(float,float),vec_distance_xy(void *,void *);
-extern void set_hero_animation(int,int,float),cam_set_value_target(int,int,float,float,float,float);
-extern void func_L30_0042BEB8(void *,void *,int,int,int),func_L30_0042BDF0(void *),func_L30_0042BE48(void *);
-extern void StepAngleTowardTarget(void *,int,float,float);
-extern int request_begin_slot(int,int,char *,int,int);
-extern void set_identity_rotation_rows(void *),vec_clear_128(void *),euler_rotation_basis(void *,void *),func_L30_0042E658(int);
+extern void euler_rotation_basis(void *,void *);
 extern char *museum_tweak_menu_spawn(char *);
 extern void MuseumTweakMenuAddItem(char *,void *,void *,int,int,int);
 /* Increments the moby's 16-bit state timer at +0x96 and returns the value it had before. */
@@ -120,7 +117,7 @@ void museum_exhibit_update(Moby *moby) {
             hero_l00_set_move_state(HERO_STATE_STAND_STILL,0);set_hero_animation(0x54,0,20.0f);
             FastVecSub(point,g_camera_l30_position,(g_hero.motion.pos));
             matrix_mul_vec3(point,point,(g_hero.inv_rot_matrix));
-            func_L30_0042BEB8(g_camera_l30_position,g_camera_l30_position,3,120,0);
+            SetCamera5Pose(g_camera_l30_position,g_camera_l30_position,3,120,0);
             exhibit->fade=0;
         }
         matrix_mul_vec3(point,D_L30_001B1FC0_gp,moby->rot_rows);
@@ -139,7 +136,7 @@ void museum_exhibit_update(Moby *moby) {
         FastVecAdd(look_at,look_at,(g_hero.motion.pos));
         camera_rot[2]=fast_arc_tan(look_at[0]-camera_pos[0],look_at[1]-camera_pos[1]);
         camera_rot[1]=-fast_arc_tan(vec_distance_xy(camera_pos,look_at),look_at[2]-camera_pos[2]);
-        func_L30_0042BDF0(camera_pos);func_L30_0042BE48(camera_rot);
+        object_copy_vector_to_selected(camera_pos);cam_set_state_rotation(camera_rot);
         if ((AdvanceMuseumTimer(moby)>=61)) moby_set_state(moby,4,-1);
         break;
     case 4: {
@@ -187,7 +184,7 @@ void museum_exhibit_update(Moby *moby) {
     case 6:
         if (g_museum_effect_mode==7) {set_identity_rotation_rows(g_camera_rotation_rows);museum_effect_holder_update(moby);break;}
         museum_effect_object_release(moby);
-        if (exhibit->cleanupId!=-1) func_L30_0042E658(exhibit->cleanupId);
+        if (exhibit->cleanupId!=-1) cam_reset_entry(exhibit->cleanupId);
         if (exhibit->completed) {
             unsigned short uid;
             unsigned char *save_byte;

@@ -8,7 +8,6 @@
 
 extern char g_cloud_path_points[];
 extern char g_cloud_target_pos[16] __attribute__((sda));
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern int cloud_check_object_blocked(void *);
 extern char *moby_spawn_explosion_effect_pal(void *, int, int, int, int, int, int, int, float);
 extern char *moby_spawn_large_explosion_pal(void *, int, int, int, int, int, int, int, int, int, int, float);
@@ -16,11 +15,11 @@ extern void cloud_object_bounce_velocity_pal(void *);
 extern void cloud_drop_reward(char *, int);
 extern char *cloud_spawn_object_pal(int);
 
-/* Update of a cloud object spawned by func_PAL_L10_00433CD0. State 0 waits for the timer at
-   work+0x1C; state 1 steers to its point in D_L10_002BAC40 (state 2 within 2 units); state 2
-   steers to the 16-byte target D_L10_001B1790 and bursts there. Then the velocity at work+0
+/* Update of a cloud object spawned by cloud_spawn_object_pal. State 0 waits for the timer at
+   work+0x1C; state 1 steers to its point in g_cloud_path_points (state 2 within 2 units); state 2
+   steers to the 16-byte target g_cloud_target_pos and bursts there. Then the velocity at work+0
    moves the object and decays, the angles spin, and leaving the 2..1021 box (or
-   func_L10_0042E590) bursts it as well; otherwise func_PAL_L10_004342B0 runs on a random half of the frames.
+   cloud_check_object_blocked) bursts it as well; otherwise cloud_object_bounce_velocity_pal runs on a random half of the frames.
    -G16 for the $gp target; -frac2-gcse-unsplit-edges keeps the object+0x10 PRE copy in the
    dispatch block, as retail (the split edge of the state-0 timer test would get its own). */
 void cloud_object_update_pal(Moby *object)

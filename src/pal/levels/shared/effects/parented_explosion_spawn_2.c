@@ -90,4 +90,3 @@ char *parented_explosion_spawn_l02_pal(float size, char *position, int trigger, 
     }
     return object;
 }
-

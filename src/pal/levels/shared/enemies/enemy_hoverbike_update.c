@@ -5,10 +5,10 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/math.h"
-/* func_PAL_L04_00408A58, the PAL copy of func_L04_004045E0: the same C, where func_L04_00403530
-   becomes func_PAL_L04_00407940; func_L04_004027B0 becomes func_PAL_L04_00406B68;
-   func_L04_00400EE0 becomes func_PAL_L04_00405268; func_L04_004044B8 becomes
-   func_PAL_L04_00408930; func_L04_00404100 becomes func_PAL_L04_00408578; 300 becomes 250. */
+/* enemy_hoverbike_update_pal, the PAL copy of enemy_hoverbike_update: the same C, where UpdateRouteFollowerPace
+   becomes UpdateRouteFollowerPace_pal; racer_update_boost_pad_contact becomes racer_update_boost_pad_contact_pal;
+   hoverbike_update_racing_movement becomes hoverbike_update_racing_movement_pal; racer_update_checkpoint_progress becomes
+   racer_update_checkpoint_progress_pal; racer_update_bike_lean becomes racer_update_bike_lean_pal; 300 becomes 250. */
 #include "structs/moby.h"
 #include "pvars/enemy_hoverbike.h"
 #include "structs/vector.h"

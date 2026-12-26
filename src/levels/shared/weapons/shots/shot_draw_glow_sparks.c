@@ -10,7 +10,6 @@ typedef struct ShotDrawVars {
     /* 0x20 */ f32 unk_20[4];
 } ShotDrawVars;
 
-extern float FastAddRotations(float,float),math_random_angle(void);
 extern int g_glow_spark_texture_main __attribute__((sda));
 extern int g_glow_spark_texture_alt __attribute__((sda));
 extern int g_glow_spark_color_low __attribute__((sda));

@@ -1,29 +1,22 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 #include "pvars/extermibot.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern s32 snd_is_voice_playing_for_owner(void *, s32);
-extern s32 PlayMobySound(s32, s32, void *);
-extern void snd_stop_voice(int);
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-extern int snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
-extern void snd_stop_voice(int);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
-extern void make_hit_descriptor(void *,void *,int,void *,float);
-extern int CollLine(void *,void *,int,void *,void *);
 extern void part_spawn_large_spark_smoke_pal(char *,int);
 extern struct { u8 pad[24];u8 *object;u8 pad1[4];float position[4] __attribute__((aligned(16))); } g_hero_ground_hit;
 extern int g_frame_l18_counter __attribute__((sda));
 typedef struct {
  u8 pad[0x7e4]; u8 *attached; u8 gap[0x1c]; s16 timer, mode;
 } DamoselBeamState;
-extern s32 snd_is_voice_playing_for_owner(void *, s32);
-extern s32 PlayMobySound(s32, s32, void *);
-extern void snd_stop_voice(int);
 
 /* Runs the Extermibot's electric beam: it charges, shoots out to the target, sticks to what it hits, and then pulls back. It also throws sparks where the beam lands. (PAL: 50 Hz timings) */
 void extermibot_beam_update_pal(Moby *obj) {

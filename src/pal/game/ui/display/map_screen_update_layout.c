@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 
+
 extern int map_screen_update_layout(char *, int);
 extern void widget_set_position(char *, float, float, float, float);
 extern float *widget_get_position(char *);
@@ -22,10 +23,10 @@ extern char g_map_overlay_state[];
 typedef struct { int first, second, third; float scale; } Entry;
 extern Entry g_map_spot_table[];
 
-/* Places the sprites of the object built by func_0033B170 around the anchor at +0x1C8 and returns
-   0. While the word at D_001C4FA0 + 0x230 is below 0x15, the offset of the sprites at +0xE4 and
+/* Places the sprites of the object built by map_screen_init around the anchor at +0x1C8 and returns
+   0. While the word at g_map_overlay_state + 0x230 is below 0x15, the offset of the sprites at +0xE4 and
    +0x130 (horizontal, 5 at most per call) and of the one at +0x17C (vertical, 3 at most) is eased
-   toward a cell of the 16-byte table D_00265140. overlay and overlay2 are two loads of the same base: the
+   toward a cell of the 16-byte table g_map_spot_table. overlay and overlay2 are two loads of the same base: the
    second branch rebuilds the address, as retail does. The second argument is not read. */
 int map_screen_update_layout_pal(UiMapScreen *self, int unused)
 {

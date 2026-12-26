@@ -1,4 +1,4 @@
-/* func_US2_L03_003C8030, the USA v2.00 copy of func_L03_003C6A28: the same C, where rename func_0029B810 becomes func_US2_0029C600; rename func_0029B7C0 becomes func_US2_0029C5B0. */
+/* camera_console_update_us2, the USA v2.00 copy of camera_console_update: the same C, where rename level_clear_table_entry becomes level_clear_table_entry_us2; rename level_set_table_entry becomes level_set_table_entry_us2. */
 
 #include "common.h"
 #include "pvars/endako_camera_console.h"
@@ -31,7 +31,6 @@ typedef struct {
     char b1;           /* 0x3E9 */
 } AimState6A28;
 
-extern int hero_is_allowed_for_mode(int);
 extern void camera_select_remote_view(char *, void *, void *);
 extern void console_start_remote_view(char *);
 extern void console_end_remote_view(char *);
@@ -64,7 +63,7 @@ void camera_console_update_us2(Moby *moby)
             DeleteMoby(moby);
             break;
         }
-        vars->unk_030 = -1;
+        vars->current = -1;
         moby->collision = 0;
         moby->flags |= MOBY_HIDDEN;
         moby->in_view = 0;

@@ -64,4 +64,3 @@ void arena_reset_group_enemies_pal(Moby *moby) {
         }
     } while (*entry_ptr++ >= 0);
 }
-

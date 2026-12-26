@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 
-/* This unit is built with -G8: func_L20_0039E0A0 needs the -G8 profile. Its register
+/* This unit is built with -G8: group_count_live_members needs the -G8 profile. Its register
    allocation differs from the -G0 one this cc1 makes: in a -G0 unit the address of
-   D_L20_001FBB20[arg0] lands in $t0 instead of $v1 (the retail coalesces it with the
-   shift), the loads of D_L20_001B2FB8 come out split instead of absolute. */
+   g_group_l20_id_lists[arg0] lands in $t0 instead of $v1 (the retail coalesces it with the
+   shift), the loads of g_group_count come out split instead of absolute. */
 
 extern char *g_group_l20_id_lists[];
 

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/mob_list.h"
+#include "structs/collision.h"
 #include "structs/impact.h"
 #include "pvars/particle_emitter.h"
 #include "structs/weapon_row.h"
@@ -9,10 +11,32 @@
 #include "structs/hit_info.h"
 #include "structs/pad.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/gameplay.h"
+extern void ApproachHeroVelocity(float rate);
+extern f32 ApproachValue(void *value, float target, float step);
+extern void BuildOffsetVectorPair(void *, void *, int, float, float);
+extern float FastDiffRots(float, float);
+extern void euler_to_matrix_ee(void *, void *);
+extern int fast_bsphere_check(void *, float);
+extern int fast_dec_word_timer(void *);
+extern float fast_subtract_rotations(float, float);
+extern void mat_get_euler_angles(void *source, void *angles);
+extern void math_store_angle_update_result(struct Moby *object, void *angle, int arg_a, int arg_b, float delta);
+extern void multiply_matrix(void *, void *, void *);
+extern int point_in_path_xy(void *point, void *verts, int count);
+extern void vec_set_length_xy(void *, void *, float);
+extern int GetCollHitMaterial(void);
+extern void UpdateEquipmentPieces(struct Moby *object);
+extern void copy_matrix_rotation(void *, void *);
+extern float fade_get_value(void);
+extern f32 fade_reduce_value(float amount);
+extern void *memset(void *, int, int);
+extern void reflect_vector(void *, void *, void *);
+extern void scale_vector(void *, void *, float);
+extern float square_root(float);
 #include "game/render.h"
-#include "game/camera.h"
+extern float cam_get_view_space_vector_length(void *vec);
+extern void cam_scale_view_space_height(void *dst, void *src, float k);
+extern void cam_set_view_space_height(void *dst, void *src, float k);
 #include "game/particles.h"
 #include "game/animation.h"
 #include "game/collision.h"
@@ -260,10 +284,6 @@ int hero_check_surface_contact(int update) {
 }
 
 
-/* func_L04_002DB970 is defined in L04_002CC748-collision-g8.c. */
-
-/* func_L04_002DBE70 is defined in L04_002CC748-movement.c. */
-
 /* Per-state airborne steering; shares the hop-velocity state cases with
    rac1-decomp's hero_update_hop_velocity. */
 void hero_steer_airborne_by_state(void) {
@@ -493,13 +513,10 @@ typedef struct {
     VecQuad v;
 } L04Vector;
 
-extern void *part_alloc(s32 kind);
 
 /* the level's pointer to the byte the record carries in its second flag byte */
 extern u32 g_part_tex_sparkle;
 extern u32 g_part_tex_streak;
-
-/* func_L04_0030C4C0 is matched in L04_0030C4C0.c (built with -frac2-qcopy and -g). */
 
 /* Draws a camera-facing ribbon along a polyline, one quad per segment; each point's fourth
    float is its half width.  The first segment uses first_texture, the last one last_texture
@@ -569,21 +586,14 @@ ASM_FUNC("asm/levels", func_L04_0030EDE0);
 ASM_FUNC("asm/levels", func_L04_0030FA30);
 
 
-typedef struct {
-    u8 pad00[0x44];
-    s16 count;
-    u8 pad46[0x18C - 0x46];
-    u32 mobs[1];          /* the array the count field bounds */
-} MobListStruct;
-
 /* the list of mobs: level 04 has it at 0x001BD380, every level at its own address */
-extern MobListStruct g_level_update_mob_list;
+extern MobList g_level_update_mob_list;
 
 /* shared callee, named by its catalogue row (04:0031D3C8) */
 
 /* Walks the list of mobs: the ones of type 0xE29 get the 0x800 flag, the ones of type
-   0xD54 are handed to func_002E64A0, and the ones of type 0xFA0 with a 0x68 pointer
-   get that pointer's block (from +0xC) to func_L00_00326048. */
+   0xD54 are handed to UpdateEquipmentPieces, and the ones of type 0xFA0 with a 0x68 pointer
+   get that pointer's block (from +0xC) to math_store_angle_update_result. */
 void level_update_mob_list_by_type(void) {
     s32 i;
 
@@ -632,10 +642,6 @@ void MoveCtl_Init(char *settings)
     *(float *)(settings + 0x2C) = 0.1f;
 }
 
-/* func_L04_0033CC00 is defined in L04_002CC748-movement.c. */
-
-/* func_L04_0033D0C0 is defined in L04_0033D0C0.c. */
-
 extern s32 GetFirstMobyInGroup(u32 *out, s32 kind, s32 arg2, s32 arg3);
 extern s32 GetNextMobyInGroup(u32 *out, u32 value, s32 arg2, s32 arg3);
 /* Looks up the object linked to this one and returns it, or 0 if none. */
@@ -657,8 +663,6 @@ int vec_apply_scaled_value(u32 value, float f) {
     scale_vector(buf, value, 0.0009765625f);
     return fast_bsphere_check(buf, f);
 }
-
-/* func_L04_00344568 is in L04_002CC748-axis.c. */
 
 
 /* Copies the caller's matrix into a local one, takes the two aim angles off
@@ -721,7 +725,6 @@ void mat_aim_with_spring(void *src_matrix, void *out_angles, void *spring_veloci
 }
 
 
-
 /* Returns the float steps entries back from the head of a 30-entry history ring (steps capped
    at the ring's count); RAC1's read_pad_float_history. */
 float pad_read_float_history(int steps)
@@ -731,11 +734,11 @@ float pad_read_float_history(int steps)
     return g_pad_state.hist_mag[(g_pad_state.hist_idx - steps + 30) % 30];
 }
 
-extern s32 func_001163B0(void);
+extern s32 rand(void);
 /* the level's pointer to the byte the record carries in its second flag byte */
 extern u8 *g_part_tex_joint_follow[];
 
-/* the block at +0x20 of the record of kind 0x1A: what func_002BE7E8 reads to keep
+/* the block at +0x20 of the record of kind 0x1A: what part_update_target_following reads to keep
    the effect on its target or on one of the target's joints */
 typedef struct {
     void *target;
@@ -761,7 +764,7 @@ typedef struct {
 
 /* Builds the record of kind 0x1A that follows TARGET for DURATION frames, with COLOR
    and its alpha byte: it starts at the target, or at its joint JOINT moved 0.4 toward
-   D_L04_001B9680 when JOINT is not -1. */
+   g_camera_l04_position when JOINT is not -1. */
 JointFollowParticle *SpawnJointFollowParticle(Moby *target, s32 color, u32 duration, u32 joint, f32 value)
 {
     JointFollowParticle *p = part_alloc(0x1A);
@@ -784,7 +787,7 @@ JointFollowParticle *SpawnJointFollowParticle(Moby *target, s32 color, u32 durat
             vec_scale_to_length(dir, dir, 0.4f);
             FastVecAdd(p->position, pos, dir);
         }
-        p->seed = func_001163B0();
+        p->seed = rand();
         p->color = color;
         p->field09 = FloatToInt(4.0f) + 0x70;
         p->field03 = 0x48;
@@ -795,8 +798,6 @@ JointFollowParticle *SpawnJointFollowParticle(Moby *target, s32 color, u32 durat
     return p;
 }
 
-
-/* func_L04_0035F3E0 is defined in L04_0035F3E0-qcopy.c. */
 
 /* Creates a short-lived sparkle effect at a position with a given size. */
 void *part_spawn_sparkle(void *spawn_pos, void *spawn_vel, u32 life_time, f32 effect_size) {
@@ -851,13 +852,9 @@ void *part_spawn_streak(void *spawn_pos, void *spawn_vel, u32 life_time, f32 eff
     return (u32)new_effect;
 }
 
-extern int func_00282978_2a50(void *);
 extern void part_kill(void *);
-extern void func_00282F20_2a50(void *, void *, float);
-extern void func_00282CF0_2a50(void *, void *, void *);
-extern int func_00283CF0_2a50(float);
 
-/* Same body as func_002C7620, with this function's own callees. */
+/* Same body as part_update_stretched_streak, with this function's own callees. */
 /* Moves a streak effect along its direction each frame and fades it out. */
 void part_l04_update_streak(char *self) {
     Vec4 buf, offset;
@@ -866,7 +863,7 @@ void part_l04_update_streak(char *self) {
     float ratio;
     int color;
 
-    if (func_00282978_2a50(self + 0xA) != 0) {
+    if (FastDecTimer(self + 0xA) != 0) {
         part_kill(self);
         return;
     }
@@ -875,26 +872,16 @@ void part_l04_update_streak(char *self) {
     FastVecAdd(cur_pos, cur_pos, vel_block);
     *(float *)(vel_block + 8) = *(float *)(vel_block + 8) - *(float *)(vel_block + 0xC);
     ratio = FastVecLength(vel_block);
-    func_00282F20_2a50(&offset, vel_block, ratio * 0.4f);
-    func_00282CF0_2a50(self + 0x20, cur_pos, &offset);
+    vec_scale_to_length(&offset, vel_block, ratio * 0.4f);
+    FastVecSub(self + 0x20, cur_pos, &offset);
     *(float *)(self + 0x2C) = 1.0f;
     if (*(short *)(self + 0xA) < *(unsigned char *)(self + 8)) {
         ratio = IntToFloat(*(short *)(self + 0xA)) / IntToFloat(*(unsigned char *)(self + 8));
-        color = (func_00283CF0_2a50(ratio * 127.0f) << 24) | 0x00FFFFFF;
+        color = (FloatToInt(ratio * 127.0f) << 24) | 0x00FFFFFF;
         *(int *)(self + 0xC) = color;
         *(int *)(self + 4) = color;
     }
 }
-
-/* func_L04_00363690 is defined in L04_00363690-qcopy.c. */
-
-/* func_L04_00363CA0 is matched in L04_00363CA0.c (built with -frac2-qcopy). */
-
-/* func_L04_00365300 is defined in L04_00365300.c. */
-
-/* func_L04_00378838 is defined in L04_00378838-g8.c (it reads its list through $gp). */
-
-/* func_L04_003A0FC8 is in L04_003A0FC8-g8.c. */
 
 
 /* the header of one 0x1190-byte ripple patch */
@@ -972,11 +959,6 @@ void water_clear_ripple_grids(u8 *base, s32 count) {
 }
 
 
-/* func_L04_0039FEA8 is matched in L04_0039FEA8.c (built with -g). */
-
-/* func_L04_0039FEF0 is matched in L04_0039FEF0-g8.c (built with -G8). */
-
-
 typedef struct {
     u8 pad00[0x20];
     f32 field20;
@@ -992,9 +974,6 @@ typedef struct {
 extern f32 g_water_texture_coords[];
 extern f32 g_water_base_texture_coords[];
 extern s32 g_water_scroll_flags[];
-extern f32 func_30F3A0(f32 x);
-extern f32 func_30F3B8(f32 x);
-extern f32 func_30FE40(f32 a, f32 b);
 
 /* Slides the water texture coordinates a little each frame. */
 void water_scroll_texture_coords(WaterScrollPatch *water_patch) {
@@ -1010,12 +989,12 @@ void water_scroll_texture_coords(WaterScrollPatch *water_patch) {
         water_patch->field24 = water_patch->field24 - 1.0f;
     if (water_patch->field24 < 0.0f)
         water_patch->field24 = water_patch->field24 + 1.0f;
-    water_patch->field30 = func_30FE40(water_patch->field30, water_patch->field38);
-    water_patch->field34 = func_30FE40(water_patch->field34, water_patch->field3C);
-    scroll_xa = water_patch->field20 + func_30F3A0(water_patch->field30) * water_patch->field40;
-    scroll_ya = water_patch->field24 + func_30F3B8(water_patch->field30) * water_patch->field40;
-    scroll_xb = water_patch->field20 + func_30F3A0(water_patch->field34) * water_patch->field40;
-    scroll_yb = water_patch->field24 + func_30F3B8(water_patch->field34) * water_patch->field40;
+    water_patch->field30 = FastAddRotations(water_patch->field30, water_patch->field38);
+    water_patch->field34 = FastAddRotations(water_patch->field34, water_patch->field3C);
+    scroll_xa = water_patch->field20 + FastCos(water_patch->field30) * water_patch->field40;
+    scroll_ya = water_patch->field24 + FastSin(water_patch->field30) * water_patch->field40;
+    scroll_xb = water_patch->field20 + FastCos(water_patch->field34) * water_patch->field40;
+    scroll_yb = water_patch->field24 + FastSin(water_patch->field34) * water_patch->field40;
     for (i = 0; i < 0x5C; i += 2) {
         if (g_water_scroll_flags[i >> 1] == 0) {
             g_water_texture_coords[i] = g_water_base_texture_coords[i] + scroll_xa;
@@ -1189,10 +1168,6 @@ s32 gfx_get_packed_header_block_count(const PackedHeaderCountView *header) {
     return ((total + 15) / 16) * 4;
 }
 
-/* func_L04_003A15C0 is in L04_002CC748-water-header.c. */
-
-/* func_L04_003A1868 is in L04_002CC748-lighting-g8.c. */
-
 /* Copies one 16-bit value into each water patch in a list. */
 void water_copy_halfword_to_patches(u8 *dst, u16 *src, s32 count) {
     if (count <= 0)
@@ -1266,10 +1241,6 @@ void water_advance_controller_state(u8 *self) {
         *(u8 *)(*(u32 *)(self + 0x28) + 0x20) = 1;
 }
 
-/* func_L04_003A1FE0 is matched in L04_002CC748-g8.c (built with -G8). */
-
-/* func_L04_003A21F8 is matched in L04_002CC748-water-g8.c (built with -G8). */
-
 typedef struct {
     u32 value;
     float factor;
@@ -1288,9 +1259,8 @@ void water_add_splash_entry(u32 value, float factor) {
 }
 
 extern unsigned char g_bouncing_weapon_index;
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern int g_debris_l04_model_id __attribute__((sda));
-extern Collision g_probe_hit;
+extern CollisionHit g_probe_hit;
 extern WeaponRow g_weapon_l04_table[];
 extern int CollLine(void *, void *, int, void *, void *);
 
@@ -1303,7 +1273,7 @@ void falling_l04_debris_update(Moby *obj) {
     FallingDebris2Vars *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -1330,13 +1300,13 @@ void falling_l04_debris_update(Moby *obj) {
     (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_probe_hit;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
                 reread = &g_probe_hit;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_debris_l04_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
@@ -1351,7 +1321,7 @@ void falling_l04_debris_update(Moby *obj) {
             }
         } else {
             collision = &g_probe_hit;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 obj->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);
@@ -1372,10 +1342,6 @@ void falling_l04_debris_update(Moby *obj) {
     }
 }
 
-
-/* func_L04_003C3BA0 is matched in L04-particle-emitter-g8.c. */
-
-/* func_L04_003C4050 is matched in L04-particle-render-g8.c. */
 
 /* Initialises particle i of this emitter: a random unit-cube direction, a random
    speed, size and lifetime from the emitter's three ranges, a zero age, the current

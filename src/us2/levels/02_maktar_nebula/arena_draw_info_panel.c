@@ -6,7 +6,6 @@
 
 extern void arena_draw_menu_help_prompts(char *, int);
 extern void FontPrintScaled(float, float, long long, char *, float, int, long long, char *);
-extern unsigned int func_001157AC(char *);
 extern int sprintf(char *, char *, ...);
 extern int arena_get_challenge_save_index(int);
 extern unsigned char g_game_flag_table[0x100];
@@ -42,10 +41,10 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
     return result;
 }
 
-/* func_US2_L02_00400E04, the v2.00 copy of func_PAL_L02_00403FF0 (src/pal/levels/02_maktar_nebula/
-   L02_00403FF0-g8.c), itself the PAL copy of func_L02_003FF6E8: the same C with this release's data
+/* arena_draw_info_panel_us2, the v2.00 copy of arena_draw_info_panel_pal (src/pal/levels/02_maktar_nebula/
+   arena_draw_info_panel.c), itself the PAL copy of arena_draw_info_panel: the same C with this release's data
    and text ids 0x2DDB, 0x2DDC, 0x2DF8, 0x2DF4 and 0x2DDD. The first x is taken per language from
-   D_US2_L02_001B1460, as in PAL. Its data is named D_US2_L02_<v2.00 address>. */
+   g_text_l02_x_by_mode_2, as in PAL. Its data is named D_US2_L02_<v2.00 address>. */
 void arena_draw_info_panel_us2(Moby *moby) {
     char buf1[0x20];
     char buf2[0x70];
@@ -73,12 +72,12 @@ void arena_draw_info_panel_us2(Moby *moby) {
                   g_font_l02_window_param_c_2, 3);
     if (state->selected_challenge == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
         text = (char *)GetLocalizedString(0x2DDC);
-        text_draw_window_large(buf1, g_text_l02_window_large_param_2, text, func_001157AC(text));
+        text_draw_window_large(buf1, g_text_l02_window_large_param_2, text, strlen(text));
     } else {
         text = (char *)GetLocalizedString(0x2DF8);
         msg = (char *)GetLocalizedString(0x2DF4);
         sprintf(buf2, g_str_text_format, text, state->score, msg);
-        text_draw_window_large(buf1, g_text_l02_window_large_param_2, buf2, func_001157AC(buf2));
+        text_draw_window_large(buf1, g_text_l02_window_large_param_2, buf2, strlen(buf2));
     }
     text = (char *)GetLocalizedString(0x2DDD);
     {
@@ -92,5 +91,5 @@ void arena_draw_info_panel_us2(Moby *moby) {
         FontSetWindow(buf1, r1, r2, g_font_l02_window_param_a_2, g_font_l02_window_param_b_2, g_font_l02_window_flags_b_2, r3,
                       g_font_l02_window_param_c_2, 3);
     }
-    text_draw_window_small(buf1, g_text_l02_window_small_param_2, text, func_001157AC(text));
+    text_draw_window_small(buf1, g_text_l02_window_small_param_2, text, strlen(text));
 }

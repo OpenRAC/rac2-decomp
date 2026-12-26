@@ -1,7 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/collision.h"
-/* func_PAL_L12_00425F20, the PAL copy of func_L12_00420B78: the same C, where wrap data[5] (({e}) * 8.0f); lit 8.0f becomes 9.6f. */
+#include "game/render.h"
+/* UpdateWaveMesh_pal, the PAL copy of UpdateWaveMesh: the same C, where wrap data[5] (({e}) * 8.0f); lit 8.0f becomes 9.6f. */
 #include "pvars/wave_mesh.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,9 +24,7 @@ typedef struct {
 /* 223 quads. */
 extern L12Corner g_barrier_corner_table[][4];
 
-/* The 144-byte packet func_00281DE8 starts and func_00280B90 submits. */
-extern void gfx_add_draw_callback_first(void (*callback)(u8 *), void *object);
-extern void gfx_add_draw_callback_third(void (*callback)(u8 *), void *object);
+/* The 144-byte packet gfx_init_quad_packet_state starts and draw_world_quad submits. */
 
 void DrawScrollingTwoPassQuadMesh(u8 *object);
 

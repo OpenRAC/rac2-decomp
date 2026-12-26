@@ -7,7 +7,7 @@
 extern u8 *g_path_l16_table[];
 extern float g_snivelak_path_move_speed __attribute__((sda));
 /* The callee explicitly returns the updated rate (or angular difference) in f0. */
-extern float math_approach_target_with_direction_mode(float *, float *, int, float, float, float, float);
+extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, int);
 /* EE EABI uses independent GPR/FP argument banks. This interleaving preserves
  * object, bone, mode, first, second, third in a0-a3/t0-t1 and x, y, z in f12-f14.
  * Native ports must reconcile this declaration with the canonical callee API. */
@@ -42,7 +42,7 @@ void snivelak_move_along_path(Moby *moby, float dt)
     distance = FastVecLength(delta);
     math_approach_target_with_braking(&state->path_speed, distance, g_snivelak_path_move_speed * 0.00027777778f, g_snivelak_path_move_speed * 0.00027777778f, dt);
     heading = fast_arc_tan(delta[0], delta[1]);
-    math_approach_target_with_direction_mode(orientation, (float *)(&state->turn_velocity), 0, heading, 0.00174532947f, 0.00174532947f, 0.104719773f);
+    math_approach_target_with_direction_mode(orientation, heading, (float *)(&state->turn_velocity), 0.00174532947f, 0.00174532947f, 0.104719773f, 0);
     vec_scale_to_length(step, delta, state->path_speed);
     FastVecAdd(moby->position, moby->position, step);
     if (!state->has_started) {

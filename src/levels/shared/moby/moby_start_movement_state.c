@@ -9,39 +9,32 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "structs/flight_motion.h"
+#include "structs/moby_blocks.h"
+#include "game/collision.h"
 #include "game/math.h"
+#include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/render.h"
-#include "game/collision.h"
 
-extern float func_332BB0(float, float);
-extern int func_307778(float);
-extern int func_332AF8(int, int);
-extern void func_332C60(void *, float, float);
-extern char *func_352B28(void *, void *, int, int, int, int, int, int, float, float, float);
-extern float func_306CD0(float, float);
-extern float func_307620(float, float);
-extern char *func_347040(void *, int, void *, int, float, float, float, float, int);
-extern float func_307768(int);
+extern void part_spawn_random_direction_effect(void *, float, float);
+
+extern char *part_spawn_fading_particle(void *, void *, int, int, int, int, int, int, float, float, float);
+extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 extern Hero g_camera_l05_state;
 extern unsigned char *g_part_tex_l05_by_type[];
 typedef struct {
     int v[2];
 } __attribute__((packed)) ParticleColors99268;
 extern ParticleColors99268 g_record_particle_colors;
-extern void func_33B330(void *, float, float, float);
 
 extern int g_player_view_mode;
-extern int CollLine(void *, void *, int, void *, int);
 extern char *g_hit_l05_result;
 
 extern char *moby_get_motion_data(char *);
 
 extern void follower_set_state(char *, int);
 
-extern int func_002A7820_1(int, int);
-
-extern int func_001163B0(void);
 
 extern int g_feltzin_challenge_state[];
 
@@ -56,19 +49,9 @@ extern void group_free_members_and_self(char *);
 
 extern void group_layout_members_in_grid(char *);
 
-extern float func_332B50(float, float);
 
-extern char *func_379CA0(char *);
+extern void SpawnSpaceProjectile(char *, int, int, float, int, float, float, float, int, int, int);
 
-extern void func_379FA0(char *, int, int, int, float, float, float, float, int, int, int);
-
-extern int func_332AB8(int);
-
-extern void func_3719A8(int, int, char *, int);
-
-extern void func_306AD8(void *, void *, void *);
-
-extern void func_306630(void *, void *, void *);
 
 typedef struct {
     float f[38];
@@ -84,51 +67,51 @@ extern void gfx_draw_jittered_curve(char *, char *);
 
 
 extern char g_camera_l05_position[];
-extern char *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, int, float);
+extern char *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 
 /* Marks the moby's motion data as started and counts it in the challenge state, switches its
    follower state to 4 (or 7 if its state value is 5) and arms a random timer of 120 to 500. When
    the word at +0x11C of the motion data is set it also picks two random signs. */
 void moby_start_movement_state(char *moby)
 {
-    char *motion;
+    FlightMotion *motion;
 
-    motion = (char *)moby_get_motion_data(moby);
+    motion = moby_get_motion_data(moby);
     if (motion == 0)
         return;
-    if (*(int *)(motion + 0x120) == 0)
+    if (motion->target == 0)
         return;
-    if (*(int *)(motion + 0x11C) != 0) {
+    if (motion->wants_side_offset != 0) {
         int *challenge_state = g_feltzin_challenge_state;
         int one = 1;
 
-        *(int *)(motion + 0x118) = one;
+        motion->is_attacking = one;
         challenge_state[3] += one;
         if (moby_get_state_value(moby) != 5) {
             follower_set_state(moby, 4);
-            *(float *)(motion + 0x78) = (func_001163B0() & 1) ? -1.0f : 1.0f;
-            if (func_001163B0() & 1)
-                *(float *)(motion + 0x74) = -1.0f;
+            motion->side_offset[2] = (rand() & 1) ? -1.0f : 1.0f;
+            if (rand() & 1)
+                motion->side_offset[1] = -1.0f;
             else
-                *(float *)(motion + 0x74) = 1.0f;
-            *(int *)(motion + 0xFC) = one;
-            *(int *)(motion + 0x70) = 0;
-            *(int *)(motion + 0x7C) = 0;
+                motion->side_offset[1] = 1.0f;
+            motion->has_side_offset = one;
+            *(int *)(motion->side_offset) = 0;
+            *(int *)(&motion->side_offset[3]) = 0;
         } else {
             follower_set_state(moby, 7);
         }
-        *(int *)(motion + 0x130) = func_002A7820_1(120, 500);
+        motion->state_timer = math_random_int_range(120, 500);
     } else {
         int *challenge_state = g_feltzin_challenge_state;
 
-        *(int *)(motion + 0x118) = 1;
+        motion->is_attacking = 1;
         challenge_state[3] += 1;
         if (moby_get_state_value(moby) != 5)
             follower_set_state(moby, 4);
         else
             follower_set_state(moby, 7);
-        *(int *)(motion + 0x130) = func_002A7820_1(120, 500);
-        *(int *)(motion + 0xFC) = 0;
+        motion->state_timer = math_random_int_range(120, 500);
+        motion->has_side_offset = 0;
     }
 }
 
@@ -178,7 +161,6 @@ void moby_check_player_in_view_and_range(Moby *moby, int require_on_screen, floa
     *(int *)(motion + 0x108) = 1;
 }
 
-extern void func_3065F8(int);
 
 typedef struct MobyLinkRecord {
     char pad0[0x10];
@@ -189,15 +171,15 @@ typedef struct MobyLinkRecord {
     int f20;
 } MobyLinkRecord;
 
-/* Releases the link record func_379CA0 returns for the moby and resets its link fields, so that
+/* Releases the link record moby_get_motion_data returns for the moby and resets its link fields, so that
    it is free again. */
 void moby_clear_links(char *moby)
 {
-    MobyLinkRecord *links = (MobyLinkRecord *)func_379CA0(moby);
+    MobyLinkRecord *links = (MobyLinkRecord *)moby_get_motion_data(moby);
 
     if (links == 0)
         return;
-    func_3065F8((int)links);
+    vec_clear_128((int)links);
     links->f20 = -1;
     links->f1C = -1;
     links->f14 = 0;
@@ -208,21 +190,21 @@ void moby_clear_links(char *moby)
 /* Returns the object's link value, or zero. */
 int moby_get_link_value(char *moby)
 {
-    int *motion = (int *)moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_motion_data(moby);
 
     if (motion == 0)
         return 0;
-    return motion[5];
+    return motion->is_leader;
 }
 
 /* Returns 1 if the object is in use, else 0. */
 int moby_is_in_use(char *moby)
 {
-    int *motion = (int *)moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_motion_data(moby);
 
     if (motion == 0)
         return 0;
-    if (motion[5] == 0 && motion[4] == 0)
+    if (motion->is_leader == 0 && motion->leader == 0)
         return 0;
     return 1;
 }
@@ -230,48 +212,42 @@ int moby_is_in_use(char *moby)
 /* Frees an object from its parent and rearranges the remaining group members. */
 void moby_release_from_group(char *moby)
 {
-    int *motion = (int *)moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_motion_data(moby);
     char *group_moby;
-    int *group_motion;
+    FlightMotion *group_motion;
 
     if (motion == 0)
         return;
     if (moby_get_link_value(moby) != 0)
         group_swap_with_free_member(moby);
-    group_moby = (char *)motion[4];
-    group_motion = (int *)moby_get_motion_data(group_moby);
-    group_motion[6] = group_motion[6] - 1;
+    group_moby = (char *)motion->leader;
+    group_motion = moby_get_motion_data(group_moby);
+    group_motion->member_count = group_motion->member_count - 1;
     moby_clear_links(moby);
-    if (group_motion[6] < g_group_release_limit)
+    if (group_motion->member_count < g_group_release_limit)
         group_free_members_and_self(group_moby);
     else
         group_layout_members_in_grid(group_moby);
 }
 
-/* func_L05_0037BF48 is in L05_0037BF48.c. */
-
-/* func_L05_0037C160 is in L05_0037C160.c. */
-
 /* Stores a value on the object. */
 void moby_l05_set_state_value(char *moby, int value)
 {
-    int *motion = (int *)moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_motion_data(moby);
 
     if (motion != 0)
-        *(int *)((char *)motion + 0x114) = value;
+        motion->kind = value;
 }
 
 /* Returns the value stored on the object, or zero. */
 int moby_get_state_value(char *moby)
 {
-    int *motion = (int *)moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_motion_data(moby);
 
     if (motion == 0)
         return 0;
-    return *(int *)((char *)motion + 0x114);
+    return motion->kind;
 }
-
-/* func_L05_0037CEE0 is in L05_0037CEE0-g8.c. */
 
 typedef struct SpawnEntry {
     char pad0[0xC];
@@ -323,24 +299,18 @@ void EmitParticlePairBurst(float *position, int count, int color, int duration)
         position[0] += math_random_signed_float_range(0, 0.15f);
         position[1] += math_random_signed_float_range(0, 0.15f);
         position[2] += math_random_signed_float_range(0, 0.15f);
-        particle = part_spawn_ground_effect(position, duration, size * 0.1f, size, color, 0, sign, velocity, 0, 0.002f);
+        particle = part_spawn_ground_effect(position, duration, size * 0.1f, size, color, 0, sign, velocity, 0.002f, 0);
         if (particle) {
             particle->texture = g_part_tex_l05_by_type[0x61][6];
             particle->draw_range = FloatToInt(4.0f) + 0x70;
         }
-        particle = part_spawn_ground_effect(position, duration, size * 0.07f, size * 0.7f, 0x7f7f7f7f, 1, -sign, velocity, 0, 0.002f);
+        particle = part_spawn_ground_effect(position, duration, size * 0.07f, size * 0.7f, 0x7f7f7f7f, 1, -sign, velocity, 0.002f, 0);
         if (particle) {
             particle->texture = g_part_tex_l05_by_type[0x61][6];
             particle->draw_range = FloatToInt(4.0f) + 0x70;
         }
     }
 }
-
-/* func_L05_003979B0 is in L05_003979B0-g8.c. */
-
-/* func_L05_00397B30 is in L05_0037B6D0-g8.c. */
-
-/* func_L05_00397F48 is in L05_00397F48-g8.c. */
 
 /* Walks the twenty-four records, and for each one the object owns updates it and, while it is
    not active, lays the three colours over its vector. */
@@ -414,10 +384,6 @@ void record_animate_owned(Moby *moby)
     }
 }
 
-/* func_L05_00398A38 is in L05_00398A38.c. */
-
-/* func_L05_00398F18 is in L05_00398F18.c. */
-
 /* Spawns a burst of particles around the object: debris, smoke and sparks. */
 void EmitScaledParticleBurst(Moby *moby)
 {
@@ -434,61 +400,61 @@ void EmitScaledParticleBurst(Moby *moby)
         int type, lifetime;
         float scale;
 
-        type = func_307778(func_332BB0(2.0f, 5.0f));
-        lifetime = func_332AF8(30, 50);
-        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.1f) * pvars->spread;
-        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.1f) * pvars->spread;
-        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.1f) * pvars->spread;
-        scale = func_332B50(0.6f, 1.0f) * pvars->spread;
-        func_332C60(vel, 0.06f, 0.1f);
-        func_352B28(pos, vel, lifetime, 0x102FFF, type, 255, 0, 1, scale * 210000.0f, scale * 105000.0f, 0.0019444444915279746f);
+        type = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
+        lifetime = math_random_int_range(30, 50);
+        pos[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * pvars->spread;
+        pos[1] = moby->position[1] + math_random_signed_float_range(0.0f, 0.1f) * pvars->spread;
+        pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.1f) * pvars->spread;
+        scale = math_random_float_range(0.6f, 1.0f) * pvars->spread;
+        part_spawn_random_direction_effect(vel, 0.06f, 0.1f);
+        part_spawn_fading_particle(pos, vel, lifetime, 0x102FFF, type, 255, 0, 1, scale * 210000.0f, scale * 105000.0f, 0.0019444444915279746f);
     }
 
     for (j = 0; j < pvars->ring_size; j++) {
         int type, lifetime;
         float scale;
 
-        type = func_307778(func_332BB0(2.0f, 5.0f));
-        lifetime = func_332AF8(30, 50);
-        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.1f) * pvars->spread;
-        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.1f) * pvars->spread;
-        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.1f) * pvars->spread;
-        scale = func_332B50(0.75f, 1.5f) * pvars->spread;
-        func_332C60(vel, 0.5f, 0.8f);
-        func_352B28(pos, vel, lifetime, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, pvars->spread * 2100.0f, 0.004055555909872055f);
+        type = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
+        lifetime = math_random_int_range(30, 50);
+        pos[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * pvars->spread;
+        pos[1] = moby->position[1] + math_random_signed_float_range(0.0f, 0.1f) * pvars->spread;
+        pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.1f) * pvars->spread;
+        scale = math_random_float_range(0.75f, 1.5f) * pvars->spread;
+        part_spawn_random_direction_effect(vel, 0.5f, 0.8f);
+        part_spawn_fading_particle(pos, vel, lifetime, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, pvars->spread * 2100.0f, 0.004055555909872055f);
     }
 
-    hero_yaw = func_306CD0(g_camera_l05_state.motion.resolved_velocity_xy[0] - moby->position[0], g_camera_l05_state.motion.resolved_velocity_xy[1] - moby->position[1]);
+    hero_yaw = fast_arc_tan(g_camera_l05_state.motion.resolved_velocity_xy[0] - moby->position[0], g_camera_l05_state.motion.resolved_velocity_xy[1] - moby->position[1]);
     sign = 1;
     for (k = 0; (float)k < (float)pvars->c2c * 3.0f + (float)(pvars->is_bright * 10); k++) {
         float scale, elevation, yaw_offset;
 
-        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.5f) * pvars->spread;
+        pos[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.5f) * pvars->spread;
         sign = -sign;
-        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.5f) * pvars->spread;
-        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.5f) * pvars->spread;
-        scale = func_332B50(0.01666666753590107f, 0.02500000223517418f) * pvars->spread;
-        elevation = func_332BB0(0.0f, 1.396263599395752f);
-        yaw_offset = func_332BB0(0.0f, 1.5707964897155762f);
-        func_33B330(vel, scale, func_307620(hero_yaw, yaw_offset), elevation);
-        particle = func_347040(pos, sign, vel, pvars->is_bright ? 0xD10572 : 0x5A182, 0.0f, 1.0f, 1.01f, pvars->spread * 31500.001953125f, 0);
+        pos[1] = moby->position[1] + math_random_signed_float_range(0.0f, 0.5f) * pvars->spread;
+        pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.5f) * pvars->spread;
+        scale = math_random_float_range(0.01666666753590107f, 0.02500000223517418f) * pvars->spread;
+        elevation = math_random_signed_float_range(0.0f, 1.396263599395752f);
+        yaw_offset = math_random_signed_float_range(0.0f, 1.5707964897155762f);
+        vec_build_spherical_offset(vel, scale, FastAddRotations(hero_yaw, yaw_offset), elevation);
+        particle = SpawnSpinningSparkParticle(pos, 0.0f, 1.0f, 1.01f, sign, vel, pvars->spread * 31500.001953125f, pvars->is_bright ? 0xD10572 : 0x5A182, 0);
         colors = g_record_particle_colors;
         if (particle) {
             particle_data = particle->data;
             {
-                int index = func_001163B0() % 2;
+                int index = rand() % 2;
                 particle->blend = colors.v[index];
             }
             if (pvars->is_bright)
-                particle->timer = func_332AF8(120, 150);
+                particle->timer = math_random_int_range(120, 150);
             else
-                particle->timer = func_332AF8(90, 120);
-            particle->draw_range = func_307778(4.0f) + 64;
+                particle->timer = math_random_int_range(90, 120);
+            particle->draw_range = FloatToInt(4.0f) + 64;
             *(int *)(particle_data + 4) = 3;
-            *(float *)(particle_data + 0x1C) = func_307768(func_332AF8(1, 10));
-            particle_data[0xA] = func_332AF8(64, 128);
+            *(float *)(particle_data + 0x1C) = IntToFloat(math_random_int_range(1, 10));
+            particle_data[0xA] = math_random_int_range(64, 128);
             particle_data[0xB] = (*(char *)((char *)particle + 0xA));
-            if (func_332AB8(4) != 0)
+            if (math_random_int_below(4) != 0)
                 particle->texture = g_part_tex_l05_by_type[34][0];
             else
                 particle->texture = g_part_tex_l05_by_type[105][0];
@@ -496,9 +462,7 @@ void EmitScaledParticleBurst(Moby *moby)
     }
 }
 
-/* func_L05_003CD1A8 is in L05_003CD1A8-g8.c. */
-
-/* Sets up the pvars of the four pulsing glow sprites (drawn by func_L05_003CD598): a random
+/* Sets up the pvars of the four pulsing glow sprites (drawn by space_pickup_draw_red_glow): a random
    phase, a phase rate, a staggered alpha timer and a size for each. */
 void space_pickup_init_glow(Moby *moby)
 {
@@ -510,11 +474,11 @@ void space_pickup_init_glow(Moby *moby)
     int alpha;
 
     for (i = 3; i >= 0; i--)
-        *phase++ = (float)func_332AB8(0xFF);
-    pvars->unk_10 = -1.0f;
-    pvars->unk_14 = -2.25f;
-    pvars->unk_18 = 1.25f;
-    pvars->unk_1C = 2.5f;
+        *phase++ = (float)math_random_int_below(0xFF);
+    pvars->rate[0] = -1.0f;
+    pvars->rate[1] = -2.25f;
+    pvars->rate[2] = 1.25f;
+    pvars->rate[3] = 2.5f;
     j = 3;
     alpha_timer = (int *)(&pvars->fade_timer);
     alpha = 0xFF;
@@ -523,19 +487,11 @@ void space_pickup_init_glow(Moby *moby)
         alpha_timer = (int *)((char *)alpha_timer - 4);
         alpha -= 0x40;
     }
-    pvars->unk_30 = 2.8f;
-    pvars->unk_34 = 3.5f;
-    pvars->unk_3C = 2.8f;
-    pvars->unk_38 = 3.5f;
+    pvars->size[0] = 2.8f;
+    pvars->size[1] = 3.5f;
+    pvars->size[3] = 2.8f;
+    pvars->size[2] = 3.5f;
 }
-
-/* func_L05_003CEFA0 is in L05_003CEFA0.c. */
-
-/* func_L05_003CF040 is in L05_003CF040-g8.c. */
-
-/* func_L05_003CF350 is in L05_003CF350-g8.c. */
-
-/* func_L05_003CFAB8 is in L05_0037B6D0-g8.c. */
 
 /* Converts an object id into a table index. */
 int moby_class_id_to_table_index(int class_id)
@@ -545,21 +501,12 @@ int moby_class_id_to_table_index(int class_id)
     return class_id - 0x953;
 }
 
-/* func_L05_003CFC48 is in L05_003CFC48-g8.c. */
-
-/* func_L05_003CFCF0 is in L05_003CFCF0-g8.c. */
-
-/* func_L05_003CFF90 is in L05_003CFF90.c. */
-
 extern int g_feltzin_challenge_state[];
 
 extern char *g_feltzin_enemy_table __attribute__((sda));
 
-extern void func_37AEC0(char *, int);
+extern void moby_init_spawned_sub_object(char *, int);
 
-extern float func_332C18(void);
-
-extern void func_33B330(void *, float, float, float);
 
 /* Initializes a moby of the space challenge: sets its state to 1 and scale to 0.06, clears its
    pvars timers, and places it at a random point in a sphere around the center of the spawn
@@ -572,37 +519,31 @@ void moby_init_reach_and_position(Moby *moby)
 
     moby->state = 1;
     moby->flags = moby->flags | 0x100;
-    *(int *)(func_379CA0(moby) + 0x148) = 1;
-    func_37AEC0(moby, 1);
+    *(int *)(moby_get_motion_data(moby) + 0x148) = 1;
+    moby_init_spawned_sub_object(moby, 1);
     spawn_cuboid = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
-    pvars->unk_1BC = -1;
-    pvars->unk_1C0 = -1;
+    pvars->loop_sound = -1;
+    pvars->near_sound = -1;
     pvars->info.health = 1.0f;
     pvars->fire_delay = 0;
     moby->scale = 0.06f;
-    radius = func_332B50(0.0f, *(float *)spawn_cuboid);
-    angle_a = func_332C18();
-    angle_b = func_332C18();
-    func_33B330(moby->position, radius, angle_a, angle_b);
-    func_306630(moby->position, spawn_cuboid + 0x30, moby->position);
+    radius = math_random_float_range(0.0f, *(float *)spawn_cuboid);
+    angle_a = math_random_angle();
+    angle_b = math_random_angle();
+    vec_build_spherical_offset(moby->position, radius, angle_a, angle_b);
+    FastVecAdd(moby->position, spawn_cuboid + 0x30, moby->position);
 }
-
-/* func_L05_003D0728 is in the sibling unit L05_003D0728-g8.c. */
 
 /* Picks a random point inside a box and moves it by a matrix. */
 void math_random_point_in_box_transformed(float *out, char *matrix)
 {
-    out[0] = func_332B50(-1.0f, 1.0f);
-    out[1] = func_332B50(-1.0f, 1.0f);
-    out[2] = func_332B50(-1.0f, 1.0f);
+    out[0] = math_random_float_range(-1.0f, 1.0f);
+    out[1] = math_random_float_range(-1.0f, 1.0f);
+    out[2] = math_random_float_range(-1.0f, 1.0f);
     out[3] = 1.0f;
-    func_306AD8(out, out, matrix);
-    func_306630(out, out, matrix + 0x30);
+    matrix_mul_vec3(out, out, matrix);
+    FastVecAdd(out, out, matrix + 0x30);
 }
-
-/* func_L05_003D0960 is in L05_003D0960-g8.c. */
-
-/* func_L05_003D0B20 is in L05_003D0B20-g8.c. */
 
 
 extern float *moby_get_target_info(char *a0);
@@ -619,7 +560,7 @@ void moby_build_timer_vectors_from_matrix(char *position, char *direction, Moby 
     float lead_direction[4];
     float lead_offset[4];
     float aim_point[4];
-    float *target_values;
+    TargetInfo *target_values;
 
     if (target == 0)
         return;
@@ -629,7 +570,7 @@ void moby_build_timer_vectors_from_matrix(char *position, char *direction, Moby 
         return;
     gravity_get_up_direction(position, (char *)lead_direction, 1);
     target_values = moby_get_target_info(target);
-    FastVecScale(lead_offset, lead_direction, *(float *)((char *)target_values + 0x10));
+    FastVecScale(lead_offset, lead_direction, target_values->aim_height);
     FastVecAdd(aim_point, (float *)(target->position), lead_offset);
     moby_rotate_toward_vector(position, direction, aim_point, spring_state, f0, f1, f2, lead_direction);
 }
@@ -676,10 +617,6 @@ void moby_rotate_toward_vector(void *position, void *direction, void *aim_point,
     vec_rotate_by_quaternion(direction, direction, axis);
 }
 
-/* func_L05_003D1368 is in L05_003D1368-g8.c. */
-
-/* func_L05_003D15E8 is in L05_003D15E8.c. */
-
 /* Like moby_init_reach_and_position for another kind of moby: sets its state to 1 and scale to
    0.04, resets its pvars and places it at a random point around the center of the selected spawn
    cuboid. */
@@ -691,19 +628,19 @@ void moby_init_state_and_position(Moby *moby)
 
     moby->state = 1;
     moby->flags = moby->flags | 0x100;
-    *(int *)(func_379CA0(moby) + 0x148) = 5;
-    func_37AEC0(moby, 1);
+    *(int *)(moby_get_motion_data(moby) + 0x148) = 5;
+    moby_init_spawned_sub_object(moby, 1);
     spawn_cuboid = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
     pvars->info.health = 5.0f;
     pvars->sound_2F0 = -1;
     pvars->sound_2F4 = -1;
     pvars->timer = 0;
     moby->scale = 0.04f;
-    radius = func_332B50(0.0f, *(float *)spawn_cuboid);
-    angle_a = func_332C18();
-    angle_b = func_332C18();
-    func_33B330(moby->position, radius, angle_a, angle_b);
-    func_306630(moby->position, spawn_cuboid + 0x30, moby->position);
+    radius = math_random_float_range(0.0f, *(float *)spawn_cuboid);
+    angle_a = math_random_angle();
+    angle_b = math_random_angle();
+    vec_build_spherical_offset(moby->position, radius, angle_a, angle_b);
+    FastVecAdd(moby->position, spawn_cuboid + 0x30, moby->position);
     pvars->unk_26C = 0;
 }
 
@@ -714,22 +651,15 @@ void moby_spawn_effect_after_guards(Moby *moby)
     SpaceEnemyVars *pvars = moby->pvars;
     char *motion;
 
-    motion = func_379CA0(moby);
+    motion = moby_get_motion_data(moby);
     if (motion == 0)
         return;
     if (*(int *)(motion + 0x120) == 0)
         return;
     if (pvars->timer != 0)
         return;
-    func_379FA0(moby, 0x60000090, 1, 0, 0.6f, 2.0f, 1.0f, 1.3f, 0, -1, 0);
-    if (func_332AB8(3) == 0)
-        func_3719A8(0, 0, moby, 0x97C);
+    SpawnSpaceProjectile(moby, 0x60000090, 1, 0.6f, 0, 2.0f, 1.0f, 1.3f, 0, -1, 0);
+    if (math_random_int_below(3) == 0)
+        snd_play_from_class_bank(0, 0, moby, 0x97C);
     pvars->timer = 0x3C;
 }
-
-/* func_L05_003D1AB8 is in L05_003D1AB8-g8.c. */
-
-/* func_L05_003D2048 is in L05_003D2048-g8.c. */
-
-/* func_L05_003D2618 is in L05_003D2618-g8.c. */
-

@@ -2,8 +2,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "pvars/guard.h"
 
-/* func_L12_00413CE0 is a unit of its own: it needs the opt-in quadword-copy profile and its
+/* path_hand_state_to_nearest is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
@@ -44,7 +45,7 @@ extern u8 *g_path_zone_table[];
 /* Hands the object's path state to the nearest eligible entity of its group. */
 void path_hand_state_to_nearest(Moby *moby)
 {
-    PathState *state = moby->pvars;
+    GuardVars *state = moby->pvars;
     Moby *bestEntity;
     f32 bestDistance;
     f32 origin[4];
@@ -53,8 +54,8 @@ void path_hand_state_to_nearest(Moby *moby)
     PathState *entityState;
     f32 distance;
 
-    if (state->f2C0 != -1) {
-        *(VecQuad *)origin = *(VecQuad *)(g_path_zone_table[state->f2C0] + 0x10);
+    if (state->shield_path != -1) {
+        *(VecQuad *)origin = *(VecQuad *)(g_path_zone_table[state->shield_path] + 0x10);
         bestEntity = 0;
         bestDistance = 100000.0f;
         for (entry = g_moby_l12_group_lists[moby->group];
@@ -76,18 +77,18 @@ void path_hand_state_to_nearest(Moby *moby)
         if (bestEntity != 0) {
             PathState *target = bestEntity->pvars;
 
-            target->f2B0 = state->f2B0;
-            target->f2B4 = state->f2B4;
-            target->f2B8 = state->f2B8;
-            target->f2BC = state->f2BC;
-            target->f2C0 = state->f2C0;
-            target->f2D0 = state->f2D0;
-            target->f2D4 = state->f2D4;
+            target->f2B0 = state->walk_path;
+            target->f2B4 = state->leave_area;
+            target->f2B8 = state->target_in_leave_area;
+            target->f2BC = state->follows_shield;
+            target->f2C0 = state->shield_path;
+            target->f2D0 = state->starts_absent;
+            target->f2D4 = state->shield_moby;
             target->f2E0 = D_L12_001B1840_h;
-            target->f2DC = state->f2C0;
+            target->f2DC = state->shield_path;
             target->f2EA = 1;
             target->f302 = 2;
-            target->f303 = state->f303;
+            target->f303 = (*(u8 *)((u8 *)state + 0x303));
         }
     }
 }

@@ -147,11 +147,9 @@ typedef struct {
     float f1C;
     s32 f20;
 } L23Rec;
-extern s32 CollLine(void *, void *, s32, s32, void *);
 extern void SpawnExplosionEffects_pal(u8 *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                           float, float, float, float, float, float, float);
 extern int coll_process_hit(void *, s32, s32, void *, float);
-extern void vec_turn_toward_target(void *, void *, void *, void *, void *, void *, float, float, float, float);
 
 void homing_l23_shot_update_pal(Moby *shot) {
     float up[4] __attribute__((aligned(16)));

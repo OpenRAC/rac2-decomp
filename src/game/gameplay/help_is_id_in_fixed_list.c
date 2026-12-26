@@ -1,25 +1,18 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "enums/item_id.h"
-#include "game/text.h"
 #include "game/moby.h"
+#include "game/text.h"
+
 
 typedef struct { int id; int value; } MappingEntry;
 
 typedef struct { int v[12]; } Blob;
 
-typedef struct {
-    unsigned int marker;
-    unsigned char reserved04[0x38];
-    unsigned short class_code;
-    unsigned char reserved3E[0xa2];
-} MappedClassEntry;
-
 
 extern MappingEntry g_help_mapping_table[];
 
 extern Blob g_help_fixed_id_list;
-
 
 
 extern void *memset(u8 *, s32, s32);
@@ -61,7 +54,7 @@ extern int help_is_id_in_either_table(int);
 
 /* Find a mapped record by its unsigned halfword class and return its opaque word. */
 
-/* func_002889B8 : clears three fields, initializes a block, then sets two flags */
+/* req_reset_queue : clears three fields, initializes a block, then sets two flags */
 
 /* 48-byte `ldl/ldr` → `sdl/sdr` stack copy of an absolute global, then a */
 /* Checks whether a help id is in a fixed list of ids. Returns 1 if found, otherwise 0. */
@@ -114,9 +107,9 @@ unsigned int help_find_record_marker_by_class(unsigned int key)
 {
     int i;
     for (i = 0; i < 56; i++) {
-        MappedClassEntry *record = (MappedClassEntry *)&g_weapon_l00_table[g_item_slot_to_record[i]].is_weapon;
-        if (record->class_code == key)
-            return record->marker;
+        WeaponRow *record = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[i]].is_weapon;
+        if (record->icon == key)
+            return record->is_weapon;
     }
     return 0;
 }
@@ -150,9 +143,9 @@ void help_show_message_for_id(int helpId)
     messageId = -1;
     table = g_help_message_id_tables;
     {
-        MappedClassEntry *entry = (MappedClassEntry *)&g_weapon_l00_table[g_item_slot_to_record[helpId]].is_weapon;
+        WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[helpId]].is_weapon;
         int *actionList = 0;
-        if (entry->reserved04[0] < 6) {
+        if (entry->level < 6) {
             actionList = (int *)table.slot[((u8 *)entry)[4]];
         }
         if (actionList) {

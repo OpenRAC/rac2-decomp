@@ -19,7 +19,7 @@ extern char *g_region_group_table[] __attribute__((sda));
 extern char *D_L00_001B1B00_sda __attribute__((sda));
 extern char *g_object_pointer_table[];
 
-extern int func_L00_002EE340(void *a, void *b);
+extern int is_point_in_sphere(void *a, void *b);
 
 /* Tells whether a point is inside the region with the given index, by testing its bounds and then each of its shapes. */
 int coll_point_inside_region(void *pos, int index)
@@ -36,7 +36,7 @@ int coll_point_inside_region(void *pos, int index)
     if (index >= *(int *)base)
         return 0;
     off = index * 0x30 + 0x20;
-    if (func_L00_002EE340(pos, base + off) == 0)
+    if (is_point_in_sphere(pos, base + off) == 0)
         return 0;
     rec = (RecordView *)(D_L00_001B1B00_sda + off);
     for (i = 0; i < rec->n12; i++) {

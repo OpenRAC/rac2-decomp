@@ -6,6 +6,8 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/animation.h"
+#include "game/render.h"
+#include "game/ui.h"
 
 /* The clear proves an 80-byte state span; this view covers that span. */
 typedef struct TrailCamera {
@@ -32,12 +34,7 @@ typedef struct SceneManager {
 extern SceneManager g_ship_trail_state;
 extern TrailCamera g_trail_camera;
 
-extern void InitializeBoltPointChain(char *);
-extern void beam_update_chain_points(char *);
 extern void ship_build_trail_mesh(void *);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
-extern char *tv_screen_find_nearest(float, float, float);
 
 /* Per-frame level script for the Oozla intro scene. It tweaks a few objects and runs the trailing camera that follows the player. */
 void oozla_intro_scene_update(void)

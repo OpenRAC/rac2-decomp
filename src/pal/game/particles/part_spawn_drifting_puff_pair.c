@@ -27,4 +27,3 @@ void part_spawn_drifting_puff_pair_pal(float *self, int unused, int basis)
     part_spawn_ground_effect(self, 0x19, 0x7F7F7F7F, 1, -sign, vec, 0, scale * 0.07000000029802322f,
                   scale * 0.699999988079071f, 0.006000000052154064f);
 }
-

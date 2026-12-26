@@ -2,7 +2,7 @@
 #include "game/text.h"
 #include "game/render.h"
 
-/* func_PAL_L04_0041B5C0 (PAL, levels 4 and 11): the PAL copy of v2.00's func_US2_L04_00418348
+/* menu_draw_box_two_labels_pal (PAL, levels 4 and 11): the PAL copy of v2.00's race_draw_title_box_us2
    (src/us2/levels/shared/vehicles/race_draw_title_box.c), with PAL's text id for the label. It draws a framed
    menu box titled 0xA41, a highlight bar sized to the width of label 0xE51 (at least the box
    width), and that label centred below it. The coordinates go through the menu_coord and label_y

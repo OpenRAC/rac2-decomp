@@ -15,10 +15,10 @@ extern int g_hero_tether_enabled;
 extern ActionChoices g_creature_action_choices;
 extern float g_creature_float_threshold __attribute__((sda));
 extern int flying_creature_update_state(unsigned char *);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, void *, float, float);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
 extern float coll_sample_height_at_position(unsigned char *, void *, void *);
-extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void creature_tick_timers(void *);
 
 /* Per-frame update for the moby of class 3214: a creature that picks between idle, walking and
@@ -70,7 +70,7 @@ void creature_update(Moby *object) {
             matrix_mul_vec3(&workspace.position, &seed, object->rot_rows);
             FastVecAdd(&workspace.position, &workspace.position, object->position);
             PlayMobySound(13, 0, (char *)object);
-            SpawnExplosion(&workspace.position, 0, 25, 20, 20, 20, 45, 0, 0, 1, 0, 0, 0.8f, 20.0f);
+            SpawnExplosion(&workspace.position, 0.8f, 0, 25, 20, 20, 20, 45, 0, 0, 1, 0, 0, 20.0f);
             mat_get_euler_angles(object->rot_rows, object->rot);
             vec_scale_to_length(&velocity, private->reaction.velocity, 0.083333336f);
             part_spawn_masked_debris((char *)object, 0x3F8, velocity.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
@@ -119,8 +119,7 @@ void creature_update(Moby *object) {
         time = moby_get_anim_value((char *)object);
         if (object->seq == object->next_seq && time >= 18.0f && time <= 24.0f) {
             for (i = 0; i < 2; i++)
-                coll_sweep_from_object(object, *(char **)((char *)private + 0x270 + i * 4) + 0x10,
-                              0x4000001, 0, 1, 0, 0.333f, (float)(unsigned char)*(char *)&private->info.damage, 1.0f);
+                coll_sweep_from_object(object, *(char **)((char *)private + 0x270 + i * 4) + 0x10, 0.333f, 0x4000001, (float)(unsigned char)*(char *)&private->info.damage, 1.0f, 0, 1, 0);
         }
         break;
     }

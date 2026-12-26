@@ -1,11 +1,11 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 #include "pvars/debris_shrinking_spinning.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void func_002A0F48(void *moby);
 
 /* Creates a ring-shaped shockwave effect at a position. The ring starts with a random spin and grows in size (PAL copy). */
 char *part_spawn_shockwave_ring_pal(char *parent, char *position, char *child_pos, s32 index, u8 r, u8 g, u8 b, u8 a, f32 scale)
@@ -40,7 +40,7 @@ char *part_spawn_shockwave_ring_pal(char *parent, char *position, char *child_po
         moby->scale = IntToFloat(index - (short)(*(u16 *)&child_vars->duration - 3))
                 * child_vars->full_size / IntToFloat(child_vars->duration);
         child_vars->full_alpha = a;
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }

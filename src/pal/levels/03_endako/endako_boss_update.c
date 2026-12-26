@@ -1,11 +1,15 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
-#include "game/math.h"
 #include "game/audio.h"
 #include "game/camera.h"
-/* func_PAL_L03_003F8E58, the PAL copy of func_L03_003F4638: the same C, where rename func_L03_003F5590 becomes func_PAL_L03_003F9DE0; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L03_003F62C8 becomes func_PAL_L03_003FAB20; rename func_L03_003D9820 becomes func_PAL_L03_003DDB50; rename func_002AEB60 becomes func_PAL_002AF6C0; rename func_L03_003E18D8 becomes func_PAL_L03_003E5DE8; rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_0032DA58 becomes func_PAL_0032F3B8; rename func_002A6C58 becomes func_PAL_002A7650; rename func_L03_003F6080 becomes func_PAL_L03_003FA8D8; scale D_L03_001B1040; wrap H(e,0x96) (((int)({e}) * 5 + 2) / 6); .... */
+#include "game/math.h"
+#include "game/moby.h"
+
+extern int flag_set_first_pending(struct Moby *moby);
+extern int req_launch_queued(void *queue);
+extern int req_push_queue(void *queue, int value);
+extern void script_queue_keyed_request(int request_key, int request_value);
+/* endako_boss_update_pal, the PAL copy of endako_boss_update: the same C, where rename endako_boss_update_damage becomes endako_boss_update_damage_pal; rename anim_start_blended becomes anim_start_blended_pal; rename boss_choose_next_behaviour becomes boss_choose_next_behaviour_pal; rename spark_shot_spawn becomes spark_shot_spawn_pal; rename math_is_value_within_step becomes math_is_value_within_step_pal; rename object_spawn_and_init becomes object_spawn_and_init_pal; rename SpawnExplosion becomes SpawnExplosion_pal; rename part_spawn_blast_effect_moby becomes part_spawn_blast_effect_moby_pal; rename SetDeathBits becomes SetDeathBits_pal; rename endako_boss_update_parts becomes endako_boss_update_helpers_pal; scale g_endako_boss_turn_count; wrap H(e,0x96) (((int)({e}) * 5 + 2) / 6); .... */
 /* The 15-state per-frame update of one Endako entity. -G8 for its small data;
  * -g (config/cflags.txt) gives the two nops retail has before state 12's div.s.
  *

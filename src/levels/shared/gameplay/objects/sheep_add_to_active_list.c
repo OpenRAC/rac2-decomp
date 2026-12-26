@@ -1,14 +1,14 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_L00_00403CB8 in its own unit (default flags): it registers arg in the
-   first free one of the 16 slots at 0x001B2C30 or, when func_L00_00403C30 says
+#include "game/gameplay.h"
+/* sheep_add_to_active_list in its own unit (default flags): it registers arg in the
+   first free one of the 16 slots at 0x001B2C30 or, when sheep_is_active_list_full says
    the table is busy, evicts a random slot (both release hooks see it) and puts
    arg there. The plain indexed loop is what gives retail its second walking
    pointer and the copy in the beqz delay slot. */
 extern int *g_sheep_active_list[] MACRO_ADDR;
 extern int sheep_is_active_list_full(void);
-extern void func_L00_00403900(int *v);
-extern void func_L00_00403C68(int *v);
+extern void moby_release_slot_by_id(int *v);
 
 /* Adds a sheep to the list of 16 active sheep. If the list is full, a random old sheep is removed to make room. */
 void sheep_add_to_active_list(int *arg)
@@ -23,8 +23,8 @@ void sheep_add_to_active_list(int *arg)
         }
     } else {
         int **slot = &g_sheep_active_list[math_random_int_below(16)];
-        func_L00_00403900(*slot);
-        func_L00_00403C68(*slot);
+        explosion_effect_update(*slot);
+        moby_release_slot_by_id(*slot);
         *slot = arg;
     }
 }

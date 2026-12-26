@@ -5,10 +5,10 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "game/collision.h"
 typedef struct { float f0, f4, f8, fC; } Quad;
-extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
 /* The EE ABI assigns integer and FP argument registers independently. */
-extern float MobySpringTurn(void *, float, float, float, float, void *);
+extern float MobySpringTurn(void *, float, void *, float, float, float);
 
 /* Steer toward the selected target, adjust elevation, and apply movement. */
 /* Moves the sandfly toward its target: it turns, speeds up and slows down, follows the ground height and reports if it arrived. */
@@ -42,8 +42,7 @@ int sandfly_move_toward_target(Moby *object, float turn, float turnAccel, float 
         speed = limit;
     else if (speed < -limit)
         speed = -limit;
-    MobySpringTurn(object,heading,turn*4.848137450608192e-06f,
-                  turnAccel*4.848137450608192e-06f,turnDamp*0.0002908882452175021f,&state->turn_velocity);
+    MobySpringTurn(object, heading, &state->turn_velocity, turn*4.848137450608192e-06f, turnAccel*4.848137450608192e-06f, turnDamp*0.0002908882452175021f);
     point[0]=FastCos(heading)*speed*10.0f;
     point[1]=FastSin(heading)*speed*10.0f;
     point[2]=0;
@@ -63,8 +62,7 @@ int sandfly_move_toward_target(Moby *object, float turn, float turnAccel, float 
     object->position[2]-=0.4f;
     object->rot[1]=math_turn_angle_toward_target(&state->pitch_velocity,object->rot[1],pitch,
                                           0.0017453294713050127f,0.0008726647356525064f,0.0008726647356525064f);
-    if (result&7) MobySpringTurn(object,heading,turn*1.4544411897077225e-05f,
-                                turnAccel*4.848137450608192e-06f,turnDamp*0.0008726647356525064f,&state->turn_velocity);
+    if (result&7) MobySpringTurn(object, heading, &state->turn_velocity, turn*1.4544411897077225e-05f, turnAccel*4.848137450608192e-06f, turnDamp*0.0008726647356525064f);
     state->speed=speed;
     return result;
 }

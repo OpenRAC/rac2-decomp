@@ -5,6 +5,8 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/camera.h"
+#include "game/render.h"
+#include "game/save.h"
 /* Handles Joba class selection, confirmation, cancel and repeated directional input. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -13,11 +15,8 @@
 #include "structs/pad.h"
 #include "enums/item_id.h"
 
-extern int mode_get_stack_top(void);
 extern int arena_get_challenge_save_index(unsigned int);
-extern int request_begin_slot(int, int, int, int, u8 *);
 extern void arena_cancel_challenge_menu(u8 *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void arena_draw_menu_panel(void *);
 extern int g_challenge_pad_flags[3];
 
@@ -28,16 +27,11 @@ typedef struct {
     int field1c0, field1c4;
 } InputView;
 extern unsigned char g_item_slot_to_record[], g_game_flag_table[];
-typedef struct {
-    u8 pad[4];
-    u8 enabled;
-    u8 rest[0xdb];
-} MenuRecord;
 extern WeaponRow g_weapon_l02_table[];
-#define MENU ((MenuRecord *)D_L02_00264A70)
+#define MENU ((WeaponRow *)g_weapon_l02_table)
 /* The class pointer table is addressed through gp. */
 extern int g_arena_challenge_table_2 __attribute__((sda));
-#define TABLE ((int **)&D_L02_001B1190)
+#define TABLE ((int **)&g_arena_challenge_table_2)
 
 /* Handles the challenge menu: moving up and down the list, picking a challenge, and cancelling. */
 void arena_update_challenge_menu(Moby *object)
@@ -53,12 +47,12 @@ void arena_update_challenge_menu(Moby *object)
                 if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
                 if (i>=12 && !flag_is_byte_set()) continue;
                 if (i==7) {
-                    MenuRecord *choice = (MenuRecord *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
-                    if (!choice->enabled) continue;
+                    WeaponRow *choice = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                    if (!choice->level) continue;
                 }
                 if (i==8) {
-                    MenuRecord *choice = (MenuRecord *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
-                    if (!choice->enabled) continue;
+                    WeaponRow *choice = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
+                    if (!choice->level) continue;
                 }
                 state->selected_challenge=i;
                 state->timer_11A=15;
@@ -76,12 +70,12 @@ void arena_update_challenge_menu(Moby *object)
                 if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
                 if (i>=12 && !flag_is_byte_set()) continue;
                 if (i==7) {
-                    MenuRecord *choice = (MenuRecord *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
-                    if (!choice->enabled) continue;
+                    WeaponRow *choice = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                    if (!choice->level) continue;
                 }
                 if (i==8) {
-                    MenuRecord *choice = (MenuRecord *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
-                    if (!choice->enabled) continue;
+                    WeaponRow *choice = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
+                    if (!choice->level) continue;
                 }
                 state->selected_challenge=i;
                 found=1;

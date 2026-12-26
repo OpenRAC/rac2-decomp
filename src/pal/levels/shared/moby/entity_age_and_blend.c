@@ -13,7 +13,7 @@ typedef struct EntityL01AgeAndBlendVars {
 
 extern f32 g_moby_hit_radius_scale __attribute__((sda));
 
-/* Same body as func_L03_0042B930, with this function's own callees. */
+/* Same body as entity_age_and_blend, with this function's own callees. */
 void entity_l01_age_and_blend_pal(Moby *moby) {
     EntityL01AgeAndBlendVars *vars = moby->pvars;
     u8 *owner = moby->pclass;

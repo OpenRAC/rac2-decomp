@@ -1,7 +1,17 @@
 #include "common.h"
+#include "structs/move_query.h"
 #include "vector_math.h"
-/* func_PAL_0030F460, the PAL copy of func_0030E030: the same C, where 0.0030555557f becomes 0.0044f,
- * both func_002ACB48 0.5f become 0.6f, 0.02f becomes 0.024f and the func_002A7470 blend 10 becomes 8. */
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/hero.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/animation.h"
+/* projectile_update_pal, the PAL copy of projectile_update: the same C, where 0.0030555557f becomes 0.0044f,
+ * both vec_add_random_offset 0.5f become 0.6f, 0.02f becomes 0.024f and the anim_start_blended blend 10 becomes 8. */
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -16,31 +26,13 @@ typedef struct ProjectileVars {
     /* 0x40 */ s32 unk_40;
 } ProjectileVars;
 
-typedef struct {
-    Vec4 previous, position, velocity;
-    char *owner;
-    int *ignore;
-    int ignore_count;
-    float radius, friction, bounce;
-    int flags, mask, response, surface, gravity;
-    float max_turn;
-} CollisionQuery;
 extern int g_hero_effect_inhibit MACRO_ADDR;
 extern Vec4 g_coll_hit_normal;
 extern u16 g_projectile_moby_index_list[] MACRO_ADDR;
-extern void anim_start_blended(char *, int, int, int), moby_get_facing_direction(void *, float *);
-extern void vec_scale_to_length(void *, void *, float), FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *), FastSin(float), FastCos(float);
-extern void FastVecScale(void *, void *, float), quaternion_to_rotation_basis(void *, void *), multiply_matrix3x3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *), part_steer_effect_direction(int, void *, void *), vec_add_object_direction_scaled(void *, float *, float);
-extern void vec_transform_or_copy(void *, void *), shop_trigger_current_state_effect(int, int);
-extern int CollideSweptSphere(CollisionQuery *), weapon_get_group(int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern void moby_spring_away_from_player_game_pal(char *), moby_apply_hit_damage_game_pal(char *), effect_slot_free(int), RemoveMobyFromIndexList(int, u16 *), DeleteMoby(void *);
-extern void copy_matrix_rotation(void *, void *), mat_get_euler_angles(float *, float *), euler_rotation_basis(void *, void *);
+extern void moby_spring_away_from_player_game_pal(char *), moby_apply_hit_damage_game_pal(char *);
 /* Retail returns a boolean, despite a legacy caller declaring this helper void. */
-extern int moby_transform_point_and_rotation_by_parent(int, int, void *, void *, void *, void *);
 /* Steers a moving projectile, resolves its collision, then follows a struck moby. */
 void projectile_update_pal(Moby *moby) {
     /* The 96-byte collision query and following attachment transform have
@@ -50,7 +42,7 @@ void projectile_update_pal(Moby *moby) {
         Vec4 rotation[3];
         int ignore[2];
         union {
-            CollisionQuery query;
+            MoveQuery query;
             struct { Vec4 transform[4], angles, adjusted; } attachment;
         } phase;
         Vec4 scatter;
@@ -83,14 +75,14 @@ void projectile_update_pal(Moby *moby) {
         vec_transform_or_copy(moby->position, moby->position);
         shop_trigger_current_state_effect((int)state->destination, (int)state->destination);
         scratch.ignore[0] = 0; scratch.ignore[1] = 0x232;
-        qcopy(&scratch.phase.query.previous, &scratch.old_position);
-        qcopy(&scratch.phase.query.position, moby->position);
+        qcopy(&scratch.phase.query.start, &scratch.old_position);
+        qcopy(&scratch.phase.query.end, moby->position);
         qcopy(&scratch.phase.query.velocity, state->destination);
-        scratch.phase.query.owner = moby; scratch.phase.query.ignore = scratch.ignore; scratch.phase.query.ignore_count = 2;
+        scratch.phase.query.moby = moby; scratch.phase.query.ignored = scratch.ignore; scratch.phase.query.ignored_count = 2;
         scratch.phase.query.radius = 0.2f; scratch.phase.query.friction = 0.45f; scratch.phase.query.bounce = 0.5555556f;
         scratch.phase.query.flags = 0; scratch.phase.query.mask = 0; scratch.phase.query.gravity = 1; scratch.phase.query.response = 1; scratch.phase.query.max_turn = 0.174f;
         collision = CollideSweptSphere(&scratch.phase.query);
-        qcopy(moby->position, &scratch.phase.query.position);
+        qcopy(moby->position, &scratch.phase.query.end);
         qcopy(state->destination, &scratch.phase.query.velocity);
         if (g_hero_effect_inhibit && moby->position[2] < 462.43f) {
             vec_add_random_offset(scratch.scatter.f, 0.6f);
@@ -99,7 +91,7 @@ void projectile_update_pal(Moby *moby) {
             moby->state = 6;
         }
         if (collision != 2) break;
-        hit = scratch.phase.query.owner;
+        hit = scratch.phase.query.moby;
         if (hit) {
             type = hit->oclass;
             if (type == 0xCB || type == 0x1366 || type == 0x1367) goto accelerate;

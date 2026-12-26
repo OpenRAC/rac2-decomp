@@ -8,8 +8,9 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/hero.h"
+#include "game/particles.h"
 /* -G16 -Wa,-G16 lets the two 9-byte state-transition tables (nw + old * 3) take retail's $gp form.
- * Both func_0029F338(self); return; tails are written out: jump2 cross-jumps them after sched2, and
+ * Both DeleteMoby(self); return; tails are written out: jump2 cross-jumps them after sched2, and
  * until then the second a0 set in case 14's block gives a0 = self its extra dependent. */
 #include "pvars/moby4070.h"
 #include "structs/moby.h"
@@ -29,11 +30,7 @@ extern u8 g_next_state_table[9] __attribute__((sda));
 extern u8 g_next_anim_table[9] __attribute__((sda));
 extern void STUB_printf(const char *, ...);
 extern float MobySpringTurn(void *, float, void *, float, float, float);
-extern void *part_spawn_ripple(void *, void *, int, float, float);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 extern void moby_update_empty_alt(void *, void *, void *);
-extern int math_blend_scaled_count(void *, void *, int, int, float, float);
-extern int func_001163B0(void);
 extern int knockback_step(void *, void *);
 extern int moby_find_nearest_target(void *, void *, float);
 extern void part_update_attached_scale(void *, int, void *, float);
@@ -43,7 +40,7 @@ extern int spawn_record_resolve_links(void *, void *);
 extern void actor_choose_free_heading(void *, void *);
 extern void actor_apply_fall_move(void *, void *, float, float, float);
 extern int actor_adjust_speed_facing(void *, void *, float, float, float, float, float, float, float);
-extern void actor_try_pickup_transition(void *, void *, int, int, float, float, float, float, float, int, int, int, void *);
+extern void actor_try_pickup_transition(void *, float, void *, float, int, int, float, float, float, int, int, int, void *);
 extern int actor_probe_hits_target(void *, void *, float);
 extern int group_is_member_in_state_range(void *, int, int);
 
@@ -137,7 +134,7 @@ void UpdateMoby4070(Moby *self) {
             if (g_game_l06_frame_counter[0] % 45 == self->uid && math_random_int_below(2) == 0) {
                 RippleDisturb(g_ripple_l06_disturb_x, g_ripple_l06_disturb_y[0], 1, self->position[0], self->position[1], float_b, float_a);
             }
-            if (g_game_l06_frame_counter[0] % ((func_001163B0() & 7) + 0x14) == 0) {
+            if (g_game_l06_frame_counter[0] % ((rand() & 7) + 0x14) == 0) {
                 float_c = math_random_float_range(1.5f, 2.4000001f);
                 vec_head.f[0] += math_random_float_range(-0.150000006f, 0.150000006f);
                 vec_head.f[1] += math_random_float_range(-0.150000006f, 0.150000006f);
@@ -197,7 +194,7 @@ void UpdateMoby4070(Moby *self) {
                 if (self->next_seq != 1) {
                     anim_start_blended(self, 1, 0, 0xA);
                 }
-                vars->timer = func_001163B0() % 200 + 0x12C;
+                vars->timer = rand() % 200 + 0x12C;
                 vars->target_heading = math_random_angle();
                 self->state = 2;
             }
@@ -228,7 +225,7 @@ void UpdateMoby4070(Moby *self) {
                     if (self->next_seq != 0) {
                         anim_start_blended(self, 0, 0, 0xA);
                     }
-                    vars->timer = func_001163B0() % 120 + 0x3C;
+                    vars->timer = rand() % 120 + 0x3C;
                     self->state = 1;
                 }
             }
@@ -237,7 +234,7 @@ void UpdateMoby4070(Moby *self) {
                 if (self->next_seq != 0) {
                     anim_start_blended(self, 0, 0, 0xA);
                 }
-                vars->timer = func_001163B0() % 120 + 0x3C;
+                vars->timer = rand() % 120 + 0x3C;
                 self->state = 1;
             }
             if (hit.obj != NULL && hit.obj == g_hero.moby && actor_probe_hits_target(self, hit.obj, 1.5f) != 0) {
@@ -345,7 +342,7 @@ void UpdateMoby4070(Moby *self) {
                 if (self->next_seq != 4) {
                     anim_start_blended(self, 4, 0, 0xA);
                 }
-                vars->timer = func_001163B0() % 200 + 0x12C;
+                vars->timer = rand() % 200 + 0x12C;
                 vars->target_heading = math_random_angle();
                 self->state = 8;
             }
@@ -375,7 +372,7 @@ void UpdateMoby4070(Moby *self) {
                     if (self->next_seq != 3) {
                         anim_start_blended(self, 3, 0, 0xA);
                     }
-                    vars->timer = func_001163B0() % 120 + 0x3C;
+                    vars->timer = rand() % 120 + 0x3C;
                     self->state = 7;
                 }
             }
@@ -384,7 +381,7 @@ void UpdateMoby4070(Moby *self) {
                 if (self->next_seq != 3) {
                     anim_start_blended(self, 3, 0, 0xA);
                 }
-                vars->timer = func_001163B0() % 120 + 0x3C;
+                vars->timer = rand() % 120 + 0x3C;
                 self->state = 7;
             }
             vel_b = vars->drift;
@@ -422,12 +419,12 @@ void UpdateMoby4070(Moby *self) {
                 }
                 self->state = 8;
             }
-            actor_try_pickup_transition(self, vars, 0xA, 5, 17.0f, 20.0f, 1.0f, 1.0f, 1.0f, 4, 4, 0xB, hit.obj);
+            actor_try_pickup_transition(self, 17.0f, vars, 20.0f, 0xA, 5, 1.0f, 1.0f, 1.0f, 4, 4, 0xB, hit.obj);
             if (self->anim_flags & 2) {
                 if (self->next_seq != 4) {
                     anim_start_blended(self, 4, 0, 0xA);
                 }
-                vars->timer = func_001163B0() % 200 + 0x12C;
+                vars->timer = rand() % 200 + 0x12C;
                 self->state = 8;
             }
             if (next_state != 0xFF) {

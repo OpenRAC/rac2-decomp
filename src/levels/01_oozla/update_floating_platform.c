@@ -10,7 +10,6 @@
 typedef float Vec[4] __attribute__((aligned(16)));
 extern float level_get_water_height(void);
 extern void STUB_printf(const char *, ...);
-extern float math_approach_with_velocity(float *position, float target, float *velocity, float acceleration, float damping, float limit, int direction);
 extern void platform_sink_when_hit(void *);
 extern u8 *g_moby_l01_table __attribute__((sda));
 typedef struct {

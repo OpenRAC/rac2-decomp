@@ -7,6 +7,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
+#include "game/math.h"
 
 
 typedef struct {
@@ -21,9 +22,7 @@ typedef struct {
 
 extern char g_hero_l00_position[];
 
-extern int CollLine(void *, void *, int, void *, void *);
 extern void shot_damage_around(void *, void *, void *);
-extern int FastDecTimer(void *);
 
 /* Moves a shard flying through the air. It bursts when it hits something or runs out of time, and is removed if it leaves the map. */
 void shard_projectile_update(Moby *obj)

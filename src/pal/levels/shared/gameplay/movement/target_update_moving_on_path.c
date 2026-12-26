@@ -23,12 +23,11 @@ extern void SpawnExplosionEffects_pal(void *a0, float f12, void *a1, float f13, 
                           int t3, int s0, int s1, int s2, int s3);
 extern void update_lamp_glow_effects_pal(void *e);
 extern void blinking_lamp_update_pal(void *e);
-extern void func_002A0F48(void *e);
 
-/* Walks the group's entity list: each one moves along the path object (func_002C9828), turns its
+/* Walks the group's entity list: each one moves along the path object (path_sample_position), turns its
    angle and advances its phase; a hit by the player while it is active switches it off and spawns
-   the debris (func_PAL_L00_0032C328, func_PAL_002AC718); a live one tilts toward its turning speed
-   (func_002AA2E8) and runs the level's two update calls. */
+   the debris (part_explode_object_into_pieces_pal, SpawnExplosionEffects_pal); a live one tilts toward its turning speed
+   (ApproachValue) and runs the level's two update calls. */
 void target_update_moving_on_path_pal(unsigned char *group_owner) {
     unsigned char *path_vars = *(unsigned char **)(group_owner + 0x68);
     int *path = *(int **)(path_vars + 0x60);
@@ -102,7 +101,7 @@ void target_update_moving_on_path_pal(unsigned char *group_owner) {
                 blinking_lamp_update_pal(moby);
             }
         }
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
         list++;
     }
 }

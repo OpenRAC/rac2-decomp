@@ -2,7 +2,7 @@
 #include "structs/ui_pal.h"
 #include "game/ui.h"
 
-/* func_PAL_003402F0, the PAL copy of func_0033E348: the same C, where rename func_00348128 becomes func_PAL_0034A2F0. */
+/* list_menu_get_selected_index_pal, the PAL copy of list_menu_get_selected_index: the same C, where rename option_list_get_selected becomes option_list_get_selected_pal. */
 
 extern int list_menu_get_selected_index_pal(int);
 

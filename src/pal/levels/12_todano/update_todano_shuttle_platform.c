@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/hero.h"
@@ -8,10 +9,6 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-typedef union {
-    f32 f[4];
-    u32 q __attribute__((mode(TI)));
-} VecDDA8;
 extern u8 *D_L12_001B2E9C_gp SDATA(D_L12_001B2E9C);
 typedef struct {
     u8 pad[0x38];
@@ -38,8 +35,8 @@ void UpdateTodanoShuttlePlatform_pal(Moby *self)
     f32 old_pos[4] __attribute__((aligned(16)));
     f32 old_rot[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
-    VecDDA8 motion;
-    VecDDA8 temp;
+    Vec4 motion;
+    Vec4 temp;
     f32 work[4] __attribute__((aligned(16)));
     f32 distance_to_end, old_speed, angle;
     s32 *links, i;

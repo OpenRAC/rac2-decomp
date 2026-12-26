@@ -1,5 +1,6 @@
-/* func_PAL_L00_0041F868, the PAL copy of func_L00_0041A5C0: the same C, where rename func_002BE278 becomes func_PAL_002BEF58; rename func_0032D758 becomes func_PAL_0032F0B8. */
+/* lava_gun_update_blobs_pal, the PAL copy of lava_gun_update_blobs: the same C, where rename part_spawn_white_flash becomes part_spawn_white_flash_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal. */
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/damosel_lava_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -13,33 +14,22 @@
 #include "game/render.h"
 #include "game/moby.h"
 #include "game/audio.h"
+#include "game/collision.h"
 
-/* func_PAL_L00_0041F868 reads its entry table through $gp, hence -G8. */
+/* lava_gun_update_blobs_pal reads its entry table through $gp, hence -G8. */
 
 typedef struct { Vec4 pos, vel, accel; int next, active, handle, pad; } Entry;
-typedef struct {
-    char pad[0x18];
-    char *target;
-    int count;
-    Vec4 point;
-    char gap[0x10];
-    Vec4 normal;
-} Collision;
-typedef struct { char pad[0x70]; float direct, splash; char rest[0x68]; } ClassEntry;
 
 extern Entry *g_lava_gun_ring_entries __attribute__((sda));
-extern Collision g_collision_result;
+extern CollisionHit g_collision_result;
 extern char g_area_hit_targets[];
 extern WeaponRow g_weapon_l00_table[] NOT_SDA;
 
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int StartAttachedEffect_pal(void *, int, void *);
 extern void SpawnRandomTaperedQuadPair(void *, void *, void *, void *);
 extern void part_spawn_debris_piece(void *, void *, void *);
-extern int CollLine(void *, void *, int, void *, int);
 extern int coll_process_hit(void *, int, void *, int, float);
-extern int func_001163B0(void);
 
 /* Moves the Lava Gun blobs one step. A blob that lands sticks to the surface and splashes, and it hurts any enemy nearby. */
 void lava_gun_update_blobs_pal(Moby *object)
@@ -59,7 +49,7 @@ void lava_gun_update_blobs_pal(Moby *object)
     Entry *entry;
     Moby *target;
     int hit_count, j, next_index;
-    ClassEntry *class_entry;
+    WeaponRow *class_entry;
 
     for (i = 0; i < state->ring_count; i++) {
         resident = &g_hero;
@@ -90,7 +80,7 @@ void lava_gun_update_blobs_pal(Moby *object)
                 transform_vector(&small, &small, rot);
                 part_spawn_white_flash_pal(entry, &small, 0, -1);
                 vec_clear_128(&angles);
-                target = g_collision_result.target;
+                target = g_collision_result.moby;
                 if (target && target != resident->moby
                     && ((target->flags & 0x1000)
                         || target->pclass->type == 5)) {
@@ -98,18 +88,18 @@ void lava_gun_update_blobs_pal(Moby *object)
                     FastVecSub(&direction, target->position, object->position);
                     vec_scale_to_length(&direction, &direction, 1);
                     vec_scale_to_length(&hit, &hit, 1);
-                    class_entry = (ClassEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LAVA_GUN]].is_weapon;
-                    make_hit_descriptor(&hit, object, 0x910000, &direction, class_entry->direct);
+                    class_entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LAVA_GUN]].is_weapon;
+                    make_hit_descriptor(&hit, object, 0x910000, &direction, class_entry->damage);
                     hit.direction.q = direction.q;
                     hit.direction.f[3] = HIT_PUSH_MARK;
                     hit.type = 9;
                     hit.enabled = 1;
                     hit.flag = 1;
-                    hit.id = *(unsigned short *)(g_collision_result.target + 0xaa);
-                    QueueMobyImpact(g_collision_result.target, &hit);
-                    StartAttachedEffect_pal(g_collision_result.target, 0x1d, object);
+                    hit.id = *(unsigned short *)(g_collision_result.moby + 0xaa);
+                    QueueMobyImpact(g_collision_result.moby, &hit);
+                    StartAttachedEffect_pal(g_collision_result.moby, 0x1d, object);
                     PlayMobySound(1, 0, object);
-                    hit_count = coll_process_hit(g_collision_result.target + 0x10, 0x10, object, 0, 1.5f);
+                    hit_count = coll_process_hit(g_collision_result.moby + 0x10, 0x10, object, 0, 1.5f);
                     for (j = 0; j < hit_count; j++) {
                         target = ((char **)g_area_hit_targets)[j];
                         if (target == resident->moby)
@@ -117,8 +107,8 @@ void lava_gun_update_blobs_pal(Moby *object)
                         FastVecSub(&direction, target->position, object->position);
                         vec_scale_to_length(&direction, &direction, 1);
                         vec_scale_to_length(&hit, &hit, 1);
-                        class_entry = (ClassEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LAVA_GUN]].is_weapon;
-                        make_hit_descriptor(&hit, object, 0x910000, &direction, class_entry->splash);
+                        class_entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LAVA_GUN]].is_weapon;
+                        make_hit_descriptor(&hit, object, 0x910000, &direction, class_entry->damage_more[0]);
                         hit.direction.q = direction.q;
                         hit.direction.f[3] = HIT_PUSH_MARK;
                         hit.type = 9;
@@ -135,7 +125,7 @@ void lava_gun_update_blobs_pal(Moby *object)
                     }
                 } else {
                     next_index = index - 1;
-                    if (func_001163B0() % 11 == 0)
+                    if (rand() % 11 == 0)
                         SpawnRandomTaperedQuadPair(object, &g_collision_result.point, &temp, &angles);
                 }
             } else {
@@ -149,11 +139,11 @@ void lava_gun_update_blobs_pal(Moby *object)
         index = next_index;
         if (next_index < 0)
             index = 0x22;
-        if (func_001163B0() % 7 == 0) {
+        if (rand() % 7 == 0) {
             vec_scale_to_length(&temp, &entry->vel, 0.05f);
             part_spawn_debris_piece(object, entry, &entry->vel);
         }
-        if (func_001163B0() % 22 == 0) {
+        if (rand() % 22 == 0) {
             vec_scale_to_length(&temp, &entry->vel, 0.05f);
             part_spawn_white_flash_pal(entry, &temp, 0, -1);
         }

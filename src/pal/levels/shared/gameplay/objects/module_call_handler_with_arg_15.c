@@ -3,7 +3,7 @@
 extern int D_L00_001A904C_1 __attribute__((sda));
 extern int help_log_screen_update_pal(int, int);
 
-/* func_PAL_L00_0030F568, the PAL copy of func_L00_0030D718: the same C with its own offset and
+/* module_l00_call_handler_with_arg_15_pal, the PAL copy of module_l00_call_handler_with_arg_15: the same C with its own offset and
  * handler. */
 int module_l00_call_handler_with_arg_15_pal(int argument)
 {
@@ -30,7 +30,7 @@ void module_l00_call_handler_16_pal(void)
 
 extern int menu_handle_page_input_c_pal(int, int);
 
-/* func_PAL_L00_0030F5D8, the PAL copy of func_L00_0030D788: the same C with its own offset and
+/* module_l00_call_handler_with_arg_16_pal, the PAL copy of module_l00_call_handler_with_arg_16: the same C with its own offset and
  * handler. */
 int module_l00_call_handler_with_arg_16_pal(int argument)
 {
@@ -44,7 +44,7 @@ int module_l00_call_handler_with_arg_16_pal(int argument)
 
 extern int camera_screen_update_pal(int, int);
 
-/* func_PAL_L00_0030F618, the PAL copy of func_L00_0030D7C8: the same C with its own offset and
+/* module_l00_call_handler_with_arg_17_pal, the PAL copy of module_l00_call_handler_with_arg_17: the same C with its own offset and
  * handler. */
 int module_l00_call_handler_with_arg_17_pal(int argument)
 {
@@ -69,7 +69,7 @@ void module_l00_call_handler_17_pal(void)
 
 extern int menu_handle_page_input_a_pal(int, int);
 
-/* func_PAL_L00_0030F688, the PAL copy of func_L00_0030D838: the same C with its own offset and
+/* module_l00_call_handler_with_arg_18_pal, the PAL copy of module_l00_call_handler_with_arg_18: the same C with its own offset and
  * handler. */
 int module_l00_call_handler_with_arg_18_pal(int argument)
 {
@@ -94,7 +94,7 @@ void module_l00_call_handler_18_pal(void)
 
 extern int subtitles_screen_update_pal(int, int);
 
-/* func_PAL_L00_0030F6F8, the PAL copy of func_L00_0030D8A8: the same C with its own offset and
+/* module_l00_call_handler_with_arg_19_pal, the PAL copy of module_l00_call_handler_with_arg_19: the same C with its own offset and
  * handler. */
 int module_l00_call_handler_with_arg_19_pal(int argument)
 {
@@ -119,7 +119,7 @@ void module_l00_call_handler_19_pal(void)
 
 extern int progressive_scan_screen_update_pal(int, int);
 
-/* func_PAL_L00_0030F768, the PAL copy of func_L00_0030D918: the same C with its own offset and
+/* module_l00_call_handler_with_arg_20_pal, the PAL copy of module_l00_call_handler_with_arg_20: the same C with its own offset and
  * handler. */
 int module_l00_call_handler_with_arg_20_pal(int argument)
 {
@@ -144,7 +144,7 @@ void level_l00_call_module_handler_pal(void)
 
 extern int widescreen_screen_update_pal(int, int);
 
-/* func_PAL_L00_0030F7D8, the PAL copy of func_L00_0030D988: the same C with its own offset and
+/* level_l00_call_module_handler_with_arg_pal, the PAL copy of level_l00_call_module_handler_with_arg: the same C with its own offset and
  * handler. */
 int level_l00_call_module_handler_with_arg_pal(int argument)
 {
@@ -169,7 +169,7 @@ void level_l00_call_module_handler_2_pal(void)
 
 extern int list_page_update_pal(int, int);
 
-/* func_PAL_L00_0030F848, the PAL copy of func_L00_0030D9F8: the same C with its own offset and
+/* level_l00_call_module_handler_with_arg_2_pal, the PAL copy of level_l00_call_module_handler_with_arg_2: the same C with its own offset and
  * handler. */
 int level_l00_call_module_handler_with_arg_2_pal(int argument)
 {
@@ -190,7 +190,7 @@ void level_l00_call_module_handler_3_pal(void)
 
 extern int sound_screen_update_pal(int, int);
 
-/* func_PAL_L00_0030F8B8, the PAL copy of func_L00_0030DA68: the same C with its own offset and
+/* level_l00_call_module_handler_with_arg_3_pal, the PAL copy of level_l00_call_module_handler_with_arg_3: the same C with its own offset and
  * handler. */
 int level_l00_call_module_handler_with_arg_3_pal(int argument)
 {
@@ -211,7 +211,7 @@ void level_l00_call_module_handler_4_pal(void)
 
 extern int menu_update_two_part_flags_a_pal(int, int);
 
-/* func_PAL_L00_0030F928, the PAL copy of func_L00_0030DAD8: the same C with its own offset and
+/* level_l00_call_module_handler_with_arg_4_pal, the PAL copy of level_l00_call_module_handler_with_arg_4: the same C with its own offset and
  * handler. */
 int level_l00_call_module_handler_with_arg_4_pal(int argument)
 {
@@ -229,4 +229,3 @@ void level_l00_call_module_handler_5_pal(void)
     if (value != 0)
         vibration_screen_draw(value + 0x3EC00);
 }
-

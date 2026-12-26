@@ -13,7 +13,7 @@ extern float g_debris_velocity_matrix[] SDATA(D_L07_001B0C20);
 extern float g_debris_child_param_range[] __attribute__((sda));
 extern float D_L07_001B0C30_gp[] SDATA(D_L07_001B0C30);
 
-/* A four-state burst: state 1 passes the rotated, offset position to func_PAL_0032F3B8, state 2
+/* A four-state burst: state 1 passes the rotated, offset position to part_spawn_blast_effect_moby_pal, state 2
    spawns nine children that run this function in state 3, where each counts down a random
    lifetime. */
 void burst_debris_update_pal(Moby *moby)

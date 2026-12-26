@@ -7,28 +7,28 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
 
 /* The two small-data words below are reached through $gp in ordinary flow, not
-   in a delay slot, so this unit has to be the -G8 sibling of L05_00428350.c. */
+   in a delay slot, so this unit has to be the -G8 sibling of stream_spawn_piece.c. */
 extern int g_ship_state __attribute__((sda));
 
 extern int g_ship_transition_timer __attribute__((sda));
 
 /* Three per-slot tables indexed by the state's slot number. Each is an incomplete sda array:
    cc1 then keeps every table address as one `la`, which the assembler expands to an adjacent
-   absolute lui/addiu pair, while D_L05_001B157C (sized) is reached through $gp. */
+   absolute lui/addiu pair, while g_limited_blast_count (sized) is reached through $gp. */
 extern float g_expanding_effect_scales[] __attribute__((sda));
 extern int g_expanding_effect_alphas[] __attribute__((sda));
 extern int g_blast_slot_used[] __attribute__((sda));
 extern float g_limited_blast_count __attribute__((sda));
 extern char g_camera_l05_position[];
-extern int FastDecTimer(void *);
 extern void DrawExpandingBillboardEffect(void *);
 
 extern char *g_path_l05_entry_table MACRO_ADDR;
 extern char *g_feltzin_target_mobys MACRO_ADDR;
 extern int g_current_map_index __attribute__((sda));
-extern int hero_get_state_value_b(void);
 extern float g_cam_look_a_x __attribute__((sda));
 extern float g_cam_look_a_y __attribute__((sda));
 extern float g_cam_look_a_z __attribute__((sda));
@@ -103,7 +103,7 @@ int cam_is_mode_active(void)
 }
 
 /* On the first pass seeds the slot's speed and timer, then picks the state's +0x40 rate from
-   the distance to D_L05_001B96C0; afterwards either chains func_L05_00428518 or releases the
+   the distance to g_camera_l05_position; afterwards either chains DrawExpandingBillboardEffect or releases the
    slot and drops the live count. */
 void expanding_effect_update(Moby *object)
 {
@@ -133,8 +133,8 @@ void expanding_effect_update(Moby *object)
 }
 
 /* Loads the default look, then one of three parameter sets: the first when
-   func_L05_00379F38 reports set (its middle vector depends on D_001A79F0 == 15), the
-   second (which also overrides the look) when D_001A79F0 is 15, the third otherwise. The
+   hero_get_state_value_b reports set (its middle vector depends on g_current_map_index == 15), the
+   second (which also overrides the look) when g_current_map_index is 15, the third otherwise. The
    struct field stores let the scheduler hoist the global loads past them as retail does. */
 void cam_load_parameter_set(char *object)
 {
@@ -204,7 +204,6 @@ extern float g_collectible_spin_y __attribute__((sda));
 extern float g_collectible_spin_z __attribute__((sda));
 extern Moby *g_pickup_first_moby __attribute__((sda));
 extern Moby *g_moby_l05_list_head;
-extern void moby_init_randomized_vars(char *a0);
 
 /* Creates a collectible of class 0x126C at a position, unless that one has already been collected. */
 char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
@@ -265,7 +264,6 @@ extern float g_cam_chase_goal_rate __attribute__((sda));
 extern int g_ship_horizontal_input_ramp __attribute__((sda));
 extern int g_ship_vertical_input_ramp __attribute__((sda));
 extern void cam_load_entry_vectors(void *a0);
-extern void gfx_set_clamped_view_distance(float a0);
 extern void space_explosion_clear_slots(void);
 extern void ship_save_settings(void);
 
@@ -433,7 +431,6 @@ extern int g_stream_strip_texture_a __attribute__((sda));
 extern int g_stream_strip_texture_b __attribute__((sda));
 extern int g_stream_strip_texture_c __attribute__((sda));
 extern int g_stream_strip_texture_d __attribute__((sda));
-extern float FastCos(float), FastSin(float);
 extern void gfx_draw_tiled_ground_quad(void *);
 extern void gfx_build_textured_ring_strip(void *, void *, float, float, int, int,
                            float, float, float, float);

@@ -64,4 +64,3 @@ void debris_burst_update_pal(Moby *moby) {
         break;
     }
 }
-

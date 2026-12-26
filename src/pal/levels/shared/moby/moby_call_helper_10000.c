@@ -5,4 +5,3 @@
 void moby_call_helper_10000_pal(void) {
     fade_reduce_value(10000.0f);
 }
-

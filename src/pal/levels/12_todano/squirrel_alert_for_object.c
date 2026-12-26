@@ -63,4 +63,3 @@ u8 *squirrel_alert_for_object_pal(s32 group_id, u8 *moby)
     } while ((s16)*entry++ >= 0);
     return found;
 }
-

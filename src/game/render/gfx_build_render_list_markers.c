@@ -7,8 +7,8 @@ extern int g_render_list_max_chain_size;
 extern int g_vram_cursor __attribute__((sda));
 extern char g_str_render_list_marker[];
 
-extern void func_002F00A8(void);
-extern int func_002F0218(int);
+extern void ComputeTfragTextureUsage(void);
+extern int BuildTfragTextureDma(int);
 extern void STUB_printf(const char *, ...);
 
 /* Adds an empty marker to the render list, runs the main render passes, records how big the list got, and links the markers together. */
@@ -25,8 +25,8 @@ void gfx_build_render_list_markers(void)
     *(char **)(g_render_list_head + 4) = g_render_list_tail;
     *(int *)(g_render_list_head + 8) = 0;
     *(int *)(g_render_list_head + 0xC) = 0;
-    func_002F00A8();
-    chainSize = func_002F0218(g_vram_cursor);
+    ComputeTfragTextureUsage();
+    chainSize = BuildTfragTextureDma(g_vram_cursor);
     gfx_append_vu1_preset_a();
     if (0x400000 < chainSize) {
         STUB_printf(g_str_render_list_marker);

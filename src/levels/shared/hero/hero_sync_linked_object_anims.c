@@ -6,8 +6,6 @@
 #include "game/animation.h"
 
 
-extern int hero_pick_linked_anim_pair(int, int *, int *);
-
 extern int FindSlotTableKey(int, int *);
 
 

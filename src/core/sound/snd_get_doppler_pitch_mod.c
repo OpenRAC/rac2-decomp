@@ -6,4 +6,3 @@
 int snd_GetDopplerPitchMod(int speed) {
     return (speed * 0x5F4) / 0x2E5;
 }
-

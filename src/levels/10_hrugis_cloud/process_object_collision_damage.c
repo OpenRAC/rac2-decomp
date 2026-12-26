@@ -5,8 +5,9 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/particles.h"
 
-/* A colour flash: func_002AB800 starts it, func_002AB8C0 plays it. */
+/* A colour flash: gfx_start_color_fade starts it, gfx_update_color_fade plays it. */
 typedef struct {
     u8 pad00[0x04];
     u8 baseColor[3];            /* 0x04: the moby's own colour */
@@ -20,9 +21,9 @@ typedef struct {
     ColorFlash *flash;          /* 0x10: 0 when it has none */
 } TargetVars;
 
-/* The moby, as far as func_L10_00423788 reads it. */
+/* The moby, as far as ProcessObjectCollisionDamage reads it. */
 
-/* The hit func_002A9640 reports for a moby. */
+/* The hit moby_get_hit reports for a moby. */
 typedef struct {
     u8 pad00[0x20];
     Moby *source;               /* 0x20: the moby that hit it */
@@ -30,12 +31,10 @@ typedef struct {
     f32 damage;                 /* 0x2C */
 } MobyHit;
 
-extern char *part_spawn_shockwave_burst(f32 *position, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5,
-                              s32 a6, s32 a7, s32 a8, s32 a9, s32 a10, f32 scale);
-/* Defined with (object, bonus) in L10_00424028-reward-g8.c; this call also passes 10. */
+/* Defined with (object, bonus) in hrugis_drop_reward.c; this call also passes 10. */
 extern void hrugis_drop_reward(Moby *moby, s32 bonus, s32 a2);
 
-/* Counted down by func_00282948 on each hit: class 0xF8E plays its hit sound when it has
+/* Counted down by fast_dec_word_timer on each hit: class 0xF8E plays its hit sound when it has
    run out, and sets it to 10 to 20 again. */
 extern s32 g_collision_effect_timer __attribute__((sda));
 

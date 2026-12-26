@@ -28,7 +28,6 @@
 extern void ref_L00_002A6708_00(s32, void *);
 
 
-
 /* Goes through nine tracked slots. If a slot still points at a live entry it runs a cleanup on it, then marks the slot as empty. */
 void hero_clear_tracked_slots(void) {
     Hero *ctx = &g_hero;

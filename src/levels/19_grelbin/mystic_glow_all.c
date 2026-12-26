@@ -2,13 +2,14 @@
 #include "enums/cheat.h"
 #include "pvars/two_item_trader_npc.h"
 #include "structs/moby.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
-#include "game/hero.h"
-#include "game/save.h"
 #include "vector_math.h"
-#include "game/audio.h"
+#include "game/gameplay.h"
 #include "game/animation.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/save.h"
+
 
 /* One entity of the group: the kind word is at 0xAA. */
 typedef struct L19Thing {
@@ -32,7 +33,6 @@ extern f32 g_glow_scale_vec[] __attribute__((sda));
 
 extern int text_sum_subtitle_lengths(void);
 extern void text_print_localized_formatted(int, ...);
-extern void level_apply_index_for_key(void *);
 extern int subtitle_request_voice_line(int, int);
 
 extern int g_frame_l19_counter[] __attribute__((sda));
@@ -69,8 +69,6 @@ void mystic_glow_all(void)
     }
 }
 
-/* func_L19_0042A9A0 is in L19_0042A9A0.c. */
-
 /* Makes every object of the same kind as the given one glow brightly while the glow effect is on. */
 void moby_glow_all_same_class(L19Thing *ref_moby)
 {
@@ -94,13 +92,13 @@ void moby_glow_all_same_class(L19Thing *ref_moby)
     }
 }
 
-#define QUANTITY D_001A79F8[9]
+#define QUANTITY g_player_bolts[9]
 /* The two prices in the level's table, each with a second value used when the flag is set. */
-#define PRICE_A (D_L19_001A7C80[0xF] ? D_L19_0028E950[15] : D_L19_0028E950[14])
-#define PRICE_B (D_L19_001A7C80[0xF] ? D_L19_0028E950[17] : D_L19_0028E950[16])
+#define PRICE_A (g_price_flags[0xF] ? g_item_l19_price_table[15] : g_item_l19_price_table[14])
+#define PRICE_B (g_price_flags[0xF] ? g_item_l19_price_table[17] : g_item_l19_price_table[16])
 
-/* An interaction state machine at byte 0x20, a larger cousin of func_L08_00435A78: offers two
-   purchases for the quantity at D_001A79F8[9] (states 1-2 and 4-5, each followed by a movie in
+/* An interaction state machine at byte 0x20, a larger cousin of UpdateItemTraderNpc: offers two
+   purchases for the quantity at g_player_bolts[9] (states 1-2 and 4-5, each followed by a movie in
    state 3 or 6), then buys the remaining quantity back at 30000 or 3000 each (states 7-8). */
 /* Runs a trader's talk. It offers two purchases, plays a short movie after each, then buys the player's leftover items for bolts. */
 void UpdateTwoItemTraderNpc(Moby *moby)

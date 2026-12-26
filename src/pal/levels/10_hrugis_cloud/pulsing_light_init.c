@@ -5,10 +5,9 @@
 #include "game/moby.h"
 #include "game/audio.h"
 
-extern u32 *func_0037BA88(u8 *arg0);
 extern s32 func_003351C0(s32 mode);
 extern s32 func_003737B8(s32 a, s32 b, u8 *c, s32 d);
-extern void func_0037CCB0(u8 *arg0, s32 a1);
+extern void moby_init_spawned_sub_object_pal(u8 *arg0, s32 a1);
 extern f32 func_00335320(void);
 extern u8 *func_0037B670(u8 *arg0);
 extern s32 func_003062A0(u8 *a0);
@@ -28,10 +27,10 @@ extern s32 g_unused_sda_word_b __attribute__((sda));
 /* Sets the pulsing light up: its state, flags and size (PAL copy of pulsing_light_init). */
 void pulsing_light_init_pal(Moby *moby) {
     PulsingLight4362Vars *vars = moby->pvars;
-    u8 *motion = (u8 *)func_0037BA88(moby);
+    u8 *motion = (u8 *)moby_get_motion_data(moby);
 
     *(s32 *)(motion + 0x148) = 1;
-    func_0037CCB0(moby, 1);
+    moby_init_spawned_sub_object_pal(moby, 1);
     *(s32 *)(motion + 0x14C) = 0;
     vars->info.health = 1.0f;
     moby->update_dist = 0xFF;
@@ -40,4 +39,3 @@ void pulsing_light_init_pal(Moby *moby) {
     moby->flags |= MOBY_OWN_MATRIX;
     moby->scale = moby->pclass->scale * 4.1f;
 }
-

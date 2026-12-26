@@ -11,10 +11,7 @@ extern int g_path_puzzle_strip_texture __attribute__((sda));
 extern float g_path_puzzle_strip_step __attribute__((sda)),g_path_puzzle_strip_width __attribute__((sda));
 extern float g_path_puzzle_strip_u_table[] SDATA(D_L03_001B0C28);
 extern float g_path_puzzle_strip_v_table[] __attribute__((sda));
-extern float FastVecDot(void *,void *),FastVecLength(void *),fast_arc_tan(float,float);
-extern float FastSin(float),FastCos(float),math_random_float_range(float,float);
-extern void vec_scale_to_length(void *,void *,float),quaternion_to_rotation_basis(void *,void *);
-extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),matrix_mul_vec3(void *,void *,void *);
+extern void quaternion_to_rotation_basis(void *,void *);
 /* Draws a curved glowing strip between two points on the puzzle ball, fading from one colour to another. */
 void path_puzzle_draw_link_strip(Moby *moby,u32 start_color,u32 end_color,void *start_point,void *end_point,float phase,int innerColor)
 {

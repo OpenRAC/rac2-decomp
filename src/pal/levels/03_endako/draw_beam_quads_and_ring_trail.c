@@ -13,7 +13,7 @@ extern u16 *g_entity_id_lists[];
 /* State 0 checks the group word of the state block (a group that is out of range, empty or -1
    removes the object); otherwise it sets the step to -3 degrees, turns the +8 word from degrees
    to radians, gives every entity of the group the flag 0x10 and a fresh state block (colour
-   words 0x80A0A0A0 and 0x80000000, the angle func_00283C28 wraps from 30 degrees times its
+   words 0x80A0A0A0 and 0x80000000, the angle FastNormalizeAngle wraps from 30 degrees times its
    first word) and moves on to state 1. State 1 advances each entity's angle by the step and
    tints the entity with the two colours blended by the sine of that angle. Both walks keep the
    second `p != 0` guard before the `p[-1]` read. Retail's step is 0xBD567752: the literal
@@ -70,4 +70,3 @@ void object_group_pulse_colors_pal(Moby *moby)
         break;
     }
 }
-

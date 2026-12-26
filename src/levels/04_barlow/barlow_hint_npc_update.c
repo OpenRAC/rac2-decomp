@@ -10,6 +10,8 @@
 #include "game/hero.h"
 #include "game/animation.h"
 #include "game/text.h"
+#include "game/save.h"
+#include "game/ui.h"
 
 extern u8 *g_moby_l04_pool MACRO_ADDR;
 extern u8 g_request_l04_queue[];
@@ -19,14 +21,10 @@ extern u8 g_cheats MACRO_ADDR;
 /* Interface assumption: retain the incoming owner/key in a0. The current
  * linked wrapper is declared void(void), but its query forwards a live a0
  * key; removing this input is not independently justified. */
-extern void level_apply_index_for_key(int);
 extern u32 g_object_state_flags_b;
 typedef union { u8 b[0x200]; u32 w[0x80]; } GameFlags;
 extern u8 g_game_flag_table[];
 extern void conversation_clear_target_on_talk(void *);
-extern void settings_store_four(int, int, int, int);
-extern void menu_set_size_limits(int, int);
-extern int request_begin_slot(int, int, int, int, unsigned char *);
 
 /* Runs a talking character: waits for the hero to come close, plays the dialogue, then shows a message and sets a game flag, while the head follows the hero. */
 void barlow_hint_npc_update(Moby *object) {

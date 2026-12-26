@@ -4,9 +4,9 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 
-/* func_US2_00330BE8, the USA v2.00 copy of func_0032FDD0: the same C, where the
+/* pad_read_clamped_stick_us2, the USA v2.00 copy of pad_read_clamped_stick: the same C, where the
    first axis is negated only while the byte g_pal_enable_flag is clear, as in
-   func_US2_00327AB0. */
+   pad_clamp_stick_to_vars_us2. */
 
 extern unsigned char g_pal_enable_flag MACRO_ADDR;
 extern float g_stick_length MACRO_ADDR;

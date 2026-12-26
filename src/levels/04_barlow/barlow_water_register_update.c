@@ -2,10 +2,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "game/render.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/render.h"
+
 
 /* Small data reached through $gp: only one instruction at -G8. */
 extern int g_barlow_water_color_r __attribute__((sda));
@@ -19,7 +20,7 @@ extern int g_tether_l04_hit_result __attribute__((nosda));
 extern char g_effect_default_params[1];
 extern int g_barlow_hit_countdown __attribute__((sda));
 
-extern int coll_sweep_from_object(void *, void *, int, int, float, float, float, int, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern int coll_test_point(void *, int, float, void *);
 extern void part_spawn_sparks_around_moby(void *owner, char *offset, void *filter);
 
@@ -54,7 +55,7 @@ void barlow_hit_countdown_update(char *mobyArg)
     char *moby = mobyArg;
     char *position = moby + 0x10;
 
-    coll_sweep_from_object(moby, position, 0x10001, 5, 1.0f, 1.0f, 1.0f, 1, 0);
+    coll_sweep_from_object(moby, position, 1.0f, 0x10001, 1.0f, 1.0f, 5, 1, 0);
     if (coll_test_point(position, 1, 1.0f, moby) != 0) {
         if (g_tether_l04_hit_result != 0 && g_tether_l04_hit_result == (int)g_hero.moby) {
             if (g_barlow_hit_countdown <= 0) {

@@ -3,7 +3,7 @@
 #include "game/animation.h"
 #include "game/moby.h"
 #include "game/camera.h"
-/* func_PAL_L02_00401EC8, the PAL copy of func_L02_003FD770: the same C, where the wait is scaled to 50 Hz. */
+/* cutscene_setup_camera_pal, the PAL copy of cutscene_setup_camera: the same C, where the wait is scaled to 50 Hz. */
 
 
 extern char g_cutscene_camera_position[8] __attribute__((sda));

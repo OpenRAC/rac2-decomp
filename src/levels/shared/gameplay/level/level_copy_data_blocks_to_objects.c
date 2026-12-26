@@ -1,13 +1,16 @@
 #include "common.h"
+#include "structs/font_window.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-#include "game/text.h"
 #include "vector_math.h"
-#include "game/ui.h"
-#include "game/render.h"
+#include "game/save.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/ui.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PickupVars {
@@ -15,8 +18,6 @@ typedef struct PickupVars {
     /* 0x0C */ s16 unk_0C;
 } PickupVars;
 
-/* Measured purchase-panel layout and pricing records. */
-typedef struct { short field[12]; } TextLayout;
 typedef struct { int id; int kind; int rest[4]; } ShopEntry;
 typedef struct {
     char prefix[0x80];
@@ -47,7 +48,7 @@ extern int g_bolt_count __attribute__((sda));
 
 extern char *record_find_by_id(int a0, int a1);
 
-extern void func_00282AB0_1(char *target, char *base, int len);
+extern void mem_copy_aligned(char *target, char *base, int len);
 
 typedef struct {
     short key;
@@ -94,7 +95,7 @@ void level_copy_data_blocks_to_objects(char *table)
                     dest = (char *)(*(int *)record_cursor + (int)owner);
                 else
                     dest = (char *)(*(int *)record_cursor + (int)owner->pvars);
-                func_00282AB0_1(dest, data_cursor, *(unsigned short *)(record_cursor + 8));
+                mem_copy_aligned(dest, data_cursor, *(unsigned short *)(record_cursor + 8));
             }
             i++;
             data_cursor += 16;
@@ -144,7 +145,7 @@ int snd_start_in_slot(int index, int flags, int moby)
     return slot;
 }
 
-/* Same slot table as func_L00_0035F5A0, but with the caller's own record: the helper gets the
+/* Same slot table as snd_start_in_slot, but with the caller's own record: the helper gets the
  * slot's record, the value goes in at 0x40 and the helper's second value becomes the fifth
  * argument; the record's index word is written at 126 and the value word at 140. */
 /* Starts a sound or effect from a given table entry, filling a free slot and returning it or -1. */
@@ -196,7 +197,7 @@ int snd_start_from_weights(int set_index, int pair_index, int variant, int flags
 
 extern KeyValueEntry g_sound_lookup_table[];
 
-/* Table search: walks the 8-byte records of D_L00_002A3B00 until the key is
+/* Table search: walks the 8-byte records of g_sound_lookup_table until the key is
  * found or the -1 terminator is met, and stores the record's index and value. */
 void resolve_lookup_record(Query *query)
 {
@@ -251,7 +252,7 @@ extern unsigned int g_pad_held_flags;
 extern char g_hero_moby_default[];
 extern int g_pickup_request_pending __attribute__((sda));
 extern void UpdateEquipmentPieces(void *);
-/* func_L00_002E6EF8 in level 0; its address differs in levels 8, 9, 19 and 30. */
+/* gfx_add_draw_callback_third in level 0; its address differs in levels 8, 9, 19 and 30. */
 extern void ref_L00_003603C0_00(DrawCallback, void *);
 extern void gfx_draw_ground_shadow(void *);
 extern int TryClaimNotice(int, int, int);
@@ -260,7 +261,7 @@ extern int level_release_matching_resource(int);
 /* The hero's current vehicle (+0x2BC) is class 0xD54 and not in state 253 or 254. An inline
    function reading the pointer once compiles differently (964 bytes); retail matches the
    expression repeated at each use. */
-#define HERO_VEHICLE (*(unsigned char **)(D_00189EA0 + 0x2BC))
+#define HERO_VEHICLE (*(unsigned char **)(g_hero_position + 0x2BC))
 #define HERO_RIDING_D54() \
     (HERO_VEHICLE && *(short *)(HERO_VEHICLE + 0xAA) == 0xD54 && \
      (unsigned char)HERO_VEHICLE[0x20] != 254 && (unsigned char)HERO_VEHICLE[0x20] != 253)
@@ -337,7 +338,7 @@ extern int g_tutorial_probe_context[];
 
 extern int g_copy_setup_data[];
 
-/* Same body as func_L00_003046D0: compares two words of a 332-byte-stride table and calls the
+/* Same body as load_queue_level_data_chunk: compares two words of a 332-byte-stride table and calls the
  * two helpers when the entry ahead is greater; returns 1. */
 /* Moves to the next cutscene chunk if it holds data, and starts it playing. */
 int cutscene_start_next_chunk(int index)
@@ -366,8 +367,6 @@ extern unsigned short g_state_flag_one;
 void state_set_flag_one(void) {
     g_state_flag_one = 1;
 }
-
-/* func_L00_00367308 is defined in L00_00358D98-g8.c. */
 
 #define NOT_SDA __attribute__((section(".data")))
 
@@ -407,8 +406,6 @@ unsigned int stub_l00_return_zero_4(void)
     return 0;
 }
 
-/* func_L00_0036F488 is defined in L00_0036F488-g8.c. */
-
 extern unsigned int g_save_menu_flags __attribute__((sda));
 
 /* The level's own resident word and resident object: each place resolves its own value from
@@ -422,8 +419,6 @@ typedef struct Object {
 
 extern Object *g_level_update_object __attribute__((sda));
 
-
-extern int request_begin_slot(int a, int b, int c, int d, int e);
 
 extern void game_reset_frame_counters(void);
 
@@ -464,16 +459,10 @@ void level_run_frame_update_chain(void)
 }
 
 
-/* func_L00_00373D40 is defined in L00_00373D40-g8.c. */
-
 /* Empty function that does nothing. */
 void stub_l00_nop(void)
 {
 }
-
-/* func_L00_00373F48 is defined in L00_00373F48-g64.c. */
-
-/* func_L00_00374348 is defined in L00_00374348.c. */
 
 extern int g_menu_dispatch_mode;
 
@@ -497,17 +486,12 @@ void menu_dispatch_by_mode(void)
     }
 }
 
-extern void func_3747B0(void);
+extern void UpdateShopMenuInput(void);
 
 /* Calls the menu update function. */
 void menu_call_update(void) {
-    func_3747B0();
+    UpdateShopMenuInput();
 }
-
-/* func_L00_00374C18 is defined in L00_00374C18-g8.c. */
-
-
-/* func_L00_003769C0 is defined in L00_003769C0.c. */
 
 
 /* Draws the selected-item panel, its value and label, and the top counter. */
@@ -543,18 +527,11 @@ void DrawSelectedItemInfoPanel(void) {
 }
 
 
-/* func_L00_00377C50 is defined in L00_00377C50-g8.c. */
-
-/* func_L00_003781B0 is defined in L00_003781B0.c. */
-
-
-/* func_L00_00378578 is defined in L00_00378578.c. */
-
 /* Draws the selected purchase prompt, quantity, total price and bolt icon. */
 void DrawVendorPurchasePanel(void) {
-    TextLayout copy;
+    FontWindow copy;
     /* This 24-byte workspace becomes the four-color array after drawing text. */
-    union { TextLayout layout; unsigned int colors[4]; } seed;
+    union { FontWindow layout; unsigned int colors[4]; } seed;
     char text[256];
     PurchaseModel *model = (PurchaseModel *)&g_purchase_menu_model;
     int index;
@@ -562,27 +539,27 @@ void DrawVendorPurchasePanel(void) {
     unsigned short unit_price;
     if (model->active == 0) return;
     memset(&seed.layout, 0, 24);
-    seed.layout.field[0] = 120;
-    seed.layout.field[1] = (short)(g_menu_slide_scale * 200.0f + 0.5f);
-    seed.layout.field[2] = 160;
-    seed.layout.field[3] = 352;
-    seed.layout.field[4] = 256;
-    seed.layout.field[5] = (short)(g_menu_slide_scale * 160.0f + 0.5f);
-    seed.layout.field[6] = 184;
-    seed.layout.field[7] = (short)(g_menu_slide_scale * 72.0f + 0.5f);
-    seed.layout.field[8] = 16;
-    seed.layout.field[9] = 3;
+    seed.layout.top = 120;
+    seed.layout.bottom = (short)(g_menu_slide_scale * 200.0f + 0.5f);
+    seed.layout.left = 160;
+    seed.layout.right = 352;
+    seed.layout.x = 256;
+    seed.layout.y = (short)(g_menu_slide_scale * 160.0f + 0.5f);
+    seed.layout.text_width = 184;
+    seed.layout.text_height = (short)(g_menu_slide_scale * 72.0f + 0.5f);
+    seed.layout.line_height = 16;
+    seed.layout.flags = 3;
     copy = seed.layout;
     index = model->index;
     if (model->entries[index].kind == 1) {
         int selected_id = model->entries[index].id;
         unit_price = g_weapon_l00_table[g_item_slot_to_record[selected_id]].round_price;
         if ((int)unit_price <= g_player_bolts) {
-            copy.field[9] = 1;
-            copy.field[5] = (short)((float)(copy.field[0] + 12) * g_menu_slide_scale + 0.5f);
+            copy.flags = 1;
+            copy.y = (short)((float)(copy.top + 12) * g_menu_slide_scale + 0.5f);
             text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x1127), -1);
             sprintf(text, g_str_menu_value_format, g_menu_call_number);
-            copy.field[5] = (short)((float)(copy.field[0] + 40) * g_menu_slide_scale + 0.5f);
+            copy.y = (short)((float)(copy.top + 40) * g_menu_slide_scale + 0.5f);
             text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)text, -1);
             sprintf(text, g_str_number_plain_format, (unsigned int)g_menu_call_number *
                 g_weapon_l00_table[g_item_slot_to_record[model->entries[model->index].id]].round_price);
@@ -598,8 +575,8 @@ void DrawVendorPurchasePanel(void) {
         message = 0x1128;
     } else {
         if (g_player_bolts >= GetSelectedShopItemPrice()) {
-            copy.field[9] = 1;
-            copy.field[5] = (short)((float)(copy.field[0] + 6) * g_menu_slide_scale + 0.5f);
+            copy.flags = 1;
+            copy.y = (short)((float)(copy.top + 6) * g_menu_slide_scale + 0.5f);
             message = 0x1129;
         } else goto no_money;
     }
@@ -623,8 +600,8 @@ extern void *memset(void *, int, unsigned int);
 
 /* Draws the confirmation prompt, with another message and layout when the price is affordable. */
 void DrawPurchaseAffordabilityPrompt(void) {
-    TextLayout copy;
-    TextLayout layout;
+    FontWindow copy;
+    FontWindow layout;
     ConfirmModel *model = (ConfirmModel *)&g_purchase_menu_model;
     int top;
     float scale;
@@ -632,33 +609,25 @@ void DrawPurchaseAffordabilityPrompt(void) {
     memset(&layout, 0, sizeof(layout));
     top = 314;
     scale = g_menu_slide_scale;
-    layout.field[0] = (short)(scale * 120.0f + 0.5f);
-    layout.field[1] = (short)(scale * top + 0.5f);
-    layout.field[2] = top;
-    layout.field[3] = 486;
-    layout.field[4] = 400;
-    layout.field[5] = (short)(scale * 217.0f + 0.5f);
-    layout.field[6] = 164;
-    layout.field[7] = (short)(scale * 186.0f + 0.5f);
-    layout.field[8] = 16;
-    layout.field[9] = 3;
+    layout.top = (short)(scale * 120.0f + 0.5f);
+    layout.bottom = (short)(scale * top + 0.5f);
+    layout.left = top;
+    layout.right = 486;
+    layout.x = 400;
+    layout.y = (short)(scale * 217.0f + 0.5f);
+    layout.text_width = 164;
+    layout.text_height = (short)(scale * 186.0f + 0.5f);
+    layout.line_height = 16;
+    layout.flags = 3;
     copy = layout;
     if (g_player_bolts >= model->rows[model->index].price) {
-        copy.field[9] = 1;
-        copy.field[5] = (short)((float)(copy.field[0] + 40) * scale + 0.5f);
+        copy.flags = 1;
+        copy.y = (short)((float)(copy.top + 40) * scale + 0.5f);
         text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x1129), -1);
     } else {
         text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x1128), -1);
     }
 }
-
-/* func_L00_00378DE0 is defined in L00_00378DE0-g8.c. */
-
-/* func_L00_00378E90 is defined in L00_00378E90.c. */
-
-/* func_L00_0037A2E8 is defined in L00_0037A2E8-qcopy.c. */
-
-/* func_L00_0037A610 is defined in L00_0037A610-g8.c. */
 
 /* Empty function that does nothing. */
 void stub_l00_nop_2(void)

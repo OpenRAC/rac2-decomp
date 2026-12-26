@@ -25,7 +25,7 @@ extern int g_ribbon_l00_halo_texture_2 __attribute__((sda));
 extern int g_ribbon_l00_core_color_3 __attribute__((sda));
 
 /* Draws the narrow ribbon and its camera-facing halo along the point chain.
- * The core takes its colour from D_L00_001B0070 with alpha coreAlpha; the halo
+ * The core takes its colour from g_ribbon_l00_core_color_3 with alpha coreAlpha; the halo
  * is haloRgb with alpha haloAlpha, fading to haloRgb alone at both ends. */
 void DrawScrollingRibbonColored(Vec4 *points, int coreAlpha, int haloAlpha, float unused, float width,
                        float extend, int count, int haloRgb)

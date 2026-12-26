@@ -5,9 +5,9 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 
-/* Built with -mno-split-addresses (config/cflags.txt): retail reaches D_L20_001B308C
+/* Built with -mno-split-addresses (config/cflags.txt): retail reaches g_linked_moby_table
    with an absolute lui/lw pair each time it is read, so it is declared nosda here
-   (L20_0039C448-g8.c reaches it through $gp and declares it sda). */
+   (moby_set_scaled_speed_capped.c reaches it through $gp and declares it sda). */
 
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
 
@@ -15,7 +15,7 @@ extern float g_swing_turn_speed __attribute__((sda));
 extern float g_swing_spin_speed __attribute__((sda));
 extern char *g_linked_moby_table __attribute__((nosda));
 
-extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
 /* Swings the object back and forth along an arc around its anchor, reversing at each end. */
 void object_swing_along_arc(Moby *obj) {
@@ -35,8 +35,7 @@ void object_swing_along_arc(Moby *obj) {
     }
     r = FastDiffRots((obj->rot[2]), target);
     if (r > 0.017453294f) {
-        math_approach_target_with_direction_mode(&obj->rot[2], target, 0.00087266474f, 0.00087266474f, 0.052359886f,
-                      &state->turn_velocity, 0);
+        math_approach_target_with_direction_mode(&obj->rot[2], target, &state->turn_velocity, 0.00087266474f, 0.00087266474f, 0.052359886f, 0);
     } else {
         math_step_value_toward_target(&state->turn_speed, &state->turn_speed_velocity, (float)state->turn_side, turn,
                       turn, spin);

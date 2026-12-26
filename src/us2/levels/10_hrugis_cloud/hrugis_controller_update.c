@@ -1,6 +1,6 @@
-/* func_US2_L10_00422824, the v2.00 copy of func_L10_00421288: the same C, except that state 0
-   no longer searches for a record to start from. It sets D_L10_001B1428 to 1 directly, and
-   sets D_L10_001B1438 after the zeroed counters instead of before them. */
+/* hrugis_controller_update_us2, the v2.00 copy of UpdateHrugisController: the same C, except that state 0
+   no longer searches for a record to start from. It sets g_mission_record_index to 1 directly, and
+   sets g_kind_choosing_flag after the zeroed counters instead of before them. */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -10,6 +10,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/camera.h"
+#include "game/text.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
 
@@ -26,14 +27,14 @@ typedef struct {
     s32 f48;                    /* 0x48 */
     s32 f4C;                    /* 0x4C */
     s32 f50;                    /* 0x50 */
-    s32 timer;                  /* 0x54: counted down by func_00282948 */
+    s32 timer;                  /* 0x54: counted down by fast_dec_word_timer */
     s32 f58;                    /* 0x58 */
     s32 f5C;                    /* 0x5C */
 } ControllerVars;
 
-/* The mission state the level-5 combat code shares (D_L10_00221CD0). */
+/* The mission state the level-5 combat code shares (g_mission_state). */
 typedef struct {
-    s32 index;                  /* 0x00: picks a 0x80-byte record of D_001B2614 */
+    s32 index;                  /* 0x00: picks a 0x80-byte record of g_spot_record_table */
     u8 pad04[0x14 - 0x04];
     s32 rounds;                 /* 0x14: counted when state 3 ends */
     u8 pad18[0x24 - 0x18];
@@ -49,10 +50,10 @@ typedef struct {
     Moby *controller;           /* 0x78 */
     u8 pad7C[0x88 - 0x7C];
     s32 f88;                    /* 0x88: cleared when the selection changes */
-    s32 selection;              /* 0x8C: follows D_L10_001B13A0 */
+    s32 selection;              /* 0x8C: follows g_selected_mission_kind */
 } MissionState;
 
-/* The saved game: Hrugis keeps its four completion counts at 0x66 (func_L10_00425888). */
+/* The saved game: Hrugis keeps its four completion counts at 0x66 (mission_store_completion_counts). */
 typedef struct {
     u8 pad00[0x66];
     u8 completions[4];          /* 0x66 */
@@ -66,7 +67,7 @@ extern s32 g_mission_timer_a;
 extern s32 g_mission_timer_b;
 extern void (*g_mission_reset_callback)(void);
 extern void (*g_mission_reset_alt_callback)(void);
-/* The completion counts while the level runs: kind 0 at D_L10_001B1390 (sda), 1 to 3
+/* The completion counts while the level runs: kind 0 at g_mission_completion_counts (sda), 1 to 3
    here (absolute). */
 extern s32 g_mission_completed_first;
 extern s32 g_mission_completed_second;
@@ -77,7 +78,7 @@ extern s32 g_item_state_words[];
 extern s32 g_selected_mission_kind __attribute__((sda));  /* the selected kind, -2 for none */
 extern Moby *g_hud_blink_moby __attribute__((sda));
 extern s32 g_kind_choosing_flag __attribute__((sda));  /* set while a kind is being chosen */
-extern s32 g_mission_record_index __attribute__((sda));  /* index of a D_L10_002A3C70 record */
+extern s32 g_mission_record_index __attribute__((sda));  /* index of a g_reward_slot_table record */
 extern s32 g_mission_initialized __attribute__((sda));
 extern s32 g_gate_pending_moby __attribute__((sda));
 extern s32 g_hud_label_sprite_first __attribute__((sda));
@@ -95,8 +96,6 @@ extern s32 g_mission_reward_level __attribute__((sda));
 extern s32 g_hud_sprite_table_base MACRO_ADDR;
 extern s32 g_reward_active_flag __attribute__((sda));
 
-extern void level_select_random_object(void);
-extern void level_store_pair_with_increment(s32 a0, s32 a1);
 extern s32 hero_l00_set_move_state_us2(s32 action, s32 animate);
 extern s32 LockedEntryMenuInput_us2(void);
 extern s32 subtitle_request_voice_line_us2(s32 key, s32 selection);
@@ -114,7 +113,7 @@ extern s32 ProcessObjectCollisionDamage(Moby *moby, s32 keep);
 /* Update of the Hrugis mission controller. State 0 sets up the mission state, its
    callbacks and the controller's timers and loads the saved completion counts. State 1 runs the shared update:
    after five frames it lets a kind be chosen, queues two subtitles and runs the chosen
-   kind's handler. State 3 waits for func_L05_00442860, then counts the round and goes
+   kind's handler. State 3 waits for cam_is_mode_active, then counts the round and goes
    back to state 1. */
 void hrugis_controller_update_us2(Moby *moby)
 {

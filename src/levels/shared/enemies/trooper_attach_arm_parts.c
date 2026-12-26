@@ -3,6 +3,8 @@
 #include "pvars/trooper.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* Update two linked parts from a valid torso and propagate object state and color. */
 
@@ -22,9 +24,6 @@ typedef struct {
     u8 field20[0x48];
     NativeAngleState *field68;
 } NativeAngleOwner __attribute__((aligned(16)));
-
-
-extern void vec_transform_by_object_or_given(NativeAngleOwner *owner, f32 *output, const f32 *input, s32 mode);
 
 
 /* validate varstorso classD0E/status then attach two optionalparts, propagate flag/disabled state and original packed-color helper */
@@ -52,10 +51,6 @@ void trooper_attach_arm_parts(Moby *object)
 }
 
 
-/* func_L09_003F9708 lives in L09_003F9708-g8.c. */
-
-extern s32 func_33E658(s32 moby);
-
 /* Refreshes the cached 16-bit handle of the state's 0x2DC entry. */
 /* Toggles the enemy's cached path handle between empty and the current path. */
 s32 path_toggle_handle_cache(Moby *moby)
@@ -67,15 +62,9 @@ s32 path_toggle_handle_cache(Moby *moby)
         vars->move.path_goal = 0;
         return 0;
     }
-    vars->move.path_goal = func_33E658(vars->path);
+    vars->move.path_goal = path_get_entry_id(vars->path);
     return 1;
 }
-
-/* func_L09_003F9970 lives in L09_003F9970.c. */
-
-/* func_L09_003F9A70 is in the sibling -g8 unit. */
-
-/* func_L09_003F9D08 is in the sibling activation unit. */
 
 
 /* computes a local target direction and stores bounded horizontal and vertical angles through the original math helpers */
@@ -96,13 +85,3 @@ void moby_turn_toward_target_limited(NativeAngleOwner *owner) {
     if (0.52359885f < angle) state->field2E8 = 0.52359885f;
     else if (angle < -0.52359885f) state->field2E8 = -0.52359885f;
 }
-
-/* func_L09_00410200 is in L09_003F9468-dust-g8.c. */
-
-/* func_L09_00410608 lives in L09_00410608-g8.c. */
-
-/* func_L09_00410B40 lives in the sibling small-data unit (L09_003F9468-g8.c). */
-
-/* func_L09_00410BC8 lives in L09_00410BC8-sprites.c. */
-
-/* func_L09_0041A700 lives in the sibling small-data unit (L09_003F9468-g8.c). */

@@ -1,9 +1,9 @@
 #include "common.h"
+#include "game/collision.h"
 
-extern s32 CollLine(void *first, void *second, s32 mode, void *object, s32 flags);
 extern float g_ground_l01_height;
 
-/* func_L08_00425328 with a cap on the lower end: a nonzero limit below the first height
+/* coll_find_ground_height_floor with a cap on the lower end: a nonzero limit below the first height
    replaces it (-ffast-math for the min.s and max.s). */
 float coll_get_ground_height_with_limit(void *position, float first, float second, float floor, float limit)
 {

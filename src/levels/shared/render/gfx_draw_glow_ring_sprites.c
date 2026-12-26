@@ -3,18 +3,19 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "pvars/nanotech_upgrade.h"
+#include "game/particles.h"
 
 /* Glow ring: four pulsing sprites along the actor's facing, each faded in. */
 extern unsigned char ref_L03_00425108_00[];
 
 typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
-extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 
 typedef struct { char pad[0x10]; float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 /* Draws four pulsing glow sprites in a row in front of the object. */
 void gfx_draw_glow_ring_sprites(Moby *moby)
 {
-    GlowState *state = moby->pvars;
+    NanotechUpgradeVars *state = moby->pvars;
     float glowPos[4];
     float stepVec[4];
     float src[4];

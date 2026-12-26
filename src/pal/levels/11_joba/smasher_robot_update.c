@@ -4,7 +4,8 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
-/* func_PAL_L11_00450AA8, the PAL copy of func_L11_0044AFC8: the same C, where rename func_L11_0044BD68 becomes func_PAL_L11_00451848; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L02_00333438 becomes func_PAL_L02_00335630; rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_002B5278 becomes func_PAL_002B5E30; rename func_L11_0044C850 becomes func_PAL_L11_00452330; rename func_002B4FF0 becomes func_PAL_002B5BA8; rename func_L02_00333480 becomes func_PAL_L02_00335678; rename func_002B50E0 becomes func_PAL_002B5C98; rename func_L11_00340500 becomes func_PAL_L11_00342578; rename func_L02_003FC248 becomes func_PAL_L02_004009A0; rename func_L11_0044C4F0 becomes func_PAL_L11_00451FD0. */
+#include "game/render.h"
+/* smasher_robot_update_pal, the PAL copy of smasher_robot_update: the same C, where rename smasher_robot_update_aim_and_init becomes smasher_robot_update_aim_and_init_pal; rename anim_start_blended becomes anim_start_blended_pal; rename moby_aim_at_target_offset becomes moby_aim_at_target_offset_pal; rename moby_l01_turn_toward_target becomes moby_l01_turn_toward_target_pal; rename moby_step_at_own_position_factor becomes moby_step_at_own_position_factor_pal; rename enemy_aim_at_group_entity_in_cone_b becomes enemy_aim_at_group_entity_in_cone_b_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal; rename coll_update_controller becomes coll_update_controller_pal; rename moby_step_controller becomes moby_step_controller_pal; rename coll_check_move_to_point becomes coll_check_move_to_point_pal; rename moby_set_anim_type_three becomes moby_set_anim_type_three_pal; rename smasher_robot_deactivate becomes smasher_robot_deactivate_pal. */
 #include "pvars/smasher_robot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -25,7 +26,6 @@ extern int enemy_aim_at_group_entity_in_cone_b_pal(char *);
 extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int coll_update_controller_pal(char *, void *, void *);
 extern int coll_test_hit_at_bone(char *, int, float, float, int, float, int, int, int);
-extern void gfx_add_draw_callback_first(void (*)(char *), char *);
 extern void joba_submit_scene_effect_params(char *);
 extern void smasher_robot_advance_arm_history(char *);
 extern int coll_check_move_to_point_pal(char *, void *);

@@ -51,7 +51,7 @@ extern s32 g_hint_index;
 extern void value_set_entry_by_index_pal(s32 moby, s32 a1);
 extern int subtitle_request_voice_line_pal(s32 moby, s32 a1);
 
-/* func_PAL_L13_003EC9C0, the PAL copy of func_L13_003E8850: the same C, where the frame counter is scaled to 50 Hz and 0x69780 becomes 0x57E40. */
+/* trigger_hint_update_pal, the PAL copy of trigger_hint_update: the same C, where the frame counter is scaled to 50 Hz and 0x69780 becomes 0x57E40. */
 void trigger_hint_update_pal(Moby *self)
 {
     TriggerHintVars *state = self->pvars;

@@ -6,7 +6,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 
-/* func_PAL_L18_0042BF58, the PAL copy of func_L18_004273F0: unit of its own, -G8 and -frac2-qcopy as the template. */
+/* spawner_activate_nearest_enemy_pal, the PAL copy of spawner_activate_nearest_enemy: unit of its own, -G8 and -frac2-qcopy as the template. */
 
 extern unsigned int g_condition_target_lists[];
 extern char *g_moby_l18_table;
@@ -30,8 +30,8 @@ void spawner_activate_nearest_enemy_pal(Moby *moby)
     float best_dist = 100000.0f;
     float target_pos[4];
     u16 *group_list;
-    u8 *cand;
-    u8 *cand_vars;
+    Moby *cand;
+    ReceiverBotVars *cand_vars;
     float dist;
 
     if (*(s32 *)vars->path_index == -1) {
@@ -51,9 +51,9 @@ void spawner_activate_nearest_enemy_pal(Moby *moby)
         cand = (u8 *)(g_moby_l18_table + ((*group_list & 0x7FFF) << 8));
         if (cand == 0)
             break;
-        cand_vars = *(u8 **)(cand + 0x68);
-        dist = vec_distance_xy(cand + 0x10, target_pos);
-        if (cand_vars != 0 && (cand_vars[0x399] & 1) != 0 && dist < best_dist) {
+        cand_vars = *(u8 **)(&cand->pvars);
+        dist = vec_distance_xy(cand->position, target_pos);
+        if (cand_vars != 0 && (cand_vars->wake_flags & 1) != 0 && dist < best_dist) {
             best_dist = dist;
             best_moby = cand;
         }

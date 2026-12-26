@@ -6,9 +6,9 @@
 #include "game/moby.h"
 #include "game/audio.h"
 
-/* func_US2_L11_00399764, the v2.00 copy of func_L11_003983F0: the same two triggers, but the first
-   no longer tests D_L11_001AED04 and D_L11_001AED00. The hero's fields 0x2294 and 0x24CC clear or set
-   D_US2_001A9050, and while D_US2_001A904C is set each call scans 40 objects from the table for live
+/* level_update_progress_flags_us2, the v2.00 copy of level_update_progress_flags: the same two triggers, but the first
+   no longer tests g_active_rider_count and g_enemy_spawn_enabled. The hero's fields 0x2294 and 0x24CC clear or set
+   g_level_event_state, and while g_level_cutscene_gate_flag is set each call scans 40 objects from the table for live
    ones of class 0xCF5, 0xCF6 or 0xD07, firing the trigger when a full pass finds none. Built without
    -mno-split-addresses: the hero's address is split, the MACRO_ADDR globals keep their macro loads. */
 
@@ -58,8 +58,8 @@ void level_update_progress_flags_us2(u8 *moby) {
         int kind = MOBY_CLASS_JOBIAN_SAUR_BEAST;
 
         for (i = 0; i < 40; i++) {
-            u8 *entry = g_moby_l11_table + (vars->unk_04 << 8);
-            u16 class_id = *(u16 *)(entry + 0xAA);
+            Moby *entry = g_moby_l11_table + (vars->unk_04 << 8);
+            u16 class_id = entry->oclass;
             u8 *item_flags = g_item_enabled_flags;
 
             if (class_id == MOBY_CLASS_JOBA_TRIBESMAN || class_id == 0xCF6 || (s16)class_id == kind) {

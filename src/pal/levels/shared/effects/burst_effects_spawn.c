@@ -1,12 +1,13 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/particles.h"
-/* func_PAL_L00_00412C28, the PAL copy of func_L00_0040DF58: the same C, with the particle counts and
+/* burst_effects_spawn_pal, the PAL copy of SpawnBurstEffects: the same C, with the particle counts and
  * lifetimes scaled to 50 Hz ((x * 5 + 2) / 6, the fire lifetimes at the calls) and the per-frame rates
  * multiplied by 6/5. The flash group reads the object's position into a local before the forward-vector
  * call: the longer life lets the loop pass hoist it past the larger PAL loop, which gives it its own slot.
  *
- * func_L00_0040DF58: offset explosion burst (family F6, see func_L16_00406550). One flash group half
+ * SpawnBurstEffects: offset explosion burst (family F6, see part_l16_spawn_explosion_burst). One flash group half
  * a forward vector ahead of the object, then the configured particle groups. The two fire loops count
  * up in the source: the loop pass reverses them after hoisting the colour table address, which is what
  * orders the first loop's preheader. The emitters take their float parameters interleaved with the ints.
@@ -17,9 +18,8 @@
 extern float g_explosion_l00_inner_scale __attribute__((sda)), g_explosion_l00_outer_scale __attribute__((sda));
 extern int g_explosion_l00_particle_kind __attribute__((sda));
 extern float g_default_vector[4] MACRO_ADDR;
-typedef struct { u8 pad[0x140]; float target[4]; } CameraView;
 typedef struct { u8 pad[0xD4]; u8 *sparkColors; u8 pad2[0x98]; u8 *fireColors; } EffectTables;
-extern CameraView g_camera_l00_state;
+extern CameraPosition g_camera_l00_state;
 extern EffectTables g_part_tex_l00_by_type;
 typedef struct BurstPayload {
     u8 pad00[4];
@@ -85,8 +85,8 @@ void burst_effects_spawn_pal(Moby *object, void *up)
             float heading, angle, size, speed;
             int phase, lifetime;
             u8 *effect;
-            heading = fast_arc_tan(g_camera_l00_state.target[0] - object->position[0],
-                g_camera_l00_state.target[1] - object->position[1]);
+            heading = fast_arc_tan(g_camera_l00_state.position[0] - object->position[0],
+                g_camera_l00_state.position[1] - object->position[1]);
             phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             lifetime = math_random_int_range(30, 50);
             position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -113,8 +113,8 @@ void burst_effects_spawn_pal(Moby *object, void *up)
         for (i = 0; i < state->count24; i++) {
             float heading, angle, size, speed;
             int phase, lifetime;
-            heading = fast_arc_tan(g_camera_l00_state.target[0] - object->position[0],
-                g_camera_l00_state.target[1] - object->position[1]);
+            heading = fast_arc_tan(g_camera_l00_state.position[0] - object->position[0],
+                g_camera_l00_state.position[1] - object->position[1]);
             phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             lifetime = math_random_int_range(30, 50);
             position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -137,8 +137,8 @@ void burst_effects_spawn_pal(Moby *object, void *up)
         for (i = 0; i < state->count28; i++) {
             float heading, angle, size, speed;
             int phase, lifetime;
-            heading = fast_arc_tan(g_camera_l00_state.target[0] - object->position[0],
-                g_camera_l00_state.target[1] - object->position[1]);
+            heading = fast_arc_tan(g_camera_l00_state.position[0] - object->position[0],
+                g_camera_l00_state.position[1] - object->position[1]);
             phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             lifetime = math_random_int_range(30, 50);
             position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -166,8 +166,8 @@ void burst_effects_spawn_pal(Moby *object, void *up)
     {
         int sign = 1, i;
         float angle;
-        angle = fast_arc_tan(g_camera_l00_state.target[0] - object->position[0],
-            g_camera_l00_state.target[1] - object->position[1]);
+        angle = fast_arc_tan(g_camera_l00_state.position[0] - object->position[0],
+            g_camera_l00_state.position[1] - object->position[1]);
         for (i = 0; i < state->count2C; i++) {
             float radius, roll, turn;
             u8 *effect;

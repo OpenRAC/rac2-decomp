@@ -11,9 +11,8 @@
 extern int g_arc_effect_count;
 extern int g_explode_skip_flag __attribute__((sda));
 extern float g_explode_piece_lifetimes[8] SDATA(D_L03_001B1B30) __attribute__((sda)), g_explode_piece_spin[2] SDATA(D_L03_001B1B28) __attribute__((sda)), g_explode_piece_speeds[2] SDATA(D_L03_001B1B20) __attribute__((sda));
-extern void *part_spawn_object_following_effect(void *,void *,int,float,int,int,float,int,int,int);
-extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-extern void SpawnParticleBurst(void *,void *,void *,void *,void *,int,int);
+extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 typedef struct { int enabled; void *handle; int timer; } DestructionState;
 
@@ -25,7 +24,7 @@ void UpdateDestructibleObjectEffects(Moby *moby) {
     switch(moby->state) {
     case 0:
         FastVecScale(&effect_offset,&effect_offset,moby->scale);
-        vars->handle=part_spawn_object_following_effect(&effect_offset,moby,0x40202080,moby->scale*4200000.0f,-1,1,1.5f,-1,0,-1);
+        vars->handle=part_spawn_object_following_effect(&effect_offset, moby, 0x40202080, moby->scale*4200000.0f, -1, 1, 1.5f, -1, 0, -1);
         moby_set_state(moby,1,-1);
         if (vars->enabled) g_arc_effect_count--;
         break;
@@ -39,7 +38,7 @@ void UpdateDestructibleObjectEffects(Moby *moby) {
         int flag_bit = g_explode_skip_flag;
         part_explode_object_into_pieces(moby,g_explode_piece_lifetimes,g_explode_piece_spin,g_explode_piece_speeds,63,0,flag_bit,0,65535,255,0);
         PlayMobySound(0,0,moby);
-        SpawnExplosion(moby->position,0,25,20,20,20,45,1,0.75f,20.0f,1,1,0,0);
+        SpawnExplosion(moby->position, 0.75f, 0, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
         { u16 *flags=(u16 *)&moby->flags;
           *flags |= 0x41;
           vars->timer=30; }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 
@@ -11,7 +12,6 @@ typedef struct BlinkingLampVars {
     /* 0x8C */ u32 unk_8C;
 } BlinkingLampVars;
 
-extern int FastDecTimer(void *p);
 
 /* Toggle the lamp and hand the new state to the colour routine. */
 void blinking_lamp_update_pal(Moby *moby) {

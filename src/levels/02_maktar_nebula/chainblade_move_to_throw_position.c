@@ -1,13 +1,13 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_L02_003D52A8 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections -g). */
+/* chainblade_move_to_throw_position in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections -g). */
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
 #include "structs/vector.h"
 
 extern float g_chainblade_ground_height;
-extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
 
 /* Moves the Chainblade into throwing position above the hero. Returns 0 if the spot is too high, 1 while moving and 2 once it has arrived. */
@@ -38,11 +38,11 @@ int chainblade_move_to_throw_position(Moby *self) {
         math_step_value_toward_target(self->position, state->move.velocity, goal[0], 0.025f, 0.025f, 2.5000002f);
         math_step_value_toward_target(&self->position[1], &state->move.velocity[1], goal[1], 0.025f, 0.025f, 2.5000002f);
         math_approach_target_with_direction_mode(&self->rot[2], fast_arc_tan(*(float *)(((char *)state->target) + 0x10) - self->position[0],
-                         *(float *)(((char *)state->target) + 0x14) - self->position[1]), 0.003490659f, 0.003490659f, 0.22107507f, &state->move.turn_velocity, 0);
+                         *(float *)(((char *)state->target) + 0x14) - self->position[1]), &state->move.turn_velocity, 0.003490659f, 0.003490659f, 0.22107507f, 0);
     } else {
         math_step_value_toward_target(&self->position[2], (s32 *)&state->move.velocity[2], goal[2], 0.025f, 0.025f, 2.5000002f);
         math_approach_target_with_direction_mode(&self->rot[2], fast_arc_tan(*(float *)(((char *)state->target) + 0x10) - self->position[0],
-                         *(float *)(((char *)state->target) + 0x14) - self->position[1]), 0.003490659f, 0.003490659f, 0.22107507f, &state->move.turn_velocity, 0);
+                         *(float *)(((char *)state->target) + 0x14) - self->position[1]), &state->move.turn_velocity, 0.003490659f, 0.003490659f, 0.22107507f, 0);
     }
     if (fast_vec_dist(self->position, &goal_position) < 0.0001f) {
         *(s32 *)&state->move.velocity[2] = 0;

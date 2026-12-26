@@ -10,11 +10,10 @@
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/camera.h"
+#include "game/render.h"
 
-extern int hero_is_allowed_for_mode(int);
-extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void tube_start_draw_effect(void *);
 extern unsigned char g_tube_start_flags[];
 extern int g_pad_held_flags[];
@@ -65,7 +64,7 @@ void tube_start_update(Moby *actor)
                 PlayMobySound(0,0,actor);
                 angle=FastAddRotations(actor->rot[2],1.57079637f);
                 hero_start_target_state(actor->position,0,angle);
-                coll_sweep_from_object(actor,actor->position,0x10000,0,1,0,2.5f,100.0f,1.0f);
+                coll_sweep_from_object(actor, actor->position, 2.5f, 0x10000, 100.0f, 1.0f, 0, 1, 0);
                 moby_set_state(actor,2,-1);
             }
         } else if (flag_is_third_pending_set(actor)) {

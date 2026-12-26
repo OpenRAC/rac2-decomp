@@ -5,19 +5,22 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/math.h"
+#include "structs/point_light.h"
+#include "game/collision.h"
+#include "game/animation.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 #include "game/particles.h"
 #include "game/render.h"
-#include "game/animation.h"
 
-/* func_L11_0042F018: the level's state-machine update (switch on 0x95), twin of func_L04_003E2438.
+
+/* saur_beast_update: the level's state-machine update (switch on 0x95), twin of barlow_creature_update.
    Its own -G8 unit with -frac2-hazard-labels (retail keeps the branch label on the mtc1 hazard
    nop before the 9.0f compare). What it took:
    - the hero block through the HeroView union view; switch bodies in retail address order;
      addressed block locals scoped so their stack slots are reused as retail does;
-   - func_002C2210 declared with its float parameters interleaved
-     (pos, size, f, f, color, mode, flag, vector, f, counter) and func_00277F48 as
+   - part_spawn_ground_effect declared with its float parameters interleaved
+     (pos, size, f, f, color, mode, flag, vector, f, counter) and coll_process_hit as
      (pos, f, flag, obj, req): EABI passes floats in their own registers, so only the
      parameter order of the argument moves changes, and retail's order of those moves
      follows this prototype;
@@ -47,14 +50,13 @@ extern void DeleteMoby(void *);
 extern void moby_wander_around_home_point(u8 *, void *, f32, f32);
 extern f32 moby_turn_toward_position(u8 *, void *, void *, f32, f32, f32);
 extern s32 moby_l01_turn_toward_target(u8 *, void *);
-extern void make_hit_descriptor(void *, void *, s32, f32, void *);
+extern void make_hit_descriptor(void *, void *, s32, void *, f32);
 extern s32 coll_process_hit(void *, f32, s32, void *, void *);
-extern s32 moby_move_to_target_temp_limits(u8 *, void *, f32, s32, f32, f32);
+extern s32 moby_move_to_target_temp_limits(u8 *, void *, s32, f32, f32, f32);
 extern f32 moby_get_anim_value(u8 *);
 extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, void *, f32, s32);
-extern s32 coll_test_hit_at_bone(void *, f32, f32, s32, s32, f32, s32, s32, s32);
+extern s32 coll_test_hit_at_bone(void *, s32, f32, f32, s32, f32, s32, s32, s32);
 extern void moby_set_flag_bit(u8 *, s32);
-extern s32 CollLine(void *, void *, s32, void *, void *);
 extern void part_l04_spawn_paired_sparks(void *, s32);
 extern s32 moby_step_controller(u8 *, void *, f32);
 extern void anim_play_on_self_and_owner(u8 *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
@@ -363,7 +365,7 @@ void saur_beast_update(Moby *saur) {
         qcopy(scaled, dir);
         FastVecScale(scaled, scaled, 2.5f);
         scaled[3] = HIT_PUSH_MARK;
-        make_hit_descriptor(hit_descriptor, saur, 0x10001, pvars->beam_damage, scaled);
+        make_hit_descriptor(hit_descriptor, saur, 0x10001, scaled, pvars->beam_damage);
         hit_descriptor[0x19] = 1;
         *(u16 *)(hit_descriptor + 0x1A) = (u16)saur->oclass;
         hit_descriptor[0x18] = 0;
@@ -408,7 +410,7 @@ void saur_beast_update(Moby *saur) {
         qcopy(scaled, dir);
         FastVecScale(scaled, scaled, 2.5f);
         scaled[3] = HIT_PUSH_MARK;
-        make_hit_descriptor(hit_descriptor, saur, 0x10001, pvars->beam_damage, scaled);
+        make_hit_descriptor(hit_descriptor, saur, 0x10001, scaled, pvars->beam_damage);
         hit_descriptor[0x19] = 1;
         *(u16 *)(hit_descriptor + 0x1A) = (u16)saur->oclass;
         hit_descriptor[0x18] = 0;
@@ -423,7 +425,7 @@ void saur_beast_update(Moby *saur) {
 
         vec_scale_to_length(v, saur->rot_rows, -5.5f);
         FastVecAdd(v, v, saur->position);
-        moby_move_to_target_temp_limits(saur, v, fast_arc_tan(v[0] - saur->position[0], v[1] - saur->position[1]), 0x10, -1.0f, -1.0f);
+        moby_move_to_target_temp_limits(saur, v, 0x10, fast_arc_tan(v[0] - saur->position[0], v[1] - saur->position[1]), -1.0f, -1.0f);
         }
         if (saur->state_time >= 0x79) {
             pvars->move.braking = 0.00083333335f;
@@ -499,7 +501,7 @@ void saur_beast_update(Moby *saur) {
 
         f = moby_get_anim_value(saur);
         if (saur->seq == 0xC && f >= 10.0f && f <= 15.0f)
-            coll_test_hit_at_bone(saur, 1.0f, pvars->hit_damage, 1, 1, 1.0f, 0, 1, 0);
+            coll_test_hit_at_bone(saur, 1, 1.0f, pvars->hit_damage, 1, 1.0f, 0, 1, 0);
         if (saur->anim_flags & MOBY_ANIM_ENDED) {
             if (vec_distance_xy(saur->position, g_hero.motion.pos) < 2.7f &&
                 FastDiffRots(saur->rot[2], fast_arc_tan(g_hero.motion.pos[0] - saur->position[0],
@@ -558,7 +560,7 @@ void saur_beast_update(Moby *saur) {
             if (FastDiffRots(saur->rot[2], fast_arc_tan(g_hero.motion.pos[0] - saur->position[0],
                                                                  g_hero.motion.pos[1] - saur->position[1])) < 0.78539824f) {
                 s32 light_slot;
-                u8 *light_entry;
+                PointLight *light_entry;
 
                 moby_transform_joint_to_world(*(u32 *)(*(u8 **)(((u8 *)pvars->target) + 0x68) + 0x278), 0, spark_pos);
                 spark_offset[0] = FastCos(saur->rot[2]) * 0.1f;
@@ -574,17 +576,17 @@ void saur_beast_update(Moby *saur) {
                 pvars->light_slot = light_slot;
                 if (light_slot >= 0) {
                     light_entry = g_turret_beam_table + (light_slot << 5);
-                    qcopy(light_entry + 0x10, pvars->end_size);
-                    *(f32 *)(light_entry + 0x1C) = 5.0f;
-                    *(f32 *)(light_entry + 0) = 1.0f;
-                    *(f32 *)(light_entry + 4) = 0.0f;
-                    *(f32 *)(light_entry + 0x18) = *(f32 *)(light_entry + 0x18) + 1.0f;
-                    *(f32 *)(light_entry + 8) = 0.0f;
-                    *(f32 *)(light_entry + 0xC) = 0.0f;
+                    qcopy(light_entry->position, pvars->end_size);
+                    light_entry->radius = 5.0f;
+                    light_entry->red = 1.0f;
+                    light_entry->green = 0.0f;
+                    light_entry->position[2] = light_entry->position[2] + 1.0f;
+                    light_entry->blue = 0.0f;
+                    light_entry->pad_0C = 0.0f;
                 }
             } else {
                 s32 light_slot;
-                u8 *light_entry;
+                PointLight *light_entry;
 
                 moby_transform_joint_to_world(*(u32 *)(*(u8 **)(((u8 *)pvars->target) + 0x68) + 0x278), 0, spark_pos);
                 spark_offset[0] = FastCos(saur->rot[2]) * 0.1f;
@@ -604,13 +606,13 @@ void saur_beast_update(Moby *saur) {
                 pvars->light_slot = light_slot;
                 if (light_slot >= 0) {
                     light_entry = g_turret_beam_table + (light_slot << 5);
-                    qcopy(light_entry + 0x10, pvars->end_size);
-                    *(f32 *)(light_entry + 0x1C) = 5.0f;
-                    *(f32 *)(light_entry + 0) = 1.0f;
-                    *(f32 *)(light_entry + 4) = 0.0f;
-                    *(f32 *)(light_entry + 0x18) = *(f32 *)(light_entry + 0x18) + 1.0f;
-                    *(f32 *)(light_entry + 8) = 0.0f;
-                    *(f32 *)(light_entry + 0xC) = 0.0f;
+                    qcopy(light_entry->position, pvars->end_size);
+                    light_entry->radius = 5.0f;
+                    light_entry->red = 1.0f;
+                    light_entry->green = 0.0f;
+                    light_entry->position[2] = light_entry->position[2] + 1.0f;
+                    light_entry->blue = 0.0f;
+                    light_entry->pad_0C = 0.0f;
                 }
             }
         }
@@ -643,13 +645,13 @@ void saur_beast_update(Moby *saur) {
                 if (saur->seq == 0xA) {
             u8 hit_descriptor[0x30] __attribute__((aligned(16)));
             f32 beam_end_pos[4] __attribute__((aligned(16)));
-                                    u8 *light_entry;
+                                    PointLight *light_entry;
             f32 f, f3, f04, f4;
             s32 n;
 
             pvars->beam_length = pvars->beam_length + 1.0f;
             vec_scale_to_length(pvars->beam_step, pvars->beam_velocity, pvars->beam_length);
-            make_hit_descriptor(hit_descriptor, saur, 1, beam_damage, pvars->beam_step);
+            make_hit_descriptor(hit_descriptor, saur, 1, pvars->beam_step, beam_damage);
             *(u16 *)(hit_descriptor + 0x1A) = (u16)saur->oclass;
             FastVecAdd(pvars->beam_step, pvars->end_size, pvars->beam_step);
             if (CollLine(pvars->end_size, pvars->beam_step, 0, saur, hit_descriptor) != 0) {
@@ -677,13 +679,13 @@ void saur_beast_update(Moby *saur) {
             gfx_add_draw_callback_first(saur_beast_draw_beam, saur);
             if (pvars->light_slot >= 0) {
                 light_entry = g_turret_beam_table + (pvars->light_slot << 5);
-                qcopy(light_entry + 0x10, pvars->beam_step);
-                *(f32 *)(light_entry + 0x1C) = 5.0f;
-                *(f32 *)(light_entry + 0) = 1.0f;
-                *(f32 *)(light_entry + 4) = 0.0f;
-                *(f32 *)(light_entry + 0x18) = *(f32 *)(light_entry + 0x18) + 1.0f;
-                *(f32 *)(light_entry + 8) = 0.0f;
-                *(f32 *)(light_entry + 0xC) = 0.0f;
+                qcopy(light_entry->position, pvars->beam_step);
+                light_entry->radius = 5.0f;
+                light_entry->red = 1.0f;
+                light_entry->green = 0.0f;
+                light_entry->position[2] = light_entry->position[2] + 1.0f;
+                light_entry->blue = 0.0f;
+                light_entry->pad_0C = 0.0f;
             }
                 }
             }
@@ -694,13 +696,13 @@ void saur_beast_update(Moby *saur) {
                 u8 hit_descriptor[0x30] __attribute__((aligned(16)));
                 f32 beam_end_pos[4] __attribute__((aligned(16)));
                 f32 beam_tip_pos[4] __attribute__((aligned(16)));
-                u8 *light_entry;
+                PointLight *light_entry;
                 f32 f, f4;
                 s32 n;
 
                 pvars->beam_length = pvars->beam_length + 1.0f;
                 vec_scale_to_length(pvars->beam_step, pvars->beam_velocity, pvars->beam_length);
-                make_hit_descriptor(hit_descriptor, saur, 1, beam_damage, pvars->beam_step);
+                make_hit_descriptor(hit_descriptor, saur, 1, pvars->beam_step, beam_damage);
                 *(u16 *)(hit_descriptor + 0x1A) = (u16)saur->oclass;
                 FastVecAdd(pvars->beam_step, pvars->end_size, pvars->beam_step);
                 if (CollLine(pvars->end_size, pvars->beam_step, 0, saur, hit_descriptor) != 0) {
@@ -726,13 +728,13 @@ void saur_beast_update(Moby *saur) {
                 gfx_add_draw_callback_first(saur_beast_draw_beam, saur);
                 if (pvars->light_slot >= 0) {
                     light_entry = g_turret_beam_table + (pvars->light_slot << 5);
-                    qcopy(light_entry + 0x10, pvars->beam_step);
-                    *(f32 *)(light_entry + 0x1C) = 5.0f;
-                    *(f32 *)(light_entry + 0) = 1.0f;
-                    *(f32 *)(light_entry + 4) = 0.0f;
-                    *(f32 *)(light_entry + 0x18) = *(f32 *)(light_entry + 0x18) + 1.0f;
-                    *(f32 *)(light_entry + 8) = 0.0f;
-                    *(f32 *)(light_entry + 0xC) = 0.0f;
+                    qcopy(light_entry->position, pvars->beam_step);
+                    light_entry->radius = 5.0f;
+                    light_entry->red = 1.0f;
+                    light_entry->green = 0.0f;
+                    light_entry->position[2] = light_entry->position[2] + 1.0f;
+                    light_entry->blue = 0.0f;
+                    light_entry->pad_0C = 0.0f;
                 }
             } else if (pvars->light_slot >= 0) {
                 gfx_free_point_light(pvars->light_slot);

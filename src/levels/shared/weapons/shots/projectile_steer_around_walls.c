@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
 /* Optional final argument is a 40-byte hit packet; both probes pass null. */
-extern int CollLine(const void *, const void *, int, void *, const void *);
-extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern unsigned char g_spark_origin_quad[];
 
 typedef struct {

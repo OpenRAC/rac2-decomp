@@ -7,8 +7,6 @@
 extern int g_tab_screen_tab_values __attribute__((sda));
 extern char g_tab_screen_records[];
 extern void option_list_set_selected(void *, int);
-extern void option_list_set_rows(unsigned char *, float *);
-extern void label_set_text(void *, unsigned int);
 
 /* Switches a tab menu to the given tab: loads its records, title and look. */
 void tab_screen_switch_tab_us2(UiTabScreen *self, int tab_index)

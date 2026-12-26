@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/audio.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -25,7 +26,6 @@
  */
 #include "enums/snd_command.h"
 
-extern s32 snd_SendCommandSync();
 
 /* Sets up the movie sound; returns what the IOP answers (the IOP buffer). */
 s32 snd_init_movie_sound(s32 block_size, s32 iop_size, s32 block_size_2, s32 unk_3, s32 unk_4, s32 unk_5) {

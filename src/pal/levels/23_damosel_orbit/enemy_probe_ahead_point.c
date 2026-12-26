@@ -2,6 +2,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
@@ -11,18 +12,14 @@
 extern int g_child_orientation_timer __attribute__((sda));
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
 extern void func_PAL_002A0F68(void *);
-extern void func_002A0F48(void *);
-extern int FastDecTimer(short *);
 
 extern float g_mothership_surface_radius MACRO_ADDR;
 extern int g_enemy_timer_base __attribute__((sda));
 extern VecQuad g_coll_line_hit_point_2[];
-extern void func_L22_002F3B38(void *, void *, void *);
-extern int CollLine(void *, void *, int, int, int);
 
 #define F(i, k) (((float *)&loc[i])[k])
 
-/* func_PAL_L23_003C4CE8, the PAL copy of func_L23_003C1420: the same C, with the follow timer scaled to 50 Hz. */
+/* enemy_probe_ahead_point_pal, the PAL copy of enemy_probe_ahead_point: the same C, with the follow timer scaled to 50 Hz. */
 /* Looks for a point to move to by casting a ray ahead; on a wall hit picks a point away from it and starts a timed dodge. Returns 1 if one was found. (PAL) */
 int enemy_probe_ahead_point_pal(Moby *moby) {
     VecQuad loc[8];
@@ -54,7 +51,7 @@ int enemy_probe_ahead_point_pal(Moby *moby) {
     F(5, 0) = 0.0009765625f;
     F(5, 1) = 0.0009765625f;
     F(5, 2) = 0.0009765625f;
-    func_L22_002F3B38(normal_ptr, normal_ptr, &loc[5]);
+    multiply_vectors_xyz(normal_ptr, normal_ptr, &loc[5]);
     hit_ptr -= 2;
     vec_scale_to_length(normal_ptr, normal_ptr, 1.0f);
     FastVecSub(&loc[3], loc, hit_ptr);
@@ -109,7 +106,7 @@ void child_update_orientation_pal(Moby *moby) {
         multiply_matrix3x3(((char *)vars->target_moby) + 0xC0, ((char *)vars->target_moby) + 0xC0, joint_matrix);
         func_PAL_002A0F68(vars->target_moby);
         *(unsigned short *)(((char *)vars->target_moby) + 0x34) |= 0x106;
-        func_002A0F48(vars->target_moby);
+        refresh_moby_spatial_bounds(vars->target_moby);
         FastVecScale(back_dir, vars->up, -1.0f);
         mat_align_to_dir(((char *)vars->target_moby) + 0xC0, back_dir, 0);
         vars->timer_2A6 = ((s32)(g_child_orientation_timer) * 5 + 2) / 6;
@@ -139,7 +136,7 @@ void child_update_orientation_pal(Moby *moby) {
             multiply_matrix3x3(((char *)vars->target_moby) + 0xC0, ((char *)vars->target_moby) + 0xC0, twist_matrix);
             func_PAL_002A0F68(vars->target_moby);
             *(unsigned short *)(((char *)vars->target_moby) + 0x34) |= 0x106;
-            func_002A0F48(vars->target_moby);
+            refresh_moby_spatial_bounds(vars->target_moby);
             FastVecScale(back_dir_2, vars->up, -1.0f);
             mat_align_to_dir(((char *)vars->target_moby) + 0xC0, back_dir_2, 0);
             FastDecTimer((short *)&vars->timer_2A6);

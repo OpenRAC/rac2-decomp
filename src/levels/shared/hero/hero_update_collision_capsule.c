@@ -3,7 +3,6 @@
 #include "game/math.h"
 #include "vector_math.h"
 
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Selects and eases the hero collision capsule dimensions for the movement mode. */
 void hero_update_collision_capsule(void)

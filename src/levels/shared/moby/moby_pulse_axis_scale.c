@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "pvars/color.h"
 #include "pvars/emit_explosion_particles.h"
 #include "pvars/homing_shot.h"
@@ -11,8 +12,9 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/save.h"
+#include "game/particles.h"
 
-/* func_L00_003F8280: a 16-byte vector with a quadword view, the 4-row basis the vertex
+/* gfx_draw_flash_quad: a 16-byte vector with a quadword view, the 4-row basis the vertex
    transform reads (three axes and a position) and the 144-byte packet with a quad's vertices,
    colours and UVs. */
 typedef struct { Vec4 row[3]; Vec4 position; } Frame;
@@ -24,19 +26,10 @@ typedef struct {
 } RenderPacket;
 
 extern Vec4 g_billboard_corner_table[4];
-extern void gfx_world_to_screen_unit(int, float *, float *);
 
 /* The 0x50-stride record table both walkers below scan; the retail reaches it through $gp in
    ordinary flow, which the assembler only selects from a bare symbol operand. */
 extern char *D_L00_001B2BB4_1 __attribute__((sda));
-
-extern void func_002833F0_1(char *a, char *b);
-
-extern float func_00283198_1(float value);
-
-extern void func_00282D30_3(char *a, char *b, float value);
-
-extern float func_00283B98_3(float value, float scale);
 
 
 /* Measured partial layouts; original type and game roles are unknown. */
@@ -52,32 +45,17 @@ typedef struct AnalysisConditionalContext {
     unsigned int active_24;
 } AnalysisConditionalContext;
 
-extern void func_002FDBD8_5(float scale, AnalysisConditionalContext *context,
-                                    float *vector, int mode);
-
-extern void func_00282D30_2(char *dst, char *src, float scale);
-
-extern void func_00282CF0_9(char *local, char *first, char *second);
-
-extern void func_00282CC0_15(char *target, char *first, char *local);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
 #endif
 
-extern void func_00282F20_1(char *, char *, float);
-
-
-extern void func_0029F338_1(char *);
 
 extern void RenderTwoLayerEffectStrip(char *);
 
 extern void vaporizer_bolt_draw_beam_rings(char *);
 
 extern void vaporizer_bolt_draw_sparks(char *);
-
-
-extern int FastDecTimer(char *a0);
 
 
 #ifndef RAC2_T_NODE16_FE48725C6
@@ -144,16 +122,16 @@ void moby_pulse_axis_scale(Moby *object)
     float z;
 
     data = object->pvars;
-    func_002833F0_1(object->rot_rows, object->rot);
-    x = func_00283198_1(data->angle) * 0.15f + 0.35000002f;
-    y = func_00283198_1(data->angle_2) * 0.15f + 0.35000002f;
-    z = func_00283198_1(data->angle_3) * 0.15f + 0.35000002f;
-    func_00282D30_3(object->rot_rows, object->rot_rows, x);
-    func_00282D30_3(object->rot_rows[1], object->rot_rows[1], y);
-    func_00282D30_3(object->rot_rows[2], object->rot_rows[2], z);
-    data->angle = func_00283B98_3(data->angle, 0.5f);
-    data->angle_2 = func_00283B98_3(data->angle_2, 0.5f);
-    data->angle_3 = func_00283B98_3(data->angle_3, 0.5f);
+    euler_rotation_basis(object->rot_rows, object->rot);
+    x = FastSin(data->angle) * 0.15f + 0.35000002f;
+    y = FastSin(data->angle_2) * 0.15f + 0.35000002f;
+    z = FastSin(data->angle_3) * 0.15f + 0.35000002f;
+    FastVecScale(object->rot_rows, object->rot_rows, x);
+    FastVecScale(object->rot_rows[1], object->rot_rows[1], y);
+    FastVecScale(object->rot_rows[2], object->rot_rows[2], z);
+    data->angle = FastAddRotations(data->angle, 0.5f);
+    data->angle_2 = FastAddRotations(data->angle_2, 0.5f);
+    data->angle_3 = FastAddRotations(data->angle_3, 0.5f);
 }
 
 /* calls two guards and returns 1 only when both succeed and the object's float field is not positive */
@@ -178,15 +156,13 @@ void weapon_draw_aim_effect(AnalysisOwner *owner)
 {
     AnalysisConditionalContext *context = owner->context_68;
     if (context->active_24 != 0) {
-        func_002FDBD8_5(1.0f, context, context->vector_10, 0);
+        part_draw_spinning_billboard_pair(1.0f, context, context->vector_10, 0);
     }
 }
 
-/* func_L00_003EED10 uses its dedicated quadword-copy profile. */
+/* gravity_bomb_spawn_projectile uses its dedicated quadword-copy profile. */
 
-/* func_L00_003EEE20 is defined in L00_003EEE20-g.c. */
-
-/* func_L00_003EF3E0 uses its dedicated quadword-copy profile. */
+/* blast_spawn uses its dedicated quadword-copy profile. */
 
 extern int g_blast_moby __attribute__((sda));
 
@@ -208,18 +184,9 @@ void effect_clear_records_and_flag(void)
 }
 
 
-/* func_L00_003EFA00 is in L00_003EFA00-qcopy.c (its own file: the quadword-copy profile). */
-
-/* func_L00_003EFA98 and func_L00_003EFD00 are in L00_003EE100-g8.c (their tuning words are
-   read through $gp). */
-
 typedef struct { VecQuad position, normal, velocity; char *owner; int value, phase; float scale; int first, last; } EffectRecord_FF58;
 extern EffectRecord_FF58 *D_L00_001B2BB4_2[] __attribute__((sda));
-extern void func_00282F20_2(char *, char *, float);
-extern void func_00282CC0_2(char *, char *, char *);
-extern void func_00282DD8_2(char *, char *, char *);
-extern void *func_L00_003F0198_2(char *, int, float, float, int);
-extern float func_00283B98_4(float, float);
+extern void *blast_alloc_pool_record(char *, int, float, float, int);
 
 /* The record is reached through three handles (entry for the header and the first trail,
    shape for the position/velocity block and the second): that is what reproduces retail's
@@ -254,14 +221,14 @@ void part_spawn_trail_record(Moby *owner, int value, char *direction, char *posi
         qcopy(&shape->position, position);
         qcopy(velocity, direction);
         ((float *)&shape->velocity)[2] = owner->position[2];
-        func_00282F20_2((char *)&local, position, 2.0f);
-        func_00282CC0_2((char *)&local, (char *)&local, velocity);
-        func_00282DD8_2(normal, velocity, (char *)&local);
+        vec_scale_to_length((char *)&local, position, 2.0f);
+        FastVecAdd((char *)&local, (char *)&local, velocity);
+        FastVecCross(normal, velocity, (char *)&local);
         angle = math_random_angle();
         for (step = 99; step >= 0; step--) {
-            func_L00_003F0198_2((char *)entry, 2, angle, 0.0f, 0);
-            func_L00_003F0198_2((char *)shape, 0, angle, 0.0f, 0);
-            angle = func_00283B98_4(angle, 0.06346652f);
+            blast_alloc_pool_record((char *)entry, 2, angle, 0.0f, 0);
+            blast_alloc_pool_record((char *)shape, 0, angle, 0.0f, 0);
+            angle = FastAddRotations(angle, 0.06346652f);
         }
         entry->first = 0;
         entry->last = 0;
@@ -369,10 +336,10 @@ void gfx_init_quad_packet_block(char *entry)
 /* Scales four vectors in a row by the same amount. */
 void vec_scale_four_c(char *vectors, float scale)
 {
-    func_00282D30_2(vectors, vectors, scale);
-    func_00282D30_2(vectors + 16, vectors + 16, scale);
-    func_00282D30_2(vectors + 32, vectors + 32, scale);
-    func_00282D30_2(vectors + 48, vectors + 48, scale);
+    FastVecScale(vectors, vectors, scale);
+    FastVecScale(vectors + 16, vectors + 16, scale);
+    FastVecScale(vectors + 32, vectors + 32, scale);
+    FastVecScale(vectors + 48, vectors + 48, scale);
 }
 
 extern void ref_L00_003F0B10_00(char *pkt);
@@ -383,15 +350,9 @@ extern void ref_L00_003F0B10_01(char *, float);
 /* The vector the aim helpers read, at 0x001B8C80; per level at its own copy. */
 #ifndef RAC2_T_AIMVEC_F0B10
 #define RAC2_T_AIMVEC_F0B10
-typedef struct {
-    char pad_000[0x140];
-    float x_140;
-    float y_144;
-    float z_148;
-} Aimvec_F0b10;
 #endif
 
-extern Aimvec_F0b10 g_camera_l00_state;
+extern CameraShake g_camera_l00_state;
 
 /* Builds a 144-byte packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
 /* Draws a flat sprite at a position that turns to face the camera. */
@@ -417,14 +378,14 @@ void gfx_draw_camera_facing_sprite_d(char *pos, int color_base, int alpha, char 
     *(long long *)(packet + 120) = texture_key;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l00_state.x_140 - *(float *)(pos + 0),
-                            g_camera_l00_state.y_144 - *(float *)(pos + 4));
-    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.x_140),
-                             g_camera_l00_state.z_148 - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l00_state.position[0] - *(float *)(pos + 0),
+                            g_camera_l00_state.position[1] - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.position[0]),
+                             g_camera_l00_state.position[2] - *(float *)(pos + 8));
     quat[0] = roll;
 
     euler_to_matrix(matrix, quat);
-    FastVecSub(offset, &g_camera_l00_state.x_140, pos);
+    FastVecSub(offset, &g_camera_l00_state.position[0], pos);
     vec_scale_to_length(offset, offset, pull);
 
     matrix[12] = *(float *)(pos + 0) + offset[0];
@@ -435,8 +396,6 @@ void gfx_draw_camera_facing_sprite_d(char *pos, int color_base, int alpha, char 
     ref_L00_003F0B10_01(packet, size);
     draw_world_quad(packet, matrix, 0);
 }
-
-/* func_L00_003F1300 is defined in L00_003F1300-g8.c. */
 
 extern int g_lightning_burst_object __attribute__((sda));
 
@@ -482,13 +441,13 @@ void gfx_init_quad_packet_block_copy(char *entry)
 /* Scales four vectors in a row by the same amount. */
 void vec_scale_four_copy(char *vectors, float scale)
 {
-    func_00282D30_2(vectors, vectors, scale);
-    func_00282D30_2(vectors + 16, vectors + 16, scale);
-    func_00282D30_2(vectors + 32, vectors + 32, scale);
-    func_00282D30_2(vectors + 48, vectors + 48, scale);
+    FastVecScale(vectors, vectors, scale);
+    FastVecScale(vectors + 16, vectors + 16, scale);
+    FastVecScale(vectors + 32, vectors + 32, scale);
+    FastVecScale(vectors + 48, vectors + 48, scale);
 }
 
-extern Aimvec_F0b10 g_camera_l00_state;
+extern CameraShake g_camera_l00_state;
 
 extern void ref_L00_003F1EB8_00(char *pkt);
 
@@ -518,14 +477,14 @@ void gfx_draw_camera_facing_sprite_copy(char *pos, int color_base, int alpha, ch
     *(long long *)(packet + 120) = texture_key;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l00_state.x_140 - *(float *)(pos + 0),
-                            g_camera_l00_state.y_144 - *(float *)(pos + 4));
-    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.x_140),
-                             g_camera_l00_state.z_148 - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l00_state.position[0] - *(float *)(pos + 0),
+                            g_camera_l00_state.position[1] - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.position[0]),
+                             g_camera_l00_state.position[2] - *(float *)(pos + 8));
     quat[0] = roll;
 
     euler_to_matrix(matrix, quat);
-    FastVecSub(offset, &g_camera_l00_state.x_140, pos);
+    FastVecSub(offset, &g_camera_l00_state.position[0], pos);
     vec_scale_to_length(offset, offset, pull);
 
     matrix[12] = *(float *)(pos + 0) + offset[0];
@@ -537,22 +496,20 @@ void gfx_draw_camera_facing_sprite_copy(char *pos, int color_base, int alpha, ch
     draw_world_quad(packet, matrix, 0);
 }
 
-/* func_L00_003F26C8 is defined in L00_003F26C8-qcopy.c. */
-
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
 /* Computes the next point of a chain from the two points before it. */
 void vec_compute_next_chain_point(Vec4f *object, int index)
 {
     char local[16];
 
-    func_00282CF0_9(local, (char *)&object[index - 2], (char *)&object[index - 3]);
-    func_00282CC0_15((char *)&object[index - 1], (char *)&object[index - 2], local);
+    FastVecSub(local, (char *)&object[index - 2], (char *)&object[index - 3]);
+    FastVecAdd((char *)&object[index - 1], (char *)&object[index - 2], local);
 }
 
-extern void func_L00_0036EF68(char *, int, int, int);
+extern void set_shrub_color(char *, int, int, int);
 
-/* The binder both state paths hand the handler to: func_L00_002E6EF8 in eleven of the twelve
-   programs, but level 09 calls its sibling variant (func_L08_002F2D10, another task array), so
+/* The binder both state paths hand the handler to: gfx_add_draw_callback_third in eleven of the twelve
+   programs, but level 09 calls its sibling variant (gfx_queue_draw_callback, another task array), so
    the call carries a name without an address. */
 extern void ref_L00_003F3160_00(void *, void *);
 
@@ -569,7 +526,7 @@ extern unsigned char *g_tie_table __attribute__((sda));
    angle and flag words. State 0 arms it: an index outside the group table releases the object;
    otherwise the two angles are turned into radians, the byte triples are packed into the words
    at +0x14, +0x18, +0x30 and +0x34, and the object is handed to the binder with
-   func_L00_003F3518 as its handler (state 2), or parked in state 1 when the word at +0x1C is set.
+   gfx_draw_lit_group_points as its handler (state 2), or parked in state 1 when the word at +0x1C is set.
    State 1 steps the angle at +0xC and eases the colour at +0x10 towards one of the two packed
    colours; when it changed, its three bytes go to every entity of the group's id list. State 2
    re-binds the handler. The two stores of the byte at +0x30 sit in the arms of the select: the
@@ -626,7 +583,7 @@ void color_l00_fade_update(Moby *moby)
         return;
     case 1:
         if (vars->cuboid_index != -1) {
-            if (IsPointInCuboid(&g_camera_l00_state.x_140, vars->cuboid_index) == 0)
+            if (IsPointInCuboid(&g_camera_l00_state.position[0], vars->cuboid_index) == 0)
                 return;
         }
         angle = FastAddRotations(vars->angle, vars->angle_speed);
@@ -650,19 +607,15 @@ void color_l00_fade_update(Moby *moby)
         for (; id_list != 0 && ((short)id_list[-1] >= 0 || id_list == g_level_reloc_record[vars->group]) &&
                (entity = g_tie_table + ((*id_list & 0x7FFF) << 5)) != 0;
              id_list++)
-            func_L00_0036EF68((char *)entity, red, green, blue);
+            set_shrub_color((char *)entity, red, green, blue);
         return;
     case 2:
         if (vars->cuboid_index == -1 ||
-            IsPointInCuboid(&g_camera_l00_state.x_140, vars->cuboid_index) != 0)
+            IsPointInCuboid(&g_camera_l00_state.position[0], vars->cuboid_index) != 0)
             ref_L00_003F3160_00((void *)gfx_draw_lit_group_points, moby);
         return;
     }
 }
-
-/* func_L00_003F34D8 is in L00_003F34D8-qcopy.c (its own file: the quadword-copy profile). */
-
-/* func_L00_003F3518 is defined in L00_003F3518-helpers.c. */
 
 extern void ref_L00_003F37A0_00(void *p, char *obj);
 
@@ -688,7 +641,7 @@ extern float g_shape_a_uvs[][2];
 
 /* Draws 50 quads through the object's frame (its basis at 0xC0 and position at 0x10). Per
    quad, a transformed table point is offset from the 0x001B8C80 vector and normalised, a
-   second table vector is transformed, and both go to func_00282DB0 (its result is unused);
+   second table vector is transformed, and both go to FastVecDot (its result is unused);
    the four corners then take their vertices and UVs from tables, and a corner at
    z = -0.002112 gets a transparent colour. */
 /* Draws the 50 quads of the first shape, fading with the object alpha. */
@@ -725,7 +678,7 @@ void shape_a_draw_fifty_quads(Moby *object)
         FastVecScale(&scratch.transformed, &g_shape_a_face_vectors[face], 1.0f);
         transform_vector(&scratch.transformed, &scratch.transformed, &scratch.frame);
         FastVecSub((char *)&scratch.facing, (char *)&scratch.transformed,
-                      (char *)&g_camera_l00_state.x_140);
+                      (char *)&g_camera_l00_state.position[0]);
         vec_scale_to_length((char *)&scratch.facing, (char *)&scratch.facing, 1.0f);
         matrix_mul_vec3(&scratch.transformed, &g_shape_a_face_normals[face], matrix);
         FastVecDot(&scratch.facing, &scratch.transformed);
@@ -797,7 +750,7 @@ void shape_b_draw_fifty_quads(Moby *object)
         FastVecScale(&scratch.transformed, &g_shape_b_face_vectors[face], 1.0f);
         transform_vector(&scratch.transformed, &scratch.transformed, &scratch.frame);
         FastVecSub((char *)&scratch.facing, (char *)&scratch.transformed,
-                      (char *)&g_camera_l00_state.x_140);
+                      (char *)&g_camera_l00_state.position[0]);
         vec_scale_to_length((char *)&scratch.facing, (char *)&scratch.facing, 1.0f);
         matrix_mul_vec3(&scratch.transformed, &g_shape_b_face_normals[face], matrix);
         FastVecDot(&scratch.facing, &scratch.transformed);
@@ -815,9 +768,9 @@ void shape_b_draw_fifty_quads(Moby *object)
     }
 }
 
-/* func_L00_003F4210 uses its dedicated debug-profile unit. */
+/* UpdateBouncingExplosive uses its dedicated debug-profile unit. */
 
-/* func_L00_003F4B68 uses its dedicated quadword-copy profile. */
+/* bouncing_explosive_spawn uses its dedicated quadword-copy profile. */
 
 /* Computes two sub-record addresses of a 192-byte block and hands three of its sub-records to four helpers, threading a second argument through two of them. */
 /* Builds three axis vectors for the object from its direction and a reference vector. */
@@ -827,15 +780,11 @@ void moby_build_axes(Moby *moby, char *reference)
     char *other = moby->rot_rows[1];
     float one = 1.0f;
 
-    func_00282F20_1(base, (char *)((int)moby->pvars), one);
+    vec_scale_to_length(base, (char *)((int)moby->pvars), one);
     FastVecCross(other, base, reference);
-    func_00282F20_1(other, other, one);
+    vec_scale_to_length(other, other, one);
     FastVecCross(moby->rot_rows[2], other, base);
 }
-
-/* func_L00_003F5238 is in L00_003F5238-helpers.c. */
-
-/* func_L00_003F5390 is in L00_003F5390-g8.c. */
 
 /* Does nothing. */
 void moby_handler_empty(void)
@@ -860,7 +809,7 @@ void vaporizer_update_passes(Moby *moby)
 
     if (chain_active == 0 && pass_b == 0 && record_count == 0) {
         if (moby->state == 2) {
-            func_0029F338_1(moby);
+            DeleteMoby(moby);
         }
     } else {
         ref_L00_003F5660_00(vaporizer_draw_effects, moby);
@@ -872,25 +821,13 @@ void vaporizer_update_passes(Moby *moby)
 void vaporizer_draw_effects(Moby *moby)
 {
     if (save_is_record_value(MOBY_CLASS_VAPORIZER, *(short *)((int)moby->pvars + 26)) == 0)
-        func_0029F338_1(moby);
+        DeleteMoby(moby);
     else {
         RenderTwoLayerEffectStrip(moby);
         vaporizer_bolt_draw_beam_rings(moby);
         vaporizer_bolt_draw_sparks(moby);
     }
 }
-
-/* func_L00_003F5750 is in L00_003EE100-g8.c. */
-
-/* func_L00_003F5870 is in L00_003F5870-g8.c. */
-
-/* func_L00_003F5B10 is in L00_003F5B10-g8.c. */
-
-/* func_L00_003F6168 is in L00_003F6168-helpers-g8.c. */
-
-/* func_L00_003F6308 is defined in L00_003F6308-rings-g8.c. */
-
-/* func_L00_003F6900 is defined in L00_003F6900-g8-qcopy.c. */
 
 /* Walks 120 records of 64 bytes from a base resolved through two descriptor lookups; for each live record it calls an update helper and, when that reports zero, counts it and advances a float pair by one step, clearing the record's live flag otherwise. */
 /* Updates up to 120 timed records of the Vaporizer and returns how many are still running. */
@@ -923,8 +860,6 @@ int vaporizer_update_timed_records(int *moby)
     return count;
 }
 
-
-extern int FastDecTimer(char *a0);
 
 extern void ref_L00_003F71E8_01(void *p, char *obj);
 
@@ -981,7 +916,7 @@ void gfx_draw_flash_quad(Vec4 *position, float size, float offset, float roll,
     packet.uv[3][0] = 1.0f;
     packet.uv[3][1] = 1.0f;
     qcopy(&frame.position, position);
-    FastVecSub((char *)frame.row, (char *)&g_camera_l00_state.x_140, (char *)&frame.position);
+    FastVecSub((char *)frame.row, (char *)&g_camera_l00_state.position[0], (char *)&frame.position);
     vec_scale_to_length((char *)frame.row, (char *)frame.row, 1.0f);
     FastVecCross((char *)&frame.row[1], (char *)frame.row, g_hero.gravity_dir);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);
@@ -1062,8 +997,6 @@ void gfx_draw_flash_quad(Vec4 *position, float size, float offset, float roll,
     draw_world_quad((char *)&packet, 0, 0);
     VU1_addGSregister(0x47, 0x5360bULL);
 }
-
-/* func_L00_003F87B0 is in L00_003F87B0.c. */
 
 /* Same body as 23626ad829daa908 with the node field 4 bytes earlier: calls a helper with a referenced node and three identity bytes, then copies them into a linked record guarded by a flag bit and a non-zero leading short. */
 /* Copies three color bytes of the object into the record linked to it, if that record is in use. */

@@ -3,7 +3,10 @@
 #include "pvars/falling_object2852.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/particles.h"
+#include "game/math.h"
+
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 extern s32 g_debris_sprite_a __attribute__((sda));
 extern s32 g_debris_sprite_b __attribute__((sda));
@@ -29,7 +32,6 @@ extern f32 g_debris_second_accel_w __attribute__((sda));
 extern f32 g_debris_second_angle_spread_a __attribute__((sda));
 extern f32 g_debris_second_angle_spread_b __attribute__((sda));
 extern s32 g_debris_count_b __attribute__((sda));
-extern s32 func_001163B0(void);
 /* Sprays two bursts of trail particles along the direction stored at the start of the moby's
    pvars: a tight, rising burst and then a wider, more scattered one. */
 void part_spawn_debris_burst(Moby *moby) {
@@ -60,7 +62,7 @@ void part_spawn_debris_burst(Moby *moby) {
         color_b=FloatToInt(math_random_float_range(g_debris_color_b_base,g_debris_color_b_base*1.2f));
         color_c=FloatToInt(math_random_float_range(g_debris_color_c_base,g_debris_color_c_base*1.2f));
         particle=part_spawn_trail(position,velocity,acceleration,g_debris_sprite_a,g_debris_sprite_b,color_a,color_b,color_c,-1);
-        if(particle && (func_001163B0()&1)) particle->blend=0x48;
+        if(particle && (rand()&1)) particle->blend=0x48;
     }
     velocity[3]=g_debris_second_vel_w;
     acceleration[3]=g_debris_second_accel_w;
@@ -83,6 +85,6 @@ void part_spawn_debris_burst(Moby *moby) {
         color_b=FloatToInt(math_random_float_range(g_debris_second_color_b_base,g_debris_second_color_b_base*1.2f));
         color_c=FloatToInt(math_random_float_range(g_debris_second_color_c_base,g_debris_second_color_c_base*1.2f));
         particle=part_spawn_trail(position,velocity,acceleration,g_debris_second_sprite_a,g_debris_second_sprite_b,color_a,color_b,color_c,-1);
-        if(particle && (func_001163B0()&1)) particle->blend=0x48;
+        if(particle && (rand()&1)) particle->blend=0x48;
     }
 }

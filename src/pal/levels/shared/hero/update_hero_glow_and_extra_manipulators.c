@@ -28,7 +28,6 @@ extern VecQuad g_hero_effect_scale_table[4] SDATA(D_L00_001A7EA0);
 extern VecQuad g_hero_effect_translation_table[4] SDATA(D_L00_001A7EE0);
 extern int g_hero_effect_manipulator_ids[4] SDATA(D_L00_001A7F20);
 extern float g_hero_effect_blend_table[22];
-extern int FastDecTimer(short *);
 
 /* Update the hero glow and initialize, fade or detach four extra manipulators.
  * Adapted from RAC1's update_hero_glow_and_extra_manipulators

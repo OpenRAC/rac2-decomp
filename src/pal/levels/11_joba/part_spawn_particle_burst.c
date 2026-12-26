@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 typedef struct ParticleSettings {
     void *colorRange;
@@ -12,7 +13,6 @@ typedef struct ParticleSettings {
     f32 speed;
 } ParticleSettings;
 extern ParticleSettings g_spray_particle_settings __attribute__((sda));
-extern void *enemy_spawn_record(void *, void *, void *, void *, int);
 
 /* Spawns one to five spray particles around the moby (PAL), each with a small random offset
    and a random frame. */

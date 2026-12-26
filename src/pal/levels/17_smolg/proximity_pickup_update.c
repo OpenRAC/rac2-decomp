@@ -1,12 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L17_00424618, the PAL copy of func_L17_0041ED58: the same C, where rename func_002B0A18 becomes func_PAL_002B1588; rename func_00288E18 becomes func_PAL_00289730. */
+
+/* proximity_pickup_update_pal, the PAL copy of UpdateProximityPickup: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern s32 g_moby_l17_pool __attribute__((sda));
-
-/* func_L17_003C7C70 is defined in L17_003C7C70-tilt-g8.c. */
 
 /* A 16-byte vector: the engine'vars helpers take and return these, and the copies between
    them are quadword moves. */
@@ -15,7 +14,7 @@ extern f32 g_fan_var_value SDATA(D_L17_001B04BC);
 /* `sda` on an array of unknown size: cc1 emits the one-instruction load, which the assembler
    expands absolute (`lui $r` / `lw $r,%lo($r)`), as retail has it in this -G0 unit; the limit
    word is loaded in a branch delay slot, so there it becomes the `$gp` form. The pool base is
-   the word D_L17_001B2C1C declared above as an int, reached here as a pointer under a second
+   the word g_moby_l17_pool declared above as an int, reached here as a pointer under a second
    name. */
 extern u8 *D_L17_001B2C1C_base[] __asm__("D_L17_001B2C1C") __attribute__((sda));
 /* The object'vars state record up to the group word and the word stored beside it. */
@@ -23,14 +22,8 @@ extern u8 *D_L17_001B2C1C_base[] __asm__("D_L17_001B2C1C") __attribute__((sda));
    that has an entity, stopping at the first that has none. */
 /* Claims the shared slot at state+0x720 for this object (index into the object array):
    taken when free or when its holder is in state 0xFE/0xFD, then in mode 1 handed to the
-   nearest candidate; returns 1 once this object holds it in mode 2. func_L17_003E6F20
+   nearest candidate; returns 1 once this object holds it in mode 2. grulch_release_slot
    releases it. */
-/* func_L17_00417DB0 is in L17_003C7C70-f7-g8.c. */
-
-/* func_L17_0041E208 is defined in L17_0041E208-g8.c. */
-
-/* func_L17_0041EAA8 is defined in L17_003C7C70-g8.c. */
-
 typedef struct { unsigned char pad[0x464]; unsigned char flags[0]; } PickupFlags;
 extern PickupFlags g_level_l17_save_state;
 extern unsigned char g_moby_nibble_table[], g_grulch_reachable_flag, g_game_flag_table[];
@@ -38,7 +31,6 @@ extern int g_current_map_index SDATA(D_001A79F0);
 typedef struct { unsigned char pad[0x20]; unsigned char state; unsigned char rest[0xDF]; } Entity;
 extern Entity *entity_base_ptr __asm__("D_L17_001B2C1C") __attribute__((sda));
 extern Entity *entity_base_gp SDATA(D_L17_001B2C1C);
-extern float FastAddRotations(float,float), math_random_float_range(float,float), math_random_angle(void), math_random_signed_float_range(float,float);
 extern void *part_spawn_ground_effect(void *,int,unsigned,int,int,void *,float,float,float,int);
 extern void moby_set_flag_bit(void *,int),moby_set_state(void *,int,int),DeleteMoby(void *),value_set_entry_by_index_pal(int,int);
 extern int subtitle_request_voice_line_pal(int,int);
@@ -122,13 +114,3 @@ remove_self:
         DeleteMoby(moby);
     }
 }
-
-/* func_L17_0041F180 is defined in L17_collision.c. */
-
-/* func_L17_0041F478 is defined in L17_003C7C70-link.c. */
-
-/* func_L17_00420758 is defined in L17_collision.c. */
-
-/* func_L17_00420A50 is defined in L17_00420A50-g8.c. */
-
-/* func_L17_00420E08 is defined in L17_003C7C70-g8.c. */

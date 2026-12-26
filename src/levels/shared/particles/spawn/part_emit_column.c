@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
+#include "pvars/barrier_pieces.h"
 
 
 /* The moby's own data, as far as this function reads it. */
@@ -30,7 +31,7 @@ extern int g_column_duration_range[] __attribute__((sda));
 void part_emit_column(Moby *moby, int is_full)
 {
     Vec4 position, start_velocity, end_velocity; /* w of the velocities: the size */
-    ColumnVars *vars = moby->pvars;
+    BarrierPiecesVars *vars = moby->pvars;
     float height = vars->height;
     float count = (height * 7.2900004f) * D_L22_001B0A20_gp[0];
     float step;

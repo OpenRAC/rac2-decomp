@@ -1,27 +1,16 @@
 #include "common.h"
 #include "structs/vector.h"
-#include "game/text.h"
-#include "game/collision.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 #include "game/render.h"
+#include "game/text.h"
 
-
-extern float func_00283180_13(float x);
-
-extern float func_00283198_14(float x);
-
-extern void func_00282CC0_42(float *out, float *in, void *q);
-
-
-extern void func_00282CC0_5(char *a, char *b, char *c);
-
-extern void func_00283098_1(char *a, char *b, char *c);
 
 extern void quaternion_to_rotation_basis(char *a, char *b);
 
 extern void multiply_matrix3x3(char *a, char *b, char *c);
 
-extern void func_00282CF0_4(char *a, char *b, char *c);
 
 #ifndef RAC2_T_V4_F4778F810
 #define RAC2_T_V4_F4778F810
@@ -109,29 +98,21 @@ int cam_find_entry_index(int key) {
 }
 
 
-/* func_L00_002D9E80 is in L00_002D7940-setup-g8.c. */
-
 /* Turns spherical coordinates (azimuth, elevation, radius) into a vector and adds the offset
    point to it. */
 void vec_spherical_to_vector(float *out, float *spherical, void *offset)
 {
     float cos_elevation;
 
-    cos_elevation = func_00283180_13(spherical[1]);
-    out[0] = spherical[2] * cos_elevation * func_00283180_13(spherical[0]);
-    cos_elevation = func_00283180_13(spherical[1]);
-    out[1] = spherical[2] * cos_elevation * func_00283198_14(spherical[0]);
-    out[2] = spherical[2] * func_00283198_14(spherical[1]);
+    cos_elevation = FastCos(spherical[1]);
+    out[0] = spherical[2] * cos_elevation * FastCos(spherical[0]);
+    cos_elevation = FastCos(spherical[1]);
+    out[1] = spherical[2] * cos_elevation * FastSin(spherical[0]);
+    out[2] = spherical[2] * FastSin(spherical[1]);
     out[3] = 0.0f;
-    func_00282CC0_42(out, out, offset);
+    FastVecAdd(out, out, offset);
 }
 
-/* func_L00_002DA1E0 is in L00_002D7940-motion.c. */
-
-
-/* func_L00_002DB350 is in L00_002D7940-grid.c. */
-
-/* func_L00_002DB4B8 is in L00_002D7940-shape.c. */
 
 /* Return the constant signed integer one. */
 /* Returns the constant integer 1. Matches FUN_0012F940 disassembly and decompilation. */
@@ -156,13 +137,13 @@ void moby_apply_gravity_spin(ObjectView *moby)
     Sub *pvars = (Sub *)moby->pvars;
 
     gravity_offset_position(moby->at010, (char *)pvars, (char *)pvars, pvars->gravity);
-    func_00282CC0_5(moby->at010, moby->at010, (char *)pvars);
-    func_00283098_1((char *)scratch, pvars->at020, moby->at0C0);
+    FastVecAdd(moby->at010, moby->at010, (char *)pvars);
+    matrix_mul_vec3((char *)scratch, pvars->at020, moby->at0C0);
     quaternion_to_rotation_basis(pvars->at010, (char *)&scratch[3]);
     multiply_matrix3x3(moby->at0C0, (char *)&scratch[3], moby->at0C0);
-    func_00283098_1((char *)&scratch[1], pvars->at020, moby->at0C0);
-    func_00282CF0_4((char *)&scratch[2], (char *)&scratch[1], (char *)scratch);
-    func_00282CF0_4(moby->at010, moby->at010, (char *)&scratch[2]);
+    matrix_mul_vec3((char *)&scratch[1], pvars->at020, moby->at0C0);
+    FastVecSub((char *)&scratch[2], (char *)&scratch[1], (char *)scratch);
+    FastVecSub(moby->at010, moby->at010, (char *)&scratch[2]);
 }
 
 /* Advances a tumbling moby one frame: applies gravity to the velocity at the start of its pvars,
@@ -174,28 +155,22 @@ void moby_apply_gravity_spin_alt(ObjectView *moby)
     Sub *pvars = (Sub *)moby->pvars;
 
     gravity_offset_position(moby->at010, (char *)pvars, (char *)pvars, pvars->gravity);
-    func_00282CC0_5(moby->at010, moby->at010, (char *)pvars);
-    func_00283098_1((char *)scratch, pvars->at020, moby->at0C0);
+    FastVecAdd(moby->at010, moby->at010, (char *)pvars);
+    matrix_mul_vec3((char *)scratch, pvars->at020, moby->at0C0);
     quaternion_to_rotation_basis(pvars->at010, (char *)&scratch[3]);
     multiply_matrix3x3(moby->at0C0, (char *)&scratch[3], moby->at0C0);
-    func_00283098_1((char *)&scratch[1], pvars->at020, moby->at0C0);
-    func_00282CF0_4((char *)&scratch[2], (char *)&scratch[1], (char *)scratch);
-    func_00282CF0_4(moby->at010, moby->at010, (char *)&scratch[2]);
+    matrix_mul_vec3((char *)&scratch[1], pvars->at020, moby->at0C0);
+    FastVecSub((char *)&scratch[2], (char *)&scratch[1], (char *)scratch);
+    FastVecSub(moby->at010, moby->at010, (char *)&scratch[2]);
 }
 
 ASM_FUNC("asm/levels", func_L00_002E0200);
 
-/* func_L00_002E2048 (packed status field) is a near miss:
+/* get_coll_hit_surface_kind (packed status field) is a near miss:
    nonmatching/levels/func_L00_002E2048.c */
 /* Original assembly: trapping addi; the compiler cannot emit it. */
 ASM_FUNC("asm/levels", func_L00_002E2048);
 
-
-/* func_L00_002E2958 is in L00_002D7940-wipe.c. */
-
-/* func_L00_002E2C30 is in L00_002D7940-fade.c. */
-
-/* func_L00_002E30B8 is in L00_002D7940-g8.c. */
 
 #ifndef MACRO_ADDR
 #define MACRO_ADDR __attribute__((section(".sdata")))
@@ -217,7 +192,6 @@ typedef struct {
 extern TextGroup g_fading_text_layouts[];
 extern char g_fading_text_style[];
 extern int g_screen_width MACRO_ADDR;
-extern int AdvanceGroupedTableOffset(int, int *, int *);
 extern int text_find_level_by_key(int);
 
 /* The layout constructor initializes all twelve halfwords consumed by FontPrint. */
@@ -306,13 +280,13 @@ s32 text_find_level_by_key(s32 key)
     return 0;
 }
 
-extern int func_2EDD48(void *);
+extern int fast_dec_word_timer(void *);
 extern char g_fading_text_timer[];
 
 /* Thin forwarder: hands one global to the shared handler. */
 /* Passes a global object to a shared handler. */
 void level_forward_to_shared_handler(void) {
-    func_2EDD48(g_fading_text_timer);
+    fast_dec_word_timer(g_fading_text_timer);
 }
 
 /* Returns slope*t*(1-t) + target*t*t truncated to an integer: a curve from 0 at t = 0 to target

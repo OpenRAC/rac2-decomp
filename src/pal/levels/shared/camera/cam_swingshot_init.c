@@ -93,5 +93,3 @@ void cam_swingshot_init_pal(unsigned char *object)
     g_camera_l00_state.value290=1;
     g_camera_l00_state.value314=50;
 }
-
-

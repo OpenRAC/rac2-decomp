@@ -45,5 +45,3 @@ void moby_init_spawned_effect_pal(Moby *object)
     sub->unk_1B8 = 0;
     object->scale = 0.02f;
 }
-
-

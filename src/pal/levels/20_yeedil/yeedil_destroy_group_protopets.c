@@ -7,12 +7,12 @@ extern u8 *g_group_l20_member_table[] __attribute__((sda));
 extern int g_group_count __attribute__((sda));
 extern void SetDeathBits_pal(void *, int, int);
 
-/* For every entity of the object's group (the id list D_L20_001FBB20[self[0x21]], ids masked
-   with 0x7FFF, 0x100-byte records at D_L20_001B2F9C) of class 0xB69 whose state byte is neither
-   0xFE nor 0xFD, calls func_PAL_002A7650(e, 0, 1) and func_L18_003F74B8(e, 0).
-   Own -G8 unit: D_L20_001B2FB8 is read through $gp.  The list walk is the usual group macro;
+/* For every entity of the object's group (the id list g_group_l20_id_lists[self[0x21]], ids masked
+   with 0x7FFF, 0x100-byte records at g_group_l20_member_table) of class 0xB69 whose state byte is neither
+   0xFE nor 0xFD, calls SetDeathBits_pal(e, 0, 1) and protopet_end_action(e, 0).
+   Own -G8 unit: g_group_count is read through $gp.  The list walk is the usual group macro;
    its doubled p test leaves the exit test at the bottom, so retail's `b test` entry and the
-   %hi copy in its delay slot come out (see func_L02_003EB138).  The entity bank is an `sda`
+   %hi copy in its delay slot come out (see group_update_effect_mobys).  The entity bank is an `sda`
    array of unknown size, which gives retail's absolute lui/lw load in this -G8 unit. */
 void yeedil_destroy_group_protopets_pal(Moby *self) {
     u16 *entry;

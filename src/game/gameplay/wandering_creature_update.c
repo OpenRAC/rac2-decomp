@@ -6,10 +6,10 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/animation.h"
-/* func_00331800 has its own unit for its jump table and -frac2-hazard-labels,
+/* wandering_creature_update has its own unit for its jump table and -frac2-hazard-labels,
  * without which it does not match.
  *
- * func_002A7CA0 is void (see 0032EB28-ai-g8.c). With a float declaration the
+ * MobySpringTurn is void (see creature_update_target_seeking.c). With a float declaration the
  * call sets F0, which ends the F12 copy's dependence on the later calls, and
  * sched2 issues that copy after F14/F15, A0 and A1.
  * The arguments interleave by bank; each bank keeps its order. */
@@ -25,9 +25,7 @@ typedef struct WanderingCreatureVars {
 extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_hit;
 extern int g_turret_target_moby;
 extern int g_ground_check_inhibit, g_hero_effect_inhibit;
-extern void explosion_effect_update(void *);
-extern void MobySpringTurn(float,void *,void *,float,float,float);
-extern int CollLine(void *,void *,int,void *,int);
+extern void MobySpringTurn(void *, float, void *, float, float, float);
 
 
 /* Runs the brain of a simple creature that wanders around, turns toward the player when close and stays on the ground. */
@@ -109,7 +107,7 @@ void wandering_creature_update(Moby *object)
             state->timer=math_random_int_range(400,600);
         }
         angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*0.017453294f);
-        MobySpringTurn(angle,object,(char *)state+0x58,0.00014544412260875106f,0.00043633237f,0.013089972f);
+        MobySpringTurn(object, angle, (char *)state+0x58, 0.00014544412260875106f, 0.00043633237f, 0.013089972f);
         vec_scale_to_length(temp,object->rot_rows,0.004166667f);
         FastVecAdd(dest,position,temp);
         saved=work.matrix;
@@ -118,14 +116,14 @@ void wandering_creature_update(Moby *object)
             if (coll_test_point(position,1,object,0.5f) && g_collision_hit.surface) qcopy(position,saved);
         } else {
             angle=FastAddRotations(object->rot[2],math_random_float_range(20,135)*0.017453294f);
-            MobySpringTurn(angle,object,(char *)state+0x58,4.848137541557662e-05f,0.00043633237f,0.013089972f);
+            MobySpringTurn(object, angle, (char *)state+0x58, 4.848137541557662e-05f, 0.00043633237f, 0.013089972f);
         }
         break;
     case 2:
         position=object->position;
         if (vec_distance_xy(position,(g_hero.motion.pos))<2) {
             angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*0.017453294f);
-            MobySpringTurn(angle,object,(char *)state+0x58,0.00014544412260875106f,0.00043633237f,0.013089972f);
+            MobySpringTurn(object, angle, (char *)state+0x58, 0.00014544412260875106f, 0.00043633237f, 0.013089972f);
             vec_scale_to_length(temp,object->rot_rows,0.004166667f);
             FastVecAdd(dest,position,temp);
             saved=work.matrix;
@@ -134,7 +132,7 @@ void wandering_creature_update(Moby *object)
                 if (coll_test_point(position,1,object,0.5f) && g_collision_hit.surface) qcopy(position,saved);
             } else {
                 angle=FastAddRotations(object->rot[2],math_random_float_range(-90,-10)*0.017453294f);
-                MobySpringTurn(angle,object,(char *)state+0x58,5.81776475883089e-05f,0.00043633237f,0.013089972f);
+                MobySpringTurn(object, angle, (char *)state+0x58, 5.81776475883089e-05f, 0.00043633237f, 0.013089972f);
             }
         } else {
             object->anim_speed=1;

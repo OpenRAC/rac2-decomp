@@ -45,4 +45,3 @@ int armed_enemy_try_close_attack_pal(Moby *object) {
     }
     return 0;
 }
-

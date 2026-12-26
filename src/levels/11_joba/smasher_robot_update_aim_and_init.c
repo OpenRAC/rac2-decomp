@@ -6,7 +6,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/collision.h"
-extern void enemy_attach_turn_child_parts(char *, char *, s32, void *, float);
+#include "structs/impact.h"
+extern void enemy_attach_turn_child_parts(float, char *, char *, s32, void *);
 extern s32 arena_is_point_in_inner_zone(s32, char *);
 extern char g_camera_l11_position[];
 extern char g_identity_l11_matrix[] __attribute__((sda));
@@ -18,7 +19,7 @@ extern void smasher_robot_update_pairing(char *);
 void smasher_robot_update_aim_and_init(Moby *object)
 {
     SmasherRobotVars *state = object->pvars;
-    char *hit;
+    Impact *hit;
     Moby *other;
     float speed, angle;
     if (object->state == 0) {
@@ -63,13 +64,13 @@ void smasher_robot_update_aim_and_init(Moby *object)
     } else object->flags &= ~MOBY_HAS_SHADOW;
     angle = FastAddRotations(state->angle, state->turn_degrees * 0.01745329424738884f);
     state->angle = angle;
-    enemy_attach_turn_child_parts(object, state->child_parts, 1, g_identity_l11_matrix, angle);
+    enemy_attach_turn_child_parts(angle, object, state->child_parts, 1, g_identity_l11_matrix);
     group_sync_counter(object, &state->group_glow_time);
     if (object->state >= 3) {
         hit = moby_get_hit(object, 0x10000, 1);
-        if (hit && (other = *(char **)(hit + 0x20)) && !object->in_view) {
+        if (hit && (other = *(char **)(&hit->source)) && !object->in_view) {
             if (other->oclass == 0xA03 /* moby class 2563 */ || other->oclass == 0xB89 /* moby class 2953 */)
-                *(int *)(hit + 0x2C) = 0;
+                *(int *)(&hit->damage) = 0;
         }
         if (moby_apply_damage_to_object(object, &state->reaction.fade.timer, 0) == 5) {
             *(s32 *)state->reaction.spin = 0;

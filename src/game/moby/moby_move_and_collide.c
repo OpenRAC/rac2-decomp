@@ -1,9 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 
+
 extern void FastVecAdd(void *, void *, void *);
 extern float FastVecLength(void *);
-extern void vec_scale_to_length(float, void *, void *);
+extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern void FastVecSub(void *, void *, void *);
 extern int coll_test_point(void *, float, int, void *);
@@ -33,7 +34,7 @@ int moby_move_and_collide(Moby *object, float *movement, int flags,
     if (FastVecLength(movement) > radius) {
         qcopy(from, previous);
         from[2] += height;
-        vec_scale_to_length(radius, scaled, movement);
+        vec_scale_to_length(scaled, movement, radius);
         FastVecAdd(to, scaled, position);
         to[2] += height;
         if (CollLine(from, to, mask, object, 0)) {

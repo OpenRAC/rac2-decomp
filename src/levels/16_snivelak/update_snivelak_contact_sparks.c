@@ -9,6 +9,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "game/render.h"
 
 typedef struct {
     VecQuad player, velocity, previous, point;
@@ -35,10 +36,9 @@ typedef struct SoundAnchor {
     char *owner;
 } SoundAnchor;
 
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void moby_draw_fading_quads(void *);
 /* The integer and FP argument banks retain their independent EE ABI order. */
-extern void *part_spawn_ground_effect(void *, int, unsigned int, float, float, int, int, void *, float, int);
+extern void *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Animate the emitter and spawn three sparks at the qualifying collision point. */
 void UpdateSnivelakContactSparks(Moby *object)
@@ -103,7 +103,7 @@ void UpdateSnivelakContactSparks(Moby *object)
                 ((float *)&local.point)[0] += math_random_signed_float_range(0.0f, 0.15f);
                 ((float *)&local.point)[1] += math_random_signed_float_range(0.0f, 0.15f);
                 ((float *)&local.point)[2] += math_random_signed_float_range(0.0f, 0.15f);
-                part_spawn_ground_effect(&local.point, 15, 0xff803040u, speed*0.1f, speed, 0, index, &local.velocity, 0.006f, 0);
+                part_spawn_ground_effect(&local.point, 15, speed*0.1f, speed, 0xff803040u, 0, index, &local.velocity, 0.006f, 0);
             }
         }
         return;

@@ -3,17 +3,16 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/animation.h"
-/* func_PAL_L01_003B8F28, the PAL copy of func_L01_003B53C8: the same C, where rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002A7470 becomes func_PAL_002A7E68; rename func_002AEC48 becomes func_PAL_L01_003BEB40; rename func_L01_003B4480 becomes func_PAL_L01_003B7FC0; lit 0.3f becomes 0.43200004f; rename func_PAL_L01_003BEB40 becomes func_002AEC48; rename func_L01_003BAFB0 becomes func_PAL_L01_003BEB40. */
+/* swamp_beast_update_awareness_pal, the PAL copy of swamp_beast_update_awareness: the same C, where rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename anim_start_blended becomes anim_start_blended_pal; rename joint_turn_update becomes level_get_water_height_pal; rename swamp_beast_spawn_bubbles becomes swamp_beast_spawn_bubbles_pal; lit 0.3f becomes 0.43200004f; rename level_get_water_height_pal becomes joint_turn_update; rename level_get_water_height becomes level_get_water_height_pal. */
 #include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/moby_blocks.h"
 
 float level_get_water_height_pal(void);
 
 void swamp_beast_alert_group(u8 *arg0);
-
-/* func_L01_003B57A8 is defined in L01_003835D8.c. */
 
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
@@ -31,7 +30,7 @@ void swamp_beast_update_awareness_pal(Moby *moby)
     Moby *iterator;
     OozlaSwampBeastVars *common;
     OozlaSwampBeastVars *state = moby->pvars;
-    u8 *detail;
+    TargetInfo *detail;
     Moby *target;
     float angle, distance, best;
     if (moby->in_view && fast_vec_dist(moby->position,g_camera_l01_position) < 24.0f) {
@@ -50,8 +49,8 @@ void swamp_beast_update_awareness_pal(Moby *moby)
                 qcopy(state->aim.position, g_hero.motion.near_ground_point);
             } else {
                 qcopy(state->aim.position, target->position);
-                detail = (u8 *)moby_get_target_info(target);
-                if (detail) state->aim.position[2] += *(float *)((u8 *)detail + 0x10);
+                detail = moby_get_target_info(target);
+                if (detail) state->aim.position[2] += detail->aim_height;
             }
         }
     }

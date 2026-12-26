@@ -1,10 +1,12 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -45,19 +47,14 @@ extern float g_vehicle_pickup_distance __attribute__((sda));
 extern float g_vehicle_reverse_scale __attribute__((sda));
 extern int g_vehicle_idle_anim __attribute__((sda));
 extern int g_vehicle_current_anim __attribute__((sda));
-extern float func_002A0558(void *,void *);
 extern s32 hero_l00_set_move_state_pal(int,int);
 extern void set_hero_animation_pal(int,int,float);
 extern void part_spawn_spark_effect_pal(void *,void *,float);
-extern void make_hit_descriptor(void *,void *,int,void *,float);
-extern void moby_transform_joint_to_world(void *,int,void *);
 extern int coll_process_hit(void *,int,void *,void *,float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void gfx_add_draw_callback_first(void (*)(char *),void *);
 extern void hover_read_inputs_basic(float *,float *,float *,float *);
 extern void hud_draw_vehicle_gauges_pal(char *);
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 vector, point, normal; } Collision;
-extern Collision g_collision_l30_result NOT_SDA;
+extern CollisionHit g_collision_l30_result NOT_SDA;
 extern int g_pad_held_flags NOT_SDA;
 extern char g_camera_l30_position[] NOT_SDA;
 typedef struct {
@@ -92,7 +89,7 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
     if (obj->state) {
         obj->position.f[2]=st->base_height;
         hit=moby_get_hit(obj,0x30001,0);
-        if (hit && hit->source && *(short *)(*(char **)((u8 *)hit + 0x20)+0xAA)!=0x853) {
+        if (hit && hit->source && *(short *)(*(char **)(&hit->source)+0xAA)!=0x853) {
             st->health-=hit->damage;
             if(st->health<=0) obj->state=5;
         }
@@ -112,7 +109,7 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
         obj->state=1;
         break;
     case 1:
-        if(func_002A0558(obj,g_hero.moby)<g_vehicle_pickup_distance && g_hero.state.current!=HERO_STATE_RIDE) {
+        if(moby_bounds_distance(obj,g_hero.moby)<g_vehicle_pickup_distance && g_hero.state.current!=HERO_STATE_RIDE) {
             int request = TryClaimNotice(7,0x12EA,1)!=0;
             if(g_pad_held_flags&16) in.active=request;
         }
@@ -177,7 +174,7 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
             } else {
                 st->velocity.f[2]+=((target-frame.old.f[2])*g_vehicle_l30_hover_spring-st->velocity.f[2])*g_vehicle_l30_hover_spring;
             }
-            part_spawn_spark_effect_pal(&g_collision_l30_result.vector,obj->basis,speed*0.9f);
+            part_spawn_spark_effect_pal(&g_collision_l30_result.point,obj->basis,speed*0.9f);
             if(in.w>0) {
                 float drag=1-g_vehicle_drag_coeff*in.w;
                 st->velocity.f[0]*=drag;
@@ -207,14 +204,14 @@ physics:
         moby_transform_joint_to_world(obj,0,&frame.matrix[3]);
         frame.matrix[3].f[2]+=g_vehicle_l30_probe_radius;
         FastVecSub(&frame.pos,&obj->position,&frame.matrix[3]);
-        if(coll_test_point(&frame.matrix[3],0,obj,g_vehicle_l30_probe_radius) && g_collision_l30_result.hit!=g_hero.moby) {
-            FastVecAdd(&obj->position,&g_collision_l30_result.point,&frame.pos);
+        if(coll_test_point(&frame.matrix[3],0,obj,g_vehicle_l30_probe_radius) && g_collision_l30_result.moby!=g_hero.moby) {
+            FastVecAdd(&obj->position,&g_collision_l30_result.pushed,&frame.pos);
             FastVecCross(&frame.scratch.contact.normal,&g_collision_l30_result.normal,st);
             FastVecCross(&frame.scratch.contact.delta,&frame.scratch.contact.normal,&g_collision_l30_result.normal);
             vec_scale_to_length(&frame.scratch.contact.delta,&frame.scratch.contact.delta,1.0f);
             vec_scale_to_length(st,&frame.scratch.contact.delta,FastVecDot(st,&frame.scratch.contact.delta));
             FastVecScale(st,st,g_vehicle_ground_friction);
-            part_spawn_spark_effect_pal(&g_collision_l30_result.vector,obj->basis,0.0f);
+            part_spawn_spark_effect_pal(&g_collision_l30_result.point,obj->basis,0.0f);
         }
         speed = FastVecLength(st);
         if(g_vehicle_l30_min_speed*(0.020000001f)<speed) {

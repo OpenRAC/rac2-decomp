@@ -2,9 +2,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-#include "game/math.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+
 extern void moby_transform_joint_point(void *, int, void *);
 extern int coll_find_closest_joint_record(void *, void *, int, void *, void *, void *, void *);
 extern int g_moby_l00_group_count;

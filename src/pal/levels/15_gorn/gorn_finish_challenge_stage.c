@@ -26,7 +26,6 @@ extern void level_store_value_pair_pal(int, void *);
 extern s32 gorn_reward_panel_draw_pal(void);
 extern void snd_clamp_copy_volumes(void);
 extern void ResetGornStageCounters(void *);
-extern int request_begin_slot(int,int,int,int,int);
 
 /* Ends a Gorn challenge stage: stops the stage sound, pays the bolt reward, saves, and lets the player retry or leave. */
 void gorn_finish_challenge_stage_pal(Moby *self, int stage)

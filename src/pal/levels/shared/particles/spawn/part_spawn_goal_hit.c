@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L00_00387C58, the PAL copy of func_L00_00384E08: the same C, where scale func_002A7820(D_L00_001AEE38, D_L00_001AEE3C); wrap (unsigned char)func_002A77E0(255) (((int)({e}) * 5 + 2); wrap func_002A7820(D_L00_001AEE40, D_L00_001AEE44) (((int)({; rewrap func_002C3150(position, data, entry[0], state, random. */
+/* part_spawn_goal_hit_pal, the PAL copy of part_spawn_goal_hit: the same C, where scale math_random_int_range(g_goal_hit_state_min, g_goal_hit_state_max); wrap (unsigned char)math_random_int_below(255) (((int)({e}) * 5 + 2); wrap math_random_int_range(g_goal_hit_state_alt_min, g_goal_hit_state_alt_max) (((int)({; rewrap part_spawn_hero_relative(position, data, entry[0], state, random. */
 #include "structs/moby.h"
 
 extern void *part_spawn_hero_relative(void *, void *, unsigned int, int, int, int, float);

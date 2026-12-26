@@ -13,12 +13,6 @@ typedef struct DamoselPartResetVars {
     /* 0x2FE */ s16 unk_2FE;
 } DamoselPartResetVars;
 
-/* func_L23_00416388 is matched in L23_00416388-boss-g8.c. */
-
-/* func_L23_004177F8 is matched in L23_004177F8-g8.c. */
-
-
-extern int FastDecTimer(char *);
 
 /* Refreshes two measured state pairs and advances the two counters under their limits. */
 void mothership_tick_timers(Moby *moby) {
@@ -31,18 +25,6 @@ void mothership_tick_timers(Moby *moby) {
     if (state->shots_fired <= 0xFFFE)
         state->shots_fired = state->shots_fired + 1;
 }
-
-/* func_L23_00418160 is matched in L23_00418160-g8.c. */
-
-/* func_L23_004183F0 is matched in L23_004183F0-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L23_00418650 is matched in L23_00418650.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L23_004186D0 is matched in L23_004186D0-g8.c. */
-
-/* func_L23_00418BC8 is matched in L23_00418BC8-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L23_00418DC0 is matched in L23_00418DC0.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
 
 extern s32 mothership_is_value_not_in_slots(s32 arg0);
 
@@ -103,12 +85,6 @@ void mothership_push_path_history(Moby *moby, s16 newValue) {
     state->path_slot = newValue;
 }
 
-/* func_L23_004190C8 is defined in L23_004190C8-g8.c. */
-
-/* func_L23_004196B8 is matched in L23_004196B8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L23_00419970 is matched in L23_00416388-scan.c. */
-
 /* One when exactly one bit of the mask is set and the shared predicate rejects its index. */
 s32 mothership_is_single_rejected_bit(u64 mask) {
     s32 count = 0;
@@ -134,18 +110,6 @@ s32 mothership_is_single_rejected_bit(u64 mask) {
     }
     return 0;
 }
-
-/* func_L23_00419D60 is defined in L23_00419D60-g8.c. */
-
-/* func_L23_0041A038 is matched in L23_0041A038-g8.c. */
-
-/* func_L23_0041A3B8 is defined in L23_0041A3B8-g8.c. */
-
-/* func_L23_0041A7A0 is matched in L23_0041A7A0-g8.c. */
-
-/* func_L23_0041AFE8 is matched in L23_0041AFE8-g8.c (built with -fno-sched-interblock). */
-
-/* func_L23_0041B188 is matched in L23_0041B188-g8.c. */
 
 extern void module_l00_call_handler(void);
 
@@ -207,19 +171,7 @@ void mothership_relatch_second_measure(Moby *moby, float *newMeasure) {
     }
 }
 
-/* func_L23_0041B6D8 is matched in L23_0041B6D8-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L23_0041B9F0 is defined in L23_0041B9F0-g8.c. */
-
-/* func_L23_0041C0E8 is defined in L23_00416388-g8.c (it reads $gp data). */
-
-/* func_L23_0041C578 is defined in L23_00416388-g8.c (it reads $gp data). */
-
-/* func_L23_0041C6B0 is matched in L23_0041C6B0-g8.c (built with -frac2-qcopy). */
-
-/* func_L23_0041C7D8 is matched in L23_00416388-g8.c */
-
-/* The same table and counters func_L23_0041CCC0 clears below, declared the same way. */
+/* The same table and counters part_reset_effect_pools clears below, declared the same way. */
 extern s32 g_effect_pool_total __attribute__((sda));
 
 extern s32 g_effect_pool_counts[3] __attribute__((sda));
@@ -235,7 +187,7 @@ extern char *linked_scaled_object_spawn_spinning_effect(char *, VecQuad *, s32, 
 /* Spawns an object of kind TYPE at POS in the first free slot of its row, counts it, and gives
  * it the position as it was on entry. Returns the slot index, or -1 when the row is full.
  * The do-while (0) around the first copy leaves loop notes after it, which the schedulers treat
- * as a barrier (the lever of func_00124818): the argument copies and the 16-byte copy stay
+ * as a barrier (the lever of cd_shutdown): the argument copies and the 16-byte copy stay
  * ahead of the search, so $a0 is free for the 0xF0 factor and the object goes to $t0. Wrapping
  * the search instead doubles its reference weights, and local-alloc then gives the first word
  * $v0 ahead of the table address. The vector is kept in memory (a TI128 local is kept in a
@@ -278,8 +230,6 @@ s32 part_spawn_effect_in_free_slot(char *obj, VecQuad *pos, s32 type, s32 effect
     return i;
 }
 
-/* func_L23_0041CA58 is defined in L23_0041CA58.c. */
-
 /* The two sda declarations give retail's bare-symbol forms in this -G0 unit: the store through
  * $at and the unsplit address pair of the small array. */
 extern s32 g_effect_pool_total __attribute__((sda));
@@ -295,7 +245,7 @@ extern s32 g_effect_pools[3][60];
  * the 0xF0 factor and the count array; and an explicit row (rather than D[i][j] in the inner
  * loop) keeps the multiply ahead of the counter increment, so the counter stays in place. */
 void part_reset_effect_pools(Moby *moby) {
-    DamoselPartResetVars *state = moby->pvars;
+    MothershipVars *state = moby->pvars;
     s32 i, j;
 
     g_effect_pool_total = 0;
@@ -307,24 +257,14 @@ void part_reset_effect_pools(Moby *moby) {
         for (j = 0x31; j >= 0; j--)
             row[j] = 0;
     }
-    g_effect_pool_limits[3] = state->unk_2FE;
-    g_effect_pool_limits[2] = state->unk_2FA;
+    g_effect_pool_limits[3] = state->second_stat_max;
+    g_effect_pool_limits[2] = state->boss_hud_stat;
     g_effect_pool_limits[0] = 0;
     g_effect_pool_limits[1] = 0;
 }
 
-/* func_L23_0041CD58 is matched in L23_0041CD58-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L23_0041D0A0 is matched in L23_0041D0A0-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L23_0041D1F0 is matched in L23_0041D1F0-g8.c (built with -fno-gcse). */
-
-/* func_L23_0041D398 is matched in L23_0041D398-g8.c. */
-
-/* func_L23_0041DA48 is matched in L23_00416388-hud-g16.c (built with -G16 -g). */
-
 /* A three-label switch, the third one sharing the default's body (the recipe of
- * func_L22_003A65E0): with only two cases cc1 emits a comparison chain, and the third label is
+ * moby_get_class_setting_value): with only two cases cc1 emits a comparison chain, and the third label is
  * what makes it build the decision tree rooted on 0xE3B. */
 /* Returns a size value from the moby private data, picked by its object class. */
 float moby_get_scale_by_class(Moby *moby) {

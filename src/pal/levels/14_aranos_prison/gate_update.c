@@ -2,10 +2,11 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "game/animation.h"
 #include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 typedef struct { char pad[0x10]; int collision; } GateClass;
 typedef struct { int child[4]; int destroy_on_child; int close_volume; int block_volume; int group; } GateContext;
 extern short *g_turn_state_table[];

@@ -1,9 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/animation.h"
 /* Runs every frame for the enemy: counts down its timers, and counts up two frame counters. */
-/* func_L18_00428048 (180 bytes; levels 18, 19, 20): the per-frame tick of an object's
-   controller block: rearms its timer, steps two countdowns (func_00282978 returns a value;
+/* enemy_tick_timers (180 bytes; levels 18, 19, 20): the per-frame tick of an object's
+   controller block: rearms its timer, steps two countdowns (FastDecTimer returns a value;
    declaring the callees void moves the counter into $v0), and hands it on. */
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
@@ -13,8 +14,6 @@ extern int g_enemy_timer_min __attribute__((sda));
 extern int g_enemy_timer_max __attribute__((sda));
 extern f32 g_enemy_smooth_time __attribute__((sda));
 
-extern int FastDecTimer(void *);
-extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 
 /* Per-frame timer tick for an enemy moby. When the byte at pvars+0x39A is set it clears it and
    re-rolls the countdown at +0x390 if that is below the threshold; it then counts down the

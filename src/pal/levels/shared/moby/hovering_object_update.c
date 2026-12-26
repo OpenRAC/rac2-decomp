@@ -10,6 +10,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/impact.h"
 
 extern int g_hovering_object_count MACRO_ADDR;
 extern float g_hovering_object_spin_range_a[] __attribute__((sda));
@@ -20,9 +21,7 @@ extern float g_hovering_object_sway_radius __attribute__((sda));
 extern u8 g_zero_l02_vector[] MACRO_ADDR;
 extern void anim_start_blended_pal(void *,int,int,int);
 extern float clamp_float(float,float,float);
-extern int CollLine(void *,void *,int,void *,int);
 extern void part_l01_spawn_spark_burst_pal(void *,void *,int,int,int,float,float,float);
-extern int FastDecTimer(short *);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void part_spawn_masked_debris_pal(char *,int,float *,u8,float,float,float,float);
 extern void part_spawn_scaled_bolts_pal(void *,int,float);
@@ -39,7 +38,7 @@ void hovering_object_update_pal(Moby *object)
     } workspace;
     Vec4 destination;
     HoveringObjectVars *effect=object->pvars;
-    u8 *hit;
+    Impact *hit;
     int mode;
     switch(object->state) {
     case 0:
@@ -85,7 +84,7 @@ void hovering_object_update_pal(Moby *object)
         {
         g_hovering_object_count--;
         effect->timer=((s32)(math_random_int_range(30,60)) * 5 + 2) / 6;
-        qcopy(effect->origin,hit+0x10);
+        qcopy(effect->origin,hit->push);
         vec_scale_to_length(effect->origin,effect->origin,0.3f);
         FastVecSub(&delta,hit,object->position);
         matrix_from_basis_rows(workspace.inverse,object->rot_rows);

@@ -1,5 +1,5 @@
-/* func_PAL_L00_00376A18, the PAL copy of func_L00_00373F48: the same C, where 0x2DCB becomes
-   0xBDC; 0x2DCC becomes 0xBDD; func_002FB1A0 becomes func_PAL_002FC1D0. */
+/* UpdateItemPurchaseConfirmation_pal, the PAL copy of UpdateItemPurchaseConfirmation: the same C, where 0x2DCB becomes
+   0xBDC; 0x2DCC becomes 0xBDD; PrepareVendorSelectionPreview becomes PrepareVendorSelectionPreview_pal. */
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/pad.h"

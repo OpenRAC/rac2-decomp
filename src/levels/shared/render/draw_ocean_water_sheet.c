@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -8,7 +9,6 @@
 #include "game/gameplay.h"
 
 typedef struct { char pad[0x228]; float f228, f22C; } WaterFog;
-typedef struct { char pad[0x140]; float x, y, z; } WaterCamera;
 typedef struct {
     int color0, color1, color2, color3, color4;
     float f14, range;
@@ -18,7 +18,7 @@ typedef struct {
 } WaterState;
 
 extern WaterFog g_water_fog;
-extern WaterCamera g_camera_state;
+extern CameraShake g_camera_state;
 extern int g_hero_l06_override_flag MACRO_ADDR;
 extern int g_current_map_index __attribute__((sda));
 extern float g_water_axes_matrix[3][4] __attribute__((sda));
@@ -129,7 +129,7 @@ void DrawOceanWaterSheet(Moby *owner)
     }
     for (i = 0; i < 4; i++) {
         float *corner_point = corner[i];
-        FastVecAdd(corner_point, corner_point, &g_camera_state.x);
+        FastVecAdd(corner_point, corner_point, &g_camera_state.position[0]);
         corner_point[2] = g_water_surface_height;
     }
     FastVecSub(top_edge, corner[1], corner[0]);
@@ -173,7 +173,7 @@ void DrawOceanWaterSheet(Moby *owner)
         VU1_addGSregister(6, GetEffectTextureDescriptor(state->texture + texture_offset));
         for (cell_y = range * -2; cell_y < range * 2; cell_y += range) {
             count = 0;
-            height_above_water = g_camera_state.z - g_water_surface_height;
+            height_above_water = g_camera_state.position[2] - g_water_surface_height;
             if (height_above_water < 10)
                 height_above_water = 10;
             wave_lift = height_above_water * range * 0.00002f;
@@ -182,31 +182,31 @@ void DrawOceanWaterSheet(Moby *owner)
             for (cell_x = range * -2; cell_x < range * 2; cell_x += range) {
                 g_glint_cell_uvs[count][0] = cell_x / (range * 2) * g_ocean_layer_scales[layer] + g_water_layer_offsets[layer][0];
                 g_glint_cell_uvs[count][1] = cell_y / (range * 2) * g_ocean_layer_scales[layer] + g_water_layer_offsets[layer][1];
-                g_glint_cell_positions[count][0] = cell_x + g_camera_state.x + 1;
-                g_glint_cell_positions[count][1] = cell_y + g_camera_state.y + 1;
+                g_glint_cell_positions[count][0] = cell_x + g_camera_state.position[0] + 1;
+                g_glint_cell_positions[count][1] = cell_y + g_camera_state.position[1] + 1;
                 g_glint_cell_positions[count][2] = g_water_surface_height + wave_lift;
                 i = count + 1;
                 g_glint_cell_uvs[i][0] = cell_x / (range * 2) * g_ocean_layer_scales[layer] + g_water_layer_offsets[layer][0];
                 g_glint_cell_uvs[i][1] = (cell_y + range) / (range * 2) * g_ocean_layer_scales[layer] + g_water_layer_offsets[layer][1];
-                g_glint_cell_positions[i][0] = cell_x + g_camera_state.x + 1;
-                g_glint_cell_positions[i][1] = (cell_y + range) + g_camera_state.y + 1;
+                g_glint_cell_positions[i][0] = cell_x + g_camera_state.position[0] + 1;
+                g_glint_cell_positions[i][1] = (cell_y + range) + g_camera_state.position[1] + 1;
                 g_glint_cell_positions[i][2] = g_water_surface_height + wave_lift;
                 i = count + 2;
                 g_glint_cell_uvs[i][0] = (cell_x + range) / (range * 2) * g_ocean_layer_scales[layer] + g_water_layer_offsets[layer][0];
                 g_glint_cell_uvs[i][1] = cell_y / (range * 2) * g_ocean_layer_scales[layer] + g_water_layer_offsets[layer][1];
-                g_glint_cell_positions[i][0] = (cell_x + range) + g_camera_state.x + 1;
-                g_glint_cell_positions[i][1] = cell_y + g_camera_state.y + 1;
+                g_glint_cell_positions[i][0] = (cell_x + range) + g_camera_state.position[0] + 1;
+                g_glint_cell_positions[i][1] = cell_y + g_camera_state.position[1] + 1;
                 g_glint_cell_positions[i][2] = g_water_surface_height + wave_lift;
                 i = count + 3;
                 g_glint_cell_uvs[i][0] = (cell_x + range) / (range * 2) * g_ocean_layer_scales[layer] + g_water_layer_offsets[layer][0];
                 g_glint_cell_uvs[i][1] = (cell_y + range) / (range * 2) * g_ocean_layer_scales[layer] + g_water_layer_offsets[layer][1];
-                g_glint_cell_positions[i][0] = (cell_x + range) + g_camera_state.x + 1;
-                g_glint_cell_positions[i][1] = (cell_y + range) + g_camera_state.y + 1;
+                g_glint_cell_positions[i][0] = (cell_x + range) + g_camera_state.position[0] + 1;
+                g_glint_cell_positions[i][1] = (cell_y + range) + g_camera_state.position[1] + 1;
                 g_glint_cell_positions[i][2] = g_water_surface_height + wave_lift;
                 for (i = count; i < count + 4; i++) {
-                    edge_start[0] = g_glint_cell_positions[i][0] - g_camera_state.x;
-                    edge_start[1] = g_glint_cell_positions[i][1] - g_camera_state.y;
-                    edge_start[2] = g_glint_cell_positions[i][2] - g_camera_state.z;
+                    edge_start[0] = g_glint_cell_positions[i][0] - g_camera_state.position[0];
+                    edge_start[1] = g_glint_cell_positions[i][1] - g_camera_state.position[1];
+                    edge_start[2] = g_glint_cell_positions[i][2] - g_camera_state.position[2];
                     edge_start[3] = 1;
                     blend = vec_length_xy(edge_start) / (range * 2);
                     if (blend > 1)

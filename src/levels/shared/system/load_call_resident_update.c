@@ -3,7 +3,7 @@
 /* These four resident thunks need the -mno-split-addresses profile to come out exact:
  * without it this cc1 schedules the constant's `lui` between retail's `lui $v0,%hi` /
  * `lw $v0,%lo($v0)` pair and loads into $v1. The flag cannot cover the whole source unit
- * (func_L00_004450C0 in L00_00433560.c only matches with the default profile), so they
+ * (load_forward_resident_address in menu_update_two_part_flags_a.c only matches with the default profile), so they
  * live here, in a unit of their own. */
 
 extern char *g_load_resident_base[];
@@ -22,7 +22,7 @@ int load_call_resident_update(void)
     return mpeg_is_audio_primed(g_load_resident_base[0] + 0xD9100);
 }
 
-/* The release twin of func_L00_00444D18. */
+/* The release twin of load_call_resident_update. */
 void load_call_resident_release(void)
 {
     mpeg_update_audio_if_active((int *)(g_load_resident_base[0] + 0xD9100));
@@ -35,7 +35,7 @@ int load_call_first_lookup(void)
     return 1;
 }
 
-/* The twin of func_L00_00447678 with the second sub-object's lookup helper. */
+/* The twin of load_call_first_lookup with the second sub-object's lookup helper. */
 int load_call_second_lookup(void)
 {
     mpeg_restore_ipu_dma_state(g_load_resident_base[0] + 0xD9090);

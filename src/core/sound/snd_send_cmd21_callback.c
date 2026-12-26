@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/audio.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -25,7 +26,6 @@
  */
 #include "enums/snd_command.h"
 
-extern void snd_SendIOPCommandNoWait(s32 a, s32 b, void *p, s32 c, s32 d);
 
 /* Changes what MASK says of the sound with HANDLE: volume, pan, pitch modifier, pitch bend. */
 void snd_set_sound_params_cb(s32 handle, s32 mask, s32 volume, s32 pan, s32 pitch_mod, s32 pitch_bend, s32 callback, s32 data) {

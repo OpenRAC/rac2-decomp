@@ -3,6 +3,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -49,7 +50,6 @@ extern int arena_get_group_index(void *);
 extern void fighter_pick_goal_near_target(void *, void *);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
 extern void moby_set_anim_type_three_pal(void *, int, int);
-extern void part_queue_moby_for_glow(void *, int, void (*)(char *));
 extern void fighter_choose_action(void *);
 extern void fighter_reset_to_idle(char *);
 extern void fighter_update_contacts_pal(void *);
@@ -57,7 +57,6 @@ extern void fighter_count_frame_check_contact(void *);
 extern int joba_turn_toward_group_entity_pal(void *);
 extern void joba_fighter_walk_dust_pal(void *, void *);
 extern float MobySpringTurn(void *, float, float, float, float *, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void joba_damage_objects_in_radius(void *, int, float, float, float, float, float, float, float);
 extern int coll_test_hit_at_bone(void *, float, float, int, int, float, int, int, int);
 

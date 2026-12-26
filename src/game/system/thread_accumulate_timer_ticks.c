@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/moby.h"
 
 /* Both accumulator words live in small data, so this file is built with -G8.
    They differ from program to program, so they carry no level. */
@@ -28,9 +29,7 @@ struct Node {
     void (*vfunc)(Node *);
 };
 
-extern Node *func_002A08A0(void);
-extern void func_002A05A8(Node *);
-extern void func_002A0F48(Node *);
+extern Node *build_resident_visibility_list(void);
 extern Node *g_visible_moby_list_head __attribute__((sda));
 
 /* Builds the visible object list (its head kept in small data), then for each
@@ -42,15 +41,15 @@ void moby_update_visible_objects(void)
 {
     Node *node;
 
-    g_visible_moby_list_head = func_002A08A0();
+    g_visible_moby_list_head = build_resident_visibility_list();
     node = g_visible_moby_list_head;
     for (; node != 0; node = node->next) {
         if (node->flag20 >= 0) {
             if ((node->flags & 0x40) == 0)
-                func_002A05A8(node);
+                MobyAnimAdvance(node);
             call_hook(node->vfunc, node);
             if ((node->flags & 4) == 0)
-                func_002A0F48(node);
+                refresh_moby_spatial_bounds(node);
         }
     }
 }

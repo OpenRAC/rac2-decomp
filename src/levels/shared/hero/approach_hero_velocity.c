@@ -7,8 +7,6 @@
 #include "game/hero.h"
 
 
-extern void cam_set_view_space_vector_length(void *, void *, float);
-
 /* Moves the hero's velocity toward the requested one, accelerating harder when reversing. */
 void ApproachHeroVelocity(float rate)
 {

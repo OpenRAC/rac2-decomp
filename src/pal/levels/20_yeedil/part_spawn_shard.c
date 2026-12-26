@@ -2,9 +2,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 
-/* func_PAL_L20_00444E38, the PAL copy of func_L20_0043F460: the same C, where rename func_002BDBC0 becomes func_PAL_002BE880; scale func_002A7820(0x14, 0x50). */
-
-/* func_L20_00444088 is defined in L20_00444088-g8.c (it needs its own flags). */
+/* part_spawn_shard_pal, the PAL copy of part_spawn_shard: the same C, where rename part_spawn_growing_puff becomes part_spawn_growing_puff_pal; scale math_random_int_range(0x14, 0x50). */
 
 extern float g_shard_speed_min __attribute__((sda));
 

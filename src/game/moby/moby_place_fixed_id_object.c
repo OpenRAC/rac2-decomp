@@ -2,8 +2,8 @@
 #include "pvars/miniturret.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
-extern void func_002A0F48(char *object);
 
 /* Finds the object with the fixed id, marks it and gives it the caller's position. */
 void *moby_place_fixed_id_object(void *object)
@@ -14,7 +14,7 @@ void *moby_place_fixed_id_object(void *object)
         found->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         found->update_dist = 0xFF;
         *(VecQuad *)found->position = *(VecQuad *)object;
-        func_002A0F48(found);
+        refresh_moby_spatial_bounds(found);
     }
     return (int)found;
 }

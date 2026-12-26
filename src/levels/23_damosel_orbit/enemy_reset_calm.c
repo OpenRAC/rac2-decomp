@@ -2,9 +2,9 @@
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "game/moby.h"
+#include "game/audio.h"
 
 extern int g_enemy_effect_param __attribute__((sda));
-extern void func_367150(int);
 
 /* Puts the enemy and its helper object back to their calm starting state and resets its health timer. */
 void enemy_reset_calm(Moby *moby) {
@@ -33,7 +33,7 @@ void enemy_reset_calm(Moby *moby) {
         vars->reaction.small_hit = 40.0f / f;
     }
     if (vars->sound != none) {
-        func_367150(vars->sound);
+        snd_stop_voice(vars->sound);
         vars->sound = none;
     }
 }

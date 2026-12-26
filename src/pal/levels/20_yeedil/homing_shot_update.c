@@ -1,8 +1,10 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/collision.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+
 
 #include "pvars/yeedil_homing_shot.h"
 #include "structs/moby.h"
@@ -17,7 +19,6 @@ extern int coll_sweep_from_object(char *, char *, int, int, float, float, float,
 extern char *SpawnExplosion_pal(void *a0, int a1, int a2, int a3, int a4, int a5, int a6,
                           int a7, float f12, float f13, int s1, int s2, int s3,
                           int s4);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void part_spawn_two_glow_effects(void *);
 
 /* Update handler for moby class 4855, a homing shot: it steers and moves each frame, leaves a particle trail, and explodes when it hits something. */

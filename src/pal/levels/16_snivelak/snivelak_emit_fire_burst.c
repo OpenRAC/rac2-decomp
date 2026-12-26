@@ -2,6 +2,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
+#include "game/moby.h"
 
 
 extern float g_snivelak_fire_speed_min __attribute__((sda));
@@ -17,11 +18,10 @@ extern u32 g_snivelak_fire_mid_end_param;
 extern u32 g_snivelak_fire_small_end_param;
 extern s32 g_frame_l16_counter;
 
-extern void moby_transform_joint_to_world(char *, int, void *);
 
-/* func_PAL_L16_004180B0, the PAL copy of func_L16_00412F48: the same C, where the 60 Hz rate
+/* snivelak_emit_fire_burst_pal, the PAL copy of snivelak_emit_fire_burst: the same C, where the 60 Hz rate
    becomes 0.02 in the loop and the three random lifetimes take the 50 Hz scale. The burst of
-   func_L02_00401D38, from the object's two attachment points (func_0029FCC0) instead of a fixed
+   part_spawn_spark_bursts, from the object's two attachment points (moby_transform_joint_to_world) instead of a fixed
    pair of vectors. This unit is built with -fno-sched-interblock: retail keeps i++ and the first
    call's arguments in their own blocks. */
 void snivelak_emit_fire_burst_pal(char *moby) {

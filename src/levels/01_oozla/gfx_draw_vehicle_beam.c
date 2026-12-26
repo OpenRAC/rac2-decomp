@@ -4,10 +4,10 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/animation.h"
-/* Copies the object's quad at +0x10 into v and runs it through func_00282CC0 with t
-   (func_00282F20 of +0xE0 and the $gp float) and func_00282CF0 with +0xC0, copies +0xF0
-   into w, then passes v and w to func_00335438, or to func_00335370 and func_003353C8
-   when the +0x86 short of D_L01_001B9510's object is 5. */
+/* Copies the object's quad at +0x10 into v and runs it through FastVecAdd with t
+   (vec_scale_to_length of +0xE0 and the $gp float) and FastVecSub with +0xC0, copies +0xF0
+   into w, then passes v and w to SetCamera5Pose, or to object_copy_vector_to_selected and cam_set_state_rotation
+   when the +0x86 short of g_vehicle_beam_object's object is 5. */
 #include "structs/vector.h"
 
 extern f32 g_vehicle_beam_offset_length __attribute__((sda));

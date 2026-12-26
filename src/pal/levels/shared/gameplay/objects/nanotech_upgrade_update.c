@@ -47,7 +47,7 @@ extern f32 g_nanotech_bob_scale __attribute__((sda));
 extern void moby_init_random_colors_pal(u8 *);
 extern void gfx_draw_glow_ring_sprites_pal(u8 *);
 
-/* func_PAL_L03_0042A1A8, the PAL copy of func_L03_00424C40: the same C with the spin and speed
+/* nanotech_l03_upgrade_update_pal, the PAL copy of nanotech_upgrade_update: the same C with the spin and speed
    constants scaled to 50 Hz, the particle lifetime as well, and its callees the PAL copies.
    The loop counts up over the table: reversed by loop.c, its counter and pointer are compiler
    pseudos, not user variables that lose their equivalence, so the hoisted divisor is the one

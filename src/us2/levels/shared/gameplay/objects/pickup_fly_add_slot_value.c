@@ -5,9 +5,9 @@
 #include "game/text.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "game/math.h"
 
 extern int g_current_map_index;
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern int level_l00_call_module_handler_with_arg_9_us2(int, int);
 typedef struct L05Slot40 {
     int state;

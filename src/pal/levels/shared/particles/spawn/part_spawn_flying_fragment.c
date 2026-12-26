@@ -1,11 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_PAL_L02_0032D5F8, the PAL copy of func_L02_0032B468: the same C, where expr 0.016666668f becomes 0.020000001f; wrap func_002A7878(60.0f, 120.0f) (({e}) * 5.0f + 2.0f) * 0.. */
+#include "game/moby.h"
+/* part_spawn_flying_fragment_pal, the PAL copy of part_spawn_flying_fragment: the same C, where expr 0.016666668f becomes 0.020000001f; wrap math_random_float_range(60.0f, 120.0f) (({e}) * 5.0f + 2.0f) * 0.. */
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern void func_002A0F48(void *);
 
 /* Spawns one flying fragment copied from a source object. It sets size, lifetime, speed, spin and bounds, picking random values when the caller passes zeros (PAL: 50 Hz scaling). */
 char *part_spawn_flying_fragment_pal(Moby *source, int kind, VecQuad *position, void *rotation,
@@ -56,7 +56,7 @@ char *part_spawn_flying_fragment_pal(Moby *source, int kind, VecQuad *position, 
         }
         qcopy(state + 0x20, &temporary);
     } else qcopy(state + 0x20, bounds);
-    func_002A0F48(object);
+    refresh_moby_spatial_bounds(object);
     }
     return object;
 }

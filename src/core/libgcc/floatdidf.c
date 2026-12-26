@@ -25,8 +25,6 @@ double func_001213B8(long value) {
     return __adddf3(high, low);
 }
 
-/* func_00121450 is in 00121450.c, its own public libgcc module. */
-
 
 extern void runtime_tail_call_helper(void);
 extern void r1_func_0011D4A0_00121B18(void);
@@ -39,11 +37,9 @@ void runtime_tail_call_helper(void) {
     r1_func_0011D4A0_00121B18();
 }
 
-/* func_00121B20 and func_001220F0 (libgcc2.c's L_udivdi3 and L_umoddi3,
+/* __udivdi3 and __umoddi3 (libgcc2.c's L_udivdi3 and L_umoddi3,
    `__udivdi3`/`__umoddi3`) are compiled C now: src/core/libgcc/udivdi3.c and
    src/core/libgcc/umoddi3.c. */
-
-/* func_00122630 is in 00122630.c with its qualified packing profile. */
 
 /* The runtime's own IEEE double unpacking: the sign, the kind (2 zero,
    3 normal, 4 infinity, 0 signalling NaN, 1 quiet NaN) and, for every kind
@@ -84,8 +80,6 @@ void fp_unpack_double(double *value, DoubleParts *parts) {
     parts->fraction.ll = (fraction << 8) | 0x1000000000000000ULL;
 }
 
-/* func_00122800 is in 00122800.c with its SDK compiler profile. */
-
 extern void fp_unpack_double(double *, DoubleParts *);
 extern DoubleParts *fp_add_double_parts(DoubleParts *, DoubleParts *, DoubleParts *);
 extern double fp_pack_double(DoubleParts *);
@@ -107,8 +101,6 @@ double __subdf3(double first, double second) {
     b.sign ^= 1;
     return fp_pack_double(fp_add_double_parts(&a, &b, &result));
 }
-
-/* func_00122B00 is in 00122B00.c with its SDK assembler profile. */
 
 /* libgcc dp-bit.o: dpdiv (GCC's fp-bit.c `divide`, whose static `_fpdiv_parts`
    this cc1 inlines because it has a single caller). GPL version 2-or-later

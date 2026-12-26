@@ -3,8 +3,9 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/render.h"
 
-/* func_L25_0040DE40, this level's copy of func_L10_00424CD0 (DrawFadingHudIconPairs, in
+/* hud_draw_fading_icon_pairs, this level's copy of DrawFadingHudIconPairs (DrawFadingHudIconPairs, in
    src/levels/10_hrugis_cloud/draw_fading_hud_icon_pairs.c): the same C, with this level's data, the timer
    at +0x30 and 1.1f for the last two pairs' scale. Two sprite pairs, the timed pair (faded in and
    out over its first and last ten frames, otherwise drawn in full with its icon and count), and two
@@ -33,7 +34,6 @@ extern int g_hud_l25_layout_mode;
 extern Block g_hud_sprite_color;
 extern char g_str_hud_map_index_format[] MACRO_ADDR;
 /* (sprite, color, x, y, scale, alpha, angle) */
-extern void gfx_draw_scaled_object_two_axes(void *, u32, f32, f32, f32, f32, f32);
 extern s32 sprintf(char *, const char *, ...);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
@@ -70,9 +70,9 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* One sprite of a pair at (x, y): its y scaled for the display. */
 #define HUD_SPRITE(id, color, x, y, scale, alpha, angle)                                       \
     {                                                                                          \
-        sprite = func_00336D50(D_L25_001A904C + 0x8710, id);                                   \
-        func_00300A00(sprite, color, (f32)(x),                                                 \
-                      (f32)label_y(sprite, (f32)(y), D_L25_001B2904, 0.5f, 1), scale, alpha, angle); \
+        sprite = image_table_find(g_hud_l25_resource_base + 0x8710, id);                                   \
+        gfx_draw_scaled_object_two_axes(sprite, color, (f32)(x),                                                 \
+                      (f32)label_y(sprite, (f32)(y), g_hud_screen_scale, 0.5f, 1), scale, alpha, angle); \
     }
 
 /* Draws the HUD icon pairs for this level. The middle pair fades in and out while its timer runs and shows a count. */

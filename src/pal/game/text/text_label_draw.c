@@ -7,8 +7,8 @@ extern void FontPrintScaled_pal(float x, float y, unsigned long color, char *tex
         float scale, unsigned long texture, char *metrics);
 extern float text_calc_fit_scale(char *text, int length, int maxWidth, float minScale);
 
-/* func_PAL_00338770, the PAL copy of func_00336A78: the same C, with the text first shrunk to
-   fit its maximum width by func_PAL_00280358 and moved by what the scale gave up. */
+/* label_draw_pal, the PAL copy of label_draw: the same C, with the text first shrunk to
+   fit its maximum width by text_calc_fit_scale and moved by what the scale gave up. */
 /* Draws a text label left, centre or right aligned, shrinking the text to fit its maximum width
  * (PAL version). */
 void label_draw_pal(UiLabel *widget)

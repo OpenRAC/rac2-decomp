@@ -6,7 +6,7 @@
 #include "structs/ui_us2.h"
 
 /* Draws a right-aligned button hint text at a screen position that also moves in display mode 1.
-   (v2.00 copy of func_002D53F0.) */
+   (v2.00 copy of options_page_draw.) */
 extern float g_hud_scale[] __attribute__((sda));
 extern int g_hud_mode[] __attribute__((sda));
 extern void SetupGifPaging(long);
@@ -55,16 +55,12 @@ extern int g_menu_input_flags;
 extern int g_menu_input_flags;
 extern int popup_panel_update_position_us2(int);
 
-/* func_002D2918 is built from 002D2918-g8.c. */
-
 /* Runs the common menu button handling with the current pressed buttons. (USA v2.00) */
 int load_prompts_update_us2(void) {
     popup_panel_update_position_us2(g_menu_input_flags);
     return 0;
 }
 
-
-/* func_002D2918 is built from 002D2918-g8.c. */
 
 /* Runs the common menu button handling with the current pressed buttons. (USA v2.00) */
 int save_prompts_update_us2(void) {
@@ -84,5 +80,3 @@ int card_prompts_draw_us2(void)
   DoGifPaging();
   return 0;
 }
-
-

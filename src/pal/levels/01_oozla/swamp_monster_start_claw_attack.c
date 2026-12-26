@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-extern int func_001163B0(void);
 
 /* Small data reached through $gp: this is only one instruction at -G8. */
 extern int g_swamp_monster_attack_b_value __attribute__((sda));
@@ -17,13 +17,13 @@ typedef struct ObjectView {
     OwnedData *f68;
 } ObjectView;
 
-/* func_PAL_L01_003C4530, the PAL copy of func_L01_003C06E8: the same C, with the stored time
+/* swamp_monster_start_claw_attack_pal, the PAL copy of swamp_monster_start_claw_attack: the same C, with the stored time
  * scaled for 50 Hz. */
 void swamp_monster_start_claw_attack_pal(ObjectView *moby)
 {
     ObjectView *self = moby;
     OwnedData *vars = self->f68;
-    int anim = (func_001163B0() & 1) + 6;
+    int anim = (rand() & 1) + 6;
     int blend_frames = math_random_int_range(10, 15);
 
     moby_set_animation_and_speed(self, anim, 0, blend_frames);

@@ -6,6 +6,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "structs/impact.h"
 
 
 extern float g_breakable_corner_table[16] __attribute__((sda));
@@ -15,15 +16,16 @@ extern float g_breakable_piece_speed_range[2] __attribute__((sda));
 extern float g_breakable_piece_offset[4] __attribute__((sda));
 
 extern void vec_local_to_world(void *, void *, float, float, float);
-extern void *part_spawn_object_following_effect(void *, void *, int, int, int, int, int, int, float, float);
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
+extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Updates a breakable object (moby class 4484): it sets up its glow, waits to be hit, then releases a burst and an explosion and disappears. */
 void breakable_l18_object_update(Moby *obj) {
     float offset[4] __attribute__((aligned(16)));
     float pos_a[4] __attribute__((aligned(16)));
     float pos_b[4] __attribute__((aligned(16)));
-    u8 *state = obj->pvars, *hit;
+    u8 *state = obj->pvars;
+    Impact *hit;
     int i, x_offset, y_offset;
     float *corner, *pos_a_cursor, *pos_b_cursor;
 
@@ -37,8 +39,7 @@ void breakable_l18_object_update(Moby *obj) {
         corner = g_breakable_corner_table;
         for (; i < 4; i++, y_offset -= 8, x_offset -= 8, corner += 4) {
             FastVecScale(offset, corner, obj->scale);
-            part_spawn_object_following_effect(offset, obj, 0x28808080, -1, 0, -1, 0, 0x60,
-                             obj->scale * 1050000.f, .15f);
+            part_spawn_object_following_effect(offset, obj, 0x28808080, obj->scale * 1050000.f, -1, 0, .15f, -1, 0, 0x60);
             vec_local_offset_to_world(obj, pos_a_cursor, corner[0], corner[1], corner[2]);
             qcopy(pos_b_cursor, pos_a_cursor);
             if (i < 2) {
@@ -57,8 +58,8 @@ void breakable_l18_object_update(Moby *obj) {
             *(VecQuad *)pos_b = 0;
             pos_b[0] = 3.f;
             pos_b[1] = 3.f;
-            *(float *)(hit + 0x18) = .75f;
-            FastVecScale(offset, hit + 0x10, math_random_float_range(6.f, 8.f));
+            hit->push[2] = .75f;
+            FastVecScale(offset, hit->push, math_random_float_range(6.f, 8.f));
             qcopy(pos_a, offset);
             FastVecSub(offset, offset, pos_b);
             FastVecAdd(pos_a, pos_a, pos_b);
@@ -72,8 +73,7 @@ void breakable_l18_object_update(Moby *obj) {
         part_explode_object_into_pieces(obj, g_breakable_piece_offset, g_breakable_piece_spread_range, g_breakable_piece_speed_range,
                          0xFFFF, 0, g_breakable_piece_lifetime, 6, 0xFA7F, 255, 0);
         vec_local_offset_to_world(obj, offset, 0, 0, 20.f);
-        SpawnExplosion(offset, 0, 5, 5, 5, 5, 5, 0, 1, 0, 1, 0,
-                      obj->scale * 2.f, 20.f);
+        SpawnExplosion(offset, obj->scale * 2.f, 0, 5, 5, 5, 5, 5, 0, 1, 0, 1, 0, 20.f);
         DeleteMoby(obj);
         break;
     }

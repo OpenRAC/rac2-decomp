@@ -8,6 +8,7 @@
 
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "pvars/crate_drop_loot.h"
 typedef Moby CrateMoby;
 typedef struct {
     char pad00[0x10];
@@ -70,10 +71,10 @@ void CrateUpdate_us2(Moby *moby)
     CrateBurst burst;
     float position[4] __attribute__((aligned(16)));
     Moby *found;
-    CrateVars *vars = moby->pvars;
+    CrateDropLootVars *vars = moby->pvars;
     CrateHit *hit;
     int touched;
-    CrateColl *coll = &vars->coll;
+    CrateColl *coll = &vars->info;
 
     if (vars->flags & 0xC) {
         if (vars->frame != g_game_time) {
@@ -97,13 +98,13 @@ void CrateUpdate_us2(Moby *moby)
         if (vars->below != 0 && !moby_is_in_special_class_range(vars->below)) {
             vars->below = 0;
         }
-        vec_clear_128(vars->f90);
+        vec_clear_128(vars->velocity);
         moby->state = 1;
-        vars->fA8 = 0;
+        vars->unk_0A8 = 0;
         if (moby->oclass == MOBY_CLASS_AMMO_CRATE) {
             vars->frame++;
         }
-        if (vars->fCC == 0) {
+        if (vars->unk_0CC == 0) {
             vars->flags |= 0x14;
             if ((vars->flags ^ 1) & 1) {
                 GroundAttachedUpdate(moby);
@@ -111,7 +112,7 @@ void CrateUpdate_us2(Moby *moby)
         }
         vars->linked = 0;
         if (moby->oclass == MOBY_CLASS_AMMO_CRATE) {
-            vars->fC6 = 100;
+            vars->unk_0C6 = 100;
         } else if (moby->oclass == MOBY_CLASS_NANOTECH_CRATE) {
             vars->linked = moby_spawn_linked_child(moby, 0);
         } else if (moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) {
@@ -120,7 +121,7 @@ void CrateUpdate_us2(Moby *moby)
         break;
     case 1:
         if (flag_set_first_pending(moby)) {
-            vars->f100 = 0;
+            vars->unk_100 = 0;
         }
         if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE &&
             (g_hero.moby_ahead == moby || g_hero.coll_hit_moby == moby ||
@@ -148,7 +149,7 @@ void CrateUpdate_us2(Moby *moby)
                 } else {
                     moby->command = FloatToInt(math_random_float_range(5.0f, 15.0f));
                 }
-                vars->savedColor = (long long)moby->light;
+                vars->saved_color = (long long)moby->light;
                 do_hit = 0;
             }
             if (do_hit) {
@@ -165,7 +166,7 @@ void CrateUpdate_us2(Moby *moby)
         }
         break;
     case 3:
-        if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE && vars->burstFrame < 21) {
+        if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE && vars->burst_frame < 21) {
             float radius;
             int target;
 
@@ -175,7 +176,7 @@ void CrateUpdate_us2(Moby *moby)
             burst.f20 = 0;
             vec_scale_to_length(position, moby->rot_rows[2], 0.5f);
             FastVecAdd(position, position, moby->position);
-            radius = IntToFloat(vars->burstFrame) * 0.05f;
+            radius = IntToFloat(vars->burst_frame) * 0.05f;
             burst.f14 = 1;
             coll_process_hit(position, 16, moby, &burst, radius + radius);
             burst.f14 = 0x30000;
@@ -183,7 +184,7 @@ void CrateUpdate_us2(Moby *moby)
             if (target != 0) {
                 moby_queue_knockback_for_nodes(moby, position, g_nearby_mobys, target, g_hero.moby, 0x10000, 0, 0x30000, 4.0f, 1.0f, 1.0f);
             }
-            vars->burstFrame++;
+            vars->burst_frame++;
         } else if (vars->respawns != 0) {
             moby->flags = (moby->flags | 0x41) & 0xEFFF;
             moby->collision = 0;
@@ -191,8 +192,8 @@ void CrateUpdate_us2(Moby *moby)
                 moby->bolts = 1;
             }
             moby->state = 6;
-            if (vars->respawnTimer != 255) {
-                vars->respawnTimer = math_random_int_range(30, 60);
+            if (vars->respawn_timer != 255) {
+                vars->respawn_timer = math_random_int_range(30, 60);
             }
         } else {
             DeleteMoby(moby);
@@ -201,14 +202,14 @@ void CrateUpdate_us2(Moby *moby)
         moby->hit_slot = 255;
         break;
     case 6:
-        vars->f100++;
-        if (vars->respawnTimer == 255) {
+        vars->unk_100++;
+        if (vars->respawn_timer == 255) {
             break;
         }
         qcopy(&burst, moby->position);
         burst.position[2] += 0.5f;
         burst.position[3] = 1.0f;
-        if (fast_bsphere_check(&burst, (float)moby->draw_dist) != -1 || !fast_dec_byte_timer(&vars->respawnTimer)) {
+        if (fast_bsphere_check(&burst, (float)moby->draw_dist) != -1 || !fast_dec_byte_timer(&vars->respawn_timer)) {
             goto done;
         }
         if (moby->group == 255) {
@@ -251,7 +252,7 @@ void CrateUpdate_us2(Moby *moby)
     case 5:
         if (moby->command == 0) {
             moby->command = 179;
-            vars->savedColor = (long long)moby->light;
+            vars->saved_color = (long long)moby->light;
         } else if (moby->command >= 16 && hit != 0) {
             moby->command = FloatToInt(math_random_float_range(5.0f, 15.0f));
         }
@@ -261,10 +262,10 @@ void CrateUpdate_us2(Moby *moby)
         if (moby->command % 60 > 40 || moby->command < 15) {
             set_moby_color(moby, 200, 64, 64);
         } else {
-            moby->light = vars->savedColor;
+            moby->light = vars->saved_color;
         }
         if (moby->command == 1 || g_hero.state.control_mode == 22) {
-            moby->light = vars->savedColor;
+            moby->light = vars->saved_color;
             DestroyCrate(moby, 1, 0);
             crate_drop_loot_us2(moby);
         }

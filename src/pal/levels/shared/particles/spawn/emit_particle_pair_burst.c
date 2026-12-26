@@ -3,7 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_PAL_L05_00380258, the PAL copy of func_L05_0037DA58: the same C, where the duration is scaled
+/* emit_particle_pair_burst_pal, the PAL copy of EmitParticlePairBurst: the same C, where the duration is scaled
    to 50 Hz, 1.0f/60.0f becomes 0.020000001f and 0.002f becomes 0.0028800003f. */
 
 extern char g_camera_l05_position[];

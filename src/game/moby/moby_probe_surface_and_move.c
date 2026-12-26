@@ -16,8 +16,6 @@ extern int g_surface_probe_skip;
 extern char g_collision_hit[32];
 extern float g_coll_hit_position[12], g_coll_hit_point[4];
 
-extern float IntToFloat(int), FastCos(float), FastSin(float);
-extern int CollLine(void *, void *, int, void *, int);
 
 /* The thirty-two-step probe of an object: sweeps a quarter turn, casting a
    line from a point offset along the world axis at each step, and moves the

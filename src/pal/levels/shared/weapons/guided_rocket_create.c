@@ -4,9 +4,11 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/gameplay.h"
+#include "game/camera.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+
 typedef struct { char pad0[0x18]; char *who; } Hit;
 typedef struct {
     float vel[4];
@@ -30,7 +32,6 @@ typedef struct {
     int handle;
     float start[4];
 } Rocket;
-extern int CollLine(void *, void *, int, char *, int);
 extern int coll_process_hit(void *, int, char *, int, float);
 extern void DeleteMoby(void *);
 extern char *moby_get_target_info(void *);
@@ -38,7 +39,6 @@ extern int moby_is_in_special_class_range(void *);
 extern char *SelectBestTargetInCone(void *, void *, float, float, int *, int, int, int, float, float, float, int, void *);
 extern void moby_init_child_from_parent(void *, void *, int);
 extern int part_alloc_effect_slot(void *, float, float, float, void *);
-extern void cam_offset_point_by_side_direction(void *, void *, float);
 extern void moby_trail_start(void *, void *);
 extern void moby_trail_add_copy(void *, int, int, float);
 extern int g_hero_locked_flag MACRO_ADDR;
@@ -48,7 +48,7 @@ extern char g_camera_l00_state[];
 extern char g_cam_follow_matrix[];
 extern Hit g_collision_result;
 typedef struct { char pad[0x150]; float v[4]; } View;
-#define VIEW (((View *)D_L00_001B8C80)->v)
+#define VIEW (((View *)g_camera_l00_state)->v)
 /* Creates a guided rocket (class 2170) for the owner, places it at the muzzle, aims it and picks a target if there is one. Returns the new rocket, or 0 if it could not be set up (PAL: 50 Hz speed and shorter life). */
 char *guided_rocket_create_pal(Moby *owner, void *pos, int mode, int id, char *hint, int flag)
 {

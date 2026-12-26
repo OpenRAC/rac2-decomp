@@ -1,13 +1,17 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "pvars/miniturret.h"
 #include "game/math.h"
-#include "game/moby.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
 
 #define RAC2_T_V4_F213135AA
 #define RAC2_T_WORKER_F9E2CD219
@@ -84,9 +88,6 @@ typedef struct {
     unsigned char pad28[8];
 } MotionEntry;
 
-extern s32 log2dim(s32 value);
-
-extern void set_identity_matrix (float *local);
 
 extern void DrawNativeQuads (char *object, float a, float b, int flags, float d, float *local);
 
@@ -120,7 +121,6 @@ extern void F9e2cd219_FUN_00305310(void *owner, void *out);
 
 extern void F9e2cd219_FUN_00307AD0(void *owner, void *out);
 
-    extern int coll_test_point(void *, int, void *, float);
 
     extern int g_hit_break_count;
 
@@ -216,8 +216,6 @@ NativeCompactHeader *data_relocate_header_and_pack_rows(NativeCompactHeader *hea
     return header;
 }
 
-/* func_00300AA8 is in 00300618-draw-g8.c. */
-
 typedef struct {
     char pad00[4];
     short bone_count;
@@ -238,11 +236,8 @@ typedef struct {
    matrix. */
 void anim_build_bone_pose(NativeSpawnHeader *anim, char *bones, float frame)
 {
-    extern void vec_fast_to_int_helper(void *a, void *b);
-    extern float FloatFraction(float value);
     extern void mat_fast_helper_e(void *a, void *b, void *c, float d);
     extern void mat_fast_helper_d(void *a, void *b, void *c, void *d);
-    extern void multiply_matrix(void *a, void *b, void *c);
 
     int frame_index = (int)frame;
     int i;
@@ -304,12 +299,6 @@ void gfx_draw_scaled_object_two_axes(char *object, int color, float x, float y, 
     }
 }
 
-/* func_00300AA8 is defined in 00300618-draw-g8.c. */
-
-/* func_00300F58 is defined in 00300F58-g8.c. */
-
-/* func_00301F18 is defined in 00301F18-qcopy.c. */
-
 /* Puts a pickup into the flying state (4) toward `target`, storing a sideways and an upward kick
    angle in radians (random when 0) and a spin axis in its pvars. Returns 0 if it was already
    flying. */
@@ -355,12 +344,6 @@ int pickup_start_fly_if_idle(Moby *moby, char *target)
         return 3;
     return pickup_start_fly_to_target(moby, target, 0.0f, 0.0f);
 }
-
-/* func_00302848 uses the $gp profile in 00300618-g8.c. */
-
-/* func_00302A20 uses the quadword-copy profile in 00300618-qcopy.c. */
-
-/* func_00302A88 uses the debug profile in 00300618-state.c. */
 
 /* Resolve the player onto the surface grid and blend their height into it. */
 void surface_grid_update(Moby *moby)
@@ -535,16 +518,6 @@ void surface_grid_build_control(Moby *moby)
     }
 }
 
-/* func_00303568 is defined in 00303568.c. */
-
-/* func_00303E20 is defined in 00303E20.c. */
-
-/* func_00304128 is defined in 00304128.c. */
-
-/* func_00304210 is defined in 00304210-g8.c. */
-
-/* func_00304AD0 uses the profile in 00304AD0-g8-qcopy.c. */
-
 /* Gives a nearby object a small random push each frame, unless a random check says to skip it. */
 void projectile_apply_random_push(Moby *moby)
 {
@@ -573,29 +546,25 @@ void moby_follow_attached_motion(Moby *object)
 {
     MotionVector local;
     float tmp[4];
-    MotionChild *child;
+    MiniturretVars *child;
     MotionState *motion;
 
     local.w = 0;
     child = object->pvars;
-    local.x = child->field74;
-    local.y = child->field78;
-    local.z = child->field7C;
-    FastVecSub(tmp, (char *)child->motion + 0x10, &local);
+    local.x = child->last_x;
+    local.y = child->last_y;
+    local.z = child->last_z;
+    FastVecSub(tmp, (char *)child->attached + 0x10, &local);
     FastVecAdd(object->position, tmp, object->position);
-    motion = child->motion;
-    child->field74 = motion->field10;
-    child->field78 = motion->field14;
-    child->field7C = motion->field18;
+    motion = child->attached;
+    child->last_x = motion->field10;
+    child->last_y = motion->field14;
+    child->last_z = motion->field18;
     if (*(short *)((char *)motion->field24 + 0x46) == 0x12) {
         if (*(u8 *)((char *)motion->field68 + 0x14) == 0)
             object->state = 7;
     }
 }
-
-/* func_00304D38 is defined in 00304D38-g8.c. */
-
-/* func_00305058 is defined in 00305058-qcopy.c. */
 
 /* Advances a growing effect each frame and marks it finished when it reaches full size. */
 void part_advance_grow_effect(Owner *self)
@@ -691,11 +660,10 @@ typedef struct {
     float uv[4][2];
     unsigned long primitive, texture, mode, registers;
 } EffectPacket;
-typedef struct { u8 prefix[0x140]; EffectVector position; } EffectCameraView;
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int);
 
-extern EffectCameraView g_facing_glow_camera;
+extern CameraPosition g_facing_glow_camera;
 
 /* Draw three shrinking, independently colored layers facing the camera. */
 void gfx_draw_facing_glow(void *owner, float *position)
@@ -713,9 +681,9 @@ void gfx_draw_facing_glow(void *owner, float *position)
     color = ((u32)math_random_int_range(48,64) << 24) + 0x8183f;
     rotation[3] = 0;
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
-    rotation[2] = fast_arc_tan(g_facing_glow_camera.position.x-position[0], g_facing_glow_camera.position.y-position[1]);
+    rotation[2] = fast_arc_tan(g_facing_glow_camera.position[0]-position[0], g_facing_glow_camera.position[1]-position[1]);
     distance = vec_distance_xy(position, &g_facing_glow_camera.position);
-    rotation[1] = -fast_arc_tan(distance, g_facing_glow_camera.position.z-position[2]);
+    rotation[1] = -fast_arc_tan(distance, g_facing_glow_camera.position[2]-position[2]);
     rotation[0] = math_random_angle();
     euler_to_matrix(matrix,rotation);
     FastVecSub(offset,&g_facing_glow_camera.position,position);
@@ -746,7 +714,7 @@ void gfx_draw_facing_glow(void *owner, float *position)
     draw_world_quad(&packet,matrix,0);
 }
 
-extern EffectCameraView g_small_glow_camera;
+extern CameraPosition g_small_glow_camera;
 /* Packet initialization has distinct boot and level catalogue identities. */
 extern void ref_00306040_01(void *packet);
 
@@ -766,9 +734,9 @@ void gfx_draw_facing_glow_small(void *owner, float *position)
     color = ((u32)math_random_int_range(48,64) << 24) + 0x80;
     rotation[3] = 0;
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
-    rotation[2] = fast_arc_tan(g_small_glow_camera.position.x-position[0], g_small_glow_camera.position.y-position[1]);
+    rotation[2] = fast_arc_tan(g_small_glow_camera.position[0]-position[0], g_small_glow_camera.position[1]-position[1]);
     distance = vec_distance_xy(position, &g_small_glow_camera.position);
-    rotation[1] = -fast_arc_tan(distance, g_small_glow_camera.position.z-position[2]);
+    rotation[1] = -fast_arc_tan(distance, g_small_glow_camera.position[2]-position[2]);
     rotation[0] = math_random_angle();
     euler_to_matrix(matrix,rotation);
     FastVecSub(offset,&g_small_glow_camera.position,position);
@@ -799,8 +767,6 @@ void gfx_draw_facing_glow_small(void *owner, float *position)
     draw_world_quad(&packet,matrix,0);
 }
 
-/* func_00307298 uses the profile in 00307298-g8-qcopy.c. */
-
 /* Gives a nearby object a small random push each frame, unless a random check says to skip it. */
 void projectile_apply_random_push_2(Moby *moby)
 {
@@ -824,7 +790,7 @@ void projectile_check_hit_break_2(Moby *owner)
         owner->state = 8;
 }
 
-/* The same as func_00304C78: the retail holds the two copies byte for byte the same. */
+/* The same as moby_follow_attached_motion: the retail holds the two copies byte for byte the same. */
 void moby_follow_attached_motion_2(Moby *object)
 {
     MotionVector local;
@@ -848,8 +814,6 @@ void moby_follow_attached_motion_2(Moby *object)
             object->state = 7;
     }
 }
-
-/* func_00307500 is defined in 00307500-g8.c. */
 
 /* Advances a growing effect each frame and marks it finished when it reaches full size. */
 void part_advance_grow_effect_2(Owner *self)
@@ -912,7 +876,7 @@ void gfx_init_effect_packet_2(WorldQuad *packet)
     packet->corners[3][3] = 1.0f;
 }
 
-extern EffectCameraView g_facing_glow_2_camera;
+extern CameraPosition g_facing_glow_2_camera;
 
 /* Draw three shrinking, independently colored layers facing the camera. */
 void gfx_draw_facing_glow_2(void *owner, float *position)
@@ -930,9 +894,9 @@ void gfx_draw_facing_glow_2(void *owner, float *position)
     color = ((u32)math_random_int_range(48,64) << 24) + 0x8183f;
     rotation[3] = 0;
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
-    rotation[2] = fast_arc_tan(g_facing_glow_2_camera.position.x-position[0], g_facing_glow_2_camera.position.y-position[1]);
+    rotation[2] = fast_arc_tan(g_facing_glow_2_camera.position[0]-position[0], g_facing_glow_2_camera.position[1]-position[1]);
     distance = vec_distance_xy(position, &g_facing_glow_2_camera.position);
-    rotation[1] = -fast_arc_tan(distance, g_facing_glow_2_camera.position.z-position[2]);
+    rotation[1] = -fast_arc_tan(distance, g_facing_glow_2_camera.position[2]-position[2]);
     rotation[0] = math_random_angle();
     euler_to_matrix(matrix,rotation);
     FastVecSub(offset,&g_facing_glow_2_camera.position,position);
@@ -962,4 +926,3 @@ void gfx_draw_facing_glow_2(void *owner, float *position)
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
     draw_world_quad(&packet,matrix,0);
 }
-

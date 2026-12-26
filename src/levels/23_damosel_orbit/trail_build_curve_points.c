@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_L23_00425568 is a unit of its own: it needs the opt-in quadword-copy profile
+/* trail_build_curve_points is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
 
 

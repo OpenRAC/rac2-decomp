@@ -13,4 +13,3 @@ int coll_check_move_to_point_pal(Moby *object, void *point)
     FastVecSub(diff, point, target);
     return coll_update_controller_pal(object, target, diff);
 }
-

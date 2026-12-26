@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L05_0042CAA0 and func_PAL_L05_0042D3B8, the PAL copies of func_L05_00427090 and func_L05_00427988:
+/* projectile_spawn_with_target_pal and projectile_l05_spawn_pal, the PAL copies of projectile_spawn_with_target and projectile_l05_spawn:
  * the same C at 50 Hz, where 1/60 becomes 0.02 and the frame count at 0x28 is scaled by 5/6. */
 #include "pvars/projectile4482.h"
 #include "pvars/trailing_projectile.h"

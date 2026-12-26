@@ -15,9 +15,9 @@ extern const float g_color_c_r __attribute__((sda));
 extern const float g_color_c_g __attribute__((sda));
 extern const float g_color_c_b __attribute__((sda));
 
-/* While D_L18_001C9D40 is clear: allocates the vector at +0x80 of the object's state block
-   (func_PAL_L00_002D7850(5)) when it has none, else sets it to the constant triple of MODE (1, 2 or
-   any other). Once D_L18_001C9D40 is set: frees the vector and clears the pointer. */
+/* While g_color_effect_freed_flag is clear: allocates the vector at +0x80 of the object's state block
+   (cam_alloc_override_slot_pal(5)) when it has none, else sets it to the constant triple of MODE (1, 2 or
+   any other). Once g_color_effect_freed_flag is set: frees the vector and clears the pointer. */
 void moby_set_color_effect(Moby *a0, s32 mode)
 {
     DamoselGroupTriggerVars *state = a0->pvars;

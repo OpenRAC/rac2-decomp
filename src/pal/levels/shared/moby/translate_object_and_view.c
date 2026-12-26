@@ -46,7 +46,7 @@ extern int g_coll_grid_limit;
 /* Moves the object, its state's vectors and the view by the input step. While the hero
    stands on the same moby (hero +0x33C), a rise of that moby's height (+0x18) since the
    last frame raises the step's height. Then the step's component along the axis at
-   D_L00_001B8E20 + 0x30 goes to the view's vector at +0x10, and in hero states 11 and 12
+   g_camera_move_state + 0x30 goes to the view's vector at +0x10, and in hero states 11 and 12
    the off-axis part is cancelled again with the vector at +0x80 scaled by +0xA4. */
 void TranslateObjectAndView_pal(MoveObject *object, VecQuad *input)
 {

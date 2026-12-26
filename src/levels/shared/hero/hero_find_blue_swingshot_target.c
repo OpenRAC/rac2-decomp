@@ -1,9 +1,10 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
-/* func_L00_002C40C0 (544 bytes, 25 places), in its own -G8 unit: the list head
- * D_L00_001B1EA8 is read through $gp, and this function's view of g_hero differs
- * from the HeroProbeState declared in L00_002C2DE8-g8.c. The byte and flag tests read
+#include "game/collision.h"
+/* hero_find_blue_swingshot_target (544 bytes, 25 places), in its own -G8 unit: the list head
+ * g_moby_l00_list_head is read through $gp, and this function's view of g_hero differs
+ * from the HeroProbeState declared in hero_probe_ground_and_ledge.c. The byte and flag tests read
  * their fields into int locals first: a zero-extending load from memory is one RTL insn,
  * while a test shortened to QImode/HImode loads and extends separately. Those two insns
  * decide loop.c's hoisting (threshold * savings * lifetime >= loop insns): 0x99D moves in
@@ -12,8 +13,7 @@
 #include "structs/hero.h"
 
 extern unsigned char *g_moby_l00_list_head __attribute__((sda));
-extern float hero_score_target_by_heading(char *, float, float, int *, float, float);
-extern int CollLine(void *, void *, int, void *, int);
+extern float hero_score_target_by_heading(char *, int *, float, float, float, float);
 
 /* Looks through the object list for the best Blue Swingshot Target in front of the hero. It remembers
  * the closest one that is in view, and says if the hero can reach it. */
@@ -43,7 +43,7 @@ int hero_find_blue_swingshot_target(void)
                 horizontal = vertical = 0.087266474962234497f;
             heading = g_hero.motion.rot[2];
             if (g_hero.state.control_mode == HERO_MODE_GRIND) heading = g_hero.rail_dir_yaw;
-            score = hero_score_target_by_heading((char *)node, heading, 30.0f, &blocked, horizontal, vertical);
+            score = hero_score_target_by_heading((char *)node, &blocked, heading, 30.0f, horizontal, vertical);
             if (blocked != 0) continue;
             if (vec_distance_xy((g_hero.motion.pos), node->position) < 4.0f) continue;
             active = node->in_view;

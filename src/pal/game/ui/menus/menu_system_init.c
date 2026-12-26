@@ -230,4 +230,3 @@ char *ui_init_pal(UiState *menu)
     memset(menu->late_hooks, 0, 256);
     return menu;
 }
-

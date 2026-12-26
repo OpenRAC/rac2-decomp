@@ -5,12 +5,12 @@
 #include "game/collision.h"
 #include "game/hero.h"
 #include "game/save.h"
-/* func_PAL_L01_00404E70, the PAL copy of func_L01_003FFFE8: the same C, where rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L00_00303530 becomes func_PAL_L00_00305110; rename func_002F5CC8 becomes func_PAL_002F6C18; rename func_002AF0A8 becomes func_PAL_002AFC10; rename func_L01_002BEB90 becomes func_PAL_L01_002BEC60. */
+#include "game/math.h"
+/* activation_trigger_update_pal, the PAL copy of activation_trigger_update: the same C, where rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename load_scene_chunk becomes load_scene_chunk_pal; rename game_set_slowdown_factor becomes game_set_slowdown_factor_pal; rename snd_play_indexed becomes snd_play_indexed_pal; rename SetHeroMoveState becomes SetHeroMoveState_pal. */
 #include "pvars/activation_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern int func_001163B0(void);
 
 extern int g_current_map_index __attribute__((sda));
 
@@ -121,11 +121,9 @@ void activation_trigger_update_pal(Moby *moby)
 }
 
 
-extern int func_001163B0(void);
 typedef struct {
     char data[0x18];
     char *target;
     char end[0x14];
 } ParticleEffectSlot;
 extern ParticleEffectSlot g_particle_l01_effect_slots[];
-

@@ -2,6 +2,7 @@
 #include "structs/pad.h"
 #include "game/camera.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 /* Camera override selector: expires timed records, picks the highest
  * priority active one and applies its settings. -O2 -G8 (27 places). */
@@ -18,13 +19,11 @@ typedef struct {
 
 
 extern char g_cam_l00_override_slots[];
-#define SLOT(i) ((OverrideRecord *)(D_L00_001BB9F0 + (i) * 64))
+#define SLOT(i) ((OverrideRecord *)(g_cam_l00_override_slots + (i) * 64))
 extern int g_cam_override_selected_slot __attribute__((sda));
 extern void ref_L00_002D71A0_01(float, float);
-extern void follow_camera_lock_stick(void);
 extern void ref_L00_002D71A0_00(void);
 extern void cam_set_override_extra(float);
-extern int FastDecTimer(void *);
 
 /* Each frame, picks the highest-priority camera override, applies its settings to the camera and returns its slot (or -1 if none). */
 int cam_update_overrides(void)

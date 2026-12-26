@@ -1,5 +1,5 @@
-/* func_L18_003170F8: per-frame update of Damosel's scene.  The object scan is the one in
- * func_L05_00314E28; then, in mode 4, a 13-entry table sets off an explosion, with an optional
+/* UpdateDamoselTimedExplosions: per-frame update of Damosel's scene.  The object scan is the one in
+ * feltzin_init_scene_objects; then, in mode 4, a 13-entry table sets off an explosion, with an optional
  * camera shake, when the scene timer reaches an entry's time.  Its own file for
  * -fmove-all-movables (config/cflags.txt): the spot loop has 62 insns against loop.c's movable
  * threshold of 61, and retail hoists all of its constants, the table address included.
@@ -46,7 +46,7 @@ extern SceneMoby *g_moby_l18_table_end MACRO_ADDR;
 extern CameraSystem g_hero_l18_state_extra;
 extern ExplosionSpot g_explosion_spots[];
 
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Per-frame update of the Damosel scene: tweaks a few kinds of objects, then in the final sequence sets off timed explosions with optional camera shake. */
 void UpdateDamoselTimedExplosions(void)
@@ -92,7 +92,7 @@ void UpdateDamoselTimedExplosions(void)
                 matrix_mul_vec3(position, position, ((float *)g_hero_l18_state_extra.matrix[0]));
                 FastVecAdd(position, position, g_hero_l18_state_extra.pos);
             }
-            SpawnExplosion(position, 0, 25, 20, 20, 20, 45, 1, spot->scale, 20.0f, 1, 1, 0, 0);
+            SpawnExplosion(position, spot->scale, 0, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
             if (spot->shake > 0.0f) {
                 g_hero_l18_state_extra.shake[0].frames = 55;
                 g_hero_l18_state_extra.shake[2].frames = 70;

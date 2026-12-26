@@ -1,4 +1,4 @@
-/* func_003001E0 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections -frac2-qcopy). */
+/* vec_add_transformed_or_copy in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections -frac2-qcopy). */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"

@@ -1,5 +1,11 @@
 #include "common.h"
-/* func_0032A140: a blast object with its own unit for -G8 (the $gp store to D_001B0590) and for its
+#include "structs/point_light.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/collision.h"
+/* blast_update: a blast object with its own unit for -G8 (the $gp store to g_blast_state_flag) and for its
  * jump table. Mode 2 grows the radius and scatters debris, then hits every object in range once.
  *
  * Three shapes are measured against loop.c. `hit` is reached through a pointer set before the loop,
@@ -34,29 +40,17 @@ typedef struct {
     BlastState *state;
 } Blast;
 
-typedef struct {
-    char pad[8];
-    float scale;
-    int zero;
-    Vec4 pos;
-} Light;
 
 extern UVPair g_blast_uv_angles[];
 extern char g_coll_hit_position[], g_camera_eye_state[];
-extern Light g_dynamic_lights[];
+extern PointLight g_dynamic_lights[];
 extern int g_nearby_mobys[];
 extern int g_blast_state_flag __attribute__((sda));
-extern float math_random_angle(void), IntToFloat(int), math_square(float);
-extern float FastCos(float), FastAddRotations(float,float), fast_subtract_rotations(float,float);
-extern int FloatToInt(float), fast_dec_word_timer(void *);
-extern void vec_build_spherical_offset(void *,float,float,float), FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *), vec_scale_to_length(void *,void *,float);
-extern int CollLine(void *,void *,int,void *,int), coll_process_hit(void *,int,void *,int,float);
+extern int coll_process_hit(void *, float, int, void *, int);
 extern void part_claim_lightning_bolt(void *,void *,int), part_claim_debris_piece(void *), math_init_random_direction_table(void *);
-extern void make_hit_descriptor(void *,void *,int,void *,float), QueueMobyImpact(void *,void *);
-extern void part_init_trail_sparkle_pairs(void *), DeleteMoby(void *), gfx_free_point_light(int);
-extern void euler_rotation_basis(void *,void *), part_update_debris_pieces(void *), part_update_trail_nodes(void *);
-extern void part_update_lightning_bolts(void *), gfx_update_screen_fade(void), gfx_register_overlay_draw_callback(void (*)(void),void *);
+extern void part_init_trail_sparkle_pairs(void *);
+extern void part_update_debris_pieces(void *), part_update_trail_nodes(void *);
+extern void part_update_lightning_bolts(void *), gfx_update_screen_fade(void);
 
 /* Updates the big blast: grows a ring of debris, hurts everything in range once, then fades out and removes itself. */
 void blast_update(Blast *blast)
@@ -72,7 +66,7 @@ void blast_update(Blast *blast)
         char tail[12];
     } hit;
     BlastState *pvars = blast->state;
-    Light *light;
+    PointLight *light;
     int count;
     int i;
     int *list;
@@ -110,7 +104,7 @@ void blast_update(Blast *blast)
         if (fast_dec_word_timer(&pvars->timer)) {
             pvars->timer = 120;
             blast->mode = 3;
-            count = coll_process_hit((Vec4 *)g_hero.motion.body_center, 0, blast, 0, 15.0f);
+            count = coll_process_hit((Vec4 *)g_hero.motion.body_center, 15.0f, 0, blast, 0);
             i = 0;
             if (i < count) {
                 list = g_nearby_mobys;
@@ -184,13 +178,13 @@ void blast_update(Blast *blast)
     if (pvars->light_index != -1) {
         light = &g_dynamic_lights[pvars->light_index];
         vec_scale_to_length(scratch, g_hero.ground_normal, 0.5f);
-        FastVecAdd(&light->pos, g_hero.moby->position, scratch);
-        FastVecSub(scratch, g_camera_eye_state, &light->pos);
+        FastVecAdd(&light->position, g_hero.moby->position, scratch);
+        FastVecSub(scratch, g_camera_eye_state, &light->position);
         vec_scale_to_length(scratch, scratch, 0.15f);
-        FastVecAdd(&light->pos, &light->pos, scratch);
-        light->scale = pulse;
-        light->pos.w = 5.0f;
-        light->zero = 0;
+        FastVecAdd(&light->position, &light->position, scratch);
+        light->blue = pulse;
+        light->radius = 5.0f;
+        light->pad_0C = 0;
     }
     part_update_debris_pieces(blast);
     part_update_trail_nodes(blast);

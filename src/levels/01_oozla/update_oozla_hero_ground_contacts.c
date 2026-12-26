@@ -28,9 +28,6 @@ extern int g_current_map_index;
 extern int g_hero_input_lock MACRO_ADDR;
 extern int g_hero_input_lock_alt;
 
-extern int CollLine(void *, void *, int, void *, int);
-extern int func_L00_002E2048(void);
-extern void func_001290E0(void *, void *);
 /* The EE integer and FP argument banks keep their own order. */
 extern void hero_build_relative_offset(void *, float, float, float, int);
 
@@ -75,7 +72,7 @@ void UpdateOozlaHeroGroundContacts(void)
     BuildOffsetVectorPair(&rayStart, &rayEnd, alongGravity, height, -48.0f);
     if (CollLine(&rayStart, &rayEnd, 2, g_hero.moby, 0) == 0)
         goto probed;
-    g_hero.ground_sound_class = func_L00_002E2048();
+    g_hero.ground_sound_class = get_coll_hit_surface_kind();
     if (g_collision_l01_hit.moby != 0)
         g_hero.ground_sound_class = 0;
     if (g_current_map_index == 7 && g_collision_l01_hit.moby != 0)
@@ -88,7 +85,7 @@ void UpdateOozlaHeroGroundContacts(void)
             g_hero.in_water_frames = 1;
         if (CollLine(&rayStart, &rayEnd, 0x24, g_hero.moby, 0) == 0)
             goto probed;
-        g_hero.ground_sound_class = func_L00_002E2048();
+        g_hero.ground_sound_class = get_coll_hit_surface_kind();
     }
     if (g_hero.ground_type == GROUND_QUICKSAND) {
         g_hero.sink_surface_z = g_collision_l01_hit.point.f[2];
@@ -117,7 +114,7 @@ void UpdateOozlaHeroGroundContacts(void)
             g_hero.ground_z = gravity_get_center_distance(&g_collision_l01_hit.point);
         g_hero.ground_distance = fast_vec_dist((Vec4 *)g_hero.motion.pos, (Vec4 *)g_hero.ground_point);
         g_hero.ground_moby = g_collision_l01_hit.moby;
-        func_001290E0((Vec4 *)g_hero.ground_normal, &g_collision_l01_hit.normal);
+        sceVu0Normalize((Vec4 *)g_hero.ground_normal, &g_collision_l01_hit.normal);
         g_hero.ground_slope = cam_get_view_space_angle(&g_collision_l01_hit.normal);
         g_hero.downhill_yaw = fast_arc_tan(g_collision_l01_hit.normal.f[0], g_collision_l01_hit.normal.f[1]);
         FastVecSub(&work, (Vec4 *)g_hero.ground_point, (Vec4 *)g_hero.motion.pos);
@@ -204,7 +201,7 @@ probed:
                 (g_hero.foot_height)[side] = g_collision_l01_hit.point.f[2] - g_hero.ground_z;
             if (0.4f < math_fabs((g_hero.foot_height)[side]))
                 (g_hero.foot_height)[side] = 0.0f;
-            func_001290E0(&sideNormal, &g_collision_l01_hit.normal);
+            sceVu0Normalize(&sideNormal, &g_collision_l01_hit.normal);
             hero_compute_angles_to_local_dir(&sideNormal, &sideAngles);
             if (-0.785398244f < sideAngles.f[1] && sideAngles.f[1] < 0.785398244f)
                 (g_hero.foot_pitch)[side] = sideAngles.f[1];

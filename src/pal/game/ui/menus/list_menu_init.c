@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/text.h"
-#include "game/gameplay.h"
+
 
 extern int *ui_use_cell(int, int);
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[];

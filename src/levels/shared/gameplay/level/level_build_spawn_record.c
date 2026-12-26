@@ -3,6 +3,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
 
 
 /* the object the level's spawner allocates: a sixteen-byte block, a flag byte,
@@ -49,7 +50,6 @@ typedef struct {
     VecQuad fieldF0;
 } L04Level;
 
-extern void *CreateMoby(s32 size);
 
 /* Builds the level's spawn record: the caller's blocks are copied into the
    level's object and into the one the spawner allocated, and the colour and

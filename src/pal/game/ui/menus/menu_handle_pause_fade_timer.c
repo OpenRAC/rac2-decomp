@@ -7,7 +7,6 @@
 extern MenuSystem g_menu_system;
 extern short g_sequence_active_flag;
 extern int g_selected_map_index;
-extern int request_begin_slot(int, int, int, int, void *);
 extern s16 snd_pump_music_and_disc_read_pal(int);
 
 /* Counts down the pause fade timer and, when it ends, asks for the load or save slot that matches the mode, preloading the chosen weapon class (PAL). */
@@ -46,5 +45,3 @@ void menu_handle_pause_fade_timer_pal(void)
     }
     snd_pump_music_and_disc_read_pal(1);
 }
-
-

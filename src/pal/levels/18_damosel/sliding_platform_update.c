@@ -3,7 +3,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
-/* func_PAL_L18_003FF408, the PAL copy of func_L18_003FB308: the same C, where rename func_L18_003FB620 becomes func_PAL_L18_003FF768; scale D_L18_001B0580; scale D_L18_001B0580. */
+/* sliding_l18_platform_update_pal, the PAL copy of sliding_l18_platform_update: the same C, where rename part_spawn_trail_particles becomes part_spawn_trail_particles_pal; scale g_platform_move_frames; scale g_platform_move_frames. */
 #include "pvars/damosel_sliding_platform.h"
 #include "structs/moby.h"
 

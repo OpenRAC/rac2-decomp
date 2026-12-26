@@ -1,4 +1,4 @@
-/* Draws a beam from the position in D_L00_001AFD78's state object, four quads per segment, and
+/* Draws a beam from the position in g_target_lock_aim_state's state object, four quads per segment, and
  * tracks its length: it grows towards the target moby while the hero holds one of its buttonMask
  * buttons and shrinks otherwise.
  *
@@ -40,7 +40,6 @@ typedef struct {
     long long q80;
     long long q88;
 } Packet;
-
 
 
 extern int g_target_lock_disabled __attribute__((sda));

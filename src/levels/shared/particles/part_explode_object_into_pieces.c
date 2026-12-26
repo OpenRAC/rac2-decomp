@@ -1,8 +1,9 @@
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/audio.h"
 #include "game/camera.h"
+#include "game/moby.h"
+
 
 /* What moves with the pieces. */
 #define EXPLODE_NO_BOLTS 1

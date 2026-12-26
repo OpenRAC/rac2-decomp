@@ -11,12 +11,12 @@ extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
 extern u8 g_message_queue[];
 
-/* Steps the actor by its kind byte (+0x20). Kind 0 hands it to func_0029F338 when it holds no
-   record at +0x68 and calls func_002A7750 with 1 otherwise. Kind 1 waits for D_001A7BCB and the
-   byte D_L02_001395B8[4] to be clear and func_002ACBC8 to accept the index at +0xC of the
-   record, then queues the messages 0x2D, 3 and 0x2E on D_L02_001C0700, sets the byte and calls
-   func_002A7750 with 2. Kind 2 runs func_002AD7B8 and func_002AF0A8 with 3 and calls
-   func_002A7750 with 3, unless func_002F5D10 answers yes. */
+/* Steps the actor by its kind byte (+0x20). Kind 0 hands it to DeleteMoby when it holds no
+   record at +0x68 and calls moby_set_state with 1 otherwise. Kind 1 waits for g_unlock_flag_c and the
+   byte g_message_sequence_flags[4] to be clear and IsPointInCuboid to accept the index at +0xC of the
+   record, then queues the messages 0x2D, 3 and 0x2E on g_message_queue, sets the byte and calls
+   moby_set_state with 2. Kind 2 runs moby_mark_flag_and_append_to_list and snd_play_indexed with 3 and calls
+   moby_set_state with 3, unless game_is_either_mode_two answers yes. */
 void message_sequence_update_us2(Moby *moby) {
     MessageSequenceVars *state = moby->pvars;
 
@@ -47,4 +47,3 @@ void message_sequence_update_us2(Moby *moby) {
         break;
     }
 }
-

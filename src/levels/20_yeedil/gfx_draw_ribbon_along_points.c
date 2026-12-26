@@ -1,4 +1,4 @@
-/* func_L20_003E6728: Yeedil's own copy of func_L00_003C5310 (same C); needs -frac2-sticky-volatile-refs, see docs/build/compiler-notes.md. */
+/* gfx_draw_ribbon_along_points: Yeedil's own copy of gfx_draw_ribbon_strip (same C); needs -frac2-sticky-volatile-refs, see docs/build/compiler-notes.md. */
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"

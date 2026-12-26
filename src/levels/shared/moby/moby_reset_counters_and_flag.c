@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/particle.h"
 #include "pvars/feltzin_projectile.h"
 #include "pvars/space_pickup_c.h"
@@ -10,14 +11,18 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/particles.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/gameplay.h"
 #include "game/collision.h"
-#include "game/ui.h"
+#include "game/math.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 #include "game/render.h"
+#include "game/ui.h"
+
+extern int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0_c, float red, float green,
+    float blue);
+extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
+    int has_trail, float size);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyResetVars {
@@ -76,9 +81,6 @@ extern void func_426270(int);
 extern void func_426D98(int);
 
 extern int g_current_map_index;
-
-
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 
 
 extern void slot_add_value_clamped(int, int);
@@ -170,7 +172,7 @@ void space_pickup_home_and_reward_b(Moby *moby)
     glow_l05_ring_draw_3(moby);
 }
 
-/* Same shape as func_L05_004260B8, on its own data slot and with its own tail. */
+/* Same shape as space_pickup_home_and_reward_a, on its own data slot and with its own tail. */
 /* Flies the pickup toward the player and gives a reward when it arrives. */
 void space_pickup_home_and_reward_c(Moby *moby)
 {
@@ -254,9 +256,8 @@ void space_pickup_home_and_reward_d(Moby *moby)
 }
 
 extern void stub_l05_empty(void *);
-extern int CollLine(void *, void *, int, void *, void *);
 extern void part_spawn_sprite_pair_burst(void *, int, u32, void *);
-extern int coll_process_hit(void *, int, void *, void *, float);
+extern int coll_process_hit(void *, float, int, void *, void *);
 extern void light_spot_add_nearby_object(void *);
 extern void gfx_draw_energy_blast(void *);
 extern char g_projectile_target_pos[], g_camera_l05_state[];
@@ -340,7 +341,7 @@ void UpdateFeltzinProjectile(Moby *moby)
     }
     lerp_vector(&point, &previous_position, moby->position, 0.5f);
     FastVecSub(&delta, moby->position, &previous_position);
-    hit_count = coll_process_hit(&point, 1, (void *)pvars->owner, 0, FastVecLength(&delta));
+    hit_count = coll_process_hit(&point, FastVecLength(&delta), 1, (void *)pvars->owner, 0);
     if (hit_count != 0) {
         for (i = 0; i < hit_count; i++) {
             coll_project_point_on_segment(&closest, &previous_position, moby->position, g_nearby_l05_mobys[i] + 0x10);
@@ -366,7 +367,6 @@ extern float g_projectile_hit_radius_normal __attribute__((sda));
 extern char g_projectile_pos_scratch[], g_collision_l05_result[];
 extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
 
-typedef struct { char pad[0x18]; char *hit; int count; int point[4]; } Collision;
 
 /* End of a shot's flight: the optional burst, then the object is removed. */
 static __inline__ void ShotEndFlight(Moby *object, Projectile4482Vars *state)
@@ -396,7 +396,7 @@ void UpdateProjectile(Moby *moby)
     float angle;
     float radius;
     float x;
-    Collision *collision;
+    CollisionHit *collision;
 
     qcopy(previous_position, moby->position);
     FastVecAdd(moby->position, moby->position, pvars);
@@ -423,10 +423,10 @@ void UpdateProjectile(Moby *moby)
             qcopy(moby->position, g_projectile_pos_scratch);
         }
         if (hit || CollLine(previous_position, moby->position, 16, (void *)pvars->target, 0)) {
-            collision = (Collision *)g_collision_l05_result;
-            if (collision->hit) {
+            collision = (CollisionHit *)g_collision_l05_result;
+            if (collision->moby) {
                 snd_play_from_class_bank(7, 0, moby, 0xFBF);
-                qcopy(moby->position, &collision->point);
+                qcopy(moby->position, &collision->point.f);
                 projectile_apply_impact_sparks(moby, pvars, moby->position);
                 ShotEndFlight(moby, pvars);
                 return;
@@ -446,7 +446,7 @@ void UpdateProjectile(Moby *moby)
         }
         if (hit || CollLine(previous_position, moby->position, 16, (void *)pvars->target, 0)) {
             snd_play_from_class_bank(7, 0, moby, 0xFBF);
-            qcopy(moby->position, &((Collision *)g_collision_l05_result)->point);
+            qcopy(moby->position, &((CollisionHit *)g_collision_l05_result)->point.f);
             projectile_apply_impact_sparks(moby, pvars, moby->position);
             ShotEndFlight(moby, pvars);
             return;

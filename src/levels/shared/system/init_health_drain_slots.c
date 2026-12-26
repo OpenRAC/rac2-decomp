@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* One of the 30 slots of the level's attached-effect table, as in L00_003F87B0.c, and one entry of
+/* One of the 30 slots of the level's attached-effect table, as in update_health_drain_slots.c, and one entry of
    the per-kind tuning table that follows it: two banks of 119 kinds. */
 typedef struct { int timer, first, second; float phase, damage; char *object; int owner, hold; } Slot;
 typedef struct {
@@ -23,7 +23,7 @@ extern int g_reset_int_param;
 extern float g_reset_decay_factor;
 extern unsigned char *health_drain_slots_create(int unused);
 
-/* Empties the effect slots, calls func_L00_003F8DC8 and installs the two banks of per-kind tuning,
+/* Empties the effect slots, calls health_drain_slots_create and installs the two banks of per-kind tuning,
    the kinds grouped alike in both banks. entry's initializer is overwritten before it is read. */
 void InitHealthDrainSlots(void)
 {

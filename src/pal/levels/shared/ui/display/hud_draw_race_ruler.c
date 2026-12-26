@@ -1,20 +1,24 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/text.h"
-#include "game/render.h"
-#include "game/gameplay.h"
-#include "game/ui.h"
 #include "game/audio.h"
-/* func_PAL_L04_0041BC68 (6,536 bytes; PAL levels 04 and 11): the PAL copy of the race HUD
- * func_L04_00417308 (src/levels/shared/ui/display/hud_draw_race_ruler.c). A FAKEMATCH unit (owner rulings of
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/ui.h"
+
+extern void AppendScreenRectPacket(int, int y0, int, int y1, unsigned long color, int is_subpixel);
+extern void VU1_addGSregister(u32 final_word, u64 value);
+extern void gfx_draw_rounded_box(int top, int bottom, int left, int right, int alpha, int rgb);
+extern void gfx_draw_screen_rectangle(int left, int top, int right, int bottom, int z, void *colors);
+/* hud_draw_race_ruler_pal (6,536 bytes; PAL levels 04 and 11): the PAL copy of the race HUD
+ * hud_draw_race_ruler (src/levels/shared/ui/display/hud_draw_race_ruler.c). A FAKEMATCH unit (owner rulings of
  * 13 and 14 November 2026; config/fakematch.tsv): each site is marked, including one
  * #pragma rac2_sched1_order list (-frac2-sched1-order), allowed for this function as a last resort.
  * The list names insn UIDs: any change to this file needs a new list (tools/regalloc.py dumps).
  * Flags: the v1.01 unit's, plus -frac2-unsized-sda-no-cond-slot and -frac2-sched1-order.
  *
- * Against v1.01: a debug block (pad word D_00138180+0x1A0 & 0x400000001 adjusts four sdata tuning
- * values and prints them with func_PAL_002CC0D0); 0xAD -> 0x90; a language-3 (D_PAL_001A7C3C)
+ * Against v1.01: a debug block (pad word g_pad_state+0x1A0 & 0x400000001 adjusts four sdata tuning
+ * values and prints them with STUB_printf); 0xAD -> 0x90; a language-3 (g_pal_region_mode)
  * overlay 143 x 366; text id 0x2F95 -> 0xEBA; 50 Hz: 0x3C -> 0x32, 0x2D -> 0x25, 1/45 -> 1/37,
  * 1/240 -> 1/200, 0.05 -> 0.06, 5.8333335 -> 7.0000005, 0.002327106 -> 0.0033510327,
  * 0.1388889 -> 0.2; energy-bar rows three pixels lower in screen mode 1 (bar_y); the marker reset
@@ -55,7 +59,6 @@ extern Slot g_race_ruler_slots[];
 extern Rec g_race_challenge_table[];
 extern s32 g_race_rank_string_ids[];
 
-extern int func_001157AC(char *);
 extern int sprintf(char *, char *, ...);
 extern void hud_draw_box_frame(int, int, float, float, float, float);
 extern f32 math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
@@ -77,7 +80,7 @@ extern s32 g_debug_l04_tune_value_c __attribute__((sda));
 extern s32 g_debug_l04_tune_value_d __attribute__((sda));
 extern char g_str_l04_debug_tune_format[];
 extern u8 g_pal_region_mode[] __attribute__((sda));
-extern void func_PAL_002CC0D0(char *, ...);
+extern void STUB_printf(char *, ...);
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
     int mode = g_race_hud_mode;
@@ -170,7 +173,7 @@ static __inline__ int hud_coord_ah(float value, float scale, float half, int act
         scaled = half;
     return result;
 }
-/* FAKEMATCH: label_y plus a second dead mode test (D_L04_001B2D40 + 1 == active): one more n20 reference, no code */
+/* FAKEMATCH: label_y plus a second dead mode test (g_race_hud_mode + 1 == active): one more n20 reference, no code */
 static __inline__ int label_y4(void *handle, float value, float scale, float half, int active)
 {
     int mode = g_race_hud_mode;
@@ -217,14 +220,14 @@ static __inline__ int label_y5(void *handle, float value, float scale, float hal
         scaled = scale;
     return result;
 }
-#define HC(k) hud_coord((k), D_L04_001B2D44, 0.5f)
-#define HCN(k) hud_coord_a((k), D_L04_001B2D44, 0.5f, n20)
-#define LY2(hd, k) label_y2((void *)(hd), (k), D_L04_001B2D44, 0.5f, 1)
-#define LY(hd, k) label_y((void *)(hd), (k), D_L04_001B2D44, 0.5f, 1)
+#define HC(k) hud_coord((k), g_race_hud_layout_scale, 0.5f)
+#define HCN(k) hud_coord_a((k), g_race_hud_layout_scale, 0.5f, n20)
+#define LY2(hd, k) label_y2((void *)(hd), (k), g_race_hud_layout_scale, 0.5f, 1)
+#define LY(hd, k) label_y((void *)(hd), (k), g_race_hud_layout_scale, 0.5f, 1)
 
 /* FAKEMATCH: order hint (owner ruling, 14 November 2026): the marker heading is loaded before the
    heading call's result is copied out of $f0, so local-alloc gives it $f1 and the result keeps $f0;
-   in both func_002AA548 calls &step_value goes to $a0 before $a1 is set. */
+   in both math_step_value_toward_target calls &step_value goes to $a0 before $a1 is set. */
 /* Draws the race ruler HUD: the rank rows and the racer markers along the ruler (PAL). */
 #pragma rac2_sched1_order 3322 3319 3403 3405 3460 3462
 s32 hud_draw_race_ruler_pal(void)
@@ -273,7 +276,7 @@ s32 hud_draw_race_ruler_pal(void)
         else if (b & 0x20) g_debug_l04_tune_value_c--;
         else if (b & 0x2) g_debug_l04_tune_value_d++;
         else if (b & 0x8) g_debug_l04_tune_value_d--;
-        func_PAL_002CC0D0(g_str_l04_debug_tune_format, g_debug_l04_tune_value_a, g_debug_l04_tune_value_b, g_debug_l04_tune_value_c, g_debug_l04_tune_value_d);
+        STUB_printf(g_str_l04_debug_tune_format, g_debug_l04_tune_value_a, g_debug_l04_tune_value_b, g_debug_l04_tune_value_c, g_debug_l04_tune_value_d);
     }
     p = h->pvars;
     one = 1;
@@ -295,7 +298,7 @@ s32 hud_draw_race_ruler_pal(void)
         }
         {
             int x, y, len;
-            do { n20 = 1; s = GetLocalizedString(0xEBA); x = g_screen_width / 2; y = label_y5((void *)x, 118.0f, g_race_hud_layout_scale, 0.5f, 1); } while (0); len = func_001157AC(s);
+            do { n20 = 1; s = GetLocalizedString(0xEBA); x = g_screen_width / 2; y = label_y5((void *)x, 118.0f, g_race_hud_layout_scale, 0.5f, 1); } while (0); len = strlen(s);
             text_draw_centered_large(x, y, 0x700000E4, s, len);
         }
         if (*(s32 *)(p + 0x76C) == 0) {
@@ -402,7 +405,7 @@ s32 hud_draw_race_ruler_pal(void)
         {
             int r = sprintf(buf, g_str_lap_counter_format, g_current_lap + 1, 3);
             int y = label_y3((void *)r, 71.0f, g_race_hud_layout_scale, 0.5f, 1);
-            int len = func_001157AC(buf);
+            int len = strlen(buf);
             text_draw_centered_medium(0x1D5, y, 0x60F0F0F0, buf, len);
         }
         set_identity_matrix(m);

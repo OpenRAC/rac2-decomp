@@ -1,8 +1,10 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/particles.h"
+#include "game/math.h"
 
 typedef int EffectWord __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } EffectVector __attribute__((aligned(16)));
@@ -12,11 +14,9 @@ typedef struct {
     float uv[4][2];
     unsigned long primitive, texture, mode, registers;
 } EffectPacket;
-typedef struct { u8 prefix[0x140]; EffectVector position; } EffectCameraView;
-extern int func_001163B0(void);
 #define EFFECT_COPY(destination, source) (*(EffectWord *)(destination) = *(EffectWord *)(source))
 
-extern EffectCameraView g_twin_beam_camera_view;
+extern CameraPosition g_twin_beam_camera_view;
 
 /* Construct two camera-facing ribbons with independently sized end caps. */
 void gfx_l00_draw_twin_beam_ribbons(Moby *owner)
@@ -53,7 +53,7 @@ void gfx_l00_draw_twin_beam_ribbons(Moby *owner)
     wideWidth.z = thinWidth.z + thinWidth.z;
     gfx_l00_init_default_block((char *)&narrow);
     gfx_l00_init_default_block((char *)&wide);
-    if (!(func_001163B0() & 1)) {
+    if (!(rand() & 1)) {
         narrow.uv[0][0] = 0;
         narrow.uv[0][1] = 0;
         narrow.uv[1][0] = 0;

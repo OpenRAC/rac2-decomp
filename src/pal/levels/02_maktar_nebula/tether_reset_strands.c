@@ -3,7 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_PAL_L02_003ED450, the PAL copy of func_L02_003E9040: the same C, where the timer takes
+/* tether_reset_strands_pal, the PAL copy of tether_reset_strands: the same C, where the timer takes
    PAL's 50 Hz scale and is stored after the two zero stores. It is a unit of its own: it needs
    the opt-in quadword-copy profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier,
    config/cflags.txt), which give retail's grouped `lq`/`sq` with register addresses and keep the

@@ -1,10 +1,17 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
-#include "game/moby.h"
 #include "vector_math.h"
+#include "game/collision.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 #include "game/particles.h"
+#include "game/render.h"
+
+extern void global_object_start(void *, int value);
+extern void *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
+extern void tracked_moby_set_state(int use_first_state, int slot_value);
 
 typedef struct {
     f32 x, y, z, w;
@@ -39,17 +46,9 @@ extern s32 g_ring_blast_spark_count __attribute__((sda));
 extern s32 g_ring_blast_spark_enabled __attribute__((sda));
 extern void DrawAnimatedRings(void *);
 extern s32 tracked_object_is_open(void);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
-extern s32 CollLine(void *, void *, s32, void *, void *);
-extern void make_hit_descriptor(void *, void *, s32, f32, void *);
+extern void make_hit_descriptor(void *, void *, s32, void *, f32);
 
-extern s32 second_tracked_object_is_open(void), flag_set_first_pending(void *), fast_dec_word_timer(s32 *);
-extern f32 fast_vec_dist(void *, void *), vec_distance_xy(void *, void *), FastAddRotations(f32, f32);
-extern f32 math_random_float_range(f32, f32), FastSin(f32), FastCos(f32), math_random_angle(void);
-extern s32 FloatToInt(f32), FastTweenColor(s32, s32, f32), math_random_int_below(s32);
-extern f32 ApproachValue(f32 *, f32, f32);
-extern float math_step_value_toward_target(f32 *, f32 *, f32, f32, f32, f32);
-extern void vec_scale_to_length(void *, void *, f32), vec_random_direction(void *, f32, f32);
+extern s32 second_tracked_object_is_open(void);
 /* The EE keeps integer and FP argument banks independent in this interleaving. */
 extern void *part_spawn_hero_relative(void *, void *, s32, f32, u8, u8, s32);
 
@@ -156,7 +155,7 @@ void expanding_ring_blast_update(Moby *self)
         step = g_ring_blast_expand_speed * 0.016666668f;
         vars->radius += step;
         vars->age += step;
-        make_hit_descriptor(damage, self, 0x10001, (f32)vars->damage, &g_zero_l12_vec);
+        make_hit_descriptor(damage, self, 0x10001, &g_zero_l12_vec, (f32)vars->damage);
         angle = 0;
         vec.x = FastCos(angle) * vars->radius;
         vec.y = FastSin(angle) * vars->radius;

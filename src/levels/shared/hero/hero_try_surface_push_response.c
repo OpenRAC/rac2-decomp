@@ -1,8 +1,11 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 #include "game/camera.h"
+#include "game/collision.h"
 
-/* The resident block, as far as func_L00_002B9F00 reads it. */
+
+/* The resident block, as far as hero_try_surface_push_response reads it. */
 typedef struct {
     u8 pad000[0xF0];
     float velocity[4];
@@ -25,13 +28,6 @@ typedef struct {
 
 extern struct { char pad[0x1C]; int count; char pad20[0x20]; float v[4]; } g_collision_result;
 
-extern float func_L00_002D3A58_1(void *);
-extern void func_L00_002D3BD8_2(void *, void *, float);
-extern void func_L00_002D3B58_1(void *, void *, float);
-extern void func_00282CC0_3(void *, void *, void *);
-extern int func_002761F8_1(void *, void *, int, int, int);
-extern void func_00282D30_9f(void *, void *, float);
-extern void cam_offset_point_by_side_direction(void *, void *, float);
 extern void hero_scale_saved_vectors(float);
 
 /* Scale the hero's velocity into a push (at least minimum long), probe for a surface along it, and trigger the response unless the surface is too steep. */
@@ -46,7 +42,7 @@ void hero_try_surface_push_response(float amount, float minimum)
     char *origin;
     float enabled;
 
-    if (func_L00_002D3A58_1(vel) == 0.0f)
+    if (cam_get_view_space_vector_length(vel) == 0.0f)
         return;
     state = (ResidentState_9F00 *)((unsigned)vel - 0xF0);
     if (0.5f < state->f24B8 && state->i229C != 6 && state->h214 == 0 && state->b1497 == 0)
@@ -57,22 +53,22 @@ void hero_try_surface_push_response(float amount, float minimum)
     if (base->state.current == HERO_STATE_WALLOPER_ATTACK)
         amount = 2.0f;
 
-    func_00282D30_9f(push, (base->motion.velocity), amount);
-    if (minimum > 0.0f && func_L00_002D3A58_1(push) < minimum) {
-        func_L00_002D3BD8_2(push, push, 0.0f);
+    FastVecScale(push, (base->motion.velocity), amount);
+    if (minimum > 0.0f && cam_get_view_space_vector_length(push) < minimum) {
+        cam_set_view_space_vector_length(push, push, 0.0f);
         cam_offset_point_by_side_direction(push, push, minimum);
     }
-    func_L00_002D3B58_1(push, push, 0.0f);
+    cam_set_view_space_height(push, push, 0.0f);
 
     origin = &g_hero.motion;
-    func_00282CC0_3(push, push, origin);
+    FastVecAdd(push, push, origin);
     qcopy(probe, push);
     cam_offset_point_in_view_space(push, push, 0.3f);
     hero = (ResidentState_9F00 *)(origin - 0x80);
     cam_offset_point_in_view_space(probe, probe, hero->b22B4 == 2 ? -0.7f : -0.35f);
 
     enabled = 1.0f;
-    if (func_002761F8_1(push, probe, 4, hero->i2290, 0)) {
+    if (CollLine(push, probe, 4, hero->i2290, 0)) {
         if (g_collision_result.count > 0 &&
             cam_get_view_space_angle(g_collision_result.v) <= 0.8726646900177002f)
             enabled = 0.0f;

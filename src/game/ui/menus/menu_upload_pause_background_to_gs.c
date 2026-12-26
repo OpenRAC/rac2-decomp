@@ -2,9 +2,9 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 /* Carried from rac3-decomp (src/levels/shared/L01_0047DBB0.c, func_L01_0047DCB8): the
-   same instructions with rac2's offsets. Uploads D_001A7344 * 1536 bytes from the source
-   at +0x20 of D_001F2840 to GS memory in 16 KB blocks (to the top of the 0x3FB000 area when
-   the mode at +0xD0 is 2 or more, else at D_001A72D4), counts the call in D_001B1598 and
+   same instructions with rac2's offsets. Uploads g_screen_height * 1536 bytes from the source
+   at +0x20 of g_menu_system to GS memory in 16 KB blocks (to the top of the 0x3FB000 area when
+   the mode at +0xD0 is 2 or more, else at g_vram_frame_base), counts the call in g_frame_counter_3 and
    clears the mode. */
 
 #include "structs/menu.h"

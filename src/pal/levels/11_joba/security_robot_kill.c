@@ -15,7 +15,7 @@ extern void part_spawn_masked_debris_pal(char *a0, int a1, void *a2, float f12, 
 extern void moby_set_anim_type_three_pal(char *a0, int a1, int a2);
 void security_robot_deactivate(char *a0);
 
-/* func_PAL_L11_0044F420, the PAL copy of func_L11_00449970: the same C, where 1/60 and 0.05 become
+/* security_robot_kill_pal, the PAL copy of security_robot_kill: the same C, where 1/60 and 0.05 become
    0.02 and 0.06 and the object's flag bit 0x1000 (halfword +0x34) is also cleared.
    The moby's death path: clears the spawn flags, hands the last position to the scene
    manager, resets the 0x2B0 rig and leaves the object in its dead state. */

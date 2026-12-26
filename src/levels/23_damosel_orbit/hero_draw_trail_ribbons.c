@@ -6,7 +6,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 
-/* func_L23_0042A438 is a unit of its own: it reads its globals through $gp (-G8) and needs the
+/* hero_draw_trail_ribbons is a unit of its own: it reads its globals through $gp (-G8) and needs the
  * qcopy/qzero macros (see config/cflags.txt). */
 
 
@@ -88,9 +88,6 @@ extern VecQuad g_trail_ribbon_dirs[];
 extern VecQuad g_camera_l23_position[];
 
 
-extern void func_L03_002EFB60(void *, void *, float);
-
-
 /* releases the held handle, spawns a new one from jittered values, updates the globals, then
    draws one quad for every live entry of the 72-entry table, tilted by the spin state */
 void hero_draw_trail_ribbons(Moby *moby) {
@@ -158,7 +155,7 @@ void hero_draw_trail_ribbons(Moby *moby) {
         qcopy_nc(&matrix.rows[2], boss + 0xE0);
         qzero_nc(&matrix.rows[3]);
         mp = matrix.rows;
-        func_L03_002EFB60(mp, mp, g_trail_matrix_param);
+        scale_matrix_rows(mp, mp, g_trail_matrix_param);
         qcopy(&matrix.rows[3], D_L23_001B1484_2 + 0x10);
         ((float *)&matrix.rows[3])[3] = 1.0f;
         basis = (float *)mp;

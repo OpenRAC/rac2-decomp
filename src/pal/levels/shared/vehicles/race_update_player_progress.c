@@ -1,12 +1,16 @@
-/* func_PAL_L04_004169C0, the PAL copy of func_L04_00412308: the same C, where rename func_L04_00410F80 becomes func_PAL_L04_004155D8. */
+/* race_update_player_progress_pal, the PAL copy of race_update_player_progress: the same C, where rename race_sort_racers_by_finish_time becomes race_sort_racers_by_finish_time_pal. */
 #include "common.h"
 #include "enums/item_id.h"
-#include "game/audio.h"
-#include "game/gameplay.h"
-#include "game/math.h"
 #include "vector_math.h"
+#include "game/math.h"
 #include "game/animation.h"
+#include "game/audio.h"
 #include "game/save.h"
+
+extern int FindNearestRoutePointIndex(struct Moby *moby, void *path, int clamp);
+extern int race_get_course_win_count(int);
+extern void racer_release_sound_handles(void *, void *);
+extern void script_queue_keyed_request(int request_key, int request_value);
 typedef struct {
     u8 pad000[0x11C];
     float route_distance;
@@ -122,9 +126,7 @@ extern float UpdateNearestRoutePoint(void *,void *,int *,int *,int,int);
 extern void UpdateRacerRanks(void *,int);
 extern void race_sort_racers_by_finish_time_pal(void *);
 extern void race_increment_course_finish_count(int), race_increment_course_win_count(int);
-extern int race_get_course_win_count(int), race_get_course_finish_count(int);
-extern float func_L00_002EE290(void *);
-extern int math_random_int_below(int),math_random_int_range(int,int);
+extern int race_get_course_finish_count(int);
 
 /* Updates the player race each frame: follows the route position, counts laps, handles the finish with prizes and records, and works out the rank and the nearest rival, which may get a boost (PAL). */
 int race_update_player_progress_pal(RaceObject *object,RaceState *state)
@@ -263,7 +265,7 @@ int race_update_player_progress_pal(RaceObject *object,RaceState *state)
 skip_rank:
         loop_vars->nearest_player=0;
         FastVecSub(delta,object->position,other->position);
-        distance=func_L00_002EE290(delta);
+        distance=vector_length_sq(delta);
         if (distance<nearest) {state->unk_3B0=other;nearest=distance;}
     }
     if (state->unk_3B0) {

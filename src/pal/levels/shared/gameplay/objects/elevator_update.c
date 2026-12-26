@@ -1,4 +1,4 @@
-/* func_PAL_L02_003EFD50, the PAL copy of func_L02_003EB8F8: the same C, where
+/* elevator_l02_l02_update_pal, the PAL copy of elevator_l02_update: the same C, where
  * 0.003888889f becomes 0.0056000003f, 0.0019444445f becomes 0.0028000001f and 0.5f becomes 0.6f.
  */
 #include "common.h"

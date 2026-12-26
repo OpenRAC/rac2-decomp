@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -21,12 +22,10 @@ typedef struct BouncingDebrisVars {
 
 extern unsigned char g_bouncing_weapon_index;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_debris_l01_model_id __attribute__((sda));
-extern Collision g_collision_l01_hit;
+extern CollisionHit g_collision_l01_hit;
 extern WeaponRow g_weapon_l01_table[];
-extern int CollLine(void *, void *, int, void *, void *);
 
 
 /* Moves a bouncing piece of debris through the air. It bounces off surfaces and counts its bounces, then breaks up in a bigger way after 20. */
@@ -38,7 +37,7 @@ void bouncing_l01_debris_update(Moby *object) {
     BouncingDebrisVars *vars = object->pvars;
     char *position = object->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -65,13 +64,13 @@ void bouncing_l01_debris_update(Moby *object) {
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, object, &frame.packet)) {
         collision = &g_collision_l01_hit;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 reread = &g_collision_l01_hit;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_debris_l01_model_id || model->oclass == 0x336) {
                     object->command = 1;
                     {
@@ -86,7 +85,7 @@ void bouncing_l01_debris_update(Moby *object) {
             }
         } else {
             collision = &g_collision_l01_hit;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 object->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, vars, &collision->normal);

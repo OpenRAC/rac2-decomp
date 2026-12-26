@@ -12,9 +12,8 @@ typedef struct JobaMenuDrawVars {
 } JobaMenuDrawVars;
 
 extern void joba_menu_draw_help_prompts(char *, int);
-extern void FontPrintScaled(float, float, long long, char *, float, int, long long, char *);
+extern void FontPrintScaled(float, float, long long, char *, int, float, long long, char *);
 extern int arena_get_challenge_flag_index(int);
-extern unsigned int func_001157AC(char *);
 extern int sprintf(char *, char *, ...);
 
 extern float g_header_box_title_scale __attribute__((sda));
@@ -70,8 +69,7 @@ void joba_menu_draw_header_count_box(Moby *moby) {
     scale = g_hud_label_y_param;
     titleX = (float)g_header_box_title_x;
     titleY = scaled_coord(g_header_box_title_y, scale, half, one);
-    FontPrintScaled(titleX, (float)titleY, g_header_box_title_color, text, g_header_box_title_scale, -1,
-                  GetEffectTextureDescriptor(1), g_str_header_count_box);
+    FontPrintScaled(titleX, (float)titleY, g_header_box_title_color, text, -1, g_header_box_title_scale, GetEffectTextureDescriptor(1), g_str_header_count_box);
     scale = g_hud_label_y_param;
     boxX = scaled_coord(g_header_box_x, scale, half, one);
     boxY = scaled_coord(g_header_box_y, scale, half, one);
@@ -80,15 +78,15 @@ void joba_menu_draw_header_count_box(Moby *moby) {
                   g_header_box_window_last_arg, 3);
     if (state->unk_1E8 == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] < 2) {
         text = (char *)GetLocalizedString(0x2F96);
-        text_draw_window_large(boxBuf, g_header_box_large_window_color, text, func_001157AC(text));
+        text_draw_window_large(boxBuf, g_header_box_large_window_color, text, strlen(text));
     } else if (state->unk_1E8 == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] < 2) {
         text = (char *)GetLocalizedString(0x2F97);
-        text_draw_window_large(boxBuf, g_header_box_large_window_color, text, func_001157AC(text));
+        text_draw_window_large(boxBuf, g_header_box_large_window_color, text, strlen(text));
     } else {
         text = (char *)GetLocalizedString(0x2F62);
         unitText = (char *)GetLocalizedString(0x2F5E);
         sprintf(lineBuf, g_str_count_line_format, text, state->unk_1E0, unitText);
-        text_draw_window_large(boxBuf, g_header_box_large_window_color, lineBuf, func_001157AC(lineBuf));
+        text_draw_window_large(boxBuf, g_header_box_large_window_color, lineBuf, strlen(lineBuf));
     }
     text = (char *)GetLocalizedString(0x2F47);
     {
@@ -102,5 +100,5 @@ void joba_menu_draw_header_count_box(Moby *moby) {
         FontSetWindow(boxBuf, boxX, boxY, g_header_box_window_left, g_header_box_window_right, g_header_box_b_window_arg, boxH,
                       g_header_box_window_last_arg, 3);
     }
-    text_draw_window_small(boxBuf, g_header_box_small_window_color, text, func_001157AC(text));
+    text_draw_window_small(boxBuf, g_header_box_small_window_color, text, strlen(text));
 }

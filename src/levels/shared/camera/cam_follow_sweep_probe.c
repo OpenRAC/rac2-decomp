@@ -3,7 +3,7 @@
 #include "vector_math.h"
 #include "game/collision.h"
 
-/* func_L00_004240D8: -G8 for the $gp constants, -g for the line label that pads the final
+/* cam_follow_sweep_probe: -G8 for the $gp constants, -g for the line label that pads the final
  * div.s, and -fstrict-aliasing: retail schedules the halfword store at state+0x34 after the
  * minimum-distance load and leaves the movement+0x2C reload free of it, which only
  * type-based alias analysis allows. The bias and minimum distance are read-only tuning

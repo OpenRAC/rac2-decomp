@@ -1,4 +1,4 @@
-/* func_PAL_L00_00427960, the PAL copy of func_L00_004224D0: the same C. */
+/* cam_follow_update_pal, the PAL copy of cam_follow_update: the same C. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,6 +6,8 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/moby_blocks.h"
+#include "game/camera.h"
 typedef struct CameraParams {
     short h0;
     short flags;
@@ -89,20 +91,10 @@ extern float g_cam_follow_timer_threshold __attribute__((sda)), g_cam_follow_spe
 extern int g_cam_follow_mode_flag __attribute__((sda));
 extern float g_follow_cam_lerp_factor;
 extern int cam_update_overrides(void);
-extern int FastDecTimer(short *);
-extern float math_fabs(float), FastCos(float), FastSin(float);
-extern float FastAddRotations(float,float), FastDiffRots(float,float), IntToFloat(int);
-extern void FastVecAdd(void *,void *,void *), FastVecSub(void *,void *,void *);
 extern int coll_process_hit(void *,int,int,int,float);
 extern void cam_follow_update_orientation(int);
-/* func_L00_00424BB8 in most levels; its twin func_L16_0042FB58 in levels 16, 22, 23 and 26. */
+/* follow_camera_set_up_spring in most levels; its twin func_L16_0042FB58 in levels 16, 22, 23 and 26. */
 extern void ref_L00_004224D0_00(float,float);
-extern void follow_camera_set_auto_pitch(float);
-extern void follow_camera_lock_stick(void),follow_camera_start_slide(void),follow_camera_no_pull_back(void);
-extern void follow_camera_turn_to_direction_at(char *,float,float),follow_camera_turn_to_point_at(char *,float,float);
-extern void follow_camera_set_height(float,float),follow_camera_set_distance(int,float,float);
-extern void follow_camera_set_look_height(int,float,float),follow_camera_set_lateral_spring(float,float);
-extern void set_follow_camera_orbit_clamp_mode(int);
 
 /* Per-frame update of the follow camera: applies the hero state's distance, height and aim overrides,
    eases toward a locked target, tracks the stick and checks the area for hits on the camera. */
@@ -289,8 +281,8 @@ void cam_follow_update_pal(CameraMoby *moby)
     if (count>0) {
     int target_index;
     for(target_index=0;target_index<count;target_index++) {
-        char *candidate=moby_get_target_info(g_area_hit_targets[target_index]);
-        if (candidate && (float)*(unsigned char *)((u8 *)candidate + 0xd)!=0.0f) { state[4]=1;break; }
+        TargetInfo *candidate=moby_get_target_info(g_area_hit_targets[target_index]);
+        if (candidate && (float)*(unsigned char *)(&candidate->unk_0B[2])!=0.0f) { state[4]=1;break; }
     }
     }
 }

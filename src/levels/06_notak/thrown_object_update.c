@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,6 +13,7 @@
 #include "game/ui.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ThrownObjectVars {
@@ -23,14 +25,11 @@ typedef struct ThrownObjectVars {
     /* 0x1C */ s32 unk_1C;
 } ThrownObjectVars;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_model_compare_value __attribute__((sda));
 extern int g_ripple_l06_disturb_x __attribute__((sda)), g_ripple_l06_disturb_y __attribute__((sda));
-extern Collision g_collision_l06_result;
+extern CollisionHit g_collision_l06_result;
 extern WeaponRow g_weapon_l06_table[];
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 
 /* Updates a thrown object: it moves each frame, checks what it hits, and either bounces off or splashes into a spray of particles. */
 void thrown_l06_object_update(Moby *obj) {
@@ -100,15 +99,15 @@ void thrown_l06_object_update(Moby *obj) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_collision_l06_result;
+            CollisionHit *collision = &g_collision_l06_result;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
                     reread = &g_collision_l06_result;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_model_compare_value || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
@@ -118,7 +117,7 @@ void thrown_l06_object_update(Moby *obj) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     obj->command = 1;
                     qcopy(obj->position, &collision->point);
                     reflect_vector(&frame.velocity, ctx, &collision->normal);

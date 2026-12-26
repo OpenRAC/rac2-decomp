@@ -2,10 +2,9 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
-/* func_PAL_L09_003FB0D8, the PAL copy of func_L09_003F6820: the same C, where the duration is scaled
-   to 50 Hz before both of its uses and func_002A7470 becomes the release's own func_PAL_002A7E68. */
+/* spawn_beam_link_pal, the PAL copy of SpawnBeamLink: the same C, where the duration is scaled
+   to 50 Hz before both of its uses and anim_start_blended becomes the release's own anim_start_blended_pal. */
 
-extern unsigned char *CreateMoby(int);
 extern void anim_start_blended_pal(unsigned char *, int, int, int);
 
 typedef struct DobboMoby DobboMoby;

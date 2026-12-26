@@ -3,16 +3,13 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
-/* func_PAL_L01_003C1C70, the PAL copy of func_L01_003BE058: the same C, where lit 0.0008726647356525064f becomes 0.0012566373f; lit 0.0008726647356525064f becomes 0.0012566373f. */
+/* moby_l01_steer_toward_target_pal, the PAL copy of moby_l01_steer_toward_target: the same C, where lit 0.0008726647356525064f becomes 0.0012566373f; lit 0.0008726647356525064f becomes 0.0012566373f. */
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern float fast_arc_tan(float,float),vec_length_xy(void *),vec_distance_xy(void *,void *);
-extern void FastVecSub(void *,void *,void *),FastVecAdd(void *,void *,void *);
 struct family_27f9_object;
 extern float MobySpringTurn(struct family_27f9_object *,float,float *,float,float,float);
-extern float FastCos(float),FastSin(float);
 extern float coll_get_ground_height_with_limit(void *,float,float,float,float);
 /* Scalar view of g_hero.motion.pos[2] (its z): retail addresses it on its own. */
 static __inline__ float ScaleAcceleration(float acceleration, float distance)

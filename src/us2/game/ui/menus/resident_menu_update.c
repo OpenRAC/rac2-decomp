@@ -21,8 +21,8 @@ int resident_menu_update_2_us2(int value) {
     return 0;
 }
 
-/* func_US2_0029CC48, the v2.00 copy of func_L00_0030CF60: the same call, with the camera's
-   projection scale set around it, as the tail of func_0029BF08 does in v1.01. */
+/* hud_draw_scaled_us2, the v2.00 copy of module_l00_call_handler_2: the same call, with the camera's
+   projection scale set around it, as the tail of level_run_callbacks_and_draw does in v1.01. */
 typedef struct { char pad[0xB0]; float scale; } CamCc;
 extern CamCc ref_L00_0030CFE0_01;
 extern void hud_update_subobject_alt_us2(void *);

@@ -1,10 +1,12 @@
-/* func_PAL_L00_003B6D78, the PAL copy of func_L00_003B3450: the same C, where 0.00027777778f becomes
- * 0.00040000002f, 60 becomes 50, and D_L00_001AF8CC, D_L00_001AF8DC and D_L00_001AF8E0 take the 50 Hz scale. */
+/* glowing_orb_update_pal, the PAL copy of glowing_orb_update: the same C, where 0.00027777778f becomes
+ * 0.00040000002f, 60 becomes 50, and g_orb_duration_frames, g_orb_transition_frames and g_effect_lifetime_frames take the 50 Hz scale. */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "game/moby.h"
+#include "vector_math.h"
 #include "game/collision.h"
+#include "game/moby.h"
+
 typedef struct UpdateContext {
     int field0;
     short timer4, timer6, timer8, timerA;
@@ -35,8 +37,7 @@ extern float g_orb_hit_radius_max __attribute__((sda));
 extern float g_orb_hit_radius_min __attribute__((sda));
 extern float g_default_vector[4] MACRO_ADDR;
 extern VecQuad g_collision_position;
-extern void FastVecAdd(void *,void *,void *),gravity_offset_position(void *,void *,void *,float);
-extern float FastAddRotations(float,float),FastVecDot(void *,void *),IntToFloat(int);
+extern void gravity_offset_position(void *,void *,void *,float);
 extern int FastDecTimer(short *),fast_dec_word_timer(int *);
 extern void lerp_vector(void *,void *,void *,float),ref_L00_003B3450_00(void (*)(void *),void *);
 extern void coll_object_with_walls(void *),jitter_trail_reset_slots_pal(void *),UpdateJitterTrails(void *),draw_timed_quad_effects_pal(void *),part_l00_spawn_spark_ring_pal(void *),update_timed_events_pal(void *),part_spawn_spark_burst_away_from_camera_pal(void *),blast_broadcast_area_message(void *);

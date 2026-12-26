@@ -2,13 +2,13 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "pvars/flying_boss.h"
 #include "structs/moby.h"
 
 extern s32 *g_path_zone_table[];
 extern s32 *g_path_zone_table[];
-extern s32 CollLine(void *from, void *to, s32 mode, void *self, s32 flags);
 extern s32 *g_path_zone_table[];
 extern s32 g_spark_timer_min __attribute__((sda));
 extern u8 g_zone_event_flag;
@@ -64,4 +64,3 @@ void part_spawn_three_sparks_pal(Moby *self)
         next_spark[3] = 0x44;
     }
 }
-

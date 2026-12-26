@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/math.h"
-/* func_PAL_002DF328, the PAL copy of func_002DE550: the same C, without the first of the two func_002DE6F0 calls. */
+#include "game/ui.h"
+/* menu_stream_chunk_claim_free_pal, the PAL copy of menu_stream_chunk_claim_free: the same C, without the first of the two menu_stream_chunk_get_size calls. */
 
 typedef struct {
     int key;
@@ -8,7 +9,6 @@ typedef struct {
 } Slot;
 
 extern Slot g_menu_chunk_table[] __attribute__((sda));
-extern int menu_stream_chunk_get_size(int key);
 
 int menu_stream_chunk_claim_free_pal(int mode)
 {

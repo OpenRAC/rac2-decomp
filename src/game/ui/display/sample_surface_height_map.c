@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vector_math.h"
 typedef struct {
     f32 samples[16][16];
     f32 pad_400[0x20];
@@ -25,13 +26,9 @@ typedef struct {
 extern SurfaceHeightTile * g_surface_height_tiles[] __attribute__((sda));
 extern SurfaceHeightGrid g_surface_height_grid __attribute__((sda));
 extern int g_surface_height_layer __attribute__((sda));
-extern float IntToFloat(int);
 extern s32 coll_find_surface_box_at_point(f32, f32, f32);
-extern s32 FloatToInt(f32) ;
-extern void FastVecCross(f32 *, f32 *, f32 *);
-extern void vec_scale_to_length(f32 *, f32 *, f32) ;
 
-/* Adapted from Lombyte's project (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/textbin/fun_00239f58.c, func_002FD828. */
+/* Adapted from Lombyte's project (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/textbin/fun_00239f58.c, SampleSurfaceHeightMap. */
 /* Finds the water surface height (and optionally its slope) at a point; returns 0 if no patch is there. */
 s32 SampleSurfaceHeightMap(f32 *height, f32 *normal, f32 x, f32 y, f32 z) {
     f32 x_tangent[4] __attribute__((aligned(16)));

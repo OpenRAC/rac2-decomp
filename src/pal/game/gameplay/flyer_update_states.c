@@ -4,20 +4,19 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
-/* func_PAL_003188D8, the PAL copy of func_003173B0: the same C, with the animation rates,
+#include "game/moby.h"
+#include "game/render.h"
+/* flyer_update_states_pal, the PAL copy of flyer_update_states: the same C, with the animation rates,
    the draw scale and the timers changed for 50 Hz. */
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void moby_set_state(void *, int, int), anim_start_blended_pal(void *, int, int, int);
+extern void anim_start_blended_pal(void *, int, int, int);
 extern int flyer_init_check_death_pal(char *);
 extern int moby_dispatch_action_by_kind_pal(char *, char *);
 extern void *part_spawn_explosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern void SetDeathBits_pal(void *, int, int);
-extern void DeleteMoby(void *);
-extern void func_002A677C(void *);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void flyer_tick_timers_pal(char *);
@@ -36,7 +35,7 @@ void flyer_update_states_pal(Moby *self)
     float target[4], delta[4];
     float wobble, height, saved_height;
     /* Written out here and at the end of state 3, not shared through a label: cross-jumping
-       merges the two after sched1, which has to see func_0029F338 in the same block as the
+       merges the two after sched1, which has to see DeleteMoby in the same block as the
        explosion's calls for it to set a3..t3 up before a0..a2. */
     if (flyer_init_check_death_pal(self)) {
         DeleteMoby(self);
@@ -137,7 +136,7 @@ void flyer_update_states_pal(Moby *self)
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
             *(float *)(data + 0x28C)=self->position[2];
-            func_002A677C(self);
+            light_moby_from_zones(self);
         }
         self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
         break;

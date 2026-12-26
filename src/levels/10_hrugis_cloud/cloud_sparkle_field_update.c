@@ -2,6 +2,9 @@
 #include "pvars/cloud_sparkle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 typedef union { struct { float x,y,z,w; } v; VecQuad q; } CloudVec;
 extern int g_cloud_sparkle_list_count[] MACRO_ADDR;
@@ -11,28 +14,15 @@ extern char *g_cloud_sparkle_transforms MACRO_ADDR;
 extern char g_view_origin_vec[];
 extern CloudVec g_cloud_sparkle_points[];
 extern short g_sparkle_class_table[];
-extern void func_0032AF78(void *);
-extern void func_00309390(void *, void *);
-extern void func_00308FF0(void *, void *, void *);
-extern void func_00308B30(void *, void *, void *);
-extern void func_00308B78(void *, void *, void *);
-extern void func_00308B60(void *, void *, void *);
-extern void func_00308E10(void *, void *, float);
-extern float func_00308C38(void *, void *);
-extern float func_00339730(float);
-extern float func_00309138(float);
-extern float func_00309120(float);
-extern float func_00309150(float);
-extern float func_L10_0042BC78(float);
-extern void func_003546B0(void *, int, float);
+extern void *part_spawn_effect_record(void *, int, float);
 
 /* Two-state update. State 0 builds three z rotations (0, 2pi/3, -2pi/3), eighteen local
-   points, and for each entry of the object's D_L10_001A9014 list transforms six of them
-   (set chosen through the primitive's D_L10_002273C0 class) into D_L10_0026CEA0. State 1
+   points, and for each entry of the object's g_cloud_sparkle_lists list transforms six of them
+   (set chosen through the primitive's g_sparkle_class_table class) into g_cloud_sparkle_points. State 1
    advances a phase and, for each of the 1056 stored points in front of the view, draws a
    0x33AA00 glow whose alpha follows the angle to a wandering direction.
    This unit is built with -fno-rerun-loop-opt (config/cflags.txt): the second loop pass
-   would hoist D_L10_0026CEA0's high half out of the list loop, which retail recomputes.
+   would hoist g_cloud_sparkle_points's high half out of the list loop, which retail recomputes.
    The initial values of k, entry, prim, transform and case 0's i only size gcse's
    expression table (185 buckets), which orders the matrix pointers' registers as retail. */
 void cloud_sparkle_field_update(Moby *moby) {
@@ -52,7 +42,7 @@ void cloud_sparkle_field_update(Moby *moby) {
         int i = 0;
         int index = vars->sparkle_list;
         if (index >= g_cloud_sparkle_list_count[0] || !g_cloud_sparkle_lists[index] || index == -1) {
-            func_0032AF78(moby);
+            DeleteMoby(moby);
             return;
         }
         {
@@ -70,23 +60,23 @@ void cloud_sparkle_field_update(Moby *moby) {
         scratch.init.rotations[2].v.z=angle2;
         moby->update_dist = alpha;
         }
-        func_00309390(scratch.init.m[0],scratch.init.rotations);
-        func_00309390(scratch.init.m[1],scratch.init.rotations+1);
-        func_00309390(scratch.init.m[2],scratch.init.rotations+2);
+        euler_rotation_basis(scratch.init.m[0],scratch.init.rotations);
+        euler_rotation_basis(scratch.init.m[1],scratch.init.rotations+1);
+        euler_rotation_basis(scratch.init.m[2],scratch.init.rotations+2);
         { int j; for(j=17;j>=0;j--) points[j].v.w=0; }
         point_count=0;
         points[0].v.x=0; points[0].v.y=10; points[0].v.z=-4;
-        func_00308FF0(points+1,points,scratch.init.m[1]);
-        func_00308FF0(points+2,points,scratch.init.m[2]);
+        matrix_mul_vec3(points+1,points,scratch.init.m[1]);
+        matrix_mul_vec3(points+2,points,scratch.init.m[2]);
         points[3].v.x=0; points[3].v.y=30; points[3].v.z=-3.5f;
-        func_00308FF0(points+4,points+3,scratch.init.m[1]);
-        func_00308FF0(points+5,points+3,scratch.init.m[2]);
+        matrix_mul_vec3(points+4,points+3,scratch.init.m[1]);
+        matrix_mul_vec3(points+5,points+3,scratch.init.m[2]);
         points[6].v.x=3.5f; points[6].v.y=0; points[6].v.z=-2;
-        func_00308FF0(points+7,points+6,scratch.init.m[1]);
-        func_00308FF0(points+8,points+6,scratch.init.m[2]);
-        func_00308FF0(points+9,points+6,scratch.init.m[0]);
-        func_00308FF0(points+10,points+9,scratch.init.m[1]);
-        func_00308FF0(points+11,points+9,scratch.init.m[2]);
+        matrix_mul_vec3(points+7,points+6,scratch.init.m[1]);
+        matrix_mul_vec3(points+8,points+6,scratch.init.m[2]);
+        matrix_mul_vec3(points+9,points+6,scratch.init.m[0]);
+        matrix_mul_vec3(points+10,points+9,scratch.init.m[1]);
+        matrix_mul_vec3(points+11,points+9,scratch.init.m[2]);
         points[12].v.x=15; points[12].v.y=30; points[12].v.z=2;
         points[13].v.x=15; points[13].v.y=15; points[13].v.z=2;
         points[14].v.x=15; points[14].v.y=0; points[14].v.z=2;
@@ -104,8 +94,8 @@ void cloud_sparkle_field_update(Moby *moby) {
             for(i=0;i<6;i++) {
                 k=g_sparkle_class_table[(unsigned char)prim[0x1d]];
                 k=k==0xdf6 ? 0 : k==0xdf7 ? 6 : 12;
-                func_00308FF0(&temp,points+(i+k),transform);
-                func_00308B30(g_cloud_sparkle_points+point_count,transform+0x30,&temp);
+                matrix_mul_vec3(&temp,points+(i+k),transform);
+                FastVecAdd(g_cloud_sparkle_points+point_count,transform+0x30,&temp);
                 point_count++;
             }
             entry = next;
@@ -119,37 +109,37 @@ void cloud_sparkle_field_update(Moby *moby) {
         vars->phase+=vars->phase_speed;
         for(i=0;i<1056;i++) {
             qcopy(&scratch.update.temp,g_cloud_sparkle_points+i);
-            func_00308B78(&scratch.update.visible,&scratch.update.temp,g_view_origin_vec);
-            if(func_00308C38(g_view_origin_vec+0x230,&scratch.update.visible)<=0.0f) continue;
+            vec_subtract_vec4(&scratch.update.visible,&scratch.update.temp,g_view_origin_vec);
+            if(FastVecDot(g_view_origin_vec+0x230,&scratch.update.visible)<=0.0f) continue;
             {
             float one=1.0f, lower=1.396263599395752f, lowEnd, highStart, upper;
             weight=0.0f;
             lowEnd=1.466076731681824f;
-            yaw=func_00339730(vars->phase*0.392699122f);
+            yaw=math_wrap_angle_to_pi(vars->phase*0.392699122f);
             highStart=1.65806293f;
             upper=2.26892829f;
-            pitch=func_00339730(vars->phase*0.581194639f);
-            cos_pitch=func_00309138(pitch);
-            scratch.update.direction.v.x=cos_pitch*func_00309120(yaw);
-            scratch.update.direction.v.y=cos_pitch*func_00309138(yaw);
-            scratch.update.direction.v.z=func_00309120(pitch);
-            func_00308B78(&scratch.update.position,&scratch.update.temp,moby->position);
-            func_00308E10(&scratch.update.position,&scratch.update.position,one);
-            elevation=1.57079637f-func_00309150(func_00308C38(&scratch.update.position,&scratch.update.direction));
+            pitch=math_wrap_angle_to_pi(vars->phase*0.581194639f);
+            cos_pitch=FastSin(pitch);
+            scratch.update.direction.v.x=cos_pitch*FastCos(yaw);
+            scratch.update.direction.v.y=cos_pitch*FastSin(yaw);
+            scratch.update.direction.v.z=FastCos(pitch);
+            vec_subtract_vec4(&scratch.update.position,&scratch.update.temp,moby->position);
+            vec_scale_to_length(&scratch.update.position,&scratch.update.position,one);
+            elevation=1.57079637f-FastArcSin(FastVecDot(&scratch.update.position,&scratch.update.direction));
             if(elevation>lower) {
-                if(elevation<=lowEnd) weight=func_L10_0042BC78((elevation-lower)/0.0698131323f);
+                if(elevation<=lowEnd) weight=math_smooth_step((elevation-lower)/0.0698131323f);
                 else if(elevation<=highStart) weight=one;
-                else if(elevation<=upper) weight=one-func_L10_0042BC78((elevation-highStart)/0.610865355f);
+                else if(elevation<=upper) weight=one-math_smooth_step((elevation-highStart)/0.610865355f);
             }
             color=32;
             if(weight!=0) {
                 if(weight!=1) color=(int)(weight*color);
                 color <<= 24;
                 color |= 0x33aa00;
-                func_00308B60(&scratch.update.offset,g_view_origin_vec,&scratch.update.temp);
-                func_00308E10(&scratch.update.offset,&scratch.update.offset,4.0f);
-                func_00308B30(&scratch.update.temp,&scratch.update.temp,&scratch.update.offset);
-                func_003546B0(&scratch.update.temp,color,2100000.0f);
+                FastVecSub(&scratch.update.offset,g_view_origin_vec,&scratch.update.temp);
+                vec_scale_to_length(&scratch.update.offset,&scratch.update.offset,4.0f);
+                FastVecAdd(&scratch.update.temp,&scratch.update.temp,&scratch.update.offset);
+                part_spawn_effect_record(&scratch.update.temp,color,2100000.0f);
             }
             }
         }

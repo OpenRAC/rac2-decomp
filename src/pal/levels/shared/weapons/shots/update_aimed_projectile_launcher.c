@@ -4,6 +4,8 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "game/audio.h"
+#include "game/math.h"
+#include "game/hero.h"
 
 typedef struct AnalysisOwner {
     unsigned char prefix_00[0x68];
@@ -11,7 +13,6 @@ typedef struct AnalysisOwner {
 } AnalysisOwner;
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, void *);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, void *, int, int, float);
-extern int fast_dec_word_timer(int *), weapon_spend_ammo(int, int);
 extern void cancel_hero_item_animation_pal(void), start_equipped_item_animation_pal(void);
 typedef struct { float value[3]; } QuerySettings;
 extern QuerySettings g_fin_query_settings;
@@ -19,14 +20,6 @@ extern char *SelectBestTargetInCone(void *, void *, int *, void *, int, int, flo
 extern char *part_l00_spawn_spinning_debris_pal(char *, char *);
 extern void ref_L00_00397E60_00(void *, void *);
 extern void bomb_glove_draw_projectile_pal(AnalysisOwner *);
-
-/* func_L00_003959C0 is defined in L00_003959C0-g8.c. */
-
-/* func_L00_00395A88 is defined in L00_00395A88-g8.c. */
-
-/* func_L00_00396078 is defined in L00_00396078-g64.c. */
-
-/* func_L00_003973E8 is defined in L00_003973E8-g8.c. */
 
 /* Selects an aim target before advancing the projectile launcher state. */
 void UpdateAimedProjectileLauncher_pal(Moby *actor)
@@ -95,4 +88,3 @@ void bomb_glove_draw_projectile_pal(AnalysisOwner *owner)
         part_draw_spinning_billboard_pair_pal(1.0f, context, context->vector_10, 0);
     }
 }
-

@@ -3,6 +3,7 @@
 #include "structs/weapon_row.h"
 #include "game/math.h"
 
+
 typedef struct vec2 {
     float x;
     float y;
@@ -40,7 +41,7 @@ extern int *widget_get_colors(char *);
 extern void item_screen_place_widgets(char *);
 
 /* menu update: clears the index at +0x444, dispatches on the mode at +0x448 (0 to 3), stores the id of the
-   selected entry in D_001ADB10, then repositions ten widgets from the position pointer at +0x430; returns 0 */
+   selected entry in g_selected_item_material, then repositions ten widgets from the position pointer at +0x430; returns 0 */
 int item_screen_update_us2(UiItemScreen *self, unsigned int buttons)
 {
     self->selected = 0;

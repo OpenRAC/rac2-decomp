@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 
-/* func_L14_003CB258: a three-state moby update (spawn and link a 0xF4D moby, wait for the
+/* swing_update: a three-state moby update (spawn and link a 0xF4D moby, wait for the
    animation, then swing through a bounded angle with restitution). Its tuning floats are
    read through $gp, and its switch table and float constants are this unit's .rodata. */
 extern void lift_clamp_group_riders_wide(void *);

@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 
-/* func_PAL_L00_002ED7E8, the PAL copy of func_L00_002EC248: the same C, where the gravity
+/* part_l00_spawn_spark_burst_pal, the PAL copy of part_l00_spawn_spark_burst: the same C, where the gravity
    scale 0.00027777778f becomes 0.00040000002f and the two lifetimes are rescaled to 50 Hz
    in float, (scale * 10 * 5 + 2) / 6, written as (scale * 50 + 2) * (1 / 6). */
 

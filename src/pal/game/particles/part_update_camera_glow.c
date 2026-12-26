@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-extern int FastDecTimer(void *);
+
 extern void part_kill(void *);
 
 /* Particle tick: age, fade the alpha by 0.01 a frame and drift; dead at zero. */

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "game/moby.h"
+
 
 typedef struct { char pad[8]; void *active; char gap[20]; float data[4]; } EquipState;
 

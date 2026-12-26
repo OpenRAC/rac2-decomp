@@ -5,7 +5,6 @@
 #include "structs/moby.h"
 extern u8 *g_moby_l06_table MACRO_ADDR;
 extern void anim_start_blended_pal(char *, int, int, int);
-extern void make_hit_descriptor(void *, char *, int, void *, float);
 extern int coll_process_hit(void *, float, int, char *, void *);
 extern void *g_hit_l06_result;
 extern void *g_hit_l06_result;
@@ -35,4 +34,3 @@ void actor_try_pickup_transition_pal(Moby *obj, float lo, char *self, float hi, 
         }
     }
 }
-

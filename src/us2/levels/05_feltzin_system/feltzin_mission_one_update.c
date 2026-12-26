@@ -17,13 +17,12 @@ extern int g_feltzin_mission_index;
 extern char *g_feltzin_target_mobys;
 extern char g_str_feltzin_transition_src[] SDATA(D_L05_001B1380);
 extern char g_str_feltzin_transition_dest[] SDATA(D_L05_001B1370);
-extern void ship_start_transition(void *, void *, int);
 extern void ship_point_camera_at_target(void *, void *);
 extern void UpdateFeltzinMissionReward_us2(char *, int);
 
-/* func_US2_L05_00422838, the v2.00 copy of func_L05_00420A88: the same C, where the timer arm calls
-   func_002AD7B8(6) first, not last, and no longer runs func_L05_004222D8 and func_0029B3E0 under
-   the D_L05_001B1350 count. */
+/* feltzin_mission_one_update_us2, the v2.00 copy of feltzin_mission_one_update: the same C, where the timer arm calls
+   moby_mark_flag_and_append_to_list(6) first, not last, and no longer runs feltzin_mission_clamp_save_counts and MemcardSave under
+   the g_feltzin_challenge_data count. */
 void feltzin_mission_one_update_us2(Moby *actor)
 {
     Vec4 a;
@@ -65,9 +64,9 @@ void feltzin_mission_one_update_us2(Moby *actor)
     if (g_feltzin_challenge_state[4] != 0 || g_feltzin_mission_index < 6)
         return;
     if (g_feltzin_challenge_state[5] <= 0) {
-        if (fast_dec_word_timer(&state->timer_58) == 0)
+        if (fast_dec_word_timer(&state->fifth) == 0)
             return;
-        state->timer_58 = 120;
+        state->fifth = 120;
         ship_start_transition(g_str_feltzin_transition_src, g_str_feltzin_transition_dest, 200);
         a.q = 0;
         b.q = 0;
@@ -101,15 +100,15 @@ void feltzin_mission_one_update_us2(Moby *actor)
             } while (--n != 0);
         }
     } else if (g_feltzin_no_challenge_flag != 0) {
-        if (fast_dec_word_timer(&state->timer_58) != 0) {
-            state->timer_58 = 25;
+        if (fast_dec_word_timer(&state->fifth) != 0) {
+            state->fifth = 25;
             moby_mark_flag_and_append_to_list(6);
             moby_set_flag_bit(g_feltzin_target_mobys + (state->unk_2C << 8), 1);
             g_feltzin_frame_counter = 0;
             g_feltzin_no_challenge_flag = 0;
             hero_set_state_value_c(1);
         }
-    } else if (fast_dec_word_timer(&state->timer_58) != 0) {
+    } else if (fast_dec_word_timer(&state->fifth) != 0) {
         UpdateFeltzinMissionReward_us2(actor, 0);
     }
 }

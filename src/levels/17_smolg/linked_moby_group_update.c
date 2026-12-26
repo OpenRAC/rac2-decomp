@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-/* func_L17_00420A50 has a unit of its own: it needs -ffast-math (config/cflags.txt),
+/* linked_moby_group_update has a unit of its own: it needs -ffast-math (config/cflags.txt),
  * and its state switch brings a jump table. The link scan counts with an upward
  * index: loop.c turns links[j] into a pointer giv and reverses j into a countdown
  * whose init follows the hoisted -1/0xFE/0xFD constants, as in retail; that order

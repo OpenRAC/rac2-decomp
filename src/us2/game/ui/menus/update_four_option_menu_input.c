@@ -5,7 +5,6 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
-extern int UpdateFourOptionMenuInput(u8 *, s32);
 extern void prompt_bar_update_us2(void *);
 
 /* Handles input for the four option menu: moves the selection and changes the chosen option. */

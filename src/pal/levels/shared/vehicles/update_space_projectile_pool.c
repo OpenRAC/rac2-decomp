@@ -1,7 +1,8 @@
-/* func_PAL_L05_0037C968, the PAL copy of func_L05_0037A218: the same C, where 30 becomes 25;
-   func_L05_0037AC80 becomes func_PAL_L05_0037D3D0; func_L05_0037DA58 becomes
-   func_PAL_L05_00380258. */
+/* UpdateSpaceProjectilePool_pal, the PAL copy of UpdateSpaceProjectilePool: the same C, where 30 becomes 25;
+   hero_apply_damage becomes hero_apply_damage_pal; EmitParticlePairBurst becomes
+   emit_particle_pair_burst_pal. */
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -10,6 +11,8 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/flight_motion.h"
+#include "game/collision.h"
 typedef struct {
     float position[4], previous[4], origin[4], target[4], velocity[4];
     u8 *object;
@@ -25,22 +28,19 @@ extern void (*g_level_object_callbacks[])(void *);
 extern int g_game_mode_a;
 extern int g_marker_sound_handle __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-typedef struct { u8 pad[0x160]; float slow; int pad164,frames,flags; } L05ImpactState;
-extern L05ImpactState g_camera_l05_state;
+extern CameraShake g_camera_l05_state;
 typedef struct { int on; int pad; float pos[4]; } L05Hit;
 extern L05Hit g_hit_l05_result;
 extern u8 g_effect_direction_vec[] MACRO_ADDR;
 extern void hero_apply_damage_pal(float);
-extern int CollLine(void *,void *,int,void *,void *);
 extern void emit_particle_pair_burst_pal(void *,int,int,int);
-extern void moby_queue_hit(void *,void *,int,void *,void *,float);
 extern void gfx_draw_glowing_strip(void *,void *,u32,int,float);
 /* Update active object callbacks, then advance and resolve the projectile pool. */
 void UpdateSpaceProjectilePool_pal(void *unused)
 {
     float step[4],check[4];
     float scale,speed,angle;
-    u8 *state;
+    FlightMotion *state;
     Moby *target;
     VoicePoolRow *sound;
     L05Projectile *record; float *pos;
@@ -56,8 +56,8 @@ void UpdateSpaceProjectilePool_pal(void *unused)
         record = (L05Projectile *)(base + offset);
         if (!record->object) continue;
         pos = record->position;
-        state = (u8 *)moby_get_motion_data(record->object);
-        if (g_feltzin_challenge_state[0x2C/4] == 1 || *(int *)(state+0x110) == 0 || record->distance >= 350.0f) {
+        state = moby_get_motion_data(record->object);
+        if (g_feltzin_challenge_state[0x2C/4] == 1 || state->is_active == 0 || record->distance >= 350.0f) {
             record->object = 0;
             continue;
         }
@@ -67,11 +67,11 @@ void UpdateSpaceProjectilePool_pal(void *unused)
         FastVecAdd(record->position,record->position,step);
         FastVecAdd(record->previous,record->previous,step);
         record->distance += scale*speed;
-        if (record->flags == 0 && record->mode && fast_vec_dist(record->position,*(u8 **)(state+0x120)+0x10) < record->rate) {
-            g_camera_l05_state.frames = 25;
-            g_camera_l05_state.slow = 0.05f;
-            g_camera_l05_state.flags = 0;
-            if (math_random_int_below(6) && (target=*(u8 **)(state+0x120)) && target->oclass == 0xFBF) {
+        if (record->flags == 0 && record->mode && fast_vec_dist(record->position,*(u8 **)(&state->target)+0x10) < record->rate) {
+            g_camera_l05_state.shake_duration = 25;
+            g_camera_l05_state.shake = 0.05f;
+            g_camera_l05_state.shake_timer = 0;
+            if (math_random_int_below(6) && (target=*(u8 **)(&state->target)) && target->oclass == 0xFBF) {
                 sound = VOICE_ROW(g_marker_sound_handle);
                 if (((u8 *)sound->voice.moby != target || !sound->voice.state) && g_current_map_index != 10)
                     g_marker_sound_handle = snd_play_from_class_bank(14,0,(char *)target,0xFBF);
@@ -80,13 +80,13 @@ void UpdateSpaceProjectilePool_pal(void *unused)
             record->flags = 1;
             record->object = 0;
         }
-        if (record->effect && *(u8 **)(state+0x120) && fast_vec_dist(record->position,*(u8 **)(state+0x120)+0x10) < 32.0f) {
+        if (record->effect && *(u8 **)(&state->target) && fast_vec_dist(record->position,*(u8 **)(&state->target)+0x10) < 32.0f) {
             qcopy(check, pos);
             check[3] = 1.0f;
             if (fast_bsphere_check(check,256.0f) != -1 && CollLine(record->previous,record->position,0,0,0)) {
                 emit_particle_pair_burst_pal(g_hit_l05_result.pos,20,record->color,60);
                 if (g_hit_l05_result.on)
-                    moby_queue_hit(*(u8 **)(state+0x120),record->object,0x10000,g_hit_l05_result.pos,g_effect_direction_vec,0.25f);
+                    moby_queue_hit(*(u8 **)(&state->target),record->object,0x10000,g_hit_l05_result.pos,g_effect_direction_vec,0.25f);
                 record->object = 0;
             }
         }

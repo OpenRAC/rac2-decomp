@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 typedef struct {
     unsigned char unk00;
@@ -23,8 +25,6 @@ typedef struct {
         int unk1C;
     } motion;
 } Particle;
-extern Particle *part_alloc(int);
-extern int func_001163B0(void);
 extern unsigned char *g_part_tex_smoke_table;
 
 extern unsigned char *g_random_byte_table;
@@ -47,13 +47,13 @@ Particle *part_spawn_smoke_alt_pal(VecQuad *position, VecQuad *velocity, unsigne
         f = math_random_float_range(0.0f, 1.0f);
         m->unk10 = f;
         p->unk08 = (int)(f * 256.0f);
-        p->unk02 = g_random_byte_table[func_001163B0() & 7];
+        p->unk02 = g_random_byte_table[rand() & 7];
         m->kind = kind;
         m->unk14 = 0;
         m->unk16 = 0;
         if (kind < 5) {
             p->unk0C = math_random_float_range(7000.0f, 10000.0f);
-            p->life = 0xF - func_001163B0() % 12;
+            p->life = 0xF - rand() % 12;
         } else {
             p->life = 0xF;
             p->unk0C = 1e+04f;
@@ -62,5 +62,3 @@ Particle *part_spawn_smoke_alt_pal(VecQuad *position, VecQuad *velocity, unsigne
     }
     return p;
 }
-
-

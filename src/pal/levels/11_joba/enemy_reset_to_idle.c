@@ -5,10 +5,8 @@
 #include "game/moby.h"
 #include "game/audio.h"
 
-extern void func_002A05A8(char *);
 extern void arena_add_waiting_fighter(unsigned char *object, int class_id);
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void func_002A05A8(char *);
 
 /* Retires the measured stage-46 record: clears the guard, drops the effect and re-tags the object. */
 void enemy_reset_to_idle_pal(Moby *obj)
@@ -27,10 +25,9 @@ void enemy_reset_to_idle_pal(Moby *obj)
         snd_play_from_class_bank(0, 0, obj, 0xDF7);
     }
     anim_start_blended(obj, 0, 0, 3);
-    func_002A05A8(obj);
+    MobyAnimAdvance(obj);
     moby_set_state(obj, 1, 0);
     obj->in_view = 0;
     obj->collision = 0;
     obj->flags = (obj->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
 }
-

@@ -25,6 +25,7 @@
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 typedef struct {
     f32 velocity[3];
@@ -40,7 +41,6 @@ typedef struct {
 
 extern VecQuad g_coll_hit_position;
 
-extern int CollLine(void *from, void *to, int flags, int ignored_moby, int unk_e);
 
 /* Updates a flying line of light. In the frame where it hits something it ends at that point,
    and in the next one it is gone. */

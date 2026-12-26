@@ -59,7 +59,7 @@ typedef struct LiftContext {
 } LiftContext;
 
 
-/* An entry of the sound table; entries are 0x70 bytes apart from D_00188660. */
+/* An entry of the sound table; entries are 0x70 bytes apart from g_sound_state. */
 typedef struct {
     char pad00[0x74];
     unsigned char playing;
@@ -68,28 +68,26 @@ typedef struct {
 } SoundSlot;
 
 extern unsigned char g_sound_state[];
-extern void func_002A0F48(void *);
-extern float math_spring_float_to_goal(float *, void *, float, float, float, float);
 
 
 #define STOP_SOUND()                                                                  \
     {                                                                                 \
         SoundSlot *slot;                                                              \
         handle = ctx->soundHandle;                                                    \
-        if (handle != -1 && (slot = (SoundSlot *)(handle * 0x70 + D_00188660))->owner == obj \
+        if (handle != -1 && (slot = (SoundSlot *)(handle * 0x70 + g_sound_state))->owner == obj \
             && slot->playing)                                                         \
-            func_002E59F8(handle);                                                    \
+            snd_stop_voice(handle);                                                    \
         ctx->soundHandle = -1;                                                        \
     }
 
 #define START_SOUND()                                 \
-    if (!func_002E59B0(obj, ctx->soundHandle))        \
-        ctx->soundHandle = func_002E5CF8(0, 4, obj)
+    if (!snd_is_voice_playing_for_owner(obj, ctx->soundHandle))        \
+        ctx->soundHandle = PlayMobySound(0, 4, obj)
 
 #define START_MOVING(state)                           \
-    func_002A7750(obj, state, -1);                    \
+    moby_set_state(obj, state, -1);                    \
     ctx->child->colour = 0x8000DF2A;                  \
-    func_002E5DA0(0, 0, obj, 0x8A1);                  \
+    snd_play_from_class_bank(0, 0, obj, 0x8A1);                  \
     ctx->child->f98 = 0
 
 /* Moves the lift between its top and bottom heights when the player steps on its button, with a blinking light and a looping sound. */
@@ -137,7 +135,7 @@ void UpdateAranosButtonLift(LiftMoby *obj) {
         frame.delta.f[1] = FastSin(obj->rotation.f[2]);
         frame.delta.f[2] = 0;
         FastVecAdd(&ctx->child->position, &ctx->child->position, &frame.delta);
-        func_002A0F48(ctx->child);
+        refresh_moby_spatial_bounds(ctx->child);
         ctx->blinkPhase = math_random_angle();
         break;
     case 1:

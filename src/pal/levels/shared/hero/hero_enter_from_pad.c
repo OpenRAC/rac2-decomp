@@ -1,16 +1,17 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 #include "pvars/platinum_bolt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern float FastCos(float), FastSin(float);
-extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
-extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
-extern void FadeToBlack(int), hero_reset_for_area_start(int), hero_reset_position_and_direction_pal(void *, void *, int, int);
-extern void SetCamera5Pose(void *, void *, int, int, int), object_copy_vector_to_selected(void *), cam_set_state_rotation(void *);
+extern void hero_reset_for_area_start(int), hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int), set_hero_animation_pal(int, int, float);
 extern unsigned char g_cheat_mirrored_hero;
 extern int g_camera_lock_flag;

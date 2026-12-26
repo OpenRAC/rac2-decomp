@@ -5,8 +5,10 @@
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "game/particles.h"
+#include "game/collision.h"
 #include "game/audio.h"
+#include "game/particles.h"
+
 
 typedef struct { int colors[6]; } Colors1043;
 extern Colors1043 g_explosion_spark_colors, g_explosion_spark_end_colors;
@@ -19,36 +21,30 @@ extern float math_shortest_angle_delta (float x, int a1, float y);
 
 extern float func_00283B98_14 (float x, float y);
 
-extern unsigned int func_00283CF0_5(float x);
+extern unsigned int FloatToInt(float x);
 
 extern void Fa5914967_FUN_00282F20(float *a, float *b, float c);
 
-extern void func_00282CF0_13(float *, int, int);
 
-extern void func_00283698_4(float *, int);
+extern void matrix_from_basis_rows(float *, int);
 
-extern void func_002830C0_7(float *, float *, float *);
+extern void transform_vector(float *, float *, float *);
 
 
 /* lot14 -- measured bodies with sizes recorded in the catalogue. */
 
-extern float func_00283198_7(float x);
-
-extern void func_00282D30_18(void *a0, int a1, float x);
-
-extern float func_00283180_8(float x);
 
 #ifndef RAC2_T_V4_F876460D6
 #define RAC2_T_V4_F876460D6
 #endif
 
-extern void func_00282C88_3(char *p);
+extern void vec_clear_128(char *p);
 
-extern float func_00283248_6(float a, float b);
+extern float fast_arc_tan(float a, float b);
 
-extern void func_00283410_7(char *dst, char *src);
+extern void euler_to_matrix(char *dst, char *src);
 
-extern void func_00283788_4(char *a, char *b, char *c);
+extern void multiply_matrix(char *a, char *b, char *c);
 
 extern void euler_to_matrix_ee(char *dst, char *src);
 
@@ -95,19 +91,14 @@ extern void F0e7bb6a8_FUN_00283788(char *a, char *b, char *c);
 
 extern void F0e7bb6a8_FUN_002AB6D8(char *a, char *b);
 
-extern float func_00283B98_11(float x);
+extern float FastAddRotations(float x);
 
-extern float func_00283198_13(float x);
-
-extern float func_00283198_8(float x);
-
-extern float func_00283180_9(float x);
 
 extern float func_00283B98_8(float x, float y);
 
-extern float func_00283180_10(float);
+extern float FastCos(float);
 
-extern float func_00283198_10(float);
+extern float FastSin(float);
 
 extern float Fb5729173_FUN_00282E48(char *a, char *b);
 
@@ -171,16 +162,14 @@ float math_approach_with_velocity(float *position, float target, float *velocity
 }
 
 
-/* func_002AAC80 is in 002AAC80-smoothing.c. */
-
 /* Packs four color components in the 0..1 range into one word of bytes, red in the low byte and
    alpha in the high byte. */
 int gfx_pack_color_floats(float r, float g, float b, float a)
 {
-    unsigned int red = func_00283CF0_5(r * 255.0f) & 0xff;
-    unsigned int green = func_00283CF0_5(g * 255.0f) & 0xff;
-    unsigned int blue = func_00283CF0_5(b * 255.0f) & 0xff;
-    unsigned int alpha = func_00283CF0_5(a * 255.0f) & 0xff;
+    unsigned int red = FloatToInt(r * 255.0f) & 0xff;
+    unsigned int green = FloatToInt(g * 255.0f) & 0xff;
+    unsigned int blue = FloatToInt(b * 255.0f) & 0xff;
+    unsigned int alpha = FloatToInt(a * 255.0f) & 0xff;
     unsigned int packed = red;
 
     packed |= green << 8;
@@ -249,9 +238,9 @@ float mat_get_product_element(int origin, int matrix, int point, int index)
 	float workspace[24];
 	float *local = workspace + 4;
 
-	func_00282CF0_13(workspace, point, origin);
-	func_00283698_4(workspace + 8, matrix);
-	func_002830C0_7(local, workspace, workspace + 8);
+	FastVecSub(workspace, point, origin);
+	matrix_from_basis_rows(workspace + 8, matrix);
+	transform_vector(local, workspace, workspace + 8);
 	return local[index];
 }
 
@@ -287,7 +276,6 @@ char *moby_get_hit_reaction(Moby *moby) {
  return 0;
 }
 
-extern int coll_scatter_points_in_shapes(void *, int, void *, void *, float);
 extern float math_random_angle(void);
 extern int math_random_int_range(int, int);
 extern void vec_build_spherical_offset(float *, float, float, float);
@@ -348,10 +336,10 @@ void moby_copy_hero_light(Moby *moby) {
 void math_build_axis_angle_quat(void *quaternion, int axis, float angle)
 {
     float half_angle = angle * 0.5f;
-    float sine = func_00283198_7(half_angle);
+    float sine = FastSin(half_angle);
 
-    func_00282D30_18(quaternion, axis, sine);
-    *(float *)((char *)quaternion + 0xC) = func_00283180_8(half_angle);
+    FastVecScale(quaternion, axis, sine);
+    *(float *)((char *)quaternion + 0xC) = FastCos(half_angle);
 }
 
 
@@ -368,21 +356,21 @@ void mat_get_euler_angles(float *source, float *angles)
     *(VecQuad *)(work + 4) = *(VecQuad *)(source + 4);
     *(VecQuad *)(work + 8) = *(VecQuad *)(source + 8);
     *(VecQuad *)(work + 0xC) = *(VecQuad *)(source + 0xC);
-    func_00282C88_3((char *)(work + 12));
+    vec_clear_128((char *)(work + 12));
     work[15] = 1.0f;
-    angle_z = func_00283248_6(work[0], work[1]);
+    angle_z = fast_arc_tan(work[0], work[1]);
     step_angles[0] = 0.0f;
     step_angles[1] = 0.0f;
     step_angles[2] = -angle_z;
-    func_00283410_7((char *)unrotate, (char *)step_angles);
-    func_00283788_4((char *)work, (char *)unrotate, (char *)work);
-    angle_y = func_00283248_6(work[0], -work[2]);
+    euler_to_matrix((char *)unrotate, (char *)step_angles);
+    multiply_matrix((char *)work, (char *)unrotate, (char *)work);
+    angle_y = fast_arc_tan(work[0], -work[2]);
     step_angles[0] = 0.0f;
     step_angles[2] = 0.0f;
     step_angles[1] = -angle_y;
     euler_to_matrix_ee((char *)unrotate, (char *)step_angles);
-    func_00283788_4((char *)work, (char *)unrotate, (char *)work);
-    angle_x = func_00283248_6(work[5], work[6]);
+    multiply_matrix((char *)work, (char *)unrotate, (char *)work);
+    angle_x = fast_arc_tan(work[5], work[6]);
     angles[2] = angle_z;
     angles[1] = angle_y;
     angles[0] = angle_x;
@@ -492,7 +480,7 @@ void part_spawn_explosion_with_sparks(Moby *moby, void *position, int sound, flo
     float burst_speed, spark_size;
     int i, spark_life;
     int *color, *end_color;
-    func_00282C88_3((char *)zero_velocity);
+    vec_clear_128((char *)zero_velocity);
     for (i=2;i>=0;i--) {
         burst_speed = math_random_float_range(8.0f,10.0f) * 0.01666666753590107f;
         spark_size = scale * 400000.0f;
@@ -658,8 +646,6 @@ char *moby_get_ride(Moby *moby) {
 }
 
 
-/* func_002AD250 is in 002AD250-rc2.c (it needs the grouped 128-bit copy). */
-
 /* Computes how far a point riding on a platform moby moves with it, using the movement record in
    the platform's private data, and writes the displacement to delta. Returns 0 and a zero
    displacement if there is no record. */
@@ -723,8 +709,6 @@ int moby_get_attachment_rotation_angles(char *unused, Moby *platform, char *worl
     return 1;
 }
 
-/* func_002AD6F0 uses the quadword-copy profile in 002AA800-qcopy.c. */
-
 extern u8 g_map_visited_flags[] __attribute__((sda));
 extern int g_menu_entry_ids[];
 
@@ -754,9 +738,6 @@ void moby_mark_flag_and_append_to_list(int index)
     g_menu_entry_ids[count] = index;
 }
 
-/* func_002AD860 is in 002AD860.c. */
-
-typedef struct { u8 before[0x14]; s32 kind; u8 after[0xE0 - 0x18]; } KindRecord;
 
 /* Works out which kind slot an object belongs to from its class, or 255 if none matches. */
 s32 moby_get_kind_slot(Moby *moby) {
@@ -800,8 +781,8 @@ s32 moby_get_kind_slot(Moby *moby) {
         return g_hero.items[0].item_id;
     }
     for (i = 0; i < 0x38; i++) {
-        KindRecord *record = (KindRecord *)&g_weapon_table[g_item_slot_to_record[i]].is_weapon;
-        s32 type = record->kind;
+        WeaponRow *record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[i]].is_weapon;
+        s32 type = record->moby_class[0];
 
         if (moby->oclass == type) {
             return i;
@@ -815,7 +796,6 @@ s32 moby_get_kind_slot(Moby *moby) {
 
 
 extern int FastVectorToPackedChars(float *);
-extern int FloatToInt(float);
 
 /* Scales a direction vector into the 0..255 range around 127 and packs it.
    The unit needs "-g -ffast-math": the two max.s words need the fast-math fold of
@@ -851,9 +831,6 @@ void vec_pack_to_word(float *direction, int *packed_out)
 }
 
 
-/* func_002AE8C0 uses the quadword-copy profile in 002AE8C0-qcopy.c. */
-
-
 extern float moby_get_anim_value(void *);
 extern float math_round_to_decimal_places(int, float);
 /* Returns true when the moby's animation value has reached mark but is less than one frame's
@@ -875,7 +852,6 @@ void moby_set_light_color(void *moby, int color) { extern void set_moby_color(vo
 extern void moby_detach_manipulator(char *list, unsigned char *node);
 extern void AttachManipulator(char *a0, char *a1, unsigned char *a2);
 extern void mat_build_rotation_from_angles(unsigned char *a0, unsigned char *a1);
-extern void vec_clear_128(unsigned char *);
 extern float math_approach_with_velocity(float *position, float target, float *velocity,
                            float acceleration, float damping, float limit, int direction);
 
@@ -925,16 +901,16 @@ void moby_bob(Moby *moby_words, BobbingSpinningObjectVars *phase, float *previou
                                         float amplitude, float phase_step, float base_height)
 {
     if (base_height > 0.0f) {
-        float new_phase = func_00283B98_11(phase->phase);
+        float new_phase = FastAddRotations(phase->phase);
 
         phase->phase = new_phase;
-        moby_words->position[2] = func_00283198_13(new_phase) * amplitude + base_height;
+        moby_words->position[2] = FastSin(new_phase) * amplitude + base_height;
     } else {
-        float new_phase = func_00283B98_11(phase->phase);
+        float new_phase = FastAddRotations(phase->phase);
 
         phase->phase = new_phase;
         moby_words->position[2] = moby_words->position[2] - *previous_offset;
-        *previous_offset = func_00283198_13(phase->phase) * amplitude;
+        *previous_offset = FastSin(phase->phase) * amplitude;
         moby_words->position[2] = moby_words->position[2] + *previous_offset;
     }
 }
@@ -944,8 +920,8 @@ void moby_bob(Moby *moby_words, BobbingSpinningObjectVars *phase, float *previou
 void moby_wobble(Moby *moby_words, float *tilt_phase, Moby *turn_phase,
                                         float amplitude, float tilt_step, float turn_step)
 {
-    moby_words->rot[0] = amplitude * func_00283198_8(*tilt_phase) * func_00283198_8(turn_phase->bsphere[0]);
-    moby_words->rot[1] = amplitude * func_00283198_8(*tilt_phase) * func_00283180_9(turn_phase->bsphere[0]);
+    moby_words->rot[0] = amplitude * FastSin(*tilt_phase) * FastSin(turn_phase->bsphere[0]);
+    moby_words->rot[1] = amplitude * FastSin(*tilt_phase) * FastCos(turn_phase->bsphere[0]);
     *tilt_phase = func_00283B98_8(*tilt_phase, tilt_step);
     turn_phase->bsphere[0] = func_00283B98_8(turn_phase->bsphere[0], turn_step);
 }
@@ -954,9 +930,9 @@ void moby_wobble(Moby *moby_words, float *tilt_phase, Moby *turn_phase,
 /* Writes the vector of length radius pointing in the direction given by a yaw and a pitch angle. */
 void vec_build_spherical_offset(float *out, float radius, float yaw, float pitch)
 {
-    out[0] = func_00283180_10(yaw) * radius * func_00283180_10(pitch);
-    out[1] = func_00283198_10(yaw) * radius * func_00283180_10(pitch);
-    out[2] = func_00283198_10(pitch) * radius;
+    out[0] = FastCos(yaw) * radius * FastCos(pitch);
+    out[1] = FastSin(yaw) * radius * FastCos(pitch);
+    out[2] = FastSin(pitch) * radius;
 }
 
 
@@ -983,8 +959,6 @@ void snd_play_indexed(int index)
     else
         ForceClaimNotice(8, sounds.items[index], 0xB4);
 }
-
-/* func_002AF1D0 is matched in its own unit, src/game/moby/moby_copy_joint_transform_to_object.c (-frac2-qcopy -frac2-qcopy-barrier). */
 
 /* Scores a moby as a target seen from origin facing facing_yaw: distance * (1 + yaw error), plus
    8 for the special class range; lower is probably better. Sets *out_of_range if it is too far,
@@ -1030,9 +1004,6 @@ float moby_measure_target_reach(char *origin, char *target, int *out_of_range,
     }
     return score;
 }
-
-/* func_002AF460 is in 002AA800-nearest.c. */
-/* func_002AF580 is matched in its own unit, src/game/gameplay/select_best_target_in_cone.c. */
 
 
 /* Rotates the offset (x, y, z) by the object's matrix and adds the result to out. */

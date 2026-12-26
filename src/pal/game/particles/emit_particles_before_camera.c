@@ -86,4 +86,3 @@ void EmitParticlesBeforeCamera_pal(void)
     }
     g_object_preview_state.phase++;
 }
-

@@ -12,4 +12,3 @@ void module_l00_call_handler_15_us2(void)
     if (value != 0)
         menu_get_sub_object_value(value + 0x3C7E8);
 }
-

@@ -1,11 +1,16 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/collision.h"
+#include "game/render.h"
+#include "game/animation.h"
 #include "game/audio.h"
 #include "game/particles.h"
-#include "game/animation.h"
-#include "game/render.h"
+
+extern void FastMemZero16(void *, int);
+extern int fast_dec_word_timer(void *);
+extern void math_build_axis_angle_quat(void *, void *, float);
+extern float math_cosine_blend(float, float, float);
+extern void vec_transform_or_copy(void *dest, void *source);
 /* Updates a homing projectile: acquires a target, flies its launch, turn and seek phases, rebuilds
    its orientation, and detonates on a hit, on expiry or at the level bounds. */
 #include "pvars/homing_projectile1497.h"
@@ -17,10 +22,8 @@
 extern CollisionHit g_collision_result __attribute__((aligned(16)));
 
 extern int FastDecTimer(void *);
-extern char *SelectBestTargetInCone(void *, void *, int *, float, float, void *, int, int, float, float, float, int, int);
+extern char *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, int, float, float, float, int, int);
 extern char *pair_choose_owner_for_key(char *, char **, int, int *, int);
-extern void KeyOwnerTableInsert(char *, char *, int);
-extern int CollLine(void *, void *, int, void *, void *);
 extern float math_spring_float_to_goal(float *, float, float *, float, float, float);
 extern void seeker_apply_projectile_hit(char *, char *, void *);
 extern void vec_steer_toward_target(void *, char *, char *, void *, int, float, float, float);
@@ -58,7 +61,7 @@ void UpdateHomingProjectile(Moby *moby)
         } else {
             char *target;
             Hero *hero;
-            SelectBestTargetInCone(moby->position, pvars, &work.phase.search.count, 3.14159298f, 3.14159298f, work.phase.search.list, 0x20, 0, 8.0f, 0.0f, 0.0f, 0, 0);
+            SelectBestTargetInCone(moby->position, pvars, 3.14159298f, 3.14159298f, &work.phase.search.count, work.phase.search.list, 0x20, 0, 8.0f, 0.0f, 0.0f, 0, 0);
             work.phase.search.found = 0;
             hero = &g_hero;
             target = pair_choose_owner_for_key((char *)hero->moby, work.phase.search.list, work.phase.search.count, &work.phase.search.found, -1);

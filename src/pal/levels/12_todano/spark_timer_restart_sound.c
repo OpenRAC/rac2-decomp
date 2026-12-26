@@ -2,7 +2,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/audio.h"
-/* func_PAL_L12_0042A8E0, the PAL copy of func_L12_00425448: the same C, where scale func_002A7820(D_L12_001B20C0, (s32)D_L12_001B20C4). */
+/* spark_timer_restart_sound_pal, the PAL copy of spark_timer_restart_sound: the same C, where scale math_random_int_range(g_spark_timer_min, (s32)g_spark_timer_max). */
 #include "pvars/todano_path_wandering.h"
 #include "structs/moby.h"
 

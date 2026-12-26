@@ -3,9 +3,11 @@
 #include "game/collision.h"
 #include "game/audio.h"
 #include "game/particles.h"
-/* func_PAL_L22_004115DC, the PAL copy of func_L22_0040C888: the same C, with the 50 Hz values below.
+#include "game/moby.h"
+#include "game/gameplay.h"
+/* flying_l22_enemy_update_pal, the PAL copy of flying_l22_enemy_update: the same C, with the 50 Hz values below.
  *
- * The 50 Hz scale is on both func_002A7820 stores, not only the second. Retail cross-jumps their tails.
+ * The 50 Hz scale is on both math_random_int_range stores, not only the second. Retail cross-jumps their tails.
  *
  * case 9 reads the timer into a local. Its two narrow reads otherwise cost 2 more RTL insns (925, not
  * 923), which keeps gcse's expression table at 463 buckets instead of 461. That table size puts the
@@ -33,22 +35,13 @@ extern float g_flyer_wander_min __attribute__((sda));
 extern float g_flyer_wander_max __attribute__((sda));
 extern float g_flyer_wander_z_scale __attribute__((sda));
 extern void flying_enemy_update_states_pal(void *), l22_manipulator_spin_update_pal(void *), moby_call_with_zero_vector(void *);
-extern float fast_vec_dist(void *, void *), moby_measure_step_angle(void *, void *, int), gravity_get_center_distance(void *);
-extern void moby_set_state(void *, int, int), anim_start_blended_pal(void *, int, int, int);
-extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *), matrix_mul_vec3(void *, void *, void *);
-extern int WalkPathIsClear(void *, void *, void *), flag_set_second_pending(void *), moby_dispatch_action_by_kind(void *, void *);
-extern void arena_push_point_out(void *, float);
+extern void anim_start_blended_pal(void *, int, int, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void DeleteMoby(void *);
-extern int math_random_int_below(int), math_random_int_range(int, int);
 extern void ship_fire_trail_effects_pal(void *, void *, float), moby_steer_toward_point_pal(void *, void *, int, float);
-extern int moby_check_target_point_from_offset(void *, void *);
 extern int moby_is_counter_below_limit(void);
-extern void stored_object_forward(void *, int), vec_random_direction(void *, float, float);
+extern void stored_object_forward(void *, int);
 extern unsigned char *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
 extern void moby_fade_out_update(void);
-extern void vec_scale_to_length(void *, void *, float), FastVecScale(void *, void *, float);
-extern void lane_find_nearest_point(void *, void *, void *, int);
 extern int math_is_value_within_step_pal(void *, float);
 
 void flying_l22_enemy_update_pal(Moby *moby) {

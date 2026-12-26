@@ -1,11 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
-#include "game/math.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-/* func_PAL_L00_003EF3D8, the PAL copy of func_L00_003EB0C0: the same C at 50 Hz (rates scale
+
+/* rotating_parts_update_pal, the PAL copy of rotating_parts_update: the same C at 50 Hz (rates scale
    by 6/5), where the entry count goes from 80 to 79 and the freed last slot, entries + 79 * 0x50,
-   keeps the object's height, which replaces -1.0f as func_002AEE70's last argument. */
+   keeps the object's height, which replaces -1.0f as moby_bob's last argument. */
 
 extern int g_tutorial_points;
 

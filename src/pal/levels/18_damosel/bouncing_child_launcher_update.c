@@ -6,14 +6,12 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/hero.h"
+#include "game/gameplay.h"
 
 extern float moby_update_aim_target_strength_pal(void *, void *);
 extern void gfx_start_color_fade_pal(void *, void *), gfx_update_color_fade_pal(void *, void *);
-extern float math_random_float_range(float, float), FastAddRotations(float, float);
-extern int IsPointInCuboid(void *, int), flag_set_first_pending(void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, int);
-extern void vec_scale_to_length(void *, void *, float), matrix_mul_vec3(void *, void *, void *), vec_add_random_offset(void *, float), FastVecAdd(void *, void *, void *);
 extern u8 g_explosion_effect_desc[] __attribute__((sda));
 extern float g_turret_velocity_z_max __attribute__((sda));
 extern float g_turret_turn_x_max_deg __attribute__((sda));
@@ -26,7 +24,6 @@ extern int g_turret_fire_timer_min __attribute__((sda));
 extern int g_turret_fire_timer_max __attribute__((sda));
 extern u8 g_turret_l18_muzzle_offset[] SDATA(D_L18_001B1AE0);
 extern u8 g_turret_shot_direction[] SDATA(D_L18_001B1AF0);
-extern void protopet_launch_shot(void *, void *, void *);
 
 typedef struct {
     u8 pad00[0x20];
@@ -44,7 +41,7 @@ typedef struct {
 } LauncherState;
 
 
-/* func_PAL_L18_00441640, the PAL copy of func_L18_0043C258: the same C, where the per-frame rates scale to
+/* bouncing_child_launcher_update_pal, the PAL copy of UpdateBouncingChildLauncher: the same C, where the per-frame rates scale to
  * 50 Hz and the fire delay goes through ((s32)(x) * 5 + 2) / 6. */
 void bouncing_child_launcher_update_pal(Moby *obj) {
     LauncherState *vars = obj->pvars;

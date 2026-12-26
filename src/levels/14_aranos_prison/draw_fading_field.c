@@ -7,18 +7,14 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/hero.h"
+#include "game/render.h"
 
-extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern void moby_copy_pos_rot(void *, void *, void *);
 extern void moby_record_ride(void *, void *, void *);
 extern void moby_rebuild_matrix_scaled(void *);
-extern float moby_get_state_progress(void *);
 extern void DrawFadingField(Moby *self);
 extern void gfx_calc_wobble_quad_corner(void *, void *, int, void *, void *, void *, int, int);
 extern void part_l14_spawn_flash(void *);
-extern void draw_world_quad(void *, void *, int);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void VU1_addGSregister(int, u64);
 
 /* The level's entity array, read as a bare symbol (lui/lw) as in the level's other units. */
 extern unsigned char *D_L14_001B259C_base[3] __asm__("D_L14_001B259C") __attribute__((sda));

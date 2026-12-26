@@ -10,9 +10,6 @@
 #include "game/hero.h"
 
 
-extern void gfx_update_all_view_transforms(void);
-
-
 extern void sky_update_effects(void);
 
 extern int g_current_map_index;
@@ -23,7 +20,7 @@ extern char g_level_background_data[];
 
 extern int g_level_background_ptr;
 
-/* func_L02_003CB090 needs a $gp member and an absolute one; the measured
+/* path_enemy_refresh_timer needs a $gp member and an absolute one; the measured
    92-of-96-byte candidate is recorded in nonmatching/levels/func_L02_003CB090.c
    (residue: branch-likely + which register gets the absolute address). */
 
@@ -134,17 +131,17 @@ void armed_enemy_find_partner(Moby *self) {
             weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
         *(int *)&state->partner = (s32)state->aim.moby;
     } else if (state->unk_2F6 == 2 && state->partner != 0) {
-        char *partnerState;
+        ArmedEnemyVars *partnerState;
 
         partner = state->partner;
         partnerState = partner->pvars;
         if (partner->state != MOBY_FREE) {
             if (partner->state != MOBY_DELETED) {
                 if (partner->behavior != 0) {
-                    if (partner->behavior != 1 && *(short *)(partnerState + 0x2F6) == 2 &&
-                        *(char **)(partnerState + 0x2E0) == self) {
+                    if (partner->behavior != 1 && partnerState->unk_2F6 == 2 &&
+                        partnerState->partner == self) {
                         state->unk_2FA = 2;
-                        *(short *)(partnerState + 0x2FA) = 2;
+                        partnerState->unk_2FA = 2;
                         return;
                     }
                 }
@@ -176,15 +173,15 @@ void armed_enemy_find_partner(Moby *self) {
             }
         }
         if (nearestEntity != 0) {
-            char *bestState;
+            ArmedEnemyVars *bestState;
 
             state->partner = nearestEntity;
             state->unk_2F6 = 2;
             state->unk_2FA = 2;
             bestState = nearestEntity->pvars;
-            *(short *)(bestState + 0x2F6) = 2;
-            *(char **)(bestState + 0x2E0) = self;
-            *(short *)(bestState + 0x2FA) = 2;
+            bestState->unk_2F6 = 2;
+            bestState->partner = self;
+            bestState->unk_2FA = 2;
         } else {
             state->unk_2F6 = 0;
         }

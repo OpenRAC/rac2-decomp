@@ -12,6 +12,9 @@
 #include "game/camera.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "game/render.h"
+#include "game/collision.h"
+#include "game/particles.h"
 typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; VecQuad q[0x260]; } HeroView;
 
 extern u8 g_hoverbomb_weapon_index[];
@@ -22,23 +25,15 @@ extern int g_hoverbomb_fire_delay __attribute__((sda));
 extern int g_hoverbomb_fire_repeat __attribute__((sda));
 extern void moby_init_vars_once(char *);
 extern void moby_fire_shot(char *, void *);
-typedef struct { char pad00[0x54]; float rate; char pad58[0xE0 - 0x58]; } AimEntry;
-extern int FastDecTimer(s16 *);
 /* The caller deliberately supplies a sixth GPR word (4) in the call slot;
  * retail overwrites it before consumption. Original return/unused-formal
  * intent remains unqualified, but the observed call prefix is preserved. */
 extern void hud_add_moby_marker(float, float, float, void *, u32, void *, int, int, int);
-extern void moby_compute_offset_point(char *, char *);
 extern void CalculateAimedLaunchVelocity(float, float, float, float, void *, void *, void *, void *);
-extern int coll_trace_projectile_to_impact(float, void *, void *, void *, void *, void *, int *, int *);
-extern void part_spawn_muzzle_spark_burst(void *, void *, void *);
-extern int bouncer_spawn_debris(int, int, int);
 struct RumbleWave;
 extern struct RumbleWave g_bouncer_rumble_waves;
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern void moby_draw_attached_effect(void *);
 
-/* func_PAL_L04_003F2BD0, the PAL copy of func_L00_003C3418: the same C, where 10, 40 and 23 frames
+/* hoverbomb_l04_gun_update_pal, the PAL copy of hoverbomb_gun_update: the same C, where 10, 40 and 23 frames
  * become 8, 33 and 19, and the two int timers are scaled to 50 Hz as they are stored.
  * Coordinate the multi-object interaction and its repeat/cooldown timers. */
 
@@ -46,7 +41,7 @@ typedef struct { char *target; int pad04; float timer; s16 delay; s16 repeat; } 
 
 void hoverbomb_l04_gun_update_pal(Moby *object) {
     float origin[4];
-    AimEntry *entry;
+    WeaponRow *entry;
     BeamState *state = object->pvars;
     Moby *member;
     u32 color;
@@ -89,8 +84,8 @@ void hoverbomb_l04_gun_update_pal(Moby *object) {
             PlayMobySound(1, 0, object);
             g_hoverbomb_fire_held = 0;
         }
-        entry = (AimEntry *)&g_weapon_l00_table[g_hoverbomb_weapon_index[0]].is_weapon;
-        state->timer = 1.0f / entry->rate;
+        entry = (WeaponRow *)&g_weapon_l00_table[g_hoverbomb_weapon_index[0]].is_weapon;
+        state->timer = 1.0f / entry->shots_per_second;
     } else if (phase == 2) {
         if (!FastDecTimer(&state->delay)) return;
         moby_fire_shot(object, origin);

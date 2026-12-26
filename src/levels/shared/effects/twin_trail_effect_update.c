@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
-/* func_L00_003F9368: scale the object with its parent and emit its two trail effects. */
+/* twin_trail_effect_update: scale the object with its parent and emit its two trail effects. */
 
 #ifndef RAC2_T_QUAD_3F9368
 #define RAC2_T_QUAD_3F9368
@@ -12,7 +12,7 @@
 
 
 /* The bodies the retail calls reach, at 0x2D5940 and 0x33E220 in level 00. */
-extern void *part_spawn_object_following_effect(void *, void *, int, int, int, float, float, int, int, int);
+extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
 
 /* Grows the object with its parent and spawns two glowing trails each frame. */
 void twin_trail_effect_update(Moby *self)
@@ -43,11 +43,11 @@ void twin_trail_effect_update(Moby *self)
     leftDir.f[1] = 0.5378739833831787f;
     leftDir.f[2] = -0.3785569965839386f;
     FastVecScale(&leftDir, &leftDir, scaleRatio);
-    part_spawn_object_following_effect(&leftDir, self, 0x150000FF, -1, 1, trailLength, trailFade, 2, 1, -1);
+    part_spawn_object_following_effect(&leftDir, self, 0x150000FF, trailLength, -1, 1, trailFade, 2, 1, -1);
 
     rightDir.q = 0;
     rightDir.f[1] = 0.5123069882392883f;
     rightDir.f[2] = 0.37711501121520996f;
     FastVecScale(&rightDir, &rightDir, scaleRatio);
-    part_spawn_object_following_effect(&rightDir, self, 0x150000FF, -1, 1, trailLength, trailFade, 2, 1, -1);
+    part_spawn_object_following_effect(&rightDir, self, 0x150000FF, trailLength, -1, 1, trailFade, 2, 1, -1);
 }

@@ -27,7 +27,7 @@
 extern s8 *g_dma_packet_cursor;
 extern s8 *g_clear_color_packet;
 extern s8 *g_gfx_packet_cursor;
-extern void func_0029D0E0(s8 *p);
+extern void flush_pending_texture_uploads(s8 *p);
 
 /* Wraps the draw list in end markers so the graphics chip can finish the queued work. */
 void DoGifPaging(void) {
@@ -45,7 +45,7 @@ void DoGifPaging(void) {
     *(s32 *)(packet_copy + 4) = (s32)g_dma_packet_cursor;
     *(s32 *)(g_clear_color_packet + 8) = 0;
     *(s32 *)(g_clear_color_packet + 0xC) = 0;
-    func_0029D0E0(packet_copy);
+    flush_pending_texture_uploads(packet_copy);
     gfx_append_vu1_preset_a();
     packet = g_dma_packet_cursor;
     *(s32 *)packet = tag_word;

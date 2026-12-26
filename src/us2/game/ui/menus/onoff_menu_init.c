@@ -3,7 +3,6 @@
 #include "game/ui.h"
 #include "game/text.h"
 
-extern int widescreen_screen_update(void *, int);
 extern int g_widescreen_screen_prompt_ids[2] __attribute__((sda));
 
 /* Sets up the on/off option menu: prompt bar, texts and first update. */

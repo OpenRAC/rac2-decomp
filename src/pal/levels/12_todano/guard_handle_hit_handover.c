@@ -166,4 +166,3 @@ void guard_aim_partner_hands_pal(Moby *moby) {
         for(i=0;i<2;i++) joint_turn_update(*(void **)&vars->head_turn.manip.quat[2],((u8 *)vars->head_turn.rot)+i*0x80,i+7,0.028800001f,0.43200004f);
     }
 }
-

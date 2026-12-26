@@ -1,22 +1,23 @@
 #include "common.h"
+#include "structs/glow_rings.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "pvars/space_pickup_home_and_reward_b.h"
+#include "game/particles.h"
 
 /* Glow ring: four pulsing sprites along the actor's facing, each faded in. */
 extern unsigned char g_glow_green_ring_away_point[];
 
 typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
-extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 
-typedef struct { float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 /* Draws four pulsing green glow sprites in a short line that starts just above the object and
    runs away from a reference point (probably the camera). Each sprite's phase advances by its
    own rate and wraps at 255. */
 void glow_l05_ring_draw_3(Moby *object)
 {
-    GlowState *glow = object->pvars;
+    SpacePickupHomeAndRewardBVars *glow = object->pvars;
     float sprite_position[4];
     float sprite_step[4];
     float start[4];

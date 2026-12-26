@@ -1,6 +1,6 @@
 #include "common.h"
+#include "game/collision.h"
 
-extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 typedef struct { int pad[6]; int moby; int f1C; } L04Flags;
 extern L04Flags g_ground_probe_hit;
 

@@ -4,13 +4,13 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/collision.h"
 
 extern int g_current_map_index;
 extern int ref_L18_002E42F8_00;
 extern char g_ground_query_height[];
-extern int CollLine(void *, void *, int, void *, int);
 
-/* Same body as func_L00_002C8E10 plus a mode-4 early exit before the resident checks. */
+/* Same body as hero_check_fall_transition plus a mode-4 early exit before the resident checks. */
 /* Checks whether the hero has walked off a ledge and, if so, starts the falling state. */
 int hero_check_ledge_fall(void)
 {

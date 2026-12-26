@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
+
 extern int g_explosion_outer_count __attribute__((sda));
 extern int g_explosion_inner_count __attribute__((sda));
 extern int g_explosion_particle_life __attribute__((sda));
@@ -25,8 +26,7 @@ extern float g_explosion_vel_scale __attribute__((sda));
 extern float g_explosion_accel_scale __attribute__((sda));
 extern float g_explosion_spread_max __attribute__((sda));
 extern float g_explosion_particle_size __attribute__((sda));
-extern float FastCos(float), FastSin(float);
-extern void SpawnExplosionEffects(void *,void *,int,int,int,int,int,int,int,int,int, int, float, float,float, float,float, float,float);
+extern void SpawnExplosionEffects(void *, void *, int, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 /* Emits randomized particle trails, then the owner's explosion effect. */
 /* Sprays random trails of particles, then starts the explosion effect. */
 void part_l01_spawn_explosion_particles(Moby *moby, void *base_velocity)
@@ -72,7 +72,5 @@ void part_l01_spawn_explosion_particles(Moby *moby, void *base_velocity)
                           g_explosion_particle_life, particle_life, -1);
         }
     }
-    SpawnExplosionEffects(moby, vars, 0, 4, 0, 0, -1, 0, 0, -1, 1, 0x810001,
-                  g_explosion_particle_size, vars->blast, 4.0f, 2.0f,
-                  9.0f, 1.2f, 0.0f);
+    SpawnExplosionEffects(moby, vars, 0, g_explosion_particle_size, vars->blast, 4, 0, 0, 4.0f, 2.0f, 9.0f, 1.2f, -1, 0.0f, 0, 0, -1, 1, 0x810001);
 }

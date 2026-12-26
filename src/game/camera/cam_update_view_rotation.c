@@ -1,13 +1,12 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_002E3478 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections). */
-
+#include "game/math.h"
+/* cam_update_view_rotation in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections). */
 
 
 extern float *g_sky_shell_heights;
 extern int g_view_matrix[] __attribute__((sda));
 extern float ref_L00_00261DD0_00[];
-extern void euler_to_matrix_ee(int *a, float *b);
 
 /* Blends the rotation of one view toward its target and passes it on as a transform. */
 void cam_update_view_rotation(int viewIndex)

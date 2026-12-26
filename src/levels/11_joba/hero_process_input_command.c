@@ -67,5 +67,3 @@ void hero_process_input_command(void)
     }
     hero_l11_set_move_state(HERO_STATE_DEADLY_GROUND_SINK, 1);
 }
-
-

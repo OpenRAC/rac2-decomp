@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/impact.h"
 #include "pvars/slot.h"
 #include "structs/voice.h"
@@ -9,30 +10,26 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 extern float g_slot_effect_rate_range[] __attribute__((sda));
 typedef union { u8 b[0x200]; u32 w[0x80]; } GameFlags;
 extern u8 g_game_flag_table[];
-/* The six weights the machine rolls its mode against (func_L02_003E79F8). Each constant index is
+/* The six weights the machine rolls its mode against (slot_machine_roll_result). Each constant index is
    one two-word assembler macro, so neither update can sit in a delay slot, as in retail. */
 extern int g_slot_machine_prize_weights[] __attribute__((sda));
 extern char g_str_slot_debug_a[], g_str_slot_debug_b[];
 extern char g_zero_l02_vector[] __attribute__((sda));
 extern int g_hovering_object_count, g_player_bolts;
-extern void gfx_add_draw_callback_first(void (*)(char *), void *);
 extern void DrawScrollingTileBands(char *);
-extern int math_random_int_below(int), flag_set_first_pending(void *);
-extern void module_call_table_handler(int);
 extern void STUB_printf(char *, ...);
-extern void slot_machine_update_reels(void *), slot_machine_award_prize(void *), snd_stop_voice(int);
+extern void slot_machine_update_reels(void *), slot_machine_award_prize(void *);
 extern void part_spawn_slot_machine_debris(void *);
-extern void part_init_effect_record(void *, void *, int, float);
-extern int coll_process_hit(void *, int, void *, void *, float);
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern char *moby_find_group_in_state_13(int);
-extern void moby_teleport_to_new_pose(void *, void *, void *);
+extern int coll_process_hit(void *, float, int, void *, void *);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void slot_machine_roll_result(void *);
-typedef struct { char pad[0x18]; u8 kind; u8 flags; short sourceClass; char tail[0x14]; } Hit;
 typedef struct { char pad[0xAA]; short classId; } SlotActor;
 typedef struct {
     char pad0[0x20]; float health; short count; char pad26[10];
@@ -47,7 +44,7 @@ typedef struct {
 void UpdateSlotMachine(Moby *actor) {
     SlotVars *state = actor->pvars;
     float point[4];
-    Hit hit;
+    HitInfo hit;
     float prizePoint[4];
     Impact *contact;
     Moby *other;
@@ -131,10 +128,10 @@ void UpdateSlotMachine(Moby *actor) {
         moby_compute_local_point(actor, point, 0.0f, 0.0f, 1.5f);
         part_init_effect_record(&hit, actor, 0x810001, 2.0f);
         hit.kind = 2;
-        hit.flags = 1;
-        hit.sourceClass = ((SlotActor *)actor)->classId;
-        coll_process_hit(point, 16, actor, &hit, 4.0f);
-        SpawnExplosion(actor->position, 1, 25, 20, 20, 20, 45, 0, 1, 1, 0, 0, 1.5f, 20.0f);
+        hit.strength = 1;
+        hit.source_class = ((SlotActor *)actor)->classId;
+        coll_process_hit(point, 4.0f, 16, actor, &hit);
+        SpawnExplosion(actor->position, 1.5f, 1, 25, 20, 20, 20, 45, 0, 1, 1, 0, 0, 20.0f);
         if (state->group) {
             for (i = 0; i < 2; i++) {
                 Moby *prize = moby_find_group_in_state_13(state->group);

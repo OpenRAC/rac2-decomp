@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawEmitterParticlesVars {
@@ -26,12 +27,12 @@ typedef struct DrawEmitterParticlesVars {
     /* 0x5F */ u8 rgb;
 } DrawEmitterParticlesVars;
 
-/* DrawEmitterParticles, the render callback that func_L04_003C3BA0
- * (L04-particle-emitter-g8.c) registers. It builds a basis facing the camera and its
+/* DrawEmitterParticles, the render callback that particle_l04_emitter_update
+ * (particle_emitter_update.c) registers. It builds a basis facing the camera and its
  * mirror, then draws each particle of the emitter's range: two faces of the
- * D_L04_002AB860 box for particles flagged in D_L04_0023D158, a fading sprite
+ * g_particle_quad_indices box for particles flagged in g_particle_sprite_flags, a fading sprite
  * otherwise. Last it draws the emitter's own six-face box. Its $gp tables need -G8,
- * so it has a unit of its own instead of its place in L04_002CC748.c. */
+ * so it has a unit of its own instead of its place in hero_start_turn_sway_anim.c. */
 typedef struct { float x,y,z,w; } RPoint __attribute__((aligned(16)));
 extern char *g_linked_record_table;
 extern char g_camera_l04_position[];
@@ -53,7 +54,6 @@ extern RPoint g_particle_vertex_offsets_a[],g_particle_vertex_offsets_b[];
 extern int g_particle_quad_indices[][4];
 extern float g_particle_l04_uv_v_table_2[],g_particle_l04_uv_u_table_2[],g_particle_uv_scroll_table[];
 extern float ref_L04_003C4050_00;
-extern u32 FastDecTimer(s16 *);
 extern void part_init_from_ranges(void *,int);
 
 /* Transforms a vertex in place by the given matrix. */
@@ -86,7 +86,7 @@ void DrawEmitterParticles(Moby *moby) {
     vec_scale_to_length(&basis[1],&basis[1],1.0f);
     FastVecCross(&basis[2],&basis[1],basis);
     qcopy(&basis[3],&position);
-    /* The mirrored basis, for particles flagged in D_L04_0023D090. */
+    /* The mirrored basis, for particles flagged in g_particle_mirror_flags. */
     do {
         FastVecScale(mirrored_basis,basis,-1.0f);
         FastVecCross(&mirrored_basis[1],mirrored_basis,&up);

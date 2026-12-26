@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
-/* func_00132028, 488 bytes, boot: 989snd's snd_Pump (RAC1's snd_FlushSoundCommands).
+/* snd_Pump, 488 bytes, boot: 989snd's snd_Pump (RAC1's snd_FlushSoundCommands).
    Once the pending RPC completes it runs the return callback or the callbacks
    queued with the other command buffer; it finishes a CD read (cache flush, then
    the read callback with the reply word); sends the next batch when idle; and
@@ -9,7 +9,7 @@
 
    The default split-address profile keeps retail's separate `addiu $a0,$gp,...`
    for the count table: -mno-split-addresses makes (plus reg symbol) a legal address
-   and folds it into the indexed load. D_001A7080[1] is the first return word of the
+   and folds it into the indexed load. g_sound_rpc_reply[1] is the first return word of the
    reply buffer: read as an element it stays out of the delay slot, which retail fills
    from the branch's target; a scalar at that address is moved into the slot. */
 
@@ -35,9 +35,9 @@ extern SndCallback g_snd_cd_read_callback __attribute__((sda));         /* CD re
 extern SndCallback g_snd_return_callback __attribute__((sda));         /* return callback */
 extern long g_snd_return_callback_arg __attribute__((sda));                /* its argument */
 /* The CD read callback's argument. No second context is known to write it: this pump
-   runs in its callers' thread (func_00132498's commit, d71286afe). The volatile is
+   runs in its callers' thread (snd_BankLoadByLoc_CB's commit, d71286afe). The volatile is
    kept only because the unit needs it: without it, or as an incomplete sda array
-   (D_001A74D8[0]), func_00132028 is 16 bytes short and matches 0 of 1 in USA v1.01,
+   (g_snd_cd_read_callback_arg[0]), snd_Pump is 16 bytes short and matches 0 of 1 in USA v1.01,
    PAL and v2.00 (the accesses become $gp-relative and retail's beql into this block
    is lost). Measured 8 November 2026 with both set-side volatile rules, the EE tree's
    and GCC 2.95's. */
@@ -101,4 +101,3 @@ int snd_Pump(void)
     }
     return g_snd_rpc_reply_ptr != 0 || g_snd_cd_read_active != 0;
 }
-

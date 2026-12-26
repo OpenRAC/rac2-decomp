@@ -3,17 +3,17 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/render.h"
-/* func_L04_00422318: Barlow level object update (hint triggers and the vendor checks).
+/* barlow_hint_triggers_update: Barlow level object update (hint triggers and the vendor checks).
  *
  * -G8 because the short globals below are gp-relative. -frac2-gcse-unsplit-edges keeps the
  * q->active read at the join after the call test: with split edges PRE inserts it on the
  * critical edge instead. Retail reads q->active three times; thread_jumps sends the nonzero
- * first test to a fresh label, so cse1 does not know the value at the D_L04_001B0D00 test,
+ * first test to a fresh label, so cse1 does not know the value at the g_barlow_vendor_seen_inactive test,
  * and PRE turns the else-if read into a copy.
- * D_001A7AF8[0x27] is an unsplit address (MACRO_ADDR) because retail loads it with its own
+ * g_item_owned_flags[0x27] is an unsplit address (MACRO_ADDR) because retail loads it with its own
  * lui at each of its two tests, while the neighbouring flags are gp-relative.
  * Statistic record 52 uses the same saturating update as the other hint records
- * (see func_00289178 and L12_00398E50-g8.c): the test folds, and the time is read again.
+ * (see subtitle_update_state_machine and space_tourist_all_idle.c): the test folds, and the time is read again.
  */
 #include "pvars/hint_triggers.h"
 #include "structs/moby.h"

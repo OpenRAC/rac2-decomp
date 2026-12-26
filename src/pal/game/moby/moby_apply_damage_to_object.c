@@ -1,9 +1,10 @@
 #include "common.h"
-#include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
-#include "game/math.h"
-/* func_PAL_002B1A50, the PAL copy of func_002B0ED8: the same C, where rename func_002AB8C0 becomes func_PAL_002AC3C0; rename func_002A96A0 becomes func_PAL_002AA108; rename func_002B3380 becomes func_PAL_002B3F18; rename func_002B1350 becomes func_PAL_002B1EE8; scale timeout. */
+#include "game/moby.h"
+
+extern float vec_get_horizontal_offset_length(void *object, void *vector, void *matrix);
+/* moby_apply_damage_to_object_pal, the PAL copy of moby_apply_damage_to_object: the same C, where rename gfx_update_color_fade becomes gfx_update_color_fade_pal; rename moby_update_aim_target_strength becomes moby_update_aim_target_strength_pal; rename part_spawn_damage_debris becomes part_spawn_damage_debris_pal; rename ApplyObjectReaction becomes moby_start_hit_reaction_pal; scale timeout. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/impact.h"

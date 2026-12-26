@@ -6,11 +6,9 @@
 
 extern char *g_snowfall_moby __attribute__((sda));
 
-extern float func_2E5480(float offset, float a1);
 
-extern void func_338D20(int offset, int a1, char *a2, void *a3, int a4, float f12);
+extern int table_run_entry_by_index(int offset, int a1, char *a2, void *a3, int a4, float f12);
 
-extern void func_2E4B70(char *offset, void *a1);
 
 /* Moves the snowfall effect along with a path rider: samples a path (index at pvars +0x14 of the
    snowfall object) 45 units past `path_distance` (probably wrapped at 1000) and hands that point
@@ -19,8 +17,8 @@ void snow_emitter_update_effect(float path_distance) {
     char *pvars = *(char **)(g_snowfall_moby + 0x68);
     int sample_pos;
 
-    func_338D20(*(int *)(pvars + 0x14), 1, pvars + 0x50, &sample_pos, 0, func_2E5480(path_distance + 45.0f, 1000.0f));
-    func_2E4B70(pvars + 0x20, &sample_pos);
+    table_run_entry_by_index(*(int *)(pvars + 0x14), 1, pvars + 0x50, &sample_pos, 0, fast_fmod(path_distance + 45.0f, 1000.0f));
+    euler_rotation_basis(pvars + 0x20, &sample_pos);
 }
 
 extern int g_current_map_index;

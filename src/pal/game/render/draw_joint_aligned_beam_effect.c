@@ -1,4 +1,4 @@
-/* func_PAL_00309A30, the PAL copy of func_00308768: the same C. */
+/* draw_joint_aligned_beam_effect_pal, the PAL copy of draw_joint_aligned_beam_effect: the same C. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,8 +9,6 @@
 #include "game/math.h"
 #include "game/text.h"
 #include "game/particles.h"
-/* Adapted from RAC1 visibomb_and_pyrocitor.c (OpenRAC, GPL-3.0). */
-typedef struct { float x,y,z,w; } __attribute__((aligned(16))) BeamVec;
 typedef struct { float pos[4][4]; unsigned int col[4]; float uv[4][2]; unsigned long tag[4]; } Quad;
 typedef struct { int a, b; } Ids;
 typedef struct { float u, v; } UV;
@@ -35,17 +33,17 @@ extern void moby_transform_point_list(void *, int, void *, void *);
 /* Draws the moby's beam: orients the moby along its child's two joints, draws three quads and a ribbon of 196 points. */
 void draw_joint_aligned_beam_effect_pal(Moby *moby) {
     Quad packet;
-    BeamVec basis[4];
-    BeamVec joint_pos[2];
+    Vec4A basis[4];
+    Vec4A joint_pos[2];
     Ids ids;
-    BeamVec up;
-    BeamVec world_matrix[4];
-    BeamVec offset_matrix[4];
-    BeamVec view_dir;
-    BeamVec view_right;
-    BeamVec view_up;
-    BeamVec glow_pos;
-    BeamVec glint_pt;
+    Vec4A up;
+    Vec4A world_matrix[4];
+    Vec4A offset_matrix[4];
+    Vec4A view_dir;
+    Vec4A view_right;
+    Vec4A view_up;
+    Vec4A glow_pos;
+    Vec4A glint_pt;
     Child *child = g_beam_child;
     Data *data = (Data *)moby->pvars;
     int i;

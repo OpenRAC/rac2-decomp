@@ -1,13 +1,12 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 extern int r1_D_001313E8;
 
-extern s32 r1_func_00118C90(int);
 
 extern char r1_D_00132590[];
 
-extern int r1_func_0011B4C8();
 
 extern int cd_scmd_check_ready(int);
 
@@ -17,7 +16,6 @@ extern int sceCdSyncS(int);
 
 extern int r1_D_001313F0;
 
-extern void r1_func_0011A6C8();
 
 extern int r1_D_001313D0;
 

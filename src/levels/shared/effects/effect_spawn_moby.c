@@ -9,9 +9,6 @@
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers. */
 
 
-extern int part_alloc_effect_slot(void *a0, void *a1, float f12, float f13, float f14);
-
-
 /* The counter the level keeps for these objects. The sda attribute and this unit's -G8
    make the reference to it $gp-relative, the way retail has it. */
 extern unsigned int g_effect_moby_count __attribute__((sda));

@@ -1,12 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/collision.h"
 #include "game/camera.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "game/hero.h"
+
+extern void hero_apply_mode_transform_reversed(int, int, float);
 
 #include "structs/hero.h"
+#include "structs/moby_blocks.h"
 typedef struct {
     char pad[0x114];
     float pitch114;
@@ -19,7 +22,6 @@ extern int g_hero_tick_counter;
 extern char *g_target_l00_list[];
 extern CameraAngles g_hero_item_attach_records;
 extern void hero_build_relative_point(float, float, float, void *, int);
-extern int CollLine(void *, void *, int, int, int);
 
 /* Select an unobstructed target and update the clamped pitch/yaw aim angles. */
 void UpdateHeroAutoAimAngles_pal(void)
@@ -27,7 +29,8 @@ void UpdateHeroAutoAimAngles_pal(void)
     float a[4], b[4];
     int special = 0;
     int mode;
-    char *info, *best;
+    TargetInfo *info;
+    char *best;
     Moby *obj;
     int i;
     float distance, angle, score, priority, bestScore, bestPriority;
@@ -54,7 +57,7 @@ void UpdateHeroAutoAimAngles_pal(void)
                 if (!info)
                     continue;
                 distance = vec_distance_xy((g_hero.motion.pos), obj->position);
-                if ((unsigned char)info[0x28] < distance)
+                if ((unsigned char)info->look_range < distance)
                     continue;
                 angle = fast_arc_tan(obj->position[0] - g_hero.motion.pos[0],
                                      obj->position[1] - g_hero.motion.pos[1]);
@@ -72,7 +75,7 @@ void UpdateHeroAutoAimAngles_pal(void)
                     if (score < 0.0f)
                         score = 0.0f;
                 }
-                priority = (unsigned char)info[0x29];
+                priority = (unsigned char)info->unk_29;
                 if (priority > bestPriority || score < bestScore) {
                     if (bestPriority < priority)
                         bestPriority = priority;
@@ -91,7 +94,7 @@ void UpdateHeroAutoAimAngles_pal(void)
         }
     }
     if (g_hero.look_target || special) {
-        char *targetInfo;
+        TargetInfo *targetInfo;
         Moby *target;
 
         target = g_hero.look_target;
@@ -101,9 +104,9 @@ void UpdateHeroAutoAimAngles_pal(void)
         targetInfo = moby_get_target_info(target);
         if (targetInfo) {
             if (special)
-                a[2] += *(float *)(targetInfo + 0x10);
+                a[2] += targetInfo->aim_height;
             else
-                a[2] += (unsigned char)targetInfo[0x2a] * 0.125f;
+                a[2] += (unsigned char)targetInfo->look_height * 0.125f;
         }
         if (special)
             hero_build_relative_point(0.5f, 0, 0.55f, b, 1);

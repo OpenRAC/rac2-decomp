@@ -11,7 +11,6 @@ extern u16 *g_group_l20_id_lists[];
 extern int g_group_count __attribute__((sda));
 typedef u8 ActorSlot[0x100];
 extern ActorSlot *g_group_l20_member_table __attribute__((sda));
-extern void func_002A0F48(void *);
 extern void cam_moby_init_tracking_pal(void *, int, int, const void *, const void *, unsigned char, float);
 
 /* Finds the first unused object in a group, puts it at the given position and launches it with the given velocity. Returns that object, or 0 if none is free. (PAL version) */
@@ -43,7 +42,7 @@ u8 *ActivateGroupMemberAt_pal(int group, const float position[4], const float ve
             actor->flags = flags & 0xEFFF;
             anim_start_immediate((s8 *)actor, 7, 0);
             moby_set_state(actor, 7, 3);
-            func_002A0F48(actor);
+            refresh_moby_spatial_bounds(actor);
             set_vector_unit_z(origin);
             FastVecCross(delta, origin, velocity);
             vec_set_direction_with_complement(delta, delta, 0.12566373f);
@@ -64,4 +63,3 @@ u8 *ActivateGroupMemberAt_pal(int group, const float position[4], const float ve
     }
     return 0;
 }
-

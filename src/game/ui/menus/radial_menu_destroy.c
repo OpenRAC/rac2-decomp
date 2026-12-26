@@ -6,15 +6,12 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-
-extern void func_0033AF48_2();
-
-extern int func_002DAF68_1();
-
-extern void func_00336A78_5();
+#include "game/text.h"
+#include "game/moby.h"
 
 
-extern void func_00336320_4();
+extern int map_page_frame_draw();
+
 
 extern void planet_screen_draw_counters();
 
@@ -25,7 +22,7 @@ extern char *func_L00_0042BFF8_5(u8 *);
 
 extern char *func_L00_0042C290_6(u8 *);
 
-extern unsigned long long func_00347EA0_1(u8 *);
+extern unsigned long long option_list_construct(u8 *);
 
 
 /* a slot of a ring of eight chosen items: 0x1C bytes, the item's label first and the item last */
@@ -44,20 +41,18 @@ extern RecentSlot **g_radial_menu_pages[] __attribute__((sda));
 /* Tears down the radial menu by calling the cleanup of each of its parts in turn. */
 void planet_screen_draw(UiPlanetScreen *p)
 {
-    func_0033AF48_2(&p->prompts);
-    func_002DAF68_1(0);
-    func_00336A78_5(&p->back_hint);
-    func_00336A78_5(&p->title);
-    func_00336A78_5(&p->info);
+    prompt_bar_draw(&p->prompts);
+    map_page_frame_draw(0);
+    label_draw(&p->back_hint);
+    label_draw(&p->title);
+    label_draw(&p->info);
     icon_draw(&p->icon);
-    func_00336320_4(&p->box);
-    func_00336A78_5(&p->name_label);
-    func_00336A78_5(&p->value);
+    sprite_draw(&p->box);
+    label_draw(&p->name_label);
+    label_draw(&p->value);
     planet_screen_draw_counters(p);
 }
 
-extern void *bar_construct(void *);
-extern void *icon_construct(void *);
 /* Sets up all the parts (sprites, text and bars) of the radial menu and returns the menu. */
 char *quick_select_screen_construct(UiQuickSelectScreen *object)
 {
@@ -104,11 +99,9 @@ char *quick_select_screen_construct(UiQuickSelectScreen *object)
     return object;
 }
 
-/* func_0033F218 is in 0033F030-radial-g8.c. */
 
-
-/* Fills func_00337210's 23-word descriptor in the order of func_00344F98, with the child at
-   o + 0x17C set up by func_00336390 just before f[10] takes it. */
+/* Fills DrawItemGrid's 23-word descriptor in the order of item_grid_draw_third_mode, with the child at
+   o + 0x17C set up by sprite_set_image just before f[10] takes it. */
 typedef struct { unsigned int lo; unsigned int hi; } Word2;
 extern const Word2 g_radial_info_left_word_pair_a;
 extern const Word2 g_radial_info_left_word_pair_b;
@@ -206,7 +199,7 @@ void quick_select_screen_draw_gadget_grid(UiQuickSelectScreen *menu)
     DrawItemGrid(descriptor);
 }
 
-/* func_003407F8 follows the menu types below. */
+/* quick_select_screen_add_item follows the menu types below. */
 
 
 /* a menu's table entry: ten bytes, the value a signed short at offset six */
@@ -224,8 +217,8 @@ extern MenuEntry D_001FCE0[];
 extern void quick_select_screen_add_item(UiQuickSelectScreen *, MenuEntry *, int);
 
 /* Puts the selected entry's item in the next slot of a ring of eight, first clearing a slot
-   that already holds it, and calls func_002E5E58 with 4. An item that is 0, has no flag in
-   D_001A7AF8 or whose definition's label is 0xEA7E only calls it with 5. Either way the ring
+   that already holds it, and calls snd_play_from_global_bank with 4. An item that is 0, has no flag in
+   g_item_owned_flags or whose definition's label is 0xEA7E only calls it with 5. Either way the ring
    index at 0x7CC moves on, wrapping after 7. The global's first read falls in a branch slot,
    where the assembler makes it $gp-relative; its other reads are absolute macro loads. */
 void quick_select_screen_add_item(UiQuickSelectScreen *self, MenuEntry *table, int columns)
@@ -296,8 +289,6 @@ void quick_select_screen_move_gadget(UiQuickSelectScreen *state, unsigned int bu
     state->in_ring = D_001FCE0[state->column + 3 * state->row].value;
 }
 
-extern void *bar_construct(void *);
-extern void *icon_construct(void *);
 /* Sets up the six parts of a small menu and returns it. */
 u8 *small_grid_construct(UiSmallGrid *self)
 {
@@ -309,8 +300,6 @@ u8 *small_grid_construct(UiSmallGrid *self)
     icon_construct(&self->icon);
     return self;
 }
-
-/* func_00340D68 is in 0033F030-grid-g8.c. */
 
 /* Moves the selection of a menu grid and keeps the selected entry's value at
    0x214: the buttons 0x1000 and 0x4000 step the row (0x208, wrapping at the row
@@ -366,7 +355,7 @@ u8 *tab_screen_construct(UiTabScreen *self) {
     func_L00_0042BAD0_6(&self->cursor);
     func_L00_0042BFF8_5(&self->icon);
     func_L00_0042C290_6(&self->title);
-    func_00347EA0_1(&self->list);
+    option_list_construct(&self->list);
     return self;
 }
 
@@ -378,9 +367,6 @@ void tab_screen_set_tables(UiTabScreen *self, s32 first, s32 second, s32 third) 
 /* Measured target: byte-identical across all 27 levels. */
 /* Turns the menu on or off by storing a flag. */
 void tab_screen_set_enabled(UiTabScreen *self, s32 value) { self->enabled = value; }
-
-
-/* func_00341610 is in 0033F030-g8.c (it reaches small data through $gp). */
 
 
 /* Does nothing. */

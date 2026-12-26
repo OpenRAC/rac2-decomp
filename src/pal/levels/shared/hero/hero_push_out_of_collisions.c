@@ -1,4 +1,4 @@
-/* func_PAL_L00_002B5518, the PAL copy of func_L00_002B55F0: the same C. */
+/* hero_push_out_of_collisions_pal, the PAL copy of hero_push_out_of_collisions: the same C. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/camera.h"
+
 
 typedef struct { float x, y, z, w; } Vec __attribute__((aligned(16)));
 
@@ -60,13 +61,12 @@ typedef struct {
 
 extern int g_hero_l16_block_flag __attribute__((sda));
 
-extern void hero_build_relative_point(float *, int, float, float, float);
 extern int coll_test_point(float, void *, int, void *);
-extern int func_L00_002E0200(float, void *, int, void *, float);
+extern int coll_capsule(float, void *, int, void *, float);
 extern int coll_process_triangles(void *, float);
 
 
-/* Same body as func_L11_002C51D0, with this function's own callees. */
+/* Same body as hero_process_input_command, with this function's own callees. */
 
 int hero_push_out_of_collisions_pal(int mode)
 {
@@ -124,7 +124,7 @@ int hero_push_out_of_collisions_pal(int mode)
             } else {
                 extent = player->capsule_top - player->capsule_bottom;
                 if (extent < 0.05f) extent = 0.05f;
-                hit = func_L00_002E0200(player->capsule_radius, &player->position, 0x24,
+                hit = coll_capsule(player->capsule_radius, &player->position, 0x24,
                                         player->moby, extent);
                 if (!player->locked)
                     hit |= coll_process_triangles(&player->position, player->capsule_radius);
@@ -154,4 +154,3 @@ int hero_push_out_of_collisions_pal(int mode)
     }
     return 1;
 }
-

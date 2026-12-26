@@ -5,6 +5,7 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 typedef struct {
     char pad[0xAA];
@@ -12,7 +13,6 @@ typedef struct {
 } ObjectView;
 extern void level_list_add_key(ObjectView *);
 extern void gfx_update_color_fade_pal(char *, char *);
-extern int FastDecTimer(void *);
 extern f32 moby_update_aim_target_strength_pal(char *, char *);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int,

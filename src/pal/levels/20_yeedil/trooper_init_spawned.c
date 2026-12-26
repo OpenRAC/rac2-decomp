@@ -12,7 +12,6 @@ typedef struct {
     s32 c;
 } Args;
 
-extern void func_002A0F48(void *);
 extern int trooper_spawn_parts_pal(char *, int);
 extern void trooper_destroy_parts(char *);
 
@@ -38,7 +37,7 @@ int trooper_init_spawned_pal(Moby *obj, char *pos, char *rot)
     qcopy(obj->position, pos);
     qcopy(obj->rot, rot);
     obj->parts_left = 0xF;
-    func_002A0F48(obj);
+    refresh_moby_spatial_bounds(obj);
     if (trooper_spawn_parts_pal(obj, 1) == 0) {
         trooper_destroy_parts(obj);
         ret = 0;

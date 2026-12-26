@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "structs/vector.h"
 typedef struct SplitMotion {
@@ -27,16 +28,10 @@ typedef struct SplitParticle {
 } SplitParticle;
 typedef struct { Vec4 v; void *f10; s32 f14; s32 f18; f32 f1C; s32 f20; char pad[0xC]; } SplitCollision;
 extern char *part_spawn_scaled_smoke_pal(void *, void *, int, void *, int, int);
-extern int CollLine(void *, void *, int, void *, void *);
 extern float g_coll_hit_normal[];
 extern unsigned char *g_part_tex_smoke_table;
 void part_kill(void *);
 int FastDecTimer(short *);
-extern int CollLine(void *, void *, int, void *, void *);
-
-/* func_002C01F8 is in 002BF6F0-c01f8-g8.c. */
-
-/* func_PAL_002C0FF0 uses the quadword-copy profile in 002C02F0-qcopy.c. */
 
 /* Adapted from RAC1 effect_particle_updates.c; measured against RAC2 retail. */
 /* Updates a spark that splits into smoke puffs when its timer ends, bounces off surfaces and fades (PAL: 50 Hz timings). */

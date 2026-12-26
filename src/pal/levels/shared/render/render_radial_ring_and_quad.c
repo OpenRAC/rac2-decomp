@@ -2,7 +2,8 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
-/* func_PAL_L00_003D6F08, the PAL copy of func_L00_003D2ED0: the same C, where scale D_L00_001B021C; scale D_L00_001B020C. */
+
+/* RenderRadialRingAndQuad_pal, the PAL copy of RenderRadialRingAndQuad: the same C, where scale g_effect_timer_limit_b; scale g_effect_timer_limit_a. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"

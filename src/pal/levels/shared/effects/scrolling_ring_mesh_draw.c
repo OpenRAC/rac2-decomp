@@ -4,7 +4,7 @@
 #include "game/render.h"
 #include "vector_math.h"
 
-/* func_PAL_L00_0040BA28, the PAL copy of func_L00_00406FB0: the same C, where each scroll speed
+/* scrolling_ring_mesh_draw_pal, the PAL copy of DrawScrollingRingMesh: the same C, where each scroll speed
  * is scaled by 1.2f for 50 Hz. */
 
 extern float g_sheepinator_beam_uv_x_step __attribute__((sda)), g_sheepinator_beam_uv_y_step __attribute__((sda));
@@ -24,7 +24,6 @@ extern char g_weapon_active_index[], g_camera_l00_position[];
 
 extern void DrawScrollingRibbonWithHalo(void *, int, int, int, float, float, float, int);
 extern void DrawLightningArcSparks(void *), DrawTwoPassCameraQuad(void *);
-extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *);
 
 typedef struct {
     float x, y, z, w;

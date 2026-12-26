@@ -1,11 +1,11 @@
 #include "common.h"
+#include "game/gameplay.h"
 
-extern char *strncpy(char *dst, char *src, int len);
 extern void text_format_number_separators(char *dst, int x, int idx);
 extern unsigned char g_display_mode_index MACRO_ADDR;
 
-/* func_US2_L01_003256E8, the USA v2.00 copy of func_L01_00324410: the same C, where the
- * separator index 0 becomes the byte D_US2_001A7BBC. */
+/* text_expand_number_template_us2, the USA v2.00 copy of text_expand_number_template: the same C, where the
+ * separator index 0 becomes the byte g_display_mode_index. */
 void text_expand_number_template_us2(char *out, char *src, int *nums)
 {
     int values[10];

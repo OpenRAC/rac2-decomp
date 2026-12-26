@@ -9,8 +9,6 @@
 #include "game/math.h"
 
 
-extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
-
 /* Keeps a helper object attached to the boss and points it at the hero. */
 void endako_boss_update_attachment(Moby *entity) {
     EndakoBossVars *state = entity->pvars;

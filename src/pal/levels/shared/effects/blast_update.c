@@ -1,10 +1,14 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 #include "game/save.h"
-/* func_PAL_L00_003F3210, the PAL copy of func_L00_003EEE90: the same C, where rename func_L00_003EF560 becomes func_PAL_L00_003F38E0; rename func_0032D758 becomes func_PAL_0032F0B8; expr 0.6666667f becomes 0.8000001f; expr 0.16666667f becomes 0.20000002f. */
+
+extern void DeleteMoby(void *object);
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+extern void *moby_get_target_info(struct Moby *moby);
+/* blast_l00_update_pal, the PAL copy of blast_l00_update: the same C, where rename blast_spawn_burst_particles becomes blast_spawn_burst_particles_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; expr 0.6666667f becomes 0.8000001f; expr 0.16666667f becomes 0.20000002f. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,8 +17,7 @@
 #include "enums/item_id.h"
 typedef float Vec4BF0[4] __attribute__((aligned(16)));
 extern WeaponRow g_weapon_l00_table[] __attribute__((nosda));
-typedef struct { char pad[0x160]; float amount; int unused, timer, state; } Camera4BF0;
-extern Camera4BF0 g_camera_l00_state;
+extern CameraShake g_camera_l00_state;
 extern char *g_blast_alloc_base __attribute__((sda));
 extern char *g_blast_l00_pool_2;
 extern int *g_blast_l00_ripple_particles_2[] MACRO_ADDR;
@@ -71,9 +74,9 @@ void blast_l00_update_pal(Moby *object)
         qcopy(query,center);
         query[3]=2.0f;
         if(fast_bsphere_check(query,100.0f)!=-1) {
-            g_camera_l00_state.amount=0.45f;
-            g_camera_l00_state.timer=33;
-            g_camera_l00_state.state=0;
+            g_camera_l00_state.shake=0.45f;
+            g_camera_l00_state.shake_duration=33;
+            g_camera_l00_state.shake_timer=0;
         }
     }
     case 1: {

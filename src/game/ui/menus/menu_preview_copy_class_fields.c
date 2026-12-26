@@ -2,8 +2,8 @@
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
 
-/* Copies two fields of the current class record (picked by func_00343560 through the
- * D_00139568 index table) into the object and its target. */
+/* Copies two fields of the current class record (picked by item_list_screen_get_selected through the
+ * g_item_slot_to_record index table) into the object and its target. */
 typedef struct {
     char pad00[6];
     short f06;

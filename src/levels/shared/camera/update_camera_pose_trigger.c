@@ -8,10 +8,10 @@
 #include "game/hero.h"
 #include "game/animation.h"
 
-/* func_L01_00394240 has a unit of its own because it calls func_L01_00394148
-   with the moby, which that function's (void) definition in L01_002A7248.c
-   does not accept. func_L01_00394148 is this level's copy of the helper
-   func_L04_00423178(object), which tests kinds instead of the object's id, so
+/* UpdateCameraPoseTrigger has a unit of its own because it calls cutscene_scale_big_heads
+   with the moby, which that function's (void) definition in hero_update_subsystems.c
+   does not accept. cutscene_scale_big_heads is this level's copy of the helper
+   moby_reset_matching_effects(object), which tests kinds instead of the object's id, so
    its parameter went unused. Retail still sets up the call: the move of the
    moby into $a0 takes the issue slot beside `sd $s3` and is deleted after
    scheduling ($a0 already holds it). That puts `li $s2,1` after `sd $s4`. */

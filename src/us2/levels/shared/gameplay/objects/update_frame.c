@@ -2,7 +2,11 @@
 #include "game/hero.h"
 #include "game/particles.h"
 #include "game/collision.h"
-/* func_US2_L01_002A8D48, the USA v2.00 copy of func_L01_002A8C48: the same update, with the pad's
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/render.h"
+/* game_update_frame_us2, the USA v2.00 copy of game_update_frame: the same update, with the pad's
    held and pressed words masked while the player's 0x1E0 timer runs and restored on every exit. */
 
 #include "structs/hero.h"
@@ -11,37 +15,13 @@
 extern int g_hero_l01_control_mode MACRO_ADDR;
 
 extern void hero_update_subsystems(void);
-extern void func_2C7CA8(void);
-extern void UpdateHeroInputAndHistory(void);
 extern void hero_read_input_command_flags(void);
 extern void hero_l01_update_state_transitions_us2(void);
-extern void func_2C8628(void);
-extern void hero_clear_objects_flag_bit(void);
-extern void func_2AEB80(void);
-extern void func_2B9878(void);
-extern void UpdateHeroEasingTargetsAndPointEffects(void);
-extern void cam_update_blend_angles(void);
-extern void UpdateHeroPitchAndYawEasingTargets(void);
-extern void UpdateHeroAutoAimAngles(void);
-extern void UpdateHeroIdleRandomRotationTargets(void);
-extern void ClampHeroControlAndUpdateEffects(void);
-extern void UpdateHeroTiltPoseTargets(void);
-extern void func_2A7740(void);
-extern void func_2AB028(void);
-extern void hero_update_items_and_flags(void);
 extern void hero_update_zapper_us2(void);
 extern void hero_play_collection_voice_line_us2(void);
-extern void hero_update_items_frame(void);
-extern void func_2A9520(void);
-extern void func_2A9310(void);
 extern void hero_update_stat_trackers_us2(void);
 extern void hero_update_collection_progress_us2(void);
-extern void hero_check_targeting_triggers(void);
-extern void UpdateHeroAimAndTransitions(void);
-extern int hero_is_in_swing_or_grind_mode(void);
-extern void func_30F444(int a0);
 extern void weapon_update_equipped_effect(void);
-extern void func_2AB328(void);
 
 /* Per-frame game update for the hero and level (v2.00: pad input is masked while the hero timer runs). */
 void game_update_frame_us2(void) {
@@ -79,14 +59,14 @@ void game_update_frame_us2(void) {
         *(int *)(pad + 0x1A4) = pressed;
         return;
     }
-    func_2C7CA8();
+    AdvanceHeroAnimation();
     UpdateHeroInputAndHistory();
     hero_read_input_command_flags();
     ProbeLedgeGrab(&hero->motion, hero->motion.rot, hero->ledge_pull_pos);
     hero_l01_update_state_transitions_us2();
     if (g_hero_l01_control_mode == 2 || g_hero_l01_control_mode == 6) {
         if (hero->hide_hero != 0)
-            func_2C8628();
+            hero_set_objects_flag_bit();
         else
             hero_clear_objects_flag_bit();
         {
@@ -96,13 +76,13 @@ void game_update_frame_us2(void) {
         }
         return;
     }
-    func_2AEB80();
+    RebuildRegionObjectMembership();
     if (hero->vehicle_mode != HERO_AS_RATCHET) {
         *(int *)(pad + 0x1A0) = held;
         *(int *)(pad + 0x1A4) = pressed;
         return;
     }
-    func_2B9878();
+    UpdateDelayedSounds();
     UpdateHeroEasingTargetsAndPointEffects();
     cam_update_blend_angles();
     UpdateHeroPitchAndYawEasingTargets();
@@ -111,8 +91,8 @@ void game_update_frame_us2(void) {
     ClampHeroControlAndUpdateEffects();
     UpdateHeroGlowAndExtraManipulators();
     UpdateHeroTiltPoseTargets();
-    func_2A7740();
-    func_2AB028();
+    attachment_update_all();
+    update_hero_moby();
     part_spawn_effect_from_record(0);
     hero_update_items_and_flags();
     hero_update_zapper_us2();
@@ -121,12 +101,12 @@ void game_update_frame_us2(void) {
     {
         Hero *q = &g_hero;
         if (q->hide_hero != 0 || hero_is_action_allowed() != 0)
-            func_2C8628();
+            hero_set_objects_flag_bit();
         else
             hero_clear_objects_flag_bit();
     }
-    func_2A9520();
-    func_2A9310();
+    gfx_fade_screen_effect();
+    ApplyHeroAxisScales();
     hero_update_stat_trackers_us2();
     hero_update_collection_progress_us2();
     hero_check_targeting_triggers();
@@ -139,10 +119,10 @@ void game_update_frame_us2(void) {
     }
     {
         Hero *q = &g_hero;
-        func_30F444((int)q->moby);
+        light_moby_from_zones((int)q->moby);
     }
     weapon_update_equipped_effect();
-    func_2AB328();
+    UpdateHeroMobyProbedHeightBounds();
     {
         char *q = (char *)&g_pad_state;
         *(int *)(q + 0x1A0) = held;

@@ -14,10 +14,9 @@ typedef struct GfxDraw4Vars {
 
 typedef struct { float x, y, z, w; } RenderVec __attribute__((aligned(16)));
 
-/* The 144-byte quad packet func_00280B90 draws: four vertices, their colours,
+/* The 144-byte quad packet draw_world_quad draws: four vertices, their colours,
    their UVs and four GS words. */
 
-extern void gfx_world_to_screen_unit(void *, float *, float *);
 extern RenderVec g_camera_eye_state;
 extern int g_shockwave_ring_bits_base __attribute__((sda));
 extern int g_shockwave_ring_bits_mid_a __attribute__((sda));
@@ -33,10 +32,10 @@ extern short g_shockwave_ring_faces[][4][2];
 extern RenderVec g_shockwave_ring_vertices[];
 extern float g_ring_angle_table[][2];
 
-/* Draws the object's ring facing the camera (D_001B5340), scaled by its
+/* Draws the object's ring facing the camera (g_camera_eye_state), scaled by its
    state's size, with each corner's UV taken from its screen position and
    pushed along a rotating angle; the push weakens as the size nears
-   D_001B0954. Then advances every angle. */
+   g_shockwave_ring_duration. Then advances every angle. */
 void gfx_draw_shockwave_ring(Moby *object)
 {
     WorldQuad packet;

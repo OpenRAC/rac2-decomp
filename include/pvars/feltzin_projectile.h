@@ -2,6 +2,7 @@
 #define PVARS_FELTZIN_PROJECTILE_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

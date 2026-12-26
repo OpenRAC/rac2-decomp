@@ -18,4 +18,3 @@ void hero_update_target_speed_pal(void)
         }
     }
 }
-

@@ -2,7 +2,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
-/* func_PAL_L12_0041B520, the PAL copy of func_L12_004163E8: the same C, where rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L12_0041E8F8 becomes func_PAL_L12_00423C50; rename func_002B0A68 becomes func_PAL_002B15D8; scale D_L12_001B18F0; scale D_L12_001B18F0 / 2. */
+/* single_child_rise_controller_update_pal, the PAL copy of single_child_rise_controller_update: the same C, where rename SpawnExplosion becomes SpawnExplosion_pal; rename linked_moby_trigger_burst becomes linked_moby_trigger_burst_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; scale g_rise_controller_duration; scale g_rise_controller_duration / 2. */
 #include "structs/moby.h"
 
 extern s32 linked_moby_is_finished(u8 *);

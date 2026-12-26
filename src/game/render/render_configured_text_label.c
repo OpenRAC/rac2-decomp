@@ -3,7 +3,7 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "game/text.h"
-/* func_002CC6B0 (2,076 bytes, boot): the HUD scroll window. A FAKEMATCH unit (owner ruling,
+/* menu_label_draw (2,076 bytes, boot): the HUD scroll window. A FAKEMATCH unit (owner ruling,
  * 13 November 2026; config/fakematch.tsv): RAC1's win_shift/win_unshift pairs on stand-in globals
  * and reused locals, each site marked below. It builds with the switches of
  * tools/compiler/transformers/cc6b0_rules.py (config/cflags.txt; docs/build/compiler-notes.md). */
@@ -27,12 +27,10 @@ extern char g_page_map_missions[];
 extern int text_find_pair_in_table(short, int, unsigned short *);
 extern int sprintf(char *, const char *, ...);
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void), gfx_disable_screen_flag(void), gfx_enable_screen_flag(void);
-extern void FontPrintWindow(void *, long, char *, long, long, unsigned char *);
 extern void gfx_draw_box_outline(int, int, int, int, int);
-#define ST (*(char **)(D_001F2854 + 0xE8))
-#define TEXT(id) func_00288FB8(id)
-#define DRAW(c,t) func_0027FC70(&win,c,t,-1,tex,glyphs)
+#define ST (*(char **)(g_active_menu_object + 0xE8))
+#define TEXT(id) GetLocalizedString(id)
+#define DRAW(c,t) FontPrintWindow(&win,c,t,-1,tex,glyphs)
 /* Returns the far edge of a span that starts at origin and is extent long. */
 static inline int translated_edge(int extent, int origin) { return extent + origin; }
 /* Sets the text window's vertical anchor. */
@@ -53,7 +51,7 @@ int menu_label_draw(LabelSO *label) {
     unsigned char *glyphs = g_font_glyphs_small;
     int font;
     int font_flags, content_flags, g, layout_flags, content, variant = 0, center_y, center_x, colour, limit, wflags;
-    /* func_0027C878's TEX0 is 64 bits, and FontPrintWindow reads all of them: on the console the
+    /* GetEffectTextureDescriptor's TEX0 is 64 bits, and FontPrintWindow reads all of them: on the console the
        register keeps them whatever the C says, on a PC an int keeps only the low half. */
     long tex;
     int y, x, m; /* FAKEMATCH: y/x/m only serve the second scroll block below */

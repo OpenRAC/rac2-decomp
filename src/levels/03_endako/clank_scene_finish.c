@@ -9,7 +9,6 @@
 #include "game/gameplay.h"
 
 extern u8 *g_moby_record_base[] __attribute__((sda));
-extern void SetHeroMode(s32 moby, s32 a1, char *a2);
 extern u8   g_clank_scene_done_flag;
 
 

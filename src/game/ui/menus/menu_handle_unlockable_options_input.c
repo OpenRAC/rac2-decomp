@@ -1,10 +1,11 @@
 #include "common.h"
 #include "game/save.h"
 #include "game/audio.h"
-/* func_002CF5B0 in its own unit: retail reaches D_001AB9EC through $gp, so the file is compiled
-   at -G32 (config/cflags.txt), like 002D01D0-g32.c. Menu input handler over the 12-entry table
-   D_001ABCD0 (entries with cost 100 are skipped). One pointer variable holds the table base for the
-   cost test and later the D_001A7A40 slot; that reuse makes the base live in two blocks, so global
+#include "game/render.h"
+/* cheats_page_update in its own unit: retail reaches g_unlockable_options_cursor through $gp, so the file is compiled
+   at -G32 (config/cflags.txt), like menu_handle_extras_page_input.c. Menu input handler over the 12-entry table
+   g_unlockable_shop_table (entries with cost 100 are skipped). One pointer variable holds the table base for the
+   cost test and later the g_cheats slot; that reuse makes the base live in two blocks, so global
    allocation puts it in $a0 as retail does. */
 #include "structs/menu.h"
 #include "structs/pad.h"
@@ -19,7 +20,6 @@ extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
 extern unsigned char g_cheats[] MACRO_ADDR;
 typedef struct { char pad0[0x20]; short level; char pad22[0x1E]; } Settings;
 extern Settings g_player_bolts MACRO_ADDR;
-extern void tex_load_level_pack(void *);
 
 /* Returns the unlockable option table's entry at index. */
 static __inline__ ShopEntry *shop_entry(int index)

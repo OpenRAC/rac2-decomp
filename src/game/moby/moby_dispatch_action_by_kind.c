@@ -42,12 +42,3 @@ u64 moby_dispatch_action_by_kind(void *owner, SDataCallDispatchContext *context)
     if ((result & 2) != 0) context->enabled = 0;
     return result;
 }
-
-/* func_002B1CC8 is in 002B1C20-steering.c. */
-
-/* func_002B2A10 is in 002B1C20-gravity.c. */
-
-/* func_002B3380 is in 002B1C20-effects-g8.c. */
-
-
-

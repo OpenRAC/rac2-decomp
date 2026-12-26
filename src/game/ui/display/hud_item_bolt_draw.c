@@ -1,9 +1,10 @@
 #include "common.h"
 #include "structs/ui.h"
-#include "game/text.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "game/text.h"
+
 
 extern char g_hud_float_params[];
 extern int g_input_block_flag;
@@ -166,7 +167,6 @@ extern void mpeg_dec_get_free_regions(unsigned char *, int *, int *, int *, int 
 extern int mpeg_dec_add_timestamp(char *, unsigned long long, unsigned long long, int, int);
 extern void mpeg_dec_add_pending_bytes(char *, int);
 extern void mpeg_set_debug_value(int);
-extern int mpeg_copy_split_buffer(u32, int, u32, int, u32, int, int, int);
 
 /* Callback that hands the next piece of movie data to the decoder and reports whether any data was taken. */
 int mpeg_feed_decoder_callback(u8 *unused, char *packet, char *read_buffer)

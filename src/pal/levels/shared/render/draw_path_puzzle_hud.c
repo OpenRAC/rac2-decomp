@@ -1,4 +1,4 @@
-/* func_PAL_L03_003E8000, the PAL copy of func_L03_003E3A00: the same C. */
+/* DrawPathPuzzleHud_pal, the PAL copy of DrawPathPuzzleHud: the same C. */
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -6,7 +6,7 @@
 #include "game/math.h"
 #include "game/render.h"
 
-/* func_PAL_L03_003E8000 draws the node puzzle's overlay: the route walked so far, a marker from the
+/* DrawPathPuzzleHud_pal draws the node puzzle's overlay: the route walked so far, a marker from the
    current node towards each neighbour already in the visited list, two labels, a pulsing
    progress bar, a column of cells, then four lines of text.
    A unit of its own: -G8 for the $gp data, -g for the nop pair before div.s (+0x464), and
@@ -67,11 +67,10 @@ extern float g_path_puzzle_label_scale_table[] MACRO_ADDR;
 extern char g_str_path_puzzle_label_format[];
 
 extern void path_puzzle_draw_link_strip(u8 *, u32, u32, void *, void *, float, int);
-extern void gfx_draw_scaled_object_two_axes(char *, u32, float, float, float, float, float);
 extern int sprintf(char *, char *, ...);
 
 /* A size scaled for the display and rounded (hud_size, as in src/levels/08_tabora/
-   L08_0041D808-g8.c): scaled_coord's test in its float form, on the display mode its caller
+   draw_level_status_hud.c): scaled_coord's test in its float form, on the display mode its caller
    reads, compared with the 1 of this function's own mode test. The test has no effect on the
    result: flow deletes it after allocation. */
 static __inline__ int hud_size(int mode, float value, float scale, float half)

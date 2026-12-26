@@ -33,4 +33,3 @@ int progressive_scan_page_draw_pal(void)
   DoGifPaging();
   return 0;
 }
-

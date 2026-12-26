@@ -1,20 +1,22 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/gameplay.h"
-#include "game/audio.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "game/collision.h"
-#include "game/particles.h"
-/* func_PAL_L05_0042CC68, the PAL copy of func_L05_00427238: the same C, where rename func_L05_004276E8 becomes func_PAL_L05_0042D118; rename func_L05_00424990 becomes func_PAL_L05_0042A240; lit 10 becomes 8. */
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+
+extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
+    int has_trail, float size);
+/* UpdateProjectile_pal, the PAL copy of UpdateProjectile: the same C, where rename projectile_apply_impact_sparks becomes projectile_l05_impact_spawn_pal; rename part_spawn_shockwave_burst becomes moby_spawn_large_explosion_pal; lit 10 becomes 8. */
 #include "pvars/projectile4482.h"
 #include "structs/moby.h"
 
-/* Same shape as func_L05_004260B8, on its own data slot and with its own tail. */
+/* Same shape as space_pickup_home_and_reward_a, on its own data slot and with its own tail. */
 /* Turns the object towards the global target and clamps its aim cone; a target within
    half a unit takes the fast path, the rest the slow one (an angle step and an update). */
-extern int CollLine(void *, void *, int, void *, void *);
 extern void projectile_l05_impact_spawn_pal(void *, void *, void *);
 extern void *moby_spawn_large_explosion_pal(void *, int, int, int, int, int, int, int, int, int, int, float);
 extern float g_projectile_hit_radius_alt __attribute__((sda));
@@ -22,7 +24,6 @@ extern float g_projectile_hit_radius_normal __attribute__((sda));
 extern char g_projectile_pos_scratch[], g_collision_l05_result[];
 extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
 
-typedef struct { char pad[0x18]; char *hit; int count; int point[4]; } Collision;
 
 /* End of a shot's flight: the optional burst, then the object is removed. */
 static __inline__ void ShotEndFlight(char *object, Projectile4482Vars *state)
@@ -52,7 +53,7 @@ void UpdateProjectile_pal(Moby *object)
     float angle;
     float radius;
     float x;
-    Collision *collision;
+    CollisionHit *collision;
 
     qcopy(old, object->position);
     FastVecAdd(object->position, object->position, state);
@@ -79,10 +80,10 @@ void UpdateProjectile_pal(Moby *object)
             qcopy(object->position, g_projectile_pos_scratch);
         }
         if (hit || CollLine(old, object->position, 16, (void *)state->target, 0)) {
-            collision = (Collision *)g_collision_l05_result;
-            if (collision->hit) {
+            collision = (CollisionHit *)g_collision_l05_result;
+            if (collision->moby) {
                 snd_play_from_class_bank(7, 0, object, 0xFBF);
-                qcopy(object->position, &collision->point);
+                qcopy(object->position, &collision->point.f);
                 projectile_l05_impact_spawn_pal(object, state, object->position);
                 ShotEndFlight(object, state);
                 return;
@@ -102,7 +103,7 @@ void UpdateProjectile_pal(Moby *object)
         }
         if (hit || CollLine(old, object->position, 16, (void *)state->target, 0)) {
             snd_play_from_class_bank(7, 0, object, 0xFBF);
-            qcopy(object->position, &((Collision *)g_collision_l05_result)->point);
+            qcopy(object->position, &((CollisionHit *)g_collision_l05_result)->point.f);
             projectile_l05_impact_spawn_pal(object, state, object->position);
             ShotEndFlight(object, state);
             return;

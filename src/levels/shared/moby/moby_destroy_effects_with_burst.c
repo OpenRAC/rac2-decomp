@@ -5,8 +5,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 extern float func_002A7878_range(float,float) __asm__("func_002A7878");
-extern void part_kill(void *);
-extern unsigned char *SpawnSpinningSparkParticle(void *,float,float,float,float,int,void *,int,int);
+extern unsigned char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 /* Frees the 17 effects attached to the moby and, if asked, bursts sparks and puffs of smoke around it. */
 void moby_destroy_effects_with_burst(Moby *moby,int sparks) {
     HomingShot2748Vars *vars;
@@ -40,7 +39,7 @@ void moby_destroy_effects_with_burst(Moby *moby,int sparks) {
         sign=math_random_int_below(2)?negativeSign:1;
         scratch.q=0; scratch.f[2]=1; scratch.f[3]=1;
         scratch.f[2]=func_002A7878_range(0.01f,0.025f);
-        puff=SpawnSpinningSparkParticle(moby->position,0.2f,1,1.02f,140000.0f,sign,&scratch,color,0);
+        puff=SpawnSpinningSparkParticle(moby->position, 0.2f, 1, 1.02f, sign, &scratch, 140000.0f, color, 0);
         if(puff) {
             puff_data=puff+0x20;
             *(short *)(puff+0xA)=math_random_int_range(50,80);

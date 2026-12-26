@@ -8,7 +8,6 @@
 #define FLASH_TEXTURE 44
 
 extern CameraPosition g_camera_target_view;
-extern void gfx_l00_init_default_block_2(WorldQuad *quad); /* gives a quad its default corners */
 
 /* Draws a flash at a position, facing the camera and turned at random: three glows over each other, each half as big as
    the one before. They go from faint to white. */

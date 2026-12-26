@@ -5,6 +5,7 @@
 
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "pvars/flying_projectile.h"
 extern void *part_spawn_ground_effect(void *, int, int, float, int, int, int, float, float, int);
 extern float g_effect_object_scale __attribute__((sda));
 extern int g_sign_sparkle_color_a __attribute__((sda));
@@ -16,7 +17,7 @@ extern char g_default_l13_effect_vector[] __attribute__((sda));
 char *SpawnEA7Moby_pal(char *owner, char *direction, char *position, int unused, float param)
 {
     float angle, scale;
-    char *p = position;
+    FlyingProjectileVars *p = position;
     char *q = owner;
     Moby *entity = CreateMoby(0xEA7);
 
@@ -29,9 +30,9 @@ char *SpawnEA7Moby_pal(char *owner, char *direction, char *position, int unused,
         *(VecQuad *)entity->position = *(VecQuad *)p;
         p = entity->pvars;
         *(VecQuad *)p = *(VecQuad *)direction;
-        *(char **)(p + 0x10) = q;
-        *(float *)(p + 0x14) = param;
-        *(float *)(p + 0x20) = 0.1500000059604645f;
+        p->owner = q;
+        p->damage = param;
+        *(float *)(&p->pad_18[8]) = 0.1500000059604645f;
         entity->flags |= 0x208;
 
         entity->rot[2] =
@@ -47,7 +48,7 @@ char *SpawnEA7Moby_pal(char *owner, char *direction, char *position, int unused,
         entity->alpha = 0x80;
         entity->flags |= 0x100;
         entity->scale = g_effect_object_scale;
-        *(int *)(p + 0x24) = 0;
+        p->frames = 0;
         scale = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(entity->position, 0xC, g_sign_sparkle_color_a, scale * 0.30000001192092896f, 0, 0xA,
                     (int)g_default_l13_effect_vector, scale, 0.0f, 0);

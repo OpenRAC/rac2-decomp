@@ -5,11 +5,12 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/particles.h"
 
-/* func_L13_00438D88 (-g: its line labels give the nop pair before both div.s).
+/* UpdatePathCamera (-g: its line labels give the nop pair before both div.s).
    Samples the camera's projected paths for the settings entry's mode, smooths
    the position and builds the camera frame.  The types differ from those of
-   L13_0041B670.c, hence a unit of its own. */
+   cam_path_start.c, hence a unit of its own. */
 
 
 typedef struct { int count; int reserved[3]; Vec4 point[0]; } CameraPath;
@@ -28,8 +29,6 @@ typedef struct {
 } CameraRouteRecord;
 extern CameraRouteRecord *g_cam_route_table __attribute__((sda));
 extern CameraPath *g_guard_path_table[];
-extern int Spline_AdvanceByDistance(void *, void *, int *, float *, int, float);
-extern int find_nearest_path_point(void *, void *, void *, int *, float *, int, float, float, float);
 
 
 typedef struct { char pad0[0x38]; float sample_distance; } CameraSettings;

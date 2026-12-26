@@ -7,4 +7,3 @@ extern int g_pal_return_value_b __attribute__((sda));
 int get_pal_return_value_b(void) {
     return g_pal_return_value_b;
 }
-

@@ -7,7 +7,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 
-/* func_US2_L14_003DFE88, the USA v2.00 copy of func_L14_003DE9B0: case 0 also records the
+/* swinging_glow_update_us2, the USA v2.00 copy of swinging_glow_update: case 0 also records the
  * current angle at vars + 0x1C, and case 2 fades the colour by the angle left to turn instead
  * of a hit timer. */
 

@@ -4,13 +4,12 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "game/render.h"
 
 #include "structs/voice.h"
 #include "structs/moby.h"
 extern void gfx_draw_scrolling_surface_quad(void *);
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void gfx_draw_scrolling_surface_quad(void *);
 
 /* Scrolling-surface effect: waits a random time in states 2 and 3, plays its looping sound, and draws its quad. (PAL: 50 Hz timings) */
@@ -58,4 +57,3 @@ void prison_scrolling_surface_update_pal(Moby *object)
     }
     gfx_add_draw_callback_third(gfx_draw_scrolling_surface_quad, object);
 }
-

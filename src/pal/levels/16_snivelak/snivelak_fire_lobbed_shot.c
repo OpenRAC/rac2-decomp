@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/hero.h"
 
 #include "pvars/snivelak.h"
 #include "structs/moby.h"
@@ -9,7 +10,6 @@ extern float g_snivelak_lobbed_shot_offset __attribute__((sda));
 extern float g_snivelak_lobbed_launch_rate __attribute__((sda));
 extern float g_snivelak_lobbed_angle_min __attribute__((sda));
 extern float g_snivelak_lobbed_angle_max[];
-extern float weapon_compute_shot_launch_speed(void *, void *, s32, float, float);
 extern char *SpawnExplosion_pal(void *, s32, s32, s32, float, float, s32, s32, s32, s32, s32, s32, s32, s32);
 extern char *part_spawn_spinning_fragment(s32, void *, void *, s32, float, float);
 

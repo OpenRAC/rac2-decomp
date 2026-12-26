@@ -17,7 +17,7 @@
  *
  * extern void *r1_D_00154A40;
  *
- * void *func_0011BAC8(void *arg0) {
+ * void *tty_ring_init(void *arg0) {
  *     char *self = (char *)&r1_D_00154A40;
  *     r1_D_00154A40 = arg0;
  *     *(void **)(self + 0x8) = self + 0x10;

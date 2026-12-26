@@ -4,15 +4,14 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
+
 
 extern int g_current_map_index MACRO_ADDR;
 extern Vec4 g_camera_l00_position;
-extern int FastDecTimer(void *);
 extern char *moby_get_target_info(unsigned char *);
-extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *);
-extern unsigned char *moby_get_or_find_target(void *,void *,int,float,float,float,float,float);
-extern float fast_vec_dist(void *,void *),math_fabs(float);
-extern void hud_add_moby_marker(void *,unsigned int,void *,int,int,int,float,float,float);
+extern unsigned char *moby_get_or_find_target(void *, void *, float, float, float, float, float, int);
+extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
 /* Looks for an enemy in front of the player and locks on to it, drawing a marker on the target. */
 void weapon_update_target_lock(Moby *object)
 {
@@ -20,20 +19,20 @@ void weapon_update_target_lock(Moby *object)
     ChopperVars *context=object->pvars;
     unsigned char *target,*descriptor;
     float aperture,distance;
-    FastDecTimer(&context->timer_1E);
-    if(object->state==1 && !g_hero.item_mode && !g_hero.item_near_wall && !context->timer_1E) {
+    FastDecTimer(&context->release);
+    if(object->state==1 && !g_hero.item_mode && !g_hero.item_near_wall && !context->release) {
         FastVecScale(&projection,g_hero.moby->rot_rows[2],0.75f);
         FastVecAdd(&projection,g_hero.motion.pos,&projection);
         vec_build_spherical_offset(facing.f,1.0f,g_hero.held_pose_rot[2],g_hero.held_pose_rot[1]);
         aperture=0.17453295f;
         if(g_current_map_index==1 && (void *)context->target_14 && (unsigned)(*(unsigned short *)((char *)((void *)context->target_14) + 0xAA)-MOBY_CLASS_SWAMP_MONSTER_I_ARM)<2)
             aperture=0.30543268f;
-        target=moby_get_or_find_target(&projection,&facing,0,aperture,0.3490659f,30.0f,0.78539824f,0.6108653f);
+        target=moby_get_or_find_target(&projection, &facing, aperture, 0.3490659f, 30.0f, 0.78539824f, 0.6108653f, 0);
         if(target) {
             if(target==(void *)context->target_18) {
-                if(FastDecTimer(&context->timer_1C)) {context->target_14=target;context->timer_1E=2;}
-            } else context->timer_1C=4;
-        } else {context->target_14=0;context->timer_1C=4;}
+                if(FastDecTimer(&context->acquire)) {context->target_14=target;context->release=2;}
+            } else context->acquire=4;
+        } else {context->target_14=0;context->acquire=4;}
         context->target_18=target;
     } else if(g_hero.item_mode) context->target_14=0;
     if((void *)context->target_14) {
@@ -44,6 +43,6 @@ void weapon_update_target_lock(Moby *object)
         } else point.q=*(VecQuad *)context->target_14->position;
         distance=fast_vec_dist(&g_camera_l00_position,&point);
         aperture=math_fabs(0.9f-distance*0.006666667f*0.65f);
-        hud_add_moby_marker(object,0xFF0FFF0F,&point,0x26,-1,4,aperture,0.0f,90.0f);
+        hud_add_moby_marker(object, aperture, 0xFF0FFF0F, &point, 0x26, 0.0f, -1, 90.0f, 4);
     }
 }

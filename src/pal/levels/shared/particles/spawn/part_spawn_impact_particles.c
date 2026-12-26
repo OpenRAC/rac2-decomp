@@ -1,18 +1,18 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-/* func_PAL_L02_00426DF8, the PAL copy of func_L02_00421DA0: the same C, at 50 Hz: lifetimes 60 and 40
-   become 50 and 33, the per-frame scale becomes 0.020000001f, and D_L02_001B1FB8 gains a factor of 1.44f. */
+#include "game/math.h"
+/* part_spawn_impact_particles_pal, the PAL copy of part_spawn_impact_particles: the same C, at 50 Hz: lifetimes 60 and 40
+   become 50 and 33, the per-frame scale becomes 0.020000001f, and g_ground_effect_gravity gains a factor of 1.44f. */
 #include "structs/vector.h"
 
-typedef struct { u8 reserved[0x140]; float position[4]; } FlareTargetView;
-extern FlareTargetView g_camera_l02_state __attribute__((nosda));
+extern CameraShake g_camera_l02_state __attribute__((nosda));
 extern float g_impact_particle_speed_min __attribute__((sda)),g_impact_particle_speed_max __attribute__((sda));
 extern float g_impact_particle_rise_min __attribute__((sda)),g_impact_particle_rise_max __attribute__((sda));
 extern float g_ground_effect_gravity __attribute__((sda));
 extern float g_impact_size_min __attribute__((sda)),g_impact_size_max __attribute__((sda));
 extern u32 g_ground_effect_color_a __attribute__((sda)),g_ground_effect_color_b __attribute__((sda));
-extern int func_001163B0(void);
 extern u8 *part_spawn_ground_effect(void *,int,u32,float,float,int,int,void *,int,float);
 
 /* Emit paired particles, choosing an outward or target-directed trajectory. */
@@ -43,7 +43,7 @@ void part_spawn_impact_particles_pal(void *origin,int count,int inner)
         position[1]+=math_random_signed_float_range(0,0.15f);
         position[2]+=math_random_signed_float_range(0,0.15f);
         if(!inner) {
-            if(!(func_001163B0()&1)) {
+            if(!(rand()&1)) {
                 FastVecScale(velocity,velocity,1.5f);
                 particle=part_spawn_ground_effect(position,50,g_ground_effect_color_a,size*0.35f,size,0,sign,velocity,0,g_ground_effect_gravity*1.44f);
                 if(particle) particle->draw_range=(u8)(FloatToInt(4.0f)+0x70);
@@ -57,7 +57,7 @@ void part_spawn_impact_particles_pal(void *origin,int count,int inner)
                 particle=part_spawn_ground_effect(position,33,g_ground_effect_color_b,size*1.4350001f,size*0.7f,1,-sign,velocity,0,g_ground_effect_gravity*1.44f);
             }
         } else {
-            if(!(func_001163B0()&1)) {
+            if(!(rand()&1)) {
                 FastVecScale(velocity,velocity,1.5f);
                 particle=part_spawn_ground_effect(position,50,g_ground_effect_color_a,size*0.3f,size,0,sign,velocity,0,g_ground_effect_gravity*1.44f);
                 if(particle) particle->draw_range=(u8)(FloatToInt(4.0f)+0x70);

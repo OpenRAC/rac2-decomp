@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/math.h"
-/* func_00285030 (680 bytes, 28 places): builds a textured sprite packet from the draw state
- * table D_001A6480. -G8 sibling of 00284FC0.c.
+/* gfx_build_screen_sprite_packet (680 bytes, 28 places): builds a textured sprite packet from the draw state
+ * table g_screen_adjust_offsets. -G8 sibling of put_draw_buffer_small.c.
  * Own unit: -O2 -G8 -ffunction-sections -frac2-sched-defer-const (config/cflags.txt). 0xE and
  * 0x8000 share $a2 in retail because the constant 0x8000 is born a cycle after t[1]'s store
  * ends its single-use pseudo; the switch defers a constant load issued right beside such a

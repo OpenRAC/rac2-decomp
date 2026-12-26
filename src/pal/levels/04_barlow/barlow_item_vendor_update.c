@@ -8,7 +8,7 @@
 #include "game/text.h"
 #include "game/animation.h"
 #include "game/ui.h"
-/* func_PAL_L04_00439C28, the PAL copy of func_L04_00434BB0: the same C, where 180 becomes 150,
+/* barlow_item_vendor_update_pal, the PAL copy of UpdateBarlowItemVendor: the same C, where 180 becomes 150,
    120 becomes 100, the two text ids change, the idle timer gets the 50 Hz scale, and the blend
    and smoothing rates are multiplied by 1.44 (1.2 squared) at the end. */
 #include "structs/weapon_row.h"
@@ -54,15 +54,13 @@ typedef struct { u8 pad[0x9c]; int x9c; } OtherVars;
 extern SlotFlagView g_slot_flag_view_a, g_slot_flag_view_b;
 extern void moby_reset_matching_effects_alt(char *);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern void func_002A0F48(void *);
-extern void level_apply_index_for_key(int);
 extern void hero_reset_position_and_direction_pal(void *,void *,int,int);
 extern int subtitle_request_voice_line_pal(int,int);
 extern void value_set_entry_by_index_pal(int,int);
 
-/* Offers the item in slot 0x27 of D_00139568 for sale: compares the currency with
+/* Offers the item in slot 0x27 of g_item_slot_to_record for sale: compares the currency with
    its cost, and on purchase plays a cutscene, charges the cost and clears the
-   linked moby's flags. D_L04_001B2224[1] is set while the cutscene runs. */
+   linked moby's flags. g_cutscene_flags[1] is set while the cutscene runs. */
 void barlow_item_vendor_update_pal(Moby *moby)
 {
     BarlowItemVendorUpdateVars *vars = moby->pvars;
@@ -109,7 +107,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
             (((char *)vars->child))[0x30] = (s8)moby->update_dist;
             *(u16 *)((u8 *)((char *)vars->child) + 0x32) = (u16)moby->draw_dist;
             (((char *)vars->child))[0x31] = 1;
-            func_002A0F48(vars->child);
+            refresh_moby_spatial_bounds(vars->child);
             moby_copy_hero_light((u8 *)vars->child);
         }
         moby_set_state(moby,1,-1);

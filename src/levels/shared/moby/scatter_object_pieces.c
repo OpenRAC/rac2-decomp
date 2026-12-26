@@ -2,15 +2,15 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/particles.h"
 #include "game/audio.h"
 #include "game/camera.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 
 extern void moby_get_anim_entry_count(void *, void *, void *);
-extern void func_L00_002EE078(void *, void *, void *);
-extern void func_L00_002EE058(void *, void *, void *);
+extern void vector_min(void *, void *, void *);
+extern void vector_max(void *, void *, void *);
 
 /* Transform and scatter the pieces of an object, remapping their positions into a box. */
 void ScatterObjectPieces(Moby *object, float *box, float *speed, float *spread,
@@ -53,8 +53,8 @@ void ScatterObjectPieces(Moby *object, float *box, float *speed, float *spread,
         FastVecAdd(&delta, state + 0x20, (*piece) + 0x10);
         FastVecSub(&position, &delta, &scaled);
         if (!(flags & 8)) transform_vector(&position, &position, inverse);
-        func_L00_002EE078(&low, &low, &position);
-        func_L00_002EE058(&high, &high, &position);
+        vector_min(&low, &low, &position);
+        vector_max(&high, &high, &position);
     }
     for (i = 0; i < count; ++i) {
         char *current = storage.pieces[i];

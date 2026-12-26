@@ -2,6 +2,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "game/gameplay.h"
 typedef struct { float position[4]; short life,alpha; int unused; float angle,size; } Glow;
 extern Glow g_glow_table[];
 extern char g_camera_eye_state[], g_glow_packet_template[];
@@ -11,8 +12,6 @@ extern GlowView g_view_params;
 /* The packet cursor: retail rereads it after every store through it, as for an array element. */
 extern int *g_dma_packet_cursor[] __attribute__((section(".sdata")));
 extern void multiply_vector_components(void *,void *,void *);
-extern int is_vector_outside_clip(void *);
-extern float FastSin(float),FastCos(float);
 /* Draws the 16 glow slots as rotated quads, clearing any slot that clips. */
 void DrawGlowSprites(void) {
     float v[4],clip[4];

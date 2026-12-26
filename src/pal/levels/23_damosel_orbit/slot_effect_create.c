@@ -12,7 +12,7 @@ extern void part_spawn_blue_explosion_pal(void *);
 
 /* spawns object 0x11DF at pos with parent's orientation, when one of the five slots is free:
    fills its vars from the arguments and, if it is in view, grades it against the reference
-   point at D_L23_001BA500 + 0x140 */
+   point at g_hero_l23_state_block + 0x140 */
 void *slot_effect_create_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 value3, s32 value4, s32 value5,
                         s32 value6, s32 value7, s32 value8, s32 value9, s32 value10, s32 value11, s32 value12) {
     VecQuad sphere;

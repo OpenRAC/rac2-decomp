@@ -19,7 +19,8 @@ typedef struct CombatActorVars {
     /* 0x4A0 */ f32 target[4];
     /* 0x4B0 */ void *aim_moby;
     /* 0x4B4 */ f32 turn_direction;
-    /* 0x4B8 */ u8 pad_4B8[0x8];
+    /* 0x4B8 */ u8 pad_4B8[0x4];
+    /* 0x4BC */ f32 unk_4BC;
     /* 0x4C0 */ struct Moby *target_4C0;
     /* 0x4C4 */ s32 weapon;
     /* 0x4C8 */ u8 pad_4C8[0x4];

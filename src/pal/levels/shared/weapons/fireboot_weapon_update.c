@@ -1,6 +1,7 @@
 #include "common.h"
-/* func_PAL_L00_003B4AD8, the PAL copy of func_L00_003B1270: the same C, where the 480-frame slot age
-   becomes 400, D_L00_001AF82C and D_L00_001AF830 are read as ints, and both spawn values take the
+#include "game/math.h"
+/* fireboot_weapon_update_pal, the PAL copy of fireboot_weapon_update: the same C, where the 480-frame slot age
+   becomes 400, g_fireboot_debris_count_base and g_fireboot_debris_kind_base are read as ints, and both spawn values take the
    50 Hz scale. */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,20 +15,19 @@ extern char g_effect_path_node_table[];
 extern int g_fireboot_debris_count_base __attribute__((sda));
 extern int g_fireboot_debris_kind_base __attribute__((sda));
 extern int g_frame_l00_counter MACRO_ADDR;
-/* One 28-byte entry of the slot table (layout as in L00_003B0CE8-g8.c): used holds the frame it was taken. */
+/* One 28-byte entry of the slot table (layout as in node_free_slot.c): used holds the frame it was taken. */
 typedef struct { unsigned char pad0[0xC]; int used; unsigned char pad10[4]; unsigned char id[8]; } SlotEntry1270;
 extern int g_pad_pressed_flags NOT_SDA;
 extern float g_fireboot_trail_params_a[4];
 extern float g_fireboot_trail_params_b[4];
 extern void node_free_slot(int);
 extern char *RecordHeroTrailNode(void *);
-extern int func_001163B0(void);
 extern void *part_spawn_debris_two_mode(void *,int,int,int,int,int,void *,float,float);
 extern void ref_L00_003B1270_0(int,int,int,void *,int);
 
 /* Releases slot-table entries taken 400 or more frames ago, steps the moby's state 0, 1, 2, and in
-   state 2 spawns a particle at the hero when the hero's button word has a bit of D_00138320 set
-   (recording it in a new slot when func_L00_003B0DA0 gives one); then hands both slot cursors to
+   state 2 spawns a particle at the hero when the hero's button word has a bit of g_pad_pressed_flags set
+   (recording it in a new slot when RecordHeroTrailNode gives one); then hands both slot cursors to
    ref_L00_003B1270_0. */
 void fireboot_weapon_update_pal(Moby *m)
 {
@@ -55,12 +55,12 @@ void fireboot_weapon_update_pal(Moby *m)
             entry = RecordHeroTrailNode((g_hero.motion.pos));
             if (entry) {
                 slot = g_trail_slot_head - 1;
-                random = ((s32)(g_fireboot_debris_count_base + (func_001163B0() & 7)) * 5 + 2) / 6;
-                result = part_spawn_debris_two_mode((g_hero.motion.pos), slot, 0, random, 1, (unsigned char)(((s32)(g_fireboot_debris_kind_base + (func_001163B0() & 3)) * 5 + 2) / 6), m, 1, 1);
+                random = ((s32)(g_fireboot_debris_count_base + (rand() & 7)) * 5 + 2) / 6;
+                result = part_spawn_debris_two_mode((g_hero.motion.pos), slot, 0, random, 1, (unsigned char)(((s32)(g_fireboot_debris_kind_base + (rand() & 3)) * 5 + 2) / 6), m, 1, 1);
                 *(int *)(entry + 0x10) = result;
             } else {
-                random2 = ((s32)(g_fireboot_debris_count_base + (func_001163B0() & 7)) * 5 + 2) / 6;
-                part_spawn_debris_two_mode((g_hero.motion.pos), 0, 1, random2, 1, (unsigned char)(((s32)(g_fireboot_debris_kind_base + (func_001163B0() & 3)) * 5 + 2) / 6), m, 1, 1);
+                random2 = ((s32)(g_fireboot_debris_count_base + (rand() & 7)) * 5 + 2) / 6;
+                part_spawn_debris_two_mode((g_hero.motion.pos), 0, 1, random2, 1, (unsigned char)(((s32)(g_fireboot_debris_kind_base + (rand() & 3)) * 5 + 2) / 6), m, 1, 1);
             }
         }
         break;

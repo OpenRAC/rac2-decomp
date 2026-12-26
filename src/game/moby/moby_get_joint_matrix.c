@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -26,7 +27,6 @@
  */
 #include "structs/moby.h"
 
-extern void vec_fast_helper_e(void *, unsigned long long);
 /* Builds a joint's position matrix and optional point list from the moby's animation data. Returns how many points it wrote. */
 int moby_get_joint_matrix(Moby *obj, char *m, char *out, int index) {
     char *class_data = obj->pclass;

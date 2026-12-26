@@ -4,6 +4,9 @@
 #include "game/particles.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 #include "pvars/flying_boss.h"
 #include "structs/moby.h"
@@ -12,13 +15,10 @@
 
 extern void timed_explosion_debris_update(void *);
 extern void part_spawn_masked_debris(void *,s32,void *,f32,f32,f32,f32,s32);
-extern void gfx_start_color_fade(void *, void *), gfx_update_color_fade(void *, void *);
 extern void value_set_entry_by_index_us2(s32, s32);
-extern s32 flag_set_first_pending(void *), fast_dec_word_timer(void *);
 extern void *SpawnExplosion(void *,s32,s32,s32,s32,s32,s32,s32,f32,f32,s32,s32,s32,s32);
 extern s32 coll_sweep_from_object(void *,f32,void *,s32,f32,f32,s32,s32,s32);
 extern void part_spawn_three_sparks(void *), part_l12_spawn_spark_spray(void *,s32);
-extern void FastVecAdd(void *,void *,void *), FastVecScale(void *,void *,f32), euler_rotation_basis(void *,void *);
 extern u8 g_sound_state[], g_hero_position[];
 extern u8 g_item_enabled_flags[] __attribute__((sda));
 typedef struct {

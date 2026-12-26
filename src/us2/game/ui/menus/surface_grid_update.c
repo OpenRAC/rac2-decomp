@@ -20,10 +20,6 @@ extern void ref_00302DA0_02(void);
 extern int ref_00302DA0_03(void);
 extern int FindSurfaceGridCell(char *, void *, int *, int *);
 
-/* func_00302A20 uses the quadword-copy profile in 00300618-qcopy.c. */
-
-/* func_00302A88 uses the debug profile in 00300618-state.c. */
-
 /* Resolve the player onto the surface grid and blend their height into it. */
 void surface_grid_update_us2(Moby *object)
 {
@@ -71,4 +67,3 @@ void surface_grid_update_us2(Moby *object)
         ++state->press_frames;
     }
 }
-

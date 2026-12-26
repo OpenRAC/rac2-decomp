@@ -12,4 +12,3 @@ void moby_trigger_explosion_pal(Moby *moby) {
     moby_explode(moby, explode_arg, explode_arg);
     moby->update_dist = 0xFF;
 }
-

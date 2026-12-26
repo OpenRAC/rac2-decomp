@@ -4,31 +4,13 @@
 #include "pvars/triggered_effect.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 
-/* func_L04_00417308 is defined in L04_00417308-hud-g8.c. */
+extern void part_spawn_scaled_bolts(struct Moby *moby, int multiplier, float height);
 
-/* func_L04_00418A58 is defined in L04_00418A58-g8.c. */
-
-/* func_L04_00418BF0 is in L04_00418BF0-g8.c. */
-
-/* func_L04_004195E0 is defined in L04_004195E0-g8.c. */
-
-/* func_L04_00419918 is defined in L04_00419918-g8.c. */
-
-/* func_L04_0041AD18 is defined in L04_0041AD18-g8.c. */
-
-/* func_L04_00432258 is defined in L04_00432258.c. */
-
-/* func_L04_004323F8 is defined in L04_004323F8.c. */
-
-/* func_L04_00432530 is defined in L04_00432530.c. */
-
-/* func_L04_0043BC58 is defined in L04_0043BC58-g8.c. */
-
-
-extern void func_002A10E8(void *a);
 
 /* Applies the fade size and colour of a linked object to the object it follows. */
 void moby_apply_fade_color_to_linked(Moby *moby)
@@ -54,13 +36,11 @@ void moby_apply_fade_color_to_linked(Moby *moby)
     scale = vars->fade;
     color = FastTweenColor(0x800000FF, *(s32 *)&vars->color_red, scale);
     set_moby_color(vars->linked, color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF);
-    func_002A10E8(vars->linked);
+    refresh_moby_spatial_bounds_from_basis(vars->linked);
 }
 
-/* func_L04_0043BEE8 is defined in L04_0043BEE8-g8.c. */
-
 extern char g_camera_l04_position[];
-extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Emits paired particles with opposite spin and randomized velocities. */
 void part_l04_spawn_spinning_pairs(float *pos, int count) {
@@ -88,16 +68,12 @@ void part_l04_spawn_spinning_pairs(float *pos, int count) {
         pos[0] += math_random_signed_float_range(0, 0.15f);
         pos[1] += math_random_signed_float_range(0, 0.15f);
         pos[2] += math_random_signed_float_range(0, 0.15f);
-        particle = part_spawn_ground_effect(origin, 60, size * 0.1f, size, 0x7F207F7F, 0, sign, velocity, 0, 0.002f);
+        particle = part_spawn_ground_effect(origin, 60, size * 0.1f, size, 0x7F207F7F, 0, sign, velocity, 0.002f, 0);
         if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
-        particle = part_spawn_ground_effect(origin, 60, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
+        particle = part_spawn_ground_effect(origin, 60, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0.002f, 0);
         if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
-
-/* func_L04_00454BF8 is matched in L04_00454BF8.c (built with -g). */
-
-/* func_L04_00455418 is in L04_00455418.c. */
 
 /* Smooth step: eases a value from 0 to 1 (3x^2 - 2x^3). */
 /* evaluates the ordered scalar cubic value squared times negative two times value plus three */
@@ -108,17 +84,9 @@ f32 math_smooth_step(f32 value) {
     return squared * value;
 }
 
-extern void func_33B9B0(char *a0, int a1, int a2);
 
-extern void *func_33E6B0(char *a0, int a1, int a2);
+extern void debris_spawn_ring(char *a0, int a1, float f12, float f13, float f14, float f15);
 
-extern void func_348788(char *a0, int a1, float f12);
-
-extern void func_382DF8(int a0, int a1, char *a2);
-
-extern void func_345860(char *a0, int a1, float f12, float f13, float f14, float f15);
-
-extern void func_3317E8(char *a0);
 
 /* Waits for a trigger, then plays a short effect sequence once it has fired. */
 void triggered_effect_update(Moby *moby)
@@ -127,23 +95,21 @@ void triggered_effect_update(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        func_33B9B0(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (func_33E6B0(moby, 0x4010000, 0) != 0 && vars->stays_on == 0)
-            func_33B9B0(moby, 2, -1);
+        if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->stays_on == 0)
+            moby_set_state(moby, 2, -1);
         moby->hit_slot = 0xFF;
         break;
     case 2:
-        func_348788(moby, 1, 0.0f);
-        func_382DF8(0, 0, moby);
-        func_345860(moby, 0x1E, 0.4f, 4.4f, 1.0f, 0.083333333f);
-        func_3317E8(moby);
+        part_spawn_scaled_bolts(moby, 1, 0.0f);
+        PlayMobySound(0, 0, moby);
+        debris_spawn_ring(moby, 0x1E, 0.4f, 4.4f, 1.0f, 0.083333333f);
+        DeleteMoby(moby);
         break;
     }
 }
-
-/* func_L04_00459408 is defined in L04_00459408.c. */
 
 /* rac1-decomp src/game/stub.c: func_001E97C8 */
 /* Takes an argument (callers pass one, e.g. r1_func_001EC210) and ignores
@@ -151,14 +117,6 @@ void triggered_effect_update(Moby *moby)
 int stub_l04_return_zero(void *unused) {
     return 0;
 }
-
-/* func_L04_0046CD68 is defined in L04_00417308-g8.c (this unit has no $gp access for it). */
-
-/* func_L04_0046CE68 is defined in L04_0046CE68.c. */
-
-/* func_L04_0046CFB8 is defined in L04_0046CFB8-g8.c. */
-
-/* func_L04_0046D250 is in L04_0046D250-g8.c. */
 
 extern s32 g_moby_definition_table __attribute__((sda));
 

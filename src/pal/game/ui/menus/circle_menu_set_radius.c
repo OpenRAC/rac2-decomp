@@ -4,10 +4,6 @@
 #include "game/particles.h"
 
 
-/* func_0033A688 is matched in 003399B0-g8.c (-G8 small data). */
-
-/* func_0033A6D8 is matched in 003399B0-g8.c (-G8 small data). */
-
 /* Measured target: byte-identical across all 27 levels. */
 void circle_menu_set_radius_pal(UiCircleMenu *a0, f32 a1) { a0->radius = a1; }
 
@@ -40,10 +36,6 @@ void *prompt_bar_construct_pal(UiPromptBar *bar)
 	return bar;
 }
 
-
-extern void prompt_bar_set_texts_enabled(unsigned char *owner, int value);
-
-/* func_0033ABD8 is matched in 003399B0-g8.c (-G8 small data). */
 
 /* Measured target: byte-identical across all 27 levels. */
 void prompt_bar_set_texts_enabled_pal(UiPromptBar *a0, s32 a1) { a0->texts_enabled = a1; }
@@ -103,4 +95,3 @@ void prompt_bar_draw_pal(UiPromptBar *object)
         }
     }
 }
-

@@ -1,3 +1,5 @@
+#include "names.h"
+#include "game/math.h"
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
 #include "common.h"
 #include "structs/particle.h"
@@ -6,7 +8,6 @@
 #include "vector_math.h"
 
 
-extern int func_001163B0(void); /* rand */
 extern u8 *g_part_tex_smoke_table; /* 8 pictures */
 
 #define SMOKE_LIFE 18 /* until it splits */
@@ -32,7 +33,7 @@ Particle *part_spawn_scaled_smoke(VecQuad *position, VecQuad *velocity, u8 flags
         turn = math_random_angle();
         puff->turn = turn;
         particle->spin = (int)(turn * 256.0f);
-        particle->texture = g_part_tex_smoke_table[func_001163B0() & 7];
+        particle->texture = g_part_tex_smoke_table[rand() & 7];
         puff->scale = scale;
         puff->flags = flags;
         puff->age = 0;
@@ -40,7 +41,7 @@ Particle *part_spawn_scaled_smoke(VecQuad *position, VecQuad *velocity, u8 flags
         if (flags < 5) {
             particle->size = math_random_float_range(IntToFloat(puff->scale) * (FULL_SIZE * 0.7f),
                                                      IntToFloat(puff->scale) * FULL_SIZE);
-            particle->timer = SMOKE_LIFE - func_001163B0() % 15;
+            particle->timer = SMOKE_LIFE - rand() % 15;
         } else {
             particle->size = IntToFloat(puff->scale) * FULL_SIZE;
             particle->timer = SMOKE_LIFE;

@@ -3,15 +3,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
-extern float fast_vec_dist(void *,void *),vec_distance_xy(void *,void *),vec_length_xy(void *);
-extern float fast_arc_tan(float,float),fast_subtract_rotations(float,float),math_random_float_range(float,float);
-extern float IntToFloat(int),math_wrap_angle_to_pi(float),FastSin(float);
-extern void FastVecScale(void *,void *,float),vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern void vec_add_random_offset(void *,float),anim_start_blended(void *,int,int,int);
-extern void joint_turn_update(void *,void *,int,float,float);
-extern void *projectile_l09_spawn(void *,void *,void *,int,int,float,float,float,float);
 extern int g_frame_l09_counter MACRO_ADDR;
 extern int D_L09_001B2388_gp SDATA(D_L09_001B2388);
 extern float g_enemy_sway_speed __attribute__((sda));

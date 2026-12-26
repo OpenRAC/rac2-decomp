@@ -2,15 +2,16 @@
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
 #include "vector_math.h"
+#include "game/ui.h"
+
 
 /* Weapon wheel. One scratch int holds the colour and then the name's length: the reassignment is why cprop leaves retail's copy into the colour register. */
 extern void hud_select_ring_slot(void *,int,float);
-extern int hud_is_open_done(void);
 extern int hud_screen_position(void *,int *,int *);
 extern int sprintf(char *,char *,...);
 extern int text_draw_centered_small(int,int,unsigned int,char *,int);
 extern char *GetLocalizedString(int);
-extern unsigned int func_001157AC(const char *);
+extern unsigned int strlen(const char *);
 extern int g_radial_slot_count;
 extern char **g_radial_menu_pages;
 extern int g_radial_menu_page_index __attribute__((sda));
@@ -18,7 +19,6 @@ extern int g_notice_owner __attribute__((sda));
 extern UiState *g_ui __attribute__((sda));
 extern int g_weapon_menu_slots[] MACRO_ADDR;
 extern int g_item_ammo_counts[];
-typedef struct { int active; char reserved04[0x44]; short localizedName; char reserved4A[0x3E]; unsigned short sellsAmmo; char reserved8A[4]; unsigned short ammoCapacity; char reserved90[0x50]; } WheelWeaponRecord;
 extern char g_str_ammo_format[];
 /* Draws the weapon wheel: highlights the selected slot and prints its ammo count and name. */
 int weapon_wheel_draw(char *menu)
@@ -27,7 +27,7 @@ int weapon_wheel_draw(char *menu)
     int alpha,x,y,i,selected,split,char_index,name_length,text_y;
     unsigned int scratch;
     char buffer[80], *text,*tail;
-    WheelWeaponRecord *record;
+    WeaponRow *record;
     unsigned char *fade=(unsigned char *)menu+0x70;
     menu_fade=IntToFloat(fade[0])/IntToFloat(8);
     if(menu_fade>1.0f) menu_fade=1.0f; else if(menu_fade<0.0f) menu_fade=0.0f;
@@ -52,12 +52,12 @@ int weapon_wheel_draw(char *menu)
     if(selected>=0 && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+selected*28)+0)) && !g_notice_owner) {
         int item_id=g_weapon_menu_slots[selected], value;
         float opacity;
-        record=(WheelWeaponRecord *)&g_weapon_l00_table[g_item_slot_to_record[item_id]].is_weapon;
+        record=(WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item_id]].is_weapon;
         opacity=menu_fade*selection_fade;
 
-        if(record->active && record->sellsAmmo) {
+        if(record->is_weapon && record->round_price) {
             value=g_item_ammo_counts[item_id];
-            sprintf(buffer,g_str_ammo_format,value,record->ammoCapacity);
+            sprintf(buffer,g_str_ammo_format,value,record->max_ammo);
             {
                 unsigned int ammo_color;
                 if (value) ammo_color=FastTweenColor(0x00f0f0f0,0x80f0f0f0,opacity);
@@ -68,9 +68,9 @@ int weapon_wheel_draw(char *menu)
         scratch=FastTweenColor(0x00f0f0f0,0x80f0f0f0,opacity);
         split=0;
         text=GetLocalizedString(g_weapon_l00_table[g_item_slot_to_record[(*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+selected*28)+0x18))]].tier_text);
-        if(text && func_001157AC(text)) {
+        if(text && strlen(text)) {
             unsigned int color=scratch;
-            scratch=func_001157AC(text);
+            scratch=strlen(text);
             name_length=scratch;
             tail=text;
             for(char_index=0;char_index<name_length;char_index++) {

@@ -3,6 +3,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 #include "structs/hero.h"
 #include "structs/collision.h"
@@ -71,8 +72,6 @@ typedef struct {
 extern CollisionHit g_collision_l30_result;
 extern void hover_read_inputs_full(float *,float *,float *,float *,float *,float *);
 extern void part_spawn_museum_dust_burst_pal(void *,void *,int,float,float,float,float,float,float);
-extern void moby_transform_joint_to_world(void *,int,void *);
-extern void make_hit_descriptor(void *,void *,int,void *,float);
 extern int coll_process_hit(void *,int,void *,void *,float);
 
 /* Moves the hover vehicle for one frame from the player's steering, speed, height and what it bumps into (PAL version). */

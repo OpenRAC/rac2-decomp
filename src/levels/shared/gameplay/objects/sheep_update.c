@@ -6,11 +6,11 @@
 #include "game/collision.h"
 #include "game/particles.h"
 #include "game/animation.h"
-/* func_L00_00402E50 is the level programs' copy of func_00331800
+/* sheep_update is the level programs' copy of wandering_creature_update
  * (src/game/gameplay/wandering_creature_update.c). It has its own unit for its jump table and
  * -frac2-hazard-labels, without which it does not match.
  *
- * func_002A7CA0 is void (see src/game/gameplay/creature_update_target_seeking.c). With a float
+ * MobySpringTurn is void (see src/game/gameplay/creature_update_target_seeking.c). With a float
  * declaration the call sets F0, which ends the F12 copy's dependence on the
  * later calls, and sched2 issues that copy after F14/F15, A0 and A1.
  * The arguments interleave by bank; each bank keeps its order. */
@@ -21,9 +21,7 @@
 extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_result;
 extern int g_active_tether_object;
 extern int g_hero_locked_flag, g_hero_action_blocked_flag;
-extern void explosion_effect_update(void *);
-extern void MobySpringTurn(float,void *,void *,float,float,float);
-extern int CollLine(void *,void *,int,void *,int);
+extern void MobySpringTurn(void *, float, void *, float, float, float);
 
 /* Updates a Sheep (moby class 3709): it wanders around, picks a new action now and then, and is removed if it falls into the wrong place. */
 void sheep_update(Moby *object)
@@ -104,7 +102,7 @@ void sheep_update(Moby *object)
             state->timer=math_random_int_range(400,600);
         }
         angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*0.017453294f);
-        MobySpringTurn(angle,object,&state->turn_velocity,0.00014544412260875106f,0.00043633237f,0.013089972f);
+        MobySpringTurn(object, angle, &state->turn_velocity, 0.00014544412260875106f, 0.00043633237f, 0.013089972f);
         vec_scale_to_length(temp,object->rot_rows,0.004166667f);
         FastVecAdd(dest,position,temp);
         saved=work.matrix;
@@ -113,14 +111,14 @@ void sheep_update(Moby *object)
             if (coll_test_point(position,1,object,0.5f) && g_collision_result.surface) qcopy(position,saved);
         } else {
             angle=FastAddRotations(object->rot[2],math_random_float_range(20,135)*0.017453294f);
-            MobySpringTurn(angle,object,&state->turn_velocity,4.848137541557662e-05f,0.00043633237f,0.013089972f);
+            MobySpringTurn(object, angle, &state->turn_velocity, 4.848137541557662e-05f, 0.00043633237f, 0.013089972f);
         }
         break;
     case 2:
         position=object->position;
         if (vec_distance_xy(position,(g_hero.motion.pos))<2) {
             angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*0.017453294f);
-            MobySpringTurn(angle,object,&state->turn_velocity,0.00014544412260875106f,0.00043633237f,0.013089972f);
+            MobySpringTurn(object, angle, &state->turn_velocity, 0.00014544412260875106f, 0.00043633237f, 0.013089972f);
             vec_scale_to_length(temp,object->rot_rows,0.004166667f);
             FastVecAdd(dest,position,temp);
             saved=work.matrix;
@@ -129,7 +127,7 @@ void sheep_update(Moby *object)
                 if (coll_test_point(position,1,object,0.5f) && g_collision_result.surface) qcopy(position,saved);
             } else {
                 angle=FastAddRotations(object->rot[2],math_random_float_range(-90,-10)*0.017453294f);
-                MobySpringTurn(angle,object,&state->turn_velocity,5.81776475883089e-05f,0.00043633237f,0.013089972f);
+                MobySpringTurn(object, angle, &state->turn_velocity, 5.81776475883089e-05f, 0.00043633237f, 0.013089972f);
             }
         } else {
             object->anim_speed=1;

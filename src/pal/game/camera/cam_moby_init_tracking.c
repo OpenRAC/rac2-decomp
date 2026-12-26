@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 
@@ -31,7 +32,6 @@ typedef struct TargetSeekerUpdateVars {
 } TargetSeekerUpdateVars;
 
 extern int moby_get_joint_matrix(void *, void *, int, int);
-extern void vec_transform_by_object_or_given(void *, void *, void *, int);
 extern void moby_get_joint_midpoint(void *, int, void *);
 
 void cam_moby_init_tracking_pal(Moby *obj, int mode, int index, void *a, void *b, unsigned char tag, float angle) {
@@ -135,4 +135,3 @@ int target_seeker_update_pal(Moby *obj)
         Fdb046c5d_FUN_002E5F00(sound_id, (char *)p + 0x20);
     return 0;
 }
-

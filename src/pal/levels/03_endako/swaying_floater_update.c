@@ -5,12 +5,13 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
-/* func_PAL_L03_003E61B0, the PAL copy of func_L03_003E1C88: the same C, where rename func_L01_002E1680 becomes func_PAL_L01_002E2968; rename func_L00_0032A258 becomes func_PAL_L00_0032C328; rename func_002ABBB8 becomes func_PAL_002AC718; expr 0.16666667f becomes 0.20000002f; expr 0.06666667f becomes 0.080000006f; scale func_002A7820(20, 30); lit 0xf4 becomes 0xcb. */
+/* swaying_floater_update_pal, the PAL copy of swaying_floater_update: the same C, where rename part_l01_spawn_spark_burst becomes part_l01_spawn_spark_burst_pal; rename part_explode_object_into_pieces becomes part_explode_object_into_pieces_pal; rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; expr 0.16666667f becomes 0.20000002f; expr 0.06666667f becomes 0.080000006f; scale math_random_int_range(20, 30); lit 0xf4 becomes 0xcb. */
 
 #include "pvars/swaying_floater.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/impact.h"
 
 extern f32 math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
 extern void part_l01_spawn_spark_burst_pal(void *, void *, int, int, int, float, float, float);
@@ -55,7 +56,7 @@ void swaying_floater_update_pal(Moby *obj)
         obj->next_seq = 1;
         vars->angle = math_random_angle();
         vars->angle_2 = math_random_angle();
-        *(float *)((char *)vars + 0x18) =
+        *(float *)(((u8 *)vars) + 0x18) =
             math_random_signed_float_range(g_floater_sway_range_a, D_L03_001B0AE0_1[1]) * 0.0003490659f;
         vars->second_speed =
             math_random_signed_float_range(g_floater_sway_range_b, D_L03_001B0AE8_1[1]) * 0.0003490659f;
@@ -79,9 +80,9 @@ void swaying_floater_update_pal(Moby *obj)
         FastVecScale(obj->position, basis + 0x10, g_floater_matrix_scale);
         FastVecAdd(obj->position, obj->position, vars);
         if (!vars->is_still) {
-            char *effect = moby_get_hit(obj, 0x4010000, 0);
+            Impact *effect = moby_get_hit(obj, 0x4010000, 0);
             if (effect) {
-                qcopy(vars->drift, effect + 0x10);
+                qcopy(vars->drift, effect->push);
                 moby_set_state(obj, 2, -1);
             }
         }
@@ -90,7 +91,7 @@ void swaying_floater_update_pal(Moby *obj)
             angle = FastAddRotations(fast_arc_tan(*(float *)(hero_base + 0x80) - obj->position[0],
                                             *(float *)(hero_base + 0x84) - obj->position[1]),
                               1.5707964f);
-            math_approach_target_with_direction_mode(&obj->rot[2], (char *)vars + 0x34, 0, angle, vars->accel,
+            math_approach_target_with_direction_mode(&obj->rot[2], vars->pad_34, 0, angle, vars->accel,
                           vars->accel, vars->max_speed);
             angle = fast_arc_tan(vec_distance_xy(g_hero.motion.pos, obj->position),
                               obj->position[2] - *(float *)(hero_base + 0x88)) * 0.63661975f;

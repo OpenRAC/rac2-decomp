@@ -85,17 +85,14 @@ return_value:
     return result;
 }
 
-extern void func_0027C540_5(long);
-extern void func_0027C660_5(void);
 extern void level_l00_call_module_handler_2(void);
 
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
 /* Implementation matching decompiled output */
 long setup_l00_run_three_return_zero_us2(void)
 {
-  func_0027C540_5(0);
+  SetupGifPaging(0);
   level_l00_call_module_handler_2();
-  func_0027C660_5();
+  DoGifPaging();
   return 0;
 }
-

@@ -1,4 +1,4 @@
-/* func_PAL_00296870, the PAL copy of func_00295F60 (src/game/render/draw_map_overlay.c): the same C
+/* DrawMapOverlay_pal, the PAL copy of DrawMapOverlay (src/game/render/draw_map_overlay.c): the same C
  * and flags, where the "no map" message becomes localized text 0x1BD3 printed in a text window
  * built from PAL-only data, the label backdrop grows by 2 and 8 pixels, and the label window's
  * flags word becomes 0x11. The window and label buffers are block locals: retail's frame shares
@@ -6,12 +6,14 @@
  */
 
 #include "common.h"
+#include "structs/font_window.h"
 #include "structs/hero.h"
 #include "game/render.h"
 #include "game/text.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 /* Adapted from Lombyte's project (GPL-3.0): src/assembly/textbin/ui/map/draw_map_overlay.c. */
 typedef struct DmaTag { u32 tag, addr, vif0, vif1; } DmaTag;
@@ -87,9 +89,6 @@ typedef struct {
     MapTextureInfo *textures;        /* 0x24 */
 } MapTextureTables;
 
-typedef struct {
-    s16 s[12];
-} FontWindow;
 
 typedef struct {
     s32 x0;
@@ -136,7 +135,6 @@ extern u64 GetFrameTexture(s32);
 extern void DrawHudSpriteSubpixel(s32,s32,s32,s32,s32,s32,s32);
 extern void text_format_localized_amount(s32,void *);
 extern s32 GetSpecialMapCoordinates(f32,f32,f32 *,f32 *,s32);
-extern s32 moby_get_current_variant_index(void);
 
 /* UNK_NoMapAvailable */
 void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
@@ -539,14 +537,14 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
                                               label_y + label_height + 8, 0x40000000, 0);
                                 text_format_localized_amount(i, label_buffer);
                                 memset(&text_window, 0, sizeof(text_window));
-                                text_window.s[1] = label_y + label_height;
-                                text_window.s[3] = label_x + label_width;
-                                text_window.s[4] = label_x + label_width / 2;
-                                text_window.s[5] = label_y + 4;
-                                text_window.s[8] = 0xF;
-                                text_window.s[9] = 0x11;
-                                text_window.s[0] = label_y;
-                                text_window.s[2] = label_x;
+                                text_window.bottom = label_y + label_height;
+                                text_window.right = label_x + label_width;
+                                text_window.x = label_x + label_width / 2;
+                                text_window.y = label_y + 4;
+                                text_window.line_height = 0xF;
+                                text_window.flags = 0x11;
+                                text_window.top = label_y;
+                                text_window.left = label_x;
                                 text_draw_window_medium(&text_window, 0x80FFA888, label_buffer, -1);
                             }
                         }

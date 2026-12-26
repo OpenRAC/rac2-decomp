@@ -1,13 +1,18 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/particles.h"
-#include "game/camera.h"
+#include "game/collision.h"
 #include "game/math.h"
+#include "game/moby.h"
 #include "game/audio.h"
+#include "game/camera.h"
+#include "game/render.h"
 
-/* func_PAL_L19_0041B440, the PAL copy of func_L19_004160A0: the same C at 50 Hz, with the timers, rates and
+extern struct Particle *part_spawn_fading_drift(void *position, void *velocity, int life, int color, int spin_speed,
+    int start_alpha, int end_alpha, float start_size, float end_size, float gravity, int picture);
+extern void part_spawn_random_direction_effect(void *, float, float);
+
+/* leviathan_update_pal, the PAL copy of leviathan_update: the same C at 50 Hz, with the timers, rates and
    velocities scaled and the table index spelled as a shift pair. */
 #include "pvars/homing_collectible.h"
 #include "structs/moby.h"
@@ -28,17 +33,11 @@ extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_nibble_table[];
 extern int leviathan_update_helper_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern int FastDecTimer(void *);
 extern char *cam_alloc_override_slot_pal(int);
 extern void SetDeathBits_pal(void *,int,int);
 extern int math_is_value_within_step_pal(void *,float);
-extern void func_002A0F48(void *);
 extern char *cam_moby_create_pal(void *,int,int,int,void *,void *,void *,int,float,float);
-extern void gfx_add_draw_callback_first(void (*)(void *),void *);
 extern void leviathan_draw_charge_flash(void *), part_emit_beam_muzzle_glow(void *), DrawGrelbinBeamEffect(void *);
-extern float math_random_signed_float_range(float,float), math_random_float_range(float,float);
-extern void make_hit_descriptor(void *,void *,int,void *,float);
-extern int CollLine(void *,void *,int,void *,void *);
 extern void moby_tick_timers_age(void *);
 
 /* Updates the Leviathan boss: eyes the hero, charges and fires its beam, takes hits and spawns the yeti it drops (PAL: 50 Hz timings). */
@@ -165,7 +164,7 @@ void leviathan_update_pal(Moby *obj)
                 spawned_actor->state=0; spawned_actor->command=0;
                 qcopy(spawned_actor->position,vars->child->position);
                 spawned_actor->position[2]+=1.0f;
-                func_002A0F48(spawned_actor);moby_copy_hero_light(spawned_actor);
+                refresh_moby_spatial_bounds(spawned_actor);moby_copy_hero_light(spawned_actor);
                 child_state=spawned_actor->pvars; child_state->anim_speed=0.1f;
                 anim_start_blended_pal(spawned_actor,1,0,20);
                 spawned_actor->anim_speed=child_state->anim_speed+child_state->anim_speed;spawned_actor->state=2;

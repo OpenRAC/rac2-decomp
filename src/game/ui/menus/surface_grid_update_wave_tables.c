@@ -2,13 +2,13 @@
 #include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 extern float g_surface_grid_noise_table[];
 extern int g_game_time;
 
-extern float FloatFraction(float);
 
-/* Fills three columns of the 64-entry, 32-byte-stride table at D_002222E0 from the state's
+/* Fills three columns of the 64-entry, 32-byte-stride table at g_surface_grid_noise_table from the state's
    parameters, one column for each flag bit (0x10, 0x40, 0x20) the state's word at +0x4C has
    clear: a sine of the wrapped phase 8 x 8 grid position, a cosine, and a sine again. */
 /* Calculates the wave noise tables that make the surface ripple over time. */

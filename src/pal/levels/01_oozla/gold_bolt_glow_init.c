@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* func_PAL_L01_0041BFF0, the PAL copy of func_L01_00416B30: the same data, where each timer goes through the
+/* gold_bolt_glow_init_pal, the PAL copy of gold_bolt_glow_init: the same data, where each timer goes through the
  * 50 Hz scale, so it counts up. */
 
 #include "pvars/gold_bolt4688.h"

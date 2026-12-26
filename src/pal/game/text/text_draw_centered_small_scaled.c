@@ -12,7 +12,7 @@ extern u8 *g_moby_array_end __attribute__((sda));
 extern u8 *g_moby_array __attribute__((sda));
 
 /* Scaled FontPrintCenter: x is moved left by half the scaled text width, then
- * the text is drawn with font texture 1. func_PAL_0027FB48 is declared with its
+ * the text is drawn with font texture 1. FontPrintScaled_pal is declared with its
  * integer and float parameters interleaved; each register bank keeps its
  * order, and the interleaving sets the order of the argument moves. */
 void text_draw_centered_small_scaled(int x, int y, u64 color, u8 *text, int length, float scale) {
@@ -50,7 +50,7 @@ extern int text_measure_width_medium_scaled(u8 *, int, float);
 extern u8 g_font_glyph_table_small[];
 
 /* Scaled FontPrintCenter: x is moved left by half the scaled text width, then
- * the text is drawn with font texture 1. func_PAL_0027FB48 is declared with its
+ * the text is drawn with font texture 1. FontPrintScaled_pal is declared with its
  * integer and float parameters interleaved; each register bank keeps its
  * order, and the interleaving sets the order of the argument moves. */
 void text_draw_centered_medium_scaled(int x, int y, u64 color, u8 *text, int length, float scale) {
@@ -70,4 +70,3 @@ extern void FontPrintWindow_pal(float);
 void text_window_print_unit_scale(void) {
     FontPrintWindow_pal(1.0f);
 }
-

@@ -8,9 +8,9 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/collision.h"
 
-extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
-extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, void *, char **, int *, float);
+extern void CalculateAimedLaunchVelocity(void *, void *, int, float, float, float, float, int);
 extern char *spider_bot_spawn(void *, void *);
 extern void ref_L00_003B7D48_00(void (*)(void *), void *);
 extern void helper_update_hit_test(void *);
@@ -48,7 +48,7 @@ void spiderbot_glove_pickup_update(Moby *moby) {
         vars->is_shown = 0;
         launch_velocity = velocity_storage;
         height = (hero->state.current == HERO_STATE_LOOK_WITH_WEAPON) ? 11.0f : 4.5f;
-        CalculateAimedLaunchVelocity(launch_velocity, pos, 0, 0, 1.6f, height, 0.13333334028720856f, 0.003055555745959282f);
+        CalculateAimedLaunchVelocity(launch_velocity, pos, 0, 1.6f, height, 0.13333334028720856f, 0.003055555745959282f, 0);
     }
     vars->has_hit = coll_trace_projectile_to_impact(pos, launch_velocity, vars, vars->normal, moby, &hit, &aux, 0.003055555745959282f);
     result = weapon_get_group(aux);

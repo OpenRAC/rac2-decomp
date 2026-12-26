@@ -5,9 +5,9 @@
 
 /* This unit is built with -G8: the body reaches a global through $gp. */
 
-/* func_L20_0044AC38: the id-list walk of group arg1 (the for(;;) shape of the matched
-   func_L20_0039E890), returning the first actor in state 1 and setting it up at arg2
-   heading along arg3.  D_L20_001B2FB8 and D_L20_001B2F9C are incomplete sda arrays read
+/* turret_spawn_from_group: the id-list walk of group arg1 (the for(;;) shape of the matched
+   group_activate_waiting_members), returning the first actor in state 1 and setting it up at arg2
+   heading along arg3.  g_group_count and g_group_l20_member_table are incomplete sda arrays read
    as [0]: retail's tied absolute macro loads (lui $r; lw $r,%lo($r)), which keep the
    table address in one register for the whole walk. */
 #include "structs/moby.h"

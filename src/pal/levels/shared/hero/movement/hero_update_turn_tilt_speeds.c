@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_PAL_L04_002D9718, the PAL copy of func_L04_002D9780: the same C, where lit 0.024f becomes 0.0288f. */
+/* hero_update_turn_tilt_speeds_pal, the PAL copy of hero_update_turn_tilt_speeds: the same C, where lit 0.024f becomes 0.0288f. */
 
 /* SPDX-License-Identifier: MIT
  * MIT License

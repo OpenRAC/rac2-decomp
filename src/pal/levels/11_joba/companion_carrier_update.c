@@ -3,9 +3,9 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/particles.h"
-/* func_PAL_L11_00467118, the PAL copy of func_L11_00461308: the same C, where func_002A7470
-   becomes func_PAL_002A7E68; func_L11_003DD068 becomes func_PAL_L11_003E0F10; 0.00027777778f
-   becomes 0.00040000002f; 0.034906592f becomes 0.04188791f; func_002A05A8 becomes
+/* companion_carrier_update_pal, the PAL copy of companion_carrier_update: the same C, where anim_start_blended
+   becomes anim_start_blended_pal; hoverbike_bomb_spawn becomes hoverbike_bomb_spawn_pal; 0.00027777778f
+   becomes 0.00040000002f; 0.034906592f becomes 0.04188791f; MobyAnimAdvance becomes
    func_PAL_002A0F68; 1.0f / 60.0f becomes 0.020000001f. */
 #include "pvars/companion_carrier.h"
 #include "structs/moby.h"
@@ -15,7 +15,6 @@
 extern void anim_start_blended_pal(char *, int, int, int);
 extern u8 *hoverbike_bomb_spawn_pal(u8 *, u8 *, u8 *, float);
 extern void func_PAL_002A0F68(char *);
-extern void func_002A0F48(char *);
 extern int g_l11_companion_record_index[] NOT_SDA __attribute__((sda));
 typedef struct { int unused; int flags; char pad[56]; } Entry61308;
 extern Entry61308 g_carrier_entry_table[];
@@ -98,7 +97,7 @@ void companion_carrier_update_pal(Moby *moby)
         FastVecScale(vec,moby->rot_rows[2],1.46f);
         FastVecAdd(vars->child->position,moby->position,vec);
         func_PAL_002A0F68((void *)vars->child);
-        func_002A0F48((void *)vars->child);
+        refresh_moby_spatial_bounds((void *)vars->child);
         FastVecScale(vec,moby->rot_rows[2],0.59f);
         FastVecAdd(pos,moby->position,vec);
         vec[0]=vec[1]=0.0f;

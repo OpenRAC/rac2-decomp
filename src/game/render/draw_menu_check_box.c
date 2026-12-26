@@ -36,8 +36,6 @@ int menu_blend_highlight_color(int start, int first, int second)
     return FastTweenColor(first, second, fraction);
 }
 
-extern void menu_stream_chunk_table_init(int);
-extern char *menu_stream_chunk_claim_free(int);
 extern void menu_clear_block_fields(void);
 extern void popup_set_flag_on(void *);
 extern volatile int g_menu_panel_active;
@@ -86,7 +84,7 @@ int controls_help_pictures_draw(char *object)
 
 extern int g_save_menu_screen;
 
-/* One save-slot summary row of the save context at D_001393E0 (28 bytes). */
+/* One save-slot summary row of the save context at g_memcard_state (28 bytes). */
 typedef struct {
     int state;              /* -1: empty slot */
     int score;
@@ -99,7 +97,7 @@ typedef struct {
 
 typedef struct {
     int head[12];
-    SaveRow records[4];     /* D_00139410 */
+    SaveRow records[4];     /* g_save_slot_rows */
     unsigned char gap[0x15C - 0xA0];
     int mode;
     int unknown160;
@@ -210,7 +208,7 @@ int save_slot_list_draw(char *menu)
     return 2;
 }
 
-/* The game state at D_001F2840, as far as the page menu uses it. */
+/* The game state at g_menu_system, as far as the page menu uses it. */
 typedef struct {
     u8 pad0[8];
     int field8;             /* 0x08 */
@@ -263,7 +261,6 @@ extern int g_current_map_index __attribute__((sda));
 extern int g_vram_frame_base __attribute__((sda));
 extern char g_loader_movie[];
 
-extern int map_find_table_index(int);
 
 /* Handles buttons on the page list: moves between pages and rows, goes back, or opens the page's own screen. */
 int mission_list_update(PageMenu *menu)

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 typedef struct {
     short id, animation;
@@ -21,7 +22,6 @@ extern StartupContext g_tutorial_probe_context;
 extern unsigned char g_startup_anim_slots[];
 extern float g_startup_anim_param __attribute__((section(".sdata")));
 extern int g_current_map_index __attribute__((section(".sdata")));
-extern void func_L00_00311238(void *, int, void *);
 
 /* Starts the configured startup animation for eligible objects in the level. */
 void anim_start_startup_animations(void)
@@ -45,7 +45,7 @@ void anim_start_startup_animations(void)
                     }
                     if (k < 7) {
                         unsigned char *slot = g_startup_anim_slots + k * 64;
-                        func_L00_00311238(object, table.entries[j].animation, slot);
+                        AttachManipulator(object, table.entries[j].animation, slot);
                         *(float *)(slot + 0x20) = scale;
                         *(float *)(slot + 0x24) = scale;
                         *(float *)(slot + 0x28) = scale;

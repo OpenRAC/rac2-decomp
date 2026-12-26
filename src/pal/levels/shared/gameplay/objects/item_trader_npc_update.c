@@ -1,12 +1,14 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/animation.h"
 #include "game/gameplay.h"
-#include "game/hero.h"
-#include "game/save.h"
+#include "game/math.h"
+#include "game/animation.h"
 #include "game/audio.h"
-/* func_PAL_L08_0043B690, the PAL copy of func_L08_00435A78: the same C, with PAL's text ids,
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/save.h"
+
+/* item_trader_npc_update_pal, the PAL copy of UpdateItemTraderNpc: the same C, with PAL's text ids,
    the 50 Hz scale on its timers and random periods, and 1.44f on the final speed and blend. */
 #include "enums/cheat.h"
 #include "structs/moby.h"
@@ -40,17 +42,13 @@ extern u8 g_cheats[] __attribute__((sda));
 extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
 
 extern s32 level_get_saved_count(void);
-extern void moby_disable_object_list_flags(void), moby_reset_vars_defaults(void *);
-extern void level_apply_index_for_key(void *), text_print_localized_formatted(int, ...);
-extern int req_push_queue(void *, int), game_is_either_mode_two(void);
-extern void moby_set_byte_on_group(int, int), moby_restore_object_list_flags(void);
+extern void moby_disable_object_list_flags(void);
+extern void text_print_localized_formatted(int, ...);
+extern void moby_restore_object_list_flags(void);
 extern void STUB_printf(const char *, ...);
-extern int FastDecTimer(void *), fast_dec_word_timer(void *), FloatToInt(float);
-extern float fast_arc_tan(float, float), FastDiffRots(float, float);
-extern float FastAddRotations(float, float), fast_subtract_rotations(float, float), vec_length_xy(void *);
 
 
-/* One 0x100-byte entity of the table at D_L08_001B29DC. */
+/* One 0x100-byte entity of the table at g_moby_array. */
 extern Moby *g_moby_array MACRO_ADDR;
 
 /* Words retail never moves into a delay slot are fields read at an offset from
@@ -69,8 +67,8 @@ extern char g_str_mystic_debug[];
 
 
 /* An interaction state machine at byte 0x20: offers an item for its price while
-   the quantity at D_001A7A00+0x1A covers it, then buys the remaining quantity back
-   at 1000 (10000 with the flag at D_001A7A00+0xA) each; afterwards aims the head at the hero. */
+   the quantity at g_player_stats+0x1A covers it, then buys the remaining quantity back
+   at 1000 (10000 with the flag at g_player_stats+0xA) each; afterwards aims the head at the hero. */
 void item_trader_npc_update_pal(Moby *moby)
 {
     float dest[4] __attribute__((aligned(16)));

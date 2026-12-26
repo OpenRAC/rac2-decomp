@@ -4,15 +4,16 @@
 #include "structs/hero.h"
 #include "game/camera.h"
 #include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 extern int g_frame_l00_counter;
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
 typedef struct { char pad[0x464]; u8 disabled[1]; } TriggerTable;
 extern TriggerTable g_level_work_area, g_controller_level_state;
 extern char *g_last_checkpoint_actor __attribute__((sda));
-extern int fast_dec_word_timer(int *), IsPointInCuboid(void *, int);
-extern float coll_probe_ground_height_below(void *, int, float), math_fabs(float);
-extern void level_capture_checkpoint_state(void *, void *), msg_box_show_short_text_id(int, int);
 /* Applies a regional activation trigger and records its checkpoint flags. */
 void checkpoint_trigger_update_pal(Moby *actor) {
     CheckpointTriggerVars *state = actor->pvars;

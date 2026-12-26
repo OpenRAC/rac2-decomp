@@ -5,27 +5,22 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/audio.h"
+#include "pvars/chopper.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 typedef struct { int first,second,third; } AllocationOffsets;
 typedef struct { void *data; int first,second; float cooldown; int timer; void *target,*previous; short acquire,release; } WeaponContext;
 extern unsigned int g_pad_pressed_flags;
 extern unsigned char g_chopper_weapon_index;
-typedef struct { char pad[0x54]; float rate; char rest[0x88]; } WeaponEntry;
 extern void weapon_update_target_lock(void *), weapon_release_shot_slots(void);
 extern void hud_add_moby_marker(void *,float,unsigned int,void *,int,float,int,float,int);
-extern int AcquireEntitySlot(void *,void (*)(void),int *);
-extern char*level_get_slot_body(int,void *);
-extern char *mem_round_up_to_16(void *);
-extern AllocationOffsets *level_get_slot_header(int,void *);
-extern void FastMemZero16(void *,int);
-extern int fast_dec_word_timer(int *),fast_dec_float_timer(float *);
-extern int math_is_below_plane_within_depth(float);
-extern void start_equipped_item_animation(void),initialize_moby_animation_blend(void *,void *,int,int,int,int);
+extern void initialize_moby_animation_blend(void *,void *,int,int,int,int);
 extern char *guided_rocket_create(void *,void *,int,void *,int,int);
 /* Runs the Chopper and Multi-Star weapon: sets up its shot slots, then fires when the button is pressed and the weapon is ready. */
 void chopper_update(Moby *object)
 {
     int existing;
-    WeaponContext *state=object->pvars;
+    ChopperVars *state=object->pvars;
     char *ctx=(char *)state;
     char *cursor,*base,*other,*result;
     int offset;
@@ -41,7 +36,7 @@ void chopper_update(Moby *object)
     switch(object->state) {
     case 0: {
         other=AcquireEntitySlot(object,weapon_release_shot_slots,&existing);
-        state->data=other;
+        state->unk_00=other;
         if(!existing) {
             cursor=level_get_slot_body(object->oclass,other);
             base=cursor;
@@ -62,7 +57,7 @@ void chopper_update(Moby *object)
             offsets->first=*(int *)((u8 *)ctx + 4);offsets->second=*(int *)((u8 *)ctx + 8);offsets->third=offset; }
         }
         object->state=1;*(short *)((u8 *)ctx + 0x1C)=4;
-        state->cooldown=0;state->target=0;state->previous=0;state->release=0;
+        state->cooldown=0;state->target_14=0;state->target_18=0;state->release=0;
         return;
     }
     case 1: case 2:
@@ -74,8 +69,8 @@ void chopper_update(Moby *object)
             if(fast_dec_float_timer((float *)(ctx+0xC)) && allowed &&
                (g_pad_pressed_flags & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames>=23 &&
                (g_hero.item_mode || g_hero.state.current==HERO_STATE_LOOK || g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) && get_ammo(22)) {
-                { WeaponEntry *w=(WeaponEntry *)&g_weapon_l00_table[g_chopper_weapon_index].is_weapon;
-                *(float *)((u8 *)ctx + 0xC)=1.0f/w->rate; }
+                { WeaponRow *w=(WeaponRow *)&g_weapon_l00_table[g_chopper_weapon_index].is_weapon;
+                *(float *)((u8 *)ctx + 0xC)=1.0f/w->shots_per_second; }
                 triggered=1;
             }
             secondary=0;
@@ -89,8 +84,8 @@ void chopper_update(Moby *object)
                     initialize_moby_animation_blend(g_hero.moby,other,g_hero.item_hold_anim,1,1,1);
                 }
                 object->state=2;
-                { WeaponEntry *w=(WeaponEntry *)&g_weapon_l00_table[g_chopper_weapon_index].is_weapon;
-                *(float *)((u8 *)ctx + 0xC)=1.0f/w->rate; }
+                { WeaponRow *w=(WeaponRow *)&g_weapon_l00_table[g_chopper_weapon_index].is_weapon;
+                *(float *)((u8 *)ctx + 0xC)=1.0f/w->shots_per_second; }
                 *(int *)((u8 *)ctx + 0x10)=8;
             }
         } else if(fast_dec_word_timer((int *)(ctx+0x10))) {finished=1;object->state=1;}

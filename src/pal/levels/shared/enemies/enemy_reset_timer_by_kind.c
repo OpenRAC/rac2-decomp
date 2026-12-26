@@ -7,7 +7,7 @@ typedef struct EnemyResetTimerByKindVars {
     /* 0x392 */ u16 unk_392;
 } EnemyResetTimerByKindVars;
 
-/* func_PAL_L18_0042D330, the PAL copy of func_L18_004286D0: the same C, with the halfword control
+/* enemy_reset_timer_by_kind_pal, the PAL copy of enemy_reset_timer_by_kind: the same C, with the halfword control
    scaled to 50 Hz. */
 extern void STUB_printf(void *);
 

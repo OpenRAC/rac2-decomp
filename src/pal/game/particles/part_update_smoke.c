@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 typedef struct {
     f32 velocity[3];
@@ -23,7 +24,6 @@ typedef struct {
     f32 position[4];
     SmokeMotion motion;
 } SmokeParticle;
-extern void part_kill(void *);
 
 /* Age a smoke particle: fade its colour towards grey and its alpha in and out. */
 void part_update_smoke_pal(SmokeParticle *p)
@@ -58,5 +58,3 @@ void part_update_smoke_pal(SmokeParticle *p)
     FastVecAdd(p->position, p->position, m);
     m->velocity[2] += 0.00072000007f;
 }
-
-

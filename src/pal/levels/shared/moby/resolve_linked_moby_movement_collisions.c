@@ -4,6 +4,7 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "structs/collision.h"
 #include "structs/moby.h"
@@ -23,7 +24,6 @@ extern int g_ship_record_word __attribute__((sda));
 extern void hero_apply_damage_pal(float);
 extern void ship_start_record_playback_pal(void *);
 extern int hero_is_state_flag_set(void);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void part_spawn_impact_trail(void *);
 
 /* Sweeps the linked moby's movement in short steps, resolving contacts and

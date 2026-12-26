@@ -2,7 +2,6 @@
 #include "structs/pad.h"
 
 
-
 /* walks the 30-entry history ring back from its head (at most arg1 entries) and returns the
    first entry's mask bits, storing how far back it was */
 s32 PadPressedWithin(u32 mask, s32 arg1, s32 *out)

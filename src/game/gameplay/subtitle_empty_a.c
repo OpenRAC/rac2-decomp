@@ -3,10 +3,15 @@
 #include "structs/ui.h"
 #include "structs/music.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 #include "game/text.h"
 #include "game/gameplay.h"
 #include "game/save.h"
-#include "game/ui.h"
+
+extern int hud_close_element_by_key(int key);
+extern void hud_queue_hint_message(int key, int value);
+extern int hud_set_slot_contents(int, int, void *, void *, void *, int, int);
 
 /* Qwen draft (branch qwen/autonomy, 2e797515), checked by tools/check.py */
 void hud_queue_hint_message(int, int);
@@ -134,14 +139,10 @@ void subtitle_clear_state(void)
 }
 
 
-/* func_00289178 is in 00289178.c. */
-
 /* Does nothing (empty stub). */
 void subtitle_empty_b(void)
 {
 }
-
-/* func_00289AA8 is in 00288D88-render.c. */
 
 extern short g_text_pair_table[][2];
 
@@ -195,7 +196,7 @@ func_0028A130(int eventId)
   return;
 }
 
-/* A seven-entry ring of key/value pairs: D_001B1866 counts the entries, D_001B1867 is the
+/* A seven-entry ring of key/value pairs: g_hint_message_count counts the entries, g_hint_message_head is the
  * first one's slot. The incomplete sda arrays give retail's absolute macro forms (`la`,
  * `lui $at` stores) at -G0. */
 extern unsigned char g_hint_message_count[] __attribute__((sda));
@@ -222,8 +223,6 @@ void hud_queue_hint_message(int key, int value)
 }
 
 
-/* func_0028A278 is defined in 0028A278.c with its qualified address profile. */
-
 typedef struct {
     int value;
     int timer;
@@ -246,7 +245,7 @@ extern int level_has_value_pair(void);
 extern void resident_hud_set_bolt_counter(int);
 extern void hud_reset_bolt_counter_display(void);
 
-/* Moves the shown bolt count (D_001A79F8 is the real one) to the real count: a change opens a
+/* Moves the shown bolt count (g_player_bolts is the real one) to the real count: a change opens a
  * transition row, 60 frames without a further change commit it, and the pending amount is then
  * applied over 15 frames. */
 void UpdateBoltCounter(void)
@@ -334,7 +333,7 @@ void UpdateBoltCounter(void)
     }
 }
 
-/* func_0028A670 (1,192 bytes, 28 places): the counters panel. This unit is built with
+/* DrawBoltCounterDeltas (1,192 bytes, 28 places): the counters panel. This unit is built with
  * -frac2-reload-lone-class-no-rotate -frac2-reload-reuse-pseudo-reg (config/cflags.txt): draw 2's
  * 0x8710 reload returns to $a2, which loaded the same pseudo in draw 1, and the draw-1 truncation's
  * one-register FP scratch class leaves the reload round robin alone, as retail
@@ -347,14 +346,12 @@ extern char g_str_bolt_counter_format[];
 extern UiState *g_ui __attribute__((sda));
 extern float g_hud_scale __attribute__((sda));
 extern int sprintf(char *, char *, ...);
-extern int func_001157AC(char *);
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 
 /* The display mode word beside the HUD scale. */
 extern int g_hud_mode __attribute__((sda));
 
 /* A HUD coordinate scaled for the display and rounded to a whole pixel; the display-mode test
-   has no effect on the result (as func_00326A10). */
+   has no effect on the result (as hud_draw_timer_a). */
 static __inline__ int hud_coord(float value, float scale, float half, int active)
 {
     float scaled = value * scale + half;
@@ -452,7 +449,7 @@ void DrawBoltCounterDeltas(void)
         }
         if (firstX) {
             sprintf(text, g_str_bolt_counter_format, g_bolt_counter_state.rows[i].value);
-            len = func_001157AC(text);
+            len = strlen(text);
             if (len > 0) {
                 width = widths.value[len - 1];
                 active = one;
@@ -462,14 +459,11 @@ void DrawBoltCounterDeltas(void)
                 id = image_table_find(g_ui->images, 179);
                 gfx_draw_scaled_object_two_axes((char *)id, second,
                     (float)secondX, (float)hud_coord((float)secondY, g_hud_scale, 0.5f, active), scale, scale, width);
-                text_draw_right_aligned_small(x, hud_coord((float)y, g_hud_scale, 0.5f, one), (int)color, (unsigned char *)text, func_001157AC(text));
+                text_draw_right_aligned_small(x, hud_coord((float)y, g_hud_scale, 0.5f, one), (int)color, (unsigned char *)text, strlen(text));
             }
         }
     }
 }
-
-
-/* func_0028AB70 is in 00288D88-init-g8.c. */
 
 
 /* The HUD arena at D_001B1870, RAC1's HudState at D_0019A4E8 (src/game/hud.c): heap_cur and
@@ -529,8 +523,6 @@ extern int g_hud_bank_buffer_size_a;
 extern int g_hud_bank_buffer_size_b;
 extern int g_hud_bank_buffer_size_c;
 extern int g_hud_bank_buffer_size_d;
-extern int gfx_upload_records_to_buffer_slot(int, int, int, int, int);
-extern int fast_decompress(int, int);
 /* Fetches the bank's stashed texture groups (handles at +0x94 on, sizes at +0x54 on) to dest at
  * a running offset and links each one. Groups 3 and 4 depend on mode: 0 takes 3, 1 takes 4, 2
  * takes both. */
@@ -647,10 +639,6 @@ char *hud_alloc_mem(int size)
     g_hud_pool_start = cursor + size;
     return cursor;
 }
-
-/* func_0028B338 is in 00288D88-g8.c. */
-
-/* func_0028B3D0 is in the -G8 sibling. */
 
 /* Calls a callee with (this, word at +32), copies six words from +36..+56 down to +4..+24, calls the function pointer at +48 with this when non-zero, then clears +104. */
 /* Finishes setting up a HUD element: copies its settings, runs its setup function and clears its busy flag. */
@@ -869,5 +857,3 @@ void hud_play_sound_effect(int arg) {
     resident_msg_box_init_long(arg, 1);
     ForceClaimNotice(13, 0, 1);
 }
-
-

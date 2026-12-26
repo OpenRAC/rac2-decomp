@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/particle.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -28,25 +29,17 @@ typedef struct JammingProjectileVars {
 
 extern unsigned char g_bouncing_weapon_index;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_thrown_l26_model_id __attribute__((sda));
 extern int g_ripple_l26_x __attribute__((sda)), g_ripple_l26_y __attribute__((sda));
-extern Collision g_projectile_l26_collision;
+extern CollisionHit g_projectile_l26_collision;
 extern WeaponRow g_weapon_l26_table[];
 extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 
 
-extern void func_002EE358(void *, void *, void *);
-extern void func_00324530(void *, void *, void *, void *);
-extern float func_002EE9C8(float, float);
-
-extern void func_002EE5F0(void *, void *, float);
-extern void func_002EE440(void *, void *, void *);
 
 
-/* The hero record of L26_002FC8D8-g64.c; its part list at +0x18C holds `count` objects. */
+/* The hero record of update_jamming_array_quad_vertices.c; its part list at +0x18C holds `count` objects. */
 typedef struct {
     char pad[0x30];
     int mode, timer;
@@ -70,8 +63,8 @@ extern int D_L26_001A9430_gp SDATA(D_L26_001A9430);
 extern int g_part_duration_range[] __attribute__((sda));
 extern int g_part_size_range[] __attribute__((sda));
 
-/* Walks the hero's part objects (sets flag 0x800 on id 0xE29, calls func_002E64A0 for id 0xD54,
-   passes id 4000 objects with private data to func_L00_00326048) and, while D_001A79F0 is 26, the
+/* Walks the hero's part objects (sets flag 0x800 on id 0xE29, calls UpdateEquipmentPieces for id 0xD54,
+   passes id 4000 objects with private data to math_store_angle_update_result) and, while g_current_map_index is 26, the
    hero mode is 0 and its timer below 260, emits eight particles from part 3's transform with
    ranged colour, kind, duration and size. */
 void hero_update_part_objects(void) {
@@ -132,24 +125,22 @@ void hero_update_part_objects(void) {
 float coll_sample_height_at_position(Moby *moby, void *plane_in, void *plane_out) {
     float sample[4];
 
-    func_002EE358(sample, plane_in, moby->position);
-    func_00324530(moby, sample, sample, plane_out);
-    return func_002EE9C8(sample[0], sample[1]);
+    FastVecSub(sample, plane_in, moby->position);
+    vec_transform_by_object_or_given(moby, sample, sample, plane_out);
+    return fast_arc_tan(sample[0], sample[1]);
 }
 
 /* Scales the three vertices of the record's triangle, ordering the middle pair
    by the caller's flag. */
 void vec_scale_triangle_vertices(u8 *tri, int swap_order) {
-    func_002EE5F0(tri, tri, 1.0f);
+    vec_scale_to_length(tri, tri, 1.0f);
     if (swap_order != 0)
-        func_002EE440(tri + 0x10, tri + 0x20, tri);
+        FastVecCross(tri + 0x10, tri + 0x20, tri);
     else
-        func_002EE440(tri + 0x10, tri, tri + 0x20);
-    func_002EE5F0(tri + 0x10, tri + 0x10, 1.0f);
-    func_002EE440(tri + 0x20, tri + 0x10, tri);
+        FastVecCross(tri + 0x10, tri, tri + 0x20);
+    vec_scale_to_length(tri + 0x10, tri + 0x10, 1.0f);
+    FastVecCross(tri + 0x20, tri + 0x10, tri);
 }
-
-/* func_L26_003547D8 is defined in L26_003547D8-g8.c (it reads its list through $gp). */
 
 /* Per-frame update for a thrown projectile: it moves along its velocity with gravity, checks what
    it hits, and on impact bounces or bursts into a spray of sparks. */
@@ -220,15 +211,15 @@ void projectile_update_thrown(Moby *moby) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_projectile_l26_collision;
+            CollisionHit *collision = &g_projectile_l26_collision;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     reread = &g_projectile_l26_collision;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_thrown_l26_model_id || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
@@ -238,7 +229,7 @@ void projectile_update_thrown(Moby *moby) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     moby->command = 1;
                     qcopy(moby->position, &collision->point);
                     reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -267,7 +258,7 @@ void projectile_update_bouncing_aged(Moby *moby) {
     JammingProjectileVars *vars = moby->pvars;
     char *position = moby->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -294,13 +285,13 @@ void projectile_update_bouncing_aged(Moby *moby) {
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         collision = &g_projectile_l26_collision;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 reread = &g_projectile_l26_collision;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_thrown_l26_model_id || model->oclass == 0x336) {
                     moby->command = 1;
                     {
@@ -315,7 +306,7 @@ void projectile_update_bouncing_aged(Moby *moby) {
             }
         } else {
             collision = &g_projectile_l26_collision;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 moby->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -337,24 +328,8 @@ void projectile_update_bouncing_aged(Moby *moby) {
 }
 
 
-/* func_L26_003D4590 is defined in L26_003D4590-g8.c (it reaches data through $gp and needs -frac2-zero-ti-por). */
-
-/* func_L26_003D4930 is matched in L26_003D4930-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L26_003D4AE8 is defined in L26_002EC840-g8.c (it reads the group count and a word through $gp). */
-
-/* func_L26_003DB818 is defined in L26_003DB818-g8.c. */
-
-/* func_L26_003DBE18 is defined in L26_002EC840-g8.c (it reads tuning words through $gp). */
-
 extern void enemy_attach_turn_child_parts(float, void *, void *, int, void *);
 extern char g_str_ground_effect_name[];
 
 
-/* func_L26_003DC128 lives in the -g8 sibling file (it reaches a global through $gp). */
-
-/* func_L26_003DF7E8 is defined in L26_003DF7E8-g32.c (its tables are read through $gp). */
-
-
-/* Implemented in L26_002EC840-0040C8A8.c. */
-
+/* Implemented in looping_effect_update.c. */

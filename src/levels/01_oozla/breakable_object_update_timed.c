@@ -1,10 +1,10 @@
 #include "common.h"
 #include "pvars/breakable_object_timed.h"
 #include "structs/moby.h"
-#include "game/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
 
 
 extern int g_oozla_intro_timer SDATA(D_L01_001AEC38);
@@ -15,7 +15,7 @@ extern float g_breakable_alpha_check_a __attribute__((sda));
 extern int g_breakable_active_limit __attribute__((nosda));
 extern int g_breakable_count SDATA(D_L01_001B3468);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, int);
-extern void part_spawn_scaled_bolts(char *, float, int);
+extern void part_spawn_scaled_bolts(char *, int, float);
 
 /* Update for a breakable object: counts itself, waits to be hit, bursts with a sound and retires after a timer. */
 void breakable_object_update_timed(Moby *moby_arg)
@@ -45,7 +45,7 @@ void breakable_object_update_timed(Moby *moby_arg)
         } else {
             part_spawn_masked_debris(moby, 0xF, offset, 1.0f, 3.0f, 2.0f, 4.0f, 0xFF);
         }
-        part_spawn_scaled_bolts(moby, 0.0f, 4);
+        part_spawn_scaled_bolts(moby, 4, 0.0f);
         PlayMobySound(0, 0, moby);
         moby_set_state(moby, 3, -1);
         return;
@@ -68,4 +68,3 @@ void breakable_object_update_timed(Moby *moby_arg)
         return;
     }
 }
-

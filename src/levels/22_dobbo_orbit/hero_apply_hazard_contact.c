@@ -1,4 +1,4 @@
-/* Contact response (the level-22 copy of func_L11_002CB130's routine): pushes the hero along the contact direction. */
+/* Contact response (the level-22 copy of hero_handle_contact_hit's routine): pushes the hero along the contact direction. */
 #include "common.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
@@ -34,7 +34,6 @@ extern s32 g_hero_l22_mode_state __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
-extern void hero_build_relative_point(void *, s32, float, float, float);
 extern void player_slot_clear_object(u8 *);
 
 /* Called when the hero touches a hazard object. Checks whether the hit counts, then knocks the hero back or hurts them, depending on the hero's state. */

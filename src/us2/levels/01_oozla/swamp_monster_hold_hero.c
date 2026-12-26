@@ -1,12 +1,12 @@
 #include "common.h"
 #include "game/hero.h"
-/* func_US2_L01_003C1CA8, the USA v2.00 copy of func_L01_003C08A0: the same C, without the debug print. */
+#include "vector_math.h"
+#include "game/math.h"
+/* swamp_monster_hold_hero_us2, the USA v2.00 copy of swamp_monster_hold_hero: the same C, without the debug print. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern int SetHeroMoveState_us2(int, int);
-extern void FastVecSub(void *, void *, void *), vec_clamp_length(void *, float);
-extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
 
 /* Drags the hero along with the swamp monster's joint while it holds him in its grip. */
 void swamp_monster_hold_hero_us2(Moby *object)

@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShooterVars {
@@ -21,20 +24,17 @@ extern u8 g_shooter_burst_count __attribute__((sda));
 extern int g_shooter_burst_delay_min __attribute__((sda)), g_shooter_burst_delay_max __attribute__((sda));
 extern u32 g_pad_pressed_flags[];
 extern char g_str_debug_stub[];
-extern float vec_distance_xy(void *, void *), fast_arc_tan(float, float);
 extern int moby_step_at_own_position_factor_pal(void *, float);
 extern int moby_step_at_own_position_pal(void *);
 extern int enemy_aim_at_target(void *);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
-extern int FastDecTimer(short *), fast_dec_byte_timer(u8 *);
-extern void SetDeathBits_pal(void *, int, int), moby_set_state(void *, int, int);
+extern void SetDeathBits_pal(void *, int, int);
 extern void moby_start_or_forward_anim_pal(void *, int, int, float), moby_apply_pending_speed_limits_pal(void *);
 extern u8 *shooter_fire_shot_pal(void *, int);
-extern int math_random_int_range(int, int), func_001163B0(void);
 extern void STUB_printf(const char *, ...);
 
 
-/* func_PAL_L18_0042D3B8, the PAL copy of func_L18_00428738: the same C, with its timers scaled to 50 Hz and
+/* shooter_update_ranged_attack_pal, the PAL copy of shooter_update_ranged_attack: the same C, with its timers scaled to 50 Hz and
    the burst's phase counted in fifths instead of sixths. */
 /* Advance the shared enemy's ranged attack and its two muzzle timers. */
 int shooter_update_ranged_attack_pal(Moby *moby)
@@ -109,7 +109,7 @@ int shooter_update_ranged_attack_pal(Moby *moby)
                 changed = 1;
                 vars->delay = (math_random_int_range(g_shooter_burst_delay_min, g_shooter_burst_delay_max) * 5 + 2) / 6;
                 vars->cooldown = (g_shooter_cooldown * 5 + 2) / 6;
-                moby_start_or_forward_anim_pal(moby, (func_001163B0() & 1) | 4, 0, 10.0f);
+                moby_start_or_forward_anim_pal(moby, (rand() & 1) | 4, 0, 10.0f);
                 moby_set_state(moby, 2, 6);
             }
             break;

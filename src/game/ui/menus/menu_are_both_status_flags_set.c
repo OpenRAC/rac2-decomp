@@ -3,9 +3,10 @@
 #include "structs/moby_blocks.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
+
 extern void FastMemSet(unsigned int *, unsigned int, int);
 extern char *g_moby_spawn_pool_end[] __attribute__((sda));
 extern char *g_moby_spawn_pool_start[] __attribute__((sda));
@@ -30,7 +31,6 @@ extern FallbackPredicate112Layout g_request_flag_table;
 
 extern u8 g_moby_animation_state_pool[];
 
-extern float func_00283CE0_4(int a);
 
 extern void Ff2d8e5ad_FUN_002A3110(unsigned char *a, int b, unsigned char *c);
 
@@ -47,36 +47,16 @@ extern void Ff2d8e5ad_FUN_00282CC0(unsigned char *a, unsigned char *b, unsigned 
 extern float Ff2d8e5ad_FUN_00282E48(unsigned char *a, unsigned char *b);
 
 
-extern void func_00282A60_1 (char *node, int zero, int size);
-
 extern void *g_moby_object_slots[16];
 
 extern u32 g_moby_object_slot_flags[16];
 
-extern void func_002A3F10_1(char *, int, int *, char *);
 
-extern void func_00282D30_4(char *, char *, float);
+extern void multiply_matrix(char *, char *, char *);
 
-
-extern void func_00283788_1(char *, char *, char *);
-
-extern void func_00282CC0_7(char *, char *, char *);
-
-extern void func_002A3F10_2(char *a, int b, char *c, char *d);
-
-extern void func_00282D30_19(char *a, char *b, float f);
-
-extern void func_00283098_6(char *a, char *b, char *c);
-
-extern void func_00282CC0_20(char *a, char *b, char *c);
 
 extern void get_moby_joint_matrices_batch(char *);
 
-extern void func_00282D30_7(char *, char *, float);
-
-extern void func_00283098_3(char *, char *, char *);
-
-extern void func_00282CC0_9(char *, char *, char *);
 
 typedef struct {
     unsigned char key;
@@ -135,11 +115,9 @@ Moby *CreateMoby(int classId)
     return 0;
 }
 
-/* func_0029F0C8 is defined in 0029F0C8.c. */
-
 extern char *g_moby_pool_end __attribute__((sda));
 extern int g_game_time __attribute__((sda));
-extern void func_002A0C68(char *, unsigned int);
+extern void update_moby_grids(char *, unsigned int);
 
 /* Takes a moby out of the level. The slot of one that was spawned is free two frames later. */
 void DeleteMoby(void *object)
@@ -150,7 +128,7 @@ void DeleteMoby(void *object)
     else
         moby->state = MOBY_FREE;
     moby->free_until = g_game_time + 2;
-    func_002A0C68((char *)moby, 0x80807F7Fu);
+    update_moby_grids((char *)moby, 0x80807F7Fu);
 }
 
 /* Finds the data of the two frames that the moby is between, and the sound of its animation. */
@@ -210,14 +188,14 @@ float moby_get_anim_value(Moby *moby)
         frame = moby->next_frame_data;
 
     if (moby->anim_time == 0.0f)
-        return func_00283CE0_4(*(short *)(frame + 4)) * 0.0625f;
+        return IntToFloat(*(short *)(frame + 4)) * 0.0625f;
 
     if (moby->seq != moby->next_seq || moby->frame > moby->next_frame)
-        return func_00283CE0_4(*(short *)(frame + 4)) * 0.0625f + moby->anim_time;
+        return IntToFloat(*(short *)(frame + 4)) * 0.0625f + moby->anim_time;
 
     next_frame = moby->next_frame_data;
-    value = func_00283CE0_4(*(short *)(frame + 4)) * (1.0f - moby->anim_time);
-    value = value + func_00283CE0_4(*(short *)(next_frame + 4)) * moby->anim_time;
+    value = IntToFloat(*(short *)(frame + 4)) * (1.0f - moby->anim_time);
+    value = value + IntToFloat(*(short *)(next_frame + 4)) * moby->anim_time;
     return value * 0.0625f;
 }
 
@@ -311,7 +289,7 @@ void moby_detach_manipulator(Moby *moby, Manipulator *part)
         if (cur->next == part)
             cur->next = part->next;
     }
-    func_00282A60_1((char *)part, 0, sizeof(Manipulator));
+    FastMemSet((char *)part, 0, sizeof(Manipulator));
 }
 
 /* Reserve or reuse an object slot, reset its associated state and return signed slot index */
@@ -349,11 +327,11 @@ void moby_transform_joint_point(Moby *moby, int jointIndex, char *out)
 
     n = jointIndex;
     f = moby->scale * 0.0009765625f;
-    func_002A3F10_1(moby, 1, &n, out);
-    func_00282D30_4(out + 48, out + 48, f);
+    get_moby_joint_matrices(moby, 1, &n, out);
+    FastVecScale(out + 48, out + 48, f);
     copy_matrix_rotation(buf, moby->rot_rows);
-    func_00283788_1(out, buf, out);
-    func_00282CC0_7(out + 48, out + 48, moby->position);
+    multiply_matrix(out, buf, out);
+    FastVecAdd(out + 48, out + 48, moby->position);
 }
 
 /* Gives the place of a joint of the moby in the world. */
@@ -366,10 +344,10 @@ void moby_transform_joint_to_world(void *object, int jointIndex, void *out)
     x = moby->scale;
     *(int *)(buf + 0x40) = jointIndex;
     x = x * 0.0009765625f;
-    func_002A3F10_2(moby, 1, buf + 64, buf);
-    func_00282D30_19(out, buf + 48, x);
-    func_00283098_6(out, out, moby->rot_rows);
-    func_00282CC0_20(out, out, moby->position);
+    get_moby_joint_matrices(moby, 1, buf + 64, buf);
+    FastVecScale(out, buf + 48, x);
+    matrix_mul_vec3(out, out, moby->rot_rows);
+    FastVecAdd(out, out, moby->position);
 }
 
 /* Brings N points from the space of the moby's model into the world. */
@@ -380,16 +358,14 @@ void moby_transform_point_list(Moby *moby, int n, char *p3, char *points)
     get_moby_joint_matrices_batch(moby);
     if (n > 0) {
         do {
-            func_00282D30_7(points, points, f);
-            func_00283098_3(points, points, moby->rot_rows);
-            func_00282CC0_9(points, points, moby->position);
+            FastVecScale(points, points, f);
+            matrix_mul_vec3(points, points, moby->rot_rows);
+            FastVecAdd(points, points, moby->position);
             points += 16;
         } while (--n != 0);
     }
 }
 
-
-/* func_0029FDF0 is in 0029DE38-textures-g8.c. */
 
 /* shared native body of family b52b2850e37f2b40 */
 void PatchMobyGifs(void)
@@ -435,7 +411,7 @@ out:
 }
 
 extern float g_light_direction[];
-extern void func_002A04E8(int, float *);
+extern void get_moby_light_direction(int, float *);
 
 /* Works out a small direction vector (length 0.14) from a stored angle and saves it, with a fixed -0.99 height. */
 void shadow_update_direction(void)
@@ -443,14 +419,12 @@ void shadow_update_direction(void)
     float v[2];
     float a;
 
-    func_002A04E8((int)g_hero.moby, v);
+    get_moby_light_direction((int)g_hero.moby, v);
     a = fast_arc_tan(v[0], v[1]);
     g_light_direction[0] = FastCos(a) * 0.14f;
     g_light_direction[1] = FastSin(a) * 0.14f;
     g_light_direction[2] = -0.99f;
 }
-
-/* func_002A0048 is in 0029DE38-dma.c. */
 
 extern char g_tex_upload_scratch[];
 extern void *g_scratch_upload_ptr __attribute__((sda));
@@ -487,10 +461,6 @@ void mem_restore_scratch_area(void)
 }
 
 
-/* func_002A0250 is in 0029DE38-textures-g8.c. */
-
-/* func_002A0300 is in 0029DE38-g8.c. */
-
 extern void DmaMobyTextures(void);
 extern void tex_upload_scratch_data(void);
 extern int ConfigureGraphicsSetupDmaChain(void);
@@ -507,6 +477,3 @@ int tex_run_upload_and_setup(void)
         result = ConfigureGraphicsSetupDmaChain();
     return result;
 }
-
-
-/* func_002A03C0 is in 0029DE38-g8.c. */

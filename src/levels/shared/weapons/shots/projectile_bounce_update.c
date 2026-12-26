@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "game/particles.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -6,6 +7,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -24,14 +26,11 @@ typedef struct ProjectileBounceVars {
     /* 0x1C */ s32 unk_1C;
 } ProjectileBounceVars;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_bounce_model_ptr __attribute__((sda));
 extern int g_ripple_l15_x __attribute__((sda)), g_ripple_l15_y __attribute__((sda));
-extern Collision g_hit_l15_result;
+extern CollisionHit g_hit_l15_result;
 extern WeaponRow g_weapon_l15_table[];
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 
 
 /* Moves a thrown projectile, bounces it off surfaces, and sprays sparks when it lands. */
@@ -102,15 +101,15 @@ void projectile_bounce_update(Moby *obj) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_hit_l15_result;
+            CollisionHit *collision = &g_hit_l15_result;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
                     reread = &g_hit_l15_result;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_bounce_model_ptr || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
@@ -120,7 +119,7 @@ void projectile_bounce_update(Moby *obj) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     obj->command = 1;
                     qcopy(obj->position, &collision->point);
                     reflect_vector(&frame.velocity, ctx, &collision->normal);
@@ -138,4 +137,3 @@ void projectile_bounce_update(Moby *obj) {
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
-

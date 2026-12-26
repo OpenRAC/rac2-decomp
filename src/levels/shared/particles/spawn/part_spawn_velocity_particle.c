@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 /* Particle.data of PARTICLE_COLOR_RAMP. */
 typedef struct {
@@ -12,7 +13,6 @@ typedef struct {
 } ColorRamp;
 
 extern u8 *g_part_tex_l04_velocity;
-extern int func_001163B0(void); /* rand */
 
 /* Spawns a particle that flies with a velocity and fades out over its life. */
 Particle *part_spawn_velocity_particle(void *position, void *velocity, int color, int life, float size)
@@ -23,7 +23,7 @@ Particle *part_spawn_velocity_particle(void *position, void *velocity, int color
     if (particle) {
         ramp = (ColorRamp *)particle->data;
         qcopy(particle->position, position);
-        particle->spin = func_001163B0();
+        particle->spin = rand();
         particle->color = color;
         particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
         particle->blend = PARTICLE_ADDS;

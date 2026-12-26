@@ -9,6 +9,7 @@
 #include "game/animation.h"
 #include "game/particles.h"
 #include "game/gameplay.h"
+#include "game/hero.h"
 
 
 /* Unknown-size SDA declarations retain the absolute macro address forms. */
@@ -22,7 +23,6 @@ extern float g_default_hit_direction[] __attribute__((sda));
 extern void shooter_entity_base_update_b(void *);
 extern void entity_spawn_death_effects_b(void *);
 extern void entity_tick_timers_ride_platform(void *);
-extern int hero_adjust_jump_speed_to_target(void *, float, float, float);
 
 /* Update the phase and behavior state, then run the common update pass. */
 /* Per-frame update for moby class 3370: it moves between its behaviour states, aims at its

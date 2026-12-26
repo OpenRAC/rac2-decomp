@@ -11,7 +11,6 @@ extern Table1 g_copy_setup_data;
 extern Table2 g_load_slots;
 extern void load_class_into_cache_slot(int, int);
 
-typedef struct { char pad[20]; int value; char rest[200]; } CacheRecord;
 extern short g_sequence_active_flag;
 extern int g_menu_choice_table __attribute__((sda));
 extern int g_current_item_slot __attribute__((sda));
@@ -30,16 +29,16 @@ void LoadClassIntoFreeCacheSlot(int value)
         Hero *hero = &g_hero;
         int primary_index = hero->selected_item[0];
         int second_index = g_menu_choice_table;
-        CacheRecord *rec = (CacheRecord *)&g_weapon_table[g_item_slot_to_record[primary_index]].is_weapon;
-        CacheRecord *rec2 = (CacheRecord *)&g_weapon_table[g_item_slot_to_record[second_index]].is_weapon;
+        WeaponRow *rec = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[primary_index]].is_weapon;
+        WeaponRow *rec2 = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[second_index]].is_weapon;
 
-        primary_value = rec->value;
-        second_value = rec2->value;
+        primary_value = rec->moby_class[0];
+        second_value = rec2->moby_class[0];
     }
     if (second_value == primary_value) {
-        CacheRecord *rec = (CacheRecord *)&g_weapon_table[g_item_slot_to_record[g_current_item_slot]].is_weapon;
+        WeaponRow *rec = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[g_current_item_slot]].is_weapon;
 
-        second_value = rec->value;
+        second_value = rec->moby_class[0];
     }
     slot_b = -1;
     if (primary_value == value)
@@ -70,9 +69,9 @@ void LoadClassIntoFreeCacheSlot(int value)
 
             if (slot_id != -1) {
                 Table1 *toc = &g_copy_setup_data;
-                CacheRecord *rec = (CacheRecord *)&g_weapon_table[g_item_slot_to_record[cur]].is_weapon;
+                WeaponRow *rec = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[cur]].is_weapon;
 
-                if (rec->value == toc->slots[slot_id].w)
+                if (rec->moby_class[0] == toc->slots[slot_id].w)
                     hero->pending_item[0] = 0;
             }
         }

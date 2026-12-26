@@ -4,7 +4,8 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-/* func_PAL_L03_003CBB00, the PAL copy of func_L03_003C7AC0: the same C, where 1.0f / 60.0f becomes
+#include "game/collision.h"
+/* held_platform_move_by_input_pal, the PAL copy of held_platform_move_by_input: the same C, where 1.0f / 60.0f becomes
    0.020000001f; 0.000277777785f becomes 0.00040000002f. */
 #include "pvars/spring_holder.h"
 #include "structs/voice.h"
@@ -16,7 +17,6 @@ extern float g_held_platform_turn_degrees __attribute__((sda)),g_held_platform_m
 extern float g_held_platform_clamp_scale __attribute__((sda)),g_held_platform_other_clamp_scale __attribute__((sda)),g_held_platform_special_clamp_scale __attribute__((sda));
 extern u8 g_held_platform_state_byte __attribute__((sda));
 extern float g_hero_l03_aux_state NOT_SDA, g_collision_hit_height NOT_SDA;
-extern int CollLine(void *,void *,int,void *,int);
 /* Moves the held platform from the stick input, with braking, and keeps its sound and ground check up to date. (PAL: 50 Hz timings) */
 void held_platform_move_by_input_pal(Moby *moby)
 {

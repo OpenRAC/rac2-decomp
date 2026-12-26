@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "game/collision.h"
 /* The incomplete SDA array keeps the particle vector address together;
  * -frac2-hazard-labels retains the visibility join on its required hazard nop.
  */
@@ -19,8 +20,7 @@ extern u8 g_moby_group_flags[];
 extern s32 g_current_map_index __attribute__((sda));
 extern VecQuad g_scratch_vec;
 extern float g_zero_l02_vector[] __attribute__((sda));
-extern s32 CollLine(void *, void *, s32, void *, s32);
-extern void *part_spawn_hero_relative(void *, void *, u32, s32, s32, s32, float);
+extern void *part_spawn_hero_relative(void *, void *, u32, float, s32, s32, s32);
 extern void energy_gate_draw_effect(u8 *);
 
 /* Track the four linked actors and fade the controller's visible effect. */
@@ -102,7 +102,7 @@ void energy_gate_update(Moby *object)
                 scratch[1].f[2] += math_random_float_range(-0.5f, 0.5f);
                 lifetime = (u8)math_random_int_range(30, 60);
                 shade = (u8)math_random_int_below(255);
-                part_spawn_hero_relative(scratch[1].f, g_zero_l02_vector, 0x60106070, lifetime, shade, 0, 1.0f);
+                part_spawn_hero_relative(scratch[1].f, g_zero_l02_vector, 0x60106070, 1.0f, lifetime, shade, 0);
             }
         }
         scale_vector(scratch[0].f, object, 0.0009765625f);

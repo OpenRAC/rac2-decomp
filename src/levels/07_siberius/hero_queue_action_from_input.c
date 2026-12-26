@@ -9,7 +9,7 @@ extern int g_current_map_index __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
 extern int hero_l07_set_move_state(int, int);
 
-/* Hand-adapted from func_L01_002ADDC8. */
+/* Hand-adapted from hero_read_input_command_flags. */
 /* Reads the newest button command and starts the matching hero action, such as an attack, a hover or a ledge grab. */
 void hero_queue_action_from_input(void)
 {

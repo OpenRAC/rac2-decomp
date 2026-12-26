@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/audio.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -25,7 +26,6 @@
  */
 #include "enums/snd_command.h"
 
-extern void snd_SendIOPCommandNoWait(s32 a, s32 b, s32 *c, s32 d, s32 e);
 
 /* Sets the reverb of CORE: type, depth, delay and feedback. */
 void snd_set_reverb_ex(s32 core, s32 type, s32 depth, s32 delay, s32 feedback) {

@@ -4,11 +4,10 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 
-/* func_US2_00327AB0, the USA v2.00 copy of func_00326CB8: the same C, where the
+/* pad_clamp_stick_to_vars_us2, the USA v2.00 copy of pad_clamp_stick_to_vars: the same C, where the
    first axis is negated only while the byte g_pal_enable_flag is clear. */
 
 extern unsigned char g_pal_enable_flag MACRO_ADDR;
-extern void func_00282C88_1(float *stick);
 
 /* Reads the pad stick, negates and clamps it to the unit range and stores the result and its length in the object's state (v2.00 copy). */
 void pad_clamp_stick_to_vars_pal(Moby *moby)
@@ -43,7 +42,7 @@ void pad_clamp_stick_to_vars_pal(Moby *moby)
     } else if (clamped_y < -1.0f) {
         vars->stick_y = -1.0f;
     }
-    func_00282C88_1(stick);
+    vec_clear_128(stick);
     stick[0] = vars->stick_y;
     stick[1] = vars->stick_x;
     vars->speed = FastVecLength(stick);

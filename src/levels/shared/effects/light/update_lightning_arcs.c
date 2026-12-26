@@ -24,7 +24,7 @@ typedef struct { Vec4 hdr; Vec4 p[4]; } ArcBase;
 extern ArcBase g_arc_bases[];
 extern Vec4 g_camera_l00_position;
 extern void UpdateScaledRecords(void);
-/* func_L00_002E6EF8 in most levels; its address differs per level. */
+/* gfx_add_draw_callback_third in most levels; its address differs per level. */
 extern void ref_L00_00395428_00(void *, void *);
 
 /* Updates the lightning arcs on the side of the hero while the special move is held. */

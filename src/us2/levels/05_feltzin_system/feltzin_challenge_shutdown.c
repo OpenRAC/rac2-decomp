@@ -1,8 +1,8 @@
 #include "common.h"
 
-/* func_US2_L05_00421A98, the v2.00 copy of func_L05_0041FE98: the same C, where the store of 1 to
+/* feltzin_challenge_shutdown_us2, the v2.00 copy of feltzin_challenge_shutdown: the same C, where the store of 1 to
    +0x2C comes after the store of 0 to +0x14, and a test of func_442860 before the two cached
-   records are freed clears +0x2C and sets the byte at +0x20 of D_L05_001B13B0. */
+   records are freed clears +0x2C and sets the byte at +0x20 of g_feltzin_controller_moby. */
 
 extern int g_feltzin_challenge_state[];
 

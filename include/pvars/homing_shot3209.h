@@ -2,6 +2,7 @@
 #define PVARS_HOMING_SHOT3209_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

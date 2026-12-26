@@ -4,14 +4,15 @@
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/render.h"
-#include "game/moby.h"
+#include "game/math.h"
 #include "game/gameplay.h"
-#include "game/particles.h"
+#include "game/moby.h"
+#include "game/render.h"
+
+extern struct Particle *part_spawn_short_lived(void *position, void *velocity, int max_alpha, struct Moby *owner);
 
 typedef float TaboraVec[4] __attribute__((aligned(16)));
 
-extern int func_001163B0(void);
 extern float g_beam_phases[] MACRO_ADDR;
 extern char *g_beam_slot_key[] MACRO_ADDR;
 
@@ -141,7 +142,7 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
             particle[0] = randomRadius * FastCos(randomAngle);
             particle[1] = randomRadius * FastSin(randomAngle);
             matrix_mul_vec3(particle, particle, g_slot_pane_matrices[row]);
-            corner = func_001163B0() & mask;
+            corner = rand() & mask;
             spark = part_spawn_short_lived(quad.corners[corner], particle, sparkCount, *owner);
             if (spark) {
                 base = g_ribbon_base_data;
@@ -151,7 +152,7 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
                 *(float *)(visual + 0x10) = 1 / IntToFloat(spark->timer);
                 *(u32 *)(visual + 0x18) = 0x7F207F;
                 spark->size = 150000;
-                corner2 = func_001163B0() & mask;
+                corner2 = rand() & mask;
                 spark = part_spawn_short_lived(quad.corners[corner2], particle, flashCount, *owner);
                 if (spark) {
                     visual = spark->data;

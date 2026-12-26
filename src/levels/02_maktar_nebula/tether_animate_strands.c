@@ -17,11 +17,7 @@ extern int g_tether_l02_ground_effect_color __attribute__((sda));
 extern float g_tether_strand_points[2][20][4];
 extern float g_tether_strand_prev_heights[20], g_tether_strand_sideways[20][4], g_tether_strand_heights[20];
 extern char g_zero_l02_vector[] __attribute__((sda));
-extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
-extern float IntToFloat(int), math_wrap_angle_to_pi(float), FastSin(float), FastCos(float), math_random_signed_float_range(float, float);
-extern float fast_arc_tan(float, float), math_random_float_range(float, float);
-extern int math_random_int_range(int, int), math_random_int_below(int);
-extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 typedef struct {
     char pad[0x20];
     float start[4];
@@ -121,10 +117,10 @@ void tether_animate_strands(Moby *actor) {
     spin = math_random_int_range(1, 8);
     if (math_random_int_below(2)) spin = -spin;
     radius = math_random_float_range(0.2f, 0.6f);
-    part_spawn_ground_effect(state->start, 15, radius * 0.3f, radius, g_tether_l02_ground_effect_color | 0x7F000000, 0, spin, toward, 0, 0.0f);
-    part_spawn_ground_effect(state->start, 15, radius * 0.15f, radius * 0.5f, 0x307F7F7F, 0, -spin, toward, 0, 0.0f);
+    part_spawn_ground_effect(state->start, 15, radius * 0.3f, radius, g_tether_l02_ground_effect_color | 0x7F000000, 0, spin, toward, 0.0f, 0);
+    part_spawn_ground_effect(state->start, 15, radius * 0.15f, radius * 0.5f, 0x307F7F7F, 0, -spin, toward, 0.0f, 0);
     spin = math_random_int_range(1, 8);
     if (math_random_int_below(2)) spin = -spin;
     radius = math_random_float_range(0.15f, 3.0f);
-    part_spawn_ground_effect(state->end, 12, radius * 0.1f, radius, g_tether_l02_ground_effect_color | 0x7F000000, 0, spin, g_zero_l02_vector, 0, 0.0f);
+    part_spawn_ground_effect(state->end, 12, radius * 0.1f, radius, g_tether_l02_ground_effect_color | 0x7F000000, 0, spin, g_zero_l02_vector, 0.0f, 0);
 }

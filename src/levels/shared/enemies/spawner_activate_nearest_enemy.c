@@ -6,7 +6,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 
-/* func_L18_004273F0 is a unit of its own: it needs the opt-in quadword-copy profile
+/* spawner_activate_nearest_enemy is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. It reads $gp data, hence -G8. */
 
 extern unsigned int g_condition_target_lists[];
@@ -32,7 +32,7 @@ void spawner_activate_nearest_enemy(Moby *obj)
     float targetPoint[4];
     u16 *listEntry;
     Moby *candidate;
-    u8 *candidateState;
+    ReceiverBotVars *candidateState;
     float distance;
 
     if (*(s32 *)vars->path_index == -1) {
@@ -54,7 +54,7 @@ void spawner_activate_nearest_enemy(Moby *obj)
             break;
         candidateState = candidate->pvars;
         distance = vec_distance_xy(candidate->position, targetPoint);
-        if (candidateState != 0 && (candidateState[0x399] & 1) != 0 && distance < bestDistance) {
+        if (candidateState != 0 && (candidateState->wake_flags & 1) != 0 && distance < bestDistance) {
             bestDistance = distance;
             bestObject = candidate;
         }

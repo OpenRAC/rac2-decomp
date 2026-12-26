@@ -3,7 +3,6 @@
 
 #include "structs/hero.h"
 #include "enums/item_id.h"
-extern int hero_pick_linked_anim_pair(int, int *, int *);
 extern int FindSlotTableKey(int, int *);
 extern void anim_start_blended_pal(void *, int, int, int);
 
@@ -58,4 +57,3 @@ void hero_sync_linked_object_anims_pal(int anim_id, int blend_arg, float speed)
     if ((unsigned char)second_object[0x43] != 1)
         anim_start_blended_pal(second_object, 1, 0, blend_frames);
 }
-

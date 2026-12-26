@@ -9,10 +9,10 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/audio.h"
+#include "game/particles.h"
 
 extern float g_grabber_field_value __attribute__((sda));
 extern float g_grabber_scale_factor __attribute__((sda));
-extern void part_init_effect_record(void *, void *, int, float);
 
 /* Updates a creature that waits for the player, grabs and holds him while it plays its animation, then lets go. The player is dragged towards it while he is held. */
 void hero_grabber_update(Moby *moby)

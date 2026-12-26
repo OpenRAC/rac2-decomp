@@ -2,17 +2,19 @@
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-#include "game/hero.h"
-#include "game/camera.h"
-#include "game/audio.h"
 #include "vector_math.h"
-#include "game/math.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 
-extern float cam_get_view_space_height(void *);
+extern void ApplyHeroGravityAndJumpMotion(void);
+extern void hero_apply_mode_transform(int, int, float);
+extern int hero_slot_item_id(int index);
+
 /* The EE passes the three floats independently of the two integer arguments. */
 extern void hero_build_relative_point(void *, float, float, float, int);
-extern int CollLine(void *, void *, int, int, int);
 
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern int g_pad_pressed_flags[];

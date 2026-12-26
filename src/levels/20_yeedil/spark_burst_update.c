@@ -5,6 +5,10 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/save.h"
 
 typedef struct YeedilEffectState {
     char pad00[0x30];
@@ -17,9 +21,7 @@ typedef struct YeedilEffectState {
 } YeedilEffectState;
 extern YeedilEffectState g_yeedil_state_prefix;
 extern int g_hero_vehicle_mode[] __attribute__((sda));
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int,
-                         int, int, int, int, float, float);
-extern void part_spawn_white_flash(void *, void *, int, float);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 
 /* Updates a spark-spraying effect (moby class 3882) during a Yeedil scene. At a set moment it fires a burst, then it keeps
@@ -42,8 +44,7 @@ void spark_l20_burst_update(Moby *object)
         if (state->mode != 7)
             break;
         if (state->frame == 157)
-            SpawnExplosion(state->second + 0x10, 1, 40, 20, 30, 40, 50, 1,
-                          1, 1, 0, 0, 1.5f, 20.0f);
+            SpawnExplosion(state->second + 0x10, 1.5f, 1, 40, 20, 30, 40, 50, 1, 1, 1, 0, 0, 20.0f);
         if ((unsigned int)(state->frame - 171) < 149) {
             moby_transform_joint_to_world(state->first, 0, position);
             position[2] += 0.03f;
@@ -58,16 +59,10 @@ void spark_l20_burst_update(Moby *object)
     }
 }
 
-/* func_L20_002DEBE0 is defined in L20_002DEBE0-g8.c (it reaches data through $gp). */
-
-/* func_L20_00310E38 is defined in L20_002DEBE0-g8.c (it reaches data through $gp). */
-
 extern unsigned char g_class_index_table[];
 
 extern void *g_class_info_table[];
 
-
-extern void func_002A0F48(void *);
 
 /* Turns a moby into another class: copies the new class settings (animation, size, collision) from the class tables. */
 void moby_change_class_from_tables(Moby *moby, int class_id)
@@ -105,7 +100,7 @@ void moby_change_class_from_tables(Moby *moby, int class_id)
             moby->metal_dist = 0x18;
         }
     }
-    func_002A0F48(moby);
+    refresh_moby_spatial_bounds(moby);
 }
 
 /* Catalogue defect: the row's first two words (0x0036AE68 `sw $t3,0x40($v1)` /
@@ -117,11 +112,7 @@ void moby_change_class_from_tables(Moby *moby, int class_id)
    `jr $ra` at 0x0036AF80.  It reaches data through $gp twice (0x0036AF0C
    and 0x0036AF58, both `lw $a0,-0x4800($gp)` -> 0x001AA7F0), so it belongs
    in the -G8 unit once the row is split. */
-/* func_L20_0036AE68 is defined in L20_0036AE68-g8.c (it reads its list through $gp). */
 
-extern void level_clear_first_table_entry(void);
-
-extern int request_begin_slot(int a, int b, int c, int d, int e);
 
 extern int g_cutscene_table[];
 
@@ -152,7 +143,7 @@ char *glow_effect_create(void *owner, void *position, int param1, int param2)
     int zero_addr;
     Moby *owner_ref;
 
-    effect = (char *)CreateMoby(0x12C2 /* moby class 4802 */);
+    effect = CreateMoby(0x12C2 /* moby class 4802 */);
     if (effect) {
         *(int *)&effect->parent = (int)owner;
         effect->update_dist = 0xFF;
@@ -174,8 +165,3 @@ char *glow_effect_create(void *owner, void *position, int param1, int param2)
     }
     return effect;
 }
-
-
-/* func_L20_0039BB18 is defined in L20_002DEBE0-g8.c (it reaches data through $gp). */
-
-/* func_L20_0039BEC8 is defined in L20_002DEBE0-g8.c (it reaches data through $gp). */

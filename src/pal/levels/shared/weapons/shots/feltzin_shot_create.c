@@ -2,6 +2,7 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
+#include "pvars/space_shot.h"
 extern float g_projectile_speed_normal __attribute__((sda));
 extern float g_projectile_speed_alt __attribute__((sda));
 extern float g_projectile_range_normal __attribute__((sda));
@@ -13,7 +14,7 @@ extern float g_projectile_scale_b __attribute__((sda));
 unsigned char *feltzin_shot_create_pal(void *position, void *direction, int value, char *owner, int kind)
 {
     Moby *object;
-    char *state;
+    SpaceShotVars *state;
     float speed;
     float duration;
     float distance;
@@ -29,13 +30,13 @@ unsigned char *feltzin_shot_create_pal(void *position, void *direction, int valu
         object->in_view = 1;
         object->state = 1;
         speed = (kind ? g_projectile_speed_alt : g_projectile_speed_normal) * 0.020000001f;
-        *(int *)(state + 0x24) = kind;
+        state->is_large = kind;
         duration = (kind ? g_projectile_range_alt : g_projectile_range_normal) / speed;
-        *(int *)(state + 0x18) = FloatToInt(duration);
-        *(float *)(state + 0x1C) = 1.0f / duration;
-        *(int *)(state + 0x10) = value;
-        *(char **)(state + 0x20) = owner;
-        *(int *)(state + 0x14) = 0;
+        state->timer = FloatToInt(duration);
+        state->step = 1.0f / duration;
+        state->target = value;
+        state->owner = owner;
+        *(int *)(&state->turn_velocity) = 0;
         if (kind)
             object->scale *= g_projectile_scale_b;
         else

@@ -11,7 +11,7 @@ extern int g_level_effect_enabled __attribute__((sda));
 /* The resident level index is also read through its GP address view. */
 extern int current_level_gp SDATA(D_001A79F0);
 extern float g_effect_direction_vec[4] __attribute__((sda));
-extern char *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, float, float, int);
+extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
 /* Spawns and moves the glowing particles that trail behind the object, on some levels only. */
 void UpdateBeamTrailParticles(Moby *object)
@@ -83,12 +83,12 @@ void UpdateBeamTrailParticles(Moby *object)
             vec_scale_to_length(step, step, -random_value);
             *life -= random_value;
             FastVecAdd(state, state, step);
-            effect = SpawnSpinningSparkParticle(state, 2.0f, 1.03f, 1, g_effect_direction_vec, 0x0A786E64, 1.045f, 210000.0f, 0);
+            effect = SpawnSpinningSparkParticle(state, 2.0f, 1.03f, 1.045f, 1, g_effect_direction_vec, 210000.0f, 0x0A786E64, 0);
             if (effect) {
                 effect[3] = kind;
                 *(short *)(effect + 0xA) = math_random_int_range(40, 70);
             }
-            effect = SpawnSpinningSparkParticle(state, 1.8f, 1.03f, 1, g_effect_direction_vec, 0x0AADA196, 1.045f, 210000.0f, 0);
+            effect = SpawnSpinningSparkParticle(state, 1.8f, 1.03f, 1.045f, 1, g_effect_direction_vec, 210000.0f, 0x0AADA196, 0);
             if (effect) {
                 effect[3] = kind;
                 detail = effect + 0x20;

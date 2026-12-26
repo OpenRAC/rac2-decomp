@@ -1862,7 +1862,6 @@ func_002E0F98	gfx_link_display_lists_track_size	links DMA lists and records peak
 func_002E11C0	gfx_begin_render_setup	advances buffer cursor, starts render setup (was BeginRenderBufferSetup)	
 func_002E1228	gfx_init_render_setup_state	asm called from setup, unclear (was InitRenderSetupState)	
 func_002E2C38	shrub_process_render_data	asm in shrub render block (was ProcessShrubRenderData)	
-func_002E31E8	vec_transform_vectors_vu0	asm uses VU0 ops (was TransformVectorsVu0)	
 func_002E3360	vec_process_vectors_vu0	asm uses VU0 ops (was ProcessVectorsVu0)	
 func_002E3478	cam_update_view_rotation	blends rotation of one view (was UpdateViewRotation)	
 func_002E3548	gfx_update_all_view_transforms	loops views calling update (was UpdateAllViewTransforms)	
@@ -1875,7 +1874,6 @@ func_002E3BD8	gfx_sky_gouraud_pieces_draw	shaded sky pieces (was DrawSkyGouraudP
 func_002E3E54	gfx_process_render_entry_a	asm unclear (was ProcessRenderEntryA)	
 func_002E3FA0	gfx_process_render_entry_b	asm unclear (was ProcessRenderEntryB)	
 func_002E40C8	gfx_process_render_entry_c	asm unclear (was ProcessRenderEntryC)	
-func_002E4388	vec_transform_vectors_vu0_alt	asm uses VU0 ops (was TransformVectorsVu0Alt)	
 func_002E4478	snd_probe_listener_occlusion_point	ground and wall test near listener (was ProbeListenerOcclusionPoint)	
 func_002E4528	snd_test_occlusion	line test between sound and listener (was TestSoundOcclusion)	
 func_002E45C8	snd_compute_falloff	fades volume over distance (was ComputeSoundFalloff)	
@@ -26475,3 +26473,71 @@ func_002D4948	ship_page_enter	the page of the pause menu that uses it, docs/game
 func_002CC6B0	menu_label_draw	the page of the pause menu that uses it, docs/game/ui.md (was render_configured_text_label)	override
 func_002D6F38	map_page_update	the page of the pause menu that uses it, docs/game/ui.md (was DrawMapScreen)	override
 func_L06_0035EA68	knockback_step	one frame of a thrown moby, as step_moby_motion in rac1-decomp (was mine_fall)	override
+func_0029D050	init_dma	RAC1 func_0020C268 InitDma, same place in miscproc.c	
+func_0029CFB0	dma_copy_through_scratchpad	copies quadwords 0x400 at a time to the scratchpad and out again with DMA channels 9 and 8	
+func_0029D0E0	flush_pending_texture_uploads	RAC1 func_0020C2F8, same place in miscproc.c; symbol_addrs says FlushPendingTexUploads	
+func_0029D258	draw_native_quad_vertices	draw_native_quads gives it the vertices when they are not packed	
+func_0029D398	draw_packed_native_quad_vertices	draw_native_quads gives it the packed vertices and their tint	
+func_0029D7C0	fast_decompress_spr_dma_wait	RAC1 func_0020C758, same code	
+func_002A04E8	get_moby_light_direction	RAC1 func_L00_00251388, same place in moby_frame_packet.c; blends two rows of the light table	
+func_002A0558	moby_bounds_distance	RAC1 func_L00_00251468, same code	
+func_002A05A8	MobyAnimAdvance	RAC1 func_L00_002514B8, next to moby_bounds_distance; symbol_addrs says UpdateMobyAnimation	
+func_002A08A0	build_resident_visibility_list	RAC1 func_0020E6B8, same place in mobyproc.c; symbol_addrs says BuildActiveMobyChain	
+func_002A0A28	build_resident_visibility_list_2	the second half of build_resident_visibility_list, which jumps here (RAC1 func_0020E838)	
+func_002A0B88	moby_grid_free_blocks	RAC1 func_0020E990, same place in mobyproc.c; symbol_addrs says ReleaseMobyGridBlockBits	
+func_002A0BE8	moby_grid_alloc_blocks	RAC1 func_0020E9F0, same place in mobyproc.c; symbol_addrs says AllocMobyGridBlockBits	
+func_002A0C68	update_moby_grids	RAC1 func_0020EA70, same place in mobyproc.c; symbol_addrs says UpdateMobyGridCells	
+func_002A0F48	refresh_moby_spatial_bounds	RAC1 func_0020ED48, same place in mobyproc.c; symbol_addrs says UpdateMobyBSphereAndGrid	
+func_002A10E8	refresh_moby_spatial_bounds_from_basis	RAC1 func_0020EEE8, same place in mobyproc.c: keeps the rows of the rotation	
+func_002A1130	evaluate_moby_anim_pose	RAC1 func_0020EF30, same place in mobyproc.c	
+func_002A1378	evaluate_moby_anim_pose_rotations	a part of evaluate_moby_anim_pose: the quaternions of the frame	
+func_002A1490	evaluate_moby_anim_pose_deltas	a part of evaluate_moby_anim_pose: steps of 8 or 16 bits by a 2-bit code	
+func_002A2450	capture_moby_blend_pose	RAC1 func_0020FC38, same place in mobyproc.c, same parameters	
+func_002A3110	compute_moby_joint_matrices	RAC1 func_002108E0, same place in mobyproc.c	
+func_002A4078	eval_marked_moby_joints	RAC1 func_00211808, same place in mobyproc.c and nearly the same size	
+func_002A4E68	MobyProc	RAC1 func_00212658, same parameters; symbol_addrs says BuildMobyVuChain	
+func_002A6640	find_sphere_around_point	the first of up to 32 spheres that holds the point, and how deep it is in	
+func_002A677C	light_moby_from_zones	blends the colour and the light of the zones around a moby into its own	
+func_002EF480	TfragProc	RAC1 func_002352C8, same place in tfragproc.c; symbol_addrs says CullAndEmitTfrags	
+func_002F00A8	ComputeTfragTextureUsage	RAC1 func_00235EF0, same place in tfragproc.c	
+func_002F0218	BuildTfragTextureDma	RAC1 func_00236060, same place in tfragproc.c; symbol_addrs says UploadTfragTextures	
+func_002F0468	LightTfrags	RAC1 func_002362B0, same place in tfragproc.c; symbol_addrs says PatchTfragVertexLighting	
+func_002F0B78	list_tfrags_in_light	writes the numbers of the pieces of the ground that a point light touches	
+func_002F0D00	remove_light_from_tfrags	gets the list of list_tfrags_in_light and the number of the light	
+func_002F1010	TieProc	RAC1 func_00236F00, same place in tieproc.c; symbol_addrs says CullAndBinTieInstances	
+func_002F1E88	emit_tie_draw_packets	symbol_addrs says EmitTieDrawPackets	
+func_002F2A38	emit_tie_lod_morph_packets	symbol_addrs says EmitTieLodMorphPackets	
+func_002F3300	BuildTieTextureDma	RAC1 func_002383D8, same parameter; symbol_addrs says UploadTieTextures	
+func_002F35B0	allocate_tie_texture_vram	symbol_addrs says AllocateTieTextureVram	
+func_002F3E78	LightTies	RAC1 func_00238688, same place in tieproc.c; symbol_addrs says PatchTieVertexLighting	
+func_002F4FA0	list_ties_in_light	writes the numbers of the ties that a point light touches	
+func_002F5118	remove_light_from_ties	the same code as remove_light_from_tfrags for the ties	
+func_00125A10	get_gs_display_offsets	symbol_addrs says GetGsDisplayOffsets	
+func_00126288	sceGsSetDefLoadImage	SDK: libgraph, its eight parameters and its call before sceGsExecLoadImage	
+func_00124418	sceGsResetPath	SDK: libgraph, resets VIF1 and VU1	
+func_00129148	sceVu0ScaleVector	SDK: libvu0, all four parts times one number	
+func_00129178	sceVu0UnitMatrix	SDK: libvu0	
+func_001290E0	sceVu0Normalize	SDK: libvu0	
+func_0011F628	EIntr	SDK: turns the interrupts on, next to DIntr	
+func_L00_002EDC90	scale_ticks	RAC1 func_001F9850, same code	
+func_L00_002EDCB8	scale_by_frame_scale_sq	RAC1 func_001F9878, same place in fastfunc.c	
+func_L00_002EDCC8	scale_ticks_by_frame_scale_sq	RAC1 func_001F9888, same place in fastfunc.c	
+func_L00_002EDCF0	multiply_global_scale	RAC1 func_001F98B0, same place in fastfunc.c: times inv_frame_scale	
+func_L00_002EDD00	scale_game_frame_count	RAC1 func_001F98C0, same place in fastfunc.c	
+func_L00_002EDD28	scale_by_frame_time_level	RAC1 func_001F98E8, same place in fastfunc.c	
+func_L00_002EDD38	scale_by_frame_time_sq	RAC1 func_001F98F8, same place in fastfunc.c	
+func_L00_002EE058	vector_max	the larger of each part of two vectors	
+func_L00_002EE078	vector_min	the smaller of each part of two vectors	
+func_L00_002EE0C0	clear_vector_xyz	sets x, y and z to 0	
+func_L00_002EE290	vector_length_sq	x * x + y * y + z * z	
+func_L00_002EE340	is_point_in_sphere	1 when the point is nearer to the sphere's middle than its w	
+func_L00_002EE4D8	clamp_vec_length_xy	RAC1 has the same name for it: makes x and y no longer than the limit	
+func_L00_002E0200	coll_capsule	RAC1's name: the position, the radius, the height, flags and the moby to leave out	
+func_L00_002E2048	get_coll_hit_surface_kind	bits 5 and 6 of the flags of the last hit, -1 without a hit	
+func_L03_002EFB60	scale_matrix_rows	all four rows of a matrix times one number	
+func_L22_002F3B38	multiply_vectors_xyz	each part of two vectors multiplied	
+func_L00_0036EF68	set_shrub_color	(assumed) writes a colour into the instance and all its packets	
+func_L00_00314D40	compute_model_joint_matrices	(assumed) the code of compute_moby_joint_matrices for a model without a moby	
+func_L00_00316F60	compute_moby_joint_matrices_spr	(assumed) the same start as capture_moby_blend_pose, and leaves the joints in the scratchpad	
+func_002E31E8	list_shrubs_in_light	writes the numbers of the shrubs that a point light touches (was vec_transform_vectors_vu0)	override
+func_002E4388	vec_transform_vectors_vu0_alt	asm uses VU0 ops (was TransformVectorsVu0Alt)	

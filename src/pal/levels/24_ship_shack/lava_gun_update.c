@@ -16,6 +16,7 @@
 #include "game/render.h"
 #include "game/camera.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LavaL24GunUpdateVars {
@@ -47,19 +48,11 @@ extern char *g_area_hit_targets[];
 extern int g_hero_locked_flag;
 extern int g_game_l00_mode;
 extern char ref_L00_00419C98_00[];
-extern unsigned char *mem_align_up_sixteen_alt(int);
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 extern int coll_process_hit(float, char *, int, char *, int);
-extern void make_hit_descriptor(void *, char *, int, void *, float);
-extern int StartAttachedEffect(char *, int, char *);
-extern void AppendVectorRingEntry(char *, char *, void *, int);
-extern void lava_gun_update_blobs(char *);
-extern void lava_gun_update_ring_entries(char *);
-extern void part_l00_update_effect_slots_2(char *);
 extern void ref_L00_00419C98_01(void *, char *);
 
-/* func_PAL_L24_003FED38, the PAL copy of func_L00_00419C98: the same C, where the two
-   40-frame counts take the 50 Hz scale and the six func_002AA3A8 rates are multiplied by 6/5. */
+/* lava_l24_gun_update_pal, the PAL copy of lava_l00_gun_update: the same C, where the two
+   40-frame counts take the 50 Hz scale and the six math_spring_float_to_goal rates are multiplied by 6/5. */
 
 /* Initializes the effect tables on first update, processes nearby targets while active,
    and advances the emission vector and scrolling phases. */

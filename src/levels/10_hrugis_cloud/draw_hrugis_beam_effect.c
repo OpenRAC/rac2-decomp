@@ -3,8 +3,9 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/moby.h"
+#include "game/math.h"
 
-/* A textured quad as func_00281DE8 sets it up and func_00280B90 draws it. */
+/* A textured quad as gfx_init_quad_packet_state sets it up and draw_world_quad draws it. */
 typedef struct {
     f32 corners[4][4];          /* 0x00 */
     u32 color[4];               /* 0x40: one per corner */
@@ -21,18 +22,17 @@ typedef struct {
     f32 scroll[2];              /* 0x270: texture scroll of the two beam layers */
 } BeamVars;
 
-/* The moby, as far as func_L10_003F61C8 reads it: one 0x100-byte moby table entry. */
+/* The moby, as far as DrawHrugisBeamEffect reads it: one 0x100-byte moby table entry. */
 
 /* The moby table. Read as [0] of an incomplete sda array, for the absolute lui/lw
    load (docs/build/compiler-notes.md). */
 extern Moby *g_moby_base_table[] __attribute__((sda));
 extern u8 g_view_origin_vec[];
 
-extern s32 func_001163B0(void);
 
 /* Draws the beam from the moby to a joint of its target moby: two scrolling layers (each
    frame one of two textures at random) and a wider glow, each a quad either side of the
-   line facing D_L10_001B9680, then two sprites at the far end. */
+   line facing g_view_origin_vec, then two sprites at the far end. */
 void DrawHrugisBeamEffect(Moby *moby)
 {
     BeamQuad q;
@@ -56,7 +56,7 @@ void DrawHrugisBeamEffect(Moby *moby)
     qcopy(end, matrix[3]);
 
     /* First layer. */
-    if (func_001163B0() & 1)
+    if (rand() & 1)
         gfx_init_quad_packet_state(&q, 0x17, 0, 0x80);
     else
         gfx_init_quad_packet_state(&q, 0x30, 0, 0x80);
@@ -91,7 +91,7 @@ void DrawHrugisBeamEffect(Moby *moby)
     draw_world_quad(&q, 0, 0);
 
     /* Second layer. */
-    if (func_001163B0() & 1)
+    if (rand() & 1)
         gfx_init_quad_packet_state(&q, 0x17, 0, 0x80);
     else
         gfx_init_quad_packet_state(&q, 0x2F, 0, 0x80);

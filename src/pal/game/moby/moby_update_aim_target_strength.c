@@ -1,6 +1,7 @@
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
 
-extern s32 func_001163B0(void);
 extern f32 func_002A7940_5(void);
 extern f32 func_002A7878_10(f32, f32);
 extern f32 func_00283180_3 (f32);
@@ -20,8 +21,6 @@ typedef struct SourceView {
     u8 b28;
     float f2C;
 } SourceView;
-extern RecordView *moby_get_target_info(s32);
-extern char *moby_get_hit_reaction(s32);
 extern u8 moby_get_kind_slot(u8 *);
 
 /* Tracks which target the player is aiming at and returns an updated strength value, with a short delay before switching (PAL). */
@@ -82,4 +81,3 @@ f32 moby_update_aim_target_strength_pal(s32 id, SourceView *src) {
     }
     return strength;
 }
-

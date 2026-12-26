@@ -3,6 +3,7 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "game/math.h"
+#include "vector_math.h"
 extern int g_vehicle_steering_flag __attribute__((sda)),g_vehicle_active_flag __attribute__((sda));
 extern float g_vehicle_bank_limit_a __attribute__((sda));
 extern float g_vehicle_bank_limit_b __attribute__((sda));
@@ -30,9 +31,6 @@ extern float g_vehicle_bank_limit_degrees __attribute__((sda));
 extern float g_vehicle_turn_step_scale __attribute__((sda));
 extern float g_vehicle_tick_turn_scale __attribute__((sda));
 extern float g_vehicle_bank_approach_rate __attribute__((sda));
-extern float math_spring_float_to_goal(float *,float *,float,float,float,float);
-extern float math_approach_with_velocity(float *,float,float *,float,float,float,int);
-extern float fast_subtract_rotations(float,float),FastAddRotations(float,float),math_fabs(float);
 
 typedef struct { unsigned char pad[0x20]; unsigned char mode; } SteeringObject;
 

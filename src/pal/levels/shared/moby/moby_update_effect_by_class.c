@@ -31,4 +31,3 @@ void moby_update_effect_by_class_pal(Moby *moby) {
     ref_L02_004012A0_04(moby, moby->position, 0x10001, 0, 1, 0, 0.25f, vars->damage, 1.0f);
     ref_L02_004012A0_05(moby, moby->position, scaled_vec, 0.0f);
 }
-

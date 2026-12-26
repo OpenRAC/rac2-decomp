@@ -5,12 +5,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/camera.h"
-#include "game/hero.h"
 #include "game/collision.h"
+#include "game/hero.h"
 
 
-extern float cam_get_view_space_height(void *);
-extern void cam_set_view_space_vector_length(void *, void *, float);
 extern void Hero_ProbeGround(void);
 
 /* Moves the hero by its velocity, impulse and surface motion, then measures the

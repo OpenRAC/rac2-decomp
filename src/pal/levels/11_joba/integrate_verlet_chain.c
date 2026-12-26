@@ -1,4 +1,4 @@
-/* func_PAL_L11_0043D438, the PAL copy of func_L11_00437EA8: the same C with gravity -1/720 per
+/* IntegrateVerletChain_pal, the PAL copy of IntegrateVerletChain: the same C with gravity -1/720 per
    frame squared becomes -1/500. */
 #include "common.h"
 #include "pvars/sliding_part.h"
@@ -115,4 +115,4 @@ void IntegrateVerletChain_pal(void *object)
 }
 
 #define STORED_RECORD(index) \
-    ((RotorObject *)(((index) << 8) + D_L11_001B359C))
+    ((RotorObject *)(((index) << 8) + g_moby_l11_table))

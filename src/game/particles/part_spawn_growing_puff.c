@@ -1,5 +1,7 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 /* Particle.data of PARTICLE_VECTOR. Its update function is still assembly, so the names are (assumed). */
 typedef struct {
@@ -12,7 +14,6 @@ typedef struct {
 } GrowingPuff;
 
 extern u8 *g_part_tex_growing_puff_table[];
-extern int func_001163B0(void); /* rand */
 
 /* Spawns a puff of smoke that grows from a fifth of size to all of it over its life. */
 void part_spawn_growing_puff(void *position, void *velocity, int color, int end_color, int life, float size)
@@ -30,7 +31,7 @@ void part_spawn_growing_puff(void *position, void *velocity, int color, int end_
         particle->shape = 0;
         particle->blend = PARTICLE_BLENDS;
         particle->size = size * 0.2f;
-        particle->spin = func_001163B0();
+        particle->spin = rand();
         particle->texture = *g_part_tex_growing_puff_table[0];
         particle->timer = life;
         puff->life = life;

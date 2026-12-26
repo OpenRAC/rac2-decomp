@@ -1,18 +1,9 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 
-/* Projects a world point to screen coordinates (rac1's project_to_screen): builds the
-   camera matrix from the identity with the negated, scaled camera position, transforms
-   the point and divides by depth around the 2048 centre, in 1/16 pixel units. Retail
-   compiles this with -g (the nop pair before div.s). */
-typedef struct {
-    char pad_0[0x140];
-    float unk140;
-    float unk144;
-    float unk148;
-} CameraView;
 typedef struct {
     float unk0;
     float unk4;
@@ -33,7 +24,7 @@ typedef struct {
     float v98;
     float v9C;
 } Locals;
-extern CameraView g_active_camera;
+extern CameraShake g_active_camera;
 extern float g_projection_scale[];
 
 /* Converts a point in the world into a screen position and depth. */
@@ -45,9 +36,9 @@ void gfx_project_world_point_to_screen(ScreenPoint *screen_out, void *world_pos)
     float x;
 
     set_identity_matrix(&L);
-    L.v30 = -g_active_camera.unk140 * 1024.0f;
-    L.v34 = -g_active_camera.unk144 * 1024.0f;
-    L.v38 = -g_active_camera.unk148 * 1024.0f;
+    L.v30 = -g_active_camera.position[0] * 1024.0f;
+    L.v34 = -g_active_camera.position[1] * 1024.0f;
+    L.v38 = -g_active_camera.position[2] * 1024.0f;
     multiply_matrix(&L.v40, (char *)&g_active_camera + 0x40, &L);
     FastVecScale(&L.blk80, world_pos, 1024.0f);
     L.v8C = 1.0f;

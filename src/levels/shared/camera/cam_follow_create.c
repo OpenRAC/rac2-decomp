@@ -6,7 +6,6 @@
 #include "game/math.h"
 
 extern int cam_follow_update_target(void *target, void *a1);
-extern void moby_zero_five_words(void *target);
 extern void cam_orbit_init(void *target);
 
 /* Each helper accesses this five-float prefix only; the complete global

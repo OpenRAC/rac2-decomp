@@ -7,11 +7,8 @@
 #include "game/math.h"
 #include "game/collision.h"
 
-extern float fast_arc_tan(float,float),vec_length_xy(void *),vec_distance_xy(void *,void *);
-extern void FastVecSub(void *,void *,void *),FastVecAdd(void *,void *,void *);
 struct family_27f9_object;
 extern float MobySpringTurn(struct family_27f9_object *,float,float *,float,float,float);
-extern float FastCos(float),FastSin(float);
 extern float coll_get_ground_height_with_limit(void *,float,float,float,float);
 /* Scalar view of g_hero.motion.pos[2] (its z): retail addresses it on its own. */
 static __inline__ float ScaleAcceleration(float acceleration, float distance)

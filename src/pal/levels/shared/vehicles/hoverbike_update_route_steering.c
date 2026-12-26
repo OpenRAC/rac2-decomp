@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "game/animation.h"
 
-/* func_PAL_L04_00417CB0, the PAL copy of func_L04_004135B8: the same C, where the 60 Hz lateral timer
+/* hoverbike_update_route_steering_pal, the PAL copy of hoverbike_update_route_steering: the same C, where the 60 Hz lateral timer
  * x * 60.0f becomes (x * 300.0f + 2.0f) * 0.16666667f. */
 typedef struct {
  int count; char pad4[12]; float points[0][4];
@@ -70,4 +70,3 @@ void hoverbike_update_route_steering_pal(Moby *moby,RouteState1006 *s) {
  v[2]=0;
  add_vectors(out,s->route_pos,v);
 }
-

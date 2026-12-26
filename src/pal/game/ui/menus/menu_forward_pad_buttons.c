@@ -9,4 +9,3 @@ int help_log_page_update_pal(void) {
     resident_help_log_screen_update(g_menu_input_flags);
     return 0;
 }
-

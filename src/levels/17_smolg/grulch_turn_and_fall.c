@@ -10,8 +10,7 @@ extern float g_grulch_frame_scalar __attribute__((sda));
 typedef struct { char pad[0x18]; void *object; } Contact;
 extern Contact g_collision_l17_result;
 extern char g_rotation_template_quad[];
-extern float fast_arc_tan(float,float), FastAddRotations(float,float);
-extern void MobySpringTurn(void *,void *,float,float,float,float), coll_probe_ahead_of_moby(void *,void *);
+extern void MobySpringTurn(void *, float, void *, float, float, float), coll_probe_ahead_of_moby(void *,void *);
 extern void mat_build_axis_angle_rotation(void *,void *,float);
 
 /* Turns the creature toward its target and lets gravity pull it down onto the ground (or
@@ -27,7 +26,7 @@ void grulch_turn_and_fall(Moby *obj) {
         target=(void *)state->target_408;
         angle=fast_arc_tan(target->position[0]-obj->position[0],target->position[1]-obj->position[1]);
         angle=FastAddRotations(angle,state->angle);
-        MobySpringTurn(obj,&state->turn_velocity,angle,0.05f,0.3f,0.10471977f);
+        MobySpringTurn(obj, angle, &state->turn_velocity, 0.05f, 0.3f, 0.10471977f);
         frames=FloatToInt(g_grulch_frame_scalar*1024.0f);
         frame=g_grulch_frame_scalar;
         state->frames=frames;
@@ -38,7 +37,7 @@ void grulch_turn_and_fall(Moby *obj) {
         target=(void *)state->target_408;
         angle=fast_arc_tan(target->position[0]-obj->position[0],target->position[1]-obj->position[1]);
         angle=FastAddRotations(angle,state->angle);
-        MobySpringTurn(obj,&state->turn_velocity,angle,0.05f,0.3f,0.10471977f);
+        MobySpringTurn(obj, angle, &state->turn_velocity, 0.05f, 0.3f, 0.10471977f);
     }
     if(state->ground_moby) {
         *(VecQuad *)tmp=0;

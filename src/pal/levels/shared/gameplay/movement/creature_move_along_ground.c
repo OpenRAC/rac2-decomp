@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/collision.h"
 
 #include "structs/vector.h"
 extern unsigned int ref_L13_004095F8_00(unsigned int);
@@ -14,7 +15,6 @@ extern void moby_probe_ground(char *, char *);
 extern void creature_compute_motion_pal(char *, char *, void *, VecQuad *, void *, void *, char *);
 extern void creature_push_from_walls(char *, char *, void *, void *, char *);
 extern void creature_resolve_ground_coll(char *, char *, char *, char *, char *);
-extern int CollLine(void *, void *, int, void *, void *);
 extern int g_game_l13_frame_counter MACRO_ADDR;
 extern char g_collision_l13_result[];
 
@@ -108,4 +108,3 @@ int AdvancePathWaypoint_pal(Moby *moby, char *path)
     }
     return 0;
 }
-

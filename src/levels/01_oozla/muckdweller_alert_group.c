@@ -38,8 +38,6 @@ void muckdweller_alert_group(Moby *moby) {
     } while (*member++ >= 0);
 }
 
-/* func_L01_00416A50 is defined in L01_003DA740.c (this unit has no $gp access for it). */
-
 
 extern u8 *g_swamp_patrol_positions __attribute__((sda));
 
@@ -71,7 +69,6 @@ void muckdweller_find_farthest_anchor(Moby *moby, u8 *out) {
 }
 
 extern f32 level_get_water_height(void);
-extern f32 math_approach_with_velocity(void *,f32,void *,f32,f32,f32,s32);
 extern f32 g_muckdweller_ease_offset __attribute__((sda));
 extern f32 g_muckdweller_back_speed __attribute__((sda));
 extern f32 g_muckdweller_forward_speed __attribute__((sda));

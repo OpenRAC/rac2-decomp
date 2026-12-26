@@ -1,8 +1,9 @@
 #include "common.h"
-#include "game/text.h"
 #include "game/collision.h"
-#include "game/math.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+#include "game/text.h"
+
 /* Two bursts of particles, some moby and camera helpers, and the widgets that menus are made of. */
 #include "structs/ui.h"
 #include "structs/particle.h"
@@ -180,7 +181,7 @@ typedef struct {
     /* 0x40 */ s32 is_active; /* (assumed) */
 } BillboardVars;
 
-extern void part_draw_spinning_billboard_pair(void *origin, void *direction, int colors, float scale);
+extern void part_draw_spinning_billboard_pair(float scale, void *origin, void *direction, int colors);
 
 /* Draws the spinning squares of a moby in state 2 or 3, when it has them. */
 void moby_update_attached_effect_by_state(Moby *moby)
@@ -189,7 +190,7 @@ void moby_update_attached_effect_by_state(Moby *moby)
     unsigned int state = moby->state;
 
     if ((state - 2 < 2) && (vars->is_active != 0)) {
-        part_draw_spinning_billboard_pair(vars->origin, vars->direction, 0, 1.0f);
+        part_draw_spinning_billboard_pair(1.0f, vars->origin, vars->direction, 0);
     }
 }
 
@@ -234,7 +235,6 @@ typedef struct {
 #define AIM_RANGE 30.0f
 
 extern VecQuad hero_copy_vector_to_out(int target, VecQuad *out);
-extern int CollLine(void *from, void *to, int flags, void *skip, void *hit);
 extern char g_camera_follow_state[];
 extern float g_coll_hit_position[];
 

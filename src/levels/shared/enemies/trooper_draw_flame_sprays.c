@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "game/particles.h"
 
+
 extern s32 g_frame_l09_counter[];
 
 extern float math_random_float_range(char *, float, float);

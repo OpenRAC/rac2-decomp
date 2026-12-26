@@ -1,10 +1,12 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/pad.h"
 #include "vector_math.h"
-/* func_PAL_L00_002CB3E0, the PAL copy of func_L00_002CB038. */
+
+/* UpdateHeroHeldTarget_pal, the PAL copy of UpdateHeroHeldTarget. */
 
 extern unsigned char g_movie_seen_flags[] __attribute__((sda));
 extern unsigned int g_pad_pressed_flags;
@@ -12,13 +14,7 @@ extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_camera_l00_state[];
 
-typedef struct {
-    unsigned short count;
-    unsigned short reserved;
-    unsigned int best;
-    unsigned int levels;
-} Statistics;
-extern Statistics g_progress_statistics[];
+extern UsageStat g_progress_statistics[];
 
 /* Typed call shape: the EE assigns the GPR and FP banks independently of this order. */
 extern char *SelectBestEligibleTarget(void *, float, float, float, float, int, int);
@@ -45,9 +41,9 @@ void UpdateHeroHeldTarget_pal(void)
         *(int *)&hero->lock_target = 0;
         if (g_progress_statistics[36].count < 0xFFFF)
             g_progress_statistics[36].count++;
-        if ((((int)(g_frame_counter) * 5 + 2) / 6) > g_progress_statistics[36].best)
-            g_progress_statistics[36].best = ((int)(g_frame_counter) * 5 + 2) / 6;
-        g_progress_statistics[36].levels = (g_progress_statistics[36].levels | (1u << g_current_map_index)) | 0x80000000u;
+        if ((((int)(g_frame_counter) * 5 + 2) / 6) > g_progress_statistics[36].last_time)
+            g_progress_statistics[36].last_time = ((int)(g_frame_counter) * 5 + 2) / 6;
+        g_progress_statistics[36].level_mask = (g_progress_statistics[36].level_mask | (1u << g_current_map_index)) | 0x80000000u;
         return;
     }
     {

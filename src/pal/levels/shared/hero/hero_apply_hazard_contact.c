@@ -31,7 +31,6 @@ extern s32 g_hero_l01_control_mode __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 extern float fade_reduce_value_pal(float);
-extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 SetHeroMoveState_pal(unsigned long, unsigned long);
 extern void AdjustPlayerHealth_pal(s32);
 

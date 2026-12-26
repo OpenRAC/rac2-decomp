@@ -2,10 +2,11 @@
 #include "pvars/linked3840.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 #include "game/audio.h"
 #include "game/moby.h"
-#include "vector_math.h"
 #include "game/render.h"
+
 
 extern s32 flag_is_third_pending_set(void);
 extern void set_moby_color(void *, s32, s32, s32);
@@ -29,7 +30,7 @@ extern s32 g_frame_l12_counter MACRO_ADDR;
 
 /* Each object has a three-bit counter in one half of a packed byte. */
 #define OBJECT_COUNTERS(o) \
-    ((u8 *)D_0019B4A8)[((s16)*(u16 *)((o) + 0xB2) >> 1) + (D_001A79F0 << 10)]
+    ((u8 *)g_moby_nibble_table)[((s16)*(u16 *)((o) + 0xB2) >> 1) + (g_current_map_index << 10)]
 #define INCREMENT_OBJECT_COUNTER(o) { \
     if (*(u16 *)((o) + 0xB2) & 1) { \
         if (((OBJECT_COUNTERS(o) >> 4) & 7) != 7) OBJECT_COUNTERS(o) += 16; \

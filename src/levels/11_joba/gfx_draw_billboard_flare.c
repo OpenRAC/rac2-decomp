@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
@@ -12,13 +13,11 @@ typedef struct JobaGfxDraw3Vars {
 } JobaGfxDraw3Vars;
 
 extern void ref_L11_0045A3C8_00(char *);
-/* Observed target prefix: retail addresses its position at base + 0x140. */
-typedef struct { u8 reserved[0x140]; float position[4]; } FlareTargetView;
-extern FlareTargetView g_camera_l11_state __attribute__((nosda));
+extern CameraShake g_camera_l11_state __attribute__((nosda));
 extern u32 g_effect_quad_color __attribute__((sda));
 
 /* Submit one billboarding flare at the object's current endpoint. */
-/* Same body as func_L02_00422BB8, with this function's own callees. */
+/* Same body as gfx_draw_beam_end_flare, with this function's own callees. */
 /* Draws a bright flare that always faces the camera. */
 void gfx_l11_draw_billboard_flare(Moby *object)
 {

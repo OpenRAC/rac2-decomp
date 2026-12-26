@@ -38,12 +38,9 @@ extern MenuSystem g_menu_system;
 extern int g_scroll_list_index_copy[];
 
 
-
 extern int resident_tab_screen_update_alt(int);
 
 extern int resident_tab_screen_update(int);
-
-extern char *tab_screen_get_selected_entry(void *);
 
 
 /* Turns on a few menu setting flags when the panel exists and the matching options are set. */
@@ -151,9 +148,8 @@ extern int g_arena_state_flag __attribute__((sda));
 extern short g_sequence_active_flag[];
 
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
-typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 extern FlagTarget *g_eight_entry_flag_targets[];
-extern MenuFields g_eight_entry_menu_fields;
+extern MenuGrid g_eight_entry_menu_fields;
 extern int g_eight_entry_jump_table[];
 
 /* Handles input for an eight entry menu: moves the choice, plays sounds, and starts the screen for the chosen entry if it is available. */
@@ -201,14 +197,14 @@ entry_7:            data_set_small_value_and_refresh(21, 1); goto cont;
         }
 cont:
         {
-            MenuFields *menu = &g_eight_entry_menu_fields;
-            menu->f58 = g_eight_entry_cursor;
+            MenuGrid *menu = &g_eight_entry_menu_fields;
+            menu->right = g_eight_entry_cursor;
             if (g_special_item_collected_flags[g_eight_entry_cursor] != 0) {
                 if (old == g_eight_entry_cursor) {
                     if (g_sequence_active_flag[0] == 0) {
-                        if (menu->f50 == old && menu->f44 == 2) {
+                        if (menu->down == old && menu->cols == 2) {
                             g_eight_entry_flag_targets[0]->flags &= -5;
-                        } else if (menu->f54 == old && menu->f44 == 4) {
+                        } else if (menu->left == old && menu->cols == 4) {
                             g_eight_entry_flag_targets[0]->flags &= -5;
                         }
                     }

@@ -1,12 +1,17 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "game/audio.h"
-#include "game/gameplay.h"
 #include "game/collision.h"
-/* func_PAL_L00_003D9580, the PAL copy of func_L00_003D54B0 (4,496 bytes): the same C, with the 50 Hz values.
- * Timers and blend counts scale by 5/6 (4 to 3, 10 to 8, 15 to 12, and func_002A7820's result written out),
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/render.h"
+
+extern float FastDiffRots(float, float);
+extern void euler_rotation_basis(void *, void *);
+extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
+    float maximum);
+/* flying_l00_l00_enemy_update_pal, the PAL copy of flying_l00_enemy_update (4,496 bytes): the same C, with the 50 Hz values.
+ * Timers and blend counts scale by 5/6 (4 to 3, 10 to 8, 15 to 12, and math_random_int_range's result written out),
  * and speeds by 6/5. The equal blend counts are why more arm tails cross-jump here than in the USA body.
  */
 #include "structs/voice.h"
@@ -69,7 +74,6 @@ extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int moby_step_controller_pal(char *, void *, float);
 extern void part_spawn_joint_hit_effects_pal(float, char *, void *, int);
-extern void gfx_register_overlay_draw_callback(void (*)(char *), char *);
 extern void robot_draw_joint_flash(char *);
 extern void robot_update_timers_limbs_pal(char *);
 extern void robot_draw_glow_effects(char *);

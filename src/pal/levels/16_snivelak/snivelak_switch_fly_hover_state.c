@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/animation.h"
+#include "game/math.h"
 
 extern s32 g_snivelak_attach_rotation __attribute__((sda));
 extern s32 g_snivelak_attach_offset __attribute__((sda));
@@ -12,10 +13,7 @@ extern s32 g_snivelak_voice_cue_count __attribute__((sda));
 extern char g_hero_l16_moby[] __attribute__((nosda));
 extern float g_snivelak_hover_height_offset __attribute__((sda));
 extern float g_snivelak_hover_limit __attribute__((nosda));
-extern s32 FastDecTimer(void *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
-
-/* func_L16_00413EC8 is defined in L16_00403900.c (this unit has no $gp access for it). */
 
 /* Two timed transitions of the same handle: the first drops the swung state once the
    measured clock passes the level's threshold, the second raises it below the other. */

@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/ui.h"
 
+
 typedef struct { float f[4]; } HistoryVector __attribute__((aligned(16)));
 typedef struct { VecQuad rows[3]; } HistoryBasis;
 typedef struct {
@@ -36,7 +37,7 @@ typedef struct {
     int followersUsed, active;
 } TransformHistory;
 extern void moby_trail_end(void *);
-extern void func_002A0F48(void *);
+extern void refresh_moby_spatial_bounds(void *);
 
 /* 322AC0 independently bounds followersUsed to four; each persistent history
  * record has stride 0x150 and each ring contains eight complete 16-byte samples. */
@@ -82,7 +83,7 @@ void moby_trail_update(TransformHistory *history, int fade)
                 FastVecScale(&delta, &delta, history->blend[i]);
                 FastVecAdd(&follower->position, &follower->position, &delta);
             }
-            func_002A0F48(follower);
+            refresh_moby_spatial_bounds(follower);
             {
                 HistoryMoby *basisSource = history->source;
                 if (basisSource->matrixFlags & 0x8000) {

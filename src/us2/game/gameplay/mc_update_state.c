@@ -1,8 +1,9 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/save.h"
-/* func_US2_00299CF0 (7,840 bytes, boot + 27 levels): USA v2.00's memory-card state machine,
- * v1.01's func_00298F00 (src/game/gameplay/mc_update_state.c, where its notes are) with one constant changed:
+#include "game/text.h"
+/* mc_update_state_us2 (7,840 bytes, boot + 27 levels): USA v2.00's memory-card state machine,
+ * v1.01's mc_update_state (src/game/gameplay/mc_update_state.c, where its notes are) with one constant changed:
  * the directory check accepts 474 or 475 used blocks (blocks - 0x1DA < 2) where v1.01 accepts
  * 475 or 476. The full-card test (>= 0x1DB) is unchanged. Default -G0 profile, no cflags line.
  */
@@ -58,10 +59,8 @@ extern int sceMcGetInfo(int port, int slot, int *type, int *free, int *format);
 extern int sceMcFormat(int, int);
 extern int sceMcUnformat(int, int);
 extern int sceMcGetDir(int, int, char *, int, int, void *);
-extern int func_00115544(const char *, const char *);
 extern int strncmp(const char *, const char *, int);
 extern int sprintf(char *, char *, ...);
-extern char *strcpy(char *, const char *);
 extern int sceMcOpen(int, int, char *, int);
 extern int sceMcRead(int fd, void *buf, int nbyte);
 extern int sceMcClose(int);
@@ -220,9 +219,9 @@ void mc_update_state_us2(void)
                     char *filename = (char *)((s32)g_memcard_dir_entries + i * 64 + 32);
                     s32 slot;
                     blocks += (entry->size + 1023U) >> 10;
-                    if (func_00115544(filename, g_str_save_icon_normal) == 0) icon0 = 1;
-                    if (func_00115544(filename, g_str_save_icon_copy) == 0) icon1 = 1;
-                    if (func_00115544(filename, g_str_save_icon_delete) == 0) icon2 = 1;
+                    if (strcmp(filename, g_str_save_icon_normal) == 0) icon0 = 1;
+                    if (strcmp(filename, g_str_save_icon_copy) == 0) icon1 = 1;
+                    if (strcmp(filename, g_str_save_icon_delete) == 0) icon2 = 1;
                     if (strncmp(filename, g_str_memcard_magic_a, 4) == 0 &&
                         strncmp(filename + 5, g_str_memcard_magic_b, 4) == 0) {
                         slot = (u8)entry->name[4] - '0';

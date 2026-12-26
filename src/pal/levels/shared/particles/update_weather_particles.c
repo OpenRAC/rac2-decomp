@@ -3,9 +3,9 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
-/* func_PAL_L01_0039C970, the PAL copy of func_L01_00399510: the same C, where 0.01666666753590107f
-   becomes 0.020000001f; 0.033333335070610046f becomes 0.040000003f; func_L01_003993C8 becomes
-   func_PAL_L01_0039C7E8; func_L01_00331CA0 becomes func_PAL_L01_00333E88. */
+/* update_weather_particles_pal, the PAL copy of UpdateWeatherParticles: the same C, where 0.01666666753590107f
+   becomes 0.020000001f; 0.033333335070610046f becomes 0.040000003f; part_pick_random_wind_and_count becomes
+   part_pick_random_wind_and_count_pal; part_spawn_weather becomes part_l01_spawn_burst_2_pal. */
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hero.h"

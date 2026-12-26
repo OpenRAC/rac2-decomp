@@ -230,4 +230,3 @@ char *ui_init_us2(UiState *object)
     memset(object->late_hooks, 0, 256);
     return object;
 }
-

@@ -1,9 +1,19 @@
 #include "common.h"
 #include "structs/ui.h"
-#include "game/ui.h"
-#include "game/text.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/text.h"
+
+extern void prompt_bar_draw(struct UiPromptBar *object);
+extern void prompt_bar_init(struct UiPromptBar *object, struct UiPool *owner, void *list);
+extern void prompt_bar_set_position(void *position, float, float y);
+extern void prompt_bar_set_spacing(struct UiPromptBar *bar, float spacing);
+extern void prompt_bar_set_text_offsets(struct UiPromptBar *bar, float text_aX, float text_aY, float text_bX,
+    float text_bY, float text_cX, float text_cY);
+extern void prompt_bar_set_texts(struct UiPromptBar *object, unsigned int text_a, unsigned int text_b,
+    unsigned int text_c);
+extern void prompt_bar_update(struct UiPromptBar *object);
+extern void *ui_use_cell(int, int);
 
 typedef struct { int ids[2]; } OptionPair;
 typedef struct { int ids[3]; } OptionTriple;
@@ -27,19 +37,6 @@ extern int sprintf(char *, const char *, ...);
 /* Resident shared table reached through $gp (small-data symbol). */
 extern f32 g_camera_screen_prompt_data[2] __attribute__((sda));
 
-extern void *func_00336E40_3(void *);
-
-extern void *func_00336DA8_3(s32, void *);
-
-extern void func_0033ABD8_3(u8 *, void *, f32 *);
-
-extern char *func_00288FB8_2(s32);
-
-extern void func_0033B050_2(u8 *, void *, void *, void *);
-
-extern void func_0033B030_3(u8 *, f32, f32, f32, f32, f32, f32);
-
-extern void func_0033B0A8_2(u8 *, f32);
 
 extern int UpdateFourOptionMenuInput(u8 *, s32);
 
@@ -49,8 +46,8 @@ void camera_screen_init(UiToggleScreen *self, UiPool *arg) {
     void *textA, *textB, *textC;
     self->pool = arg;
     if (arg != 0) {
-        void *owner = func_00336E40_3(arg);
-        void *allocation = func_00336DA8_3(16, owner);
+        void *owner = pool_alloc_cell(arg);
+        void *allocation = ui_use_cell(16, owner);
         self->position = allocation;
         ((s32 *)allocation)[1] = 0;
         ((s32 *)allocation)[2] = 0;
@@ -60,13 +57,13 @@ void camera_screen_init(UiToggleScreen *self, UiPool *arg) {
     prompt = &self->prompts;
     ((f32 *)(void *)self->position)[0] = 255.0f;
     ((f32 *)(void *)self->position)[1] = 195.0f;
-    func_0033ABD8_3(prompt, arg, g_camera_screen_prompt_data);
-    textA = func_00288FB8_2(11672);
-    textB = func_00288FB8_2(11598);
-    textC = func_00288FB8_2(11599);
-    func_0033B050_2(prompt, textA, textB, textC);
-    func_0033B030_3(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
-    func_0033B0A8_2(prompt, 0.65f);
+    prompt_bar_init(prompt, arg, g_camera_screen_prompt_data);
+    textA = GetLocalizedString(11672);
+    textB = GetLocalizedString(11598);
+    textC = GetLocalizedString(11599);
+    prompt_bar_set_texts(prompt, textA, textB, textC);
+    prompt_bar_set_text_offsets(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
+    prompt_bar_set_spacing(prompt, 0.65f);
     self->selected = 0;
     UpdateFourOptionMenuInput(self, 0);
 }

@@ -2,12 +2,12 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
-/* func_PAL_L03_00421E20, the PAL copy of func_L03_0041CA78: the same C, where 0.20943955f becomes
-   0.25132746f; func_002A7470 becomes func_PAL_002A7E68; 0.00027777778f becomes 0.00040000002f;
+/* sweeper_bot_update_core_pal, the PAL copy of sweeper_bot_update_core: the same C, where 0.20943955f becomes
+   0.25132746f; anim_start_blended becomes anim_start_blended_pal; 0.00027777778f becomes 0.00040000002f;
    0.016666668f becomes 0.020000001f; 0.000004848137343f becomes 6.981318e - 06f; 0.00029088825f
-   becomes 0.0003490659f; func_002B0ED8 becomes func_PAL_002B1A50; func_002AC728 becomes
-   func_PAL_002AD288; 0.10000001f becomes 0.120000005f; func_002B0A68 becomes func_PAL_002B15D8;
-   func_002B0A18 becomes func_PAL_002B1588; func_002A6C58 becomes func_PAL_002A7650. */
+   becomes 0.0003490659f; moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; part_spawn_explosion_with_sparks becomes
+   part_spawn_explosion_with_sparks_pal; 0.10000001f becomes 0.120000005f; part_spawn_masked_debris becomes part_spawn_masked_debris_pal;
+   msg_box_show_short_text_id becomes value_set_entry_by_index_pal; SetDeathBits becomes SetDeathBits_pal. */
 #include "pvars/endako_respawning_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"

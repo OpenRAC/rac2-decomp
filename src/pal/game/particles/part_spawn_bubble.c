@@ -2,6 +2,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 typedef struct {
     unsigned char unk00;
@@ -23,7 +24,6 @@ typedef struct {
         float drift;
     } motion;
 } Particle;
-extern Particle *part_alloc(int);
 extern unsigned char *g_part_tex_bubble;
 
 /* Spawns a bubble particle at position with velocity; a floor of -1 follows

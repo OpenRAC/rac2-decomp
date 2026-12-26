@@ -7,7 +7,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 
-/* func_PAL_L20_003A1B00, the PAL copy of func_L20_0039EBB8: the same C, where state 0 also scales
+/* bobbing_l20_platform_update_pal, the PAL copy of bobbing_l20_platform_update: the same C, where state 0 also scales
    the timer reload at state + 0x78 to 50 Hz when it records the start position. */
 
 /* Built with -g as well as the grouped-copy profile: the line notes of -g give the nop pair
@@ -17,12 +17,12 @@
 
 
 /* Two-state mover. State 0 records the start position (object + 0x10) in state + 0x60 when
-   func_002B3868 returns nonzero, and switches to state 1. State 1 steps the timer at
-   state + 0x7C (set from state + 0x78 when func_002B3868 returns nonzero), restores the start
+   flag_set_first_pending returns nonzero, and switches to state 1. State 1 steps the timer at
+   state + 0x7C (set from state + 0x78 when flag_set_first_pending returns nonzero), restores the start
    position and adds to its height (object + 0x14) a value interpolated between the bounds at
    state + 0x74 and state + 0x70 by the timer phase, brought down to at most 1. Both states
    then pass the position change, the old rotation and the rotation at object + 0xF0 to
-   func_002AD6F0. */
+   moby_ride_from_poses. */
 /* Moves a platform up and down in a repeating wave and passes its movement on to what rides on it (PAL: 50 Hz timer). */
 void bobbing_l20_platform_update_pal(Moby *object) {
     Vec4 old_position, old_rotation, delta;

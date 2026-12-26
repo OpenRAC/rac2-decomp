@@ -7,8 +7,6 @@
 #include "structs/ui_us2.h"
 #include "enums/item_id.h"
 extern void SetupGifPaging(long);
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern int func_001157AC(char *);
 extern UiState *g_ui;
 extern int g_screen_width;
 extern float g_menu_alpha_scale;
@@ -65,7 +63,7 @@ locked:
                 sprintf(text, g_str_count_fmt, limit, GetLocalizedString(0x2CA6));
             style = color;
             gfx_disable_screen_flag();
-            sprite = func_001157AC(text);
+            sprite = strlen(text);
             text_draw_centered_medium(0x195, y, style, text, sprite);
             gfx_enable_screen_flag();
         }

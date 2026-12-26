@@ -4,6 +4,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "structs/flight_motion.h"
 
 extern int g_current_map_index;
 extern void SpawnSpaceProjectile(char *, int, int, int, float, float, float, float, int, int, int);
@@ -14,12 +15,12 @@ extern void SpawnSpaceProjectile(char *, int, int, int, float, float, float, flo
 void moby_spawn_effect_once_pal(Moby *obj)
 {
     SpaceEnemyAndVars *s1 = obj->pvars;
-    char *r;
+    FlightMotion *r;
 
     r = moby_get_motion_data(obj);
     if (r == 0)
         return;
-    if (*(int *)(r + 0x120) == 0)
+    if (r->target == 0)
         return;
     if (s1->fire_delay != 0)
         return;

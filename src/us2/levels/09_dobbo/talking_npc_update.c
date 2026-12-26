@@ -2,10 +2,13 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/save.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
 /* An eight-state object update (Dobbo). A -G8 unit of its own: it reads $gp data and has a jump table.
  *
  * What the bytes show about the source:
- * - D_L09_001B25A0[2] is an element of a small-data array, not a scalar: (mem (const (plus sym 8)))
+ * - g_dobbo_setting_flags[2] is an element of a small-data array, not a scalar: (mem (const (plus sym 8)))
  *   is not a simple memory operand, so its stores are two-word macros that never enter a delay slot.
  *   Retail fixes only the element's address, 0x1B25A8; the array's base is a choice, not a measurement.
  * - updateJoint() takes the 0.3f as a parameter: inlined, the constant goes straight into $f13 at each
@@ -40,20 +43,7 @@ extern int g_game_l09_mode MACRO_ADDR, g_frame_l09_counter MACRO_ADDR;
 extern int g_dobbo_setting_flags[] MACRO_ADDR;
 extern int g_talking_npc_greeted __attribute__((sda)), g_current_map_index __attribute__((sda));
 
-extern void moby_reset_matching_effects(char *);
-extern void moby_set_state(char *, int, int);
-extern void moby_reset_vars_defaults(char *);
-extern void level_apply_index_for_key(char *);
-extern void data_set_small_value_and_refresh(int, int), game_set_slowdown_factor(void), level_capture_checkpoint_state(void *, void *);
-extern void moby_mark_flag_and_append_to_list(int), snd_play_indexed_us2(int), moby_mark_table_entry_flagged(int);
-extern void DeleteMoby(char *);
-extern int FastDecTimer(void *), FloatToInt(float);
-extern float math_random_float_range(float, float), vec_distance_xy(void *, void *), fast_arc_tan(float, float);
-extern float FastDiffRots(float, float), FastVecLength(void *), FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
-extern void anim_start_blended(char *, int, int, int), vec_build_spherical_offset(void *, float, float, float);
-extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-extern void joint_turn_update(char *, void *, int, float, float);
+extern void snd_play_indexed_us2(int);
 
 /* Returns the yaw angle from the moby's position to the hero's point at hero state +0xE0. */
 static inline float yawToHero(Moby *moby) {

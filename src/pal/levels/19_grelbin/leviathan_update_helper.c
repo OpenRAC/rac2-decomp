@@ -2,59 +2,24 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef struct GrelbinMoby {
-    u8 pad0[0x10];
-    float position[4];
-    u8 state;
-    u8 pad21[0x2];
-    u8 opacity;
-    u8 pad24[0x4];
-    struct GrelbinMoby * next;
-    u8 pad2C[0x4];
-    u8 drawDistance;
-    u8 b31;
-    u16 group;
-    u16 flags;
-    u8 pad36[0xD];
-    u8 animation;
-    u8 pad44[0x4];
-    float f48;
-    u8 pad4C[0x1C];
-    void * pvars;
-    u8 pad6C[0x29];
-    u8 b95;
-    u16 timer;
-    int w98;
-    u8 pad9C[0xC];
-    u8 bA8;
-    u8 padA9[0x1];
-    s16 classId;
-    u8 padAC[0x6];
-    u16 uid;
-    u8 padB4[0x8];
-    u8 bBC;
-    u8 padBD[0x3];
-    float transform[4][4];
-} GrelbinMoby;
+#include "pvars/homing_collectible.h"
 extern int g_current_map_index __attribute__((sda));
 typedef struct { u8 pad0[0x464]; u8 active[0]; } GrelbinEntityFlags;
 extern GrelbinEntityFlags g_trigger_active_table;
-extern GrelbinMoby *g_moby_l19_array __attribute__((sda));
-extern int CollLine(void *,void *,int,void *,int);
+extern Moby *g_moby_l19_array __attribute__((sda));
 extern u8 g_hit_matrix_buf[];
 extern u8 g_moby_nibble_table[];
 extern void SetDeathBits_pal(void *,int,int);
-extern void func_002A0F48(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void gfx_update_color_fade_pal(void *,void *);
-extern int FastDecTimer(void *);
 extern float moby_update_aim_target_strength_pal(void *,void *);
 extern void gfx_start_color_fade_pal(void *,void *);
 extern int g_active_yeti_count MACRO_ADDR;
-extern GrelbinMoby *g_leviathan_other_moby MACRO_ADDR;
+extern Moby *g_leviathan_other_moby MACRO_ADDR;
 extern int weapon_select_aim_target(void *,int,float,int,float,int);
 typedef struct {
     u8 pad0[0x20];
@@ -94,7 +59,7 @@ typedef struct {
     float damageScale;
     u8 pad1EC[0x4];
     float targetPosition[4];
-    GrelbinMoby *target;
+    Moby *target;
     int targetSet;
     u8 pad208[0x8];
     int w210;
@@ -111,7 +76,7 @@ typedef struct {
     float previousHeight;
     int sourceIndex;
     u8 pad2E0[0x10];
-    GrelbinMoby *source;
+    Moby *source;
     int w2F4;
     int w2F8;
     int w2FC;
@@ -120,17 +85,17 @@ typedef struct {
 } GrelbinUpdateState;
 
 /* Sets up the Leviathan's helper object on its first frame, takes hit damage, and watches for a Y.E.T.I. to grab. Returns 1 when the object should be removed. (PAL version) */
-int leviathan_update_helper_pal(GrelbinMoby *moby)
+int leviathan_update_helper_pal(Moby *moby)
 {
     GrelbinUpdateState *state=moby->pvars;
     Moby *other;
-    GrelbinMoby *spawn;
-    u8 *data;
+    Moby *spawn;
+    HomingCollectibleVars *data;
     int i;
     float top[4] __attribute__((aligned(16)));
     float bottom[4] __attribute__((aligned(16)));
     if (moby->state==0) {
-        moby->w98=0;
+        moby->collision=0;
         moby->flags=(moby->flags|1)&0xEFFF;
         state->w304=0;
         if (state->sourceIndex!=-1) state->source=g_moby_l19_array+state->sourceIndex;
@@ -141,19 +106,19 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
             return 1;
             }
             moby_init_child_from_parent(state->source,moby);
-            state->source->group=moby->group;
-            state->source->drawDistance=moby->drawDistance;
+            state->source->draw_dist=moby->draw_dist;
+            state->source->update_dist=moby->update_dist;
             state->source->flags|=0x100;
             qcopy(top,moby->position); qcopy(bottom,moby->position);
             top[2]+=1.f; bottom[2]-=10.f;
             CollLine(top,bottom,2,moby,0);
-            mat_align_to_dir(state->source->transform,g_hit_matrix_buf,0);
+            mat_align_to_dir(state->source->rot_rows,g_hit_matrix_buf,0);
         }
         {
         float half=0.5f;
         float one=1.f;
         state->height=state->previousHeight=moby->position[2];
-        { u16 distance=90; moby->group=distance; moby->drawDistance=distance; }
+        { u16 distance=90; moby->draw_dist=distance; moby->update_dist=distance; }
         state->f228=0.1f; state->w22C=0; state->f230=one; state->f234=0.1f;
         state->f170=half;state->f174=half;state->b1B7=1;
         state->f238=0.1f; state->b150=12; state->w188=3; state->b156=5;
@@ -165,7 +130,7 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
         moby_set_controller_speed_limits(moby,0.0048f,0.120000005f,0.010053098f,1.0053098f);
         state->flags|=2;
         moby_set_state(moby,1,0);
-        if(moby->animation!=7) anim_start_blended_pal(moby,7,0,0);
+        if(moby->next_seq!=7) anim_start_blended_pal(moby,7,0,0);
     {
         u16 id=moby->uid;
         int value;
@@ -174,13 +139,13 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
         if ((id&1) ? ((value>>4)&7) : (value&7)) {
         replace:
         {
-            GrelbinMoby *replacement;
+            Moby *replacement;
             replacement=CreateMoby(0x1208);
             if (!replacement) goto success;
             moby_init_child_from_parent(replacement,state->source);
-            replacement->group=moby->group;replacement->drawDistance=moby->drawDistance;
-            { float (*src)[4]=state->source->transform;
-            for(i=0;i<4;i++) qcopy(replacement->transform[i],src[i]); }
+            replacement->draw_dist=moby->draw_dist;replacement->update_dist=moby->update_dist;
+            { float (*src)[4]=state->source->rot_rows;
+            for(i=0;i<4;i++) qcopy(replacement->rot_rows[i],src[i]); }
             DeleteMoby(state->source);
             state->source=replacement;
             goto success;
@@ -197,13 +162,13 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
         id=moby->uid;
         if(id&1) { count=((s16)id>>1)+(g_current_map_index<<10)+g_moby_nibble_table; if(((*count>>4)&7)!=7) *count+=16;}
         else { count=((s16)id>>1)+(g_current_map_index<<10)+g_moby_nibble_table; if((*count&7)!=7) *count+=1;}
-        spawn->opacity=80;spawn->flags|=0x800;spawn->drawDistance=255;spawn->group=255;
-        spawn->state=0;spawn->bBC=0;spawn->b31=1;
+        spawn->alpha=80;spawn->flags|=0x800;spawn->update_dist=255;spawn->draw_dist=255;
+        spawn->state=0;spawn->command=0;spawn->in_view=1;
         qcopy(spawn->position,state->source->position);
-        spawn->position[2]+=1.f;func_002A0F48(spawn);moby_copy_hero_light(spawn);
-        data=spawn->pvars;*(float *)(data + 0)=0.1f;
+        spawn->position[2]+=1.f;refresh_moby_spatial_bounds(spawn);moby_copy_hero_light(spawn);
+        data=spawn->pvars;data->anim_speed=0.1f;
         anim_start_blended_pal(spawn,1,0,20);
-        { float duration=*(float *)(data + 0); spawn->state=2;spawn->f48=duration+duration; }
+        { float duration=data->anim_speed; spawn->state=2;spawn->anim_speed=duration+duration; }
         goto success;
     }
     gfx_update_color_fade_pal(moby,&state->damageState);
@@ -213,33 +178,33 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
     if(other) {
         float damage=other->scale;
         if(state->damageScale!=0.f) {
-            GrelbinMoby *source=*(GrelbinMoby **)&other->state;
-            if(source && moby->classId==source->classId) other->scale=damage*state->damageScale;
+            Moby *source=*(Moby **)&other->state;
+            if(source && moby->oclass==source->oclass) other->scale=damage*state->damageScale;
         }
         {
             float damage=moby_update_aim_target_strength_pal(moby,other);
-            moby->bA8=255;state->damageTimer=200;
+            moby->hit_slot=255;state->damageTimer=200;
             state->health-=damage;
         }
         gfx_start_color_fade_pal(moby,&state->damageState);
         if(state->health<=0.f) {
-            GrelbinMoby *target;
-            if(moby->animation!=5) anim_start_blended_pal(moby,5,0,17);
+            Moby *target;
+            if(moby->next_seq!=5) anim_start_blended_pal(moby,5,0,17);
             moby_set_state(moby,12,3);
             target=state->target;
-            if(target && target->classId==MOBY_CLASS_YETI) {
+            if(target && target->oclass==MOBY_CLASS_YETI) {
                 g_active_yeti_count=g_active_yeti_count-1;
                 DeleteMoby(target);
                 state->target=g_hero.moby;
                 state->targetSet=1;qcopy(state->targetPosition,(g_hero.motion.near_ground_point));
             }
         }
-        moby->bA8=255;
+        moby->hit_slot=255;
     }
     }
     if(moby->state!=11) {
     state->w2FC=weapon_select_aim_target(moby,state->w210,36.f,0,10.f,0);
-    if(moby->b95) {
+    if(moby->behavior) {
         state->w2F8=weapon_select_aim_target(moby,state->w2F4,state->f214*1.5f,0,0.f,0);
         if(state->w2F4==-1) {
             if(vec_distance_xy(moby->position,g_hero.motion.pos)<32.f) state->w2F8=1;
@@ -250,21 +215,21 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
     other=g_leviathan_other_moby;
     while(other) {
         if(other->oclass==MOBY_CLASS_YETI && moby->state!=4 && moby->state!=9 && moby->state!=8 && state->health>0.f) {
-            if(moby->state==7 && moby->timer>=16) break;
-            if(vec_distance_xy(moby->position,((GrelbinMoby *)other)->position)<16.f && vec_distance_xy(moby->position,((GrelbinMoby *)other)->position)>15.f && other->behavior && *(int *)((other->pvars) + 0x254)) {
-                state->target=other;state->targetSet=1;qcopy(state->targetPosition,((GrelbinMoby *)other)->position);break;
+            if(moby->state==7 && moby->state_time>=16) break;
+            if(vec_distance_xy(moby->position,((Moby *)other)->position)<16.f && vec_distance_xy(moby->position,((Moby *)other)->position)>15.f && other->behavior && *(int *)((other->pvars) + 0x254)) {
+                state->target=other;state->targetSet=1;qcopy(state->targetPosition,((Moby *)other)->position);break;
             }
         }
-        other=(GrelbinMoby *)other->next;
+        other=(Moby *)other->next;
     }
     }
     {
-    GrelbinMoby *target=state->target;
-    if(target && target->classId==MOBY_CLASS_YETI && vec_distance_xy(moby->position,target->position)<16.f && vec_distance_xy(moby->position,state->target->position)>15.f && moby->state!=11 && moby->b95) {
+    Moby *target=state->target;
+    if(target && target->oclass==MOBY_CLASS_YETI && vec_distance_xy(moby->position,target->position)<16.f && vec_distance_xy(moby->position,state->target->position)>15.f && moby->state!=11 && moby->behavior) {
         state->height=state->previousHeight;
-        if(moby->animation!=6) anim_start_blended_pal(moby,6,0,16);
+        if(moby->next_seq!=6) anim_start_blended_pal(moby,6,0,16);
         moby_set_state(moby,11,-1);
-        state->target->state=23;state->target->b95=4;
+        state->target->state=23;state->target->behavior=4;
         anim_start_blended_pal(state->target,6,0,12);
     }
     }

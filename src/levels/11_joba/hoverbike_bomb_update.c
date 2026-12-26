@@ -1,12 +1,14 @@
 #include "common.h"
 #include "pvars/hoverbike_bomb.h"
 #include "structs/moby.h"
-#include "game/audio.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/audio.h"
 
-/* func_L11_003DCEB0: a Joba moby's update. State 0 moves it along its velocity and, on a
-   func_002761F8 hit, snaps to the hit point and switches to state 1; state 1 counts frames
-   at 0x96. It is removed with an effect (func_002ABBB8) when func_002A9640 finds a target,
+
+/* hoverbike_bomb_update: a Joba moby's update. State 0 moves it along its velocity and, on a
+   CollLine hit, snaps to the hit point and switches to state 1; state 1 counts frames
+   at 0x96. It is removed with an effect (SpawnExplosionEffects) when moby_get_hit finds a target,
    or from frame 0x79 of state 1.
    Built -O2 -G8 in its own unit. The flag takes the state value (1) only once the count
    reaches 0x79, which gives retail's movn; the effect table is the sda incomplete array
@@ -16,7 +18,6 @@ extern f32 g_bomb_velocity_scale __attribute__((sda));
 extern f32 g_bomb_explosion_size __attribute__((sda));
 extern u8 g_aim_position[];
 extern u8 g_identity_l11_matrix[] __attribute__((sda));
-extern s32 CollLine(void *, void *, s32, void *, s32);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void DeleteMoby(u8 *);
 extern void *moby_get_hit(void *, int, int);

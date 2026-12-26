@@ -31,8 +31,8 @@ typedef struct PathMoverResetVars {
 
 extern s32 part_spawn_damage_debris_pal(char *, char *, char *);
 
-/* The func_L02_003F17B0 reset for the level-11 mover: the same turn rates, its own state
-   layout, and the path follower (func_PAL_002B3F18) restarted in place of the two child
+/* The actor_revive reset for the level-11 mover: the same turn rates, its own state
+   layout, and the path follower (part_spawn_damage_debris_pal) restarted in place of the two child
    slots. */
 void path_mover_reset_pal(Moby *moby, int path_index) {
     PathMoverResetVars *vars = moby->pvars;
@@ -59,4 +59,3 @@ void path_mover_reset_pal(Moby *moby, int path_index) {
         vars->unk_52 = 1;
     }
 }
-

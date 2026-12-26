@@ -4,6 +4,7 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/save.h"
 
 #include "pvars/slim_cognito.h"
 #include "structs/moby.h"
@@ -19,11 +20,9 @@ extern int g_hero_l03_mode[] MACRO_ADDR;
 extern u8 g_str_clank_scene_key[];
 extern CameraSystem g_hero_l03_state_alias;
 extern void level_set_bit_in_flag_table(int,int);
-extern int hero_is_allowed_for_mode(int);
 extern float math_approach_target_with_direction_mode(float *,float,float *,int,float,float,float);
 extern void moby_start_drop_pal(u8 *,int);
 extern int moby_is_at_stored_height(u8 *);
-extern int request_begin_slot(int,int,u8 *,int,int);
 
 /* Runs the Slim Cognito button that opens a door: it watches the player, plays the camera when pressed, and opens the linked door (PAL version). */
 void slim_cognito_button_update_pal(Moby *moby) {

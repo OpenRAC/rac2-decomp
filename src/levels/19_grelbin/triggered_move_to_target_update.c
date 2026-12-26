@@ -3,8 +3,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "game/collision.h"
+#include "vector_math.h"
 #include "game/audio.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+
 
 #define B(p,o) (*((u8 *)(p)+(o)))
 /* A rotation component written through its int/float union: such a store may alias any later load. */
@@ -19,15 +24,11 @@ extern u8 *g_moby_l19_array;
 extern int g_hero_l19_attached_flag NOT_SDA;
 extern void moby_set_state(void *,int,int);
 extern void DeleteMoby(void *);
-extern int flag_is_third_pending_set(void *),flag_set_first_pending(void *);
 extern void moby_mark_table_entry_flagged(int);
 extern void *moby_get_hit(void *,int,int);
-extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
-extern void SpawnExplosionEffects(void *,void *,void *,float,float,float,float,float,int,int,int,int,int,int,int,int,int,float,float);
-extern void part_spawn_masked_debris(void *,int,float,float,float,float,void *,int);
-extern float FastCos(float),math_move_angle_toward_target(float,float,float);
-extern void hero_detach_from_object(int),moby_ride_from_poses(void *,void *,void *,void *);
+extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
+extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
+extern void moby_ride_from_poses(void *,void *,void *,void *);
 /* Waits for a trigger or a hit, then smoothly moves and turns the object to a target spot, and removes it or leaves it there. */
 void triggered_move_to_target_update(Moby *moby)
 {
@@ -75,8 +76,8 @@ void triggered_move_to_target_update(Moby *moby)
             FastVecAdd(delta,moby->rot_rows[1],moby->rot_rows[2]);
             vec_scale_to_length(delta,delta,1.0f/12.0f);
             FastVecAdd(offset,moby->position,moby->rot_rows[2]);
-            SpawnExplosionEffects(moby,delta,offset,0,0,4,2,9,10,3,16,-1,1,1,-1,0,0x810001,1,15);
-            part_spawn_masked_debris(moby,31,3,6,3,6,delta,255);
+            SpawnExplosionEffects(moby, delta, offset, 0, 0, 10, 3, 16, 4, 2, 9, 1, -1, 15, 1, 1, -1, 0, 0x810001);
+            part_spawn_masked_debris(moby, 31, delta, 3, 6, 3, 6, 255);
             moby->flags|=1;
             B(moby,0x31)=0;
             moby->collision=0;

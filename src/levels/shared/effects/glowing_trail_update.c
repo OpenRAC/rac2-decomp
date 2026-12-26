@@ -4,7 +4,7 @@
 #include "game/render.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* Trail history, the twin of func_L00_0041F570: the same shift-and-redraw over the
+/* Trail history, the twin of shot_update_and_draw_trail: the same shift-and-redraw over the
    per-bank 16-byte points with its own scroll scalar, a 0.025 step and a blue edge. */
 #include "structs/moby.h"
 #include "structs/vector.h"

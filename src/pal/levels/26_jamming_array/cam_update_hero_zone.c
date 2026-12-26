@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "game/hero.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -60,9 +61,8 @@ extern f32 g_control_zone_aim_offset_b __attribute__((sda));
 extern f32 g_control_zone_tuning_deg __attribute__((sda));
 extern f32 g_control_zone_angle_deg __attribute__((sda));
 extern f32 g_control_zone_gravity_dist __attribute__((sda));
-extern f32 hero_find_collision_time(f32, f32, f32);
 
-/* Same body as func_L23_004402D8, with this function's own callees. */
+/* Same body as cam_update_control_zone, with this function's own callees. */
 void cam_update_hero_zone_pal(MobyView *moby)
 {
     Entry *entry = (Entry *)(moby->f84 * 32 + (s32)g_control_zone_table);

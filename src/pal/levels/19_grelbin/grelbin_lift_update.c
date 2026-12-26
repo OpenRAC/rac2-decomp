@@ -9,7 +9,7 @@ extern float g_lift_rise_frames __attribute__((sda));
 extern float g_lift_lower_frames __attribute__((sda));
 extern float g_lift_trigger_distance __attribute__((sda));
 typedef struct { u8 *other; float angle, height, time; } LiftState;
-/* func_PAL_L19_00423BC8, the PAL copy of func_L19_0041E5B0: the same C, where each timer's rate
+/* grelbin_lift_update_pal, the PAL copy of grelbin_lift_update: the same C, where each timer's rate
    is scaled for 50 Hz. Lowers and rotates the lift, waits for the linked object to leave, then resets it. */
 void grelbin_lift_update_pal(Moby *moby)
 {

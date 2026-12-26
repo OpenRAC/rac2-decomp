@@ -30,7 +30,7 @@ extern s16 g_fx_index_table[];
 extern f32 g_fx_uv_table[][2];
 extern s32 g_fx_color_table[];
 
-/* The quad packet func_00280B90 takes, followed by the entity's matrix. */
+/* The quad packet draw_world_quad takes, followed by the entity's matrix. */
 typedef struct {
     f32 positions[4][4];
     s32 colors[4];

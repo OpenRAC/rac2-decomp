@@ -8,8 +8,6 @@
 #endif
 
 
-extern void func_002A10E8(void *);
-
 extern void PackPose(void *, void *, int, int, void *);
 
 extern char g_record_pose_template[];
@@ -31,7 +29,7 @@ void cutscene_put_moby_on_head(char *object, char *record)
     src = (VecQuad *)(block + 0x30);
     *dst = *src;
     copy_matrix3x4(record + 0xC0, block);
-    func_002A10E8(record);
+    refresh_moby_spatial_bounds_from_basis(record);
     PackPose(g_record_pose_template, g_record_pose_buffer,
                 *(int *)(record + 0x24), 0, object);
     *(void **)(record + 0x58) = g_record_pose_buffer;

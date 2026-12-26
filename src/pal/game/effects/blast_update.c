@@ -1,8 +1,14 @@
-/* func_PAL_0032B930, the PAL copy of func_0032A140: the same C, where the 60, 120, 10 and 40 frame
+/* blast_update_pal, the PAL copy of blast_update: the same C, where the 60, 120, 10 and 40 frame
  * counts become 50, 100, 8 and 33 and the 0.0523599 spin step becomes 0.0628319 (x6/5). */
 #include "common.h"
+#include "structs/point_light.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/collision.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } Vec4 __attribute__((aligned(16)));
@@ -26,29 +32,17 @@ typedef struct {
     BlastState *state;
 } Blast;
 
-typedef struct {
-    char pad[8];
-    float scale;
-    int zero;
-    Vec4 pos;
-} Light;
 
 extern UVPair g_blast_uv_angles[];
 extern char g_coll_hit_position[], g_camera_eye_state[];
-extern Light g_dynamic_lights[];
+extern PointLight g_dynamic_lights[];
 extern int g_nearby_mobys[];
 extern int g_blast_state_flag __attribute__((sda));
-extern float math_random_angle(void), IntToFloat(int), math_square(float);
-extern float FastCos(float), FastAddRotations(float,float), fast_subtract_rotations(float,float);
-extern int FloatToInt(float), fast_dec_word_timer(void *);
-extern void vec_build_spherical_offset(void *,float,float,float), FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *), vec_scale_to_length(void *,void *,float);
-extern int CollLine(void *,void *,int,void *,int), coll_process_hit(void *,int,void *,int,float);
+extern int coll_process_hit(void *,int,void *,int,float);
 extern void part_claim_lightning_bolt_pal(void *,void *,int), part_claim_debris_piece_pal(void *), math_init_random_direction_table(void *);
-extern void make_hit_descriptor(void *,void *,int,void *,float), QueueMobyImpact(void *,void *);
-extern void part_init_trail_sparkle_pairs_pal(void *), DeleteMoby(void *), gfx_free_point_light(int);
-extern void euler_rotation_basis(void *,void *), part_update_debris_pieces(void *), part_update_trail_nodes(void *);
-extern void part_update_lightning_bolts(void *), gfx_update_screen_fade_pal(void), gfx_register_overlay_draw_callback(void (*)(void),void *);
+extern void part_init_trail_sparkle_pairs_pal(void *);
+extern void part_update_debris_pieces(void *), part_update_trail_nodes(void *);
+extern void part_update_lightning_bolts(void *), gfx_update_screen_fade_pal(void);
 
 /* Per-frame update of the hero blast effect: grows a ring of pieces, damages nearby mobys when
    it bursts, then fades the screen and frees itself (PAL: 50 Hz timings). */
@@ -65,7 +59,7 @@ void blast_update_pal(Blast *self)
         char tail[12];
     } hit;
     BlastState *state = self->state;
-    Light *light;
+    PointLight *light;
     int count;
     int i;
     int *list;
@@ -176,13 +170,13 @@ void blast_update_pal(Blast *self)
     if (state->light != -1) {
         light = &g_dynamic_lights[state->light];
         vec_scale_to_length(v, g_hero.ground_normal, 0.5f);
-        FastVecAdd(&light->pos, g_hero.moby->position, v);
-        FastVecSub(v, g_camera_eye_state, &light->pos);
+        FastVecAdd(&light->position, g_hero.moby->position, v);
+        FastVecSub(v, g_camera_eye_state, &light->position);
         vec_scale_to_length(v, v, 0.15f);
-        FastVecAdd(&light->pos, &light->pos, v);
-        light->scale = t;
-        light->pos.w = 5.0f;
-        light->zero = 0;
+        FastVecAdd(&light->position, &light->position, v);
+        light->blue = t;
+        light->radius = 5.0f;
+        light->pad_0C = 0;
     }
     part_update_debris_pieces(self);
     part_update_trail_nodes(self);

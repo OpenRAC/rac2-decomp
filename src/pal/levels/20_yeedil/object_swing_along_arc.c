@@ -3,7 +3,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* func_PAL_L20_003A1940, the PAL copy of func_L20_0039E9F8: the same C, where 0.00027777778f
+/* object_swing_along_arc_pal, the PAL copy of object_swing_along_arc: the same C, where 0.00027777778f
    becomes 0.00040000002f; 0.016666668f becomes 0.020000001f; 0.00087266474f becomes 0.0012566373f;
    0.052359886f becomes 0.062831864f. */
 #include "pvars/yeedil_enemy.h"

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/mob_list.h"
+#include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -27,34 +29,19 @@ typedef struct JobaShotVars {
 
 extern unsigned char g_bouncing_weapon_index;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_shot_l11_model_id __attribute__((sda));
 extern int g_shot_ripple_x __attribute__((sda)), g_shot_ripple_y __attribute__((sda));
-extern Collision g_collision_l11_result;
+extern CollisionHit g_collision_l11_result;
 extern WeaponRow g_weapon_l11_table[];
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 
-
-/* func_L11_002DE9E0 is in the sibling file L11_002DE9E0-decider.c (its own profile). */
-
-
-typedef struct {
-    unsigned char pad00[0x30];
-    int mode;
-    unsigned char pad34[0x44 - 0x34];
-    short count;
-    unsigned char pad46[0x18C - 0x46];
-    Moby *mobs[1];
-} MobList;
 
 extern MobList ref_L11_0030F060_00;
 extern int g_current_map_index __attribute__((sda));
 extern void level_start_progress_cue(void *);
 
-/* Walks the level's list of mobs like func_L02_00300CE8; when the game state is 0xB and the
-   list's word at +0x30 is 2 it queues func_L11_0030ED58. */
+/* Walks the level's list of mobs like level_update_moby_list_effects; when the game state is 0xB and the
+   list's word at +0x30 is 2 it queues level_start_progress_cue. */
 /* Goes through all the objects in the level every frame and flags or updates a few special
    kinds, such as the TV screens. */
 void moby_update_list_flags(void) {
@@ -86,16 +73,6 @@ int coll_check_move_to_point(Moby *moby, void *destination)
     return coll_update_controller(moby, position, offset);
 }
 
-
-/* func_L11_00396DC8 is in L11_002DE9E0-g8.c ($gp tuning reads). */
-
-/* func_L11_003973F8 is matched in its own unit, src/levels/11_joba/moby_spawn_linked.c (-frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L11_003974A8 is in L11_002DE9E0-g-g8.c (-G8 -g: line labels give retail's pre-div.s padding). */
-
-/* func_L11_003982F0 is in L11_002DE9E0-g8.c ($gp tuning reads). */
-
-/* func_L11_003983F0 is in L11_002DE9E0-effect.c (G8, absolute flag accesses). */
 
 /* Moves a shot, checks what it hits, and when it hits something it bounces or explodes
    with sparks. */
@@ -166,15 +143,15 @@ void shot_update_with_sparks(Moby *moby) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_collision_l11_result;
+            CollisionHit *collision = &g_collision_l11_result;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     reread = &g_collision_l11_result;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_shot_l11_model_id || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
@@ -184,7 +161,7 @@ void shot_update_with_sparks(Moby *moby) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     moby->command = 1;
                     qcopy(moby->position, &collision->point);
                     reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -213,7 +190,7 @@ void shot_update_explode(Moby *moby) {
     JobaShotVars *vars = moby->pvars;
     char *position = moby->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -240,13 +217,13 @@ void shot_update_explode(Moby *moby) {
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         collision = &g_collision_l11_result;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 reread = &g_collision_l11_result;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_shot_l11_model_id || model->oclass == 0x336) {
                     moby->command = 1;
                     {
@@ -261,7 +238,7 @@ void shot_update_explode(Moby *moby) {
             }
         } else {
             collision = &g_collision_l11_result;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 moby->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, vars, &collision->normal);
@@ -281,5 +258,3 @@ void shot_update_explode(Moby *moby) {
             part_l00_spawn_impact_burst(moby, &frame.velocity, &frame.normal);
     }
 }
-
-

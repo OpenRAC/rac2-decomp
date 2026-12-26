@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/render.h"
 extern s32 g_beam_slot_state[] MACRO_ADDR;
 extern s32 g_beam_slot_key[] MACRO_ADDR;
 extern void beam_slot_release(s32 a0);
 extern void update_slot_panes_and_effects(s32 a0, s32 a1);
-extern void gfx_queue_draw_callback(void (*fn)(void *), void *arg);
 extern void beam_slots_draw(void *);
 
 /* The spawner's three slots: the first byte of the record says whether the slot is

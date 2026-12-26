@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
 
 
 /* Moby.pvars of the class that is spawned here. The names are (assumed): its update function was not read. */
@@ -20,7 +21,6 @@ typedef struct {
 #define DEBRIS_SMALL 0 /* half to three quarters of its size */
 #define DEBRIS_SPECIAL 2 /* like 1, but is_special is set */
 
-extern void func_002A0F48(Moby *moby);
 
 /* Spawns a spinning piece of debris that flies off for a given time. It returns the moby, or 0 when there is no
    room. */
@@ -55,7 +55,7 @@ Moby *part_spawn_spinning_debris(void *position, void *velocity, int life, int m
         }
         vars->full_scale = moby->scale;
         moby->command = mode | (flag << 1); /* rac1-decomp calls it a command to the moby (assumed) */
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }

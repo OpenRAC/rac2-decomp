@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
-/* func_L13_002D5ED8 (26264 bytes, 2 places: levels 13 and 17), the hero state decider of
- * Boldan and Smolg: func_L00_002CB3A8 (L00_002CB3A8-decider.c) without state 0x71 and the two
+/* hero_l13_decide_state (26264 bytes, 2 places: levels 13 and 17), the hero state decider of
+ * Boldan and Smolg: hero_l00_decide_state (hero_decide_state.c) without state 0x71 and the two
  * `0x6EC != 0 -> 0x71` transitions of the 0x47..0x5x and 0x62 groups; the state call is
- * func_L13_002CEF00 and the level data are level 13's.  Its own file for the decider profile
- * in config/cflags.txt.  The probe loop is written as in func_L00_002CB3A8 (see its header). */
+ * hero_l13_set_move_state and the level data are level 13's.  Its own file for the decider profile
+ * in config/cflags.txt.  The probe loop is written as in hero_l00_decide_state (see its header). */
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/pad.h"

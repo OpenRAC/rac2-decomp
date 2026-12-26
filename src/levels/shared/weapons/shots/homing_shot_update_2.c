@@ -8,16 +8,16 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "game/collision.h"
 #include "game/hero.h"
-#include "game/particles.h"
+#include "game/math.h"
+#include "game/moby.h"
+
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 /* Homing shot. The short-lived t and the int reused for the trail delta are what keep retail's copies past cprop: it is reassigned in the loop. */
 extern int weapon_can_target_object(char *);
 extern void moby_pulse_axis_scale(char *);
-extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_impact_spark_burst(void *, int, int);
 extern void part_spawn_small_spark_burst(void *);
 extern void ref_L00_003ED198_00(void *, void *);

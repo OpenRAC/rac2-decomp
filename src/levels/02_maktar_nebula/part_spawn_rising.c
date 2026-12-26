@@ -3,7 +3,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_L02_003DBA70 is a unit of its own: retail clears its velocity vector as plain C, with the
+/* part_spawn_rising is a unit of its own: retail clears its velocity vector as plain C, with the
    zero materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps,
    and copies the position with the grouped quadword copy and its scheduling barrier
    (-frac2-qcopy -frac2-qcopy-barrier; config/cflags.txt). */
@@ -18,9 +18,9 @@ extern char g_rising_particle_spawn_record[4] __attribute__((sda));
 extern char g_camera_l02_position[];
 
 
-/* Spawns arg1 particles at the point arg0 raised by D_L02_001B0524 and pushed along the vector
-   from D_L02_001BA500, each with a random upward speed (a sixtieth of the range D_L02_001B051C ..
-   D_L02_001B0520) and the particle kind that func_002A77E0 picks for 2. */
+/* Spawns arg1 particles at the point arg0 raised by g_rising_particle_height_offset and pushed along the vector
+   from g_camera_l02_position, each with a random upward speed (a sixtieth of the range g_rising_particle_speed_min ..
+   g_rising_particle_speed_max) and the particle kind that math_random_int_below picks for 2. */
 void part_spawn_rising(char *point, int count) {
     float vel[4];
     float pos[4];

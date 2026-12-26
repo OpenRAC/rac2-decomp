@@ -7,8 +7,6 @@
 extern void *part_spawn_ground_effect(void *, unsigned int, int, unsigned int, int, char *, float, float, float, int);
 extern char g_identity_l11_matrix[] __attribute__((sda));
 
-/* func_L11_0044C850 is defined in L11_004465F8-aim-0044C850-g8.c. */
-
 /* Spawns a spinning debris moby from a robot at a position, with a ground dust effect; returns it. */
 char *robot_spawn_debris_pal(Moby *robot, VecQuad *velocity, VecQuad *position, float scale)
 {
@@ -43,4 +41,3 @@ char *robot_spawn_debris_pal(Moby *robot, VecQuad *velocity, VecQuad *position, 
     }
     return debris;
 }
-

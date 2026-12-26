@@ -1,9 +1,9 @@
 #include "common.h"
 #include "game/hero.h"
+#include "game/math.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern int FastDecTimer(char *);
 typedef struct { u8 pad[0x158]; float value; u8 gap[0x370-0x15c]; VecQuad vector; } AnimBase;
 extern AnimBase g_camera_l00_state;
 
@@ -43,5 +43,3 @@ void hero_update_turn_from_anim_pal(void)
         q->motion.yaw_rate=0.0f;
     }
 }
-
-

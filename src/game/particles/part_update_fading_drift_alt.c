@@ -21,6 +21,7 @@
 #include "game/render.h"
 #include "game/text.h"
 #include "game/save.h"
+#include "game/moby.h"
 
 /* ---- Particles ---- */
 
@@ -441,7 +442,6 @@ typedef struct {
 
 extern UiState *g_ui[] __attribute__((sda));
 extern void popup_set_box_value(void *popup, int value);
-extern char *func_00288FB8_1(int text); /* GetLocalizedString. KEPT: another linker name for it. */
 
 /* Returns a saved value that other menu code reads. */
 int menu_get_saved_value(void)
@@ -533,9 +533,9 @@ int save_question_buttons_draw(MenuScreen *screen)
     int right_x = center + half_width;
     char *icon;
 
-    icon = func_00288FB8_1(TEXT_LEFT_ICON);
+    icon = GetLocalizedString(TEXT_LEFT_ICON);
     text_draw_medium(left_x, screen->y, (long)SIDE_ICON_COLOR, icon, -1);
-    icon = func_00288FB8_1(TEXT_RIGHT_ICON);
+    icon = GetLocalizedString(TEXT_RIGHT_ICON);
     text_draw_right_aligned_medium(right_x, screen->y, (long)SIDE_ICON_COLOR, icon, -1);
     return 0;
 }
@@ -609,8 +609,6 @@ extern int g_frame_counter_3 MACRO_ADDR __attribute__((sda));
 extern int g_screen_height MACRO_ADDR __attribute__((sda));
 extern int g_vram_frame_base __attribute__((sda));
 extern int sceGsSyncV(int mode);
-extern int func_00126288(GsLoadImage *image, short address, short width, short format, short x, short y, short w,
-                         short h); /* makes the packet */
 extern int sceGsExecLoadImage(GsLoadImage *image, void *data);
 
 #define STRIP_SIZE 0x4000 /* 64 * 64 points of 32 bits */
@@ -638,7 +636,7 @@ void menu_restore_saved_screen_image(int from_end)
         address = VRAM_IMAGE_END - remaining;
     }
     for (; remaining >= 0; remaining -= STRIP_SIZE) {
-        func_00126288(&image, address >> 8, 1, 0, 0, 0, 64, 64);
+        sceGsSetDefLoadImage(&image, address >> 8, 1, 0, 0, 0, 64, 64);
         address += STRIP_SIZE;
         FlushCache(0);
         sceGsExecLoadImage(&image, source);
@@ -655,14 +653,12 @@ void menu_restore_saved_screen_image(int from_end)
 extern int g_save_menu_flags __attribute__((sda));
 extern int g_load_progress_counter __attribute__((sda));
 extern s32 g_weapon_wheel_slot_seven[] __attribute__((sda));
-extern int request_begin_slot(int index, int mode, int arg_a, int arg_b, void *flag);
 extern void process_unlock_code_input(void);
 extern void menu_enter_pause_mode_two(void);
 extern void menu_enter_pause_mode_three(void);
 extern void menu_enter_pause_mode_four(void);
 extern void menu_update_pause_widgets(void);
 extern void menu_handle_pause_fade_timer(void);
-extern void moby_update_visible_objects(void);
 extern void menu_close_and_save_choices(void);
 
 /* Runs one frame of the pause menu and calls the handler for the state it is in. */
@@ -747,11 +743,6 @@ void menu_enter_pause_mode_four(void)
     menu->page_frames = 0;
 }
 
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x14];
-    /* 0x14 */ s32 moby_class;
-    /* 0x18 */ u8 unk_18[0xC8];
-} WeaponRecord;
 
 extern s16 g_sequence_active_flag;
 extern int g_selected_map_index;
@@ -786,12 +777,12 @@ void menu_handle_pause_fade_timer(void)
     }
     if ((g_menu_system.equipped[0] != 0) && (g_menu_system.equipped_before[0] != g_menu_system.equipped[0])) {
         int item;
-        WeaponRecord *record;
+        WeaponRow *record;
 
         snd_pump_music_and_disc_read(1);
         item = g_menu_system.equipped[0];
-        record = (WeaponRecord *)&g_weapon_table[g_item_slot_to_record[item]].is_weapon;
-        LoadClassIntoFreeCacheSlot(record->moby_class);
+        record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[item]].is_weapon;
+        LoadClassIntoFreeCacheSlot(record->moby_class[0]);
         snd_pump_music_and_disc_read(1);
     }
     snd_pump_music_and_disc_read(1);
@@ -800,7 +791,6 @@ void menu_handle_pause_fade_timer(void)
 /* ---- Pause menu: input ---- */
 
 extern char g_page_options[];
-extern void level_set_dependent_value(void);
 
 /* Says whether a menu item number is in the allowed range. Returns 1 if so, else 0. */
 s32 menu_is_index_allowed(s32 index)
@@ -956,8 +946,6 @@ int menu_entry_button_update(MenuList *list)
 
 extern int resident_choice_list_update(int pressed);
 /* The stubs are empty in this build. */
-extern unsigned int stub_empty_23(void);
-extern unsigned int stub_empty_24(void);
 extern unsigned int stub_empty_25(void);
 extern unsigned int stub_empty_26(void);
 extern unsigned int stub_empty_27(void);
@@ -1013,14 +1001,6 @@ int start_page_draw(void)
     return 0;
 }
 
-typedef struct {
-    u8 unk_00[0x44];
-    /* 0x44 */ s32 state;
-    /* 0x48 */ u8 unk_48[8];
-    /* 0x50 */ s32 handle;
-    /* 0x54 */ s32 last;
-    /* 0x58 */ s32 current;
-} MenuCursor;
 
 typedef struct {
     u8 unk_00[0x10];
@@ -1029,10 +1009,9 @@ typedef struct {
 
 #define TARGET_HIDDEN 4 /* MenuFlagTarget.flags (assumed) */
 
-extern MenuCursor g_menu_cursor_object;
+extern MenuGrid g_menu_cursor_object;
 extern MenuFlagTarget *g_menu_flag_target;
 extern int resident_gadget_screen_update(int pressed, void *out);
-extern int menu_get_setting_value(void);
 
 /* Handles menu input and keeps the menu flags in step with the current selection. Returns 1 when Start or Select
    closes the menu, and -1 when Triangle does. */
@@ -1068,13 +1047,13 @@ return_value:
         int after = menu_get_setting_value();
 
         if ((before == after) && (g_sequence_active_flag == 0) &&
-            (((g_menu_cursor_object.handle == after) && (g_menu_cursor_object.state == 2)) ||
-             ((g_menu_cursor_object.last == after) && (g_menu_cursor_object.state == 4)))) {
+            (((g_menu_cursor_object.down == after) && (g_menu_cursor_object.cols == 2)) ||
+             ((g_menu_cursor_object.left == after) && (g_menu_cursor_object.cols == 4)))) {
             g_menu_flag_target->flags &= ~TARGET_HIDDEN;
         } else {
             g_menu_flag_target->flags |= TARGET_HIDDEN;
         }
-        g_menu_cursor_object.current = after;
+        g_menu_cursor_object.right = after;
     }
     return result;
 }

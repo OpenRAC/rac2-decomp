@@ -17,9 +17,8 @@ typedef struct TodanoGfxDrawVars {
     /* 0x44 */ f32 height;
 } TodanoGfxDrawVars;
 
-typedef union { VecQuad q; float f[4]; } __attribute__((aligned(16))) BF88Vector;
 typedef struct {
-    BF88Vector point[4];
+    Vec4 point[4];
     u32 color[4];
     float uv[4][2];
     u64 reserved, texture, setup, state;
@@ -42,7 +41,7 @@ extern s32 g_beam_panel_color_b SDATA(D_L12_001B1D54);
 void gfx_draw_beam_volume_panels(Moby *self)
 {
     BF88Packet packet;
-    BF88Vector matrix[4], rotation[4], angle, offset;
+    Vec4 matrix[4], rotation[4], angle, offset;
     TodanoGfxDrawVars *vars = self->pvars;
     float width, height, thickness;
     float halfWidth;
@@ -55,7 +54,7 @@ void gfx_draw_beam_volume_panels(Moby *self)
     width = vars->width;
     euler_to_matrix(rotation, &angle);
     ({
-        BF88Vector corner;
+        Vec4 corner;
         corner.q = 0;
         thickness = width * 0.5f;
         corner.f[1] = thickness;

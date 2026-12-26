@@ -3,9 +3,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
+#include "game/math.h"
 
-extern int FastDecTimer(short *);
-extern void part_spawn_white_flash(Vec4 *, Vec4 *, int, float);
 
 /* Timer-relative views and copy lifetimes follow RAC1 emit_hero_timed_effects
  * in overlays/shared/hero_idle_and_animation.c (OpenRAC/rac1-decomp, GPL-3.0). */

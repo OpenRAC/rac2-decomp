@@ -2,9 +2,9 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 
-/* This unit is built with -G8: func_L20_00409480 needs the -G8 profile. Its register
+/* This unit is built with -G8: trooper_legs_destroy_group needs the -G8 profile. Its register
    allocation differs from the -G0 one this cc1 makes (in a -G0 unit the address of
-   D_L20_001FBB20[arg0] lands in $a1 instead of $v1, and the loads of D_L20_001B2FB8
+   g_group_l20_id_lists[arg0] lands in $a1 instead of $v1, and the loads of g_group_count
    come out split instead of absolute). */
 
 extern char *g_group_l20_id_lists[];
@@ -12,8 +12,6 @@ extern char *g_group_l20_id_lists[];
 extern int g_group_count;
 
 extern char *g_group_l20_member_table;
-
-extern void shared_counter_release(char *);
 
 
 /* Destroys every Megacorp Trooper Legs object in the given group. */

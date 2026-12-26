@@ -2,6 +2,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 
+
 extern float ApproachValue(float *, float, float);
 
 /* Moves a value toward a target: it speeds up, brakes early enough, and stops on the target. */
@@ -35,4 +36,3 @@ void math_approach_target_with_braking(float *value, float target, float accel, 
         if (target > 0.0f && *value > target) *value = target;
     }
 }
-

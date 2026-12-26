@@ -1,13 +1,15 @@
-/* func_L00_003A8E28: store a fresh trail sample in the source's slot (flags in config/cflags.txt). */
+/* trail_store_sample: store a fresh trail sample in the source's slot (flags in config/cflags.txt). */
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
+#include "game/math.h"
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/render.h"
+
 
 typedef struct {
     Vec4 pos;            /* 0x00 */
@@ -71,9 +73,6 @@ void trail_store_sample(Actor *self)
     slots[source->index].flag = 1;
 }
 
-/* func_L00_003B14D0: a burst of particles and glows where a consumed trail
- * group ends (flags in config/cflags.txt: the zeroed vectors are por/sq). */
-typedef struct { unsigned int tag; unsigned char enabled; unsigned char tail[0xDB]; } EffectMaterial;
 typedef struct { int v[6]; } EffectSix;
 
 extern u8 g_item_slot_to_record[] __attribute__((nosda));
@@ -83,8 +82,7 @@ extern char g_camera_l00_position[] __attribute__((nosda));
 extern EffectSix g_burst_effect_a __attribute__((nosda));
 extern EffectSix g_burst_effect_b __attribute__((nosda));
 
-extern int coll_process_hit(void *, int, int, int, float);
-extern void swap_color_channel_words(int *, int *, int *, int);
+extern int coll_process_hit(void *, float, int, int, int);
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
 extern char *part_create_explosion(int, void *, void *, int, unsigned char, unsigned char,
                                unsigned char, unsigned char, float);
@@ -105,7 +103,7 @@ void trail_spawn_group_burst(float x, float y, float z)
     position.x = x;
     position.y = y;
     position.z = z;
-    total = coll_process_hit(&position, 16, (int)g_hero.moby, 0, 3.0f);
+    total = coll_process_hit(&position, 3.0f, 16, (int)g_hero.moby, 0);
     one = 1.0f;
     moby_queue_knockback_for_nodes((int)g_hero.moby, &position, g_area_hit_targets, total, 0, 0x830000, 2, 1, 8.0f, one, one);
     *(VecQuad *)&velocity = 0;
@@ -125,11 +123,11 @@ void trail_spawn_group_burst(float x, float y, float z)
             colors_b = g_burst_effect_b;
             {
                 int choice = math_random_int_below(6);
-                EffectMaterial *entry = (EffectMaterial *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
-                spark_color = gfx_swap_packed_color_channels(colors_a.v[choice], entry->enabled != 0);
+                WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
+                spark_color = gfx_swap_packed_color_channels(colors_a.v[choice], entry->level != 0);
                 choice = math_random_int_below(6);
-                entry = (EffectMaterial *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
-                spark_end_color = gfx_swap_packed_color_channels(colors_b.v[choice], entry->enabled != 0);
+                entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
+                spark_end_color = gfx_swap_packed_color_channels(colors_b.v[choice], entry->level != 0);
             }
             spark_life = math_random_int_range(15, 20);
             t1 = math_random_int_range(25, 30);

@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/collision.h"
+#include "game/math.h"
 
 extern unsigned char *g_region_group_table[] __attribute__((sda));
 /* Only the two entry words and the byte count are needed by the reset. */
@@ -17,14 +18,13 @@ extern short g_decoy_moby_index_list[] __attribute__((sda));
 extern short g_dark_sheep_moby_index_list[] __attribute__((sda));
 extern unsigned char *g_region_object_table[];
 extern int g_dynamic_region_count[] __attribute__((sda));
-extern int FastDecTimer(short *);
 extern void AppendIndexedObjectRecord(unsigned char *, int, int);
 
 /* Rebuild each live region's resident/object membership lists for this frame. */
 void RebuildRegionObjectMembership(void) {
     int region, index;
     Moby *object;
-    /* Match the integer table-address arithmetic in func_L00_003296C0. */
+    /* Match the integer table-address arithmetic in AppendIndexedObjectRecord. */
     for (region = 0; region < *(int *)g_region_group_table[0]; ++region) {
         RegionMembers **members = (RegionMembers **)(region * 4 + (unsigned int)g_region_members_table[0]);
         (*members)->firstEntry = 0;

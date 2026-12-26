@@ -12,12 +12,10 @@ extern BatchA_A07_s32 g_current_map_index[] __attribute__((sda));
 extern s32 level_run_mode_update_three(void);
 
 
-
-
 extern u8 g_wave_l24_channels[];
 
 /* The controller's vibration (the pad actuators) is made of eight wave channels, which
- * LevelActuatorCalcPower (L00_002D67A8-envelope.c) mixes every frame. g_wave_l00_channels,
+ * LevelActuatorCalcPower (level_actuator_calc_power.c) mixes every frame. g_wave_l00_channels,
  * g_wave_l04_channels and g_wave_l24_channels are that one array, named by the address the code
  * forms in level 00, 04 and 24. The functions below start and stop waves in it. */
 
@@ -38,7 +36,7 @@ typedef struct WaveRecord {
     unsigned char bias;
 } WaveRecord;
 
-/* A wave channel, as in L00_002D67A8-envelope.c. */
+/* A wave channel, as in level_actuator_calc_power.c. */
 typedef struct {
     unsigned char kind, permanent, output, multiply;
     short delay, duration, frame, rise, fall;
@@ -178,5 +176,3 @@ void actuator_end_looping_waves(void) {
         ++slot;
     } while (remaining >= 0);
 }
-
-/* func_L00_002D6BA8 is in L00_002D67A8-envelope.c (jump table). */

@@ -32,23 +32,21 @@ extern char g_route_frame_delta[] __attribute__((sda));
 extern char g_route_frame_forward[] __attribute__((sda));
 extern char g_route_frame_side[] __attribute__((sda));
 
-extern float func_L00_002EE290(void *);
-extern void func_001290E0(void *, void *);
 
-/* Rebuilds the frame at D_L04_001B3190 from a segment, keeping the previous direction
+/* Rebuilds the frame at g_route_frame_origin from a segment, keeping the previous direction
    when the new one is degenerate or reversed. */
 #define UPDATE_FRAME(projection, from, to, flatten) { \
-    *(TI128 *)D_L04_001B3190 = *(TI128 *)(projection); \
-    func_00282CF0(delta0, from, to); \
+    *(TI128 *)g_route_frame_origin = *(TI128 *)(projection); \
+    FastVecSub(delta0, from, to); \
     if (flatten) delta0[2] = 0; \
-    if (func_00282C48(func_00282DB0(delta0, delta0)) < 0.01f) \
-        qcopy_nc(D_L04_001B31A0, saved); \
-    else qcopy_nc(D_L04_001B31A0, delta0); \
-    func_001290E0(D_L04_001B31A0, D_L04_001B31A0); \
-    if (func_00282DB0(D_L04_001B31A0, saved) <= 0) \
-        qcopy_nc(D_L04_001B31A0, saved); \
-    func_00282DD8(D_L04_001B31B0, D_L04_001B31C0, D_L04_001B31A0); \
-    func_001290E0(D_L04_001B31B0, D_L04_001B31B0); \
+    if (math_fabs(FastVecDot(delta0, delta0)) < 0.01f) \
+        qcopy_nc(g_route_frame_delta, saved); \
+    else qcopy_nc(g_route_frame_delta, delta0); \
+    sceVu0Normalize(g_route_frame_delta, g_route_frame_delta); \
+    if (FastVecDot(g_route_frame_delta, saved) <= 0) \
+        qcopy_nc(g_route_frame_delta, saved); \
+    FastVecCross(g_route_frame_forward, g_route_frame_side, g_route_frame_delta); \
+    sceVu0Normalize(g_route_frame_forward, g_route_frame_forward); \
 }
 
 /* Distance of the object along its route, measured on the segments either side of `point`
@@ -78,8 +76,8 @@ float ProjectLinkedRouteDistance(RouteObject *object, RouteState *state, int lin
         math_closest_point_on_segment(projected1, &base->points[point], &base->points[wrapNext], object->pos);
         FastVecSub(delta0, projected0, object->pos);
         FastVecSub(delta1, projected1, object->pos);
-        distance = func_L00_002EE290(delta0);
-        if (distance < func_L00_002EE290(delta1)) {
+        distance = vector_length_sq(delta0);
+        if (distance < vector_length_sq(delta1)) {
             if (update && orient) UPDATE_FRAME(projected0, &base->points[point], &base->points[wrapPrev], 1)
             distance = fast_vec_dist(projected0, &base->points[wrapPrev]);
             return IntToFloat(wrapPrev) * base->points[0].w + distance;
@@ -101,8 +99,8 @@ float ProjectLinkedRouteDistance(RouteObject *object, RouteState *state, int lin
         math_closest_point_on_segment(projected1, &path->points[point], &path->points[next], object->pos);
         FastVecSub(delta0, projected0, object->pos);
         FastVecSub(delta1, projected1, object->pos);
-        distance = func_L00_002EE290(delta0);
-        if (distance < func_L00_002EE290(delta1)) {
+        distance = vector_length_sq(delta0);
+        if (distance < vector_length_sq(delta1)) {
             if (update && orient) UPDATE_FRAME(projected0, &path->points[point], &other->points[FloatToInt(path->points[1].w)], 0)
             return path->points[3].w - fast_vec_dist(projected0, &path->points[point]);
         }
@@ -115,8 +113,8 @@ float ProjectLinkedRouteDistance(RouteObject *object, RouteState *state, int lin
         math_closest_point_on_segment(projected1, &other->points[FloatToInt(path->points[2].w)], &path->points[point], object->pos);
         FastVecSub(delta0, projected0, object->pos);
         FastVecSub(delta1, projected1, object->pos);
-        distance = func_L00_002EE290(delta0);
-        if (func_L00_002EE290(delta1) < distance) {
+        distance = vector_length_sq(delta0);
+        if (vector_length_sq(delta1) < distance) {
             if (update && orient) UPDATE_FRAME(projected1, &path->points[point], &other->points[FloatToInt(path->points[2].w)], 0)
             return path->points[4].w + fast_vec_dist(projected1, &path->points[point]);
         }
@@ -127,8 +125,8 @@ float ProjectLinkedRouteDistance(RouteObject *object, RouteState *state, int lin
     math_closest_point_on_segment(projected1, &path->points[point], &path->points[next], object->pos);
     FastVecSub(delta0, projected0, object->pos);
     FastVecSub(delta1, projected1, object->pos);
-    distance = func_L00_002EE290(delta0);
-    if (distance < func_L00_002EE290(delta1)) {
+    distance = vector_length_sq(delta0);
+    if (distance < vector_length_sq(delta1)) {
         if (update && orient) UPDATE_FRAME(projected0, &path->points[point], &path->points[previous], 0)
         distance = fast_vec_dist(projected0, &path->points[previous]);
         value = IntToFloat(previous) * path->points[0].w + distance;

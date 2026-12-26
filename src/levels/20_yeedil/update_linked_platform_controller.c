@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "game/save.h"
 #include "game/hero.h"
+#include "game/render.h"
 
 extern char *g_group_l20_member_table;
 extern char *g_linked_moby_table;
@@ -19,7 +20,6 @@ extern u8 g_moby_group_flags[];
 extern int g_boss_timer;
 extern int g_hero_vehicle_mode;
 extern void trooper_legs_destroy_group(s32);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void hero_load_state_by_game_mode(int);
 
 /* The platform controller records switch edges and raises its linked platform. */

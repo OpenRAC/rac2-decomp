@@ -1,9 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
-#include "game/math.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
+
 
 extern int g_counter_list_head;
 extern int g_counter_list_count_a __attribute__((sda));
@@ -60,9 +62,6 @@ int level_release_matching_resource(int value) {
 
 extern unsigned char *g_collision_cylinder_table;
 
-extern void func_2EE138(void *, void *, void *);
-extern void func_2EE5B0(void *, void *, void *);
-extern float func_2EE268(void *);
 
 /* Screens the 128-byte record the index picks out of the resident object table: runs the
    caller's transform through the record's two matrices and accepts only when the remaining
@@ -76,10 +75,10 @@ int coll_point_inside_record_volume(void *transform, int index)
     if (index < 0)
         return 0;
     entry = g_collision_cylinder_table + (index << 7);
-    func_2EE138(b1, transform, entry + 0x30);
+    FastVecSub(b1, transform, entry + 0x30);
     *(int *)((unsigned char *)b1 + 0xC) = 0;
-    func_2EE5B0(b2, b1, entry + 0x40);
-    if (func_2EE268(b2) < 1.0f) {
+    matrix_mul_vec3(b2, b1, entry + 0x40);
+    if (vec_length_xy(b2) < 1.0f) {
         if (*(float *)((unsigned char *)b2 + 8) >= -1.0f) {
             if (*(float *)((unsigned char *)b2 + 8) <= 1.0f)
                 return 1;
@@ -100,9 +99,7 @@ typedef struct {
     short index;
     unsigned char end, joint, type, copy_matrix, period, phase;
 } AttachedTransformEntry;
-extern void vec_copy_helper_b(void *, void *, void *);
-extern void func_002A0F48(void *);
-extern void gfx_setup_scale_record(int, int);
+extern void refresh_moby_spatial_bounds(void *);
 extern int g_frame_l00_counter __attribute__((sda));
 extern char *g_shrub_table;
 extern char *g_shrub_l00_class_table[];
@@ -174,7 +171,7 @@ void moby_update_attached_transforms(Moby *parent, AttachedTransformEntry *entri
         switch (entries[i].type) {
         case 0: {
             typedef struct { char p[0x24]; int f; char q[256-0x28]; } M;
-            if (((M *)g_moby_array_base)[entries[i].index].f) func_002A0F48(&((M *)g_moby_array_base)[entries[i].index]);
+            if (((M *)g_moby_array_base)[entries[i].index].f) refresh_moby_spatial_bounds(&((M *)g_moby_array_base)[entries[i].index]);
             break;
         }
         case 1:

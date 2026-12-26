@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/math.h"
 
 #include "structs/moby.h"
 extern s8 g_cam_mode_table[];
@@ -8,7 +9,6 @@ extern s32 target_seeker_update_pal(void *);
 extern s32 cam_moby_update_colliding_pal(void *);
 extern s32 stub_return_one_a(void *);
 extern s32 stub_return_one_b(void *);
-extern s32 FastDecTimer(void *);
 extern s32 g_game_time;
 
 s32 cam_moby_update_pal(Moby *moby) {

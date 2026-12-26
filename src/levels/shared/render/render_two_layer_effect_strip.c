@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -16,9 +17,8 @@ typedef struct RenderTwoLayerEffectStripVars {
     /* 0x24 */ f32 unk_24;
 } RenderTwoLayerEffectStripVars;
 
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) StripVector;
 typedef struct {
-    StripVector vertices[4];
+    Vec4A vertices[4];
     unsigned int colors[4];
     union {
         float uv[8];
@@ -40,7 +40,7 @@ extern float g_vaporizer_strip_offset_scale __attribute__((sda));
 extern float g_vaporizer_chain_phase __attribute__((sda));
 extern int g_vaporizer_strip_inner_texture __attribute__((sda));
 extern int g_vaporizer_strip_outer_texture __attribute__((sda));
-extern StripVector g_camera_l00_position __attribute__((nosda));
+extern Vec4A g_camera_l00_position __attribute__((nosda));
 
 /* Draws inner and outer strips along the effect's 0x30-byte point records.
    Each point uses the view direction to face the strip towards the camera;
@@ -50,7 +50,7 @@ void RenderTwoLayerEffectStrip(Moby *object)
 {
     RenderTwoLayerEffectStripVars *state = object->pvars;
     StripPacket inner, outer;
-    StripVector normal, offset, view, direction;
+    Vec4A normal, offset, view, direction;
     char *base, *point;
     int i;
     unsigned int innerA, innerB, outerA, outerB;

@@ -1,12 +1,13 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "game/animation.h"
-#include "game/gameplay.h"
-#include "game/hero.h"
-#include "game/ui.h"
-#include "game/save.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/save.h"
+#include "game/ui.h"
+
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -37,8 +38,6 @@ extern u32 g_object_state_flags_f, g_pad_held_flags;
 extern int g_partner_mode_words[] __attribute__((sda));
 extern int g_glow_resize_flags[] __attribute__((sda));
 extern u8 g_requirement_queue[];
-extern void func_002A0F48(u8 *);
-extern void level_apply_index_for_key(u8 *);
 extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9_us2(void *,int);
 extern void text_print_localized_formatted(int,int);
@@ -72,7 +71,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
                 *(u64 *)(vars->partner+0x38) = self->light;
                 *(u32 *)(vars->partner+0x78) = self->glow_color;
                 vars->partner[0x31] = 1;
-                func_002A0F48(vars->partner);
+                refresh_moby_spatial_bounds(vars->partner);
                 if (g_object_state_flags_f & 0x200000) moby_set_state(self,2,-1);
                 else moby_set_state(self,1,-1);
             }

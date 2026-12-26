@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/text.h"
 
 typedef struct {
     int f0;
@@ -14,7 +15,6 @@ extern char g_subtitle_history[];
 
 extern short g_level_second_table[];
 
-extern void func_2F4490(int, int);
 
 extern int r1_func_0011CC38();
 
@@ -51,19 +51,14 @@ void level_no_op_hook_b(void)
 /* Only the second mode triggers the spawn. */
 void level_spawn_on_second_mode(int mode) {
     if (mode == 2)
-        func_2F4490(0xA01, 0x58);
+        subtitle_request_voice_line(0xA01, 0x58);
 }
-
-/* func_L00_002F59A8 is matched in its own unit, src/levels/shared/gameplay/level/level_advance_checked_cursor.c (default flags). */
-
-
-/* func_L00_002F6B90 is matched in L00_002F6B90.c. */
 
 
 typedef struct { unsigned int fields[25]; int key; unsigned int busy; int tail[9]; } UpdateRecord;
 extern UpdateRecord g_update_record_table[13];
 
-/* The func_0028B6C8 table search: raises a free record's peak to VALUE; 1 when the key is
+/* The set_animation_parameter table search: raises a free record's peak to VALUE; 1 when the key is
    missing or the record busy. */
 int level_raise_record_peak(int key, int value)
 {

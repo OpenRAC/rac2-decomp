@@ -3,10 +3,10 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/math.h"
-/* func_00333048: an explosion's sparks, pushed particles, ring effect and area hit.
- * In the hit loop the packet's vector is normalized before func_002A8C00 fills it, as
+/* moby_explode_and_hurt_nearby: an explosion's sparks, pushed particles, ring effect and area hit.
+ * In the hit loop the packet's vector is normalized before make_hit_descriptor fills it, as
  * retail does at +0x36C: nothing writes sp+0x40 before that call (the slot is not shared),
- * and func_002A8C00 overwrites the whole vector from `direction` without reading it, so the
+ * and make_hit_descriptor overwrites the whole vector from `direction` without reading it, so the
  * normalize result is dead. Its own -G8 unit (default -O2 -G8 -ffunction-sections).
  */
 #include "structs/weapon_row.h"
@@ -14,15 +14,8 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 
-typedef struct {
-    int model;
-    unsigned char kind;
-    unsigned char pad05[0x47];
-    short f4C;
-    unsigned char pad4E[0x92];
-} ClassRecord;
 
-/* The hit description func_002A8E20 applies to a moby. */
+/* The hit description QueueMobyImpact applies to a moby. */
 typedef struct {
     float vector[4];
     char pad10[8];
@@ -41,19 +34,18 @@ extern char *g_nearby_mobys[];
 extern float g_explode_hurt_distance_a __attribute__((sda));
 extern float g_explode_hurt_distance_b __attribute__((sda));
 extern unsigned char *part_spawn_floating_dust(void *, void *, int);
-extern void *SpawnExplosion(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
-extern int coll_process_hit(void *, int, void *, int, float);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
+extern int coll_process_hit(void *, float, int, void *, int);
 
-/* The class slot table: D_00139568 maps a slot to its class record. */
+/* The class slot table: g_item_slot_to_record maps a slot to its class record. */
 static inline int func_00333048_kind(int index)
 {
-    ClassRecord *record = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[index]].is_weapon;
-    return record->model != 0 && record->kind == 3;
+    WeaponRow *record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[index]].is_weapon;
+    return record->is_weapon != 0 && record->level == 3;
 }
 
-/* func_00333048: thirty sparks around the moby, fifty particles pushed away from the
-   point at D_001B5200+0x140, a ring effect, then a hit on every moby in range. The ring prototype is
+/* moby_explode_and_hurt_nearby: thirty sparks around the moby, fifty particles pushed away from the
+   point at g_active_camera+0x140, a ring effect, then a hit on every moby in range. The ring prototype is
    interleaved as (pointer, float, float, ints...): the EE passes the two floats in $f12/$f13
    either way, and this order gives retail's argument scheduling. */
 void moby_explode_and_hurt_nearby(Moby *object)
@@ -99,8 +91,8 @@ void moby_explode_and_hurt_nearby(Moby *object)
         part_spawn_floating_dust(direction, spark, 0x140);
     }
     RemoveMobyFromIndexList(object, g_explosion_moby_index_list);
-    SpawnExplosion(object->position, 1.0f, 20.0f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, g_turret_target_moby);
-    count = coll_process_hit(object->position, 0, object, 0, 3.0f);
+    SpawnExplosion(object->position, 1.0f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, g_turret_target_moby, 20.0f);
+    count = coll_process_hit(object->position, 3.0f, 0, object, 0);
     if (count > 0) {
         char **moby_list = g_nearby_mobys;
         remaining = count;

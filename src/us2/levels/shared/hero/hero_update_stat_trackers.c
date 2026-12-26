@@ -51,7 +51,6 @@ extern unsigned char g_item_owned_flags[] __attribute__((sda));
 
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_hero_tick_counter MACRO_ADDR;
-typedef struct { char pad[12]; int kind; char rest[0xd0]; } CountedEntry;
 extern void level_advance_checked_cursor(void);
 /* Every frame, tracks player stats and unlocks. It counts quick left-right stick flicks, counts long airborne times, and checks a few conditions that award skill points. */
 void hero_update_stat_trackers_us2(void)
@@ -114,10 +113,10 @@ void hero_update_stat_trackers_us2(void)
     if(g_hero_tick_counter>0 && (g_hero_tick_counter&127)==0) {
         if(!g_subtitle_history.f2dc && !g_tutorial_stat_flag[0]) {
             unsigned char *map=g_item_slot_to_record;
-            CountedEntry *entries=(CountedEntry *)&g_weapon_l00_table[0].is_weapon;
+            WeaponRow *entries=(WeaponRow *)&g_weapon_l00_table[0].is_weapon;
             count=0;
             for(i=0;i<56;i++) {
-                if(!entries[*(unsigned char *)(i+(unsigned int)map)].kind && i!=10 && g_item_owned_flags[i]) count++;
+                if(!entries[*(unsigned char *)(i+(unsigned int)map)].slot && i!=10 && g_item_owned_flags[i]) count++;
             }
             if(count>=9) subtitle_request_voice_line(0x9e6,0x3d);
         }

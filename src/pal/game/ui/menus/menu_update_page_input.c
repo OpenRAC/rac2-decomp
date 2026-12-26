@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/menu.h"
 
-/* func_PAL_002CC950: PAL copy of func_002CBAE0 (src/game/particles/part_update_falling_drift.c).
+/* menu_update_page_input_pal: PAL copy of menu_update_page_input (src/game/particles/part_update_falling_drift.c).
  * Menu-source dispatcher. The C logic is identical to USA v1.01 and USA v2.00
  * (src/us2/game/ui/menus/menu_update_page_input.c) with PAL symbol names. */
 typedef struct { char pad[0x1C4]; int flags; } InputState_PAL;

@@ -1,6 +1,6 @@
 #include "common.h"
+#include "game/math.h"
 
-extern f32 math_smooth_step(f32 value);
 
 /* Periodic light blend: hold at zero, ease in, hold at one, then ease out.
  * Debug line labels preserve the retail division padding. */

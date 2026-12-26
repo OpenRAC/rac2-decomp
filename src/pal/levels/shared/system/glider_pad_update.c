@@ -13,7 +13,7 @@ extern u8 g_game_flag_table[];
 extern u8 g_request_l08_queue[];
 
 /* One resident word, two states, and a 16-byte table entry: hands the entry to
-   func_L00_00326048 with an alpha of 0x3D7A35E0. */
+   math_store_angle_update_result with an alpha of 0x3D7A35E0. */
 /* Updates a Glider Pad: draws its glow effect once it has its data (PAL: different glow angle). */
 void glider_pad_update_pal(Moby *moby)
 {
@@ -23,4 +23,3 @@ void glider_pad_update_pal(Moby *moby)
         return;
     math_store_angle_update_result(moby, effect_data, 0x80AAAAD2, 0x80396464, 0.07330384f);
 }
-

@@ -8,6 +8,7 @@
 #include "game/text.h"
 #include "game/math.h"
 #include "game/camera.h"
+#include "pvars/gorn_controller.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
 
@@ -23,7 +24,7 @@ typedef struct {
     s32 f54;                    /* 0x54 */
     u8 pad58[0x64 - 0x58];
     s32 f64;                    /* 0x64 */
-    s32 timer;                  /* 0x68: counted down by func_00282948 */
+    s32 timer;                  /* 0x68: counted down by fast_dec_word_timer */
     s32 f6C;                    /* 0x6C */
 } ControllerVars;
 
@@ -92,28 +93,24 @@ extern s32 g_gorn_challenge_count __attribute__((sda));
 extern s32 g_challenge_menu_data MACRO_ADDR;
 extern s32 g_gorn_stage_finished_flag __attribute__((sda));
 
-extern void level_select_random_object(void);
-extern void level_store_pair_with_increment(s32 a0, s32 a1);
-extern s32 LockedEntryMenuInput(void);
 extern s32 status_any_record_nonzero(void);
 extern void gorn_cutscene_update(Moby *moby);
 extern void ApplyGornStageMaterials(Moby *moby);
 extern void scene_trigger_update(Moby *moby);
 extern void gorn_path_marker_course_update(Moby *moby);
-extern void level_store_value_pair(s32 a0, void (*callback)(void));
 extern s32 DrawGornStageHud(void);
-extern void func_L15_0042FDD8(void);
-extern void func_L15_0042FED0(void);
+extern void mission_reset_counters(void);
+extern void mission_reset_counters_alt(void);
 extern s32 moby_l15_apply_hit_damage(Moby *moby, s32 keep);
 
-/* Update of the Gorn mission controller; the same body as Hrugis's func_L10_00421288.
+/* Update of the Gorn mission controller; the same body as Hrugis's UpdateHrugisController.
    State 0 sets up the mission state, its callbacks and the controller's timers, finds
-   the first record of D_L15_0029FD80 with both fields set and loads the saved
+   the first record of g_item_l15_record_table with both fields set and loads the saved
    completion counts. State 1 runs the shared update and the chosen kind's handler.
-   State 3 waits for func_L05_00442860, then counts the round and goes back to state 1. */
+   State 3 waits for cam_is_mode_active, then counts the round and goes back to state 1. */
 void UpdateGornController(Moby *moby)
 {
-    ControllerVars *vars = moby->pvars;
+    GornControllerVars *vars = moby->pvars;
     u8 completed0;
     u8 completed1;
     u8 completed2;
@@ -141,17 +138,17 @@ void UpdateGornController(Moby *moby)
         moby->draw_dist = 0x1FF;
         moby->update_dist = 0xFF;
         moby->state = 1;
-        vars->f34 = 0;
+        vars->unk_34 = 0;
         g_gorn_message_counter = 0;
-        vars->f50 = 5400;
-        vars->f54 = 120;
-        vars->f64 = 240;
-        vars->f6C = 180;
-        vars->timer = 360;
+        vars->timer_50 = 5400;
+        vars->unk_54 = 120;
+        vars->timer_64 = 240;
+        vars->timer_6C = 180;
+        vars->unk_68 = 360;
         g_gorn_timer_start_value = 540;
         g_gorn_timer_limit_value = 360;
-        g_gorn_challenge_vars.reset = func_L15_0042FDD8;
-        g_gorn_challenge_vars.resetAll = func_L15_0042FED0;
+        g_gorn_challenge_vars.reset = mission_reset_counters;
+        g_gorn_challenge_vars.resetAll = mission_reset_counters_alt;
         g_gorn_save_loaded_flag = 0;
         g_gorn_challenge_vars.onHit = moby_l15_apply_hit_damage;
         g_gorn_challenge_vars.controller = moby;
@@ -164,8 +161,8 @@ void UpdateGornController(Moby *moby)
         completed1 = g_game_flag_table.completions[1];
         completed2 = g_game_flag_table.completions[2];
         completed3 = g_game_flag_table.completions[3];
-        g_challenge_callback_a = func_L15_0042FDD8;
-        g_challenge_callback_b = func_L15_0042FED0;
+        g_challenge_callback_a = mission_reset_counters;
+        g_challenge_callback_b = mission_reset_counters_alt;
         g_challenge_completed_b = completed1;
         g_challenge_completed_c = completed2;
         g_challenge_completed_d = completed3;
@@ -208,7 +205,7 @@ void UpdateGornController(Moby *moby)
             subtitle_request_voice_line(0xA18, 0x6F);
             g_gorn_save_loaded_flag = 1;
         }
-        if (fast_dec_word_timer(&vars->timer))
+        if (fast_dec_word_timer(&vars->unk_68))
             g_gorn_challenge_vars.waiting = 0;
         else
             g_gorn_challenge_vars.waiting = 1;

@@ -14,7 +14,7 @@ typedef struct {
 
 extern Ctl g_camera_l00_state;
 extern void cam_swingshot_init(char *);
-extern void ref_L00_00428F00_00(char *); /* func_L00_00428EB0 in most levels */
+extern void ref_L00_00428F00_00(char *); /* cam_run_setup_steps in most levels */
 extern void ResolveCameraMovementCollisions(char *, float);
 
 /* Updates the swingshot camera. If the hero grabs a different node, it saves the old view and restarts the camera setup. */

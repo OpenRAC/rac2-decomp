@@ -1,4 +1,4 @@
-/* func_PAL_L01_003D8528, the PAL copy of func_L01_003D4270: the same C, where rename func_L00_002D70A0 becomes func_PAL_L00_002D7850. */
+/* trigger_area_effect_update_pal, the PAL copy of trigger_area_effect_update: the same C, where rename cam_alloc_override_slot becomes cam_alloc_override_slot_pal. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"

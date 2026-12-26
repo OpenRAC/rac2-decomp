@@ -8,6 +8,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "structs/impact.h"
 
 extern void blade_ball_explode(u8 *);
 extern void blade_ball_update_targeting(u8 *);
@@ -26,7 +27,7 @@ void blade_ball_update_common(Moby *object)
     float velocity[4];
     float random[4];
     BladeBallVars *state = object->pvars;
-    u8 *contact;
+    Impact *contact;
     float amount;
     float scale;
     float push;
@@ -73,12 +74,12 @@ void blade_ball_update_common(Moby *object)
         state->slot = -1;
     }
     contact = moby_get_hit(object, 0x10000, 0);
-    if (contact && *(u8 **)(contact + 0x20)) {
-        s16 kind = *(s16 *)(*(u8 **)(contact + 0x20) + 0xAA);
+    if (contact && *(u8 **)(&contact->source)) {
+        s16 kind = *(s16 *)(*(u8 **)(&contact->source) + 0xAA);
         if (kind == 0xA03 /* moby class 2563 */)
-            *(s32 *)(contact + 0x2C) = 0;
+            *(s32 *)(&contact->damage) = 0;
         else if (object->in_view == 0 && kind == 0xB89 /* moby class 2953 */)
-            *(s32 *)(contact + 0x2C) = 0;
+            *(s32 *)(&contact->damage) = 0;
     }
     amount = moby_update_aim_target_strength(object, contact);
     object->hit_slot = MOBY_NO_HIT;
@@ -86,7 +87,7 @@ void blade_ball_update_common(Moby *object)
         scale = 0.00027777778f;
         push = g_blade_ball_push_speed * scale;
         state->info.health -= amount;
-        vec_scale_to_length(velocity, (float *)(contact + 0x10), push);
+        vec_scale_to_length(velocity, (float *)(contact->push), push);
         vec_random_direction(random, g_blade_ball_random_spread_min * scale, g_blade_ball_random_spread_max * scale);
         FastVecAdd(velocity, velocity, random);
         velocity[2] = math_random_float_range(g_blade_ball_up_speed, g_blade_ball_up_speed) * scale;

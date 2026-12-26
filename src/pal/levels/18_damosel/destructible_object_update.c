@@ -3,31 +3,23 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/math.h"
 
 #include "pvars/destructible_object.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern s32 snd_is_voice_playing_for_owner(void *, s32);
-extern s32 PlayMobySound(s32, s32, void *);
 extern float moby_update_aim_target_strength_pal(void *, void *);
-extern void snd_stop_voice(int);
-extern void cam_mode_noop(void *);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, int);
 extern void SetDeathBits_pal(void *, int, int);
-extern int snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
-extern void snd_stop_voice(int);
-extern s32 snd_is_voice_playing_for_owner(void *, s32);
-extern s32 PlayMobySound(s32, s32, void *);
 extern float moby_update_aim_target_strength_pal(void *, void *);
-extern void snd_stop_voice(int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern void vec_transform_and_set_height(void *, void *, void *, void *, float);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, int);
-extern void SetDeathBits_pal(void *, int, int), DeleteMoby(void *);
-extern void cam_mode_noop(void *);
+extern void SetDeathBits_pal(void *, int, int);
 
 /* Destructible object: takes damage from hits and explodes when its health runs out (PAL: 50 Hz speeds). */
 void destructible_object_update_pal(Moby *object)
@@ -79,4 +71,3 @@ void destructible_object_update_pal(Moby *object)
         break;
     }
 }
-

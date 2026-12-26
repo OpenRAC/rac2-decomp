@@ -1,28 +1,20 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 #include <stdarg.h>
 
-extern int r1_func_00118C70(void *);
 
    /* CreateSema */
-extern void r1_func_00118C80(int);
 
      /* DeleteSema */
-extern int r1_func_00118CB0(int);
 
 typedef signed int s32_1B4C8;
 
-extern s32_1B4C8 r1_func_00118C70();
-
-extern s32_1B4C8 r1_func_00118CB0();
 
 extern char r1_D_00157E80[];
 
 extern int r1_D_0012FD94;
 
-extern s32 r1_func_00118CB0(s32);
-
-extern s32 r1_func_0011B4C8(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
 typedef struct {
     int handle;
@@ -52,7 +44,6 @@ extern char r1_D_001575C0[];
 
 extern char r1_D_00158080[];
 
-extern int r1_func_0011B4C8();
 
 extern int r1_func_0011BC40_arg(int) __asm__("func_0011DD98");
 

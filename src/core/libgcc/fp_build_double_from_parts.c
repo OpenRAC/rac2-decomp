@@ -30,4 +30,3 @@ float __truncdfsf2(double value) {
         fraction |= 1;
     return fp_build_float_from_parts(parts.kind, parts.sign, parts.exponent, fraction);
 }
-

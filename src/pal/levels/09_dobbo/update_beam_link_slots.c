@@ -17,16 +17,10 @@ extern void UpdateBeamLinkStrips_pal(void *, int);
 extern void DrawBeamLinks_pal(char *);
 typedef Moby DobboMoby;
 
-/* func_L09_003F69A0 is defined in L09_002F8BA0-g8.c (it reads a global through $gp). */
-
-/* func_L09_003F6AB8 lives in the -g8.c brother: it loads a global through $gp. */
-
-/* func_L09_003F6B28 is defined in L09_002F8BA0-beam-g8.c. */
-
 /* Steps the beam-link slot table once per frame. State 0 clears all sixteen slots. State 1 walks
    them: a slot whose first moby has been destroyed is released, a slot in state 4 is handed to
-   func_L09_003FB860, and any other live slot is handed to func_PAL_L09_004005A8 and moves to state 4.
-   If any slot was handed over, func_PAL_L09_00400B48 is queued on the moby to draw the links. */
+   beam_slot_clear_by_index, and any other live slot is handed to UpdateBeamLinkStrips_pal and moves to state 4.
+   If any slot was handed over, DrawBeamLinks_pal is queued on the moby to draw the links. */
 void UpdateBeamLinkSlots_pal(Moby *moby)
 {
     int i, count;
@@ -64,4 +58,3 @@ void UpdateBeamLinkSlots_pal(Moby *moby)
         break;
     }
 }
-

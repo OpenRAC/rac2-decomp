@@ -5,11 +5,20 @@
 #include "pvars/trooper.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/particles.h"
-#include "game/math.h"
+#include "pvars/hover_tank.h"
+#include "pvars/projectile_trail_impact.h"
+#include "game/animation.h"
 #include "game/collision.h"
+#include "game/math.h"
 #include "game/audio.h"
+#include "game/particles.h"
+
+extern void DeleteMoby(void *object);
+extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float,
+    int, float, int, int, int, int, int);
+extern int moby_apply_damage_to_object(struct Moby *object, struct HitReaction *state, int special);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
+extern void moby_update_ground_check(struct Moby *moby);
 
 
 #define PER_FRAME (1.0f / 60.0f) /* the speeds are in units a second */
@@ -22,8 +31,7 @@ typedef struct {
     /* 0x35 */ u8 damage; /* of the hit below its joints */
 } FallingVars;
 
-extern int coll_sweep_from_object(void *moby, void *start, int flags, int first, int second, int mode, f32 radius,
-                                  f32 damage, f32 scale);
+extern int coll_sweep_from_object(void *moby, void *start, f32 radius, int flags, f32 damage, f32 scale, int first, int second, int mode);
 extern float g_falling_part_hero_range __attribute__((sda));
 extern float g_falling_l09_part_drop __attribute__((sda)); /* how far below a joint it looks */
 extern float g_falling_part_sweep_radius __attribute__((sda));
@@ -36,7 +44,7 @@ extern int g_frame_l09_counter MACRO_ADDR;
    view and the level is not busy, joints 3 and 4 also throw some out behind it. */
 void part_spawn_falling(Moby *moby)
 {
-    FallingVars *vars = moby->pvars;
+    HoverTankVars *vars = moby->pvars;
     Vec4 position, velocity, down;
     int i, j, life, size;
 
@@ -46,8 +54,7 @@ void part_spawn_falling(Moby *moby)
             /* velocity: here the place to look at. */
             qcopy(&velocity, &position);
             velocity.f[2] -= g_falling_l09_part_drop;
-            coll_sweep_from_object(moby, &velocity, 0x10001, 0, 1, 0, g_falling_part_sweep_radius,
-                                   (float)vars->damage, 2.0f);
+            coll_sweep_from_object(moby, &velocity, g_falling_part_sweep_radius, 0x10001, (float)vars->info.attack_damage[0], 2.0f, 0, 1, 0);
         }
         if ((!(g_hero_busy_amount_b > 0.95f) && !(g_hero_busy_amount_a > 0.95f) && moby->in_view)
             || math_random_int_below(2)) {
@@ -99,7 +106,7 @@ extern Moby *g_moby_record_table __attribute__((sda)); /* the mobys of the level
 extern f32 g_camera_l09_position[];
 extern void walker_init(Moby *moby);
 extern int moby_is_hero_or_special(Moby *moby);
-extern int weapon_select_aim_target(Moby *moby, int target, int a2, int a3, f32 a4, f32 a5);
+extern int weapon_select_aim_target(Moby *moby, int target, f32 a4, f32 a5, int a2, int a3);
 
 /* Updates a walking enemy: sets it up the first time, gives it a shadow near the camera and takes its hits. After a
    hard one it goes to state 6, and in level 9 lets go of the moby it holds. Then it aims. */
@@ -131,7 +138,7 @@ void enemy_step_animation(Moby *moby)
         }
         moby_set_state(moby, 6, -1);
     }
-    weapon_select_aim_target(moby, vars->aim_target, 0, 0, 0.0f, 0.0f);
+    weapon_select_aim_target(moby, vars->aim_target, 0.0f, 0.0f, 0, 0);
 }
 
 /* ---- The Megacorp trooper ---- */
@@ -145,8 +152,6 @@ extern int g_max_l09_group_id __attribute__((sda));
 /* g_moby_record_table. KEPT: another name with a size above 8, because retail reads it by its address here. */
 extern Moby *D_L09_001B285C_1[3] __attribute__((sda));
 extern u16 *g_track_entry_table[]; /* each entry: the number of a moby, the last one with the top bit set */
-extern int FastDecTimer(void *timer);
-extern void joint_turn_set_cheat_scale(int target, void *state, int a2, int a3, f32 a4);
 
 /* Counts the trooper legs in a moby's group that have the wanted squad value. -1 when that is 0. */
 int trooper_legs_count_with_value(Moby *moby, int wanted_value)
@@ -249,10 +254,8 @@ typedef struct {
 
 extern Moby *g_collision_hit_object NOT_SDA; /* what the last collision query hit, 0: the level */
 extern float g_default_particle_vec[] MACRO_ADDR;
-extern int func_001163B0(void); /* rand */
-extern void make_hit_descriptor(void *hit, Moby *source, int flags, float damage, void *push);
-extern int CollLine(void *from, void *to, int flags, void *ignored, HitInfo *hit);
-extern int coll_process_hit(void *position, int flags, void *ignored, HitInfo *hit, float radius);
+extern void make_hit_descriptor(void *hit, Moby *source, int flags, void *push, float damage);
+extern int coll_process_hit(void *position, float radius, int flags, void *ignored, HitInfo *hit);
 
 /* Updates a spinning projectile that flies straight on and leaves smoke and sparks behind; when the level is busy only
    every other frame. When it hits something other than its owner, or its time is over, it explodes. */
@@ -268,7 +271,7 @@ void projectile_update_trail_impact(Moby *moby)
             HitInfo hit;
         } shared;
     } f;
-    ProjectileVars *vars = moby->pvars;
+    ProjectileTrailImpactVars *vars = moby->pvars;
     Moby *hit_moby;
     float speed;
     int has_hit;
@@ -302,12 +305,12 @@ void projectile_update_trail_impact(Moby *moby)
         matrix_mul_vec3(f.shared.effects.random.f, f.shared.effects.random.f, moby->rot_rows);
         math_apply_axis_rotation_to_quat(f.shared.effects.random.f, f.shared.effects.random.f, moby->rot_rows,
                                          math_random_angle());
-        if (func_001163B0() & 1) {
+        if (rand() & 1) {
             part_spawn_trailing_spark(f.shared.effects.point.f, f.shared.effects.random.f, 0x4F007FFF, 0x1FFFFFFF, 13,
                                       1, 25000.0f);
         }
     }
-    make_hit_descriptor(&f.shared.hit, vars->owner, 0x10001, vars->damage, vars->velocity);
+    make_hit_descriptor(&f.shared.hit, vars->owner, 0x10001, vars->velocity, vars->speed);
     f.shared.hit.source_class = (u16)moby->oclass;
     /* It pushes away from the owner. */
     FastVecSub(f.shared.hit.push.f, moby->position, vars->owner->position);
@@ -317,7 +320,7 @@ void projectile_update_trail_impact(Moby *moby)
     f.shared.hit.has_push |= 1;
     f.shared.hit.kind = 4;
     has_hit = CollLine(moby->position, f.next_position, 0, moby, &f.shared.hit);
-    if (has_hit || coll_test_point(moby->position, 1, moby, 0.3f) || fast_dec_word_timer(&vars->timer)) {
+    if (has_hit || coll_test_point(moby->position, 1, moby, 0.3f) || fast_dec_word_timer(&vars->unk_38)) {
         hit_moby = g_collision_hit_object;
         if (hit_moby) {
             if (hit_moby == vars->owner) {
@@ -325,7 +328,7 @@ void projectile_update_trail_impact(Moby *moby)
                 return;
             }
             if (hit_moby->oclass != NO_HIT_CLASS) {
-                coll_process_hit(moby->position, 0, vars->owner, &f.shared.hit, 0.5f);
+                coll_process_hit(moby->position, 0.5f, 0, vars->owner, &f.shared.hit);
             }
             /* KEPT: the calls stand in both branches: with shared ones the compiler joins the ends of the branches. */
             SpawnExplosionEffects(moby, g_default_particle_vec, 0, 0.0f, 0.0f, 0, 2, 10, 0.0f, 0.0f, 9.0f, 0.666f, -1,

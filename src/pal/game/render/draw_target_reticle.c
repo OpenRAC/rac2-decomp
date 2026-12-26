@@ -6,6 +6,7 @@
 #include "game/moby.h"
 
 #include "structs/hero.h"
+#include "structs/moby_blocks.h"
 extern char g_camera_eye_state[];
 extern int g_reticle_screen_params[] __attribute__((sda));
 extern float g_target_scale_factor SDATA(D_001A85C0);
@@ -38,7 +39,7 @@ void DrawTargetReticle_pal(void)
     unsigned int colors[4];
     unsigned int uv[4];
     Moby *obj;
-    char *info;
+    TargetInfo *info;
     float *pos;
     float health;
     float max_health;
@@ -79,9 +80,9 @@ void DrawTargetReticle_pal(void)
     max_health = health;
     info = moby_get_target_info(obj);
     if (info) {
-        vec_scale_to_length(position, obj->rot_rows[2], *(float *)(info + 0x10));
+        vec_scale_to_length(position, obj->rot_rows[2], info->aim_height);
         FastVecAdd(position, position, obj->position);
-        max_health = *(short *)(info + 4);
+        max_health = info->max_health;
         health = *(float *)info;
         pos = position;
     } else {
@@ -91,7 +92,7 @@ void DrawTargetReticle_pal(void)
     gfx_project_world_point_to_screen(screen, pos);
     offset[0] = (screen[0] - IntToFloat(g_reticle_screen_params[2])) * 0.0625f;
     offset[1] = (screen[1] - IntToFloat(g_reticle_screen_params[3])) * 0.0625f;
-    radius = *(float *)(info + 0x10);
+    radius = info->aim_height;
     if (radius > 2.0f) {
         radius = 2.0f;
     }

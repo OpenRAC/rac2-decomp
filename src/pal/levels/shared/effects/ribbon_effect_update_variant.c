@@ -115,5 +115,3 @@ void ribbon_effect_update_variant_pal(Moby *obj) {
     }
     }
 }
-
-

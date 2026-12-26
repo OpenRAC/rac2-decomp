@@ -1,12 +1,16 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
-#include "game/math.h"
-#include "game/audio.h"
-#include "game/animation.h"
-#include "game/particles.h"
-#include "game/camera.h"
 #include "vector_math.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+
+extern int flag_set_first_pending(struct Moby *moby);
+extern int req_launch_queued(void *queue);
+extern int req_push_queue(void *queue, int value);
+extern void script_queue_keyed_request(int request_key, int request_value);
 
 #include "pvars/endako_boss.h"
 #include "structs/moby.h"

@@ -1,24 +1,25 @@
-/* func_PAL_L00_00419448, the PAL copy of func_L00_00414540: the same C, where the per-frame steps 1/60
+/* part_spawn_explosion_burst_with_drift_pal, the PAL copy of part_spawn_explosion_burst_with_drift: the same C, where the per-frame steps 1/60
  * become 1/50, frame counts pass through the 50 Hz scale ((x) * 5 + 2) / 6, and the two fixed-count
  * loops count up. */
 #include "common.h"
+#include "structs/camera_view.h"
 #include "pvars/parented_explosion.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/particles.h"
 #include "game/math.h"
+#include "game/particles.h"
+
 
 typedef int Quad __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
 
-typedef struct { u8 pad[0x140]; float target[4]; } CameraView;
 typedef struct { u8 pad[0xD4]; u8 *sparkColors; u8 pad2[0x98]; u8 *fireColors; } EffectTables;
 
 extern float g_explosion_burst_inner_scale __attribute__((sda));
 extern float g_explosion_burst_outer_scale __attribute__((sda));
 extern int g_explosion_burst_flash_life __attribute__((sda));
 extern float g_default_vector[4] MACRO_ADDR;
-extern CameraView g_camera_l00_state;
+extern CameraPosition g_camera_l00_state;
 extern EffectTables g_part_tex_l00_by_type;
 
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, int, int, int, int, int, float);
@@ -64,7 +65,7 @@ void part_spawn_explosion_burst_with_drift_pal(Moby *object, void *unused, float
     for (bright_idx = 0; bright_idx < state->unk_20; bright_idx++) {
         float heading, angle, size, speed;
         int lifetime, phase;
-        heading = fast_arc_tan(g_camera_l00_state.target[0] - object->position[0], g_camera_l00_state.target[1] - object->position[1]);
+        heading = fast_arc_tan(g_camera_l00_state.position[0] - object->position[0], g_camera_l00_state.position[1] - object->position[1]);
         phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         lifetime = math_random_int_range(30, 50);
         position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->unk_14;
@@ -89,7 +90,7 @@ void part_spawn_explosion_burst_with_drift_pal(Moby *object, void *unused, float
     for (large_idx = 0; large_idx < state->unk_24; large_idx++) {
         float heading, angle, size, speed;
         int lifetime, phase;
-        heading = fast_arc_tan(g_camera_l00_state.target[0] - object->position[0], g_camera_l00_state.target[1] - object->position[1]);
+        heading = fast_arc_tan(g_camera_l00_state.position[0] - object->position[0], g_camera_l00_state.position[1] - object->position[1]);
         phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         lifetime = math_random_int_range(30, 50);
         position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->unk_14;
@@ -109,7 +110,7 @@ void part_spawn_explosion_burst_with_drift_pal(Moby *object, void *unused, float
     for (small_idx = 0; small_idx < state->unk_28; small_idx++) {
         float heading, angle, size, speed;
         int lifetime, phase;
-        heading = fast_arc_tan(g_camera_l00_state.target[0] - object->position[0], g_camera_l00_state.target[1] - object->position[1]);
+        heading = fast_arc_tan(g_camera_l00_state.position[0] - object->position[0], g_camera_l00_state.position[1] - object->position[1]);
         phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         lifetime = math_random_int_range(30, 50);
         position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->unk_14;
@@ -149,7 +150,7 @@ void part_spawn_explosion_burst_with_drift_pal(Moby *object, void *unused, float
     if (state->unk_38)
         SpawnExplosionEffects(object, g_default_vector, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, state->unk_14 * 20.0f);
     sign = 1;
-    angle = fast_arc_tan(g_camera_l00_state.target[0] - object->position[0], g_camera_l00_state.target[1] - object->position[1]);
+    angle = fast_arc_tan(g_camera_l00_state.position[0] - object->position[0], g_camera_l00_state.position[1] - object->position[1]);
     for (smoke_idx = 0; smoke_idx < state->unk_2C; smoke_idx++) {
         float radius, roll, turn;
         position[0] = object->position[0] + math_random_signed_float_range(0.0f, 1.0f) * state->unk_14;

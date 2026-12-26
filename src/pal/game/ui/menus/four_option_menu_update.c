@@ -5,7 +5,6 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
-extern int UpdateFourOptionMenuInput(u8 *, s32);
 extern void prompt_bar_update_pal(void *);
 
 /* Updates the four-option controls menu: moves the selection, and toggles or cycles the chosen option on X (PAL). */

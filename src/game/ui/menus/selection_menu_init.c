@@ -3,6 +3,7 @@
 #include "game/particles.h"
 #include "game/text.h"
 
+
 extern int *ui_use_cell(int, int);
 extern void label_init(void *, void *, void *);
 extern int *widget_get_colors(void *);

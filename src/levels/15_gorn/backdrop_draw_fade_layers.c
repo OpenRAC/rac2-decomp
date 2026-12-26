@@ -3,11 +3,12 @@
 #include "pvars/backdrop.h"
 #include "structs/vector.h"
 #include "game/render.h"
+
 typedef struct { Vec4 position[4]; unsigned int color[4]; float uv[8]; char draw[32]; } GornLayer;
 extern char *g_moby_base;
 extern Vec4 g_backdrop_basis_vectors[];
 extern int g_backdrop_fade_layers_enabled;
-extern void vec_scale_to_length(float, void *, void *);
+extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern int FloatToInt(float);
@@ -24,12 +25,12 @@ void backdrop_draw_fade_layers(Moby *moby)
     unsigned int color;
     gfx_init_quad_packet_state(&layer_v, 0x48, 0, 0x80);
     qcopy(&center, g_backdrop_basis_vectors);
-    vec_scale_to_length(0.5f, &center, &center);
+    vec_scale_to_length(&center, &center, 0.5f);
     FastVecAdd(&center, (char *)g_backdrop_basis_vectors - 0x230, &center);
     qcopy(&up, &g_backdrop_basis_vectors[1]);
-    vec_scale_to_length(0.35f, &up, &up);
+    vec_scale_to_length(&up, &up, 0.35f);
     qcopy(&side, &g_backdrop_basis_vectors[2]);
-    vec_scale_to_length(0.35f, &side, &side);
+    vec_scale_to_length(&side, &side, 0.35f);
     FastVecSub(&corner, &center, &up);
     FastVecAdd(&corner, &corner, &side);
     qcopy(layer_v.position, &corner);

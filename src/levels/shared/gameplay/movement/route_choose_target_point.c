@@ -11,7 +11,6 @@ typedef struct RouteChooseVars {
     /* 0x64 */ u32 pool_index;
 } RouteChooseVars;
 
-extern void moby_compute_opposite_points(u8 *, void *, void *);
 extern s32 FindRouteNodeIndex(u32, void *);
 
 /* Picks one of two candidate points near the object's route and writes it to output, raised a little off the ground. */

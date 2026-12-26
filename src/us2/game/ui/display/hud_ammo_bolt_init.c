@@ -1,10 +1,12 @@
 #include "common.h"
-#include "game/particles.h"
 #include "vector_math.h"
+#include "game/animation.h"
 #include "game/gameplay.h"
-#include "game/text.h"
+#include "game/particles.h"
 #include "game/save.h"
-/* func_US2_0034C008 (6,048 bytes): USA v2.00 copy of func_0034B2C8 (src/game/ui/display/hud_init.c). */
+#include "game/text.h"
+
+/* hud_init_us2 (6,048 bytes): USA v2.00 copy of hud_init (src/game/ui/display/hud_init.c). */
 #include "structs/ui_us2.h"
 
 typedef union {
@@ -48,7 +50,6 @@ extern void meter_set_position(char *o, f32 x, f32 y);
 extern void keyframes_init(char *o, s32 arg);
 extern void keyframes_set_count(char *o, s32 n);
 extern void keyframes_set_key(char *o, s32 index, f32 weight, f32 x, f32 y, f32 z, f32 w);
-extern void keyframes_set_tangents(char *o, s32 n, f32 a, f32 b);
 extern void keyframes_set_target(char *o, void *v);
 extern void keyframes_set_loop(char *o, s32 v);
 extern void keyframes_set_setter(char *o, char *v);

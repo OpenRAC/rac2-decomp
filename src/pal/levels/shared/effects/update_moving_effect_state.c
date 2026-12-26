@@ -1,24 +1,17 @@
 #include "common.h"
-#include "game/moby.h"
+#include "structs/hit_info.h"
+#include "vector_math.h"
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/math.h"
-#include "vector_math.h"
+
+extern void DeleteMoby(void *object);
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+extern void moby_get_facing_direction(void *object, void *destination);
 
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
-typedef struct {
-    char prefix[24];
-    unsigned char field_18, field_19;
-    unsigned short id;
-    char tail[20];
-} EffectHitPacket;
-typedef struct {
-    char prefix[0x70];
-    float scale;
-    char tail[0x6C];
-} EffectMaterialEntry;
 typedef struct { int x, y, z; } EffectAngles;
 typedef struct {
     char pad00[0x34];
@@ -38,7 +31,6 @@ extern int StartAttachedEffect_pal(void *, int, int);
 extern char *SelectBestTargetInCone(void *, float, void *, float, float, float, void *,
                           void *, int, int, float, int, void *);
 extern int pair_is_owner_key_free(void *, void *);
-extern void KeyOwnerTableInsert(void *, void *, int);
 extern void spark_spawn_orbiting_record_pal(void *, void *, int);
 extern void *part_spawn_ground_effect(void *, float, float, int, unsigned int, int, int,
                           void *, float, int);
@@ -55,14 +47,14 @@ void update_l00_moving_effect_state_pal(Moby *self)
     EffectAngles angles;
     char *hits[16];
     char vector[16];
-    EffectHitPacket packet;
+    HitInfo packet;
     int count;
     EffectState *state = self->pvars;
     char *result;
     int i;
     int handle;
     int material;
-    EffectMaterialEntry *entry;
+    WeaponRow *entry;
     float scale;
     float ratio;
 
@@ -76,12 +68,12 @@ void update_l00_moving_effect_state_pal(Moby *self)
             qcopy(vector, state);
             vec_scale_to_length(vector, vector, 0.040000003f);
             material = g_item_slot_to_record[ITEM_PLASMA_COIL];
-            entry = (EffectMaterialEntry *)&g_weapon_l00_table[material].is_weapon;
-            scale = entry->scale;
+            entry = (WeaponRow *)&g_weapon_l00_table[material].is_weapon;
+            scale = entry->damage;
             make_hit_descriptor(&packet, self, 0x210000, scale, vector);
-            packet.field_18 = 1;
-            packet.field_19 = 3;
-            packet.id = (unsigned short)self->oclass;
+            packet.kind = 1;
+            packet.strength = 3;
+            packet.source_class = (unsigned short)self->oclass;
             QueueMobyImpact(result, &packet);
             StartAttachedEffect_pal(result, 0x3E, (int)self->parent);
         }

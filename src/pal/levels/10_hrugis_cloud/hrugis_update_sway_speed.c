@@ -21,10 +21,6 @@ extern u8 *g_spot_record_table __attribute__((sda));
 extern f32 func_00309B38(f32 f12, f32 f13);
 extern u8 func_L10_00423780(void);
 
-/* func_L10_004170F8 is in L10_003170D0-path-g8.c. */
-
-/* func_L10_004174C8 is in L10_003170D0-g8.c: it only comes out right with -G8. */
-
 /* Raises the boss sway speeds in state 1 and lowers them in state 2, within limits (PAL copy of hrugis_update_sway_speed). */
 void hrugis_update_sway_speed_pal(Moby *moby) {
     HrugisCloudBossVars *vars = moby->pvars;
@@ -48,4 +44,3 @@ void hrugis_update_sway_speed_pal(Moby *moby) {
         break;
     }
 }
-

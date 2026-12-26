@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 #include "structs/vector.h"
 typedef struct {
@@ -16,11 +18,8 @@ typedef struct {
     float spin[3];
     int spin_time;
 } MobyView;
-extern MobyView *CreateMoby(int size);
-extern int part_alloc_effect_slot(MobyView *object, int a, float b, float c, float d);
-extern void func_002A0F48(MobyView *object);
 
-/* Spawns object 0x79 at A1 with the state vector A2 (the func_L00_003E7650 spawner): a random
+/* Spawns object 0x79 at A1 with the state vector A2 (the mini_nuke_projectile_spawn spawner): a random
    spin on all three axes, a 30..300 frame timer and its effect handle. */
 MobyView *part_l00_spawn_spinning_debris_pal(VecQuad *position, VecQuad *state_vector)
 {
@@ -47,7 +46,7 @@ MobyView *part_l00_spawn_spinning_debris_pal(VecQuad *position, VecQuad *state_v
         moby->spin[1] = math_random_float_range(lo, hi);
         moby->spin[2] = math_random_float_range(lo, hi);
         moby->spin_time = 0;
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
         *(int *)(vars + 0x1C) = part_alloc_effect_slot(moby, 0, 1.0f, 1.0f, 1.0f);
     }
     return moby;

@@ -14,8 +14,7 @@ typedef struct {
     /* 0x300 */ u8 attached_parts[4]; /* its size is not known */
 } BreakingMoby;
 
-extern Moby *SpawnExplosion(void *position, int, int, int, int, int, int, int, float scale, float, int, int, int,
-                            void *);
+extern Moby *SpawnExplosion(void *position, float scale, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern void part_spawn_masked_debris(Moby *moby, int part_mask, void *velocity, float, float, float, float, int alpha);
 
 /* Destroys a moby: it explodes with a sound, and its parts fly away. */
@@ -33,7 +32,7 @@ void moby_explode_into_parts(Moby *moby)
     ((float *)center)[2] = 0.75f;
     matrix_mul_vec3(center, center, moby->rot_rows);
     FastVecAdd(center, center, moby->position);
-    SpawnExplosion(center, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f, 1, 0, 0, 0);
+    SpawnExplosion(center, 0.6f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, 0, 20.0f);
     PlayMobySound(6, 0, moby);
     vec_scale_to_length(&velocity, vars->direction, 0.050000004f);
     part_spawn_masked_debris(moby, 0x3F8 /* parts 3 to 9 */, &velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255);

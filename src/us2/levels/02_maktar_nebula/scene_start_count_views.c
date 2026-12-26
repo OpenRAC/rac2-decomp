@@ -14,13 +14,12 @@ extern int g_player_bolts;
 extern int arena_get_challenge_save_index(int);
 extern int arena_start_announcer_message(char *, int);
 extern int moby_compute_scaled_entry_value_shifted(int);
-extern int moby_compute_scaled_entry_value(int);
 
-/* With a1 == 0 and no count yet for func_L02_003F9B70(0), plays the hero's scene 7 with its
+/* With a1 == 0 and no count yet for arena_get_challenge_save_index(0), plays the hero's scene 7 with its
    word at +0x22C8 kept; otherwise picks the scene from a1 (6, 0xB or a random one), adds the
-   two scores and starts func_L00_0030C7F8(0x168). Then counts the entry. The unit is built with
+   two scores and starts module_l00_call_handler_with_arg_4(0x168). Then counts the entry. The unit is built with
    -frac2-gcse-unsplit-edges and -frac2-keep-block-order (config/cflags.txt): the high half of
-   D_001395B8 is computed in the entry block, and the switch keeps its `b default` with the
+   g_game_flag_table is computed in the entry block, and the switch keeps its `b default` with the
    default body last, as in retail. `+= 1` keeps the counter's address out of the call. */
 void scene_start_count_views_us2(Moby *a0, int a1) {
     char *state = a0->pvars;

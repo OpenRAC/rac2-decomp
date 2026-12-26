@@ -9,8 +9,6 @@
 extern u8 *g_moby_record_base __attribute__((sda));
 extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
 extern u32 g_endako_boss_initial_timer __attribute__((sda));
-extern int FastDecTimer(void *target);
-extern void vec_transform_by_object_or_given(void *entity, void *out, void *target, int a);
 extern u8 *part_spawn_spinning_spark_pal(void *p, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
 extern void value_set_and_smooth_pal(void *entity, float *target, float f, int a, int b);
@@ -95,7 +93,7 @@ void part_fire_blend_particles_pal(Moby *moby) {
 extern u8 *SpawnSpinningSparkParticle(void *cursor, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
 
-/* Same walk as func_L03_0041D0A8 after seeding two state halfwords. */
+/* Same walk as sweeper_bot_mark_stream after seeding two state halfwords. */
 void rivet_bot_mark_stream_pal(Moby *moby) {
     EndakoPathActorVars *state = moby->pvars;
     u8 *id_list;

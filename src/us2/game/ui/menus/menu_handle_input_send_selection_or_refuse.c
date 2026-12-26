@@ -9,7 +9,6 @@
 typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 extern UiState *g_ui;
 extern int resident_tab_screen_update_alt(int);
-extern char *tab_screen_get_selected_entry(void *);
 
 /* Menu input handler: on confirm, sends the selected entry as a menu action, with the refuse sound when it has no value. */
 int special_page_update_us2(void)

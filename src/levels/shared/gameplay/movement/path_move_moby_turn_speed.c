@@ -5,9 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern float math_approach_target_with_direction_mode(char *, float, float, float, float, char *, int);
-extern float func_002EAB28(float, float);
-extern float func_002EB478(float, float);
+extern float math_approach_target_with_direction_mode(char *, float, char *, float, float, float, int);
 /* Moves the object toward a target point at a speed that depends on how far it must turn. Returns 0 when its path point changed, otherwise 1. */
 int path_move_moby_turn_speed(Moby *obj, void *buf, float distance)
 {
@@ -36,9 +34,9 @@ int path_move_moby_turn_speed(Moby *obj, void *buf, float distance)
         FastVecSub((char *)toTarget, buf, (char *)(Vec4f *)obj->position);
         pos = (char *)(Vec4f *)obj->position;
         clamp_vector_length((char *)toTarget, (char *)toTarget, state->field78);
-        angle = func_002EAB28(toTarget[0], toTarget[1]);
+        angle = fast_arc_tan(toTarget[0], toTarget[1]);
         if (object->state < 4) {
-            math_approach_target_with_direction_mode(&object->rot[2], angle, state->field64, state->field68, state->field6C, (char *)&state->field104, 0);
+            math_approach_target_with_direction_mode(&object->rot[2], angle, (char *)&state->field104, state->field64, state->field68, state->field6C, 0);
             scale = FastDiffRots(angle, object->rot[2]) / state->field80;
             if (scale > 1.0f) scale = 1.0f;
             else if (scale < 0.0f) scale = 0.0f;
@@ -46,8 +44,8 @@ int path_move_moby_turn_speed(Moby *obj, void *buf, float distance)
         } else {
             float y = obj->position[1];
             float x = obj->position[0];
-            angle = func_002EAB28(g_hero.motion.pos[0] - x, g_hero.motion.pos[1] - y);
-            math_approach_target_with_direction_mode(&object->rot[2], func_002EB478(angle, 1.5707964897155762f), state->field64, state->field68, state->field6C, (char *)&state->field104, 0);
+            angle = fast_arc_tan(g_hero.motion.pos[0] - x, g_hero.motion.pos[1] - y);
+            math_approach_target_with_direction_mode(&object->rot[2], FastAddRotations(angle, 1.5707964897155762f), (char *)&state->field104, state->field64, state->field68, state->field6C, 0);
         }
         speed = FastVecLength((char *)state->velocity);
         math_approach_target_with_braking(&speed, distance, state->field70, state->field74, state->field78);

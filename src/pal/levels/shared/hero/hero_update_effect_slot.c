@@ -1,40 +1,25 @@
 #include "common.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "game/ui.h"
+#include "game/render.h"
 
 extern char g_hero[];
-extern void hero_clear_queued_anim(void);
-extern int hero_l22_set_move_state(int mode, int flag);
 extern int g_pad_pressed_flags;
-extern void cancel_hero_item_animation(void);
-extern void UpdateHeroSlotCallbacks(void);
-extern void moby_trail_end(void *p);
-extern void hero_set_objects_flag_bit(void);
-extern void hero_clear_tracked_slots(void);
-extern void attachment_reset_all(void);
-extern int hud_set_slot_contents(int a0, int a1, void *a2, void *a3, void *a4, int a5, int a6);
-extern int level_run_slot_callback(int a0);
 extern void hero_l22_update_speed_targets(void);
-extern void func_002A677C(int a0);
 extern void ref_L22_002B70F8_00(void);
 extern void ref_L22_002B70F8_01(void);
 extern void ref_L22_002B70F8_02(void);
-extern int hero_l22_set_move_state(int a0, int a1);
 
-/* func_PAL_L22_002AA488, the PAL copy of func_L22_002AA678: the same C, where the fade rates
+/* hero_update_effect_slot_pal, the PAL copy of hero_update_effect_slot: the same C, where the fade rates
    0.07f and 0.13f become 0.08400001f and 0.156f, the timer 5 becomes 4, and the three call
-   arguments 7, 8 and 9 become 6, 7 and 7. func_00282948 is declared int, as at its other call
+   arguments 7, 8 and 9 become 6, 7 and 7. fast_dec_word_timer is declared int, as at its other call
    sites: the ignored result keeps $v0 from the base load after the call. */
-extern void hero_build_relative_point(void *, int, float, float, float);
-extern f32 ApproachValue(float *, float, float);
 extern int g_pad_pressed_flags;
-extern int PadPressedWithin(int, int, int);
 extern int player_slot_has_object(void *);
-extern void release_moby_animation_slot(void *, void *);
-extern void *allocate_moby_animation_slot(void *, int);
-extern void initialize_moby_animation_blend(void *, void *, int, int, int, int);
-extern void AdvanceAndDecodeAnimationFrames(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
-extern void vec_add_transformed_point(void *, void *, float, float, float);
 /* the two calls whose targets differ between levels 22 and 23 */
 extern void ref_L22_002AA678_00(void *, void *, int);
 extern void ref_L22_002AA678_01(void *, void *, int, int, int);
@@ -205,7 +190,7 @@ void hero_restart_in_mode_pal(int mode, int entry_id, void *moby_arg) {
         *(f32 *)(hero_3 + 0xC20) = 1.0f;
         *(f32 *)(hero_3 + 0xC24) = 1.0f;
         hero_clear_queued_anim();
-        func_002A677C(*(int *)(hero_3 + 0x2290));
+        light_moby_from_zones(*(int *)(hero_3 + 0x2290));
         *(u16 *)(hero_3 + 0x24F2) = (u16)entry_id;
         switch (mode) {
         case 1:
@@ -221,4 +206,3 @@ void hero_restart_in_mode_pal(int mode, int entry_id, void *moby_arg) {
     }
     hero_l22_set_move_state(entry_id, 2);
 }
-

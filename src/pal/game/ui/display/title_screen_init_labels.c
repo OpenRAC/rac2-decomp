@@ -4,9 +4,9 @@
 #include "game/particles.h"
 #include "game/text.h"
 
-/* func_PAL_0033C448, the PAL copy of func_0033A520: the same C, where the
- * fields at 0x1F8-0x204 move to 0x208-0x214 and func_003369A8 becomes
- * func_PAL_00338688. */
+/* circle_menu_init_pal, the PAL copy of circle_menu_init: the same C, where the
+ * fields at 0x1F8-0x204 move to 0x208-0x214 and label_init becomes
+ * label_init_pal. */
 typedef struct { float x, y, width, height; } TitlePosition;
 extern void label_init_pal(void *, void *, void *);
 extern char g_circle_menu_icon_data[];

@@ -3,11 +3,13 @@
 #include "pvars/miniturret.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 #include "game/render.h"
+#include "game/animation.h"
+#include "game/audio.h"
 #include "game/collision.h"
 #include "game/hero.h"
-#include "game/audio.h"
-#include "game/animation.h"
+
 
 typedef union { VecQuad quad; struct { float x, y, z, w; } v; } ProjectileVector;
 typedef struct {
@@ -34,23 +36,20 @@ extern void moby_get_facing_direction(void *, void *);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern void part_steer_effect_direction(int, void *, int);
-extern void vec_add_object_direction_scaled(float, void *, void *);
+extern void vec_add_object_direction_scaled(void *, void *, float);
 extern void vec_transform_or_copy(void *, void *);
-extern void RippleDisturb(void *, int, int, float, float, float, float);
-extern unsigned char *moby_spawn_scaled_effect(float, void *);
-extern signed char slot_list_add(void *, void *);
+extern unsigned char *moby_spawn_scaled_effect(void *, float);
 extern void state_l00_apply_shared_reset_words(void);
 extern void matrix_from_basis_rows(void *, void *);
 extern float moby_get_anim_value(void *);
 extern void projectile_launch_at_target(void *);
 extern void miniturret_aim_at_target(void *);
 extern void miniturret_fire_shot(void *);
-extern signed char part_alloc_effect_slot(float, float, float, void *, int);
+extern signed char part_alloc_effect_slot(void *, int, float, float, float);
 extern void projectile_l00_move_check_hit(void *);
 extern void part_l00_spawn_object_effect_burst(void *);
-extern void part_spawn_explosion_with_sparks(float, float, void *, void *, int);
+extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
 extern void manipulator_free(int);
-extern void slot_list_remove(void *, int);
 extern void DeleteMoby(void *);
 extern void moby_l00_advance_child_blend(void *);
 extern int fast_dec_float_timer(void *);
@@ -93,7 +92,7 @@ void miniturret_update(Moby *object) {
         qcopy(&oldPosition, object->position);
         FastVecAdd(object->position, object->position, state);
         part_steer_effect_direction((signed char)state->effect_slot, state, 0);
-        vec_add_object_direction_scaled(g_miniturret_move_speed * 0.00027777778450399637f, object->position, state);
+        vec_add_object_direction_scaled(object->position, state, g_miniturret_move_speed * 0.00027777778450399637f);
         vec_transform_or_copy(object->position, object->position);
         excluded[0] = 0;
         excluded[1] = 0xC5A; /* Miniturret Glove */
@@ -131,7 +130,7 @@ void miniturret_update(Moby *object) {
                     object->state = 7;
                     if (!query.surface) {
                         RippleDisturb(g_ripple_param_a, g_ripple_param_b[0], 1, object->position[0], object->position[1], 0.5f, -0.35f);
-                        created = moby_spawn_scaled_effect(2.0f, object->position);
+                        created = moby_spawn_scaled_effect(object->position, 2.0f);
                         if (created)
                             created[0x23] = 0x70;
                     }
@@ -187,7 +186,7 @@ checkAttached:
                     break;
             }
             object->collision = 0;
-            state->effect_slot = part_alloc_effect_slot(1.0f, 1.0f, 1.0f, object, 0);
+            state->effect_slot = part_alloc_effect_slot(object, 0, 1.0f, 1.0f, 1.0f);
             object->state = 1;
             state->attached = 0;
         }
@@ -213,7 +212,7 @@ checkAttached:
         break;
     case 8:
         PlayMobySound(3, 0, object);
-        part_spawn_explosion_with_sparks(0.5f, 13.0f, object, object->position, -1);
+        part_spawn_explosion_with_sparks(object, object->position, -1, 0.5f, 13.0f);
         object->state = 9;
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         break;
@@ -253,12 +252,12 @@ checkAttached:
             object->anim_speed = -1.0f;
             manipulator_free(state->slot);
             state->slot = -1;
-            state->unk_4C = 1;
+            state->trigger = 1;
             state->recoil_frames = 0;
             state->unk_44 = 0;
             *(int *)&state->target = 0;
             qcopy(state->ground_normal, state->normal);
-            qcopy(&state->timer_20, state->normal);
+            qcopy(&state->velocity, state->normal);
         }
     }
     if (object->state < 8 && state->attached)

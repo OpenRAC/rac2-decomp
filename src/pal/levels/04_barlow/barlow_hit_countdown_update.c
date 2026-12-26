@@ -2,6 +2,7 @@
 #include "structs/hero.h"
 #include "game/math.h"
 
+
 extern int g_tether_l04_hit_result __attribute__((nosda));
 extern char g_effect_default_params[1];
 extern int g_barlow_hit_countdown __attribute__((sda));

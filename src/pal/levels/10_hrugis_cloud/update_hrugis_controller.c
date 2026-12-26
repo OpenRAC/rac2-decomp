@@ -8,6 +8,8 @@
 #include "game/text.h"
 #include "game/math.h"
 #include "game/camera.h"
+#include "pvars/hrugis_finish_mission_reward.h"
+#include "game/save.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
 
@@ -24,14 +26,14 @@ typedef struct {
     s32 f48;                    /* 0x48 */
     s32 f4C;                    /* 0x4C */
     s32 f50;                    /* 0x50 */
-    s32 timer;                  /* 0x54: counted down by func_00282948 */
+    s32 timer;                  /* 0x54: counted down by fast_dec_word_timer */
     s32 f58;                    /* 0x58 */
     s32 f5C;                    /* 0x5C */
 } ControllerVars;
 
-/* The mission state the level-5 combat code shares (D_L10_00221CD0). */
+/* The mission state the level-5 combat code shares (g_mission_state). */
 typedef struct {
-    s32 index;                  /* 0x00: picks a 0x80-byte record of D_001B2614 */
+    s32 index;                  /* 0x00: picks a 0x80-byte record of g_spot_record_table */
     u8 pad04[0x14 - 0x04];
     s32 rounds;                 /* 0x14: counted when state 3 ends */
     u8 pad18[0x24 - 0x18];
@@ -47,10 +49,10 @@ typedef struct {
     Moby *controller;           /* 0x78 */
     u8 pad7C[0x88 - 0x7C];
     s32 f88;                    /* 0x88: cleared when the selection changes */
-    s32 selection;              /* 0x8C: follows D_L10_001B13A0 */
+    s32 selection;              /* 0x8C: follows g_selected_mission_kind */
 } MissionState;
 
-/* The saved game: Hrugis keeps its four completion counts at 0x66 (func_L10_00425888). */
+/* The saved game: Hrugis keeps its four completion counts at 0x66 (mission_store_completion_counts). */
 typedef struct {
     u8 pad00[0x66];
     u8 completions[4];          /* 0x66 */
@@ -64,7 +66,7 @@ extern s32 g_mission_timer_a;
 extern s32 g_mission_timer_b;
 extern void (*g_mission_reset_callback)(void);
 extern void (*g_mission_reset_alt_callback)(void);
-/* The completion counts while the level runs: kind 0 at D_L10_001B1390 (sda), 1 to 3
+/* The completion counts while the level runs: kind 0 at g_mission_completion_counts (sda), 1 to 3
    here (absolute). */
 extern s32 g_mission_completed_first;
 extern s32 g_mission_completed_second;
@@ -93,33 +95,29 @@ extern s32 g_mission_reward_level __attribute__((sda));
 extern s32 g_hud_sprite_table_base MACRO_ADDR;
 extern s32 g_reward_active_flag __attribute__((sda));
 
-extern void level_select_random_object(void);
-extern void level_store_pair_with_increment(s32 a0, s32 a1);
-extern s32 LockedEntryMenuInput(void);
 extern s32 status_any_record_nonzero(void);
 extern void mission_first_update_pal(Moby *moby);
 extern void mission_second_update_pal(Moby *moby);
 extern void mission_third_update_pal(Moby *moby);
 extern void gate_course_update_pal(Moby *moby);
-extern void level_store_value_pair(s32 a0, void (*callback)(void));
 extern s32 DrawHrugisMissionHud_pal(void);
 extern void mission_reset_counters_pal(void);
 extern void mission_reset_counters_alt_pal(void);
 extern s32 process_object_collision_damage_pal(Moby *moby, s32 keep);
 
-/* func_PAL_L10_00426194, the PAL copy of func_L10_00421288: the same C, where the
+/* UpdateHrugisController_pal, the PAL copy of UpdateHrugisController: the same C, where the
    timers are 50 Hz values, record 1 is set instead of searched for, and
-   D_L10_001B1438 is set after the other flags.
+   g_kind_choosing_flag is set after the other flags.
 
    Update of the Hrugis mission controller. State 0 sets up the mission state, its
    callbacks and the controller's timers and loads the saved completion counts. State 1
    runs the shared update:
    after five frames it lets a kind be chosen, queues two subtitles and runs the chosen
-   kind's handler. State 3 waits for func_L05_00442860, then counts the round and goes
+   kind's handler. State 3 waits for cam_is_mode_active, then counts the round and goes
    back to state 1. */
 void UpdateHrugisController_pal(Moby *moby)
 {
-    ControllerVars *vars = moby->pvars;
+    HrugisFinishMissionRewardVars *vars = moby->pvars;
     u8 completed0;
     u8 completed1;
     u8 completed2;
@@ -147,15 +145,15 @@ void UpdateHrugisController_pal(Moby *moby)
         moby->draw_dist = 0x1FF;
         moby->update_dist = 0xFF;
         moby->state = 1;
-        vars->f34 = 0;
+        vars->unk_34 = 0;
         g_state_frame_count = 0;
-        vars->f40 = 135000;
-        vars->f50 = 200;
-        vars->f44 = 100;
-        vars->timer = 400;
-        vars->f58 = 100;
-        vars->f48 = 9000;
-        vars->f5C = 125;
+        vars->timer_40 = 135000;
+        vars->unk_50 = 200;
+        vars->unk_44 = 100;
+        vars->unk_54 = 400;
+        vars->timer_58 = 100;
+        vars->unk_48 = 9000;
+        vars->unk_5C = 125;
         g_mission_timer_a = 450;
         g_mission_timer_b = 300;
         g_subtitle_second_queued = 0;
@@ -217,7 +215,7 @@ void UpdateHrugisController_pal(Moby *moby)
             subtitle_request_voice_line(0xA18, 0x6F);
             g_subtitle_second_queued = 1;
         }
-        if (fast_dec_word_timer(&vars->timer))
+        if (fast_dec_word_timer(&vars->unk_54))
             g_mission_state.waiting = 0;
         else
             g_mission_state.waiting = 1;

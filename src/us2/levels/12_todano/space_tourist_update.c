@@ -1,15 +1,15 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/animation.h"
-#include "game/particles.h"
-#include "game/audio.h"
 #include "vector_math.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/particles.h"
+
 
 #include "structs/moby.h"
 #include "pvars/space_tourist.h"
 #include "enums/item_id.h"
 typedef struct PathWaypoint { u8 transform[0x30]; f32 position[4]; u8 tail[0x40]; } PathWaypoint;
-typedef struct PathTarget { u8 prefix[0x10]; f32 position[4]; u8 mid[0x14]; u16 flags; u8 tail[0xCA]; } PathTarget;
 typedef struct WaypointPath { s32 points[10]; } WaypointPath;
 extern void todano_creature_update(void *);
 extern void joint_pair_advance_counter(void *);
@@ -27,15 +27,15 @@ extern PathWaypoint *g_path_waypoint_table MACRO_ADDR;
 extern s32 g_moby_list_start MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern s32 g_tourist_active_flag;
-#define ANIM(moby,n,t) { if ((moby)[0x43]!=(n)) func_002A7470(moby,n,0,t); }
+#define ANIM(moby,n,t) { if ((moby)[0x43]!=(n)) anim_start_blended(moby,n,0,t); }
 
 /* Waypoint-following state machine for a level 12 object: walks a path of 0x80-byte
- * waypoints, looks at targets, and counts hits in D_L12_001B09F0 (50/100/150/200). */
+ * waypoints, looks at targets, and counts hits in g_tourist_hit_count (50/100/150/200). */
 void space_l12_tourist_update_us2(Moby *moby) {
     SpaceTouristVars *vars=moby->pvars;
     f32 v[4] __attribute__((aligned(16)));
     f32 angle,angle2,speed,yaw,pitch;
-    PathTarget *target;
+    Moby *target;
     s32 hit;
     todano_creature_update(moby);
     if (moby->behavior != 1) {
@@ -123,7 +123,7 @@ void space_l12_tourist_update_us2(Moby *moby) {
                     value_set_entry_by_index_us2(0x1233,-1);
                     g_tourist_active_flag=1;
                 }
-                gate_compute_sight_points((PathTarget *)(g_moby_list_start+((vars->route_target)<<8)),vars->goal,vars->route_position);
+                gate_compute_sight_points((Moby *)(g_moby_list_start+((vars->route_target)<<8)),vars->goal,vars->route_position);
                 moby_set_state(moby,5,-1);
                 ANIM(((u8 *)moby),4,20);
             } else {
@@ -138,7 +138,7 @@ void space_l12_tourist_update_us2(Moby *moby) {
             if ((u32)((vars->path_point)-1)<4 && ((moby->state_time)<2 || math_random_int_below(2))) {
                 qcopy(&vars->look_x,g_path_waypoint_table[(*(s32 *)((u8 *)((u8 *)vars+((u32)((vars->path_point)-1)<<2))+0x530))].position);
             } else {
-                target=(PathTarget *)(((vars->goal_index)<<8)+g_moby_list_start);
+                target=(Moby *)(((vars->goal_index)<<8)+g_moby_list_start);
                 if ((target->flags^1)&1) { qcopy(&vars->look_x,target->position); (vars->look_z)+=0.5f; }
                 else {
                     f32 randomYaw=math_random_angle();

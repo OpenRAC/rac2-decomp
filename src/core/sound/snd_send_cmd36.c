@@ -1,9 +1,9 @@
 #include "common.h"
 #include "enums/snd_command.h"
+#include "game/audio.h"
 
 extern s32 snd_StreamSafeCheckCDIdle(s32);
 
-extern int snd_SendCommandSync(int, int, void *);
 
 /* lot15 -- two twins of the first call-bearing body (same form, 32 bytes).
    The matched wrappers use a `nop` delay slot and return 1; the slot alone does not establish the callee parameter list. */
@@ -19,15 +19,6 @@ int snd_StreamSafeCheckCDIdle(int block)
     return snd_SendCommandSync(SND_CMD_CHECK_CD_IDLE, 4, payload);
 }
 
-/* func_001334B8 is matched in src/core/sound/cd_start_read.c. */
-
-/* func_00133580 is matched in src/core/sound/snd_check_load_in_progress.c. */
-
-
-/* func_001336C0 is matched in its own unit, src/core/sound/snd_StreamSafeCdCallback.c (-O2 -G8 -ffunction-sections). */
-
-
-extern void snd_SendIOPCommandNoWait(int, int, void *, int, int);
 
 /* Reserves SPU memory for reverb TYPE on CORE (assumed). */
 void snd_PreAllocReverbWorkArea(int core, int type) {
@@ -37,7 +28,6 @@ void snd_PreAllocReverbWorkArea(int core, int type) {
     snd_SendIOPCommandNoWait(SND_CMD_PREALLOC_REVERB, 8, payload, 0, 0);
 }
 
-extern void snd_SendIOPCommandNoWait(int, int, void *, int, int);
 
 /* Turns on automatic reverb on CORE (assumed: depth, delay, channels). */
 void snd_AutoReverb(int core, int depth, int delay, int channels) {
@@ -48,8 +38,6 @@ void snd_AutoReverb(int core, int depth, int delay, int channels) {
     payload[3] = channels;
     snd_SendIOPCommandNoWait(SND_CMD_AUTO_REVERB, 16, payload, 0, 0);
 }
-
-
 
 
 /* Resets the movie sound. */

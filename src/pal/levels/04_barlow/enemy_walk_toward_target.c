@@ -98,7 +98,6 @@ int enemy_walk_toward_target_pal(Moby *moby, void *target, f32 desired_heading, 
     return done;
 }
 
-extern int FastDecTimer(void *moby);
 extern void gfx_update_color_fade_pal(void *moby, void *a1);
 extern void value_set_and_smooth_pal(void *moby, void *a1, s32 a2, s32 a3, f32 f12);
 extern s32 g_game_tick_counter[] __attribute__((sda));
@@ -122,4 +121,3 @@ void enemy_tick_timers_blend_pal(Moby *moby) {
     joint_turn_update(moby, vars, 4, 0.0432f, 0.43200004f);
     value_set_and_smooth_pal(moby, vars, 4, 1, 2.5f);
 }
-

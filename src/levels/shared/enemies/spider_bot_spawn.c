@@ -3,11 +3,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 extern char *g_spider_bot_moby __attribute__((sda));
 extern int g_spider_bot_effect_slot;
-extern void func_002A0F48(void *object);
-extern int part_alloc_effect_slot(void *object, int mode, float x, float y, float z);
 
 /* Spawns the object of type 0xB58 at position with velocity in its state, quarter size, and registers it as the shared one. */
 char *spider_bot_spawn(VecQuad *position, VecQuad *velocity)
@@ -32,7 +32,7 @@ char *spider_bot_spawn(VecQuad *position, VecQuad *velocity)
         euler_rotation_basis(object->rot_rows, object->rot);
         *(int *)(state + 0x1c) = 0x7f000000;
         g_spider_bot_moby = object;
-        func_002A0F48(object);
+        refresh_moby_spatial_bounds(object);
         g_spider_bot_effect_slot = part_alloc_effect_slot(object, 0, 1.0f, 1.0f, 1.0f);
     }
     return object;

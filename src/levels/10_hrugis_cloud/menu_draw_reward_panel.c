@@ -3,14 +3,14 @@
 #include "vector_math.h"
 #include "game/render.h"
 
-/* func_L10_004239A0: draws a Hrugis Cloud HUD panel: two sprites, the counter line, a wrapped text
+/* menu_draw_reward_panel: draws a Hrugis Cloud HUD panel: two sprites, the counter line, a wrapped text
    box, the count line (its own text when the count is zero) and two option labels. The same code as
-   func_L05_00420360 and func_L15_00430168, with this level's data.
+   hud_draw_feltzin_mission_reward and gorn_reward_panel_draw, with this level's data.
 
    Every sprite and box label y goes through label_y, the HUD label idiom (see its comment). Its
    tests have no effect on the result and leave no instruction, but retail shows them: after each y
    conversion retail ends a block, and the display-mode compare holds the 1 that the next real
-   screen_coord mode test reads. The box text goes to func_L05_00303000, which returns the height
+   screen_coord mode test reads. The box text goes to text_print_wrapped_default, which returns the height
    used. */
 
 extern s32 g_screen_width MACRO_ADDR;
@@ -24,7 +24,6 @@ extern s32 g_mission_completion_counts[] SDATA(D_L10_001B1390);
 extern s32 g_reward_table_first[][3] SDATA(D_L10_001B1448);
 
 extern s32 sprintf(char *, char *, ...);
-extern s32 func_001157AC(char *);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
@@ -74,11 +73,11 @@ s32 menu_draw_reward_panel(void) {
         text = GetLocalizedString(0x2F93);
         x = FloatToInt(center);
         y = screen_coord(g_screen_layout_mode, 46.0f, -2.0f);
-        text_draw_centered_medium(x, y, 0x80F0F0F0, text, func_001157AC(text));
+        text_draw_centered_medium(x, y, 0x80F0F0F0, text, strlen(text));
         text = GetLocalizedString(0x31CB);
         {
             s32 ty = label_y(text, 131.0f, g_screen_l10_scale, 0.5f, 1);
-            text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, func_001157AC(text));
+            text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, strlen(text));
         }
         index = g_mission_completion_counts[g_reward_kind] - 1;
         if (index >= 3)
@@ -93,7 +92,7 @@ s32 menu_draw_reward_panel(void) {
             sprintf(buf, GetLocalizedString(0x2FC6), count);
         {
             s32 ty = label_y(text, 210.0f, g_screen_l10_scale, 0.5f, 1);
-            text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, func_001157AC(text));
+            text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, strlen(text));
         }
         y = screen_coord(g_screen_layout_mode, 294.0f, 3.0f);
         text_draw_medium(117, y, 0x80F0F0F0, GetLocalizedString(0x31CC), -1);

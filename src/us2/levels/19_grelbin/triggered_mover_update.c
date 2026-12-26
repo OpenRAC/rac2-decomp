@@ -1,6 +1,10 @@
 #include "common.h"
-#include "game/collision.h"
+#include "vector_math.h"
 #include "game/audio.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -37,14 +41,10 @@ extern u8 *g_moby_l18_table;
 extern int g_hero_l18_attached_flag NOT_SDA;
 extern void moby_set_state(void *,int,int);
 extern void DeleteMoby(void *);
-extern int flag_is_third_pending_set(void *),flag_set_first_pending(void *);
 extern void moby_mark_table_entry_flagged(int);
 extern void *moby_get_hit(void *,int,int);
-extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
 extern void SpawnExplosionEffects(void *,void *,void *,float,float,float,float,float,int,int,int,int,int,int,int,int,int,float,float);
 extern void part_spawn_masked_debris(void *,int,float,float,float,float,void *,int);
-extern float FastCos(float),math_move_angle_toward_target(float,float,float);
 extern void hero_detach_from_object_us2(int),moby_ride_from_poses(void *,void *,void *,void *);
 
 /* Updates a mover (moby class 4333): it waits for a trigger or a hit, then glides smoothly to its target spot and turn, and flags a linked object when done (USA v2.00 copy). */

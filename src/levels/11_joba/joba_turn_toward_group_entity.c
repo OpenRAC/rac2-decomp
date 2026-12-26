@@ -4,8 +4,9 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "pvars/joba_fighter.h"
 
-/* Split out of L11_00453358.c: this unit needs -frac2-zero-ti-por (the por/sq clear of the
+/* Split out of drone_update_timer.c: this unit needs -frac2-zero-ti-por (the por/sq clear of the
  * vector at 0($sp)) and -frac2-keep-block-order. The list-pointer guard in front of the aim
  * code is deleted by the null-pointer-check pass (ids was just dereferenced); without the
  * block merge it leaves the CSE block boundary that keeps the second saved copy of the target
@@ -42,7 +43,7 @@ extern void joba_fighter_walk_dust(void *, void *);
    found turns the object toward it and runs the follow-up call with a tiny turn rate. */
 s32 joba_turn_toward_group_entity(Moby *obj)
 {
-    AimState *state = obj->pvars;
+    JobaFighterVars *state = obj->pvars;
     float copy[4];
     float vec[4];
     u16 *ids;
@@ -89,10 +90,10 @@ s32 joba_turn_toward_group_entity(Moby *obj)
                       fast_subtract_rotations(obj->rot[2], angle) >= 0.0f ? -turn : turn);
         FastVecAdd(vec, vec, entity->position);
 
-        savedTurnRate = state->turnRate;
-        state->turnRate = 0.0001f;
+        savedTurnRate = state->move.arrive_distance;
+        state->move.arrive_distance = 0.0001f;
         joba_fighter_walk_dust(obj, vec);
-        state->turnRate = savedTurnRate;
+        state->move.arrive_distance = savedTurnRate;
         return 1;
     }
     return 0;

@@ -1,9 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
-/* func_003158A8 - 292 bytes, 28 places.  Needs -mno-split-addresses (the
- * absolute load of D_001B1688 reuses $v1) and -frac2-qcopy (register-address
+/* thrown_item_spawn - 292 bytes, 28 places.  Needs -mno-split-addresses (the
+ * absolute load of g_game_time reuses $v1) and -frac2-qcopy (register-address
  * lq/sq for the position copy).  The chained zero keeps one $f1 for the four
  * float clears; the store order below is what sched1 turns into retail's. */
 
@@ -26,7 +27,6 @@ typedef struct {
 } Vars;
 
 extern int g_game_time;
-extern void func_002A0F48(void *moby);
 
 /* Creates the object the hero throws, at the given spot, owned by the thrower and with a small random spin. */
 unsigned char *thrown_item_spawn(int owner, void *pos) {
@@ -52,7 +52,7 @@ unsigned char *thrown_item_spawn(int owner, void *pos) {
         data->x5C = g_game_time;
         data->x68 = -1;
         obj->collision = 0;
-        func_002A0F48(obj);
+        refresh_moby_spatial_bounds(obj);
     }
     return obj;
 }

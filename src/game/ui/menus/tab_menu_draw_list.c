@@ -10,5 +10,3 @@ void tab_screen_draw_list(UiTabScreen *menu)
   option_list_draw_rows(&menu->list);
   return;
 }
-
-

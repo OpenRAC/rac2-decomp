@@ -3,17 +3,17 @@
 #include "vector_math.h"
 #include "game/render.h"
 
-/* func_US2_L15_00431C88, the v2.00 copy of func_L15_00430168: draws a Gorn HUD panel: two sprites,
+/* gorn_reward_panel_draw_us2, the v2.00 copy of gorn_reward_panel_draw: draws a Gorn HUD panel: two sprites,
    the counter line, a wrapped text box, the count line (its own text when the count is zero) and two
-   option labels. The same C as func_US2_L10_004254C8, with this level's data: v2.00's text ids (0x2E08,
+   option labels. The same C as menu_draw_reward_panel_us2, with this level's data: v2.00's text ids (0x2E08,
    0x2E29, 0x3061, 0x2E5C, 0x3062, 0x3063, 0x11FF when the count is zero), and the second option
-   label's x depends on the language byte D_001A7BB4 (260 for 5, 268 for 4, 256 for 2, 274 otherwise),
+   label's x depends on the language byte g_language (260 for 5, 268 for 4, 256 for 2, 274 otherwise),
    each arm drawing the label itself.
 
    Every sprite and box label y goes through label_y, the HUD label idiom (see its comment). Its
    tests have no effect on the result and leave no instruction, but retail shows them: after each y
    conversion retail ends a block, and the display-mode compare holds the 1 that the next real
-   screen_coord mode test reads. The box text goes to func_L05_00303000, which returns the height
+   screen_coord mode test reads. The box text goes to text_print_wrapped_default, which returns the height
    used. */
 
 extern s32 g_screen_width MACRO_ADDR;
@@ -28,7 +28,6 @@ extern s32 g_challenge_completed_a[] SDATA(D_L15_001B1520);
 extern s32 g_gorn_reward_table[][3] SDATA(D_L15_001B15D8);
 
 extern s32 sprintf(char *, char *, ...);
-extern s32 func_001157AC(char *);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
@@ -79,11 +78,11 @@ s32 gorn_reward_panel_draw_us2(void) {
         text = GetLocalizedString(0x2e29);
         x = FloatToInt(center);
         y = screen_coord(g_screen_l15_mode, 46.0f, -2.0f);
-        text_draw_centered_medium(x, y, 0x80F0F0F0, text, func_001157AC(text));
+        text_draw_centered_medium(x, y, 0x80F0F0F0, text, strlen(text));
         text = GetLocalizedString(0x3061);
         {
             s32 ty = label_y(text, 131.0f, g_screen_l15_scale, 0.5f, 1);
-            text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, func_001157AC(text));
+            text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, strlen(text));
         }
         index = g_challenge_completed_a[g_gorn_finished_stage_num] - 1;
         if (index >= 3)
@@ -98,7 +97,7 @@ s32 gorn_reward_panel_draw_us2(void) {
             sprintf(buf, GetLocalizedString(0x2e5c), count);
         {
             s32 ty = label_y(text, 210.0f, g_screen_l15_scale, 0.5f, 1);
-            text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, func_001157AC(text));
+            text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, strlen(text));
         }
         y = screen_coord(g_screen_l15_mode, 294.0f, 3.0f);
         text_draw_medium(117, y, 0x80F0F0F0, GetLocalizedString(0x3062), -1);

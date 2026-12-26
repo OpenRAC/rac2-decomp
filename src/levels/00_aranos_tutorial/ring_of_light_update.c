@@ -8,6 +8,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "game/render.h"
 
 /* -frac2-zero-ti-por: the clear of frame.offset stays por + sq at 0($sp).
  * -g: the nop pair before the div.s of the angle step.
@@ -15,9 +16,8 @@
 
 extern Vec4 g_hero_l00_position;
 extern void gfx_draw_scrolling_rings(void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 /* The FP arguments travel in their own bank: declaring the last integer after them keeps its setup late. */
-extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
+extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 
 /* Moves a ring of light along its heading and resets it after a while, and sprays sparks when the player is close. */
 void ring_of_light_update(Moby *obj) {
@@ -101,8 +101,8 @@ void ring_of_light_update(Moby *obj) {
                 --particle_count;
                 frame.position.f[1] += math_random_signed_float_range(0.0f, 0.15f);
                 frame.position.f[2] += math_random_signed_float_range(0.0f, 0.15f);
-                part_spawn_ground_effect(&frame.position, 15, 0xFF400000, 0, sign, &frame.direction, size * 0.1f, size, 0.006f, 0);
-                part_spawn_ground_effect(&frame.position, 15, 0x3F7F7F7F, 1, -sign, &frame.direction, size * 0.04f, size * 0.4f, 0.006f, 0);
+                part_spawn_ground_effect(&frame.position, 15, size * 0.1f, size, 0xFF400000, 0, sign, &frame.direction, 0.006f, 0);
+                part_spawn_ground_effect(&frame.position, 15, size * 0.04f, size * 0.4f, 0x3F7F7F7F, 1, -sign, &frame.direction, 0.006f, 0);
             } while (particle_count >= 0);
             return;
         }

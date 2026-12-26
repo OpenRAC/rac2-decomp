@@ -8,7 +8,7 @@
    owner at +0x40; 0x50 bytes each. */
 extern char g_beam_owned_records[];
 extern int g_beam_l05_strip_texture_2 __attribute__((sda));
-/* func_L05_0041D218(start, end, color, texture, width): the width is declared before the
+/* gfx_l05_draw_beam_strip_2(start, end, color, texture, width): the width is declared before the
    texture; each register bank keeps its order (a0-a3, f12). */
 extern void gfx_l05_draw_beam_strip_2(void *, void *, unsigned int, float, int);
 

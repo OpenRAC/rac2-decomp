@@ -2,6 +2,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/camera.h"
+#include "game/moby.h"
 
 #include "pvars/yeedil_small_enemy.h"
 #include "structs/moby.h"
@@ -11,12 +12,10 @@
 extern float g_yeedil_small_speed_b __attribute__((sda));
 extern float g_yeedil_small_accel_a __attribute__((sda));
 extern Vec4 g_yeedil_small_local_vec SDATA(D_L20_001B2010);
-extern void yeedil_small_enemy_init_damage(char *), DeleteMoby(char *);
-extern void moby_enter_state_six(char *), moby_set_state(char *, int, int);
+extern void yeedil_small_enemy_init_damage(char *);
+extern void moby_enter_state_six(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
 extern float g_level_shared_float;
-extern char *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength_pal(char *, char *);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern int weapon_select_aim_target(char *, int, void *, int, float, float);

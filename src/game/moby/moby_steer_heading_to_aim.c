@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_003309A0: -G8 unit. The two globals are read both absolutely and through $gp, so
+/* moby_steer_heading_to_aim: -G8 unit. The two globals are read both absolutely and through $gp, so
  * each has an sda name (_1) for the $gp form. The aim vector d is a float[4] copied with
  * qcopy(), which gives retail's frame (a, b, c, d, e, then the 0x30-byte matrix); one float
  * carries the cosine and then the turn, so it lives in $f20 as retail has it. */

@@ -35,6 +35,3 @@ void part_l04_spawn_burst_pal(VecQuad *position, VecQuad *direction, int count, 
         part_spawn_ground_effect(point, 25, 0x7f7f7f7f, 1, -sign, velocity, size * 0.07f, size * 0.7f, 0.003f, 0);
     }
 }
-
-
-/* func_PAL_L04_00410E40 lives in L04_00410E40-hud-g8.c. */

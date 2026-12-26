@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_L04_00378838, in levels 4 and 10, is a copy of func_L00_00354DF8 (L00_002FC7A8-g8.c)
+/* menu_l04_build_entry_list, in levels 4 and 10, is a copy of menu_fill_entries_from_item_list (menu_fill_entries_from_item_list.c)
  * with the levels' own tables, named here by level 4's addresses. Its catalogue entry starts
  * at 0x00378848 in level 4 and 0x00369160 in level 10, after the previous body's 16-byte tail
  * (FUNCTION_ENTRY_OFFSETS); the words at 04:0029FE90 and 10:0029F960 point there.

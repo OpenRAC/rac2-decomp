@@ -7,8 +7,8 @@
 #include "game/math.h"
 #include "game/collision.h"
 
-/* func_L02_003D9728: state handler of a Maktar walker: ten-state switch, footstep and
- * impact camera shakes (D_L02_001BA3C0), beam pursuit. */
+/* walker_boss_update_movement_shake: state handler of a Maktar walker: ten-state switch, footstep and
+ * impact camera shakes (g_camera_l02_state), beam pursuit. */
 extern int g_moby_l02_pool;
 extern int g_brawler_target_position __attribute__((sda));
 extern CameraShake g_camera_l02_state;
@@ -26,11 +26,11 @@ void walker_boss_update_movement_shake(Moby *moby) {
     float distance = vec_distance_xy(moby->position, targetPos);
     float heading = fast_arc_tan(targetPos[0] - moby->position[0], targetPos[1] - moby->position[1]);
     float animFrame = moby_get_anim_value(moby);
-    char *legsMoby = (char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + g_moby_l02_pool);
-    int savedValue = *(int *)(legsMoby + 0x98);
+    BrawlerLegsVars *legsMoby = (char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + g_moby_l02_pool);
+    int savedValue = legsMoby->move.body_turns[0];
     unsigned int walkMode;
     float pursuitSpeed;
-    *(int *)(legsMoby + 0x98) = 0;
+    legsMoby->move.body_turns[0] = 0;
     moby_set_controller_speed_limits(moby, 0.0016666667f, 0.05166667f, 0.003490659f, 0.10471977f);
     walkMode = moby->seq;
     switch (walkMode) {

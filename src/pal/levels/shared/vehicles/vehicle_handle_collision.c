@@ -1,6 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L08_003D1A30, the PAL copy of func_L08_003CDB78: the same C, where rename func_002ABBB8 becomes func_PAL_002AC718; rename func_L08_002D2ED8 becomes func_PAL_L08_002D3078; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L00_002D2168 becomes func_PAL_L00_002D2668. */
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
+/* vehicle_handle_collision_pal, the PAL copy of vehicle_handle_collision: the same C, where rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename hero_l08_set_move_state becomes hero_l08_set_move_state_pal; rename anim_start_blended becomes anim_start_blended_pal; rename set_hero_animation becomes set_hero_animation_pal. */
 #include "pvars/vehicle_handle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,17 +19,15 @@ extern float g_vehicle_collision_velocity_scale __attribute__((sda)), g_vehicle_
 extern float g_vehicle_saved_x MACRO_ADDR, g_vehicle_saved_y MACRO_ADDR;
 extern float g_vehicle_collision_x MACRO_ADDR, g_vehicle_collision_y MACRO_ADDR;
 extern int g_current_map_index;
-extern void vec_scale_to_length(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern int coll_test_point(void *,int,float,void *);
 extern int CollLine(void *,void *,int,void *,void *);
-extern void FastVecSub(void *,void *,void *),reflect_vector(void *,void *,void *);
+extern void reflect_vector(void *,void *,void *);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
-extern int snd_play_from_class_bank(int,int,void *,int),GetCollHitMaterial(void);
 extern int hero_l08_set_move_state_pal(int,int);
-extern void anim_start_blended_pal(void *,int,int,int),moby_set_state(void *,int,int);
+extern void anim_start_blended_pal(void *,int,int,int);
 extern void moby_place_at_stored_transform(void *),set_hero_animation_pal(int,int,float);
 
-/* Resolve the movement probes and update the D_L08_001BFF60 response. */
+/* Resolve the movement probes and update the g_collision_l08_hit_point response. */
 int vehicle_handle_collision_pal(Moby *object, void *previous)
 {
     Vec4 temporary, point;

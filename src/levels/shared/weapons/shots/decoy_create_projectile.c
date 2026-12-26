@@ -3,22 +3,20 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
-typedef struct { int active; unsigned char kind; char pad05[0xDB]; } WeaponRecord;
+#include "game/math.h"
+#include "game/particles.h"
 typedef struct { short count; short index[31]; } ProjectileList;
 extern ProjectileList g_decoy_moby_index_list MACRO_ADDR;
 extern s32 D_L00_001B1E9C_base __asm__("D_L00_001B1E9C") MACRO_ADDR;
 extern s16 D_L00_001B1FF0_list[] __asm__("D_L00_001B1FF0") MACRO_ADDR;
-extern int part_alloc_effect_slot(void *, int, float, float, float);
-extern void func_002A0F48(char *);
-extern void RemoveMobyFromIndexList(int, unsigned short *), AddMobyToIndexList(int, short *, short);
 /* Separate predicates match the weapon pool's two active families. */
 static __inline__ int projectile_standard_weapon(void) {
     unsigned char *game = g_item_slot_to_record;
-    WeaponRecord *entry = (WeaponRecord *)&g_weapon_l00_table[game[0x11]].is_weapon;
+    WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[game[0x11]].is_weapon;
     int result;
-    if (!entry->active) goto no;
-    if (entry->kind != 2) {
-        if (entry->kind != 1) goto no;
+    if (!entry->is_weapon) goto no;
+    if (entry->level != 2) {
+        if (entry->level != 1) goto no;
     }
     result = 1;
     return result;
@@ -30,9 +28,9 @@ no:
    form). */
 static __inline__ int projectile_upgraded_weapon(void) {
     unsigned char *slot_to_record = g_item_slot_to_record;
-    WeaponRecord *entry = (WeaponRecord *)&g_weapon_l00_table[slot_to_record[0x11]].is_weapon;
+    WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[slot_to_record[0x11]].is_weapon;
     int result = 0;
-    if (entry->active) result = entry->kind == 3;
+    if (entry->is_weapon) result = entry->level == 3;
     return result;
 }
 /* Creates a projectile and retires the oldest live entries when the shared list is full. */
@@ -91,7 +89,7 @@ char *decoy_create_projectile(char *position, char *direction) {
             }
         }
         AddMobyToIndexList((int)actor, (short *)&g_decoy_moby_index_list, 31);
-        func_002A0F48(actor);
+        refresh_moby_spatial_bounds(actor);
     }
     return actor;
 }

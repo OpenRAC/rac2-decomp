@@ -4,18 +4,12 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-
-extern float math_spring_float_to_goal(f32 *a, f32 *b, f32 c, f32 d, f32 e, f32 f);
-
-extern f32 func_00282C48_1(f32 v);
+#include "game/moby.h"
 
 
 #ifndef RAC2_T_RES_F458C670E
 #define RAC2_T_RES_F458C670E
 #endif
-
-
-extern void func_0029F338_5(int);
 
 
 typedef struct S {
@@ -78,7 +72,7 @@ void hero_update_landing_slide(void)
     }
 }
 
-/* func_L00_002C3A40 is built in its dedicated block-order-profile unit. */
+/* hero_get_step_offset_from_direction is built in its dedicated block-order-profile unit. */
 
 /* reads a 16-bit state word out of a fixed global block and, when it is non-zero, maps a second byte of that block onto a return code 0/1/2/3; otherwise it runs a reset call, builds a float either from a query on a sub-object of the block or from two floats stored in the block, and classifies it against a stored angle */
 int hero_classify_input_direction(void)
@@ -115,11 +109,9 @@ int hero_classify_input_direction(void)
     return result;
 }
 
-/* func_L00_002C3BB0 is built in its dedicated copy-profile unit. */
+/* hero_find_swingshot_node_in_front is built in its dedicated copy-profile unit. */
 
-/* func_L00_002C3E18 is built in its dedicated G8/copy-profile unit. */
-
-/* func_L00_002C40C0 is built in its dedicated G8 unit, L00_002C2DE8-select-g8.c. */
+/* hero_find_active_swingshot_node is built in its dedicated G8/copy-profile unit. */
 
 
 /* Picks the variant of the shared loader the current game state selects. */
@@ -162,9 +154,9 @@ int hero_try_start_transition(void)
     return 0;
 }
 
-/* func_L00_002C8CB0 is built in its dedicated unit. */
+/* hero_try_start_ledge_move is built in its dedicated unit. */
 
-/* func_L00_002C8E10 is built in its dedicated G8 unit. */
+/* hero_check_fall_transition is built in its dedicated G8 unit. */
 
 /* Drives one effect state: branches on several resource fields, decays and integrates two float components through three float helpers, and writes back the summed value. */
 void hero_update_height_offset(void)
@@ -185,7 +177,7 @@ void hero_update_height_offset(void)
             oldVelocity = g_hero.surface_bob_vel;
             g_hero.surface_bob_vel =
                 oldVelocity - (oldHeight * 0.005f + oldVelocity * 0.045f);
-            r = func_00282C48_1(oldHeight);
+            r = math_fabs(oldHeight);
             if (r < 0.001f) {
                 if (g_hero.surface_bob_vel < 0.0001f)
                     g_hero.surface_bob_vel = 0.0f;
@@ -257,7 +249,7 @@ int hero_try_start_move_from_buffer(int slot, int allowFallback)
     return 1;
 }
 
-/* func_L00_002CA0B0 is built in its dedicated unit. */
+/* hero_update_walk_anim_speed is built in its dedicated unit. */
 
 /* On a byte-addressable root base: if the word at +6228 is set, calls a helper with it and clears it, then clears bits 0 and 6 of the 16-bit field at +52 of each object pointed to by the base words at +4880 and +4884. */
 void hero_clear_target_flags(void)
@@ -269,7 +261,7 @@ void hero_clear_target_flags(void)
 
     heldHandle = (int)hero->fidget_moby;
     if (heldHandle != 0) {
-        func_0029F338_5(heldHandle);
+        DeleteMoby(heldHandle);
         *(int *)&hero->fidget_moby = 0;
     }
     firstTarget = hero->items[3].moby;
@@ -280,8 +272,8 @@ void hero_clear_target_flags(void)
         secondTarget->flags &= ~0x41;
 }
 
-/* func_L00_002CA4E0 is built in its dedicated no-rerun-loop-opt unit. */
+/* hero_choose_idle_anim is built in its dedicated no-rerun-loop-opt unit. */
 
-/* func_L00_002CA898 is built in its dedicated block-order-profile unit. */
+/* hero_choose_next_move_after_landing is built in its dedicated block-order-profile unit. */
 
-/* func_L00_002CAB08 is built in its dedicated unit. */
+/* hero_choose_jump_or_roll_move is built in its dedicated unit. */

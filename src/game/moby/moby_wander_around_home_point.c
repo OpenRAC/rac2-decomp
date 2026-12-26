@@ -4,15 +4,16 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
+#include "game/gameplay.h"
 #include "game/collision.h"
+#include "game/math.h"
+
 
 #ifndef RAC2_T_V4_002AE8C0
 #define RAC2_T_V4_002AE8C0
 #endif
 
-extern int moby_move_over_ground(char *, char *, float *, int, float, float, float, float);
-extern void StepAngleTowardTarget(float *, int, float, float);
+extern int moby_move_over_ground(char *, char *, float *, float, float, float, float, int);
 
 
 /* Runs the timer state, then integrates a copied position vector through two sine helpers
@@ -42,7 +43,7 @@ void moby_wander_around_home_point(char *objectPtr, char *statePtr, float speed,
     *(VecQuad *)nextPos = *pos;
     nextPos[0] = nextPos[0] + FastCos(obj->rot[2]) * st->speed;
     nextPos[1] = nextPos[1] + FastSin(obj->rot[2]) * st->speed;
-    moveResult = moby_move_over_ground(obj, (char *)pos, nextPos, 0, speed, st->height, slopeLimit, 0.52359885f);
+    moveResult = moby_move_over_ground(obj, (char *)pos, nextPos, speed, st->height, slopeLimit, 0.52359885f, 0);
     obj->position[2] = coll_probe_ground_height_below((char *)pos, 0, 0.5f);
     distance = vec_distance_xy((char *)pos, st);
     if (moveResult == 0 || st->home_radius < distance) {

@@ -32,28 +32,28 @@ extern void tether_reset_strands_pal(void *);
 extern void tether_animate_strands_pal(void *);
 extern void tether_draw_ribbon(float, void *, float, int, float, int, int);
 
-/* func_PAL_L02_003EDCE8, the PAL copy of func_L02_003E98A8: the same C, where the scroll step is
+/* DrawMirroredRibbons_pal, the PAL copy of DrawMirroredRibbons: the same C, where the scroll step is
    scaled by 1.2f and the second pass has its own next-side local. That local is what keeps the
    USA allocation: the two extra insns of the scale lengthen actor's life to 155, so one shared
    next-side variable (24/58) would rank above actor (64/155); split in two (8/29 each) it ranks
    below actor and both halves still take $s5.
 
    Draws the two strips, mirrors their points across the actor's local Y axis, and draws them
-   again. The floats and integers of func_L02_003E9BB0 travel in separate register banks, so the
+   again. The floats and integers of tether_draw_ribbon travel in separate register banks, so the
    interleaved declaration keeps its real interface (points a0, colours a1/a2, count a3,
    f12-f14). Each pass tests its count before computing the next side: combine folds the known
    i = 0 into that test, which leaves i without a constant note, so global allocation sees its
    real live length and gives it $s1 ahead of the hoisted actor + 0x10. */
 void DrawMirroredRibbons_pal(Moby *moby) {
     DrawMirroredRibbonsVars *state = moby->pvars;
-    char *target = g_moby_l02_pool + *(int *)state * 0x100;
+    Moby *target = g_moby_l02_pool + *(int *)state * 0x100;
     float inverse[16];
     int color0, color1;
     int side, next_side, last_side;
     state->unk_4C = target;
     matrix_mul_vec3(state->unk_20, &g_tether_local_offset, moby->rot_rows);
     FastVecAdd(state->unk_20, state->unk_20, moby->position);
-    qcopy(state->unk_30, target + 0x10);
+    qcopy(state->unk_30, target->position);
     g_tether_ribbon_uv_scroll -= g_tether_ribbon_scroll_speed * 1.2f;
     if (g_tether_ribbon_uv_scroll <= -8.0f) g_tether_ribbon_uv_scroll += 8.0f;
     color0 = (g_tether_ribbon_alpha_core << 24) | g_tether_ribbon_halo_color;

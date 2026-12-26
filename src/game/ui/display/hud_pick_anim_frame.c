@@ -1,4 +1,4 @@
-/* func_0028DF80: the two globals are sda words, read with the lw macro as retail does.
+/* hud_pick_anim_frame: the two globals are sda words, read with the lw macro as retail does.
  * The frame number and the result are one variable (retail keeps both in $s0), and the
  * ping-pong reflection and the re-arm time keep their sums in separate statements, so
  * fold does not reassociate them: retail adds the 2 and the 10 first. */

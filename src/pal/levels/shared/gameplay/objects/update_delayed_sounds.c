@@ -22,8 +22,8 @@ extern struct {
 extern void hero_play_footstep_sound_dust_pal(int, int, int, int);
 
 /* Ticks the timer of each of the eight entries; one whose timer reports 2 is cleared and
-   fires: id 0x16 calls func_PAL_L00_002A6058 with the resident byte at +0x149D, any other id
-   goes to func_L00_002B9B88 with the entry's argument. */
+   fires: id 0x16 calls hero_play_footstep_sound_dust_pal with the resident byte at +0x149D, any other id
+   goes to hero_play_sound with the entry's argument. */
 void UpdateDelayedSounds_pal(void)
 {
     int i;
@@ -46,7 +46,6 @@ extern int g_hero_ledge_move_flag;
 extern void cancel_hero_item_animation_pal(void);
 extern s32 hero_l00_set_move_state_pal(int a0, int a1);
 extern void anim_start_object_at_frame(int a0, int a1);
-extern void hero_l00_update_ground_contact(void);
 extern void tracked_moby_set_state_pal(int a0, int a1);
 extern void global_object_start_pal(void *a, int b);
 extern void level_apply_nearest_env_preset(void *p);
@@ -113,4 +112,3 @@ void hero_reset_position_and_direction_pal(void *position, void *direction, int 
 
     level_apply_nearest_env_preset(g_hero.moby);
 }
-

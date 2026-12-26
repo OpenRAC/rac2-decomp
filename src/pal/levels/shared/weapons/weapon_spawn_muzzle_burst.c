@@ -1,7 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_PAL_L00_003CD388, the PAL copy of func_L00_003C94D8: the same C at 50 Hz, where the speeds
+#include "game/particles.h"
+/* weapon_spawn_muzzle_burst_pal, the PAL copy of weapon_spawn_muzzle_burst: the same C at 50 Hz, where the speeds
  * and rates scale by 6/5 and the count by 5/6.  A unit of its own for -fno-sched-interblock (retail
  * has no interblock motion in the first loop).  tailW has a lifetime of more than one insn, so
  * loop.c hoists it on its first pass; the 0.05f and 0.5f stores then fit the second pass's
@@ -24,7 +25,6 @@ extern float g_muzzle_burst_life_min __attribute__((sda));
 extern float g_muzzle_burst_life_max __attribute__((sda));
 extern float g_muzzle_burst_size __attribute__((sda));
 typedef struct { int kind, color, pad08, color2; BurstVec position, previous, velocity; } BurstParticle;
-extern BurstParticle *part_spawn_streak_effect(void *,void *);
 extern char *part_spawn_cloud_pal(void *,void *,int,int,int,int,float,float,float,float,float);
 void weapon_spawn_muzzle_burst_pal(Moby *object)
 {

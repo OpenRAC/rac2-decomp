@@ -1,10 +1,12 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-#include "game/particles.h"
+#include "structs/particle.h"
 
-extern char *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, float fd, int v, char *local,
-                            unsigned int color, int flag);
+extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
+    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
+
+extern char *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, int v, char *local, float fd, unsigned int color, int flag);
 extern char g_camera_l20_position[];
 
 /* Throws 20 bursts of sparks and smoke out from a point. */
@@ -20,7 +22,7 @@ void part_l20_spawn_spark_burst(float *origin)
     float rnd;
     int id;
     int i;
-    char *smoke;
+    Particle *smoke;
     char *smoke_ext;
 
     FastVecSub((char *)to_camera, g_camera_l20_position, (char *)origin);
@@ -34,16 +36,16 @@ void part_l20_spawn_spark_burst(float *origin)
         out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);
         out[1] = origin[1] + math_random_signed_float_range(0.0f, 0.2f);
         out[2] = origin[2] + math_random_signed_float_range(0.0f, 0.2f);
-        smoke = SpawnSpinningSparkParticle((char *)out, 0.0f, 1.0f, 1.01f, rnd, id, (char *)dir, 0x7F202020, 0);
+        smoke = SpawnSpinningSparkParticle((char *)out, 0.0f, 1.0f, 1.01f, id, (char *)dir, rnd, 0x7F202020, 0);
         if (smoke != 0) {
-            smoke_ext = smoke + 32;
-            *(unsigned char *)(smoke + 3) = 0x44;
-            *(short *)(smoke + 0xA) = 0x5A;
-            *(unsigned char *)(smoke + 9) = FloatToInt(4.0f) + 0x40;
+            smoke_ext = smoke->data;
+            smoke->blend = 0x44;
+            smoke->timer = 0x5A;
+            smoke->draw_range = FloatToInt(4.0f) + 0x40;
             *(float *)(smoke_ext + 0x1C) = IntToFloat(5);
             *(int *)(smoke_ext + 4) = 3;
             *(unsigned char *)(smoke_ext + 0xA) = 0x30;
-            *(unsigned char *)(smoke_ext + 0xB) = *(unsigned char *)(smoke + 0xA);
+            *(unsigned char *)(smoke_ext + 0xB) = *(unsigned char *)(&smoke->timer);
         }
         scale = math_random_float_range(1.0f, 2.0f);
         mag = math_random_float_range(0.0f, 1.396263599395752f);

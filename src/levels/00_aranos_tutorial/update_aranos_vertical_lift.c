@@ -1,33 +1,30 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/animation.h"
+#include "game/hero.h"
 
 /* A lift that eases its height between a home height and an endpoint. Its child moby (0xC16)
- * pulses until the hero triggers it; func_L00_003CD8E0 is alone in this -G8 unit. */
+ * pulses until the hero triggers it; UpdateAranosVerticalLift is alone in this -G8 unit. */
 
 typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char head[0x10]; Vec position; char tail[0xD0]; Vec rotation; } LiftMoby;
+typedef struct { char head[0x10]; Vec4 position; char tail[0xD0]; Vec4 rotation; } LiftMoby;
 typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; char *owner; } LiftSound;
 extern unsigned char g_sound_state[];
-typedef struct { char pad[0x140]; Vec from, to; char gap[0x30]; char *camera; } LiftCamera;
+typedef struct { char pad[0x140]; Vec4 from, to; char gap[0x30]; char *camera; } LiftCamera;
 extern LiftCamera g_camera_l00_state;
 extern const int g_menu_toggle_option;
-extern float FastAddRotations(float, float), FastSin(float), math_fabs(float), math_random_angle(void);
-extern float vec_distance_xy(void *, void *), fast_vec_dist(void *, void *);
-extern int FloatToInt(float), hero_is_current_selected_id(int), snd_is_voice_playing_for_owner(void *, int), PlayMobySound(int, int, void *);
-extern void moby_set_state(void *, int, int), snd_stop_voice(int), DeleteMoby(void *), func_002A0F48(void *);
-extern void cam_end_override(void *), SetCamera5Pose(void *, void *, int, int, int), cam_set_state_rotation(void *);
-extern void object_copy_vector_to_selected(void *), cam_set_mode_state(int);
-extern void FastVecSub(void *, void *, void *), moby_ride_from_poses(void *, void *, void *, void *);
-extern float math_spring_float_to_goal(void *, void *, float, float, float, float);
-extern int snd_play_from_class_bank(int, int, void *, int);
 
 typedef struct {
     char head[0x20], transform[0x3C];
     int flags;
-    Vec home;
+    Vec4 home;
     char gap[0x10];
     int direction, counter, sound;
     float endpoint;
@@ -45,29 +42,29 @@ typedef struct {
 #define STOP_SOUND() {                                                                  \
         handle = ctx->sound;                                                            \
         if (handle != -1) {                                                             \
-            LiftSound *sound = (LiftSound *)(handle * 0x70 + (int)D_00188660);          \
+            LiftSound *sound = (LiftSound *)(handle * 0x70 + (int)g_sound_state);          \
             if (sound->owner == obj && sound->active)                                   \
-                func_002E59F8(handle);                                                  \
+                snd_stop_voice(handle);                                                  \
         }                                                                               \
         ctx->sound = -1;                                                                \
     }
 #define RELEASE()                                                                       \
     if (ctx->release) {                                                                 \
-        func_L00_002D7140(ctx->camera);                                                 \
+        cam_end_override(ctx->camera);                                                 \
         ctx->release = 0;                                                               \
     }
 #define START_SOUND(s)                                                                  \
-    if (!func_002E59B0(obj, ctx->sound))                                                \
-        ctx->sound = func_002E5CF8(s, 4, obj)
+    if (!snd_is_voice_playing_for_owner(obj, ctx->sound))                                                \
+        ctx->sound = PlayMobySound(s, 4, obj)
 #define RESET_CHILD()                                                                   \
-    func_002A7750(obj, 1, -1);                                                          \
+    moby_set_state(obj, 1, -1);                                                          \
     I(ctx->child, 0x78) = 0x808C8C8C;                                                   \
     I(ctx->child, 0x98) = I(P(ctx->child, 0x24), 0x10)
 
 /* Moves the lift between its two heights and updates its child object and looping sound. */
 void UpdateAranosVerticalLift(LiftMoby *moby) {
     char *obj = (char *)moby;
-    struct { Vec old, rotation, delta, camera; } frame;
+    struct { Vec4 old, rotation, delta, camera; } frame;
     LiftContext *ctx = *(LiftContext **)(obj + 0x68);
 
     int value, handle;
@@ -107,7 +104,7 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
             qcopy(&((LiftMoby *)child)->position, &moby->position);
             F(child, 0x18) += 0.25f;
         }
-        func_002A0F48(ctx->child);
+        refresh_moby_spatial_bounds(ctx->child);
         ctx->phase = math_random_angle();
         break;
     }
@@ -167,7 +164,7 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
             math_step_value_toward_target(obj + 0x18, &ctx->velocity, frame.delta.f[2], 0.0019444445f, 0.0016666667f,
                           0.10000001f);
             ++ctx->counter;
-        } else if (vec_distance_xy(&moby->position, (Vec *)g_hero.motion.pos) > 1.2f) {
+        } else if (vec_distance_xy(&moby->position, (Vec4 *)g_hero.motion.pos) > 1.2f) {
             RELEASE();
             ctx->direction = 0;
             STOP_SOUND();
@@ -186,7 +183,7 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
         break;
     case 3:
         if (F(obj, 0x18) > ctx->otherTarget) {
-            if (IsPointInCuboid((Vec *)g_hero.motion.pos, ctx->trigger)) {
+            if (IsPointInCuboid((Vec4 *)g_hero.motion.pos, ctx->trigger)) {
                 if (F(obj, 0x18) - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < F(obj, 0x18))
                     break;
                 math_spring_float_to_goal(obj + 0x18, &ctx->velocity, ctx->otherTarget, 0.02f, 0.3f, 0.10000001f);
@@ -195,7 +192,7 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
                 F(obj, 0x18) -= 0.08f;
                 ++ctx->counter;
             }
-        } else if (vec_distance_xy(&moby->position, (Vec *)g_hero.motion.pos) > 1.0f) {
+        } else if (vec_distance_xy(&moby->position, (Vec4 *)g_hero.motion.pos) > 1.0f) {
             PlayMobySound(1, 0, obj);
             RELEASE();
             ctx->direction = 1;

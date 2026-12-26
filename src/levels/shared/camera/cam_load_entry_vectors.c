@@ -2,9 +2,9 @@
 #include "structs/vector.h"
 #include "game/math.h"
 
-/* Copies the xyz of the first vector of the object's 32-byte entry in the D_L05_001B1EC4
+/* Copies the xyz of the first vector of the object's 32-byte entry in the g_path_l05_entry_table
    table (index at +0x84) to its record's +0x20 with w cleared and on into +0x30, then
-   hands the entry's second vector, w cleared, to func_002833F0. */
+   hands the entry's second vector, w cleared, to euler_rotation_basis. */
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 

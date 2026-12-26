@@ -1,10 +1,11 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/math.h"
+#include "vector_math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
 #include "game/render.h"
-#include "vector_math.h"
+
 
 #include "pvars/laser_bot.h"
 #include "structs/moby.h"

@@ -3,6 +3,7 @@
 #include "pvars/damosel_lava_gun.h"
 #include "structs/moby.h"
 #include "game/math.h"
+#include "vector_math.h"
 
 typedef struct { int a, b; } PAIR8;
 
@@ -10,9 +11,8 @@ extern PAIR8 g_debris_choice_pair __attribute__((nosda));
 
 extern int g_lava_gun_entry_effect_counter __attribute__((sda));
 
-extern void func_2EE0D0(void *dst);
 
-extern int func_3411A0(void *a0, void *a1, int a2, float f12);
+extern void *CreateType6DObject(void *a0, void *a1, int a2, float f12);
 
 /* The level's literal pool, read through $gp. */
 extern float g_weapon_anim_blend_a_end __attribute__((sda));
@@ -20,13 +20,12 @@ extern float g_weapon_anim_blend_b_end __attribute__((sda));
 extern float g_weapon_anim_blend_a_start __attribute__((sda));
 extern float g_weapon_anim_blend_b_start __attribute__((sda));
 
-extern int FastDecTimer(short *p);
 
 extern int cam_offset_point_by_vector(char *obj, char *arg1, float *local, unsigned char index);
 
 extern void cam_ease_vector_toward(char *obj, float *a1, float *a2, float f12, float f13, float f14);
 
-/* The parts of an object state (object +0x70) that func_L00_00422268 resets. */
+/* The parts of an object state (object +0x70) that weapon_reset_view_state resets. */
 typedef struct {
     short h0, h2;                 /* 0x00 */
     char pad4[0x1C - 0x4];
@@ -125,10 +124,10 @@ void lava_gun_spawn_entry_effect(Moby *object, void *entry)
     DamoselLavaGunVars *state = object->pvars;
     float scale;
 
-    func_2EE0D0(local);
+    vec_clear_128(local);
     *(PAIR8 *)sel = g_debris_choice_pair;
     scale = state->stream_speed * 0.025f;
-    func_3411A0(entry, local, sel[g_lava_gun_entry_effect_counter % 2], scale);
+    CreateType6DObject(entry, local, sel[g_lava_gun_entry_effect_counter % 2], scale);
     g_lava_gun_entry_effect_counter = g_lava_gun_entry_effect_counter + 1;
 }
 
@@ -170,7 +169,7 @@ void weapon_update_anim_blend(Camera *moby, char *context)
 }
 
 /* Resets the state of object +0x70: eases the motion and view values toward their
-   targets (or the defaults in the record at D_L00_001BB040), settles the recoil spring,
+   targets (or the defaults in the record at g_weapon_view_state), settles the recoil spring,
    then restores the view, aim and sway defaults from the level tuning values. */
 void weapon_reset_view_state(StateOwner *object)
 {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -73,10 +74,9 @@ struct Actor {
     float rot[4];
     u8 pad100[0];
 };
-typedef struct { u8 prefix[0x160]; float amount; int reserved164; int kind; int detail; } EffectTuning;
 extern u8 g_camera_l02_position[];
 extern u8 g_camera_l02_state[];
-#define EFFECT ((EffectTuning *)D_L02_001BA3C0)
+#define EFFECT ((CameraShake *)g_camera_l02_state)
 extern int g_one_shot_flag;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern Actor *g_moby_l02_pool;
@@ -85,7 +85,6 @@ extern float g_brawler_home_position[4] __attribute__((sda));
 extern float g_zero_l02_vector[4] MACRO_ADDR;
 extern void arena_set_current_boss(Actor *, Actor *);
 extern void value_set_entry_by_index_us2(int, int);
-extern int FastDecTimer(short *);
 extern void walker_boss_update_damage(Actor *);
 extern float *arena_get_camera_point(Actor *);
 extern void boss_rebuild_joint_widgets(Actor *);
@@ -99,7 +98,7 @@ extern void *SpawnExplosion(void *, int, int, float, int, int, int, int, int, fl
 extern void part_spawn_masked_debris(Actor *, int, float *, float, float, float, float, unsigned char);
 extern void brawler_switch_off_actor(Actor *);
 extern void turret_update_linked_object(Actor *);
-#define PROXY (D_L02_001B359C + self->state->proxy)
+#define PROXY (g_moby_l02_pool + self->state->proxy)
 
 /* Drive this actor's emergence, movement, attacks and destruction. */
 void brawler_legs_update_us2(Actor *self)
@@ -194,9 +193,9 @@ void brawler_legs_update_us2(Actor *self)
                 PlayMobySound(0, 0, self);
             }
             if (self->x60 & 2) {
-                EFFECT->amount = 0.35f;
-                EFFECT->kind = 25;
-                EFFECT->detail = 0;
+                EFFECT->shake = 0.35f;
+                EFFECT->shake_duration = 25;
+                EFFECT->shake_timer = 0;
                 vec_clear_128(&state->xF0);
                 if (self->anim) {
                     anim_start_blended(self, 0, 0, 0);

@@ -46,7 +46,6 @@ extern float g_lift_record_value_c __attribute__((sda));
 extern int hero_is_on_moby(void *);
 extern void platform_attach_path_to_lift(void *);
 extern float *cam_alloc_override_slot_pal(int);
-extern int FastDecTimer(s16 *);
 
 /* Moves a lift between the first and the last point of its path: triangle
    starts it while the hero stands on it, it eases to the other end with its

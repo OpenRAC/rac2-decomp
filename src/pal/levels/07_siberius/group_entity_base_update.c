@@ -20,9 +20,9 @@ extern float g_group_entity_speed_limit __attribute__((sda));
 extern char g_hero_position_block[];
 
 /* In state 0, set up the object's state block (offsets in ascending order, with +0x98 first and
-   +0x30 last, as retail's store schedule requires). Then: within 24 units of D_L07_001B9200 while
-   +0x31 is set, call func_002A93B0; restart the sound when its slot no longer belongs to the
-   object; run func_L07_003E5AC8 and func_PAL_L07_003E9FD0 on a func_PAL_002B1A50 count of two or more or
+   +0x30 last, as retail's store schedule requires). Then: within 24 units of g_hero_position_block while
+   +0x31 is set, call moby_update_ground_check; restart the sound when its slot no longer belongs to the
+   object; run entity_set_group_alert_a and entity_handle_death_or_respawn_pal on a moby_apply_damage_to_object_pal count of two or more or
    when +0x2E is 2; and follow the platform at +0x260 unless the state byte is 8. */
 void group_entity_base_update_pal(Moby *moby)
 {

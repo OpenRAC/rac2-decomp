@@ -9,11 +9,11 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-/* func_L00_00413358 and func_L00_00413918 read their tuning values through $gp, hence -G8; they
+/* UpdateWaveLineEffect and wave_line_draw_ribbon read their tuning values through $gp, hence -G8; they
  * are built with -g like the original, whose line notes give the two nops before a division. */
 
 
-/* A textured quad as func_00280B90 draws it. */
+/* A textured quad as draw_world_quad draws it. */
 typedef struct {
     Vec4 v[4];
     unsigned color[4];
@@ -177,7 +177,7 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
 }
 
 
-/* What func_002A8E20 takes: a direction with a range in its last word, then the hit itself. */
+/* What QueueMobyImpact takes: a direction with a range in its last word, then the hit itself. */
 typedef union {
     Vec4 vector;
     HitInfo packet;
@@ -211,11 +211,9 @@ extern float g_wave_ribbon_phase3_spread __attribute__((sda));
 extern float g_wave_ribbon_wave_amplitude __attribute__((sda));
 extern float g_wave_ribbon_wave_gain __attribute__((sda));
 
-extern int FastDecTimer(void *timer);
 extern void ref_L00_00413358_01(void *callback, void *object);
 /* The float arguments sit among the others so that the bank order stays that of the callee. */
-extern char *part_spawn_ground_effect(void *position, int size, int color, int mode, float life, float secondLife,
-                           int flag, void *vector, float third, int counter);
+extern char *part_spawn_ground_effect(void *position, int size, float life, float secondLife, int color, int mode, int flag, void *vector, float third, int counter);
 
 /* Each frame: sends the hit once the timer runs out, rebuilds the 10-point line and the 19-point
  * wave from their phases, registers the draw callback, and bursts into particles at the end.
@@ -301,14 +299,14 @@ void UpdateWaveLineEffect(Moby *object)
                 sign = -sign;
             }
             size = math_random_float_range(0.4f, 0.8f);
-            part_spawn_ground_effect(&state->pos, 15, state->color | 0x7F000000, 0, size * 0.3f, size, sign, &scratch, third, 0);
-            part_spawn_ground_effect(&state->pos, 15, 0x307F7F7F, 0, size * 0.15f, size * 0.5f, -sign, &scratch, third, 0);
+            part_spawn_ground_effect(&state->pos, 15, size * 0.3f, size, state->color | 0x7F000000, 0, sign, &scratch, third, 0);
+            part_spawn_ground_effect(&state->pos, 15, size * 0.15f, size * 0.5f, 0x307F7F7F, 0, -sign, &scratch, third, 0);
         }
         sign = math_random_int_range(1, 8);
         if (math_random_int_below(2)) {
             sign = -sign;
         }
         burst = math_random_float_range(0.15f, 3);
-        part_spawn_ground_effect(&state->pos, 12, state->color | 0x7F000000, 0, burst * 0.1f, burst, sign, g_default_vector, 0, 0);
+        part_spawn_ground_effect(&state->pos, 12, burst * 0.1f, burst, state->color | 0x7F000000, 0, sign, g_default_vector, 0, 0);
     }
 }

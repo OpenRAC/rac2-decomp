@@ -13,7 +13,6 @@ extern u8 *g_moby_pool_base[] __attribute__((sda));
 extern void hrugis_beam_init_pal(u8 *);
 extern void DrawHrugisBeamEffect(u8 *);
 extern void moby_l00_update_empty_2(void);
-extern void level_append_object(u8 *, void *, int, int);
 
 /* Updates the Hrugis beam: spins it around the line from the boss joint and keeps it drawn (PAL copy of hrugis_beam_update). */
 void hrugis_beam_update_pal(Moby *moby) {

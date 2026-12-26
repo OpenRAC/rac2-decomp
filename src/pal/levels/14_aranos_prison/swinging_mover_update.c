@@ -19,9 +19,9 @@ extern void moby_clear_dead_linked(char *);
 
 /* A two-position mover. State 0 stores its two end points (which one is the current
    position depends on word 0x70) and each linked entity's distance to them; state 1 waits on
-   func_002ACBC8; states 3 and 4 re-arm the timer at 0x8C and, once func_L00_00324120 says so
+   IsPointInCuboid; states 3 and 4 re-arm the timer at 0x8C and, once hero_is_current_selected_id says so
    or the player has moved to the other side of the object, start the turn (states 5 and 6),
-   which steps func_L14_003DE360 until the angle at 0x80 reaches 0 or pi/2 and then stops the
+   which steps moby_place_from_group_matrices until the angle at 0x80 reaches 0 or pi/2 and then stops the
    object's sound. */
 void swinging_mover_update_pal(Moby *self)
 {

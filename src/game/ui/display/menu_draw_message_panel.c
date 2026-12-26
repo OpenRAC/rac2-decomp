@@ -1,4 +1,4 @@
-/* func_002859C8 (3,436 bytes, 28 places): the HUD panel with eleven cases; the retained draft
+/* menu_draw_message_panel (3,436 bytes, 28 places): the HUD panel with eleven cases; the retained draft
  * unchanged.
  * Own unit: -O2 -G8 -ffunction-sections -frac2-sched2-fp-load-holds-store -frac2-sched2-stack-store-first
  * (config/cflags.txt; docs/build/compiler-notes.md). Owner standard of 12 November 2026 for
@@ -9,12 +9,14 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/save.h"
 
-/* Near miss: func_002859C8 (boot 0x2859C8, 3436 bytes, in every level too).
+/* Near miss: menu_draw_message_panel (boot 0x2859C8, 3436 bytes, in every level too).
 
-   What still differs: cases 9, 10 and 11, the func_002802E0 setup only.
-     retail 9, 10: f1=100 v0=3 f0=D_001B23A4 f2=0.5 | mul.s sw &box a1 a0=&box a2 add.s a3 t0 t1 cvt jal
-     retail 11:    f1=100 f0=D_001B23A4 f2=0.5 &box | mul.s s1=3 sw a0=&box a1 a2 add.s a3 ...
+   What still differs: cases 9, 10 and 11, the FontSetWindow setup only.
+     retail 9, 10: f1=100 v0=3 f0=g_hud_scale f2=0.5 | mul.s sw &box a1 a0=&box a2 add.s a3 t0 t1 cvt jal
+     retail 11:    f1=100 f0=g_hud_scale f2=0.5 &box | mul.s s1=3 sw a0=&box a1 a2 add.s a3 ...
      this C:       &box and a0 are issued in the free ALU slots of the first cycles.
 
    What the sched2 dump (x.i.sched2 from tools/regalloc.py) shows. The r5900 issues 2 insns per cycle;
@@ -25,7 +27,7 @@
    value ends a block does not fit either: it moves cvt ahead of the arguments.
 
    Measured, all with this C otherwise unchanged. Rows are the same masked count as above:
-   - Empty volatile asm (FORBIDDEN, diagnostic only): k = 100.0f; n = 3; sc = D_001B23A4; h = 0.5f;
+   - Empty volatile asm (FORBIDDEN, diagnostic only): k = 100.0f; n = 3; sc = g_hud_scale; h = 0.5f;
      then the asm, then f = sc * k + h; and (int)f as the argument. Cases 9 and 10 become exact. Case 11,
      with k, sc, h, the asm, then enabled = 1 and (int)(sc * k + h), leaves 9 rows, first difference
      +0xBB0, so the model holds but no exact-bytes form was reached. Moving case 11's asm between sc and
@@ -34,7 +36,7 @@
    - do { } while (0) around the same loads, or around the call (FORBIDDEN): 3444 bytes. The loop notes
      add a padding nop at a later label that retail lacks, and around the call they also change
      allocation across the function. A loop in these two positions does not fit retail.
-   - No change, 36 rows before the case 11 fix or 32 after: const or volatile on D_001B23A4; an inline
+   - No change, 36 rows before the case 11 fix or 32 after: const or volatile on g_hud_scale; an inline
      helper returning float; -fno-sched-interblock, -fno-sched-spec, -fno-rerun-loop-opt, -fno-force-mem,
      -frac2-qcopy, -frac2-keep-block-order; a dead-arm test before the call (it folds or dies before
      sched1).
@@ -46,26 +48,26 @@
      CLOBBER emission sites were read; none was found to apply.
 
    Next: find the original construct that gives a barrier without an instruction or a loop note. The
-   same rounding of D_001B23A4 needs a barrier in func_0033A520 too, so a shared macro is possible.
+   same rounding of g_hud_scale needs a barrier in circle_menu_init too, so a shared macro is possible.
 
    What made the difference while matching, for the next attempt:
    - every case keeps its own block-scoped variables (one shared `id` or `text`
      becomes one pseudo and drags every case into callee-saved registers), except
      case 11's `a`, which retail does share between its inner cases 1 and 3;
    - case 11's `enabled` gives the saved 1 in $s0 and the state-base ordering;
-   - memset (func_00115484) must return void *, strncpy (func_00115AC0) char *
-     and sprintf (func_00115DA8) int: the call setting $v0 steers the next value
+   - memset (memset) must return void *, strncpy (strncpy) char *
+     and sprintf (sprintf) int: the call setting $v0 steers the next value
      to $v1 (local-alloc's anti-false-dependency rule), which fixed the box
      builders, case 2's first byte test and several argument orders at once;
    - the SPR base is a register variable (`spr`), not a folded constant;
    - `show = 1` precedes the f5C test in case 1 (it lands in the blez delay slot);
    - inner cases 2 and 21 assign id1 after the text call, 17/18/20 before it,
      which is what decides retail's cross-jumped tails;
-   - the plain small extern D_001A8C8C under -G8 gives retail's $gp load in a
-     delay slot and lui/lw elsewhere; D_001F29A0 must be non-small (cc1 splits
+   - the plain small extern g_menu_panel_flag under -G8 gives retail's $gp load in a
+     delay slot and lui/lw elsewhere; g_message_panel_flags must be non-small (cc1 splits
      it, so its lui can sit in a delay slot on its own);
    - case 11's {0, 1, 2, 3} switch (0 and 2 just break) reproduces retail's
-     decision tree; case 3's tail is func_00280190's body inlined.
+     decision tree; case 3's tail is text_draw_window_small's body inlined.
 */
 
 typedef struct {
@@ -118,20 +120,11 @@ extern unsigned short g_screen_height;
 extern int g_frame_counter_3;
 extern float g_hud_scale;
 
-extern void gfx_set_clear_color_packet(int, int, int, int);
 extern void SetupGifPaging(int);
-extern void VU1_addGSregister(unsigned int, unsigned long);
-extern char *strncpy(unsigned char *, char *, int);
-extern int func_001157AC(unsigned char *);
-extern void level_forward_draw_args(MenuBox *, int, void *, int, int, int, int, char *, char *, char *);
 extern unsigned long long GetFrameTexture(int);
-extern void DrawRotatedSprite(float, float, float, float, float, int, int, long long);
 extern int flag_get_word(void);
 extern int menu_is_confirm_pending(void);
 extern int sprintf(char *, const char *, ...);
-extern void gfx_draw_rounded_box(int, int, int, int, int, int);
-extern int GetEffectTextureDescriptor(int);
-extern void FontPrintWindow(MenuBox *, unsigned long, char *, int, int, void *);
 
 #define SPR ((unsigned char *)0x70000000)
 
@@ -171,7 +164,7 @@ void menu_draw_message_panel(void)
         text_draw_window_small(&box, 0x80000000UL, spr, -1);
         box.flags ^= 4;
         h = box.h;
-        len = func_001157AC(spr);
+        len = strlen(spr);
         for (i = 4; i >= 0; i--)
             spr[len + i] = 1;
         spr[len + 5] = 0;

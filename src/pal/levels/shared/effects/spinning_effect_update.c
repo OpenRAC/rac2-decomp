@@ -5,15 +5,14 @@
 #include "game/collision.h"
 #include "game/audio.h"
 #include "game/moby.h"
-/* func_PAL_L22_003FFAFC, the PAL copy of func_L22_003FB310: the same C, where 45 becomes 37, 46 becomes 38,
+#include "game/particles.h"
+/* spinning_effect_update_pal, the PAL copy of spinning_effect_update: the same C, where 45 becomes 37, 46 becomes 38,
  * 0.022222223f becomes 0.027027028f, 0.018907737f becomes 0.022689285f, 0.00029088825f becomes 0.0003490659f,
- * and the switch's second distance is scaled by 1.2f. Its own unit, so that func_PAL_L22_004001E8 stays external. */
+ * and the switch's second distance is scaled by 1.2f. Its own unit, so that part_l22_emit_spark_burst_pal stays external. */
 #include "pvars/spinning_effect.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void part_kill(void *);
-extern int CollLine(void *, void *, int, int, int);
 extern f32 g_spinning_effect_spark_start_distance __attribute__((sda));
 extern f32 g_spinning_effect_spark_direction_scale __attribute__((sda));
 extern int g_spinning_effect_spark_count __attribute__((sda));

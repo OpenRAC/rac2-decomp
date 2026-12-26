@@ -12,9 +12,6 @@
 #include "game/animation.h"
 
 
-extern void func_002A05A8(u8 *arg0);
-
-
 extern void joba_enemy_init();
 
 extern void joba_enemy_apply_damage(u8 *arg0);
@@ -53,13 +50,6 @@ extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[][16];
 
 
-/* Defined in L11_003D6270-path.c. */
-
-
-/* func_L11_003DCEB0 lives in L11_003DCEB0-g8.c. */
-
-/* Defined in L11_003DD068-g8.c. */
-
 /* Per-frame update for the Joba enemy. On the first frame it sets itself up; after that it
    runs damage, its state machine, its movement and its effects. */
 void arachnoid_update(u8 *moby_arg) {
@@ -94,14 +84,6 @@ void joba_enemy_init(u8 *moby_arg) {
     joba_enemy_reset(moby);
     vars->damage_taken = -1;
 }
-
-/* func_L11_003F1DB0 is defined in L11_003D6270-g8.c (this unit has no $gp access for it). */
-
-/* func_L11_003F1F48 is defined in L11_003D6270-state-g8.c. */
-
-/* Defined in L11_003F2A30-g8.c. */
-
-/* func_L11_003F2C28 is defined in L11_003D6270-g8.c (this unit has no $gp access for it). */
 
 
 /* True when the engine's two global gates are both clear and the stage byte is not nine. */
@@ -140,7 +122,7 @@ f32 math_signed_triangle_area(f32 *point_a, f32 *point_b, f32 *point_c) {
 void joba_enemy_reset(Moby *moby) {
     joba_enemy_clear_counters(moby);
     anim_start_blended(moby, 0, 0, 3);
-    func_002A05A8(moby);
+    MobyAnimAdvance(moby);
     moby_set_state(moby, 1, 0);
     moby->in_view = 0;
     moby->collision = 0;
@@ -199,33 +181,6 @@ void joba_enemy_clear_counters(u8 *moby_arg) {
     }
     vars->sound_index = -1;
 }
-
-/* func_L11_003F3258 is defined in L11_003F3258-g8.c. */
-
-/* func_L11_003F33E0 is defined in L11_003F33E0-g8.c. */
-
-/* func_L11_003F3CB8 is in L11_003F3CB8-g8.c. */
-
-/* Defined in L11_003F4060-g8.c. */
-
-/* Defined in L11_003F4490-g8.c. */
-
-
-/* Defined in L11_003F4F30-g8.c. */
-
-/* func_L11_003F7B70 is in L11_003F7B70-g8.c. */
-
-/* Defined in L11_003F7F58.c. */
-
-/* Defined in L11_003F8150.c. */
-
-/* Defined in L11_003F8510-g8.c. */
-
-/* Defined in L11_00411D40-g8.c. */
-
-/* Defined in L11_00412B20-g8.c. */
-
-/* Defined in L11_00415E70.c. */
 
 
 /* Steps a seven-state swing, easing the angle at 0xF0 between -90 and -75/-85 degrees, then
@@ -305,8 +260,6 @@ void swinging_linked_moby_update(u8 *moby_arg) {
     FastVecAdd(pos, pos, side_offset);
 }
 
-
-/* func_L11_00417340 is defined in L11_003D6270-g8.c (this unit has no $gp access for it). */
 
 /* Reports whether the helper found the measured resource and updates its timer. */
 /* Checks whether the enemy's damage source still exists and takes its damage off the

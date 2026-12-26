@@ -46,7 +46,6 @@ extern int g_menu_text_id_table[];
 extern char g_menu_text_buffer[], g_str_render_text_fmt[];
 extern int g_text_shadow_offset_x __attribute__((sda)), g_text_shadow_offset_y __attribute__((sda));
 extern void SetupGifPaging(int);
-extern int measure_text_width(char *, int, unsigned char *);
 extern int menu_blend_highlight_color(int, int, int);
 extern int sprintf(char *, char *, ...);
 

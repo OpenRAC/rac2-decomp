@@ -4,8 +4,9 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
-/* func_PAL_L00_0038822C, the PAL copy of func_L00_00385370: the same C, with the timers scaled to 50 Hz
+/* rise_l00_fall_moby_update_pal, the PAL copy of rise_fall_moby_update: the same C, with the timers scaled to 50 Hz
    and three callees taking their PAL names. */
 extern void surface_grid_build_control(void *);
 extern void surface_grid_update_wave_tables_pal(void *);
@@ -13,7 +14,6 @@ extern void surface_grid_update_heights(void *);
 extern void surface_grid_update_pal(void *);
 extern void surface_grid_spawn_effect_pal(void *);
 extern void surface_grid_draw(void *);
-extern void gfx_add_draw_callback_second(void (*)(void *),void *);
 typedef struct { float x,y,a,b; float pad[4]; } Spark;
 extern Spark g_rise_fall_sparks[];
 /* Runs the five-step cycle that makes the object rise, hold, fall and rest, then redraws it (PAL: 50 Hz timings). */

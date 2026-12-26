@@ -3,21 +3,21 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 extern Vec4 g_camera_l01_position;
 extern int g_oozla_intro_stage __attribute__((sda));
 extern char *g_moby_l01_table __attribute__((sda));
-extern float fast_vec_dist(void *, void *), vec_distance_xy(void *, void *), level_get_water_height(void);
-extern void moby_update_ground_check(void *), muckdweller_alert_group(int), part_spawn_moving_bubbles(void *);
-extern int moby_apply_damage_to_object(void *, void *, int), math_random_int_below(int);
-extern int weapon_select_aim_target(void *, int, void *, int, float, float);
-extern int GetFirstMobyInGroup(char **, int, int, int), GetNextMobyInGroup(char **, char *, int, int);
+extern float level_get_water_height(void);
+extern void muckdweller_alert_group(int), part_spawn_moving_bubbles(void *);
+extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 
 /* Refresh linked targets and choose the nearest live member of the object's group. */
 void muckdweller_update_targeting(Moby *object)
 {
     MuckdwellerVars *state = object->pvars;
-    char *linked;
+    Moby *linked;
     Moby *cursor;
     float nearest, distance, floor;
     object->scale = object->pclass->scale * 1.5f;
@@ -32,7 +32,7 @@ void muckdweller_update_targeting(Moby *object)
     weapon_select_aim_target(object, state->aim_target, 0, 0, 0, 0);
     if (state->linked_moby != -1) {
         linked = g_moby_l01_table + (state->linked_moby << 8);
-        if (linked && *(unsigned char *)(linked + 0x20) != 0xfe && *(unsigned char *)(linked + 0x20) != 0xfd)
+        if (linked && linked->state != 0xfe && linked->state != 0xfd)
             state->aim.moby = linked;
     }
     if (object->behavior >= 3 && (state->aim.found == 1 || state->linked_moby != -1) && state->move.area_path != -1) {

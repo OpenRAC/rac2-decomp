@@ -4,7 +4,6 @@
 #include "game/moby.h"
 #include "game/camera.h"
 
-extern int cam_compute_direction_angles(void *, void *, void *);
 extern char g_camera_eye_state[];
 
 /* Moves the camera to a new place and turning, then starts a blend or hold that lasts the given time. */

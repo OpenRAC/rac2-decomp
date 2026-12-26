@@ -4,13 +4,14 @@
 #include "structs/vector.h"
 #include "game/particles.h"
 
+
 extern s32 g_frame_l09_counter[];
 
 extern float math_random_float_range(char *, float, float);
 extern s32 math_random_int_range(s32, s32);
 extern void FastVecAdd(void *, void *, char *);
 
-/* Sprays the flame sprites of the trooper's grabbed target (PAL). func_PAL_L09_003FC118, the PAL copy of func_L09_003F7840: the same C, where 1/60 becomes 1/50 and the random fifth argument of each burst takes the 5/6 scale. Sprays the flame sprites of the object's grabbed target: while the target is the live flame moby it draws two bursts at each of its two hand points. */
+/* Sprays the flame sprites of the trooper's grabbed target (PAL). trooper_draw_flame_sprays_pal, the PAL copy of trooper_draw_flame_sprays: the same C, where 1/60 becomes 1/50 and the random fifth argument of each burst takes the 5/6 scale. Sprays the flame sprites of the object's grabbed target: while the target is the live flame moby it draws two bursts at each of its two hand points. */
 void trooper_draw_flame_sprays_pal(Moby *moby)
 {
     Vec4 a, b, velocity, zero;

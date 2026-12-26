@@ -7,14 +7,15 @@
 #include "structs/vector.h"
 #include "structs/pad.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/animation.h"
 #include "game/gameplay.h"
-#include "game/particles.h"
 #include "game/math.h"
-#include "game/hero.h"
-#include "game/save.h"
+#include "game/animation.h"
 #include "game/audio.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/save.h"
+
 
 extern void *SpawnDirectedEffectObject(void *, void *, void *, int);
 
@@ -29,7 +30,7 @@ extern void *SpawnDirectedEffectObject(void *, void *, void *, int);
 
 /* A resident word: the same address and the same value in every program.  It is
    read as a symbol here (the `sda` declaration leaves the one- or two-instruction
-   choice to the assembler) and as a literal in func_L08_003DB4A0, whose two
+   choice to the assembler) and as a literal in mode_get_setting, whose two
    conditional loads the literal address form is what reproduces. */
 extern s32 g_current_map_index __attribute__((sda));
 
@@ -70,18 +71,14 @@ extern u8 g_mystic_manipulator_data[] __attribute__((sda));
 extern f32 g_mystic_scale_vec[] __attribute__((sda));
 
 
-/* For func_L08_00435A78. */
+/* For UpdateItemTraderNpc. */
 extern s32 level_get_saved_count(void);
-extern void moby_disable_object_list_flags(void), moby_reset_vars_defaults(void *);
-extern void level_apply_index_for_key(void *), text_print_localized_formatted(int, ...);
-extern int req_push_queue(void *, int), game_is_either_mode_two(void);
-extern void moby_set_byte_on_group(int, int), moby_restore_object_list_flags(void);
+extern void moby_disable_object_list_flags(void);
+extern void text_print_localized_formatted(int, ...);
+extern void moby_restore_object_list_flags(void);
 extern void STUB_printf(const char *, ...);
-extern int FastDecTimer(void *), fast_dec_word_timer(void *), FloatToInt(float);
-extern float fast_arc_tan(float, float), FastDiffRots(float, float);
-extern float FastAddRotations(float, float), fast_subtract_rotations(float, float), vec_length_xy(void *);
 
-/* One 0x100-byte entity of the table at D_L08_001B29DC. */
+/* One 0x100-byte entity of the table at g_moby_array. */
 extern Moby *g_moby_array MACRO_ADDR;
 
 /* Words retail never moves into a delay slot are fields read at an offset from
@@ -121,10 +118,8 @@ void UpdateNearestTarget(void *owner, void *pos)
     }
 }
 
-/* func_L08_003D39F0 is defined in L08_003D3928-g8.c. */
-
 /* One resident word, two states, and a 16-byte table entry: hands the entry to
-   func_L00_00326048 with an alpha of 0x3D7A35E0. */
+   math_store_angle_update_result with an alpha of 0x3D7A35E0. */
 /* Updates a Glider Pad (moby class 2440): draws its glow effect once it has its data. */
 void glider_pad_update(Moby *moby)
 {
@@ -188,12 +183,6 @@ s32 mode_get_selector(void)
     return result;
 }
 
-/* func_L08_003DB8E8 is matched in its own unit, L08_003DB8E8-g8.c. */
-
-/* func_L08_003F6610 is matched in its own unit, L08_003F6610-g8.c. */
-
-/* func_L08_0041E4F8 is defined in L08_0041E4F8-flags-g8.c. */
-
 /* Reads the controller and gives back five movement values, each limited to the range -1 to 1. */
 /* shared native body of family c459a266b43242d6 */
 void vehicle_read_controls(float *stick_x, float *lift_axis, float *stick_y, float *throttle, float *turn_axis)
@@ -232,18 +221,6 @@ void vehicle_read_controls(float *stick_x, float *lift_axis, float *stick_y, flo
         *turn_axis = -1.0f;
 }
 
-/* func_L08_0041E790 is defined in L08_0041E790-g8.c. */
-
-/* func_L08_0041EA88 is defined in L08_0041EA88-match.c. */
-
-/* func_L08_004207D0 is defined in L08_004207D0-g8.c. */
-
-/* func_L08_0042E678 is defined in L08_0042E678-g8.c. */
-
-/* func_L08_0042EF00 is defined in L08_0042EF00-g8.c. */
-
-/* func_L08_00435600 is defined in L08_00435600-helpers.c. */
-
 /* Copies a position value into the object's private data. */
 /* Stores one 16-byte block through the pointer at 0x68 of the argument. */
 void moby_store_position_in_pvars(Moby *moby, void *source)
@@ -251,11 +228,9 @@ void moby_store_position_in_pvars(Moby *moby, void *source)
     *(volatile VecQuad *)*(u32 *)&moby->pvars = *(VecQuad *)source;
 }
 
-/* func_L08_004356B8 is defined in L08_004356B8-g8.c. */
-
 /* Makes every other object of the same kind glow bright when the shop screen is open. */
 /* For every listed entity of A0's kind, while the mode word is 2 and the resident
-   flag is set, hands it to func_0029F978 with the level block at 0x001B22E0 unless its
+   flag is set, hands it to AttachManipulator with the level block at 0x001B22E0 unless its
    byte 1 is set, and sets the vector at 0x001B2300 to 2.3. */
 void mystic_handle_entity_list(L08Thing *sample)
 {
@@ -279,13 +254,13 @@ void mystic_handle_entity_list(L08Thing *sample)
     }
 }
 
-#define PRICE (D_L08_001A7C80[0xF] ? D_L08_00295E50[3] : D_L08_00295E50[2])
+#define PRICE (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2])
 
 /* Updates The Mystic (moby class 3646), a shopkeeper that sells an item and buys back the
    player's collected bolts or Raritanium, and turns its head to watch the hero. */
 /* An interaction state machine at byte 0x20: offers an item for its price while
-   the quantity at D_001A7A00+0x1A covers it, then buys the remaining quantity back
-   at 1000 (10000 with the flag at D_001A7A00+0xA) each; afterwards aims the head at the hero. */
+   the quantity at g_player_stats+0x1A covers it, then buys the remaining quantity back
+   at 1000 (10000 with the flag at g_player_stats+0xA) each; afterwards aims the head at the hero. */
 void UpdateItemTraderNpc(Moby *mystic)
 {
     float look_target[4] __attribute__((aligned(16)));

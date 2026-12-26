@@ -25,7 +25,7 @@ typedef struct Spawner3098Vars {
     /* 0x130 */ u8 max_alive;
     /* 0x131 */ u8 alive_count;
     /* 0x132 */ u8 opens_first;
-    /* 0x133 */ u8 pad_133[0x1];
+    /* 0x133 */ u8 small_scale;
     /* 0x134 */ s32 group_134;
     /* 0x138 */ s32 group_138;
     /* 0x13C */ u8 pad_13C[0x14];

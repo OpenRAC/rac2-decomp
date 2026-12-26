@@ -2,12 +2,10 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
 typedef struct { VecQuad pos; VecQuad dir; float target[4]; int owner, kind, busy; float scale; int state, count, pad[2]; } EffectRecord;
 extern EffectRecord *g_blast_effect_records;
-
-
-extern char *AllocateOwnedEffectParticle(char *, int, float, float, int);
 
 
 /* Takes a free blast record for the owner and fills it, then adds 48 pieces around it. */

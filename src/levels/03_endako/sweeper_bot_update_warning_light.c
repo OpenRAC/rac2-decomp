@@ -3,13 +3,13 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/hero.h"
+#include "game/math.h"
 
 
 extern int g_frame_l03_counter;
-extern void *part_spawn_object_following_effect(float *, u8 *, int, int, int, int, int, int, float, float);
-extern void joint_turn_set_cheat_scale(void *, float *, float, int, int);
+extern void *part_spawn_object_following_effect(float *, u8 *, int, float, int, int, float, int, int, int);
+extern void joint_turn_set_cheat_scale(void *, float *, int, int, float);
 
 /* Advance the warning light and emit its attached effect while it is visible. */
 void sweeper_bot_update_warning_light(Moby *entity)
@@ -46,8 +46,7 @@ void sweeper_bot_update_warning_light(Moby *entity)
         effect.q = 0;
         effect.f[0] = 0.33f;
         effect.f[2] = 0.075f;
-        part_spawn_object_following_effect(effect.f, entity, entity->glow_color,
-                         0, 1, 2, 0, -1, 94500.0f, 0.1f);
+        part_spawn_object_following_effect(effect.f, entity, entity->glow_color, 94500.0f, 0, 1, 0.1f, 2, 0, -1);
     }
-    joint_turn_set_cheat_scale(entity, (float *)(&state->joint0_turn), 1.8f, 0, 1);
+    joint_turn_set_cheat_scale(entity, (float *)(&state->joint0_turn), 0, 1, 1.8f);
 }

@@ -8,7 +8,10 @@
  * Its update: sliding_l18_door_update.
  */
 typedef struct SlidingDoor4526Vars {
-    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x00 */ s32 unk_00[4];
+    /* 0x10 */ s32 unk_10[4];
+    /* 0x20 */ s16 unk_20[4];
+    /* 0x28 */ s16 unk_28[4];
     /* 0x30 */ f32 direction[4];
     /* 0x40 */ f32 home[4];
     /* 0x50 */ f32 step[4];

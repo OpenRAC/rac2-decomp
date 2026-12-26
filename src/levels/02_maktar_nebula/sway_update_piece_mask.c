@@ -24,7 +24,6 @@ typedef struct MaktarNebulaArenaTakeVars {
 
 extern char *g_actor_entry_table __attribute__((sda));
 
-extern s32 func_002F3220(char *, float);
 
 extern int D_L02_002A5520[];
 
@@ -36,9 +35,9 @@ extern char g_stage_draw_callback[];
 
 extern void moby_attach_child_first_free_slot(char *, char *);
 
-extern s32 func_003D77F8(char *);
+extern s32 moby_has_any_child_slot_used(char *);
 
-extern void func_003D78A8(char *);
+extern void moby_reset_scale_switch_state3(char *);
 
 extern s32 moby_is_state_two_no_children(char *);
 
@@ -82,7 +81,7 @@ void sway_update_piece_mask(Moby *actor) {
         char *entity;
         idCursor = (s16 *)((char *)state + 0x40 + i * 2);
         entity = g_actor_entry_table + *idCursor * 32;
-        if (func_002F3220(entity, *(float *)(entity + 0x10)) != -1)
+        if (fast_bsphere_check(entity, *(float *)(entity + 0x10)) != -1)
             state->skipped_points |= 1 << i;
     }
 }
@@ -92,12 +91,12 @@ extern float g_sway_angle_range[2] __attribute__((sda));
 extern char *g_sway_piece_table __attribute__((sda));
 extern void mat_multiply_rotation(char *, char *, float *);
 
-/* Runs func_L02_003F5430 first when bit 0 of D_L02_001B30C8 is set. The angle at +0x88 is stepped
-   (func_002AA2E8, 0.05 degree) towards the target at +0x8C when func_00282948 reports the timer at
+/* Runs sway_update_piece_mask first when bit 0 of g_frame_l02_counter is set. The angle at +0x88 is stepped
+   (ApproachValue, 0.05 degree) towards the target at +0x8C when fast_dec_word_timer reports the timer at
    +0x90 idle or just run out, and towards zero while it is still counting down. When the target lies
    between zero and the angle, the timer gets a random 30..90 and the target a random size with the
-   opposite sign. The angle is then the third word of a vector func_002833F0 turns into a matrix,
-   which multiplies the 64-byte records of D_L02_001B3B00 that the entries of the list at +0x40 name,
+   opposite sign. The angle is then the third word of a vector euler_rotation_basis turns into a matrix,
+   which multiplies the 64-byte records of g_sway_piece_table that the entries of the list at +0x40 name,
    for each bit set in the mask at +0x84. */
 /* Makes a group of pieces sway back and forth by a small random angle each time a timer runs out. */
 void sway_update_pieces(Moby *actor) {
@@ -141,8 +140,6 @@ void sway_update_pieces(Moby *actor) {
         mat_multiply_rotation(piece, piece, matrix);
     }
 }
-
-/* func_L02_003F5710 is defined in L02_003F5430-g8.c (three $gp accesses). */
 
 /* Maps the values 0, 1, 3, 5, 6, 7, 8, 10, 11 and 13 to 0..9 (in no regular order) and any other
    value to -1. The dispatch reads the level's own jump table (fourteen words in the level's data
@@ -254,15 +251,11 @@ void arena_reset_controller(Moby *actor) {
     *(u32 *)&state->camera = 0;
 }
 
-/* func_L02_003FB000 is defined in L02_003FB000-g8.c. */
-
-/* func_L02_003FB120 is matched in L02_003FB120-g8.c (built with -g). */
-
 extern s32 arena_register_spawned_enemy(Moby *, Moby *);
 
 /* Looks through the entity list the object's state names for one of kind A1 whose byte at +0x20
-   is 1; records A0 as that entity's owner and returns func_L02_003FB6C0's result for it.
-   The walk is func_L02_003FB5A0's `do { ... } while ((s16)*p++ >= 0);`: a `for (;;)` with the
+   is 1; records A0 as that entity's owner and returns arena_register_spawned_enemy's result for it.
+   The walk is arena_claim_boss's `do { ... } while ((s16)*p++ >= 0);`: a `for (;;)` with the
    test and the increment in the body makes this cc1 annul the loop-bottom slot (`bgezl`). */
 s32 arena_claim_enemy(Moby *actor, s32 classId, char *unused) {
     MaktarNebulaArenaVars *state = actor->pvars;
@@ -369,8 +362,6 @@ s32 arena_register_spawned_enemy(Moby *actor, Moby *enemy) {
     return 0;
 }
 
-/* func_L02_003FB7E0 is defined in L02_003F5430-g8.c ($gp accesses). */
-
 /* Goes through the arena's spawn slots and starts every enemy that is ready. */
 void arena_activate_spawn_slots(Moby *actor) {
     char **slotPtr;
@@ -379,8 +370,8 @@ void arena_activate_spawn_slots(Moby *actor) {
     for (i = 0; i <= state->spawn_slot; i++) {
         slotPtr = (char **)((char *)state + 0xA8 + i * 4);
         if (*slotPtr != 0) {
-            if (func_003D77F8(*slotPtr) != 0)
-                func_003D78A8(*slotPtr);
+            if (moby_has_any_child_slot_used(*slotPtr) != 0)
+                moby_reset_scale_switch_state3(*slotPtr);
         }
     }
 }
@@ -468,9 +459,9 @@ extern void IncrementMaktarTypeCounter(Moby *, s32);
    as the handlers may change it. */
 
 /* Clears the flag (+0x2F6 of a 0x9CA entity's block, +0x4EA of a 0xB22 one) of every entity of
-   the group that has it set and passes the entity's kind to func_L02_003FC1B0; then, twice, picks
+   the group that has it set and passes the entity's kind to IncrementMaktarTypeCounter; then, twice, picks
    among the group's entities of those two kinds that are not 0xFE/0xFD, have a state byte (+0x20)
-   of 4 or more and the flag not set, the one nearest to D_00189EA0, sets its flag and takes one
+   of 4 or more and the flag not set, the one nearest to g_hero_position, sets its flag and takes one
    off its kind's count (+0x50, +0x54). */
 void arena_pick_nearest_attackers(Moby *actor) {
     MaktarNebulaArenaVars *state = actor->pvars;
@@ -675,13 +666,13 @@ extern void moby_clear_vars_counter(char *);
 
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(p, off) \
-    for (p = (u16 *)D_L02_001FC060[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L02_001B35B8[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L02_001FC060[GROUP(off)]); \
+    for (p = (u16 *)g_entity_group_lists[GROUP(off)]; \
+         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= g_group_max_index[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_entity_group_lists[GROUP(off)]); \
          p++)
 
-/* Counts the entities of the object's group (state word 0x48) for which func_L02_004024A0 holds, then
-   sets (func_L02_004024B0) or clears (func_L02_004024C0) entities until the count equals A1. */
+/* Counts the entities of the object's group (state word 0x48) for which moby_get_vars_counter holds, then
+   sets (moby_set_vars_counter_to_1) or clears (moby_clear_vars_counter) entities until the count equals A1. */
 void arena_match_active_count_a(Moby *actor, s32 wantedCount) {
     MaktarNebulaArenaVars *state = actor->pvars;
     u16 *idCursor;
@@ -725,8 +716,8 @@ void arena_match_active_count_a(Moby *actor, s32 wantedCount) {
 extern void moby_set_busy_flag(char *);
 extern void moby_clear_busy_flag(char *);
 
-/* Counts the entities of the object's group (state word 0x4C) for which func_L02_003D7300 holds, then
-   sets (func_L02_003D7310) or clears (func_L02_003D7320) entities until the count equals A1. */
+/* Counts the entities of the object's group (state word 0x4C) for which moby_get_busy_flag holds, then
+   sets (moby_set_busy_flag) or clears (moby_clear_busy_flag) entities until the count equals A1. */
 void arena_match_active_count_b(Moby *actor, s32 wantedCount) {
     MaktarNebulaArenaVars *state = actor->pvars;
     u16 *idCursor;
@@ -818,18 +809,16 @@ void arena_update_group_enemies(Moby *actor) {
         hero_record_play_counters();
 }
 
-/* func_L02_003FC9C0 is matched in L02_003F5430-g8.c. */
-
 extern int arena_get_challenge_save_index(int);
 extern int g_arena_l02_active_flag;
 extern u8 g_game_flag_table[];
 extern char *g_hero_position_records __attribute__((sda));
 extern int g_arena_challenge_index __attribute__((sda));
 
-/* Starts the actor: calls func_L02_00400650 with 0x25 plus a random pick below 2, sets state 1,
+/* Starts the actor: calls arena_start_announcer_message with 0x25 plus a random pick below 2, sets state 1,
    releases the object held at +0xC0 and, by a per-slot flag, hands a vector whose third float
-   is -1.59 or 2.16, with the matching 128-byte record, to func_L00_002B9D60; ends by setting
-   D_L02_001AA1B0 to -1. */
+   is -1.59 or 2.16, with the matching 128-byte record, to hero_reset_position_and_direction; ends by setting
+   g_arena_challenge_index to -1. */
 /* Cancels the challenge menu: puts the hero back at the arena entrance and returns to the waiting state. */
 void arena_cancel_challenge_menu(Moby *actor) {
     MaktarNebulaArenaVars *state = actor->pvars;
@@ -859,10 +848,6 @@ void arena_cancel_challenge_menu(Moby *actor) {
     g_arena_challenge_index = -1;
 }
 
-/* func_L02_003FCBF0 is defined in L02_003F5430-g8.c (this unit has no $gp access for it). */
-
-/* func_L02_003FCCA0 is defined in L02_003F5430-g8.c (D_001A79F8 is a $gp access in a delay slot). */
-
 /* Returns 1 when the entity's marker is on and it is more than 25 units away from the hero. */
 s32 arena_is_entity_far_from_hero(char *entity) {
     char pos[16];
@@ -876,7 +861,7 @@ s32 arena_is_entity_far_from_hero(char *entity) {
 }
 
 
-/* Runs func_L02_003A6F78 on every entity of the object's two groups (state words 0xC8 and
+/* Runs moby_finish_release_child on every entity of the object's two groups (state words 0xC8 and
    0xC4); an empty group, or a group word of 0xFF, ends the function. */
 /* Runs the setup function on every entity of the arena's two scenery groups. */
 void arena_run_scenery_setup(Moby *actor) {
@@ -912,12 +897,6 @@ void arena_run_scenery_setup(Moby *actor) {
         moby_finish_release_child(entity);
     }
 }
-
-/* func_L02_003FD228 is defined in L02_003F5430-g8.c (it reads its globals through $gp). */
-
-/* func_L02_003FD7C8 is defined in L02_003F5430-g8.c ($gp accesses). */
-
-/* func_L02_003FDDE8 is in L02_003FDDE8-g8.c. */
 
 /* Maps a value below 14 to an id (0x2F48 to 0x2F51, 0x2F6E and 0x3240 to 0x3242, in no regular
    order); any other value gives 0x2F48. The dispatch reads the level's own jump table (fourteen
@@ -962,18 +941,6 @@ dflt:
     return 0x2F48;
 }
 
-/* func_L02_003FE250 is in L02_003FE250-g8.c. */
-
-/* func_L02_003FE8B8 is in L02_003FE8B8-g8.c. */
-
-/* func_L02_003FF9A0 is defined in L02_003F5430-g8.c ($gp accesses). */
-
-/* func_L02_003FFDB0 is defined in L02_003FFDB0-g8.c ($gp accesses). */
-
-/* func_L02_004002E0 is matched in L02_004002E0-g8.c (built with -g). */
-
-/* func_L02_004004D0 is matched in its own unit, src/levels/shared/L02_004004D0-qcopy.c (-frac2-qcopy -frac2-qcopy-barrier). */
-
 /* Timer for one of the thirty-nine messages, refused while one is running. */
 s32 arena_start_announcer_message(Moby *actor, s32 messageId) {
     MaktarNebulaArenaVars *state = actor->pvars;
@@ -1009,13 +976,7 @@ fail:
     return 0;
 }
 
-/* func_L02_00400720 is defined in L02_003F5430-g8.c ($gp accesses). */
-
-/* func_L02_00400948 is defined in L02_003F5430-g8.c ($gp accesses). */
-
 extern char *g_moby_l02_list_head __attribute__((sda));
-extern void explosion_effect_update(char *);
-extern void moby_explode_and_hurt_nearby(char *);
 extern void moby_copy_sub_byte_40_to_25(char *);
 extern void moby_copy_vars_byte_40_to_25(char *);
 extern void moby_raise_state_to_eight(char *);
@@ -1023,7 +984,7 @@ extern void moby_raise_state_to_eight_copy(char *);
 extern void moby_release_slots_retire(char *);
 extern void fade_reduce_by_10000(char *);
 
-/* Walks the list of objects at D_L02_001B35A8 (linked through +0x28) and hands each one to the
+/* Walks the list of objects at g_moby_l02_list_head (linked through +0x28) and hands each one to the
    handler of its kind, the half-word at +0xAA. */
 /* Gives each object in the world a start-of-challenge call, depending on what kind of object it is. */
 void arena_notify_mobys_challenge_start(void) {
@@ -1088,8 +1049,3 @@ s32 arena_is_challenge_running(Moby *moby) {
         result = (moby->state ^ 8) ? 0 : D_0017A80;
     return result;
 }
-
-/* func_L02_00401BF8 is matched in L02_00401BF8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-/* func_L02_00401D38 is defined in L02_003F5430-g8.c ($gp accesses). */
-

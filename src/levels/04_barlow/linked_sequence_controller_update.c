@@ -21,7 +21,6 @@ extern char *g_linked_record_table[] __attribute__((sda));
 extern HeroD740 g_camera_l04_state;
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
-extern int cam_is_trigger_ready(int);
 
 /* Controls a sequence of linked objects: waits for them to finish, plays a camera move, then puts the player at a saved spot. */
 void linked_sequence_controller_update(Moby *moby)
@@ -42,24 +41,24 @@ void linked_sequence_controller_update(Moby *moby)
         if (!busy) {
             if (vars->kind == 0) {
                 Moby *part_a;
-                char *part_b;
+                Moby *part_b;
 
                 part_a = g_moby_l04_pool + (vars->first_actor << 8);
                 part_b = g_moby_l04_pool + (vars->second_actor << 8);
                 if (part_a->state == 1)
                     snd_play_from_class_bank(0, 0, part_a, 0xCE6);
                 part_a->state = 2;
-                *(u8 *)(part_b + 0x20) = 2;
+                part_b->state = 2;
                 if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) &&
                     !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
                     cam_lock_entry(vars->camera);
                     moby->state = 2;
                     part_a->state = 3;
-                    *(u8 *)(part_b + 0x20) = 3;
+                    part_b->state = 3;
                 }
             } else if (vars->kind == 1) {
                 Moby *part_a;
-                char *part_b;
+                Moby *part_b;
 
                 if (!(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
                     cam_lock_entry(vars->camera);
@@ -68,7 +67,7 @@ void linked_sequence_controller_update(Moby *moby)
                     part_b = g_moby_l04_pool + (vars->second_actor << 8);
                     snd_play_from_class_bank(0, 0, part_a, 0xCE6);
                     part_a->state = 2;
-                    *(u8 *)(part_b + 0x20) = 2;
+                    part_b->state = 2;
                     if (!(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
                         moby_mark_table_entry_flagged(moby->mission);
                         level_capture_checkpoint_state(moby->position, moby->rot);
@@ -121,7 +120,7 @@ void linked_sequence_controller_update(Moby *moby)
     }
     case 3: {
         Moby *part_a;
-        char *part_b;
+        Moby *part_b;
 
         if (cam_is_trigger_ready(vars->camera)) {
             {
@@ -141,7 +140,7 @@ void linked_sequence_controller_update(Moby *moby)
             }
             part_a->collision = part_a->pclass->collision;
             {
-                char *part_b_vars = *(char **)(part_b + 0x68);
+                char *part_b_vars = part_b->pvars;
                 *(int *)(part_b_vars + 0x270) = *(int *)(part_b_vars + 0x274);
             }
             {

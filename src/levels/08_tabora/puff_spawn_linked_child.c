@@ -2,7 +2,6 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 
-extern void func_002A0F48(void *object);
 
 /* Partial object view; only the constructor's measured fields are described. */
 
@@ -32,7 +31,7 @@ void *puff_spawn_linked_child(SpawnedObjectPrefix *parent)
         child->state = 0;
         *child_vars = parent;
         child->position = parent->position;
-        func_002A0F48(child);
+        refresh_moby_spatial_bounds(child);
     }
     return child;
 }

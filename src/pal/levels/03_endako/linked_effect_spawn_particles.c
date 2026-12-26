@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
-/* func_PAL_L03_00387350, the PAL copy of func_L03_003844D8: the same C, where 1.0f/60.0f becomes
+/* linked_effect_spawn_particles_pal, the PAL copy of linked_effect_spawn_particles: the same C, where 1.0f/60.0f becomes
  * 0.020000001f and the last three emitter values take the 50 Hz scale. */
 #include "structs/moby.h"
 #include "structs/vector.h"

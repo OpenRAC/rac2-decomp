@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* The unit saves $s0, $s1 and $ra in TImode slots (`sq`), so it is built with
-   the -mastra-quad-saves profile. func_00116300 and func_00116360 are declared
+   the -mastra-quad-saves profile. malloc_lock_acquire and malloc_lock_release are declared
    with the argument retail passes; they ignore it. */
 extern void *g_libc_state_record;
 

@@ -27,4 +27,3 @@ void barlow_puff_update_pal(Moby *moby)
         DeleteMoby(moby);
     }
 }
-

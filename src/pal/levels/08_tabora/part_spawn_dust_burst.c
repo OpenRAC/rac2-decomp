@@ -1,11 +1,13 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/particles.h"
+#include "game/math.h"
 
-/* func_PAL_L08_00427630, the PAL copy of func_L08_00422190: the same C, where the per-frame 0.0166667f
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
+
+/* part_spawn_dust_burst_pal, the PAL copy of part_spawn_dust_burst: the same C, where the per-frame 0.0166667f
    becomes 0.02f and the three particle timers are scaled to 50 Hz. */
-extern int func_001163B0(void);
 
 /* Sprays a ring of dust puffs around a point, flying outward and upward (PAL: 50 Hz timings). */
 void part_spawn_dust_burst_pal(char *moby, void *position, int count,
@@ -40,7 +42,7 @@ void part_spawn_dust_burst_pal(char *moby, void *position, int count,
             trail_b = FloatToInt((math_random_float_range(20.0f, 40.0f) * 5.0f + 2.0f) * 0.16666667f);
             trail_c = FloatToInt((math_random_float_range(30.0f, 60.0f) * 5.0f + 2.0f) * 0.16666667f);
             particle = part_spawn_trail(offset, velocity, accel, 0x50204050, 0x7F7F7F, trail_a, trail_b, trail_c, -1);
-            if (particle && (func_001163B0() & 1))
+            if (particle && (rand() & 1))
                 particle->blend = 0x48;
         }
     }

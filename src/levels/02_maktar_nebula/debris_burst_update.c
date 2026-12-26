@@ -8,8 +8,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern u8 *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float,
-                           int, int, int, void *);
+extern u8 *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 
 typedef struct Pair {
     float a;
@@ -39,16 +38,14 @@ void debris_burst_update(Moby *moby) {
         moby->collision = moby->pclass->collision;
         moby->parts_left = 0;
         vec_local_offset_to_world((char *)moby, (char *)effect_pos, zero_vec[0], zero_vec[1], zero_vec[2]);
-        SpawnExplosion(effect_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 7.0f,
-                      20.0f, 1, 1, 1, 0);
+        SpawnExplosion(effect_pos, moby->scale * 7.0f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 1, 1, 1, 0, 20.0f);
         state->delay = 0x14;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (fast_dec_word_timer(state) != 0) {
             vec_local_offset_to_world((char *)moby, (char *)effect_pos, zero_vec[0], zero_vec[1], zero_vec[2]);
-            SpawnExplosion(effect_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0,
-                          moby->scale * 3.5f, 20.0f, 0, 0, 0, 0);
+            SpawnExplosion(effect_pos, moby->scale * 3.5f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 0, 0, 0, 0, 20.0f);
             state->burst_delay = 0x78;
             moby_set_state(moby, 2, -1);
         }

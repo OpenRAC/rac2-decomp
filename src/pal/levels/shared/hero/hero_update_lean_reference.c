@@ -64,5 +64,3 @@ void hero_update_lean_reference_pal(void)
         FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, &B);
     }
 }
-
-

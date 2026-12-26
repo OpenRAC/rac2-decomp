@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 
-/* The four words the two passes hand to func_L16_003E7248, all read through $gp. */
+/* The four words the two passes hand to DrawLayeredBeam, all read through $gp. */
 extern int g_effect_texture_a __attribute__((sda));
 
 extern int g_effect_texture_b __attribute__((sda));

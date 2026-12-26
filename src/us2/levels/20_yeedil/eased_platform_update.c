@@ -3,12 +3,12 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
-/* func_L20_00447930 (UpdateMoby_4687): a platform that eases from its start
- * position to path point state[0x80] of D_L20_001B308C.  Mode 0 records the start
+/* eased_platform_update (UpdateMoby_4687): a platform that eases from its start
+ * position to path point state[0x80] of g_linked_moby_table.  Mode 0 records the start
  * (or, when already triggered, jumps straight to the end and retires the moby),
  * mode 1 waits for a trigger, mode 2 eases along a half cosine, mode 3 waits for the
- * linked moby state[0x94] to release it.  Same family as func_L20_00449338.
- * Built -G8 (D_001A79F0 and D_L20_001B2F9C through $gp).
+ * linked moby state[0x94] to release it.  Same family as rising_l20_platform_update.
+ * Built -G8 (g_current_map_index and g_group_l20_member_table through $gp).
  * The end-of-path copies use qcopy_nc: the only accesses around them read the path
  * table pointer and state[0x80], never the moby's position/rotation being written,
  * and retail keeps the table base and the scaled index across the first copy. */

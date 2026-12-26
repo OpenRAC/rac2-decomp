@@ -1,4 +1,4 @@
-/* func_002D2018 in its own unit, a sibling of func_002D01D0: the cursor goes through $gp, so the
+/* paintings_page_update in its own unit, a sibling of movies_page_update: the cursor goes through $gp, so the
    file is compiled at -G32 (config/cflags.txt). The text table's address is built by one lui/addiu
    pair in one register, the assembler's la macro, so it is declared MACRO_ADDR. */
 #include "common.h"

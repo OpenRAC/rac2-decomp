@@ -1,19 +1,20 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "pvars/spinning_marker.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/collision.h"
-#include "game/hero.h"
 #include "game/gameplay.h"
+#include "game/hero.h"
 #include "game/math.h"
+#include "game/render.h"
+
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
-typedef struct { Quad16 vector; int owner,flags; unsigned char enabled,kind; unsigned short id; float distance; int active; } CollisionRequest;
-typedef struct { VecQuad position,offset; CollisionRequest request; VecQuad direction; } MarkerWorkspace;
+typedef struct { VecQuad position,offset; HitInfo request; VecQuad direction; } MarkerWorkspace;
 extern void make_hit_descriptor(char *,int,int,float,Quad16 *);
-extern void gfx_add_draw_callback_first(void (*)(void *),void *);
 extern void gfx_draw_pulsing_glow_strip(void *);
 extern int g_current_map_index;
 
@@ -50,7 +51,7 @@ active:
         FastVecAdd(&local.position,&local.position,&local.offset);
         if (coll_test_point(&local.position,0,g_hero.moby,0.5f)!=0 && g_aim_target_moby!=0 && g_aim_target_moby==object) {
             make_hit_descriptor((char *)&local.request,(int)object,1,100.0f,&g_particle_template);
-            local.request.id=(u16)object->oclass;
+            local.request.source_class=(u16)object->oclass;
             hero_record_play_counters();
         }
         if (g_hero.ground_moby!=0 && g_hero.ground_moby==object && g_hero.grounded_frames!=0) {
@@ -60,7 +61,7 @@ active:
             ((float *)&local.direction)[3]=1.0f;
             vec_scale_to_length(&local.direction,&local.direction,10.0f);
             make_hit_descriptor((char *)&local.request,(int)object,1,10.0f,(Quad16 *)&local.direction);
-            local.request.id=(u16)object->oclass;
+            local.request.source_class=(u16)object->oclass;
             hero_record_play_counters();
         }
     }

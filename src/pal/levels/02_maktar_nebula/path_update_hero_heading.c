@@ -12,13 +12,13 @@ extern float g_path_heading_easing_scale __attribute__((sda));
 extern char *g_route_polygons[];
 extern char *g_route_polygons[];
 
-/* Updates the heading (float at +0x38 of the actor's state) from the path D_L02_001FF1C0[*state]:
+/* Updates the heading (float at +0x38 of the actor's state) from the path g_route_polygons[*state]:
    its first word is the point count and its 16-byte points start at +0x10. The segment runs from
    point i (the index at +0x30, one back when it is the last point) to point j (i plus the
-   lookahead at +0x3C, at most the last point). The segment's angle (func_00283248) minus the
+   lookahead at +0x3C, at most the last point). The segment's angle (fast_arc_tan) minus the
    angle of the hero's direction vector (floats at +0x160 of its state, the pointer at +0x70 of the
-   object at D_L02_001BA500 + 0x50) turned by pi, wrapped by func_00283B98 and func_00283BE0, clears
-   the heading when it is under about a tenth of a degree; otherwise func_002AAC80 eases the
+   object at g_camera_l02_position + 0x50) turned by pi, wrapped by FastAddRotations and fast_subtract_rotations, clears
+   the heading when it is under about a tenth of a degree; otherwise math_approach_target_with_braking eases the
    heading towards it, weighted by the progress (+0x34, minus 6, over 8, at least 0). The heading
    is then copied into the hero's state at +0x1D4, +0x1DC gets 1.0 and, from a progress of 0.9, the
    two shared calls run. Nothing happens while the hero's halfword at +0x86 is not 0. */
@@ -78,4 +78,3 @@ void path_update_hero_heading_pal(Moby *moby) {
         follow_camera_start_slide();
     }
 }
-

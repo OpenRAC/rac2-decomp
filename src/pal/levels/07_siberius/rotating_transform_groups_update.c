@@ -2,9 +2,9 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "structs/moby.h"
-extern void gfx_setup_scale_record(int, int);
 extern int g_cutscene_l07_active_flag __attribute__((nosda));
 extern unsigned short **g_group_l07_id_lists;
 extern unsigned char *g_matrix_l07_record_table;

@@ -21,7 +21,7 @@ extern struct Choice61 {int a, b, c, d;} g_entity_choice_set;
 extern int shooter_entity_base_update(void *);
 extern void entity_spawn_death_effects(void *);
 extern void entity_finish_update(void *);
-extern int coll_sweep_from_object(void *, void *, int, float, float, int, float, int, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 
 /* Update the entity's submode, movement target and timed attack actions. */
 void UpdateSiberiusEntityActions(Moby *actor)
@@ -123,8 +123,8 @@ cleanup:
         time = moby_get_anim_value(actor);
         if (time < 19) moby_start_effect_from_entry(actor, fast_arc_tan(state->aim.position[0]-actor->position[0], state->aim.position[1]-actor->position[1]));
         else if (time<=22) {
-            coll_sweep_from_object(actor, ((char *)state->first_blade)+0x10, 1, 0.333f, (float)state->info.damage, 0, 1.0f, 1, 0);
-            coll_sweep_from_object(actor, ((char *)state->second_blade)+0x10, 1, 0.333f, (float)state->info.damage, 0, 1.0f, 1, 0);
+            coll_sweep_from_object(actor, ((char *)state->first_blade)+0x10, 0.333f, 1, (float)state->info.damage, 1.0f, 0, 1, 0);
+            coll_sweep_from_object(actor, ((char *)state->second_blade)+0x10, 0.333f, 1, (float)state->info.damage, 1.0f, 0, 1, 0);
         }
         if (actor->anim_flags & MOBY_ANIM_ENDED) {
             time = vec_distance_xy(actor->position, state->aim.position);

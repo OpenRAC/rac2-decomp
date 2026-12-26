@@ -3,9 +3,9 @@
 #include "game/ui.h"
 #include "game/particles.h"
 
-/* func_US2_00339740, the USA v2.00 copy of func_00338810: the same fade, with a
+/* text_panel_update_fade_us2, the USA v2.00 copy of text_panel_update_fade: the same fade, with a
    new step before the layout: while the widest row is 470 or more, take the
-   next smaller scale from func_US2_003396E8 and measure the rows again. */
+   next smaller scale from text_panel_get_scale_us2 and measure the rows again. */
 
 
 extern int text_measure_width_small_scaled(u8 *, int, float);

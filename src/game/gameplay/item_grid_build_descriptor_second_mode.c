@@ -7,8 +7,8 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-/* The 23-word descriptor func_00337210 takes, filled from the object: the defaults
-   first, then the object's own fields. The same shape as func_00344F98, in the -G8
+/* The 23-word descriptor DrawItemGrid takes, filled from the object: the defaults
+   first, then the object's own fields. The same shape as item_grid_draw_third_mode, in the -G8
    unit where the small data comes out $gp-relative. */
 
 extern char g_item_grid_second_mode_rows[];
@@ -109,7 +109,7 @@ void item_grid_build_descriptor_fourth_mode(UiWeaponScreen *menu)
 
 /* Pad input on the 3 x 2 selection grid: up/down/left/right move the cursor (sound 3) and
    cross confirms an available entry (sound 4, else 5); the entry under the cursor is kept
-   at +0x494 and, when available, its table value in D_001ADB10. */
+   at +0x494 and, when available, its table value in g_selected_item_material. */
 typedef struct { short v[5]; } SelectionEntry;
 typedef struct { char pad[0x48C]; int column, row, selected, state; } SelectionOwner;
 
@@ -174,7 +174,7 @@ void gadget_screen_move_grid(SelectionOwner *owner, int buttons)
     }
 }
 
-/* func_00348EC0: draws the list menu's rows centred on the screen. The row spacing is rounded with
+/* choice_list_draw: draws the list menu's rows centred on the screen. The row spacing is rounded with
    label_y after the row count is read; that block end is what gives retail's count, spacing and
    0.5 registers. Standalone declarations, the boot's addresses. */
 
@@ -216,7 +216,7 @@ typedef struct {
 extern int g_hud_mode;
 
 /* label_y, the HUD label idiom (the shared definition in src/levels/15_gorn/gorn_hud_draw_sprites.c, its
-   mode word the boot's D_001B23A0). Its tests do not change the result: flow deletes their stores
+   mode word the boot's g_hud_mode). Its tests do not change the result: flow deletes their stores
    and jump2 their jumps, but only after allocation and both scheduling passes, which see the block
    they end. Here it rounds the list row spacing. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)

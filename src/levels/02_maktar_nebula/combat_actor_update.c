@@ -5,7 +5,9 @@
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/math.h"
-/* func_L02_003F0798: the combat actor update (animation, steering and attack states).
+#include "game/render.h"
+#include "game/camera.h"
+/* combat_actor_update: the combat actor update (animation, steering and attack states).
    Its own unit for -frac2-hazard-labels: two branches target the mtc1 hazard nop. */
 #include "pvars/combat_actor.h"
 #include "structs/moby.h"
@@ -21,8 +23,6 @@ extern void actor_save_state_and_switch(char *);
 extern int moby_turn_toward_nearby_enemy(char *);
 extern char *arena_get_camera_point(char *);
 extern s32 arena_get_state_word(char *);
-extern int cam_hook_return_minus_one(char *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void widget_submit_effects(char *);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 

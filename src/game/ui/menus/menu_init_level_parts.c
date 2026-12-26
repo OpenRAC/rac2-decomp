@@ -4,6 +4,8 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 
 extern char *func_L00_0042BCF8_1(void *p);
@@ -39,7 +41,6 @@ extern void F0a76d85b_FUN_00283360(char *p);
 extern void F0a76d85b_FUN_00279D18(void);
 
 extern void UpdateItemStatusHud(void *);
-extern void hud_update_subobject_primary(int);
 extern void resident_update_bolt_counter(void);
 
 
@@ -55,8 +56,6 @@ extern void snd_StartMovieSound(s32, s32, s32, s32, s32);
 
 extern s32 snd_ResetMovieSound(void);
 
-
-extern s32 sceSifDmaStat(s32);
 
 extern s32 snd_UpdateMovieADPCM(s32, s32);
 
@@ -130,11 +129,6 @@ extern void vibration_screen_init(void *, void *);
 extern void single_toggle_d_init(void *, void *);
 extern void single_toggle_e_init(void *, void *);
 extern void list_page_init(void *, void *);
-
-
-/* func_0034CEA0 is defined in 0034CEA0-menu-g8.c. */
-
-/* func_0034DB98 is in 0034CEA0-g8.c. */
 
 
 /* Initializes 26 consecutive item records and the trailing menu components, then returns the
@@ -411,11 +405,6 @@ typedef struct {
 } Entry;
 
 
-extern void stub_empty_16(char *, long long);
-extern void func_002A05A8(char *);
-extern void func_002A1130(u32 *, u32, long long, u32);
-extern void func_002A0F48(char *);
-
 /* Links two menu slots to their picture data so they can be drawn. */
 void menu_attach_slot_packets(char *menu)
 {
@@ -423,29 +412,28 @@ void menu_attach_slot_packets(char *menu)
     Moby *slots = (Moby *)slots_address;
 
     stub_empty_16(slots_address, 0);
-    func_002A05A8(slots_address);
+    MobyAnimAdvance(slots_address);
     if (slots->seq != 0xFF) {
         EntryTable *table = slots->pclass;
         Entry *entry = table->f48[slots->seq];
         u32 *target = (u32 *)((char *)&entry->f1c[entry->f10] + entry->f13 * 4);
-        func_002A1130(target, entry->f1c[slots->frame], (long long)menu, table->f08);
+        evaluate_moby_anim_pose(target, entry->f1c[slots->frame], (long long)menu, table->f08);
         slots->cur_frame_data = menu;
     }
     if (slots->next_seq != 0xFF) {
         EntryTable *table = slots->pclass;
         Entry *entry = table->f48[slots->next_seq];
         u32 *target = (u32 *)((char *)&entry->f1c[entry->f10] + entry->f13 * 4);
-        func_002A1130(target, entry->f1c[slots->next_frame], (long long)(menu + 0x600), table->f08);
+        evaluate_moby_anim_pose(target, entry->f1c[slots->next_frame], (long long)(menu + 0x600), table->f08);
         slots->next_frame_data = menu + 0x600;
     }
-    func_002A0F48(slots_address);
+    refresh_moby_spatial_bounds(slots_address);
 }
 
 extern volatile int g_screen_offset_x __attribute__((sda));
 extern volatile int g_screen_offset_y __attribute__((sda));
 extern char g_shadowed_sprite_packet[];
 extern char *g_render_list_tail[] __attribute__((sda));
-extern void tex_upload_object_textures(void *, int);
 /* Draws a menu sprite twice, first shifted for a shadow, then in place. */
 void gfx_draw_shadowed_sprite(void *unused, char *sprite)
 {
@@ -462,8 +450,6 @@ void gfx_draw_shadowed_sprite(void *unused, char *sprite)
 }
 
 
-/* func_0034F048 is in 0034CEA0-read-mpeg.c. */
-
 /* Starts the movie sound transfer. */
 void mpeg_start_decoder_dma(void) {
     RotateThreadReadyQueue(1);
@@ -476,8 +462,6 @@ extern int mpeg_is_audio_primed(u8 *);
 int mpeg_is_audio_buffer_full(void) {
     return mpeg_is_audio_primed((u8 *)(g_movie_player_state[0] + 0xD9100));
 }
-
-/* func_0034F408 is in 0034CEA0-movie-init.c. */
 
 extern char g_str_mpeg_debug_value[];
 extern void STUB_printf(void *, int);
@@ -643,12 +627,6 @@ void mpeg_send_audio_blocks(void *decoder_ptr) {
     }
 }
 
-/* func_0034FE18 is in 0034CEA0-g8.c. */
-
-/* func_0034FFC0 is defined in 0034FFC0.c. */
-
-/* func_00350190 is defined in 00350190.c. */
-
 extern int sceGsSyncV(int);
 extern int g_widescreen_flag __attribute__((sda));
 extern volatile int g_mpeg_field_wait_flag[] __attribute__((sda));
@@ -666,9 +644,6 @@ void mpeg_wait_for_field_start(int value)
 /* Clears a movie flag. */
 void mpeg_clear_flag(void) { g_mpeg_field_flag = 0; }
 
-/* func_00350240 is in 0034CEA0-g8.c. */
-
-extern int mpeg_copy_split_buffer(char *, int, char *, int, char *, int, char *, int);
 
 /* Copies a chunk of movie sound data into the sound buffer. */
 int mpeg_copy_packet_to_audio_buffer(void *unused, int *packet, char *read_buffer)

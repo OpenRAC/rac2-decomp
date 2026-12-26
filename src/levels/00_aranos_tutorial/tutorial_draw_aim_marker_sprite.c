@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "pvars/aranos.h"
 #include "pvars/particle_burst_emitter.h"
 #include "pvars/tutorial_prompt_trigger.h"
@@ -11,14 +12,16 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "structs/particle.h"
+#include "game/save.h"
+#include "game/ui.h"
 
 /* EE integer and floating-point argument banks retain their independent order. */
 extern void *aranos_spark_spawn(void *, void *, int, float, int, int);
 
 
 extern void gfx_init_large_sprite_packet_b(char *);
-typedef struct { char pad[0x140]; float x,y,z; } AimVector10;
-extern AimVector10 g_camera_l00_state;
+extern CameraShake g_camera_l00_state;
 /* Draws a two-layer glowing sprite stretched between a point and the hero, used for the tutorial aim marker. */
 void tutorial_draw_aim_marker_sprite(int unused, char *pos, int color, int first, int second, float scale)
 {
@@ -43,19 +46,19 @@ void tutorial_draw_aim_marker_sprite(int unused, char *pos, int color, int first
     *(long long *)(sprite + 120) = texture;
     *(long long *)(sprite + 128) = 0xFF9000000260LL;
     *(long long *)(sprite + 136) = 0x8000000048LL;
-    dx = g_camera_l00_state.x - *(float *)pos;
-    dy = g_camera_l00_state.y - *(float *)(pos + 4);
+    dx = g_camera_l00_state.position[0] - *(float *)pos;
+    dy = g_camera_l00_state.position[1] - *(float *)(pos + 4);
     *(int *)(sprite + 0x4C) = color + first;
     *(int *)(sprite + 0x48) = color + first;
     *(int *)(sprite + 0x44) = color + first;
     *(int *)(sprite + 0x40) = color + first;
     rotation[3] = 0;
     rotation[2] = fast_arc_tan(dx, dy);
-    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.x),
-                              g_camera_l00_state.z - *(float *)(pos + 8));
+    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.position[0]),
+                              g_camera_l00_state.position[2] - *(float *)(pos + 8));
     rotation[0] = math_random_angle();
     euler_to_matrix(matrix, rotation);
-    FastVecSub(mid_offset, &g_camera_l00_state.x, pos);
+    FastVecSub(mid_offset, &g_camera_l00_state.position[0], pos);
     vec_scale_to_length(mid_offset, mid_offset, 0.5f);
     matrix[12] = *(float *)(pos) + mid_offset[0];
     matrix[13] = *(float *)(pos + 4) + mid_offset[1];
@@ -85,10 +88,6 @@ extern int g_player_stats __attribute__((sda)),g_menu_choice_table __attribute__
 extern unsigned char *g_moby_l00_list_head __attribute__((sda));
 typedef struct {int active;char pad[0x20];int id;} TutorialPromptState;
 extern TutorialPromptState g_tutorial_prompt_state;
-extern int moby_is_state_one(void *);
-extern int moby_count_group_not_in_state(int,int), flag_is_byte_set(void);
-extern void settings_store_four(int,int,int,int), menu_set_size_limits(int,int);
-extern int request_begin_slot(int,int,int,int,int);
 /* Shows tutorial help prompts when the hero reaches the matching trigger area, and locks interaction while a prompt is up. */
 void tutorial_prompt_trigger_update(Moby *object) {
     TutorialPromptTriggerVars *zones=object->pvars;
@@ -201,7 +200,9 @@ void part_spawn_three_bursts(unsigned char *moby)
     float velocity[4], pos[4];
     float one = 1.0f;
     int spin;
-    unsigned char *first, *second, *third;
+    unsigned char *first;
+    Particle *second;
+    Particle *third;
     unsigned char *particle1, *particle2, *particle3;
 
     velocity[0] = 0.0f;
@@ -224,7 +225,7 @@ void part_spawn_three_bursts(unsigned char *moby)
     }
     second = SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, spin, velocity, 630000.0f, 0xDF204080, 0);
     if (second) {
-        particle2 = second + 0x20;
+        particle2 = second->data;
         *(unsigned short *)(first + 0xA) = 25;
         first[9] = FloatToInt(4.0f) + 112;
         *(int *)(particle2 + 4) = 2;
@@ -234,11 +235,11 @@ void part_spawn_three_bursts(unsigned char *moby)
     third = SpawnSpinningSparkParticle(pos, 0.05f, 1.0f, 0.97f, 16, velocity, 315000.0f, 0xDFFFFFFF, 0);
     if (third) {
         int v;
-        particle3 = third + 0x20;
+        particle3 = third->data;
         v = FloatToInt(4.0f);
-        *(unsigned short *)(third + 0xA) = 35;
-        third[9] = v + 112;
-        third[8] = math_random_int_below(255);
+        third->timer = 35;
+        third->draw_range = v + 112;
+        third->spin = math_random_int_below(255);
         *(int *)(particle3 + 4) = 2;
         particle3[0xA] = 0xDF;
         particle3[0xB] = first[0xA];
@@ -257,7 +258,7 @@ extern char g_default_vector[] __attribute__((sda));
 extern char g_str_aranos_debug_message[];
 typedef struct { char pad[0x30]; int phase, frame; char pad2[0x15c]; int first, second; } Controller10;
 extern Controller10 g_tutorial_probe_context;
-extern void enemy_attach_turn_child_parts(int, float, void *, int, void *);
+extern void enemy_attach_turn_child_parts(float, int, void *, int, void *);
 extern void STUB_printf(void *);
 /* Updates the Aranos controller object, which runs the two scripted camera and object sequences. */
 void aranos_controller_update(Moby *object)
@@ -320,9 +321,9 @@ void aranos_controller_update(Moby *object)
                 int first = g_tutorial_probe_context.first;
                 if (g_tutorial_probe_context.frame >= 1976) {
                     vars->first_angle = FastAddRotations(vars->first_angle, 0.436332345f);
-                    enemy_attach_turn_child_parts(first, vars->first_angle, (int *)&vars->first_part, 1, g_default_vector);
+                    enemy_attach_turn_child_parts(vars->first_angle, first, (int *)&vars->first_part, 1, g_default_vector);
                 } else {
-                    enemy_attach_turn_child_parts(first, vars->first_angle, (int *)&vars->first_part, 0, g_default_vector);
+                    enemy_attach_turn_child_parts(vars->first_angle, first, (int *)&vars->first_part, 0, g_default_vector);
                 }
             }
             if (g_tutorial_probe_context.frame == 223) {
@@ -373,21 +374,19 @@ void aranos_controller_update(Moby *object)
                 if (g_tutorial_probe_context.frame < 780) {
                     vars->first_angle = FastAddRotations(vars->first_angle, 0.261799425f);
                     vars->second_angle = FastAddRotations(vars->second_angle, 0.261799425f);
-                    enemy_attach_turn_child_parts(first, vars->first_angle, (int *)&vars->first_part, 1, g_default_vector);
-                    enemy_attach_turn_child_parts(second, vars->second_angle, (int *)&vars->second_part, 1, g_default_vector);
+                    enemy_attach_turn_child_parts(vars->first_angle, first, (int *)&vars->first_part, 1, g_default_vector);
+                    enemy_attach_turn_child_parts(vars->second_angle, second, (int *)&vars->second_part, 1, g_default_vector);
                 } else {
                     vars->first_angle = FastAddRotations(vars->first_angle, 0.087266475f);
                     vars->second_angle = FastAddRotations(vars->second_angle, 0.087266475f);
-                    enemy_attach_turn_child_parts(first, vars->first_angle, (int *)&vars->first_part, 0, g_default_vector);
-                    enemy_attach_turn_child_parts(second, vars->second_angle, (int *)&vars->second_part, 0, g_default_vector);
+                    enemy_attach_turn_child_parts(vars->first_angle, first, (int *)&vars->first_part, 0, g_default_vector);
+                    enemy_attach_turn_child_parts(vars->second_angle, second, (int *)&vars->second_part, 0, g_default_vector);
                 }
             }
         }
         break;
     }
 }
-
-/* func_L00_0040EAA0 is in L00_003D54A8-f7-g8.c. */
 
 
 /* Marks the object as ready on its first frame by setting a flag. */

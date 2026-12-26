@@ -2,6 +2,7 @@
 #define PVARS_COMPANION_CARRIER_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

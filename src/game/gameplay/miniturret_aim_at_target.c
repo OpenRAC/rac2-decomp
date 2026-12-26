@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-/* func_00304F28: the motion pointer is a byte pointer (its scale is at +0x10), the child's
+/* miniturret_aim_at_target: the motion pointer is a byte pointer (its scale is at +0x10), the child's
  * entity is read once for the copy and the +0xE0 argument, and the copy is
  * qcopy(), so the buffer address is set up before the motion is saved. */
 #include "structs/moby.h"
@@ -33,7 +33,7 @@ void miniturret_aim_at_target(Moby *object)
     }
     moby_transform_joint_to_world(object, 0, &vec[8]);
     FastVecSub(&vec[12], vec, &vec[8]);
-    vec_scale_to_length(&vars->timer_20, (char *)&vec[12], 1.0f);
+    vec_scale_to_length(&vars->velocity, (char *)&vec[12], 1.0f);
     invert_rotation_matrix(&vec[16], object->rot_rows);
-    matrix_mul_vec3(&vars->timer_20, &vars->timer_20, &vec[16]);
+    matrix_mul_vec3(&vars->velocity, &vars->velocity, &vec[16]);
 }

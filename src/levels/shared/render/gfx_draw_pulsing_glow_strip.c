@@ -16,8 +16,8 @@ typedef struct GfxDraw4Vars {
     /* 0x20 */ f32 unk_20;
 } GfxDraw4Vars;
 
-/* func_L13_0041FBE0 (-G64, split addresses, -g, -fno-cse-skip-blocks).
-   The color table D_L13_001B1A90 and texture pair D_L13_001B1A40 are read
+/* gfx_draw_pulsing_glow_strip (-G64, split addresses, -g, -fno-cse-skip-blocks).
+   The color table g_glow_strip_color_table and texture pair g_glow_strip_texture_pair are read
    through $gp at element 0 and as absolute sym+offset macro loads after it:
    the _1 views have no declared size, so the assembler keeps them absolute
    and cc1 neither splits their %hi nor puts them in delay slots. */
@@ -38,7 +38,6 @@ extern float g_glow_strip_edge_scale __attribute__((sda));
 extern float g_glow_strip_rotation_divisor __attribute__((sda));
 extern int g_glow_strip_draw_arg_a __attribute__((sda));
 extern int g_glow_strip_draw_arg_b __attribute__((sda));
-extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
 
 /* Draws a pulsing glowing strip made of layered quads whose edges fade out. */
 void gfx_draw_pulsing_glow_strip(Moby *object) {

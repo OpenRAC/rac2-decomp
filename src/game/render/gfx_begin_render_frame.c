@@ -10,7 +10,7 @@ extern unsigned char *g_dma_packet_cursor __attribute__((sda));
 extern unsigned char *g_render_frame_cursor __attribute__((sda));
 extern char g_camera_eye_state[];
 extern int g_gfx_register_block_b[];
-extern void func_002EF480(void);
+extern void TfragProc(void);
 extern void gfx_build_render_list_markers(void);
 extern void gfx_write_register_with_sync(void *, unsigned int, unsigned int);
 
@@ -33,7 +33,7 @@ void gfx_begin_render_frame(void)
     gfx_append_vif_unpack_data(5, viewMatrix, 4);
     gfx_append_vif_unpack_data(0x14D, viewMatrix, 4);
     FlushCache(0);
-    func_002EF480();
+    TfragProc();
     gfx_build_render_list_markers();
     gfx_write_register_with_sync(g_gfx_register_block_b, 0x3000, 0x40);
 }

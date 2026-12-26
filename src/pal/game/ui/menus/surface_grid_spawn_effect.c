@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/math.h"
-/* func_PAL_00305348, the PAL copy of func_00304128: the same C, where scale *(int *)((char *)state + 0x80); scale *(int *)((char *)state + 0x84). */
+
+/* surface_grid_spawn_effect_pal, the PAL copy of surface_grid_spawn_effect: the same C, where scale *(int *)((char *)state + 0x80); scale *(int *)((char *)state + 0x84). */
 #include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "structs/vector.h"

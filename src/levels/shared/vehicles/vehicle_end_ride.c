@@ -20,9 +20,7 @@ typedef union L08Scratch {
 extern float g_hero_l08_matrix[];
 extern Vec4 g_collision_l08_hit_point;
 
-extern int level_set_game_state_pair(int, int, unsigned int);
 extern void ref_L08_0041EA88_00(void *, int);
-extern int CollLine(void *, void *, int, void *, int);
 
 /* Ends the hero's ride on a vehicle: frees the vehicle's effects, resets the hero's state and
    places the hero on the ground in front of the vehicle. */

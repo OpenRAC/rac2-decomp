@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -6,7 +7,9 @@
 #include "game/hero.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
-/* func_L30_003B3F70 updates a rideable hover moby: the prompt and boarding, turning, leaning,
+#include "game/render.h"
+#include "game/particles.h"
+/* UpdateHoverVehicleMoby updates a rideable hover moby: the prompt and boarding, turning, leaning,
  * thrust, ground height and collision, then the bobbing that runs in every state.
  * It needs -G8 for its small data, -ffast-math for min.s, and -g for the line label before
  * the first div.s, whose nop pair therefore depends on which statements share a source line. */
@@ -49,16 +52,10 @@ extern float g_vehicle_pickup_distance __attribute__((sda));
 extern float g_vehicle_reverse_scale __attribute__((sda));
 extern int g_vehicle_idle_anim __attribute__((sda));
 extern int g_vehicle_current_anim __attribute__((sda));
-extern float func_002A0558(void *,void *);
-extern void part_spawn_spark_effect(void *,void *,float);
-extern void make_hit_descriptor(void *,void *,int,void *,float);
-extern void moby_transform_joint_to_world(void *,int,void *);
-extern int coll_process_hit(void *,int,void *,void *,float);
-extern void gfx_add_draw_callback_first(void (*)(char *),void *);
+extern int coll_process_hit(void *, float, int, void *, void *);
 extern void hover_read_inputs_basic(float *,float *,float *,float *);
 extern void hud_draw_vehicle_gauges(char *);
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 vector, point, normal; } Collision;
-extern Collision g_collision_l30_result NOT_SDA;
+extern CollisionHit g_collision_l30_result NOT_SDA;
 extern int g_pad_held_flags NOT_SDA;
 extern char g_camera_l30_position[] NOT_SDA;
 
@@ -95,7 +92,7 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
     if (moby->state) {
         moby->position.f[2]=hover->baseHeight;
         hit_slot=moby_get_hit(moby,0x30001,0);
-        if (hit_slot && hit_slot->source && *(short *)(*(char **)((u8 *)hit_slot + 0x20)+0xAA)!=0x853 /* moby class 2131 */) {
+        if (hit_slot && hit_slot->source && *(short *)(*(char **)(&hit_slot->source)+0xAA)!=0x853 /* moby class 2131 */) {
             hover->health-=hit_slot->damage;
             if(hover->health<=0) moby->state=5;
         }
@@ -116,7 +113,7 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
         moby->state=1;
         break;
     case 1:
-        if(func_002A0558(moby,g_hero.moby)<g_vehicle_pickup_distance && g_hero.state.current!=HERO_STATE_RIDE) {
+        if(moby_bounds_distance(moby,g_hero.moby)<g_vehicle_pickup_distance && g_hero.state.current!=HERO_STATE_RIDE) {
             int claimed = TryClaimNotice(7,0x2798,1)!=0;
             if(g_pad_held_flags&16) input.active=claimed;
         }
@@ -181,7 +178,7 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
             } else {
                 hover->velocity.f[2]+=((hover_z-frame.old.f[2])*g_vehicle_l30_hover_spring-hover->velocity.f[2])*g_vehicle_l30_hover_spring;
             }
-            part_spawn_spark_effect(&g_collision_l30_result.vector,moby->basis,speed*0.9f);
+            part_spawn_spark_effect(&g_collision_l30_result.point,moby->basis,speed*0.9f);
             if(input.w>0) {
                 float brake_factor=1-g_vehicle_drag_coeff*input.w;
                 hover->velocity.f[0]*=brake_factor;
@@ -211,21 +208,21 @@ physics:
         moby_transform_joint_to_world(moby,0,&frame.matrix[3]);
         frame.matrix[3].f[2]+=g_vehicle_l30_probe_radius;
         FastVecSub(&frame.pos,&moby->position,&frame.matrix[3]);
-        if(coll_test_point(&frame.matrix[3],0,moby,g_vehicle_l30_probe_radius) && g_collision_l30_result.hit!=g_hero.moby) {
-            FastVecAdd(&moby->position,&g_collision_l30_result.point,&frame.pos);
+        if(coll_test_point(&frame.matrix[3],0,moby,g_vehicle_l30_probe_radius) && g_collision_l30_result.moby!=g_hero.moby) {
+            FastVecAdd(&moby->position,&g_collision_l30_result.pushed,&frame.pos);
             FastVecCross(&frame.scratch.contact.normal,&g_collision_l30_result.normal,hover);
             FastVecCross(&frame.scratch.contact.delta,&frame.scratch.contact.normal,&g_collision_l30_result.normal);
             vec_scale_to_length(&frame.scratch.contact.delta,&frame.scratch.contact.delta,1.0f);
             vec_scale_to_length(hover,&frame.scratch.contact.delta,FastVecDot(hover,&frame.scratch.contact.delta));
             FastVecScale(hover,hover,g_vehicle_ground_friction);
-            part_spawn_spark_effect(&g_collision_l30_result.vector,moby->basis,0.0f);
+            part_spawn_spark_effect(&g_collision_l30_result.point,moby->basis,0.0f);
         }
         speed = FastVecLength(hover);
         if(g_vehicle_l30_min_speed*(1.0f/60.0f)<speed) {
             frame.matrix[3].f[2]+=g_vehicle_l30_ground_offset;
-            coll_process_hit(&frame.matrix[3],0,moby,frame.matrix,g_vehicle_l30_probe_radius);
+            coll_process_hit(&frame.matrix[3], g_vehicle_l30_probe_radius, 0, moby, frame.matrix);
             moby_transform_joint_to_world(moby,3,&frame.scratch.contact.delta);
-            coll_process_hit(&frame.scratch.contact.delta,0,moby,frame.matrix,g_vehicle_contact_damage);
+            coll_process_hit(&frame.scratch.contact.delta, g_vehicle_contact_damage, 0, moby, frame.matrix);
         }
         if(!input.active && *(char **)((u8 *)(&g_hero.ship_moby) + 0)==moby && (g_pad_held_flags&16))moby->state=4;
         break;

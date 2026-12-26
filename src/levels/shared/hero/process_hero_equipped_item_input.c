@@ -12,6 +12,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/camera.h"
+#include "game/collision.h"
 
 /* Fields used here are a prefix of the resident hero state, not its total size. */
 typedef struct {
@@ -101,11 +102,9 @@ extern unsigned int g_frame_counter[] __attribute__((sda));
 extern int g_button_hold_timer __attribute__((sda));
 typedef struct { char pad[12]; int first_frame, trigger_frame; char rest[24]; } AnimationRange;
 extern AnimationRange g_hero_l00_action_table[];
-typedef struct { char pad[20]; int sound; char rest[200]; } EffectDefinition;
 
 /* The retail helper consumes a button mask, a history window and optional age output. */
 /* Matched helper definition takes no parameters. */
-extern int CollLine(void *, void *, int, void *, void *);
 extern void hero_find_swingshot_node_in_front(void);
 extern int hero_find_active_swingshot_node(void);
 extern int hero_find_blue_swingshot_target(void);
@@ -237,8 +236,8 @@ clear_action:
         break;
     }
     if (g_pad_state.pressed & PAD_CIRCLE) {
-        EffectDefinition *effect = (EffectDefinition *)&g_weapon_l00_table[g_item_slot_to_record[state]].is_weapon;
-        snd_play_from_class_bank(0, 0, g_hero.moby, effect->sound);
+        WeaponRow *effect = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[state]].is_weapon;
+        snd_play_from_class_bank(0, 0, g_hero.moby, effect->moby_class[0]);
     }
     break;
 

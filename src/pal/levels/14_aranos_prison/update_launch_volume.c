@@ -5,7 +5,7 @@
 
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern void vec_transform_by_object_or_given(char *a, char *b, char *c, char *d);
+#include "pvars/aranos_prison_swing.h"
 extern void entity_start_launch_to_target(char *e, void *v, float a, float b, float c);
 extern s32 hero_l00_set_move_state_pal(int a0, int a1);
 extern unsigned short *g_group_entity_lists[];
@@ -21,7 +21,7 @@ void UpdateLaunchVolume_pal(Moby *self) {
     float off[4] __attribute__((aligned(16)));
     float tmp[4] __attribute__((aligned(16)));
     float vec[4] __attribute__((aligned(16)));
-    OwnerPrefix *state = self->pvars;
+    AranosPrisonSwingVars *state = self->pvars;
     unsigned short *list;
     Moby *rider;
     Hero *hero;
@@ -33,9 +33,9 @@ void UpdateLaunchVolume_pal(Moby *self) {
     float duration;
 
     matrix_from_basis_rows(mtx, self->rot_rows);
-    for (list = g_group_entity_lists[state->groupIndex];
-         (state->groupIndex & 0xFF) != 0xFF && state->groupIndex <= g_group_link_limit &&
-         list != 0 && ((list != 0 && (short)list[-1] >= 0) || list == g_group_entity_lists[state->groupIndex]);
+    for (list = g_group_entity_lists[state->group_index];
+         (state->group_index & 0xFF) != 0xFF && state->group_index <= g_group_link_limit &&
+         list != 0 && ((list != 0 && (short)list[-1] >= 0) || list == g_group_entity_lists[state->group_index]);
          list++) {
         rider = ((*list & 0x7FFF) << 8) + g_moby_l14_pool;
         if (rider == 0)
@@ -48,9 +48,9 @@ void UpdateLaunchVolume_pal(Moby *self) {
                 off[0] = off[0] + 2.0f;
                 inside = math_fabs(off[0]) < 1.0f && math_fabs(off[1]) < 1.0f;
                 if (inside) {
-                    transform_vector(tmp, off, &g_platform_projection_table[state->tableIndex]);
+                    transform_vector(tmp, off, &g_platform_projection_table[state->table_index]);
                     entity_start_launch_to_target((char *)rider, tmp,
-                                      g_platform_projection_table[state->tableIndex].height +
+                                      g_platform_projection_table[state->table_index].height +
                                           math_random_float_range(1.0f, 2.0f),
                                       0.008f, 0.008f);
                 }
@@ -66,9 +66,9 @@ void UpdateLaunchVolume_pal(Moby *self) {
         off[0] = off[0] + 2.0f;
         inside = math_fabs(off[0]) < 1.0f && math_fabs(off[1]) < 1.0f;
         if (inside) {
-            transform_vector(tmp, off, &g_platform_projection_table[state->tableIndex]);
+            transform_vector(tmp, off, &g_platform_projection_table[state->table_index]);
             hero2 = &g_hero;
-            target_height = g_platform_projection_table[state->tableIndex].height + 1.5f;
+            target_height = g_platform_projection_table[state->table_index].height + 1.5f;
             rise = target_height - hero2->motion.pos[2];
             rise *= 2.0f; duration = square_root(rise / 0.008f);
             fall = (target_height - tmp[2]) * 2.0f; duration += square_root(fall / 0.008f);

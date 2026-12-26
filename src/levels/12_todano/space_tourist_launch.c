@@ -3,9 +3,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/animation.h"
+#include "game/moby.h"
 extern u16 *g_moby_l12_group_lists[];
 extern u8 *g_moby_list_start MACRO_ADDR;
-extern void func_002A0F48(void *);
 /* Finds a waiting Space Tourist in the list, moves it to the given spot and sends it off toward
    the target. Returns 1 if one was launched. */
 s32 space_tourist_launch(s32 id, void *pos, void *target)
@@ -36,7 +36,7 @@ s32 space_tourist_launch(s32 id, void *pos, void *target)
             *(f32 *)(state + 0x7AC) = math_random_float_range(5.5f, 6.5f) * 0.0166666675f;
             *(s32 *)(state + 0x794) = 0;
             *(s32 *)(state + 0x798) = 0;
-            func_002A0F48(object);
+            refresh_moby_spatial_bounds(object);
             break;
         }
     } while ((s16)*list++ >= 0);

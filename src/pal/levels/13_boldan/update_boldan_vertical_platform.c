@@ -6,7 +6,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "vector_math.h"
-/* func_PAL_L13_004280E8, the PAL copy of func_L13_004230B0: the same C, where rename func_L00_002D70A0 becomes func_PAL_L00_002D7850; expr 0.016666668f becomes 0.02f; scale I(d,0x74); scale I(d,0x78); lit 6 becomes 5. */
+/* UpdateBoldanVerticalPlatform_pal, the PAL copy of UpdateBoldanVerticalPlatform: the same C, where rename cam_alloc_override_slot becomes cam_alloc_override_slot_pal; expr 0.016666668f becomes 0.02f; scale I(d,0x74); scale I(d,0x78); lit 6 becomes 5. */
 /* Update the vertical platform, its motion sound, and its pulsing tint.
  * State 1 checks the automatic height transitions after handling its trigger.
  */

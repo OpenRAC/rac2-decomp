@@ -1,12 +1,13 @@
-/* func_PAL_L05_004495C8, the PAL copy of func_L05_004432E0: the same C. */
+/* cam_update_chase_position_pal, the PAL copy of cam_update_chase_position: the same C. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/hero.h"
 
-/* func_PAL_L05_004495C8 needs -g -frac2-qcopy -frac2-qcopy-barrier besides -G8, so it has a unit
+/* cam_update_chase_position_pal needs -g -frac2-qcopy -frac2-qcopy-barrier besides -G8, so it has a unit
    of its own (config/cflags.txt). */
 
 
@@ -26,7 +27,6 @@ extern float g_cam_side_high __attribute__((sda)), g_cam_side_low __attribute__(
 extern float g_cam_roll_amount_scale __attribute__((sda)), g_cam_climb_rate_end_a __attribute__((sda));
 extern float g_cam_climb_rate_end_b __attribute__((sda)), g_cam_climb_rate_start __attribute__((sda));
 extern float g_ship_forward_offset __attribute__((sda));
-extern int hero_get_state_value_b(void);
 
 #define FRAME_TIME 0.020000001f /* 1/60 s */
 #define DEG_TO_RAD 0.017453294f
@@ -37,12 +37,12 @@ static inline float Lerp_L05_004432E0(float from, float to, float t)
 }
 
 /* Moves the camera position at camera+0x30 along its moby's +0xC0 direction by the moby
-   state's speed, which outside level 20 first approaches a goal (func_002702C8). Level 20 adds
+   state's speed, which outside level 20 first approaches a goal (math_step_spring_damper_clamped). Level 20 adds
    a height and a side step interpolated from the record's +0x50 block; level 15 adds an
    interpolated climb (written per arm, so jump2 cross-jumps the common tail) and clamps the
    height to 400..650. A sway along camera+0x10 driven by the record's +0xD4 block follows, then
-   the [5, 1000] box clamp and a pull back towards entry `index` of D_L05_001B2614. The frame's
-   motion is accumulated at record+0x30; the position is copied to D_L05_001B3600. */
+   the [5, 1000] box clamp and a pull back towards entry `index` of g_feltzin_enemy_table. The frame's
+   motion is accumulated at record+0x30; the position is copied to g_ship_saved_position. */
 void cam_update_chase_position_pal(Camera *camera)
 {
     Vec4 motion;

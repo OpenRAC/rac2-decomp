@@ -10,17 +10,8 @@
 #include "game/audio.h"
 #include "game/render.h"
 
-typedef struct Hit {
-    u8 pad00[0x18];
-    u8 f18;
-    u8 f19;
-    u16 f1A;
-    u8 pad1C[0x14];
-} Hit;
 extern float g_fast_shot_spin_degrees __attribute__((sda));
 extern u8 g_last_ray_hit[];
-extern void make_hit_descriptor(void *, u8 *, s32, void *, float);
-extern s32 CollLine(void *, void *, s32, u8 *, s32);
 extern s32 coll_process_hit(float, void *, s32, u8 *, void *);
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float, s32, s32, s32, s32);
 extern void part_draw_sign_band_sparkles(u8 *);
@@ -30,9 +21,9 @@ extern void part_draw_sign_band_sparkles(u8 *);
 void fast_shot_update_pal(Moby *moby) {
     FastShotVars *vars = moby->pvars;
     float move[4];
-    Hit hit1;
+    HitInfo hit1;
     float shot_vec[4];
-    Hit hit2;
+    HitInfo hit2;
     s32 frame_counter;
 
     if (moby->command == 0) {
@@ -46,7 +37,7 @@ void fast_shot_update_pal(Moby *moby) {
         case 0:
             FastVecAdd(move, moby->position, vars);
             make_hit_descriptor(&hit1, moby, 0x80003, vars, vars->radius);
-            hit1.f1A = (u16)moby->oclass;
+            hit1.source_class = (u16)moby->oclass;
             if (CollLine(moby->position, move, 0, moby, 0) != 0 || coll_test_point(moby->position, 0, moby, 0.3f) != 0) {
                 u8 *ray_hit = g_last_ray_hit;
 
@@ -59,9 +50,9 @@ void fast_shot_update_pal(Moby *moby) {
                         shot_vec[2] = 1.0f;
                         shot_vec[3] = HIT_PUSH_MARK;
                         make_hit_descriptor(&hit2, moby, 0x90003, shot_vec, vars->radius);
-                        hit2.f19 = 1;
-                        hit2.f1A = (u16)moby->oclass;
-                        hit2.f18 = 0;
+                        hit2.strength = 1;
+                        hit2.source_class = (u16)moby->oclass;
+                        hit2.kind = 0;
                         if (*(s32 *)(ray_hit + 0x18) == (s32)g_hero.moby) {
                             snd_start_in_slot(0x20, 0, 0);
                         }
@@ -77,9 +68,9 @@ void fast_shot_update_pal(Moby *moby) {
                     shot_vec[2] = 1.0f;
                     shot_vec[3] = HIT_PUSH_MARK;
                     make_hit_descriptor(&hit2, moby, 0x90003, shot_vec, vars->radius);
-                    hit2.f19 = 1;
-                    hit2.f1A = (u16)moby->oclass;
-                    hit2.f18 = 0;
+                    hit2.strength = 1;
+                    hit2.source_class = (u16)moby->oclass;
+                    hit2.kind = 0;
                     if (moby->command == 0) {
                         moby_set_state(moby, 1, -1);
                     }

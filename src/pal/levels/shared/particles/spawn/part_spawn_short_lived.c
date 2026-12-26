@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-/* func_PAL_L08_0034C4A8, the PAL copy of func_L08_0034A078: the same C, where scale func_002A7820(10, 30). */
+/* part_spawn_short_lived_pal, the PAL copy of part_spawn_short_lived: the same C, where scale math_random_int_range(10, 30). */
 extern unsigned char *g_part_tex_l08_short_lived;
 /* Spawns a short-lived particle at a position with a velocity, a random size and color, linked to an owner (PAL: 50 Hz lifetime). */
 unsigned char *part_spawn_short_lived_pal(void *position, void *velocity, int kind, void *owner)

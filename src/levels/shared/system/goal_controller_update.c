@@ -1,5 +1,5 @@
-/* func_L00_00383B90, built with -G8 in a unit of its own. Its data needs three address forms:
- * the D_..._gp views take the plain $gp access, D_L00_001AEDD0[1] is the two-word small
+/* goal_controller_update, built with -G8 in a unit of its own. Its data needs three address forms:
+ * the D_..._gp views take the plain $gp access, g_goal_trail_flags[1] is the two-word small
  * symbol+offset load, and the NOT_SDA pad words split into %hi/%lo.
  */
 #include "common.h"
@@ -7,6 +7,11 @@
 #include "structs/vector.h"
 #include "game/save.h"
 #include "game/audio.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 typedef struct { Vec4f rows[4]; } __attribute__((aligned(16))) ControllerMatrix;
 typedef struct {
     Vec4f goals[2];
@@ -34,24 +39,15 @@ extern char *g_goal_object_list;
 extern char g_default_vector[] MACRO_ADDR;
 extern ControllerContact g_collision_result;
 extern ControllerCamera g_camera_l00_position;
-extern int request_begin_slot(int,int,int,int,unsigned char *);
 extern int sheep_board_create_objects(char *);
-extern void set_identity_rotation_rows(void *),moby_set_state(void *,int,int);
 extern void DrawThreeObjectCounters(void *);
-extern void gfx_add_draw_callback_first(void (*)(void *),void *);
-extern float ApproachValue(float *,float,float),math_step_int_toward_target(int *,int,int);
 extern void twin_guns_update_and_fire(void *),sheep_board_update(void *);
 /* The retail caller passes the object even though the current callee body does not use it. */
 extern void sheep_board_update_same_class(void *),part_l00_spawn_random_burst(void *),sheep_board_destroy_objects(void *);
 extern void part_spawn_goal_hit(unsigned char *,void *);
 extern int coll_process_hit(void *,float,int,char *,void *);
-extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern void vec_transform_by_object_or_given(void *,void *,void *,void *);
-extern void moby_queue_hit(char *,int,int,void *,void *,float);
-extern void DeleteMoby(void *),func_002A0F48(void *);
+extern void func_002A0F48(void *);
 extern void part_spawn_goal_score(void *,void *);
-extern float FastAddRotations(float,float),math_fabs(float);
-extern void matrix_from_basis_rows(void *,void *),matrix_mul_vec3(void *,void *,void *);
 
 /* Update the two-player goal controller and its moving scoring objects. */
 void goal_controller_update(Moby *object)
@@ -157,7 +153,7 @@ destroy:
                     goal+=0x10;
                 }
             }
-            func_002A0F48(object);
+            refresh_moby_spatial_bounds(object);
             if (g_game_l00_mode==7) {
                 int limit=g_goal_limit_b;
                 int timer=object->state_time;

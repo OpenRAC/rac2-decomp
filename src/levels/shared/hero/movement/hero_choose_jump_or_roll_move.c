@@ -1,9 +1,9 @@
-/* func_L00_002CAB08 (648 bytes, 27 places), in its own unit.
+/* hero_choose_jump_or_roll_move (648 bytes, 27 places), in its own unit.
  * Arm 11 returns from inside its test; the later arms are one if/else chain that joins at a
  * single `return 1`, so flow puts a `(use (const_int 0))` after the final (7) arm's call and
  * jump2 cross-jumps arms 10, 16, 13 and 15 into arm 11's call while arm 7 keeps its own, as
  * retail does. The early failures share `fail:` at the end. The byte at 0x001A7AFA is read as
- * D_001A7AF8[2] (the declaration of func_L00_002CB3A8's unit): a symbol-plus-offset .sdata
+ * g_item_owned_flags[2] (the declaration of hero_l00_decide_state's unit): a symbol-plus-offset .sdata
  * address is neither split nor a one-insn operand, so it stays the tied lui/lbu macro outside
  * the preceding branch's delay slot, as in all 192 retail reads of that byte. */
 #include "common.h"

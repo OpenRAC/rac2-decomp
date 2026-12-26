@@ -7,7 +7,7 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/hero.h"
-/* func_PAL_L00_0040D990, the PAL copy of func_L00_00408E58: the same C with the 50 Hz timers and the
+/* charging_weapon_update_pal, the PAL copy of charging_weapon_update: the same C with the 50 Hz timers and the
  * lower level test.
  *
  * It has a unit of its own for -g: the entry pointer and the
@@ -19,11 +19,12 @@
  * then equal to i's at the loop guard and it outlives i, so cse keeps it as the
  * canonical register there: the guard tests done, and i is cleared separately.
  * count and timer share a stack record, which keeps the timer's address out of a
- * register that would be issued ahead of the list's address. D_L00_001A8F00 is
+ * register that would be issued ahead of the list's address. g_game_l00_mode is
  * declared plain: its macro load uses one register for the lui and the lw. */
 #include "pvars/charging_weapon.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
 
 extern void moby_init_first_frame_pal(char *);
 extern void ref_L00_00408E58_00(int, int);
@@ -33,7 +34,6 @@ extern void func_002E6EF8(void (*)(char *), char *);
 extern void gfx_draw_screen_flash_fade(char *);
 extern char *SelectBestTargetInCone(void *, void *, int *, void *, int, int, float, float, float, float, float, int, int);
 extern void SetDeathBits_pal(char *, int, int);
-extern void func_00310440(char *);
 
 extern struct {
     char pad0[0x1230];
@@ -47,11 +47,6 @@ extern struct {
     unsigned char disabled;
 } g_hero;
 
-typedef struct {
-    char pad[0x54];
-    float rate;
-    char pad58[0xe0 - 0x58];
-} RateEntry;
 
 extern int g_game_l00_mode;
 extern int g_pad_held_flags __attribute__((nosda));
@@ -100,8 +95,8 @@ void charging_weapon_update_pal(Moby *moby)
             PlayMobySound(4, 0, moby);
         }
         {
-            RateEntry *entry = (RateEntry *)&g_weapon_l00_table[g_charging_weapon_index].is_weapon;
-            *(f32 *)&vars->cooldown = 1.0f / entry->rate;
+            WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_charging_weapon_index].is_weapon;
+            *(f32 *)&vars->cooldown = 1.0f / entry->shots_per_second;
         }
     } else if (moby->state == 2) {
         if (fast_dec_word_timer(&vars->timer_10)) {
@@ -144,15 +139,15 @@ void charging_weapon_update_pal(Moby *moby)
         SelectBestTargetInCone(moby->position, v, &hits.count, list, 32, 0, 3.1415929794311523f, 1.047197699546814f, 40.0f, 0.0f,
                       0.0f, 0, 0);
         for (i = 0; i < hits.count; i++) {
-            char *target_vars;
+            TargetInfo *target_vars;
             int active;
 
             qcopy_nc(out, list[i] + 16);
             target_vars = moby_get_target_info(list[i]);
             active = 1;
             if (target_vars) {
-                *(float *)((u8 *)out + 8) += *(float *)((u8 *)target_vars + 0x10) * 1.5f;
-                if (*(float *)((u8 *)target_vars + 0) > 100.0f) {
+                *(float *)((u8 *)out + 8) += target_vars->aim_height * 1.5f;
+                if (target_vars->health > 100.0f) {
                     active = 0;
                 }
             }
@@ -168,21 +163,21 @@ void charging_weapon_update_pal(Moby *moby)
                 }
             }
             if (active) {
-                if ((target_vars && *(unsigned char *)((u8 *)target_vars + 0xE) == 1) || *(unsigned char *)((u8 *)target_vars + 0xE) == 2) {
+                if ((target_vars && target_vars->morph == 1) || target_vars->morph == 2) {
                     spark_effect_spawn_pal(out, 0, 0);
                     vars->charge_frames++;
                     SetDeathBits_pal(list[i], 0, 3);
-                    *(unsigned char *)((u8 *)target_vars + 0xE) = 2;
-                } else if (target_vars && *(unsigned char *)((u8 *)target_vars + 0xE) != 3) {
+                    target_vars->morph = 2;
+                } else if (target_vars && target_vars->morph != 3) {
                     spark_effect_spawn_pal(out, 0, 0);
                     vars->charge_frames++;
                     SetDeathBits_pal(list[i], 0, 3);
-                    func_00310440(list[i]);
+                    DeleteMoby(list[i]);
                 }
             } else {
-                *(float *)((u8 *)target_vars + 0) -= 20.0f;
-                if (*(float *)((u8 *)target_vars + 0) < 0.0f) {
-                    *(float *)((u8 *)target_vars + 0) = 0.0f;
+                target_vars->health -= 20.0f;
+                if (target_vars->health < 0.0f) {
+                    target_vars->health = 0.0f;
                 }
             }
         }

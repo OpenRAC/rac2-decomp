@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
 
 extern UiState *g_ui;
-extern int UpdateFourOptionMenuInput(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int camera_screen_panel_update_us2(int value) {
@@ -53,7 +53,6 @@ void subtitles_screen_panel_draw_us2(void) {
         subtitles_screen_draw(&g_ui->subtitles_screen);
 }
 
-extern int progressive_scan_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int progressive_scan_screen_panel_update_us2(int value) {
@@ -70,7 +69,6 @@ void progressive_scan_screen_panel_draw_us2(void) {
         progressive_scan_screen_draw(&g_ui->progressive_scan_screen);
 }
 
-extern int widescreen_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int widescreen_screen_panel_update_us2(int value) {

@@ -3,8 +3,9 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/moby_blocks.h"
 
-/* func_US2_002A7AA8, the USA v2.00 copy of func_002A6C58: the same C, where flag 0x1000 skips the extra-bolts draw. */
+/* SetDeathBits_us2, the USA v2.00 copy of SetDeathBits: the same C, where flag 0x1000 skips the extra-bolts draw. */
 typedef struct {
     unsigned char pad00[0x46];
     short kind;
@@ -38,7 +39,7 @@ void SetDeathBits_us2(Moby *moby, int flags, int spawn_arg)
     int multiplier;
     int slot, bonus, reward, extra, i, j, total;
     unsigned short count;
-    char *info;
+    TargetInfo *info;
     float bolts;
     int dropflags;
     if (moby->uid < 0 || (moby->bolt_source & 0x80)) return;
@@ -65,7 +66,7 @@ void SetDeathBits_us2(Moby *moby, int flags, int spawn_arg)
             else reward = stat_scale_by_nibble_lookup(g_reward_scale_table_a, (short)count, moby->uid);
         }
         info = moby_get_target_info(moby);
-        if (info && (unsigned char)info[0x17] != 255) {
+        if (info && (unsigned char)info->hit_kind != 255) {
             if (slot >= 0) {
                 total = 0;
                 for (i = 0; i < 56; i++) total += g_reward_weight_table[slot][i];
@@ -73,7 +74,7 @@ void SetDeathBits_us2(Moby *moby, int flags, int spawn_arg)
                     for (j = 0; j < 56; j++) g_help_entry_state[j] += g_reward_weight_table[slot][j] * (reward + bonus) / total;
                 }
                 g_reward_moby_slots[slot] = 0;
-            } else g_help_entry_state[(unsigned char)info[0x17]] += reward + bonus;
+            } else g_help_entry_state[(unsigned char)info->hit_kind] += reward + bonus;
         }
         g_player_stats.reserve -= bonus;
         g_player_stats.earned += reward + bonus;

@@ -8,14 +8,12 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 
-extern s32 FastDecTimer(s16 *timer);
 extern s32 subtitle_request_voice_line_pal(s32 key, s32 selection);
 extern void value_set_entry_by_index_pal(s32 first, s32 second);
 extern u16 g_two_step_trigger_flag;
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern u32 g_two_step_trigger_step[] __attribute__((sda));
-extern s32 func_001163B0(void);
 extern u8 *g_orbiting_effect_type_table;
 
 /* Watches the hero in two steps, first for one action and then for another, and then triggers an event with a sound. (PAL: 50 Hz timings) */
@@ -67,4 +65,3 @@ void two_step_hero_trigger_update_pal(Moby *moby) {
     }
     return;
 }
-

@@ -22,4 +22,3 @@ void mpeg_dec_start_us2(unsigned char *object)
     }
     mpeg_dec_swap_state(object, 3);
 }
-

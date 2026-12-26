@@ -5,6 +5,7 @@
 #include "game/save.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "pvars/maktar_nebula_swing_platform.h"
 #include "structs/voice.h"
@@ -23,7 +24,6 @@ extern int swing_platform_is_leading(void *);
 extern int group_are_mobys_settled(void *);
 extern void group_reset_moby_hit_points(void *);
 extern int group_update_effect_mobys(void *, void *);
-extern void gfx_add_draw_callback_first(void (*)(char *), void *);
 extern void gfx_draw_energy_sheet(char *);
 typedef union { int i[0x20]; float f[0x20]; } PlatState;
 

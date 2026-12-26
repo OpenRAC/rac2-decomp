@@ -1,14 +1,16 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/particles.h"
-#include "game/math.h"
-#include "game/save.h"
 #include "game/collision.h"
 #include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
 #include "game/render.h"
-/* func_PAL_L00_00424128, the PAL copy of func_L00_0041EE58: the same C, where rename func_L00_0041FC20 becomes func_PAL_L00_00424EF0; rename func_00334160 becomes func_PAL_00335DD0; rename func_L00_004200F0 becomes func_PAL_L00_004253C0. */
+#include "game/save.h"
+
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+extern void part_steer_effect_direction(int, void *, int);
+/* homing_l00_shot_update_4_pal, the PAL copy of homing_l00_shot_update_4: the same C, where rename part_l00_spawn_impact_spark_burst_2 becomes part_l00_spawn_impact_spark_burst_2_pal; rename weapon_start_health_drain becomes weapon_start_health_drain_pal; rename rocket_spawn_smoke_burst becomes rocket_spawn_smoke_burst_pal. */
 #include "pvars/homing_shot3209.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -17,15 +19,14 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 
-/* Homing shot, the twin of func_L00_003E2510 (L00_003D37E8-missile.c), with the same shape: the
+/* Homing shot, the twin of UpdateHomingMissile (update_homing_missile.c), with the same shape: the
  * lead correction and the length call share a tail that jump2 cross-jumps, and the store to t on
  * the other arm stops gcse propagating t over tracking_delta past the join. */
 extern int moby_is_target_dead(char *);
-extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_impact_spark_burst_2_pal(void *, int, int);
 extern int weapon_start_health_drain_pal(void *, int, int);
 extern void rocket_spawn_smoke_burst_pal(void *);
-/* func_L00_002E6EF8 in 23 programs, its twin in levels 08, 09, 19 and 30. */
+/* gfx_add_draw_callback_third in 23 programs, its twin in levels 08, 09, 19 and 30. */
 extern void ref_L00_0041EE58_00(void (*)(void *), void *);
 extern CollisionHit g_collision_result;
 extern char g_default_vector[] __attribute__((sda));

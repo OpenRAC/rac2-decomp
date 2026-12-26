@@ -1,11 +1,12 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
-#include "game/audio.h"
 #include "game/animation.h"
-/* func_PAL_L08_00428EA8, the PAL copy of func_L08_00423970: the same C, where the func_002A7820 timers take
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
+/* sandfly_update_pal, the PAL copy of sandfly_update: the same C, where the math_random_int_range timers take
    the 50 Hz scale except the first, the frame limits become 200, 100 and 300, and the rise and fall rates
    become 0.010000001f, 0.006f, 0.6f and 0.00392f. */
 #include "pvars/sandfly.h"

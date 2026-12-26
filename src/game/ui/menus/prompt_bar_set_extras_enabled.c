@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/gameplay.h"
 #include "game/particles.h"
 
 
@@ -17,7 +18,6 @@ extern char *F8b17817c_FUN_00336968(char *block);
 
 extern void *F8b17817c_FUN_003366D0(char *block);
 
-extern int Ffb202470_FUN_0033AB50(char *p);
 
 /* Measured target: byte-identical across all 27 levels. */
 /* Turns the extra labels of the button prompt bar on or off. */
@@ -126,15 +126,9 @@ char *map_screen_construct(UiMapScreen *object)
 }
 
 
-/* func_0033B170 is matched in 0033AE20-g8.c (-G8 small data). */
-
-/* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
-
-
 /* Cleans up the button prompt bar inside this menu and gives the menu back. */
 char *progressive_scan_screen_construct(UiToggleScreen *object)
 {
     Ffb202470_FUN_0033AB50(&object->prompts);
     return object;
 }
-

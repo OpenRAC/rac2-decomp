@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "game/ui.h"
+#include "game/moby.h"
 /* Special map coordinates for the current level. The absolute aliases name
  * the same adjoining float blocks as the GP scalars; offset accesses retain
  * retail's absolute loads. The four coordinate pairs occupy 32 bytes, hence
@@ -21,7 +22,6 @@ extern int g_map_mode __attribute__((nosda));
 extern float g_map_point_x_default_b __attribute__((sda));
 extern float g_map_variant_point_x[8] __attribute__((sda));
 extern float g_map_variant_point_y[] __attribute__((section(".sdata")));
-extern int moby_get_current_variant_index(void);
 /* Callers pass (x, y, &u, &v, level): the player's coordinates in $f12/$f13, the two result
  * pointers in $a2/$a3 and the level number on the stack. This body keys on the global level
  * and the player view, so the coordinates and the level are unused. */

@@ -8,8 +8,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
-
-/* func_L12_0041E3E8 is defined in L12_0041E3E8-update-g8.c. */
+#include "game/moby.h"
+#include "game/collision.h"
 
 /* Tells if the given moby has reached its final state. */
 s32 linked_moby_is_finished(Moby *self) {
@@ -17,7 +17,6 @@ s32 linked_moby_is_finished(Moby *self) {
 }
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
-extern void vec_transform_and_set_height(char *, char *, char *, char *, f32);
 extern void part_spawn_masked_debris(void *, s32, void *, f32, f32, f32, f32, s32);
 
 /* Sets off the moby: spawns a small burst, adds one to the saved progress counter and plays a sound. */
@@ -48,30 +47,11 @@ void linked_moby_trigger_burst(u8 *moby) {
     PlayMobySound(1, 0, self);
 }
 
-/* func_L12_0041EA18 is defined in L12_0041EA18-g8.c. */
-
-/* func_L12_0041EDB8 is defined in L12_0041E3E8-split-g8.c (this unit keeps split addresses). */
-
-/* func_L12_00420660 is defined in L12_0041E3E8-g8.c. */
-
-/* func_L12_00420838 is defined in L12_00420838-flags-g8.c. */
-
-/* func_L12_00420950 is defined in L12_00420950-g8.c. */
-
-/* func_L12_00420B78 is defined in L12_00420950-g8.c. */
-
-/* func_L12_00421110 is defined in L12_0041E3E8-g8.c. */
-
-/* func_L12_004212C0 is defined in L12_004212C0-g8.c. */
-
-/* func_L12_00424370 is defined in L12_00424370-g8.c. */
-
 extern s32 *g_path_zone_table[];
 
 extern s32 *g_path_zone_table[];
-extern s32 CollLine(void *from, void *to, s32 mode, void *self, s32 flags);
 
-/* Picks the first point of the object's list (D_L12_001FEAC0, chosen by the state's +0x298)
+/* Picks the first point of the object's list (g_path_zone_table, chosen by the state's +0x298)
    other than the current one (+0x2B0) that it can see: both ends are raised by 0.5, and a
    zero result from the sight test means clear. Returns that point's index, or the current
    one when none is clear. */
@@ -96,8 +76,6 @@ s32 path_find_visible_point(Moby *object)
     return state->number;
 }
 
-/* func_L12_00425178 is defined in L12_00425178-g8.c. */
-
 extern s32 *g_path_zone_table[];
 
 /* Looks along the path for a point at the hero's height that the hero is close to, and remembers it as the target point. */
@@ -118,7 +96,6 @@ void path_find_nearby_point_at_hero_height(Moby *self) {
 extern s32 g_spark_timer_min __attribute__((sda));
 
 extern u8 g_zone_event_flag;
-extern void func_L12_0031E1D0(u8 *, s32, s32);
 
 /* Waits for the hero to enter its zone, then marks the level event and moves on. */
 void zone_event_trigger_update(u8 *moby) {
@@ -130,13 +107,11 @@ void zone_event_trigger_update(u8 *moby) {
         if (vars->cuboid_index != -1) {
             if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
                 g_zone_event_flag = 1;
-                func_L12_0031E1D0(self, 1, -1);
+                moby_set_state(self, 1, -1);
             }
         }
     }
 }
-
-/* func_L12_004285A8 is defined in L12_004285A8-g32.c. */
 
 extern u8 *SpawnSpinningSparkParticle(void *, f32, f32, f32, s32, void *, f32, u32, s32);
 
@@ -190,7 +165,3 @@ void part_spawn_three_sparks(Moby *self)
         spark2[3] = 0x44;
     }
 }
-
-/* func_L12_00429610 is in L12_00429610.c. */
-
-/* func_L12_00429868 is defined in L12_0041E3E8-g8.c. */

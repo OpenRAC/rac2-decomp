@@ -10,8 +10,6 @@ int pending_request_get_us2(void) {
 }
 
 
-
-
 /* Returns whether a request was pending and clears the flag. */
 int pending_request_take_us2(void) {
     int value = g_pending_request_flag;
@@ -19,5 +17,3 @@ int pending_request_take_us2(void) {
     g_pending_request_flag = 0;
     return value != 0;
 }
-
-

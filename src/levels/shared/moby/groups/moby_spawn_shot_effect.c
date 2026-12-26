@@ -3,9 +3,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 
-extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern void gfx_draw_energy_blast(char *);
 extern float g_shot_base_speed __attribute__((sda));
 extern float g_shot_l05_speed_scale __attribute__((sda));

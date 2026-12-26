@@ -3,8 +3,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-/* The -G8 sibling of L03_003F09C0.c: with -G8 the level globals are re-materialised at each use, as in retail. */
+/* The -G8 sibling of endako_boss_start_area_objects.c: with -G8 the level globals are re-materialised at each use, as in retail. */
 
 extern s32 g_frame_l03_counter;
 extern u8 *g_moby_record_base;
@@ -13,9 +15,6 @@ extern u8 g_item_slot_to_record[];
 extern s32 g_item_ammo_counts[];
 extern struct { u8 pad[0xE0]; } g_weapon_l03_table[];
 extern s16 *g_wake_object_lists[];
-extern void nanotech_crate_init(u8 *obj);
-extern f32 func_002EF158(u8 *a, u8 *b);
-extern void func_002EC510(u8 *obj, u8 *pos, u8 *vel, s32 a3, s32 t0);
 
 /* Every 64th tick: when one of the 56 tracked entries is below a tenth of its limit, wakes the
    objects listed for the state that are in range. */
@@ -46,9 +45,9 @@ void endako_wake_objects_low_counters(Moby *self)
                 obj = g_moby_record_base + (((u16)*list & 0x7FFF) << 8);
                 if (moby_is_state_six(obj) != 0 && *(s32 *)(obj->pvars + 0x100) >= 0x3D) {
                     pos = obj->position;
-                    if (func_002EF158(g_hero.motion.pos, pos) > 3.0f) {
+                    if (fast_vec_dist(g_hero.motion.pos, pos) > 3.0f) {
                         nanotech_crate_init(obj);
-                        func_002EC510(obj, pos, obj->rot, 0, 0);
+                        moby_fuse_linked_objects(obj, pos, obj->rot, 0, 0);
                     }
                 }
             } while (*list++ >= 0);

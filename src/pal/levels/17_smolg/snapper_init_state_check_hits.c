@@ -1,4 +1,4 @@
-/* func_PAL_L17_003ED568 (964 bytes, Smolg): the PAL copy of func_L17_003E8A58
+/* snapper_init_state_check_hits_pal (964 bytes, Smolg): the PAL copy of snapper_init_state_check_hits
  * (src/levels/17_smolg/snapper_init_state_check_hits.c) with its rates for 50 Hz: the 60-frame count
  * is 50, the per-frame rates are scaled by 6/5 (1/60 -> 0.02, 1/120 -> 0.012) and the
  * per-frame-squared ones by 36/25 (1/240 -> 0.006, 1/720 -> 0.002, 1/90 -> 0.016, 1/3 -> 0.4).

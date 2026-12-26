@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/animation.h"
+#include "structs/impact.h"
 
 /* Built with -frac2-hazard-labels (config/cflags.txt). The second `t20 <= 0.0f` test reuses
    the compare its other path already made, so a forward branch reaches the join label
@@ -18,8 +19,7 @@ extern u16 *g_condition_target_lists[];
 extern u8 *g_moby_l18_table[] __attribute__((sda));
 extern s32 g_max_l18_group_index[] __attribute__((sda));
 
-extern void func_002A0F48(u8 *);
-extern s32 weapon_select_aim_target(u8 *, s32, s32, s32, float, float);
+extern s32 weapon_select_aim_target(u8 *, s32, float, float, s32, s32);
 extern void extermibot_destroy_piece_and_parts(u8 *);
 extern void extermibot_release_all_group_pieces(u8 *);
 extern void extermibot_set_anim_on_parts(u8 *, s32, s32, s32);
@@ -29,7 +29,7 @@ extern s32 extermibot_is_in_attack_state(u8 *);
 void extermibot_update_hits(Moby *object)
 {
     ExtermibotVars *state = object->pvars;
-    u8 *hit;
+    Impact *hit;
     u8 *otherMoby;
     u16 *idList;
     u8 savedAnim;
@@ -40,12 +40,12 @@ void extermibot_update_hits(Moby *object)
 
     hit = moby_get_hit(object, 0x10000, 1);
     if (hit != 0) {
-        if (*(u8 **)(hit + 0x20) != 0) {
-            if (*(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) == MOBY_CLASS_EXTERMIBOT_LEGS || *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) == 0xF9E /* moby class 3998 */)
-                *(s32 *)(hit + 0x2C) = 0;
+        if (*(u8 **)(&hit->source) != 0) {
+            if (*(s16 *)(*(u8 **)(&hit->source) + 0xAA) == MOBY_CLASS_EXTERMIBOT_LEGS || *(s16 *)(*(u8 **)(&hit->source) + 0xAA) == 0xF9E /* moby class 3998 */)
+                *(s32 *)(&hit->damage) = 0;
         }
         if ((u8)(object->state - 1) < 2)
-            *(s32 *)(hit + 0x2C) = 0;
+            *(s32 *)(&hit->damage) = 0;
     }
     savedAnim = object->prev_state;
     if (moby_apply_damage_to_object(object, &state->reaction.fade.timer, 0)) {
@@ -85,7 +85,7 @@ void extermibot_update_hits(Moby *object)
                 newPart->update_dist = object->update_dist;
                 state->child_7C4->draw_dist = (u16)object->draw_dist;
                 *(long *)(((u8 *)(void *)state->child_7C4) + 0x38) = object->light;
-                func_002A0F48((void *)state->child_7C4);
+                refresh_moby_spatial_bounds((void *)state->child_7C4);
                 state->child_7C4->collision = 0;
                 if ((((u8 *)(void *)state->child_7C4))[0x43] != 0x14)
                     anim_start_blended((void *)state->child_7C4, 0x14, 0, 3);
@@ -131,7 +131,7 @@ void extermibot_update_hits(Moby *object)
             extermibot_destroy_piece_and_parts(object);
     }
     state->patrol_kind =
-        weapon_select_aim_target(object, state->aim_target, 0, 0, state->range, 0.0f);
+        weapon_select_aim_target(object, state->aim_target, state->range, 0.0f, 0, 0);
     if (object->state < 4) {
         if (object->state != 3)
             return;

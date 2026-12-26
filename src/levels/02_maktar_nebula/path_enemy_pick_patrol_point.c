@@ -6,7 +6,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 
-/* func_L02_003CAE68 is a unit of its own: it needs the opt-in quadword-copy profile
+/* path_enemy_pick_patrol_point is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
 
 extern Vec4f *g_route_polygons[];
@@ -16,8 +16,8 @@ extern int g_group_max_index __attribute__((sda));
 
 
 /* Builds the actor's target point: the path's middle point plus an offset of `len` (the distance
-   from that middle point to the path's first point) at a random angle (func_002A7940), adjusted by
-   func_L02_0032EF10.  For path step 0 it then walks the group's id list, and when the way from
+   from that middle point to the path's first point) at a random angle (math_random_angle), adjusted by
+   path_clamp_move_to_area.  For path step 0 it then walks the group's id list, and when the way from
    the actor to the point passes within 3.0 of an entity that the actor is not itself within 3.0
    of, the point becomes the actor's own position (the 16-byte copy).
    Spelling: the walk is the matched id-list walk (a `for` loop with the redundant `p != 0 &&`

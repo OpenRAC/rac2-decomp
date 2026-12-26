@@ -15,17 +15,15 @@ extern char *g_cloud_sparkle_transforms MACRO_ADDR;
 extern char g_view_origin_vec[];
 extern CloudVec g_cloud_sparkle_points[];
 extern short g_sparkle_class_table[];
-extern void vec_subtract_vec4(void *, void *, void *);
-extern float math_smooth_step(float);
 extern void *part_spawn_effect_record(void *, int, float);
 
 /* Two-state update. State 0 builds three z rotations (0, 2pi/3, -2pi/3), eighteen local
-   points, and for each entry of the object's D_L10_001A9014 list transforms six of them
-   (set chosen through the primitive's D_L10_002273C0 class) into D_L10_0026CEA0. State 1
+   points, and for each entry of the object's g_cloud_sparkle_lists list transforms six of them
+   (set chosen through the primitive's g_sparkle_class_table class) into g_cloud_sparkle_points. State 1
    advances a phase and, for each of the 1056 stored points in front of the view, draws a
    0x33AA00 glow whose alpha follows the angle to a wandering direction.
    This unit is built with -fno-rerun-loop-opt (config/cflags.txt): the second loop pass
-   would hoist D_L10_0026CEA0's high half out of the list loop, which retail recomputes.
+   would hoist g_cloud_sparkle_points's high half out of the list loop, which retail recomputes.
    The initial values of k, entry, prim, transform and case 0's i only size gcse's
    expression table (185 buckets), which orders the matrix pointers' registers as retail. */
 void cloud_sparkle_field_update_pal(Moby *object) {

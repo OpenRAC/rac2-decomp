@@ -5,12 +5,16 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
-#include "game/render.h"
-#include "game/math.h"
-#include "game/audio.h"
-#include "game/moby.h"
+#include "game/camera.h"
 #include "game/gameplay.h"
-#include "game/particles.h"
+#include "game/moby.h"
+#include "game/save.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/render.h"
+
+extern int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0_c, float red, float green,
+    float blue);
 
 /* Level 23 globals the retail code reaches through $gp. */
 extern char *g_mothership_boss_moby __attribute__((sda));
@@ -40,7 +44,6 @@ extern int g_charged_blast_timer_max __attribute__((sda));
 
 extern float g_boss_timer_value __attribute__((sda));
 
-extern void func_31A108(int);
 
 extern void mothership_release_effect_handles(char *);
 
@@ -73,7 +76,7 @@ void mothership_turn_joints(char *moby, float deltaA, float deltaB) {
 }
 
 
-extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern char *SpawnExplosion(char *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Builds the measured vector when the state's first word names the argument, and lays out the call. */
 /* Spawns hit sparks on the thing that was hit (more if it is the hero) and plays a sound unless it is a shield. */
@@ -91,9 +94,9 @@ void part_l23_spawn_hit_sparks(char *hitMoby) {
         hitOffset.f[3] = 1.0f;
         matrix_mul_vec3((char *)&hitOffset, (char *)&hitOffset, hitMoby + 0xC0);
         FastVecAdd((char *)&hitOffset, (char *)&hitOffset, heroBase->motion.pos);
-        SpawnExplosion((char *)&hitOffset, 0, 10, 10, 10, 25, 30, 0, 3.0f, 20.0f, 0, 1, 0, 0);
+        SpawnExplosion((char *)&hitOffset, 3.0f, 0, 10, 10, 10, 25, 30, 0, 0, 1, 0, 0, 20.0f);
     } else {
-        SpawnExplosion(hitMoby + 0x10, 0, 25, 20, 20, 15, 25, 1, 1.5f, 20.0f, 0, 0, 0, 0);
+        SpawnExplosion(hitMoby + 0x10, 1.5f, 0, 25, 20, 20, 15, 25, 1, 0, 0, 0, 0, 20.0f);
     }
     if (*(short *)(hitMoby + 0xAA) != 0x118F /* moby class 4495 */)
         PlayMobySound(3, 0, g_mothership_boss_moby);
@@ -236,16 +239,16 @@ void mothership_free_effect_handles(void) {
     mothership_release_effect_handles(g_mothership_boss_moby);
     state = *(char **)(g_mothership_boss_moby + 0x68);
     if (*(char **)(state + 0x620) != 0) {
-        func_31A108((int)*(char **)(state + 0x620));
+        DeleteMoby((int)*(char **)(state + 0x620));
         *(char **)(state + 0x620) = 0;
     }
     if (*(char **)(state + 0x624) != 0) {
         snd_stop_both_looping();
-        func_31A108((int)*(char **)(state + 0x624));
+        DeleteMoby((int)*(char **)(state + 0x624));
         *(char **)(state + 0x624) = 0;
     }
     if (*(char **)(state + 0x614) != 0) {
-        func_31A108((int)*(char **)(state + 0x614));
+        DeleteMoby((int)*(char **)(state + 0x614));
         *(char **)(state + 0x614) = 0;
     }
 }
@@ -258,7 +261,7 @@ int mothership_is_blast_cooling_down(void) {
     return 0;
 }
 
-/* Zero when the value is among the first D_L23_001B38C0 words of the table, else one. */
+/* Zero when the value is among the first g_mothership_slot_count words of the table, else one. */
 /* Says whether a value is not yet in the list of used slots. */
 int mothership_is_value_not_in_slots(int value) {
     int *table = &g_mothership_scan_slots;
@@ -275,13 +278,10 @@ extern int g_boss_part_age_counter __attribute__((sda));
 
 extern unsigned char g_game_flag_table[];
 
-extern void level_store_value_pair(int, int);
-
-extern void level_set_dependent_value(void);
 
 /* Releases the five slot objects and the level object, then raises three flags. The flags are
  * written through a pointer set after the calls, as retail's `lui`/`addiu` base with the 0x88 and
- * 0xA1 displacements; written as D_001395B8[0xA1] and [0x88], the high half is hoisted into a
+ * 0xA1 displacements; written as g_game_flag_table[0xA1] and [0x88], the high half is hoisted into a
  * saved register (160 bytes). */
 /* Removes the boss parts and boss object, then marks the fight as finished. */
 void mothership_destroy_parts(void) {
@@ -308,7 +308,7 @@ void mothership_destroy_parts(void) {
     flags[0x88] = 1;
 }
 
-/* The state at +0x68 as func_L23_0041BE70 reads it. Indexing the slot array through the
+/* The state at +0x68 as mothership_attach_hit_effect reads it. Indexing the slot array through the
  * struct keeps the base first in the address sum (`addu $v0,$a0,$v0`); pointer arithmetic
  * puts the scaled index first. */
 typedef struct Vars {
@@ -322,7 +322,6 @@ typedef struct Vars {
 /* A scalar: declared as an array, its address is scheduled differently in the two calls. */
 extern int g_boss_effect_position;
 
-extern void moby_queue_hit_default_push(void *, int, int, void *, float);
 
 /* Attaches the level object, the indexed slot or the held object, with the argument's two
  * words. The two early returns give retail's arm layout: [no held object][slot][held]. */
@@ -443,7 +442,7 @@ extern int g_effect_pools[3][60];
 extern int part_spawn_effect_in_free_slot(char *, void *, int, int);
 
 /* Draws a row (0, 1 or 2, the last one only when the byte at +0x43 is not 6) and hands the
- * position to func_L23_0041C8C0 with that row. The search for a free slot is retail's: its
+ * position to part_spawn_effect_in_free_slot with that row. The search for a free slot is retail's: its
  * result is never used. The three cases make cc1 build the decision tree rooted on 1 (with two,
  * it emits a comparison chain from 0). */
 /* Picks a random effect row and spawns the effect at the given position. */
@@ -510,8 +509,6 @@ extern float g_boss_hit_point[4] __attribute__((sda));
 
 extern int g_charged_l23_blast_timer_2;
 
-
-extern void cam_play_effect_on_target(void *, int, int, VecQuad *, float *, int);
 
 extern void *slot_effect_create(void *, void *, int, int, int, int, int, int, float, int, int, int, int, int);
 
@@ -582,7 +579,7 @@ void mothership_update_charged_blast(C0E8Moby *boss) {
                 impulse[3] = HIT_PUSH_MARK;
                 cam_play_effect_on_target((void *)state->handle, 0x10007, 0x46, &spawnPos, impulse, 0);
                 g_charged_l23_blast_timer_2 = g_charged_blast_saved_value;
-                SpawnExplosion((char *)g_boss_hit_point, 1, 5, 0x46, 3, 15, 20, 1, 3.0f, 20.0f, 0, 1, 0, 0);
+                SpawnExplosion((char *)g_boss_hit_point, 3.0f, 1, 5, 0x46, 3, 15, 20, 1, 0, 1, 0, 0, 20.0f);
             }
         }
     } else if (g_charged_l23_blast_timer > 0) {
@@ -601,7 +598,7 @@ void mothership_update_charged_blast(C0E8Moby *boss) {
                     spawnPos = boss->pos;
                     impulse[3] = HIT_PUSH_MARK;
                     cam_play_effect_on_target(boss, 0x10007, 0x46, &spawnPos, impulse, 0);
-                    SpawnExplosion((char *)g_boss_hit_point, 1, 5, 0x46, 3, 15, 20, 1, 3.0f, 20.0f, 0, 1, 0, 0);
+                    SpawnExplosion((char *)g_boss_hit_point, 3.0f, 1, 5, 0x46, 3, 15, 20, 1, 0, 1, 0, 0, 20.0f);
                 }
             }
         }

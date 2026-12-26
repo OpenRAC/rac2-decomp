@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 
-/* func_PAL_L09_003E76B0, the PAL copy of func_L09_003E3288: the same C, where the clock is scaled
+/* region_scan_objects_pal, the PAL copy of region_scan_objects: the same C, where the clock is scaled
    for 50 Hz and its limit goes from 432000 to 360000 frames. In a unit of its own for the same
    reason as the template: retail'vars gcse ran on the unsplit flow graph here
    (-frac2-gcse-unsplit-edges, config/cflags.txt), so PRE puts the moby'vars state-byte load at the

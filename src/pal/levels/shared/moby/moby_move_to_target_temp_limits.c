@@ -26,4 +26,3 @@ int moby_move_to_target_temp_limits_pal(void *moby, void *target, int flag_mask,
     *(float *)(controller + 0x20) = old_accel;
     return result;
 }
-

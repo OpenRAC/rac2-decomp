@@ -1,6 +1,8 @@
 #include "common.h"
-#include "game/ui.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/ui.h"
+
 
 typedef struct {
     u8 pad00[0x11];
@@ -37,8 +39,6 @@ typedef struct {
 
 extern f32 g_blend_matrices[][4];
 extern void anim_start_immediate(MobyView *, int, int);
-extern int moby_alloc_object_slot(void *);
-extern void func_002A2450(MobyView *, int);
 
 /* Start an animation blended over a number of frames (or at once when there are none). */
 void anim_start_blended_with_flags(MobyView *m, int anim, int f41, int frames, int flags)
@@ -53,7 +53,7 @@ void anim_start_blended_with_flags(MobyView *m, int anim, int f41, int frames, i
             int slot_flags = slot;
             if (flags & 1) slot_flags |= 0x100;
             if (flags & 2) slot_flags |= 0x200;
-            func_002A2450(m, slot_flags);
+            capture_moby_blend_pose(m, slot_flags);
             qcopy(g_blend_matrices[slot], m->f80);
             if (m->f42 != 0xFF) m->fA9 = m->f42;
             m->f42 = 0xFF;

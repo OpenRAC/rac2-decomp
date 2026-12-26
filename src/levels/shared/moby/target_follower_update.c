@@ -52,7 +52,7 @@ extern s32 g_follower_scatter_params_b[2] __attribute__((sda));
 
 extern void level_set_record_payload_by_key(void *, int, int, void *);
 extern void part_spawn_random_spark_rays(char *, char *, float, float);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Per-frame update of the moby class 2503 object: it waits for its group, spawns a helper moby,
    then follows the target and blows up when hit. */
@@ -69,7 +69,7 @@ void target_l00_follower_update(Moby *self)
     u8 *zero_entry;
     u8 *marker;
     u8 *marker_b;
-    u8 *moby;
+    Moby *moby;
     s32 moby_id;
     s32 i;
 
@@ -138,7 +138,7 @@ void target_l00_follower_update(Moby *self)
                 snd_play_from_class_bank(0, 0, st->moby, 0xE9B /* moby class 3739 */);
                 here = *(Vec *)self->position;
                 part_spawn_random_spark_rays((char *)st->moby, (char *)&here, 1.5f, 0.116666675f);
-                SpawnExplosion(st->moby + 0x10, 0, 25, 20, 20, 20, 45, 0, 0.85f, 20.0f, 1, 0, 0, 0);
+                SpawnExplosion(st->moby + 0x10, 0.85f, 0, 25, 20, 20, 20, 45, 0, 1, 0, 0, 0, 20.0f);
                 for (clear_ids = g_level_reloc_record[st->group];
                      clear_ids != 0 && ((s16)clear_ids[-1] >= 0 || clear_ids == g_level_reloc_record[st->group]); clear_ids++) {
                     marker_b = g_tie_table + ((*clear_ids & 0x7FFF) << 5);

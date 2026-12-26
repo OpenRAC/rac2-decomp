@@ -7,6 +7,7 @@
 
 #include "pvars/gorn_path_mover.h"
 #include "structs/moby.h"
+#include "structs/flight_motion.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GornPathMoverWaitInitVars {
@@ -16,8 +17,6 @@ typedef struct GornPathMoverWaitInitVars {
     /* 0x270 */ s32 unk_270;
     /* 0x274 */ s32 unk_274;
 } GornPathMoverWaitInitVars;
-
-/* func_L15_00435E80 is in L15_00435E80.c. */
 
 /* Puts a path-mover object into its waiting state: sets its timers, speed and flags. */
 void gorn_path_mover_wait_init_pal(Moby *moby) {
@@ -47,12 +46,9 @@ typedef struct GornPath {
 extern char *g_path_l15_table[];
 extern void gorn_path_mover_init_pal(char *);
 extern void gorn_path_mover_start_follow_pal(void);
-extern void level_append_object(void *, void *, int, int);
 extern s32 g_ship_damage_effect_count[] __attribute__((sda));
 extern s32 g_gorn_ship_damage_joints[] SDATA(D_L15_001B1780);
 extern s32 g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
-
-/* func_L15_004363C8 is in L15_004363C8-g8.c. */
 
 /* Advance through the path points, pausing when an odd encoded action supplies
    a duration in seconds. The path has a 16-byte header and 16-byte points. */
@@ -74,11 +70,11 @@ void gorn_path_mover_update_pal(char *object) {
         break;
     case 1: {
         GornPath *path;
-        char *owner;
+        FlightMotion *owner;
         int index;
 
         DrawPath(mover, state->path, 0x8000FF00, 0x81, 0.75f, 1);
-        owner = (char *)moby_get_motion_data(mover);
+        owner = moby_get_motion_data(mover);
         path = (GornPath *)g_path_l15_table[state->path];
         if (follower_has_reached_target(mover) != 0) {
             index = state->point_index;
@@ -95,7 +91,7 @@ void gorn_path_mover_update_pal(char *object) {
                     }
                 }
                 follower_set_push_vector(mover, (char *)&path->points[state->point_index]);
-                *(int *)(owner + 0x130) = 0x196E6B;
+                owner->state_timer = 0x196E6B;
             }
         }
         follower_set_state(mover, 0xC);
@@ -120,9 +116,9 @@ extern void level_set_object_state_field(int arg0, int value);
 void gorn_path_mover_init_pal(char *object) {
     Moby *moby = object;
     GornPathMoverVars *vars = moby->pvars;
-    char *motion = (char *)moby_get_motion_data((unsigned char *)object);
+    FlightMotion *motion = moby_get_motion_data((unsigned char *)object);
 
-    *(int *)(motion + 0x148) = 100;
+    motion->max_health = 100;
     moby_init_spawned_sub_object_pal(moby, 1);
     vars->info.health = 100.0f;
     moby->state = 1;
@@ -134,8 +130,6 @@ void gorn_path_mover_init_pal(char *object) {
     vars->point_index = 0;
     vars->unk_270 = 0;
     vars->fire_delay = 0;
-    *(int *)(motion + 0x154) = (int)&vars->target_distance;
+    motion->path_speed = (int)&vars->target_distance;
     level_set_object_state_field((int)moby, 0xFFFF);
 }
-
-

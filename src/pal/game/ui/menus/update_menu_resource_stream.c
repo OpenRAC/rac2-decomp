@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "game/ui.h"
 
 typedef struct {
     short text;
@@ -86,7 +87,6 @@ typedef struct {
     u8 pad25[3];
 } Settings;
 extern short snd_pump_music_and_disc_read_pal(int);
-extern int menu_stream_chunk_get_size(int);
 extern int menu_stream_chunk_set_latch(int);
 extern int menu_stream_chunk_clear_latch(int);
 extern int fast_decompress_pal(int, int);

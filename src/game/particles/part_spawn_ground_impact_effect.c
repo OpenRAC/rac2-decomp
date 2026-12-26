@@ -12,8 +12,7 @@ extern float g_camera_eye_state[4] NOT_SDA;
 extern float g_ground_impact_height_offset __attribute__((sda));
 extern void *g_particle_drift_target __attribute__((sda));
 
-extern int CollLine(void *from, void *to, int flags, int ignored_moby, int hit);
-extern void *part_spawn_ripple(void *position, float, void *, float, int);
+extern void *part_spawn_ripple(void *position, void *, int, float, float);
 extern void part_spawn_ground_splash(void *position, int alpha, int unused);
 
 #define MAP_SIZE 1024.0f
@@ -53,7 +52,7 @@ void part_spawn_ground_impact_effect(float *position)
                 *(VecQuad *)place = g_coll_hit_position;
                 place[2] += g_ground_impact_height_offset;
                 size = math_random_float_range(0.4f, 0.6f);
-                part_spawn_ripple(place, size, g_particle_drift_target, 5250.0f, -1);
+                part_spawn_ripple(place, g_particle_drift_target, -1, size, 5250.0f);
             } else {
                 FastVecSub(&from_camera, &g_coll_hit_position, &g_camera_eye_state);
                 part_spawn_ground_splash(&g_coll_hit_position,

@@ -1,9 +1,9 @@
 #include "common.h"
 #include "game/math.h"
 #include "game/save.h"
-/* func_US2_L00_002B22D0, the v2.00 copy of func_L00_002B2200: the same C, where the call ids
- * move up four and the last call runs once, behind a byte at +0xAB of D_001395B8 that it
- * sets (as in PAL's func_PAL_L00_002B20F8, which also has 250 for 300). */
+/* hero_play_collection_voice_line_us2, the v2.00 copy of hero_play_voice_line_for_progress: the same C, where the call ids
+ * move up four and the last call runs once, behind a byte at +0xAB of g_game_flag_table that it
+ * sets (as in PAL's hero_play_voice_line_for_progress_pal, which also has 250 for 300). */
 #include "enums/item_id.h"
 
 extern int g_collection_progress_flag;

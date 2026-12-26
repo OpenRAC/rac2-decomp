@@ -1,12 +1,12 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/save.h"
 
 extern s32 g_player_bolts;
 extern s32 g_current_map_index __attribute__((sda));
 extern s32 g_bolt_pickup_enabled;
 extern u32 g_moby_pool_end __attribute__((sda));
 extern s32 g_level_bolt_scores[];
-extern void level_forward_value(s32);
 extern void *part_spawn_ground_effect(void *, u32, u32, u32, s32, s32, s32, f32, f32, f32);
 
 /* Adds the score of the kill class a0 + 0xAA (1, 5, 20, 50, 100, 500 or 1000 for classes

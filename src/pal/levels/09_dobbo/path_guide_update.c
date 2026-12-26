@@ -4,7 +4,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/render.h"
-/* func_PAL_L09_0040E300, the PAL copy of func_L09_00409308: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L09_004091C8 becomes func_PAL_L09_0040E1C0; wrap func_002A7878(1200.0f,2400.0f) (({e}) * 5.0f + 2.0f) * ; wrap func_002A7878(1200.0f,2400.0f) (({e}) * 5.0f + 2.0f) * ; wrap func_002A7878(180.0f,300.0f) (({e}) * 5.0f + 2.0f) * 0.. */
+/* path_guide_update_pal, the PAL copy of path_guide_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename part_spawn_death_sparks becomes part_spawn_death_sparks_pal; wrap math_random_float_range(1200.0f,2400.0f) (({e}) * 5.0f + 2.0f) * ; wrap math_random_float_range(1200.0f,2400.0f) (({e}) * 5.0f + 2.0f) * ; wrap math_random_float_range(180.0f,300.0f) (({e}) * 5.0f + 2.0f) * 0.. */
 #include "pvars/dobbo_path_guide.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,7 +23,6 @@ typedef struct DobboPathEffect {
     float position[4];
 } DobboPathEffect;
 extern DobboPathEffect g_sound_effect_table[];
-extern int func_001163B0(void);
 extern void anim_start_blended_pal(void *, int, int, int);
 /* Per-frame update of a guide creature (moby class 3610): it rides along a path once the hero gets on a glider, looks at the hero and watches where he aims (PAL: 50 Hz timings). */
 void path_guide_update_pal(Moby *obj)
@@ -57,7 +56,7 @@ void path_guide_update_pal(Moby *obj)
     case 3:
         if(obj->next_seq==0 && fast_dec_word_timer(&vars->timer_298)) {
                 vars->timer_298=FloatToInt(((math_random_float_range(1200.0f,2400.0f)) * 5.0f + 2.0f) * 0.16666667f);
-                { int state=(func_001163B0()&1)+1;
+                { int state=(rand()&1)+1;
                   if(obj->next_seq!=state) anim_start_blended_pal(obj,state,0,8); }
         } else if(obj->anim_flags&2) {
             if(obj->next_seq!=0) anim_start_blended_pal(obj,0,0,8);

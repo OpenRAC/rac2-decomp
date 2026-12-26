@@ -1,5 +1,6 @@
-/* func_PAL_L08_003B6608, the PAL copy of func_L08_003B2F70: the same C, where rename func_002ABBB8 becomes func_PAL_002AC718. */
+/* bolt_effect_update_pal, the PAL copy of bolt_effect_update: the same C, where rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal. */
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,12 +12,11 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "game/collision.h"
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern Collision g_thrown_l08_coll_result;
+extern CollisionHit g_thrown_l08_coll_result;
 extern WeaponRow g_thrown_l08_weapon_table[];
-extern int CollLine(void *, void *, int, void *, void *);
 
 typedef struct {
     float dir[4];                 /* 0x00 */
@@ -44,7 +44,6 @@ typedef struct {
     float fF4, fF8;               /* 0xF4 */
 } MobyView;
 
-extern void func_002A0F48(void *);
 
  /* GetEffectTex(int, int) */
 
@@ -60,7 +59,7 @@ extern DrawCallback_r002F2D10 r1_D_0018DC40_002F2D10[];
 
 /* rac1-decomp src/game/draw.c: func_001F49B0 */
 /* Scaled FontPrintCenter: x is moved left by half the scaled text width, then
- * the text is drawn with font texture 1. func_0027F640 is declared with its
+ * the text is drawn with font texture 1. FontPrintScaled is declared with its
  * integer and float parameters interleaved; each register bank keeps its
  * order, and the interleaving sets the order of the argument moves. */
 extern u8 *g_moby_array __attribute__((sda));
@@ -73,7 +72,7 @@ void moby_set_visibility_flags(void *a0v, s32 a1, s32 a2, s32 a3);
 extern u8 *g_moby_array __attribute__((sda));
 extern void moby_set_visibility_flags(void *, s32, s32, s32);
 
-/* Runs func_L08_00328B80 on every object named by entry a0 of the 0x1FB660 table: a u16
+/* Runs moby_set_flags_by_index on every object named by entry a0 of the 0x1FB660 table: a u16
    list whose low 15 bits select the object and whose high bit ends the walk. The list
    pointer is read under two names (the guard keeps the fresh load, the walk needs a
    callee-saved register across the call). */
@@ -81,14 +80,11 @@ extern void moby_set_visibility_flags(void *, s32, s32, s32);
    already-resolved vector. */
 /* The float varargs entry: 2.95.3 spills $a2-$a3, $t0-$t3 (eight bytes each)
    and $f12-$f18; the work is done by the shared worker on that save area. */
-/* func_L08_00363320 is in L08_00363320-g8.c. */
-
 extern WeaponRow g_bouncing_l08_weapon_table[];
-extern Collision g_bouncing_l08_coll_result;
+extern CollisionHit g_bouncing_l08_coll_result;
 MobyView *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int life);
 
 extern Vec4 g_bolt_effect_bounds_center, g_bolt_effect_hit_point, g_bolt_effect_hit_normal;
-extern int FastDecTimer(short *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern int coll_process_hit(void *, float, int, void *, void *);
 /* Updates a flying bolt effect moby: moves it, plays a near-miss sound, and bursts into sparks when it hits something. */
@@ -156,16 +152,5 @@ destroy:
     DeleteMoby(obj);
 }
 
-/* Defined in L08_003C63F0-g8.c. */
-
 /* Keeps a child object at points 7 and 8 of obj: spawns a missing one,
  * otherwise moves it there and copies the parent's orientation. */
-/* func_L08_003CD488 lives in the -g8 sibling file (it reads the level's scalars
-   through $gp). */
-
-extern void func_002A0F48();
-
-/* func_L08_003CD600 and func_L08_003CD6C8 are matched in L08_003CD600-qcopy.c. */
-
-/* Defined in L08_003CD648.c. */
-

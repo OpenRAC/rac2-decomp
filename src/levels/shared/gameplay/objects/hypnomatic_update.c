@@ -8,14 +8,17 @@
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/render.h"
-#include "game/moby.h"
-#include "game/particles.h"
-#include "game/ui.h"
+#include "structs/moby_blocks.h"
 #include "game/collision.h"
+#include "game/math.h"
 #include "game/audio.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/ui.h"
+
+extern void flyer_alert_group(struct Moby *self);
+extern void reflect_vector(void *, void *, void *);
+extern void part_steer_effect_direction(int, void *, int);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SparkDrawVars {
@@ -30,22 +33,8 @@ extern EffectLightRecord g_light_table[];
 extern void part_l00_spawn_spark_burst_2(float *, float *, int, int);
 extern void spark_spawn_orbit(Moby *, char *);
 
-extern float func_802EE7A8_1(float x, float y);
-
-extern float func_802EE2E8_1(char *p, float *v);
-
-extern void func_802EE970_1(float *matrix, float *quat);
-
-extern void func_802EE138_1(float *off, float *v, char *p);
-
-extern void func_802EE3D0_1(float *dst, float *src, float angle);
-
-extern void func_802EAC30_1(char *pkt, float *matrix, int mode);
 
 extern void ref_L00_003C1FC8_00(char *p);
-extern long long func_002E67A0_2(int id);
-extern float func_0031A888_1(void);
-extern void func_002EE178_1(char *dst, char *src, float scale);
 /* The vector the aim helpers read, at 0x001B8C80. */
 typedef struct {
     char pad_000[0x140];
@@ -66,9 +55,6 @@ typedef struct AnalysisOwner {
 
 extern void target_lock_on_update(AnalysisOwner *owner, void *context);
 
-extern void func_00282CF0_9(char *local, char *first, char *second);
-
-extern void func_00282CC0_15(char *target, char *first, char *local);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
@@ -76,13 +62,6 @@ extern void func_00282CC0_15(char *target, char *first, char *local);
 
 extern char g_hero_l00_velocity[];
 
-extern void func_00282F20_2(void *out, void *in, float scale);
-
-extern void func_00282CC0_6(void *out, void *in1, void *in2);
-
-extern int CollLine(void *a, void *b, int mode, void *self, int flag);
-
-extern void func_00282D30_6(void *out, void *in, float scale);
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct ActiveEffectOwner {
@@ -97,18 +76,11 @@ typedef struct AnalysisConditionalContext {
     unsigned int active_24;
 } AnalysisConditionalContext;
 
-extern void func_002FDBD8_2(float scale, AnalysisConditionalContext *context,
+extern void part_draw_spinning_billboard_pair(float scale, AnalysisConditionalContext *context,
                                     float *vector, int mode);
 
-extern s32 func_002A77E0_1(int a);
 
-extern float func_002A7878_2(float a, float b);
-
-extern unsigned int func_002A7820_1(int a, int b);
-
-
-extern char *SpawnSpinningSparkParticle(float fa, float fb, float fc, float fd, char *p, int z,
-                     char *local, unsigned int v, int one);
+extern char *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, int z, char *local, float fd, unsigned int v, int one);
 
 /* Pass the owner and its pointer at offset 0x68 to the explicitly bound helper; original game role is unknown. */
 /* Updates the Hypnomatic moby by passing it and its private data to a helper. */
@@ -126,7 +98,7 @@ void heavy_lancer_update(char *moby)
     flyer_alert_group(moby);
 }
 
-/* Implemented in L00_003B9CB8-state-g8.c. */
+/* Implemented in update_moving_effect_state.c. */
 
 /* Integrates motion, reflects a collision, updates the light and emits trail slots. */
 char *spark_move_projectile(Moby *moby)
@@ -157,15 +129,15 @@ char *spark_move_projectile(Moby *moby)
         if (hit_object && hit_object != g_hero.moby && hit_object->oclass != MOBY_CLASS_PLASMA_STORM)
             hit = (hit_object->flags & MOBY_IS_TARGET) ? hit_object : 0;
         qcopy(moby->position, g_collision_position);
-        func_002EE178_1((char *)normal, g_collision_position + 0x10, 0.0009765625f);
-        func_802EE3D0_1(normal, normal, 1.0f);
+        FastVecScale((char *)normal, g_collision_position + 0x10, 0.0009765625f);
+        vec_scale_to_length(normal, normal, 1.0f);
         reflect_vector(ctx, ctx, normal);
         dot = FastVecDot(ctx, normal);
-        func_002EE178_1((char *)projection, (char *)normal, dot);
-        func_802EE138_1(remainder, (float *)ctx, (char *)projection);
-        func_002EE178_1(ctx, (char *)projection, 0.85f);
+        FastVecScale((char *)projection, (char *)normal, dot);
+        FastVecSub(remainder, (float *)ctx, (char *)projection);
+        FastVecScale(ctx, (char *)projection, 0.85f);
         FastVecAdd(ctx, remainder, ctx);
-        func_002EE178_1(ctx->velocity, ctx->velocity, 0.95f);
+        FastVecScale(ctx->velocity, ctx->velocity, 0.95f);
         part_l00_spawn_spark_burst_2(g_collision_position - 0x10, normal, 6, 0x72FF);
         part_l00_spawn_spark_burst_2(g_collision_position - 0x10, normal, 6, 0xFF0000);
         PlayMobySound(1, 0, moby);
@@ -179,7 +151,7 @@ char *spark_move_projectile(Moby *moby)
         light->y = 0.14f;
         light->z = 1.0f;
         light->unused = 0;
-        dot = func_002A7878_2(-0.1f, 0.1f);
+        dot = math_random_float_range(-0.1f, 0.1f);
         light->x += dot;
         light->y += dot;
         light->z += dot;
@@ -191,7 +163,7 @@ char *spark_move_projectile(Moby *moby)
         moby->state = 3;
     }
     if (ctx->trail_count < 8)
-        spark_spawn_orbit(moby, (char *)func_002A7820_1(8, 20));
+        spark_spawn_orbit(moby, (char *)math_random_int_range(8, 20));
     return hit;
 }
 
@@ -210,22 +182,22 @@ void spark_draw_projectile(Moby *moby)
     VU1_addGSregister(0x47, 0x00053001);
 
     gfx_draw_billboard_quad(moby->position, 0x2C,
-                  (func_002A7820_1(0x80, 0xC8) << 24) | 0x72FF, 1,
-                  func_002A7878_2(0.38500002f, 0.415f) * ctx->unk_4C,
+                  (math_random_int_range(0x80, 0xC8) << 24) | 0x72FF, 1,
+                  math_random_float_range(0.38500002f, 0.415f) * ctx->unk_4C,
                   -0.01f, math_random_angle());
     gfx_draw_billboard_quad(moby->position, 0x2D,
-                  (func_002A7820_1(4, 0x28) << 24) | 0x00DDB973, 1,
+                  (math_random_int_range(4, 0x28) << 24) | 0x00DDB973, 1,
                   ctx->unk_4C * 1.225f, 0.0f, math_random_angle());
     gfx_draw_billboard_quad(moby->position, 0x29,
-                  (func_002A7820_1(4, 0x28) << 24) | 0x00DDB973, 1,
+                  (math_random_int_range(4, 0x28) << 24) | 0x00DDB973, 1,
                   ctx->unk_4C * 0.6f, 0.0f, math_random_angle());
     gfx_draw_billboard_quad(moby->position, 0x2A,
-                  (func_002A7820_1(4, 0x2D) << 24) | 0x00DDB973, 1,
-                  func_002A7878_2(0.975f, 1.025f) * ctx->unk_4C,
+                  (math_random_int_range(4, 0x2D) << 24) | 0x00DDB973, 1,
+                  math_random_float_range(0.975f, 1.025f) * ctx->unk_4C,
                   0.0f, math_random_angle());
     gfx_draw_billboard_quad(moby->position, 0x2A,
-                  (func_002A7820_1(4, 0x2D) << 24) | 0x00DDB973, 1,
-                  func_002A7878_2(0.975f, 1.025f) * ctx->unk_4C,
+                  (math_random_int_range(4, 0x2D) << 24) | 0x00DDB973, 1,
+                  math_random_float_range(0.975f, 1.025f) * ctx->unk_4C,
                   0.0f, math_random_angle());
     effect_draw_slot_sprites(moby);
     spark_process_owned_records(moby);
@@ -234,10 +206,10 @@ void spark_draw_projectile(Moby *moby)
 
 extern int g_spark_slot_records[];
 
-/* Claims the first free one of the thirty 0xA0-byte records at D_L00_0023DDA0 for self:
+/* Claims the first free one of the thirty 0xA0-byte records at g_spark_slot_records for self:
    counts it in self's data, copies self's position, draws three triples from the ranges
    below, stores count, target and the timer, and starts it at target (offset through
-   func_L00_003252A8 when func_002AB1F0 finds target's info). */
+   moby_forward_position_call when moby_get_target_info finds target's info). */
 void spark_spawn_orbiting_record(Moby *self, Moby *target, int count)
 {
     char *pool = (char *)g_spark_slot_records;
@@ -245,7 +217,7 @@ void spark_spawn_orbiting_record(Moby *self, Moby *target, int count)
     char *target_position = target->position;
     MovingEffectVars *data = self->pvars;
     char *p;
-    char *info;
+    TargetInfo *info;
     float v[4];
     int i;
     for (i = 0; i < 30; i++) {
@@ -291,7 +263,7 @@ void spark_spawn_orbiting_record(Moby *self, Moby *target, int count)
             info = moby_get_target_info(target);
             if (info) {
                 moby_forward_position_call(target, v, 1);
-                FastVecScale(v, v, *(float *)(info + 0x10));
+                FastVecScale(v, v, info->aim_height);
                 FastVecAdd(p + 0x30, v, target->position);
             } else {
                 qcopy(p + 0x30, target_position);
@@ -338,13 +310,13 @@ void vec_l00_derive_element_from_neighbours_2(Vec4f *object, int index)
 {
     char local[16];
 
-    func_00282CF0_9(local, (char *)&object[index - 2], (char *)&object[index - 3]);
-    func_00282CC0_15((char *)&object[index - 1], (char *)&object[index - 2], local);
+    FastVecSub(local, (char *)&object[index - 2], (char *)&object[index - 3]);
+    FastVecAdd((char *)&object[index - 1], (char *)&object[index - 2], local);
 }
 
-/* Implemented in L00_003B9CB8-ribbons.c. */
+/* Implemented in gfx_draw_two_color_ribbon.c. */
 
-/* Measured partial layout of one 0xB0-byte record of the table at D_L00_0023F060. */
+/* Measured partial layout of one 0xB0-byte record of the table at g_orbit_spark_records. */
 typedef struct Slot {
     unsigned char prefix_00[0x50];
     float f_50;
@@ -373,13 +345,8 @@ typedef struct Slot {
 
 extern Slot g_orbit_spark_records[];
 
-extern float func_002A78D8_1(float low, float high);
 
-extern void func_002AF000_1(float *out, float a, float b, float c);
-
-extern void func_00282C88_1(void *p);
-
-/* Claims the first free record of the sixteen 0xB0-byte records at D_L00_0023F060, keeps the
+/* Claims the first free record of the sixteen 0xB0-byte records at g_orbit_spark_records, keeps the
    owner's pointer in it and fills the drawn values. The base and the output pointer are kept
    in their own variables, and the two owner words are stored in the order 0x9C, 0x98, so that
    cc1 keeps the table base and the output pointer in registers and fills the delay slots the
@@ -402,31 +369,31 @@ void spark_spawn_orbit(Moby *moby, char *linked_value)
         slot->owner_A0 = moby;
         out = (float *)(&slot->prefix_00[64]);
         (ctx->trail_count)++;
-        slot->f_50 = func_002A7878_2(-3.14159274f, 3.14159274f);
-        slot->f_54 = func_002A7878_2(-3.14159274f, 3.14159274f);
-        slot->f_58 = func_002A7878_2(-3.14159274f, 3.14159274f);
-        slot->f_74 = func_002A7878_2(-3.14159274f, 3.14159274f);
-        slot->f_78 = func_002A7878_2(-3.14159274f, 3.14159274f);
-        slot->f_7C = func_002A7878_2(-3.14159274f, 3.14159274f);
-        slot->f_5C = func_002A78D8_1(0.1f, 0.5f);
-        slot->f_60 = func_002A78D8_1(0.1f, 0.5f);
-        slot->f_64 = func_002A78D8_1(0.1f, 0.5f);
-        slot->f_80 = func_002A78D8_1(0.1f, 0.5f);
-        slot->f_84 = func_002A78D8_1(0.1f, 0.5f);
-        slot->f_88 = func_002A78D8_1(0.1f, 0.5f);
-        slot->f_68 = func_002A7878_2(3.25f, 4.75f) * 0.25f;
-        slot->f_6C = func_002A7878_2(3.25f, 4.75f) * 0.25f;
-        slot->f_70 = func_002A7878_2(3.25f, 4.75f) * 0.25f;
-        slot->f_8C = func_002A7878_2(3.25f, 4.75f) * 0.25f;
-        slot->f_90 = func_002A7878_2(3.25f, 4.75f) * 0.25f;
-        slot->f_94 = func_002A7878_2(3.25f, 4.75f) * 0.25f;
-        func_00282C88_1(slot);
-        func_00282C88_1(&slot->prefix_00[16]);
+        slot->f_50 = math_random_float_range(-3.14159274f, 3.14159274f);
+        slot->f_54 = math_random_float_range(-3.14159274f, 3.14159274f);
+        slot->f_58 = math_random_float_range(-3.14159274f, 3.14159274f);
+        slot->f_74 = math_random_float_range(-3.14159274f, 3.14159274f);
+        slot->f_78 = math_random_float_range(-3.14159274f, 3.14159274f);
+        slot->f_7C = math_random_float_range(-3.14159274f, 3.14159274f);
+        slot->f_5C = math_random_signed_float_range(0.1f, 0.5f);
+        slot->f_60 = math_random_signed_float_range(0.1f, 0.5f);
+        slot->f_64 = math_random_signed_float_range(0.1f, 0.5f);
+        slot->f_80 = math_random_signed_float_range(0.1f, 0.5f);
+        slot->f_84 = math_random_signed_float_range(0.1f, 0.5f);
+        slot->f_88 = math_random_signed_float_range(0.1f, 0.5f);
+        slot->f_68 = math_random_float_range(3.25f, 4.75f) * 0.25f;
+        slot->f_6C = math_random_float_range(3.25f, 4.75f) * 0.25f;
+        slot->f_70 = math_random_float_range(3.25f, 4.75f) * 0.25f;
+        slot->f_8C = math_random_float_range(3.25f, 4.75f) * 0.25f;
+        slot->f_90 = math_random_float_range(3.25f, 4.75f) * 0.25f;
+        slot->f_94 = math_random_float_range(3.25f, 4.75f) * 0.25f;
+        vec_clear_128(slot);
+        vec_clear_128(&slot->prefix_00[16]);
         slot->w_9C = linked_value;
         slot->w_98 = linked_value;
         r1 = math_random_angle();
         r2 = math_random_angle();
-        func_002AF000_1(out, ctx->radius, r1, r2);
+        vec_build_spherical_offset(out, ctx->radius, r1, r2);
         break;
     }
 }
@@ -439,8 +406,7 @@ extern char g_unused_data_buffer[];
    loop test is `sltu` here against retail's `slt`, and the base is derived from the end
    pointer instead of being materialised on its own. */
 
-extern int func_001163B0(void);
-extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Emits count pairs of sparks at position, moving along direction turned by a random rotation;
    position is jittered a little before each pair. Both arms of the random-bit test are the same
@@ -477,29 +443,23 @@ void part_l00_spawn_spark_burst_2(float *position, float *direction, int count, 
         position[1] += math_random_signed_float_range(0.0f, 0.15f);
         position[2] += math_random_signed_float_range(0.0f, 0.15f);
 
-        if (func_001163B0() & 1) {
-            particle = part_spawn_ground_effect(position, 60, scale * 0.1f, scale, color | 0x4F000000, 0,
-                                     spin, velocity, 1, 0.002f);
+        if (rand() & 1) {
+            particle = part_spawn_ground_effect(position, 60, scale * 0.1f, scale, color | 0x4F000000, 0, spin, velocity, 0.002f, 1);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 112;
-            particle = part_spawn_ground_effect(position, 60, scale * 0.07f, scale * 0.7f, 0x7FFFFFFF, 1,
-                                     -spin, velocity, 1, 0.002f);
+            particle = part_spawn_ground_effect(position, 60, scale * 0.07f, scale * 0.7f, 0x7FFFFFFF, 1, -spin, velocity, 0.002f, 1);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 112;
         } else {
-            particle = part_spawn_ground_effect(position, 60, scale * 0.1f, scale, color | 0x4F000000, 0,
-                                     spin, velocity, 1, 0.002f);
+            particle = part_spawn_ground_effect(position, 60, scale * 0.1f, scale, color | 0x4F000000, 0, spin, velocity, 0.002f, 1);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 112;
-            particle = part_spawn_ground_effect(position, 60, scale * 0.07f, scale * 0.7f, 0x7FFFFFFF, 1,
-                                     -spin, velocity, 1, 0.002f);
+            particle = part_spawn_ground_effect(position, 60, scale * 0.07f, scale * 0.7f, 0x7FFFFFFF, 1, -spin, velocity, 0.002f, 1);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 112;
         }
     }
 }
-
-/* func_L00_003BD7E0 is in L00_003B9CB8-update.c. */
 
 /* Normalises and combines two temporary vectors from a state block, dispatches on the combined result and conditionally scales the output vector. */
 void coll_compute_surface_direction(char *moby, char *out_vector, int keep_sign)
@@ -507,18 +467,18 @@ void coll_compute_surface_direction(char *moby, char *out_vector, int keep_sign)
     float a[4];
     float b[4];
 
-    func_00282F20_2(a, moby + 224, 0.1f);
-    func_00282F20_2(b, moby + 224, -3.0f);
-    func_00282CC0_6(a, a, moby + 16);
-    func_00282CC0_6(b, b, moby + 16);
+    vec_scale_to_length(a, moby + 224, 0.1f);
+    vec_scale_to_length(b, moby + 224, -3.0f);
+    FastVecAdd(a, a, moby + 16);
+    FastVecAdd(b, b, moby + 16);
 
     if (CollLine(a, b, 2, moby, 0))
-        func_00282F20_2(out_vector, g_hero_l00_velocity, 1.0f);
+        vec_scale_to_length(out_vector, g_hero_l00_velocity, 1.0f);
     else
-        func_00282F20_2(out_vector, moby + 224, -1.0f);
+        vec_scale_to_length(out_vector, moby + 224, -1.0f);
 
     if (keep_sign == 0)
-        func_00282D30_6(out_vector, out_vector, -1.0f);
+        FastVecScale(out_vector, out_vector, -1.0f);
 }
 
 /* Read the word at offset 0x 18 through the pointer stored at owner offset 0x 68. */
@@ -535,7 +495,7 @@ unsigned int moby_get_vars_state_word(Moby *moby)
 
 /* The four floats are declared before the two other arguments, which sets the order this caller
    evaluates them in (the registers are the same either way). */
-extern float math_approach_target_with_direction_mode(void *out, float f12, float f13, float f14, float f15, char *in, int a2);
+extern float math_approach_target_with_direction_mode(void *out, float f12, char *in, float f13, float f14, float f15, int a2);
 
 
 /* Copies the caller's 16-byte block into a stack scratch area, runs the three-argument starter on
@@ -552,7 +512,7 @@ float moby_aim_at_target(Moby *moby, char *state, char *start_block, char *extra
     *(VecQuad *)scratch = *(VecQuad *)start_block;
     angle = vec_get_heading_angle(moby, (float *)scratch, extra);
     *(int *)(scratch + 0x40) = 0;
-    math_approach_target_with_direction_mode(scratch + 0x40, angle, *(float *)(state + 0x14), *(float *)(state + 0x18), 3.14159274f, state + 0xB4, 0);
+    math_approach_target_with_direction_mode(scratch + 0x40, angle, state + 0xB4, *(float *)(state + 0x14), *(float *)(state + 0x18), 3.14159274f, 0);
     *(VecQuad *)scratch = 0;
     *(float *)(scratch + 8) = *(float *)(state + 0xB4);
     euler_rotation_basis(scratch + 0x10, scratch);
@@ -611,7 +571,7 @@ void gfx_l00_draw_facing_glow_sprite(int unused, char *pos, int color, int first
     *(int *)(packet + 0x54) = 0;
     *(int *)(packet + 0x58) = 0;
     *(int *)(packet + 0x64) = 0;
-    texture = func_002E67A0_2(11);
+    texture = GetEffectTextureDescriptor(11);
     *(long long *)(packet + 112) = 0;
     *(long long *)(packet + 120) = texture;
     *(long long *)(packet + 128) = 0xFF9000000260LL;
@@ -623,35 +583,34 @@ void gfx_l00_draw_facing_glow_sprite(int unused, char *pos, int color, int first
     *(int *)(packet + 0x44) = color + first;
     *(int *)(packet + 0x40) = color + first;
     quat[3] = 0;
-    quat[2] = func_802EE7A8_1(dx, dy);
-    quat[1] = -func_802EE7A8_1(func_802EE2E8_1(pos, &g_camera_l00_state.x_140),
+    quat[2] = fast_arc_tan(dx, dy);
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.x_140),
                               g_camera_l00_state.z_148 - *(float *)(pos + 8));
-    quat[0] = func_0031A888_1();
-    func_802EE970_1(matrix, quat);
-    func_802EE138_1(off, &g_camera_l00_state.x_140, pos);
-    func_802EE3D0_1(off, off, 0.5f);
+    quat[0] = math_random_angle();
+    euler_to_matrix(matrix, quat);
+    FastVecSub(off, &g_camera_l00_state.x_140, pos);
+    vec_scale_to_length(off, off, 0.5f);
     matrix[12] = *(float *)(pos) + off[0];
     matrix[13] = *(float *)(pos + 4) + off[1];
     matrix[14] = *(float *)(pos + 8) + off[2];
     matrix[15] = 1.0f;
-    func_002EE178_1(packet, packet, scale);
-    func_002EE178_1(packet + 16, packet + 16, scale);
-    func_002EE178_1(packet + 32, packet + 32, scale);
-    func_002EE178_1(packet + 48, packet + 48, scale);
-    func_802EAC30_1(packet, matrix, 0);
+    FastVecScale(packet, packet, scale);
+    FastVecScale(packet + 16, packet + 16, scale);
+    FastVecScale(packet + 32, packet + 32, scale);
+    FastVecScale(packet + 48, packet + 48, scale);
+    draw_world_quad(packet, matrix, 0);
     *(int *)(packet + 0x4C) = color + second;
     *(int *)(packet + 0x48) = color + second;
     *(int *)(packet + 0x44) = color + second;
     *(int *)(packet + 0x40) = color + second;
-    func_002EE178_1(packet, packet, 0.5f);
-    func_002EE178_1(packet + 16, packet + 16, 0.5f);
-    func_002EE178_1(packet + 32, packet + 32, 0.5f);
-    func_002EE178_1(packet + 48, packet + 48, 0.5f);
-    func_802EAC30_1(packet, matrix, 0);
+    FastVecScale(packet, packet, 0.5f);
+    FastVecScale(packet + 16, packet + 16, 0.5f);
+    FastVecScale(packet + 32, packet + 32, 0.5f);
+    FastVecScale(packet + 48, packet + 48, 0.5f);
+    draw_world_quad(packet, matrix, 0);
 }
 
-extern void SpawnTintedEffects(char *a, char *b, float h, int c, int d, char *e, float i,
-                               int f, int g, float j, float k);
+extern void SpawnTintedEffects(char *a, char *b, float h, int c, int d, char *e, float i, float j, int f, float k, int g);
 
 /* Emits twenty tinted effects around a source position: each starts at a random direction and
    the given radius from it and moves outwards at the given speed, varied by up to 25%. */
@@ -667,22 +626,19 @@ void part_spawn_random_spark_rays(char *effect, char *origin_position, float rad
     i = 0x13;
     do {
         vec_random_direction(ray_point, radius, radius);
-        func_00282F20_2(velocity, ray_point, func_002A7878_2(speed * 0.75f, speed * 1.25f));
-        func_00282CC0_6(ray_point, ray_point, origin_ptr);
-        SpawnTintedEffects(effect, ray_point, 0.0f, 1, 0, velocity, 0.0f, 0x50804040, 0, 2.0f, 5.0f);
+        vec_scale_to_length(velocity, ray_point, math_random_float_range(speed * 0.75f, speed * 1.25f));
+        FastVecAdd(ray_point, ray_point, origin_ptr);
+        SpawnTintedEffects(effect, ray_point, 0.0f, 1, 0, velocity, 0.0f, 2.0f, 0x50804040, 5.0f, 0);
         i--;
     } while (i >= 0);
 }
 
-/* Two-state gate on the record's byte 0x20 (the same body as func_L09_003C8CD8, which
+/* Two-state gate on the record's byte 0x20 (the same body as turn_record_update, which
    the level 09 file already carries). In state 0, as long as the live word the sub-object
    opens with is not -1, the record is stamped 0xFF, the shared eight-argument starter is
    run on the sub-object's track block and the record flips to state 1. In state 1 the
    sub-object's first float is scaled by 2*pi/21600 (a per-frame 1/100 s turn rate) and
    folded into the record's own angle before its track block is stepped again. */
-extern void func_323448();
-extern void func_323958(unsigned char *, unsigned char *);
-extern float func_2EF0F8(float, float);
 
 /* State 0: unless the first two words of pvars are both -1, sets byte +0x30 to 0xFF, starts the
    track at pvars+0x30 and goes to state 1. State 1: turns the moby by the pvars speed (probably
@@ -699,14 +655,14 @@ void tracked_state_update(unsigned char *moby) {
             unsigned char stamp = 0xFF;
             self->update_dist = stamp;
         }
-        func_323448(self, (unsigned char *)vars + 0x30, 0x64, *(int *)((u8 *)vars + 0x4), *(int *)&vars->tie_group, -1, 7, 0);
+        BuildObjectAttachmentTransforms(self, (unsigned char *)vars + 0x30, 0x64, *(int *)((u8 *)vars + 0x4), *(int *)&vars->tie_group, -1, 7, 0);
         vars->unk_C5A = 1;
         self->state = 1;
         break;
     case 1:
-        self->rot[1] = func_2EF0F8(
+        self->rot[1] = FastAddRotations(
             self->rot[1], vars->unk_008 * 0.000290888245f);
-        func_323958(self, (unsigned char *)vars + 0x30);
+        moby_update_attached_transforms(self, (unsigned char *)vars + 0x30);
         break;
     }
 }
@@ -717,7 +673,7 @@ void moby_apply_active_effect(ActiveEffectOwner *owner)
 {
     AnalysisConditionalContext *context = owner->context_68;
     if (context->active_24 != 0) {
-        func_002FDBD8_2(1.0f, context, context->vector_10, 0);
+        part_draw_spinning_billboard_pair(1.0f, context, context->vector_10, 0);
     }
 }
 
@@ -729,7 +685,7 @@ void moby_init_vars_once(Moby *moby)
 
     if (moby->state == 0) {
         vars->unk_08 = 0;
-        vars->unk_0E = 0;
+        vars->repeat = 0;
         vars->shot = 0;
         moby->state = 1;
     }
@@ -745,37 +701,31 @@ void part_l00_spawn_spark_shower(char *unused, char *position)
     unsigned int shade;
     unsigned int shade_high;
     unsigned int color_bits;
-    char *particle;
+    Particle *particle;
 
     i = 19;
     do {
-        func_002A77E0_1(2);
+        math_random_int_below(2);
         i = i - 1;
-        func_002A77E0_1(2);
-        speed = func_002A7878_2(70000.0f, 150000.0f);
-        shade = func_002A7820_1(10, 127);
+        math_random_int_below(2);
+        speed = math_random_float_range(70000.0f, 150000.0f);
+        shade = math_random_int_range(10, 127);
         shade_high = (shade << 8) | 0x7f000000U;
         color_bits = (shade << 16) | shade_high;
         shade = color_bits | shade;
         vec_random_direction(local, 1.6666668670950457453728e-05f,
                 6.6666672937572002410889e-03f);
-        particle = SpawnSpinningSparkParticle(0.3f, 1.0f, 1.01f, speed, position, 0, local, shade, 1);
+        particle = SpawnSpinningSparkParticle(position, 0.3f, 1.0f, 1.01f, 0, local, speed, shade, 1);
         if (particle != 0) {
-            char *extra = particle + 32;
+            char *extra = particle->data;
 
-            *(short *)(particle + 0xA) = 120;
+            particle->timer = 120;
             *(int *)(extra + 4) = 2;
             *(char *)(extra + 0xA) = 127;
-            *(char *)(extra + 0xB) = *(unsigned char *)(particle + 0xA);
+            *(char *)(extra + 0xB) = *(unsigned char *)(&particle->timer);
         }
     } while (i >= 0);
 }
-
-/* func_L00_003C48D0 is defined in L00_003C48D0-g8.c. */
-
-/* func_L00_003C5310 is defined in L00_003C5310.c. */
-
-/* func_L00_003C58E8 is in L00_003C58E8-qcopy.c. */
 
 /* Implemented in L00_003C58E8.c. */
 

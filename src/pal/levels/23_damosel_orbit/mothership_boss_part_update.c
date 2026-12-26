@@ -7,7 +7,7 @@
 #include "game/collision.h"
 #include "game/camera.h"
 #include "game/animation.h"
-/* func_PAL_L23_0041B350, the PAL copy of func_L23_00416388: the same C, where the hero
+/* mothership_boss_part_update_pal, the PAL copy of mothership_boss_part_update: the same C, where the hero
  * state written in state 4 becomes 8, the three frame counts are scaled to 50 Hz and the
  * age limit 40 becomes 33. Level 23 boss state update: a 21-way state switch, shared
  * cleanup and the attached-object tables. "Boss" is inferred from its behaviour. It reads
@@ -83,7 +83,6 @@ extern float g_mothership_max_health __attribute__((sda));
 extern int g_boss_part_hit_counter[] __attribute__((sda));
 extern int g_boss_player_seen_flag __attribute__((sda));
 
-extern int CollLine(void *, void *, int, void *, void *);
 extern void cancel_hero_item_animation_pal(void);
 extern int player_slot_has_object(unsigned int);
 extern int charged_shot_get_for_owner(int);
@@ -509,7 +508,7 @@ state16:
             }
         }
     } else if (!g_boss_player_seen_flag) {
-        if (*(float *)(*(char **)((*(char **)((u8 *)state + 0x610)) + 0x68) + 0x20) < g_mothership_max_health ||
+        if (*(float *)(*(char **)((*(char **)(&state->held)) + 0x68) + 0x20) < g_mothership_max_health ||
             (state->target_distance) < g_boss_arena_radius * 0.5f) {
             mothership_update_energy_barrier_pal((char *)object);
             g_boss_player_seen_flag = 1;
@@ -562,20 +561,20 @@ state_default:
     }
     if ((state->held)) {
         moby_copy_joint_transform_to_object(object, (state->held), 0x22, 0);
-        (*(unsigned short *)(((*(char **)((u8 *)state + 0x610))) + 0x34)) &= 0xfff9;
-        (*(unsigned short *)(((*(char **)((u8 *)state + 0x610))) + 0x34)) |= 0x800;
+        (*(unsigned short *)(((*(char **)(&state->held))) + 0x34)) &= 0xfff9;
+        (*(unsigned short *)(((*(char **)(&state->held))) + 0x34)) |= 0x800;
         if ((state->hatch_index) == -1 && (object->state == 16 || object->state == 12))
-            (*(unsigned short *)(((*(char **)((u8 *)state + 0x610))) + 0x34)) |= 0x4000;
+            (*(unsigned short *)(((*(char **)(&state->held))) + 0x34)) |= 0x4000;
         else
-            (*(unsigned short *)(((*(char **)((u8 *)state + 0x610))) + 0x34)) &= 0xbfff;
+            (*(unsigned short *)(((*(char **)(&state->held))) + 0x34)) &= 0xbfff;
     } else {
         (object->flags) |= 0x4000;
     }
     if ((state->held_child)) {
         moby_copy_joint_transform_to_object(object, (state->held_child), 0x22, 0);
-        (*(unsigned short *)(((*(char **)((u8 *)state + 0x614))) + 0x34)) &= 0xfff9;
-        (*(unsigned short *)(((*(char **)((u8 *)state + 0x614))) + 0x34)) &= 0xbfff;
-        (*(unsigned short *)(((*(char **)((u8 *)state + 0x614))) + 0x34)) |= 0x100;
+        (*(unsigned short *)(((*(char **)(&state->held_child))) + 0x34)) &= 0xfff9;
+        (*(unsigned short *)(((*(char **)(&state->held_child))) + 0x34)) &= 0xbfff;
+        (*(unsigned short *)(((*(char **)(&state->held_child))) + 0x34)) |= 0x100;
     }
     mothership_update_shield_fade_pal((char *)object);
     qcopy(local_position ,g_player_target_point);

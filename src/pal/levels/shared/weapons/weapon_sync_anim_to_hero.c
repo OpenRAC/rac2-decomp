@@ -36,4 +36,3 @@ void weapon_sync_anim_to_hero_pal(Moby *target)
             anim_start_blended_pal(target, 1, 0, 0xE);
     }
 }
-

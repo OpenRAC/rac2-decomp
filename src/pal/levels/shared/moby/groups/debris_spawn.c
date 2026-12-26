@@ -1,9 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* func_PAL_L04_0040B520, the PAL copy of func_L04_00407078: the same C, where wrap func_002A7878(60.0f, 120.0f) (({e}) * 5.0f + 2.0f) * 0.. */
+#include "game/moby.h"
+/* debris_spawn_pal, the PAL copy of debris_spawn: the same C, where wrap math_random_float_range(60.0f, 120.0f) (({e}) * 5.0f + 2.0f) * 0.. */
 #include "structs/moby.h"
-extern void func_002A0F48(void *);
 
 /* Spawns a debris piece moby of the given kind at a position, with random velocity, spin and lifetime where none is given (PAL: 50 Hz timings). */
 unsigned char *debris_spawn_pal(Moby *parent, int kind, void *position, void *rotation, int lifetime, int flags, void *velocity, void *spin, void *scale, float gravity, float width)
@@ -57,7 +57,7 @@ unsigned char *debris_spawn_pal(Moby *parent, int kind, void *position, void *ro
             vec[3] = vec[3] * size_factor;
             qcopy((vars + 0x20), vec);
         } else qcopy((vars + 0x20), scale);
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/particle.h"
-/* func_PAL_L02_003D5FF0, the PAL copy of func_L02_003D1FA0: the same C, where 1/60 becomes 0.02, the lifetime 60 becomes 50
+
+/* part_spawn_dust_pairs_pal, the PAL copy of part_spawn_dust_pairs: the same C, where 1/60 becomes 0.02, the lifetime 60 becomes 50
    and the last particle argument is scaled by 1.44 (6/5 squared). */
 extern float g_dust_pair_scale_min __attribute__((sda)), g_dust_pair_scale_max __attribute__((sda));
 extern float g_dust_pair_speed_min __attribute__((sda)), g_dust_pair_speed_max __attribute__((sda)), g_dust_pair_rise_min __attribute__((sda)), g_dust_pair_rise_max __attribute__((sda)), g_dust_pair_gravity __attribute__((sda));

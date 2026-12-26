@@ -1,15 +1,15 @@
 #include "common.h"
 #include "game/math.h"
+#include "game/particles.h"
+
 
 extern float IntToFloat(int a);
 extern int FloatToInt(float f);
 extern int FastTweenColor(float, int, int);
 extern void FastVecScale(char *a, char *b, float f);
 extern void FastVecAdd(char *a, char *b, char *c);
-extern int FastDecTimer(char *p);
-extern void part_kill(char *p);
 
-/* Updates a flying particle (PAL): moves it along its velocity, fades it and ends it (hand-adapted from func_002C8880). */
+/* Updates a flying particle (PAL): moves it along its velocity, fades it and ends it (hand-adapted from part_update_flying). */
 void part_update_flying_pal(char *self) {
     float a[4];
     float b[4];
@@ -48,5 +48,3 @@ void part_update_flying_pal(char *self) {
         }
     }
 }
-
-

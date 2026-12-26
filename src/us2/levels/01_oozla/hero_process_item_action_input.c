@@ -1,4 +1,4 @@
-/* func_US2_L01_002C1D90, the USA v2.00 copy of func_L01_002C1A70: the same C, with three new tests of the
+/* hero_process_item_action_input_us2, the USA v2.00 copy of ProcessHeroItemActionInput: the same C, with three new tests of the
  * short at 0x1E0 that block the item actions (cases 10, the 12/15/17/31 group, and 53). */
 #include "common.h"
 #include "structs/weapon_row.h"
@@ -13,6 +13,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/camera.h"
+#include "game/collision.h"
 
 /* A measured resident view, not a claim about the full allocation size. */
 typedef struct ActionView {
@@ -99,7 +100,6 @@ extern int g_hero_action_timer __attribute__((sda));
 extern char g_hero_anim_timing_table[][44];
 extern WeaponRow g_weapon_l01_table[];
 extern int SetHeroMoveState_us2(int, int);
-extern int CollLine(void *, void *, int, char *, void *);
 
 /* Field views retain the measured resident layout without asserting its extent. */
 

@@ -3,15 +3,15 @@
 #include "structs/pad.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "game/save.h"
 
-/* func_002DB1B0 in its own unit: its fade value and toggle flag are written through $gp, so the
-   file is compiled at -G32 (config/cflags.txt). D_001B1F10 is read absolute and written through
-   $gp, so it has a plain name and an sda name (as D_001A7478 in 002D01D0-g32.c). */
+/* menu_toggle_list_update in its own unit: its fade value and toggle flag are written through $gp, so the
+   file is compiled at -G32 (config/cflags.txt). g_render_flag_byte is read absolute and written through
+   $gp, so it has a plain name and an sda name (as g_loader_state_word in menu_handle_extras_page_input.c). */
 extern MenuSystem g_menu_system;
 extern float g_screen_fade __attribute__((sda));
 extern unsigned char D_001B1F10_sda __attribute__((sda));
 extern unsigned char g_render_flag_byte;
-extern int request_begin_slot(int, int, int, int, int);
 
 /* Handles input for a list menu: moves the cursor, toggles the chosen entry, or starts a short fade for special entries. */
 int menu_toggle_list_update(MenuOptionList *list)

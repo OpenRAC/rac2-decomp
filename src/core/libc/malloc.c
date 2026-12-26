@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* The unit saves $ra, $s0 and $s1 in TImode slots (`sq`), so it is built with
-   the -mastra-quad-saves profile. D_00133E74 is re-read after every call
+   the -mastra-quad-saves profile. g_libc_state_record is re-read after every call
    because a callee may store to it, which is what retail does. */
 extern void *g_libc_state_record;
 

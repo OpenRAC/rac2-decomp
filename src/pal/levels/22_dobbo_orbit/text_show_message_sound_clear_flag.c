@@ -16,4 +16,3 @@ void text_show_message_sound_clear_flag_pal(Moby *moby) {
     text_show_message_with_sound(moby, vars_ptr, vars_ptr);
     moby->update_dist = 0xFF;
 }
-

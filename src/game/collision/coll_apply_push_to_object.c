@@ -3,8 +3,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
+
 
 #ifndef RAC2_T_V4_002AD6F0
 #define RAC2_T_V4_002AD6F0
@@ -104,4 +105,3 @@ void mat_build_rotation_toward_vector(float *dst, float *a, float *b, int normal
     axis[3] = FastCos(angle);
     vec_rotate_by_quaternion(dst, a, axis);
 }
-

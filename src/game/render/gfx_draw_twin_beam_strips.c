@@ -5,16 +5,13 @@
 #include "game/animation.h"
 #include "game/particles.h"
 #include "vector_math.h"
-/* Twin beam strips, the resident copy of func_L00_0038ADD0 (same body, its own point
+/* Twin beam strips, the resident copy of gfx_l00_draw_twin_beam_ribbons_2 (same body, its own point
    helpers and up vector). */
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern char *part_spawn_ground_effect(void *,int,unsigned int,int,int,void *,int,float,float,float);
-extern int part_alloc_effect_slot(void *,void *,float,float,float);
-extern void func_002A0F48(void *);
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 extern void gfx_init_effect_packet(char *);
 extern void gfx_draw_facing_glow(void *,Vec4 *);
-extern int func_001163B0(void);
 extern Vec4 g_camera_eye_state;
 typedef struct {
     Vec4 point[4];
@@ -53,7 +50,7 @@ void gfx_draw_twin_beam_strips(Moby *object)
     second.alpha=0xFF9000000260UL;
     width=math_random_float_range(0.1f,0.3f);nearSize.f[2]=width;farSize.f[2]=width+width;
     gfx_init_effect_packet((char *)&first);gfx_init_effect_packet((char *)&second);
-    if(!(func_001163B0()&1)) {
+    if(!(rand()&1)) {
         first.uv[0]=0;first.uv[1]=0;first.uv[2]=0;first.uv[3]=1;
         first.uv[4]=1;first.uv[5]=0;first.uv[6]=1;first.uv[7]=1;
         second.uv[0]=0;second.uv[1]=0;second.uv[2]=0;second.uv[3]=1;

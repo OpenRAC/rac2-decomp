@@ -4,7 +4,11 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
+    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 extern int g_laser_beam_particle_loops __attribute__((sda));
 extern int g_laser_beam_particle_count __attribute__((sda));
 extern int g_laser_beam_particle_color __attribute__((sda));

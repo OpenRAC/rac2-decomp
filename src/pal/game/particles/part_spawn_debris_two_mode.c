@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 typedef struct {
     unsigned char unk00;
@@ -26,8 +28,6 @@ typedef struct {
         float unk1C;
     } motion;
 } Particle;
-extern Particle *part_alloc(int);
-extern int func_001163B0(void);
 extern unsigned char *g_part_tex_burst_ember_table;
 
 /* Spawns a debris particle at position: mode 0 sits still for life frames, mode 1
@@ -47,9 +47,9 @@ Particle *part_spawn_debris_two_mode_pal(VecQuad *position, unsigned char arg1, 
         p->unk09 = FloatToInt(0.0f) + 0x70;
         p->unk01 = 0;
         p->unk03 = 0x44;
-        p->unk02 = g_part_tex_burst_ember_table[func_001163B0() & 7];
+        p->unk02 = g_part_tex_burst_ember_table[rand() & 7];
         p->size = 21000.0f;
-        p->unk08 = func_001163B0();
+        p->unk08 = rand();
         m->mode = mode;
         m->unk13 = arg4;
         m->unk18 = arg6;
@@ -68,7 +68,7 @@ Particle *part_spawn_debris_two_mode_pal(VecQuad *position, unsigned char arg1, 
             a = math_random_angle();
             vec_build_spherical_offset(m, v, a, math_random_float_range(1.343903660774231f, 1.7976893186569214f));
             p->size = 42000.0f;
-            m->alpha = (func_001163B0() & 0x1F) + 0x10;
+            m->alpha = (rand() & 0x1F) + 0x10;
             p->colour = (m->alpha << 24) | 0x808080;
             p->life = life1;
             m->unk14 = 1;

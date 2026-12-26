@@ -3,8 +3,8 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "vector_math.h"
+#include "game/camera.h"
 
-typedef struct CamK_72D8 { int unused[4]; float vals[9]; } CamK_72D8;
 typedef struct CamKeys { char pad[0x60]; float vals[8]; int ids[8]; } CamKeys;
 extern char *g_camera_def_table MACRO_ADDR;
 extern float g_hero_scalar_transition_value MACRO_ADDR;
@@ -15,7 +15,6 @@ extern int g_cinematic_phase_flag MACRO_ADDR;
 extern float g_fast_math_ratio;
 extern char g_hud_float_params[];
 extern char g_cam_follow_matrix[];
-extern void func_L00_002D99A0(float);
 void matrix_mul_vec3(void *,void *,void *);
 void FastVecAdd(void *,void *,void *);
 void FastVecSub(void *,void *,void *);
@@ -42,7 +41,7 @@ void cam_path_update_cinematic(Camera *camera) {
     float aim_progress;
     PathCameraState *vars;
     PathCameraRun *follow;
-    CamK_72D8 *k;
+    PathCameraZoom *k;
     PathCameraInfo *settings;
     char *path;
     short phase;
@@ -50,7 +49,7 @@ void cam_path_update_cinematic(Camera *camera) {
 
     vars = camera->state_buf;
     follow = &vars->run;
-    k = (CamK_72D8 *)&vars->zoom;
+    k = (PathCameraZoom *)&vars->zoom;
     settings = *(char **)(g_camera_def_table + camera->def_index * 0x20 + 0x1C);
     g_cinematic_phase_flag = 1;
     phase = *(short *)((char *)follow + 0x14);
@@ -102,12 +101,12 @@ void cam_path_update_cinematic(Camera *camera) {
         if (1.0f <= g_hero_scalar_transition_value) {
             follow->stage = PATH_CAMERA_DONE;
             g_hero_scalar_transition_value = 1.0f;
-            x = k->vals[8] * 0.5f;
+            x = k->fov[8] * 0.5f;
             sine = FastSin(x);
             cosine = FastCos(x); g_fast_math_ratio = sine / cosine;
             UpdateViewContext();
             settings->finished = 1;
-            func_L00_002D99A0(15.0f);
+            cam_set_transition_frames(15.0f);
             camera->transition_state = CAMERA_TRANSITION_CUT;
             g_cam_path_cinematic_flag = 0;
             if (settings->keep_hero_state == 0) {

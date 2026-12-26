@@ -66,4 +66,3 @@ void l13_pulse_trigger_update_us2(Moby *obj)
             obj->glow_color = glow | 0x80000000;
     }
 }
-

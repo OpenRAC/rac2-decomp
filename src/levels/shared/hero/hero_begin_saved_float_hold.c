@@ -3,9 +3,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
-#include "game/math.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+
 
 extern s32 g_saved_float_hold_active __attribute__((sda));
 extern f32 g_saved_float_hold_value __attribute__((sda));

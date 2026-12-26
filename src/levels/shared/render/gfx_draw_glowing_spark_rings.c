@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 
 
-/* Tuning words read by func_L08_003CC4B8. */
+/* Tuning words read by gfx_draw_glowing_spark_rings. */
 extern float g_spark_velocity_min __attribute__((sda));
 extern float g_spark_velocity_max __attribute__((sda));
 extern float g_spark_step_min __attribute__((sda));
@@ -24,10 +24,10 @@ extern int g_spark_ring_particle_param __attribute__((sda));
 extern int g_frame_l08_counter MACRO_ADDR;
 extern char g_hero_position_vec[];
 
-extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
+extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
 
-/* The parameter block of the shared spawn routines (func_L04_003A1A78 and its siblings). */
+/* The parameter block of the shared spawn routines (water_init_object and its siblings). */
 typedef struct {
     int kind;
     int count;
@@ -51,7 +51,7 @@ extern int g_water_small_spawn_value_b __attribute__((sda));
 
 /* Runs the shared spawn routines for the object, unless the level's player (the entity at
    g_hero.ship_moby, kind 0x45) is alive while the mode word at +0x2294 is 0x31. The count
-   is the state's +0x10 plus an entry of D_L08_001B01B8 picked by +0x18 (1 when -1); state
+   is the state's +0x10 plus an entry of g_water_spawn_counts picked by +0x18 (1 when -1); state
    0 sets the object up first and then shares state 1's step, state 2 has its own. */
 
 /* Gives a glowing object a trail of sparks and four glowing rings that pulse over time. */
@@ -74,12 +74,12 @@ void gfx_draw_glowing_spark_rings(Moby *moby)
     if (math_random_int_below(4) == 0) {
         vec_random_direction(&velocity, g_spark_velocity_min * 0.016666668f, g_spark_velocity_max * 0.016666668f);
         angle_byte = g_spark_angle_byte;
-        part_spawn_hero_relative(&joint, &velocity, g_spark_hero_type_a, angle_byte, math_random_int_below(255), 0, g_spark_hero_scale_a);
+        part_spawn_hero_relative(&joint, &velocity, g_spark_hero_type_a, g_spark_hero_scale_a, angle_byte, math_random_int_below(255), 0);
         for (spark_index = 2; spark_index >= 0; spark_index--) {
             vec_random_direction(&step, g_spark_step_min * 0.016666668f, g_spark_step_max * 0.016666668f);
             FastVecAdd(&velocity, &velocity, &step);
             angle_byte = g_spark_angle_byte;
-            part_spawn_hero_relative(&joint, &velocity, g_spark_hero_type_b, angle_byte, math_random_int_below(255), 0, g_spark_hero_scale_b);
+            part_spawn_hero_relative(&joint, &velocity, g_spark_hero_type_b, g_spark_hero_scale_b, angle_byte, math_random_int_below(255), 0);
         }
     }
     FastVecSub(&ring, g_hero_position_vec, &joint);

@@ -4,14 +4,14 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* This unit is built with -G8: func_L20_0039DBC8 needs the -G8 profile. In a -G0 unit
+/* This unit is built with -G8: trooper_spawn_from_free_slot needs the -G8 profile. In a -G0 unit
    the loop's copies of the group index and the entry address are allocated to other
-   registers (as in func_L20_00409480). It does not share L20_0039C448-g8.c, which
-   declares D_L20_001FBB20 and D_L20_001B2F9C as char tables.
+   registers (as in trooper_legs_destroy_group). It does not share moby_set_scaled_speed_capped.c, which
+   declares g_group_l20_id_lists and g_group_l20_member_table as char tables.
 
    The objects are typed as a struct, so the store to found->parent cannot alias the
    scalar globals: loop.c hoists the table-base load and the in-loop re-test of
-   D_L20_001B2FB8, and cse2 folds the hoisted re-test into the retail's
+   g_group_count, and cse2 folds the hoisted re-test into the retail's
    `daddu $t1,$zero,$zero` + `bnez $t1`. The clear of the 16-byte buffer is qzero, which
    puts the `sq $zero` first after the found test, as in the retail. */
 

@@ -43,7 +43,3 @@ int pickup_start_fly_to_target_pal(Moby *obj, char *obj2, float x, float y)
     obj->state = 4;
     return 1;
 }
-
-
-
-

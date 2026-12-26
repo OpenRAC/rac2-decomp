@@ -13,7 +13,7 @@ extern char *g_path_list[];
 extern s32 g_current_map_index;
 extern float g_lift_path_offset __attribute__((sda));
 extern float g_hero_lift_angle NOT_SDA;
-extern float math_approach_target_with_direction_mode(float *, float, float, float, float, float *, s32);
+extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, s32);
 extern void part_spawn_splash_burst(void *,void *);
 typedef struct {
     char p0[0x48];
@@ -72,7 +72,7 @@ void hero_lift_update(Moby *obj)
         break;
     case 1:
         qcopy(pos,g_path_list[data->path] + 0x10 + data->point*16);
-        math_approach_target_with_direction_mode(&obj->rot[2],fast_arc_tan(pos[0]-obj->position[0],pos[1]-obj->position[1]),0.0008726647356525064f,0.0008726647356525064f,0.05235988646745682f,&data->turn,0);
+        math_approach_target_with_direction_mode(&obj->rot[2], fast_arc_tan(pos[0]-obj->position[0],pos[1]-obj->position[1]), &data->turn, 0.0008726647356525064f, 0.0008726647356525064f, 0.05235988646745682f, 0);
         vec_scale_to_length(step,obj->rot_rows,0.05000000447034836f);
         FastVecAdd(obj->position,obj->position,step);
         if (fast_vec_dist(obj->position,pos)<3.0f || fast_dec_word_timer(&data->timeout)) {
@@ -124,7 +124,7 @@ void hero_lift_update(Moby *obj)
         }
         if (data->speed<0.03333333507180214f) {
             vec_scale_to_length(pos,obj->rot_rows[2],g_lift_path_offset);
-            math_approach_target_with_direction_mode(&obj->rot[1],1.5533431768417358f,0.0034906589426100254f,0.0034906589426100254f,0.41887909173965454f,&data->turn,0);
+            math_approach_target_with_direction_mode(&obj->rot[1], 1.5533431768417358f, &data->turn, 0.0034906589426100254f, 0.0034906589426100254f, 0.41887909173965454f, 0);
             euler_rotation_basis(obj->rot_rows,obj->rot);
             vec_scale_to_length(step,obj->rot_rows[2],g_lift_path_offset);
             FastVecSub(delta,step,pos);

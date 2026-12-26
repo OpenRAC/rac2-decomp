@@ -32,7 +32,7 @@ extern s32 g_charged_shot_screen_effect;
 /* a plain small extern: $gp in the delay slot reorg copies it into, absolute where it stays */
 extern s32 g_hero_flag_a;
 
-extern s16 gfx_add_point_light(VecQuad *, s32, float, float);
+extern s16 gfx_add_point_light(VecQuad *, float, float, s32);
 
 
 /* Allocates the object, records it in the word its key selects and fills its fields and the
@@ -63,7 +63,7 @@ u8 *keyed_object_create(Moby *hero, VecQuad *position) {
         g_charged_shot_active = 0;
         g_charged_shot_screen_effect = 0;
         payload->is_other_slot = 0;
-        payload->light = gfx_add_point_light(position, 0, 0.0f, 0.0f);
+        payload->light = gfx_add_point_light(position, 0.0f, 0.0f, 0);
     }
     if (g_hero_flag_a != 0) {
         obj->flags = obj->flags | MOBY_OWN_MATRIX;

@@ -6,9 +6,9 @@
 #include "game/ui.h"
 #include "game/math.h"
 
-/* func_L05_0041DF58 (DrawFeltzinMissionHud): the Feltzin System mission HUD. The mission text for
+/* DrawFeltzinCombatHud (DrawFeltzinMissionHud): the Feltzin System mission HUD. The mission text for
    the current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites.
-   Ported from the matched func_L10_00421790 (L10_00421790-g8.c), the same routine for Hrugis Cloud.
+   Ported from the matched DrawHrugisMissionHud (draw_hrugis_mission_hud.c), the same routine for Hrugis Cloud.
 
    Every text and sprite label y goes through label_y, the HUD label idiom (dead-test helper, allowed
    by owner ruling). Case 1's second label passes the stage global, which is 1 in that case, as
@@ -75,7 +75,6 @@ extern HudWeapon g_spawn_entry_table[];
 extern void hud_draw_feltzin_mission_sprites(s32, s32, s32, s32);
 extern s32 sprintf(char *, char *, ...);
 extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
-extern void module_l00_call_handler_2(void), hud_draw_object_markers(void);
 
 /* Scales a HUD position by the screen scale and rounds it to a whole pixel, adding offset when
    the display mode is 1. */

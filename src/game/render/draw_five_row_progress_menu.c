@@ -7,8 +7,6 @@
 #include "game/save.h"
 
 extern void SetupGifPaging(long);
-extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
-extern int func_001157AC(char *);
 extern UiState *g_ui;
 extern int g_screen_width;
 extern float g_menu_alpha_scale;
@@ -59,7 +57,7 @@ int skill_points_page_draw(void) {
         else if (i == 1 || i == 3) color |= 0x50000000;
         else {
             color |= 0x70000000;
-            menu_draw_text_highlight_frame(text_measure_width_medium(row_text, func_001157AC(row_text)), color);
+            menu_draw_text_highlight_frame(text_measure_width_medium(row_text, strlen(row_text)), color);
         }
         text_draw_centered_medium(g_screen_width / 2, y, color, row_text, -1);
     }

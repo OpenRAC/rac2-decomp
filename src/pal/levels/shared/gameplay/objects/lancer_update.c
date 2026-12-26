@@ -1,10 +1,12 @@
-/* func_PAL_L00_003AA2D8, the PAL copy of func_L00_003A6C30: the same C, with the frame timers
- * (D_L00_001AF6C0 to D_L00_001AF6CC, read whole here, and D_001A7390) scaled to 50 Hz,
+/* lancer_update_pal, the PAL copy of lancer_update: the same C, with the frame timers
+ * (g_lancer_state_short to g_other_weapon_state_int, read whole here, and g_frame_counter) scaled to 50 Hz,
  * the frame constants 10, 9 and 40 at 8, 7 and 33, and the 1/60 step at 1/50.
  * The null-candidate arm keeps two stores of the timer: the extra reference puts state in $s2.
  * Built with -g like its template.
  */
 #include "common.h"
+#include "structs/usage_stat.h"
+#include "structs/point_light.h"
 #include "pvars/lancer.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -24,12 +26,9 @@
 #include "game/collision.h"
 #include "game/render.h"
 typedef float Vector[4] __attribute__((aligned(16)));
-typedef struct { u16 count; u16 pad; u32 maximum; u32 levels; } Statistics;
 typedef struct RumbleWave { u8 b0,b1,b2,b3; u16 s4,s6,s8,s10,s12; u8 e,f; } RumbleWave;
-typedef struct { char prefix[0x50]; float speed, rate; char middle[0x18]; float damage; char tail[0x6C]; } WeaponEntry;
-typedef struct { float radius, spread, power, reserved; float position[4]; } MuzzleLight;
 
-extern Statistics g_progress_statistics[];
+extern UsageStat g_progress_statistics[];
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
 extern RumbleWave g_lancer_shot_rumble_waves[], g_lancer_held_rumble_waves[];
@@ -44,10 +43,9 @@ extern int g_other_weapon_state_short __attribute__((sda));
 extern int g_other_weapon_state_int __attribute__((sda));
 extern float g_camera_l00_position[4];
 extern char *g_area_hit_targets[];
-extern MuzzleLight g_light_table[];
+extern PointLight g_light_table[];
 
 extern void lancer_init_pal(char *);
-extern int FastDecTimer(void *);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern s32 hero_l00_set_move_state_pal(int, int);
@@ -199,9 +197,9 @@ void lancer_update_pal(Moby *moby)
                 g_lancer_fire_held = 1;
                 if (g_progress_statistics[33].count < 0xFFFF)
                     g_progress_statistics[33].count++;
-                if (((s32)g_frame_counter * 5 + 2) / 6 > g_progress_statistics[33].maximum)
-                    g_progress_statistics[33].maximum = ((s32)g_frame_counter * 5 + 2) / 6;
-                g_progress_statistics[33].levels = (g_progress_statistics[33].levels | (1u << g_current_map_index)) | 0x80000000u;
+                if (((s32)g_frame_counter * 5 + 2) / 6 > g_progress_statistics[33].last_time)
+                    g_progress_statistics[33].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+                g_progress_statistics[33].level_mask = (g_progress_statistics[33].level_mask | (1u << g_current_map_index)) | 0x80000000u;
                 if ((moby->oclass) == 0x5D2)
                     EmitParticleTrailLayers_pal(moby);
                 else
@@ -225,8 +223,8 @@ void lancer_update_pal(Moby *moby)
                 else
                     SpawnAimedShot_pal(muzzle, moby, target);
                 {
-                    WeaponEntry *entry = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]];
-                    state->cooldown_left = 1.0f / entry->rate;
+                    WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]];
+                    state->cooldown_left = 1.0f / entry->shots_per_second;
                 }
                 count = coll_process_hit(0.5f, muzzle, 0, moby, 0);
                 for (i = 0; i < count; i++) {
@@ -260,8 +258,8 @@ void lancer_update_pal(Moby *moby)
                     g_lancer_fire_held = 0;
                 }
                 {
-                    WeaponEntry *entry = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]];
-                    state->cooldown_left = 1.0f / entry->rate;
+                    WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]];
+                    state->cooldown_left = 1.0f / entry->shots_per_second;
                 }
             }
         }
@@ -307,13 +305,13 @@ void lancer_update_pal(Moby *moby)
                 ratio /= b;
                 /* Both weapons light the muzzle the same way. */
                 if ((moby->oclass) == 0x5D2) {
-                    (state->light + g_light_table)->radius = ratio;
-                    (state->light + g_light_table)->spread = ratio * 0.5f;
-                    (state->light + g_light_table)->power = (state->light + g_light_table)->spread;
+                    (state->light + g_light_table)->red = ratio;
+                    (state->light + g_light_table)->green = ratio * 0.5f;
+                    (state->light + g_light_table)->blue = (state->light + g_light_table)->green;
                 } else {
-                    (state->light + g_light_table)->radius = ratio;
-                    (state->light + g_light_table)->spread = ratio * 0.5f;
-                    (state->light + g_light_table)->power = (state->light + g_light_table)->spread;
+                    (state->light + g_light_table)->red = ratio;
+                    (state->light + g_light_table)->green = ratio * 0.5f;
+                    (state->light + g_light_table)->blue = (state->light + g_light_table)->green;
                 }
             }
         }

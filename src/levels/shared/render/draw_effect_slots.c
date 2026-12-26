@@ -13,7 +13,7 @@ typedef struct {
     long header[4];               /* 0x70 */
 } BeamPacket;
 
-/* One 0x530-byte effect slot (see func_L00_0041B840). */
+/* One 0x530-byte effect slot (see SpawnRandomTaperedQuadPair). */
 typedef struct {
     VecQuad first, second;        /* 0x00 */
     VecQuad point[2];             /* 0x20 */
@@ -36,7 +36,7 @@ extern char *g_lava_gun_beam_slots __attribute__((sda));
 extern char g_camera_l00_position[];
 extern void gfx_draw_directional_glow_sprite(void *, VecQuad *, EffectSlot *, int, float);
 
-/* The slot's alpha: 64, or an integer from func_00283CF0 of 128 times its scale while fading. */
+/* The slot's alpha: 64, or an integer from FloatToInt of 128 times its scale while fading. */
 static inline int BeamAlpha(EffectSlot *slot)
 {
     int alpha;
@@ -50,9 +50,9 @@ static inline int BeamAlpha(EffectSlot *slot)
     return alpha;
 }
 
-/* For each of the 10 slots in use: two func_L00_0041C160 calls with colours built from its alpha,
+/* For each of the 10 slots in use: two gfx_draw_directional_glow_sprite calls with colours built from its alpha,
  * then for both parts fills the packet's header, colours and UVs, builds a basis matrix from the
- * point and passes the scaled packet and the matrix to func_00280B90. */
+ * point and passes the scaled packet and the matrix to draw_world_quad. */
 void DrawEffectSlots(void *unused)
 {
     VecQuad matrix[4], eye, normal;

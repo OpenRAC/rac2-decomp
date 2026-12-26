@@ -3,7 +3,8 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/audio.h"
-/* func_US2_L09_004116E0, the USA v2.00 copy of func_L09_00410200: the same C. */
+#include "game/math.h"
+/* giant_clank_pad_update_us2, the USA v2.00 copy of giant_clank_pad_update: the same C. */
 #include "pvars/giant_clank_pad.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -35,13 +36,12 @@ extern int g_pad_held_flags __attribute__((nosda));
 extern u8 g_game_flag_table[];
 extern char g_request_l09_queue[];
 
-extern int func_001163B0(void);
 extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, int, float);
 
 /* Throws one dust puff at a random point around the object, then runs its state: 0 arms it,
    1 keeps its sound slot and, while the player stands on it, shows a message on levels 9 and
-   18 and moves on when bit 0x10 of D_00138324 is set and D_L00_001A8FB4 is 4; 2 waits for
-   func_00288AA0 on D_L09_001BFC00; 3 and 4 finish it. The frame counter at +0x96 saturates.
+   18 and moves on when bit 0x10 of g_pad_held_flags is set and g_input_block_flag is 4; 2 waits for
+   req_push_queue on g_request_l09_queue; 3 and 4 finish it. The frame counter at +0x96 saturates.
    The vector clear is qzero_nc: retail clears through a register address. */
 void giant_clank_pad_update_us2(Moby *moby)
 {
@@ -71,7 +71,7 @@ void giant_clank_pad_update_us2(Moby *moby)
     size = math_random_float_range(g_dust_size_min, g_dust_size_max);
     tex = FastTweenColor(g_dust_color_start, g_dust_color_end, math_random_float_range(0.0f, 1.0f));
     count = math_random_int_range(g_dust_count_min, g_dust_count_max);
-    dir = (func_001163B0() & 1) ? -count : count;
+    dir = (rand() & 1) ? -count : count;
     part_spawn_ground_effect(pos, life, spin, size, tex, 2, dir, vel, 0,
                   -(math_random_float_range(g_dust_drag_min, g_dust_drag_max) * (1.0f / 3600.0f)));
 

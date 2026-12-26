@@ -2,8 +2,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-/* func_L26_003D4590 reaches its small globals through $gp (-G8) and clears a stack vector with
- * por (-frac2-zero-ti-por). As in the level-2 state machine (L02_003C43F0-state-g8.c), each
+/* orbiting_moby_update reaches its small globals through $gp (-G8) and clears a stack vector with
+ * por (-frac2-zero-ti-por). As in the level-2 state machine (chickenbot_state_machine_update.c), each
  * random range reads its upper bound, absolutely, before its lower bound.
  */
 #include "structs/moby.h"

@@ -18,7 +18,6 @@ void list_page_draw(UiListPage *object)
     option_list_draw_rows(p);
 }
 
-extern int help_log_screen_update(void *, int);
 extern int g_simple_page_prompt_ids[2] __attribute__((sda));
 /* Sets up a simple menu page with a title. */
 void help_log_screen_init(UiHelpLogScreen *object, UiPool *argument)

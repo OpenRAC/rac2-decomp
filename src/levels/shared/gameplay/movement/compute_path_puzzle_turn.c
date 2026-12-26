@@ -5,7 +5,7 @@
 #include "game/math.h"
 
 
-/* The path record at +0x68 of the puzzle object (see func_L03_003E26C8). */
+/* The path record at +0x68 of the puzzle object (see InitializePathPuzzle). */
 typedef struct {
     u8 order[16];
     u8 visited[16];
@@ -28,11 +28,11 @@ extern Vec4f g_puzzle_rotation_quat __attribute__((sda));
 extern Vec4f g_puzzle_target_quat __attribute__((sda));
 
 /* Works out the orientation the puzzle turns to: the turn that brings its current node onto
-   the negated first row of the basis D_L03_001B9BB0, then the roll about that row that
+   the negated first row of the basis g_moby_basis_matrix, then the roll about that row that
    brings to the front the neighbour chosen for this path length (once, the neighbour lying
    furthest along the basis's third row). Both turns are composed onto the orientation
-   D_L03_001B36B0 into D_L03_001B36C0; the matrix at +0xC0, turned for the tests, is rebuilt
-   from D_L03_001B36B0. */
+   g_puzzle_rotation_quat into g_puzzle_target_quat; the matrix at +0xC0, turned for the tests, is rebuilt
+   from g_puzzle_rotation_quat. */
 void ComputePathPuzzleTurn(Moby *moby) {
     f32 matrix[12];
     Vec4f neg, v, axis, turn, test;

@@ -4,7 +4,9 @@
 #include "structs/particles/trailing_spark.h"
 #include "vector_math.h"
 #include "game/render.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
+    int has_trail, float size);
 
 
 extern int g_game_time __attribute__((sda));

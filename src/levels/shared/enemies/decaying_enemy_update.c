@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/particles.h"
+#include "game/math.h"
 
 
 typedef struct {
@@ -17,11 +18,7 @@ typedef struct {
 extern void level_list_add_key(ObjectView *);
 
 
-extern int FastDecTimer(void *);
-
-
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int,
-                          f32, f32);
+extern char *SpawnExplosion(void *, f32, int, int, int, int, int, int, int, int, int, int, int, f32);
 
 /* Updates an enemy that loses health over time, and makes a small explosion and removes it when its health runs out. */
 void decaying_enemy_update(char *a0)
@@ -80,8 +77,7 @@ void decaying_enemy_update(char *a0)
             FastVecAdd(vec, tmp2, vec);
             vec_scale_to_length(tmp1, self->rot_rows, 1.5f);
             FastVecAdd(vec, tmp1, vec);
-            SpawnExplosion(vec, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 0, 0, 0,
-                          0.75f, 20.0f);
+            SpawnExplosion(vec, 0.75f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 0, 0, 0, 20.0f);
             DeleteMoby(self);
         }
     }

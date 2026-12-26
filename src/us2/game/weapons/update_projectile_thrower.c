@@ -1,10 +1,12 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
 #include "game/math.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/audio.h"
-#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
 
 #include "pvars/projectile_thrower.h"
 #include "structs/moby.h"
@@ -24,14 +26,12 @@ extern CollisionHit g_collision_hit;
 extern char g_active_camera[], g_camera_eye_state[], g_throw_moby_list[], g_weapon_table[];
 extern unsigned char g_throw_weapon_index;
 typedef struct { char pad[0x54]; float speed; char tail[0x88]; } ThrowClass;
-extern int CollLine(void *, void *, int, void *, int);
 extern void moby_compute_throw_velocity(void *, void *, void *, float, float, float);
 extern unsigned int stub_empty_7(int, int);
 extern int stub_empty_5();
 extern void stub_empty_9(int);
 extern void stub_empty_10();
 extern void thrown_item_launch(void *, void *, void *);
-extern void AddMobyToIndexList(void *, void *, int);
 extern void *thrown_item_spawn(void *, void *, void *);
 extern unsigned int stub_empty_8(int, int);
 extern void stub_empty_11();

@@ -1,4 +1,4 @@
-/* func_PAL_L00_0042A488, the PAL copy of func_L00_00424F98: the same C, where the
+/* ship_read_steer_and_throttle_pal, the PAL copy of ship_read_steer_and_throttle: the same C, where the
    count limit 0x3C becomes 0x32 and the best time is scaled for 50 Hz, in the test
    and in the store. */
 #include "common.h"

@@ -3,6 +3,7 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 typedef struct { char pad[0x10]; float rate, limit; int active; short state; short pad1e; float epsilon; int flags; char pad28[8]; } PathSpring;
 typedef struct { char pad[0x40]; int flags; int pad44; float angle; float scale; } PathMotion;
@@ -13,7 +14,6 @@ typedef struct { int count; int reserved[3]; float point[0][4]; } CameraPath;
 extern char *g_cam_settings_table;
 extern char *g_cam_route_table;
 extern CameraPath *g_guard_path_table[];
-extern int find_nearest_path_point(void *, void *, void *, int *, float *, int, float, float, float);
 
 /* Sets up the path camera: spring and speed settings, and for the two-route mode, works out where each marker sits along its route. */
 void cam_path_init(Camera *camera) {

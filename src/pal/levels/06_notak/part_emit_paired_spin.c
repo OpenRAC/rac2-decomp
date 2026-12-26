@@ -5,10 +5,6 @@
 extern char g_hero_l06_position[];
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
-/* func_L06_00459020 is defined in L06_00458138-ribbon-g8.c. */
-
-/* func_L06_00459620 is defined in L06_00458138-render-g8.c. */
-
 /* Emits paired particles with opposite spin and randomized velocities. */
 void part_emit_paired_spin_pal(float *pos, int count) {
     float velocity[4], origin[4], direction[4], axis[4], offset[4];
@@ -41,4 +37,3 @@ void part_emit_paired_spin_pal(float *pos, int count) {
         if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
-

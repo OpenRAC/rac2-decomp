@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawEffectQuadVars {
@@ -37,7 +38,6 @@ extern Vec4f g_effect_quad_vertices[] SDATA(D_L02_001B0020);
 extern float g_effect_quad_us[] SDATA(D_L02_001AFFF8);
 extern float g_effect_quad_vs[] __attribute__((sda));
 extern int g_effect_l02_texture_id __attribute__((sda)), g_effect_state_a __attribute__((sda)), g_effect_state_b __attribute__((sda));
-extern void euler_to_matrix(void *, void *), FastVecScale(void *, void *, float), draw_world_quad(void *, void *, int);
 
 /* Draws the effect's quad twice, scaled by the two timers and faded through three colours. */
 void DrawEffectQuad(Moby *moby)

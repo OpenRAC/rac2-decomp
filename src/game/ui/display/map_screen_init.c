@@ -3,6 +3,7 @@
 #include "game/particles.h"
 #include "game/text.h"
 
+
 extern int *ui_use_cell(int, int);
 extern void label_init(void *, void *, void *);
 extern void label_set_alignment(void *, int);
@@ -19,7 +20,7 @@ extern UiState *g_ui;
    at +0x1C8, then names and tints three sprites ("0", "1", "2" at +0x0, +0x4C, +0x98), three more
    named "3" (+0xE4, +0x130, +0x17C), three texts (Title +0x1D8, Exit +0x268, Sel +0x220) and two
    map sprites (MapSpr +0x2B0, MapPlanetSpr +0x2EC), sets their strings and places them with
-   func_0033B540. The three sprite loops keep their own counters (i, j, k): sharing one counter
+   map_screen_update_layout. The three sprite loops keep their own counters (i, j, k): sharing one counter
    keeps the loop-invariant high half of the "3" name out of a register. */
 void map_screen_init(UiMapScreen *self, UiPool *owner)
 {
@@ -95,10 +96,10 @@ extern char g_map_overlay_state[];
 typedef struct { int first, second, third; float scale; } Entry;
 extern Entry g_map_spot_table[];
 
-/* Places the sprites of the object built by func_0033B170 around the anchor at +0x1C8 and returns
-   0. While the word at D_001C4FA0 + 0x230 is below 0x15, the offset of the sprites at +0xE4 and
+/* Places the sprites of the object built by map_screen_init around the anchor at +0x1C8 and returns
+   0. While the word at g_map_overlay_state + 0x230 is below 0x15, the offset of the sprites at +0xE4 and
    +0x130 (horizontal, 5 at most per call) and of the one at +0x17C (vertical, 3 at most) is eased
-   toward a cell of the 16-byte table D_00265140. g and g2 are two loads of the same base: the
+   toward a cell of the 16-byte table g_map_spot_table. g and g2 are two loads of the same base: the
    second branch rebuilds the address, as retail does. The second argument is not read. */
 int map_screen_update_layout(char *self, int unused)
 {

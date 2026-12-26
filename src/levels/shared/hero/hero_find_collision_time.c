@@ -4,10 +4,8 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/camera.h"
+#include "game/math.h"
 
-extern int CollLine(void *, void *, int, void *, int);
-extern float cam_get_view_space_height(void *);
-extern int math_solve_quadratic(float *, float *, float, float, float);
 extern char g_hero_l00_velocity[];
 
 extern char g_hero_l00_position[];

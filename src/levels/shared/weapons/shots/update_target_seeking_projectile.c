@@ -2,24 +2,26 @@
  * -frac2-hazard-labels (the fast/slow arms' cross-jump lands on the mtc1 hazard nop). */
 
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "game/collision.h"
+#include "game/math.h"
+#include "game/hero.h"
 #include "game/render.h"
 #include "game/ui.h"
-#include "game/hero.h"
 
-typedef struct Vec4 {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) Vec4;
+extern void DeleteMoby(void *object);
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+extern void moby_forward_position_call(struct Moby *object, void *output, int mode);
+extern void *moby_get_target_info(struct Moby *moby);
+
 
 typedef int Quadword __attribute__((mode(TI)));
 
 typedef union Quad {
     Quadword q;
-    Vec4 v;
+    Vec4A v;
 } Quad;
 
 typedef struct Class {
@@ -29,7 +31,7 @@ typedef struct Class {
 
 typedef struct MobyView {
     u8 pad0[0x10];
-    Vec4 pos;              /* 0x10 */
+    Vec4A pos;              /* 0x10 */
     u8 state;                       /* 0x20 */
     u8 pad21[3];
     Class *cls;            /* 0x24 */
@@ -51,12 +53,12 @@ typedef struct MobyView {
     u8 padAC[0xC];
     s32 b8;                         /* 0xB8 */
     u8 padBC[4];
-    Vec4 m[3];             /* 0xC0 */
+    Vec4A m[3];             /* 0xC0 */
 } MobyView;
 
 typedef struct Vars {
-    Vec4 vel;              /* 0x00 */
-    Vec4 trail[4];         /* 0x10 */
+    Vec4A vel;              /* 0x00 */
+    Vec4A trail[4];         /* 0x10 */
     MobyView *target;          /* 0x50 */
     f32 f54;                        /* 0x54 */
     f32 wobble_z;                   /* 0x58 */
@@ -79,13 +81,13 @@ typedef struct Vars {
 
 typedef union Info {
     struct {
-        Vec4 a;
-        Vec4 b;
+        Vec4A a;
+        Vec4A b;
         /* Reused as the collision request tail before the direction is needed. */
-        Vec4 direction;
+        Vec4A direction;
     } v;
     struct {
-        Vec4 direction;
+        Vec4A direction;
         void *source;
         u32 flags;
         u8 kind;
@@ -116,25 +118,22 @@ extern Collide *g_hit_l00_result;
 extern u8 g_collision_position[];
 extern struct Pair g_seeker_info_pair;
 
-extern int func_001163B0(void);
-extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_process_hit(float, void *, int, void *, int);
-extern void make_hit_descriptor(void *, void *, int, float, void *);
-extern void part_spawn_explosion_with_sparks(void *, void *, float, float, int);
+extern int coll_process_hit(void *, float, int, void *, int);
+extern void make_hit_descriptor(void *, void *, int, void *, float);
+extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
 extern void part_steer_effect_direction(int, void *, int);
 extern void ref_L00_003C9978_00(void (*)(MobyView *), void *);
 extern void effect_update_in_state_one(MobyView *);
-extern void vec_turn_toward_target(void *, void *, void *, void *, void *, int, float, float, float, float);
 extern void moby_call_handler_on_inner_data(void *, void *);
 extern void * part_spawn_owner_forward(void *, void *, void *, int, int, float);
 
 /* Per-frame update of a homing shot. It steers toward a nearby enemy, damages whatever it hits, leaves a spark trail, and removes itself when its time is up or it hits something. */
 void UpdateTargetSeekingProjectile(MobyView *self)
 {
-    Vec4 saved;
+    Vec4A saved;
     Quad up;
     Quad off;
-    Vec4 step;
+    Vec4A step;
     Info info;
     int life;
     int spark;
@@ -153,7 +152,7 @@ void UpdateTargetSeekingProjectile(MobyView *self)
     switch (self->state) {
     case 0:
         self->state = 1;
-        vars->flip = func_001163B0() % 2;
+        vars->flip = rand() % 2;
         vars->spin = 0.0f;
         vec_scale_to_length(&self->m[0], &vars->vel, 1.0f);
         FastVecCross(&self->m[1], &self->m[0], &up);
@@ -181,7 +180,7 @@ void UpdateTargetSeekingProjectile(MobyView *self)
             if ((s8)vars->target->state < 0 || vars->target->alive == 0)
                 vars->target = 0;
             if (vars->target == 0) {
-                int n = coll_process_hit(15.0f, &self->pos, 0, self, 0);
+                int n = coll_process_hit(&self->pos, 15.0f, 0, self, 0);
                 int i;
 
                 /* The end test leaves by goto, so the break is the first exit expand_end_loop sees
@@ -250,12 +249,12 @@ void UpdateTargetSeekingProjectile(MobyView *self)
             if (g_hit_l00_result != 0 && (g_hit_l00_result->oclass == MOBY_CLASS_MINITURRET || g_hit_l00_result->oclass == MOBY_CLASS_MEGATURRET))
                 hit = 0;
             if (hit) {
-                int n = coll_process_hit(1.0f, &self->pos, 0, self, 0);
+                int n = coll_process_hit(&self->pos, 1.0f, 0, self, 0);
                 int i;
 
                 for (i = 0; i < n; i++) {
                     if (g_area_hit_targets[i]->flags.all & 0x500000000000ULL) {
-                        make_hit_descriptor(&info, self, 0x210000, vars->damage, vars);
+                        make_hit_descriptor(&info, self, 0x210000, vars, vars->damage);
                         info.hit.oclass = self->oclass;
                         info.hit.kind = 5;
                         info.hit.count = 3;
@@ -263,7 +262,7 @@ void UpdateTargetSeekingProjectile(MobyView *self)
                         weapon_start_health_drain(g_area_hit_targets[i], 0x40, self->b8);
                     }
                 }
-                part_spawn_explosion_with_sparks(self, g_collision_position, 1.0f, 13.0f, 0);
+                part_spawn_explosion_with_sparks(self, g_collision_position, 0, 1.0f, 13.0f);
                 self->state = 2;
                 self->flags.h.mode |= 0x41;
             }

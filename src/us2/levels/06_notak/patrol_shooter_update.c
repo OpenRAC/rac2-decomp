@@ -14,7 +14,6 @@ extern void actor_choose_idle_anim(char *);
 extern void SetDeathBits_us2(char *, int, int);
 extern int *g_path_list[];
 
-extern int FastDecTimer(char *);
 extern void part_emit_spark_burst_remove(char *);
 extern int actor_find_path_area_point(char *, char *);
 extern int actor_steer_toward_goal(char *, char *, float, float, float, float);

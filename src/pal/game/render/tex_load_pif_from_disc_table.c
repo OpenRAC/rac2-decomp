@@ -16,4 +16,3 @@ void tex_load_pif_from_disc_table_pal(void)
     LoadPifAsPSMT8H(data, local, g_pif_vram_address, 0x3FFC00);
     *(volatile unsigned long long *)&g_disc_table_pif_word = local[0];
 }
-

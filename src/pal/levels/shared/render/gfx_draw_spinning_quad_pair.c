@@ -80,4 +80,3 @@ void gfx_draw_spinning_quad_pair_pal(Moby *object)
         draw_world_quad(&quad, &model, 1);
     }
 }
-

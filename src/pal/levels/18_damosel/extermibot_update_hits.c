@@ -4,6 +4,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "structs/impact.h"
 
 extern u16 *g_condition_target_lists[];
 extern u8 *g_moby_l18_table[] __attribute__((sda));
@@ -11,7 +12,6 @@ extern s32 g_max_l18_group_index[] __attribute__((sda));
 extern s32 moby_apply_damage_to_object_pal(u8 *, u8 *, s32);
 extern void SetDeathBits_pal(u8 *, s32, s32);
 extern int part_spawn_damage_debris_pal(u8 *, u8 *, u8 *);
-extern void func_002A0F48(u8 *);
 extern void anim_start_blended_pal(u8 *, s32, s32, s32);
 extern s32 weapon_select_aim_target(u8 *, s32, s32, s32, float, float);
 extern void extermibot_destroy_piece_and_parts_pal(u8 *);
@@ -23,7 +23,7 @@ extern s32 extermibot_is_in_attack_state(u8 *);
 void extermibot_update_hits_pal(Moby *object)
 {
     ExtermibotVars *state = object->pvars;
-    u8 *effect_slot;
+    Impact *effect_slot;
     u8 *entity;
     u16 *entry;
     u8 saved_state;
@@ -34,12 +34,12 @@ void extermibot_update_hits_pal(Moby *object)
 
     effect_slot = moby_get_hit(object, 0x10000, 1);
     if (effect_slot != 0) {
-        if (*(u8 **)(effect_slot + 0x20) != 0) {
-            if (*(s16 *)(*(u8 **)(effect_slot + 0x20) + 0xAA) == 0xF0A || *(s16 *)(*(u8 **)(effect_slot + 0x20) + 0xAA) == 0xF9E)
-                *(s32 *)(effect_slot + 0x2C) = 0;
+        if (*(u8 **)(&effect_slot->source) != 0) {
+            if (*(s16 *)(*(u8 **)(&effect_slot->source) + 0xAA) == 0xF0A || *(s16 *)(*(u8 **)(&effect_slot->source) + 0xAA) == 0xF9E)
+                *(s32 *)(&effect_slot->damage) = 0;
         }
         if ((u8)(object->state - 1) < 2)
-            *(s32 *)(effect_slot + 0x2C) = 0;
+            *(s32 *)(&effect_slot->damage) = 0;
     }
     saved_state = object->prev_state;
     if (moby_apply_damage_to_object_pal(object, &state->reaction.fade.timer, 0)) {
@@ -79,7 +79,7 @@ void extermibot_update_hits_pal(Moby *object)
                 part->update_dist = object->update_dist;
                 state->child_7C4->draw_dist = (u16)object->draw_dist;
                 *(long *)(((u8 *)(void *)state->child_7C4) + 0x38) = object->light;
-                func_002A0F48((void *)state->child_7C4);
+                refresh_moby_spatial_bounds((void *)state->child_7C4);
                 state->child_7C4->collision = 0;
                 if ((((u8 *)(void *)state->child_7C4))[0x43] != 0x14)
                     anim_start_blended_pal((void *)state->child_7C4, 0x14, 0, 2);

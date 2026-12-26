@@ -2,6 +2,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -11,9 +12,6 @@ typedef struct {
     unsigned char pad0[4]; int colour; unsigned char ticks, pad9; short timer;
     float size; VecQuad position; State_BE400 state;
 } Particle_BE400;
-extern int CollLine(Vec4_BE400 *, Vec4_BE400 *, int, int, int);
-extern int FastDecTimer(short *);
-extern void part_kill(void *);
 extern Vec4_BE400 g_coll_hit_position;
 extern int g_ground_check_inhibit __attribute__((sda));
 

@@ -15,6 +15,7 @@
 #include "structs/particles/falling_smoke.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/render.h"
 
 /* ---- Particles ---- */
 
@@ -56,8 +57,6 @@ typedef struct {
 
 extern int resident_menu_update_us2(int pressed);
 /* The stubs are empty in this build. */
-extern unsigned int stub_empty_23(void);
-extern unsigned int stub_empty_24(void);
 extern unsigned int stub_empty_25(void);
 extern unsigned int stub_empty_26(void);
 extern unsigned int stub_empty_27(void);
@@ -100,5 +99,3 @@ int start_page_update_us2(void)
     }
     return handled;
 }
-
-

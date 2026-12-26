@@ -63,4 +63,3 @@ void trigger_hint_update_us2(Moby *self)
         state->delay = 1;
     }
 }
-

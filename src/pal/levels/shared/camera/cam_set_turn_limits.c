@@ -19,4 +19,3 @@ void follow_camera_set_view_offset_pal(float value, float low, float high)
         limits->pitch_limit = high * 6.981318e-06f;
     }
 }
-

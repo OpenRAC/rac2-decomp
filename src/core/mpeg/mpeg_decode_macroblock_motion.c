@@ -1,27 +1,20 @@
 #include "common.h"
 #include "structs/mpeg.h"
 #include "structs.h"
-
-extern int r1_func_0011D960(void);
-
-extern void r1_func_0011D9A8(void);
+#include "game/gameplay.h"
 
 
 extern char r1_D_00153888[];
 
 extern void mpeg_wait_ipu_idle(void *);
 
-extern void r1_func_0012BC78(int, void *);
-
-extern void r1_func_0012C468(void *, void *);
 
 extern int mpeg_wait_block_decode_done(void *);
 
-/* func_0012C508 returns a short: its epilogue sign-extends $v0. */
+/* mpeg_read_ipu_vlc_code returns a short: its epilogue sign-extends $v0. */
 extern short mpeg_read_ipu_vlc_code(int, int);
 
 struct MpegDecoder;
-extern void r1_func_0012C430(void *, char *, int);
 extern void r1_func_00125880(struct MpegDecoder *d, int bx, int by, int mb_type, int motion_type,
                           int pmv[2][2][2], int mvfs[2][2], int *dmvector);
 extern void r1_func_0012A0F8(void *);
@@ -92,7 +85,7 @@ int mpeg_decode_macroblock_motion(void *decoder, int mbAddr, int mb_inc, int mbT
      frame base 0 (`lw $t1,0x0($fp)`) and width 0x10 (`lw $a1,0x10($fp)`).
    Fifth to eighth integer arguments arrive in $t0-$t3 (the SDK compiler's EE
    convention): motion_type, pmv, mvfs, dmvector here; dx, dy, fieldpred, avg
-   read from 0xB0/0xB8/0xC0/0xC8($sp) in func_00129DA8.
+   read from 0xB0/0xB8/0xC0/0xC8($sp) in _getRef0.
    The error strings are at 0x13BA20/0x13BA40/0x13BA60 and the two MC routine
    tables at 0x137ED0/0x137EF0. */
 
@@ -365,7 +358,6 @@ void _getRef0(MpegDecoderC *d, MpegRefImage *ref, int sfield, int dfield,
     d->mc[d->cur].n++;
 }
 
-extern void r1_func_0012C468(void *, void *);
 extern void r1_func_00127318(int, int);
 extern void r1_func_001272B8(int, int, int);
 extern char r1_D_00153870[];

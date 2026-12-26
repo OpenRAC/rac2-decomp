@@ -2,6 +2,7 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 #include "pvars/path_hazard.h"
 #include "structs/moby.h"
@@ -10,7 +11,6 @@
 extern char *g_path_l17_table[];
 extern int g_flash_frame_counter[] __attribute__((sda));
 extern void func_PAL_002A0F68(void *);
-extern void func_002A0F48(void *);
 typedef struct {
     int count;                   
     u8 pad04[0x10 - 0x04];
@@ -97,7 +97,7 @@ int PlacePathFollowerChainAtStart_pal(ChainMoby *moby)
                                             1.5707965f);
         link->rotation.f[1] = 0;
         func_PAL_002A0F68(link);
-        func_002A0F48(link);
+        refresh_moby_spatial_bounds(link);
         link_vars->f34 = 1;
         link->flags |= 4;
 
@@ -186,7 +186,7 @@ int UpdatePathFollowerChain_pal(Moby *obj)
                              desired.f[2] - next->position[2]);
         func_002AAA00_pitch(next_pitch, angle, next_ctx + 0x14, low, middle, high, 0);
         func_PAL_002A0F68(next);
-        func_002A0F48(next);
+        refresh_moby_spatial_bounds(next);
         *(int *)(next_ctx + 0x34) = 1;
         (s16)next->flags |= 4;
         qzero_nc(&anchor);

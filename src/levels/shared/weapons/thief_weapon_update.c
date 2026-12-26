@@ -3,10 +3,15 @@
 #include "pvars/trigger_linked_records.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/particles.h"
-#include "game/moby.h"
-#include "game/math.h"
+#include "structs/particle.h"
 #include "game/collision.h"
+#include "game/math.h"
+#include "game/render.h"
+
+extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
+    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
+extern void DeleteMoby(void *object);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ThiefWeaponVars {
@@ -28,16 +33,10 @@ typedef struct AnalysisConditionalContext {
     unsigned int active_24;
 } AnalysisConditionalContext;
 
-extern void func_002FDBD8_6(float scale, AnalysisConditionalContext *context,
+extern void part_draw_spinning_billboard_pair(float scale, AnalysisConditionalContext *context,
                                     float *vector, int mode);
 
-extern int func_002A77E0_3(int x);
 
-
-extern void func_31D8A0(void *, float, float);
-extern void func_2E6CF0(void *, void *);
-extern int func_2EDD48(void *);
-extern void func_31A658(void *, int, int);
 extern void part_emit_colored_burst(void);
 
 /* Update step for an effect object: it keeps ticking a timer, registers its draw routine, and finishes the object when the timer runs out. */
@@ -46,10 +45,10 @@ void thief_weapon_update(Moby *self)
     ThiefWeaponVars *vars = self->pvars;
 
     if (self->state == 1) {
-        func_31D8A0(vars, 1.0f, vars->unk_04);
-        func_2E6CF0((void *)part_emit_colored_burst, self);
-        if (func_2EDD48((char *)vars + 8) != 0) {
-            func_31A658(self, 0, -1);
+        ApproachValue(vars, 1.0f, vars->unk_04);
+        gfx_add_draw_callback_first((void *)part_emit_colored_burst, self);
+        if (fast_dec_word_timer((char *)vars + 8) != 0) {
+            moby_set_state(self, 0, -1);
         }
     }
 }
@@ -64,7 +63,7 @@ void moby_l00_update_empty_4(void)
 extern char g_camera_l00_position[];
 
 
-/* Fifteen times over: take the angle of the constant vector at D_L00_001B8DC0 and the point,
+/* Fifteen times over: take the angle of the constant vector at g_camera_l00_position and the point,
    build a direction from a random step and a random magnitude, jitter the point by a random
    small amount on each axis and hand the result to the spawn helper with 210000.0f, 500.0f,
    1.0f, 0.0f and 0.0f; the original game role is unknown. */
@@ -102,16 +101,14 @@ void part_l00_spawn_spark_spray_2(float *pos)
 }
 
 
-extern int func_2EDD48(void *);
-extern void func_310440(void *);
 extern void func_2E6EF8(void *, void *);
 extern void spark_trail_draw_ribbon_wide(void);
 
 /* Update step: when the timer runs out the object finishes, otherwise it registers its draw routine. */
 void timed_draw_object_update(Moby *self)
 {
-    if (func_2EDD48(self->pvars) != 0) {
-        func_310440(self);
+    if (fast_dec_word_timer(self->pvars) != 0) {
+        DeleteMoby(self);
     } else {
         func_2E6EF8((void *)spark_trail_draw_ribbon_wide, self);
     }
@@ -131,9 +128,9 @@ extern unsigned char *g_tie_table __attribute__((sda));
     for (i = 0; i < 14; i++) {                                                          \
         id = *(int *)(priv + (i << 2));                                                 \
         if (id != -1) {                                                                 \
-            for (p = D_L00_001A9014[id];                                                \
-                 p != 0 && ((short)p[-1] >= 0 || p == D_L00_001A9014[id]); p++) {       \
-                e = D_L00_001B2514 + ((*p & 0x7FFF) << 5);                              \
+            for (p = g_level_reloc_record[id];                                                \
+                 p != 0 && ((short)p[-1] >= 0 || p == g_level_reloc_record[id]); p++) {       \
+                e = g_tie_table + ((*p & 0x7FFF) << 5);                              \
                 if (e == 0)                                                             \
                     break;                                                              \
                 e[0x1E] op;                                                             \
@@ -143,8 +140,8 @@ extern unsigned char *g_tie_table __attribute__((sda));
 
 /* A three-state switch on the object's state byte (+0x20) over its private state (+0x68), whose
    words at +0x38 and +0x3C are two optional trigger ids (-1: none) tested against the resident
-   D_L00_001B8DC0 by func_002ACBC8 and func_L00_00329520. State 0: with no trigger at all it
-   hands the object to func_0029F338 and returns; otherwise it stamps +0x30 with 0xFF and moves to
+   g_camera_l00_position by IsPointInCuboid and coll_point_inside_region. State 0: with no trigger at all it
+   hands the object to DeleteMoby and returns; otherwise it stamps +0x30 with 0xFF and moves to
    state 1. State 1: once a trigger holds it sets bit 2 of the flag byte of every listed record
    (MARK_LISTS) and moves to state 2. State 2: while a trigger holds the bit is set again; when
    none does it is cleared and the object goes back to state 1. Then the halfword counter at
@@ -203,8 +200,7 @@ int bouncer_spawn_debris(Moby *owner, int position, int velocity)
     return debris;
 }
 
-extern char *SpawnSpinningSparkParticle(float, float, float, float, char *, int, char *,
-                     unsigned int, int);
+extern char *SpawnSpinningSparkParticle(char *, float, float, float, int, char *, float, unsigned int, int);
 extern char *moby_spawn_template_effect(void *, void *, void *, void *);
 extern char g_muzzle_spark_burst_template[];
 
@@ -222,11 +218,11 @@ void part_spawn_muzzle_spark_burst(void *shooter, void *position, void *directio
     unsigned int shade;
     unsigned int shadeMid;
     unsigned int shadeHigh;
-    char *particle;
+    Particle *particle;
 
     for (i = 19; i >= 0; i--) {
-        func_002A77E0_3(2);
-        func_002A77E0_3(2);
+        math_random_int_below(2);
+        math_random_int_below(2);
         radius = math_random_float_range(70000.0f, 150000.0f);
         shade = math_random_int_range(10, 127);
         shadeMid = (shade << 8) | 0x7f000000U;
@@ -234,14 +230,14 @@ void part_spawn_muzzle_spark_burst(void *shooter, void *position, void *directio
         shade = shadeHigh | shade;
         vec_random_direction(local, 1.6666668670950457453728e-05f,
                 6.6666672937572002410889e-03f);
-        particle = SpawnSpinningSparkParticle(0.3f, 1.0f, 1.01f, radius, position, 0, local, shade, 1);
+        particle = SpawnSpinningSparkParticle(position, 0.3f, 1.0f, 1.01f, 0, local, radius, shade, 1);
         if (particle != 0) {
-            char *extra = particle + 32;
+            char *extra = particle->data;
 
-            *(short *)(particle + 0xA) = 120;
+            particle->timer = 120;
             *(int *)(extra + 4) = 2;
             *(char *)(extra + 0xA) = 127;
-            *(char *)(extra + 0xB) = *(unsigned char *)(particle + 0xA);
+            *(char *)(extra + 0xB) = *(unsigned char *)(&particle->timer);
         }
     }
     vec_scale_to_length(g_muzzle_spark_burst_template, direction, 1.5f);
@@ -254,7 +250,7 @@ void moby_draw_attached_effect(AnalysisOwner *owner)
 {
     AnalysisConditionalContext *context = owner->context_68;
     if (context->active_24 != 0) {
-        func_002FDBD8_6(1.0f, context, context->vector_10, 0);
+        part_draw_spinning_billboard_pair(1.0f, context, context->vector_10, 0);
     }
 }
 
@@ -272,14 +268,14 @@ void glow_effect_init_vars(Moby *self)
 
     for (i = 3; i >= 0; i--)
     {
-        *writePtr = (float)func_002A77E0_3(255);
+        *writePtr = (float)math_random_int_below(255);
         writePtr++;
     }
 
-    vars->unk_10 = -1.0000000000000000000000e+00f;
-    vars->unk_14 = -2.2500000000000000000000e+00f;
-    vars->unk_18 = 1.2500000000000000000000e+00f;
-    vars->unk_1C = 2.5000000000000000000000e+00f;
+    vars->rate[0] = -1.0000000000000000000000e+00f;
+    vars->rate[1] = -2.2500000000000000000000e+00f;
+    vars->rate[2] = 1.2500000000000000000000e+00f;
+    vars->rate[3] = 2.5000000000000000000000e+00f;
 
     j = 3;
     intPtr = (int *)(&vars->fade_timer);
@@ -291,9 +287,8 @@ void glow_effect_init_vars(Moby *self)
         value -= 64;
     }
 
-    vars->unk_30 = 2.5000000000000000000000e+00f;
-    vars->unk_34 = 3.0000000000000000000000e+00f;
-    vars->unk_3C = 2.5000000000000000000000e+00f;
-    vars->unk_38 = 3.0000000000000000000000e+00f;
+    vars->size[0] = 2.5000000000000000000000e+00f;
+    vars->size[1] = 3.0000000000000000000000e+00f;
+    vars->size[3] = 2.5000000000000000000000e+00f;
+    vars->size[2] = 3.0000000000000000000000e+00f;
 }
-

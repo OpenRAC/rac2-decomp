@@ -2,14 +2,13 @@
 #include "vector_math.h"
 #include "game/camera.h"
 #include "game/math.h"
-/* func_PAL_L00_0042C190, the PAL copy of func_L00_00426C78: the same C, where the count limit
+#include "game/ui.h"
+/* cam_check_trigger_hit_pal, the PAL copy of cam_check_trigger_hit: the same C, where the count limit
    7 becomes 6, the timer 30 becomes 25, and the time record is scaled to 50 Hz. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
-extern char *FindIntersectingGridPrimitive(char *, float);
-extern int FastDecTimer(char *);
 typedef struct { char *table; } Table_b0898;
 extern Table_b0898 g_camera_def_table[] __attribute__((section(".sdata")));
 extern int g_cam_trigger_skip_once __attribute__((sda));

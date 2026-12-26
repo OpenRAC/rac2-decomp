@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/render.h"
 #include "vector_math.h"
-/* func_PAL_L00_003CB888, the PAL copy of func_L00_003C79F8: the same C, where each scroll step is scaled by 1.2f for 50 Hz.
+/* DrawBeamRingAndRailEffects_pal, the PAL copy of DrawBeamRingAndRailEffects: the same C, where each scroll step is scaled by 1.2f for 50 Hz.
  * Ring renderer, following draw_beam_ring_and_rail_effects in
  * OpenRAC/rac1-decomp's walloper_and_beam_effects.c (GPL-3.0).
  * The two texture scrolls cover the same visible ring segments.
@@ -18,7 +18,6 @@ extern Vec4 g_lightning_ribbon_inner_points[], g_lightning_ribbon_outer_points[]
 extern char g_camera_l00_position[];
 extern void DrawScrollingRibbonColored(void *, int, int, float, float, float, int, int);
 extern void DrawLightningArcSparks2(void *), DrawBeamOriginCameraFacingQuads(void *);
-extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *);
 void DrawBeamRingAndRailEffects_pal(void *object)
 {
     SurfacePacket packet;

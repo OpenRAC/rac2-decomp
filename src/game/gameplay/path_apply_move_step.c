@@ -1,10 +1,16 @@
 #include "common.h"
+#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/render.h"
-#include "game/gameplay.h"
+#include "game/math.h"
+
+extern void FadeToBlack(int frames);
+extern void FlushCache(int);
+extern int GetCollHitMaterial(void);
+extern void UpdateViewContext(void);
+extern void reflect_vector(void *, void *, void *);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobySlideVars {
@@ -86,14 +92,6 @@ extern void coll_prune_index_set_by_projection(Moby *, int, const float *);
 
 extern void vec_scale_by_direction(Moby *, float *, const float *);
 
-
-extern float func_00282DF0_5(void *a);
-
-extern float func_00282DB0_3(void *a, void *b);
-
-extern f32 func_002AA2E8_2(float *p, float a, float b);
-
-extern void func_00282F20_16(void *a, void *b, float f);
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct SlotValueRecord {
@@ -186,12 +184,11 @@ extern int g_vis_update_mode __attribute__((sda));
 extern char g_visibility_bitmap[];
 extern void UpdateVisibilityBitmap(void);
 
-/* Occlusion state read by func_0027A288: the camera position, the current and
+/* Occlusion state read by UpdateVisibilityBitmap: the camera position, the current and
    merged visibility bitmaps, and the two fallback tables (octant and
    directional, both a 16-byte origin followed by 128-byte bitmaps). */
 typedef struct { float origin[4]; char visibility[0][128]; } OcclDirectional;
-typedef struct { char pad[0x140]; float position[3]; } OcclCamera;
-extern OcclCamera g_active_camera;
+extern CameraShake g_active_camera;
 extern char g_visibility_work_bitmap[128];
 extern float *g_vis_cell_cursor __attribute__((sda));
 extern float *g_vis_directional_data __attribute__((sda));
@@ -323,9 +320,9 @@ int moby_push_out_of_hit_point(ObjectView *obj)
             if (coll_test_segment_hit(center, point, sphere_hit, 0) != 0) {
                 hit_data = g_coll_hit_position;
                 F4778f810_FUN_00282CF0((char *)depth_vector, (char *)point, (char *)hit_data);
-                func_00282F20_16(hit_data + 8, hit_data + 8, 1.0f);
-                depth = func_00282DB0_3(depth_vector, hit_data + 8);
-                func_00282F20_16(push, hit_data + 8, -depth);
+                vec_scale_to_length(hit_data + 8, hit_data + 8, 1.0f);
+                depth = FastVecDot(depth_vector, hit_data + 8);
+                vec_scale_to_length(push, hit_data + 8, -depth);
                 F4778f810_FUN_00282CC0(obj->at010, obj->at010, (char *)push);
                 return i;
             }
@@ -375,8 +372,8 @@ unsigned int coll_append_hit_point_index(Moby *moby, unsigned int index, const f
 void vec_scale_by_direction(Moby *moby, float *vec, const float *direction) {
     float unit[4];
     float along;
-    func_00282F20_16(unit, (void *)direction, 1.0f);
-    along = func_00282DB0_3(unit, vec);
+    vec_scale_to_length(unit, (void *)direction, 1.0f);
+    along = FastVecDot(unit, vec);
     vec_set_direction_with_complement(vec, unit, along);
 }
 
@@ -389,13 +386,13 @@ int vec_shorten_by_dot(void *vec, void *other, void *compare, float scale, float
     float dot;
 
     reflect_vector(vec, vec, other);
-    saved = func_00282DF0_5(vec);
-    dot = func_00282DB0_3(compare, other);
+    saved = FastVecLength(vec);
+    dot = FastVecDot(compare, other);
     if (dot > 0.7f) {
         scaled = saved * scale;
         if (scaled < minimum) scaled = minimum;
-        func_002AA2E8_2(&saved, 0.0f, scaled);
-        func_00282F20_16(vec, vec, saved);
+        ApproachValue(&saved, 0.0f, scaled);
+        vec_scale_to_length(vec, vec, saved);
     }
     if (saved != 0.0f) return 1;
     return 0;
@@ -592,9 +589,9 @@ int vis_find_nearer_cell(float fraction, int low_x, int low_y, int low_z, int hi
     return Fcdb4d905_FUN_0027A0F8(other_x, other_y, other_z);
 }
 
-/* Fills the visibility bitmap D_001BADC0 for the camera's grid cell (position / 4).
+/* Fills the visibility bitmap g_visibility_bitmap for the camera's grid cell (position / 4).
    Without an entry for the cell, mode 0 merges the nearer neighbor along each axis;
-   otherwise the mode in D_001B170C picks a fallback: the previous bitmap, all visible,
+   otherwise the mode in g_vis_fallback_mode picks a fallback: the previous bitmap, all visible,
    an octant table around an origin, or a directional table indexed by azimuth and
    elevation. The last bit is always set. */
 void UpdateVisibilityBitmap(void)
@@ -774,7 +771,7 @@ void gfx_init_view_context(void)
 }
 
 /* gfx_configure_projection: gfx_init_view_context for a given size and scale, with the four
-   context values from the arguments, then func_0027AB40. */
+   context values from the arguments, then UpdateViewContext. */
 /* Sets up the screen size and view limits from the given values, then applies them. */
 void gfx_configure_projection(int width, int height, float scale, float fog_near, float fog_far, float fog_near_value, float fog_far_value)
 {
@@ -816,7 +813,7 @@ typedef struct {
     s16 storage_width;
     s16 storage_height;
 } FsAaBuf;
-#define FsAaBuffer (*(FsAaBuf *)&D_001A6480)
+#define FsAaBuffer (*(FsAaBuf *)&g_screen_adjust_offsets)
 
 /* The drawing environment's GS register values, each followed by its register address. */
 typedef struct {
@@ -857,9 +854,8 @@ extern int g_vram_texture_base_copy __attribute__((sda));
 extern int g_vram_clut_first __attribute__((sda));
 extern int g_vram_clut_second __attribute__((sda));
 extern int g_vram_clut_third __attribute__((sda));
-extern void SetupFS_AA_buffer(int, int, int, int, int, int);
 extern void gfx_query_display_buffer(void);
-extern int func_00126288(GsLoadImage *, s16, s16, s16, s16, s16, s16, s16);
+extern int sceGsSetDefLoadImage(GsLoadImage *, s16, s16, s16, s16, s16, s16, s16);
 extern int sceGsExecLoadImage(GsLoadImage *, unsigned char *);
 
 /* Adapted from RAC1 SetPalMode (GPL-3.0), with RAC2's mode selection, texture cursors
@@ -934,7 +930,7 @@ void SetPalMode(int clear) {
         FastMemSet(g_gs_transfer_buffer, 0, 0x1000);
         n = (FsAaBuffer.storage_width * FsAaBuffer.storage_height) >> 10;
         for (i = 0; i < n; i++) {
-            func_00126288(&image, i << 4, 1, 0, 0, 0, 32, 32);
+            sceGsSetDefLoadImage(&image, i << 4, 1, 0, 0, 0, 32, 32);
             FlushCache(0);
             sceGsExecLoadImage(&image, g_gs_transfer_buffer);
             gfx_wait_paths_idle(0, 0);

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
 
-/* func_PAL_L00_003BADA0, the PAL copy of func_L00_003B72B0: the same C, where 1.0f / 60.0f becomes 0.020000001f and both
-   func_002A7820 results are scaled to 50 Hz. The loop's result has a local of its own, so it stays in one block. */
+/* part_spawn_camera_sparkles_pal, the PAL copy of part_spawn_camera_sparkles: the same C, where 1.0f / 60.0f becomes 0.020000001f and both
+   math_random_int_range results are scaled to 50 Hz. The loop's result has a local of its own, so it stays in one block. */
 
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 extern float g_explosion_l00_speed_min __attribute__((sda));

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "game/save.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -26,7 +27,7 @@
  */
 #include "structs/hero.h"
 
-/* func_PAL_002CC7B8, the PAL copy of func_002CB950: the same C, where the
+/* menu_handle_command_pal, the PAL copy of menu_handle_command: the same C, where the
  * stored 10 becomes 8 and case 4 also sets a PAL-only flag. */
 
 /* The resident table already holds the retail label addresses. The unused
@@ -38,7 +39,6 @@ extern s32 g_menu_action_callback_b;
 extern s8 g_page_options[];
 extern s32 g_pal_flag_words[];
 extern void request_set_setting_b_pal(s32);
-extern s32 request_begin_slot(s32, s32, s32, s32, s32);
 extern s32 menu_send_request_pal(s32, s8 *);
 
 s32 menu_handle_command_pal(s32 action) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "game/particles.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -24,17 +25,12 @@ typedef struct FallingL04DebrisUpdateVars {
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
-extern u32 FastDecTimer(u8 *);
-extern int CollLine(void *, void *, int, void *, void *);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
-extern f32 math_approach_with_velocity(f32 *position, f32 target, f32 *velocity,
-                         f32 acceleration, f32 damping, f32 limit, s32 direction);
 #define NOT_SDA __attribute__((section(".data")))
 extern int r1_D_0012FCF0 NOT_SDA;
 extern u32 g_part_tex_sparkle;
 extern u32 g_part_tex_streak;
-extern s32 func_001163B0(void);
 extern u8 *g_part_tex_joint_follow[];
 extern f32 g_water_texture_coords[];
 extern f32 g_water_base_texture_coords[];
@@ -42,13 +38,10 @@ extern s32 g_water_scroll_flags[];
 extern f32 func_30F3A0(f32 x);
 extern f32 func_30F3B8(f32 x);
 extern f32 func_30FE40(f32 a, f32 b);
-extern u32 FastDecTimer(u8 *ptr);
 extern unsigned char g_bouncing_weapon_index;
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern int g_debris_l04_model_id __attribute__((sda));
-extern Collision g_probe_hit;
+extern CollisionHit g_probe_hit;
 extern WeaponRow g_weapon_l04_table[];
-extern int CollLine(void *, void *, int, void *, void *);
 extern f32 g_particle_speeds[];
 extern f32 g_particle_sizes[];
 extern f32 g_particle_uv_offsets[];
@@ -81,7 +74,7 @@ void falling_l04_debris_update_us2(Moby *obj) {
     FallingL04DebrisUpdateVars *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -108,13 +101,13 @@ void falling_l04_debris_update_us2(Moby *obj) {
     (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_probe_hit;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != 0xC0) || ctx->timer < 0x122) {
                 reread = &g_probe_hit;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_debris_l04_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
@@ -129,7 +122,7 @@ void falling_l04_debris_update_us2(Moby *obj) {
             }
         } else {
             collision = &g_probe_hit;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 obj->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);

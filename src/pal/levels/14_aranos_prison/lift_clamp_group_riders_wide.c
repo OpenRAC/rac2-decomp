@@ -5,22 +5,20 @@
 #include "pvars/aranos_prison_swing.h"
 #include "structs/moby.h"
 
-extern void vec_transform_by_object_or_given(void *a, void *b, void *c, void *d);
 extern void entity_apply_corrected_pos(char *e, void *v);
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
 extern int g_group_link_limit __attribute__((sda));
-extern void vec_transform_by_object_or_given(void *a, void *b, void *c, void *d);
 extern void entity_apply_corrected_pos(char *e, void *v);
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
 extern int g_group_link_limit __attribute__((sda));
 
-/* The twin of func_L14_003DF200 for the group word at +0x64: the same pass over the entities
+/* The twin of lift_clamp_group_riders for the group word at +0x64: the same pass over the entities
    of the owner's group (not the states 0xFE and 0xFD, not the class 0xA59, accepted by
-   func_L14_003C9548), with the box centred at -2.0 on the first axis: beyond 0.8 of it the
+   entity_is_flag_set), with the box centred at -2.0 on the first axis: beyond 0.8 of it the
    offset is pulled back to -1.5 or -2.5, beyond 0.8 on the second axis to +-0.5, and the entity
-   is handed the corrected world position (func_L14_003C9658). */
+   is handed the corrected world position (entity_apply_corrected_pos). */
 void lift_clamp_group_riders_wide_pal(Moby *self) {
     float mtx[16];
     float off[4];
@@ -30,9 +28,9 @@ void lift_clamp_group_riders_wide_pal(Moby *self) {
     int clamped;
 
     matrix_from_basis_rows(mtx, self->rot_rows);
-    for (list = g_group_entity_lists[state->unk_64];
-         (state->unk_64 & 0xFF) != 0xFF && state->unk_64 <= g_group_link_limit &&
-         list != 0 && ((list != 0 && (short)list[-1] >= 0) || list == g_group_entity_lists[state->unk_64]);
+    for (list = g_group_entity_lists[state->group_index];
+         (state->group_index & 0xFF) != 0xFF && state->group_index <= g_group_link_limit &&
+         list != 0 && ((list != 0 && (short)list[-1] >= 0) || list == g_group_entity_lists[state->group_index]);
          list++) {
         rider = g_moby_l14_pool + ((*list & 0x7FFF) << 8);
         if (rider == 0)
@@ -69,4 +67,3 @@ void lift_clamp_group_riders_wide_pal(Moby *self) {
         }
     }
 }
-

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/usage_stat.h"
+#include "structs/point_light.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/hero.h"
@@ -9,11 +11,12 @@
 #include "game/camera.h"
 #include "game/collision.h"
 #include "game/render.h"
-/* func_L00_003A6C30: the turret's acquisition and firing controller (27 levels). It keeps the
- * locked target, picks a new one through func_L00_00324D18, fires either weapon variant (0x5D2
+#include "game/particles.h"
+/* lancer_update: the turret's acquisition and firing controller (27 levels). It keeps the
+ * locked target, picks a new one through moby_get_or_find_target, fires either weapon variant (0x5D2
  * or the other one), deals damage to everything in range and drives the muzzle light.
  * Notes:
- * - func_L00_00324D18 takes its int flag after the five floats; func_L00_002D6B70 is passed the
+ * - moby_get_or_find_target takes its int flag after the five floats; actuator_end_looping_waves is passed the
  *   sound handle (its matched body ignores it), which is why the handle sits in a0.
  * - The file is built with -g: the line labels give the SN pre-div.s nop floor retail shows.
  * - The two identical light arms leave retail's dead 0x5D2 compare after cross-jumping.
@@ -27,12 +30,9 @@
 #include "structs/pad.h"
 #include "enums/item_id.h"
 typedef float Vector[4] __attribute__((aligned(16)));
-typedef struct { u16 count; u16 pad; u32 maximum; u32 levels; } Statistics;
 typedef struct RumbleWave { u8 b0,b1,b2,b3; u16 s4,s6,s8,s10,s12; u8 e,f; } RumbleWave;
-typedef struct { char prefix[0x50]; float speed, rate; char middle[0x18]; float damage; char tail[0x6C]; } WeaponEntry;
-typedef struct { float radius, spread, power, reserved; float position[4]; } MuzzleLight;
 
-extern Statistics g_progress_statistics[];
+extern UsageStat g_progress_statistics[];
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
 extern RumbleWave g_lancer_shot_rumble_waves[], g_lancer_held_rumble_waves[];
@@ -47,19 +47,17 @@ extern u16 g_other_weapon_state_short __attribute__((sda));
 extern int g_other_weapon_state_int __attribute__((sda));
 extern float g_camera_l00_position[4];
 extern char *g_area_hit_targets[];
-extern MuzzleLight g_light_table[];
+extern PointLight g_light_table[];
 
 extern void lancer_init(char *);
-extern int FastDecTimer(void *);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern void EmitParticleTrailLayers(char *);
 extern void part_spawn_line_at_moby(char *);
-extern int gfx_add_point_light(void *, int, float, float);
+extern int gfx_add_point_light(void *, float, float, int);
 extern int actuator_is_channel_active(int);
 extern char *CreateTargetedMovingEffect(void *, char *, char *, float);
 extern char *SpawnAimedShot(void *, char *, char *);
-extern int coll_process_hit(float, void *, int, void *, int);
-extern void part_l00_spawn_spark_burst_3(void *, int, int);
+extern int coll_process_hit(void *, float, int, void *, int);
 
 
 /* Per-frame update for the Lancer moby: picks a target, fires at it, hurts everything in range and flashes the muzzle light. */
@@ -198,9 +196,9 @@ void lancer_update(Moby *moby)
                 g_lancer_fire_held = 1;
                 if (g_progress_statistics[33].count < 0xFFFF)
                     g_progress_statistics[33].count++;
-                if (g_frame_counter > g_progress_statistics[33].maximum)
-                    g_progress_statistics[33].maximum = g_frame_counter;
-                g_progress_statistics[33].levels = (g_progress_statistics[33].levels | (1u << g_current_map_index)) | 0x80000000u;
+                if (g_frame_counter > g_progress_statistics[33].last_time)
+                    g_progress_statistics[33].last_time = g_frame_counter;
+                g_progress_statistics[33].level_mask = (g_progress_statistics[33].level_mask | (1u << g_current_map_index)) | 0x80000000u;
                 if ((moby->oclass) == MOBY_CLASS_LANCER)
                     EmitParticleTrailLayers(moby);
                 else
@@ -212,7 +210,7 @@ void lancer_update(Moby *moby)
                 if (moby->next_seq != 2)
                     anim_start_blended(moby, 2, 0, 0);
                 if (state->light == -1)
-                    state->light = gfx_add_point_light(moby->position, 0, 4.0f, 0.0f);
+                    state->light = gfx_add_point_light(moby->position, 4.0f, 0.0f, 0);
                 state->fire_frames = 10;
                 snd_play_from_class_bank(0, 0, moby, (moby->oclass));
                 if ((moby->oclass) == MOBY_CLASS_LANCER)
@@ -224,10 +222,10 @@ void lancer_update(Moby *moby)
                 else
                     SpawnAimedShot(muzzle, moby, target);
                 {
-                    WeaponEntry *entry = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]];
-                    state->cooldown_left = 1.0f / entry->rate;
+                    WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]];
+                    state->cooldown_left = 1.0f / entry->shots_per_second;
                 }
-                count = coll_process_hit(0.5f, muzzle, 0, moby, 0);
+                count = coll_process_hit(muzzle, 0.5f, 0, moby, 0);
                 for (i = 0; i < count; i++) {
                     float *component;
                     if (g_area_hit_targets[i] == g_hero.moby)
@@ -259,8 +257,8 @@ void lancer_update(Moby *moby)
                     g_lancer_fire_held = 0;
                 }
                 {
-                    WeaponEntry *entry = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]];
-                    state->cooldown_left = 1.0f / entry->rate;
+                    WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]];
+                    state->cooldown_left = 1.0f / entry->shots_per_second;
                 }
             }
         }
@@ -306,13 +304,13 @@ void lancer_update(Moby *moby)
                 ratio /= b;
                 /* Both weapons light the muzzle the same way. */
                 if ((moby->oclass) == MOBY_CLASS_LANCER) {
-                    (state->light + g_light_table)->radius = ratio;
-                    (state->light + g_light_table)->spread = ratio * 0.5f;
-                    (state->light + g_light_table)->power = (state->light + g_light_table)->spread;
+                    (state->light + g_light_table)->red = ratio;
+                    (state->light + g_light_table)->green = ratio * 0.5f;
+                    (state->light + g_light_table)->blue = (state->light + g_light_table)->green;
                 } else {
-                    (state->light + g_light_table)->radius = ratio;
-                    (state->light + g_light_table)->spread = ratio * 0.5f;
-                    (state->light + g_light_table)->power = (state->light + g_light_table)->spread;
+                    (state->light + g_light_table)->red = ratio;
+                    (state->light + g_light_table)->green = ratio * 0.5f;
+                    (state->light + g_light_table)->blue = (state->light + g_light_table)->green;
                 }
             }
         }

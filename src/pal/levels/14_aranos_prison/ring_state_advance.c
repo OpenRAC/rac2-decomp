@@ -1,8 +1,8 @@
 #include "common.h"
 #include "pvars/keyed_group.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
-extern void func_321F58();
 
 static inline s16 RingEntry(s16 *ring, int i)
 {
@@ -17,7 +17,7 @@ static inline int RingPending(s16 *ring, s16 index)
     return timer < limit;
 }
 
-/* func_PAL_L14_003E9570, the PAL copy of func_L14_003E50B8: the same walk over the ring, where each
+/* ring_state_advance_pal, the PAL copy of AdvanceRingState: the same walk over the ring, where each
  * entry takes the 50 Hz scale. The scale makes the loop test too long for jump1 to copy in front of
  * the loop (more than 30 insns), so loop.c hoists first and the test is copied afterwards. */
 void ring_state_advance_pal(Moby *moby)
@@ -30,9 +30,9 @@ void ring_state_advance_pal(Moby *moby)
     }
     if (((u16)ring->key_index & 1) == 0) {
         if (moby->state != 1)
-            func_321F58(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
     } else {
         if (moby->state != 2)
-            func_321F58(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
     }
 }

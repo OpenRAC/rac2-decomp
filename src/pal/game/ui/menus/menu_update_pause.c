@@ -1,5 +1,7 @@
 #include "common.h"
-/* func_PAL_002CB710, the PAL copy of func_002CA8A8: the same C, where rename func_002DDEC8 becomes func_PAL_002DECA0; rename func_002CAB00 becomes func_PAL_002CB968; rename func_002CADB0 becomes func_PAL_002CBC18; rename func_002E4AC8 becomes func_PAL_002E5898; rename func_002CA5D0 becomes func_PAL_002CB410. */
+#include "game/moby.h"
+#include "game/save.h"
+/* menu_update_pause_pal, the PAL copy of menu_update_pause: the same C, where rename process_unlock_code_input becomes process_unlock_code_input_pal; rename menu_update_pause_widgets becomes menu_update_pause_widgets_pal; rename menu_handle_pause_fade_timer becomes menu_handle_pause_fade_timer_pal; rename UpdateSoundVoices becomes UpdateSoundVoices_pal; rename menu_close_and_save_choices becomes menu_close_and_save_choices_pal. */
 #include "structs/menu.h"
 #include "structs/memcard.h"
 #include "structs/hero.h"
@@ -29,20 +31,20 @@ extern BatchA_A12_BatchA24 g_pause_menu_batch;
  * Signature: int FUN_002cd220(void)
  * Behavior:
  *   - Saves RA on stack
- *   - Calls func_0027C540(0)
- *   - Calls func_0029C138()
- *   - Calls func_0027C660()
+ *   - Calls SetupGifPaging(0)
+ *   - Calls resident_choice_list_draw()
+ *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
  */
 /*
- * Function: func_002D2EE0
+ * Function: helpdesk_page_draw
  *
  * Disassembly summary:
  * - Saves return address on stack
- * - Calls func_0027C540(0) (with zero argument)
- * - Calls func_0029C7A0()
- * - Calls func_0027C660()
+ * - Calls SetupGifPaging(0) (with zero argument)
+ * - Calls resident_helpdesk_screen_draw()
+ * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
  *
@@ -55,22 +57,13 @@ extern BatchA_A12_BatchA24 g_pause_menu_batch;
 
 /* External functions declared with exact aliases from task.externals */
 
-/* func_002C7E28 is defined in 002C7E28-qcopy.c. */
-
-/* func_002C7F78 is defined in 002C7F78.c. */
-
 extern MenuSystem g_menu_system;
-
-/* func_002C9C60 is matched in 002C9C60.c (built with -g). */
 
 /* Uploads the saved screen image back to VRAM in 0x4000-byte strips (0x600 bytes per
    line of the current height), from the start buffer or, when a0 is set, ending at
    0x3FB000, after setting the restore mode (2 with a0, else 1) and bumping the frame
    counter. */
-/* func_PAL_002CB968 is defined in 002CAB00-g8.c. */
-
-extern int request_begin_slot(int, int, int, int, void *);
-/* The menu entries are 0x50 apart; D_001B1680 holds the selection and D_001A8B84
+/* The menu entries are 0x50 apart; g_small_data_value holds the selection and g_frontend_done_flag
  * whether it is enabled. Both scalars and the enable flags are small data: the
  * -G0 compiler addresses them absolutely, and $gp-relative only in delay slots. */
 typedef struct { unsigned char value; } ResidentFlag;
@@ -82,44 +75,20 @@ extern ResidentFlag g_unlock_flag_e __attribute__((sda));
 
 extern int menu_handle_step_simple(int);
 
-typedef struct {
-    char reserved00[0x44];
-    int state;
-    char reserved48[0x8];
-    int handle;
-    int last;
-    int current;
-} MenuObject;
 
 typedef struct {
     char reserved00[0x10];
     int flags;
 } ToggleState;
 
-extern MenuObject g_menu_cursor_object;
+extern MenuGrid g_menu_cursor_object;
 extern ToggleState *g_menu_flag_target;
-/* func_002C7748 is defined in 002C7748-create-g8.c. */
-
-/* func_002C7BB8 is defined in 002C7BB8.c. */
-
-/* func_002C8610 is in 002C8610.c. */
-
-/* func_002C8A38 is defined in 002C8A38.c. */
-
-/* Like func_002C8A38 with a second vector at +0x30 scaled into the motion. Its
+/* Like part_update_drift with a second vector at +0x30 scaled into the motion. Its
  * address e is an integer: retail loads that vector's last two words only after
  * the first vector is stored, the order alias analysis gives an untraced base. */
-/* func_002C9218 is defined in 002C9218.c. */
-
-/* func_002C94C8 is defined in 002C94C8.c. */
-
 /* A15-struct-pad-20 freshly exact-verified under family reservation */
 /* A10-twin-base-32 freshly exact-verified under family reservation */
 /* reads two object fields, forms centre plus and minus half of a third, and issues two five-argument draw calls taking an id-derived value and a fixed 64-bit attribute */
-/* func_PAL_002CB410 is defined in 002C7748-g8.c. */
-
-/* func_002CA790 is defined in 002CA790.c. */
-
 extern int g_save_menu_flags __attribute__((sda));
 extern int g_load_progress_counter __attribute__((sda));
 extern s32 g_weapon_wheel_slot_seven[] __attribute__((sda));
@@ -130,7 +99,6 @@ extern void menu_enter_pause_mode_four(void);
 extern void menu_update_pause_widgets_pal(void);
 extern void menu_handle_pause_fade_timer_pal(void);
 extern int UpdateSoundVoices_pal(void);
-extern void moby_update_visible_objects(void);
 extern void menu_close_and_save_choices_pal(void);
 
 /* Per-frame update of the pause menu: counts frames, polls the memory card, runs the handler for the current mode and updates sound (PAL). */
@@ -171,20 +139,9 @@ void menu_enter_pause_mode_four(void);
 
 void menu_handle_pause_fade_timer_pal(void);
 
-/* func_002CB820 reads $gp slots: it is defined in 002C7748-g8.c. */
-
-/* func_002CB510 is defined in 002CB510.c. */
-
-/* func_002CB648 is defined in 002CB648-g8.c. */
+/* menu_handle_mode_action reads $gp slots: it is defined in part_update_falling_drift.c. */
 
 int menu_handle_step_simple(int mode);
 
-/* func_002CBAE0 is defined in 002C7748-g8.c. */
-
-/* func_002CC528 lives in 002CC528-g8.c. */
-
 /* Near miss: nonmatching/game/func_002CC550.c (316/316 bytes; the two address
    materialisations in the loop preheader keep a separate %hi temporary). */
-
-/* func_002CD3C0 is defined in 002CD3C0.c. */
-

@@ -13,9 +13,10 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/audio.h"
+#include "pvars/vaporizer.h"
+#include "game/collision.h"
 
 typedef float UpdateVector[4] __attribute__((aligned(16)));
-typedef struct { char pad[0x54]; float rate; char rest[0x88]; } UpdateTuning;
 extern float g_vaporizer_horizontal_size __attribute__((sda));
 extern float g_vaporizer_vertical_size __attribute__((sda));
 extern float g_vaporizer_depth_size __attribute__((sda));
@@ -35,12 +36,10 @@ typedef struct { float red, green, blue, unused; UpdateVector position; } ScopeL
 extern ScopeLight g_light_table[];
 extern char g_vaporizer_rumble_waves[];
 extern void gfx_update_frame_time_scales(int);
-extern int CollLine(void *, void *, int, void *, int);
-extern void hud_add_moby_marker(char *, unsigned int, int, int, int, int, float, float, float);
+extern void hud_add_moby_marker(char *, float, unsigned int, int, int, float, int, float, int);
 extern void ref_L00_003E3A18_00(int);
-extern int FastDecTimer(short *);
 extern void AimAndSpawnBeamWithMuzzleFlashes(char *);
-extern int gfx_add_point_light(float, void *, unsigned int, float);
+extern int gfx_add_point_light(void *, float, float, unsigned int);
 
 typedef struct {
     short scoped;
@@ -61,12 +60,12 @@ void vaporizer_update(Moby *object)
 {
     UpdateVector position, first, second;
     int loaded;
-    ScopedWeaponState *data = object->pvars;
+    VaporizerVars *data = object->pvars;
     Moby *target;
     float *health;
     char *base, *cursor;
     int *offsets;
-    UpdateTuning *tuning;
+    WeaponRow *tuning;
     char **slot;
     int remaining, canFire;
     unsigned int color;
@@ -82,8 +81,8 @@ void vaporizer_update(Moby *object)
         g_zoom_fov_value_d = g_vaporizer_depth_size;
         g_zoom_fov_value_a = g_vaporizer_blend_angle;
         cam_set_value_target(0, 3, 1.1243411302566528f, 0.005f, 0.2f, 0.0f);
-        if (data->light >= 0) gfx_free_point_light(data->light);
-        data->light = -1;
+        if (data->muzzle_light >= 0) gfx_free_point_light(data->muzzle_light);
+        data->muzzle_light = -1;
         g_render_state_word = 224;
         gfx_update_frame_time_scales(1);
         return;
@@ -91,8 +90,8 @@ void vaporizer_update(Moby *object)
     if (g_hero.state.current == HERO_STATE_STAND_STILL) {
         if ((u8)object->state == 4) return;
         object->state = 4;
-        if (data->light >= 0) gfx_free_point_light(data->light);
-        data->light = -1;
+        if (data->muzzle_light >= 0) gfx_free_point_light(data->muzzle_light);
+        data->muzzle_light = -1;
         g_zoom_fov_value_b = g_vaporizer_horizontal_size;
         g_zoom_fov_value_c = g_vaporizer_vertical_size;
         g_zoom_fov_value_d = g_vaporizer_depth_size;
@@ -123,13 +122,13 @@ void vaporizer_update(Moby *object)
         }
         if (g_hero.weapon_cooldown == 0) {
             if (data->targeting) {
-                if (++data->targetFrames > 20) data->targetFrames = 0;
-                if (data->cooldown <= 0.0f && get_ammo(-1) && data->targetFrames >= 11)
-                    hud_add_moby_marker(object, 0x400000FF, 0, 32, -1, 4, 1.5f, 0.0f, 90.0f);
+                if (++data->target_frames > 20) data->target_frames = 0;
+                if (data->cooldown <= 0.0f && get_ammo(-1) && data->target_frames >= 11)
+                    hud_add_moby_marker(object, 1.5f, 0x400000FF, 0, 32, 0.0f, -1, 90.0f, 4);
             }
             if (data->cooldown > 0.0f && get_ammo(-1)) color = 0x600000FF;
             else color = 0x600FFF0F;
-            hud_add_moby_marker(object, color, 0, 39, -1, 4, 2.0f, 0.0f, 90.0f);
+            hud_add_moby_marker(object, 2.0f, color, 0, 39, 0.0f, -1, 90.0f, 4);
         }
     }
     switch ((u8)object->state) {
@@ -139,23 +138,23 @@ void vaporizer_update(Moby *object)
         object->state = 3;
         angle = fast_arc_tan(1.0f, g_fast_math_ratio);
         angle += angle;
-        data->initialFov = angle;
-        data->zoomFov = angle + (0.174532949924469f - angle) * 0.25f;
+        data->initial_fov = angle;
+        data->zoom_fov = angle + (0.174532949924469f - angle) * 0.25f;
         g_vaporizer_horizontal_size = g_zoom_fov_value_b;
         g_vaporizer_vertical_size = g_zoom_fov_value_c;
         g_vaporizer_depth_size = g_zoom_fov_value_d;
         g_vaporizer_blend_angle = g_zoom_fov_value_a;
-        data->flashTimer = 0;
+        data->flash_timer = 0;
         data->targeting = 0;
-        data->targetFrames = 0;
+        data->target_frames = 0;
         data->target = 0;
-        data->light = -1;
-        data->resource = AcquireEntitySlot(object, 0, &loaded);
+        data->muzzle_light = -1;
+        data->weapon_slot = AcquireEntitySlot(object, 0, &loaded);
         if (!loaded) {
-            cursor = level_get_slot_body(object->oclass, data->resource);
-            data->resourceBase = cursor;
+            cursor = level_get_slot_body(object->oclass, data->weapon_slot);
+            data->resource_base = cursor;
             base = cursor;
-            offsets = level_get_slot_header(object->oclass, data->resource);
+            offsets = level_get_slot_header(object->oclass, data->weapon_slot);
             cursor = mem_round_up_to_16(base + 12);
             slot = (char **)base;
             for (remaining = 2; remaining >= 0; remaining--) {
@@ -170,7 +169,7 @@ void vaporizer_update(Moby *object)
             offsets[1] = cursor - base;
             FastMemZero16(cursor, 0x1E00);
         }
-        if (data->resource >= 0) ref_L00_003E3A18_00(data->resource);
+        if (data->weapon_slot >= 0) ref_L00_003E3A18_00(data->weapon_slot);
         break;
     case 1:
         if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
@@ -180,20 +179,20 @@ void vaporizer_update(Moby *object)
         }
         if ((int)g_hero.lock_target) *(int *)&g_hero.aim_target = (int)g_hero.lock_target;
         if (g_hero.item_mode) {
-            if (g_pad_pressed_flags & 8) data->zoomFov -= 0.01f;
-            else if (g_pad_pressed_flags & 2) data->zoomFov += 0.01f;
-            if (data->zoomFov > data->initialFov) data->zoomFov = data->initialFov;
-            else if (data->zoomFov < 0.174532949924469f) data->zoomFov = 0.174532949924469f;
-            cam_set_value_target(0, 3, data->zoomFov, 0.02f, 0.2f, 0.0f);
+            if (g_pad_pressed_flags & 8) data->zoom_fov -= 0.01f;
+            else if (g_pad_pressed_flags & 2) data->zoom_fov += 0.01f;
+            if (data->zoom_fov > data->initial_fov) data->zoom_fov = data->initial_fov;
+            else if (data->zoom_fov < 0.174532949924469f) data->zoom_fov = 0.174532949924469f;
+            cam_set_value_target(0, 3, data->zoom_fov, 0.02f, 0.2f, 0.0f);
             gfx_update_frame_time_scales(0);
         } else if (data->scoped) {
-            data->zoomFov = data->initialFov + (0.174532949924469f - data->initialFov) * 0.25f;
-            cam_set_value_target(0, 3, data->initialFov, 0.005f, 0.2f, 0.0f);
+            data->zoom_fov = data->initial_fov + (0.174532949924469f - data->initial_fov) * 0.25f;
+            cam_set_value_target(0, 3, data->initial_fov, 0.005f, 0.2f, 0.0f);
             data->scoped = 0;
             g_render_state_word = 224;
             gfx_update_frame_time_scales(1);
         }
-        fraction = (data->zoomFov - 0.174532949924469f) / (data->initialFov - 0.174532949924469f);
+        fraction = (data->zoom_fov - 0.174532949924469f) / (data->initial_fov - 0.174532949924469f);
         horizontal = (g_vaporizer_horizontal_size - 0.03f) * fraction + 0.03f;
         vertical = (g_vaporizer_vertical_size - 0.4f) * fraction + 0.4f;
         blend = (g_vaporizer_blend_angle - 0.010471977293491364f) * fraction + 0.010471977293491364f;
@@ -208,7 +207,7 @@ void vaporizer_update(Moby *object)
             if (weapon_spend_ammo(-1, 1)) {
                 start_equipped_item_animation();
                 data->sound = actuator_play_waves(g_vaporizer_rumble_waves);
-                data->firingDelay = 2;
+                data->firing_delay = 2;
                 object->state = 2;
                 anim_start_blended(object, 2, 0, 0);
             } else PlayMobySound(1, 0, object);
@@ -221,11 +220,11 @@ void vaporizer_update(Moby *object)
         break;
     case 2:
         if ((int)g_hero.lock_target) *(int *)&g_hero.aim_target = (int)g_hero.lock_target;
-        if (FastDecTimer(&data->firingDelay) || data->scoped) {
+        if (FastDecTimer(&data->firing_delay) || data->scoped) {
             PlayMobySound(0, 0, object);
             AimAndSpawnBeamWithMuzzleFlashes(object);
-            tuning = (UpdateTuning *)&g_weapon_l00_table[g_beam_weapon_index].is_weapon;
-        data->cooldown = 1.0f / tuning->rate;
+            tuning = (WeaponRow *)&g_weapon_l00_table[g_beam_weapon_index].is_weapon;
+        data->cooldown = 1.0f / tuning->shots_per_second;
             object->state = 3;
         }
         break;
@@ -233,14 +232,14 @@ void vaporizer_update(Moby *object)
         if (fast_dec_float_timer(&data->cooldown)) object->state = 1;
         break;
     }
-    if (data->flashTimer) {
-        if (fast_dec_word_timer(&data->flashTimer)) {
-            if (data->light >= 0) gfx_free_point_light(data->light);
-            data->light = -1;
+    if (data->flash_timer) {
+        if (fast_dec_word_timer(&data->flash_timer)) {
+            if (data->muzzle_light >= 0) gfx_free_point_light(data->muzzle_light);
+            data->muzzle_light = -1;
         } else {
-            if (data->light == -1)
-                data->light = gfx_add_point_light(10.0f, object->position, 0xFF0000FF, 0.0f);
-            if (data->light >= 0) {
+            if (data->muzzle_light == -1)
+                data->muzzle_light = gfx_add_point_light(object->position, 10.0f, 0.0f, 0xFF0000FF);
+            if (data->muzzle_light >= 0) {
                 if (g_hero.item_near_wall == 1) {
                     moby_transform_joint_to_world(object, 0, first);
                     vec_scale_to_length(second, object->rot_rows[1], -1.5f);
@@ -248,14 +247,14 @@ void vaporizer_update(Moby *object)
                     moby_transform_joint_to_world(object, 0, first);
                     vec_scale_to_length(second, g_hero.facing, 1.5f);
                 }
-                FastVecAdd(g_light_table[data->light].position, first, second);
-                g_light_table[data->light].position[3] = 10.0f;
-                intensity = IntToFloat(data->flashTimer);
+                FastVecAdd(g_light_table[data->muzzle_light].position, first, second);
+                g_light_table[data->muzzle_light].position[3] = 10.0f;
+                intensity = IntToFloat(data->flash_timer);
                 intensity /= IntToFloat(30);
-                g_light_table[data->light].red = intensity;
+                g_light_table[data->muzzle_light].red = intensity;
                 intensity *= 0.7f;
-                g_light_table[data->light].green = intensity;
-                g_light_table[data->light].blue = 0;
+                g_light_table[data->muzzle_light].green = intensity;
+                g_light_table[data->muzzle_light].blue = 0;
             }
         }
     }

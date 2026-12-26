@@ -6,8 +6,8 @@
 #include "game/ui.h"
 #include "game/save.h"
 #include "game/animation.h"
-/* func_PAL_L11_003FCA30, the PAL copy of func_L11_003F8510: the same C, where two func_00283CF0 inputs get the
-   50 Hz scale, 10 becomes 8, 120 becomes 100, and the speed and 0.3f passed to func_002AEC48 are scaled by 1.44f. */
+/* joba_dialogue_actor_update_pal, the PAL copy of UpdateJobaDialogueActor: the same C, where two FloatToInt inputs get the
+   50 Hz scale, 10 becomes 8, 120 becomes 100, and the speed and 0.3f passed to joint_turn_update are scaled by 1.44f. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -30,16 +30,14 @@ typedef struct JobaDialogueActorUpdateVars {
     /* 0x120 */ s32 cuboid_index;
 } JobaDialogueActorUpdateVars;
 
-extern void level_apply_index_for_key(int);
 extern void game_set_slowdown_factor_pal(void);
 extern void value_set_entry_by_index_pal(int, int);
-extern int FastDecTimer(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern unsigned char g_action_flag, g_cheats;
 extern int g_object_state_flags_e NOT_SDA;
 extern unsigned char g_level_event_flag_c NOT_SDA;
 extern int g_arena_state;
-/* Both dialogue states set the gate D_L11_001B32E0[2] before polling and clear it on exit. */
+/* Both dialogue states set the gate g_level_state_flags[2] before polling and clear it on exit. */
 extern int g_level_state_flags[] __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_moby_group_flags[][16];

@@ -6,6 +6,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "game/animation.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilPartAddVars {
@@ -59,9 +61,6 @@ void moby_local_to_world_point(char *moby, char *point) {
     FastVecAdd(point, point, moby + 0x10);
 }
 
-extern void part_draw_glow_quad(char *, int);
-
-extern void DrawTaperedBeam(VecQuad *, char *, int, int, float, float);
 
 /* Leaves a short glowing trail behind a moving moby. */
 void part_add_moby_glow_trail(Moby *moby) {
@@ -76,7 +75,6 @@ void part_add_moby_glow_trail(Moby *moby) {
 
 extern float g_moby_smooth_value __attribute__((sda));
 
-extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
 
 /* Counts up a frame counter on the moby, up to its limit, and plays its looping animation. */
 void moby_advance_frame_counter(Moby *moby) {
@@ -97,8 +95,6 @@ extern int g_yeedil_shot_homing_param __attribute__((sda));
 extern void yeedil_boss_compute_shot_launch(char *, char *, char *, float *);
 
 extern char *homing_l20_shot_spawn(char *, char *, char *, char *, int, float, int);
-
-/* func_L20_00444088 is defined in L20_00444088-g8.c (it needs its own flags). */
 
 extern float g_shard_speed_min __attribute__((sda));
 

@@ -22,4 +22,3 @@ int level_l00_paging_call_handler_2_pal(void)
   DoGifPaging();
   return 0;
 }
-

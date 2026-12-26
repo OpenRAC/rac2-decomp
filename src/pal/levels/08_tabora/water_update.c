@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/render.h"
 #include "game/hero.h"
+#include "game/gameplay.h"
 
 #include "pvars/water.h"
 #include "structs/moby.h"
@@ -32,12 +33,10 @@ extern int g_water_small_spawn_value_b __attribute__((sda));
 extern void water_start_effect(void);
 extern void water_init_object_pal(L08SpawnBlock *);
 extern void water_update_controller_pal(L08SpawnBlock *);
-extern void water_advance_controller_state(L08SpawnBlock *);
-extern void water_update_ripple_patches(L08SpawnBlock *);
 
 /* Runs the shared spawn routines for the object, unless the level's player (the entity at
    g_hero.ship_moby, kind 0x45) is alive while the mode word at +0x2294 is 0x31. The count
-   is the state's +0x10 plus an entry of D_L08_001B01B8 picked by +0x18 (1 when -1); state
+   is the state's +0x10 plus an entry of g_water_spawn_counts picked by +0x18 (1 when -1); state
    0 sets the object up first and then shares state 1's step, state 2 has its own. */
 void water_update_pal(Moby *object)
 {

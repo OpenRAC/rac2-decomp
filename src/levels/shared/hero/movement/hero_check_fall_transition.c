@@ -4,10 +4,10 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "game/collision.h"
 extern int g_current_map_index;
 extern int g_frame_l00_counter;
 extern char g_hero_ground_height[];
-extern int CollLine(void *, void *, int, void *, int);
 
 /* Decide whether the resident should transition after falling or leaving support. */
 int hero_check_fall_transition(void)

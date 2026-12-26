@@ -10,12 +10,13 @@
 #include "game/audio.h"
 #include "game/animation.h"
 #include "game/math.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+#include "game/hero.h"
+#include "game/text.h"
 
 extern float g_attachment_timer_param __attribute__((sda));
 
-extern void func_2EB590();
-
-extern void func_3238E0(void *, void *, int, int, float);
 
 /* Ticks two timers in the object's data, counts up its age, and refreshes its attached effect. */
 void moby_update_timers_attachment(char *moby)
@@ -23,12 +24,12 @@ void moby_update_timers_attachment(char *moby)
     Moby *moby_ptr = moby;
     YetiVars *vars_addr = (int)moby_ptr->pvars;
 
-    func_2EB590((int)&vars_addr->hit_delay);
-    func_2EB590((int)vars_addr + 0x234);
+    fast_dec_word_timer((int)&vars_addr->hit_delay);
+    fast_dec_word_timer((int)vars_addr + 0x234);
     if (moby_ptr->state_time < 0xFFFF) {
         moby_ptr->state_time += 1;
     }
-    func_3238E0(moby_ptr, (int)vars_addr + 0x2A0, 1, 1, g_attachment_timer_param);
+    joint_turn_set_cheat_scale(moby_ptr, (int)vars_addr + 0x2A0, 1, 1, g_attachment_timer_param);
 }
 
 extern int g_hero_l19_mode __attribute__((sda));
@@ -39,21 +40,6 @@ extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern char g_request_l19_queue[];
 
-extern void func_4239B8(char *a0);
-extern void func_30DFE8(char *a0);
-extern void func_318240(char *a0, s32 a1, s32 a2);
-extern void func_31A620(char *a0);
-extern s32 func_31E128(char *a0, s32 a1);
-extern s32 func_2F1940(char *a0, s32 a1);
-extern void func_32C2E8(char *a0);
-extern void func_2F1A88(char *a0);
-extern s32 func_36E868(void);
-extern void func_31F110(s32 a0);
-extern void func_321BB0(s32 a0);
-extern void func_2BBFD8(char *a0, char *a1, s32 a2, s32 a3);
-extern void func_30FC48(s32 a0);
-extern void func_356928(char *a0, char *a1);
-extern void func_309FB8(s32 a0, s32 a1);
 
 /* Per-frame update for a warp trigger (class 4711). When triggered it fades the screen and moves the hero to a linked spot. */
 void warp_trigger_update(Moby *moby)
@@ -61,26 +47,26 @@ void warp_trigger_update(Moby *moby)
     WarpTriggerVars *vars = moby->pvars;
     u8 id;
 
-    func_4239B8(moby);
+    moby_reset_matching_effects(moby);
     switch (moby->state) {
     case 0:
         moby->collision = 0;
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
         if (g_warp_trigger_flags[0] != 0) {
-            func_30DFE8(moby);
+            DeleteMoby(moby);
         } else {
-            func_318240(moby, 1, -1);
-            func_31A620(moby);
+            moby_set_state(moby, 1, -1);
+            moby_reset_vars_defaults(moby);
         }
         break;
     case 1:
-        if (func_31E128(g_hero.motion.pos, vars->cuboid_index) != 0) {
-            if (func_2F1940(g_request_l19_queue, 0x96) != 0) {
-                func_2F1940(g_request_l19_queue, 0x14);
-                func_2F1940(g_request_l19_queue, 0x97);
-                func_32C2E8(moby);
-                func_2F1A88(g_request_l19_queue);
-                func_318240(moby, 2, -1);
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
+            if (req_push_queue(g_request_l19_queue, 0x96) != 0) {
+                req_push_queue(g_request_l19_queue, 0x14);
+                req_push_queue(g_request_l19_queue, 0x97);
+                level_apply_index_for_key(moby);
+                req_launch_queued(g_request_l19_queue);
+                moby_set_state(moby, 2, -1);
             }
         }
         break;
@@ -90,24 +76,24 @@ void warp_trigger_update(Moby *moby)
             moby->in_view = 0;
             moby->flags |= 1;
         }
-        if (func_36E868() == 0) {
+        if (game_is_either_mode_two() == 0) {
             g_glow_state_flags[1] = 0;
-            func_31F110(0x14);
-            func_321BB0(0x14);
-            func_2BBFD8(g_linked_object_table[0] + (vars->cuboid_index << 7) + 0x30,
+            moby_mark_flag_and_append_to_list(0x14);
+            snd_play_indexed(0x14);
+            hero_reset_position_and_direction(g_linked_object_table[0] + (vars->cuboid_index << 7) + 0x30,
                         g_linked_object_table[0] + (vars->cuboid_index << 7) + 0x70, 0, 1);
             moby->flags &= 0xFFFE;
             moby->in_view = 1;
             if (moby->mission != 0xFF) {
                 id = moby->mission;
                 if ((g_moby_group_flags[id + (g_current_map_index[0] << 4)] & 0x80) == 0)
-                    func_30FC48(id);
-                func_356928(g_hero.motion.pos, g_hero.motion.rot);
-                func_309FB8(0, -1);
+                    moby_mark_table_entry_flagged(id);
+                level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
+                MemcardSave(0, -1);
             } else {
-                func_309FB8(0, -1);
+                MemcardSave(0, -1);
             }
-            func_30DFE8(moby);
+            DeleteMoby(moby);
         }
         break;
     }
@@ -124,7 +110,6 @@ extern PlayerStats g_player_stats MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_warp_triggered_flags[] MACRO_ADDR;
 extern void EmitGrelbinGlowSprites(void *);
-extern int text_sum_subtitle_lengths(void);
 
 /* A pickup that floats until the hero is close, then flies to the hero, shrinks, and adds a bolt when it arrives. */
 void UpdateHomingCollectible(Moby *object)

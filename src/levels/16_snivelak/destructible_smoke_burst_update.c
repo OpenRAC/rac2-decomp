@@ -3,14 +3,15 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/particles.h"
 #include "game/math.h"
-extern char *part_spawn_object_following_effect(void *,void *,unsigned int,int,int,int,int,int,float,float);
+#include "game/particles.h"
+
+extern char *part_spawn_object_following_effect(void *, void *, unsigned int, float, int, int, float, int, int, int);
 extern void *moby_get_hit(void *,unsigned int,int);
 extern void moby_set_state(unsigned char *,int,int);
 /* Mixed arguments preserve the EE ABI order within each register bank. */
 extern void part_l00_spawn_spark_burst(void *,void *,float,void *,float,int,int,float,float,float);
-extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,int,float,float,float,float,int,int,int,int,int);
+extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern char *moby_l00_spawn_child(char *,int,int);
 extern char g_destructible_smoke_params_c[] SDATA(D_L16_001B1BF0);
 extern char g_destructible_smoke_params_b[] SDATA(D_L16_001B1BE8);
@@ -33,7 +34,7 @@ void destructible_smoke_burst_update(Moby *object)
         break;
     case 1:
         FastVecScale(position,position,object->scale);
-        state->child=(int)part_spawn_object_following_effect(position,object,0x28202080u,-1,1,2,0,0x60,object->scale*3780000.0f,0.75f);
+        state->child=(int)part_spawn_object_following_effect(position, object, 0x28202080u, object->scale*3780000.0f, -1, 1, 0.75f, 2, 0, 0x60);
         if(moby_get_hit(object,0x4010000u,0)!=0 && state->unk_00==0) moby_set_state((unsigned char *)object,2,-1);
         object->hit_slot=MOBY_NO_HIT;
         break;
@@ -42,7 +43,7 @@ void destructible_smoke_burst_update(Moby *object)
         part_l00_spawn_spark_burst(object,position,0.2f,velocity,0.1166666746f,40,1,1.0f,5.0f,1.0f);
         *(VecQuad *)zero=0;
         vec_local_offset_to_world(object,(char *)position,13.0f,0.0f,14.0f);
-        SpawnExplosionEffects(object,zero,position,0.0f,0.0f,10,3,5,0.0f,-1,1.0f,9.0f,0.75f,0.0f,0,0,-1,0,0x810001);
+        SpawnExplosionEffects(object, zero, position, 0.0f, 0.0f, 10, 3, 5, 0.0f, 1.0f, 9.0f, 0.75f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
         if(state->child!=0) part_kill((void *)state->child);
         moby_l00_spawn_child(object,0x10f2,0);
         object->collision=0;

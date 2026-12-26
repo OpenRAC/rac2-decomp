@@ -1,13 +1,14 @@
-/* func_PAL_L23_0041D738, the PAL copy of func_L23_004186D0: the same C. */
+/* FollowWaypointPath_pal, the PAL copy of FollowWaypointPath: the same C. */
 #include "common.h"
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "game/moby.h"
 
-/* func_PAL_L23_0041D738 is a unit of its own: it stores the $gp datum D_L23_001B1410 (-G8 by the
-   file name) and calls func_L23_0041BFF0, which L23_00416388-g8.c defines.
+/* FollowWaypointPath_pal is a unit of its own: it stores the $gp datum g_boss_drift_active_flag (-G8 by the
+   file name) and calls mothership_disable_part_flags, which mothership_is_held.c defines.
    Retail recomputes object+16 at each use: gcse's PRE gives those uses one reaching register,
    and the middle endpoint arm's own computation survives with an end-of-arm copy into it. */
 
@@ -20,7 +21,6 @@ extern int mothership_check_clear_path(char *, char *, char *);
 extern void mothership_pick_nearest_path_point(char *, int);
 extern void SelectMaskedEncounterTarget(char *, Mask, int, int);
 extern void mothership_disable_part_flags(char *);
-extern int moby_copy_vector_to_child(char *, VecQuad *);
 extern void mothership_restore_part_flags(char *);
 typedef struct { int id[16]; } PathSlots;
 typedef struct { char pad[0x230]; int slot[16]; } SlotState;

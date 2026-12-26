@@ -1,6 +1,6 @@
-/* func_PAL_L19_003E4048, the PAL copy of func_L19_003DFD68: the same C, where the per-frame speeds
+/* train_l19_update_pal, the PAL copy of train_l19_update: the same C, where the per-frame speeds
    and steps take their 50 Hz values, and the hit timer and the first timer limit scale by 5/6.
-   The second limit, D_L19_001B0BE0, scales only as a divisor: its end-of-state tests stay as in USA. */
+   The second limit, g_train_fade_duration_b, scales only as a divisor: its end-of-state tests stay as in USA. */
 /* Per-frame update of the grelbin-style effect moby (L19 + L20): a seven-state switch that
    blends the instance's colors and vectors from the state timer, steps the timer, and
    handles the hero hit loop and the sound slots. Needs -g and -ffast-math (min/max). */
@@ -10,13 +10,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-#include "game/math.h"
-#include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/audio.h"
-#include "game/render.h"
-#include "game/particles.h"
 #include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/render.h"
 
 
 /* the frame counter of the effect moby, a u16 at +0x96 */
@@ -52,25 +52,12 @@ typedef struct {
     s32 iE4;
 } PvVars;
 
-/* one 0x100-byte record of the level's moby-class table at D_L19_001B2A1C */
-typedef struct {
-    u8 pad0[0x10];
-    f32 pos[4];
-    u8 pad20[3];
-    u8 b23;
-    u8 pad24[0x10];
-    u16 h34;
-    u8 pad36[0x62];
-    s32 i98;
-    u8 pad9C[0x24];
-    f32 mat[4][4];
-} ClassRec;
 
 extern int g_player_stats[] __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 extern char g_hero_origin_vec[];
 extern char *g_train_path_table[];
-extern ClassRec *g_moby_l19_array[] __attribute__((sda));
+extern Moby *g_moby_l19_array[] __attribute__((sda));
 extern char *g_impact_l19_moby_table[];
 extern f32 g_train_l19_value_mid[] __attribute__((sda));
 extern f32 g_train_l19_value_high[] __attribute__((sda));
@@ -116,7 +103,6 @@ extern int FloatToInt(float);
 extern int FastTweenColor(float, int, int);
 extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
-extern void moby_queue_hit(void *, void *, int, void *, void *, float);
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void hero_record_play_counters_pal(void);
@@ -133,8 +119,8 @@ void train_l19_update_pal(Moby *moby)
     PvVars *vars;
     char *path;
     char *link_rec;
-    ClassRec *records;
-    ClassRec *records2;
+    Moby *records;
+    Moby *records2;
     char *src;
     char *sound;
     char *target;
@@ -176,8 +162,8 @@ void train_l19_update_pal(Moby *moby)
             vars->i8 = 0;
         }
         if (vars->iC8 != -1) {
-            FastVecSub(vars->vA0, moby->position, g_moby_l19_array[0][vars->iC8].pos);
-            invert_rotation_matrix(vecs[0], (float *)g_moby_l19_array[0][vars->iC8].mat);
+            FastVecSub(vars->vA0, moby->position, g_moby_l19_array[0][vars->iC8].position);
+            invert_rotation_matrix(vecs[0], (float *)g_moby_l19_array[0][vars->iC8].rot_rows);
             matrix_mul_vec3(vars->vA0, vars->vA0, vecs[0]);
         }
         if (vars->iB4 != -1) {
@@ -211,17 +197,17 @@ void train_l19_update_pal(Moby *moby)
         } else {
             if (vars->iC8 != -1) {
                 records = g_moby_l19_array[0];
-                moby->flags = records[vars->iC8].h34;
-                moby->alpha = records[vars->iC8].b23;
+                moby->flags = records[vars->iC8].flags;
+                moby->alpha = records[vars->iC8].alpha;
                 records2 = g_moby_l19_array[0];
-                moby->flags = records2[vars->iC8].h34;
-                moby->collision = records2[vars->iC8].i98;
+                moby->flags = records2[vars->iC8].flags;
+                moby->collision = records2[vars->iC8].collision;
                 link_index = vars->iC8;
                 for (row = 0; row < 4; row++) {
-                    qcopy((char *)moby + 0xC0 + row * 16, records2[link_index].mat[row]);
+                    qcopy((char *)moby + 0xC0 + row * 16, records2[link_index].rot_rows[row]);
                 }
                 matrix_mul_vec3(vecs[0], vars->vA0, moby->rot_rows);
-                FastVecAdd(moby->position, vecs[0], g_moby_l19_array[0][vars->iC8].pos);
+                FastVecAdd(moby->position, vecs[0], g_moby_l19_array[0][vars->iC8].position);
             } else {
                 FastVecAdd(moby->position, moby->position, vars->v80);
             }

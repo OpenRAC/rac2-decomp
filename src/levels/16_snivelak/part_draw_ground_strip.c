@@ -14,7 +14,7 @@ typedef struct SnivelakPartDrawVars {
 
 extern int g_ground_strip_texture_id __attribute__((sda));
 extern void gfx_init_quad_packet_table(void *);
-/* The record func_L16_00418218 resets: four vertices, four words, eight floats,
+/* The record gfx_init_quad_packet_table resets: four vertices, four words, eight floats,
    then three 64-bit fields. */
 typedef struct {
     struct {

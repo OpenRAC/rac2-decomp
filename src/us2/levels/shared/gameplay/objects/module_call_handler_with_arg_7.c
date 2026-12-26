@@ -10,4 +10,3 @@ int module_l00_call_handler_with_arg_7_us2(int argument)
         return mission_screen_place_parts(value + 0x3B418, argument);
     return 0;
 }
-

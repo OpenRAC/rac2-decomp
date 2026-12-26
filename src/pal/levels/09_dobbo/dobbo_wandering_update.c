@@ -3,7 +3,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-/* func_PAL_L09_0040A580, the PAL copy of func_L09_00405610 in L09_00405610-g8.c: the same C, where the
+/* dobbo_wandering_update_pal, the PAL copy of dobbo_wandering_update in dobbo_wandering_update.c: the same C, where the
    timers take the 50 Hz scale, the turn and blend rates change, and callees take their PAL names. */
 #include "pvars/wandering.h"
 #include "structs/moby.h"

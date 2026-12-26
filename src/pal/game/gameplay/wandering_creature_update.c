@@ -5,13 +5,13 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-/* func_PAL_00333360, the PAL copy of func_00331800: the same C at 50 Hz, where
- * the func_002A7820 timers take the scale, func_PAL_002A7E68's last argument
+/* wandering_creature_update_pal, the PAL copy of wandering_creature_update: the same C at 50 Hz, where
+ * the math_random_int_range timers take the scale, anim_start_blended_pal's last argument
  * 10 becomes 8 and the speeds and turn rates change.
  * It has its own unit for its jump table and -frac2-hazard-labels,
  * without which it does not match.
  *
- * func_002A7CA0 is void (see 0032EB28-ai-g8.c). With a float declaration the
+ * MobySpringTurn is void (see creature_update_target_seeking.c). With a float declaration the
  * call sets F0, which ends the F12 copy's dependence on the later calls, and
  * sched2 issues that copy after F14/F15, A0 and A1.
  * The arguments interleave by bank; each bank keeps its order. */
@@ -30,7 +30,6 @@ extern int g_ground_check_inhibit, g_hero_effect_inhibit;
 extern void explosion_effect_update_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void MobySpringTurn(float,void *,void *,float,float,float);
-extern int CollLine(void *,void *,int,void *,int);
 
 
 /* Wandering creature AI: picks a state (idle, walk, run, flee), steers along the ground and

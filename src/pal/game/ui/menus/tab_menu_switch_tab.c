@@ -2,15 +2,15 @@
 #include "structs/ui_pal.h"
 #include "game/text.h"
 #include "game/particles.h"
+#include "game/ui.h"
 
-/* func_PAL_00343690, the PAL copy of func_00341610: the same C, where the second
+/* tab_screen_switch_tab_pal, the PAL copy of tab_screen_switch_tab: the same C, where the second
    record's 1.0f and 8 become 0.0f and 7, the child object moves to 0x238, the records
-   to 0x310 and the stored index to 0x31C, and the three ids passed to func_00288FB8 differ. */
+   to 0x310 and the stored index to 0x31C, and the three ids passed to GetLocalizedString differ. */
 extern int g_tab_screen_tab_values __attribute__((sda));
 extern char g_tab_screen_records[];
 extern void option_list_set_selected_pal(void *, int);
 extern void option_list_set_rows_pal(unsigned char *, float *);
-extern void label_set_text(void *, unsigned int);
 
 void tab_screen_switch_tab_pal(UiTabScreen *self, int idx)
 {

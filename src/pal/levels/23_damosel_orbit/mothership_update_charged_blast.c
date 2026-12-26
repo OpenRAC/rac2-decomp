@@ -59,8 +59,8 @@ extern void cam_play_effect_on_target_pal(void *, int, int, VecQuad *, float *, 
 
 extern void *slot_effect_create_pal(void *, void *, int, int, int, int, int, int, float, int, int, int, int, int);
 
-/* func_PAL_L23_004211C8, the PAL copy of func_L23_0041C0E8: the same C, with every timer limit scaled to 50 Hz.
-   The two wait extensions scale their sum, and D_L23_001B1694 is stored before D_L23_001B16A8 is cleared. */
+/* mothership_update_charged_blast_pal, the PAL copy of mothership_update_charged_blast: the same C, with every timer limit scaled to 50 Hz.
+   The two wait extensions scale their sum, and g_charged_l23_blast_timer is stored before g_charged_blast_armed_flag is cleared. */
 /* Charges, fires and cools down the boss blast, and pushes the hero when it lands. (PAL: 50 Hz timings) */
 void mothership_update_charged_blast_pal(C0E8Moby *boss) {
     C0E8State *state = *(C0E8State **)(g_mothership_boss_moby + 0x68);

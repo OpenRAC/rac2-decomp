@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
-/* func_L13_0041AD00: electric beam draw (RAC1 draw_electric_beam shape).
+/* gfx_draw_electric_beam: electric beam draw (RAC1 draw_electric_beam shape).
  * Spill slots follow gcse's PRE hash-bucket order, S = (insns at gcse / 2) | 1;
  * retail's order needs S = 181. The set-once constant locals and copies of d
  * read inside the loops each add one insn at gcse and leave the final code

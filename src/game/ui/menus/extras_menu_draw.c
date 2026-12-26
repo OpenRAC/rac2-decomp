@@ -11,7 +11,6 @@ extern int g_extras_menu_enabled_flags[] SDATA(D_001ABA40);
 extern int g_extras_menu_text_ids[] MACRO_ADDR;
 extern float g_menu_alpha_scale;
 extern void SetupGifPaging(long);
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 
 /* Draws the five-entry Extras page: a title, a framed list and the entries, highlighting the cursor row. */
 int random_stuff_page_draw(void)

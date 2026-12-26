@@ -5,7 +5,8 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/animation.h"
-/* func_PAL_L19_0043054C, the PAL copy of func_L19_0042A9A0: the same C, where the 10-tick blends
+#include "game/text.h"
+/* UpdateGrelbinCharacterLookAt_pal, the PAL copy of UpdateGrelbinCharacterLookAt: the same C, where the 10-tick blends
  * become 8, 120 becomes 100, the two random timers take the (x * 5 + 2) / 6 scale, blend is set
  * beside rate in both paths (retail loads 0.3f in each), and both final arguments are multiplied
  * by 1.44f. */
@@ -24,9 +25,6 @@ extern u8 g_cheats[] __attribute__((sda));
 extern u32 g_glow_class_flags;
 extern L19UtilityQueueView g_request_l19_queue;
 extern void mystic_glow_all(void);
-extern int text_sum_subtitle_lengths(void);
-extern void level_apply_index_for_key(u8 *);
-extern int FastDecTimer(void *);
 extern void anim_start_blended_pal(u8 *,int,int,int);
 
 /* Runs a talking character. It shows a short scripted message, then turns its head and body to look at the player or at random spots. (PAL: 50 Hz timings) */

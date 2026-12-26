@@ -3,15 +3,12 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/math.h"
-/* Shares the typed hero-motion layout with L04_002CC748-movement.c.
+/* Shares the typed hero-motion layout with apply_hero_velocity_and_resolve_displacement.c.
  * The dedicated -g profile retains retail padding before the slope division.
  */
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern float cam_get_view_space_height(void *);
-extern void cam_set_view_space_vector_length(void *, void *, float);
-extern void hero_l00_update_ground_contact(void);
 /* Apply the hero's velocity and surface motion, then measure resolved displacement. */
 void ApplyHeroMotionAndResolveCollisions(void) {
     float old[4], horizontal[4], flat[4];

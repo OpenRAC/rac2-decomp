@@ -4,8 +4,8 @@
 #include "game/audio.h"
 #include "game/moby.h"
 
-/* func_PAL_L13_003F0F10, the PAL copy of func_L13_003ECD48: the same C with the callees are PAL's
-   func_PAL_002B1A50 and func_PAL_L00_003FB330. */
+/* enemy_update_explode_pal, the PAL copy of enemy_update_explode: the same C with the callees are PAL's
+   moby_apply_damage_to_object_pal and SpawnExplosion_pal. */
 
 #ifndef RAC2_T_OBJ_389848
 typedef struct {

@@ -3,8 +3,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
-extern void func_002A0F48(void *);
 
 /* Creates a small flying object (class 3031) at a given place, with a random spin. */
 char *part_spawn_flying_chunk_a_pal(int id, void *data, void *source)
@@ -27,7 +27,7 @@ char *part_spawn_flying_chunk_a_pal(int id, void *data, void *source)
         self->scale *= 0.5f;
         self->state = 0;
         state->burst_delay = 0x19;
-        func_002A0F48(self);
+        refresh_moby_spatial_bounds(self);
     }
     return self;
 }

@@ -15,12 +15,10 @@
 #include "game/audio.h"
 #include "game/collision.h"
 
-/* func_US2_L00_003F51EC, the USA v2.00 copy of func_L00_003F3D70: the same C, where each of the three
- * shots passes a fifth argument to func_US2_L00_003AB8F8: 5, then 5 or 10, then 5 or 15 with a target. */
+/* hk22_update_us2, the USA v2.00 copy of hk22_update: the same C, where each of the three
+ * shots passes a fifth argument to effect_spawn_owned_moby_us2: 5, then 5 or 10, then 5 or 15 with a target. */
 
 typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; VecQuad q[0x260]; } HeroView;
-
-typedef struct { char prefix[0x50]; float speed, cooldown; char suffix[0xE0-0x58]; } ShotTuning;
 
 
 extern float g_hk22_speed_scale __attribute__((sda));
@@ -37,7 +35,7 @@ void hk22_update_us2(Moby *hk22) {
     unsigned int color;
     int allowed;
     float speed;
-    ShotTuning *entry;
+    WeaponRow *entry;
     int second, third;
     if (hk22->state == 0)
         hk22->state = 1;
@@ -101,8 +99,8 @@ void hk22_update_us2(Moby *hk22) {
             spawn = effect_spawn_owned_moby_us2(&position, &rotated, hk22, target, third);
             if (spawn)
                 *(unsigned char **)(spawn + 0xB8) = hk22;
-            entry = (ShotTuning *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_SEEKER_GUN]];
-            vars->cooldown_left = 1.0f / entry->cooldown;
+            entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_SEEKER_GUN]];
+            vars->cooldown_left = 1.0f / entry->shots_per_second;
         } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked) {
             PlayMobySound(0, 0, (char *)hk22);
         }

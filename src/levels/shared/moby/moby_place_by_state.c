@@ -11,6 +11,7 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/audio.h"
+#include "game/particles.h"
 
 extern void *g_billboard_quad_texture __attribute__((sda));
 
@@ -56,7 +57,6 @@ extern char g_camera_l02_position[];
 
 /* The second declaration of the kind's helper in this unit: it takes the packed
    word where the call above takes a pointer. */
-extern void func_L00_00325AE8_1(void *, int, float, float);
 
 /* The 24-bit mask is written as 0xFFFFFF: the assembler expands `li` for 0xFF0000
    into `lui $v0,0xFF` and `ori $v0,$v0,0xFFFF`, so the register holds 0xFFFFFFFF. */
@@ -80,12 +80,10 @@ void part_spawn_fading_spark(void *owner)
         color_word = g_spark_color_word;
         dot = dot * dot;
         alpha = (int)(dot * (float)(color_word >> 24));
-        func_L00_00325AE8_1(&spawn_point, (color_word & 0xFFFFFF) | (alpha << 24), g_spark_fade_param_a,
+        gfx_l00_draw_billboard_quad(&spawn_point, (color_word & 0xFFFFFF) | (alpha << 24), g_spark_fade_param_a,
                             g_spark_fade_param_b);
     }
 }
-
-/* func_L02_004013C0 is defined in L02_004013C0-g8.c. */
 
 /* The kind's table gives a count; the kind's own helper gives the kind's id. */
 
@@ -190,8 +188,6 @@ extern unsigned char g_game_flag_table[];
 extern unsigned char g_map_visited_flags[] __attribute__((sda));
 extern unsigned int g_pad_held_flags __attribute__((nosda));
 extern unsigned char g_message_queue[];
-extern void part_start_record_effect_by_index(int, int);
-extern void vec_transform_by_object_or_given(void *, void *, void *, int);
 extern void moby_call_helper_two_one(void);
 extern void game_set_stored_value_pair(void (*)(void), void *);
 

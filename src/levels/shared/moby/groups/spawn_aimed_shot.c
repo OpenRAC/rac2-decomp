@@ -5,13 +5,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "structs/moby_blocks.h"
 #include "game/moby.h"
 #include "game/collision.h"
-#include "game/save.h"
 #include "game/math.h"
+#include "game/save.h"
 
 
-extern void func_002A0F48(void *);
 /* The floats are declared between the integer arguments, which keeps a1's late setup. */
 extern int part_alloc_effect_slot(void *, float, float, float, void *);
 extern void ref_L00_0041EB38_00(void (*)(void *), void *);
@@ -45,7 +45,7 @@ char *SpawnAimedShot(VecQuad *origin, Moby *owner, Moby *target)
 {
     VecQuad normal, position;
     Moby *object;
-    char *collision;
+    TargetInfo *collision;
     Hero *hero;
     ShotState *state;
     float speed;
@@ -73,7 +73,7 @@ char *SpawnAimedShot(VecQuad *origin, Moby *owner, Moby *target)
                 collision = moby_get_target_info(target);
                 if (collision) {
                     gravity_get_up_direction(point, &normal, 1);
-                    FastVecScale(&normal, &normal, *(float *)(collision + 0x10));
+                    FastVecScale(&normal, &normal, collision->aim_height);
                     FastVecAdd(&position, &position, &normal);
                 }
                 FastVecSub(state->velocity, &position, origin);
@@ -95,7 +95,7 @@ char *SpawnAimedShot(VecQuad *origin, Moby *owner, Moby *target)
         if (target) {
             collision = moby_get_target_info(target);
             if (collision)
-                *(unsigned short *)(collision + 0x1E) |= 0x80;
+                collision->unk_1E |= 0x80;
         }
         state->fade = 1;
         ownerIndex = ((LancerVars *)owner->pvars)->owner_index;
@@ -119,7 +119,7 @@ char *SpawnAimedShot(VecQuad *origin, Moby *owner, Moby *target)
         state->handle = part_alloc_effect_slot(object, 1.0f, 1.0f, 1.0f, 0);
         *(VecQuad *)object->position = position;
         ref_L00_0041EB38_00(shot_update_and_draw_trail, object);
-        func_002A0F48(object);
+        refresh_moby_spatial_bounds(object);
     }
     return object;
 }

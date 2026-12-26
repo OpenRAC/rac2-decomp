@@ -3,8 +3,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 
-extern Particle *part_spawn_hero_relative(void *position, void *velocity, unsigned int color, int life, int spin,
-                                          int follows_hero, float size);
+extern Particle *part_spawn_hero_relative(void *position, void *velocity, unsigned int color, float size, int life, int spin, int follows_hero);
 extern int g_goal_score_particle_count SDATA(D_L00_001AEE68);
 extern float g_goal_score_speed_min SDATA(D_L00_001AEE70); /* units per second */
 extern unsigned int g_goal_score_particle_color SDATA(D_L00_001AEE6C);
@@ -29,8 +28,7 @@ void part_spawn_goal_score(void *unused, void *center)
         vec_random_direction(velocity, g_goal_score_speed_min * per_frame, g_goal_score_speed_max * per_frame);
         life = (u8)math_random_int_range(g_goal_score_state_min, g_goal_score_state_max);
         spin = (u8)math_random_int_below(255);
-        part_spawn_hero_relative(position, velocity, g_goal_score_particle_color, life, spin, 0,
-                                 g_goal_score_particle_size);
+        part_spawn_hero_relative(position, velocity, g_goal_score_particle_color, g_goal_score_particle_size, life, spin, 0);
     }
 }
 
@@ -57,7 +55,7 @@ void part_spawn_goal_hit(Moby *moby, void *position)
     unsigned int *color = colors + moby->command * 2;
     int spin = (u8)math_random_int_below(255);
 
-    part_spawn_hero_relative(position, moby_velocity, color[0], life, spin, 0, g_goal_hit_float_a);
+    part_spawn_hero_relative(position, moby_velocity, color[0], g_goal_hit_float_a, life, spin, 0);
     vec_random_direction(velocity, g_goal_hit_speed_min * (1.0f / 60.0f), g_goal_hit_speed_max * (1.0f / 60.0f));
     {
         int second_life = (u8)math_random_int_range(g_goal_hit_state_alt_min, g_goal_hit_state_alt_max);
@@ -65,6 +63,6 @@ void part_spawn_goal_hit(Moby *moby, void *position)
         unsigned int *second_color = (unsigned int *)((char *)colors + ((moby->command << 3) | 4));
         int second_spin = (u8)math_random_int_below(255);
 
-        part_spawn_hero_relative(position, velocity, second_color[0], second_life, second_spin, 0, g_goal_hit_float_b);
+        part_spawn_hero_relative(position, velocity, second_color[0], g_goal_hit_float_b, second_life, second_spin, 0);
     }
 }

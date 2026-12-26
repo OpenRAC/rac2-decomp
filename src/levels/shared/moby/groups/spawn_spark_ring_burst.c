@@ -3,8 +3,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
+
 /* Own unit: -G8 -Wa,-G32 for the colour tables' $gp reads, -frac2-zero-ti-por for the
-   velocity clear (as func_L11_00439640, whose burst this is a smaller copy of). */
+   velocity clear (as part_spawn_blast_burst, whose burst this is a smaller copy of). */
 
 
 /* Spark colour tables, six words each; their place differs between levels 02 and 11. */
@@ -12,7 +13,7 @@ extern int g_spark_burst_start_colors[6] __attribute__((sda));
 extern int g_spark_burst_end_colors[6] __attribute__((sda));
 
 /* Three four-byte ring colours: retail reads byte 0 through $gp and bytes 1-3 as absolute
-   loads, so each colour has both names (as in func_L11_00439640). */
+   loads, so each colour has both names (as in part_spawn_blast_burst). */
 extern u8 g_spark_burst_first_ring_red __attribute__((sda));
 extern u8 g_spark_burst_second_ring_red __attribute__((sda));
 extern u8 g_spark_burst_third_ring_red __attribute__((sda));
@@ -20,7 +21,7 @@ extern u8 g_spark_burst_first_ring_color[] MACRO_ADDR;
 extern u8 g_spark_burst_second_ring_color[] MACRO_ADDR;
 extern u8 g_spark_burst_third_ring_color[] MACRO_ADDR;
 
-extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, int, int, float);
+extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
 extern char *part_spawn_shockwave_ring(char *, char *, char *, int, float, u8, u8, u8, u8);
 
 /* Called with a constant radius: each ring loads it afresh instead of sharing one register. */
@@ -49,8 +50,7 @@ void SpawnSparkRingBurst(char *obj, char *pos)
         first = g_spark_burst_start_colors[index];
         last = g_spark_burst_end_colors[index];
         life = math_random_int_range(15, 20);
-        spark = part_spawn_firework_spark(pos, velocity, first, last, scale * 400000.0f, life,
-                              math_random_int_range(30, 45), 0, 0, speed * scale);
+        spark = part_spawn_firework_spark(pos, velocity, first, last, scale * 400000.0f, life, math_random_int_range(30, 45), speed * scale, 0, 0);
         if (spark)
             spark->blend = 0x44;
     }

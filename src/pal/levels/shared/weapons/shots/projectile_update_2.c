@@ -1,8 +1,9 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "vector_math.h"
+
 
 #include "pvars/projectile5.h"
 #include "structs/moby.h"
@@ -73,4 +74,3 @@ void projectile_l16_update_pal(Moby *object)
     }
     projectile_update_orientation_pal(object);
 }
-

@@ -14,8 +14,6 @@
 
 typedef struct PoolRecord64 PoolRecord64;
 extern void object_fill_settings_block(char *);
-extern void glow_flicker_update(void *, float *, int);
-extern void func_002A0F48(void *);
 extern Vec4 g_camera_l20_position;
 
 /* Updates moby class 4464: a rotating object that turns for a set time, plays a sound while turning, and keeps a copy of itself and any riders moving with it. */
@@ -109,7 +107,7 @@ clone_failed:
             FastVecSub(&offset, &g_camera_l20_position, moby->position);
             FastVecScale(&offset, &offset, 0.01f);
             FastVecAdd(state->child->position, &offset, moby->position);
-            func_002A0F48((void *)state->child);
+            refresh_moby_spatial_bounds((void *)state->child);
         }
     }
 }

@@ -11,6 +11,7 @@
 #include "pvars/mini_nuke_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/moby_blocks.h"
 typedef struct {
     Vec4 previous, position, velocity;
     unsigned char *hit;
@@ -20,7 +21,6 @@ typedef struct {
     int flags0, flags1, enabled, surface, active;
     float tolerance;
 } BounceQuery;
-extern int CollLine(void *, void *, int, void *, void *);
 extern char *ref_L00_003E7270_00(VecQuad *, VecQuad *);
 extern float g_nuke_move_speed;
 extern float g_mini_nuke_collision_response __attribute__((sda));
@@ -38,7 +38,8 @@ void mini_nuke_projectile_update_pal(Moby *object) {
     MiniNukeProjectileVars *state = object->pvars;
     BounceWorkspace work;
     int collision;
-    char *info, *spawn;
+    TargetInfo *info;
+    char *spawn;
     short category;
     switch (object->state) {
     case 0:
@@ -73,11 +74,11 @@ void mini_nuke_projectile_update_pal(Moby *object) {
         if (work.query.hit) {
             category = *(short *)(*(char **)(work.query.hit + 0x24) + 0x46);
             if (category == 5 || category == 9 || (*(unsigned short *)(work.query.hit + 0x34) & 0x4000)) {
-                info = (char *)moby_get_target_info(work.query.hit);
+                info = moby_get_target_info(work.query.hit);
                 moby_get_facing_direction(work.query.hit + 0x10, work.normal.f);
                 qcopy(&work.point, object->position);
                 if (info) {
-                    FastVecScale(&work.offset, &work.normal, *(float *)(info + 0x10));
+                    FastVecScale(&work.offset, &work.normal, info->aim_height);
                     FastVecAdd(&work.point, &work.point, &work.offset);
                 }
                 FastVecScale(&work.normal, &work.normal, -3.0f);

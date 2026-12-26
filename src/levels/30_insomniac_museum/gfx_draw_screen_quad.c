@@ -5,7 +5,7 @@
 #include "game/render.h"
 #include "game/math.h"
 
-/* func_L00_003F8280: a 16-byte vector with a quadword view, the 4-row basis the vertex
+/* gfx_draw_flash_quad: a 16-byte vector with a quadword view, the 4-row basis the vertex
    transform reads (three axes and a position) and the 144-byte packet with a quad's vertices,
    colours and UVs. */
 typedef struct { Vec4 row[3]; Vec4 position; } Frame;
@@ -17,7 +17,6 @@ typedef struct {
 } RenderPacket;
 
 extern Vec4 g_museum_screen_quad_corners[4];
-extern void gfx_world_to_screen_unit(int, float *, float *);
 
 extern Vec4 g_museum_screen_quad_camera_position;
 /* Draws a camera-facing textured quad of the given size at a position, optionally rolled and

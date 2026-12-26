@@ -66,4 +66,3 @@ void vaporizer_bolt_update_pal(Moby *object) {
     break;
     }
 }
-

@@ -13,7 +13,7 @@ extern u8 g_game_flag_table[];
 extern u8 g_request_l08_queue[];
 
 /* One resident word, two states, and a 16-byte table entry: hands the entry to
-   func_L00_00326048 with an alpha of 0x3D7A35E0. */
+   math_store_angle_update_result with an alpha of 0x3D7A35E0. */
 void mob_store_angle_update_pal(Moby *moby)
 {
     s32 link = (s32)moby->pvars;

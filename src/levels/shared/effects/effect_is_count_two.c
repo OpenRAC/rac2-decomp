@@ -21,8 +21,8 @@ extern char g_spark_slot_records[] __attribute__((nosda));
 
 extern char g_orbit_spark_records[] __attribute__((nosda));
 
-/* Clears one word of each of the thirty 0xA0-byte records that start at D_L00_0023DDA0,
-   then one word of each of the sixteen 0xB0-byte records at D_L00_0023F060, walking down
+/* Clears one word of each of the thirty 0xA0-byte records that start at g_spark_slot_records,
+   then one word of each of the sixteen 0xB0-byte records at g_orbit_spark_records, walking down
    from the last record of each table, and finally the shared flag word. */
 void effect_clear_slot_tables(void)
 {
@@ -93,9 +93,6 @@ void trail_effect_update_draw(Moby *moby)
 }
 
 
-
-
-
 /* A float in the boot's small data: the sda attribute and this unit's -G8 make the
    reference to it $gp-relative, the way retail has it. */
 extern float g_moby_fire_shot_extra __attribute__((sda));
@@ -108,7 +105,7 @@ extern void *SpawnProjectile(char *a0, void *a1, char *a2, int a3, float f12, fl
 
 /* Scales a direction by the current class record's speed (per frame at 60 Hz), negated from the
    object's own vector in player state 1, re-reads the record's second value, applies the
-   optional mode adjustment, then spawns through func_L00_003A98E8 and links the result back to
+   optional mode adjustment, then spawns through SpawnProjectile and links the result back to
    the object. The two record lookups use separate locals: one reused pointer becomes a global
    pseudo and loses the first lookup's tie to the multiply's register. */
 /* Fires a shot from the moby toward the target, using the speed of the current weapon class,

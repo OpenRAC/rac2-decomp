@@ -5,7 +5,6 @@
 #include "game/gameplay.h"
 
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
-typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 
 extern MenuSystem g_menu_system;
 extern int g_eight_entry_cursor __attribute__((sda));
@@ -13,14 +12,14 @@ extern unsigned char g_special_item_collected_flags[8] __attribute__((sda));
 extern int g_arena_state_flag __attribute__((sda));
 extern short g_sequence_active_flag[];
 extern FlagTarget *g_eight_entry_flag_targets[];
-extern MenuFields g_eight_entry_menu_fields;
+extern MenuGrid g_eight_entry_menu_fields;
 extern int g_eight_entry_jump_table[];
 extern int g_current_level MACRO_ADDR;
 extern int g_current_level_set MACRO_ADDR;
 
 
-/* func_PAL_002D1EB0, the PAL copy of func_002D0FA0: the same C, where the last case also
- * sets D_001A7904 and keeps D_PAL_001A7A78 in D_PAL_001A7988 unless it is already 21. */
+/* short_cuts_page_update_pal, the PAL copy of short_cuts_page_update: the same C, where the last case also
+ * sets g_arena_state_flag and keeps g_current_level in g_current_level_set unless it is already 21. */
 int short_cuts_page_update_pal(void)
 {
     static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
@@ -72,14 +71,14 @@ c7:            g_arena_state_flag = 1;
         }
 cont:
         {
-            MenuFields *menu = &g_eight_entry_menu_fields;
-            menu->f58 = g_eight_entry_cursor;
+            MenuGrid *menu = &g_eight_entry_menu_fields;
+            menu->right = g_eight_entry_cursor;
             if (g_special_item_collected_flags[g_eight_entry_cursor] != 0) {
                 if (old == g_eight_entry_cursor) {
                     if (g_sequence_active_flag[0] == 0) {
-                        if (menu->f50 == old && menu->f44 == 2) {
+                        if (menu->down == old && menu->cols == 2) {
                             g_eight_entry_flag_targets[0]->flags &= -5;
-                        } else if (menu->f54 == old && menu->f44 == 4) {
+                        } else if (menu->left == old && menu->cols == 4) {
                             g_eight_entry_flag_targets[0]->flags &= -5;
                         }
                     }

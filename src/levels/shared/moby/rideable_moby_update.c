@@ -1,4 +1,4 @@
-/* func_L08_003C6AB0: the update of a rideable moby (levels 8, 19 and 30): a pvars block at moby+0x68, a seven-entry
+/* RideableMobyUpdate: the update of a rideable moby (levels 8, 19 and 30): a pvars block at moby+0x68, a seven-entry
  * state switch on moby+0x20, then a byte state on pvars+0x8A when the level flag is 8.
  *
  * What fixes the bytes:
@@ -21,11 +21,19 @@
 #include "structs/pad.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/moby.h"
-#include "game/render.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
+#include "game/render.h"
+
+extern void DeleteMoby(void *object);
+extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float,
+    int, float, int, int, int, int, int);
+extern void *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
+extern void moby_store_position_in_pvars(struct Moby *moby, void *source);
+extern void moby_update_ground_check(struct Moby *moby);
+extern void moby_wobble(struct Moby *moby_words, void *tilt_phase, struct Moby *turn_phase, float amplitude,
+    float tilt_step, float turn_step);
 
 typedef union { VecQuad q; f32 f[4]; } RideVector __attribute__((aligned(16)));
 /* The initializer writes through +0x20; consumers also transport +0x24.
@@ -107,13 +115,12 @@ typedef struct {
     RideVector rot;
 } RideMoby;
 
-extern f32 func_002A0558(void *, void *);
-extern int FastDecTimer(void *);
+extern f32 moby_bounds_distance(void *, void *);
 extern void moby_mark_nearby_creatures_active(char *);
 extern void hero_read_aim_input_values(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *);
-extern void make_hit_descriptor(f32, void *, void *, s32, void *);
+extern void make_hit_descriptor(void *, void *, s32, void *, f32);
 extern void part_emit_disk_particles(void *, void *, s32, f32, f32, f32, f32, f32, f32);
-extern s32 coll_process_hit(f32, void *, s32, void *, void *);
+extern s32 coll_process_hit(void *, f32, s32, void *, void *);
 extern void *part_spawn_attached_effect(void *, void *);
 extern void UpdateAttachedChildObjects(void *);
 
@@ -317,7 +324,7 @@ void RideableMobyUpdate(RideMoby *moby)
                 break;
             }
         }
-        if (func_002A0558(moby, g_hero.moby) < g_hover_hero_distance_limit
+        if (moby_bounds_distance(moby, g_hero.moby) < g_hover_hero_distance_limit
             && g_hero.state.current != HERO_STATE_RIDE) {
             s32 t = TryClaimNotice(7, 0x2798, 1) != 0;
             if (g_pad_state.pressed & PAD_TRIANGLE) {
@@ -509,7 +516,7 @@ void RideableMobyUpdate(RideMoby *moby)
                 FastVecAdd(vars, vars, accel);
             }
         }
-        make_hit_descriptor(g_hover_hit_damage, &work.query.request, moby, 0x10000, vars);
+        make_hit_descriptor(&work.query.request, moby, 0x10000, vars, g_hover_hit_damage);
         moby->pos.q = *(VecQuad *)next_position;
         moby_transform_joint_to_world(moby, 0, work.query.position.f);
         work.query.position.f[2] += g_hover_probe_depth - g_hover_ground_height_low;
@@ -568,12 +575,12 @@ void RideableMobyUpdate(RideMoby *moby)
         }
         moby_transform_joint_to_world(moby, 0, work.query.position.f);
         work.query.position.f[2] += g_hover_probe_lift;
-        coll_process_hit(g_hover_hit_radius, work.query.position.f, 0, moby, &work.query.request);
+        coll_process_hit(work.query.position.f, g_hover_hit_radius, 0, moby, &work.query.request);
         if (FastVecLength(vars) > g_hover_min_move_speed * 0.016666668f) {
             f32 vA0[4] __attribute__((aligned(16)));
 
             moby_transform_joint_to_world(moby, 3, vA0);
-            coll_process_hit(g_hover_wall_hit_radius, vA0, 0, moby, &work.query.request);
+            coll_process_hit(vA0, g_hover_wall_hit_radius, 0, moby, &work.query.request);
         }
         if (mounting == 0 && g_hero.ship_moby == (u8 *)moby && (g_pad_state.pressed & PAD_TRIANGLE)) {
             moby->state = 4;

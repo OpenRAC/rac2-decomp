@@ -2,13 +2,13 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/moby.h"
 
 typedef struct { int colors[6]; } Colors1043;
 extern Colors1043 g_explosion_spark_colors, g_explosion_spark_end_colors;
 extern float g_explosion_flash_template[];
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
 extern char *part_spawn_shockwave_ring_pal(void *, void *, void *, int, int, int, int, int, float);
-extern char *moby_spawn_template_effect(void *, void *, int, int);
 
 /* Creates an explosion at a position with sparks, flashes, a sound and an optional shockwave (PAL). */
 void part_spawn_explosion_with_sparks_pal(Moby *object, void *position, int sound, float scale, float radius)

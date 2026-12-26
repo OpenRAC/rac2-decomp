@@ -27,7 +27,7 @@ enum WeatherType { WEATHER_RAIN = 0, WEATHER_LIGHT = 1 }; /* light: probably sno
 #define PER_SECOND 0.016666668f /* 1 / 60 */
 #define TWO_PI 6.2831855f
 #define NEAR_DISTANCE 8.0f /* within this distance the drops fall at full speed */
-#define CAMERA ((CameraPose *)(D_L01_001B94C0 - 0x140))
+#define CAMERA ((CameraPose *)(g_camera_l01_position - 0x140))
 
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_weather_saved_word NOT_SDA;

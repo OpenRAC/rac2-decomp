@@ -1,33 +1,28 @@
 #include "common.h"
 #include "game/math.h"
-/* func_US2_L08_003DB3BC, the USA v2.00 copy of func_L08_003D9F68: the same C, where case 11 passes
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/animation.h"
+/* tabora_chase_enemy_update_us2, the USA v2.00 copy of UpdateTaboraChaseEnemyAI: the same C, where case 11 passes
    B(state,0x40C)==2?0x1000:0 instead of 0 as the second argument of the call, and that callee is
-   this release's own func_US2_002A7AA8 (v1.01 func_002A6C58, 1856 -> 1880 bytes). */
+   this release's own SetDeathBits_us2 (v1.01 SetDeathBits, 1856 -> 1880 bytes). */
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
 extern void crawler_update_hits_aim(void *), herd_animal_init(void *), crawler_choose_goal(void *), crawler_tick_timers(void *), crawler_spawn_spit_effect(void *);
-extern int math_random_int_below(int),math_random_int_range(int,int),func_001163B0(void);
+extern int rand(void);
 extern int moby_l08_is_linked_running(int),moby_l08_is_linked_gone_2(int),moby_l08_is_linked_gone(int),moby_l08_is_linked_running_or_gone(int);
-extern void STUB_printf(void *,int,int),anim_start_blended(void *,int,int,int),moby_set_state(void *,int,int);
+extern void STUB_printf(void *,int,int);
 extern int SelectNearestListedMoby(void *,void *,float,float,int,int,int,int);
-extern int moby_step_at_own_position(void *);
-extern void DeleteMoby(void *);
-extern float moby_get_anim_value(void *);
 extern void part_spawn_radial_dust_puffs(void *,void *,int,float,float,float,float,float,float);
 extern int crawler_move_toward_goal(void *,float,float,float,float,float,float,float);
-extern int coll_check_object_inside_polygon(void *),moby_dispatch_action_by_kind(void *,void *);
-extern int moby_l01_turn_toward_target(void *,void *);
-extern int moby_step_at_own_position_factor(void *,float);
-extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float);
-extern int CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float);
-extern void reflect_vector(void *,void *,void *),FastVecScale(void *,void *,float);
-extern float vec_distance_xy(void *,void *),fast_arc_tan(float,float),FastDiffRots(float,float);
+extern floatFastDiffRots(float,float);
 extern u8 g_str_debug_object_ids[];
 extern CollisionHit g_collision_l08_result;
 extern u8 *g_path_list_table[];
 extern void part_spawn_sparks_around(void *),part_spawn_yellow_spark_burst(void *,void *);
-extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void SetDeathBits_us2(void *,int,int);
 extern u8 g_str_effect_name[] MACRO_ADDR;
 typedef struct { u8 pad[0x464]; u8 flags[0]; } MobyFlags;
@@ -151,13 +146,13 @@ void tabora_chase_enemy_update_us2(Moby *object)
                     *(int *)((u8 *)state + 0x440)=math_random_int_range(180,360);crawler_choose_goal(object);
                     if(object->next_seq!=9) anim_start_blended(object,9,0,10);
                     moby_set_state(object,6,1);
-                } else if(object->next_seq!=(func_001163B0()&1)) anim_start_blended(object,func_001163B0()&1,0,10);
+                } else if(object->next_seq!=(rand()&1)) anim_start_blended(object,rand()&1,0,10);
             }
             break;
         case 1:
             if((crawler_move_toward_goal(object,120,360,90,8,0,2,1)&0x80)||!*(int *)((u8 *)state + 0x440)) {
                 *(int *)((u8 *)state + 0x440)=math_random_int_range(30,90);
-                if(object->next_seq!=(func_001163B0()&1)) anim_start_blended(object,func_001163B0()&1,0,10);
+                if(object->next_seq!=(rand()&1)) anim_start_blended(object,rand()&1,0,10);
                 moby_set_state(object,6,0);
             }
             break;
@@ -181,7 +176,7 @@ void tabora_chase_enemy_update_us2(Moby *object)
             }
             if(!math_random_int_below(9)) {
                 *(int *)((u8 *)state + 0x15C)=*(int *)((u8 *)state + 0x428);*(int *)((u8 *)state + 0x448)=math_random_int_range(300,360)*2;
-                if(object->next_seq!=((func_001163B0()&1)+2))anim_start_blended(object,(func_001163B0()&1)|2,0,10);
+                if(object->next_seq!=((rand()&1)+2))anim_start_blended(object,(rand()&1)|2,0,10);
                 moby_set_state(object,7,0);
             }
         } else if(object->state==6 && *(u8 *)((u8 *)state + 0x40C)==0 && object->behavior!=2) {
@@ -205,7 +200,7 @@ void tabora_chase_enemy_update_us2(Moby *object)
             if(moved&0x80) *(int *)((u8 *)state + 0x440)=0;
             if(!*(int *)((u8 *)state + 0x440)) {
                 crawler_choose_goal(object);*(int *)((u8 *)state + 0x440)=math_random_int_range(20,60);
-                if(object->next_seq!=(func_001163B0()&1))anim_start_blended(object,func_001163B0()&1,0,10);
+                if(object->next_seq!=(rand()&1))anim_start_blended(object,rand()&1,0,10);
                 moby_set_state(object,7,0);
             }
         break; } }
@@ -219,7 +214,7 @@ void tabora_chase_enemy_update_us2(Moby *object)
                     moby_set_state(object,8,1);
                 }
                 if(!*(int *)((u8 *)state + 0x448)) {
-                    if(object->next_seq!=(func_001163B0()&1))anim_start_blended(object,func_001163B0()&1,0,10);
+                    if(object->next_seq!=(rand()&1))anim_start_blended(object,rand()&1,0,10);
                     moby_set_state(object,6,0);
                 }
                 break;
@@ -253,7 +248,7 @@ void tabora_chase_enemy_update_us2(Moby *object)
                 if(blocked || SelectNearestListedMoby(object,state+0x210,(float)object->draw_dist,(float)*(s16 *)((u8 *)state + 0x40E),*(int *)((u8 *)state + 0x41C),*(int *)((u8 *)state + 0x424),*(int *)((u8 *)state + 0x420),-1)==2) {
                     if(!*(int *)((u8 *)state + 0x448)) {
                         *(int *)((u8 *)state + 0x440)=0;
-                        if(object->next_seq!=(func_001163B0()&1))anim_start_blended(object,func_001163B0()&1,0,10);
+                        if(object->next_seq!=(rand()&1))anim_start_blended(object,rand()&1,0,10);
                         moby_set_state(object,6,0);
                     } else {
                         crawler_move_toward_goal(object,360,180,180,16,0.2f,4,0.5f);

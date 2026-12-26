@@ -1,14 +1,11 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 #include "pvars/feltzin_enemy_c.h"
 #include "structs/moby.h"
 
-extern void func_306630(char *dst, char *src, char *src2);
-extern float func_332B50(float a, float b);
-extern float func_332C18(void);
-extern void func_33B330(char *dst, float a, float b, float c);
-extern char *func_379CA0(char *object);
-extern void func_37AEC0(char *object, int flag);
+extern void moby_init_spawned_sub_object_pal(char *object, int flag);
 extern void feltzin_enemy_init_position_fast(char *obj);
 extern int g_feltzin_challenge_state[];
 extern char *g_feltzin_enemy_table __attribute__((sda));
@@ -22,16 +19,15 @@ void feltzin_enemy_init_position_fast_pal(Moby *obj)
 
     obj->state = 1;
     obj->flags = obj->flags | MOBY_OWN_MATRIX;
-    *(int *)(func_379CA0(obj) + 0x148) = 5;
-    func_37AEC0(obj, 1);
+    *(int *)(moby_get_motion_data(obj) + 0x148) = 5;
+    moby_init_spawned_sub_object_pal(obj, 1);
     table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
     state->delay = 0;
     state->info.health = 5.0f;
     obj->scale = 0.08f;
-    radius = func_332B50(0.0f, *(float *)table);
-    angle_a = func_332C18();
-    angle_b = func_332C18();
-    func_33B330(obj->position, radius, angle_a, angle_b);
-    func_306630(obj->position, table + 0x30, obj->position);
+    radius = math_random_float_range(0.0f, *(float *)table);
+    angle_a = math_random_angle();
+    angle_b = math_random_angle();
+    vec_build_spherical_offset(obj->position, radius, angle_a, angle_b);
+    FastVecAdd(obj->position, table + 0x30, obj->position);
 }
-

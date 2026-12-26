@@ -4,7 +4,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
-/* func_PAL_L00_003F9060, the PAL copy of func_L00_003F4C68: the same C, with the frame rate 50 Hz
+/* vaporizer_bolt_spawn_pal, the PAL copy of vaporizer_bolt_spawn: the same C, with the frame rate 50 Hz
    (0.02f), and the bolt and fade frame counts scaled 5/6. */
 /* Spawns a bolt effect moby (class 0xCF7) from a position and velocity: the state block holds its
    frame count and rate, its fade, and a slot from a three-way counter; mode 1 aims it at the camera,
@@ -12,7 +12,7 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void func_PAL_L00_003F95E0(char *,char *);
+extern void moby_build_axes(char *,char *);
 extern void vaporizer_bolt_start_trail_sample_pal(char *);
 extern int vaporizer_bolt_test_hit_pal(char *,char *);
 extern unsigned char g_beam_weapon_index[];
@@ -68,7 +68,7 @@ char *vaporizer_bolt_spawn_pal(char *position,char *velocity,int id,int mode)
         state->mode=mode;
         gravity_get_up_direction(location,&direction,1);
         FastVecScale(&direction,&direction,-1.0f);
-        func_PAL_L00_003F95E0(object,(char *)&direction);
+        moby_build_axes(object,(char *)&direction);
         if (g_vaporizer_bolt_slot_counter > 3) g_vaporizer_bolt_slot_counter=0;
         state->slot=g_vaporizer_bolt_slot_counter;
         g_vaporizer_bolt_slot_counter=((int)(g_vaporizer_bolt_slot_counter+1))%3;

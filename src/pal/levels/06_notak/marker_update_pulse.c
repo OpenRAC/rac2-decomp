@@ -4,6 +4,7 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
+#include "pvars/notak_wandering_creature.h"
 extern u8 *g_group_l06_id_lists[];
 extern unsigned char *D_L06_001B281C_base[3] __asm__("D_L06_001B281C") __attribute__((sda));
 extern int g_moby_l06_group_count;
@@ -27,10 +28,10 @@ extern L06ColorPair g_marker_color_pairs[];
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
    colour pair and, when its stamp is not the current one, refreshes every live class-0xDB0
    entity of its group (joint 0 position into +0x220, then the stamp) and queues
-   func_L06_00444300 for the owner. */
+   marker_draw_group for the owner. */
 void marker_update_pulse_pal(Moby *self)
 {
-    L06Cfg *state = self->pvars;
+    NotakWanderingCreatureVars *state = self->pvars;
     L06ColorPair colors = g_marker_color_pairs[0];
     unsigned short *id_ptr;
     Moby *entity;

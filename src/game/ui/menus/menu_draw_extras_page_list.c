@@ -3,6 +3,7 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 
 extern UiState *g_ui;
 extern int g_screen_width;
@@ -12,8 +13,6 @@ extern int g_extras_page_unlocked[] SDATA(D_001ABA08);
 extern short g_extras_page_text_ids[] MACRO_ADDR;
 extern float g_menu_alpha_scale;
 extern void SetupGifPaging(long);
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern int func_001157AC(char *);
 
 /* Draws the extras list: its backdrop, captions and arrows, and five entries around the cursor,
    wrapping, with the middle one highlighted and locked ones replaced by a placeholder text.
@@ -50,7 +49,7 @@ int movies_page_draw(void)
             color = 0x50F0F0F0;
         else {
             color = 0x70F0F0F0;
-            menu_draw_text_highlight_frame(text_measure_width_medium(text, func_001157AC(text)), 0x70F0F0F0);
+            menu_draw_text_highlight_frame(text_measure_width_medium(text, strlen(text)), 0x70F0F0F0);
         }
         text_draw_centered_medium(g_screen_width / 2, y, color, text, -1);
     }

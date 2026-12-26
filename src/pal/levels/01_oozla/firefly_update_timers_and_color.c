@@ -4,6 +4,7 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
+#include "pvars/mutant_firefly.h"
 typedef struct State {
     char pad0[0x114];
     int f114;
@@ -19,25 +20,25 @@ typedef struct State {
 /* Counts down the moby's timers and fades its colour towards the glow colour or back to dark (PAL: 50 Hz timings). */
 void firefly_update_timers_and_color_pal(Moby *moby)
 {
-    State *state = moby->pvars;
+    MutantFireflyVars *state = moby->pvars;
     int red, green, blue;
     unsigned int target;
     int color;
 
     if (moby->command != 0) {
         moby->command = 0;
-        if (state->timer238 < 167) {
-            state->timer238 = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
+        if (state->unk_238 < 167) {
+            state->unk_238 = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
         }
     }
-    if (state->f114 != 1) {
-        fast_dec_word_timer(&state->timer238);
+    if (state->aim.found != 1) {
+        fast_dec_word_timer(&state->unk_238);
     }
     if (moby->state_time <= 0xFFFD) {
         moby->state_time = moby->state_time + 1;
     }
-    fast_dec_word_timer(&state->timer230);
-    fast_dec_word_timer(&state->timer23C);
+    fast_dec_word_timer(&state->wing_delay);
+    fast_dec_word_timer(&state->call_delay);
     /* Pack the current colour as 0x80BBGGRR, then blend it towards the target. */
     get_moby_color(moby, &red, &green, &blue);
     {
@@ -45,7 +46,7 @@ void firefly_update_timers_and_color_pal(Moby *moby)
         unsigned int alpha_blue_green = (blue << 16) | alpha_green;
         color = alpha_blue_green | red;
     }
-    if (state->f290 != 0 && moby->state < 9) {
+    if (state->spark_effect != 0 && moby->state < 9) {
         target = 0x8040E0F0;
         color = FastTweenColor(color, target, 0.060000002f);
     } else {
@@ -57,4 +58,3 @@ void firefly_update_timers_and_color_pal(Moby *moby)
     blue = (color >> 16) & 0xFF;
     set_moby_color(moby, red, green, blue);
 }
-

@@ -5,7 +5,7 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/audio.h"
-/* func_PAL_L22_00401BA0, the PAL copy of func_L22_003FD2D8: the same C, where rename func_L22_003FD958 becomes func_PAL_L22_00402258; wrap D_L22_001B0D48 (({e}) * 1.2f); wrap D_L22_001B0D48 (({e}) * 1.2f); wrap D_L22_001B0D48 (({e}) * 1.2f); wrap D_L22_001B0D48 (({e}) * 1.2f). */
+/* spinning_effect_update_alt_pal, the PAL copy of spinning_effect_update_alt: the same C, where rename part_emit_spark_burst_alt becomes part_emit_spark_burst_alt_pal; wrap g_spin_effect_offset_a (({e}) * 1.2f); wrap g_spin_effect_offset_a (({e}) * 1.2f); wrap g_spin_effect_offset_a (({e}) * 1.2f); wrap g_spin_effect_offset_a (({e}) * 1.2f). */
 #include "pvars/spinning_effect2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,7 +19,6 @@ extern float g_spin_effect_offset_a __attribute__((sda));
 extern float g_spin_effect_offset_b __attribute__((sda));
 extern int g_spin_effect_spark_count __attribute__((sda));
 extern char *g_spin_effect_target_moby __attribute__((sda));
-extern int CollLine(void *, void *, int, int, int);
 extern void part_emit_spark_burst_alt_pal(void *, void *, int, int);
 
 /* Updates a spinning effect moby (alternate type): spins and shrinks its matrix, sprays sparks, follows the hero or its target, and nudges itself out of walls (PAL: 50 Hz timings). */

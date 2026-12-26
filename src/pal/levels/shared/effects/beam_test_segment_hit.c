@@ -7,10 +7,10 @@
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 extern unsigned char g_beam_weapon_index[];
 extern CollisionHit g_collision_result;
-extern int CollLine(void *, void *, int, void *, void *);
 extern void SpawnConfiguredImpactEffects_pal(char *, void *);
 extern int weapon_start_health_drain_pal(void *, int, int);
 

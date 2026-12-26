@@ -7,7 +7,7 @@
 #include "game/render.h"
 
 /* Observed eight GPR arguments, two FP arguments and four stack words. */
-extern void *SpawnExplosion(float, float, void *, int, int, int, int, int, int, int, int, int, int, void *);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern char *tumbling_debris_create(void *, void *, int, int);
 extern void *g_active_tether_object MACRO_ADDR;
 extern int g_shot_fragment_count __attribute__((sda));
@@ -30,8 +30,7 @@ void shot_spawn_fragments(Moby *object) {
 
     PlayMobySound(0, 0, object);
     for (j = 1; j >= 0; j--) {
-        SpawnExplosion(explosion_size, 20.0f, object->position, 1, 14, 10, 15, 10, 20, 1,
-                       0, 1, 0, g_active_tether_object);
+        SpawnExplosion(object->position, explosion_size, 1, 14, 10, 15, 10, 20, 1, 0, 1, 0, g_active_tether_object, 20.0f);
         explosion_size += 0.3f;
     }
     moby_get_facing_direction(position, basis[2]);

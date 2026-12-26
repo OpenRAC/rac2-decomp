@@ -16,8 +16,7 @@
 #include "structs/pad.h"
 #include "enums/item_id.h"
 typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; VecQuad q[0x260]; } HeroView;
-#define PAD ((HeroView *)D_00138180)
-typedef struct { char prefix[0x50]; float speed, cooldown; char suffix[0xE0-0x58]; } ShotTuning;
+#define PAD ((HeroView *)g_pad_state)
 extern float g_hk22_speed_scale __attribute__((sda));
 extern float g_weapon_effect_scale[];
 extern s32 hero_l00_set_move_state_pal(int, int);
@@ -32,7 +31,7 @@ void hk22_update_pal(Moby *object) {
     unsigned int color;
     int allowed;
     float speed;
-    ShotTuning *entry;
+    WeaponRow *entry;
     if (object->state == 0)
         object->state = 1;
     ReleaseDeadOrExpiredSlots(g_hero.moby);
@@ -91,8 +90,8 @@ void hk22_update_pal(Moby *object) {
             spawn = effect_spawn_owned_moby_pal(&position, &rotated, object, target);
             if (spawn)
                 *(unsigned char **)(spawn + 0xB8) = object;
-            entry = (ShotTuning *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_SEEKER_GUN]];
-            state->cooldown_left = 1.0f / entry->cooldown;
+            entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_SEEKER_GUN]];
+            state->cooldown_left = 1.0f / entry->shots_per_second;
         } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked) {
             PlayMobySound(0, 0, (char *)object);
         }

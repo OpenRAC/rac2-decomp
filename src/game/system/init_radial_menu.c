@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui.h"
-#include "game/particles.h"
 #include "vector_math.h"
+#include "game/particles.h"
+
 
 extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);

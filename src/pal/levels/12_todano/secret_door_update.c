@@ -1,7 +1,8 @@
 #include "common.h"
+#include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "game/audio.h"
+
 
 #include "pvars/secret_door.h"
 #include "structs/moby.h"

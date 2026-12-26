@@ -32,7 +32,6 @@ extern u8 g_trigger_event_flags[] __attribute__((sda));
 extern void owner_set_word(void *, void *);
 extern void protopet_reset_group_members(void *);
 extern void ref_L19_003DD9D8_01(int);
-extern int FastDecTimer(s16 *);
 extern int SelectGroupMembersAndTarget(void *, int);
 extern void protopet_wake_group_members(void *);
 extern void L18_DisableModeGroups(void *, int);
@@ -71,9 +70,9 @@ static __inline__ int StreamGroup(u8 *state, int i, int array_offset)
     return *(int *)((u8 *)ids + byte_offset);
 }
 
-/* The same instructions as func_L18_003F90A0. The group id and D_001A7A7B are read
+/* The same instructions as UpdateDamoselGroupTriggerController. The group id and g_trigger_group_byte are read
  * again where the logic needs them: GCSE reduces the rereads to one load and a copy.
- * D_L19_001B2728 and D_001A7A7B are written as a base plus offset, which keeps those
+ * g_infiltrator_state_flags and g_trigger_group_byte are written as a base plus offset, which keeps those
  * stores out of delay slots.
  */
 /* Runs the group encounter: starts the enemy waves when the hero reaches each trigger point, advances through the stages, and opens or closes the linked gates and doors. */

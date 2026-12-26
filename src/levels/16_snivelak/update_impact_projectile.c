@@ -5,17 +5,15 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "game/render.h"
 
 extern float g_rotation_step_degrees __attribute__((sda));
 extern int g_ground_effect_texture_a __attribute__((sda));
 extern int g_ground_effect_texture_b __attribute__((sda));
 extern char *g_aim_target_moby[];
 extern char g_particle_template[] __attribute__((sda));
-extern int coll_sweep_from_object(float, float, float, void *, void *, int, int, int, int);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern int CollLine(void *, void *, int, void *, void *);
-extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
+extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 extern void gfx_draw_two_layered_sprites(void *);
 
 /* Updates the moving object, handles impact/timeout, and emits its death particles. */
@@ -29,7 +27,7 @@ void UpdateImpactProjectile(Moby *object)
     ImpactProjectileVars *state = object->pvars;
     float size;
     if (++state->frames > 240) {
-        coll_sweep_from_object(0.6f, state->damage, 0.0f, object, object->position, 0x10001, 0, 1, 0);
+        coll_sweep_from_object(object, object->position, 0.6f, 0x10001, state->damage, 0.0f, 0, 1, 0);
         moby_set_state(object, 1, -1);
     }
     switch (object->state) {
@@ -40,7 +38,7 @@ void UpdateImpactProjectile(Moby *object)
         if ((CollLine(object->position, position, 0, object, collision) ||
              coll_test_point(object->position, 0, object, 0.3f)) &&
              (g_aim_target_moby[0] == 0 || g_aim_target_moby[0] != state->owner)) {
-            coll_sweep_from_object(0.6f, state->damage, 0.0f, object, object->position, 0x10001, 0, 1, 0);
+            coll_sweep_from_object(object, object->position, 0.6f, 0x10001, state->damage, 0.0f, 0, 1, 0);
             moby_set_state(object, 1, -1);
             return;
         }
@@ -50,8 +48,8 @@ void UpdateImpactProjectile(Moby *object)
         break;
     case 1:
         size = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(object->position, 15, g_ground_effect_texture_a, 0, 10, g_particle_template, size * 0.3f, size, 0.0f, 0);
-        part_spawn_ground_effect(object->position, 15, g_ground_effect_texture_b, 1, -10, g_particle_template, size * 0.04f, size * 0.4f, 0.0f, 0);
+        part_spawn_ground_effect(object->position, 15, size * 0.3f, size, g_ground_effect_texture_a, 0, 10, g_particle_template, 0.0f, 0);
+        part_spawn_ground_effect(object->position, 15, size * 0.04f, size * 0.4f, g_ground_effect_texture_b, 1, -10, g_particle_template, 0.0f, 0);
         DeleteMoby(object);
         return;
     }

@@ -6,8 +6,9 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "game/math.h"
 
-/* func_PAL_L20_002B9270, the PAL copy of func_L20_002B93E0: the same C, where the resident
+/* hero_l20_update_frame_pal, the PAL copy of hero_l20_update_frame: the same C, where the resident
    counter is scaled to 50 Hz at each use, every read of it goes through $gp, the 0xB5
    threshold becomes 0x97 and the 0x39 hand-off id becomes 0x2F. */
 
@@ -23,10 +24,8 @@ extern float g_hero_frame_time __attribute__((nosda));
 
 extern void AdvanceHeroAnimation_pal(void);
 extern void hero_update_frame_input_pal(void);
-extern void hero_process_action_command(void);
 extern int hero_find_ledge_grab_pal(char *, char *, char *);
 extern void UpdateHeroMotionResponseParameters_pal(void);
-extern s32 FastDecTimer(s32);
 extern s32 hero_l20_set_move_state_pal(s32, s32);
 extern s32 subtitle_request_voice_line_pal(s32, s32);
 extern void hero_l20_decide_state_transition(void);
@@ -35,12 +34,11 @@ extern void UpdateHeroGlowAndExtraManipulators_pal(void);
 extern void UpdateHeroJointEffect_pal(void);
 extern void hero_update_held_object_pal(void);
 extern s32 receiver_bot_start_sequence(s32);
-extern void func_002A677C(s32);
 
 /* The hero's per-frame update: the state-1 fixups, then in state 4 (outside cutscenes, not
    in mode 0x6F) the arming check and the resident timestamp catch-up; then the sub-updates,
    gated twice more by the state byte, and the hand-off of the hero's record. Same game code as
-   func_L18_002C41F0. */
+   hero_l18_update_frame. */
 void hero_l20_update_frame_pal(void)
 {
     Hero *base;
@@ -119,5 +117,5 @@ void hero_l20_update_frame_pal(void)
     }
     UpdateHeroMobyProbedHeightBounds();
     hero = &g_hero;
-    func_002A677C((int)hero->moby);
+    light_moby_from_zones((int)hero->moby);
 }

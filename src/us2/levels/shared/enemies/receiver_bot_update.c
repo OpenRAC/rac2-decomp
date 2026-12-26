@@ -8,6 +8,7 @@
 #include "game/animation.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "game/hero.h"
 
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -41,13 +42,10 @@ extern QuadBlock g_camera_l18_position[];
 extern u8 g_trigger_flag_tables[][0x464];
 extern u8 g_trigger_l18_flags[][0x464];
 extern u8 g_receiver_flag_buffer[];
-extern s32 FastDecTimer(void *);
 extern s32 subtitle_request_voice_line_us2(s32, s32);
 extern void level_store_value_pair_us2(s32, void *);
 extern void SetDeathBits_us2(void *, s32, s32);
 extern float math_approach_target_with_direction_mode(void *out, float, void *in, s32, float, float, float);
-extern s32 func_001163B0(void);
-extern s32 hero_adjust_jump_speed_to_target(void *, float, float, float);
 extern void hero_attach_to_object(s32, s32, void *);
 extern void hero_detach_from_object_us2(s32);
 extern float path_find_best_point_by_id(void *, void *, void *, s32, float);
@@ -134,7 +132,7 @@ void receiver_bot_update_us2(Moby *moby) {
             || (v->target_was_bot != 0 && v->target_is_bot == 0)
             || (v->target_is_bot != 0 && ((u8 *)v->aim.moby)[0xBC] == 0)) {
             v->alert_timer = 0;
-            moby_start_or_forward_anim(moby, (func_001163B0() & 1) | 4, 0, 10.0f);
+            moby_start_or_forward_anim(moby, (rand() & 1) | 4, 0, 10.0f);
             moby_set_state(moby, RECEIVER_BOT_STANDS, RECEIVER_BOT_SLEEPS);
         } else if (v->has_jump_slot == 0 && v->jump_points != -1 && v->jump_area != -1
                    && coll_point_inside_region(v->aim.position, v->jump_area) == 0
@@ -157,7 +155,7 @@ void receiver_bot_update_us2(Moby *moby) {
                 moby_start_or_forward_anim(moby, 13, 0, 10.0f);
                 moby_set_state(moby, RECEIVER_BOT_UNDER_CONTROL, RECEIVER_BOT_IS_CONTROLLED);
             } else {
-                moby_start_or_forward_anim(moby, (func_001163B0() & 1) | 4, 0, 10.0f);
+                moby_start_or_forward_anim(moby, (rand() & 1) | 4, 0, 10.0f);
                 moby_set_state(moby, RECEIVER_BOT_MOVES, RECEIVER_BOT_FIGHTS);
             }
         }

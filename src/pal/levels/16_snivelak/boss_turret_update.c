@@ -10,7 +10,6 @@
 #include "structs/vector.h"
 
 extern void snivelak_sync_child(u8 *);
-extern void make_hit_descriptor(void *, u8 *, s32, void *, float);
 extern u8 g_hero_l16_moby[];
 
 /* Updates the boss turret each frame: animates it and shoots at the hero when he is lined up (PAL). */

@@ -6,6 +6,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/camera.h"
+#include "game/hero.h"
+#include "game/moby.h"
 
 extern unsigned short g_current_music_id[];
 typedef struct {
@@ -32,8 +34,6 @@ extern float g_fog_near_intensity[] __attribute__((sda));
 extern float g_fog_far_intensity;
 extern unsigned char *g_moby_array_base[] __attribute__((sda));
 extern unsigned char *g_moby_array_end_sentinel[] __attribute__((sda));
-extern void SetHeroMode(int, int, void *);
-extern void func_002A0F48(void *);
 extern void level_apply_data_blocks(void);
 
 /* Puts Ratchet back to the saved position, view and settings when a level is reloaded. */
@@ -86,7 +86,7 @@ void RestoreSavedHeroState(void) {
         }
     }
 done:
-    func_002A0F48(g_hero.moby);
+    refresh_moby_spatial_bounds(g_hero.moby);
     euler_rotation_basis(g_hero.moby->rot_rows, g_hero.motion.rot);
     cam_reset_default();
     level_apply_data_blocks();

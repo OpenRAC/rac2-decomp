@@ -2,15 +2,16 @@
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
 #include "game/gameplay.h"
+#include "game/ui.h"
 
 /*
  * Disassembled at 0x002cd220
  * Signature: int FUN_002cd220(void)
  * Behavior:
  *   - Saves RA on stack
- *   - Calls func_0027C540(0)
- *   - Calls func_0029C138()
- *   - Calls func_0027C660()
+ *   - Calls SetupGifPaging(0)
+ *   - Calls resident_choice_list_draw()
+ *   - Calls DoGifPaging()
  *   - Restores RA from stack
  *   - Returns 0
  */
@@ -25,13 +26,13 @@ void SetupGifPaging(long);
 void DoGifPaging(void);
 
 /*
- * Function: func_002D2EE0
+ * Function: helpdesk_page_draw
  *
  * Disassembly summary:
  * - Saves return address on stack
- * - Calls func_0027C540(0) (with zero argument)
- * - Calls func_0029C7A0()
- * - Calls func_0027C660()
+ * - Calls SetupGifPaging(0) (with zero argument)
+ * - Calls resident_helpdesk_screen_draw()
+ * - Calls DoGifPaging()
  * - Restores return address
  * - Returns 0
  *
@@ -50,28 +51,18 @@ extern void SetupGifPaging(long param_1);
 extern int g_menu_input_flags;
 
 
-typedef struct {
-    char pad0[0x44];
-    int mode;
-    char pad48[8];
-    int f50;
-    int f54;
-    int last_cursor;
-} MenuHighlightState;
-
-extern MenuHighlightState g_menu_highlight_state;
+extern MenuGrid g_menu_highlight_state;
 extern char *g_menu_highlight_base;
 extern int g_menu_highlight_timer;
 extern short g_sequence_active_flag;
 extern UiState *g_ui[] __attribute__((sda));
-extern int menu_get_setting_value(void);
 extern int resident_item_screen_update(int);
 
-/* The same flag dispatch as func_002CD660 between two reads of func_00336EF0, then, when
-   D_001A8CFC[0] is set, clears bit 2 of the word at D_0025E284 + 0x10 if the two reads agree,
-   D_001A63AC is clear and the state at D_0025E2B8 matches one of its two modes, and sets it
+/* The same flag dispatch as quick_select_page_update between two reads of menu_get_setting_value, then, when
+   g_ui[0] is set, clears bit 2 of the word at g_menu_highlight_base + 0x10 if the two reads agree,
+   g_sequence_active_flag is clear and the state at g_menu_highlight_state matches one of its two modes, and sets it
    otherwise. The unit is built with -frac2-gcse-unsplit-edges (config/cflags.txt): the high
-   half of D_0025E2B8 is computed once before the compare, as in retail. */
+   half of g_menu_highlight_state is computed once before the compare, as in retail. */
 /* Handles button input for a menu page like the one above and also keeps the cursor highlight flag and cursor memory up to date. */
 int items_page_update_pal(void) {
     int result = 0;
@@ -94,14 +85,14 @@ after_first:
         return result;
     cursorAfter = menu_get_setting_value();
     if (cursorBefore == cursorAfter && g_sequence_active_flag == 0 &&
-        ((g_menu_highlight_state.f50 == cursorBefore && g_menu_highlight_state.mode == 2) ||
-         (g_menu_highlight_state.f54 == cursorBefore && g_menu_highlight_state.mode == 4)))
+        ((g_menu_highlight_state.down == cursorBefore && g_menu_highlight_state.cols == 2) ||
+         (g_menu_highlight_state.left == cursorBefore && g_menu_highlight_state.cols == 4)))
         *(int *)(g_menu_highlight_base + 0x10) &= ~4;
     else
         *(int *)(g_menu_highlight_base + 0x10) |= 4;
     if (cursorAfter != cursorBefore)
         g_menu_highlight_timer = -0x22C;
-    g_menu_highlight_state.last_cursor = menu_get_setting_value();
+    g_menu_highlight_state.right = menu_get_setting_value();
     return result;
 }
 

@@ -7,6 +7,8 @@
 #include "game/text.h"
 #include "game/math.h"
 #include "game/camera.h"
+#include "pvars/feltzin_challenge.h"
+#include "game/moby.h"
 
 typedef struct {
     int id, pad4[4], count, pad18[3], enabled, pad28, pending;
@@ -36,12 +38,8 @@ extern int g_game_mode_a[] __attribute__((sda));
 extern int g_feltzin_mission_data MACRO_ADDR;
 extern float g_screen_l05_scale[] __attribute__((sda));
 extern char *g_feltzin_target_mobys[] __attribute__((sda));
-extern void hero_set_state_value_a(int), hero_set_state_value_b(int), level_select_random_object(void);
-extern void level_store_pair_with_increment(int, int), moby_set_flag_bit(void *, int);
-extern int LockedEntryMenuInput(void);
 extern void feltzin_mission_one_update(void *), feltzin_mission_two_update(void *);
 extern void feltzin_mission_three_update(void *), UpdateFeltzinGateCourse(void *);
-extern void level_store_value_pair(int, void *);
 extern void feltzin_challenge_reset_free_records(void), feltzin_challenge_shutdown(void);
 extern s32 DrawFeltzinCombatHud(void);
 extern int feltzin_target_damage(char *, int);
@@ -66,12 +64,12 @@ extern int g_feltzin_init_flag_b __attribute__((sda));
 extern int g_feltzin_mission_index __attribute__((sda));
 extern int g_feltzin_menu_started __attribute__((sda));
 /* Per-frame update. The first frame resets the control record, the timers in the moby's state and
-   the saved mode record, picks the first usable D_L05_002A1800 entry and sets flags on the hero's
-   moby; later frames run func_L05_00379B60 and, after five settled frames, put the hero in action
-   0x31 and dispatch on the mode in D_L05_001B1360. */
+   the saved mode record, picks the first usable g_spawn_entry_table entry and sets flags on the hero's
+   moby; later frames run level_select_random_object and, after five settled frames, put the hero in action
+   0x31 and dispatch on the mode in g_feltzin_menu_mode. */
 void feltzin_challenge_controller_update(Moby *object)
 {
-    State05 *sub = object->pvars;
+    FeltzinChallengeVars *sub = object->pvars;
     int one;
     Hero *hero;
     Moby *p;
@@ -80,7 +78,7 @@ void feltzin_challenge_controller_update(Moby *object)
         object->draw_dist = 0x1FF;
         object->update_dist = 0xFF;
         object->state = 1;
-        g_feltzin_challenge_state.id = sub->id;
+        g_feltzin_challenge_state.id = sub->unk_00;
         g_feltzin_challenge_state.radius = 8.0f;
         g_feltzin_menu_mode = -2;
         g_feltzin_challenge_state.enabled = 1;
@@ -133,10 +131,10 @@ void feltzin_challenge_controller_update(Moby *object)
         g_feltzin_record_float_c[0] = g_ship_settings_float_d[0];
         g_feltzin_record_word[0] = g_ship_settings_word[0];
         g_feltzin_challenge_state.mode = 4;
-        g_feltzin_challenge_state.settings[0] = sub->a4;
-        g_feltzin_challenge_state.settings[1] = sub->a8;
-        g_feltzin_challenge_state.settings[2] = sub->aC;
-        g_feltzin_challenge_state.settings[3] = sub->a10;
+        g_feltzin_challenge_state.settings[0] = sub->unk_04;
+        g_feltzin_challenge_state.settings[1] = sub->unk_08;
+        g_feltzin_challenge_state.settings[2] = sub->unk_0C;
+        g_feltzin_challenge_state.settings[3] = sub->unk_10;
         p = hero->moby;
         if (p)
             *(short *)&p->flags |= 0x41;

@@ -5,7 +5,7 @@
 extern char *g_moby_list_cursor;
 extern float g_creature_activate_distance __attribute__((sda));
 
-/* Same body as func_L08_003C63F0, with this function's own callees. */
+/* Same body as moby_mark_nearby_creatures_active, with this function's own callees. */
 extern float g_moby_mark_range_distance __attribute__((sda));
 /* Marks nearby objects of four classes as in range of the actor and grows their stored range values. */
 void moby_mark_in_range(Moby *actor)

@@ -1,12 +1,13 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/hero.h"
 #include "game/particles.h"
 #include "game/text.h"
+
 
 extern char *label_construct(u8 *);
 extern char *label_construct(u8 *);
 extern unsigned long item_list_construct(u8 *);
-extern void *icon_construct(u8 *);
 
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
 u8 *item_list_screen_construct_us2(UiItemListScreen *menu) {
@@ -33,10 +34,9 @@ extern void widget_set_scale(void *, float, float, float, float);
 extern void item_list_init(void *, void *);
 extern void item_list_set_spacing(void *, float, float);
 extern void item_list_set_icon_size(void *, float);
-extern int item_list_screen_update(void *, int);
 extern void item_list_screen_set_title_mode_us2(u8 *, unsigned int);
 
-/* func_US2_00344170, the v2.00 copy of func_00343260: the same C with the object's fields moved, a
+/* item_list_screen_init_us2, the v2.00 copy of item_list_screen_init: the same C with the object's fields moved, a
    text-flag call on the third text and another string id. */
 void item_list_screen_init_us2(UiItemListScreen *self, UiPool *argument)
 {
@@ -90,5 +90,3 @@ void item_list_screen_set_title_mode_us2(u8 *menu, u32 mode) {
     if (mode < 4) ((UiItemListScreen *)menu)->title_mode = mode;
     ((UiItemListScreen *)menu)->unk_1A0 = 0;
 }
-
-

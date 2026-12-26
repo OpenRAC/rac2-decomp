@@ -1,4 +1,4 @@
-/* func_PAL_0031C1B8, the PAL copy of func_0031ABE0 in its own unit: the state
+/* three_part_turret_update_pal, the PAL copy of three_part_turret_update in its own unit: the state
    routine of a hovering enemy, the same C with its timers and blends at 50 Hz.
    The steering target the turn calls read is the hero field at 0x2290 (a
    struct field of g_hero, not a separate symbol): its first read, in
@@ -10,10 +10,15 @@
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/render.h"
+
+extern float FastDiffRots(float, float);
+extern void euler_rotation_basis(void *, void *);
+extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
+    float maximum);
 
 
 typedef struct {
@@ -50,7 +55,6 @@ extern char g_str_turret_ticks_debug[];
 
 extern void STUB_printf(const char *, ...);
 extern void gfx_register_world_draw_callback(void (*)(Moby *), Moby *);
-extern void gfx_register_overlay_draw_callback(void (*)(Moby *), Moby *);
 extern void anim_start_blended_pal(Moby *, int, int, int);
 extern int coll_test_hit_at_bone(Moby *, int, float, float, int, float, int, int, int);
 extern float math_spring_float_to_goal(s32, float, s32, float, float, float);

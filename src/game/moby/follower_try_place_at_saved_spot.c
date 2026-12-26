@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game/collision.h"
-/* func_002ED948 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
+/* follower_try_place_at_saved_spot in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 #include "structs/vector.h"
 
 extern VecQuad D_001BFFAFA0;

@@ -15,10 +15,10 @@ extern void level_set_record_payload_by_key(void *, int, int, void *);
 /* State 0 looks for the group of the level's id lists that holds the 64-byte record closest to
    the object (first walk, distances below 9999.0; the group index goes to the state's first word
    and the function ends when there is none), sets the object's aim from two random values
-   (func_002A7878, func_002A7940) and the record list at state + 0x40, removes the object when the
+   (math_random_float_range, math_random_angle) and the record list at state + 0x40, removes the object when the
    state's byte at +0x8A is zero, and otherwise walks the chosen group's 32-byte records
    (second walk): records of class 0xD34 and 0xD33 get their id written into the record list with
-   the payload at state + 0x680 and state + 0x6A0 (func_L00_00323E48).  It then picks two random
+   the payload at state + 0x680 and state + 0x6A0 (level_set_record_payload_by_key).  It then picks two random
    angular speeds (the second gets the sign opposite to the first) and goes to state 1, which
    keeps aiming and turns the two angles at +0x688 and +0x6A8.  Both walks keep the second
    `p != 0` guard before the `p[-1]` read and the second walk has a pointer variable of its own
@@ -105,4 +105,3 @@ void gorn_group_aim_update_pal(Moby *moby)
         break;
     }
 }
-

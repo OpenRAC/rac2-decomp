@@ -51,7 +51,6 @@ extern void ship_move_riders_along_path_pal(void *);
 extern void ship_run_sequence_events_pal(void *);
 extern void ship_update_attached_parts_pal(void *);
 extern void boss_enter_second_phase_pal(void *);
-extern void moby_build_matrix(void *);
 extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
 extern void load_scene_chunk_pal(int, int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);

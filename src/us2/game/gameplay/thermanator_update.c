@@ -6,6 +6,8 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/ui.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 extern int g_pad_pressed_flags;
 
@@ -14,12 +16,9 @@ extern int g_pad_pressed_flags;
 extern int g_game_time[] __attribute__((sda));
 extern int g_thermanator_beam_colors[] __attribute__((sda));
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern float game_get_override_value(float);
 extern void CalculateAimedLaunchVelocity_us2(void *, void *, char *, float, float, float, float, char *);
-extern int coll_trace_projectile_to_impact(float *, float *, float *, float *, void *, void *, int *, float);
 extern void moby_set_entry_list_flag_byte(int, int);
-extern void stub_empty_11(void);
 extern char *part_spawn_flying_chunk_b(int, void *, void *);
 extern char *part_spawn_flying_chunk_a(int, void *, void *);
 extern int gfx_blend_colors_by_cycle(int, int, int, int);

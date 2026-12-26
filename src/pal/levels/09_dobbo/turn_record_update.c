@@ -5,8 +5,6 @@
 #include "pvars/record.h"
 #include "structs/moby.h"
 
-/* func_L09_003C0DF8 is defined in L09_002F8BA0-mover.c (its own MACRO_ADDR declarations). */
-
 /* Two-state gate on the record's byte 0x20. In state 0, as long as the live
    word the sub-object opens with is not -1, the record is stamped 0xFF, the
    shared eight-argument starter is run on the sub-object's track block and the
@@ -37,4 +35,3 @@ void turn_record_update_pal(unsigned char *moby_in) {
         break;
     }
 }
-

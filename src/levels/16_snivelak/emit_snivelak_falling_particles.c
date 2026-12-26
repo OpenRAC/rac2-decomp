@@ -14,7 +14,7 @@ extern s32 g_spark_second_part_id[] MACRO_ADDR;
 extern s32 g_spark_first_kind_max[] MACRO_ADDR;
 extern s32 g_spark_second_kind_min[] MACRO_ADDR;
 extern s32 g_spark_second_kind_max[] MACRO_ADDR;
-extern char *part_spawn_hero_relative(char *, char *, u32, u32, f32, u32, u32);
+extern char *part_spawn_hero_relative(char *, char *, u32, f32, u32, u32, u32);
 
 /* Emits one central particle and the configured ring of falling particles. */
 void EmitSnivelakFallingParticles(Moby *self) {
@@ -29,7 +29,7 @@ void EmitSnivelakFallingParticles(Moby *self) {
                   g_spark_dir_speed_max[0] * 0.01666666753590107f);
     firstKind = math_random_int_range(g_spark_first_kind_min, g_spark_first_kind_max[0]) & 255;
     alpha = math_random_int_below(255);
-    part_spawn_hero_relative(origin, velocity, g_spark_first_part_id, firstKind, g_spark_first_scale, alpha & 255, 0);
+    part_spawn_hero_relative(origin, velocity, g_spark_first_part_id, g_spark_first_scale, firstKind, alpha & 255, 0);
     vec_clear_128(velocity);
     for (i = 0; i < g_spark_count; i++) {
         vec_random_direction(position, 0.0f, 0.25f);
@@ -37,6 +37,6 @@ void EmitSnivelakFallingParticles(Moby *self) {
         *(f32 *)(velocity + 8) = -(math_random_float_range(g_spark_l16_up_speed_min, g_spark_l16_up_speed_max) * 0.01666666753590107f);
         kind = math_random_int_range(g_spark_second_kind_min[0], g_spark_second_kind_max[0]) & 255;
         alpha = math_random_int_below(255);
-        part_spawn_hero_relative(position, velocity, g_spark_second_part_id[0], kind, g_spark_second_scale[0], alpha & 255, 0);
+        part_spawn_hero_relative(position, velocity, g_spark_second_part_id[0], g_spark_second_scale[0], kind, alpha & 255, 0);
     }
 }

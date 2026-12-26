@@ -4,6 +4,8 @@
 #include "game/animation.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 #include "structs/moby.h"
 #include "pvars/hopping_enemy.h"
@@ -15,14 +17,12 @@ extern float g_hopping_enemy_random_range[] __attribute__((sda));
 extern float D_L12_001B21C8_gp[] SDATA(D_L12_001B21C8);
 extern int g_frame_l12_counter[] __attribute__((sda));
 extern void hopping_enemy_init_react(void *);
-extern int FastDecTimer(void *);
 extern void hopping_enemy_play_death_blast(void *);
 extern int moby_step_shared_movement(void *,void *,int);
 extern void moby_turn_toward_target_limited(void *);
 extern int math_is_value_within_step_us2(void *,float);
 extern int coll_test_hit_at_bone(void *,int,int,int,int,int,float,float,float);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
-extern void part_spawn_falling_puff(void *);
 extern void hopping_enemy_tick_timers(void *);
 extern void pulsing_group_update(void *);
 

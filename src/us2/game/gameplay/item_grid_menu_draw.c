@@ -1,28 +1,23 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/ui_us2.h"
 #include "game/particles.h"
+#include "game/ui.h"
+#include "game/text.h"
+#include "game/moby.h"
 
-/* func_US2_00348628 (1,444 bytes): the USA v2.00 copy of func_003478F0 (src/game/gameplay/weapon_screen_draw.c), the
+/* weapon_screen_draw_us2 (1,444 bytes): the USA v2.00 copy of weapon_screen_draw (src/game/gameplay/weapon_screen_draw.c), the
  * menu grid, with the release's menu object layout (fields from 0x258 on moved) and without
- * the closing func_003472B8 call. Same unit flags as the v1.01 copy (config/cflags.txt); its
+ * the closing weapon_screen_update_marks call. Same unit flags as the v1.01 copy (config/cflags.txt); its
  * row-address pointer cast is allowed by the same owner ruling (13 November 2026).
  */
-extern void widget_set_visible(void *,int);
-extern int *widget_get_colors(void *);
-extern void widget_set_position(void *,float,float,float,float);
-extern void sprite_draw(void *),label_draw(void *),icon_draw(void *);
-extern void icon_set(void *,int,int);
 typedef struct {int x,y;} MenuIntegerPair;
 typedef struct {short a,b,c,id,e;} MenuGridEntry;
 extern MenuGridEntry g_item_grid_entries[];
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern u8 g_item_slot_to_record[];
 extern int g_help_entry_state[],g_item_ammo_counts[];
-typedef struct { char pad0[0x3c]; unsigned short icon; char pad3e[0x2e]; int max; char pad70[0x18]; unsigned short ammo; char pad8a[0x56]; } MenuWeaponRecord;
-extern MenuWeaponRecord ref_US2_00348628_04[];
-extern void bar_set_max(void *,int),bar_set_value(void *,int);
-extern void shop_choose_item_colors(int,int *,int *,int *);
-extern void bar_draw(void *);
+extern WeaponRow ref_US2_00348628_04[];
 extern int stub_empty_19(void *);
 extern void *ref_US2_00348628_05[];
 extern void weapon_screen_update_marks(void *),weapon_screen_update_detail(void *);
@@ -55,7 +50,7 @@ void weapon_screen_draw_us2(UiWeaponScreen *menu)
     *((int *)widget_get_colors((menu->extra_sprites)))=0x60241700;
     widget_set_visible(&menu->experience,0);widget_set_visible(&menu->icon,0);
     if(g_item_owned_flags[*id]) {
-     MenuWeaponRecord *weapons=ref_US2_00348628_04;
+     WeaponRow *weapons=ref_US2_00348628_04;
      unsigned char *slots=g_item_slot_to_record;
      icon_set(&menu->icon,weapons[slots[*id]].icon,0);
 
@@ -65,7 +60,7 @@ void weapon_screen_draw_us2(UiWeaponScreen *menu)
      } else {
       MenuIntegerPair base=ref_US2_00348628_08[0],stride=ref_US2_00348628_09[0];
       int a,b,color;
-      bar_set_max(&menu->experience,weapons[slots[*id]].max);
+      bar_set_max(&menu->experience,weapons[slots[*id]].xp_next);
       bar_set_value(&menu->experience,g_help_entry_state[*id]>>5);
 
       widget_set_position(&menu->experience,(float)(stride.x*col+base.x)+(menu->position)[0],(float)(stride.y*row+base.y)+(menu->position)[1],0.0f,0.0f);
@@ -73,12 +68,12 @@ void weapon_screen_draw_us2(UiWeaponScreen *menu)
       a=0;b=0;color=0;
       shop_choose_item_colors(*id,&a,&b,&color);bar_set_fill_colors(&menu->experience,a,b);
       *((int *)widget_get_colors((&menu->icon)))=color;
-      if(weapons[slots[*id]].max<=0) {bar_set_max(&menu->experience,100);bar_set_value(&menu->experience,100);}
+      if(weapons[slots[*id]].xp_next<=0) {bar_set_max(&menu->experience,100);bar_set_value(&menu->experience,100);}
      }
      if(g_item_ammo_counts[*id]==0) {
       unsigned char *slots2=g_item_slot_to_record;
-      MenuWeaponRecord *currentWeapons=ref_US2_00348628_04;
-      if(currentWeapons[slots2[*id]].ammo!=0) *((int *)widget_get_colors(menu->extra_sprites))=0x60202080;
+      WeaponRow *currentWeapons=ref_US2_00348628_04;
+      if(currentWeapons[slots2[*id]].round_price!=0) *((int *)widget_get_colors(menu->extra_sprites))=0x60202080;
      }
      widget_set_visible(&menu->icon,1);
      if(stub_empty_19(ref_US2_00348628_05[0])==*id) *((int *)widget_get_colors(&menu->frame))=0x80ffde8d;

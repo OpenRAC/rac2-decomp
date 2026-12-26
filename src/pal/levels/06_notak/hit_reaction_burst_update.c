@@ -1,17 +1,19 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/audio.h"
-/* func_PAL_L06_00404FE8, the PAL copy of func_L06_004012B0: the same C, where rename func_0032DA58 becomes func_PAL_0032F3B8; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_002C16C0 becomes func_PAL_002C23B8; scale func_002A7820(20,10); scale func_002A7820(0,10). */
+#include "game/moby.h"
+
+/* hit_reaction_burst_update_pal, the PAL copy of hit_reaction_burst_update: the same C, where rename part_spawn_blast_effect_moby becomes part_spawn_blast_effect_moby_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename part_spawn_cloud becomes part_spawn_cloud_pal; scale math_random_int_range(20,10); scale math_random_int_range(0,10). */
 /*
- * func_PAL_L06_00404FE8: four-state update of an effect object. State 3 leaves the switch and emits its
+ * hit_reaction_burst_update_pal: four-state update of an effect object. State 3 leaves the switch and emits its
  * two particles after it; every other path returns. Built with -frac2-keep-block-order, which keeps
  * the default block between the two: the store there is dead and costs no word, but the block lives
  * until jump2, so the end of case 3 stays a block boundary through local-alloc and both sched passes.
- * It has a unit of its own for that flag and for its prototypes, which differ from L06_0033BDC0.c's.
+ * It has a unit of its own for that flag and for its prototypes, which differ from falling_object_update.c's.
  */
 #include "structs/vector.h"
+#include "structs/impact.h"
 extern int fast_dec_word_timer(void *);
 extern char *part_spawn_blast_effect_moby_pal(char *, void *, void *, float);
 extern int coll_sweep_from_object(char *, float, void *, int, float, float, int, int, int);
@@ -26,7 +28,7 @@ typedef struct { int timer; float speed, height; int handle; Vec4 velocity; } Up
 void hit_reaction_burst_update_pal(char *obj) {
     struct { Vec4 pos, direction, random; } frame;
     UpdateState *state = *(UpdateState **)(obj+0x68);
-    char *hit;
+    Impact *hit;
     Particle *particle;
     float speed;
     char *position;
@@ -43,7 +45,7 @@ void hit_reaction_burst_update_pal(char *obj) {
     case 1:
         hit=moby_get_hit(obj,0x10000,0);
         if (hit) {
-          if (*(short *)(*(char **)(hit+0x20)+0xAA)!=0x8B8) {
+          if (*(short *)(*(char **)(&hit->source)+0xAA)!=0x8B8) {
             if (math_random_int_below(3)==1) {
                 state->timer=(((int)(math_random_int_range(20,10)) * 5 + 2) / 6);
                 state->height=*(float *)(obj+0x18)+20.0f;

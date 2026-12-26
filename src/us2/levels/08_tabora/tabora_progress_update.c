@@ -7,9 +7,9 @@
 #include "game/text.h"
 #include "game/save.h"
 #include "game/collision.h"
-/* func_US2_L08_003F82AC, the USA v2.00 copy of func_L08_003F6E18: the same C, where the 0x88 float
-   is read as a member of g_hero and a block runs after func_L01_002EABA8 while the mode word is
-   0x31 and the level's object is class 0xEEF. D_00139568_1 is D_00139568: gcse numbers its reaching
+/* tabora_progress_update_us2, the USA v2.00 copy of tabora_progress_update: the same C, where the 0x88 float
+   is read as a member of g_hero and a block runs after TriggerSubtitleInCuboid while the mode word is
+   0x31 and the level's object is class 0xEEF. D_00139568_1 is g_item_slot_to_record: gcse numbers its reaching
    registers by a hash of the symbol's name, and the tied $s4/$s5 pair follows that order. */
 #include "pvars/progress.h"
 #include "structs/weapon_row.h"
@@ -36,7 +36,6 @@ extern float g_tabora_ground_height NOT_SDA;
 extern char g_request_l08_queue[];
 extern char g_str_tabora_debug[], g_str_tabora_progress_first[], g_str_tabora_progress_second[], g_str_tabora_progress_third[], g_str_tabora_progress_fourth[], g_str_tabora_progress_fifth[], g_str_tabora_progress_sixth[], g_str_tabora_progress_seventh[], g_str_tabora_progress_mode[], g_str_tabora_progress_eighth[], g_str_tabora_progress_ninth[], g_str_tabora_progress_tenth[], g_str_tabora_progress_eleventh[], g_str_tabora_progress_twelfth[];
 extern void STUB_printf(char *, ...);
-extern void help_show_message_for_id(int);
 extern void gfx_run_screen_update_steps(int);
 extern void moby_disable_object_list_flags(void);
 extern void moby_replace_tracked(void *);
@@ -44,7 +43,6 @@ extern float level_get_height_map_ground(void *);
 extern void lens_flare_init(void *);
 extern void moby_set_far_target_point(void *);
 extern void gfx_l08_draw_lens_flare(void *);
-extern void level_store_pair_with_increment(int,int);
 extern int g_voice_line_trigger_flag NOT_SDA;
 extern float g_hud_l08_scale;
 

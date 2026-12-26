@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/pad.h"
 
-/* func_US2_002CCAA0: v2.00's copy of func_002CBAE0 (src/game/particles/part_update_falling_drift.c), the
+/* menu_update_page_input_us2: v2.00's copy of menu_update_page_input (src/game/particles/part_update_falling_drift.c), the
  * menu-source dispatcher. The code is v1.01's with every address moved; it is the
  * release's own function because three of its callees changed in v2.00.
- * D_001AB910 is declared volatile as in func_002CBAE0 and func_002CBC58: retail
+ * g_pause_menu_busy_flag is declared volatile as in menu_update_page_input and menu_draw_pause_panels: retail
  * rereads it for every test and keeps one load whose value it discards (the empty
- * D_0025A058/D_00259B48 arm). Without the qualifier the body is 328 bytes, not 376. */
+ * g_page_quick_select/g_page_gadgets arm). Without the qualifier the body is 328 bytes, not 376. */
 typedef struct {
     int mode, pad4, value;
     int padC[2];

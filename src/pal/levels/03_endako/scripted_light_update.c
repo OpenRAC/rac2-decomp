@@ -19,7 +19,6 @@ typedef struct {
 } L03Block;
 extern L03Block g_endako_state;
 extern s32 g_hero_l03_mode __attribute__((sda));
-extern s32 moby_pack_handle(u8 *a0);
 
 /* Flashes a scripted light on the target moby during the boss cutscene timeline (PAL). */
 void scripted_light_update_pal(Moby *moby) {

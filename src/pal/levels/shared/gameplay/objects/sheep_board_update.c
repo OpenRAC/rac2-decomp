@@ -1,8 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/audio.h"
-/* func_PAL_L00_003874B8, the PAL copy of func_L00_00384678 (src/levels/shared/gameplay/objects/sheep_board_update.c):
+#include "game/math.h"
+
+/* sheep_board_update_pal, the PAL copy of sheep_board_update (src/levels/shared/gameplay/objects/sheep_board_update.c):
  * the same C, with the frame steps at 50 Hz and the lift delay rescaled. Built with -G8
  * (gp-relative vectors) and the qcopy and gcse-unsplit-edges profile in config/cflags.txt.
  *
@@ -51,7 +52,7 @@ extern char g_camera_l00_position[];
 extern void *moby_get_hit(void *, s32, s32);
 extern void part_spawn_goal_score_pal(void *, void *);
 extern void func_PAL_002A0F68(void *);
-extern void func_002A0F48(char *);
+extern void refresh_moby_spatial_bounds(char *);
 extern char *hoverbomb_create_projectile(char *, void *, void *);
 
 /* Updates the sheep board: moves the grid of tiles, respawns it when all are cleared, and lets a random live tile launch a hoverbomb (PAL: 50 Hz timings). */
@@ -125,7 +126,7 @@ void sheep_board_update_pal(Moby *obj)
                 part_spawn_goal_score_pal(g_sheep_board_tiles[i], vec_c);
             }
             func_PAL_002A0F68(g_sheep_board_tiles[i]);
-            func_002A0F48(g_sheep_board_tiles[i]);
+            refresh_moby_spatial_bounds(g_sheep_board_tiles[i]);
         }
     }
     pick = math_random_int_below(hit);

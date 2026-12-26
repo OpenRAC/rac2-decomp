@@ -8,4 +8,3 @@ int level_run_startup_pal(void)
     cam_update_zone_control();
     return 0;
 }
-

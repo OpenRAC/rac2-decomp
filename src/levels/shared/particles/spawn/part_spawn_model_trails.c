@@ -4,6 +4,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 
+
 typedef float TrailVector[4] __attribute__((aligned(16)));
 /* Compiles only while a point is 16 bytes. */
 typedef char PointExtent[sizeof(Vec4f) == 16 ? 1 : -1];
@@ -24,7 +25,7 @@ typedef struct {
 #define PER_FRAME 0.016666668f /* 1 / 60: the speeds are in units a second */
 #define TO_RADIANS 0.017453294f
 
-extern int coll_scatter_points_in_shapes(float density, char *moby, int limit, Vec4f *out, int mask);
+extern int coll_scatter_points_in_shapes(char *moby, int limit, Vec4f *out, int mask, float density);
 extern float D_L00_001B0660_gp SDATA(D_L00_001B0660); /* points for each unit (assumed) */
 extern int D_L00_001B0664_gp SDATA(D_L00_001B0664); /* texture */
 extern float D_L00_001B0668_gp SDATA(D_L00_001B0668); /* smallest size */
@@ -56,7 +57,7 @@ void part_spawn_model_trails(u8 *moby, const TrailColors *colors, float opacity)
     if (model == 0) {
         return;
     }
-    count = coll_scatter_points_in_shapes(D_L00_001B0660_gp, (char *)moby, MAX_POINTS, points, model->shape_mask);
+    count = coll_scatter_points_in_shapes((char *)moby, MAX_POINTS, points, model->shape_mask, D_L00_001B0660_gp);
     for (i = 0; i < count; i++) {
         angle = math_random_angle();
         speed = math_random_float_range(D_L00_001B0670_gp, g_trail_l00_speed_max) * PER_FRAME;

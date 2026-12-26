@@ -7,7 +7,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-/* func_PAL_L09_003F4B40, the PAL copy of func_L09_003F04D0: the same C, where the reloaded
+/* beam_link_emitter_update_pal, the PAL copy of UpdateBeamLinkEmitter: the same C, where the reloaded
    timers are scaled to 50 Hz and the frame time 1/60 becomes 0.02. */
 
 /* Region limits of the level: while `mode` is set, an object on the wrong side of `low` (or,
@@ -27,7 +27,6 @@ extern DobboLimits g_dobbo_limits;
 struct DobboMoby;
 extern void counter_tick_release_sounds(unsigned char *);
 extern void dobbo_handle_damage_pal(unsigned char *);
-extern void func_002A7750_3(unsigned char *, int, int);
 extern struct DobboMoby *spawn_beam_link_pal(void *, void *, struct DobboMoby *, struct DobboMoby *,
                                            int, float, float, float);
 extern int ReserveDobboPairSlot(unsigned char *, unsigned char *, int, int);
@@ -71,7 +70,7 @@ void beam_link_emitter_update_pal(Moby *moby)
     case 1:
         if (*(int *)(vars + 0x64) == 1) {
             *(int *)(vars + 0x8C) = *(int *)(vars + 0xA4);
-            func_002A7750_3(moby, 1, 2);
+            moby_set_state(moby, 1, 2);
         }
         break;
     case 2:
@@ -79,7 +78,7 @@ void beam_link_emitter_update_pal(Moby *moby)
             *(int *)(vars + 0x8C) = *(int *)(vars + 0xA8);
             if (moby->next_seq)
                 anim_start_blended(moby, 0, 0, 3);
-            func_002A7750_3(moby, 0, 1);
+            moby_set_state(moby, 0, 1);
         }
         break;
     }
@@ -91,7 +90,7 @@ void beam_link_emitter_update_pal(Moby *moby)
         if (!*(short *)(vars + 0x92)) {
             if (moby->next_seq != 1)
                 anim_start_blended(moby, 1, 0, 3);
-            func_002A7750_3(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
@@ -121,7 +120,7 @@ void beam_link_emitter_update_pal(Moby *moby)
                         DeleteMoby(first_link);
                 }
             }
-            func_002A7750_3(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 3:
@@ -129,14 +128,14 @@ void beam_link_emitter_update_pal(Moby *moby)
             *(short *)(vars + 0x92) = ((s32)*(short *)(vars + 0x9E) * 5 + 2) / 6;
             if (moby->next_seq != 3)
                 anim_start_blended(moby, 3, 0, 3);
-            func_002A7750_3(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
         if (moby->anim_flags & 2) {
             if (moby->next_seq)
                 anim_start_blended(moby, 0, 0, 3);
-            func_002A7750_3(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     case 5:
@@ -145,7 +144,7 @@ void beam_link_emitter_update_pal(Moby *moby)
             *(short *)(vars + 0x92) = ((s32)*(short *)(vars + 0x9E) * 5 + 2) / 6;
             if (moby->next_seq != 3)
                 anim_start_blended(moby, 3, 0, 1);
-            func_002A7750_3(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         break;
     case 6:

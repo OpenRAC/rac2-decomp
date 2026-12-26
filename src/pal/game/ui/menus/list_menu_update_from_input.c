@@ -7,7 +7,6 @@ extern float g_list_menu_input_child_x_offset __attribute__((sda));
 extern float g_list_menu_input_child_y_offset;
 extern float g_list_menu_child_setting_first __attribute__((sda));
 extern float g_list_menu_child_setting_second __attribute__((sda));
-extern void option_list_set_row_places(void *, int, int);
 
 /* Moves the list menu's child list next to the menu, runs its selection input and stores the selected index. */
 void list_menu_update_from_input_pal(UiListMenu *self, int arg)

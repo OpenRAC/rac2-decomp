@@ -1,14 +1,19 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/moby.h"
-#include "game/audio.h"
-#include "game/animation.h"
-#include "game/gameplay.h"
 #include "game/collision.h"
-#include "game/particles.h"
-/* func_PAL_L09_00403B10, the PAL copy of func_L09_003FEF00: the same C, where rename func_L09_003FE670 becomes func_PAL_L09_00403220; rename func_L09_003FDED8 becomes func_PAL_L09_00402A88; rename func_002A7470 becomes func_PAL_002A7E68; rename func_002ABBB8 becomes func_PAL_002AC718; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_002A6C58 becomes func_PAL_002A7650; rename func_002BDCE8 becomes func_PAL_002BE9A8; rename func_L09_003FEAE8 becomes func_PAL_L09_00403698; rename func_L09_003FECF0 becomes func_PAL_L09_00403900; swap args at 13775; lit 0.060000002f becomes 0.05f; lit 0.1f becomes 1e+01f. */
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/render.h"
+
+extern int fast_bsphere_check(void *, float);
+extern void lerp_vector(void *, void *, void *, float);
+extern float math_wrap_angle_to_pi(float);
+extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
+    int has_trail, float size);
+/* patrol_drone_update_pal, the PAL copy of patrol_drone_update: the same C, where rename patrol_drone_init becomes patrol_drone_init_pal; rename sub_object_update_turn_ramps becomes sub_object_update_turn_ramps_pal; rename anim_start_blended becomes anim_start_blended_pal; rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename SetDeathBits becomes SetDeathBits_pal; rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; rename dobbo_fire_shots_at_hero becomes dobbo_fire_shots_at_hero_pal; rename part_spawn_joint_sparkles becomes part_spawn_joint_sparkles_pal; swap args at 13775; lit 0.060000002f becomes 0.05f; lit 0.1f becomes 1e+01f. */
 #include "pvars/patrol_drone.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -45,10 +50,8 @@ extern void sub_object_ramp_channels(char *);
 extern void path_move_moby_smooth(char *);
 extern void sub_object_update_turn_ramps_pal(char *);
 extern void moby_rebuild_frame_if_visible(char *);
-extern void gfx_queue_draw_callback(void (*)(char *), char *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_process_hit(void *, int, int, int, float);
-extern int CollLine(void *, void *, int, int, int);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern int find_nearest_path_point(void *, void *, void *, void *, void *, int, float, float, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,

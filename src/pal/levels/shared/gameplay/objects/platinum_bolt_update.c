@@ -3,13 +3,15 @@
 #include "game/audio.h"
 #include "game/save.h"
 #include "game/math.h"
-/* func_PAL_L01_0039A7B0, the PAL copy of func_L01_003973A0: the same C, where
-   0.0002908882452175021f becomes 0.0003490659f; func_L01_00397950 becomes func_PAL_L01_0039AD60;
-   func_L01_00397A28 becomes func_PAL_L01_0039AE48; func_L01_00397EB0 becomes
-   func_PAL_L01_0039B2D0; 180 becomes 150; func_002B0A18 becomes func_PAL_002B1588;
-   func_L01_00397110 becomes func_PAL_L01_0039A520; func_L01_00397870 becomes
-   func_PAL_L01_0039AC80; func_002A7470 becomes func_PAL_002A7E68; func_L00_002D2168 becomes
-   func_PAL_L00_002D2668; 30.0f becomes 25.0f; func_L00_002B9D60 becomes func_PAL_L00_002B9CD8. */
+#include "game/moby.h"
+#include "game/camera.h"
+/* platinum_bolt_update_pal, the PAL copy of platinum_bolt_update: the same C, where
+   0.0002908882452175021f becomes 0.0003490659f; moby_init_randomized_vars becomes moby_init_randomized_vars_pal;
+   part_draw_bolt_glow_rings becomes gold_bolt_glow_rings_update_pal; part_spawn_sparkle_trail_above_ground becomes
+   part_spawn_sparkle_trail_above_ground_pal; 180 becomes 150; msg_box_show_short_text_id becomes value_set_entry_by_index_pal;
+   teleporter_start_arrival becomes hero_enter_from_pad_pal; bobbing_l01_moby_update becomes
+   gold_bolt_update_pal; anim_start_blended becomes anim_start_blended_pal; set_hero_animation becomes
+   set_hero_animation_pal; 30.0f becomes 25.0f; hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal. */
 #include "pvars/platinum_bolt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -29,8 +31,8 @@ extern int g_platinum_bolt_counter __attribute__((sda));
 extern int g_platinum_bolt_timer __attribute__((sda));
 extern int g_camera_lock_flag __attribute__((sda));
 extern void moby_init_randomized_vars_pal(void*),gold_bolt_glow_rings_update_pal(void*),part_spawn_sparkle_trail_above_ground_pal(void*),hero_enter_from_pad_pal(void*),cam_blend_moby_update(void*),gold_bolt_update_pal(void*);
-extern void value_set_entry_by_index_pal(int,int), DeleteMoby(void*), moby_set_state(void*,int,int), anim_start_blended_pal(void*,int,int,int);
-extern void set_hero_animation_pal(int,int,float),hero_reset_position_and_direction_pal(void*,void*,int,int),cam_set_mode_state(int);
+extern void value_set_entry_by_index_pal(int,int), anim_start_blended_pal(void*,int,int,int);
+extern void set_hero_animation_pal(int,int,float),hero_reset_position_and_direction_pal(void*,void*,int,int);
 
 void platinum_bolt_update_pal(Moby *moby)
 {

@@ -9,7 +9,6 @@
 
 extern int g_oozla_intro_stage;
 extern float level_get_water_height(void);
-extern void *part_spawn_ripple(void *, void *, int, float, float);
 extern float g_water_l01_height[];
 
 /* Throws splash effects at the object when it hits water: a big splash ring, rising bubbles and flying drops. It will not repeat too often. */
@@ -61,4 +60,3 @@ void part_spawn_water_splash_effects(Moby *object, int bubbles, int drops, int s
     }
     state->stage_seen = g_oozla_intro_stage;
 }
-

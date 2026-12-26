@@ -2,7 +2,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
-/* func_00325C50: func_002833F0 takes (out, in): the angle is the third word of a zeroed
+/* enemy_attach_turn_child_parts: euler_rotation_basis takes (out, in): the angle is the third word of a zeroed
  * euler vector, from which it builds the rotation matrix (the old draft passed the angle
  * as a float argument). The two children are re-read through the cursor at each use,
  * and the position copy is qcopy(). */

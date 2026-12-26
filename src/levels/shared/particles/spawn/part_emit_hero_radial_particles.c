@@ -2,7 +2,10 @@
 #include "structs/particle.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-#include "game/particles.h"
+
+extern void part_emit_hero_radial_particles(void);
+extern struct Particle *part_spawn_scaling(void *position, void *velocity, int color, int end_color, int life,
+    int size_start, int size_gain, int adds);
 
 /* The parts of the hero that this file reads. */
 
@@ -10,7 +13,6 @@
 #define LEVEL_NOTAK 6
 
 /* KEPT: another linker name for vec_build_spherical_offset, which is part of the object. */
-extern void func_002AF000_1(char *out, float length, float yaw, float pitch);
 extern char g_hero_position[]; /* the position in g_hero */
 extern int g_current_map_index __attribute__((sda));
 
@@ -39,7 +41,7 @@ void part_emit_hero_radial_particles(void)
         yaw = math_random_angle();
         pitch = math_random_float_range(0.3490659f /* 20 degrees */, 1.3962636f /* 80 degrees */);
         radius = math_random_float_range(0.05f, hero->capsule_radius + 0.2f);
-        func_002AF000_1((char *)velocity, speed, yaw, pitch);
+        vec_build_spherical_offset((char *)velocity, speed, yaw, pitch);
         position[0] += FastCos(yaw) * radius;
         position[1] += FastSin(yaw) * radius;
         part_spawn_scaling(position, velocity, 0x7000C0F0, 0x70F0, 40, size_start, size_gain, 1);

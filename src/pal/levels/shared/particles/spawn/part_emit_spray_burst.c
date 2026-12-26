@@ -1,11 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
-/* func_PAL_L22_00401788, the PAL copy of func_L22_003FCF08, worded as func_PAL_L22_00402258 and built
-   with gcse: 0.016666668f becomes 0.020000001f and the second argument of both func_002C2210 calls
+/* part_emit_spray_burst_pal, the PAL copy of part_emit_spray_burst, worded as part_emit_spark_burst_alt_pal and built
+   with gcse: 0.016666668f becomes 0.020000001f and the second argument of both part_spawn_ground_effect calls
    gets the 50 Hz scale. */
 #include "structs/vector.h"
-extern float math_random_float_range(float,float), math_random_signed_float_range(float,float), math_random_angle(void);
 extern void *part_spawn_ground_effect(void *,int,int,int,int,void *,int,float,float,float);
 extern float g_spray_burst_gravity __attribute__((sda));
 extern float g_spray_burst_dist_min __attribute__((sda));

@@ -4,10 +4,11 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
+
 extern void part_spawn_random_direction_effect(void *, float, float);
 /* The integer and floating argument banks retain their respective orders. */
-extern void gfx_draw_billboard_quad(void *, int, int, float, int, float, float);
-extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, int, float, float, float);
+extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
+extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
 
 /* Draws the Leviathan's charge-up flash in front of it and shoots sparks outward while the flash grows. */
 void leviathan_draw_charge_flash(Moby *moby)
@@ -28,10 +29,10 @@ void leviathan_draw_charge_flash(Moby *moby)
     muzzle_pos[2] += 2.0f;
     primaryRadius = vars->primary_radius * 2.0f;
     phase = math_random_angle();
-    gfx_draw_billboard_quad(muzzle_pos, 0x31, 0x60804020, primaryRadius, 1, 0.08f, phase);
+    gfx_draw_billboard_quad(muzzle_pos, 0x31, 0x60804020, 1, primaryRadius, 0.08f, phase);
     secondaryRadius = vars->primary_radius;
     secondaryRadius *= 1.5f;
-    gfx_draw_billboard_quad(muzzle_pos, 0x31, 0x80808080, secondaryRadius, 1, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(muzzle_pos, 0x31, 0x80808080, 1, secondaryRadius, 0.08f, math_random_angle());
     vars->primary_radius += 0.03f;
     if (vars->primary_radius < 1.15f) {
         float *particlePos = spark_pos_buf;
@@ -44,8 +45,7 @@ void leviathan_draw_charge_flash(Moby *moby)
             FastVecAdd(particlePos, particlePos, muzzle_pos);
             FastVecSub(particleVel, muzzle_pos, particlePos);
             vec_scale_to_length(particleVel, particleVel, 0.050000004f);
-            part_spawn_fading_drift(particlePos, particleVel, 30, 0x804020, particleType, 0, 127, 5,
-                          math_random_float_range(0.2f, 0.5f) * 210000.0f, 126000.0078125f, 0.0f);
+            part_spawn_fading_drift(particlePos, particleVel, 30, 0x804020, particleType, 0, 127, math_random_float_range(0.2f, 0.5f) * 210000.0f, 126000.0078125f, 0.0f, 5);
         }
     }
 }

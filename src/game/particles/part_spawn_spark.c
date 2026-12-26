@@ -1,3 +1,5 @@
+#include "names.h"
+#include "game/math.h"
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
 #include "common.h"
 #include "structs/particle.h"
@@ -6,7 +8,6 @@
 #include "vector_math.h"
 
 
-extern int func_001163B0(void); /* rand */
 extern u8 *g_part_tex_spark;
 
 /* Spawns a spark that flies off, falls and changes from color to end_color. -1 for texture or blend takes the usual
@@ -34,7 +35,7 @@ Particle *part_spawn_spark(float size, VecQuad *position, VecQuad *velocity, int
         }
         particle->shape = 0;
         particle->size = size;
-        particle->spin = func_001163B0();
+        particle->spin = rand();
         if (texture == -1) {
             particle->texture = g_part_tex_spark[0];
         } else {

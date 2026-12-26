@@ -5,12 +5,13 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/collision.h"
-#include "game/particles.h"
 #include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
-/* func_L20_00449CE0: integrates a projectile, handles collision response, gravity and spin.
+
+/* yeedil_projectile_update: integrates a projectile, handles collision response, gravity and spin.
  * Its own unit: -frac2-zero-ti-por (the rotation clear is a por-materialised zero stored
  * to the stack) with -G16.
  *
@@ -18,7 +19,7 @@
  * variable: gcse's PRE then gives the later uses a copy of the first computation (retail's
  * $s1), while the first one stays a temporary for the copy and the first call ($a1).
  *
- * The two bounds of func_002A7878 are one block at 0x001B2400: retail reads the first word
+ * The two bounds of math_random_float_range are one block at 0x001B2400: retail reads the first word
  * through $gp (sda scalar) and the second as an absolute macro load at the block + 4.  The
  * offset form has length 2 for this cc1, so it never fills a slot: the branch takes the
  * else path's load (beql) and the call's slot takes the $gp load, as in retail.  Two names
@@ -32,9 +33,7 @@ extern float g_yeedil_projectile_bounce_min __attribute__((sda));
 extern float D_L20_001B2400_4[] MACRO_ADDR;
 extern float g_yeedil_projectile_shadow_size __attribute__((sda));
 
-extern float FastVecLength(void *), vec_length_xy(void *);
-extern int CollLine(void *, void *, int, void *, int);
-extern void vec_set_length_xy(float, void *, void *);
+extern void vec_set_length_xy(void *, void *, float);
 extern void projectile_explode(char *, char *);
 extern float ApproachValue(float *, float, float);
 extern void euler_rotation_basis(void *, void *);
@@ -79,7 +78,7 @@ void yeedil_projectile_update(Moby *moby)
     else state->velocity_z -= state->gravity;
     rate = vec_length_xy(state);
     ApproachValue(&rate, g_yeedil_projectile_spin_rate * 0.016666668f, 0.0013888889f);
-    vec_set_length_xy(rate, state, state);
+    vec_set_length_xy(state, state, rate);
     *(VecQuad *)rotation = 0;
     rotation[2] = state->spin;
     *(VecQuad *)angles = *(VecQuad *)rotation;

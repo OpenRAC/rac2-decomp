@@ -1,14 +1,14 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-/* func_PAL_L22_004123B0, the PAL copy of func_L22_0040D638: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; scale D_L22_001B119C. */
+/* flying_enemy_update_states_pal, the PAL copy of flying_enemy_update_states: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; scale g_flyer_default_state. */
 #include "pvars/flying_enemy.h"
 #include "structs/moby.h"
 
-typedef union { unsigned int q __attribute__((mode(TI))); float f[4]; } Vec;
 extern void anim_start_blended_pal(void *,int,int,int);
 extern int lane_pick_random_point_away_from_ship(void *,int,float);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
@@ -21,7 +21,7 @@ extern int g_flyer_default_state __attribute__((sda));
 extern char *g_collision_l22_hit __attribute__((section(".data")));
 /* Updates a flying enemy: sets it up, picks a random point to fly to, respawns it at the home point when far away and refreshes its facing. (PAL: 50 Hz timings) */
 void flying_enemy_update_states_pal(Moby *moby) {
-    Vec offset;
+    Vec4 offset;
     int state = moby->state;
     FlyingEnemyVars *vars = moby->pvars;
     if (state == 0) {

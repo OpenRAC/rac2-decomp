@@ -9,18 +9,14 @@
 #include "enums/item_id.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/collision.h"
 
-extern void gravity_get_up_direction(void *,void *,int);
-extern void part_steer_effect_direction(int,void *,int);
-extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern void FastVecScale(void *,void *,float),vec_scale_to_length(void *,void *,float);
-extern void lerp_vector(void *,void *,void *,float),reflect_vector(void *,void *,void *);
-extern float FastVecLength(void *),FastVecDot(void *,void *);
-extern float IntToFloat(int),FastAddRotations(float,float),FastSin(float),math_fabs(float);
-extern int FastDecTimer(void *),fast_dec_word_timer(void *),math_random_int_below(int);
+extern void reflect_vector(void *,void *,void *);
 extern char *SpawnSpinningSparkParticle(void *,float,float,float,int,void *,float,unsigned int,int);
-extern int CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,int,float);
-extern void snd_stop_voice(int),cam_flag_entry_for_hero_mode(void),effect_slot_free(int),DeleteMoby(void *),vec_transform_or_copy(void *,void *),part_queue_ground_shadow(void *,float);
+extern void cam_flag_entry_for_hero_mode(void),effect_slot_free(int),DeleteMoby(void *);
 extern void projectile_damage_nearby_on_hit(void *,void *,void *,int);
 extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,int,int,int,int,float,float);
 typedef struct { char pad0[10]; union { short lifetime; unsigned char bytes[2]; } age; } Particle9C58;

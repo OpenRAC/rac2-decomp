@@ -2,6 +2,9 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 #include "pvars/yeedil_small_enemy.h"
 #include "structs/moby.h"
@@ -20,19 +23,14 @@ extern float g_yeedil_small_speed_c __attribute__((sda));
 extern float g_yeedil_small_accel_b __attribute__((sda));
 extern float g_yeedil_small_far_distance;
 extern Vec4 g_yeedil_small_local_vec SDATA(D_L20_001B2010);
-extern void yeedil_small_enemy_init_damage_pal(char *), DeleteMoby(char *);
-extern int flag_set_second_pending(char *), math_random_int_below(int), moby_dispatch_action_by_kind(char *, void *);
-extern void SetDeathBits_pal(char *, int, int), part_queue_moby_for_glow(char *, int, void (*)(char *));
-extern void moby_enter_state_six(char *), moby_set_state(char *, int, int);
-extern int flag_set_first_pending(char *);
+extern void yeedil_small_enemy_init_damage_pal(char *);
+extern void SetDeathBits_pal(char *, int, int);
+extern void moby_enter_state_six(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int yeedil_small_enemy_can_attack(char *);
-extern float moby_get_anim_value(char *);
 extern int moby_l01_turn_toward_target_pal(char *, void *);
-extern int moby_start_effect_from_entry(char *, float);
 extern int math_is_value_within_step_pal(char *, float);
-extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
 extern int coll_sweep_from_object(void *, void *, int, int, float, float, float, int, int);
 extern s32 cam_moby_update_pal(char *);
 extern void moby_advance_frame_counter(char *);

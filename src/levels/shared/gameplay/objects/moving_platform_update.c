@@ -69,5 +69,3 @@ void moving_platform_update(Moby *moby)
         moby_ride_from_poses((u8 *)platform+0x20,&delta,&old_rot,moby->rot);
     }
 }
-
-

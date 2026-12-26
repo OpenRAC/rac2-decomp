@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
-extern void r1_func_00118D80(int);
 
 extern void r1_func_0011DDD0(int, int);
 
@@ -80,8 +80,8 @@ void kernel_install_entries_boot(void) {
 
 /* The object's last row. The real body of the func_0011FB8C row starts at
    0x11FB98 (see nonmatching/core/func_0011FB8C.c): a teardown that walks the
-   callback table at D_001A7000. This row is the one-shot guard in front of
-   it - D_001417EC is set first, then the teardown is entered with a sibling
+   callback table at g_shutdown_callback_table. This row is the one-shot guard in front of
+   it - g_shutdown_started is set first, then the teardown is entered with a sibling
    `j`. Both bodies are void, and the `addiu $v0,$zero,1` left in the bnez
    delay slot is the store's constant, not a return value. */
 extern int g_shutdown_started;
@@ -95,6 +95,3 @@ void shutdown_run_callbacks_once(void) {
         shutdown_run_callbacks();
     }
 }
-
-/* func_0011FC68 is in 0011FC68.c, its own public libgcc module. */
-

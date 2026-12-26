@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 
-/* func_US2_L00_00345740, the level copy of func_US2_002CBED0: the same C, with the level's own
+/* ConfigureMenuChoiceList_l00_us2, the level copy of ConfigureMenuChoiceList_us2: the same C, with the level's own
  * accessors. The menu data sits elsewhere in each level, and the accessor _07 is a 48-byte
- * function in levels 18, 19 and 20 but func_L00_002D6878 in the others. */
+ * function in levels 18, 19 and 20 but level_return_zero in the others. */
 extern UiState *g_ui[] __attribute__((sda));
 extern int ref_US2_L00_00345740_00[1] __attribute__((sda)), ref_US2_L00_00345740_01[1] __attribute__((sda));
 extern int ref_US2_L00_00345740_02[1] __attribute__((sda)), ref_US2_L00_00345740_03[1] __attribute__((sda));

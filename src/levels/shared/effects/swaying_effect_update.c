@@ -69,4 +69,3 @@ void swaying_effect_update(Moby *moby) {
     }
     vars->sway_time+=1.0f;
 }
-

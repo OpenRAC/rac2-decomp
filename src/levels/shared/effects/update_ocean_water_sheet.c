@@ -4,8 +4,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/render.h"
 
-/* func_L06_00403130 updates the level's water sheet; RAC1's ocean_pokitaru_update
+/* UpdateOceanWaterSheet updates the level's water sheet; RAC1's ocean_pokitaru_update
  * (homing_missile_and_water_sheet.c) is its counterpart. Its draw callback is
  * func_L06_00402570 (L06_00402570.c), which reads the same layer tables. */
 
@@ -33,8 +34,6 @@ typedef struct {
     float angle;           /* 0x158 */
 } OceanCamera;
 
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
-extern void gfx_add_draw_callback_second(void (*)(void *), void *);
 extern void DrawOceanWaterSheet(void *);
 
 extern OceanCamera g_camera_state;

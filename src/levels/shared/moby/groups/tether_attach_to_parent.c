@@ -4,10 +4,10 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 /* A union keeps the vector field at a fixed stack offset without extending
  * the lifetime of a cast-derived pointer across the matrix helper calls. */
-extern void func_002A10E8(void *);
 /* Keeps the attached piece in place next to its parent, easing its height and copying the parent's turn. */
 void visibomb_place_flame(char *parent, char *context)
 {
@@ -31,5 +31,5 @@ void visibomb_place_flame(char *parent, char *context)
     copy_matrix3x4((*(char **)(context+0x20))+0xC0,matrices);
     transform_vector(&result,&offset,matrices);
     FastVecAdd((*(char **)(context+0x20))+0x10,&result,parent+0x10);
-    func_002A10E8(*(char **)(context+0x20));
+    refresh_moby_spatial_bounds_from_basis(*(char **)(context+0x20));
 }

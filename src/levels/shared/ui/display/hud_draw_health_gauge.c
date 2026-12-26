@@ -5,6 +5,7 @@
 #include "game/render.h"
 #include "game/text.h"
 #include "game/math.h"
+#include "game/ui.h"
 
 typedef struct {
     float velocity[4];
@@ -49,11 +50,6 @@ extern unsigned g_hud_gauge_values[];
 extern char g_str_gauge_limit_format[];
 extern int sprintf(char *, const char *, ...);
 extern double __extendsfdf2(float);
-extern int FastDecTimer(void *);
-extern float FastCos(float), FastSin(float);
-extern float math_square(float), math_ease_out_quad(float);
-extern void AppendSubpixelTexturedScreenQuad(float, float, float, float, int, int, int, int, unsigned long, unsigned long);
-extern void DrawCenteredScaledText(int, int, u64, u8 *, int, float);
 
 /* Returns flags with value ORed in, shifted left by shift bits; used to assemble a 64-bit
    drawing register word field by field. */

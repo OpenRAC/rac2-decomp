@@ -1,4 +1,4 @@
-/* func_PAL_L00_002D29E8, the PAL copy of func_L00_002D24E8: the same C, where wrap HA- becomes speed (({e}) * 1.2f); wrap HA- becomes rate (({e}) * 1.2f). */
+/* AdvanceHeroAnimation_pal, the PAL copy of AdvanceHeroAnimation: the same C, where wrap HA- becomes speed (({e}) * 1.2f); wrap HA- becomes rate (({e}) * 1.2f). */
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
@@ -8,6 +8,7 @@
 #include "game/hero.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/animation.h"
 
 typedef struct {
     u8 pad0[0x10]; u8 count; u8 sound; u8 triggers; u8 pad1[9]; s32 frames[1];
@@ -18,7 +19,6 @@ extern u8 g_hero_current_anim_buffer[];
 extern u8 g_hero_next_anim_buffer[];
 extern float g_hero_action_curve_table[][25];
 extern void hero_clear_anim_flags(void);
-extern s32 anim_copy_entry_data(char *, s32, s32, s32);
 extern void anim_sync_second_to_main(void);
 extern void hero_update_linked_object_clock(void);
 extern void hero_sync_linked_object_clock(void);

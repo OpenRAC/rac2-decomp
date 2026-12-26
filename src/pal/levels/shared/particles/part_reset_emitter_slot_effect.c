@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "pvars/space_explosion.h"
 #include "structs/moby.h"
@@ -11,7 +12,6 @@ extern float g_glow_effect_scales[] __attribute__((sda)), g_glow_effect_sizes[] 
 extern float g_glow_effect_angles_a[] __attribute__((sda)), g_glow_effect_angles_b[] __attribute__((sda));
 extern int g_glow_effect_alphas[] __attribute__((sda)), g_glow_effect_timers[] __attribute__((sda));
 extern int g_glow_effect_blends[] __attribute__((sda));
-extern int func_001163B0(void);
 
 /* Clears the four emitters' 137 vectors of the object's slot, gives each a random speed, and
    starts the emitters around the object's position with random fades and lifetimes. */
@@ -32,8 +32,8 @@ void part_reset_emitter_slot_effect_pal(Moby *obj)
         /* This slot and the actor position do not contain the private index. */
         qcopy_nc(g_emitter_group_positions[state->slot][i], position);
         g_emitter_group_timers[state->slot][i] = 5;
-        g_emitter_group_alphas[state->slot][i] = func_001163B0() % 128 + 128;
-        g_emitter_group_fade_rates[state->slot][i] = func_001163B0() % 2 + 6;
+        g_emitter_group_alphas[state->slot][i] = rand() % 128 + 128;
+        g_emitter_group_fade_rates[state->slot][i] = rand() % 2 + 6;
         {
             float jitter = math_random_float_range(0.0f, 0.5f) + -0.25f;
             int offset = i * 16 + state->slot * 64;
@@ -64,4 +64,3 @@ void part_reset_emitter_slot_effect_pal(Moby *obj)
     g_glow_effect_angles_a[state->slot] = 0.0f;
     g_glow_effect_angles_b[state->slot] = 0.0f;
 }
-

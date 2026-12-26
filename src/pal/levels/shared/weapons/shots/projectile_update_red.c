@@ -3,10 +3,12 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 #include "game/moby.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
+    int has_trail, float size);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ProjectileL05UpdateRedVars {

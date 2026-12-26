@@ -1,19 +1,19 @@
 #include "common.h"
 #include "structs/hero.h"
-/* func_002B4B70 returns -1 when D_0018C2EC is zero; otherwise 1 when the stack D_001B1D50 (depth
- * D_001AA100) is empty or D_001A8BB8 is not -2; otherwise it stores its two arguments in
- * D_001AA0F8 and D_001AA0FC, pops the top word of the stack into D_001A8BB8, clears D_001AA104 and
+/* request_end_slot returns -1 when g_request_enabled_flag is zero; otherwise 1 when the stack g_game_mode_stack (depth
+ * g_mode_stack_depth) is empty or g_requested_game_mode is not -2; otherwise it stores its two arguments in
+ * g_pending_mode_arg_a and g_pending_mode_arg_b, pops the top word of the stack into g_requested_game_mode, clears g_pending_mode_done_flag and
  * returns 0.
  *
  * Built with -G8 (the file name says so), where the three spellings of a global give retail's
  * three kinds of access:
  *   - `sda`: cc1 emits a bare symbol after its `.extern`, and gas makes it a $gp access;
- *   - `nosda` (D_0018C2EC): cc1 splits the address itself, a `lui` into a temporary and the load
+ *   - `nosda` (g_request_enabled_flag): cc1 splits the address itself, a `lui` into a temporary and the load
  *     off its `%lo`;
- *   - a plain extern of at most 8 bytes (D_001A8BB8): a bare symbol whose `.extern` comes last, so
+ *   - a plain extern of at most 8 bytes (g_requested_game_mode): a bare symbol whose `.extern` comes last, so
  *     gas expands it as `lui $r,%hi ; lw $r,%lo($r)` (a store goes through $at).
  * The stack is declared with 2 elements. A sized array is one `la` in cc1's output, which gas
- * expands to an adjacent lui + addiu; with `D_001B1D50[]` cc1 splits the pair itself and the
+ * expands to an adjacent lui + addiu; with `g_game_mode_stack[]` cc1 splits the pair itself and the
  * scheduler moves the lui away from its addiu.
  */
 extern int g_mode_stack_depth __attribute__((sda));

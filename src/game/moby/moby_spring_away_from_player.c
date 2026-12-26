@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/collision.h"
+
 /* Rests on the redundant-insn rule of docs/build/compiler-notes.md (volatile asm): the last jump of the
    mode == 0 arm lands on the restore of $s0, across a qcopy. */
 
@@ -10,7 +12,6 @@
 extern char ref_0030E8A8_00[];
 
 extern void moby_get_facing_direction(char *, float *);
-extern int CollLine(float *, float *, int, int, int);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern int moby_move_and_collide(char *, float *, float, float, float, int);
 

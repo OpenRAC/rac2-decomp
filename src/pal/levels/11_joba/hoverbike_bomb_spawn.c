@@ -1,14 +1,13 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/moby.h"
-/* func_PAL_L11_003E0F10, the PAL copy of func_L11_003DD068: the same C, with the speed scaled to 50 Hz. */
+#include "game/hero.h"
+/* hoverbike_bomb_spawn_pal, the PAL copy of hoverbike_bomb_spawn: the same C, with the speed scaled to 50 Hz. */
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 /* Spawns class 0xA77, copies its position and initializes its travel vector. */
 
-
-extern f32 weapon_compute_shot_launch_speed(char *a0, char *a1, s32 a2, f32 f12, f32 f13);
 
 extern f32 g_bomb_velocity_scale __attribute__((sda));
 

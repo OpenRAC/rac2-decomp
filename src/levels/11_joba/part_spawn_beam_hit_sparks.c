@@ -5,28 +5,18 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 
 extern float g_camera_l11_position[];
 
 
-extern s32 snd_is_voice_playing_for_owner(void *, s32);
+extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
-extern s32 PlayMobySound(s32, s32, void *);
-
-
-extern void snd_stop_voice(int);
-extern int func_001163B0(void);
-extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-
-
-extern int snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
-extern void snd_stop_voice(int);
 
 extern void part_spawn_beam_hit_sparks(char *,int);
 
-
-/* func_L18_00433B70 lives in L18_00433B70.c. */
 
 extern float g_joba_spark_speed_min __attribute__((sda));
 extern float g_joba_spark_speed_max __attribute__((sda));
@@ -65,23 +55,22 @@ void part_spawn_beam_hit_sparks(char *pos, int count) {
         point[0] += math_random_signed_float_range(0.0f, 0.15f);
         point[1] += math_random_signed_float_range(0.0f, 0.15f);
         point[2] += math_random_signed_float_range(0.0f, 0.15f);
-        if (!(func_001163B0() & 1)) {
+        if (!(rand() & 1)) {
             FastVecScale(velocity, velocity, 1.5f);
-            particle = part_spawn_ground_effect(point, 60, size * 0.35f, size, 0x7F800000, 0, sign, velocity, 0, g_joba_spark_ground_effect_param);
+            particle = part_spawn_ground_effect(point, 60, size * 0.35f, size, 0x7F800000, 0, sign, velocity, g_joba_spark_ground_effect_param, 0);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
-            particle = part_spawn_ground_effect(point, 60, size * 0.245f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, g_joba_spark_ground_effect_param);
+            particle = part_spawn_ground_effect(point, 60, size * 0.245f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, g_joba_spark_ground_effect_param, 0);
         } else {
             FastVecSub(extra, g_camera_l11_position, point);
             vec_scale_to_length((char *)extra, (char *)extra, speed);
             FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
-            particle = part_spawn_ground_effect(point, 40, size * 2.05f, size, 0x7F800000, 0, sign, velocity, 0, g_joba_spark_ground_effect_param);
+            particle = part_spawn_ground_effect(point, 40, size * 2.05f, size, 0x7F800000, 0, sign, velocity, g_joba_spark_ground_effect_param, 0);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
-            particle = part_spawn_ground_effect(point, 40, size * 1.43500006f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, g_joba_spark_ground_effect_param);
+            particle = part_spawn_ground_effect(point, 40, size * 1.43500006f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, g_joba_spark_ground_effect_param, 0);
         }
         if (particle)
             particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
-

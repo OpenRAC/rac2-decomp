@@ -5,7 +5,7 @@
 #include "game/gameplay.h"
 
 /* Work record of the cloud objects: velocity at +0x00, the spawner's argument, a timer
-   and the index of the start point in D_L10_002BABF0. */
+   and the index of the start point in g_cloud_start_points. */
 typedef struct {
     float vel[4];
     char pad10[4];
@@ -22,9 +22,9 @@ extern Moby *g_cloud_boss_actor __attribute__((sda));
 extern Moby *g_cloud_object_list;
 
 /* Spawns one of three cloud classes (0x1315, 0x1328, 0x1327) at a random start point
-   from D_L10_002BABF0, jittered by +-5 on each axis, with a random orientation and
+   from g_cloud_start_points, jittered by +-5 on each axis, with a random orientation and
    timer. The first call also caches the last class-0xFBF object of the list in
-   D_L10_001B1780. Classes 0x1315 and 0x1327 get 1.5 times their class scale. */
+   g_cloud_boss_actor. Classes 0x1315 and 0x1327 get 1.5 times their class scale. */
 Moby *cloud_spawn_object(int arg)
 {
     Moby *cloud;

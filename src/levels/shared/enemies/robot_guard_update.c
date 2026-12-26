@@ -43,16 +43,13 @@ extern void moby_init_state_byte(void *);
 extern void enemy_choose_nearest_visible_path_point(void *);
 extern void enemy_move_along_path_keep_height(void *);
 extern int AdvanceAlongPath(void *, void *);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void STUB_printf(char *, ...);
 /* Keeps state 21's transition from cross-jumping into state 23's call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
    have the same EE interface. */
 extern void changeModeL12Patrol(void *, int, int) __asm__("func_002A7750");
-extern int FastDecTimer(void *);
-extern int CollLine(void *, void *, int, void *, int);
-extern void StepAngleTowardTarget(void *, int, float, float);
-extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, int, float);
+extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 extern u8 *blast_projectile_spawn(void *, void *, void *, int, float);
 
 void robot_guard_update(Moby *moby) {
@@ -97,7 +94,7 @@ void robot_guard_update(Moby *moby) {
     }
     if (state->hit_kind == ROBOT_GUARD_HIT_DEAD) {
         PlayMobySound(3, 0, moby);
-        SpawnExplosion(moby->position, 1, 25, 20, 20, 20, 45, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+        SpawnExplosion(moby->position, 1.0f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
         if (state->saves_death) {
             u16 id = (u16)moby->uid;
             if (id & 1) {
@@ -120,7 +117,7 @@ void robot_guard_update(Moby *moby) {
         }
         if (damage & 1) {
             PlayMobySound(3, 0, moby);
-            SpawnExplosion(moby->position, 1, 25, 20, 20, 20, 45, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+            SpawnExplosion(moby->position, 1.0f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
             if (state->saves_death) {
                 u16 id = (u16)moby->uid;
                 if (id & 1) {
@@ -485,8 +482,7 @@ destroy:
 smoke:
             limit = math_random_float_range(g_robot_guard_size_min, g_robot_guard_size_max);
             i = math_random_int_below(g_robot_guard_effect_count);
-            part_spawn_ground_effect(&pos, (int)g_robot_guard_effect_type, limit * 0.3f, limit,
-                         g_robot_guard_effect_id, 0, i, g_zero_l12_vec, 0, 0.0f);
+            part_spawn_ground_effect(&pos, (int)g_robot_guard_effect_type, limit * 0.3f, limit, g_robot_guard_effect_id, 0, i, g_zero_l12_vec, 0.0f, 0);
             break;
         }
         if (math_fabs(fast_subtract_rotations(moby->rot[2], angle)) > 0.174532949924469f) {

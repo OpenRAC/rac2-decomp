@@ -1,5 +1,5 @@
-/* func_PAL_L00_003B4DC0, the PAL copy of func_L00_003B14D0: the same C, where expr 0.033333335f becomes 0.040000003f; expr 0.016666668f becomes 0.020000001f. */
-/* func_L00_003A8E28: store a fresh trail sample in the source's slot (flags in config/cflags.txt). */
+/* trail_spawn_group_burst_pal, the PAL copy of trail_spawn_group_burst: the same C, where expr 0.033333335f becomes 0.040000003f; expr 0.016666668f becomes 0.020000001f. */
+/* trail_store_sample: store a fresh trail sample in the source's slot (flags in config/cflags.txt). */
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -8,9 +8,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/render.h"
-/* func_PAL_L00_003B4DC0: a burst of particles and glows where a consumed trail
- * group ends (flags in config/cflags.txt: the zeroed vectors are por/sq). */
-typedef struct { unsigned int tag; unsigned char enabled; unsigned char tail[0xDB]; } EffectMaterial;
+#include "game/math.h"
 typedef struct { int v[6]; } EffectSix;
 
 extern u8 g_item_slot_to_record[] __attribute__((nosda));
@@ -21,7 +19,6 @@ extern EffectSix g_burst_effect_a __attribute__((nosda));
 extern EffectSix g_burst_effect_b __attribute__((nosda));
 
 extern int coll_process_hit(void *, int, int, int, float);
-extern void swap_color_channel_words(int *, int *, int *, int);
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
 extern char *part_create_explosion(int, void *, void *, int, unsigned char, unsigned char,
                                unsigned char, unsigned char, float);
@@ -62,11 +59,11 @@ void trail_spawn_group_burst_pal(float x, float y, float z)
             colors_b = g_burst_effect_b;
             {
                 int choice = math_random_int_below(6);
-                EffectMaterial *entry = (EffectMaterial *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
-                ca = gfx_swap_packed_color_channels(colors_a.v[choice], entry->enabled != 0);
+                WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
+                ca = gfx_swap_packed_color_channels(colors_a.v[choice], entry->level != 0);
                 choice = math_random_int_below(6);
-                entry = (EffectMaterial *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
-                cb = gfx_swap_packed_color_channels(colors_b.v[choice], entry->enabled != 0);
+                entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
+                cb = gfx_swap_packed_color_channels(colors_b.v[choice], entry->level != 0);
             }
             t0 = math_random_int_range(12, 17);
             t1 = math_random_int_range(21, 25);

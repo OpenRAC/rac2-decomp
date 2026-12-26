@@ -3,6 +3,8 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/text.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 extern void UpdateShopMenuInput(void);
 
 /* Runs the shop menu input handler (USA v2.00). */
@@ -33,9 +35,6 @@ extern int g_equipment_bits;
 extern unsigned short g_hero_texture_bits;
 extern void tex_load_level_pack_us2(int);
 extern void msg_box_panel_init_short_us2(int, int);
-extern void load_disc_table_entry_for_draw(int);
-extern void LoadDiscTableTexture(int);
-extern void SpawnEquipmentPieces(int);
 
 /* Closes the current shop screen: plays a sound, restores the saved camera and resets the preview (USA v2.00). */
 void shop_close_sub_menu_us2(void)

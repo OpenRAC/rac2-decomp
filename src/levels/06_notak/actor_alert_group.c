@@ -9,65 +9,11 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FollowerVars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ u8 unk_34;
-    /* 0x35 */ u8 pad_35[0x47];
-    /* 0x7C */ f32 unk_7C;
-    /* 0x80 */ s32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ f32 unk_88;
-    /* 0x8C */ f32 unk_8C;
-    /* 0x90 */ f32 unk_90;
-    /* 0x94 */ s32 unk_94;
-    /* 0x98 */ u16 unk_98;
-    /* 0x9A */ u8 pad_9A[0x2];
-    /* 0x9C */ f32 unk_9C;
-    /* 0xA0 */ u8 pad_A0[0x8];
-    /* 0xA8 */ s32 unk_A8;
-    /* 0xAC */ u8 pad_AC[0x174];
-    /* 0x220 */ f32 unk_220[4];
-    /* 0x230 */ u8 pad_230[0x1C];
-    /* 0x24C */ s32 unk_24C;
-    /* 0x250 */ u8 pad_250[0x4];
-    /* 0x254 */ s32 unk_254;
-    /* 0x258 */ s32 unk_258;
-    /* 0x25C */ u8 pad_25C[0x10];
-    /* 0x26C */ s32 unk_26C;
-    /* 0x270 */ s32 unk_270;
-    /* 0x274 */ s32 unk_274;
-    /* 0x278 */ u8 pad_278[0x30];
-    /* 0x2A8 */ f32 unk_2A8;
-    /* 0x2AC */ s32 unk_2AC;
-    /* 0x2B0 */ u8 pad_2B0[0x8C];
-    /* 0x33C */ s32 unk_33C;
-} FollowerVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ThermWaterVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 unk_14;
-    /* 0x15 */ u8 pad_15[0x3];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ u8 pad_1C[0xC];
-    /* 0x28 */ s32 cuboid_index;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x4];
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ s32 sound;
-} ThermWaterVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakObjectRingVars {
-    /* 0x00 */ u8 pad_00[0x120];
-    /* 0x120 */ f32 unk_120;
-    /* 0x124 */ f32 unk_124;
-    /* 0x128 */ f32 unk_128;
-} NotakObjectRingVars;
+#include "pvars/notak_path_gunner.h"
+#include "pvars/destructible_machine.h"
+#include "pvars/notak_wandering_creature.h"
+#include "pvars/therm_water.h"
+#include "game/render.h"
 
 
 extern char *g_moby_l06_table __attribute__((sda));
@@ -83,8 +29,7 @@ extern char g_effect_items[], g_effect_models[], g_effect_data[], g_effect_aux_b
 extern int g_effect_group_counts[] SDATA(D_L06_001B1858);
 extern int g_effect_context_a SDATA(D_L06_001B187C);
 extern int g_effect_context_b SDATA(D_L06_001B1880);
-extern void effect_pool_clear(void), gfx_add_draw_callback_third(void);
-extern void water_init_object(void *), water_update_controller(void *), water_advance_controller_state(void *), water_update_ripple_patches(void *);
+extern void effect_pool_clear(void);
 typedef struct {
     int kind, count; char *items, *models, *data; int *states; char *aux, *more;
     int *a, *b; unsigned char *owner; void (*update)(void), (*callback)(void);
@@ -253,9 +198,9 @@ void actor_alert_group_and_markers(Moby *moby)
     }
 }
 
-/* The id-list walks below read D_L06_001B281C as a bare symbol (a second name for the 4-byte
+/* The id-list walks below read g_moby_l06_table as a bare symbol (a second name for the 4-byte
    `sda` pointer above, declared as a 12-byte array so the assembler keeps its loads absolute),
-   while D_L06_001B2838 is a plain int: its `.extern` comes last in the file, which leaves a load
+   while g_moby_l06_group_count is a plain int: its `.extern` comes last in the file, which leaves a load
    in a branch delay slot on $gp and every other load on `lui`/`lw`. */
 extern unsigned char *D_L06_001B281C_base[3] __asm__("D_L06_001B281C") __attribute__((sda));
 extern int g_moby_l06_group_count;
@@ -281,15 +226,14 @@ typedef struct {
 
 extern void marker_draw_group(Moby *);
 extern L06ColorPair g_marker_color_pairs[];
-extern void gfx_add_draw_callback_first(void *, void *);
 
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
    colour pair and, when its stamp is not the current one, refreshes every live class-0xDB0
    entity of its group (joint 0 position into +0x220, then the stamp) and queues
-   func_L06_00444300 for the owner. */
+   marker_draw_group for the owner. */
 void marker_update_pulse(Moby *self)
 {
-    L06Cfg *vars = self->pvars;
+    NotakWanderingCreatureVars *vars = self->pvars;
     L06ColorPair colors = g_marker_color_pairs[0];
     unsigned short *id_cursor;
     Moby *entity;
@@ -327,12 +271,11 @@ void marker_update_pulse(Moby *self)
     }
 }
 
-/* D_L06_001B10A0 is only used for its address, taken through $gp. D_L06_001B10B0 is one 8-byte
+/* g_marker_corner_vec is only used for its address, taken through $gp. g_marker_tween_colors is one 8-byte
    object: its first word is loaded in a branch delay slot (so on $gp), its second as a bare
    symbol, which is how retail loads the two colours. */
 extern int g_marker_corner_vec __attribute__((sda));
 extern int g_marker_tween_colors[2];
-extern void gfx_l00_draw_billboard_quad(void *buf, int color, float f12, float f13);
 
 /* Draws a pulsing billboard for each live class 0xDB0 moby in the group except kinds 0xFD and
    0xFE. */
@@ -379,42 +322,37 @@ extern float g_ring_spin_speed_x __attribute__((sda));
 extern float g_ring_spin_speed_y;
 extern float g_ring_spin_speed_z;
 
-extern float func_32E5D0(float, float);
-extern void func_32DE28(void *, void *);
-extern void func_32DA88(void *, void *, void *);
-extern void func_32D650(char *, char *, float);
-extern void func_32D5C8(char *, char *, char *);
 extern void moby_init_between_points(u8 *, void *, void *);
 
 /* Turns the owner's three angles by the level's step, then walks the owner's eight records:
    each gets a fresh object, scaled and blended against the owner's own axes. `axes` is the
-   scratch area func_32DE28 fills; its first vector is the one the objects are given. */
+   scratch area euler_rotation_basis fills; its first vector is the one the objects are given. */
 /* Spins a ring of eight objects around the owner by turning its three angles each frame. */
 void object_ring_spin_update(Moby *moby)
 {
     float axes[12];
     float v0[4];
     float v1[4];
-    NotakObjectRingVars *vars = moby->pvars;
-    char *point_ptr = (char *)vars + 0xA0;
-    char *obj_ptr = (char *)vars + 0x80;
+    DestructibleMachineVars *vars = moby->pvars;
+    char *point_ptr = vars->directions;
+    char *obj_ptr = vars->effects;
     char *center = moby->position;
     float step = 0.000290888245f;
     float one = 1.0f;
     float two = 2.0f;
     int i;
 
-    *(float *)((char *)vars + 0x120) = func_32E5D0(vars->unk_120, g_ring_spin_speed_x * step);
-    *(float *)((char *)vars + 0x124) = func_32E5D0(vars->unk_124, g_ring_spin_speed_y * step);
-    vars->unk_128 = func_32E5D0(vars->unk_128, g_ring_spin_speed_z * step);
-    func_32DE28(axes, &vars->unk_120);
+    *(float *)((char *)((u8 *)vars) + 0x120) = FastAddRotations(vars->unk_120[0], g_ring_spin_speed_x * step);
+    *(float *)((char *)((u8 *)vars) + 0x124) = FastAddRotations(vars->unk_120[1], g_ring_spin_speed_y * step);
+    vars->unk_120[2] = FastAddRotations(vars->unk_120[2], g_ring_spin_speed_z * step);
+    euler_rotation_basis(axes, &vars->unk_120[0]);
     for (i = 7; i >= 0; i--) {
-        func_32DA88(v0, point_ptr, axes);
+        matrix_mul_vec3(v0, point_ptr, axes);
         point_ptr += 0x10;
-        func_32D650((char *)v0, (char *)v0, 3.0f);
-        func_32D650((char *)v1, (char *)v0, 3.3333335f);
-        func_32D5C8((char *)v0, (char *)v0, center);
-        func_32D5C8((char *)v1, (char *)v1, center);
+        FastVecScale((char *)v0, (char *)v0, 3.0f);
+        FastVecScale((char *)v1, (char *)v0, 3.3333335f);
+        FastVecAdd((char *)v0, (char *)v0, center);
+        FastVecAdd((char *)v1, (char *)v1, center);
         v0[3] = one;
         v1[3] = two;
         moby_init_between_points(*(u8 **)obj_ptr, v0, v1);
@@ -425,49 +363,49 @@ void object_ring_spin_update(Moby *moby)
 /* Sets up the path follower the first time, then handles its hits and keeps its turning in step. */
 int follower_init_and_check_hits(Moby *moby)
 {
-    FollowerVars *vars = moby->pvars;
+    NotakPathGunnerVars *vars = moby->pvars;
     int hit_result, old_mode;
     if (moby->state == 0) {
         if ((g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80) && vars->unk_33C) return 1;
-        vars->unk_2AC = 0;
+        vars->shot_count = 0;
         moby->flags |= 0x800;
-        vars->unk_254 = -1;
-        vars->unk_A8 = 3;
+        vars->sound = -1;
+        vars->reaction.behavior = 3;
         ((char *)vars)[0x70] = 7; ((char *)vars)[0x71] = 5; ((char *)vars)[0x72] = 6; ((char *)vars)[0x76] = 6; ((char *)vars)[0x77] = 6;
-        vars->unk_7C = 0.10000000894f;
-        vars->unk_80 = 0;
-        vars->unk_84 = 0.00416666688398f;
-        vars->unk_88 = 0.00833333376795f;
-        vars->unk_8C = 0.00416666688398f;
-        vars->unk_90 = 2.5f; vars->unk_94 = 0;
-        vars->unk_9C = .4f;
+        vars->reaction.speed = 0.10000000894f;
+        vars->reaction.rise_speed = 0;
+        vars->reaction.gravity = 0.00416666688398f;
+        vars->reaction.fall_gravity = 0.00833333376795f;
+        vars->reaction.drag = 0.00416666688398f;
+        vars->reaction.radius = 2.5f; vars->reaction.height = 0;
+        vars->reaction.bounce = .4f;
         ((char *)vars)[0xCC] = 4; ((char *)vars)[0xCD] = 8; ((char *)vars)[0xCE] = 4; ((char *)vars)[0xCF] = 8;
         ((char *)vars)[0xD2] = 4; ((char *)vars)[0xD3] = 8; ((char *)vars)[0xD4] = 0; ((char *)vars)[0xD6] = 1;
-        vars->unk_2A8 = vars->unk_34;
+        vars->shot_speed = vars->info.damage;
         ((char *)vars)[0x28] = 3;
-        vars->unk_30 = 0; vars->unk_258 = 0; vars->unk_26C = 0;
-        qzero((char *)vars + 0x230);
-        qcopy(vars->unk_220, g_path_list[vars->unk_274] + 0x10);
+        vars->info.aim_height = 0; vars->start_behavior = 0; vars->desired = 0;
+        qzero(vars->movement);
+        qcopy(vars->goal, g_path_list[vars->current_path] + 0x10);
         moby_set_state((char *)moby, 1, 0);
         if (moby->next_seq != 1) anim_start_blended((char *)moby, 1, 0, 0);
         moby->update_dist = 0x80; moby->draw_dist = 0x80;
-        path_l01_compute_segment_lengths(g_path_list[vars->unk_274]);
-        path_l01_compute_segment_lengths(g_path_list[vars->unk_270]);
-        FastMemSet((char *)vars + 0x2B0, 0, 0x80);
+        path_l01_compute_segment_lengths(g_path_list[vars->current_path]);
+        path_l01_compute_segment_lengths(g_path_list[vars->path]);
+        FastMemSet(&vars->joint1_turn, 0, 0x80);
     }
-    vars->unk_258 = actor_choose_path_goal((char *)moby);
+    vars->start_behavior = actor_choose_path_goal((char *)moby);
     moby->scale = moby->pclass->scale;
     old_mode = moby->behavior;
-    hit_result = moby_apply_damage_to_object((char *)moby, (char *)vars + 0x60, 0);
+    hit_result = moby_apply_damage_to_object((char *)moby, &vars->reaction, 0);
     if (hit_result) {
         trigger_linked_object((char *)moby);
         if (hit_result < 4) PlayMobySound(2, 0, (char *)moby);
-        if (old_mode == 1) vars->unk_24C = math_random_int_range(300, 360);
+        if (old_mode == 1) vars->attack_delay = math_random_int_range(300, 360);
         if ((unsigned int)(hit_result - 4) < 2) moby_set_state((char *)moby, 8, -1);
     }
-    if (vars->unk_98 & 3) moby->collision = 0;
-    moby_bob((char *)moby, (char *)vars + 0x280, (char *)vars + 0x284, .3f, .02327106148f, -1);
-    moby_wobble((char *)moby, (char *)vars + 0x288, (char *)vars + 0x28C, .1047197655f, .005235988647f, .006108653265982866f);
+    if (vars->reaction.flags & 3) moby->collision = 0;
+    moby_bob((char *)moby, &vars->pad_27C[4], &vars->pad_27C[8], .3f, .02327106148f, -1);
+    moby_wobble((char *)moby, &vars->pad_27C[12], &vars->pad_27C[16], .1047197655f, .005235988647f, .006108653265982866f);
     return 0;
 }
 
@@ -519,7 +457,7 @@ void effect_group_update(Moby *moby)
     case 2:
         water_advance_controller_state(&context);
         if (math_fabs(moby->position[2] - vars->unk_2C) <= 2 && vars->unk_18 != -1)
-            math_step_value_toward_target(&moby->position[2], (char *)vars + 0x30, vars->unk_2C, .0016666667070239782f, .0016666667070239782f, .10000000894f);
+            math_step_value_toward_target(&moby->position[2], &vars->rise_velocity, vars->unk_2C, .0016666667070239782f, .0016666667070239782f, .10000000894f);
         break;
     }
     water_update_ripple_patches(&context);

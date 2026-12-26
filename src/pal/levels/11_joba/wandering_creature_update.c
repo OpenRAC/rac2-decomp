@@ -20,11 +20,11 @@ extern int moby_l01_turn_toward_target_pal(char *, char *);
 extern u8 *debris_l11_spawn_piece_pal(u8 *, float *, float *);
 extern void value_set_and_smooth_pal(void *, float *, float, int, int);
 
-/* func_PAL_L11_00476610, the PAL copy of func_L11_004702F0: the same C, with speeds and rates
+/* wandering_l11_creature_update_pal, the PAL copy of wandering_l11_creature_update: the same C, with speeds and rates
  * rescaled for 50 Hz and frame counts written ((s32)(x) * 5 + 2) / 6.
  * Level-11 creature update, a state machine on object[0x20]: wanders between random points
- * near its spawn, follows a path from D_L11_001FF580, or turns away from the hero; when hit it
- * bursts into 14 pieces (func_PAL_L11_00399B70), counts towards D_L11_001AED08 and deletes itself. */
+ * near its spawn, follows a path from g_path_l11_table, or turns away from the hero; when hit it
+ * bursts into 14 pieces (debris_l11_spawn_piece_pal), counts towards g_creature_burst_count and deletes itself. */
 void wandering_l11_creature_update_pal(Moby *moby) {
     float motion[4], previous[4];
     JobaWanderingCreatureVars *vars;

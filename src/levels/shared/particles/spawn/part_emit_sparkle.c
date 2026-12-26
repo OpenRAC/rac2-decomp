@@ -2,7 +2,10 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
-#include "game/particles.h"
+
+extern void part_emit_sparkle(struct Moby *moby);
+extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
+    int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 extern int g_frame_l00_counter MACRO_ADDR;
 /* out = velocity with gravity at the position added for an amount. */

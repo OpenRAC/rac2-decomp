@@ -3,16 +3,16 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "game/math.h"
 
-/* func_PAL_L05_0042C044, the PAL copy of func_L05_00426658: the same C, where template sibling func_PAL_L05_0042BA94; rename-macro func_0029CC50 becomes func_PAL_0029D5E8; rename-macro func_L05_004268E8 becomes func_PAL_L05_0042C2E8; rename func_PAL_L05_0042BD38 becomes func_PAL_L05_0042C2E8; rename D_L05_001B1500 becomes D_PAL_001B1510. */
+/* glow_l05_ring_update_pal, the PAL copy of space_pickup_home_and_reward_c: the same C, where template sibling homing_pickup_slot2_update_pal; rename-macro resident_msg_box_init_localized becomes resident_msg_box_init_localized_pal; rename-macro glow_l05_ring_draw becomes glow_l05_ring_draw_pal; rename glow_l05_ring_draw_3_pal becomes glow_l05_ring_draw_pal; rename g_glow_ring_follow_moby becomes D_PAL_001B1510. */
 extern int g_current_map_index;
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern void slot_add_value_clamped(int, int);
 extern void resident_msg_box_init_localized_pal(int, int, int);
 extern int g_target_object __attribute__((sda));
 extern void glow_l05_ring_draw_pal(char *);
 
-/* Same shape as func_L05_004260B8, on its own data slot and with its own tail. */
+/* Same shape as space_pickup_home_and_reward_a, on its own data slot and with its own tail. */
 /* Pulls an L05 ring towards the target, collects it when it gets within half a unit, and otherwise spins it and draws the glow. */
 void glow_l05_ring_update_pal(Moby *object)
 {

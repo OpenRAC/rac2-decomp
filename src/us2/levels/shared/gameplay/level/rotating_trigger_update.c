@@ -5,6 +5,8 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/moby.h"
+#include "game/hero.h"
 
 typedef struct { float v[4]; } TriggerPoint __attribute__((aligned(16)));
 typedef u8 TriggerActor[0x100];
@@ -14,9 +16,6 @@ extern u8 g_moby_group_flags[];
 typedef struct { u8 p[0x464]; u8 x[1]; } Hist;
 extern u8 g_trigger_l18_flags[];
 extern int g_current_map_index;
-extern float FastAddRotations(float, float), vec_distance_xy(void *, void *), FastSin(float);
-extern void moby_mark_table_entry_flagged(int), moby_set_flag_bit(void *, int);
-extern void hero_detach_from_object(int), moby_set_group_enabled(int, int), moby_set_byte_on_group(int, int);
 
 /* Activate the tagged linkage when the hero touches this rotating trigger. */
 /* Per-frame update for moby class 3792 (a rotating trigger): it turns, glows, and switches on its linked objects when touched. */

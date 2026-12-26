@@ -4,11 +4,6 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 
-typedef struct {
-    u8 pad00[0x50];
-    float scale;
-    u8 pad54[0xE0 - 0x54];
-} TableEntry;
 
 extern u8 g_hoverbomb_weapon_index[];
 extern u8 g_scratch_vec_secondary[];
@@ -17,7 +12,7 @@ extern float g_spread_shot_angle __attribute__((sda));
 
 extern void math_compute_aim_direction(void *, void *, float, float, float);
 extern void vec_compute_object_to_target(void *, void *, void *, float);
-extern void math_build_axis_angle_quat(float, void *, void *);
+extern void math_build_axis_angle_quat(void *, void *, float);
 
 /* Build a per-frame step vector in out from the hero or object, rotated by a mode-dependent spread. */
 void weapon_compute_spread_shot_velocity(Moby *obj, u8 *out, int mode, u8 *flag)
@@ -32,9 +27,9 @@ void weapon_compute_spread_shot_velocity(Moby *obj, u8 *out, int mode, u8 *flag)
 
     {
         int index = g_hoverbomb_weapon_index[0];
-        TableEntry *entry = (TableEntry *)&g_weapon_l00_table[index].is_weapon;
+        WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[index].is_weapon;
 
-        factor = entry->scale * 0.016666668f;
+        factor = entry->shot_speed * 0.016666668f;
     }
 
     if (h->item_near_wall == 1) {
@@ -60,7 +55,7 @@ void weapon_compute_spread_shot_velocity(Moby *obj, u8 *out, int mode, u8 *flag)
         float *rot = rotation;
 
         angle = FastAddRotations(-(g_spread_shot_angle * 0.017453294f), spread);
-        math_build_axis_angle_quat(angle, rot, axis);
+        math_build_axis_angle_quat(rot, axis, angle);
         vec_rotate_by_quaternion(out, out, rot);
     }
 }

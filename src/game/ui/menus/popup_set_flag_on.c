@@ -1,18 +1,8 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "game/ui.h"
+#include "game/text.h"
 
-
-extern void prompt_bar_set_texts_enabled(unsigned char *owner, int value);
-
-extern char *func_00288FB8_3(int);
-
-
-extern char *func_00288FB8_5(int);
-
-extern void func_0033B050_1(void *, void *, void *, void *);
-
-extern void func_0033B0A8_1(void *, float);
 
 /* Turns on the pop-up's flag at offset 0x300. */
 void popup_set_flag_on(UiPopup *popup) {s32 flagValue=1;popup->flag=flagValue;}
@@ -31,10 +21,10 @@ void popup_set_row(UiPopup *popup, s32 row) { popup->row = row; }
 /* Sets the pop-up's three texts and resets its scale, then clears its flag. */
 void popup_init_texts_hidden(UiPopup *popup)
 {
-    int first = func_00288FB8_3(11678);
-    int second = func_00288FB8_3(11676);
+    int first = GetLocalizedString(11678);
+    int second = GetLocalizedString(11676);
 
-    prompt_bar_set_texts(&popup->prompts, first, second, func_00288FB8_3(11599));
+    prompt_bar_set_texts(&popup->prompts, first, second, GetLocalizedString(11599));
     prompt_bar_set_spacing(&popup->prompts, 0.0f);
     popup->unk_2FC = 0;
 }
@@ -48,13 +38,12 @@ void popup_init_texts_shown(UiPopup *popup)
     void *thirdText;
     UiPromptBar *box = &popup->prompts;
 
-    firstText = func_00288FB8_5(11677);
-    secondText = func_00288FB8_5(11676);
-    thirdText = func_00288FB8_5(11599);
+    firstText = GetLocalizedString(11677);
+    secondText = GetLocalizedString(11676);
+    thirdText = GetLocalizedString(11599);
 
-    func_0033B050_1(box, firstText, secondText, thirdText);
-    func_0033B0A8_1(box, 0.0f);
+    prompt_bar_set_texts(box, firstText, secondText, thirdText);
+    prompt_bar_set_spacing(box, 0.0f);
 
     popup->unk_2FC = 1;
 }
-

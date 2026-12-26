@@ -5,7 +5,6 @@
 extern int g_snd_cmd_result __attribute__((sda));
 extern int g_snd_cd_read_active __attribute__((sda));
 
-extern int snd_SendCommandSync(int, int, void *);
 
 /* Starts the streaming part of the IOP code with STREAMS streams of BUFFER_SIZE bytes each.
    From then on the disc belongs to that code. Waits first for everything that is on its way. Returns the answer, 0 also

@@ -1,12 +1,16 @@
 #include "common.h"
-#include "game/math.h"
-#include "game/camera.h"
-#include "game/particles.h"
-#include "game/gameplay.h"
-#include "game/moby.h"
-#include "game/audio.h"
-#include "game/ui.h"
 #include "vector_math.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "game/ui.h"
+
+extern int moby_is_in_special_class_range(struct Moby *moby);
+extern void moby_trail_start(void *target, struct MobyTrail *object);
+extern void moby_trail_update(int, int);
 
 #include "structs/voice.h"
 #include "structs/pad.h"
@@ -39,18 +43,10 @@ extern u8 g_special_moby_list[];
 extern u8 g_hero_l04_tuning_params[];
 extern Rec2C g_hero_state_entries[];
 extern u8 g_hero_l04_blend_table[];
-extern s32 CollLine(s32, s32, s32, s32, s32);
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
-extern s32 FastDecTimer(s32);
-extern void func_002A0F48(s32);
-extern s32 math_solve_quadratic(s32, s32, f32, f32, f32);
+extern void refresh_moby_spatial_bounds(s32);
 extern void make_hit_descriptor(s32, s32, s32, f32, s32);
 extern void moby_queue_hit(s32, s32, s32, s32, s32, f32);
-extern f32 math_spring_float_to_goal(s32, s32, f32, f32, f32, f32);
-extern f32 vec_spring_to_target(s32, s32, s32, f32, f32, f32);
-extern void StepAngleTowardTarget(s32, s32, f32, f32);
-extern f32 math_approach_with_velocity(s32, f32, s32, f32, f32, f32, s32);
-extern void RippleDisturb(s32, s32, void *, f32, f32, f32, f32);
 extern void pad_clamp_stick_to_unit_range(s32, s32, f32);
 extern float AdjustHeroAnimationSpeedForTargetFrame(f32, f32, f32, f32);
 extern void hero_start_pose_offset(f32, f32, f32);
@@ -87,10 +83,6 @@ extern void set_hero_animation(s32, s32, f32);
 extern void hero_apply_mode_transform(s32, s32, f32);
 extern void hero_build_relative_point(s32, s32, f32, f32, f32);
 extern void hero_apply_mode_transform_reversed(s32, s32, f32);
-extern void cam_offset_point_by_side_direction(s32, s32, f32);
-extern f32 cam_get_view_space_height(s32);
-extern void cam_set_view_space_vector_length(s32, s32, f32);
-extern s32 func_L00_002EE4D8(s32, s32, f32);
 extern void moby_trail_add_copy(s32, s32, s32, f32);
 extern void UpdateHeroAimTarget(f32, f32, f32);
 extern s32 hero_get_weapon_animation_id(s32);
@@ -612,7 +604,7 @@ void hero_l04_update_state_machine_us2(void) {
             (hero_ptr_a->freeze_moby->alpha) = 0U;
             value48 = ((s32)hero_ptr_a->freeze_moby);
             (*(u16*)((s8 *)(value48) + 0x34)) = (u16) ((*(u16*)((s8 *)(value48) + 0x34)) | 0x800);
-            func_002A0F48(((s32)hero_ptr_a->freeze_moby));
+            refresh_moby_spatial_bounds(((s32)hero_ptr_a->freeze_moby));
             PlayMobySound(0, 0, ((s32)hero_ptr_a->freeze_moby));
             }
         }
@@ -626,10 +618,10 @@ void hero_l04_update_state_machine_us2(void) {
         ptr18 = hero_ptr_a->moby;
         qcopy((u8 *)value12 + 0x10, (u8 *)ptr18 + 0x10);
         qcopy((u8 *)value12 + 0xF0, (u8 *)ptr18 + 0xF0);
-        func_002A0F48(value12);
+        refresh_moby_spatial_bounds(value12);
         }
         g_hero.motion.velocity[2] = 0.0f;
-        func_L00_002EE4D8((s32)g_hero.motion.velocity, (s32)g_hero.motion.velocity, vec_length_xy((s32)g_hero.motion.velocity) * 0.92f);
+        clamp_vec_length_xy((s32)g_hero.motion.velocity, (s32)g_hero.motion.velocity, vec_length_xy((s32)g_hero.motion.velocity) * 0.92f);
         hero_update_height_offset();
         break;
     case HERO_STATE_SWIM:
@@ -917,13 +909,13 @@ block_198:
         ptr29 = g_hero.motion.velocity;
         EmitHeroRandomizedMotionEffects((value14 >= 9) ? 8 : value14, 0, 0);
         g_hero.motion.velocity[2] = 0.0f;
-        func_L00_002EE4D8((s32) ptr29, (s32) ptr29, vec_length_xy((s32) ptr29) * 0.92f);
+        clamp_vec_length_xy((s32) ptr29, (s32) ptr29, vec_length_xy((s32) ptr29) * 0.92f);
         ClipHeroVelocityAgainstWall(0);
         break;
     case HERO_STATE_WATER_SURFACE_HURT:
         part_spawn_jittered_after_delay(0xF, 0x1E);
         g_hero.motion.velocity[2] = 0.0f;
-        func_L00_002EE4D8((s32)g_hero.motion.velocity, (s32)g_hero.motion.velocity, vec_length_xy((s32)g_hero.motion.velocity) * 0.92f);
+        clamp_vec_length_xy((s32)g_hero.motion.velocity, (s32)g_hero.motion.velocity, vec_length_xy((s32)g_hero.motion.velocity) * 0.92f);
         ClipHeroVelocityAgainstWall(0);
         hero_update_height_offset();
         break;
@@ -2019,7 +2011,7 @@ block_224:
         ApproachValue((s32) &g_hero.fatal_fall_roll_rate, g_hero.pivot_rot_x_target, 0.0024240687f);
         ApproachValue((s32) &g_hero.fixed_pivot_rot_y, g_hero.fatal_fall_tumble_target_y, 0.0024240687f);
         hero_start_pose_offset(g_hero.fatal_fall_roll_rate, g_hero.fixed_pivot_rot_y, 0.0f);
-        func_L00_002EE4D8((s32) ptr2, (s32) ptr2, vec_length_xy((s32) ptr2) * 0.9f);
+        clamp_vec_length_xy((s32) ptr2, (s32) ptr2, vec_length_xy((s32) ptr2) * 0.9f);
         hero_apply_mode_transform((s32) ptr2, (s32) ptr2, g_hero.fall_state_gravity);
         if (cam_get_view_space_height((s32) ptr2) < -0.8333334f) {
             cam_set_view_space_height((s32) ptr2, (s32) ptr2, -0.8333334f);

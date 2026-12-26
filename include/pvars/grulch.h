@@ -18,7 +18,9 @@ typedef struct GrulchVars {
     /* 0x148 */ u8 pad_148[0x48];
     /* 0x190 */ AimTarget aim;
     /* 0x1B0 */ MoveController move;
-    /* 0x2A0 */ u8 pad_2A0[0x90];
+    /* 0x2A0 */ u8 pad_2A0[0x70];
+    /* 0x310 */ void *unk_310;
+    /* 0x314 */ u8 pad_314[0x1C];
     /* 0x330 */ f32 fall_speed;
     /* 0x334 */ u8 pad_334[0xC];
     /* 0x340 */ f32 full_scale;
@@ -43,7 +45,8 @@ typedef struct GrulchVars {
     /* 0x428 */ s32 linked_moby;
     /* 0x42C */ s32 linked_moby_2;
     /* 0x430 */ f32 damage;
-    /* 0x434 */ u8 pad_434[0xC];
+    /* 0x434 */ u8 pad_434[0x8];
+    /* 0x43C */ s32 group;
     /* 0x440 */ s32 timer_440;
     /* 0x444 */ s32 push_path;
     /* 0x448 */ s32 has_hit;

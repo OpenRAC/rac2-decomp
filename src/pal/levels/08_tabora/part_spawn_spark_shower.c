@@ -3,9 +3,9 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-/* func_PAL_L08_00427A58, the PAL copy of func_L08_00422578: the same C at 50 Hz, where 0.016666668f
+/* part_l08_spawn_spark_shower_pal, the PAL copy of part_l08_spawn_spark_shower: the same C at 50 Hz, where 0.016666668f
    becomes 0.020000001f, 0.16666667f becomes 0.2f, 0.0083333338f becomes 0.010000001f, 10 and 30 go
-   through the 50 Hz scale and the func_002A7878(5.0f, 25.0f) value goes through its float form.
+   through the 50 Hz scale and the math_random_float_range(5.0f, 25.0f) value goes through its float form.
 
    Retail hoists 2.0f and 0.16666667f out of the inner loop last, in the second loop pass. With 0.065f
    left as a literal that pass sees 58 real insns and a threshold of about 61, less 3 per hoist, so

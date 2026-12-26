@@ -30,4 +30,3 @@ int shop_get_entry_for_state(int check)
         return 0x51;
     }
 }
-

@@ -3,7 +3,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_PAL_002C7080, the PAL copy of func_002C6360: the same C, where rename func_002BFB38 becomes func_PAL_002C0838; wrap D_L00_001AA704 + f0 (({e}) * 1.44f); rename func_00282CC0_17 becomes func_00282CC0. */
+
+/* part_update_spark_emitting_pal, the PAL copy of part_update_spark_emitting: the same C, where rename part_spawn_water_drop becomes part_spawn_water_drop_pal; wrap g_spark_pull_base + f0 (({e}) * 1.44f); rename func_00282CC0_17 becomes FastVecAdd. */
 extern void part_kill(void *);
 extern float g_spark_random_range __attribute__((sda));
 extern float g_spark_pull_base __attribute__((sda));

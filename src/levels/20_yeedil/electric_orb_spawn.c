@@ -1,17 +1,17 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
-/* func_L20_0039EEC8 makes an object of class 0x1316 at `position` for `owner`, resets its
-   rotation matrix and fills D_L20_00234880 and D_L20_00235500 from the matrix axes.
+/* electric_orb_spawn makes an object of class 0x1316 at `position` for `owner`, resets its
+   rotation matrix and fills g_orb_arm_vectors and g_electric_orb_basis_vectors from the matrix axes.
    - The object's position is copied with the qcopy helper; its volatile asm keeps the
      beqz delay slot filled from the return path (`daddu $v0,$s6,$zero`).
    - The matrix is reset through `object + 0xC0` and the three axis pointers are taken
      after the first clear loop: gcse then copies the call's argument (`addiu $a0` and
      `daddu $fp,$a0`).
-   - The tables cleared by the three loops and the scalars D_L20_001AEDA0 and
-     D_L20_001B3904 are incomplete `sda` arrays: the compiler emits `la`/`lw`/`sw` macros,
+   - The tables cleared by the three loops and the scalars g_electric_orb_state_color and
+     g_orb_alpha_scale are incomplete `sda` arrays: the compiler emits `la`/`lw`/`sw` macros,
      which the assembler expands into absolute lui forms. The loop counters are separate.
-   - The 6.0f scale D_L20_001AED40 is a sized `sda` float, read through $gp. */
+   - The 6.0f scale g_electric_basis_length is a sized `sda` float, read through $gp. */
 #include "pvars/electric_orb.h"
 #include "structs/moby.h"
 #include "structs/vector.h"

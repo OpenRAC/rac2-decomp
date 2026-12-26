@@ -52,4 +52,3 @@ void pulsing_glow_update_pal(Moby *obj) {
         ref_L04_00432258_07(&v[4], 105000.0f, obj, color, one, -1, 1, 2, 0, 0xC0);
     }
 }
-

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 
 extern u8 r1_D_00154B80[];
 
@@ -26,7 +27,6 @@ extern struct TtyInitState r1_D_00154B50;
 
 extern u8 r1_D_00154CC0[];
 
-extern void r1_func_00118D80();
 
 extern s32 r1_func_00119868_tty(int) __asm__("func_0011BAC8");
 
@@ -67,4 +67,3 @@ s32 tty_open_channel(void) {
     state->unk18 = r1_func_00119868_tty(0x100);
     return 1;
 }
-

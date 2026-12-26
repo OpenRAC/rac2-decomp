@@ -2,7 +2,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/hero.h"
-extern int FastDecTimer(char *);
+#include "game/math.h"
 typedef struct { u8 pad[0x158]; float value; u8 gap[0x370-0x15c]; VecQuad vector; } AnimBase;
 extern AnimBase g_camera_l00_state;
 /* Copies the hero turning values from the animation data and slows the turn depending on which way the hero is leaning. */

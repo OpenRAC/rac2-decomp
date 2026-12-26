@@ -6,8 +6,6 @@
 #include "game/hero.h"
 
 
-extern void cam_set_view_space_vector_length(char *, int, float);
-extern float cam_get_view_space_height(char *);
 extern void hero_probe_ground(void);
 
 /* Measured resident prefix; this view does not claim the full hero extent. */

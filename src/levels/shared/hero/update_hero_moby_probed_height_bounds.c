@@ -1,3 +1,5 @@
+#include "names.h"
+#include "game/collision.h"
 /* Steers the hero probe direction and samples vertical bounds with four rays. */
 #include "common.h"
 #include "structs/hero.h"
@@ -13,10 +15,8 @@ extern char g_hero_l00_position[];
 typedef struct { char pad[0x28]; float height; } HitResult;
 extern HitResult g_collision_result;
 extern char g_quad_copy_buffer[];
-extern int CollLine(void *, void *, int, int, int);
-extern void func_002A04E8(void *, void *);
+extern void get_moby_light_direction(void *, void *);
 extern float math_fmin(float, float);
-extern float math_max_float(float, float);
 /* The bounds also have raw-word clear operations in the retail code. */
 
 /* Works out how tall and wide the hero counts as for collisions. It fires four short rays around the hero and uses what they hit. */
@@ -68,7 +68,7 @@ void UpdateHeroMobyProbedHeightBounds(void)
             delta = -0.052f;
         g_hero.height_probe_pitch = FastAddRotations(g_hero.height_probe_pitch, delta);
     }
-    func_002A04E8(g_hero.moby, direction);
+    get_moby_light_direction(g_hero.moby, direction);
     heading = fast_arc_tan(direction[0], direction[1]);
     heading_cos = FastCos(heading);
     heading_sin = FastSin(heading);

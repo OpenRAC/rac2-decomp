@@ -9,8 +9,8 @@
 #include "game/text.h"
 #include "game/render.h"
 
-/* func_US2_L14_004284F4, the USA v2.00 copy of func_L14_00426F28: the same C, where both messages
- * are looked up by id (func_00288FB8) and func_L00_0030DD70 becomes func_US2_L00_0030EFB8. */
+/* searchlight_update_us2, the USA v2.00 copy of searchlight_update: the same C, where both messages
+ * are looked up by id (GetLocalizedString) and level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_us2. */
 
 extern void searchlight_draw_glow(char *);
 

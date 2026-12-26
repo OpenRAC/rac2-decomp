@@ -83,7 +83,7 @@ void elevator_l20_update_pal(Moby *moby) {
 
 extern void yeedil_destroy_group_protopets_pal(char *);
 
-/* func_PAL_L20_0044CEB0, the PAL copy of func_L20_004473B0: the same C, with the four timers at
+/* cycling_platform_update_pal, the PAL copy of cycling_platform_update: the same C, with the four timers at
    0x74-0x80 scaled to 50 Hz when the object starts (case 0). */
 void cycling_platform_update_pal(Moby *moby) {
     CyclingPlatformVars *state;
@@ -164,4 +164,3 @@ void cycling_platform_update_pal(Moby *moby) {
     FastVecSub(&delta, moby->position, &pos);
     moby_ride_from_poses(&state->ride, &delta, &rot, moby->rot);
 }
-

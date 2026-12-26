@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/moby.h"
 #include "game/animation.h"
+#include "game/math.h"
 
 #include "pvars/wandering.h"
 #include "structs/moby.h"
@@ -21,7 +22,6 @@ int dobbo_move_toward_point_pal(Moby *moby, char *target, s32 use_speed) {
     return result;
 }
 
-extern int FastDecTimer(char *vars);
 extern void value_set_and_smooth_pal(char *moby, char *target, s32 use_speed, s32 a3, f32 f12);
 
 /* Counts down the object's two timers, bumps its frame counter and updates its two effects (PAL: 50 Hz rates). */
@@ -37,4 +37,3 @@ void dobbo_tick_timers_effects_pal(Moby *moby) {
     joint_turn_update(moby, (char *)vars + 0x280, 0, 0.0432f, 0.43200004f);
     value_set_and_smooth_pal(moby, (char *)vars + 0x360, 0, 1, 1.5f);
 }
-

@@ -1,6 +1,9 @@
 #include "common.h"
 #include "game/audio.h"
-/* func_PAL_L08_003D0538, the PAL copy of func_L08_003CC750: the same C, where 1/60 becomes 0.02, the 180-tick
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+/* orb_update_pal, the PAL copy of orb_update: the same C, where 1/60 becomes 0.02, the 180-tick
    limit becomes 150, and the fall-through speed and the shrink rate gain their 6/5 scale. */
 #include "structs/moby.h"
 #include "pvars/orb.h"
@@ -16,11 +19,9 @@ extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_orb_update_flag __attribute__((sda));
 extern float g_orb_pickup_distance __attribute__((sda)), g_orb_fly_speed_near __attribute__((sda)), g_orb_fly_speed_far __attribute__((sda));
 extern float g_orb_ease_rate __attribute__((sda)), g_orb_reset_value __attribute__((sda)), g_orb_shrink_rate __attribute__((sda));
-extern void moby_set_state(void *,int,int), anim_start_blended_pal(void *,int,int,int);
+extern void anim_start_blended_pal(void *,int,int,int);
 extern void gfx_draw_glowing_spark_rings_pal(void *);
-extern float vec_distance_xy(void *,void *), vec_length_xy(void *);
-extern void FastVecSub(void *,void *,void *), clamp_vector_length(void *,void *,float), FastVecAdd(void *,void *,void *);
-extern void DeleteMoby(void *), value_set_entry_by_index_pal(int, int);
+extern void value_set_entry_by_index_pal(int, int);
 extern int level_get_saved_count(void);
 /* Collectible that waits until the hero is close, then flies to the hero, shrinks, and is collected with a sound and a saved flag (PAL: 50 Hz timings). */
 void orb_update_pal(Moby *object) {

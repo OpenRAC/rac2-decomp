@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/text.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "pvars/homing_pickup.h"
 #include "structs/moby.h"
@@ -11,7 +12,6 @@ extern PlayerStatBlock g_player_bolts __attribute__((sda));
 extern int g_homing_pickup_target __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned short g_map_flag_word __attribute__((nosda));
-extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern void glow_l05_ring_draw_2(char *);
 extern int subtitle_request_voice_line_us2(int, int);
 extern int level_l00_call_module_handler_with_arg_9_us2(int, int);

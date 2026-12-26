@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/siberius_entity_actions.h"
 #include "pvars/siberius_group_entity.h"
 #include "pvars/siberius_shooter_entity.h"
@@ -10,6 +11,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/audio.h"
+#include "game/animation.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusMobyAttachVars {
@@ -20,16 +22,6 @@ typedef struct SiberiusMobyAttachVars {
     /* 0x100 */ u8 pad_100[0x10];
     /* 0x110 */ s32 parent;
 } SiberiusMobyAttachVars;
-
-/* func_L07_003B72E8 is in L07_003B72E8-g8.c. */
-
-/* func_L07_003E4BD0 is in L07_003E4BD0-g8.c. */
-
-/* func_L07_003E5070 is in L07_003E5070-g8.c. */
-
-/* func_L07_003E5198 is in L07_003E5198-g8.c. */
-
-/* func_L07_003E56B8 is in L07_003E56B8-g8.c. */
 
 
 /* Clear the two resource slots and step the state counter while it has room. */
@@ -101,10 +93,6 @@ unsigned char *entity_find_last_idle_member(int group, int *count)
     return result;
 }
 
-/* func_L07_003E5C78 is defined in L07_003E5C78-helpers.c. */
-
-/* func_L07_003E5FA8 is in L07_003E5FA8-g8.c. */
-
 
 /* Run the shared pass on both halves of the object, then again on the
    secondary half with a stack buffer when the state byte reads nine. */
@@ -118,16 +106,6 @@ void entity_follow_platform(Moby *moby)
     if (moby->state == 9)
         moby_transform_point_and_rotation_by_parent(moby, (s32)vars->platform, vars->platform_rotation, scratch, vars->platform_rotation, scratch);
 }
-
-/* func_L07_003E61B8 is in the sibling file L07_00389EB8-g8.c: its body
-   reaches a small-data global through $gp. */
-
-/* func_L07_003E61E0 is in L07_003E61E0-g8.c. */
-
-/* func_L07_003E69B8 is in L07_003E69B8-g8.c. */
-
-/* func_L07_003E6E00 is in the sibling file L07_00389EB8-qcopy.c: its body
-   copies a 16-byte vector, which needs the grouped-copy profile. */
 
 /* Sets the +0x2D0 word of every entity of the object's group state to 1. */
 /* Raises an alert flag on every object in this object's group. */
@@ -149,10 +127,7 @@ void entity_set_group_alert_b(Moby *moby)
     }
 }
 
-extern int CollLine(void *,void *,int,void *,int);
-extern void vec_transform_by_object_or_given(void *,void *,void *,int);
-typedef struct { char pad[24]; char *object; } Collision;
-extern Collision g_collision_l07_result;
+extern CollisionHit g_collision_l07_result;
 
 /* With no platform attached, probe below the object and attach to the object hit when it is
    a platform (flag 2), recording the relative offset; otherwise carry the object along with
@@ -172,9 +147,9 @@ void RideMobyBelow(Moby *moby)
         qcopy(rayEnd, pos);
         rayStart[2] += 2.0f;
         rayEnd[2] -= 3.0f;
-        if (CollLine(rayStart, rayEnd, 0, moby, 0) && g_collision_l07_result.object != 0) {
-            if (*(int *)(moby_get_ride(g_collision_l07_result.object) + 0x3C) & 2) {
-                state->platform = g_collision_l07_result.object;
+        if (CollLine(rayStart, rayEnd, 0, moby, 0) && g_collision_l07_result.moby != 0) {
+            if (*(int *)(moby_get_ride(g_collision_l07_result.moby) + 0x3C) & 2) {
+                state->platform = g_collision_l07_result.moby;
                 FastVecSub(localOffset, pos, ((char *)state->platform) + 0x10);
                 vec_transform_by_object_or_given(state->platform, localOffset, localOffset, 0);
                 state->floor_height = localOffset[2] - 1.0f;
@@ -207,14 +182,13 @@ void RideMobyBelow(Moby *moby)
 /* The 16-byte vector the object keeps. */
 
 
-extern char *SpawnExplosion(VecQuad *, int, int, int, int, int, int, int, float, float, int, int, int,
-                          int);
+extern char *SpawnExplosion(VecQuad *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 
 extern void part_spawn_masked_debris(char *, int, VecQuad *, float, float, float, float, int);
 
 /* Arm the object's mode, then set up its position and hand it to the launcher.
-   func_002B0A68's integer mask is its last parameter, and this compiler sets the
+   part_spawn_masked_debris's integer mask is its last parameter, and this compiler sets the
    arguments up in parameter order: the mask's store then comes after the four
    float copies, in the call's delay slot, as the retail has it. */
 /* Plays the entity's death effects: an explosion, a sound and a burst of flying pickups. */
@@ -233,7 +207,7 @@ void entity_spawn_death_effects(Moby *moby)
     ((float *)burst_pos)[2] = 0.75f;
     matrix_mul_vec3(burst_pos, burst_pos, moby->rot_rows);
     FastVecAdd(burst_pos, burst_pos, moby->position);
-    SpawnExplosion(burst_pos, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f, 1, 0, 0, (s32)vars->platform);
+    SpawnExplosion(burst_pos, 0.6f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, (s32)vars->platform, 20.0f);
     PlayMobySound(6, 0, moby);
     vec_scale_to_length(&impulse, vars->reaction.velocity, 0.05000000447034836f);
     part_spawn_masked_debris(moby, 1016, &impulse, 3.0f, 6.0f, 3.0f, 6.0f, 255);
@@ -255,12 +229,6 @@ void entity_launch_member_a(Moby *moby, int from_pos, int to_pos, int owner, int
     part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby->rot, random_value, owner, flag);
 }
 
-/* func_L07_003EA900 is in L07_003EA900-g8.c. */
-
-/* func_L07_003EB2C0 is in L07_003EB2C0-g8.c. */
-
-
-extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 
 extern int g_cutscene_l07_active_flag;
 
@@ -281,7 +249,7 @@ void entity_tick_timers_ride_platform(Moby *moby)
     joint_turn_set_cheat_scale(moby, &vars->joint5_turn, 5, 1, 2.5f);
 }
 
-/* Twin of func_L07_003E6F40. */
+/* Twin of entity_set_group_alert_b. */
 /* Raises an alert flag on every object in this object's group. */
 void entity_set_group_alert_c(Moby *moby)
 {
@@ -301,8 +269,6 @@ void entity_set_group_alert_c(Moby *moby)
     }
 }
 
-/* func_L07_003EB838 is in L07_003EB838.c. */
-
 /* Plays the entity's death effects: an explosion, a sound and a burst of flying pickups. */
 void entity_spawn_death_effects_b(Moby *moby)
 {
@@ -316,14 +282,13 @@ void entity_spawn_death_effects_b(Moby *moby)
     position[2] = 0.75f;
     matrix_mul_vec3((VecQuad *)position, (VecQuad *)position, moby->rot_rows);
     FastVecAdd((VecQuad *)position, (VecQuad *)position, moby->position);
-    SpawnExplosion((VecQuad *)position, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f,
-                 1, 0, 0, (s32)state->platform);
+    SpawnExplosion((VecQuad *)position, 0.6f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, (s32)state->platform, 20.0f);
     PlayMobySound(9, 0, moby);
     vec_scale_to_length((VecQuad *)direction, (VecQuad *)state->reaction.velocity, 0.0500000045f);
     part_spawn_masked_debris(moby, 0x7f8, (VecQuad *)direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xff);
 }
 
-/* Twin of func_L07_003E7380 with the mode eight instead of ten. */
+/* Twin of entity_launch_member_a with the mode eight instead of ten. */
 /* Throws a group member at a target and switches it to its launched state. */
 void entity_launch_member_b(Moby *moby, int from_pos, int to_pos, int owner, int flag)
 {
@@ -335,8 +300,6 @@ void entity_launch_member_b(Moby *moby, int from_pos, int to_pos, int owner, int
     random_value = math_random_int_range(0x2D, 0x4B);
     part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby->rot, random_value, owner, flag);
 }
-
-/* func_L07_003EE3B0 is in L07_003EE3B0-g8.c. */
 
 
 /* Per-frame update for moby class 3388: when each of up to eight conditions is met, it
@@ -367,8 +330,6 @@ void timed_trigger_slots_update(Moby *moby)
         break;
     }
 }
-
-/* func_L07_003EE708 is matched in L07_003EE708-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
 
 /* Attaches this object to a parent object at a given offset and stores its starting position
    and facing. */
@@ -405,24 +366,14 @@ void moby_attach_to_parent(Moby *moby, Moby *parent, VecQuad *offset_pos, VecQua
     qcopy(vars->unk_D0, second);
 }
 
-/* func_L07_003EECE0 is in L07_003EECE0.c. */
-
 /* Play the fixed mode/value pair for this object. */
 void entity_set_state_five(char *moby)
 {
     moby_set_state(moby, 5, -1);
 }
 
-/* func_L07_003EEE28 is defined in L07_003EEE28-g8.c. */
-
 extern float func_002E5460(int);
 
 extern void func_003109C8(char *, int, int);
 
 /* Store the mode value and the inverse of the launch factor. */
-/* func_L07_003EF1E0 is matched in L07_003EF1E0.c (built with -g). */
-
-/* func_L07_003F3E80 is in L07_00389EB8-trail-g8.c (-G8 with -frac2-hazard-labels). */
-
-/* func_L07_003F43E0 is in the sibling file L07_00389EB8-g8.c: its body
-   reads small-data globals through $gp. */

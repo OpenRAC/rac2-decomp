@@ -5,8 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/camera.h"
-extern int CollLine(void *, void *, int, int, int);
-extern int FastDecTimer(void *);
+#include "game/collision.h"
 extern void hero_copy_vector_to_out(void *, void *);
 extern void weapon_update_held_anim_state(void *);
 extern void cam_follow_compute_position(void *, void *);

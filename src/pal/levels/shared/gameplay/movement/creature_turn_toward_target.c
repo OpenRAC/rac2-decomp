@@ -8,7 +8,7 @@ extern float math_approach_target_with_direction_mode(void *out, float f12, floa
 /* Copies the caller's 16-byte block into a stack scratch area, runs the starter on it, then
    fills the scratch area's upper half from the state block's 0xB4 float and the pair helper
    before folding the starter's result against the state's own reading of that float: the
-   twin of func_L00_003BFF68 with fixed turn rates. One `char scratch[0x50]` gives retail's
+   twin of moby_aim_at_target with fixed turn rates. One `char scratch[0x50]` gives retail's
    frame. */
 float creature_turn_toward_target_pal(char *moby, char *state, char *input, char *transform)
 {

@@ -19,6 +19,10 @@ Readable names sit on top, as macros:
 | `tools/names.py` | `local` (names_local.tsv into the table), `header` (table to names.h), `apply-defs` (definitions use the names), `apply` (bodies, `extern` lines and prototypes use them), `check`, `rename`, and lookup: `python3 tools/names.py func_L19_0041B078` or `... yeti_update` |
 | `tools/srcnames.py` | source text with readable names turned back into address names, for tools that find definitions by address |
 
+A call names the function that it reaches. The disc has one copy of a shared function in each level, so an address in a level
+can belong to a function with another address name: look the target up in `config/levels/functions.tsv` and use that name.
+Do not make up a `func_` name from the address in the call.
+
 C writes the readable name in function definitions, inside function bodies, on `extern`
 lines and in prototypes. `INCLUDE_ASM`/`ASM_FUNC` lines, preprocessor lines, `__asm__` labels
 and `SDATA()` arguments (stringified into the label) keep the address name. The preprocessor

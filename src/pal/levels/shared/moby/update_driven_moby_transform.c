@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/render.h"
 #include "game/gameplay.h"
+#include "game/render.h"
+
 
 extern char *g_path_l05_entry_table, *g_feltzin_target_mobys;
 typedef struct {

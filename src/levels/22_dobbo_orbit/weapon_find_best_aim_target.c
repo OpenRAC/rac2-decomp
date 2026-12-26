@@ -1,9 +1,13 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "structs/moby_blocks.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DobboWeaponFindVars {
@@ -16,12 +20,7 @@ extern int g_hero_flag_b __attribute__((sda));
 extern float g_aim_l22_cone_angle_deg __attribute__((sda)),g_aim_l22_max_distance __attribute__((sda));
 extern char *g_nearby_l22_moby_list[];
 extern Vec4 g_spawn_point;
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; } Collision;
-extern Collision g_collision_l22_result;
-extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern int CollLine(void *,void *,int,void *,void *);
-extern float fast_arc_tan(float,float),FastDiffRots(float,float),math_fabs(float),FastArcSin(float),IntToFloat(int);
-extern float vec_distance_xy(void *,void *),fast_vec_dist(void *,void *),FastVecDot(void *,void *),FastVecLength(void *);
+extern CollisionHit g_collision_l22_result;
 
 /* Target selection: the nearest visible candidate in front of the player within the aim cone. */
 /* Picks the best thing for the weapon to aim at: the closest visible target inside the aiming cone. Returns that object, or nothing. */
@@ -31,7 +30,7 @@ char *weapon_l22_find_best_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *p
     DobboWeaponFindVars *ctx=obj->pvars;
     char *selected;
     Moby *candidate;
-    char *definition;
+    TargetInfo *definition;
     Moby *hit;
     Vec4 *pos; int n,index,accepted,visible,tries,i;
     float best=g_aim_l22_max_distance,heading,elevation,delta,distance,dot,length,angle,radius;
@@ -49,8 +48,8 @@ char *weapon_l22_find_best_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *p
         if (candidate->state==MOBY_DELETED || candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) continue;
         { Vec4 *t=&frame.target; qcopy(t,candidate->position); }
         definition=moby_get_target_info(candidate);
-        if(!definition || *(unsigned char *)(definition+0xE)==3) continue;
-        FastVecScale(&frame.aim,candidate->rot_rows[2],*(float *)(definition+0x10));
+        if(!definition || definition->morph==3) continue;
+        FastVecScale(&frame.aim,candidate->rot_rows[2],definition->aim_height);
         FastVecAdd(&frame.target,&frame.target,&frame.aim);
         if(!candidate || !candidate->pclass || candidate->pclass->type!=MOBY_TYPE_CREATURE) continue;
         accepted=0;
@@ -84,7 +83,7 @@ char *weapon_l22_find_best_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *p
         angle=fast_vec_dist(&frame.aim,&frame.target);
         angle=FastArcSin(angle/(distance+distance)); angle+=angle;
         if(g_aim_l22_cone_angle_deg*0.017453294f<angle && (definition=moby_get_target_info(candidate))!=0) {
-            radius=IntToFloat((unsigned char)definition[10])*0.125f;
+            radius=IntToFloat((unsigned char)definition->radius)*0.125f;
             length=FastArcSin(radius/distance);
             if(radius<distance) { angle-=length; if(angle<0.0f) angle=0.0f; }
         }
@@ -92,10 +91,10 @@ char *weapon_l22_find_best_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *p
             visible=1;
             qcopy(&frame.ray,start); tries=0;
             while(CollLine(&frame.ray,&frame.target,6,obj,0)) {
-                Collision *col;
+                CollisionHit *col;
                 if(++tries>6) break;
                 col=&g_collision_l22_result;
-                hit=col->hit;
+                hit=col->moby;
                 if(hit) {
                     if(hit->oclass==MOBY_CLASS_SHEEP || hit->oclass==MOBY_CLASS_DARK_SHEEP) {
                         frame.disabled[n++]=hit; hit->collision=0;

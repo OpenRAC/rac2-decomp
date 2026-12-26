@@ -1,10 +1,11 @@
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 extern int g_hero_l01_control_mode;
 extern char g_hud_overlay_timer __attribute__((sda));
 extern int g_hud_overlay_result_code __attribute__((sda));
-extern int fast_dec_word_timer(char *);
-extern void level_clear_table_entry(int);
 
 /* Counts down a timer while the level flag is clear, then returns a stored value. */
 int level_tick_timer_get_value(void) {
@@ -29,16 +30,13 @@ int level_get_table_entry_short(int index)
     return *(short *)(table + entryIndex * 0x28 + 0x24);
 }
 
-/* func_L01_002F1F70 is defined in L01_002A7248.c (this unit has no $gp access for it). */
-
 
 extern u8 g_hero_l01_state_block[];
 
-/* The same object as plain D_L01_001A8F40 above: that use stays absolute, this one is the
+/* The same object as plain g_hero_l01_control_mode above: that use stays absolute, this one is the
    $gp form the reach test reads. */
 extern int D_L01_001A8F40_gp __asm__("D_L01_001A8F40") __attribute__((sda));
 
-extern f32 func_002E3618(void *a0, void *a1);
 
 /* Reach test against the level's live record: rejects the two "gone" states, an empty
    pair, a closed door, a nonzero key field, the third mode and the $gp flag, then asks
@@ -65,7 +63,7 @@ int hero_is_reachable_for_count(u8 *target, int minCount, f32 radius) {
         return 0;
     if (D_L01_001A8F40_gp != 0)
         return 0;
-    distance = func_002E3618(target + 0x10, hero + 0x80);
+    distance = fast_vec_dist(target + 0x10, hero + 0x80);
     if (radiusCopy + radiusCopy < distance)
         return 0;
     return g_frame_counter_4 >= limit;

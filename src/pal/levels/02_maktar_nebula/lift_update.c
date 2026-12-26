@@ -1,17 +1,21 @@
-/* func_PAL_L02_00417A48, the PAL copy of func_L02_00412D50: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L00_002C42E0 becomes func_PAL_L00_002C4480; rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L02_00413730 becomes func_PAL_L02_00418428. */
+/* lift_l02_update_pal, the PAL copy of lift_l02_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename hero_l00_set_move_state becomes hero_l00_set_move_state_pal; rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename lift_apply_wobble becomes lift_apply_wobble_pal. */
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
+#include "pvars/maktar_nebula_lift.h"
 #include "game/math.h"
-#include "game/camera.h"
 #include "game/animation.h"
 #include "game/audio.h"
+#include "game/camera.h"
 #include "game/hero.h"
+#include "game/moby.h"
+
+extern int flag_set_first_pending(struct Moby *moby);
+extern void raise_kernel_trap(void);
+extern void scale_vector(void *, void *, float);
 
 typedef struct {
     u8 pad0[0x60];
@@ -48,7 +52,6 @@ extern float g_lift_sweep_radius[] MACRO_ADDR;
 extern char g_str_lift_distance[];
 extern u8 g_camera_l02_position[];
 extern void anim_start_blended_pal(void *, s32, s32, s32);
-extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
 extern double __extendsfdf2(float);
 extern void STUB_printf(const char *, ...);
 extern int hero_l00_set_move_state_pal(s32, s32);
@@ -60,8 +63,8 @@ extern void lift_apply_wobble_pal(u8 *);
 /*
  * Move between the two lift poses, coordinating the camera and boarding state.
  * -G16 and the qcopy flags are this unit's own; its gp-relative data does not fit -G8.
- * func_002AA800 returns a float (it ends by calling func_002AA738, like its sibling
- * func_002AA898): the ignored call_value is what orders the yaw loads.
+ * StepAngleTowardTarget returns a float (it ends by calling math_shortest_angle_delta, like its sibling
+ * math_approach_with_velocity): the ignored call_value is what orders the yaw loads.
  */
 void lift_l02_update_pal(Moby *object)
 {
@@ -72,7 +75,7 @@ void lift_l02_update_pal(Moby *object)
     Vec4 aim;
     Vec4 launch;
     Vec4 rotation;
-    LiftState *state = object->pvars;
+    MaktarNebulaLiftVars *state = object->pvars;
     s32 side;
     float distance;
     float target;
@@ -93,7 +96,7 @@ void lift_l02_update_pal(Moby *object)
             raise_kernel_trap();
         if (state->cameras[0] == -1 || state->cameras[1] == -1)
             raise_kernel_trap();
-        if (state->flag != -1) {
+        if (state->unk_78 != -1) {
             if (g_inventory_have_flags[0x1E]) {
                 DeleteMoby(object);
                 return;
@@ -109,12 +112,12 @@ void lift_l02_update_pal(Moby *object)
         if (object->next_seq != 2)
             anim_start_blended_pal(object, 2, 0, 1);
         index = state->stops[0];
-        qcopy_nc(&state->position, &g_matrix_l02_record_table[index].position);
-        qcopy_nc(&state->rotation, &g_matrix_l02_record_table[index].rotation);
+        qcopy_nc(&state->start_position, &g_matrix_l02_record_table[index].position);
+        qcopy_nc(&state->start_rotation, &g_matrix_l02_record_table[index].rotation);
         break;
     }
     case 4:
-        if (g_moby_group_flags[state->flag + (g_current_map_index[0] << 4)] & 0x80) {
+        if (g_moby_group_flags[state->unk_78 + (g_current_map_index[0] << 4)] & 0x80) {
             scale_vector(&delta, object, 0.0009765625f);
             if (fast_bsphere_check(&delta, 64.0f) == -1) {
                 s16 flags = (object->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
@@ -126,7 +129,7 @@ void lift_l02_update_pal(Moby *object)
         break;
     case 1: {
         LiftNode *record;
-        if (state->flag != -1 && g_inventory_have_flags[0x1E]) {
+        if (state->unk_78 != -1 && g_inventory_have_flags[0x1E]) {
             DeleteMoby(object);
             return;
         }
@@ -147,19 +150,19 @@ void lift_l02_update_pal(Moby *object)
             }
         } else if ((g_frame_l02_counter[0] & 0x3F) == 0) {
             float current;
-            side = (state->side + 1) & 1;
+            side = (state->unk_BC + 1) & 1;
             record = &g_matrix_l02_record_table[state->stops[side]];
             distance = vec_distance_xy((g_hero.motion.pos), &record->position);
-            record = &g_matrix_l02_record_table[state->stops[state->side]];
+            record = &g_matrix_l02_record_table[state->stops[state->unk_BC]];
             current = vec_distance_xy((g_hero.motion.pos), &record->position);
             if (distance < current) {
                 s32 index;
-                state->side = side;
+                state->unk_BC = side;
                 index = state->stops[side];
-                qcopy_nc(&state->position, &g_matrix_l02_record_table[index].position);
-                qcopy_nc(&state->rotation, &g_matrix_l02_record_table[index].rotation);
-                qcopy_nc(object->position, (&state->position));
-                qcopy_nc(object->rot, (&state->rotation));
+                qcopy_nc(&state->start_position, &g_matrix_l02_record_table[index].position);
+                qcopy_nc(&state->start_rotation, &g_matrix_l02_record_table[index].rotation);
+                qcopy_nc(object->position, &state->start_position);
+                qcopy_nc(object->rot, &state->start_rotation);
             }
         }
         break;
@@ -185,10 +188,10 @@ void lift_l02_update_pal(Moby *object)
             if (object->next_seq)
                 anim_start_blended_pal(object, 0, 0, 37);
         }
-        ApproachValue(&state->speed, g_lift_target_speed * 0.020000001f, g_lift_accel_step * 0.00040000002f);
-        vec_scale_to_length(&delta, object->rot_rows, state->speed);
+        ApproachValue(&state->unk_CC, g_lift_target_speed * 0.020000001f, g_lift_accel_step * 0.00040000002f);
+        vec_scale_to_length(&delta, object->rot_rows, state->unk_CC);
         delta.f[2] = 0.0f;
-        FastVecAdd(&state->position, &state->position, &delta);
+        FastVecAdd(&state->start_position, &state->start_position, &delta);
         i = 0;
         count = 2;
         layer = 0x10000;
@@ -242,21 +245,21 @@ void lift_l02_update_pal(Moby *object)
             state->sound = -1;
             anim_start_immediate((s8 *)object, 2, 0);
             moby_set_state(object, 3, -1);
-            state->side = (state->side + 1) & 1;
+            state->unk_BC = (state->unk_BC + 1) & 1;
             {
-                s32 index = state->stops[state->side];
-                qcopy_nc(&state->position, &g_matrix_l02_record_table[index].position);
-                qcopy_nc(&state->rotation, &g_matrix_l02_record_table[index].rotation);
+                s32 index = state->stops[state->unk_BC];
+                qcopy_nc(&state->start_position, &g_matrix_l02_record_table[index].position);
+                qcopy_nc(&state->start_rotation, &g_matrix_l02_record_table[index].rotation);
             }
-            euler_rotation_basis(object->rot_rows, &state->rotation);
-            record = &g_matrix_l02_record_table[state->launch_nodes[state->side]];
+            euler_rotation_basis(object->rot_rows, &state->start_rotation);
+            record = &g_matrix_l02_record_table[state->launch_nodes[state->unk_BC]];
             FastVecScale(&launch, record, -0.9f);
             FastVecAdd(&launch, &launch, &record->position);
             qcopy_nc(&rotation, (&record->rotation));
             hero_reset_position_and_direction_pal(&launch, &rotation, 0, 1);
             hero_start_target_state(&record->position, 1, record->rotation.f[2]);
             cam_set_mode_state(0);
-            cam_reset_entry(state->cameras[state->side]);
+            cam_reset_entry(state->cameras[state->unk_BC]);
             lift_apply_wobble_pal(object);
         }
         break;
@@ -264,7 +267,7 @@ void lift_l02_update_pal(Moby *object)
     case 3:
         ApproachValue(g_grab_highlight_level, 0.0f, 0.040000003f);
         if (g_grab_highlight_level[0] <= 0.0f) {
-            state->speed = 0.0f;
+            state->unk_CC = 0.0f;
             moby_set_state(object, 1, -1);
         }
         break;
@@ -272,5 +275,5 @@ void lift_l02_update_pal(Moby *object)
     if (object->in_view)
         lift_apply_wobble_pal(object);
     FastVecSub(&delta, object->position, &old_position);
-    moby_ride_from_poses((u8 *)state + 0x20, &delta, &old_rotation, object->rot);
+    moby_ride_from_poses(state->pad_020, &delta, &old_rotation, object->rot);
 }

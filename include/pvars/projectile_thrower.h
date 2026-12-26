@@ -2,6 +2,7 @@
 #define PVARS_PROJECTILE_THROWER_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

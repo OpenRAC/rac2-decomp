@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L19_004289C0, the PAL copy of func_L19_00423270: the same C, where 0.016666668f becomes
+
+/* EmitGrelbinGlowSprites_pal, the PAL copy of EmitGrelbinGlowSprites: the same C, where 0.016666668f becomes
    0.020000001f and the fade 255 - x over 255 becomes 212 - (x * 5 + 2) / 6 over 212. The scale makes
    the loop too long for loop.c to hoist its constants, so the floats stay literals in the loop and
    the 20 is a local set before it, which lets i * spacing still reduce to a counter. */

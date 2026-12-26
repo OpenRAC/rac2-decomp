@@ -1,16 +1,22 @@
 #include "common.h"
+#include "structs/hit_info.h"
+#include "structs/usage_stat.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/particles.h"
 #include "game/camera.h"
-#include "game/audio.h"
+#include "game/collision.h"
 #include "game/gameplay.h"
-#include "game/moby.h"
+#include "game/particles.h"
 #include "game/ui.h"
-/* func_L23_002C38B0 (Damosel Orbit): the hero's per-frame state handler, a switch on the
+#include "game/audio.h"
+
+extern int moby_is_in_special_class_range(struct Moby *moby);
+extern void moby_trail_start(void *target, struct MobyTrail *object);
+extern void moby_trail_update(int, int);
+/* hero_l23_update_state_machine (Damosel Orbit): the hero's per-frame state handler, a switch on the
    state at 0x2294 through one 147-entry jump table over 63 bodies (37236 bytes, level 23
-   only; twin of func_L22_002BF1B0).  One function: one prologue, one return.
+   only; twin of hero_l22_update_state_machine).  One function: one prologue, one return.
 
    The unit's flags (config/cflags.txt) are each needed by retail's code:
    -ffast-math      max.s at 0x002C4234;
@@ -47,13 +53,12 @@ extern char g_drive_velocity_view[];
 
 extern unsigned char g_hero_l23_motion_params[];
 extern unsigned char g_hero_l23_state_block[];
-typedef struct { u16 count; u16 pad; u32 time; u32 levels; } StatRecord;
-typedef struct { StatRecord records[32]; } StatTable;
+typedef struct { UsageStat records[32]; } StatTable;
 extern StatTable g_progress_statistics;
 extern u16 g_hero_state_machine_word;
 extern unsigned int g_frame_counter __attribute__((sda));
 extern unsigned int g_current_map_index __attribute__((sda));
-extern u32 g_pad_pressed_flags;  /* the pad-buttons word inside D_00138180 */
+extern u32 g_pad_pressed_flags;  /* the pad-buttons word inside g_pad_state */
 /* Counts one more event for progress statistic `index` (the count stops at 0xFFFF), records the
    latest frame time it happened, and marks the current level in its level mask (the top bit is
    always set). */
@@ -62,8 +67,8 @@ static __inline__ void stat_bump(StatTable *table, int index)
     u32 clock;
     if (table->records[index].count < 0xFFFF) table->records[index].count++;
     clock = g_frame_counter;
-    if (table->records[index].time < clock) table->records[index].time = clock;
-    table->records[index].levels = (table->records[index].levels | (1 << g_current_map_index)) | 0x80000000;
+    if (table->records[index].last_time < clock) table->records[index].last_time = clock;
+    table->records[index].level_mask = (table->records[index].level_mask | (1 << g_current_map_index)) | 0x80000000;
 }
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
 extern unsigned char g_hero_override_flag __attribute__((sda));
@@ -110,14 +115,10 @@ extern void set_hero_animation(int, int, float);
 extern void hero_apply_mode_transform(void *, void *, float);
 extern void hero_build_relative_point(void *, int, float, float, float);
 extern void hero_apply_mode_transform_reversed(void *, void *, float);
-extern void cam_offset_point_by_side_direction(void *, void *, float);
-extern float cam_get_view_space_height(void *);
-extern void cam_set_view_space_vector_length(void *, void *, float);
 extern void UpdateHeroAimTarget(float, float, float);
 extern void hero_slide_along_walls(int);
 
-extern int CollLine(void *, void *, int, void *, int);
-extern int coll_process_hit(float, void *, int, void *, void *);
+extern int coll_process_hit(void *, float, int, void *, void *);
 extern void vec_set_length_xy(void *, void *, float);
 extern float fast_subtract_rotations(float, float);
 extern float FastDiffRots(float, float);
@@ -125,24 +126,21 @@ extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern void moby_queue_hit(void *, void *, int, void *, void *, float);
 extern float ApproachValue(void *, float, float);
 extern float math_spring_float_to_goal(void *, void *, float, float, float, float);
-extern float math_shortest_angle_delta(float, int, float);
-extern void StepAngleTowardTarget(void *, int, float, float);
+extern float math_shortest_angle_delta(int, float, float);
 extern float math_approach_with_velocity(void *, float, void *, float, float, float, int);
 extern void vec_clamp_length(void *, float);
-extern void RippleDisturb(void *, void *, int, float, float, float, float);
 
 extern int fast_dec_word_timer(void *);
-extern void func_002A0F48(void *);
+extern void refresh_moby_spatial_bounds(void *);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern void part_spawn_white_flash(void *, void *, int, float);
 extern void pad_clamp_stick_to_unit_range(void *, void *, float);
 extern void hero_get_overhead_hand_pos(void *);
 extern void hero_rotate_matrix(float, float, float);
 extern void hero_cancel_velocity_into_wall(void);
 extern void ApproachHeroVelocity(float);
 extern void hero_update_height_offset(void);
-extern void hero_build_relative_offset(void *, int, float, float, float);
-extern int func_L00_002EE4D8(void *, void *, float);
+extern void hero_build_relative_offset(void *, float, float, float, int);
+extern int clamp_vec_length_xy(void *, void *, float);
 extern int math_lerp_int(int, int, float);
 extern u32 g_frame_l23_counter __attribute__((sda));
 extern float g_speed_blend_table[], g_hero_push_scale_table[];
@@ -154,29 +152,16 @@ extern int math_solve_quadratic(float *,float *,float,float,float);
 extern float math_blend_table_entries_by_clock(float *,int);
 extern void moby_trail_add_copy(void *,int,int,float);
 extern void vec_add_offset(void *,void *,float,float,float);
-extern int shop_get_entry_for_state(int);
 extern float g_hero_distance_speed_params[][4] __attribute__((sda));
-extern s32 coll_sweep_from_object(u8 *object, const Vec4A *position, s32 mask, float radius, float strength, float direction_scale, s32 type, s32 kind, s32 last);
+extern s32 coll_sweep_from_object(u8 *object, const Vec4A *position, float radius, s32 mask, float strength, float direction_scale, s32 type, s32 kind, s32 last);
 extern void charged_shot_spawn_or_move(u8 *object, const Vec4A *position, s32 alternate);
 extern void vec_add_transformed_point(u8 *object, Vec4A *out, float x, float y, float z);
 extern s32 math_update_angle_and_blend(float *angle, s32 first_color, s32 second_color, float step);
 extern s32 Spline_AdvanceByDistance(void *path, Vec4A *out, s32 *index, float *fraction, float step, s32 wrap);
-extern s32 find_nearest_path_point(void *path, Vec4A *position, Vec4A *state, s32 *index, float *fraction,
-                            s32 wrap, float max_distance, float first, float second);
 extern void hero_apply_reference_tilt_rotation(const Vec4A *input, Vec4A output_matrix[4], s32 mode,
                             float first, float second, float third);
 
-typedef struct Probe48 {
-    Vec4A vector;            /* +00..0f; w is the strength */
-    u32 unused10;
-    u32 unused14;
-    u8 type;                /* +18 */
-    u8 kind;                /* +19 */
-    u16 id;                 /* +1a */
-    u32 unused1c[5];
-} Probe48;
 
-typedef union Vec { U128 q; f32 f[4]; } Vec;
 /* Runs the hero's whole per-frame behaviour: picks the code for the current hero state (walking, jumping, swinging, hurt, and so on) and moves the hero. */
 void hero_l23_update_state_machine(void)
 {
@@ -305,7 +290,7 @@ void hero_l23_update_state_machine(void)
         } state_49;
         struct {
             Vec4A effect_position;
-            Probe48 probe;
+            HitInfo probe;
             Vec4A local_offset;
             Vec4A midpoint;
         } state_5d;
@@ -321,8 +306,8 @@ void hero_l23_update_state_machine(void)
         struct {
             Vec4A effect_position;
         } state_59;
-        struct { Vec s00, s10, s20, s30, s40, s50, s60; } mine;
-        struct { Vec a, b, m1[4], e, m2[4], vB0, vC0, vD0; } mine2b;
+        struct { Vec4 s00, s10, s20, s30, s40, s50, s60; } mine;
+        struct { Vec4 a, b, m1[4], e, m2[4], vB0, vC0, vD0; } mine2b;
     } workspace;
 
     /* One arm per hero state; most end at `finish`. */
@@ -413,7 +398,7 @@ case HERO_STATE_DYING: case HERO_STATE_MAGNET_ATTACK: case HERO_STATE_STAND_STIL
                 ((Moby *)player->freeze_moby)->update_dist = 0;
                 ((Moby *)player->freeze_moby)->alpha = 0;
                 ((Moby *)player->freeze_moby)->flags |= 0x800;
-                func_002A0F48(player->freeze_moby);
+                refresh_moby_spatial_bounds(player->freeze_moby);
                 PlayMobySound(0, 0, player->freeze_moby);
             }
         }
@@ -425,11 +410,11 @@ case HERO_STATE_DYING: case HERO_STATE_MAGNET_ATTACK: case HERO_STATE_STAND_STIL
             source = player->moby;
             qcopy(effect->position, source->position);
             qcopy(effect->rot, source->rot);
-            func_002A0F48(effect);
+            refresh_moby_spatial_bounds(effect);
         }
         }
         g_hero.motion.velocity[2] = 0.0f;
-        func_L00_002EE4D8(g_hero.motion.velocity, g_hero.motion.velocity, vec_length_xy(g_hero.motion.velocity) * 0.92f);
+        clamp_vec_length_xy(g_hero.motion.velocity, g_hero.motion.velocity, vec_length_xy(g_hero.motion.velocity) * 0.92f);
         hero_update_height_offset();
         break;
 
@@ -505,8 +490,8 @@ case HERO_STATE_SWIM: case HERO_STATE_SWIM_IDLE: case HERO_STATE_HYDRO_PACK_DASH
             }
             {
                 u32 clock = g_frame_counter;
-                if (g_progress_statistics.records[11].time < clock) g_progress_statistics.records[11].time = clock;
-                g_progress_statistics.records[11].levels = (g_progress_statistics.records[11].levels | (1 << g_current_map_index)) | 0x80000000;
+                if (g_progress_statistics.records[11].last_time < clock) g_progress_statistics.records[11].last_time = clock;
+                g_progress_statistics.records[11].level_mask = (g_progress_statistics.records[11].level_mask | (1 << g_current_map_index)) | 0x80000000;
             }
         } else g_hero.swim_hard_press_frames=0;
     } else {g_hero.jump_button_frames=0;g_hero.swim_hard_press_frames=0;}
@@ -616,7 +601,7 @@ case HERO_STATE_SWIM_HURT:
     EmitHeroRandomizedMotionEffects(amount, 0, 0);
     g_hero.motion.velocity[2] = 0.0f;
     speed = vec_length_xy(g_hero.motion.velocity);
-    func_L00_002EE4D8(g_hero.motion.velocity, g_hero.motion.velocity, speed * 0.920000017f);
+    clamp_vec_length_xy(g_hero.motion.velocity, g_hero.motion.velocity, speed * 0.920000017f);
     hero_slide_along_walls(0);
     break;
 }
@@ -628,7 +613,7 @@ case HERO_STATE_WATER_SURFACE_HURT:
     part_spawn_jittered_after_delay(15, 30);
     g_hero.motion.velocity[2] = 0.0f;
     speed = vec_length_xy(g_hero.motion.velocity);
-    func_L00_002EE4D8(g_hero.motion.velocity, g_hero.motion.velocity, speed * 0.920000017f);
+    clamp_vec_length_xy(g_hero.motion.velocity, g_hero.motion.velocity, speed * 0.920000017f);
     hero_slide_along_walls(0);
     hero_update_height_offset();
     break;
@@ -1038,7 +1023,7 @@ case HERO_STATE_WRENCH_SLAM:
         workspace.state_14.u.contact[24] = 0;
         workspace.state_14.u.contact[25] = 1;
         *(u16 *)(workspace.state_14.u.contact + 26) = 71;
-        coll_process_hit(0.4f, &workspace.state_14.delta, 0x10, g_hero.moby, workspace.state_14.u.contact);
+        coll_process_hit(&workspace.state_14.delta, 0.4f, 0x10, g_hero.moby, workspace.state_14.u.contact);
     }
     if (math_is_below_plane_within_depth(25.7f)) {
         actuator_play_pattern(25);
@@ -1083,7 +1068,7 @@ case HERO_STATE_WRENCH_THROW: case HERO_STATE_AIMED_ATTACK:
                 correction = hero_get_direction_angle_delta(g_hero.melee_target_dir, 1);
             } else {
                 angle = fast_subtract_rotations(g_hero.attack_target_yaw, g_hero.motion.rot[2]);
-                correction = math_shortest_angle_delta(g_hero.attack_target_yaw, 1, g_hero.motion.rot[2]);
+                correction = math_shortest_angle_delta(1, g_hero.attack_target_yaw, g_hero.motion.rot[2]);
             }
             if (correction < 4.3633237f) sharp = 1;
 
@@ -1267,21 +1252,21 @@ case HERO_STATE_WALLOPER_ATTACK:
             workspace.state_1f.point.y=FastSin(angle)*0.8f;
             workspace.state_1f.point.z=0.55f;
             FastVecAdd(&workspace.state_1f.point,&workspace.state_1f.point,g_hero.motion.pos);
-            hit=coll_process_hit(0.8f, &workspace.state_1f.point, 0, target, workspace.state_1f.query);
+            hit=coll_process_hit(&workspace.state_1f.point, 0.8f, 0, target, workspace.state_1f.query);
             part_emit_effects_at_nearby_mobys(target,hit);
             angle=FastAddRotations(g_hero.motion.rot[2],-0.87266469f);
             workspace.state_1f.point.x=FastCos(angle)*0.8f;
             workspace.state_1f.point.y=FastSin(angle)*0.8f;
             workspace.state_1f.point.z=0.55f;
             FastVecAdd(&workspace.state_1f.point,&workspace.state_1f.point,g_hero.motion.pos);
-            hit=coll_process_hit(0.8f, &workspace.state_1f.point, 0, g_hero.moby, workspace.state_1f.query);
+            hit=coll_process_hit(&workspace.state_1f.point, 0.8f, 0, g_hero.moby, workspace.state_1f.query);
             part_emit_effects_at_nearby_mobys(target,hit);
             angle=FastAddRotations(g_hero.motion.rot[2],0.87266469f);
             workspace.state_1f.point.x=FastCos(angle)*0.8f;
             workspace.state_1f.point.y=FastSin(angle)*0.8f;
             workspace.state_1f.point.z=0.55f;
             FastVecAdd(&workspace.state_1f.point,&workspace.state_1f.point,g_hero.motion.pos);
-            hit=coll_process_hit(0.8f, &workspace.state_1f.point, 0, target, workspace.state_1f.query);
+            hit=coll_process_hit(&workspace.state_1f.point, 0.8f, 0, target, workspace.state_1f.query);
             part_emit_effects_at_nearby_mobys(target,hit);
         }
     }
@@ -1442,7 +1427,7 @@ case HERO_STATE_CHARGE_BOOTS:
     }
     FastVecScale(&workspace.state_7b.target_position, g_hero.motion.displacement, 3.0f);
     FastVecAdd(&workspace.state_7b.target_position, &workspace.state_7b.target_position, g_hero.motion.body_center);
-    hits = coll_process_hit(0.569999993f, &workspace.state_7b.target_position, 0, g_hero.moby, 0);
+    hits = coll_process_hit(&workspace.state_7b.target_position, 0.569999993f, 0, g_hero.moby, 0);
     if (hits != 0) {
         FastVecScale(&workspace.state_7b.impulse, g_hero.motion.displacement, 7.0f);
         for (i = 0; i < hits; ++i) {
@@ -1755,7 +1740,7 @@ case HERO_STATE_GRIND: case HERO_STATE_GRIND_JUMP: case HERO_STATE_GRIND_RAIL_TR
             workspace.state_27.direction.x=FastCos(angle);workspace.state_27.direction.y=FastSin(angle);workspace.state_27.direction.z=0.0f;
             make_hit_descriptor(workspace.state_27.u.query, g_hero.moby, 0x10000, 1.0f, &workspace.state_27.direction);
             qcopy(&workspace.state_27.position, g_hero.motion.pos);workspace.state_27.position.z+=0.6f;
-            coll_process_hit(1.0f, &workspace.state_27.position, 0x10, g_hero.moby, workspace.state_27.u.query);
+            coll_process_hit(&workspace.state_27.position, 1.0f, 0x10, g_hero.moby, workspace.state_27.u.query);
         }
         break;
     }
@@ -1903,7 +1888,7 @@ case HERO_STATE_FATAL_FALL:
     ApproachValue(&g_hero.fixed_pivot_rot_y, g_hero.fatal_fall_tumble_target_y, 0.00242406875f);
     hero_start_pose_offset(g_hero.fatal_fall_roll_rate, g_hero.fixed_pivot_rot_y, 0.0f);
     speed = vec_length_xy(g_hero.motion.velocity);
-    func_L00_002EE4D8(g_hero.motion.velocity, g_hero.motion.velocity, speed * 0.899999976f);
+    clamp_vec_length_xy(g_hero.motion.velocity, g_hero.motion.velocity, speed * 0.899999976f);
     hero_apply_mode_transform(g_hero.motion.velocity, g_hero.motion.velocity, g_hero.fall_state_gravity);
     speed = cam_get_view_space_height(g_hero.motion.velocity);
     if (speed < -0.833333373f) {
@@ -2089,7 +2074,7 @@ case HERO_STATE_GIANT_CLANK_JUMP: case HERO_STATE_QUICKSAND_JUMP: case HERO_STAT
 
         int count, i;
         hero_build_relative_point(&workspace.state_07.origin, 1, 0.8f, 0.0f, 0.3f);
-        count = coll_process_hit(0.9f, &workspace.state_07.origin, 0, g_hero.moby, 0);
+        count = coll_process_hit(&workspace.state_07.origin, 0.9f, 0, g_hero.moby, 0);
         if (count) {
             FastVecScale(&workspace.state_07.endpoint, g_hero.motion.displacement, 7.0f);
             for (i = 0; i < count; i++) {
@@ -2233,7 +2218,7 @@ case HERO_STATE_CLANK_IDLE: case HERO_STATE_CLANK_DYING:
             moby_transform_joint_to_world(g_hero.moby, side | 1, &workspace.mine.s20);
             FastVecAdd(&workspace.mine.s00, &workspace.mine.s10, &workspace.mine.s20);
             FastVecScale(&workspace.mine.s00, &workspace.mine.s00, 0.5f);
-            coll_sweep_from_object(g_hero.moby, &workspace.mine.s00, 0x10000, 0.25f, 1.0f, 1.0f, 0, 1, 0);
+            coll_sweep_from_object(g_hero.moby, &workspace.mine.s00, 0.25f, 0x10000, 1.0f, 1.0f, 0, 1, 0);
         }
         ApproachValue(&g_hero.anim_speed, 1.0f, 0.2f);
         if (g_hero.heading_locked || g_hero.melee_target) {
@@ -2323,7 +2308,7 @@ case HERO_STATE_CLANK_RUN: case 0x4C:
 case HERO_STATE_CLANK_HURT:
 {
     float speed=vec_length_xy(g_hero.motion.velocity)*(g_hero.air_frames?0.99f:0.92f);
-    func_L00_002EE4D8(g_hero.motion.velocity,g_hero.motion.velocity,speed);
+    clamp_vec_length_xy(g_hero.motion.velocity,g_hero.motion.velocity,speed);
     g_hero.motion.velocity[2]=0.0f;
     if (g_hero.air_frames) { hero_apply_mode_transform(g_hero.motion.velocity,g_hero.motion.resolved_velocity,0.0061111115f); break; }
     { hero_apply_mode_transform(g_hero.motion.velocity, g_hero.motion.velocity, 0.004f); break; }
@@ -2379,21 +2364,21 @@ case HERO_STATE_GIANT_CLANK_PUNCH:
     if (g_hero.anim_changing == 0) {
         hero_build_relative_point(&workspace.state_5d.local_offset, 0, 2.4f, 0.0f, 0.0f);
         make_hit_descriptor(&workspace.state_5d.probe, g_hero.moby, 0xb0000, 50.0f, &workspace.state_5d.local_offset);
-        workspace.state_5d.probe.vector.w = 5627.9248f; /* exact bits 0x45afdf66 */
-        workspace.state_5d.probe.type = 7;
-        workspace.state_5d.probe.kind = 1;
-        workspace.state_5d.probe.id = g_hero.moby->oclass;
+        workspace.state_5d.probe.push.f[3] = 5627.9248f; /* exact bits 0x45afdf66 */
+        workspace.state_5d.probe.kind = 7;
+        workspace.state_5d.probe.strength = 1;
+        workspace.state_5d.probe.source_class = g_hero.moby->oclass;
         switch (g_hero.attack_record) {
         case 0:
             if (7.0f < g_hero.anim_frame && g_hero.anim_frame < 14.0f) {
                 moby_transform_joint_to_world(g_hero.moby, 3, &workspace.state_5d.effect_position);
-                coll_process_hit(2.70000005f, &workspace.state_5d.effect_position, 0x10, g_hero.moby, &workspace.state_5d.probe);
+                coll_process_hit(&workspace.state_5d.effect_position, 2.70000005f, 0x10, g_hero.moby, &workspace.state_5d.probe);
             }
             break;
         case 1:
             if (7.0f < g_hero.anim_frame && g_hero.anim_frame < 14.0f) {
                 moby_transform_joint_to_world(g_hero.moby, 4, &workspace.state_5d.effect_position);
-                coll_process_hit(2.70000005f, &workspace.state_5d.effect_position, 0x10, g_hero.moby, &workspace.state_5d.probe);
+                coll_process_hit(&workspace.state_5d.effect_position, 2.70000005f, 0x10, g_hero.moby, &workspace.state_5d.probe);
             }
             break;
         case 2:
@@ -2402,7 +2387,7 @@ case HERO_STATE_GIANT_CLANK_PUNCH:
                 moby_transform_joint_to_world(g_hero.moby, 4, &workspace.state_5d.midpoint);
                 FastVecAdd(&workspace.state_5d.midpoint, &workspace.state_5d.effect_position, &workspace.state_5d.midpoint);
                 FastVecScale(&workspace.state_5d.midpoint, &workspace.state_5d.midpoint, 0.5f);
-                coll_process_hit(2.70000005f, &workspace.state_5d.midpoint, 0x10, g_hero.moby, &workspace.state_5d.probe);
+                coll_process_hit(&workspace.state_5d.midpoint, 2.70000005f, 0x10, g_hero.moby, &workspace.state_5d.probe);
             }
             break;
         }
@@ -2460,7 +2445,7 @@ case HERO_STATE_GIANT_CLANK_FALL:
 
     hero_resolve_stick_direction(0.216666684f, 0);
     hero_build_relative_point(&workspace.state_58.effect_position, 1, 0.0f, 0.0f, -1.0f);
-    coll_sweep_from_object(g_hero.moby, &workspace.state_58.effect_position, 0x30000, 3.5f, 2.0f, 1.0f, 0, 1, 0);
+    coll_sweep_from_object(g_hero.moby, &workspace.state_58.effect_position, 3.5f, 0x30000, 2.0f, 1.0f, 0, 1, 0);
     if (g_hero.move_lock_timer == 0) hero_update_airborne_steering();
     hero_apply_mode_transform(g_hero.motion.velocity, g_hero.motion.velocity, 0.0102777779f);
     if (cam_get_view_space_height(g_hero.motion.velocity) < -0.950000048f) {
@@ -2479,8 +2464,8 @@ case HERO_STATE_GIANT_CLANK_RUN:
     FastDiffRots(g_hero.motion.rot[2], g_hero.motion.move_yaw);
     for (i = 0; i < 3; ++i) {
         float angle = FastAddRotations(-0.785398245f, (float)i * 0.785398245f);
-        hero_build_relative_offset(&workspace.state_57.effect_position, 1, 1.79999995f, angle, 1.39999998f);
-        coll_sweep_from_object(g_hero.moby, &workspace.state_57.effect_position, 0x04000000, 2.70000005f, 2.0f, 1.0f, 0, 1, 0);
+        hero_build_relative_offset(&workspace.state_57.effect_position, 1.79999995f, angle, 1.39999998f, 1);
+        coll_sweep_from_object(g_hero.moby, &workspace.state_57.effect_position, 2.70000005f, 0x04000000, 2.0f, 1.0f, 0, 1, 0);
     }
     shared_limit = 0.078539826f;
     hero_resolve_stick_direction(0.216666684f, 0);
@@ -2547,7 +2532,7 @@ case 0x5a:
     vec_scale_to_length(&workspace.state_59.effect_position, g_hero.motion.velocity, 3.5f);
     vec_add_transformed_point(g_hero.moby, &workspace.state_59.effect_position, 0.0f, 0.0f, 2.0f);
     FastVecAdd(&workspace.state_59.effect_position, &workspace.state_59.effect_position, g_hero.motion.pos);
-    coll_sweep_from_object(g_hero.moby, &workspace.state_59.effect_position, 0xb0000, 5.0f, 100.0f, 1.0f, 0, 1, 0);
+    coll_sweep_from_object(g_hero.moby, &workspace.state_59.effect_position, 5.0f, 0xb0000, 100.0f, 1.0f, 0, 1, 0);
     length = cam_get_view_space_vector_length(g_hero.motion.velocity);
     if (0.0833333358f < length) {
         FastVecScale(g_hero.motion.move_dir, g_hero.motion.velocity, -1.0f);

@@ -1,9 +1,9 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 /* Decodes the map screen occlusion data into the destination, using the compressed method when the first bit of the source is set. */
 void map_decode_occlusion(char *destination, unsigned char *source, int argument)
 {
-    extern void map_empty_stub(void);
     extern void map_decode_compressed_occlusion(char *, unsigned char *, int);
     extern void map_expand_mask_to_pixels(char *, unsigned char *);
     extern int g_map_occlusion_flag;

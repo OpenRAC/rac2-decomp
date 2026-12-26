@@ -5,6 +5,7 @@
 #include "pvars/breakable_debris4486.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/impact.h"
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,int,int,int,int,unsigned char,int);
 extern int g_debris_piece_lifetime __attribute__((sda));
 extern int g_debris_piece_spread_range __attribute__((sda));
@@ -14,7 +15,8 @@ extern void *part_spawn_spark_moby_pal(void *,void *,void *,int,float,float);
 
 /* Breakable debris: when its effect slot is hit, breaks into pieces and shoots out lower few sparks (PAL: 50 Hz speeds). */
 void breakable_l18_debris_update_pal(Moby *moby) {
-    u8 *vars=moby->pvars, *hit;
+    u8 *vars=moby->pvars;
+    Impact *hit;
     int spark_count, i;
     float lower[4] __attribute__((aligned(16))), upper[4] __attribute__((aligned(16)));
     float spread[4] __attribute__((aligned(16)));
@@ -26,8 +28,8 @@ void breakable_l18_debris_update_pal(Moby *moby) {
             *(VecQuad *)spread=0;
             spread[0]=3.0f;
             spread[1]=3.0f;
-            *(float *)(hit+0x18)=0.75f;
-            FastVecScale(lower,hit+0x10,math_random_float_range(6.0f,8.0f));
+            hit->push[2]=0.75f;
+            FastVecScale(lower,hit->push,math_random_float_range(6.0f,8.0f));
             qcopy(upper,lower);
             FastVecSub(lower,lower,spread);
             FastVecAdd(upper,upper,spread);

@@ -50,7 +50,6 @@ extern int g_weapon_menu_slots[] MACRO_ADDR;
 extern unsigned char g_subtitles_option[] MACRO_ADDR;
 extern unsigned char g_status_flag_b MACRO_ADDR;
 extern char g_save_packet_scratch[];
-extern void save_build_packet(char *);
 
 /* Resets the game for a fresh run but keeps the collected items, weapon records and unlocks. Then it can start saving into a slot. */
 void level_restart_keep_progress_pal(int selected)

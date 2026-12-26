@@ -22,7 +22,7 @@ extern float g_glowing_beam_drop __attribute__((sda));
 extern float g_glowing_beam_phase_scale __attribute__((sda));
 extern int g_glowing_beam_colors[] __attribute__((sda));
 extern int D_L03_001B05E0_gp[] SDATA(D_L03_001B05E0);
-/* Emits four particles at the actor, then builds two quads and draws them once per D_L03_001B05D0
+/* Emits four particles at the actor, then builds two quads and draws them once per g_glowing_beam_step_count
    step, fading between the state's two phase colours. `alpha` also supplies the w of both end vectors. */
 /* Draws a glowing beam: puffs of sparks at the object, then two scrolling strips that fade out along their length. */
 void gfx_l03_draw_glowing_beam(Moby *moby)

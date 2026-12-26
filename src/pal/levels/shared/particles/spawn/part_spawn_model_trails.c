@@ -2,7 +2,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/particles.h"
-/* func_PAL_L00_003EC0E0, the PAL copy of func_L00_003E7E40: the same C, where wrap *(const int *)(info + 8) (((int)({e}) * 5 + 2) / 6); lit 10 becomes 8; rewrap func_002A7820(D_L00_001B0690_gp, D_L00_001B0694). */
+
+/* part_spawn_model_trails_pal, the PAL copy of part_spawn_model_trails: the same C, where wrap *(const int *)(info + 8) (((int)({e}) * 5 + 2) / 6); lit 10 becomes 8; rewrap math_random_int_range(D_L00_001B0690_gp, g_trail_duration_max). */
 #include "structs/vector.h"
 
 typedef float TrailVector[4] __attribute__((aligned(16)));

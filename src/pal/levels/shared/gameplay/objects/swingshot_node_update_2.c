@@ -1,6 +1,9 @@
 #include "common.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/collision.h"
+#include "game/ui.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,12 +16,9 @@ typedef struct {
     f32 f20;
 } FollowVars;
 extern u32 g_pad_pressed_flags;
-extern unsigned int shop_get_entry_for_state(int);
 extern unsigned int hero_l22_set_move_state_pal(int, int);
 extern void set_hero_animation_pal(int, int, float);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
-extern int CollLine(void *, void *, int, void *, void *);
-extern void gfx_add_draw_callback_first(void (*)(char *), char *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern s32 swingshot_hook_spawn_pal(s32 arg0, f32 fparg0);
 extern void DrawWavyLinkStrip(char *);

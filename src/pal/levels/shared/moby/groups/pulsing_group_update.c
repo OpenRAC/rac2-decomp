@@ -34,8 +34,8 @@ typedef struct L12Kind348Entity {
 extern L12PairWord g_pulsing_group_tween_colors;
 
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
-   counter D_L12_001B29C8 differs from the object's word at +0x350, walks the object's group
-   and refreshes every live entity of kind 0x11EB, then registers func_L12_004281D8. */
+   counter g_frame_l12_counter differs from the object's word at +0x350, walks the object's group
+   and refreshes every live entity of kind 0x11EB, then registers group_draw_entity_glows. */
 void pulsing_group_update_pal(Moby *group) {
     L12Kind348 *vars = group->pvars;
     L12PairWord colors = g_pulsing_group_color_pair;

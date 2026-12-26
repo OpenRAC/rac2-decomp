@@ -1,14 +1,18 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "pvars/guard.h"
 #include "pvars/mutant_squirrel.h"
 #include "pvars/todano_subtitle_triggers.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-#include "game/moby.h"
 #include "vector_math.h"
 #include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/particles.h"
 #include "game/text.h"
+
 
 extern u8 *g_moby_list_start __attribute__((sda));
 
@@ -16,19 +20,9 @@ extern u16 *g_moby_l12_group_lists[];
 
 extern s32 g_tourist_wait_counter __attribute__((sda));
 
-extern s32 func_31DEF0(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 
-extern void func_31E1D0(void *arg0, s32 arg1, s32 arg2);
+extern void vec_clamp_length(f32 *buf, f32 x);
 
-extern void func_2F1958(f32 *buf, u8 *arg1, u8 *arg2);
-
-extern void func_323F98(f32 *buf, f32 x);
-
-extern void func_2F1928(u8 *arg0, u8 *arg1, f32 *buf);
-
-extern void func_321940(u8 *arg0, s32 arg1, f32 x, f32 y);
-
-extern void func_3239B8(void *arg0, void *arg1, s32 arg2, f32 x, f32 y);
 
 extern s32 g_slot_timer_threshold __attribute__((sda));
 
@@ -40,9 +34,8 @@ extern u16 g_slot_timer_reset_value __attribute__((sda));
 
 extern f32 g_slot_timer_effect_param __attribute__((sda));
 
-extern s32 func_2F15C8(void *arg0);
+extern s32 FastDecTimer(void *arg0);
 
-extern s32 func_31E2E0(s32 arg0, s32 arg1);
 
 extern void func_3296A8(void *arg0, void *arg1, s32 arg2, f32 x, s32 arg3);
 
@@ -74,20 +67,20 @@ void sub_object_start_move(Moby *object, u8 *source_obj, u8 *dims, s32 first_ent
     u16 old_flags;
 
     if (object->next_seq != 0xA)
-        func_31DEF0(object, 0xA, 0, 5);
+        anim_start_blended(object, 0xA, 0, 5);
     if (object->command != 8)
-        func_31E1D0(object, 8, 1);
-    func_2F1958(move_vec, source_obj, object->position);
-    func_323F98(move_vec, 0.16666667f);
-    func_2F1928(object->position, object->position, move_vec);
-    func_321940(&object->rot[2], 0, *(f32 *)(dims + 8), 0.20943954f);
+        moby_set_state(object, 8, 1);
+    FastVecSub(move_vec, source_obj, object->position);
+    vec_clamp_length(move_vec, 0.16666667f);
+    FastVecAdd(object->position, object->position, move_vec);
+    StepAngleTowardTarget(&object->rot[2], 0, *(f32 *)(dims + 8), 0.20943954f);
     if (first_entry != 0) {
         old_flags = object->flags;
         g_tourist_wait_counter = g_tourist_wait_counter + 1;
         object->collision = 0;
         object->flags = (old_flags | 0x41) & 0xEFFF;
-        func_3239B8(object, object->position, -1, 1.0f, 0.0f);
-        func_31E1D0(object, 1, 0);
+        part_spawn_explosion_with_sparks(object, object->position, -1, 1.0f, 0.0f);
+        moby_set_state(object, 1, 0);
     }
 }
 
@@ -99,13 +92,13 @@ void slot_timers_update(Moby *object) {
     if (*(u8 *)((u8 *)state + 0x2EA) != 0) {
         *(u8 *)((u8 *)state + 0x2EA) = 0;
         if (*(s16 *)&state->head_turn.manip.joint < g_slot_timer_threshold)
-            *(s16 *)&state->head_turn.manip.joint = func_31E2E0(g_guard_cooldown_min, g_guard_cooldown_max);
+            *(s16 *)&state->head_turn.manip.joint = math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max);
     }
-    if (func_2F15C8((s16 *)&state->head_turn.manip.joint) == 0)
+    if (FastDecTimer((s16 *)&state->head_turn.manip.joint) == 0)
         *(u16 *)&state->head_turn.manip.next = g_slot_timer_reset_value;
-    func_2F15C8(&state->head_turn.manip.scale_on);
-    func_2F15C8((u8 *)state + 0x2E6);
-    func_2F15C8((u16 *)&state->head_turn.manip.next);
+    FastDecTimer(&state->head_turn.manip.scale_on);
+    FastDecTimer((u8 *)state + 0x2E6);
+    FastDecTimer((u16 *)&state->head_turn.manip.next);
     age = object->state_time;
     if (age <= 0xFFFE)
         object->state_time = age + 1;
@@ -150,9 +143,8 @@ s32 second_tracked_object_is_open(void) {
 }
 
 extern void squirrel_alert_group(void *);
-extern int weapon_select_aim_target(void *,int,int,int,float,float);
+extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern int point_in_path_xy(void *,void *,int,float);
-extern void joint_turn_set_cheat_scale(void *,void *,int,int,float);
 extern u8 g_hero_prev_position[];
 extern u8 *g_path_zone_table[];
 extern float g_guard_zone_range __attribute__((sda));
@@ -196,7 +188,7 @@ void guard_creature_update(Moby *creature) {
     }
     if(creature->in_view && fast_vec_dist(creature->position,g_hero_prev_position)<24) {moby_update_ground_check(creature);creature->shadow_range=22;}
     if(moby_apply_damage_to_object(creature,&vars->reaction.fade.timer,0)) squirrel_alert_group(creature);
-    vars->sees_target=weapon_select_aim_target(creature,-1,0,0,vars->range,3);
+    vars->sees_target=weapon_select_aim_target(creature, -1, vars->range, 3, 0, 0);
     if((void *)vars->aim.moby) vars->target_368=(void *)vars->aim.moby; else vars->target_368=g_hero.moby;
     if(vars->sees_target==1) {
         float zone_range=g_guard_zone_range;
@@ -208,17 +200,11 @@ void guard_creature_update(Moby *creature) {
     joint_turn_set_cheat_scale(creature,&vars->aim_turn,1,1,g_guard_zone_range);
 }
 
-/* The subtitle history (src/game/gameplay/subtitle_update_state_machine.c): per record, its play count, the time it was last
-   played and the levels it was played in (bit 31: played at all). */
-typedef struct {
-    unsigned short count, pad;
-    unsigned int time, levels;
-} SubtitleHistory;
 
 /* Plays subtitle lines, each gated on its record in the subtitle history (the record index is
-   the second argument of func_00288E18). */
+   the second argument of subtitle_request_voice_line). */
 
-extern SubtitleHistory g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u32 g_frame_counter;
 extern int g_current_map_index[] __attribute__((sda));
@@ -226,7 +212,7 @@ extern int IsPointInCuboid(void *,int);
 extern int fast_dec_word_timer(void *);
 
 /* Plays subtitle lines, each gated on its record in the subtitle history (the record index is
-   the second argument of func_00288E18). */
+   the second argument of subtitle_request_voice_line). */
 void UpdateTodanoSubtitleTriggers(Moby *creature) {
     TodanoSubtitleTriggersVars *vars = creature->pvars;
 
@@ -243,18 +229,18 @@ void UpdateTodanoSubtitleTriggers(Moby *creature) {
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_04) && !g_item_owned_flags[ITEM_INFILTRATOR]) {
             if (g_subtitle_history[92].count) {
                 u32 now_time = g_frame_counter;
-                u32 last_time = g_subtitle_history[92].time;
+                u32 last_time = g_subtitle_history[92].last_time;
 
                 if (now_time - last_time > 0x438 || last_time == 0)
                     subtitle_request_voice_line(0xA05, 92);
                 else if (last_time < now_time)
-                    g_subtitle_history[92].time = now_time;
+                    g_subtitle_history[92].last_time = now_time;
             } else {
                 if (g_subtitle_history[92].count < 65535)
                     g_subtitle_history[92].count++;
-                if (g_subtitle_history[92].time < g_frame_counter)
-                    g_subtitle_history[92].time = g_frame_counter;
-                g_subtitle_history[92].levels = (g_subtitle_history[92].levels | (1u << g_current_map_index[0])) | 0x80000000u;
+                if (g_subtitle_history[92].last_time < g_frame_counter)
+                    g_subtitle_history[92].last_time = g_frame_counter;
+                g_subtitle_history[92].level_mask = (g_subtitle_history[92].level_mask | (1u << g_current_map_index[0])) | 0x80000000u;
             }
         }
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_08)) {
@@ -264,7 +250,7 @@ void UpdateTodanoSubtitleTriggers(Moby *creature) {
                 if (vars->timer < 0)
                     vars->timer = 0x2A30;
                 else if (!vars->timer) {
-                    u32 seen_before = g_subtitle_history[93].levels & (1 << g_current_map_index[0]);
+                    u32 seen_before = g_subtitle_history[93].level_mask & (1 << g_current_map_index[0]);
 
                     if (!seen_before)
                         subtitle_request_voice_line(0xA06, 93);
@@ -272,7 +258,7 @@ void UpdateTodanoSubtitleTriggers(Moby *creature) {
             }
         }
         if (g_item_owned_flags[ITEM_ARMOR_MAGNETIZER] && g_hero.state.current != HERO_STATE_STAND_STILL) {
-            u32 seen_before = g_subtitle_history[127].levels & (1 << g_current_map_index[0]);
+            u32 seen_before = g_subtitle_history[127].level_mask & (1 << g_current_map_index[0]);
 
             if (!seen_before)
                 subtitle_request_voice_line(0xA28, 127);

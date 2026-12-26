@@ -6,6 +6,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
+#include "pvars/tumbling_fighter.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateTumbleAndFireStatesVars {
@@ -46,14 +47,14 @@ extern char g_l11_enemy_local_offset[16] SDATA(D_L11_001B1360) __attribute__((sd
 void UpdateTumbleAndFireStates(Moby *object)
 {
     float target[4], before[4], after[4], delta[4], velocity[16];
-    UpdateTumbleAndFireStatesVars *state = object->pvars;
+    TumblingFighterVars *state = object->pvars;
     float distance, angle, height, frames, anim;
     int result, fireTimer;
     char *pos;
     char *aim;
 
     drone_setup_and_hits(object);
-    qcopy(target, state->unk_50);
+    qcopy(target, state->aim.position);
     pos = object->position;
     distance = vec_distance_xy(pos, target);
     angle = fast_arc_tan(target[0] - object->position[0], target[1] - object->position[1]);
@@ -69,8 +70,8 @@ void UpdateTumbleAndFireStates(Moby *object)
             frames = projectile_compute_flight_time(height,
                 *(float *)((arena_get_center_point(object->parent)) + 8),
                 state->unk_2A0[2], state->unk_2A0[3]);
-            *(float *)((char *)state + 0x2B0) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
-            *(float *)((char *)state + 0x2B4) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
+            *(float *)((char *)((u8 *)state) + 0x2B0) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
+            *(float *)((char *)((u8 *)state) + 0x2B4) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
             state->unk_2B8 = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
         }
         height = object->position[2];
@@ -94,7 +95,7 @@ void UpdateTumbleAndFireStates(Moby *object)
         break;
     case 4:
         result = flag_set_first_pending(object);
-        aim = (char *)state + 0x2C0;
+        aim = &state->pad_2BC[4];
         if (result) {
             if (object->next_seq != 7)
                 anim_start_blended(object, 7, 0, 3);
@@ -145,7 +146,7 @@ attack:
                 moby_transform_joint_to_world(object, 1, before);
                 /* This helper writes the complete 64-byte joint matrix. */
                 moby_transform_joint_point(object, 1, velocity);
-                joba_spark_create(before, object, velocity, state->strength);
+                joba_spark_create(before, object, velocity, state->info.damage);
                 snd_play_from_class_bank(0, 0, object, 0xD4B);
             }
             fast_dec_word_timer(&state->fire_timer);
@@ -163,7 +164,7 @@ attack:
     case 6:
         if (flag_set_first_pending(object))
             snd_play_from_class_bank(2, 0, object, 0xD4B);
-        result = moby_dispatch_action_by_kind(object, (char *)state + 0x170);
+        result = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
         if (result & 2)
             moby_set_state(object, 4, 1);
         if (result & 1) {

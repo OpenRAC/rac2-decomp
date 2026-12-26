@@ -1,4 +1,4 @@
-/* func_PAL_L10_00426618, the PAL copy of func_L10_00421790: the same C, where rename func_L10_00424CD0 becomes func_PAL_L10_0042A5C8; rename func_L00_0030DD70 becomes func_PAL_L00_0030FBC0; rename func_002ED578 becomes func_PAL_002EE490; rename func_L05_003263F8 becomes func_PAL_L05_00328198; rename func_L00_0030CF60 becomes func_PAL_0029C7F0. */
+/* DrawHrugisMissionHud_pal, the PAL copy of DrawHrugisMissionHud: the same C, where rename DrawFadingHudIconPairs becomes draw_fading_hud_icon_pairs_pal; rename level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_pal; rename math_split_time_into_parts becomes math_split_time_into_parts_pal; rename level_set_counter_plus_one becomes level_set_counter_plus_one_pal; rename module_l00_call_handler_2 becomes menu_draw_top_panel_pal. */
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/text.h"
@@ -8,7 +8,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-/* func_PAL_L10_00426618 (DrawHrugisMissionHud): the Hrugis Cloud mission HUD. The mission text for the
+/* DrawHrugisMissionHud_pal (DrawHrugisMissionHud): the Hrugis Cloud mission HUD. The mission text for the
    current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites.
 
    Every text and sprite label y goes through label_y, the HUD label idiom (see its comment). Its tests
@@ -79,7 +79,7 @@ extern void math_split_time_into_parts_pal(s32, s32 *, s32 *, s32 *);
 /* (sprite, x, y, color, scale, angle): the EE passes the integer and float arguments in their own
    register banks. */
 extern void level_set_counter_plus_one_pal(s32);
-extern void menu_draw_top_panel_pal(void), hud_draw_object_markers(void);
+extern void menu_draw_top_panel_pal(void);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)

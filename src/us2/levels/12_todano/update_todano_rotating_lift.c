@@ -23,7 +23,6 @@ typedef struct {
 } LiftVars;
 extern u8 *g_path_waypoint_table MACRO_ADDR;
 extern s32 g_pad_held_flags NOT_SDA;
-extern void hero_set_move_state_by_speed(void);
 extern f32 math_approach_target_with_direction_mode(void *, void *, f32, f32, f32, f32, s32);
 
 /* Moves a lift up and down while turning it, when the hero stands on it and asks, or walks up to it. (USA v2.00) */

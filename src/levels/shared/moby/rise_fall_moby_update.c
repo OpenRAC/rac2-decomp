@@ -8,23 +8,15 @@
 #include "game/animation.h"
 #include "game/particles.h"
 #include "game/gameplay.h"
-extern char *part_spawn_ground_effect(void *,int,unsigned int,int,int,void *,int,float,float,float);
-extern int slot_alloc_for_object(unsigned char *,unsigned int);
-extern int part_alloc_effect_slot(void *,void *,float,float,float);
-extern void func_002A0F48(void *);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *,void *,int);
-extern void gfx_l00_init_default_block(char *);
-extern void gfx_l00_init_default_block_2(char *);
+#include "game/render.h"
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 extern void part_l00_draw_camera_facing_flash_2(void *,Vec4 *);
-extern int func_001163B0(void);
 extern void surface_grid_build_control(void *);
 extern void surface_grid_update_wave_tables(void *);
 extern void surface_grid_update_heights(void *);
 extern void surface_grid_update(void *);
 extern void surface_grid_spawn_effect(void *);
 extern void surface_grid_draw(void *);
-extern void gfx_add_draw_callback_second(void (*)(void *),void *);
 typedef struct { float x,y,a,b; float pad[4]; } Spark;
 extern Spark g_rise_fall_sparks[];
 /* Runs the five-step cycle that makes the object rise, hold, fall and rest, then redraws it. */

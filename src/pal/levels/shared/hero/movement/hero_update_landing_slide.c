@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-extern float math_spring_float_to_goal(f32 *a, f32 *b, f32 c, f32 d, f32 e, f32 f);
 extern f32 func_00282C48_1(f32 v);
 
 /* Walks the resident player block: when the player is moving, has a short range and a

@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* func_PAL_00301178, the PAL copy of func_00300048: the same C, where the count
+/* shop_spawn_preview_light_burst_pal, the PAL copy of shop_spawn_preview_light_burst: the same C, where the count
    ref_L00_00300048_04 returns is scaled to 50 Hz before it is passed on.  The
    divisor sits in a local set before the loop's counter, which keeps the
    counter in $s3 and the divisor in $s4. */

@@ -2,6 +2,7 @@
 #define PVARS_RAMPING_FLYER_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

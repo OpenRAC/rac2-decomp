@@ -3,13 +3,10 @@
 #include "structs/moby.h"
 
 
-
 extern u8 g_save_baseline_count;
 extern int F9a90bcc4_FUN_002A77E0(int count);
 extern u8 g_cheat_big_head_enemies __attribute__((sda));
 extern u8 g_item_enabled_flags[] __attribute__((sda));
-
-/* func_002B1350 is defined in 002B00B0-reaction-g8.c. */
 
 /* Picks one at random of the entries whose first byte matches, and returns its scaled values (PAL). */
 int moby_pick_random_matching_pal(Moby *owner, int match_id, int *out_index,
@@ -68,5 +65,3 @@ second:
     }
     return 0;
 }
-
-

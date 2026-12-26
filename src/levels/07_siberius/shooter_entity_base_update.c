@@ -5,6 +5,8 @@
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/collision.h"
+#include "structs/impact.h"
+#include "game/gameplay.h"
 
 /* The private data of the object (Moby.pvars), as far as the code uses it. */
 typedef struct SiberiusShooterEntityVars {
@@ -64,10 +66,7 @@ typedef struct SiberiusShooterEntityVars {
     /* 0x350 */ s32 unk_350;
 } SiberiusShooterEntityVars;
 
-extern int CollLine(void *,void *,int,void *,void *);
-extern int weapon_select_aim_target(void *,int,float,float,int,int);
-extern void func_L07_003EA2D8(void *,void *,int,int);
-extern void func_L07_003EA498(void *,void *);
+extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void entity_set_group_alert_b(void *);
 extern void entity_spawn_death_effects(void *);
 extern float g_shooter_turn_rate __attribute__((sda));
@@ -83,7 +82,7 @@ int shooter_entity_base_update(Moby *moby)
     float from[4] __attribute__((aligned(16)));
     float to[4] __attribute__((aligned(16)));
     SiberiusShooterEntityVars *vars=moby->pvars;
-    char *hit_record;
+    Impact *hit_record;
     float turn;
     if (!moby->state) {
         ((unsigned char *)vars)[0x48]=FloatToInt(15.0f);
@@ -107,7 +106,7 @@ int shooter_entity_base_update(Moby *moby)
         vars->unk_132=g_shooter_timer_init;
         vars->unk_134=g_shooter_timer_table[0];
         ((unsigned char *)vars)[0x2E]=1;
-        func_L07_003EA2D8(moby,(unsigned char *)vars+0x330,0,2);
+        enemy_spawn_child_parts(moby,(unsigned char *)vars+0x330,0,2);
         if (moby->position[2]>*(float *)(((char *)&g_cutscene_l07_active_flag) + 0x28)) {
             vars->unk_350=1;
             moby->update_dist=255;
@@ -137,8 +136,8 @@ int shooter_entity_base_update(Moby *moby)
         moby->shadow_range=22;
     }
     hit_record=moby_get_hit(moby,0x10000,0);
-    if (hit_record && *(char **)(hit_record+0x20) && fast_vec_dist(*(char **)(hit_record+0x20)+0x10,moby->position)<32.0f) {
-        qcopy(from,*(char **)(hit_record+0x20)+0x10);
+    if (hit_record && *(char **)(&hit_record->source) && fast_vec_dist(*(char **)(&hit_record->source)+0x10,moby->position)<32.0f) {
+        qcopy(from,*(char **)(&hit_record->source)+0x10);
         from[2]+=0.5f;
         qcopy(to,moby->position);
         to[2]+=0.5f;
@@ -154,10 +153,10 @@ int shooter_entity_base_update(Moby *moby)
     }
     if (((unsigned char *)vars)[0x2E]==2) {
         if ((unsigned char *)vars+0x330)
-            func_L07_003EA498(moby,(unsigned char *)vars+0x330);
+            group_destroy_attached_parts(moby,(unsigned char *)vars+0x330);
         return 1;
     }
-    *(int *)((unsigned char *)vars + 0x2D4)=weapon_select_aim_target(moby,vars->unk_2B0,vars->unk_2B4,0,0,0);
+    *(int *)((unsigned char *)vars + 0x2D4)=weapon_select_aim_target(moby, vars->unk_2B0, vars->unk_2B4, 0, 0, 0);
     if (g_cutscene_l07_active_flag) FastVecAdd(vars->unk_210,vars->unk_210,g_hero.motion.platform_carry);
     return 0;
 }

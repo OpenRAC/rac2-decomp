@@ -4,7 +4,7 @@
 #include "structs/vector.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
-extern void func_002A0F48();
+#include "game/moby.h"
 
 /* Creates the Swingshot hook moby at the Swingshot's joint, linked to its owner (PAL build). */
 s32 swingshot_hook_spawn_pal(Moby *swingshot, f32 length) {
@@ -27,7 +27,7 @@ s32 swingshot_hook_spawn_pal(Moby *swingshot, f32 length) {
         if ((hook->next_seq) != 0) {
             anim_start_blended(hook, 0, 0, 0x8);
         }
-        func_002A0F48(hook);
+        refresh_moby_spatial_bounds(hook);
         ((s8)hook->state) = 0;
         (hook->flags) = (hook->flags) | 4;
     }

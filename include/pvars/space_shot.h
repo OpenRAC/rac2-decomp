@@ -2,6 +2,7 @@
 #define PVARS_SPACE_SHOT_H
 
 #include "common.h"
+#include "structs/moby.h"
 
 struct Moby;
 

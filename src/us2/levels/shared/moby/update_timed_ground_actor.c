@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/move_query.h"
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/math.h"
@@ -9,6 +10,8 @@
 #include "game/collision.h"
 #include "game/hero.h"
 #include "vector_math.h"
+#include "game/camera.h"
+#include "game/render.h"
 
 #include "structs/ui_us2.h"
 #include "pvars/timed_ground_actor.h"
@@ -16,17 +19,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
-typedef struct {
-    Vec4f start, end, velocity;
-    void *object;
-    void *ignore;
-    int ignore_count;
-    float radius, friction, bounce;
-    int flags, mask, response, surface, gravity;
-    float max_turn;
-} UpdateQuery;
 typedef union {
-    UpdateQuery query;
+    MoveQuery query;
     struct {
         Vec4f angles, adjusted, transform[4];
     } attachment;
@@ -53,19 +47,15 @@ extern int g_vehicle_part_steer_effects[] MACRO_ADDR;
 extern int update_handle SDATA(D_001B2858);
 extern char *g_turret_target_moby[] MACRO_ADDR;
 extern float g_ring_angle_table[][2];
-extern int CollLine(void *, void *, int, void *, int);
 extern void level_store_value_pair_us2(int, void (*)(void *));
 extern int spider_bot_draw_timer(void *);
 extern void moby_call_setup_b(void);
 extern void linked_object_activate_data(void);
 extern s32 hero_l00_set_move_state_us2(int, int);
-extern void cam_switch_to_camera_27(void *, void *, void *);
 extern void pad_read_clamped_stick_us2(void *), moby_steer_heading_to_aim(void *), vehicle_update_speed_and_move(void *);
 extern void nearby_typed_objects_notify(void *), snd_play_on_threshold_crossing(void);
 extern void QueueRadialMobyImpacts(void *);
-extern void effect_slot_free(int), manipulator_free(int), DeleteMoby(void *);
-extern void copy_matrix_rotation(void *, void *), mat_get_euler_angles(void *, void *);
-extern void euler_rotation_basis(void *, void *), vehicle_update_gun_aiming_us2(void *);
+extern void vehicle_update_gun_aiming_us2(void *);
 extern void gfx_register_final_draw_callback(void (*)(void *), void *);
 extern void part_draw_ring_effect_and_trail(void *);
 extern void ref_US2_L00_004010A0_00(void);
@@ -202,9 +192,9 @@ void UpdateTimedGroundActor_us2(Moby *actor)
         scratch.workspace.query.friction = 0.85f;
         scratch.workspace.query.bounce = 0.75f;
         scratch.workspace.query.response = 1;
-        scratch.workspace.query.object = actor;
-        scratch.workspace.query.ignore = 0;
-        scratch.workspace.query.ignore_count = 0;
+        scratch.workspace.query.moby = actor;
+        scratch.workspace.query.ignored = 0;
+        scratch.workspace.query.ignored_count = 0;
         scratch.workspace.query.flags = 0;
         scratch.workspace.query.mask = 0;
         scratch.workspace.query.gravity = 0;

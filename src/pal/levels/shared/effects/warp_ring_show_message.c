@@ -3,7 +3,7 @@
 #include "game/gameplay.h"
 
 
-/* The func_L02_004114A0 message pick for the five level-13 states. Each case calls on
+/* The hud_show_message_for_state message pick for the five level-13 states. Each case calls on
    its own: with one shared body the five labels would collapse into three ranges and
    the switch would become a compare tree. */
 void warp_ring_show_message_pal(Moby *moby) {

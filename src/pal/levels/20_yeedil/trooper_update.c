@@ -1,5 +1,5 @@
-/* func_PAL_L20_0039FEA0, the PAL copy of func_L20_0039CF58: the same C, where 20 becomes 17 (three
- * func_L20_0039DB50 calls), 0.25f becomes 0.3f, `> 120` becomes `> 100`, and six callees take their
+/* trooper_update_pal, the PAL copy of trooper_update: the same C, where 20 becomes 17 (three
+ * trooper_play_anim_with_torso calls), 0.25f becomes 0.3f, `> 120` becomes `> 100`, and six callees take their
  * PAL names. */
 #include "common.h"
 #include "structs/moby.h"

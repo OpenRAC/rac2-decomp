@@ -3,10 +3,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/gameplay.h"
-#include "game/math.h"
 #include "game/hero.h"
+#include "game/moby.h"
+
+extern void mat_transform_offset_two_matrices(void *source, void *result, void *origin, void *rotation_a,
+    void *rotation_b);
+extern float math_move_angle_toward_target(float angle, float target, float factor);
 extern u8 *g_moby_l19_array __attribute__((sda));
 extern u8 *g_linked_object_table;
 extern int g_current_map_index[] MACRO_ADDR;
@@ -14,7 +17,7 @@ extern int D_001A79F0_gp SDATA(D_001A79F0);
 extern u8 g_moby_group_flags[], g_moby_nibble_table[];
 typedef struct { u8 pad[0x464]; u8 slot[0]; } SlotTable;
 extern SlotTable g_trigger_active_table;
-#define D_L19_0021EE94 D_L19_0021EA30.slot
+#define D_L19_0021EE94 g_trigger_active_table.slot
 extern int g_hero_l19_attached_flag NOT_SDA;
 extern float g_platform_sound_gain __attribute__((sda));
 extern float g_platform_vec_a_x __attribute__((sda));
@@ -23,17 +26,17 @@ extern float g_platform_vec_a_z __attribute__((sda));
 extern float g_platform_vec_b_x __attribute__((sda));
 extern float g_platform_vec_b_y __attribute__((sda));
 extern float g_platform_vec_b_z __attribute__((sda));
-extern float math_approach_with_velocity(float *, float *, int, float, float, float, float);
+extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, u8);
 /* Seven FP inputs and twelve GPR/stack inputs are live at this call. */
 
 #define ADVANCE_GATE() { \
     unsigned int gate_id = actor->packedGate; \
     if (gate_id & 1) { \
-        u8 *gate = D_0019B4A8 + (((int)(gate_id << 16) >> 17) + D_001A79F0_gp * 0x400); \
+        u8 *gate = g_moby_nibble_table + (((int)(gate_id << 16) >> 17) + D_001A79F0_gp * 0x400); \
         if (((*gate >> 4) & 7) != 7) *gate += 0x10; \
     } else { \
-        u8 *gate = D_0019B4A8 + (((int)(gate_id << 16) >> 17) + D_001A79F0_gp * 0x400); \
+        u8 *gate = g_moby_nibble_table + (((int)(gate_id << 16) >> 17) + D_001A79F0_gp * 0x400); \
         if ((*gate & 7) != 7) ++*gate; \
     } \
 }
@@ -219,19 +222,15 @@ finish_transition:
             target_y = gain * forward_dot;
             target_x = -gain;
             target_x *= right_dot;
-            math_approach_with_velocity((float *)(&state->tilt), (float *)(&state->tiltVelocity), 0, target_x,
-                g_platform_vec_a_x, g_platform_vec_a_y, g_platform_vec_a_z);
-            math_approach_with_velocity((float *)(&state->tilt.f[1]), (float *)(&state->tiltVelocity.f[1]), 0, target_y,
-                g_platform_vec_a_x, g_platform_vec_a_y, g_platform_vec_a_z);
+            math_approach_with_velocity((float *)(&state->tilt), target_x, (float *)(&state->tiltVelocity), g_platform_vec_a_x, g_platform_vec_a_y, g_platform_vec_a_z, 0);
+            math_approach_with_velocity((float *)(&state->tilt.f[1]), target_y, (float *)(&state->tiltVelocity.f[1]), g_platform_vec_a_x, g_platform_vec_a_y, g_platform_vec_a_z, 0);
             mat_transform_offset_two_matrices((Vec4 *)g_hero.motion.pos, &camera_out, &actor->position, &origin, &state->tilt);
             FastVecSub((Vec4 *)g_hero.motion.platform_delta, &camera_out, (Vec4 *)g_hero.motion.pos);
             g_hero.motion.platform_delta[2] += actor->position.f[2] - point.f[2];
         } else {
             state->carryingPlayer = 0;
-            math_approach_with_velocity((float *)(&state->tilt), (float *)(&state->tiltVelocity), 0, 0.0f,
-                g_platform_vec_b_x, g_platform_vec_b_y, g_platform_vec_b_z);
-            math_approach_with_velocity((float *)(&state->tilt.f[1]), (float *)(&state->tiltVelocity.f[1]), 0, 0.0f,
-                g_platform_vec_b_x, g_platform_vec_b_y, g_platform_vec_b_z);
+            math_approach_with_velocity((float *)(&state->tilt), 0.0f, (float *)(&state->tiltVelocity), g_platform_vec_b_x, g_platform_vec_b_y, g_platform_vec_b_z, 0);
+            math_approach_with_velocity((float *)(&state->tilt.f[1]), 0.0f, (float *)(&state->tiltVelocity.f[1]), g_platform_vec_b_x, g_platform_vec_b_y, g_platform_vec_b_z, 0);
         }
         moby_wobble((float *)actor, (float *)(&state->yaw), (float *)(&state->yawVelocity),
             0.02007128857076168f, 0.007272206246852875f, 0.009017535485327244f);

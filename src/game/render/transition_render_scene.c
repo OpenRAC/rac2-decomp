@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 extern char g_str_transition_debug[];
 typedef struct { char pad[0xB0]; float value; } Camera;
@@ -18,11 +19,9 @@ extern int g_frame_counter_3 MACRO_ADDR, g_transition_force_flag MACRO_ADDR;
 extern int g_gfx_pass_mode __attribute__((sda));
 extern float g_screen_fade MACRO_ADDR;
 extern int g_screen_height;
-extern void moby_update_watched_objects(void);
 extern void cam_build_view_transforms(void);
 extern void SetupGifPaging(int);
 extern void gfx_draw_overlay_quads(void);
-extern void tex_upload_main_textures(void);
 extern void append_dma_tag(int);
 extern void hud_draw_planet_name(int);
 extern void ship_draw_engine_flames(void *);

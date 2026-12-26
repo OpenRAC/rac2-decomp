@@ -5,9 +5,10 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-/* The moby fields func_L00_003B8E58 reads. */
 
-/* The instance data of a class 0xEE1 moby, as far as func_L00_003B8E58 reads it. */
+/* The moby fields SelectCurrentOrPreferredTarget reads. */
+
+/* The instance data of a class 0xEE1 moby, as far as SelectCurrentOrPreferredTarget reads it. */
 typedef struct {
     u8 pad000[0x20];
     float f20;                  /* 0x20: positive for a target */
@@ -17,12 +18,10 @@ typedef struct {
     float maxDistance;          /* 0x3E4: 0 for no limit */
 } TargetVars;
 
-/* The hero fields func_L00_003B8E58 reads. */
+/* The hero fields SelectCurrentOrPreferredTarget reads. */
 
-extern u32 g_pad_pressed_flags[];        /* controller 1's held buttons (D_00138180 + 0x1A0) */
-extern char *SelectBestTargetInCone(void *origin, void *direction, int *count, Moby **candidates, int capacity,
-                         int, int, void *config,
-                         float angle0, float angle1, float range, float angle2, float angle3);
+extern u32 g_pad_pressed_flags[];        /* controller 1's held buttons (g_pad_state + 0x1A0) */
+extern char *SelectBestTargetInCone(void *origin, void *direction, float angle0, float angle1, int *count, Moby **candidates, int capacity, int, float range, float angle2, float angle3, int, void *config);
 
 
 extern Moby *D_L06_001B2820_1 __attribute__((sda));
@@ -56,9 +55,8 @@ typedef struct V2 {
 
 extern V2 g_helper_hit_position;
 
-extern void func_37CB80(void *, void *, float, void *);
+extern void part_draw_spinning_billboard_pair(float, void *, void *, void *);
 
-extern float func_2EE048(float);
 
 extern float g_pair_game_wrap_half_width __attribute__((sda));
 
@@ -68,25 +66,9 @@ extern NODE *func_3100D8();
 
 extern void func_31A658();
 
-extern void func_310440();
-
-
-/* func_L00_003B4198 is defined in L00_003B3158-rings.c. */
-
-/* func_L00_003B4560 is defined in L00_003B3158-mesh-g8.c. */
-
-/* func_L00_003B4EF8 is defined in L00_003B4EF8-g8.c. */
-
-
-/* func_L00_003B5BF8 is defined in L00_003B5BF8-dbg.c. */
-
-
-/* func_L00_003B63D8 is defined in L00_003B63D8-counter-g8.c. */
-
 
 extern void UpdatePairedActorMovement();
 extern void pair_game_resolve_collisions();
-extern void func_002A0F48(void *);
 extern char g_cam_follow_matrix[];
 
 /* Updates the minigame's two ships: advances their movement and collisions, places each at its
@@ -111,7 +93,7 @@ void UpdatePairedObjects(NODE *object)
         FastVecAdd((char *)*ship_ref + 0x10, (char *)*ship_ref + 0x10, g_cam_follow_matrix - 0x230);
         scratch = (char *)*ship_ref + 0xF0;
         euler_rotation_basis((char *)*ship_ref + 0xC0, scratch);
-        func_002A0F48(*ship_ref);
+        refresh_moby_spatial_bounds(*ship_ref);
         ship_ref++;
     }
 }
@@ -124,9 +106,9 @@ void pair_game_destroy_objects(NODE *object)
     short key;
 
     if (b[0] != 0)
-        func_310440(b[0]);
+        DeleteMoby(b[0]);
     if (b[1] != 0)
-        func_310440(b[1]);
+        DeleteMoby(b[1]);
 
     key = g_compared_object->oclass;
     for (p = D_L06_001B2820_1; p < D_L06_001B2824_1; p = (Moby *)((char *)p + 0x100)) {
@@ -140,34 +122,28 @@ void pair_game_destroy_objects(NODE *object)
             continue;
         if (p == g_compared_object)
             continue;
-        func_310440(p);
+        DeleteMoby(p);
     }
 }
-
-
-/* func_L00_003B6B70 is defined in L00_003B3158-pair.c. */
 
 
 /* Wraps two coordinates around to the opposite side when they go past the edge of the play area. */
 void pair_game_wrap_coordinates(float *value_a, float *value_b)
 {
-    if (func_2EE048(*value_a) > g_pair_game_wrap_half_width) {
+    if (math_fabs(*value_a) > g_pair_game_wrap_half_width) {
         if (*value_a < -g_pair_game_wrap_half_width)
             *value_a = g_pair_game_wrap_half_width;
         else if (*value_a > g_pair_game_wrap_half_width)
             *value_a = -g_pair_game_wrap_half_width;
     }
 
-    if (func_2EE048(*value_b) > g_pair_game_wrap_half_height) {
+    if (math_fabs(*value_b) > g_pair_game_wrap_half_height) {
         if (*value_b < -g_pair_game_wrap_half_height)
             *value_b = g_pair_game_wrap_half_height;
         else if (*value_b > g_pair_game_wrap_half_height)
             *value_b = -g_pair_game_wrap_half_height;
     }
 }
-
-
-/* func_L00_003B7410 is defined in L00_003B7410-qcopy.c. */
 
 
 /* shared native body of family 32969de2c02196ef */
@@ -193,8 +169,6 @@ void moby_update_same_class(void *object)
 }
 
 
-/* func_L00_003B79A0 is defined in L00_003B3158-collect-g8.c. */
-
 /* Updates the helper object by testing its position, with an extra offset when one is set. */
 void helper_update_hit_test(NODE *object)
 {
@@ -203,17 +177,17 @@ void helper_update_hit_test(NODE *object)
     if (vars->f24 == 0)
         return;
     if (vars->f2C == 0) {
-        func_37CB80(vars, (char *)vars + 0x10, 1.0f, 0);
+        part_draw_spinning_billboard_pair(1.0f, vars, (char *)vars + 0x10, 0);
     } else {
         V2 v = g_helper_hit_position;
 
-        func_37CB80(vars, (char *)vars + 0x10, 1.0f, &v);
+        part_draw_spinning_billboard_pair(1.0f, vars, (char *)vars + 0x10, &v);
     }
 }
 
 
 /* Picks a target: the hero's current one while it is live; else, of the class 0xEE1 mobies
-   func_002AF580 finds, the preferred one (while controller 1 holds a button of the hero's
+   SelectBestTargetInCone finds, the preferred one (while controller 1 holds a button of the hero's
    buttonMask) or the first one in range. */
 Moby *SelectCurrentOrPreferredTarget(void *origin, void *direction, Moby *preferred,
                         float angle0, float angle1, float range, float angle2, float angle3)
@@ -236,8 +210,7 @@ Moby *SelectCurrentOrPreferredTarget(void *origin, void *direction, Moby *prefer
             return g_hero.lock_target;
     }
 
-    SelectBestTargetInCone(origin, direction, &count, candidates, 20, 0, 0, 0,
-                  angle0, angle1, range, angle2, angle3);
+    SelectBestTargetInCone(origin, direction, angle0, angle1, &count, candidates, 20, 0, range, angle2, angle3, 0, 0);
 
     /* The preferred moby first. */
     if (g_hero.grounded_frames && !g_hero.air_frames && (g_pad_pressed_flags[0] &g_hero.items[0].button_mask)
@@ -271,5 +244,3 @@ Moby *SelectCurrentOrPreferredTarget(void *origin, void *direction, Moby *prefer
     }
     return 0;
 }
-
-/* func_L00_003B9310 is defined in L00_003B3158-lock-g8.c. */

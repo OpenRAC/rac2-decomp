@@ -1,4 +1,4 @@
-/* func_PAL_L03_003DDB50, the PAL copy of func_L03_003D9820: the same C with the 90-frame timer
+/* spark_shot_spawn_pal, the PAL copy of spark_shot_spawn: the same C with the 90-frame timer
    becomes 75. */
 #include "common.h"
 #include "structs/moby.h"

@@ -24,7 +24,6 @@ extern float g_effect_row_table[][8];
 extern char g_cutscene_particle_vel_a[16] SDATA(D_L15_001A9420);
 extern char g_cutscene_particle_vel_b[16] SDATA(D_L15_001A9430);
 extern char g_cutscene_particle_vel_c[16] SDATA(D_L15_001A9440);
-extern char *part_spawn_shockwave_burst(void *, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Updates the stage objects and emits effects at the scripted frame counts. */
 void UpdateGornStageEffects(void)

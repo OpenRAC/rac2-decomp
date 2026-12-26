@@ -1,8 +1,11 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
-#include "game/math.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
+extern void mat_transform_offset_two_matrices(void *source, void *result, void *origin, void *rotation_a,
+    void *rotation_b);
+extern float math_move_angle_toward_target(float angle, float target, float factor);
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,7 +17,7 @@ extern int D_001A79F0_gp SDATA(D_001A79F0);
 extern u8 g_moby_group_flags[], g_moby_nibble_table[];
 typedef struct { u8 pad[0x464]; u8 slot[0]; } SlotTable;
 extern SlotTable g_trigger_active_table;
-#define D_L19_0021EE94 D_L19_0021EA30.slot
+#define D_L19_0021EE94 g_trigger_active_table.slot
 extern int g_hero_l19_attached_flag NOT_SDA;
 extern float g_platform_sound_gain __attribute__((sda));
 extern float g_platform_vec_a_x __attribute__((sda));
@@ -29,10 +32,10 @@ extern void part_spawn_masked_debris(char *, int, void *, float, float, float, f
 #define ADVANCE_GATE() { \
     unsigned int gate_id = actor->packed_gate; \
     if (gate_id & 1) { \
-        u8 *gate = D_0019B4A8 + (((int)(gate_id << 16) >> 17) + D_001A79F0_gp * 0x400); \
+        u8 *gate = g_moby_nibble_table + (((int)(gate_id << 16) >> 17) + D_001A79F0_gp * 0x400); \
         if (((*gate >> 4) & 7) != 7) *gate += 0x10; \
     } else { \
-        u8 *gate = D_0019B4A8 + (((int)(gate_id << 16) >> 17) + D_001A79F0_gp * 0x400); \
+        u8 *gate = g_moby_nibble_table + (((int)(gate_id << 16) >> 17) + D_001A79F0_gp * 0x400); \
         if ((*gate & 7) != 7) ++*gate; \
     } \
 }

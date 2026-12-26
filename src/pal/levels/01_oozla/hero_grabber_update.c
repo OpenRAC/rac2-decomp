@@ -1,4 +1,4 @@
-/* func_PAL_L01_003BFAF4, the PAL copy of func_L01_003BBF68: the same C with 50 Hz timings. */
+/* hero_grabber_update_pal, the PAL copy of hero_grabber_update: the same C with 50 Hz timings. */
 #include "common.h"
 #include "pvars/oozla_hero_grabber.h"
 #include "structs/moby.h"
@@ -9,12 +9,12 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/hero.h"
+#include "game/particles.h"
 
 extern float g_grabber_field_value __attribute__((sda));
 extern float g_grabber_scale_factor __attribute__((sda));
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void hero_record_play_counters_pal(void);
-extern void part_init_effect_record(void *, void *, int, float);
 extern s32 SetHeroMoveState_pal(int, int);
 extern void set_hero_animation_pal(int, int, float);
 

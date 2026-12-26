@@ -10,12 +10,14 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/camera.h"
-#include "game/audio.h"
+#include "structs/impact.h"
 #include "game/collision.h"
+#include "game/math.h"
 #include "game/animation.h"
-#include "game/particles.h"
+#include "game/audio.h"
+#include "game/camera.h"
+
+extern void part_spawn_scaled_bolts(struct Moby *moby, int multiplier, float height);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct NotakProjectileDrawVars {
@@ -27,22 +29,20 @@ extern u8 *g_moby_l06_table MACRO_ADDR;
 extern short g_trail_active_timers[] __attribute__((sda));
 extern short g_trail_alpha_timers[] __attribute__((sda));
 extern char g_trail_vertex_buffer[];
-extern void DrawNotakRibbonWithHalo(char *, int, int, int, float, float, float);
+extern void DrawNotakRibbonWithHalo(char *, int, int, float, float, float, int);
 extern void gfx_l06_draw_facing_glow_sprite(char *);
 
-extern void func_002A0F48(char *);
-extern void func_003514C8(void *, int, void *);
+extern void refresh_moby_spatial_bounds(char *);
 
-extern void part_spawn_masked_debris(char *, int, void *, int, float, float, float, float);
+extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, int);
 /* Keep this absolute address as one assembler macro under -G0. */
 extern char g_effect_vector[] __attribute__((sda));
 extern void moby_set_byte_on_group(int, int);
 extern void part_emit_facing(char *);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int,
-                            float, float, int, int, int, int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 extern char g_hero_l06_position[];
-extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 extern char *g_camera_l06_state_ptr[];
 
@@ -53,8 +53,7 @@ extern void moby_set_state(char *, int, int);
 
 extern void DeleteMoby(char *);
 
-extern void SpawnExplosionEffects(void *, void *, int, int, int, int, int, int, int, int, int, int,
-                          float, float, float, float, float, float, float);
+extern void SpawnExplosionEffects(void *, void *, int, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 
 
 extern void flying_fragment_update(Moby *);
@@ -62,9 +61,6 @@ extern void flying_fragment_update(Moby *);
 extern int GetFirstMobyInGroup(char **, int, int, int);
 
 extern int GetNextMobyInGroup(char **, char *, int, int);
-
-
-extern int math_blend_scaled_count(char *, char *, int, int, float, float);
 
 
 extern void *moby_get_hit(char *, int, int);
@@ -76,18 +72,14 @@ extern float g_spark_burst_threshold __attribute__((sda));
 
 extern float g_level_float_param __attribute__((sda));
 
-extern int func_0035CBA0(char *, int, int);
 
-extern void func_L06_0045BE30(char *, int, float, float, float, float);
+extern void part_l01_spawn_ring_of_sparks(char *, int, float, float, float, float);
 
-extern int func_003A0948(int, int, char *);
-
-extern void func_00350388(char *);
 
 extern double __extendsfdf2(float);
 extern void STUB_printf(char *, ...);
 extern char g_str_spark_burst_debug[];
-extern void SpawnTintedEffects(char *, void *, int, float, int, void *, float, unsigned int, float, float, int);
+extern void SpawnTintedEffects(char *, void *, float, int, int, void *, float, float, unsigned int, float, int);
 /* Throws a burst of sparks out from the object, then removes it. */
 void part_emit_spark_burst_remove(char *moby) {
     float pos[4], vel[4];
@@ -104,13 +96,13 @@ void part_emit_spark_burst_remove(char *moby) {
         FastVecAdd(pos, pos, moby + 0x10);
         matrix_mul_vec3(vel, vel, moby + 0xC0);
         STUB_printf(g_str_spark_burst_debug, __extendsfdf2(pos[0]), __extendsfdf2(pos[1]), __extendsfdf2(pos[2]), __extendsfdf2(vel[0]), __extendsfdf2(vel[1]), __extendsfdf2(vel[2]));
-        SpawnTintedEffects(moby, pos, 1, 0.0f, 1, vel, 3.0f, 0x50808040, 1.0f, 5.5f, 0);
-        func_003A0948(0, 0, moby);
+        SpawnTintedEffects(moby, pos, 0.0f, 1, 1, vel, 3.0f, 1.0f, 0x50808040, 5.5f, 0);
+        PlayMobySound(0, 0, moby);
     }
-    func_00350388(moby);
+    DeleteMoby(moby);
 }
 
-extern void func_002A0F48(char *);
+extern void refresh_moby_spatial_bounds(char *);
 
 /* Spawns a chained segment from the record at +0x68 and recurses while length remains. */
 char *chained_segment_spawn(Moby *moby)
@@ -151,15 +143,13 @@ char *chained_segment_spawn(Moby *moby)
             else if (dir_tag == -1.0f)
                 segment_vars->dir_tag = 0.0001f;
             moby_transform_joint_to_world((char *)segment_vars->sound, 0, segment->position);
-            func_002A0F48(segment);
+            refresh_moby_spatial_bounds(segment);
             if (segment_vars->segment_length > 0.0f)
                 chained_segment_spawn(segment);
         }
     }
     return segment;
 }
-
-/* func_L06_004587E8 is defined in L06_004587E8-axis-g8.c. */
 
 /* Draws every active ribbon trail of the projectile, then its glowing sprite. */
 void projectile_draw_trails(Moby *moby)
@@ -175,7 +165,7 @@ void projectile_draw_trails(Moby *moby)
             float alpha_float = IntToFloat(*alpha_timers);
             int alpha = FloatToInt(alpha_float);
 
-            DrawNotakRibbonWithHalo(trail + vars->unk_48 * 0x180, alpha, alpha, 4, 0.025f, 0.5f, 0.2f);
+            DrawNotakRibbonWithHalo(trail + vars->unk_48 * 0x180, alpha, alpha, 0.025f, 0.5f, 0.2f, 4);
         }
         trail += 0x40;
         alpha_timers++;
@@ -183,10 +173,6 @@ void projectile_draw_trails(Moby *moby)
     }
     gfx_l06_draw_facing_glow_sprite(moby);
 }
-
-/* func_L06_00459020 is defined in L06_00458138-ribbon-g8.c. */
-
-/* func_L06_00459620 is defined in L06_00458138-render-g8.c. */
 
 /* Emits paired particles with opposite spin and randomized velocities. */
 void part_emit_paired_spin(float *pos, int count) {
@@ -214,14 +200,13 @@ void part_emit_paired_spin(float *pos, int count) {
         pos[0] += math_random_signed_float_range(0, 0.15f);
         pos[1] += math_random_signed_float_range(0, 0.15f);
         pos[2] += math_random_signed_float_range(0, 0.15f);
-        particle = part_spawn_ground_effect(origin, 60, size * 0.1f, size, 0x7F801010, 0, sign, velocity, 0, 0.002f);
+        particle = part_spawn_ground_effect(origin, 60, size * 0.1f, size, 0x7F801010, 0, sign, velocity, 0.002f, 0);
         if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
-        particle = part_spawn_ground_effect(origin, 60, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
+        particle = part_spawn_ground_effect(origin, 60, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0.002f, 0);
         if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
 
-extern float func_0032D788(void *, void *);
 
 /* Fills in the length of each segment of a closed path of points. */
 void path_l06_compute_segment_lengths(char *path) {
@@ -237,7 +222,7 @@ void path_l06_compute_segment_lengths(char *path) {
     while (i < count) {
         int byte_offset = i * 16;
 
-        length = func_0032D788(path + (byte_offset + 16), path + (((i + 1) % count) * 16 + 0x10));
+        length = fast_vec_dist(path + (byte_offset + 16), path + (((i + 1) % count) * 16 + 0x10));
         *(float *)(path + byte_offset + 0x1C) = length;
         i++;
         count = *(int *)path;
@@ -287,9 +272,6 @@ void actor_start_size_anim(Moby *moby)
     }
 }
 
-/* func_L06_00459D08 is defined in L06_00458138-g8.c. */
-
-extern int CollLine(void *, void *, int, void *, int);
 
 /* Sweeps for a free heading when a sweep is pending, else (or when none is free) faces the
    target. The found block before the sweep is what puts the flag test's fallback on its own
@@ -408,7 +390,7 @@ void actor_try_pickup_transition(Moby *moby, float anim_min, char *vars, float a
         vec_scale_to_length((char *)impulse, velocity, hit_speed);
         impulse[2] = 1.0f;
         make_hit_descriptor(hit_desc, moby, 1, impulse, hit_power);
-        func_003514C8(moby, 0, hit_point);
+        moby_transform_joint_to_world(moby, 0, hit_point);
         if (coll_process_hit(hit_point, hit_radius, 0x21, moby, hit_desc) != 0 && g_hit_l06_result == target) {
             FastVecScale(velocity, velocity, -1.0f);
             *(float *)(vars + 0xC8) = -0.05f;
@@ -419,7 +401,6 @@ void actor_try_pickup_transition(Moby *moby, float anim_min, char *vars, float a
     }
 }
 
-extern void func_003514C8(void *, int, void *);
 
 extern int func_0031EBF8(f32, void *, int, void *);
 
@@ -430,7 +411,7 @@ int actor_probe_hits_target(void *moby, void *expected, f32 reach) {
     char probe[16];
     int hit_result;
 
-    func_003514C8(moby, 0, probe);
+    moby_transform_joint_to_world(moby, 0, probe);
     hit_result = func_0031EBF8(reach, probe, 0x21, moby);
     if (hit_result != 0) {
         if (g_hit_l06_result == expected) {
@@ -468,7 +449,7 @@ int group_is_member_in_state_range(Moby *moby, int min_state, int max_state)
 /* When hit, bursts into a spray of pieces and removes itself. */
 void burst_on_hit_update(Moby *moby)
 {
-    char *hit;
+    Impact *hit;
     int count;
 
     if (moby->state == 0) {
@@ -476,16 +457,16 @@ void burst_on_hit_update(Moby *moby)
         moby->flags |= 0x800;
     }
 
-    hit = (char *)func_0035CBA0(moby, 0x4010000, 0);
-    if (hit != 0 && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5 /* moby class 4069 */) {
+    hit = moby_get_hit(moby, 0x4010000, 0);
+    if (hit != 0 && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5 /* moby class 4069 */) {
         count = 3;
         if (g_spark_burst_threshold < 0.8999999761581421f && g_level_float_param < 0.8999999761581421f)
             count = 0xE;
 
-        func_L06_0045BE30(moby, count, 0.0f, 3.263000011444092f, 1.9739999771118164f,
+        part_l01_spawn_ring_of_sparks(moby, count, 0.0f, 3.263000011444092f, 1.9739999771118164f,
                           0.11666667461395264f);
-        func_003A0948(0, 0, moby);
-        func_00350388(moby);
+        PlayMobySound(0, 0, moby);
+        DeleteMoby(moby);
     } else {
         moby->hit_slot = 0xFF;
     }
@@ -527,16 +508,15 @@ void fragment_burst_update(Moby *moby)
    and six more in a loop, then clears the object's byte at 0xA8. */
 void debris_burst_on_hit(Moby *moby)
 {
-    char *hit;
+    Impact *hit;
     char *piece;
     float velocity[3];
     int i;
 
-    hit = (char *)moby_get_hit(moby, 0x4010001, 0);
-    if (hit != 0 && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5 /* moby class 4069 */) {
+    hit = moby_get_hit(moby, 0x4010001, 0);
+    if (hit != 0 && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5 /* moby class 4069 */) {
         PlayMobySound(0, 0, moby);
-        SpawnExplosionEffects(moby, moby->position, 0, 10, 3, 9, -1, 1, 1, -1, 0, 0x810001,
-                      0.0f, 0.0f, 4.0f, 2.0f, 9.0f, 0.0f, 15.0f);
+        SpawnExplosionEffects(moby, moby->position, 0, 0.0f, 0.0f, 10, 3, 9, 4.0f, 2.0f, 9.0f, 0.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
         vec_random_direction(velocity, 0.0333333350718021392822265625f, 0.066666670143604278564453125f);
         velocity[2] = math_fabs(velocity[2]);
         piece = cam_moby_create(moby, 1, moby->oclass, 6, moby->position, moby->rot,
@@ -589,19 +569,19 @@ void particle_l06_emitter_update(Moby *moby)
     if (!vars) {
         return;
     }
-    hit = (char *)func_0035CBA0(moby, 0x4010000, 0);
+    hit = (char *)moby_get_hit(moby, 0x4010000, 0);
     if (hit && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5 /* moby class 4069 */) {
         if (moby->state == 1) {
             moby_set_byte_on_group(moby->group, 0);
         }
-        func_003A0948(1, 0, moby);
+        PlayMobySound(1, 0, moby);
         *(VecQuad *)pos = 0;
         pos[2] = 1.0f;
         FastVecAdd(pos, pos, moby->position);
-        SpawnExplosion(pos, 1, 25, 20, 20, 20, 45, 1, 1.25f, 20.0f, 1, 1, 0, 0);
-        part_spawn_masked_debris(moby, 0x7F, g_effect_vector, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+        SpawnExplosion(pos, 1.25f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
+        part_spawn_masked_debris(moby, 0x7F, g_effect_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         part_spawn_scaled_bolts(moby, 1, 0.0f);
-        func_00350388(moby);
+        DeleteMoby(moby);
     }
     switch (moby->state) {
     case 0:
@@ -633,7 +613,7 @@ void particle_l06_emitter_update(Moby *moby)
             vars->spark_delay = math_random_int_range(200, 250);
             sound = VOICE_ROW(vars->voice_index);
             if ((char *)sound->voice.moby != moby || !sound->voice.state) {
-                vars->voice_index = func_003A0948(0, 4, moby);
+                vars->voice_index = PlayMobySound(0, 4, moby);
             }
             moby->state = 1;
             moby_set_byte_on_group(moby->group, 1);
@@ -642,8 +622,6 @@ void particle_l06_emitter_update(Moby *moby)
     }
     moby->hit_slot = 0xFF;
 }
-
-/* func_L06_004621C8 is defined in L06_00458138-effect-g8.c. */
 
 /* Waits for the first linked object to reach state 2 while the second one still exists, then
    fires the camera trigger and copies state 2. It re-arms when the first object leaves that
@@ -695,10 +673,6 @@ void linked_trigger_update(Moby *moby)
     }
 }
 
-/* func_L06_004649F0 is defined in L06_004649F0-g8.c. */
-
-/* func_L06_00464F40 is defined in L06_00464F40-g8.c. */
-
 /* Stores two values in the settings block of the object of kind 5, finding that object first if needed. */
 void object_set_kind_five_settings(float value_a, float value_b)
 {
@@ -715,4 +689,3 @@ void object_set_kind_five_settings(float value_a, float value_b)
     *(float *)(settings + 0x44) = value_a;
     *(float *)(settings + 0x48) = value_b;
 }
-

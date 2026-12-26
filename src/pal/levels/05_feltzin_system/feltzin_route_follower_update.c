@@ -4,11 +4,12 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
-/* func_PAL_L05_0041BD98, the PAL copy of func_L05_004170C8: the same C, where the move time
+/* feltzin_route_follower_update_pal, the PAL copy of moby_follow_point_route: the same C, where the move time
    2000000 becomes 1666667 and both random 180..240 delays are scaled by 5/6 for 50 Hz. */
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/flight_motion.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FeltzinRouteFollowerUpdateVars {
@@ -23,7 +24,6 @@ typedef struct FeltzinRouteFollowerUpdateVars {
 } FeltzinRouteFollowerUpdateVars;
 
 extern void moby_init_spawned_effect_pal(void *);
-extern void level_append_object(int, int, int, int);
 extern void moby_reset_counters_and_flag(void *);
 extern void follower_l05_update_pal(void *);
 extern void moby_spawn_tail_marks_pal(void *);
@@ -38,7 +38,7 @@ void feltzin_route_follower_update_pal(Moby *actor)
 {
     Vec4 direction, facing;
     FeltzinRouteFollowerUpdateVars *vars = actor->pvars;
-    Movement *movement;
+    FlightMotion *movement;
     char *path;
     int one, mode;
     if (actor->state == 0) {
@@ -51,8 +51,8 @@ void feltzin_route_follower_update_pal(Moby *actor)
         g_route_l05_flag = 0;
         return;
     }
-    movement = (u8 *)moby_get_motion_data(actor);
-    if (*(int *)((u8 *)movement + 0x110) == 0)
+    movement = moby_get_motion_data(actor);
+    if (movement->is_active == 0)
         return;
     path = g_gate_l05_path_table[g_gate_l05_path_index];
     one = 1;
@@ -63,9 +63,9 @@ void feltzin_route_follower_update_pal(Moby *actor)
         qcopy(actor->position, path + 0x10);
         vars->unk_1BC = 2;
         follower_set_push_vector(actor, path + 0x20);
-        FastVecSub((u8 *)movement + 0x90, (u8 *)movement + 0x60, actor->position);
-        vec_scale_to_length((u8 *)movement + 0x90, (u8 *)movement + 0x90, 1.0f);
-        *(int *)((u8 *)movement + 0x130) = 1666667;
+        FastVecSub(movement->velocity, movement->goal, actor->position);
+        vec_scale_to_length(movement->velocity, movement->velocity, 1.0f);
+        movement->state_timer = 1666667;
     } else if (follower_has_reached_target(actor) != 0) {
         int next = vars->unk_1BC;
         if (next >= *(int *)path)
@@ -73,25 +73,25 @@ void feltzin_route_follower_update_pal(Moby *actor)
         else {
             vars->unk_1BC = next + 1;
             follower_set_push_vector(actor, path + (next * 16 + 16));
-            *(int *)((u8 *)movement + 0x130) = 1666667;
+            movement->state_timer = 1666667;
         }
     }
     if (g_route_l05_flag == 0) {
         follower_l05_update_pal(actor);
         moby_check_player_in_view_and_range(actor, 1, 32.0f);
     }
-    mode = *(int *)((u8 *)movement + 0x110);
+    mode = movement->is_active;
     if (mode == 1) {
         if (vars->unk_1B0 != -1) {
             u8 *other;
-            movement->mode = mode;
+            movement->wants_side_offset = mode;
             other = (u8 *)g_feltzin_target_mobys + (vars->unk_1B0 << 8);
-            *(u8 **)((u8 *)movement + 0x120) = other;
+            *(u8 **)(&movement->target) = other;
             if (fast_vec_dist(other + 0x10, actor->position) < 15.0f) {
                 float alignment;
-                FastVecSub(&direction, actor->position, *(u8 **)((u8 *)movement + 0x120) + 0x10);
+                FastVecSub(&direction, actor->position, *(u8 **)(&movement->target) + 0x10);
                 vec_scale_to_length(&direction, &direction, 1.0f);
-                vec_scale_to_length(&facing, *(u8 **)((u8 *)movement + 0x120) + 0xC0, 1.0f);
+                vec_scale_to_length(&facing, *(u8 **)(&movement->target) + 0xC0, 1.0f);
                 alignment = FastVecDot(&facing, &direction);
                 if (alignment > 0.4f) {
                     if (fast_dec_word_timer(&vars->timer) != 0) {

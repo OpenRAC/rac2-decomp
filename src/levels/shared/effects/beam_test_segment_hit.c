@@ -8,11 +8,11 @@
 #include "structs/hit_info.h"
 #include "vector_math.h"
 #include "game/hero.h"
+#include "game/collision.h"
 
 extern unsigned char g_beam_weapon_index[];
 /* The collision query writes this prefix and additional vector fields after it. */
 extern CollisionHit g_collision_result;
-extern int CollLine(void *, void *, int, void *, void *);
 extern void SpawnConfiguredImpactEffects(char *, void *);
 
 /* Checks if the beam hits something on its way, and if so shows the impact and returns 1. */

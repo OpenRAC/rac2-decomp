@@ -5,7 +5,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 
-/* func_L22_003A3550 is a unit of its own: it needs the opt-in quadword-copy profile and its
+/* lane_pick_random_point_away_from_ship is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
@@ -14,9 +14,6 @@
 extern char *g_ship_lane_controller_moby __attribute__((sda));
 
 extern int *g_ship_path_table[];
-
-
-extern float func_002F3C40(char *, char *);
 
 
 /* Picks a random lane point that is not close to the ship and returns it, pushed out by the given distance. */
@@ -37,7 +34,7 @@ int lane_pick_random_point_away_from_ship(char *outPoint, int requireAllowed, fl
         lane = g_ship_path_table[*(int *)(slots + (laneIndex << 2))];
         point = (char *)lane + 0x10;
         for (j = 0; j < *lane; j++) {
-            if (func_002F3C40(g_hero.motion.pos, point) < best) {
+            if (fast_vec_dist(g_hero.motion.pos, point) < best) {
                 found = 1;
                 break;
             }

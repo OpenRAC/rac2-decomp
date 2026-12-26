@@ -3,12 +3,10 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
-/* func_PAL_00326010, the PAL copy of func_003248A8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002AC728 becomes func_PAL_002AD288; rename func_002A6C58 becomes func_PAL_002A7650. */
+/* group_enemy_init_update_pal, the PAL copy of group_enemy_init_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal; rename SetDeathBits becomes SetDeathBits_pal. */
 #include "structs/moby.h"
 #include "pvars/robot.h"
-extern int CollLine(void *,void *,int,void *,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern void func_002A0F48(void *);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern void group_alert_peers_type_b(void *);
 extern int weapon_select_aim_target(void *,int,void *,float,float,int);
@@ -79,7 +77,7 @@ int group_enemy_init_update_pal(Moby *self)
             data->hit_box->light=(long long)self->light;
             data->hit_box->flags|=0x41;
             qcopy_nc(data->hit_box->position,self->position);
-            func_002A0F48((char *)data->hit_box);
+            refresh_moby_spatial_bounds((char *)data->hit_box);
         }
         if(data->drop_point!=-1) {
             moby_set_state(self,2,0);

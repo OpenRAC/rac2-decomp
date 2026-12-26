@@ -4,24 +4,9 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-/* func_PAL_00335DD0, the PAL copy of func_00334160: the same C, where the timer and the effect
-   value take the 50 Hz scale, 0.0016666668f becomes 0.002f, and slot->state is cleared before the
-   timer, which orders those two stores after the timer's mult.
-   Retail keeps the owned-flag mask 2 in a register from the first block and
-   reuses it for the weapon type==2 test; the type tests are one || whose true arm jumps to a
-   shared return, and D_001A7A80 is reached by an unsplit lui/addiu pair. */
-typedef struct {
-    float vector[4];
-    char pad10[8];
-    unsigned char type;
-    unsigned char source;
-    short oclass;
-    char pad1C[4];
-    int flag;
-    char pad24[0xC];
-} Hit;
-typedef struct { int active; unsigned char type; char pad[0x47]; short map; char pad2[0x92]; } Weapon1271;
 typedef struct { float cost,a; int frames; float b; } Effect1271;
 typedef struct { int timer,color,alpha; float zero,a,b; char *object; int state,owner,active; char pad[8]; } Slot1271;
 extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
@@ -29,10 +14,7 @@ extern Effect1271 g_health_drain_table[2][119];
 extern Slot1271 g_health_drain_slots[30];
 typedef struct { char pad[0xb8]; int owner; } Attacker341;
 extern Attacker341 *g_health_drain_attacker __attribute__((sda));
-extern float *moby_get_target_info(void *);
 extern int moby_find_entry_index_by_id(int);
-extern void FastVecScale(void *,void *,float),vec_scale_to_length(void *,void *,float);
-extern void make_hit_descriptor(void *,void *,int,void *,float),QueueMobyImpact(void *,void *);
 static __inline__ int IsSpecial1271(int id)
 {
     int special=0;
@@ -43,18 +25,18 @@ static __inline__ int IsSpecial1271(int id)
 }
 static __inline__ int IsEffect1271(int id)
 {
-    Weapon1271 *weapon=(Weapon1271 *)&g_weapon_table[g_item_slot_to_record[id]].is_weapon;
-    if(weapon->active) {
-        int type=weapon->type;
+    WeaponRow *weapon=(WeaponRow *)&g_weapon_table[g_item_slot_to_record[id]].is_weapon;
+    if(weapon->is_weapon) {
+        int type=weapon->level;
         if(type==2 || (type==1 && IsSpecial1271(id))) return 1;
     }
     return 0;
 }
 static __inline__ int IsEffect3_1271(int id)
 {
-    Weapon1271 *weapon=(Weapon1271 *)&g_weapon_table[g_item_slot_to_record[id]].is_weapon;
+    WeaponRow *weapon=(WeaponRow *)&g_weapon_table[g_item_slot_to_record[id]].is_weapon;
     int active=0;
-    if(weapon->active) active=weapon->type==3;
+    if(weapon->is_weapon) active=weapon->level==3;
     return active;
 }
 /* Starts draining health from a moby hit by the given weapon: finds a free slot, sets its timer and
@@ -62,7 +44,7 @@ static __inline__ int IsEffect3_1271(int id)
 int weapon_start_health_drain_pal(Moby *object,int id,int owner)
 {
     float backwards[4] __attribute__((aligned(16)));
-    Hit damage __attribute__((aligned(16)));
+    HitInfo damage __attribute__((aligned(16)));
     int r,g,b;
     int mapped=g_weapon_table[id].prev_row;
     int mode,result=1,i;
@@ -104,15 +86,15 @@ int weapon_start_health_drain_pal(Moby *object,int id,int owner)
                     result=0;
                     if(*health<=slot->zero && g_health_drain_attacker) {
                         FastVecScale(backwards,slot->object+0xc0,-1.0f);
-                        vec_scale_to_length(damage.vector,damage.vector,0.002f);
+                        vec_scale_to_length(damage.push.f,damage.push.f,0.002f);
                         g_health_drain_attacker->owner=slot->owner;
-                        make_hit_descriptor(damage.vector,g_health_drain_attacker,0x810000,backwards,0.001f);
-                        *(VecQuad *)damage.vector=*(VecQuad *)backwards;
-                        damage.vector[3]=HIT_PUSH_MARK;
-                        damage.flag=1;
-                        damage.type=5;
-                        damage.source=1;
-                        damage.oclass=*(unsigned short *)(slot->object+0xaa);
+                        make_hit_descriptor(damage.push.f,g_health_drain_attacker,0x810000,backwards,0.001f);
+                        *(VecQuad *)damage.push.f=*(VecQuad *)backwards;
+                        damage.push.f[3]=HIT_PUSH_MARK;
+                        damage.has_push=1;
+                        damage.kind=5;
+                        damage.strength=1;
+                        damage.source_class=*(unsigned short *)(slot->object+0xaa);
                         QueueMobyImpact(slot->object,&damage);
                         slot->object=0;
                     }

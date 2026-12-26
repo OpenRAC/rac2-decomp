@@ -79,8 +79,6 @@ int printf_double_to_digits(unsigned long bits) {
     return bits;
 }
 
-/* func_0011C090 is in the dedicated 0011C090.c formatter unit. */
-
 extern s32 DIntr_A0A0(void) __asm__("r1_func_0011D960");
 extern s32 EnableInterrupts_A0A0(void) __asm__("r1_func_0011D9A8");
 extern void printfloat_A0A0(double) __asm__("r1_func_00119F38");

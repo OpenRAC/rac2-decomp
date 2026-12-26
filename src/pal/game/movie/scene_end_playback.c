@@ -8,7 +8,6 @@
 #include "vector_math.h"
 
 extern char g_hero_moby_default[];
-extern void stub_empty_4(void);
 extern void stub_empty_9(int);
 extern void stub_empty_18(void);
 

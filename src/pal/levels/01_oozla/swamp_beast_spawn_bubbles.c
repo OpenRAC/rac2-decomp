@@ -2,12 +2,12 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern float level_get_water_height_pal(void);
-extern void *part_spawn_ripple(char *a0, int a1, int a2, float f12, float f13);
 extern void part_spawn_water_splash_effects_pal(void *a0, int a1, int a2, int a3);
 extern f32 g_water_l01_height[];
 

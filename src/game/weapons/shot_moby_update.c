@@ -12,6 +12,8 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/save.h"
+#include "structs/moby_blocks.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShotMobyVars {
@@ -37,15 +39,12 @@ extern const QueryParams g_shot_query_params;
 extern char g_coll_hit_position[];
 extern int g_shot_moby_initialized SDATA(D_001AFDF4);
 
-extern int StartAttachedEffect(void *, int, int);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void spark_spawn_targeted(void *, void *, int);
 extern void part_spawn_spark_burst(void *);
 extern void spark_destroy_moby_free_slot(void *);
 extern void spark_update_targeted(void *);
 extern void glow_ring_update_entries(void *);
-extern int coll_process_hit(void *, int, void *, int, float);
-extern int CollLine(void *, void *, int, void *, int);
+extern int coll_process_hit(void *, float, int, void *, int);
 extern char *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, void *,
                            float, float, float, int, void *);
 
@@ -61,7 +60,7 @@ void shot_moby_update(Moby *moby)
     int target_count, i, j, hit_count;
     ShotMobyVars *pvars = moby->pvars;
     Moby *target;
-    char *target_data;
+    TargetInfo *target_data;
 
     vec_transform_or_copy(moby->position, moby->position);
     switch (moby->state) {
@@ -74,7 +73,7 @@ void shot_moby_update(Moby *moby)
         part_steer_effect_direction(pvars->unk_44, pvars, 0);
         FastVecAdd(moby->position, moby->position, pvars);
         snd_set_voice_pitch_bend(pvars->sound, pvars->unk_24 + math_random_int_range(-200, 200));
-        hit_count = coll_process_hit(moby->position, 0, moby, 0, 0.45f);
+        hit_count = coll_process_hit(moby->position, 0.45f, 0, moby, 0);
         for (i = 0; i < hit_count; i++) {
             target = ((Candidate *)g_nearby_mobys)[i].item;
             target_data = moby_get_target_info(target);
@@ -84,7 +83,7 @@ void shot_moby_update(Moby *moby)
             if (target_data) {
                 qcopy(moby->position, target->position);
                 gravity_get_dir_at_object(target, temp.v, 1);
-                FastVecScale(temp.v, temp.v, *(float *)(target_data + 0x10));
+                FastVecScale(temp.v, temp.v, target_data->aim_height);
                 FastVecAdd(moby->position, moby->position, temp.v);
             }
             pvars->target = target;

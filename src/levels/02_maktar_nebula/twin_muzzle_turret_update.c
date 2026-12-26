@@ -1,4 +1,4 @@
-/* func_L02_003D9E68 (level 02 only), in a unit of its own for its profile (-frac2-zero-ti-por -g).
+/* twin_muzzle_turret_update (level 02 only), in a unit of its own for its profile (-frac2-zero-ti-por -g).
  *
  * Two wordings decide its allocation and delay slots:
  * - The first state test reads the field directly. fold merges the 9, 10 and 11 tests into one
@@ -60,15 +60,10 @@ typedef struct TurretState {
 extern TurretObject *g_moby_l02_pool __attribute__((sda));
 extern int g_frame_l02_counter __attribute__((sda));
 extern float g_zero_l02_vector[4] __attribute__((sda));
-extern void func_002A05A8(char *);
-extern void func_002A0F48(char *);
-extern void func_002A10E8(char *);
-extern float math_approach_target_with_direction_mode(float *, float *, int, float, float, float, float);
-extern void moby_transform_joint_to_world(char *, int, char *);
-extern int FastDecTimer(short *);
+extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, int);
 extern unsigned char *projectile_l02_spawn(unsigned char *, int, unsigned char *, float);
 
-#define OBJ (D_L02_001B359C[self->vars->proxyIndex])
+#define OBJ (g_moby_l02_pool[self->vars->proxyIndex])
 #define PROXY ((unsigned char *)&OBJ)
 
 /* Update the attached object's colour, aim joints and muzzle emissions. */
@@ -97,9 +92,9 @@ void twin_muzzle_turret_update(TurretObject *self)
     difference = FastDiffRots(*(float *)(PROXY + 0xF8), yaw);
     moby_transform_joint_point((char *)self, 0, (char *)ownerMatrix);
     qcopy_nc(PROXY + 0x10, ownerMatrix + 12);
-    func_002A05A8((char *)PROXY);
-    func_002A0F48((char *)PROXY);
-    func_002A10E8((char *)PROXY);
+    MobyAnimAdvance((char *)PROXY);
+    refresh_moby_spatial_bounds((char *)PROXY);
+    refresh_moby_spatial_bounds_from_basis((char *)PROXY);
     if ((state->colour & 0xFFFFFF) != (state->targetColour & 0xFFFFFF)) {
         state->colour = math_lerp_int_fraction(state->oldColour,
                 state->targetColour, state->colourFraction);
@@ -117,8 +112,7 @@ void twin_muzzle_turret_update(TurretObject *self)
     if (self->state != 9 && self->state != 10 && self->state != 11 && self->state != 7) {
         fraction = state->elapsed / (float)state->duration;
         limit = (fraction * -330.0f + 360.0f) * 0.0000048481375f;
-        math_approach_target_with_direction_mode(&state->yaw, &state->yawSpeed, 0,
-                yaw, limit, limit, (fraction * -225.0f + 240.0f) * 0.00029088825f);
+        math_approach_target_with_direction_mode(&state->yaw, yaw, &state->yawSpeed, limit, limit, (fraction * -225.0f + 240.0f) * 0.00029088825f, 0);
         *(VecQuad *)work.rotation.original = 0;
         work.rotation.original[2] = state->yaw;
         *(VecQuad *)work.rotation.angles = *(VecQuad *)work.rotation.original;

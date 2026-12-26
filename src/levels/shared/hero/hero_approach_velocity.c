@@ -7,8 +7,6 @@
 #include "game/hero.h"
 
 
-extern void cam_set_view_space_vector_length(void *,void *,float);
-
 /* Approach the requested velocity, increasing acceleration when reversing direction. */
 void hero_approach_velocity(float rate) {
     float target_velocity[4] __attribute__((aligned(16)));

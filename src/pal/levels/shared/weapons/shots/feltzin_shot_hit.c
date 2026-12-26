@@ -1,9 +1,11 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/gameplay.h"
-#include "game/particles.h"
+#include "game/moby.h"
+
+extern struct Particle *part_spawn_object_relative_particle(struct Moby *owner, void *position, void *velocity,
+    void *def, int adds);
 
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -69,7 +71,7 @@ extern float g_particle_params_second[] SDATA(D_L05_001AFC70);
 extern float g_particle_params_third[] SDATA(D_L05_001AFC80);
 
 /* For each of two points in the object's frame, either side of it in Y, makes three copies of the
-   point and passes each to func_L00_0033C0D0 with a random speed. */
+   point and passes each to part_spawn_object_relative_particle with a random speed. */
 void feltzin_enemy_spawn_exhaust_pal(Moby *obj)
 {
     float left_offset[4] __attribute__((aligned(16)));

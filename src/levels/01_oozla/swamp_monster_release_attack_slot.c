@@ -14,6 +14,7 @@
 #include "game/save.h"
 #include "game/camera.h"
 #include "game/text.h"
+#include "game/audio.h"
 
 /* Quadword copies and clears, the spelling that reaches lq/sq. */
 
@@ -22,10 +23,8 @@ extern u32 g_hit_l01_result[];
 
 extern u32 g_pHeroMoby[];
 
-extern s32 func_3120A8(void *a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5,
-                      u32 a6, f32 f12, f32 f13);
+extern s32 coll_cast_object_line(void *a0, u32 a1, u32 a2, u32 a3, f32 f12, f32 f13, u32 a4, u32 a5, u32 a6);
 
-extern s32 func_355780(u32 a0, u32 a1, void *a2);
 
 extern u8 *D_L01_001B255C_sda[] __attribute__((sda));
 extern u8 *g_path_l01_table[];
@@ -34,7 +33,7 @@ extern u8 *g_moby_l01_table __attribute__((sda));
 
 extern u32 g_level_l01_word_table[];
 
-/* func_L01_003CEDA0: scalar `sda` declarations under -G0 give retail's absolute accesses and
+/* cutscene_trigger_update: scalar `sda` declarations under -G0 give retail's absolute accesses and
    its $gp loads in delay slots. */
 extern u8 g_swamp_cutscene_flag __attribute__((sda));
 extern u8 g_subtitle_history[];
@@ -46,12 +45,6 @@ extern float g_hero_l01_reach_timer_b __attribute__((sda));
 extern u32 g_frame_counter __attribute__((sda));
 extern void part_spawn_sparkles_and_glow_rings(void *);
 
-/* func_L01_003CAFE0 is in L01_003CAFE0-ctx-g16.c. */
-
-/* func_L01_003CB668 is in L01_003CB668-g16.c. */
-
-/* func_L01_003CBCD8 is in L01_003CBCD8-qcopy.c. */
-
 /* Frees the object at 0xD8 of the object at 0x68 and clears its 0xDC flag. */
 /* Gives back the shared attack slot this monster was holding, if any. */
 void swamp_monster_release_attack_slot(Moby *moby)
@@ -62,8 +55,6 @@ void swamp_monster_release_attack_slot(Moby *moby)
         fast_dec_word_timer(vars->shared_delay);
     vars->is_first_frame = 0;
 }
-
-/* func_L01_003CBFF0 is defined in a sibling -g8.c unit. */
 
 /* Releases the sub-objects at 0xC0, 0xBC, 0xC4 and 0x26, first bumping the counter at 0x96. */
 /* Cleans up the swamp monster arm timers when it is removed. */
@@ -81,8 +72,6 @@ void swamp_monster_release_arm_timers(u8 *moby)
     FastDecTimer(&vars->info.hit_timer);
 }
 
-/* func_L01_003CC280 is defined in L01_003CC280-g8.c. */
-
 /* Registers the object with the 0x04000009 descriptor and arms its 0x00 flag once. */
 /* Tests a swing between two points against the hero and plays a hit sound the first time. */
 void swamp_monster_test_attack_segment_hits_hero(u8 *moby, u32 segment_start, u32 segment_end, u8 width, u8 *sound_played)
@@ -90,13 +79,13 @@ void swamp_monster_test_attack_segment_hits_hero(u8 *moby, u32 segment_start, u3
     u8 *attacker = moby;
     u8 *sound_flag = sound_played;
 
-    if (func_3120A8(attacker, segment_start, segment_end, 0x04000009, 0, 1, 1, (f32)width, 1.0f) == 0)
+    if (coll_cast_object_line(attacker, segment_start, segment_end, 0x04000009, (f32)width, 1.0f, 0, 1, 1) == 0)
         return;
     if (g_hit_l01_result[0] != g_pHeroMoby[0])
         return;
     if (*sound_flag == 0)
         return;
-    func_355780(3, 0, attacker);
+    PlayMobySound(3, 0, attacker);
     *sound_flag = 1;
 }
 
@@ -205,20 +194,20 @@ void swamp_monster_release_timers(Moby *moby)
 
 /* The group count and the entity base, read as bare symbols (`sda` arrays of unknown size: the
    assembler makes the loads $gp ones in a branch delay slot); the base takes a second name
-   because D_L01_001B255C is declared above with its pointer type. */
+   because g_moby_l01_table is declared above with its pointer type. */
 extern s32 g_swamp_monster_thresholds[] __attribute__((sda));
 extern u16 *g_group_list_table[];
 
 
 /* While the owner's kind (+0x95) is 5 or 6 and its timer (+0x20) is positive, finds the entity
-   func_002A9640 names (only when the state's halfword at +0x26 is below 1) and its distance
-   f20 from func_002A96A0; when that is positive, walks the id list of the owner's group and
-   sets the effect record each entity hands out (func_002AB1F0: class-dependent 60 or 0 at +6,
+   moby_get_hit names (only when the state's halfword at +0x26 is below 1) and its distance
+   f20 from moby_update_aim_target_strength; when that is positive, walks the id list of the owner's group and
+   sets the effect record each entity hands out (moby_get_target_info: class-dependent 60 or 0 at +6,
    the distance taken off its float at +0), otherwise takes the distance off the timer. Then
    it runs the timer out (releasing the entity at +0xCC and switching to state 5), or, below it,
    enters state 4 for a distance of 1.0 or more and scales the vector at +0x90. At the end the
-   shared update runs and the timer ratio is handed to func_L01_002F14E8. The function keeps
-   the second `p != 0` guard of the walk; func_L01_003CDB40 returns a word, and the retail
+   shared update runs and the timer ratio is handed to hud_start_overlay. The function keeps
+   the second `p != 0` guard of the walk; swamp_monster_sync_linked_parts_health returns a word, and the retail
    copy of the 0.2 limit holds one ulp more than 0.2f. */
 /* Handles damage to a body part, then switches it to a hit or death animation and pushes it away. */
 void swamp_monster_apply_damage(Moby *moby)
@@ -300,12 +289,10 @@ void swamp_monster_apply_damage(Moby *moby)
         hud_start_overlay(1, 0, state->info.health / IntToFloat(state->info.max_health));
 }
 
-/* func_L01_003CE868 is defined in L01_003CE868-g8.c. */
-
 /* Three states on the byte at +0x20: 0 raises the moby by 0.75 and sets its scale to 1.5 times
-   the class value (or frees it while D_001A7B1C is set); 1 turns it (+0xF8) and, once the point
-   D_00189EA0 lies in the cuboid its vars name at +4, queues movie 0x26 (QueueMovie) and enters
-   state 2; 2 bumps the counter at +0x96, waits for func_002F5D10, then runs the level calls for
+   the class value (or frees it while g_swamp_cutscene_flag is set); 1 turns it (+0xF8) and, once the point
+   g_hero_position lies in the cuboid its vars name at +4, queues movie 0x26 (QueueMovie) and enters
+   state 2; 2 bumps the counter at +0x96, waits for game_is_either_mode_two, then runs the level calls for
    the entry its vars name at +8, flags the object named at +0xC once, steps the subtitle history
    timer of entry 16 (TryQueueSubtitleSelection 0x9B9 after 180 frames) and frees the moby.
    The timer's three loads keep their retail order only when the frame counter is read last. */
@@ -383,33 +370,3 @@ void cutscene_trigger_update(Moby *moby)
         break;
     }
 }
-
-/* func_L01_003D1A48 lives in L01_003D1A48-g8.c. */
-
-/* func_L01_003D1F40 is defined in L01_003D1F40-g8.c. */
-
-/* func_L01_003D25B8 is defined in a sibling -g8.c unit. */
-
-/* func_L01_003D26C0 is in L01_003D26C0-g8.c. */
-
-/* func_L01_003D2890 is in L01_003CAFE0-launch.c. */
-
-/* func_L01_003D2E50 is in L01_003D2E50.c. */
-
-/* func_L01_003D68C0 is defined in a sibling -g8.c unit. */
-
-/* func_L01_003D8358 lives in L01_003D8358-g8.c. */
-
-/* func_L01_003D8830 is in L01_003CAFE0-burst.c. */
-
-/* func_L01_003D8AD0 is defined in a sibling -g8.c unit. */
-
-/* func_L01_003D8C00 is defined in L01_003D8C00-qcopy-barrier.c. */
-
-/* func_L01_003D8E80 is defined in L01_003CAFE0-g8.c. */
-
-/* func_L01_003D98E0 is defined in L01_003D98E0-g8.c. */
-
-/* func_L01_003DA300 is in L01_003DA300-g8.c. */
-
-/* func_L01_003DA3F0 is defined in L01_003DA3F0-g8.c. */

@@ -5,7 +5,6 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
-extern int func_001163B0(void);
 extern char *g_path_segment_list;
 extern char *g_moby_array[] __attribute__((sda));
 
@@ -21,8 +20,8 @@ void crawler_pick_walk_target(Moby *object)
         char *pos = state->point;
         char *target = pos;
         if (coll_test_point_against_shapes(state->point, state->shape_index, -1, -1, -1)) return;
-        if ((func_001163B0() & 1) || state->mood == 2 || state->wander_frames) {
-            if (state->handle == -1 || (func_001163B0() & 1)) {
+        if ((rand() & 1) || state->mood == 2 || state->wander_frames) {
+            if (state->handle == -1 || (rand() & 1)) {
                 qcopy(target, state->target_position);
             } else {
                 state->point[0] = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;

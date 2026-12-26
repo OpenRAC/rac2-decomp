@@ -1,25 +1,28 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
+#include "game/collision.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-#include "game/particles.h"
 #include "game/hero.h"
-/* func_PAL_L11_00456D04, the PAL copy of func_L11_00451178: the Joba sentry's patrol, alert, attack
+#include "game/render.h"
+
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+/* flamethrower_l11_robot_update_pal, the PAL copy of flamethrower_l11_robot_update: the Joba sentry's patrol, alert, attack
  * and launch states. The same C with 50 Hz values, where:
- * - Case 7's cooldown is rescaled in place and D_L11_001B1D10 is read as a word.
+ * - Case 7's cooldown is rescaled in place and g_flamethrower_timer is read as a word.
  * - Case 7's first particle loop counts up: dbra reversal sets i = 2 after the preheader's other
  *   insns, which orders the $f22 copy before it in sched2 and gives gcse retail's bucket count.
- * - Case 9 replaces the func_002AEB60 test with a one-shot flag at state + 0x2DA and dist > 17.0f.
+ * - Case 9 replaces the math_is_value_within_step test with a one-shot flag at state + 0x2DA and dist > 17.0f.
  *   cse reuses the known object[0xBC] == 1 for the flag's store.
  * - -frac2-hazard-labels: that test's false branch lands on the nop after the 17.0f mtc1.
  * - Spill slots: tmpl 0xC4, then case 12's reaching registers state + 0x2B0, object + 0xC0,
  *   object + 0xF0, &work[1] and &work[4] from 0xC8 to 0xD8, in hash-bucket order.
  * - work[6] is one function-scope scratch array: retail reuses sp+0x10..0x5F across the head
  *   and cases 7, 9 and 12.
- * - Case 12 sets spin = state + 0x2B0 before its loop, as func_L11_0044AFC8 does: the address
+ * - Case 12 sets spin = state + 0x2B0 before its loop, as smasher_robot_update does: the address
  *   then enters gcse's expression table before object+0xF0, which orders the PRE copies.
- * - Case 11 preserves func_002B1C20's unsigned 64-bit return. Its early exit keeps the
+ * - Case 11 preserves moby_dispatch_action_by_kind's unsigned 64-bit return. Its early exit keeps the
  *   low-bit test in control flow; the compound OR spelling adds a 32-bit normalization.
  */
 #include "pvars/joba_turret_enemy.h"
@@ -53,8 +56,6 @@ extern void moby_aim_at_target_offset_pal(u8 *, void *);
 extern int moby_l01_turn_toward_target_pal(u8 *, void *);
 extern s32 arena_is_point_in_polygon(u8 *, u8 *);
 extern int moby_step_at_own_position_factor_pal(u8 *, float);
-extern s32 FastDecTimer(void *);
-extern s32 CollLine(void *, void *, s32, void *, void *);
 extern s32 enemy_aim_at_group_entity_in_cone_c_pal(u8 *);
 extern s32 moby_turn_toward_target_and_step_pal(u8 *, float *, float);
 extern int coll_update_controller_pal(u8 *, void *, void *);
@@ -71,7 +72,6 @@ extern void flamethrower_robot_deactivate_pal(u8 *);
 extern void moby_rotate_about_point(float, float, float, u8 *, void *);
 extern void flamethrower_robot_finish_frame(u8 *);
 extern void flamethrower_robot_add_lights(u8 *);
-extern void gfx_add_draw_callback_third(void (*)(u8 *), void *);
 
 /* Movement tuning with the sentry's usual turn limits. */
 static __inline__ void turn(u8 *object, float rate, float speed)

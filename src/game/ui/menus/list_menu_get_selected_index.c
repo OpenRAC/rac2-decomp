@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/ui.h"
 
+
 extern int list_menu_get_selected_index(int);
 
 extern int option_list_get_selected(unsigned char *);
@@ -8,7 +9,6 @@ extern int option_list_get_selected(unsigned char *);
 /* Qwen draft (branch qwen/autonomy, 4419d477), checked by tools/check.py */
 void prompt_bar_draw(int);
 
-extern int func_0033AB50_1(void *);
 
 extern char *cam_init_object_table_c(void *);
 
@@ -51,7 +51,6 @@ int list_page_update(UiListPage *object, int flags)
 }
 
 
-
 extern int prompt_bar_construct(void *);
 extern void *label_construct(void *);
 
@@ -61,8 +60,6 @@ char *help_log_screen_construct(UiHelpLogScreen *object) {
     label_construct(&object->label);
     return object;
 }
-
-
 
 
 extern void prompt_bar_update(char *p);
@@ -88,7 +85,7 @@ void help_log_screen_draw(UiHelpLogScreen *object) {
 /* Cleans up a menu page made of a frame and eleven text parts. */
 char *planet_screen_construct(UiPlanetScreen *object)
 {
-    func_0033AB50_1(&object->prompts);
+    prompt_bar_construct(&object->prompts);
     cam_init_object_table_c(&object->icon);
     cam_init_object_table_d(&object->back_hint);
     cam_init_object_table_d(&object->title);

@@ -1,15 +1,20 @@
 #include "common.h"
+#include "structs/camera_view.h"
+#include "structs/effect_record.h"
 #include "pvars/falling_chunk.h"
 #include "pvars/thrown_burst.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
-#include "game/render.h"
-#include "game/math.h"
-#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 #include "game/audio.h"
+#include "game/math.h"
 #include "game/moby.h"
+#include "game/particles.h"
+#include "game/render.h"
+
 
 extern float fast_arc_tan(float x, float y);
 
@@ -21,12 +26,6 @@ extern void FastVecSub(float *off, float *v, char *p);
 
 #define RAC2_T_VEC16_FC936841D
 
-typedef struct {
-    char pad_000[0x140];
-    float x_140;
-    float y_144;
-    float z_148;
-} BootAimVector;
 
 typedef struct {
     u8 field00[0x14];
@@ -34,9 +33,8 @@ typedef struct {
     u8 field18[8];
 } NativeObjectSearchRecord32;
 
-extern BootAimVector g_active_camera;
+extern CameraShake g_active_camera;
 
-extern void F2c74c194_FUN_00282D30(char *dst, char *src, float scale);
 
 extern void F8411efa9_FUN_00328CA8(char *pkt);
 
@@ -56,7 +54,6 @@ extern void F8411efa9_FUN_00280B90(char *pkt, float *matrix, int mode);
 
 extern float math_random_angle(void);
 
-extern float func_002A7878_1(float a, float b);
 
 extern float FastCos(float a);
 
@@ -66,10 +63,6 @@ extern int math_random_int_range(int a, int b);
 
 extern int math_random_int_below(int a);
 
-
-extern void Fc936841d_FUN_00282CF0(char *local, char *first, char *second);
-
-extern void Fc936841d_FUN_00282CC0(char *target, char *first, char *local);
 
 extern NativeObjectSearchRecord32 g_health_l00_drain_slots[];
 
@@ -109,22 +102,6 @@ extern float vec_distance_xy(char *p, float *v);
 #endif
 
 /* Finds the first matching object in the thirty resident records. */
-
-/* func_00327038 is in 00327038-probe-g8.c. */
-
-/* func_00327380 is in 00327038-ground-g8.c. */
-
-/* func_00327A60 uses small data in 00327038-g8.c. */
-
-/* func_00327B40 is in 00327038-push-g8.c. */
-
-/* func_00327D08 is matched in 00327038-g8.c (-G8 small data). */
-
-/* func_00327D50 is in 00327038-ring-g8.c. */
-
-/* func_003281F0 is in 003281F0-g8.c. */
-
-/* func_003285C0 is matched in its own unit, src/game/particles/part_spawn_flying_chunk_a.c (-frac2-qcopy -frac2-qcopy-barrier). */
 
 /* Checks the player and records in the owner whether he can be hurt; if he can, raises his hit counter. */
 void hero_check_hit_by_object(Moby *self)
@@ -208,10 +185,6 @@ void part_update_orbiting_sparks(Moby *owner)
     } while (--left >= 0);
 }
 
-/* func_00328A20 is in 00328A20.c. */
-
-/* func_00328B68 is in 00328A20.c. */
-
 /* Resets a drawing packet to a flat white square with default settings. */
 void gfx_reset_draw_packet(WorldQuad *packet)
 {
@@ -291,9 +264,7 @@ void gfx_draw_facing_sprite(char *pos, int color, int alpha, char *texture_id, i
     F8411efa9_FUN_00280B90(packet, matrix, 0);
 }
 
-/* func_00328F18 follows func_0032B3E0 below, after the helpers it declares. */
-
-/* func_003290D0 is in 003290D0-particle.c. */
+/* gfx_draw_facing_sprite_near_cam follows gfx_draw_facing_sprite_copy below, after the helpers it declares. */
 
 typedef struct {
     float v[4];
@@ -311,20 +282,16 @@ typedef struct {
     int pad3C;
 } F328Tail;
 
-typedef struct {
-    float m[4];
-    F328Tail t;
-} F328Particle;
 
 typedef struct {
     char pad[0x4C];
     int count;
 } F328Owner;
 
-extern F328Particle g_object_particles[300];
+extern EffectRecord g_object_particles[300];
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern int FastTweenColor(float, int, int);
+extern int FastTweenColor(int, int, float);
 extern float FastAddRotations(float, float);
 extern float math_random_float_range(float, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -332,33 +299,31 @@ extern void FastVecScale(void *, void *, float);
 
 /* Updates the owner's particles: their color fades, they spin and drift, and each is freed when its time is up. */
 void part_update_object_particles(Moby *owner) {
-    F328Particle *particles = g_object_particles;
-    F328Particle *particle;
-    F328Owner *vars = owner->pvars;
+    EffectRecord *particles = g_object_particles;
+    EffectRecord *particle;
+    ThrownBurstVars *vars = owner->pvars;
     int i;
     float time_ratio;
     float half_value = 0.5f;
 
     for (i = 0; i < 300; i++) {
         particle = &particles[i];
-        if (particle->t.owner != owner)
+        if (particle->owner != owner)
             continue;
-        time_ratio = IntToFloat(particle->t.f30);
-        time_ratio /= IntToFloat(particle->t.f34);
-        particle->t.f28 = FloatToInt((float)particle->t.f24 * time_ratio);
-        particle->t.f20 = FastTweenColor(time_ratio * half_value, 0, particle->t.f1C);
-        particle->t.f14 = FastAddRotations(particle->t.f14, particle->t.f10);
-        particle->t.f18 += math_random_float_range(0.001f, 0.003f);
-        FastVecAdd(particle, particle, &particle->t);
-        FastVecScale(&particle->t, &particle->t, 0.99f);
-        if (fast_dec_word_timer(&particle->t.f30)) {
-            particle->t.owner = 0;
-            vars->count--;
+        time_ratio = IntToFloat(particle->timer);
+        time_ratio /= IntToFloat(particle->life);
+        particle->alpha = FloatToInt((float)particle->max_alpha * time_ratio);
+        particle->color = FastTweenColor(0, particle->start_color, time_ratio * half_value);
+        particle->angle = FastAddRotations(particle->angle, particle->turn);
+        particle->size += math_random_float_range(0.001f, 0.003f);
+        FastVecAdd(particle, particle, &particle->velocity);
+        FastVecScale(&particle->velocity, &particle->velocity, 0.99f);
+        if (fast_dec_word_timer(&particle->timer)) {
+            particle->owner = 0;
+            vars->frames--;
         }
     }
 }
-
-/* func_00329488 is in 00327038-pool.c. */
 
 /* Builds a 144-byte packet, aims a quaternion at the shared 0x001B5200 vector from the
  * object's own position through three float helpers, writes the last matrix row from that
@@ -385,10 +350,10 @@ void part_draw_object_particle(char *self)
     *(int *)(packet + 0x40) = color;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(g_active_camera.x_140 - *(float *)(self + 0),
-                            g_active_camera.y_144 - *(float *)(self + 4));
-    rotation[1] = -fast_arc_tan(vec_distance_xy(self, &g_active_camera.x_140),
-                             g_active_camera.z_148 - *(float *)(self + 8));
+    rotation[2] = fast_arc_tan(g_active_camera.position[0] - *(float *)(self + 0),
+                            g_active_camera.position[1] - *(float *)(self + 4));
+    rotation[1] = -fast_arc_tan(vec_distance_xy(self, &g_active_camera.position[0]),
+                             g_active_camera.position[2] - *(float *)(self + 8));
     rotation[0] = *(float *)(self + 0x24);
 
     euler_to_matrix(matrix, rotation);
@@ -401,8 +366,6 @@ void part_draw_object_particle(char *self)
     F8411efa9_FUN_00328D30(packet, *(float *)(self + 0x28));
     draw_world_quad(packet, matrix, 0);
 }
-
-/* func_00329768 uses small data in 00329768-g8.c. */
 
 /* Per frame: scales the value one helper returns by the factor another helper returns, stores both scaled samples and a third sample into a three-float record, and hands the record to a setter with two selector results. */
 /* Throws out 48 sparks from the object in random directions. */
@@ -417,10 +380,10 @@ void part_emit_spark_burst(Moby *self)
 
     for (i = 47; i >= 0; i--) {
         angle = math_random_angle();
-        speed = func_002A7878_1(0.0f, 0.050000004f);
+        speed = math_random_float_range(0.0f, 0.050000004f);
         velocity[0] = FastCos(angle) * speed;
         velocity[1] = FastSin(angle) * speed;
-        velocity[2] = func_002A7878_1(0.050000004f, 1.0833334177732467651367e-01f);
+        velocity[2] = math_random_float_range(0.050000004f, 1.0833334177732467651367e-01f);
         lifetime = math_random_int_range(90, 120);
         spark_type = math_random_int_below(2);
         part_spawn_water_drop(self->position, velocity, spark_type, lifetime);
@@ -435,8 +398,6 @@ extern char g_str_hero_under_falling_debug[];
 extern int g_surface_height_tiles[] __attribute__((sda));
 extern int g_surface_box_count[] __attribute__((sda));
 
-extern int SampleSurfaceHeightMap(float *, float *, float, float, float);
-extern void RippleDisturb(int, int, int, float, float, float, float);
 extern int stub_empty_30(void);
 
 /* Checks whether the player is under the falling object and, if so, hurts him or locks on to him. */
@@ -521,13 +482,7 @@ void math_init_random_direction_table(void)
     }
 }
 
-/* func_0032ABC0 is matched in its own unit, 0032ABC0.c. */
-
-/* func_0032AE30 is a near miss: see nonmatching/game/func_0032AE30.c. */
-
-/* func_0032AE30 is in 0032AE30-qcopy.c. */
-
-/* func_0032B190 is defined in 0032B190-dbg.c (-g). */
+/* part_claim_trail_node is a near miss: see nonmatching/game/func_0032AE30.c. */
 
 /* Resets a drawing packet to a flat white square with default settings. */
 void gfx_reset_draw_packet_copy(WorldQuad *packet)
@@ -592,14 +547,14 @@ void gfx_draw_facing_sprite_copy(char *pos, int color, int alpha, char *texture_
     *(long long *)(packet + 120) = texture_reg;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(g_active_camera.x_140 - *(float *)(pos + 0),
-                            g_active_camera.y_144 - *(float *)(pos + 4));
-    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.x_140),
-                             g_active_camera.z_148 - *(float *)(pos + 8));
+    rotation[2] = fast_arc_tan(g_active_camera.position[0] - *(float *)(pos + 0),
+                            g_active_camera.position[1] - *(float *)(pos + 4));
+    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.position[0]),
+                             g_active_camera.position[2] - *(float *)(pos + 8));
     rotation[0] = roll;
 
     euler_to_matrix(matrix, rotation);
-    FastVecSub(offset, &g_active_camera.x_140, pos);
+    FastVecSub(offset, &g_active_camera.position[0], pos);
     vec_scale_to_length(offset, offset, camera_shift);
 
     matrix[12] = *(float *)(pos + 0) + offset[0];
@@ -634,14 +589,14 @@ void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *text
     *(long long *)(packet + 120) = texture_reg;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(g_active_camera.x_140 - *(float *)(pos + 0),
-                            g_active_camera.y_144 - *(float *)(pos + 4));
-    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.x_140),
-                             g_active_camera.z_148 - *(float *)(pos + 8));
+    rotation[2] = fast_arc_tan(g_active_camera.position[0] - *(float *)(pos + 0),
+                            g_active_camera.position[1] - *(float *)(pos + 4));
+    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.position[0]),
+                             g_active_camera.position[2] - *(float *)(pos + 8));
     rotation[0] = roll;
 
     euler_to_matrix(matrix, rotation);
-    FastVecSub(offset, &g_active_camera.x_140, pos);
+    FastVecSub(offset, &g_active_camera.position[0], pos);
     vec_scale_to_length(offset, offset, camera_shift);
 
     matrix[12] = *(float *)(pos + 0) + offset[0];
@@ -653,12 +608,6 @@ void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *text
     draw_world_quad(packet, matrix, 0);
 }
 
-/* func_0032B598 is in 0032B598-qcopy.c. */
-
-/* func_0032B7D0 is in 0032B7D0-qcopy.c. */
-
-/* func_0032BBF0 is defined in 00316BC8-qcopy.c. */
-
 /* Adds one more point to a line by continuing it from the previous two points. */
 void gfx_extend_line_by_one_point(Vec4f *points, int index)
 {
@@ -667,14 +616,6 @@ void gfx_extend_line_by_one_point(Vec4f *points, int index)
     Fc936841d_FUN_00282CF0(step, (char *)&points[index - 2], (char *)&points[index - 3]);
     Fc936841d_FUN_00282CC0((char *)&points[index - 1], (char *)&points[index - 2], step);
 }
-
-/* func_0032BE30 is defined in 0032BE30-beam.c. */
-
-/* func_0032C2E8 is in 00327038-quads-g8.c. */
-
-/* func_0032C700 is in 0032C700-explosion.c. */
-
-/* func_0032CA40 uses small data in 00327038-explosion-g8.c. */
 
 /* finds the first matching object pointer in thirty resident32-byte records or returns-1 */
 s32 part_find_effect_slot_by_object(void *object) {
@@ -688,12 +629,3 @@ s32 part_find_effect_slot_by_object(void *object) {
     }
     return result;
 }
-
-/* func_0032D758 is in 00327038-slot.c. */
-
-/* func_0032DA58 is in 0032DA58-g8.c. */
-
-/* func_0032DD40 is in 0032DD40-g8.c. */
-
-/* func_0032E4F0 uses small data in 00327038-g8.c. */
-

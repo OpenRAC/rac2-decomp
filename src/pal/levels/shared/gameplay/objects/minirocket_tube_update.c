@@ -1,5 +1,6 @@
-/* func_PAL_L00_003A7ED8, the PAL copy of func_L00_003A48D0: the same C, where rename func_L00_003A41F0 becomes func_PAL_L00_003A77D8; rename func_L00_002C42E0 becomes func_PAL_L00_002C4480; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L00_003A4480 becomes func_PAL_L00_003A7A68; rename func_L00_003A5370 becomes func_PAL_L00_003A8978; rename func_L00_002D2168 becomes func_PAL_L00_002D2668; rename func_L00_002AF568 becomes func_PAL_L00_002AF458; lit 10 becomes 12. */
+/* minirocket_tube_update_pal, the PAL copy of minirocket_tube_update: the same C, where rename EmitLayeredSparks becomes EmitLayeredSparks_pal; rename hero_l00_set_move_state becomes hero_l00_set_move_state_pal; rename anim_start_blended becomes anim_start_blended_pal; rename part_spawn_fragment_fan_and_smoke becomes part_spawn_fragment_fan_and_smoke_pal; rename weapon_spawn_muzzle_effect becomes weapon_spawn_muzzle_effect_pal; rename set_hero_animation becomes set_hero_animation_pal; rename start_equipped_item_animation becomes start_equipped_item_animation_pal; lit 10 becomes 12. */
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -33,14 +34,12 @@ typedef struct {
 } TurretVars;
 
 typedef struct { float radius, spread, power, reserved; Vec4 position; } MuzzleLight;
-typedef struct { u8 pad00[0x54]; float rate; u8 pad58[0x88]; } WeaponEntry;
-typedef struct { int unknown00[6]; Moby *hit; } CollisionResult;
 
 extern int g_game_l00_mode MACRO_ADDR;
 extern int g_minirocket_fire_held MACRO_ADDR;
 extern float g_camera_l00_position[];
 extern Moby *g_area_hit_targets[];
-extern CollisionResult g_collision_result;
+extern CollisionHit g_collision_result;
 extern MuzzleLight g_light_table[];
 extern WeaponRow g_weapon_table_2[];
 extern u8 g_minirocket_rumble_waves[];
@@ -49,13 +48,11 @@ extern void EmitLayeredSparks_pal(void *);
 extern int hero_l00_set_move_state_pal(int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
-extern int FastDecTimer(short *);
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void part_spawn_fragment_fan_and_smoke_pal(Moby *);
 extern void weapon_spawn_muzzle_effect_pal(Moby *);
 extern void set_hero_animation_pal(int, int, float);
 extern void start_equipped_item_animation_pal(void);
-extern void moby_transform_joint_to_world(void *, int, void *);
 
 
 /* Acquires a stable target, fires and drives the short muzzle light. */
@@ -199,7 +196,7 @@ void minirocket_tube_update_pal(Moby *moby)
                         if (!(*hp > 0.0f) && !moby_is_in_special_class_range(hit))
                             continue;
                         if (hit->pclass == 0 || hit->pclass->type != 5) {
-                            candidate = g_collision_result.hit;
+                            candidate = g_collision_result.moby;
                             vars->target = candidate;
                             break;
                         }
@@ -217,8 +214,8 @@ void minirocket_tube_update_pal(Moby *moby)
             anim_start_blended_pal(moby, 2, 0, 0);
             vars->sound = actuator_play_waves(g_minirocket_rumble_waves);
             {
-                WeaponEntry *weapon = (WeaponEntry *)&g_weapon_table_2[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
-                vars->cooldown = 1.0f / weapon->rate;
+                WeaponRow *weapon = (WeaponRow *)&g_weapon_table_2[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
+                vars->cooldown = 1.0f / weapon->shots_per_second;
             }
         } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_minirocket_fire_held == 1) {
             PlayMobySound(1, 0, moby);

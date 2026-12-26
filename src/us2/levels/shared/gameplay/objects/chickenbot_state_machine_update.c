@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #include "pvars/chickenbot.h"
 #include "structs/moby.h"
@@ -18,7 +19,6 @@ extern void moby_reset_turn_place(void *);
 extern void chickenbot_update_group_pulse_color(void *);
 extern void turret_clamp_aim_yaw_pitch(void *);
 extern void part_spawn_two_puffs(void *);
-extern int FastDecTimer(void *);
 extern int moby_run_entry_hook_by_mode(void *, void *, int);
 extern int math_is_value_within_step_us2(void *, float);
 extern int coll_test_hit_at_bone(void *, int, int, int, int, int, float, float, float);

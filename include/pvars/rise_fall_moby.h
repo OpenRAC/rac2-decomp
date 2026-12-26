@@ -18,7 +18,8 @@ typedef struct RiseFallMobyVars {
     /* 0x1C */ s32 ticks;
     /* 0x20 */ s32 frames_left;
     /* 0x24 */ f32 wave_length;
-    /* 0x28 */ u8 pad_28[0x8];
+    /* 0x28 */ f32 unk_28;
+    /* 0x2C */ f32 unk_2C;
     /* 0x30 */ f32 grid_scale;
     /* 0x34 */ f32 height_scale;
     /* 0x38 */ f32 wave_x;

@@ -3,6 +3,8 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 #include "pvars/therm_water.h"
 #include "structs/moby.h"
@@ -13,8 +15,8 @@ extern char g_effect_items[], g_effect_models[], g_effect_data[], g_effect_aux_b
 extern int g_effect_group_counts[] SDATA(D_L06_001B1858);
 extern int g_effect_context_a SDATA(D_L06_001B187C);
 extern int g_effect_context_b SDATA(D_L06_001B1880);
-extern void effect_pool_clear(void), gfx_add_draw_callback_third(void);
-extern void water_init_object_pal(void *), water_update_controller_pal(void *), water_advance_controller_state(void *), water_update_ripple_patches(void *);
+extern void effect_pool_clear(void);
+extern void water_init_object_pal(void *), water_update_controller_pal(void *);
 typedef struct {
     int kind, count; char *items, *models, *data; int *states; char *aux, *more;
     int *a, *b; unsigned char *owner; void (*update)(void), (*callback)(void);

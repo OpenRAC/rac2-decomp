@@ -5,4 +5,3 @@
 void moby_set_anim_type_three_pal(void *moby) {
     SetDeathBits(moby, 0, 3);
 }
-

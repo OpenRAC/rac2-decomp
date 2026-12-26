@@ -1,11 +1,12 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
+
 
 extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_test_point(void *, float, int, void *);
 extern float g_collision_hit[], g_coll_hit_position[], g_coll_hit_point[];
 extern float coll_get_ground_height_under_object(void *);
-extern void func_001290E0(void *, void *);
 
 /* Adjusts a moby's proposed new position so that it stays on the ground: refuses height changes
    over max_step, slides along walls at least max_slope steep, and (unless flag bit 1 is set)
@@ -49,7 +50,7 @@ int moby_move_over_ground(void *moby, float *old_position, float *new_position, 
             slope_angle = fast_arc_tan(hit[18], vec_length_xy(hit + 16));
             if (max_slope <= slope_angle) {
                 hit[18] = 0;
-                func_001290E0(hit + 16, hit + 16);
+                sceVu0Normalize(hit + 16, hit + 16);
                 push = (-delta[0]) * hit[16] - delta[1] * hit[17];
                 if (push > 0) {
                     FastVecScale(hit + 16, hit + 16, push);

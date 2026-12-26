@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/math.h"
-/* func_PAL_L00_00415690, the PAL copy of func_L00_00410888: the same C, where 0.016666668f
+/* particle_burst_around_object_pal, the PAL copy of SpawnOrientedParticleBursts: the same C, where 0.016666668f
    becomes 0.020000001f, 0.0022222223f becomes 0.0032000002f, both lives take the 50 Hz scale
    and the second loop is written counting up (check_dbra_loop reverses it, which sets its
    counter after the hoisted divisor, as retail does).

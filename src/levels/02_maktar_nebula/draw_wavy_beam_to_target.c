@@ -14,7 +14,7 @@ typedef struct DrawWavyBeamToTargetVars {
 } DrawWavyBeamToTargetVars;
 
 
-/* The resident tuning shared with func_L02_00412808 (see L02_0040A4A8.c): the spark spread and
+/* The resident tuning shared with part_throw_front_sparks (see flamethrower_robot_update_common.c): the spark spread and
    fall speed, the two spark sizes, the two spark colours and the two byte ranges of the spark
    kind; then the beam's two widths, its two layer bytes and its two colours. */
 typedef struct { float f[4]; } SparkRange;
@@ -35,15 +35,15 @@ extern const BeamColours g_beam_colours;
 extern u8 *g_matrix_l02_record_table __attribute__((sda));
 extern s32 g_arena_state_words __attribute__((sda));
 
-extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
+extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
 
-/* Draw callback that func_L02_004124A0 registers while the actor's fade (+0xC of its block at
+/* Draw callback that beam_emitter_update registers while the actor's fade (+0xC of its block at
    +0x68) is nonzero. A point 1.5 in front of the actor (matrix at +0xC0, position at +0x10) is
-   joined to the target record (D_L02_001B368C, indexed by the block's first word, +0x30) by 13
+   joined to the target record (g_matrix_l02_record_table, indexed by the block's first word, +0x30) by 13
    evenly spaced points; their z is displaced by sin(phase) * sin(j * pi / 13), the phase starting
    at the block's +0x14 and advancing by 2 * pi / 13 per point. The 13 points are drawn as a
-   two-layer ribbon (func_L00_002EBE88) with the two colours faded by +0xC, and while
-   D_L02_001A8F00 is zero a spark of the second kind is thrown from a random point on a random
+   two-layer ribbon (DrawTwoLayerPolylineRibbon) with the two colours faded by +0xC, and while
+   g_arena_state_words is zero a spark of the second kind is thrown from a random point on a random
    segment, falling at a speed drawn between the last two range words. */
 /* Draws a wavy glowing beam from the object to a target object and throws off sparks along it. */
 void DrawWavyBeamToTarget(Moby *moby) {
@@ -106,6 +106,6 @@ void DrawWavyBeamToTarget(Moby *moby) {
         lerp_vector(&spark_pos, &points[segment], &points[segment + 1], t);
         spark_velocity.z = -(math_random_float_range(range.f[2], range.f[3]) * 0.016666668f);
         spark_kind = (u8)math_random_int_range(kinds.b[2], kinds.b[3]);
-        part_spawn_hero_relative(&spark_pos, &spark_velocity, colours.i[1], spark_kind, (u8)math_random_int_below(255), 0, sizes.f[1]);
+        part_spawn_hero_relative(&spark_pos, &spark_velocity, colours.i[1], sizes.f[1], spark_kind, (u8)math_random_int_below(255), 0);
     }
 }

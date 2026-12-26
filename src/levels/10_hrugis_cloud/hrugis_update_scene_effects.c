@@ -1,10 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/moby.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 extern s32 g_current_map_index MACRO_ADDR;
 typedef struct SceneState {
     u8 pad00[0x30];
@@ -15,7 +16,7 @@ typedef struct SceneState {
     u8 *objects[0];
 } SceneState;
 extern SceneState g_scene_marker_state;
-extern void func_L10_00425930(void *,s32,f32,s32,s32,s32,s32,s32,s32,s32,s32,s32);
+extern void *part_spawn_shockwave_burst(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
 extern u8 g_scene_spark_table[];
 
 /* Per-frame effects for the level 10 story scene: marks some objects as always drawn,
@@ -43,9 +44,9 @@ void hrugis_update_scene_effects(void) {
         vec_fast_to_int_helper(boss->cur_frame_data+0x10,scratch.matrix);
         quaternion_to_rotation_basis(scratch.matrix,(f32 *)(boss->rot_rows));
         moby_compute_local_point(boss,pos,4.0f,3.0f,5.0f);
-        func_L10_00425930(pos,1,1.5f,25,20,20,20,45,1,1,1,0);
+        part_spawn_shockwave_burst(pos, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 1.5f);
         moby_compute_local_point(boss,pos,9.0f,4.0f,4.0f);
-        func_L10_00425930(pos,35,1.0f,50,30,30,30,50,1,1,1,1);
+        part_spawn_shockwave_burst(pos, 35, 50, 30, 30, 30, 50, 1, 1, 1, 1, 1.0f);
     }
     if(!((u32)(g_scene_marker_state.frame-0x187)<0x79 || g_scene_marker_state.frame>=0x327)) return;
     if(math_random_int_below(4)) return;

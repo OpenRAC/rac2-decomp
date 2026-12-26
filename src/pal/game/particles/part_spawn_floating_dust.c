@@ -3,7 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* func_PAL_002C8BD0, the PAL copy of func_002C7E28: the same C, where scale lifetime / 2; wrap particle (((int)({e}) * 5 + 2) / 6); rewrap func_002A77E0(255); rewrap lifetime. */
+/* part_spawn_floating_dust_pal, the PAL copy of part_spawn_floating_dust: the same C, where scale lifetime / 2; wrap particle (((int)({e}) * 5 + 2) / 6); rewrap math_random_int_below(255); rewrap lifetime. */
 extern unsigned char *g_part_tex_floating_dust;
 
 /* Spawns a spinning spark particle at position with velocity that lasts lifetime frames

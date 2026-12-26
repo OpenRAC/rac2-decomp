@@ -40,7 +40,7 @@ extern int g_map_used_slot_table[];
    slot of the bail-out branch, so the body needs the -G8 small-data profile.
 
    Measured shape note: the table pointer must be reached through the global
-   itself (`D_L01_001AA7F0[i]`), not through a local `int *` copy.  With a local the
+   itself (`g_map_id_table[i]`), not through a local `int *` copy.  With a local the
    allocator keeps one register for the whole live range (26 instructions);
    with the global gcc loads it into $v1, hoists the loop-invariant value and
    emits the retail `move $a2,$v1` copy at the block boundary (28 instructions,
@@ -52,8 +52,6 @@ extern int g_current_map_index_small __attribute__((sda));
 extern int g_map_overlay_state[];
 
 extern void F6df9730c_FUN_00282B50(char *dst, int *src, int count);
-
-
 
 
 /* Substitute the first percent selector in a record's localized text. */
@@ -69,11 +67,6 @@ typedef struct {
     DobboFormatRow396 *rows;
 } DobboFormatRoot396;
 
-typedef struct {
-    unsigned char gap0[0x80];
-    int amount;
-    unsigned char gap84[0x5c];
-} DobboFormatMapped396;
 
 extern DobboFormatRoot396 g_format_root;
 
@@ -206,8 +199,6 @@ u32 save_test_flag_bit(s32 index) {
     return previous;
 }
 
-/* func_00294F10 is defined in 00294BC8-map-setup-g64.c. */
-
 /* shared native body of family 9306cc1f965a5c85 */
 /* Finds the first used map slot out of five that is still unassigned, scanning forward or backward. */
 int map_find_free_slot(int reverse)
@@ -232,7 +223,6 @@ int map_find_free_slot(int reverse)
 void map_move_cache_slot(int dstSlot, int srcSlot)
 {
     extern int g_map_overlay_state[];
-    extern void FastMemCopy(void *, void *, int);
     int *base = g_map_overlay_state;
     int *bufferPtrs = (int *)((char *)base + 0x288);
     int *sizes = (int *)((char *)base + 0x2B4);
@@ -325,8 +315,6 @@ int map_find_table_index(int mapId)
 
     return index;
 }
-
-extern int map_find_table_index(int);
 
 
 /* Chooses which of the five map cache slots to reuse: a free one if there is one, otherwise the one farthest from the current map. */
@@ -428,16 +416,10 @@ int map_refresh_ready_flag(void)
     return g_map_overlay_state[0x9] != 0;
 }
 
-/* func_00295D00 is defined in 00295D00-g8.c (-G8 -g). */
-
-/* func_00295F60 is defined in 00295F60-map-g8.c (-G8 -Wa,-G64 -ffast-math -g). */
-
-/* func_00297218 is defined in its sibling unit. */
-
 extern void decode_map_rle_row(u8 *, s32, u8 *, short *);
 
 /* packs a mask of the non-zero nibbles of every 32-nibble group of the
-   4-bit-per-pixel bitmap that func_00297550 leaves at 0x70000000 */
+   4-bit-per-pixel bitmap that decode_map_rle_row leaves at 0x70000000 */
 void map_build_mask_bitmap(u8 *out, u8 *base, short *offsets)
 {
     int i;
@@ -516,8 +498,8 @@ extern int compress_map_coverage(void *, int, int, int);
 
 extern void map_build_occlusion_from_image(void *);
 
-/* Passes the 0x800-byte buffer to func_00282A60 when the table's field at +0x28 is
-   clear or its field at +0x238 is negative.  Otherwise goes through func_00283EF0
+/* Passes the 0x800-byte buffer to FastMemSet when the table's field at +0x28 is
+   clear or its field at +0x238 is negative.  Otherwise goes through compress_map_coverage
    and keeps the largest count per flag value.  The flag has no size here, so it is
    a macro load: $gp in a delay slot, absolute elsewhere. */
 void map_fill_buffer(void *buffer)
@@ -539,11 +521,6 @@ void map_fill_buffer(void *buffer)
         g_map_fill_max_counts[g_current_map_index_elements[0]] = count;
 }
 
-
-/* func_002977A8 is defined in 002977A8.c. */
-
-
-/* func_002977A8 is defined in its sibling unit. */
 
 /* Expands a 1-bit mask picture into 4-bit pixels and writes it out in repeated 64-byte pieces. */
 void map_expand_mask_to_pixels(char *dst, unsigned char *src)
@@ -600,8 +577,8 @@ void text_format_localized_amount(int index, unsigned char *output)
     ++source;
     if (*source == 'b') {
         int key = g_format_root.rows[index].mapped_key;
-        DobboFormatMapped396 *record = (DobboFormatMapped396 *)&g_weapon_l00_table[g_item_slot_to_record[key]].is_weapon;
-        sprintf((char *)temporary, g_str_amount_format, record->amount);
+        WeaponRow *record = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[key]].is_weapon;
+        sprintf((char *)temporary, g_str_amount_format, record->price);
     } else {
         sprintf((char *)temporary, g_str_amount_plain);
     }

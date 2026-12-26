@@ -93,4 +93,3 @@ void actor_choose_idle_anim_pal(Moby *moby)
         state->info.look_height = FloatToInt(24.0f);
     }
 }
-

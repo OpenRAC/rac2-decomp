@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/moby.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw2Vars {
@@ -37,7 +38,6 @@ void spark_destroy_moby_free_slot(Moby *object)
 extern int g_flyer_trail_start_color __attribute__((sda));
 extern char g_flyer_trail_vertices __attribute__((sda));
 extern int g_flyer_trail_end_color;
-extern void part_draw_trail_ribbon(void *, int, void *, void *, int, int, int, int, float);
 
 /* Draws the glowing trail behind the object from its recent saved positions. */
 void gfx_draw_trail_ribbon(Moby *object)

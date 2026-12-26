@@ -1,8 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
-/* func_L00_003A91A0 (1,524 bytes, 27 level places): draws a beam of quad rings in strips. Twin of
- * func_L00_003F6308. Own unit: -O2 -G8 -ffunction-sections -frac2-gcse-hash-fp-117 -frac2-giv-pair-init -frac2-cse2-skip-temp-sum
+
+/* beam_draw_rings (1,524 bytes, 27 level places): draws a beam of quad rings in strips. Twin of
+ * vaporizer_bolt_draw_beam_rings. Own unit: -O2 -G8 -ffunction-sections -frac2-gcse-hash-fp-117 -frac2-giv-pair-init -frac2-cse2-skip-temp-sum
  * (config/cflags.txt; docs/build/compiler-notes.md). `ring` is declared first in the function,
  * which gives retail's PRE (spill-slot) order with -frac2-gcse-hash-fp-117; the other two
  * switches give the strip loops' giv initial values. Owner standard of 12 November 2026.

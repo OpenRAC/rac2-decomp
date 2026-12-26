@@ -5,21 +5,16 @@
 #include "structs/vector.h"
 #include "game/particles.h"
 #include "game/audio.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 
-extern f32 ApproachValue(void *, float, float);
 extern void rivet_bot_init_check_hit(void *), rivet_bot_move_along_path(void *), part_fire_blend_particles(void *);
-extern int flag_set_second_pending(void *), flag_set_first_pending(void *);
-extern int math_random_int_range(int, int), FastDecTimer(void *);
-extern void moby_set_state(void *, int, int), anim_start_blended(void *, int, int, int);
-extern float vec_distance_xy(void *, void *), fast_arc_tan(float, float), math_random_float_range(float, float), math_random_signed_float_range(float, float);
-extern int moby_dispatch_action_by_kind(void *, void *), math_is_value_within_step(void *, float);
-extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float);
-extern void part_spawn_effect_burst(void *, int, int, int, int, int, int, void *);
-extern void snd_stop_voice(int), SetDeathBits(void *, int, int), DeleteMoby(void *);
 /* Integer and FP arguments retain their independent EE register-bank order. */
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
-extern void moby_compute_local_point(void *, void *, float, float, float);
-extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern char *trail_projectile_spawn(void *, void *, void *, int);
 extern u8 g_sound_l03_slot_table[];
 extern u8 g_effect_descriptor_default[] __attribute__((sda));
@@ -184,14 +179,14 @@ void UpdateEndakoPathActor(Moby *entity)
             moby_compute_local_point(entity, target, state->throw_distance, spread, 0);
             FastVecSub(direction, targetPosition, spawnPosition);
             vec_scale_to_length(direction, direction, g_rivet_bot_shot_speed * 0.016666668f);
-            coll_sweep_from_object(entity, spawnPosition, 1, 0, 1, 0, 0.6660000085830688f, (float)state->info.damage, 1.0f);
+            coll_sweep_from_object(entity, spawnPosition, 0.6660000085830688f, 1, (float)state->info.damage, 1.0f, 0, 1, 0);
             trail_projectile_spawn(entity, spawnPosition, direction, state->info.damage);
             *(VecQuad *)effectPosition = 0;
             effectPosition[0] = 2.5f;
             effectPosition[2] = 0.5f;
             matrix_mul_vec3(effectPosition, effectPosition, entity->rot_rows);
             FastVecAdd(effectPosition, effectPosition, entity->position);
-            coll_sweep_from_object(entity, effectPosition, 1, 0, 1, 0, 1.5f, (float)state->info.damage, 3.0f);
+            coll_sweep_from_object(entity, effectPosition, 1.5f, 1, (float)state->info.damage, 3.0f, 0, 1, 0);
         }
         if (state->throw_distance >= 12.0f) {
             moby_set_state(entity, 6, -1);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/move_query.h"
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/moby.h"
@@ -9,22 +10,14 @@
 #include "game/audio.h"
 #include "game/hero.h"
 #include "vector_math.h"
+#include "game/camera.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
-typedef struct {
-    Vec4f start, end, velocity;
-    void *object;
-    void *ignore;
-    int ignoreCount;
-    float radius, friction, bounce;
-    int flags, mask, response, surface, gravity;
-    float maxTurn;
-} UpdateQuery;
 typedef union {
-    UpdateQuery query;
+    MoveQuery query;
     struct {
         Vec4f angles, adjusted, transform[4];
     } attachment;
@@ -51,20 +44,16 @@ extern int g_object_effect_slot[] MACRO_ADDR;
 extern int update_handle SDATA(D_L00_001B2C28);
 extern char *g_active_tether_object[] MACRO_ADDR;
 extern float g_ring_effect_angles[][2];
-extern int CollLine(void *, void *, int, void *, int);
 extern void level_store_value_pair_pal(int, void (*)(void *));
 extern int hud_draw_timer_b(void *);
 extern void ref_L00_003FFBA0_00(void);
 extern void object_set_root_data_active(void);
-extern void cam_switch_to_camera_27(void *, void *, void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void pad_read_clamped_stick_pal(void *), moby_steer_heading_to_aim(void *), vehicle_update_speed_and_move_pal(void *);
 extern void moby_push_nearby_away_pal(void *), snd_play_on_threshold_crossing(void);
 extern char *part_spawn_blast_effect_moby_pal(void *, void *, void *, float);
 extern void QueueRadialMobyImpacts(void *);
-extern void effect_slot_free(int), manipulator_free(int), DeleteMoby(void *);
-extern void copy_matrix_rotation(void *, void *), mat_get_euler_angles(void *, void *);
-extern void euler_rotation_basis(void *, void *), vehicle_update_gun_aiming_pal(void *);
+extern void vehicle_update_gun_aiming_pal(void *);
 extern void gfx_register_final_draw_callback(void (*)(void *), void *);
 extern void part_draw_ring_effect_and_trail_pal(void *);
 #define STATE(p) (*(unsigned char *)((p) + 0x20))
@@ -201,9 +190,9 @@ void vehicle_update_ridden_pal(Moby *obj)
         scratch.workspace.query.friction = 0.85f;
         scratch.workspace.query.bounce = 0.75f;
         scratch.workspace.query.response = 1;
-        scratch.workspace.query.object = obj;
-        scratch.workspace.query.ignore = 0;
-        scratch.workspace.query.ignoreCount = 0;
+        scratch.workspace.query.moby = obj;
+        scratch.workspace.query.ignored = 0;
+        scratch.workspace.query.ignored_count = 0;
         scratch.workspace.query.flags = 0;
         scratch.workspace.query.mask = 0;
         scratch.workspace.query.gravity = 0;

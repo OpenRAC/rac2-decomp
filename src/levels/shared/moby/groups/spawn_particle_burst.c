@@ -6,9 +6,9 @@
 
 extern float math_random_float_range(float, float);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_local_offset_to_world(float, float, float, void *, void *);
+extern void vec_local_offset_to_world(void *, void *, float, float, float);
 extern int FloatToInt(float);
-extern int FastTweenColor(float, int, int);
+extern int FastTweenColor(int, int, float);
 extern void vec_clear_128(void *);
 extern void FastVecAdd(void *, void *, void *);
 
@@ -33,7 +33,7 @@ void SpawnParticleBurst(Moby *moby, float *min_position, float *max_position,
         position.y = math_random_float_range(min_position[1], max_position[1]);
         position.z = math_random_float_range(min_position[2], max_position[2]);
         matrix_mul_vec3(&velocity, &velocity, moby->rot_rows);
-        vec_local_offset_to_world(position.x, position.y, position.z, moby, &position);
+        vec_local_offset_to_world(moby, &position, position.x, position.y, position.z);
         life_scale = math_random_float_range(0.5f, 1.5f);
         first_frames = FloatToInt(life_scale * 10.0f);
         second_frames = FloatToInt(life_scale * 35.0f);
@@ -45,21 +45,21 @@ void SpawnParticleBurst(Moby *moby, float *min_position, float *max_position,
         end_velocity.w = 0.01f;
         switch (style) {
         case 1:
-            start_color = FastTweenColor(math_random_float_range(0.0f, 1.0f), 0x80102040, 0x801010A0);
-            end_color = FastTweenColor(math_random_float_range(0.0f, 1.0f), 0x102040, 0x1010A0);
+            start_color = FastTweenColor(0x80102040, 0x801010A0, math_random_float_range(0.0f, 1.0f));
+            end_color = FastTweenColor(0x102040, 0x1010A0, math_random_float_range(0.0f, 1.0f));
             break;
         case 3:
-            start_color = FastTweenColor(math_random_float_range(0.0f, 1.0f), 0x80201608, 0x80402510);
-            end_color = FastTweenColor(math_random_float_range(0.0f, 1.0f), 0x201608, 0x402510);
+            start_color = FastTweenColor(0x80201608, 0x80402510, math_random_float_range(0.0f, 1.0f));
+            end_color = FastTweenColor(0x201608, 0x402510, math_random_float_range(0.0f, 1.0f));
             break;
         case 2:
-            start_color = FastTweenColor(math_random_float_range(0.0f, 1.0f), 0x80104010, 0x8020A020);
-            end_color = FastTweenColor(math_random_float_range(0.0f, 1.0f), 0x104010, 0x20A020);
+            start_color = FastTweenColor(0x80104010, 0x8020A020, math_random_float_range(0.0f, 1.0f));
+            end_color = FastTweenColor(0x104010, 0x20A020, math_random_float_range(0.0f, 1.0f));
             break;
         case 0:
         default:
-            start_color = FastTweenColor(math_random_float_range(0.0f, 1.0f), 0x80004080, 0x80408080);
-            end_color = FastTweenColor(math_random_float_range(0.0f, 1.0f), 0x4080, 0x408080);
+            start_color = FastTweenColor(0x80004080, 0x80408080, math_random_float_range(0.0f, 1.0f));
+            end_color = FastTweenColor(0x4080, 0x408080, math_random_float_range(0.0f, 1.0f));
             break;
         }
         part_spawn_trail(&position, &velocity, &end_velocity, start_color, end_color, first_frames, second_frames, third_frames, flags);

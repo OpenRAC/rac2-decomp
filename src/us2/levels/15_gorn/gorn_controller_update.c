@@ -1,6 +1,6 @@
-/* func_US2_L15_0042F288, the v2.00 copy of func_L15_0042DCE0: the same C, except that state 0
-   no longer searches for a record to start from. It sets D_L15_001B15B0 to 1 directly, and
-   sets D_L15_001B15C4 after the zeroed counters instead of before them. */
+/* gorn_controller_update_us2, the v2.00 copy of UpdateGornController: the same C, except that state 0
+   no longer searches for a record to start from. It sets g_gorn_weapon_slot_index to 1 directly, and
+   sets g_gorn_enabled_flag after the zeroed counters instead of before them. */
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -10,6 +10,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/camera.h"
+#include "game/text.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
 
@@ -25,7 +26,7 @@ typedef struct {
     s32 f54;                    /* 0x54 */
     u8 pad58[0x64 - 0x58];
     s32 f64;                    /* 0x64 */
-    s32 timer;                  /* 0x68: counted down by func_00282948 */
+    s32 timer;                  /* 0x68: counted down by fast_dec_word_timer */
     s32 f6C;                    /* 0x6C */
 } ControllerVars;
 
@@ -86,8 +87,6 @@ extern s32 g_gorn_challenge_count __attribute__((sda));
 extern s32 g_challenge_menu_data MACRO_ADDR;
 extern s32 g_gorn_stage_finished_flag __attribute__((sda));
 
-extern void level_select_random_object(void);
-extern void level_store_pair_with_increment(s32 a0, s32 a1);
 extern s32 hero_l00_set_move_state_us2(s32 action, s32 animate);
 extern s32 LockedEntryMenuInput_us2(void);
 extern s32 subtitle_request_voice_line_us2(s32 key, s32 selection);
@@ -104,7 +103,7 @@ extern s32 moby_l15_apply_hit_damage(Moby *moby, s32 keep);
 
 /* Update of the Gorn mission controller. State 0 sets up the mission state, its callbacks and
    the controller's timers and loads the saved completion counts. State 1 runs the shared update
-   and the chosen kind's handler. State 3 waits for func_L05_00442860, then counts the round and
+   and the chosen kind's handler. State 3 waits for cam_is_mode_active, then counts the round and
    goes back to state 1. */
 void gorn_controller_update_us2(Moby *moby)
 {

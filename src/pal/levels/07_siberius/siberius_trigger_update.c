@@ -3,11 +3,12 @@
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/collision.h"
 
 #include "pvars/siberius_trigger.h"
 #include "structs/moby.h"
+#include "structs/impact.h"
 
-extern s32 CollLine(void *, void *, s32, void *, s32);
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
 extern void part_l07_spawn_spark_burst_pal(void *);
 extern void value_set_entry_by_index_pal(s32, s32);
@@ -26,7 +27,7 @@ void siberius_trigger_update_pal(Moby *moby)
 {
     f32 moby_pos[4], target_pos[4];
     SiberiusTriggerVars *vars = moby->pvars;
-    u8 *target;
+    Impact *target;
     s32 blocked;
     switch (moby->state) {
     case 0:
@@ -39,8 +40,8 @@ void siberius_trigger_update_pal(Moby *moby)
                 qcopy(moby_pos, moby->position);
                 moby_pos[2] += 0.5f;
                 blocked = 1;
-                if (*(u8 **)(target + 0x20)) {
-                    qcopy(target_pos, *(u8 **)(target + 0x20) + 0x10);
+                if (*(u8 **)(&target->source)) {
+                    qcopy(target_pos, *(u8 **)(&target->source) + 0x10);
                     target_pos[2] += 0.5f;
                     if (fast_vec_dist(target_pos, moby_pos) < 64.0f) {
                         blocked = 0;

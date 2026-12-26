@@ -2,7 +2,7 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 
-/* func_PAL_002AF6C0, the PAL copy of func_002AEB60: the same C, where the field at 0x4C becomes 0.6f. */
+/* math_is_value_within_step_pal, the PAL copy of math_is_value_within_step: the same C, where the field at 0x4C becomes 0.6f. */
 
 extern float math_round_to_decimal_places(int, float);
 

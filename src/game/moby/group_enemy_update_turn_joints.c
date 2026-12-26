@@ -5,17 +5,15 @@
 #include "game/animation.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 /* Moby fields used by the update. */
 
 
-extern void gfx_update_color_fade(void *, void *);
-extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
-extern void enemy_attach_turn_child_parts(void *, float, void *, int, void *);
+extern void enemy_attach_turn_child_parts(float, void *, void *, int, void *);
 /* The incomplete sda array retains the retail absolute address macro. */
 extern char g_default_effect_vector[] __attribute__((sda));
 extern void gfx_draw_beam_quad_between_points_2(void);
-extern void gfx_register_overlay_draw_callback(void (*)(void), void *);
 
 /* Steer the object toward its turn target and update its joint chains. */
 void group_enemy_update_turn_joints(Moby *object)
@@ -24,9 +22,9 @@ void group_enemy_update_turn_joints(Moby *object)
 
     if (object->behavior != 0 && object->state != 3 && object->behavior != 5 && data->blades_stop == 0) {
         data->blade_angle = FastAddRotations(data->blade_angle, data->blade_speed * 0.017453294f);
-        enemy_attach_turn_child_parts(object, data->blade_angle, data->blades, 1, g_default_effect_vector);
+        enemy_attach_turn_child_parts(data->blade_angle, object, data->blades, 1, g_default_effect_vector);
     } else {
-        enemy_attach_turn_child_parts(object, data->blade_angle, data->blades, 0, g_default_effect_vector);
+        enemy_attach_turn_child_parts(data->blade_angle, object, data->blades, 0, g_default_effect_vector);
     }
     gfx_update_color_fade(object, &data->fade);
     FastDecTimer(&data->alert_timer);

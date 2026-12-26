@@ -1,7 +1,8 @@
 #include "common.h"
-/* func_00131DE8 (snd_StartSoundSystem): binds the two sound RPC servers, waits for them and sends
- * the init request. A game-compiler unit of its own (00131780.c is an SDK unit). The last stores
- * before the request's jal are the plain payload stores and then the volatile D_001A7110 store;
+#include "game/audio.h"
+/* snd_StartSoundSystem (snd_StartSoundSystem): binds the two sound RPC servers, waits for them and sends
+ * the init request. A game-compiler unit of its own (clock_bcd_to_decimal.c is an SDK unit). The last stores
+ * before the request's jal are the plain payload stores and then the volatile g_cd_read_error store;
  * the compiler's default set-side volatile rule (GCC 2.95's) leaves that slot empty, as retail
  * does, where the EE tree's rule fills it with `move $a2,$sp` (docs/build/compiler-notes.md). */
 #include "enums/snd_command.h"
@@ -46,12 +47,12 @@ extern SifClientData g_bank_rpc_client __attribute__((sda));
  * error at 0x10) is written by the IOP, so its fields are volatile. RAC2's retail EE
  * code shows that second writer (no IOP code is read):
  * - this function hands the block's address to the IOP: init.read_active is copied
- *   into the RPC send buffer and sent by func_00132C48 through sceSifCallRpc
- *   (func_0011D620) on the sound client;
- * - func_001334B8 stores the count and error, then calls func_0011B3D0(0x001A7100,
+ *   into the RPC send buffer and sent by snd_SendCommandSync through sceSifCallRpc
+ *   (sceSifCallRpc) on the sound client;
+ * - CdStartRead stores the count and error, then calls kernel_process_request_b(0x001A7100,
  *   0x001A713F), SyncDCache (DIntr, _sceSDC's index writeback-invalidate of each
  *   cache line in the range, EIntr), before asking the IOP for the read;
- * - func_00133580 calls func_0011B500 on the same range, InvalidDCache (_sceIDC's
+ * - snd_CheckLoadInProgress calls kernel_process_request_d on the same range, InvalidDCache (_sceIDC's
  *   index invalidate, no writeback), before each poll read of the count. Discarding
  *   the cached lines unwritten is only right for memory another bus master writes.
  * _sceSDC (0x0011B328) and _sceIDC (0x0011B458) are symbol_addrs' digest-matched SDK
@@ -63,7 +64,6 @@ extern char g_str_snd_error_format[], g_str_snd_source_file[];
 extern void sceSifInitRpc(int);
 extern int sceSifBindRpc(void *, int, int);
 extern void printf(const char *, ...);
-extern int snd_SendCommandSync(int, int, void *);
 
 /* Starts the 989snd driver: sets up the two halves of the command, return and stream buffers, connects to its two
    services on the IOP (one for commands, one that loads banks), and tells it to start. It waits until both answer, and

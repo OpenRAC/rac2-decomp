@@ -2,9 +2,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
-extern unsigned char *part_spawn_fading(void *, int, int, int, int, int, int, float);
 extern Vec4 g_camera_l01_position;
 extern int g_oozla_intro_stage;
 extern int ref_L01_003CEB00_0;
@@ -24,7 +24,7 @@ extern float g_sparkle_scale_growth __attribute__((sda));
 extern int g_sparkle_fade_param __attribute__((sda));
 extern int g_sparkle_fade_sprite __attribute__((sda));
 
-/* func_PAL_L01_003D2C38, the PAL copy of func_L01_003CEB00: the same C, where 1/60 becomes 1/50 and the
+/* part_spawn_sparkles_and_glow_rings_pal, the PAL copy of part_spawn_sparkles_and_glow_rings: the same C, where 1/60 becomes 1/50 and the
    ring phase takes the 50 Hz scale, so its range 255 becomes 212. */
 /* Spawns sparkles and four pulsing rings between the moby and camera. */
 void part_spawn_sparkles_and_glow_rings_pal(Moby *moby)

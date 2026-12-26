@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "game/render.h"
 
+
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaHudDrawUs2Vars {
     /* 0x00 */ u8 pad_00[0x1F4];
@@ -19,15 +20,15 @@ extern short g_screen_adjust_offsets[];
 extern float IntToFloat(short);
 extern long long tex_get_effect_descriptor_us2(int);
 
-/* func_US2_L11_0044754C, the USA v2.00 copy of func_L11_00445B30: the same C as
-   func_US2_L02_00401A20, with the height at +0x1F4 of the object's state. */
+/* hud_draw_fade_bar_us2, the USA v2.00 copy of hud_draw_fade_bar: the same C as
+   gfx_draw_screen_wipe_us2, with the height at +0x1F4 of the object's state. */
 
-/* Draws the transition overlay. The height at +0x1F4 of the object's state drops by D_L02_001B14F8;
-   func_00283CE0 turns it into a ratio, which is divided by the screen height (D_001A6480[0xA9]) and
+/* Draws the transition overlay. The height at +0x1F4 of the object's state drops by g_screen_wipe_height_step;
+   IntToFloat turns it into a ratio, which is divided by the screen height (g_screen_adjust_offsets[0xA9]) and
    squared, and scales the alpha byte of two colours. The first colour fills the screen
-   D_L02_001B14F4 times under one blend mode; D_L02_001B14EC fills the band down to the height; a
-   0x20 by 0x20 sprite (func_US2_0027CED8(0x10)) in the second colour is drawn over its lower edge,
-   D_L02_001B1508 wider on each side and at most D_L02_001B1500 tall. Built with -g
+   g_screen_wipe_band_count times under one blend mode; g_screen_wipe_fill_color fills the band down to the height; a
+   0x20 by 0x20 sprite (tex_get_effect_descriptor_us2(0x10)) in the second colour is drawn over its lower edge,
+   g_screen_wipe_margin wider on each side and at most g_screen_wipe_max_band_height tall. Built with -g
    (config/cflags.txt): retail has two nops in front of the division, which the assembler puts after
    a line label, so the division is a statement of its own. */
 /* Draws a full-screen fade and a sweeping bar that follow a countdown timer. (USA v2.00) */

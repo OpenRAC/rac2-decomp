@@ -5,7 +5,7 @@
 
 #include "structs/vector.h"
 
-/* func_US2_002CB720, the USA v2.00 copy of func_002CA790: the same C, with a
+/* RestoreMenuDisplayState_us2, the USA v2.00 copy of RestoreMenuDisplayState: the same C, with a
    0x30-byte copy, two more calls and a skip on field_1F4. */
 typedef struct {
     char reserved_000[0x1C];
@@ -73,4 +73,3 @@ void RestoreMenuDisplayState_us2(void)
     }
     pad_clear_port_state();
 }
-

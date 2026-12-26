@@ -9,8 +9,7 @@ extern void ref_L00_00410D20_00(void (*)(void *), void *);
 extern void tumbling_pieces_update(void *);
 extern void target_apply_slot_color(void *);
 extern void tumbling_piece_spawn(void *, void *, void *, void *, void *, int, int, int, void *, float);
-extern int func_001163B0(void);
-extern int coll_process_hit(void *, int, void *, int, float);
+extern int coll_process_hit(void *, float, int, void *, int);
 typedef struct {
     char data[0x18];
     char *target;
@@ -46,7 +45,7 @@ void target_spark_effect_update(Moby *moby) {
             char *target = *(char **)(slot + 0x18);
 
             *(float *)(slot + 0x1C) = *(float *)(slot + 0x14);
-            count = coll_process_hit(target + 0x10, 0, target, 0, 8.0f);
+            count = coll_process_hit(target + 0x10, 8.0f, 0, target, 0);
             for (j = 0; j < count; j++) {
                 hit_moby = g_target_spark_hit_mobys[j];
                 if ((hit_moby->flags & MOBY_IS_TARGET) && hit_moby &&
@@ -56,7 +55,7 @@ void target_spark_effect_update(Moby *moby) {
             }
         }
     random_particles:
-        if (func_001163B0() % 11 == 0) {
+        if (rand() % 11 == 0) {
             int j, count;
 
             {

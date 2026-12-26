@@ -1,7 +1,7 @@
-/* func_US2_L12_003E3838, the USA v2.00 copy of func_L12_003E2460: the same C, where rename func_002A6C58 becomes func_US2_002A7AA8; rename func_002AEB60 becomes func_US2_002AF9C8. */
-/* func_US2_L12_003E3838: update of a path-following enemy (levels 12 and 17).
+/* robot_guard_update_us2, the USA v2.00 copy of robot_guard_update: the same C, where rename SetDeathBits becomes SetDeathBits_us2; rename math_is_value_within_step becomes math_is_value_within_step_us2. */
+/* robot_guard_update_us2: update of a path-following enemy (levels 12 and 17).
  * Own unit for its -G8 data, -ffast-math and jump tables.
- * The kill counter is read through two views of D_L12_001A79F0: the $gp view, and an incomplete
+ * The kill counter is read through two views of g_robot_kill_counter: the $gp view, and an incomplete
  * array whose unknown size gives the even arm its absolute lui/lw.
  */
 #include "common.h"
@@ -56,9 +56,6 @@ extern void SetDeathBits_us2(void *, int, int);
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
    have the same EE interface. */
 extern void changeModeL12Patrol(void *, int, int) __asm__("func_002A7750");
-extern int FastDecTimer(void *);
-extern int CollLine(void *, void *, int, void *, int);
-extern void StepAngleTowardTarget(void *, int, float, float);
 extern int math_is_value_within_step_us2(void *, float);
 extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, int, float);
 extern u8 *blast_projectile_spawn(void *, void *, void *, int, float);

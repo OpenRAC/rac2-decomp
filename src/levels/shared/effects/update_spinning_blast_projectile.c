@@ -4,28 +4,20 @@
 #include "structs/hit_info.h"
 #include "vector_math.h"
 #include "game/collision.h"
-#include "game/moby.h"
+#include "game/render.h"
 
-/* func_L12_00429A50 is a unit of its own: -G8 reads the turn rate through $gp, and
-   func_L12_00429D60 (L12_003E1CB0-g8.c) is only referenced here. */
+extern void DeleteMoby(void *object);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
+
+/* UpdateSpinningBlastProjectile is a unit of its own: -G8 reads the turn rate through $gp, and
+   part_spawn_two_flare_effects (moby_init_state_byte.c) is only referenced here. */
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
-typedef struct {
-    Quad16 vector;
-    int owner, flags;
-    unsigned char enabled, kind;
-    unsigned short id;
-    float distance;
-    int active;
-} CollisionRequest;
-typedef struct { Quad16 next; CollisionRequest move; Quad16 direction; CollisionRequest area; } ProjectileWorkspace;
-extern int coll_sweep_from_object(void *, float, float *, int, float, float, int, int, int);
-extern void func_L12_0031E1D0(void *, int, int);
-extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
-extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_process_hit(void *, int, void *, void *, float);
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
+typedef struct { Quad16 next; HitInfo move; Quad16 direction; HitInfo area; } ProjectileWorkspace;
+extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
+extern void make_hit_descriptor(char *, int, int, Quad16 *, float);
+extern int coll_process_hit(void *, float, int, void *, void *);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_two_flare_effects(void *);
 extern char g_hit_l12_result[];   /* collision result; +0x0 the object hit */
 extern float g_spin_rotation_degrees __attribute__((sda));
@@ -38,14 +30,14 @@ void UpdateSpinningBlastProjectile(Moby *object)
     if (!object->command) {
         (state->frames)++;
         if (state->frames > 240 && !object->command) {
-            coll_sweep_from_object(object, 0.6f, object->position, 0x10003, state->damage, 0.0f, 0, 1, 0);
-            func_L12_0031E1D0(object, 1, -1);
+            coll_sweep_from_object(object, object->position, 0.6f, 0x10003, state->damage, 0.0f, 0, 1, 0);
+            moby_set_state(object, 1, -1);
         }
         switch (object->state) {
         case 0:
             FastVecAdd(&local.next, object->position, state);
-            make_hit_descriptor((char *)&local.move, (int)object, 3, state->damage, (Quad16 *)state);
-            local.move.id = (u16)object->oclass;
+            make_hit_descriptor((char *)&local.move, (int)object, 3, (Quad16 *)state, state->damage);
+            local.move.source_class = (u16)object->oclass;
             if (CollLine(object->position, &local.next, 0, object, &local.move) != 0 || coll_test_point(object->position, 0, object, 0.3f) != 0) {
                 if (*(char **)g_hit_l12_result != 0) {
                     if (*(char **)g_hit_l12_result != state->owner) {
@@ -53,13 +45,13 @@ void UpdateSpinningBlastProjectile(Moby *object)
                         FastVecScale(&local.direction, &local.direction, 1.5f);
                         ((float *)&local.direction)[2] = 1.0f;
                         ((float *)&local.direction)[3] = HIT_PUSH_MARK;
-                        make_hit_descriptor((char *)&local.area, (int)object, 0x10003, state->damage, &local.direction);
-                        local.area.kind = 1;
-                        local.area.id = (u16)object->oclass;
-                        local.area.enabled = 0;
-                        coll_process_hit(object->position, 0, object, &local.area, 0.6f);
+                        make_hit_descriptor((char *)&local.area, (int)object, 0x10003, &local.direction, state->damage);
+                        local.area.strength = 1;
+                        local.area.source_class = (u16)object->oclass;
+                        local.area.kind = 0;
+                        coll_process_hit(object->position, 0.6f, 0, object, &local.area);
                         if (!object->command)
-                            func_L12_0031E1D0(object, 1, -1);
+                            moby_set_state(object, 1, -1);
                         return;
                     }
                 } else {
@@ -67,13 +59,13 @@ void UpdateSpinningBlastProjectile(Moby *object)
                     FastVecScale(&local.direction, &local.direction, 3.0f);
                     ((float *)&local.direction)[2] = 1.0f;
                     ((float *)&local.direction)[3] = HIT_PUSH_MARK;
-                    make_hit_descriptor((char *)&local.area, (int)object, 0x10003, state->damage, &local.direction);
-                    local.area.kind = 1;
-                    local.area.id = (u16)object->oclass;
-                    local.area.enabled = 0;
-                    coll_process_hit(object->position, 0, object, &local.area, 0.6f);
+                    make_hit_descriptor((char *)&local.area, (int)object, 0x10003, &local.direction, state->damage);
+                    local.area.strength = 1;
+                    local.area.source_class = (u16)object->oclass;
+                    local.area.kind = 0;
+                    coll_process_hit(object->position, 0.6f, 0, object, &local.area);
                     if (!object->command)
-                        func_L12_0031E1D0(object, 1, -1);
+                        moby_set_state(object, 1, -1);
                     return;
                 }
             }
@@ -83,7 +75,7 @@ void UpdateSpinningBlastProjectile(Moby *object)
             vec_clear_128(&local.area);
             break;
         case 1:
-            SpawnExplosion(object->position, 0, 25, 20, 20, 20, 0, 0, 1, 0, 0, 0, 0.25f, 20.0f);
+            SpawnExplosion(object->position, 0.25f, 0, 25, 20, 20, 20, 0, 0, 1, 0, 0, 0, 20.0f);
             DeleteMoby(object);
             return;
         }

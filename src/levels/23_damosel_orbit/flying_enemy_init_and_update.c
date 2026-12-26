@@ -6,9 +6,9 @@
 #include "game/collision.h"
 #include "game/math.h"
 
-/* func_L23_003BF9B0 is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
+/* flying_enemy_init_and_update is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line labels make the assembler pad its two divisions with two nops each, as retail
-   has them (the same effect as func_002B5EF8). Each division stays on a line of its own.
+   has them (the same effect as anim_update_foot_tilt_angles). Each division stays on a line of its own.
    The structs are partial layouts measured from this function. The accesses must be struct
    members: this cc1 lets a scalar global's load pass a store to a struct member at a
    varying address, and with pointer casts instead the global loads stay behind the stores. */
@@ -118,8 +118,6 @@ extern s32 g_enemy_relocate_count;
 extern s32 g_enemy_effect_param;
 
 extern u8 g_camera_l23_position[];
-
-extern Moby *CreateMoby(s32);
 
 
 extern void moby_reset_idle_clear_links(Moby *);

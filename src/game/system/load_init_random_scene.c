@@ -16,7 +16,6 @@ typedef struct { int pad0; int data_offset; char pad[0x48]; int scenes[5]; } Sce
 typedef struct { int offset; int size; } SceneChunk;
 typedef struct { char pad[0xC]; int unkC; int unk10; int unk14; SceneHeader *header; } SceneArchive;
 extern SceneArchive g_loader_memory;
-extern int func_001163B0(void);
 extern unsigned int ref_L00_003646F8_00 __attribute__((sda));
 extern unsigned int ref_L00_003646F8_01 __attribute__((sda));
 extern char g_cutscene_scratch_a[] MACRO_ADDR;
@@ -34,7 +33,7 @@ void load_init_random_scene(void) {
     int k;
     int workspace_offset;
 
-    g_hero_moby_default.variant = (func_001163B0() >> 16) & 3;
+    g_hero_moby_default.variant = (rand() >> 16) & 3;
     g_hero_moby_default.counter = 0;
     qcopy(&ref_L00_003646F8_00, &ref_L00_003646F8_01);
     FastMemSet(&g_scene_playback_state, 0, 0x1D0);

@@ -36,4 +36,3 @@ void fuse_tick_explode_pal(Moby *moby)
         anim_start_immediate(moby, 2, 0);
     }
 }
-

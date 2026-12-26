@@ -5,8 +5,9 @@
 #include "game/animation.h"
 #include "game/hero.h"
 #include "vector_math.h"
-/* func_US2_L19_0042BE14, the USA v2.00 copy of func_L19_0042A9A0: the same C, plus
- * `object[0x30] = 0xff;` in case 0 and a call to func_US2_L19_0042BBF8 at the top of the
+#include "game/text.h"
+/* grelbin_character_look_at_update_us2, the USA v2.00 copy of UpdateGrelbinCharacterLookAt: the same C, plus
+ * `object[0x30] = 0xff;` in case 0 and a call to moby_scan_award_when_cleared_us2 at the top of the
  * `if (object[0x20])` block. */
 #include "enums/cheat.h"
 #include "structs/moby.h"
@@ -43,9 +44,6 @@ extern u32 g_glow_class_flags;
 extern L19UtilityQueueView g_request_l19_queue;
 extern void mystic_glow_all(void);
 extern int moby_scan_award_when_cleared_us2(void);
-extern int text_sum_subtitle_lengths(void);
-extern void level_apply_index_for_key(u8 *);
-extern int FastDecTimer(void *);
 
 /* Updates a Grelbin character: tracks the hero with its head and body while it is close, wanders its gaze otherwise (USA v2.00). */
 void grelbin_character_look_at_update_us2(Moby *moby)

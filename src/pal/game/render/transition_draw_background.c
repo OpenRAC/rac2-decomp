@@ -23,4 +23,3 @@ void transition_draw_background_pal(void)
         break;
     }
 }
-

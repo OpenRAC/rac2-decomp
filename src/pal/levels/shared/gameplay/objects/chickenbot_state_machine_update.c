@@ -1,4 +1,4 @@
-/* func_PAL_L02_003D18D8, the PAL copy of func_L02_003CD970: the same C at 50 Hz, with the speeds and
+/* chickenbot_state_machine_update_pal, the PAL copy of chickenbot_state_machine_update: the same C at 50 Hz, with the speeds and
  * turn rates scaled by 6/5 or 36/25, the random timers by 5/6 and the frame counts rescaled. */
 #include "common.h"
 #include "pvars/chickenbot.h"
@@ -8,6 +8,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 
 
 extern int g_frame_l02_counter;
@@ -23,7 +24,6 @@ extern void moby_reset_turn_place_pal(void *);
 extern void chickenbot_update_group_pulse_color_pal(void *);
 extern void turret_clamp_aim_yaw_pitch(void *);
 extern void part_spawn_two_puffs_pal(void *);
-extern int FastDecTimer(void *);
 extern int moby_run_entry_hook_by_mode_pal(void *, void *, int);
 extern int math_is_value_within_step_pal(void *, float);
 extern void anim_start_blended_pal(void *, int, int, int);

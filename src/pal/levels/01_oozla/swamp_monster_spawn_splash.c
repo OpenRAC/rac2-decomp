@@ -4,12 +4,12 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/particles.h"
 
 extern int g_oozla_intro_stage __attribute__((sda));
 extern char g_str_swamp_splash[];
 extern void STUB_printf(char *, int, int);
 extern float level_get_water_height_pal(void);
-extern void *part_spawn_ripple(void *, void *, int, float, float);
 extern void *part_spawn_water_drop_pal(void *, void *, int, int);
 extern float g_water_l01_height[] __attribute__((sda));
 

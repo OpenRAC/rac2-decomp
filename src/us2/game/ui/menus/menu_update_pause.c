@@ -15,6 +15,8 @@
 #include "structs/particles/falling_smoke.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/moby.h"
+#include "game/save.h"
 
 /* ---- Particles ---- */
 
@@ -48,14 +50,12 @@ typedef struct {
 extern int g_save_menu_flags __attribute__((sda));
 extern int g_load_progress_counter __attribute__((sda));
 extern s32 g_weapon_wheel_slot_seven[] __attribute__((sda));
-extern int request_begin_slot(int index, int mode, int arg_a, int arg_b, void *flag);
 extern void process_unlock_code_input_us2(void);
 extern void menu_enter_pause_mode_two(void);
 extern void menu_enter_pause_mode_three(void);
 extern void menu_enter_pause_mode_four(void);
 extern void menu_update_pause_widgets_us2(void);
 extern void menu_handle_pause_fade_timer(void);
-extern void moby_update_visible_objects(void);
 extern void menu_close_and_save_choices_us2(void);
 
 /* Runs one frame of the pause menu and calls the handler for the state it is in. */
@@ -107,5 +107,3 @@ void menu_update_pause_us2(void)
 
 
 /* ---- Pause menu: input ---- */
-
-

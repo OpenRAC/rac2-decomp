@@ -4,32 +4,19 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/math.h"
-#include "game/collision.h"
 #include "game/particles.h"
 #include "game/audio.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
-/*
- * func_003136D0, the nanotech ball update (RAC1 nanotech_ball_update_us2). It has a unit of its own
- * because PAL and USA v2.00 have func_003146C0 but not this function, and its jump table must not
- * reach their .rodata.
- *
- * Eight initial values below are overwritten before they are read: both `c = m`, `i = 0` in the
- * state 2 block, `n = 5`, `e = 0`, `p = 0`, `old_health = 0` and `n = 0` in the fly-in arm. Each is
- * a value that local really holds at some point. They bring the function to 1024 RTL insns at gcse,
- * which sizes the PRE hash table at 513: that is what puts the four PRE registers of &v10, &v20,
- * &d->v20 and &m->rot_row2 into retail's spill slots 0x7C-0x88. 988-1003 or 1024-1039 insns all fit.
- * Without them the code is the same apart from those four slots.
- */
-/* Adapted from RAC1 nanotech_ball_update_us2 (OpenRAC/rac1-decomp, GPL-3.0). */
-typedef struct { float x,y,z,w; } __attribute__((aligned(16))) Vec;
-typedef struct { float x, y, z, w; } __attribute__((aligned(16))) V_2D9EA0;
+
 typedef struct Part {
     int f0;
     int f4;
     unsigned char b8;
     char p9[3];
     float fC;
-    V_2D9EA0 pos;
+    Vec4A pos;
 } Part;
 typedef struct Ext {
     int f0;
@@ -48,8 +35,8 @@ typedef struct D_2D9EA0 {
     unsigned char hA;
     unsigned char pending_heals;
     Moby *owner;
-    V_2D9EA0 pos;
-    V_2D9EA0 v20;
+    Vec4A pos;
+    Vec4A v20;
     Part *slots[8];
     int f50;
     short flight_timer;
@@ -60,7 +47,7 @@ typedef struct D_2D9EA0 {
     char p70[0xC];
     int f7C;
 } D_2D9EA0;
-extern Vec g_nanotech_ball_axes[], g_nanotech_ball_basis_vectors[];
+extern Vec4A g_nanotech_ball_axes[], g_nanotech_ball_basis_vectors[];
 extern float D_001AF180_gp[] SDATA(D_001AF180);
 extern char g_camera_l00_position[];
 extern Moby *g_nanotech_ball_moby;
@@ -69,9 +56,7 @@ extern unsigned char g_cheat_mirrored_levels[] MACRO_ADDR;
 extern unsigned char g_extras_unlocked_flag;
 extern int g_turret_target_moby, g_game_time;
 extern int g_nanotech_special_phase __attribute__((sda)), g_nanotech_amount_alt __attribute__((sda));
-extern int moby_transform_point_by_attachment(void *,void *,void *,void *);
-extern int moby_is_state_six(void *), moby_is_in_selected_zone(void *);
-extern void moby_set_state(void *,int,int), level_forward_value_b_us2(int);
+extern void level_forward_value_b_us2(int);
 extern float g_nanotech_base_length __attribute__((sda));
 extern float g_nanotech_scale_wobble __attribute__((sda));
 extern unsigned short g_nanotech_duration __attribute__((sda));
@@ -111,15 +96,11 @@ extern void emitter_get_slot_position(void *, void *, int);
 extern void part_spawn_sparkles(void *);
 extern int EmitFourTimedParticlePairs(void *);
 extern void moby_ground_snapped_update(void *);
-extern int FastDecTimer(void *);
-extern void part_kill(void *);
-extern void DeleteMoby(void *);
 extern float IntToFloat(int);
-extern float cubic_hermite_scalar(float, float, float, float, float);
 
 /* Updates a nanotech ball. It floats around its crate, then flies to the player to heal them and disappears. */
 void nanotech_ball_update_us2(Moby *moby) {
-    V_2D9EA0 v0, v10, v20, v30, v40, v50, v60;
+    Vec4A v0, v10, v20, v30, v40, v50, v60;
     D_2D9EA0 *ball = (D_2D9EA0 *)moby->pvars;
 
     switch (moby->state) {
@@ -134,10 +115,10 @@ void nanotech_ball_update_us2(Moby *moby) {
         moby->collision = 0;
         moby->command = 0;
         crate = moby->parent;
-        qcopy_nc((Vec *)moby->position, (Vec *)crate->position);
-        qcopy_nc((Vec *)moby->rot, (Vec *)crate->rot);
-        vec_scale_to_length(&ball->pos, (Vec *)moby->rot_rows[2], 0.5f);
-        FastVecAdd(&ball->pos, &ball->pos, (Vec *)moby->position);
+        qcopy_nc((Vec4A *)moby->position, (Vec4A *)crate->position);
+        qcopy_nc((Vec4A *)moby->rot, (Vec4A *)crate->rot);
+        vec_scale_to_length(&ball->pos, (Vec4A *)moby->rot_rows[2], 0.5f);
+        FastVecAdd(&ball->pos, &ball->pos, (Vec4A *)moby->position);
         *(int *)&ball->bob_offset = 0;
         ball->h8 = 0;
         ball->bob_phase = math_random_float_range(ball->bob_offset, 3.1415927f);
@@ -147,31 +128,31 @@ void nanotech_ball_update_us2(Moby *moby) {
         for (i = 0; i < 4; i++) ball->pair_timers[i] = g_nanotech_duration;
         for (i = 0; i < 8; i++) ball->slots[i] = 0;
         if (g_nanotech_ball_moby == 0) {
-            euler_rotation_basis((Vec *)moby->rot_rows[0], (Vec *)moby->rot);
+            euler_rotation_basis((Vec4A *)moby->rot_rows[0], (Vec4A *)moby->rot);
             g_nanotech_ball_moby = moby;
             moby->update_dist = 0xFF;
             ball->pending_heals = 0;
-            vec_scale_to_length(g_nanotech_ball_axes, (Vec *)moby->rot_rows[0], g_nanotech_base_length);
-            qcopy_nc(g_nanotech_ball_basis_vectors, (Vec *)moby->rot_rows[2]);
-            vec_scale_to_length(&g_nanotech_ball_axes[1], (Vec *)moby->rot_rows[1], g_nanotech_base_length);
-            qcopy_nc(&g_nanotech_ball_basis_vectors[1], (Vec *)moby->rot_rows[0]);
-            vec_scale_to_length(&g_nanotech_ball_axes[2], (Vec *)moby->rot_rows[2], g_nanotech_base_length);
-            qcopy_nc(&g_nanotech_ball_basis_vectors[2], (Vec *)moby->rot_rows[1]);
-            FastVecAdd(&g_nanotech_ball_axes[3], (Vec *)moby->rot_rows[0], (Vec *)moby->rot_rows[2]);
+            vec_scale_to_length(g_nanotech_ball_axes, (Vec4A *)moby->rot_rows[0], g_nanotech_base_length);
+            qcopy_nc(g_nanotech_ball_basis_vectors, (Vec4A *)moby->rot_rows[2]);
+            vec_scale_to_length(&g_nanotech_ball_axes[1], (Vec4A *)moby->rot_rows[1], g_nanotech_base_length);
+            qcopy_nc(&g_nanotech_ball_basis_vectors[1], (Vec4A *)moby->rot_rows[0]);
+            vec_scale_to_length(&g_nanotech_ball_axes[2], (Vec4A *)moby->rot_rows[2], g_nanotech_base_length);
+            qcopy_nc(&g_nanotech_ball_basis_vectors[2], (Vec4A *)moby->rot_rows[1]);
+            FastVecAdd(&g_nanotech_ball_axes[3], (Vec4A *)moby->rot_rows[0], (Vec4A *)moby->rot_rows[2]);
             vec_scale_to_length(&g_nanotech_ball_axes[3], &g_nanotech_ball_axes[3], g_nanotech_base_length);
-            FastVecCross(&g_nanotech_ball_basis_vectors[3], &g_nanotech_ball_axes[3], (Vec *)moby->rot_rows[1]);
-            FastVecAdd(&g_nanotech_ball_axes[4], (Vec *)moby->rot_rows[0], (Vec *)moby->rot_rows[1]);
+            FastVecCross(&g_nanotech_ball_basis_vectors[3], &g_nanotech_ball_axes[3], (Vec4A *)moby->rot_rows[1]);
+            FastVecAdd(&g_nanotech_ball_axes[4], (Vec4A *)moby->rot_rows[0], (Vec4A *)moby->rot_rows[1]);
             vec_scale_to_length(&g_nanotech_ball_axes[4], &g_nanotech_ball_axes[4], g_nanotech_base_length);
-            FastVecCross(&g_nanotech_ball_basis_vectors[4], &g_nanotech_ball_axes[4], (Vec *)moby->rot_rows[2]);
-            FastVecSub(&g_nanotech_ball_axes[5], (Vec *)moby->rot_rows[1], (Vec *)moby->rot_rows[2]);
+            FastVecCross(&g_nanotech_ball_basis_vectors[4], &g_nanotech_ball_axes[4], (Vec4A *)moby->rot_rows[2]);
+            FastVecSub(&g_nanotech_ball_axes[5], (Vec4A *)moby->rot_rows[1], (Vec4A *)moby->rot_rows[2]);
             vec_scale_to_length(&g_nanotech_ball_axes[5], &g_nanotech_ball_axes[5], g_nanotech_base_length);
-            FastVecCross(&g_nanotech_ball_basis_vectors[5], &g_nanotech_ball_axes[5], (Vec *)moby->rot_rows[0]);
-            FastVecSub(&g_nanotech_ball_axes[6], (Vec *)moby->rot_rows[0], (Vec *)moby->rot_rows[2]);
+            FastVecCross(&g_nanotech_ball_basis_vectors[5], &g_nanotech_ball_axes[5], (Vec4A *)moby->rot_rows[0]);
+            FastVecSub(&g_nanotech_ball_axes[6], (Vec4A *)moby->rot_rows[0], (Vec4A *)moby->rot_rows[2]);
             vec_scale_to_length(&g_nanotech_ball_axes[6], &g_nanotech_ball_axes[6], g_nanotech_base_length);
-            FastVecCross(&g_nanotech_ball_basis_vectors[6], &g_nanotech_ball_axes[6], (Vec *)moby->rot_rows[1]);
-            FastVecSub(&g_nanotech_ball_axes[7], (Vec *)moby->rot_rows[0], (Vec *)moby->rot_rows[1]);
+            FastVecCross(&g_nanotech_ball_basis_vectors[6], &g_nanotech_ball_axes[6], (Vec4A *)moby->rot_rows[1]);
+            FastVecSub(&g_nanotech_ball_axes[7], (Vec4A *)moby->rot_rows[0], (Vec4A *)moby->rot_rows[1]);
             vec_scale_to_length(&g_nanotech_ball_axes[7], &g_nanotech_ball_axes[7], g_nanotech_base_length);
-            FastVecCross(&g_nanotech_ball_basis_vectors[7], &g_nanotech_ball_axes[7], (Vec *)moby->rot_rows[2]);
+            FastVecCross(&g_nanotech_ball_basis_vectors[7], &g_nanotech_ball_axes[7], (Vec4A *)moby->rot_rows[2]);
         }
         {
             float a;
@@ -182,9 +163,9 @@ void nanotech_ball_update_us2(Moby *moby) {
     }
     case 1: {
         Moby *crate = moby;
-        qcopy_nc((Vec *)moby->position, (Vec *)moby->parent->position);
-        qcopy_nc(&ball->pos, (Vec *)moby->parent->position);
-        gravity_offset_position((Vec *)moby->position, &ball->pos, &ball->pos, -0.5f);
+        qcopy_nc((Vec4A *)moby->position, (Vec4A *)moby->parent->position);
+        qcopy_nc(&ball->pos, (Vec4A *)moby->parent->position);
+        gravity_offset_position((Vec4A *)moby->position, &ball->pos, &ball->pos, -0.5f);
         crate = moby->parent;
         if ((signed char)crate->state < 0 || moby_is_state_six(crate) || crate == moby) {
             moby->state = 2;
@@ -194,8 +175,8 @@ void nanotech_ball_update_us2(Moby *moby) {
     case 2:
         if (moby->state == 2) {
             int i = 0;
-            qcopy_nc(&ball->pos, (Vec *)moby->position);
-            gravity_offset_position((Vec *)moby->position, &ball->pos, &ball->pos, -0.5f);
+            qcopy_nc(&ball->pos, (Vec4A *)moby->position);
+            gravity_offset_position((Vec4A *)moby->position, &ball->pos, &ball->pos, -0.5f);
             moby_ground_snapped_update(moby);
             for (i = 0; i < 8; i++) {
                 if (ball->slots[i] != 0) {
@@ -212,7 +193,7 @@ void nanotech_ball_update_us2(Moby *moby) {
             if (moby->state != 1 && g_nanotech_ball_moby != 0 && (D_2D9EA0 *)g_nanotech_ball_moby->pvars != 0 && hero->health.hp != 0
                 && (hero->health.hp + ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending_heals < max_health || (g_cheat_mirrored_levels[CHEAT_HEALTH_INVINCIBLE - CHEAT_MIRRORED_LEVELS] != 0 && hero->invulnerable_frames == 0))
                 && (ball->slots[0] || ball->slots[1] || ball->slots[2] || ball->slots[3] || ball->slots[4] || ball->slots[5] || ball->slots[6] || ball->slots[7])
-                && fast_vec_dist((Vec *)moby->position, g_hero.motion.pos) < 10.0f
+                && fast_vec_dist((Vec4A *)moby->position, g_hero.motion.pos) < 10.0f
                 && is_nanotech_ball_target_line_clear(moby)) {
                 int i;
                 moby->state = 3;
@@ -222,8 +203,8 @@ void nanotech_ball_update_us2(Moby *moby) {
                 FastVecScale(&v30, g_hero.gravity_dir, -g_nanotech_hero_offset);
                 FastVecAdd(&v30, g_hero.motion.pos, &v30);
                 FastVecScale(&v0, g_hero.gravity_dir, -g_nanotech_hero_push);
-                FastVecSub(&v20, &v30, (Vec *)moby->position);
-                gravity_offset_position((Vec *)moby->position, &v20, &v20, 0.5f);
+                FastVecSub(&v20, &v30, (Vec4A *)moby->position);
+                gravity_offset_position((Vec4A *)moby->position, &v20, &v20, 0.5f);
                 FastVecCross(&v40, &v20, &v0);
                 FastVecCross(&v0, &v40, &v20);
                 math_apply_axis_rotation_to_quat(&v0, &v0, -1.5707964f, &v20);
@@ -255,14 +236,14 @@ void nanotech_ball_update_us2(Moby *moby) {
         ball->bob_offset = g_nanotech_pulse_amp * FastSin(ball->bob_phase);
         ball->bob_phase = FastAddRotations(ball->bob_phase, g_nanotech_spin_step);
         if (g_nanotech_ball_moby == moby) update_nanotech_ball_slot_offsets();
-        qcopy(&v0, (Vec *)moby->position);
-        gravity_offset_position((Vec *)moby->position, &v0, &v0, -0.5f);
+        qcopy(&v0, (Vec4A *)moby->position);
+        gravity_offset_position((Vec4A *)moby->position, &v0, &v0, -0.5f);
         v0.w = 1.0f;
         if (fast_bsphere_check(&v0, 64.0f) >= 0) {
             int i;
             int n = 5;
             gfx_register_world_draw_callback(draw_nanotech_ball, moby);
-            if (10.0f < vec_distance_xy((Vec *)moby->position, g_camera_l00_position)) n = 5;
+            if (10.0f < vec_distance_xy((Vec4A *)moby->position, g_camera_l00_position)) n = 5;
             else n = 40;
             for (i = 0; i < 8; i++) {
                 Part *particle = 0;
@@ -271,11 +252,11 @@ void nanotech_ball_update_us2(Moby *moby) {
                 particle = part_spawn_bluish_fade(&v10, n, 2, 0);
                 if (particle != 0) {
                     Ext *particle_vars = (Ext *)(particle + 1);
-                    qcopy(&v20, (Vec *)moby->position);
+                    qcopy(&v20, (Vec4A *)moby->position);
                     qzero_nc(&v30);
-                    if (moby->state == 1) moby_transform_point_by_attachment(moby, moby->parent, (Vec *)moby->position, &v30);
+                    if (moby->state == 1) moby_transform_point_by_attachment(moby, moby->parent, (Vec4A *)moby->position, &v30);
                     else if (ball->owner) {
-                        moby_transform_point_by_attachment(moby, ball->owner, (Vec *)moby->position, &v30);
+                        moby_transform_point_by_attachment(moby, ball->owner, (Vec4A *)moby->position, &v30);
                         FastVecSub(&v20, &v20, &v30);
                     }
                     FastVecAdd(&v10, &v10, &v30);
@@ -306,14 +287,14 @@ void nanotech_ball_update_us2(Moby *moby) {
             }
         } else if (g_turret_target_moby || ball->owner) {
             int i;
-            for (i = 0; i < 8; i++) if (ball->slots[i]) qcopy_nc(&ball->slots[i]->pos, (Vec *)moby->position);
+            for (i = 0; i < 8; i++) if (ball->slots[i]) qcopy_nc(&ball->slots[i]->pos, (Vec4A *)moby->position);
         }
         break;
     case 3:
         if (g_nanotech_ball_moby == moby) update_nanotech_ball_slot_offsets();
         if (ball->collected != 0) {
-            FastVecScale((Vec *)moby->position, g_hero.gravity_dir, -g_nanotech_hero_offset);
-            FastVecAdd((Vec *)moby->position, g_hero.motion.pos, (Vec *)moby->position);
+            FastVecScale((Vec4A *)moby->position, g_hero.gravity_dir, -g_nanotech_hero_offset);
+            FastVecAdd((Vec4A *)moby->position, g_hero.motion.pos, (Vec4A *)moby->position);
             moby->rot[3] = 0.523598849773407f;
             if (EmitFourTimedParticlePairs(moby) != 0 && math_random_int_below(5) == 0) part_spawn_sparkles(moby);
         }
@@ -383,7 +364,7 @@ void nanotech_ball_update_us2(Moby *moby) {
                     float t;
                     float time_left_fraction;
                     Part *n = 0;
-                    V_2D9EA0 *trail_end = &v40;
+                    Vec4A *trail_end = &v40;
                     {
                         qcopy(trail_end, &particle->pos);
                     }
@@ -434,7 +415,7 @@ void nanotech_ball_update_us2(Moby *moby) {
         if (g_nanotech_ball_moby == moby) update_nanotech_ball_slot_offsets();
         break;
     case 5:
-        if ((g_game_time & 1) && moby_is_in_selected_zone((Vec *)moby->position)) moby_set_state(moby, 2, -1);
+        if ((g_game_time & 1) && moby_is_in_selected_zone((Vec4A *)moby->position)) moby_set_state(moby, 2, -1);
         break;
     }
 }

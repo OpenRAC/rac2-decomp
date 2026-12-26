@@ -1,11 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 extern u8 g_attachment_records[];
-
-extern void *attachment_get_owner_by_kind(short);
-
-extern void moby_detach_manipulator(void *, void *);
 
 
 /* Detaches every active attachment record from its owner and resets its blend and rotation values. */

@@ -1,16 +1,13 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 #include "pvars/launcher_sequence.h"
 #include "structs/moby.h"
 
-typedef union { s32 q __attribute__((mode(TI))); f32 f[4]; } Vector;
-extern void FastVecAdd(void *, void *, void *), matrix_mul_vec3(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, f32);
-extern f32 FastVecLength(void *), square_root(f32), FastVecDot(void *, void *);
-extern void vec_clamp_length(void *, f32), moby_ride_from_poses(void *, void *, void *, void *);
-extern f32 FastAddRotations(f32, f32), FastSin(f32), vec_distance_xy(void *, void *);
 extern f32 g_spin_x_rate __attribute__((sda)), g_spin_y_rate __attribute__((sda));
 extern f32 g_bob_l07_amplitude __attribute__((sda)), g_rotation_base_step __attribute__((sda));
 extern f32 g_rotation_step_a __attribute__((sda)), g_rotation_step_b __attribute__((sda));
@@ -22,7 +19,7 @@ extern f32 g_turn_accel_limit __attribute__((sda));
    distance left to the target. */
 f32 SteerTowardTarget_pal(Moby *moby)
 {
-    Vector old_position, old_rotation, target, difference, step, correction, delta;
+    Vec4 old_position, old_rotation, target, difference, step, correction, delta;
     LauncherSequenceVars *state = moby->pvars;
     u8 *support;
     f32 rate, distance, amount, maximum, value, next_angle, next_step;

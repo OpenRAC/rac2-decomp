@@ -1,13 +1,18 @@
 #include "common.h"
 #include "structs/particle.h"
-#include "game/moby.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/gameplay.h"
+#include "game/camera.h"
 #include "game/animation.h"
 #include "game/collision.h"
-#include "game/particles.h"
-/* func_L02_0040A4A8: own unit for -frac2-gcse-unsplit-edges (hero %hi kept in $s1 across case 7).
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+
+extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
+    int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+/* flamethrower_l02_robot_update: own unit for -frac2-gcse-unsplit-edges (hero %hi kept in $s1 across case 7).
  * The second particle loop's preheader follows loop.c move_movables: a movable is hoisted in
  * the first pass only while threshold * savings * lifetime >= the loop's insn count, with the
  * threshold starting at 61 and dropping by 3 per hoisted insn. Retail hoists all seven
@@ -16,10 +21,10 @@
  * insns: the particle template is passed through tmpl, a register argument, which drops the
  * argument copy gcse leaves for &particle.
  * Also needed: hero target/heading through one symbol (g_hero.motion.pos and
- * g_hero.motion.pos), qcopy() for the matrix row copy, the D_L02_00200080
+ * g_hero.motion.pos), qcopy() for the matrix row copy, the g_chain_link_palette
  * palette struct (+0x5C), the tail = part + 0x20 local, separate loop counters,
- * func_L00_0042AB40 taking one argument, func_002A8C28 with its first float before the int,
- * int flags from func_002B1C20, and an explicit goal = state + 0x2C0 local.
+ * cam_hook_return_minus_one taking one argument, coll_sweep_from_object with its first float before the int,
+ * int flags from moby_dispatch_action_by_kind, and an explicit goal = state + 0x2C0 local.
  */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -38,12 +43,10 @@ extern void robot_pick_random_walk_target(u8 *, void *);
 extern void flamethrower_robot_save_state_turn(u8 *);
 extern void flamethrower_robot_knock_out(u8 *);
 extern s32 arena_get_state_word(char *);
-extern s32 cam_hook_return_minus_one(char *);
 extern s32 robot_turn_toward_target(u8 *);
 extern s32 coll_sweep_from_object(void *, void *, float, u32, float, float, s32, s32, s32);
 extern void flamethrower_robot_update_hit_effects(u8 *);
 extern void flamethrower_robot_draw_glow_trails(u8 *);
-extern void gfx_add_draw_callback_third(void (*)(u8 *), void *);
 
 /* Update the sentry's patrol, alert state and close-range flame effect. */
 /* Update handler of the Megacorp Security Robot - Flamethrower (moby class 3131). */

@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "structs/moby_blocks.h"
 
 typedef struct {
     float offset[4];             
@@ -26,8 +27,6 @@ extern PoolEffect g_pool_effect_slots[3];
 extern char g_emitter_origin[] MACRO_ADDR;
 extern int g_slot_play_counters[] MACRO_ADDR;
 
-/* func_00316248 is in 0030F7B0-g8.c. */
-
 /* Fills the first free effect slot for owner: random angles, speeds and amplitudes, a timer
  * of duration frames, and the object's position as the start (offset when it has a record). */
 void alloc_effect_slot_pal(void *owner, Moby *object, int duration)
@@ -37,7 +36,7 @@ void alloc_effect_slot_pal(void *owner, Moby *object, int duration)
     const char *origin = g_emitter_origin;
     PoolEffect *effect;
     float displacement[4] __attribute__((aligned(16)));
-    char *info;
+    TargetInfo *info;
 
     for (; i < 3; i++) {
         effect = &pool[i];
@@ -75,7 +74,7 @@ void alloc_effect_slot_pal(void *owner, Moby *object, int duration)
         info = moby_get_target_info(object);
         if (info != 0) {
             gravity_get_dir_at_object(object, displacement, 1);
-            FastVecScale(displacement, displacement, *(float *)(info + 0x10));
+            FastVecScale(displacement, displacement, info->aim_height);
             FastVecAdd(effect->position, displacement, object->position);
         } else {
             char *source = object->position;
@@ -85,4 +84,3 @@ void alloc_effect_slot_pal(void *owner, Moby *object, int duration)
         break;
     }
 }
-

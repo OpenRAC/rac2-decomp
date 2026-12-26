@@ -1,12 +1,11 @@
 #include "common.h"
+#include "vector_math.h"
 /* Choose a randomized point around the supplied full vector and store it in the private state.
  * The shared helper transfers the complete aligned 16-byte input vector.
  */
 #include "pvars/flamethrower_robot.h"
 #include "structs/moby.h"
 
-extern float fast_arc_tan(float,float),math_random_float_range(float,float);
-extern float FastCos(float),FastSin(float);
 
 /* Picks a random spot near the target, a few steps away from the object, and stores it as the place the robot should walk to. */
 void robot_pick_random_walk_target(Moby *moby, float *target) {

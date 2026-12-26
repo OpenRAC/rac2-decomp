@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 
-/* func_US2_L12_0041A0D0, the USA v2.00 copy of func_L01_004110E0: the same C with one more
+/* tv_l12_screens_update_us2, the USA v2.00 copy of tv_l01_screens_update: the same C with one more
  * test first in case 1. */
 
 extern s32 ref_L12_0041A0D0_00 __attribute__((sda));

@@ -3,13 +3,13 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/collision.h"
 
-/* func_00307298 - 148 bytes, 1 place (the boot); the G8 twin of func_00304AD0.
+/* megaturret_update_fall - 148 bytes, 1 place (the boot); the G8 twin of projectile_move_check_hit.
  * The qcopy barrier reproduces retail's first-call argument setup. */
 
 
 extern float g_megaturret_speed __attribute__((sda));
-extern int CollLine(void *a, void *b, int c, void *d, int e);
 
 /* Lets the Megaturret fall after it hits something. It moves along its speed and goes to the burst state when it lands. */
 void megaturret_update_fall(void *obj)

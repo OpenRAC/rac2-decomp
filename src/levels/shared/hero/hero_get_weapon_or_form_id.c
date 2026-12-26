@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
+
 extern int hero_slot_item_id(int);
 
 /* Returns an id number for the hero's current weapon or form, or 0 when none applies. */

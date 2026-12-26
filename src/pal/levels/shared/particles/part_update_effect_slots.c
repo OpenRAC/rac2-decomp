@@ -33,4 +33,3 @@ void part_l00_update_effect_slots_pal(void) {
         e++;
     } while (i >= 0);
 }
-

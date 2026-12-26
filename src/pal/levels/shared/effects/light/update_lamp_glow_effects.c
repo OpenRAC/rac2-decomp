@@ -4,6 +4,7 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateLampGlowEffectsVars {
@@ -25,7 +26,6 @@ typedef struct UpdateLampGlowEffectsVars {
 
 extern int g_current_map_index __attribute__((sda));
 extern float g_camera_l02_position[4];
-extern int FastDecTimer(void *);
 extern void *part_spawn_object_following_effect(void *, void *, u32, int, int, float, float, int, int, int);
 
 /* Keeps a lamp or glowing prop alive: plays its hum, blinks some kinds, and while the camera is
@@ -146,5 +146,3 @@ void update_lamp_glow_effects_pal(Moby *object) {
         break;
     }
 }
-
-

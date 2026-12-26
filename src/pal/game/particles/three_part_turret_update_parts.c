@@ -10,7 +10,6 @@
 extern int g_turret_random_range SDATA(D_001AFAFC);
 extern void part_spawn_spark_pairs_pal(void *, int);
 extern void gfx_update_color_fade_pal(void *, void *);
-extern int FastDecTimer(void *);
 
 /* Turns the three attached parts toward the target and throws sparks from them while active. It keeps a looping sound going, and stops it when the object is not active (PAL: 50 Hz timings). */
 void three_part_turret_update_parts_pal(Moby *object)
@@ -20,7 +19,7 @@ void three_part_turret_update_parts_pal(Moby *object)
     if (object->behavior != 0 &&
         object->state != 3 &&
         object->behavior != 5 &&
-        state->unk_294 == 0) {
+        state->open == 0) {
         state->angle = FastAddRotations(state->angle, 0.3141593039035797f);
         if (0.00001f <= math_fabs(state->angle)) {
             char *target;
@@ -75,4 +74,3 @@ void three_part_turret_update_parts_pal(Moby *object)
     if (object->state_time < 0xFFFF)
         object->state_time += 1;
 }
-

@@ -5,7 +5,7 @@
 #include "pvars/timed_record.h"
 #include "structs/moby.h"
 
-/* func_L23_0041E5B0 is defined in its dedicated source unit. */
+/* cam_play_effect_on_target is defined in its dedicated source unit. */
 
 char *directed_shot_create_pal(char *pos, char *dir, float *damage) {
     char axis[16];
@@ -34,5 +34,3 @@ char *directed_shot_create_pal(char *pos, char *dir, float *damage) {
     }
     return shot;
 }
-
-

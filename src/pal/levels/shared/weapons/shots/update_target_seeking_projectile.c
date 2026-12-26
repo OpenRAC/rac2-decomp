@@ -1,26 +1,28 @@
-/* func_PAL_L00_003CD850, the PAL copy of func_L00_003C9978: the same C, where rename func_00334160 becomes func_PAL_00335DD0; rename func_002AC728 becomes func_PAL_002AD288; rename func_L00_00341410 becomes func_PAL_L00_00343940; wrap vars- becomes accel (({e}) * 1.44f). */
+/* UpdateTargetSeekingProjectile_pal, the PAL copy of UpdateTargetSeekingProjectile: the same C, where rename weapon_start_health_drain becomes weapon_start_health_drain_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal; rename part_spawn_owner_forward becomes part_spawn_owner_forward_pal; wrap vars- becomes accel (({e}) * 1.44f). */
 /* Homing projectile update, in all 27 levels. A unit of its own for -ffast-math (min.s) and
  * -frac2-hazard-labels (the fast/slow arms' cross-jump lands on the mtc1 hazard nop). */
 
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-#include "game/moby.h"
-#include "game/math.h"
 #include "game/collision.h"
-#include "game/render.h"
+#include "game/math.h"
 #include "game/particles.h"
+#include "game/render.h"
 #include "game/ui.h"
 
-typedef struct Vec4 {
-    f32 x, y, z, w;
-} __attribute__((aligned(16))) Vec4;
+extern void DeleteMoby(void *object);
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
+extern void moby_forward_position_call(struct Moby *object, void *output, int mode);
+extern void *moby_get_target_info(struct Moby *moby);
+
 
 typedef int Quadword __attribute__((mode(TI)));
 
 typedef union Quad {
     Quadword q;
-    Vec4 v;
+    Vec4A v;
 } Quad;
 
 typedef struct Class {
@@ -30,7 +32,7 @@ typedef struct Class {
 
 typedef struct MobyView {
     u8 pad0[0x10];
-    Vec4 pos;              /* 0x10 */
+    Vec4A pos;              /* 0x10 */
     u8 state;                       /* 0x20 */
     u8 pad21[3];
     Class *cls;            /* 0x24 */
@@ -52,12 +54,12 @@ typedef struct MobyView {
     u8 padAC[0xC];
     s32 b8;                         /* 0xB8 */
     u8 padBC[4];
-    Vec4 m[3];             /* 0xC0 */
+    Vec4A m[3];             /* 0xC0 */
 } MobyView;
 
 typedef struct Vars {
-    Vec4 vel;              /* 0x00 */
-    Vec4 trail[4];         /* 0x10 */
+    Vec4A vel;              /* 0x00 */
+    Vec4A trail[4];         /* 0x10 */
     MobyView *target;          /* 0x50 */
     f32 f54;                        /* 0x54 */
     f32 wobble_z;                   /* 0x58 */
@@ -80,13 +82,13 @@ typedef struct Vars {
 
 typedef union Info {
     struct {
-        Vec4 a;
-        Vec4 b;
+        Vec4A a;
+        Vec4A b;
         /* Reused as the collision request tail before the direction is needed. */
-        Vec4 direction;
+        Vec4A direction;
     } v;
     struct {
-        Vec4 direction;
+        Vec4A direction;
         void *source;
         u32 flags;
         u8 kind;
@@ -117,24 +119,21 @@ extern Collide *g_hit_l00_result;
 extern u8 g_collision_position[];
 extern struct Pair g_seeker_info_pair;
 
-extern int func_001163B0(void);
-extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_process_hit(float, void *, int, void *, int);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, float, float, int);
 extern int weapon_start_health_drain_pal(void *, int, int);
 extern void ref_L00_003C9978_00(void (*)(MobyView *), void *);
 extern void effect_update_in_state_one(MobyView *);
-extern void vec_turn_toward_target(void *, void *, void *, void *, void *, int, float, float, float, float);
 extern void moby_call_handler_on_inner_data(void *, void *);
 extern void * part_spawn_owner_forward_pal(void *, void *, void *, int, int, float);
 
 void UpdateTargetSeekingProjectile_pal(MobyView *self)
 {
-    Vec4 saved;
+    Vec4A saved;
     Quad up;
     Quad off;
-    Vec4 step;
+    Vec4A step;
     Info info;
     int life;
     int spark;
@@ -153,7 +152,7 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
     switch (self->state) {
     case 0:
         self->state = 1;
-        vars->flip = func_001163B0() % 2;
+        vars->flip = rand() % 2;
         vars->spin = 0.0f;
         vec_scale_to_length(&self->m[0], &vars->vel, 1.0f);
         FastVecCross(&self->m[1], &self->m[0], &up);

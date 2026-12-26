@@ -5,7 +5,7 @@
 extern f32 g_driver_spark_offset_b[4] __attribute__((sda));
 extern f32 g_driver_spark_offset_a[4] __attribute__((sda));
 
-extern u8 *SpawnSpinningSparkParticle(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern u8 *SpawnSpinningSparkParticle(void *, f32, f32, f32, s32, void *, f32, u32, s32);
 /* Spawns small puffs of sparks from two points on the object, three per point. */
 void part_spawn_driver_spark_bursts(Moby *self)
 {
@@ -23,40 +23,40 @@ void part_spawn_driver_spark_bursts(Moby *self)
         velocity[0]=FastCos(FastAddRotations(self->rot[2],3.141593f))*0.050000004f;
         velocity[1]=FastSin(FastAddRotations(self->rot[2],3.141593f))*0.050000004f;
         velocity[2]=0.033333335f;
-        particle=SpawnSpinningSparkParticle(pos,0.1f,1.0f,0.9f,210000.0f,math_random_int_below(16),velocity,0xDF202020,0);
+        particle=SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 210000.0f, 0xDF202020, 0);
         if(particle) {
             u8 *particle_data=particle->data;
             particle->timer=10;
             particle->draw_range=FloatToInt(4.0f)+0x70;
             *(s32 *)(particle_data+4)=2;
             particle_data[10]=0xDF;
-            particle_data[11]=(*(u8 *)((char *)particle + 10));
+            particle_data[11]=(*(u8 *)(&particle->timer));
             particle->blend=0x44;
         }
         velocity[0]=FastCos(FastAddRotations(self->rot[2],3.141593f))*0.050000004f;
         velocity[1]=FastSin(FastAddRotations(self->rot[2],3.141593f))*0.050000004f;
         velocity[2]=0.033333335f;
-        particle=SpawnSpinningSparkParticle(pos,0.1f,1.0f,0.9f,210000.0f,math_random_int_below(16),velocity,0xDF208080,0);
+        particle=SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 210000.0f, 0xDF208080, 0);
         if(particle) {
             u8 *particle_data=particle->data;
             particle->timer=10;
             particle->draw_range=FloatToInt(4.0f)+0x70;
             *(s32 *)(particle_data+4)=2;
             particle_data[10]=0xDF;
-            particle_data[11]=(*(u8 *)((char *)particle + 10));
+            particle_data[11]=(*(u8 *)(&particle->timer));
             particle->blend=0x48;
         }
         velocity[0]=FastCos(FastAddRotations(self->rot[2],3.141593f))*0.016666668f;
         velocity[1]=FastSin(FastAddRotations(self->rot[2],3.141593f))*0.016666668f;
         velocity[2]=0.033333335f;
-        particle=SpawnSpinningSparkParticle(pos,0.1f,1.0f,0.9f,210000.0f,math_random_int_below(16),velocity,0xDF808080,0);
+        particle=SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 210000.0f, 0xDF808080, 0);
         if(particle) {
             u8 *particle_data=particle->data;
             particle->timer=10;
             particle->draw_range=FloatToInt(4.0f)+0x70;
             *(s32 *)(particle_data+4)=2;
             particle_data[10]=0xDF;
-            particle_data[11]=(*(u8 *)((char *)particle + 10));
+            particle_data[11]=(*(u8 *)(&particle->timer));
             particle->blend=0x44;
         }
     }

@@ -9,25 +9,24 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/hero.h"
+#include "game/collision.h"
 extern unsigned char g_beam_weapon_index;
-typedef struct { char prefix[0x50]; float speed; char gap[0x1c]; float distance; char rest[0x6c]; } Tuning;
 extern char g_collision_result[];
 /* Partial view of the measured result fields, not an assertion of whole-object size. */
-extern int CollLine(char *,void *,int,char *,void *);
 extern void ApplyAreaHitOrEmitParticles(char *,char *);
 /* Checks whether the bolt hit anything during its last step. If so it applies the hit effect
    and damage. Returns 1 when the bolt should stop. */
 int vaporizer_bolt_test_hit(Moby *object,char *source)
 {
     unsigned int settingsIndex = g_beam_weapon_index;
-    Tuning *settings = (Tuning *)&g_weapon_l00_table[settingsIndex].is_weapon;
+    WeaponRow *settings = (WeaponRow *)&g_weapon_l00_table[settingsIndex].is_weapon;
     HitInfo request;
     VecQuad position;
     VaporizerBoltVars *state = object->pvars;
     request.flags = 0x10000;
     request.source = object;
     request.has_push = 1;
-    request.damage = settings->distance;
+    request.damage = settings->damage;
     qcopy(&request.push.q,state);
     vec_scale_to_length(&request.push.q,&request.push.q,1.0f);
     request.source_class = (u16)object->oclass;

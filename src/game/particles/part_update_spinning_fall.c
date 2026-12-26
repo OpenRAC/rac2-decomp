@@ -6,11 +6,11 @@
 #include "structs/particles/spinning_fall.h"
 #include "structs/particles/spark_emitting.h"
 #include "vector_math.h"
-#include "game/particles.h"
+
+extern struct Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
 
 
 /* FastVecAdd */
-extern void func_00282CC0_17(void *out, void *a, void *b);
 
 extern u8 *g_part_tex_spinning_fall_table[];
 extern float g_falling_spin_param __attribute__((sda));
@@ -24,7 +24,7 @@ void part_update_spinning_fall(Particle *particle)
     if (FastDecTimer(&particle->timer)) {
         fall->velocity[2] -= fall->gravity;
     }
-    func_00282CC0_17(particle->position, particle->position, fall->velocity);
+    FastVecAdd(particle->position, particle->position, fall->velocity);
     particle->spin += fall->spin_speed;
     if (particle->texture == g_part_tex_spinning_fall_table[0][0]) {
         particle->size += g_falling_spin_param * 3500.0002f;
@@ -53,7 +53,7 @@ void part_update_ripple(Particle *particle)
 {
     BoundedFade *fade = (BoundedFade *)particle->data;
 
-    func_00282CC0_17(particle->position, particle->position, fade->velocity);
+    FastVecAdd(particle->position, particle->position, fade->velocity);
     if ((particle->position[0] < BOX_MIN) || (particle->position[0] > BOX_MAX) ||
         (particle->position[1] < BOX_MIN) || (particle->position[1] > BOX_MAX) ||
         (particle->position[2] < BOX_MIN) || (particle->position[2] > BOX_MAX)) {
@@ -83,8 +83,7 @@ typedef struct {
 } BouncingSplit;
 
 extern int g_bounce_split_chance __attribute__((sda));
-extern void *part_spawn_spark(void *position, void *velocity, int color, int end_color, int life, int has_trail,
-                              int texture, int blend, int position_w, float size);
+extern void *part_spawn_spark(void *position, void *velocity, int color, int end_color, float size, int life, int has_trail, int texture, int blend, int position_w);
 
 /* Moves a falling particle. When it hits the floor a smaller spark takes its place; now and then that one is
    bigger, flies faster and lasts longer. */
@@ -98,7 +97,7 @@ void part_update_bouncing_split(Particle *particle)
         split->velocity[2] -= split->gravity;
     }
     position = particle->position;
-    func_00282CC0_17(position, position, split->velocity);
+    FastVecAdd(position, position, split->velocity);
     particle->spin += 2;
     if (particle->position[2] < split->floor_z) {
         if (math_random_int_below(g_bounce_split_chance - 1) == 0) {
@@ -107,16 +106,14 @@ void part_update_bouncing_split(Particle *particle)
             split->velocity[1] *= math_random_float_range(1.0f, 3.5f);
             split->velocity[2] *= math_random_float_range(-1.0f, -1.5f);
             life = math_random_int_range(60, 120);
-            part_spawn_spark(position, split->velocity, particle->color, split->end_color, life, 0, particle->texture,
-                             particle->blend, 0, particle->size * 0.5f);
+            part_spawn_spark(position, split->velocity, particle->color, split->end_color, particle->size * 0.5f, life, 0, particle->texture, particle->blend, 0);
         } else {
             particle->position[2] = split->floor_z;
             split->velocity[0] += math_random_float_range(-5.0f, 5.0f) * (1.0f / 60);
             split->velocity[1] += math_random_float_range(-5.0f, 5.0f) * (1.0f / 60);
             split->velocity[2] *= math_random_float_range(-0.5f, -1.0f);
             life = math_random_int_range(30, 60);
-            part_spawn_spark(position, split->velocity, particle->color, split->end_color, life, 0, particle->texture,
-                             particle->blend, 0, particle->size * 0.25f);
+            part_spawn_spark(position, split->velocity, particle->color, split->end_color, particle->size * 0.25f, life, 0, particle->texture, particle->blend, 0);
         }
         part_kill(particle);
     }
@@ -153,7 +150,7 @@ void part_update_spark_emitting(Particle *particle)
     IntToFloat(particle->timer);
     particle->color = 0x55503020;
     particle->spin += emitter->spin_speed;
-    func_00282CC0_17(position, position, &velocity);
+    FastVecAdd(position, position, &velocity);
     if (particle->position[2] <= emitter->surface_z) {
         if (math_random_int_below(6) == 1) {
             part_spawn_ripple(position, 0, -1, 0.4f, PARTICLE_SIZE_ONE * 0.15f);

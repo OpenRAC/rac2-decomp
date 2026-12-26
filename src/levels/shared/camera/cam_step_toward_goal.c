@@ -4,7 +4,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 
-/* func_L00_00427D50 reads its tuning floats through $gp, so it needs the small-data
+/* cam_step_toward_goal reads its tuning floats through $gp, so it needs the small-data
    profile (-G8, from this file's name); the gate word is read with an absolute
    address, hence its incomplete-array declaration. */
 

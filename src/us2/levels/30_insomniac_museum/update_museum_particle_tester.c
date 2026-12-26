@@ -3,13 +3,14 @@
 #include "pvars/museum_particle_tester.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
-#include "game/moby.h"
+#include "game/gameplay.h"
 #include "game/math.h"
-#include "game/particles.h"
+#include "game/moby.h"
 
-/* func_US2_L30_00418D30, the USA v2.00 copy of func_L30_004186B0: the same C. */
+extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+
+/* UpdateMuseumParticleTester_us2, the USA v2.00 copy of UpdateMuseumParticleTester: the same C. */
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
 extern long g_pad_pressed_flags;
@@ -32,20 +33,6 @@ extern char g_str_effect_particle_frame[];
 extern char g_str_effect_angle_a[];
 extern char g_str_effect_angle_b[];
 typedef struct { char pad[0x4c]; short minimum, maximum; } MuseumParticleBounds;
-
-/* func_L30_00413528 is defined in L30_00413528.c. */
-
-/* func_L30_004135A0 is defined in L30_004135A0-g8.c. */
-
-/* func_L30_004153D8 is defined in L30_004153D8.c. */
-
-/* func_L30_004158B0 is defined in L30_004158B0-g8.c. */
-
-/* func_L30_00416A88 is defined in L30_00416A88-g8.c. */
-
-/* func_L30_00416D88 is defined in L30_00416D88-g8.c. */
-
-/* func_L30_00417988 is defined in L30_00417988-g8.c. */
 
 /* Updates the particle tester: opens the tuning menu on a button press and emits a test particle at random intervals. */
 void UpdateMuseumParticleTester_us2(Moby *obj) {
@@ -70,7 +57,7 @@ void UpdateMuseumParticleTester_us2(Moby *obj) {
     case 2:
         if (flag_set_first_pending(obj)) {
             st->child = museum_tweak_menu_spawn(obj);
-            MuseumTweakMenuAddItem((void *)st->child, (char *)st + 0x00, g_str_effect_pos_x, 1, -1000, 1000);
+            MuseumTweakMenuAddItem((void *)st->child, &st->velocity_x, g_str_effect_pos_x, 1, -1000, 1000);
             MuseumTweakMenuAddItem((void *)st->child, &st->velocity_y, g_str_effect_pos_y, 1, -1000, 1000);
             MuseumTweakMenuAddItem((void *)st->child, &st->velocity_z, g_str_effect_pos_z, 1, -1000, 1000);
             MuseumTweakMenuAddItem((void *)st->child, &st->start_size, g_str_effect_scale, 0, 1, 1000);
@@ -85,8 +72,8 @@ void UpdateMuseumParticleTester_us2(Moby *obj) {
             MuseumTweakMenuAddItem((void *)st->child, &st->end_alpha, g_str_effect_gravity, 1, -1000, 1000);
             MuseumTweakMenuAddItem((void *)st->child, &st->unk_40, g_str_effect_particle_type, 0, 0, 103);
             MuseumTweakMenuAddItem((void *)st->child, &st->unk_44, g_str_effect_particle_frame, 0, 0, 20);
-            MuseumTweakMenuAddItem((void *)st->child, (char *)st + 0x4C, g_str_effect_angle_a, 3, 0, 1000);
-            MuseumTweakMenuAddItem((void *)st->child, (char *)st + 0x4E, g_str_effect_angle_b, 3, 0, 1000);
+            MuseumTweakMenuAddItem((void *)st->child, st->pad_4C, g_str_effect_angle_a, 3, 0, 1000);
+            MuseumTweakMenuAddItem((void *)st->child, &st->pad_4C[2], g_str_effect_angle_b, 3, 0, 1000);
         }
         ForceClaimNotice(1, 0, 1);
         if ((void *)st->child == 0
@@ -113,5 +100,3 @@ void UpdateMuseumParticleTester_us2(Moby *obj) {
         }
     }
 }
-
-/* func_L30_0041B848 is defined in L30_0041B848.c. */

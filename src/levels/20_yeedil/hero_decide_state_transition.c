@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
-/* func_L20_002DEBE0, Yeedil's hero state decider, a member of func_L00_002CB3A8's family
+/* hero_l20_decide_state_transition, Yeedil's hero state decider, a member of hero_l00_decide_state's family
  * (src/levels/shared/hero/movement/hero_decide_state.c); drafted on branch match/compose-1
- * (nonmatching/levels/func_L20_002DEBE0.c).  The probe loop is written as in func_L00_002CB3A8
+ * (nonmatching/levels/func_L20_002DEBE0.c).  The probe loop is written as in hero_l00_decide_state
  * (see its header).  Its own file for the decider profile in config/cflags.txt. */
 #include "structs/voice.h"
 #include "structs/weapon_row.h"

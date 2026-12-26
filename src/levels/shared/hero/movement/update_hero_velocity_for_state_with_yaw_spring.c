@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,14 +7,22 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/math.h"
+extern f32 ApproachValue(void *value, float target, float step);
+extern float FastDiffRots(float, float);
+extern int fast_dec_word_timer(void *);
+extern float fast_subtract_rotations(float, float);
+extern void vec_add_object_direction_scaled(void *object, void *destination, float scale);
+extern void vec_set_length_xy(void *, void *, float);
+extern void vec_transform_or_copy(void *dest, void *source);
 #include "game/particles.h"
 #include "game/hero.h"
-#include "game/gameplay.h"
-#include "game/camera.h"
+extern int GetCollHitMaterial(void);
+extern void reflect_vector(void *, void *, void *);
+extern float cam_get_view_space_vector_length(void *vec);
+extern void cam_set_view_space_height(void *dst, void *src, float k);
 #include "game/collision.h"
 #include "game/ui.h"
-#include "game/moby.h"
+extern void *moby_spawn_scaled_effect(void *data, float scale);
 #include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -26,17 +35,16 @@ typedef struct BouncingProjectileVars {
     /* 0x1C */ s32 unk_1C;
 } BouncingProjectileVars;
 
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern unsigned char g_bouncing_weapon_index;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_projectile_model_ref __attribute__((sda));
 extern int g_ripple_object __attribute__((sda)), g_ripple_param __attribute__((sda));
-extern Collision g_collision_result;
+extern CollisionHit g_collision_result;
 extern int CollLine(void *, void *, int, void *, void *);
 extern void RippleDisturb(int, int, int, float, float, float, float);
 
 extern char g_path_l07_table[];
-extern void func_338D68();
+extern void path_sample_position();
 
 typedef struct PlayerDriveView {
     unsigned char pad0[0x20]; float basis[16];
@@ -79,11 +87,11 @@ typedef struct DriveSettings {
 extern DriveSettings g_hero_l07_state_block;
 extern void cam_offset_point_by_side_direction(VecQuad *, VecQuad *, float);
 extern void cam_set_view_space_vector_length(void *, const void *, float);
-extern float math_approach_with_velocity(float *, float *, int, float, float, float, float);
+extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
 
 
 /* Update directional movement, including the state-44 yaw spring.
- * Shares the resident views and locomotion arms with func_L01_002B7360. */
+ * Shares the resident views and locomotion arms with UpdateHeroVelocityForState. */
 void UpdateHeroVelocityForStateWithYawSpring(void)
 {
     union { VecQuad q; float f[4]; } local;
@@ -183,8 +191,7 @@ void UpdateHeroVelocityForStateWithYawSpring(void)
         if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING_FALL) {
             float angle = g_hero.motion.rot[2];
             float delta;
-            g_hero.motion.yaw_error = math_approach_with_velocity(&angle, &g_hero.motion.yaw_rate, 0,
-                g_hero.motion.move_yaw, 0.017999999225139618f, 0.2f, 0.12217307090759277f);
+            g_hero.motion.yaw_error = math_approach_with_velocity(&angle, g_hero.motion.move_yaw, &g_hero.motion.yaw_rate, 0.017999999225139618f, 0.2f, 0.12217307090759277f, 0);
             delta = fast_subtract_rotations(angle, g_hero.motion.rot[2]);
             hero_start_pose_offset(0.0f, 0.0f, delta);
         } else {
@@ -223,7 +230,7 @@ void UpdateHeroVelocityForStateWithYawSpring(void)
     }
 }
 
-/* func_L07_00321D68 is in its qualified quadword-copy unit. */
+/* hero_set_control_motion_and_step is in its qualified quadword-copy unit. */
 
 
 /* Looks up an entry by index and runs its handler. Returns -1 when the index is missing. */
@@ -236,7 +243,7 @@ int table_run_entry_by_index(int index)
     entry = *(char **)(g_path_l07_table + index * 4);
     if (entry == 0)
         return -1;
-    func_338D68(entry);
+    path_sample_position(entry);
     return 0;
 }
 
@@ -309,15 +316,15 @@ void bouncing_l07_projectile_update(Moby *obj) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_collision_result;
+            CollisionHit *collision = &g_collision_result;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = collision->moby;
             if (hit) {
-                Collision *reread;
+                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
                     reread = &g_collision_result;
-                    model = reread->hit;
+                    model = reread->moby;
                     if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
@@ -327,7 +334,7 @@ void bouncing_l07_projectile_update(Moby *obj) {
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (collision->surface >= 1) {
                     obj->command = 1;
                     qcopy(obj->position, &collision->point);
                     reflect_vector(&frame.velocity, ctx, &collision->normal);
@@ -356,7 +363,7 @@ void bouncing_projectile_update_counted(Moby *obj) {
     BouncingProjectileVars *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    Collision *collision;
+    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -383,13 +390,13 @@ void bouncing_projectile_update_counted(Moby *obj) {
     (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_result;
-        hit = collision->hit;
+        hit = collision->moby;
         if (hit) {
-            Collision *reread;
+            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
                 reread = &g_collision_result;
-                model = reread->hit;
+                model = reread->moby;
                 if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                     obj->command = 1;
                     {
@@ -404,7 +411,7 @@ void bouncing_projectile_update_counted(Moby *obj) {
             }
         } else {
             collision = &g_collision_result;
-            if (collision->count > 0) {
+            if (collision->surface > 0) {
                 obj->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);
@@ -449,8 +456,3 @@ unsigned char *moby_find_active_in_group(int group) {
     }
     return 0;
 }
-
-/* func_L07_003F6F00 is defined in L07_002B3580-g8.c (it reads five tuning words through $gp). */
-
-
-/* func_L07_00416510 is defined in L07_00416510-g8.c. */

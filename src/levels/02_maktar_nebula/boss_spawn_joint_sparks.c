@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_L02_003DB200 is a unit of its own: retail clears its first vector as plain C, with the
+/* boss_spawn_joint_sparks is a unit of its own: retail clears its first vector as plain C, with the
    zero materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps
    (config/cflags.txt). */
 

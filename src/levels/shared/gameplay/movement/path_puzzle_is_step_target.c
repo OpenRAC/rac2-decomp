@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_L03_003E3750 (172 bytes, 8 levels): whether a1 is one of the targets the
+/* path_puzzle_is_step_target (172 bytes, 8 levels): whether a1 is one of the targets the
    controller's current entry names: kinds 1 and 2 keep one target per step, kind 3 two
    fixed ones (only at step 0). */
 #include "structs/moby.h"

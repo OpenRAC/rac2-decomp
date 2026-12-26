@@ -7,10 +7,6 @@
 #include "game/moby.h"
 
 extern float g_yeedil_projectile_radius __attribute__((sda));
-/* func_L20_0044A838 is defined in L20_0044A838-g8.c. */
-
-/* func_L20_00449BB0 is defined in L20_00449BB0-g8.c. */
-
 
 /* Creates a new projectile (moby class 4846) at a position, with a direction, speed and lifetime, and returns it. */
 char *yeedil_projectile_spawn_pal(char *parent, char *position, char *direction, float speed, int lifetime,

@@ -9,14 +9,6 @@
 
 typedef float AlignedVec4[4] __attribute__((aligned(16)));
 
-/* The parts of a weapon record and of the hero that this file uses. */
-typedef struct {
-    u8 unk_00[0xC];
-    /* 0x0C */ s32 slot; /* where it is kept in the hero's tables (assumed) */
-    u8 unk_10[4];
-    /* 0x14 */ s32 oclass;
-    u8 unk_18[0xC8];
-} WeaponRecord;
 
 typedef struct {
     u8 unk_0000[0x1220];
@@ -28,7 +20,6 @@ extern s16 g_effect_object_id MACRO_ADDR;
 extern s32 g_menu_choice_table[] MACRO_ADDR;
 
 extern void shop_setup_preview_object(void);
-extern void SwitchCachedDiscAsset(s32 oclass);
 extern Moby *part_init_shared_effect_object(s32 oclass, s32 seq);
 
 /* Puts the shared preview moby in the place of a moby, as the item that is chosen now. What the class of a weapon needs
@@ -38,7 +29,7 @@ Moby *part_spawn_mode_effect_object(Moby *old_moby)
     AlignedVec4 position, rot;
     s32 seq = -1; /* from 0 on for the items that shop_setup_preview_object sets up */
     s16 id = g_effect_object_id;
-    WeaponRecord *weapon;
+    WeaponRow *weapon;
     Moby *moby;
     s32 slot;
 
@@ -53,15 +44,15 @@ Moby *part_spawn_mode_effect_object(Moby *old_moby)
         seq = 1;
     } else {
         DeleteMoby(old_moby);
-        weapon = (WeaponRecord *)&g_weapon_table[id].is_weapon;
-        if (load_is_class_cached(weapon->oclass) == 0) {
-            LoadClassIntoFreeCacheSlot(weapon->oclass);
+        weapon = (WeaponRow *)&g_weapon_table[id].is_weapon;
+        if (load_is_class_cached(weapon->moby_class[0]) == 0) {
+            LoadClassIntoFreeCacheSlot(weapon->moby_class[0]);
             snd_pump_music_and_disc_read(1);
         }
-        SwitchCachedDiscAsset(weapon->oclass);
+        SwitchCachedDiscAsset(weapon->moby_class[0]);
     }
-    weapon = (WeaponRecord *)&g_weapon_table[id].is_weapon;
-    moby = part_init_shared_effect_object(weapon->oclass, seq);
+    weapon = (WeaponRow *)&g_weapon_table[id].is_weapon;
+    moby = part_init_shared_effect_object(weapon->moby_class[0], seq);
     if (moby != 0) {
         qcopy(moby->position, position);
         qcopy(moby->rot, rot);

@@ -11,6 +11,7 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/camera.h"
+#include "game/particles.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern int D_001A79F0_gp SDATA(D_001A79F0);
@@ -29,9 +30,6 @@ extern u8 *g_pickup_first_moby __attribute__((sda));
 extern int g_collectible_spin_timer __attribute__((sda));
 extern int g_collectible_state_word __attribute__((sda));
 extern int g_collectible_flags[] __attribute__((sda));
-extern void moby_init_randomized_vars(void *);
-extern void part_draw_bolt_glow_rings(void *);
-extern void part_spawn_sparkle_drift(void *);
 extern void cam_blend_moby_update(void *);
 extern void bobbing_l01_moby_update(void *);
 

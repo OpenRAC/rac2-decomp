@@ -6,8 +6,8 @@
 #include "game/particles.h"
 
 
-extern void *part_spawn_object_following_effect(float *, u8 *, int, int, int, int, int, int, float, float);
-extern void part_l00_spawn_spark_burst(u8 *, float *, float *, int, int, float, float, float, float, float);
+extern void *part_spawn_object_following_effect(float *, u8 *, int, float, int, int, float, int, int, int);
+extern void part_l00_spawn_spark_burst(u8 *, float *, float, float *, float, int, int, float, float, float);
 extern float g_effect_explode_params_c __attribute__((sda));
 extern float g_effect_explode_params_b __attribute__((sda));
 extern float g_effect_explode_params_a __attribute__((sda));
@@ -24,7 +24,7 @@ void three_state_effect_update(Moby *moby)
     a.f[2] = 0.14f;
     switch (moby->state) {
     case 0:
-        part_spawn_object_following_effect(a.f, moby, 0x50088030, -1, 1, -1, 0, -1, 136500.0f, 0.75f);
+        part_spawn_object_following_effect(a.f, moby, 0x50088030, 136500.0f, -1, 1, 0.75f, -1, 0, -1);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -38,7 +38,7 @@ void three_state_effect_update(Moby *moby)
         b.q = 0;
         b.f[1] = -0.05000000447034836f;
         b.f[2] = 0.016666668f;
-        part_l00_spawn_spark_burst(moby, a.f, b.f, 25, 2, 0.2f, 0.083333336f, 1.5f, 6.0f, 0.8f);
+        part_l00_spawn_spark_burst(moby, a.f, 0.2f, b.f, 0.083333336f, 25, 2, 1.5f, 6.0f, 0.8f);
         part_explode_object_into_pieces(moby, &g_effect_explode_params_a, &g_effect_explode_params_b, &g_effect_explode_params_c,
                           0xFFFF, 0, -1, 0, 0xFFFF, 0xFF, 0);
         moby_l00_spawn_child(moby, 0x1299, 0);

@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -17,12 +18,9 @@ typedef struct {
     Vec4 normal;
 } WallContactHit;
 extern WallContactHit g_collision_result;
-extern float cam_get_view_space_height(char *);
-extern void cam_set_view_space_vector_length(char *, int, float);
 extern int hero_find_ledge_grab_pal(void *, void *, void *);
 extern int hero_test_reach_blend(float *, float, float);
 extern void hero_build_relative_offset(float *output, float scale, float angle, float height, int flag);
-extern int CollLine(void *, void *, unsigned int, void *, void *);
 
 /* Predict the next ledge contact, then validate the two obstruction probes. */
 void ProbeHeroAirborneWallContact_pal(void)

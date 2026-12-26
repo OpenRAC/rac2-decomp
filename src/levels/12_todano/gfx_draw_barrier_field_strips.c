@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/collision.h"
 
 typedef union { VecQuad q; struct { f32 x, y, z, w; } f; } V;
 typedef struct { V rows[8]; } Transform;
@@ -17,7 +18,7 @@ typedef struct {
 } Packet;
 
 typedef struct {
-    s32 transform;     /* 0x00: index into D_L12_001B2F8C[0] */
+    s32 transform;     /* 0x00: index into g_path_waypoint_table[0] */
     f32 phase;         /* 0x04 */
     u8 pad08[0x34 - 0x08];
     f32 position;      /* 0x34 */
@@ -42,8 +43,6 @@ extern u32 g_barrier_next_quad_color __attribute__((sda));
 extern V g_line_end_point;
 extern V g_hero_prev_position;
 
-extern f32 func_L00_002EE290(void *);
-extern s32 CollLine(void *, void *, s32, s32, s32);
 
 /* Copies the 128-bit vector at src to dst. */
 static __inline__ void CopyVector(V *dst, V *src)
@@ -159,7 +158,7 @@ void gfx_draw_barrier_field_strips(Moby *self)
         draw_world_quad(&quad, 0, 1);
         if (clipped) {
             FastVecSub(&span, &quad.v[2], &quad);
-            clipped_length = func_L00_002EE290(&span);
+            clipped_length = vector_length_sq(&span);
             CopyVector(&right_near, &full_right_near);
             vec_scale_to_length(quad.v, &side, g_barrier_strip_half_width);
             vec_scale_to_length(&quad.v[1], &side, -g_barrier_strip_half_width);
@@ -183,7 +182,7 @@ void gfx_draw_barrier_field_strips(Moby *self)
             phase = next_phase - 1.0f;
         if (clipped) {
             FastVecSub(&span, &glow_quad, &quad);
-            if (clipped_length <= func_L00_002EE290(&span))
+            if (clipped_length <= vector_length_sq(&span))
                 continue;
         }
         draw_world_quad(&glow_quad, 0, 1);

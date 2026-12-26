@@ -5,7 +5,7 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 
-/* func_US2_002CE3A0, the USA v2.00 copy of func_002CD3C0: the same C, where the text position
+/* weapons_page_draw_us2, the USA v2.00 copy of weapons_page_draw: the same C, where the text position
    (437, 367 in the data) comes from a pair of globals, the string becomes 0x2BE5 and the owner
    field moves by 0x688. */
 
@@ -14,15 +14,6 @@ extern int g_centered_text_x __attribute__((sda));
 extern int g_centered_text_y[] __attribute__((sda));
 extern void resident_panel_call_b_us2(void);
 extern UiState *g_ui[] __attribute__((sda));
-
-
-extern void DrawMobysSetup(void);
-
-extern void mem_fill_scratch_area(void);
-
-extern void mem_save_scratch_area(void);
-
-extern void mem_restore_scratch_area(void);
 
 
 extern void hud_init_lighting_colors(void *);

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-/* func_PAL_002C84A8, the PAL copy of func_002C7748: the same C, with the life and timer scaled for 50 Hz, the
+/* part_spawn_drifting_2_pal, the PAL copy of part_spawn_drifting_2: the same C, with the life and timer scaled for 50 Hz, the
    scaled timer computed before the float load, and the final factor 0.00040000002f. */
 extern unsigned char *g_part_tex_drifting_table[];
 extern float g_drift_speed_range_low __attribute__((sda));

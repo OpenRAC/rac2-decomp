@@ -7,10 +7,6 @@
 #include "game/math.h"
 
 
-extern float func_00282E80_1(char *, float *);
-
-extern float func_00282C48_6(float);
-
 /* Sets the first pending flag on the object and reports whether it was newly set. */
 s32 flag_set_first_pending(Moby *moby) {
  u8 flags=moby->pending_flags;
@@ -56,17 +52,15 @@ float weapon_rate_aim_target(Moby *object, Moby *target)
     return distance;
 }
 
-/* func_002B39A0 is matched in 002B39A0-g8.c. */
-
 /* Calls a callee on (second pointer, first pointer + 16); if the result is not below the first float argument it returns 0, otherwise it evaluates a second callee on (a float at second+8 minus a float at first+24) and returns 1 when that is below the second float argument, else 0. */
 /* Checks that the target is close enough in the flat distance and also close enough in height. */
 int weapon_is_target_in_range(Moby *moby, char *point, float maxRange, float maxHeight)
 {
-    float distance = func_00282E80_1(point, moby->position);
+    float distance = vec_distance_xy(point, moby->position);
 
     if (!(distance < maxRange))
         return 0;
-    if (func_00282C48_6(*(float *)(point + 8) - moby->position[2]) < maxHeight)
+    if (math_fabs(*(float *)(point + 8) - moby->position[2]) < maxHeight)
         return 1;
     return 0;
 }
@@ -110,10 +104,6 @@ void moby_rotate_about_point(Moby *self, VecQuad *point, float x, float y, float
 }
 
 
-/* func_002B41A8 is matched in 002B41A8.c. */
-
-/* func_002B44C0 is defined in 002B44C0-sway-g0.c. */
-
 extern int g_requested_setting_a __attribute__((sda));
 
 /* Stores a value in a global setting. */
@@ -135,12 +125,6 @@ int request_is_current_slot(int value) {
     return g_requested_game_mode == value;
 }
 
-/* func_002B49E0 is matched in 002B49E0-g8.c. */
-
-/* func_002B4B70 is matched in 002B4B70-g8.c. */
-
-
-/* func_002B4C18 is matched in 002B3868-g8.c (small data through $gp). */
 
 extern char *moby_get_controller(void *);
 extern int moby_step_controller(void *, void *, float);
@@ -165,8 +149,6 @@ int moby_turn_toward_target_and_step(Moby *self, float *target, float amount)
     return moby_step_controller(self, target, angle);
 }
 
-
-/* func_002B50E0 is matched in 002B50E0.c. */
 
 extern int moby_step_controller(void *, void *, float);
 

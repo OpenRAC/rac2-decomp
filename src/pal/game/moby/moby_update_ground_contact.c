@@ -4,11 +4,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/animation.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
-extern void coll_find_ground_below_object(void *, void *, float);
-extern int coll_check_object_inside_polygon(void *);
 extern int coll_is_object_well_above_ground(void *, void *);
-extern void moby_queue_hit_default_push(void *, int, int, void *, float);
 
 /* Updates the ground contact of a controlled moby: finds the ground, raises flags on falling, climbing or reaching the target, and sets animation speed and effects (PAL). */
 void moby_update_ground_contact_pal(Moby *self, MoveController *ctl, void *target, void *newpos)

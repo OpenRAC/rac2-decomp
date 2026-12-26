@@ -9,8 +9,6 @@
    on the function's insn count. Retail's spill slots need the table of 93 buckets, which needs the
    string arguments unprecomputed (-fno-expensive-optimizations) and the row pointer walked. */
 extern void choice_list_set_mode(u8 *, int);
-extern void label_set_text(void *, int);
-extern int choice_list_update(void *, int);
 extern UiState *g_ui[] __attribute__((sda));
 extern char g_choice_list_backdrop_desc[];
 extern char ref_003486A8_01[];

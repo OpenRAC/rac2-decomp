@@ -3,6 +3,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 
+
 extern int g_menu_input_flags[];
 extern UiState *g_ui[] __attribute__((sda));
 extern int *widget_get_colors(void *);

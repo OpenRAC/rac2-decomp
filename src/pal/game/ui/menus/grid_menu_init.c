@@ -2,6 +2,7 @@
 #include "structs/ui_pal.h"
 #include "game/particles.h"
 
+
 extern unsigned int *widget_get_colors(void *);
 extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);

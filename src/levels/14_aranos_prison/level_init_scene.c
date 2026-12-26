@@ -30,46 +30,15 @@ extern char *g_moby_l14_pool __attribute__((sda));
 
 extern char g_level_record_source[];
 
-extern void func_367708();
-
-extern void func_3674A0();
-
-extern void func_367778();
-
-extern void func_385CB8(unsigned int reg, unsigned long value);
 
 extern void level_init_record_table();
 
-extern void func_2F5CC0(void *dst, void *src, float s);
 
-extern void func_2F5C38(void *dst, void *src, void *src2);
-
-extern void func_420B10();
-
-extern void func_321F58();
-
-extern void func_3DFA10();
+extern void path_set_link_blocked_flag();
 
 
-extern int func_3322A0();
+extern void moby_forward_transform_to_handler();
 
-extern int func_369AD0();
-
-extern void func_2F5C10();
-
-extern void func_2F5C38(void *dst, void *src, void *src2);
-
-extern void func_2F5D68(void *dst, void *src, void *mtx);
-
-extern void func_2F5F18(void *dst, void *src, float s);
-
-extern float func_2F6C80(float a, float b);
-
-extern float func_2F5B78(float a);
-
-extern void func_317D90();
-
-extern void func_2EE5F0();
 
 extern void gfx_draw_flipbook_billboard();
 
@@ -88,16 +57,16 @@ extern float g_flying_away_scale __attribute__((sda));
 
 /* Sets up the level's scene at load time and starts the sound and graphics registers. */
 void level_init_scene(void) {
-    func_367708();
+    gfx_resident_table_reset();
     g_level_record_table_ptr = (int)g_level_record_source;
     if (g_current_map_index == 0xE) {
         level_init_record_table();
     } else {
-        func_3674A0();
+        gfx_update_all_view_transforms();
     }
-    func_367778();
-    func_385CB8(0x47, 0x5360B);
-    func_385CB8(0x4E, 0x1000000 | (g_vram_zbuffer_address >> 13));
+    gfx_link_packet_chain();
+    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(0x4E, 0x1000000 | (g_vram_zbuffer_address >> 13));
 }
 
 extern int moby_count_used_child_slots(char *);
@@ -108,9 +77,9 @@ extern void moby_clear_dead_linked(char *);
 /* Updates moby class 2788 (no label yet): a door-like part that swings between two positions. */
 /* A two-position mover. State 0 stores its two end points (which one is the current
    position depends on word 0x70) and each linked entity's distance to them; state 1 waits on
-   func_002ACBC8; states 3 and 4 re-arm the timer at 0x8C and, once func_L00_00324120 says so
+   IsPointInCuboid; states 3 and 4 re-arm the timer at 0x8C and, once hero_is_current_selected_id says so
    or the player has moved to the other side of the object, start the turn (states 5 and 6),
-   which steps func_L14_003DE360 until the angle at 0x80 reaches 0 or pi/2 and then stops the
+   which steps moby_place_from_group_matrices until the angle at 0x80 reaches 0 or pi/2 and then stops the
    object's sound. */
 void swinging_mover_update(Moby *self)
 {
@@ -261,8 +230,6 @@ void swinging_mover_update(Moby *self)
     moby_ride_from_poses(&vars->ride, movement, rot, self->rot);
 }
 
-/* func_L14_003E5030 is matched in its own unit, src/levels/shared/moby/moby_store_pos_lookup_links.c (-O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
-
 /* Draws two lines on either side of the object, along its facing direction. */
 void gfx_draw_moby_edge_lines(Moby *moby, int is_first) {
     float offset_a[4];
@@ -271,21 +238,21 @@ void gfx_draw_moby_edge_lines(Moby *moby, int is_first) {
     char *pos;
 
     vars = moby->pvars;
-    func_2F5CC0(offset_a, moby->rot_rows, 2.0f);
-    func_2F5CC0(offset_b, moby->rot_rows, -2.0f);
+    FastVecScale(offset_a, moby->rot_rows, 2.0f);
+    FastVecScale(offset_b, moby->rot_rows, -2.0f);
     if (vars->goes_up != 0) {
-        func_2F5CC0(offset_a, offset_a, -1.0f);
-        func_2F5CC0(offset_b, offset_b, -1.0f);
+        FastVecScale(offset_a, offset_a, -1.0f);
+        FastVecScale(offset_b, offset_b, -1.0f);
     }
     pos = moby->position;
-    func_2F5C38(offset_a, offset_a, pos);
-    func_2F5C38(offset_b, offset_b, pos);
-    func_420B10(vars->link, offset_a, pos, is_first == 0);
-    func_420B10(vars->link, offset_b, pos, 0);
+    FastVecAdd(offset_a, offset_a, pos);
+    FastVecAdd(offset_b, offset_b, pos);
+    path_set_link_blocked_flag(vars->link, offset_a, pos, is_first == 0);
+    path_set_link_blocked_flag(vars->link, offset_b, pos, 0);
 }
 
-/* The id-list walks of func_L14_003DF440 and func_L14_003DF540 read D_L14_001B259C as a bare
-   symbol (the second name: `sda` on an array over 8 bytes), while D_L14_001B25B8 is a plain int:
+/* The id-list walks of group_is_linked_to_owner and group_is_misaligned read g_moby_l14_pool as a bare
+   symbol (the second name: `sda` on an array over 8 bytes), while g_group_link_limit is a plain int:
    its `.extern` comes last in the file, so the load in a branch delay slot is a $gp access and
    no other load is. */
 extern unsigned short *g_group_entity_lists[];
@@ -350,17 +317,17 @@ void flying_away_update(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        func_321F58(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         if (vars->link != -1) {
-            func_3DFA10(moby, 0);
+            moby_forward_transform_to_handler(moby, 0);
         }
         break;
     case 1:
         if (flag_is_third_pending_set(moby) != 0) {
             if (vars->link != -1) {
-                func_3DFA10(moby, 1);
+                moby_forward_transform_to_handler(moby, 1);
             }
-            func_321F58(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
             {
                 float speed = g_flying_away_speed * 0.016666668f;
 
@@ -377,13 +344,13 @@ void flying_away_update(Moby *moby) {
             float step[4];
             float direction[4];
 
-            if (func_3322A0(moby) != 0) {
-                func_369AD0(0, 0, moby);
+            if (flag_set_first_pending(moby) != 0) {
+                PlayMobySound(0, 0, moby);
             }
-            func_2F5C10(direction);
-            func_2F5D68(step, moby->rot_rows, direction);
-            func_2F5F18(step, step, vars->speed);
-            func_2F5C38(moby->position, moby->position, step);
+            set_vector_unit_z(direction);
+            FastVecCross(step, moby->rot_rows, direction);
+            vec_scale_to_length(step, step, vars->speed);
+            FastVecAdd(moby->position, moby->position, step);
             {
                 float current_speed = vars->speed;
                 float new_speed;
@@ -398,22 +365,22 @@ void flying_away_update(Moby *moby) {
                     float spin_step = new_speed * g_flying_away_scale;
 
                     vars->speed = new_speed;
-                    moby->rot[0] = func_2F6C80(moby->rot[0], spin_step);
+                    moby->rot[0] = FastAddRotations(moby->rot[0], spin_step);
                 }
             }
-            if (func_2F5B78(vars->climb_speed) > 4.0f) {
-                func_317D90(moby);
+            if (math_fabs(vars->climb_speed) > 4.0f) {
+                DeleteMoby(moby);
                 return;
             }
         }
         break;
     }
     if (moby->in_view != 0 && vars->group_list != -1) {
-        func_2EE5F0(gfx_draw_flipbook_billboard, moby);
+        gfx_add_draw_callback_first(gfx_draw_flipbook_billboard, moby);
     }
 }
 
-/* The record func_L14_003F0E98 resets: four vertices, four words, eight floats,
+/* The record coll_reset_box_record resets: four vertices, four words, eight floats,
    then three 64-bit fields. */
 typedef struct {
     struct {
@@ -516,8 +483,6 @@ void gfx_draw_fading_quads(Moby *moby, char *target, float unused_scale, int col
 extern float g_wobble_quad_offset __attribute__((sda));
 extern float g_wobble_frequency __attribute__((sda));
 extern float g_wobble_phase_divisor __attribute__((sda));
-extern void gfx_world_to_screen_unit(void *, float *, float *);
-extern float moby_get_state_progress(char *);
 extern float math_wrap_angle_two_pi(float);
 
 /* The caller fills four vertices (indices 0..3), colors at +0x40,

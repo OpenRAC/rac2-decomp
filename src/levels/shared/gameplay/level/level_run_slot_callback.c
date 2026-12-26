@@ -9,7 +9,7 @@ typedef struct Slot {
 
 extern Slot g_update_record_table[];
 
-/* Runs the callback the slot at D_L00_0027DD00[a0 & 0xF] holds, and answers whether it
+/* Runs the callback the slot at g_update_record_table[a0 & 0xF] holds, and answers whether it
    had one: the callback takes the slot itself, so the pointer stays live across the
    call, as the retail keeps it in $a0 while the callback sits in $v0. */
 int level_run_slot_callback(u32 slot_index)

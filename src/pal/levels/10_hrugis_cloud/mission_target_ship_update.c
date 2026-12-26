@@ -1,11 +1,13 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
-#include "vector_math.h"
 #include "game/math.h"
+
 
 #include "pvars/mission_target.h"
 #include "structs/moby.h"
+#include "structs/flight_motion.h"
 
 extern u8 *g_moby_pool_base __attribute__((sda));
 extern u8 g_effect_l10_record_table[];
@@ -14,7 +16,6 @@ extern void hrugis_init_flying_piece_pal(u8 *arg0);
 extern void level_append_object(u8 *arg0, s32 a1, s32 a2, s32 a3);
 extern void follower_l05_update_pal(u8 *a0);
 extern void hrugis_start_timed_effect_pal(u8 *arg0);
-extern s32 moby_can_take_next_step(u8 *a0);
 extern void follower_start_wander_pal(u8 *a0);
 extern void part_spawn_small_tail_trail_pal(u8 *arg0);
 extern void snd_stop_moby_effect(u8 *arg0);
@@ -22,7 +23,7 @@ extern void snd_stop_moby_effect(u8 *arg0);
 /* Updates the mission target ship: sets it up in state 0, then handles hits, the tail trail, the timed effect and its engine sound (PAL copy of mission_target_ship_update). */
 void mission_target_ship_update_pal(Moby *moby) {
     MissionTargetVars *vars = moby->pvars;
-    u8 *motion;
+    FlightMotion *motion;
     u8 *sound;
     s32 voice;
     s32 zero[4];
@@ -39,7 +40,7 @@ void mission_target_ship_update_pal(Moby *moby) {
         return;
     }
     motion = moby_get_motion_data(moby);
-    if (*(s32 *)(motion + 0x110) == 0)
+    if (motion->is_active == 0)
         return;
     follower_l05_update_pal(moby);
     one = 1;
@@ -54,12 +55,12 @@ void mission_target_ship_update_pal(Moby *moby) {
         snd_play_from_class_bank(2, 0, moby, 0xF8E);
     }
     moby_check_player_in_view_and_range(moby, 0, 176.0f);
-    if (*(s32 *)(motion + 0x110) == 1) {
+    if (motion->is_active == 1) {
         if (vars->linked_moby != -1) {
-            *(s32 *)(motion + 0x11C) = *(s32 *)(motion + 0x110);
-            *(u8 **)(motion + 0x120) = g_moby_pool_base + (vars->linked_moby << 8);
+            motion->wants_side_offset = motion->is_active;
+            *(u8 **)(&motion->target) = g_moby_pool_base + (vars->linked_moby << 8);
         }
-        if (*(s32 *)(motion + 0x104) != 0)
+        if (motion->sees_target != 0)
             hrugis_start_timed_effect_pal(moby);
         if (moby_can_take_next_step(moby) != 0)
             follower_start_wander_pal(moby);

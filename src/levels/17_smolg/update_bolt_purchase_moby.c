@@ -7,15 +7,20 @@
 #include "game/hero.h"
 #include "game/animation.h"
 #include "game/save.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/audio.h"
 
 
 /* An offset from a macro-addressed symbol is two words long and never fills a
    delay slot, while a bare macro-addressed scalar can. Retail shows both. */
 extern u8 g_level_flag_bytes[] MACRO_ADDR, g_price_flag_block[] MACRO_ADDR, g_cheats MACRO_ADDR;
-#define D_001A7BDA D_001A7BD8[2]
-#define D_L17_001A7C8F D_L17_001A7C88[7]
+#define g_joint_destroy_flag g_level_flag_bytes[2]
+#define g_price_use_high_flag g_price_flag_block[7]
 extern s32 g_message_switch_busy_flags[] MACRO_ADDR;
-#define BUSY D_L17_001B2964[1]
+#define BUSY g_message_switch_busy_flags[1]
 
 extern s32 g_object_state_flags_g NOT_SDA, g_pad_held_flags NOT_SDA;
 extern s32 g_player_bolts MACRO_ADDR; /* the player's bolts */
@@ -26,24 +31,8 @@ extern u8 g_request_l17_queue[];
 typedef struct { char pad[0x30]; s32 lo; s32 hi; } PriceTable;
 extern PriceTable g_vendor_l17_price_table;
 extern s32 g_vendor_price_low NOT_SDA, g_vendor_price_high NOT_SDA;
-#define PRICE_LT(m) (D_L17_001A7C8F ? (m) < D_L17_0028C584 : (m) < D_L17_0028C580)
+#define PRICE_LT(m) (g_price_use_high_flag ? (m) < g_vendor_price_high : (m) < g_vendor_price_low)
 
-
-extern void moby_reset_matching_effects(s32);
-extern void moby_set_state(s32, s32, s32);
-extern void moby_reset_vars_defaults(s32);
-extern int IsPointInCuboid(void *, s32);
-extern void level_apply_index_for_key(s32);
-extern void module_call_table_handler(s32), text_print_localized_formatted(s32, s32, s32);
-extern void moby_mark_flag_and_append_to_list(s32), snd_play_indexed(s32), DeleteMoby(s32);
-extern int FastDecTimer(s32), fast_dec_word_timer(s32);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern float vec_distance_xy(s32, void *), fast_arc_tan(float, float), FastDiffRots(float, float);
-extern float FastVecLength(void *), FastAddRotations(float, float);
-extern void vec_build_spherical_offset(s32, float, float, float), FastVecAdd(s32, s32, s32);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
 
 /* A constant rate reaches the argument register directly, so each call loads it again. */
 static inline void update_joint(s32 obj, s32 joint, s32 index, float speed, float rate) {

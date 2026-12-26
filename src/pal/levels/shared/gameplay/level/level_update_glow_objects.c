@@ -3,6 +3,7 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "game/particles.h"
+#include "game/hero.h"
 
 
 extern int g_game_l00_mode __attribute__((sda));
@@ -82,8 +83,6 @@ void level_update_glow_objects_pal(char *arg0)
 }
 
 
-extern void update_hero_item_mobys(char *);
-
 /* One-shot spawn: arms the state word, and when the slot is free asks the allocator for a
    0x50A object, writes its flags, the packed constant at +0x38 and the level's tag, then runs
    the two level entry points on the argument. */
@@ -112,4 +111,3 @@ void level_spawn_glow_object_pal(char *arg0) {
     part_spawn_effect_from_record(arg0);
     update_hero_item_mobys(arg0);
 }
-

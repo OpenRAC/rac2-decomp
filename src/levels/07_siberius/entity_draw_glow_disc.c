@@ -5,6 +5,7 @@
 #include "game/math.h"
 #include "game/render.h"
 
+
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusEntityDrawVars {
     /* 0x00 */ u8 pad_00[0x18];
@@ -23,7 +24,7 @@ extern int D_L07_001B0A80_gp[] SDATA(D_L07_001B0A80);
 extern float g_glow_disc_quad_uvs[][2] SDATA(D_L07_001B0A60);
 extern float g_glow_disc_quad_points[][4];
 extern int PulseColor(float, int, int);
-extern int FastTweenColor(float, int, int);
+extern int FastTweenColor(int, int, float);
 /* Build two packets and submit them. The frame has room for a third: retail reserves 0x1B0 bytes,
    exactly 3 * sizeof(DrawPacket5070), contiguous from $sp + 0, and uses only the first two. */
 /* Draws a glowing disc at the object's position, with colours that change with its state. */
@@ -42,7 +43,7 @@ void entity_draw_glow_disc(Moby *actor)
     angle[2] = 0.19634955f;
     euler_rotation_basis(rotation, angle);
     colour = PulseColor(state->color_a, D_L07_001B0A80_gp[0], g_glow_disc_color_pair[1]);
-    colour = FastTweenColor(state->unk_18, colour & 0xffffff, colour);
+    colour = FastTweenColor(colour & 0xffffff, colour, state->unk_18);
     FillQuadPacket(packets, 5, colour, g_glow_disc_quad_uvs, g_glow_disc_quad_points[0], 1);
     FillQuadPacket(&packets[1], 5, colour, g_glow_disc_quad_uvs, g_glow_disc_quad_points[4], 1);
     gfx_transform_and_draw_entries(packets, 2, rotation, 32, world);

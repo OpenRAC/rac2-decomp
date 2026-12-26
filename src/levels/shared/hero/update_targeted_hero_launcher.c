@@ -1,5 +1,6 @@
 /* Update the launch target, hero motion, fade state, tutorial and looping sound. */
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,8 +13,7 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 typedef struct { float f0,f4,f8,f12,f16,f20; u8 f24,f25; s16 f26; u8 f28,f29,f30,f31,pad32[16]; s16 f48,f50; int f52,f56,f60; } PoolRecord64;
-typedef struct { u16 count, pad; u32 time, levels; } SubtitleHistory;
-extern SubtitleHistory g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern u32 g_current_map_index[] __attribute__((sda));
 extern u32 level_gp SDATA(D_001A79F0);
 extern u32 g_frame_counter __attribute__((sda));
@@ -145,12 +145,12 @@ void UpdateTargetedHeroLauncher(Moby *object)
     if (object->in_view && object->state!=3) part_spawn_sparkle_in_triangle(object);
     if (g_current_map_index[0]==16 && vec_distance_squared_xy(g_hero.motion.pos,object->position)<9.0f) {
         if (g_subtitle_history[99].count!=0) {
-            if (g_frame_counter-g_subtitle_history[99].time>1080 || g_subtitle_history[99].time==0) subtitle_request_voice_line(0xA0C,99);
-            else if (g_frame_counter>g_subtitle_history[99].time) g_subtitle_history[99].time=g_frame_counter;
+            if (g_frame_counter-g_subtitle_history[99].last_time>1080 || g_subtitle_history[99].last_time==0) subtitle_request_voice_line(0xA0C,99);
+            else if (g_frame_counter>g_subtitle_history[99].last_time) g_subtitle_history[99].last_time=g_frame_counter;
         } else {
             g_subtitle_history[99].count++;
-            if (g_subtitle_history[99].time<g_frame_counter) g_subtitle_history[99].time=g_frame_counter;
-            g_subtitle_history[99].levels=(g_subtitle_history[99].levels|(1U<<g_current_map_index[0]))|0x80000000U;
+            if (g_subtitle_history[99].last_time<g_frame_counter) g_subtitle_history[99].last_time=g_frame_counter;
+            g_subtitle_history[99].level_mask=(g_subtitle_history[99].level_mask|(1U<<g_current_map_index[0]))|0x80000000U;
         }
     }
     if (object->state==2) g_subtitle_history[99].count=-1;

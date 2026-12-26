@@ -1,9 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
-#include "vector_math.h"
+
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawPulsingRingEffectVars {
@@ -16,10 +18,10 @@ typedef struct DrawPulsingRingEffectVars {
     /* 0x2C */ u32 unk_2C;
 } DrawPulsingRingEffectVars;
 
-/* func_L02_003E2150 needs -g (its two division pads) besides -G8: config/cflags.txt. */
+/* DrawPulsingRingEffect needs -g (its two division pads) besides -G8: config/cflags.txt. */
 
 
-/* The 144-byte quad packet func_L02_002EF968 fills (L02_002EF968-helpers.c). */
+/* The 144-byte quad packet FillQuadPacket fills (fill_quad_packet.c). */
 typedef struct RingPacket {
     union {
         VecQuad q;
@@ -30,10 +32,8 @@ typedef struct RingPacket {
     long state[4];
 } RingPacket;
 
-extern void copy_matrix_rotation(void *, void *);
 /* (a, b, phase) with its float first: the EE passes each bank in order. */
 extern u32 PulseColor(float, u32, u32);
-extern void FillQuadPacket(RingPacket *, int, u32, float (*)[2], void *, int);
 
 /* Level data, at its level-02 addresses. */
 extern u32 g_pulsing_ring_colors[] __attribute__((sda)); /* 001B0808: the two pulse colors */

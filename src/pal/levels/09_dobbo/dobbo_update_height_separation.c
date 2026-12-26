@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* func_PAL_L09_00408290, the PAL copy of func_L09_00403398: the same delta, where 0.033333335f becomes
+/* dobbo_update_height_separation_pal, the PAL copy of dobbo_update_height_separation: the same delta, where 0.033333335f becomes
    0.040000003f; 0.087266475f becomes 0.10471977f; 0.026179943f becomes 0.031415932f. */
 #include "pvars/dobbo_path_enemy.h"
 #include "structs/moby.h"

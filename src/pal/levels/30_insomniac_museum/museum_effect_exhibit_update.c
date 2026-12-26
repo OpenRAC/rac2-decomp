@@ -3,6 +3,11 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/save.h"
 
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -24,17 +29,10 @@ extern int g_museum_effect_mode;
 extern int g_museum_effect_timer MACRO_ADDR, g_museum_effect_end_time MACRO_ADDR, g_museum_effect_duration MACRO_ADDR, g_museum_effect_limit MACRO_ADDR;
 extern int g_track_slot_table[][4];
 extern char g_str_effect_settings[],g_str_effect_duration[],g_str_effect_limit[],g_str_track_id_a[],g_str_track_id_b[],g_str_track_id_c[],g_str_track_id_d[],g_str_track_id_e[],g_str_track_id_f[],g_str_track_id_g[],g_str_track_id_h[],g_str_track_id_i[],g_str_track_id_j[],g_str_track_id_k[],g_str_track_id_l[],g_str_track_id_m[],g_str_track_id_n[];
-extern void moby_set_state(char *,int,int), moby_set_flag_bit(char *,int);
 extern void museum_effect_object_spawn(char *),museum_effect_holder_update(char *),museum_effect_object_release(char *);
-extern void LoadClassIntoFreeCacheSlot(int), hero_start_loader_state(int);
 extern s32 hero_l00_set_move_state_pal(int,int);
-extern void matrix_mul_vec3(void *,void *,void *),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern float FastAddRotations(float,float),fast_arc_tan(float,float),vec_distance_xy(void *,void *);
-extern void set_hero_animation_pal(int,int,float),cam_set_value_target(int,int,float,float,float,float);
-extern void SetCamera5Pose(void *,void *,int,int,int),object_copy_vector_to_selected(void *),cam_set_state_rotation(void *);
-extern void StepAngleTowardTarget(void *,int,float,float);
-extern int request_begin_slot(int,int,char *,int,int);
-extern void set_identity_rotation_rows(void *),vec_clear_128(void *),euler_rotation_basis(void *,void *),cam_reset_entry(int);
+extern void set_hero_animation_pal(int,int,float);
+extern void euler_rotation_basis(void *,void *);
 extern char *museum_tweak_menu_spawn(char *);
 extern void MuseumTweakMenuAddItem(char *,void *,void *,int,int,int);
 static __inline__ unsigned int AdvanceMuseumTimer(Moby *obj) {

@@ -1,8 +1,9 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/text.h"
-#include "game/render.h"
-#include "vector_math.h"
+
+extern void VU1_addGSregister(u32 final_word, u64 value);
 
 #include "structs/moby.h"
 
@@ -14,7 +15,7 @@ typedef struct HudDrawRaceBannerVars {
     /* 0x394 */ s32 unk_394;
 } HudDrawRaceBannerVars;
 
-/* func_PAL_L04_00410E40: the PAL copy of func_L04_0040C880 (src/levels/shared/ui/display/hud_draw_race_banner.c),
+/* hud_draw_race_banner_pal: the PAL copy of hud_draw_race_banner (src/levels/shared/ui/display/hud_draw_race_banner.c),
    with the same flags. PAL runs at 50 Hz, so the fade-in timeline is shorter: its 150-frame base is 125,
    every window bound goes through pal_frames, and the fade rates are 1/25 and 1/12 (v1.01: 1/30, 1/15).
 
@@ -44,7 +45,6 @@ static __inline__ int hud_coord(float value, float scale, float half, int active
         scaled = 1.0f;
     return result;
 }
-extern float FastSin(float),FastCos(float);
 /* Typed interleaving (docs/build/compiler-notes.md, "Source methods shared with RAC1"): the same two
    integer and five float arguments, in the same order within each register bank. */
 extern void gfx_draw_scaled_object_two_axes(int,float,int,float,float,float,float);

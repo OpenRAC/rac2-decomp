@@ -4,6 +4,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,8 +14,6 @@ extern CollisionHit g_trace_collision_hit;
 extern int g_current_map_index;
 extern float *g_trace_surface_height_ptr;
 extern float g_trace_camera_eye_state[];
-extern int part_alloc_effect_slot(void *, void *, float, float, float);
-extern int CollLine(void *, void *, int, void *, int);
 
 /* Flies a small test effect from the start point along the motion direction until it hits something, then reports the hit spot, surface direction and what was hit. */
 int coll_trace_projectile_to_impact_pal(float *start, float *motion, float *destination, float *normal,

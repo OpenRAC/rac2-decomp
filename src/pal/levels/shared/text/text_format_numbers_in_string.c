@@ -1,11 +1,11 @@
 #include "common.h"
+#include "game/gameplay.h"
 
-extern char *strncpy(char *dst, char *src, int len);
 extern void text_format_number_separators(char *dst, int x, int idx);
 extern unsigned char g_pal_region_mode MACRO_ADDR;
 
-/* Copies a format string, replacing each %d or %N with a number from the pair list written with thousands separators. PAL copy of func_L01_00324410: the same C, where the
- * separator index 0 becomes the byte D_PAL_001A7C3C. */
+/* Copies a format string, replacing each %d or %N with a number from the pair list written with thousands separators. PAL copy of text_expand_number_template: the same C, where the
+ * separator index 0 becomes the byte g_pal_region_mode. */
 void text_format_numbers_in_string_pal(char *out, char *src, int *nums)
 {
     int values[10];

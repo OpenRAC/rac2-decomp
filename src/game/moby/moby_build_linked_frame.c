@@ -3,7 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-extern char *manipulator_get(int);
+#include "game/moby.h"
 
 
 /* Builds a local axis frame from the input direction and places the owner's linked part there. */
@@ -24,7 +24,7 @@ void moby_build_linked_frame(Moby *owner, VecQuad *input)
     FastVecAdd(&local[6], &local[3], &local[5]);
 }
 
-/* Same as func_00305310: builds a local axis frame from the input direction and places the linked part. */
+/* Same as moby_build_linked_frame: builds a local axis frame from the input direction and places the linked part. */
 void moby_build_linked_frame_copy(Moby *owner, VecQuad *input)
 {
     Vec4 local[7];

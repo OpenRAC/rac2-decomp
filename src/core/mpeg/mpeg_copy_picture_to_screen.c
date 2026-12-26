@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 /* Mechanical source-first reuse of Lombyte SDK/library/cpr8.c and its
  * project-owned type header. Current upstream2c4452dd/source snapshot/object
@@ -55,9 +56,6 @@ struct Rac1Cpr8InputView {
     s32 unk174;
 };
 
-extern s32 DIntr();
-
-extern void func_0011F628();
 
 /* Copies a decoded video picture to the screen buffer in chunks using two DMA channels. */
 void mpeg_copy_picture_to_screen(struct Rac1Cpr8Input *input, struct Rac1Cpr8Output *output) {
@@ -113,7 +111,7 @@ block_9:
             D9_QWC = qwCount;
             D9_CHCR = 0x101;
             if (intrState1 != 0) {
-                func_0011F628();
+                EIntr();
             }
             while (D9_CHCR & 0x100) {
             }
@@ -123,7 +121,7 @@ block_9:
             D8_QWC = qwCount;
             D8_CHCR = 0x100;
             if (intrState2 != 0) {
-                func_0011F628();
+                EIntr();
             }
             while (D8_CHCR & 0x100) {
             }

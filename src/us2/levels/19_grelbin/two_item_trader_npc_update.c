@@ -1,13 +1,14 @@
 #include "common.h"
-#include "game/gameplay.h"
-#include "game/moby.h"
-#include "game/hero.h"
-#include "game/save.h"
 #include "vector_math.h"
-#include "game/audio.h"
+#include "game/gameplay.h"
 #include "game/animation.h"
-/* func_US2_L19_0042C4E0, the USA v2.00 copy of func_L19_0042B058: the same C, plus
- * `self[0x30] = 0xFF;` in case 0 and a call to func_US2_L19_0042BBF8 after the switch. Each
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/save.h"
+
+/* two_item_trader_npc_update_us2, the USA v2.00 copy of UpdateTwoItemTraderNpc: the same C, plus
+ * `self[0x30] = 0xFF;` in case 0 and a call to moby_scan_award_when_cleared_us2 after the switch. Each
  * purchase now takes the price when its movie ends (states 3 and 6) instead of at the sale, and
  * the text ids moved from 0x27DC-0x27E2 to 0x132E-0x1334. */
 #include "enums/cheat.h"
@@ -32,7 +33,6 @@ extern u8 g_cheats[] MACRO_ADDR;
 
 extern int text_sum_subtitle_lengths(void);
 extern void text_print_localized_formatted(int, ...);
-extern void level_apply_index_for_key(void *);
 extern int subtitle_request_voice_line(int, int);
 
 extern int g_frame_l19_counter[] __attribute__((sda));
@@ -50,8 +50,8 @@ extern void moby_glow_all_same_class(L19Thing *a0);
 extern int moby_scan_award_when_cleared_us2(void);
 
 
-/* An interaction state machine at byte 0x20, a larger cousin of func_L08_00435A78: offers two
-   purchases for the quantity at D_001A79F8[9] (states 1-2 and 4-5, each followed by a movie in
+/* An interaction state machine at byte 0x20, a larger cousin of UpdateItemTraderNpc: offers two
+   purchases for the quantity at g_player_bolts[9] (states 1-2 and 4-5, each followed by a movie in
    state 3 or 6), then buys the remaining quantity back at 30000 or 3000 each (states 7-8). */
 void two_item_trader_npc_update_us2(Moby *moby)
 {

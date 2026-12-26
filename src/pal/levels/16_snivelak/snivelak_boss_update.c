@@ -4,6 +4,7 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 extern s32 g_snivelak_attach_rotation __attribute__((sda));
 extern s32 g_snivelak_attach_offset __attribute__((sda));
@@ -14,17 +15,13 @@ extern float g_snivelak_angle_limit __attribute__((sda));
 extern float g_snivelak_angle_rate __attribute__((sda));
 extern char g_camera_l16_position[];
 extern void gfx_update_color_fade_pal(void *, void *);
-extern s32 FastDecTimer(void *);
 extern float moby_update_aim_target_strength_pal(void *, void *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern void SetDeathBits_pal(void *, s32, s32);
 extern u8 *g_linked_node_state_ptr __attribute__((nosda));
 extern s32 g_frame_l16_counter[] __attribute__((sda));
-extern s32 moby_pack_handle(void *);
 extern u8 g_snivelak_shot_origin[] __attribute__((nosda));
 extern u8 g_turret_aim_vector[] __attribute__((nosda));
-
-/* func_L16_0040DAE0 is defined in L16_00403900.c (this unit has no $gp access for it). */
 
 /* Arms the object the level has just spawned: the entry latch, the two measured speed
    ratios, the object's own timer, then the two children and the hero sensor. */
@@ -90,7 +87,7 @@ s32 snivelak_boss_update_pal(Moby *moby)
 
         if (vars->reaction.own_class_damage != 0.0f
             && effect_slot->source != 0
-            && moby->oclass == *(s16 *)(*(u8 **)((char *)effect_slot + 0x20) + 0xAA))
+            && moby->oclass == *(s16 *)(*(u8 **)(&effect_slot->source) + 0xAA))
             effect_slot->damage = effect_strength * vars->reaction.own_class_damage;
         moby->hit_slot = MOBY_NO_HIT;
     }

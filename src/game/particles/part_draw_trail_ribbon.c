@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "game/math.h"
 
 
 /* WorldQuad of structs/world_quad.h, with corners that can be copied whole. */
@@ -20,7 +21,6 @@ typedef struct {
     float u, v;
 } TexCoord;
 
-extern void quaternion_to_matrix(void *rotation, void *out);
 extern int g_trail_texture_id __attribute__((sda));
 extern int g_trail_flags_a __attribute__((sda));
 extern int g_trail_flags_b __attribute__((sda));

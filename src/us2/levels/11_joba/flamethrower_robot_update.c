@@ -1,16 +1,18 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/animation.h"
 #include "game/collision.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 #include "game/hero.h"
-/* func_US2_L11_00452BAC, the v2.00 copy of func_L11_00451178: the Joba sentry's patrol, alert,
- * attack and launch states. The same C, except case 9: func_002AEB60 is gone from this release,
- * so the func_003280C8 branch runs once through a latch at state+0x2DA, cleared when the state
- * starts and set when func_0029F530's value passes 17.0; its offset becomes 1.0, and the
- * func_002C65A0 branch runs below 17.0 instead of 20.4. Own unit for
+#include "game/render.h"
+
+/* flamethrower_l11_robot_update_us2, the v2.00 copy of flamethrower_l11_robot_update: the Joba sentry's patrol, alert,
+ * attack and launch states. The same C, except case 9: math_is_value_within_step is gone from this release,
+ * so the part_spawn_spinning_effect_moby branch runs once through a latch at state+0x2DA, cleared when the state
+ * starts and set when moby_get_anim_value's value passes 17.0; its offset becomes 1.0, and the
+ * part_spawn_gravity_fade branch runs below 17.0 instead of 20.4. Own unit for
  * -frac2-gcse-unsplit-edges; -frac2-hazard-labels keeps the branch label after the shared 17.0
  * load on its hazard nop, as in retail.
  * - work[6] is one function-scope scratch array: retail reuses sp+0x10..0x5F across the head
@@ -21,11 +23,11 @@
  *   object+0xF0), in pseudo order after &work[1] and &work[4] (0xC4, 0xC8). Through a register,
  *   the template also keeps the particle loop at 46 insns, so loop.c hoists all seven
  *   constants in its first pass (see the twin's header).
- * - Case 12 sets spin = state + 0x2B0 before its loop, as func_L11_0044AFC8 does: the address
+ * - Case 12 sets spin = state + 0x2B0 before its loop, as smasher_robot_update does: the address
  *   then enters gcse's expression table before object+0xF0, which orders the PRE copies.
  * - turn() is inlined; with it gcse sees retail's insn count (S 583), and the bucket order of
  *   the reaching registers gives retail's spill slots.
- * - Case 11 preserves func_002B1C20's unsigned 64-bit return. Its early exit keeps the
+ * - Case 11 preserves moby_dispatch_action_by_kind's unsigned 64-bit return. Its early exit keeps the
  *   low-bit test in control flow; the compound OR spelling adds a 32-bit normalization.
  */
 #include "pvars/joba_turret_enemy.h"
@@ -58,8 +60,6 @@ extern int moby_aim_at_target_offset(u8 *, void *);
 extern int moby_l01_turn_toward_target(u8 *, void *);
 extern s32 arena_is_point_in_polygon(u8 *, u8 *);
 extern int moby_step_at_own_position_factor(u8 *, float);
-extern s32 FastDecTimer(void *);
-extern s32 CollLine(void *, void *, s32, void *, void *);
 extern s32 enemy_aim_at_group_entity_in_cone_c(u8 *);
 extern s32 moby_turn_toward_target_and_step(u8 *, float *, float);
 extern s32 moby_step_controller(u8 *, void *, float);
@@ -67,7 +67,6 @@ extern void moby_transform_joint_point(u8 *, s32, void *);
 extern void *part_spawn_gravity_fade(void *, void *, s32, u32, s32, s32, s32, float, float, float, s32);
 extern s32 coll_sweep_from_object(void *, void *, float, u32, float, float, s32, s32, s32);
 extern void *part_spawn_cloud(void *, void *, s32, s32, u32, s32, float, float, float, float, float);
-extern int coll_check_move_to_point(u8 *, void *);
 extern float moby_get_anim_value(u8 *);
 extern void *part_spawn_spinning_effect_moby(float, u8 *, void *, void *, s32, s32);
 extern unsigned long moby_dispatch_action_by_kind(u8 *, void *);
@@ -76,7 +75,6 @@ extern void flamethrower_robot_deactivate(u8 *);
 extern void moby_rotate_about_point(float, float, float, u8 *, void *);
 extern void flamethrower_robot_finish_frame(u8 *);
 extern void flamethrower_robot_add_lights(u8 *);
-extern void gfx_add_draw_callback_third(void (*)(u8 *), void *);
 
 /* Movement tuning with the sentry's usual turn limits. */
 static __inline__ void turn(u8 *object, float rate, float speed)

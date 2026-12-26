@@ -39,7 +39,7 @@ extern int mpeg_release_video_frame();
 extern void mpeg_dec_start();
 extern int mpeg_feed_decoder_callback();
 extern int mpeg_copy_packet_to_audio_buffer();
-/* func_0034F408(int, int, int) */
+/* mpeg_start_player(int, int, int) */
 /* Starts the movie player: sets up the buffers, decoder thread and handlers, and opens the stream. Returns 1 if it opened. */
 int mpeg_start_player(int stream_source, int source_mode, int callback_context) {
     struct AudioDecoderThreadArgs decoder_thread;

@@ -1,10 +1,16 @@
 /* Museum vehicle update: collision damage, activation, driving and respawn.
- * func_PAL_L30_00410A38, the PAL copy of func_L30_0040B9D8: the same C, where the hit timer,
+ * MuseumVehicleUpdate_pal, the PAL copy of MuseumVehicleUpdate: the same C, where the hit timer,
  * the throttle steps, the speed threshold, the turn rate and the respawn delay are scaled to
  * 50 Hz and the activation prompt id becomes 0x12EA. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+
+extern int TryClaimNotice(int owner, int text_id, int style);
+extern int flag_set_first_pending(struct Moby *moby);
 #define F(p,o) (*(float *)((char *)(p)+(o)))
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 #define P(p,o) (*(char **)((char *)(p)+(o)))
@@ -37,15 +43,10 @@ extern char *g_class_palette_data;
 extern void DrawMuseumStatusGauge(char *);
 extern unsigned short g_palette_row_table[][8];
 extern char g_palette_copy[], g_camera_l30_position[];
-extern char *moby_get_hit(char *,int,int);
 extern void gfx_start_color_fade_pal(char *,void *), gfx_update_color_fade_pal(char *,void *);
-extern float vec_length_xy(void *), func_002A0558(char *,char *), FastAddRotations(float,float), FastSin(float), fast_vec_dist(void *,void *);
-extern int TryClaimNotice(int,int,int), math_random_int_below(int), flag_set_first_pending(char *);
 extern int hero_l00_set_move_state_pal(int,int);
 extern void UpdateHoverVehicleMotion_pal(char *,int), set_hero_animation_pal(int,int,float), moby_mark_in_range(char *);
-extern void moby_set_state(char *,int,int), moby_update_ground_check(char *), gfx_add_draw_callback_third(void (*)(char *),void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void moby_wobble(char *,void *,void *,float,float,float);
 extern void *memcpy(void *,const void *,unsigned int);
 typedef struct {
  float velocity[4]; char pad10[16]; float pitch,yaw,roll,pad2C;
@@ -54,13 +55,6 @@ typedef struct {
  char pad6C[2]; unsigned char hit_timer; char pad6F[0x80-0x6F];
  unsigned char flash[16]; char *last_hit; int flags, alpha, count;
 } VehicleVars;
-typedef struct {
- char pad0[0x10]; float position[4]; unsigned char state; char pad21[3];
- char *class_data; char pad28[4]; float damage; unsigned char color, visible;
- char pad32[0x68-0x32]; VehicleVars *vars; char pad6C[3]; unsigned char delay;
- char pad70[0x96-0x70]; unsigned short timer; int flags, animation;
- char padA0[8]; unsigned char hit_flag; char padA9[0xF0-0xA9]; float rotation[4];
-} MuseumVehicle;
 /* dead-test helper allowed by owner ruling (master precedent).
  * As in label_y, the dead test preserves a block until reload; flow2 removes it.
  * The returned health is always the level's initial vehicle health. */
@@ -73,13 +67,13 @@ static __inline__ float initial_health(void)
     return health;
 }
 
-void MuseumVehicleUpdate_pal(MuseumVehicle *obj) {
+void MuseumVehicleUpdate_pal(Moby *obj) {
     VehicleVars *vars; char *hit;
 
     char activate;
     float angle_scale, scaled, roll_rate, yaw_rate, pitch_rate, bob;
     unsigned int pos[4] __attribute__((aligned(16)));
-    vars=obj->vars;
+    vars=obj->pvars;
     if (obj->state) {
         obj->position[2]=vars->height;
         hit=moby_get_hit(obj,1,0);
@@ -94,11 +88,11 @@ void MuseumVehicleUpdate_pal(MuseumVehicle *obj) {
                 vars->hit_timer=((s32)(g_vehicle_hit_timer_reset) * 5 + 2) / 6;
             }
         }
-        obj->hit_flag=0xFF;
+        obj->hit_slot=0xFF;
     } else vars->height=obj->position[2];
     gfx_update_color_fade_pal(obj,&vars->flash);
 
-    obj->damage=F(obj->class_data,0x24)*g_vehicle_damage_scale;
+    obj->scale=F(obj->pclass,0x24)*g_vehicle_damage_scale;
     if (g_hero.ship_moby==obj) g_hero.ship_hp_percent=(int)(g_hero.ship_hp/g_vehicle_max_health*200.0f);
     activate=0;
     switch (obj->state) {
@@ -121,14 +115,14 @@ void MuseumVehicleUpdate_pal(MuseumVehicle *obj) {
             g_hero.state.control_mode==HERO_MODE_HURT || g_hero.state.control_mode==HERO_MODE_PUSHBACK || g_hero.state.control_mode==HERO_MODE_SLIDE || g_hero.state.control_mode==HERO_MODE_GLIDE || g_hero.state.current==HERO_STATE_APPROACH_TARGET_POSE ||
             g_hero.health.hp<=0 || g_museum_effect_mode || !g_hero.grounded_frames) break;
         if (g_hero.ground_moby && (g_hero.ground_moby->oclass==0x13E || g_hero.ground_moby->oclass==0x46F)) break;
-        if (func_002A0558(obj,g_hero.moby)<g_vehicle_near_distance && g_hero.state.current!=HERO_STATE_RIDE) {
+        if (moby_bounds_distance(obj,g_hero.moby)<g_vehicle_near_distance && g_hero.state.current!=HERO_STATE_RIDE) {
             int prompt_shown=TryClaimNotice(7,0x12ea,1)!=0;
             if (g_pad_state.pressed&16) activate=prompt_shown;
         }
         if (activate) {
             hero_l00_set_move_state_pal(HERO_STATE_RIDE,0);set_hero_animation_pal(g_vehicle_animation_id,0,15.0f);
-            qcopy(((unsigned int *)g_hero.motion.rot),obj->rotation);qcopy(((unsigned int *)g_hero.motion.pos),obj->position);
-            g_hero.ship_moby=obj;obj->state=3;obj->flags=0;I((char *)g_hero.moby,0x9C)=-1;
+            qcopy(((unsigned int *)g_hero.motion.rot),obj->rot);qcopy(((unsigned int *)g_hero.motion.pos),obj->position);
+            g_hero.ship_moby=obj;obj->state=3;obj->collision=0;I((char *)g_hero.moby,0x9C)=-1;
         }
         break;
     case 3:
@@ -149,13 +143,13 @@ void MuseumVehicleUpdate_pal(MuseumVehicle *obj) {
             g_hero.stick_x=0;g_hero.stick_y=-1.0f;hero_l00_set_move_state_pal(HERO_STATE_HIGH_JUMP,1);
             g_hero.ship_moby=0;g_hero.ship_class=-1;
         }
-        obj->flags=0;I((char *)g_hero.moby,0x9C)=0;UpdateHoverVehicleMotion_pal(obj,0);
-        { unsigned int timer=obj->timer; unsigned int old=timer++; obj->timer=timer;
-        if (old>=26) {obj->flags=I(obj->class_data,0x10);obj->state=1;} }
+        obj->collision=0;I((char *)g_hero.moby,0x9C)=0;UpdateHoverVehicleMotion_pal(obj,0);
+        { unsigned int timer=obj->state_time; unsigned int old=timer++; obj->state_time=timer;
+        if (old>=26) {obj->collision=I(obj->pclass,0x10);obj->state=1;} }
         break;
     case 6: break;
     case 5:
-        obj->flags=I(obj->class_data,0x10);I((char *)g_hero.moby,0x9C)=0;
+        obj->collision=I(obj->pclass,0x10);I((char *)g_hero.moby,0x9C)=0;
         hero_l00_set_move_state_pal(HERO_STATE_IDLE,1);moby_transform_joint_to_world(obj,0,pos);
         SpawnExplosionEffects_pal(obj,vars,pos,0.0f,0.0f,10,3,16,4.0f,2.0f,9.0f,1.0f,-1,15.0f,1,1,-1,0,0x810001);
         qcopy(obj->position,&vars->spawn);g_hero.ship_class=-1;g_hero.ship_moby=0;obj->state=0;
@@ -171,9 +165,9 @@ void MuseumVehicleUpdate_pal(MuseumVehicle *obj) {
     vars->bob=bob;
     obj->position[2]+=vars->bob*vars->power.throttle;
     moby_wobble(obj,&vars->yaw_rate,&vars->pitch_rate,roll_rate*0.017453294f,yaw_rate*(vars->power.throttle*angle_scale),pitch_rate*(vars->power.throttle*angle_scale));
-    obj->rotation[2]=vars->roll;obj->rotation[0]=FastAddRotations(obj->rotation[0],vars->pitch);obj->rotation[1]=FastAddRotations(obj->rotation[1],vars->yaw);
-    if (obj->state==3) {moby_transform_joint_to_world(obj,(int)g_vehicle_joint_index,((unsigned int *)g_hero.motion.pos));{Hero *h = &g_hero;h->motion.pos[2]+=g_vehicle_hero_height_offset;}qcopy(((unsigned int *)g_hero.motion.rot),obj->rotation);
+    obj->rot[2]=vars->roll;obj->rot[0]=FastAddRotations(obj->rot[0],vars->pitch);obj->rot[1]=FastAddRotations(obj->rot[1],vars->yaw);
+    if (obj->state==3) {moby_transform_joint_to_world(obj,(int)g_vehicle_joint_index,((unsigned int *)g_hero.motion.pos));{Hero *h = &g_hero;h->motion.pos[2]+=g_vehicle_hero_height_offset;}qcopy(((unsigned int *)g_hero.motion.rot),obj->rot);
         gfx_add_draw_callback_third(DrawMuseumStatusGauge,obj);
     }
-    if (obj->visible && fast_vec_dist(obj->position,g_camera_l30_position)<64.0f) {moby_update_ground_check(obj);obj->delay=60;}
+    if (obj->in_view && fast_vec_dist(obj->position,g_camera_l30_position)<64.0f) {moby_update_ground_check(obj);obj->shadow_range=60;}
 }

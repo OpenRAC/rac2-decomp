@@ -1,4 +1,4 @@
-/* func_PAL_L23_003C2268, the PAL copy of func_L23_003BEA00: the same C, where rename func_L23_003BF9B0 becomes func_PAL_L23_003C3258; rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L23_003BFFC0 becomes func_PAL_L23_003C3868; rename func_L23_003C00D0 becomes func_PAL_L23_003C3978; rename func_L23_003C01F8 becomes func_PAL_L23_003C3AA0; rename func_L23_003C1B58 becomes func_PAL_L23_003C5480; rename func_L11_003404E0 becomes func_PAL_L11_00342558; rename func_L23_003C02C8 becomes func_PAL_L23_003C3B70; rename func_002AEB60 becomes func_PAL_002AF6C0; rename func_L23_003BFE90 becomes func_PAL_L23_003C3738; rename func_L23_003C16D8 becomes func_PAL_L23_003C4FC0; rename func_L23_003C1AE8 becomes func_PAL_L23_003C5410; .... */
+/* enemy_update_state_machine_pal, the PAL copy of enemy_update_state_machine: the same C, where rename flying_enemy_init_and_update becomes flying_enemy_init_and_update_pal; rename SpawnExplosion becomes SpawnExplosion_pal; rename moby_play_anim_and_link becomes moby_play_anim_and_link_pal; rename enemy_reset_calm becomes enemy_reset_calm_pal; rename enemy_snap_to_ground becomes enemy_snap_to_ground_pal; rename enemy_relocate_near_hero becomes enemy_relocate_near_hero_pal; rename moby_update_collision_controller becomes moby_call_helper_with_blocks_pal; rename UpdatePathFollowing becomes path_following_update_pal; rename math_is_value_within_step becomes math_is_value_within_step_pal; rename hero_launch_hit_effect becomes hero_launch_hit_effect_pal; rename child_update_orientation becomes child_update_orientation_pal; rename tether_update_glow becomes tether_update_glow_pal; .... */
 #include "common.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
@@ -8,13 +8,16 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
-/* func_PAL_L23_003C2268 is a unit of its own: it reads $gp (hence -g8) and has a switch.
+/* enemy_update_state_machine_pal is a unit of its own: it reads $gp (hence -g8) and has a switch.
    Two return types decide its bytes, and both are the callees' real ones:
-   - func_PAL_L11_00342558 returns int: it leaves func_L02_00333480's status in v0, which that function
+   - moby_call_helper_with_blocks_pal returns int: it leaves coll_update_controller's status in v0, which that function
      sets on every path. A call's unused result still occupies v0 for a local set by the next insn,
      so the f110 test right after the call loads into v1 as retail does.
-   - func_002A8F70 is void (002A7750-records.c): a result would change the post-reload ranking of
+   - moby_queue_hit is void (moby_queue_hit.c): a result would change the post-reload ranking of
      its argument setup. */
 
 typedef struct Moby_003BF9B0 Moby_003BF9B0;
@@ -45,8 +48,6 @@ extern int g_enemy_low_health_threshold __attribute__((sda));
 extern int g_enemy_flee_health_threshold __attribute__((sda));
 extern void flying_enemy_init_and_update_pal(Moby_003BF9B0 *);
 extern int boss_is_fight_state_four(void),boss_pick_random_ready_attack(void);
-extern void moby_queue_hit_default_push(int,int,int,int,float);
-extern void moby_queue_hit(int,int,int,int,int,float);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
 extern u8 *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,float,float,int,int,int,void *);
 extern void moby_clear_selected(char *),moby_stop_effects(char *);
@@ -56,24 +57,14 @@ extern void child_update_orientation_pal(char *),moby_tick_timers(char *);
 extern void gfx_draw_pulsing_beam(void *);
 extern void enemy_snap_to_ground_pal(char *,int);
 extern void path_following_update_pal(u8 *);
-extern float moby_measure_step_angle(char *,VecQuad *,char *);
-extern float fast_vec_dist(void *,void *),FastVecLength(void *);
 extern int IsPathClear(void *,void *,void *);
 extern void mothership_project_point_onto_surface(char *,float);
-extern unsigned long moby_dispatch_action_by_kind(void *,SDataCallDispatchContext *);
-extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
 extern void stored_object_forward(int,int);
-extern int flag_set_first_pending(u8 *),flag_set_second_pending(u8 *);
 extern void moby_play_anim_and_link_pal(char *,int,int,int,int,float);
 extern void hero_launch_hit_effect_pal(char *,float,int,int);
-extern void moby_set_state(u8 *,s32,int);
-extern void gfx_add_draw_callback_first(void (*)(void *),void *);
 extern int moby_call_helper_with_blocks_pal(char *);
-extern int CollLine(void *,void *,int,void *,void *);
-extern float moby_get_anim_value(char *),math_random_float_range(float,float);
 extern int math_is_value_within_step_pal(char *,float);
 extern void *ribbon_trail_create(u8 *,u8 *,u8 *,u8,u8,float,float,float,float,short,short,int,int,int,int,int);
-extern int actuator_play_pattern(unsigned int);
 
 /* Runs the enemy's state machine: updates its distance to the hero, then handles its states (idle, charge, beam attack, retreat). (PAL) */
 void enemy_update_state_machine_pal(Moby *moby)

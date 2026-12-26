@@ -1,11 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern int g_spark_burst_colors_a[2] __attribute__((sda));
 extern int g_spark_burst_colors_b[2] __attribute__((sda));
 
-/* func_PAL_L02_004288E8, the PAL copy of func_L02_00423838: the same C, where the three frame counts are
+/* part_throw_spark_burst_pal, the PAL copy of part_throw_spark_burst: the same C, where the three frame counts are
    scaled to 50 Hz and the downward pull per frame becomes 0.002f. */
 /* Throws a burst of twenty sparks from the back of the moby. (PAL: frame counts scaled to 50 Hz) */
 void part_throw_spark_burst_pal(u8 *moby, float speed_min, float speed_max) {

@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_US2_L00_00443BF0, the USA v2.00 copy of func_L00_004427C8: the same C. */
+/* object_set_field_first_us2, the USA v2.00 copy of object_set_field_first: the same C. */
 
 void* menu_init_two_sub_objects(void* param_1);
 
@@ -38,7 +38,7 @@ void object_set_field_first_us2(char *object, int value) {
 /* Disassembly: jr ra; move v0,a0 (MIPS delay slot) */
 /* Compiled with: -O2 -G0 -ffunction-sections */
 
-/* The fixed resident address func_L00_004450C0 forwards. */
+/* The fixed resident address load_forward_resident_address forwards. */
 /* Passes a fixed resident address, and the argument, on to the callee. */
 /* Return the constant signed integer one. */
 /* Returns the constant integer 1. Matches FUN_0012F940 disassembly and decompilation. */

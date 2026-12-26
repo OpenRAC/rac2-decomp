@@ -37,5 +37,3 @@ void joint_pair_advance_counter_pal(Moby *moby) {
     if (counter <= 0xFFFE)
         moby->state_time = counter + 1;
 }
-
-

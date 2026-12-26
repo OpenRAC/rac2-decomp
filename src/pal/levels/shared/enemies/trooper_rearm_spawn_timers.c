@@ -2,16 +2,16 @@
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/animation.h"
+#include "game/math.h"
 
-/* func_PAL_L09_003FD248, the PAL copy of func_L09_003F8898: the same C, where the spawn counters
+/* trooper_rearm_spawn_timers_pal, the PAL copy of trooper_rearm_spawn_timers: the same C, where the spawn counters
    are scaled to 50 Hz. */
 extern int g_trooper_rearm_threshold __attribute__((sda));
 extern int g_trooper_spawn_delay_min __attribute__((sda));
 extern int g_trooper_spawn_delay_max __attribute__((sda));
 extern int g_trooper_rearm_timer_init __attribute__((sda));
 
-extern int FastDecTimer(char *a0);
-extern void joint_turn_set_cheat_scale(int a0, void *a1, int a2, int a3, f32 f12);
 
 /* Re-arms the frame's four spawn slots, bumps the object's counter and re-runs the stage. */
 void trooper_rearm_spawn_timers_pal(Moby *object) {

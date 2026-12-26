@@ -4,6 +4,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "game/math.h"
 extern u8 *g_moby_l18_table MACRO_ADDR;
 extern int g_moby_l18_table_base __attribute__((sda));
 extern u16 g_enemy_timer_reset_value __attribute__((sda));
@@ -11,7 +12,6 @@ extern u16 g_receiver_wander_timer __attribute__((sda));
 extern int ref_L18_00428AE8_01(void *, int);
 extern int moby_toggle_anim_helper(void *);
 extern int enemy_try_notice_player(void *);
-extern int func_001163B0(void);
 /* Moves the enemy each frame: it heads for its target or wanders when it has none, and drops into its fall state if it sinks too low. It also holds a linked helper object still while it does this. */
 void receiver_bot_move_toward_target(Moby *moby) {
     float scaled_vec[4] __attribute__((aligned(16)));
@@ -62,7 +62,7 @@ void receiver_bot_move_toward_target(Moby *moby) {
                 case RECEIVER_BOT_SLEEPS:
                     moby_toggle_anim_helper(moby);
                     if (moby->anim_flags & MOBY_ANIM_ENDED) {
-                        moby_start_or_forward_anim(moby,func_001163B0() & 1,0,10.0f);
+                        moby_start_or_forward_anim(moby,rand() & 1,0,10.0f);
                         moby_set_state(moby,RECEIVER_BOT_STANDS,-1);
                     }
                     break;
@@ -87,7 +87,7 @@ wander:
             enemy_update_wander_heading(moby,&vars->wander,&vars->move);
             if (vars->state_timer == 0) {
                 vars->state_timer = g_receiver_wander_timer;
-                moby_start_or_forward_anim(moby,func_001163B0() & 1,0,10.0f);
+                moby_start_or_forward_anim(moby,rand() & 1,0,10.0f);
                 moby_set_state(moby,RECEIVER_BOT_STANDS,-1);
             }
         }

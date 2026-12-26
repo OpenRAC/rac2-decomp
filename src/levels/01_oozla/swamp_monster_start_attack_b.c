@@ -5,11 +5,9 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "game/animation.h"
+#include "game/collision.h"
 
-extern int func_001163B0(void);
-
-
-extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
 
 /* Small data reached through $gp: these are only one instruction at -G8. */
 extern unsigned short g_swamp_monster_attack_b_value __attribute__((sda));
@@ -97,7 +95,7 @@ void swamp_monster_start_claw_attack(SwampMonsterClawMoby *moby)
 {
     SwampMonsterClawMoby *obj = moby;
     SwampMonsterClawVars *vars = obj->f68;
-    int anim_index = (func_001163B0() & 1) + 6;
+    int anim_index = (rand() & 1) + 6;
     int blend_frames = math_random_int_range(10, 15);
 
     moby_set_animation_and_speed(obj, anim_index, 0, blend_frames);
@@ -127,7 +125,6 @@ void swamp_monster_update_timers(Moby *moby)
 }
 
 /* Oozla debris update. */
-extern int CollLine(void *, void *, int, void *, int);
 extern float g_debris_drift_scale __attribute__((sda));
 extern char g_coll_line_hit_point[];
 

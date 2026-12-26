@@ -1,4 +1,4 @@
-/* func_PAL_L06_003E93C8, the PAL copy of func_L06_003E5D30: the same C, where expr 0.016666668f becomes 0.020000001f. */
+/* ripple_grid_update_pal, the PAL copy of ripple_grid_update: the same C, where expr 0.016666668f becomes 0.020000001f. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"

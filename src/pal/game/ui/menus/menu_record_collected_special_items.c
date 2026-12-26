@@ -17,7 +17,7 @@ extern unsigned char g_special_item_collected_f[] __attribute__((sda));
 extern unsigned char g_special_item_collected_g[] __attribute__((sda));
 extern unsigned char g_special_item_collected_h[] __attribute__((sda));
 
-/* func_PAL_002D24C0, the PAL copy of func_002D1590: the same C, with the last flag also requiring D_001A79F0 > 0. */
+/* short_cuts_page_enter_pal, the PAL copy of short_cuts_page_enter: the same C, with the last flag also requiring g_current_map_index > 0. */
 int short_cuts_page_enter_pal(void)
 {
     if (g_ui[0] != 0 && ((unsigned char *)g_player_stats)[0xA] != 0) {

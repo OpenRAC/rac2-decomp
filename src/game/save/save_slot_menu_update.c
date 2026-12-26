@@ -4,10 +4,11 @@
 #include "structs/memcard.h"
 #include "game/ui.h"
 #include "game/audio.h"
+#include "game/save.h"
 
-/* func_002DCB58 in its own unit, a sibling of func_002DCFE8: retail reads its small scalars
+/* save_slot_menu_update in its own unit, a sibling of load_slot_menu_update: retail reads its small scalars
    absolute and through $gp, so the file is compiled at -G32 (config/cflags.txt). The word at
-   D_0025E9E0 gets its own %hi, not one derived from D_0025E870's, so it is its own global. */
+   g_save_menu_cursor gets its own %hi, not one derived from g_page_save_question's, so it is its own global. */
 typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } PadState;
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; int f48; int stage; } SaveMenu;
 typedef struct { char p00[0x12C]; int f12c; char p130[0x40]; int f170; } SaveScreen;
@@ -29,10 +30,8 @@ extern SaveClock g_cd_clock_buffer;
 extern int g_save_slot_cursor;
 extern char g_page_title_save[];
 extern char g_page_save[];
-extern void popup_set_row(char *, int);
 extern void save_start_to_slot(int, int);
 extern void menu_set_confirm_pending(void);
-extern int request_begin_slot(int, int, int, int, int);
 
 /* Handles the save-game slot menu: moves the cursor over the four slots, asks before overwriting a used slot, and updates the slot summary after a save finishes. */
 int save_slot_menu_update(SaveMenu *menu)

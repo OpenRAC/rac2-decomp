@@ -6,12 +6,14 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/hero.h"
-#include "game/gameplay.h"
+#include "game/collision.h"
 #include "game/moby.h"
-#include "game/math.h"
 #include "game/animation.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+
 
 extern float g_vendor_logo_spin_speed __attribute__((sda));
 
@@ -59,8 +61,6 @@ extern int func_003104E8(int);
 extern void part_draw_bolt_glow_rings(char *);
 
 
-extern void func_002A0F48(void *);
-
 /* turns each of the three carried objects with a swinging pitch */
 
 struct Carrier;
@@ -103,7 +103,7 @@ void moby_position_carried_objects(Moby *moby)
             rot = (Vec4f *)list[i]->rot;
             rot->y = moby_vars->t * -1.0471977f - 0.3490659f;
             euler_rotation_basis((Vec4f *)list[i]->rot_rows[0], (Vec4f *)list[i]->rot);
-            func_002A0F48(list[i]);
+            refresh_moby_spatial_bounds(list[i]);
         }
     }
 }
@@ -127,7 +127,7 @@ extern float g_sparkle_scale_a __attribute__((sda));
 extern float g_sparkle_scale_b __attribute__((sda));
 
 
-extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
+extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 
 
 /* builds the tilt of a hanging chain over three steps and draws it */
@@ -146,17 +146,17 @@ void part_spawn_sparkle_drift(Moby *moby)
     i = 2;
     vec_random_direction(&drift_a, g_sparkle_drift_a_min * 0.016666668f, g_sparkle_drift_a_max * 0.016666668f);
     alpha = g_sparkle_l01_alpha_2;
-    part_spawn_hero_relative(&spark_pos, &drift_a, g_sparkle_particle_type_a, alpha, math_random_int_below(255), 0, g_sparkle_scale_a);
+    part_spawn_hero_relative(&spark_pos, &drift_a, g_sparkle_particle_type_a, g_sparkle_scale_a, alpha, math_random_int_below(255), 0);
     do {
         i--;
         vec_random_direction(&drift_b, g_sparkle_drift_b_min * 0.016666668f, g_sparkle_drift_b_max * 0.016666668f);
         FastVecAdd(&drift_a, &drift_a, &drift_b);
         alpha = g_sparkle_l01_alpha_2;
-        part_spawn_hero_relative(&spark_pos, &drift_a, g_sparkle_particle_type_b, alpha, math_random_int_below(255), 0, g_sparkle_scale_b);
+        part_spawn_hero_relative(&spark_pos, &drift_a, g_sparkle_particle_type_b, g_sparkle_scale_b, alpha, math_random_int_below(255), 0);
     } while (i >= 0);
 }
 
-/* Same body as func_L01_00417090, with this function's own callees. */
+/* Same body as part_spawn_sparkle_drift, with this function's own callees. */
 
 extern float g_ground_sparkle_drift_a_min __attribute__((sda));
 extern float g_ground_sparkle_drift_a_max __attribute__((sda));
@@ -183,13 +183,13 @@ void part_spawn_sparkle_trail_above_ground(Moby *moby)
     i = 2;
     vec_random_direction(&drift_a, g_ground_sparkle_drift_a_min * 0.016666668f, g_ground_sparkle_drift_a_max * 0.016666668f);
     alpha = g_ground_sparkle_alpha;
-    part_spawn_hero_relative(&spark_pos, &drift_a, g_ground_sparkle_particle_type_a, alpha, math_random_int_below(255), 0, g_ground_sparkle_scale_a);
+    part_spawn_hero_relative(&spark_pos, &drift_a, g_ground_sparkle_particle_type_a, g_ground_sparkle_scale_a, alpha, math_random_int_below(255), 0);
     do {
         i--;
         vec_random_direction(&drift_b, g_ground_sparkle_drift_b_min * 0.016666668f, g_ground_sparkle_drift_b_max * 0.016666668f);
         FastVecAdd(&drift_a, &drift_a, &drift_b);
         alpha = g_ground_sparkle_alpha;
-        part_spawn_hero_relative(&spark_pos, &drift_a, g_ground_sparkle_particle_type_b, alpha, math_random_int_below(255), 0, g_ground_sparkle_scale_b);
+        part_spawn_hero_relative(&spark_pos, &drift_a, g_ground_sparkle_particle_type_b, g_ground_sparkle_scale_b, alpha, math_random_int_below(255), 0);
     } while (i >= 0);
 }
 
@@ -336,8 +336,7 @@ void flashing_ring_update(Moby *moby)
 }
 
 
-extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
-extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, void *, char **, int *, float);
+extern void CalculateAimedLaunchVelocity(void *, void *, int, float, float, float, float, int);
 extern char *spider_bot_spawn(void *, void *);
 extern void ref_L01_003B2598_00(void (*)(void *), void *);
 extern void helper_update_hit_test(void *);
@@ -366,7 +365,7 @@ void spiderbot_glove_update(Moby *moby) {
         moby_vars->is_shown = 0;
         sweep = sweep_storage;
         height = (hero->state.current == HERO_STATE_LOOK_WITH_WEAPON) ? 11.0f : 4.5f;
-        CalculateAimedLaunchVelocity(sweep, pos, 0, 0, 1.6f, height, 0.13333334028720856f, 0.003055555745959282f);
+        CalculateAimedLaunchVelocity(sweep, pos, 0, 1.6f, height, 0.13333334028720856f, 0.003055555745959282f, 0);
     }
     moby_vars->has_hit = coll_trace_projectile_to_impact(pos, sweep, moby_vars, moby_vars->normal, moby, &hit, &aux, 0.003055555745959282f);
     result = weapon_get_group(aux);

@@ -4,8 +4,10 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
 
-/* Own unit: the 32-byte D_L14_001B03B8 table is gp-relative only under -G32. */
+/* Own unit: the 32-byte g_flipbook_u_table table is gp-relative only under -G32. */
 typedef struct { Vec4 pos[4]; u32 color[4]; float uv[4][2]; char tail[24]; u64 regs; } DrawPacket;
 
 extern unsigned char *g_moby_l14_pool[] __attribute__((sda));
@@ -19,8 +21,6 @@ extern float g_flipbook_radius __attribute__((sda));
 extern float g_flipbook_vertex_x __attribute__((sda));
 extern int g_flipbook_color __attribute__((sda));
 extern float g_flipbook_z_offset __attribute__((sda));
-extern int moby_get_count_in_state_two(void *);
-extern void func_L03_002EFB60(void *, void *, float);
 
 /* Draws a four-corner billboard that shows one frame of a strip of pictures. */
 void gfx_draw_flipbook_billboard(Moby *self) {
@@ -31,7 +31,7 @@ void gfx_draw_flipbook_billboard(Moby *self) {
     float *vertex, *tex_coord, *uv_table, *u_table;
     frame = moby_get_count_in_state_two(g_moby_l14_pool[0] + (*(int *)(self->pvars + 4) << 8));
     copy_matrix_rotation(mtx, self->rot_rows);
-    func_L03_002EFB60(mtx, mtx, self->scale / self->pclass->scale);
+    scale_matrix_rows(mtx, mtx, self->scale / self->pclass->scale);
     qcopy(mtx + 12, self->position);
     mtx[15] = 1.0f;
     gfx_init_quad_packet_state(packet.pos, g_flipbook_quad_flags, 0, 0x80);

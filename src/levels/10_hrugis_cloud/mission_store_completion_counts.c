@@ -1,7 +1,7 @@
 #include "common.h"
 
-/* func_L10_00425888: clamps the four 32-bit values at D_L10_001B1390 to 127 and copies their
-   low bytes into the block at D_L10_001395B8 (+0x66..+0x69).
+/* mission_store_completion_counts: clamps the four 32-bit values at g_mission_completion_counts to 127 and copies their
+   low bytes into the block at g_mission_save_block (+0x66..+0x69).
    Built -G8.  Retail reads the first word through $gp everywhere (sda) and the other three
    as absolute macro loads at the first word + 4/8/12.  The offset form is also why those
    three loads never fill a delay slot: this cc1 gives a symbol+offset memory operand length 2

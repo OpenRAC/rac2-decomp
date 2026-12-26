@@ -46,4 +46,3 @@ void beam_slots_draw_pal(Moby *moby) {
     }
     gfx_append_vectors_to_packet(2, 0x47, 0x5340B, 0x42, 0x8000000044ULL);
 }
-

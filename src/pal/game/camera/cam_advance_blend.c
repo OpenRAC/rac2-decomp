@@ -8,9 +8,8 @@
 
 extern char g_camera_eye_state[];
 
-extern void quaternion_to_matrix(void *, void *);
 
-/* func_PAL_00270FC0, the PAL copy of func_00271130: the same C, where both
+/* cam_advance_blend_pal, the PAL copy of cam_advance_blend: the same C, where both
    weight rates are scaled by 1.2f for 50 Hz. */
 /* Advances the two blend weights of a transition and refreshes its eased
    position; returns 1 when both are already complete. */

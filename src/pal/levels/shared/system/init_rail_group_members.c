@@ -1,4 +1,4 @@
-/* func_PAL_L02_0038ECC0, the PAL copy of func_L02_0038BD00: the same C, where the frame time becomes
+/* init_rail_group_members_pal, the PAL copy of InitRailGroupMembers: the same C, where the frame time becomes
    0.020000001f, the spin scale 0.0003490659f, and the random u76 is scaled by 5/6. */
 #include "common.h"
 #include "structs/vector.h"

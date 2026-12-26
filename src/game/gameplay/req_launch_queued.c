@@ -15,7 +15,6 @@ typedef struct {
 
 extern s32 g_game_l04_mode __attribute__((sda));
 extern s32 req_pop_queue(BarlowUtilityQueueView *, s32 *, s32 *);
-extern s32 request_begin_slot(s32, s32, u32, u32, u8 *);
 extern void level_init_owner_object(BarlowUtilityQueueView *);
 
 /* launches one queued request using mode-dependent word arguments and resets the queue after a negative submission status */

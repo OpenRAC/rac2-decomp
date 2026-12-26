@@ -105,4 +105,3 @@ void DrawFramebufferRect(int x0, int y0, int x1, int y1, int screen_width, int s
     VU1_addGSregister(0x42, 0x8000000044L);
     vu1_add_vif_code(0x13000000);
 }
-

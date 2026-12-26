@@ -6,7 +6,7 @@
 #include "pvars/burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern float g_burst_piece_param_a __attribute__((sda));
 extern float g_burst_piece_param_b __attribute__((sda));
 extern float g_burst_piece_param_c __attribute__((sda));
@@ -32,7 +32,7 @@ void burst_update(Moby *moby)
         *(VecQuad *)vec = 0;
         vec[2] = 7.0f;
         FastVecAdd(vec, moby->position, vec);
-        SpawnExplosion(vec, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.75f, 20.0f, 1, 1, 0, 0);
+        SpawnExplosion(vec, 0.75f, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
         part_explode_object_into_pieces(moby, &g_burst_piece_param_c, &g_burst_piece_param_b, &g_burst_piece_param_a,
                           0xFFFF, 0, -1, 7, 0xFFFF, 0xFF, 0);
         part_spawn_scaled_bolts(moby, 5, 4.0f);

@@ -9,6 +9,7 @@
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/camera.h"
+#include "game/math.h"
 typedef struct {
     u8 pad0[0x90];
     int path;
@@ -42,12 +43,11 @@ extern Player g_hero_l07_state_block;
 extern float g_hero_reset_offset_z[] __attribute__((sda));
 extern VecQuad g_hero_l07_reset_position __attribute__((sda));
 extern u8 *g_snowfall_target_moby MACRO_ADDR;
-extern void vec_transform_by_object_or_given(void *,void *,void *,int);
 extern void moby_attach_to_parent(void *,void *,void *,void *);
 extern void entity_set_state_five(void *);
 extern void boss_start_move_tier(void *,void *,int);
 extern u8 *boss_get_attack_mode(void *);
-extern float math_approach_target_with_direction_mode(void *,float,void *,int,float,float,float);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void moby_steer_aim_yaw(void *);
 extern void ship_start_second_phase(void *,int);
 /* Runs the 16 scripted events of the Siberius ship sequence. Each event waits for its trigger, then moves from waiting to started to finished. */
@@ -79,7 +79,7 @@ void ship_run_sequence_events(Moby *moby)
                 }
             } else {
                 part_vars=*(u8 **)((u8 *)((u8 *)vars->ship_part) + 0x68);
-                math_approach_target_with_direction_mode(part_vars+0x114,0.0f,part_vars+0x118,0,0.0017453294713050127f,0.0017453294713050127f,0.10471977f);
+                math_approach_target_with_direction_mode(part_vars+0x114, 0.0f, part_vars+0x118, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977f, 0);
                 if(*(float *)((u8 *)part_vars + 0x114)<=0) g_ship_sequence_event_states[i]=2;
             }
             break;
@@ -149,7 +149,7 @@ void ship_run_sequence_events(Moby *moby)
         case 5:
             if(g_ship_sequence_event_states[i]!=0) {
                 part_vars=*(u8 **)((u8 *)((u8 *)vars->lift_moby) + 0x68);
-                math_approach_target_with_direction_mode(part_vars+0x110,0.0f,part_vars+0x118,0,0.0017453294713050127f,0.0017453294713050127f,0.10471977f);
+                math_approach_target_with_direction_mode(part_vars+0x110, 0.0f, part_vars+0x118, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977f, 0);
                 if(*(float *)((u8 *)part_vars + 0x110)>=0) g_ship_sequence_event_states[i]=2;
             }
             break;
@@ -184,7 +184,7 @@ void ship_run_sequence_events(Moby *moby)
                 }
             } else {
                 part_vars=*(u8 **)((u8 *)((u8 *)vars->lift_moby) + 0x68);
-                math_approach_target_with_direction_mode(part_vars+0x114,0.0f,part_vars+0x118,0,0.0017453294713050127f,0.0017453294713050127f,0.10471977f);
+                math_approach_target_with_direction_mode(part_vars+0x114, 0.0f, part_vars+0x118, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977f, 0);
                 if(*(float *)((u8 *)part_vars + 0x114)<=0) g_ship_sequence_event_states[i]=2;
             }
             break;

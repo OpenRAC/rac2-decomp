@@ -47,4 +47,3 @@ void moby_randomize_group_timers_pal(struct L02GroupObject *owner)
         }
     }
 }
-

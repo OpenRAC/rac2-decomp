@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-/* func_PAL_L01_003C4768, the PAL copy of func_L01_003C08A0: the same C, without the func_0026FEB8
+/* swamp_monster_hold_hero_pal, the PAL copy of swamp_monster_hold_hero: the same C, without the STUB_printf
  * call, with 8.0f for 10.0f and 0.080000006f for 0.06666667f (the 50 Hz scale). */
 extern void set_hero_animation_pal(int, int, float);
 extern s32 SetHeroMoveState_pal(int, int);
-extern void FastVecSub(void *, void *, void *), vec_clamp_length(void *, float);
-extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
 
 /* Holds the player in the monster's grip, pulling him to the monster's hand and stopping him moving (PAL: 50 Hz timings). */
 void swamp_monster_hold_hero_pal(Moby *moby)

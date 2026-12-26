@@ -4,6 +4,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "structs/hero.h"
 extern u8 g_hero_position_vec[];
@@ -17,7 +18,6 @@ extern f32 func_3278F0(f32, f32);
 extern f32 func_2FA3C8(f32);
 extern f32 func_2FA3E0(f32);
 extern f32 g_ground_height_result;
-extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
 extern int moby_turn_toward_target_and_step_pal(u8 *, void *, float);
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_request_l08_queue[];
@@ -158,11 +158,9 @@ void crawler_tick_timers_pal(Ent *moby)
 
 
 extern int coll_test_hit_at_bone(void *, int, int, int, int, int, float, float, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern int coll_cast_object_line(void *, void *, void *, int, int, int, int, float, float);
-extern int func_001163B0(void);
 
-/* func_PAL_L08_003DD918, the PAL copy of func_L08_003D9798: the same C, with speeds and
+/* crawler_spawn_spit_effect_pal, the PAL copy of crawler_spawn_spit_effect: the same C, with speeds and
    accelerations times 6/5 and each particle lifetime scaled to 50 Hz, (x * 5 + 2) / 6. */
 /* Makes the Spitting Dune Crawler's spit attack: a flash in front of it and two sprays of particles (PAL: 50 Hz timings). */
 void crawler_spawn_spit_effect_pal(char *object)
@@ -218,7 +216,7 @@ void crawler_spawn_spit_effect_pal(char *object)
         trail_b=FloatToInt((math_random_float_range(12,14.40000057220459f)*5.0f+2.0f)*0.16666667f);
         trail_c=FloatToInt((math_random_float_range(200,240.00001525878906f)*5.0f+2.0f)*0.16666667f);
         particle=part_spawn_trail(position,velocity,accel,0x40101080,0x10101080,trail_a,trail_b,trail_c,-1);
-        if(particle && (func_001163B0()&1)) particle[3]=0x48;
+        if(particle && (rand()&1)) particle[3]=0x48;
     }
     }
     velocity[3]=0.05f; accel[3]=0.07f;
@@ -241,7 +239,7 @@ void crawler_spawn_spit_effect_pal(char *object)
         trail_b=FloatToInt((math_random_float_range(20,24)*5.0f+2.0f)*0.16666667f);
         trail_c=FloatToInt((math_random_float_range(200,240.00001525878906f)*5.0f+2.0f)*0.16666667f);
         particle=part_spawn_trail(position,velocity,accel,0x801010FF,0x801010FF,trail_a,trail_b,trail_c,-1);
-        if(particle && (func_001163B0()&1)) particle[3]=0x48;
+        if(particle && (rand()&1)) particle[3]=0x48;
     }
     }
 }

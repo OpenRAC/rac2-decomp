@@ -53,4 +53,3 @@ void part_spawn_three_bursts_pal(unsigned char *moby)
         particle3[0xB] = first[0xA];
     }
 }
-

@@ -27,18 +27,17 @@ typedef struct BarlowConversationNpcUpdateVars {
     /* 0x11C */ s32 timer_11C;
 } BarlowConversationNpcUpdateVars;
 
-/* func_PAL_L04_00427F88, the PAL copy of func_L04_00423258: the same C with 50 Hz timers,
+/* barlow_conversation_npc_update_pal, the PAL copy of UpdateBarlowConversationNpc: the same C with 50 Hz timers,
  * and the rate and blend scaled by 1.44 (1.2 squared) at each call. */
 
 extern u8 g_request_l04_queue[];
 extern int g_game_l04_mode;
-/* Shared conversation flags, as in func_L04_00439950. */
+/* Shared conversation flags, as in barlow_hint_npc_update. */
 extern int g_cutscene_flags[] __attribute__((sda));
 extern u8 g_cheats;
 /* Interface assumption: retain the incoming owner/key in a0. The current
  * linked wrapper is declared void(void), but its query forwards a live a0
  * key; removing this input is not independently justified. */
-extern void level_apply_index_for_key(int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern u32 g_object_state_flags_a __attribute__((nosda));
 extern u8 g_level_event_flag_3;

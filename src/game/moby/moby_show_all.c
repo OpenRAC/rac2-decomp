@@ -2,10 +2,10 @@
 #include "game/save.h"
 #include "game/render.h"
 
+
 /* -G8 sibling for src/game/ui/menus/menu_always_return_true.c: the two argument words go out through
    $gp, so this body needs the small-data addressing mode. */
 
-extern int request_begin_slot(int, int, int, int, int);
 
 extern void SetBackgroundColor(int, int, int);
 
@@ -21,7 +21,7 @@ extern int g_shadow_pass_table[2] __attribute__((sda));
 extern char g_shadow_packet_records[];
 extern void shadow_draw_pass(int, int);
 
-/* func_002DF380 is here for the compiler, not for $gp: the SDK compiler of
+/* moby_show_all is here for the compiler, not for $gp: the SDK compiler of
    src/game/ui/menus/menu_always_return_true.c does not rotate the loop the way retail does. The first
    call returns a word the original keeps in $v0, which is what puts the base
    pointer in $v1. */

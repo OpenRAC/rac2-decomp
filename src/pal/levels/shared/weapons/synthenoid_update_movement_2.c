@@ -115,5 +115,3 @@ void synthenoid_l00_update_movement_pal_2(Moby *object, char *state)
     ref_L00_003D4548_04(object->position, object->position, offset);
     ref_L00_003D4548_12(object, state + 0x48, state + 0x4c, g_keep_near_param_a, g_keep_near_param_b, g_keep_near_param_c);
 }
-
-

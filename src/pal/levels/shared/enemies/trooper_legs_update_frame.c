@@ -2,6 +2,10 @@
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/particles.h"
+
 typedef struct __attribute__((packed)) { u64 fields[6]; } AnimationParameters;
 typedef struct { char prefix[0x38]; u8 *owner; char suffix[4]; } TargetSlot;
 extern TargetSlot g_target_slot_table[];
@@ -9,14 +13,11 @@ extern char g_camera_l09_position[];
 extern int g_current_map_index MACRO_ADDR;
 extern u8 *g_moby_record_table __attribute__((sda));
 extern int g_release_busy_flag __attribute__((sda));
-extern int moby_apply_damage_to_object(void *,void *,int),part_spawn_damage_debris(void *,void *,void *);
 extern int math_random_int_below(int),weapon_select_aim_target(void *,int,void *,int,float,float);
-extern int moby_is_hero_or_special(void *);
 extern void trooper_legs_init(void *),enemy_apply_stored_values_helper(void *);
-extern void TransferStateToNearestEligibleObject(void *),part_spawn_small_burst(void *,float),moby_destroy_linked(void *);
-extern void trooper_compute_aim_target(void *),shared_counter_release(void *);
-extern void moby_update_ground_check(void *),anim_start_blended(void *,int,int,int),moby_set_state(void *,int,int);
-extern void FastVecScale(void *,void *,float),SetDeathBits(void *,int,int),DeleteMoby(void *);
+extern void TransferStateToNearestEligibleObject(void *),part_spawn_small_burst(void *,float);
+extern void trooper_compute_aim_target(void *);
+extern void FastVecScale(void *,void *,float);
 
 /* Mirrors the parent's measured 48-byte animation parameter block into its child,
  * releases detached effects and propagates the live target slot.

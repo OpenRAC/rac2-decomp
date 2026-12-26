@@ -1,9 +1,8 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
-extern int FastDecTimer(void *timer);
-extern void part_kill(char *particle);
 extern float g_drift_decel_param __attribute__((sda));
 extern float g_drift_rise_param __attribute__((sda));
 extern float g_drift_scale_start_b __attribute__((sda));

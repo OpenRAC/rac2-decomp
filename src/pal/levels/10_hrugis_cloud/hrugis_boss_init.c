@@ -4,12 +4,11 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/audio.h"
+#include "vector_math.h"
 
-extern u32 *func_0037BA88(u8 *arg0);
 extern s32 func_003351C0(s32 mode);
 extern s32 func_003737B8(s32 a, s32 b, u8 *c, s32 d);
-extern void func_0037CCB0(u8 *arg0, s32 a1);
-extern f32 func_00335320(void);
+extern void moby_init_spawned_sub_object_pal(u8 *arg0, s32 a1);
 extern u8 *func_0037B670(u8 *arg0);
 extern s32 func_003062A0(u8 *a0);
 extern s32 func_0037D390(u8 *arg0, s32 a1, s32 a2, s32 a3);
@@ -29,13 +28,13 @@ extern s32 g_unused_sda_word_b __attribute__((sda));
 void hrugis_boss_init_pal(Moby *moby) {
     HrugisCloudBossVars *vars = moby->pvars;
 
-    *(s32 *)((u8 *)func_0037BA88(moby) + 0x148) = 0x1E;
-    func_0037CCB0(moby, 1);
+    *(s32 *)((u8 *)moby_get_motion_data(moby) + 0x148) = 0x1E;
+    moby_init_spawned_sub_object_pal(moby, 1);
     vars->info.health = 30.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
-    vars->unk_2BC = func_00335320();
+    vars->unk_2BC = math_random_angle();
     vars->unk_2B8 = moby->position[2];
     *(s32 *)&vars->list_2C0 = 0;
     *(s32 *)&vars->list_2C4 = 0;
@@ -46,4 +45,3 @@ void hrugis_boss_init_pal(Moby *moby) {
     *(s32 *)&vars->unk_2CC = 0;
     moby->parts_left = 0xFF;
 }
-

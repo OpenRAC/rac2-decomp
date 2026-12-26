@@ -1,4 +1,4 @@
-/* func_PAL_L01_003EE068, the PAL copy of func_L00_003E7C88: the same C, where rename func_L00_003E7E40 becomes func_PAL_L00_003EC0E0. */
+/* fading_moby_list_update_pal, the PAL copy of UpdateFadingMobyList: the same C, where rename part_spawn_model_trails becomes part_spawn_model_trails_pal. */
 #include "common.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"

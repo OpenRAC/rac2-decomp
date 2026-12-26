@@ -1,8 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_L20_00443DF0 (1 place). -O2 -G0 -ffunction-sections -frac2-hazard-labels:
+/* yeedil_boss_fire_lobbed_projectile (1 place). -O2 -G0 -ffunction-sections -frac2-hazard-labels:
    without -frac2-hazard-labels the branch at +0xA4 targets one label to the
-   right, so it cannot stay in L20_0043ECB0.c, whose other functions build
+   right, so it cannot stay in group_count_active_members.c, whose other functions build
    without the flag. */
 #include "structs/moby.h"
 #include "structs/hero.h"

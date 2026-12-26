@@ -1,5 +1,5 @@
-/* func_US2_L20_00311A60, the USA v2.00 copy of func_L20_00310E38: the same C,
- * where the 0xFA0 objects also skip the call while D_001A79F0 is 0x33. */
+/* level_script_update_us2, the USA v2.00 copy of level_script_update: the same C,
+ * where the 0xFA0 objects also skip the call while g_current_map_index is 0x33. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,6 +9,8 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "game/render.h"
+
 
 /* Measured level-state prefix; no full allocation size is inferred. */
 typedef struct {
@@ -58,9 +60,6 @@ extern int g_level_script_upper_b __attribute__((sda));
 extern Vec4 g_level_script_offset_vec SDATA(D_L20_001A9420);
 extern int g_level_script_flags[] __attribute__((sda));
 extern void anim_start_startup_animations(void *);
-extern void InitializeBoltPointChain(void *);
-extern void beam_update_chain_points(void *);
-extern void gfx_add_draw_callback_third(void (*)(void *),void *);
 extern void EmitScaledObjectParticles(void);
 extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
 
@@ -178,4 +177,3 @@ void level_script_update_us2(void *incoming)
         }
     }
 }
-

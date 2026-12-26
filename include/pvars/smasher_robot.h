@@ -33,7 +33,7 @@ typedef struct SmasherRobotVars {
     /* 0x4B4 */ s32 trail_index;
     /* 0x4B8 */ s32 unk_4B8;
     /* 0x4BC */ s32 group_glow_time;
-    /* 0x4C0 */ u8 pad_4C0[0x4];
+    /* 0x4C0 */ s32 group;
     /* 0x4C4 */ s32 aim_target;
     /* 0x4C8 */ s16 hits_left;
     /* 0x4CA */ s16 alert_kind;

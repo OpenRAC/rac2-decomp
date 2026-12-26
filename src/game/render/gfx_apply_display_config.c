@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game/gameplay.h"
-/* func_00279FF0: copies one of two display configurations (the one at 0x1AD584 while
+/* gfx_update_fog: copies one of two display configurations (the one at 0x1AD584 while
  * the flag at 0x1B5600 is set, else the one at 0x1B1640) into the settings block at
  * 0x1B9040, sets the mode word and applies it. The sources and the mode words are sda
  * objects: -G0 addresses them with the assembler macros, and the mode store in the

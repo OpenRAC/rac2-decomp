@@ -1,12 +1,14 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/camera.h"
 #include "game/hero.h"
 #include "game/math.h"
-#include "game/gameplay.h"
-#include "game/animation.h"
-#include "game/camera.h"
-#include "game/audio.h"
-#include "game/moby.h"
-/* func_US2_L06_00446438, the USA v2.00 copy of func_L00_003FDE48: the same C, where the
+
+/* bouncer_update_l06_us2, the USA v2.00 copy of bouncer_update: the same C, where the
  * per-object timer at state + 0x20 becomes one shared global, clamped when an object starts. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -17,17 +19,12 @@ extern float ref_US2_L06_00446438_00 __attribute__((sda));
 extern int g_game_l00_mode;
 extern int g_bouncer_timer;
 typedef struct { float f00[4]; float f10[4]; char pad20[4]; int result; int handle; int timer; } AimState;
-typedef struct { char pad00[0x54]; float rate; char pad58[0xE0 - 0x58]; } AimEntry;
 extern s32 hero_l00_set_move_state_us2(int a0, int a1);
-extern void moby_compute_offset_point(char *, char *);
 extern void CalculateAimedLaunchVelocity(float, float, float, float, void *, void *, void *, void *);
 extern int coll_trace_projectile_to_impact(float, void *, void *, void *, void *, void *, int *, int *);
-extern void part_spawn_muzzle_spark_burst(void *, void *, void *);
-extern int bouncer_spawn_debris(int, int, int);
 struct RumbleWave;
 extern struct RumbleWave g_bouncer_rumble_waves;
 extern void ref_L00_003FDE48_00(void *, void *);
-extern void moby_draw_attached_effect(void *);
 
 /* Coordinate the multi-object interaction and its repeat/cooldown timers. */
 
@@ -35,8 +32,8 @@ extern void moby_draw_attached_effect(void *);
 void bouncer_update_l06_us2(Moby *object) {
     float origin[4];
     float aim[4];
-    AimEntry *current_entry;
-    AimEntry *first_entry;
+    WeaponRow *current_entry;
+    WeaponRow *first_entry;
     AimState *state = object->pvars;
     char *target;
     s32 target_data;
@@ -47,8 +44,8 @@ void bouncer_update_l06_us2(Moby *object) {
 
     if (object->state == 0) {
         object->state = 1;
-        first_entry = (AimEntry *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
-        rate = 1.0f / first_entry->rate;
+        first_entry = (WeaponRow *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
+        rate = 1.0f / first_entry->shots_per_second;
         if (rate < ref_US2_L06_00446438_00 || ref_US2_L06_00446438_00 < 0.0f) ref_US2_L06_00446438_00 = 0.0f;
         state->timer = 0;
         state->handle = -1;
@@ -96,8 +93,8 @@ void bouncer_update_l06_us2(Moby *object) {
                 state->handle = -1;
             }
         }
-        current_entry = (AimEntry *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
-        ref_US2_L06_00446438_00 = 1.0f / current_entry->rate;
+        current_entry = (WeaponRow *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
+        ref_US2_L06_00446438_00 = 1.0f / current_entry->shots_per_second;
     }
     ref_L00_003FDE48_00(moby_draw_attached_effect, object);
 }

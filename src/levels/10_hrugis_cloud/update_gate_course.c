@@ -6,6 +6,9 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/particles.h"
 
 /* Needs -frac2-zero-ti-por for the quadword clear of the up vector (config/cflags.txt). */
 
@@ -61,16 +64,8 @@ extern char g_view_origin_vec[];
 extern int g_current_map_index;
 extern unsigned char g_level_progress_flags[];
 
-extern void music_Unpause(void), cloud_destroy_leftover_objects(void), entry_init_all_registered(void);
-extern void hero_set_state_value_b(int), hero_set_state_value_a(int);
-extern int level_get_saved_value_b(void *);
-extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *), fast_vec_dist(void *, void *);
+extern void cloud_destroy_leftover_objects(void);
 extern void hrugis_finish_mission_reward(void *, int), hrugis_reset_mission_state(void *);
-extern int level_l00_call_module_handler_with_arg_9(void *, int);
-extern void hero_add_clamped_stat(float);
-extern void effect_set_enabled(void *, int), effect_set_color(void *, int);
-extern char *pickup_spawn_if_not_taken(void *, int, int, int);
 
 /* Runs the gate course: keeps the next two gate markers ahead, scores the player when passing
    through one and shows a warning after too many misses. */

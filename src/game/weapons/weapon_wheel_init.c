@@ -1,5 +1,5 @@
 #include "common.h"
-/* func_0028CC98: -G8 unit. The table whose address is taken and the word cleared last
+/* weapon_wheel_init: -G8 unit. The table whose address is taken and the word cleared last
  * are sized sda objects ($gp), the two words at 0x1B18D0 an incomplete sda array (the
  * assembler's macro stores through $at); the stores are in the order whose schedule
  * gives retail's constant registers. */

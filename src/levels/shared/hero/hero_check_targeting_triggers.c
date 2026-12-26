@@ -3,20 +3,19 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 
 extern void hero_play_footstep_sound_dust(int arg0, int arg1, int arg2, int arg3);
 
-extern void func_002E6CF0(void *routine, void *state);
-
-extern void func_00323270(void *a0, void *a1, void *a2, float f12, float f13, float f14);
 
 extern void DrawHeroGlowQuads();
 
-extern int func_L00_002B3998_1(float value);
+extern int math_is_below_plane_within_depth(float value);
 
 #ifndef RAC2_T_RESIDENTSTATE_FD160FB9C
 #define RAC2_T_RESIDENTSTATE_FD160FB9C
@@ -47,13 +46,8 @@ extern ResidentState g_hero_state_fields;
 
 extern int g_current_map_index_small __attribute__((sda));
 
-extern int func_L00_002D67A8_1(int);
-
 
 extern float ApproachValue(float *p, float a, float b);
-
-
-extern int func_00283CF0_6(float value);
 
 
 #ifndef RAC2_T_V4_FBFDC087A
@@ -61,19 +55,14 @@ extern int func_00283CF0_6(float value);
 #endif
 
 
-extern void func_00283410_9(float *m, char *p);
+extern void euler_to_matrix(float *m, char *p);
 
-extern void func_002830C0_8(float *dst, float *src, float *m);
 
-extern void func_00283788_6(float *m, float *m2, float *e);
+extern void multiply_matrix(float *m, float *m2, float *e);
 
-extern void func_00282CF0_14(float *c, float *a, float *b);
 
-extern void func_00282CC0_29(char *a, char *b, float *c);
+extern void mat_get_euler_angles(float *m, char *p);
 
-extern void func_002AB6D8_4(float *m, char *p);
-
-extern void func_00282C88_2(void *);
 
 extern void func_L00_002A9FE8_1(void *, float, float, float);
 
@@ -86,20 +75,13 @@ typedef struct { int w[9]; } S36;
 
 extern S36 g_effect_l00_record_buffer;
 
-extern void func_L00_003116A8_1(int, int, S36 *, char *);
+extern void mat_transform_array(int, int, S36 *, char *);
 
-
-extern float func_002A7878_6(float a0, float a1);
 
 extern void *part_spawn_ripple(float *a0, float *a1, int a2, float a3, float a4);
 
-extern int func_002A77E0_2(char *a0);
 
-extern void hero_build_relative_offset(char *target, int mode, float value, float zero, float scale);
-
-extern int func_002761F8_2(char *first, char *second, int mode, int flag, int extra);
-
-extern float func_00282E48_4(char *source, short *table);
+extern void hero_build_relative_offset(char *target, float value, float zero, float scale, int mode);
 
 
 extern int hero_slot_item_id(int index);
@@ -118,7 +100,7 @@ typedef struct {
 extern short D_L00_001BF220_2[];
 
 
-extern void hero_build_relative_point(f32, f32, f32, f32 *, s32);
+extern void hero_build_relative_point(f32 *, s32, f32, f32, f32);
 
 
 typedef struct {
@@ -150,25 +132,25 @@ void hero_check_targeting_triggers(void)
     case 3:
         if (g_hero_state_fields.fC2C != 0)
             return;
-        if (func_L00_002B3998_1(49.5f) != 0)
+        if (math_is_below_plane_within_depth(49.5f) != 0)
             hero_play_footstep_sound_dust(selector, 0, 1, 30);
-        if (func_L00_002B3998_1(17.0f) != 0)
+        if (math_is_below_plane_within_depth(17.0f) != 0)
             hero_play_footstep_sound_dust(selector, 1, 1, 30);
         return;
     case 4:
         if (g_hero_state_fields.fC2C != 0)
             return;
-        if (func_L00_002B3998_1(12.5f) != 0)
+        if (math_is_below_plane_within_depth(12.5f) != 0)
             hero_play_footstep_sound_dust(selector, 0, 1, 30);
-        if (func_L00_002B3998_1(1.0f) != 0)
+        if (math_is_below_plane_within_depth(1.0f) != 0)
             hero_play_footstep_sound_dust(selector, 1, 1, 30);
         return;
     case 20:
         if (g_hero_state_fields.fC2C != 0)
             return;
-        if (func_L00_002B3998_1(8.0f) != 0)
+        if (math_is_below_plane_within_depth(8.0f) != 0)
             hero_play_footstep_sound_dust(selector, 0, 1, 30);
-        if (func_L00_002B3998_1(21.0f) != 0)
+        if (math_is_below_plane_within_depth(21.0f) != 0)
             hero_play_footstep_sound_dust(selector, 1, 1, 30);
         return;
     }
@@ -182,7 +164,7 @@ int hero_is_in_swing_or_grind_mode(void)
     int r = 0;
     if (v >= 8) {
         if (v < 10 || v == 19) {
-            if (func_L00_002D67A8_1(1) != 0 || func_L00_002D67A8_1(2) != 0)
+            if (level_is_tracked_object_of_selected_class(1) != 0 || level_is_tracked_object_of_selected_class(2) != 0)
                 r = 1;
         }
     }
@@ -215,10 +197,6 @@ void hero_empty_hook(void)
 {
 }
 
-/* func_L00_002A70F8 is defined in L00_002A70F8-glow.c. */
-
-/* func_L00_002A74A8 is defined in L00_002A74A8-tint.c. */
-
 
 /* runs a three-float setup over two resident blocks when the mode is 124, then publishes a
    height once two resident flags are clear */
@@ -227,7 +205,7 @@ void hero_update_model_wobble(void)
     Hero *hero = &g_hero;
 
     if (hero->state.current == HERO_STATE_FREEZE_IN_WATER)
-        func_00323270(hero->moby, &hero->rock_phase_a, &hero->rock_phase_b,
+        moby_wobble(hero->moby, &hero->rock_phase_a, &hero->rock_phase_b,
                       0.174532949924469f, 0.02617994323372841f, 0.03490659222006798f);
     if (hero->grind_rolls == 0)
         return;
@@ -236,10 +214,6 @@ void hero_update_model_wobble(void)
     hero->moby->rot[1] = hero->grind_roll;
 }
 
-/* func_L00_002A7748 is defined in L00_002A7748.c. */
-
-/* func_L00_002A7958 is matched in its own unit, src/levels/shared/render/gfx_fade_screen_effect.c (-O2 -G8 -ffunction-sections). */
-
 /* raises the pending flag once: registers an update routine with the resident pointer */
 void hero_queue_glow_draw_routine(void)
 {
@@ -247,17 +221,9 @@ void hero_queue_glow_draw_routine(void)
 
     if (hero->glow_draw_queued == 0) {
         hero->glow_draw_queued = 1;
-        func_002E6CF0(DrawHeroGlowQuads, hero->moby);
+        gfx_add_draw_callback_first(DrawHeroGlowQuads, hero->moby);
     }
 }
-
-/* func_L00_002A7A50 is defined in L00_002A7A50-glow.c. */
-
-/* func_L00_002A9460 is defined in L00_002A9460.c. */
-
-/* func_L00_002A9600 uses the quadword-copy profile in L00_002A9600-qcopy.c. */
-
-/* func_L00_002A9760 is defined in L00_002A9760-g8.c. */
 
 /* Clamps two float fields of one object into [-1,1] through a repeated helper call and copies the clamped values into a second object. */
 void pad_clamp_stick_to_unit_range(float *outValues, float *stick, float rate)
@@ -277,8 +243,6 @@ void pad_clamp_stick_to_unit_range(float *outValues, float *stick, float rate)
     outValues[1] = stick[1];
 }
 
-/* func_L00_002A9E30 is defined in L00_002A9E30-retime.c. */
-
 /* blends two table entries by the fractional part of a clock value: the integer part is the index, one step back is wrapped over a count unless a flag selects the last slot, and the result is frac*table[index] + (scale-frac)*table[previous] */
 float math_blend_table_entries_by_clock(float *table, int count)
 {
@@ -288,7 +252,7 @@ float math_blend_table_entries_by_clock(float *table, int count)
     int index;
     int last;
     int previous;
-    index = func_00283CF0_6(hero->anim_frame);
+    index = FloatToInt(hero->anim_frame);
     last = count - 1;
     previous = (index + last) % count;
     if (hero->anim_flags & 2)
@@ -312,17 +276,17 @@ void hero_offset_pose_by_vector(VecQuad *pivot, float x, float y, float z)
     float offset_angles[4];
 
     *(VecQuad *)local_pivot = *pivot;
-    func_00283410_9(matrix, rotation);
-    func_002830C0_8(old_pivot, local_pivot, matrix);
+    euler_to_matrix(matrix, rotation);
+    transform_vector(old_pivot, local_pivot, matrix);
     offset_angles[0] = x;
     offset_angles[1] = y;
     offset_angles[2] = z;
-    func_00283410_9(offset_matrix, offset_angles);
-    func_00283788_6(matrix, matrix, offset_matrix);
-    func_002830C0_8(new_pivot, local_pivot, matrix);
-    func_00282CF0_14(correction, old_pivot, new_pivot);
-    func_00282CC0_29(rotation - 16, rotation - 16, correction);
-    func_002AB6D8_4(matrix, rotation);
+    euler_to_matrix(offset_matrix, offset_angles);
+    multiply_matrix(matrix, matrix, offset_matrix);
+    transform_vector(new_pivot, local_pivot, matrix);
+    FastVecSub(correction, old_pivot, new_pivot);
+    FastVecAdd(rotation - 16, rotation - 16, correction);
+    mat_get_euler_angles(matrix, rotation);
 }
 
 /* Turns the hero by the three angle offsets about a pivot straight above his origin, 0.35 units
@@ -331,7 +295,7 @@ void hero_start_pose_offset(float angle_x, float angle_y, float angle_z)
 {
     float pivot[4];
 
-    func_00282C88_2(pivot);
+    vec_clear_128(pivot);
 
     if (g_hero.vehicle_mode == HERO_AS_CLANK)
         pivot[2] = 0.35f;
@@ -349,10 +313,8 @@ void part_spawn_effect_from_record(int id)
     if (id == 0)
         id = (int)g_hero.moby;
     buf = g_effect_l00_record_buffer;
-    func_L00_003116A8_1(id, 9, &buf, (g_hero.joint_matrices));
+    mat_transform_array(id, 9, &buf, (g_hero.joint_matrices));
 }
-
-/* func_L00_002AA200 is defined in L00_002AA200-pose.c. */
 
 /* Bumps a 16-bit counter in a fixed data block and, when the new value exceeds the caller's threshold, builds a three-float jittered position from two globals plus three random calls, hands it to a spawn helper and stores the helper's return value back into the counter. */
 void part_spawn_jittered_after_delay(char *owner, int threshold)
@@ -366,27 +328,17 @@ void part_spawn_jittered_after_delay(char *owner, int threshold)
     count = (unsigned short)hero->puff_count + 1;
     hero->puff_count = count;
     if (threshold < (short)count) {
-        position[0] = hero->motion.pos[0] + func_002A7878_6(-0.05f, 0.05f);
-        position[1] = hero->motion.pos[1] + func_002A7878_6(-0.05f, 0.05f);
+        position[0] = hero->motion.pos[0] + math_random_float_range(-0.05f, 0.05f);
+        position[1] = hero->motion.pos[1] + math_random_float_range(-0.05f, 0.05f);
         position[2] = hero->water_surface_z;
-        speed = func_002A7878_6(0.4f, 0.6f);
+        speed = math_random_float_range(0.4f, 0.6f);
         part_spawn_ripple(position, &hero->water_surface_z, -1, speed, 5250.0f);
-        hero->puff_count = func_002A77E0_2(owner);
+        hero->puff_count = math_random_int_below(owner);
     }
 }
 
 /* Near miss: nonmatching/levels/func_L00_002AA570.c - 472/480 bytes; retail
    keeps the base's %hi in $s5 and re-materialises it inside the loop. */
-/* func_L00_002AA570 is defined in L00_002AA570-effects.c. */
-
-/* func_L00_002AA750 is defined in L00_002AA750.c. */
-
-/* func_L00_002AA938 is defined in L00_002AA938-effects.c. */
-
-/* func_L00_002AABE0 is defined in L00_002AABE0.c. */
-
-/* func_L00_002AAE00 is defined in L00_002AAE00-effects.c. */
-
 typedef struct {
     char reserved00[0xA4];
     float first;
@@ -444,11 +396,11 @@ int hero_test_reach_blend(float *out, float scale, float amount)
 {
     char buffer[32];
 
-    hero_build_relative_offset(buffer, 1, g_hero.capsule_radius - 0.02f, 0.0f, scale);
-    hero_build_relative_offset(buffer + 16, 1, amount, 0.0f, scale);
-    if (func_002761F8_2(buffer, buffer + 16, 2, 0, 0)) {
+    hero_build_relative_offset(buffer, g_hero.capsule_radius - 0.02f, 0.0f, scale, 1);
+    hero_build_relative_offset(buffer + 16, amount, 0.0f, scale, 1);
+    if (CollLine(buffer, buffer + 16, 2, 0, 0)) {
         if (out)
-            *out = func_00282E48_4(buffer, D_L00_001BF220_2);
+            *out = fast_vec_dist(buffer, D_L00_001BF220_2);
         return 1;
     }
     return 0;
@@ -538,29 +490,10 @@ void hero_clear_slot_records(void)
 }
 
 
-/* func_L00_002AB420 is defined in L00_002AB420-g8.c. */
-
-/* func_L00_002AB948 is defined in L00_002AB948.c. */
-
-/* func_L00_002ABBA0 is defined in L00_002A6420-target-g8.c. */
-
-/* func_L00_002AC1A0 is defined in L00_002AC1A0.c. */
-
-/* func_L00_002AC578 is defined in L00_002AC578.c. */
-
-/* func_L00_002ACA08 is defined in L00_002ACA08-flags.c. */
-
-
-/* func_L00_002AD868 is defined in L00_002AD868-rail.c. */
-
-/* func_L00_002ADB40 is defined in L00_002ADB40.c. */
-
 /* forwards an output pointer, three pinned floating constants and selector one to the typed helper */
 void hero_get_overhead_hand_pos(f32 *output) {
- hero_build_relative_point(0.3f,0.0f,1.34f,output,1);
+ hero_build_relative_point(output, 1, 0.3f, 0.0f, 1.34f);
 }
-
-/* func_L00_002ADD30 is matched in its own unit, L00_002ADD30.c. */
 
 /* returns indexed resident word 0x1220 when field 0x1244 equals two, otherwise zero */
 u32 hero_get_slot_object(s32 index) {
@@ -637,6 +570,3 @@ float hero_get_recent_float(int count)
     ring = &hero->yaw_history[1];
     return *(float *)(ring + ((start + 31) % 32) * 4);
 }
-
-
-/* func_L00_002AE0C8 is defined in L00_002AE0C8-regions.c. */

@@ -4,7 +4,7 @@
 #include "game/particles.h"
 #include "game/ui.h"
 
-/* func_PAL_00341090, the PAL copy of func_0033F0A0: the same C, where swap locals *a *f. */
+/* quick_select_screen_construct_pal, the PAL copy of quick_select_screen_construct: the same C, where swap locals *a *f. */
 
 
 /* a slot of a ring of eight chosen items: 0x1C bytes, the item's label first and the item last */
@@ -19,8 +19,6 @@ typedef struct {
 extern RecentSlot **g_radial_menu_pages[] __attribute__((sda));
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
-extern void *bar_construct(void *);
-extern void *icon_construct(void *);
 char *quick_select_screen_construct_us2(UiQuickSelectScreen *object)
 {
     char *cursor;
@@ -66,16 +64,14 @@ char *quick_select_screen_construct_us2(UiQuickSelectScreen *object)
     return object;
 }
 
-/* func_0033F218 is in 0033F030-radial-g8.c. */
-
-/* Fills func_00337210's 23-word descriptor in the order of func_00344F98, with the child at
-   o + 0x17C set up by func_00336390 just before f[10] takes it. */
+/* Fills DrawItemGrid's 23-word descriptor in the order of item_grid_draw_third_mode, with the child at
+   o + 0x17C set up by sprite_set_image just before f[10] takes it. */
 typedef struct { unsigned int lo; unsigned int hi; } Word2;
 extern const Word2 g_radial_info_left_word_pair_a;
 extern const Word2 g_radial_info_left_word_pair_b;
 extern const Word2 g_radial_info_left_word_pair_c;
 extern const Word2 g_radial_info_shared_word_pair;
-/* func_003407F8 follows the menu types below. */
+/* quick_select_screen_add_item follows the menu types below. */
 
 /* a menu's table entry: ten bytes, the value a signed short at offset six */
 typedef struct {
@@ -98,8 +94,8 @@ typedef struct {
 extern MenuEntry D_001FCE0[];
 extern void quick_select_screen_add_item(MenuState *, MenuEntry *, int);
 /* Puts the selected entry's item in the next slot of a ring of eight, first clearing a slot
-   that already holds it, and calls func_002E5E58 with 4. An item that is 0, has no flag in
-   D_001A7AF8 or whose definition's label is 0xEA7E only calls it with 5. Either way the ring
+   that already holds it, and calls snd_play_from_global_bank with 4. An item that is 0, has no flag in
+   g_item_owned_flags or whose definition's label is 0xEA7E only calls it with 5. Either way the ring
    index at 0x7CC moves on, wrapping after 7. The global's first read falls in a branch slot,
    where the assembler makes it $gp-relative; its other reads are absolute macro loads. */
 void quick_select_screen_add_item(MenuState *self, MenuEntry *table, int columns);
@@ -108,10 +104,6 @@ void quick_select_screen_add_item(MenuState *self, MenuEntry *table, int columns
    0x8000 and 0x2000 the column and 0x40 asks for the entry's value, which is then kept
    in the state. The page moves compare against a variable, so that the compiler keeps
    the -1 in a register, as the retail code does. */
-extern void *bar_construct(void *);
-extern void *icon_construct(void *);
-/* func_00340D68 is in 0033F030-grid-g8.c. */
-
 /* Moves the selection of a menu grid and keeps the selected entry's value at
    0x214: the buttons 0x1000 and 0x4000 step the row (0x208, wrapping at the row
    count at 0x210), 0x8000 and 0x2000 the column (0x204, wrapping at 0x20C). A
@@ -119,5 +111,3 @@ extern void *icon_construct(void *);
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
 /* stores three consecutive words; byte-identical across all 27 levels. */
 /* Measured target: byte-identical across all 27 levels. */
-/* func_00341610 is in 0033F030-g8.c (it reaches small data through $gp). */
-

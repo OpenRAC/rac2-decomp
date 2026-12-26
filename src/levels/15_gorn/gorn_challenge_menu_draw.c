@@ -4,20 +4,18 @@
 #include "vector_math.h"
 #include "game/render.h"
 
-/* func_L15_0042EFE0: draws a Gorn menu panel: two sprites, two button icons, the header
-   line, then for the selected entry (D_L15_001B15C8) its title, a wrapped text box, the reward
+/* gorn_challenge_menu_draw: draws a Gorn menu panel: two sprites, two button icons, the header
+   line, then for the selected entry (g_gorn_selected_challenge) its title, a wrapped text box, the reward
    line and one option label, or a locked-entry line; then three option labels. The same code as
-   func_L10_004227A0 and func_L05_0041EF00, with this level's data and text ids.
+   menu_draw_mission_reward and menu_draw_feltzin_mission_result, with this level's data and text ids.
 
    The row y values go through the HUD label helpers (label_y, label_y3, MenuSpriteY); their tests
    have no effect on the result. Each do-while(0) group holds real statements (allowed,
    docs/build/compiler-notes.md); it ends the scheduling block after the reward row's y. */
 
-extern void gfx_draw_scaled_object_two_axes(char *, s32, f32, f32, f32, f32, f32);
 extern s32 sprintf(char *, char *, ...);
-extern s32 func_001157AC(char *);
 /* Retail builds the colour with the 64-bit ori/dsll/ori form, so the caller passes a u64, as
-   func_L05_00302CE8 (which the wrapper forwards to) takes it; the wrapper's matched C still says int. */
+   FontPrintWrapped (which the wrapper forwards to) takes it; the wrapper's matched C still says int. */
 extern s32 g_screen_width;
 extern u8 g_extras_unlocked_flag;
 extern s32 g_challenge_mode;
@@ -122,7 +120,7 @@ s32 gorn_challenge_menu_draw(void) {
     sprintf(buf, GetLocalizedString(0x2F72), g_gorn_selected_challenge + 1);
     headerX = FloatToInt(center);
     { s32 len;
-    len = func_001157AC(buf);
+    len = strlen(buf);
     text_draw_centered_large(headerX, 46, 0x80F0F0F0ULL, buf, len); }
     center_x = FloatToInt(center);
     switch (g_gorn_selected_challenge) {
@@ -130,14 +128,14 @@ s32 gorn_challenge_menu_draw(void) {
         text = GetLocalizedString(0x2FF4);
         {
             s32 row = MenuY(101.0f, -2.0f);
-            text_draw_centered_small(center_x, row, 0x80F0F0F0ULL, text, func_001157AC(text));
+            text_draw_centered_small(center_x, row, 0x80F0F0F0ULL, text, strlen(text));
         }
         text = GetLocalizedString(0x2FEF);
         {
             s32 len;
             s32 row;
             row = label_y(text, 131.0f, g_screen_l15_scale, 0.5f, 1);
-            len = func_001157AC(text);
+            len = strlen(text);
             text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0ULL, (u8 *)text, len);
         }
         {
@@ -154,7 +152,7 @@ s32 gorn_challenge_menu_draw(void) {
                 sprintf(buf, GetLocalizedString(0x2FE0), reward);
                 row = label_y(buf, 242.0f, g_screen_l15_scale, 0.5f, 1);
             } while (0);
-            len = func_001157AC(buf);
+            len = strlen(buf);
             text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0ULL, (u8 *)buf, len);
         }
         }
@@ -165,7 +163,7 @@ s32 gorn_challenge_menu_draw(void) {
             text = GetLocalizedString(0x2FF5);
             {
                 s32 row = MenuY(101.0f, -2.0f);
-                text_draw_centered_small(center_x, row, 0x80F0F0F0ULL, text, func_001157AC(text));
+                text_draw_centered_small(center_x, row, 0x80F0F0F0ULL, text, strlen(text));
             }
             {
                 s32 len;
@@ -174,7 +172,7 @@ s32 gorn_challenge_menu_draw(void) {
                 text = GetLocalizedString(0x2FF0);
                 row1 = label_y(text, 131.0f, g_screen_l15_scale, 0.5f, 1);
                 do {
-                    len1 = func_001157AC(text);
+                    len1 = strlen(text);
                     text_print_wrapped_default(117, row1, 280, 400, 0x80F0F0F0ULL, (u8 *)text, len1);
                     {
                         s32 index = g_challenge_completed_a[1];
@@ -185,7 +183,7 @@ s32 gorn_challenge_menu_draw(void) {
                     sprintf(buf, GetLocalizedString(0x2FE0), reward);
                     row = label_y3(buf, 242.0f, g_screen_l15_scale, 0.5f, 1);
                 } while (0);
-                len = func_001157AC(buf);
+                len = strlen(buf);
                 text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0ULL, (u8 *)buf, len);
             }
             text_draw_medium(181, MenuY(294.0f, 3.0f), 0x80F0F0F0ULL, GetLocalizedString(0x2F3F), -1);
@@ -195,7 +193,7 @@ s32 gorn_challenge_menu_draw(void) {
                 s32 len;
                 s32 row;
                 row = label_y((void *)center_x, 170.0f, g_screen_l15_scale, 0.5f, 1);
-                len = func_001157AC(text);
+                len = strlen(text);
                 text_draw_centered_large(center_x, row, 0x80F0F0F0ULL, text, len);
             }
         }
@@ -205,7 +203,7 @@ s32 gorn_challenge_menu_draw(void) {
             text = GetLocalizedString(0x2FF6);
             {
                 s32 row = MenuY(101.0f, -2.0f);
-                text_draw_centered_small(center_x, row, 0x80F0F0F0ULL, text, func_001157AC(text));
+                text_draw_centered_small(center_x, row, 0x80F0F0F0ULL, text, strlen(text));
             }
             {
                 s32 len;
@@ -214,7 +212,7 @@ s32 gorn_challenge_menu_draw(void) {
                 text = GetLocalizedString(0x2FF1);
                 row1 = label_y(text, 131.0f, g_screen_l15_scale, 0.5f, 1);
                 do {
-                    len1 = func_001157AC(text);
+                    len1 = strlen(text);
                     text_print_wrapped_default(117, row1, 280, 400, 0x80F0F0F0ULL, (u8 *)text, len1);
                     {
                         s32 index = g_challenge_completed_a[2];
@@ -225,7 +223,7 @@ s32 gorn_challenge_menu_draw(void) {
                     sprintf(buf, GetLocalizedString(0x2FE0), reward);
                     row = label_y3(buf, 242.0f, g_screen_l15_scale, 0.5f, 1);
                 } while (0);
-                len = func_001157AC(buf);
+                len = strlen(buf);
                 text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0ULL, (u8 *)buf, len);
             }
             text_draw_medium(181, MenuY(294.0f, 3.0f), 0x80F0F0F0ULL, GetLocalizedString(0x2F3F), -1);
@@ -235,7 +233,7 @@ s32 gorn_challenge_menu_draw(void) {
                 s32 len;
                 s32 row;
                 row = label_y((void *)center_x, 170.0f, g_screen_l15_scale, 0.5f, 1);
-                len = func_001157AC(text);
+                len = strlen(text);
                 text_draw_centered_large(center_x, row, 0x80F0F0F0ULL, text, len);
             }
         }
@@ -245,7 +243,7 @@ s32 gorn_challenge_menu_draw(void) {
             text = GetLocalizedString(0x2FF7);
             {
                 s32 row = MenuY(101.0f, -2.0f);
-                text_draw_centered_small(center_x, row, 0x80F0F0F0ULL, text, func_001157AC(text));
+                text_draw_centered_small(center_x, row, 0x80F0F0F0ULL, text, strlen(text));
             }
             text = GetLocalizedString(0x2FF2);
             {
@@ -254,7 +252,7 @@ s32 gorn_challenge_menu_draw(void) {
                 s32 len1, row1;
                 row1 = label_y(text, 131.0f, g_screen_l15_scale, 0.5f, 1);
                 do {
-                    len1 = func_001157AC(text);
+                    len1 = strlen(text);
                     text_print_wrapped_default(117, row1, 280, 400, 0x80F0F0F0ULL, (u8 *)text, len1);
                     {
                         s32 index = g_challenge_completed_a[3];
@@ -265,7 +263,7 @@ s32 gorn_challenge_menu_draw(void) {
                     sprintf(buf, GetLocalizedString(0x2FE0), reward);
                     row = label_y3(buf, 242.0f, g_screen_l15_scale, 0.5f, 1);
                 } while (0);
-                len = func_001157AC(buf);
+                len = strlen(buf);
                 text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0ULL, (u8 *)buf, len);
             }
             text_draw_medium(181, MenuY(294.0f, 3.0f), 0x80F0F0F0ULL, GetLocalizedString(0x2F3F), -1);
@@ -275,7 +273,7 @@ s32 gorn_challenge_menu_draw(void) {
                 s32 len;
                 s32 row;
                 row = label_y((void *)center_x, 170.0f, g_screen_l15_scale, 0.5f, 1);
-                len = func_001157AC(text);
+                len = strlen(text);
                 text_draw_centered_large(center_x, row, 0x80F0F0F0ULL, text, len);
             }
         }

@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "pvars/aranos_prison_guard.h"
 
 extern unsigned short *g_group_entity_lists[];
 extern int g_group_link_limit;
@@ -27,10 +28,10 @@ extern int g_frame_tick_counter;
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
    first colour pair and, when its stamp is not the current one, refreshes every live class-0x112B
    entity of its group (joint 0 position into +0x220, then the stamp) and queues
-   func_L14_00428BA0 for the owner. */
+   group_marker_draw for the owner. */
 void group_marker_update_pulse_pal(Moby *moby)
 {
-    L14Cfg *vars = moby->pvars;
+    AranosPrisonGuardVars *vars = moby->pvars;
     L14ColorPair colors = g_group_marker_colors[0];
     unsigned short *list;
     Moby *member;

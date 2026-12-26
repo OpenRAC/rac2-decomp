@@ -3,7 +3,12 @@
 #include "game/audio.h"
 #include "game/save.h"
 #include "game/math.h"
-/* func_US2_L01_00398790, the USA v2.00 copy of func_L01_003973A0: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/particles.h"
+/* platinum_bolt_update_us2, the USA v2.00 copy of platinum_bolt_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2. */
 #include "pvars/platinum_bolt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -22,9 +27,8 @@ extern int g_sparkle_chance __attribute__((sda));
 extern int g_platinum_bolt_counter __attribute__((sda));
 extern int g_platinum_bolt_timer __attribute__((sda));
 extern int g_camera_lock_flag __attribute__((sda));
-extern void moby_init_randomized_vars(void*),part_draw_bolt_glow_rings(void*),part_spawn_sparkle_trail_above_ground(void*),teleporter_start_arrival(void*),cam_blend_moby_update(void*),bobbing_l01_moby_update(void*);
-extern void value_set_entry_by_index_us2(int,int), DeleteMoby(void*), moby_set_state(void*,int,int), anim_start_blended(void*,int,int,int);
-extern void set_hero_animation(int,int,float),hero_reset_position_and_direction(void*,void*,int,int),cam_set_mode_state(int);
+extern void part_spawn_sparkle_trail_above_ground(void*),teleporter_start_arrival(void*),cam_blend_moby_update(void*),bobbing_l01_moby_update(void*);
+extern void value_set_entry_by_index_us2(int,int);
 
 /* Runs a platinum bolt: it bobs and spins until Ratchet grabs it, then records the pickup and saves (USA v2.00). */
 void platinum_bolt_update_us2(Moby *moby)

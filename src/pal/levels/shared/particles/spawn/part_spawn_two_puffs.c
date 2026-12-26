@@ -42,4 +42,3 @@ void part_spawn_two_puffs_pal(u8 *self)
                       math_random_int_below(0xFF) & 0xFF, 0, size.y);
     }
 }
-

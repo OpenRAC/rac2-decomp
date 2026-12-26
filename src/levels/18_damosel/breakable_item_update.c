@@ -12,11 +12,7 @@ extern u16 g_fireball_lifetime_frames __attribute__((sda));
 extern float g_fireball_size_factor __attribute__((sda));
 
 
-extern void func_002A0F48(void *a);
-
-
-extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float,
-                          s32, s32, s32, s32);
+extern char *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, float);
 
 extern float g_item_piece_offset __attribute__((sda));
 
@@ -43,8 +39,7 @@ void breakable_item_update(Moby *moby) {
         s32 mask = 0xFFFF;
         part_explode_object_into_pieces(moby, &g_item_piece_spread_range, &g_item_piece_speed_range,
                           &g_item_piece_offset, 0xFFFF, 0, -1, 0, mask, 0xFF, 0);
-        SpawnExplosion(moby->position, 0, 5, 5, 5, 5, 5, 0,
-                      moby->scale * 10.0f, 20.0f, one, 0, one, 0);
+        SpawnExplosion(moby->position, moby->scale * 10.0f, 0, 5, 5, 5, 5, 5, 0, one, 0, one, 0, 20.0f);
         DeleteMoby(moby);
         break;
     }

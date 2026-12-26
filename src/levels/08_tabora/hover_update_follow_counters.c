@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 /* Per-frame counters of an object: bumps +0x96 up to 0x7FFD, counts the frames at +0x1BC
-   of its record while +0x31 is clear, hands the record's +0x1B0 to func_00282978, steps
+   of its record while +0x31 is clear, hands the record's +0x1B0 to FastDecTimer, steps
    its +0x1BE counter to 0x78 from stage 3, and from stage 2 sets the follow values. */
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"

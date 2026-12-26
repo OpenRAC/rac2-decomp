@@ -10,7 +10,7 @@ extern f32 g_blast_glow_size_scale __attribute__((sda));
 extern f32 g_blast_glow_size_factor __attribute__((sda));
 extern void ref_L12_004081F8_00(u8 *, int, f32, int, int, f32, f32, int, u8 *);
 
-/* The func_L16_003E70E0 pair of glow layers with the sizes scaled by the level's factors. */
+/* The gfx_draw_two_layered_sprites pair of glow layers with the sizes scaled by the level's factors. */
 /* Draws the two glow layers around a blast projectile. */
 void blast_projectile_draw_glow(Moby *moby) {
     ref_L12_004081F8_00(moby->position, g_blast_ground_effect_type_a, g_blast_glow_size_scale * moby->scale,

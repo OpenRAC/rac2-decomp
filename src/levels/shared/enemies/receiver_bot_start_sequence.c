@@ -5,24 +5,18 @@
 #include "vector_math.h"
 
 
-/* func_L18_00427BE0 lives in L18_00427BE0-update-g8.c. */
-
-
 /* Reports zero after handing the level's measured list to the shared test. */
-extern void target_lock_on_update(void *);
 
 extern u8 g_receiver_flag_buffer[];
-extern void func_3DB8F8(void *, void *);
+extern void target_lock_on_update(void *, void *);
 extern char ref_L18_002571A0_00[];
 
 /* Only the tagged object starts the sequence; the answer is always false. */
 s32 receiver_bot_start_sequence(Moby *moby) {
     if (moby->oclass == MOBY_CLASS_RECEIVER_BOT)
-        func_3DB8F8(moby, ref_L18_002571A0_00);
+        target_lock_on_update(moby, ref_L18_002571A0_00);
     return 0;
 }
-/* func_L18_00428138 lives in L18_00428138-g8.c. */
-
 
 /* Maps the class identifier this level tags an object with to its small integer. The unit is
    built with -frac2-keep-block-order (config/cflags.txt): the switch keeps its default last,
@@ -38,8 +32,6 @@ s32 enemy_get_kind_index(Moby *moby) {
     }
     return result;
 }
-
-/* func_L18_00428428 lives in L18_00427BE0-shot-g8.c. */
 
 /* Stores the measured halfword control for the one class that carries it, leaving
    the two silent classes alone and renewing the shared slot for anything else. */
@@ -67,20 +59,9 @@ void enemy_reset_timer_by_kind(Moby *moby) {
 }
 
 
-/* func_L18_00428F08 lives in L18_00428F08-g8.c. */
-
-
-/* func_L18_0043E938 lives in the sibling small-data unit (L18_00427BE0-g8.c): its controls are read through $gp. */
-
-/* func_L18_0043E9B0 lives in the sibling small-data unit (L18_00427BE0-g8.c): its
+/* part_emit_fade_burst lives in the sibling small-data unit (probe_place_at_height.c): its
    controls are read through $gp in ordinary flow. */
 
-/* func_L18_0043EA90 lives in L18_00427BE0-g8.c. */
-
-/* func_L18_0043EDE8 lives in the sibling small-data unit (L18_00427BE0-g8.c): its spin limits are read through $gp. */
-
-
-/* func_L18_0043EF40 is written with its sibling func_L18_0043F040 above. */
 
 /* rotates the two 0xA0 blocks of the state's local frame into the shared matrices */
 
@@ -108,12 +89,6 @@ void spinning_part_update_angles(Moby *moby) {
         }
     }
 }
-
-/* func_L18_0043EF40 is matched in its own unit, L18_0043EF40-g8.c. */
-
-/* func_L18_0043FFF8 is in L18_0043FFF8-g8.c. */
-
-/* func_L18_004401E0 is in L18_00427BE0-sparks.c. */
 
 /* Store the supplied unsigned 32-bit word at owner byte offset 0xB 8. */
 void object_store_word(int owner, unsigned int value)

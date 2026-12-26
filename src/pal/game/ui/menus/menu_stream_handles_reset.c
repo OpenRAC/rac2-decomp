@@ -23,9 +23,9 @@ int menu_picture_leave_pal(Handles *object) {
 }
 
 
-/* func_PAL_002DBA38, the PAL copy of func_002DAD18: the same C, where the D_001A7BB4 % 5 index
-   becomes D_0025E0B0, the value PAL's func_PAL_002D5C20 stores through the table D_PAL_001ABB58.
-   The stream block D_0014B540 seen as its two tables of five {start, length} reads. */
+/* controls_help_pictures_update_pal, the PAL copy of controls_help_pictures_update: the same C, where the g_language % 5 index
+   becomes g_menu_selection_input_state, the value PAL's controls_help_page_update_pal stores through the table g_ui_value_table.
+   The stream block g_copy_setup_data seen as its two tables of five {start, length} reads. */
 typedef struct { int start, length; } StreamRead;
 typedef struct {
     char pad0[0x36C];

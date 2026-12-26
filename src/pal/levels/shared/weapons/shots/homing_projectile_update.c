@@ -9,9 +9,10 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 
-/* The twenty-four 0xB0-byte records at D_L05_00233560 (the layout L05_0037B6D0.c uses). */
+/* The twenty-four 0xB0-byte records at g_effect_records (the layout moby_start_movement_state.c uses). */
 typedef struct {
     float f[38];
     int timer;
@@ -22,7 +23,7 @@ typedef struct {
     int pad2;
 } Record;
 
-/* The hit record func_00277F48 submits (func_L05_00397F48 builds the same one). */
+/* The hit record coll_process_hit submits (SubmitFlightStateHitRecord builds the same one). */
 
 extern Record g_effect_records[24];
 extern char g_projectile_target_pos[];
@@ -36,7 +37,6 @@ extern int CollLine(void *, void *, int, void *, int);
 extern void record_claim_effect_slot_pal(void *, void *, int);
 extern void record_animate_owned(char *);
 extern void record_update_owned_effects(char *);
-extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern int coll_process_hit(void *, float, int, char *, void *);
 extern int coll_test_point(void *, float, int, void *);
 extern void SubmitFlightStateHitRecord(char *, char *, char *);

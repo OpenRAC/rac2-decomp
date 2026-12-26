@@ -5,14 +5,13 @@
 #include "game/particles.h"
 #include "game/text.h"
 
-/* func_PAL_0034A870, the PAL copy of func_003486A8: the same C, where rename func_00348578 becomes func_PAL_0034A740; rename func_003369A8 becomes func_PAL_00338688; rename func_003489E8 becomes func_PAL_0034ABB0. */
+/* choice_list_init_pal, the PAL copy of choice_list_init: the same C, where rename choice_list_set_mode becomes choice_list_set_mode_pal; rename label_init becomes label_init_pal; rename choice_list_update becomes choice_list_update_pal. */
 /* Sets up the menu page's seven labels and its seven list rows. Its own unit: the labels' addresses
    are recomputed at each use and gcse numbers those pseudos in its hash table's order, which depends
    on the function's insn count. Retail's spill slots need the table of 93 buckets, which needs the
    string arguments unprecomputed (-fno-expensive-optimizations) and the row pointer walked. */
 extern void label_init_pal(void *, void *, void *);
 extern void choice_list_set_mode_pal(u8 *, int);
-extern void label_set_text(void *, int);
 extern int choice_list_update_pal(void *, int);
 extern UiState *g_ui[] __attribute__((sda));
 extern char g_choice_list_backdrop_desc[];

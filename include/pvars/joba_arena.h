@@ -10,7 +10,18 @@
 typedef struct JobaArenaVars {
     /* 0x000 */ MobyBlocks blocks;
     /* 0x020 */ TargetInfo info;
-    /* 0x050 */ u8 pad_050[0x60];
+    /* 0x050 */ u8 hit_info[16];
+    /* 0x060 */ u8 unk_060;
+    /* 0x061 */ u8 pad_061[0x8];
+    /* 0x069 */ u8 unk_069;
+    /* 0x06A */ u8 pad_06A[0x16];
+    /* 0x080 */ f32 unk_080;
+    /* 0x084 */ f32 unk_084;
+    /* 0x088 */ u8 pad_088[0x4];
+    /* 0x08C */ f32 unk_08C;
+    /* 0x090 */ u8 pad_090[0x8];
+    /* 0x098 */ s32 unk_098;
+    /* 0x09C */ u8 pad_09C[0x14];
     /* 0x0B0 */ f32 row_x[4];
     /* 0x0C0 */ s32 crowd_list;
     /* 0x0C4 */ u8 pad_0C4[0xC];
@@ -58,7 +69,8 @@ typedef struct JobaArenaVars {
     /* 0x1C8 */ s32 area_path;
     /* 0x1CC */ s32 source_path;
     /* 0x1D0 */ s32 linked_moby;
-    /* 0x1D4 */ u8 pad_1D4[0xC];
+    /* 0x1D4 */ f32 unk_1D4;
+    /* 0x1D8 */ u8 pad_1D8[0x8];
     /* 0x1E0 */ s32 score;
     /* 0x1E4 */ s32 outside_volume;
     /* 0x1E8 */ s16 selected_challenge;
@@ -71,7 +83,8 @@ typedef struct JobaArenaVars {
     /* 0x1F6 */ s16 unk_1F6;
     /* 0x1F8 */ s16 unk_1F8;
     /* 0x1FA */ s16 crowd_mood;
-    /* 0x1FC */ u8 pad_1FC[0x4];
+    /* 0x1FC */ u16 spawn_timer;
+    /* 0x1FE */ u8 pad_1FE[0x2];
     /* 0x200 */ u16 frames;
     /* 0x202 */ u8 pad_202[0x9E];
     /* 0x2A0 */ s16 used_ids[8];

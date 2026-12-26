@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
-/* func_L03_002CCB70 (23040 bytes, level 3), Endako's hero state decider: func_L00_002CB3A8
+/* hero_l03_decide_state (23040 bytes, level 3), Endako's hero state decider: hero_l00_decide_state
  * (src/levels/shared/hero/movement/hero_decide_state.c) without the states 0x30, 0x32..0x36, 0x65, 0x6D,
  * 0x71..0x73, 0x78 and 0x7C (the level's jump table) and the transitions into them, with case
- * 0's 0x24EF -> 0x82 exit in place of its crouch test, without func_L00_002C8E10/2C8CB0 in the
+ * 0's 0x24EF -> 0x82 exit in place of its crouch test, without hero_check_fall_transition/2C8CB0 in the
  * early-exit chain, and without the 0x2/0x2E/0x70 group's 0x2E and 0x70 handling (the edits of
- * func_L11_002DE9E0, which also drops the probe states).  The probe loop is written as in
- * func_L00_002CB3A8 (see its header).  Its own file for the decider profile in config/cflags.txt. */
+ * hero_decide_next_state, which also drops the probe states).  The probe loop is written as in
+ * hero_l00_decide_state (see its header).  Its own file for the decider profile in config/cflags.txt. */
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/pad.h"

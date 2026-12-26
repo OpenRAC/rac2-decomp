@@ -4,7 +4,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-extern int coll_process_hit(void *, int, void *, int, float);
+extern int coll_process_hit(void *, float, int, void *, int);
 extern char *g_nearby_mobys[];
 
 /* Bends a direction away from or toward nearby objects in front, using the middle heading of those found; returns 1 if any were found. */
@@ -22,7 +22,7 @@ int moby_steer_toward_nearby(Moby *object, float *direction, void *in_direction,
     vec_scale_to_length(forward, forward, radius);
     FastVecAdd(probe_pos, object->position, forward);
     wanted_heading = fast_arc_tan(forward[0], forward[1]);
-    found = coll_process_hit(probe_pos, 0, object, 0, radius);
+    found = coll_process_hit(probe_pos, radius, 0, object, 0);
     if (found) {
         kept = 0;
         for (i = 0; i < found && i < 16; i++) {

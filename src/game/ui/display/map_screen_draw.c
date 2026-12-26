@@ -1,8 +1,9 @@
-/* func_0033B910: draw the 21-row menu panel and its frame lines. */
+/* map_screen_draw: draw the 21-row menu panel and its frame lines. */
 #include "common.h"
 #include "structs/ui.h"
 #include "game/moby.h"
 #include "game/text.h"
+
 
 #ifndef RAC2_T_ENTRY_F624A0727
 #define RAC2_T_ENTRY_F624A0727

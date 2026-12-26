@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/hero.h"
+#include "pvars/damosel_group_trigger.h"
 
 #define HERO_STATE_WATCHES 0x6F /* the hero stands still while the scene is shown (assumed) */
 
@@ -20,13 +21,13 @@ extern void SetCamera5Mode(s32, s32 mode);
 /* Starts the scene that the moby has chosen: it places the camera and stops the hero. */
 void part_start_timed_sequence(Moby *moby)
 {
-    TimedSequence *sequence = moby->pvars;
+    DamoselGroupTriggerVars *sequence = moby->pvars;
 
-    SetCamera5Pose(((Vec4 *)g_camera_pose_table)[sequence->scene],
-                   ((Vec4 *)g_camera_pose_target_table)[sequence->scene], 1, 0, 0);
-    SetCamera5Mode(2, g_camera_mode_table[sequence->scene]);
-    object_copy_vector_to_selected(((Vec4 *)g_selected_object_vec_table)[sequence->scene]);
-    cam_set_state_rotation(((Vec4 *)g_camera_rotation_table)[sequence->scene]);
+    SetCamera5Pose(((Vec4 *)g_camera_pose_table)[sequence->chosen],
+                   ((Vec4 *)g_camera_pose_target_table)[sequence->chosen], 1, 0, 0);
+    SetCamera5Mode(2, g_camera_mode_table[sequence->chosen]);
+    object_copy_vector_to_selected(((Vec4 *)g_selected_object_vec_table)[sequence->chosen]);
+    cam_set_state_rotation(((Vec4 *)g_camera_rotation_table)[sequence->chosen]);
     hero_l18_set_move_state(HERO_STATE_WATCHES, 1);
-    sequence->frame = 1;
+    sequence->is_active = 1;
 }

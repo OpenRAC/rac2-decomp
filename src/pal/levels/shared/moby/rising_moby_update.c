@@ -37,4 +37,3 @@ void rising_moby_update_pal(Moby *object)
         break;
     }
 }
-

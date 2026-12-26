@@ -36,7 +36,7 @@ extern Entry g_level_save_state_backup;
 
 #define Z(o) (*(float *)((o) + 0x18))
 #define W(o) (*(unsigned short *)((o) + 0xB2))
-#define SLOT(id) ((SoundSlot *)&D_00188660[id])
+#define SLOT(id) ((SoundSlot *)&g_sound_state[id])
 
 /* Updates a lift platform: waits for the player, then rides up or down between two heights with sound. */
 void lift_platform_update(Moby *moby)

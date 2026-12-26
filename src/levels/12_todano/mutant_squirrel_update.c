@@ -15,10 +15,8 @@ extern float g_squirrel_speed_limit_b __attribute__((sda));
 extern float g_squirrel_vec[4] __attribute__((sda));
 extern void guard_creature_update(u8 *);
 extern void joint_slots_reset_advance(u8 *);
-extern void moby_queue_hit(u8 *,u8 *,int,void *,void *,float);
 extern void squirrel_alert_group(u8 *);
-extern void StepAngleTowardTarget(void *,int,float,float);
-extern int coll_test_hit_at_bone(u8 *,int,int,int,int,int,float,float,float);
+extern int coll_test_hit_at_bone(u8 *, int, float, float, int, float, int, int, int);
 extern void sub_object_start_move(void *,void *,void *,int);
 /* Updates a Mutant Test-Squirrel. It idles and wanders, walks to an object, picks it up and
    throws it. */
@@ -171,7 +169,7 @@ void mutant_squirrel_update(Moby *moby) {
             angle=fast_arc_tan(target->position[0]-moby->position[0],target->position[1]-moby->position[1]);
             StepAngleTowardTarget(yaw_field,0,angle,0.058177649974823f);
             anim_time=moby_get_anim_value(moby);
-            if(12.0f<=anim_time && anim_time<=14.0f) coll_test_hit_at_bone(moby,2,1,0,1,0,0.25f,vars->info.damage,1.0f);
+            if(12.0f<=anim_time && anim_time<=14.0f) coll_test_hit_at_bone(moby, 2, 0.25f, vars->info.damage, 1, 1.0f, 0, 1, 0);
             moby_step_at_own_position(moby);
         }
         break;

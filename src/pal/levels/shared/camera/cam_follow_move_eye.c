@@ -3,15 +3,12 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "game/collision.h"
+#include "game/math.h"
+#include "vector_math.h"
 extern char g_camera_move_state[], g_hero_l00_position[], g_collision_position[];
 extern int g_current_map_index;
 extern float g_cam_eye_spring_stiffness __attribute__((sda)), g_cam_eye_spring_damping __attribute__((sda));
 extern float g_cam_eye_turn_spring_stiffness __attribute__((sda)), g_cam_eye_turn_spring_damping __attribute__((sda));
-extern void FastVecAdd(void *,void *,void *), FastVecSub(void *,void *,void *);
-extern void FastVecScale(void *,void *,float),FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float),math_apply_axis_rotation_to_quat(void *,void *,void *,float);
-extern float FastVecLength(void *),FastVecDot(void *,void *),math_fabs(float),FastArcSin(float);
-extern float math_step_spring_damper_clamped(void *,float,float,float,float,float),math_step_spring_damper_stored(void *,float,float,float,float,float);
 extern void cam_follow_get_ease_speeds_pal(char *,float *,float *);
 /* Moves the camera eye toward its wanted spot and pushes it out of walls so it never clips into the level. */
 void cam_follow_move_eye_pal(char *camera_moby)

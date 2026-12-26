@@ -1,4 +1,4 @@
-/* func_PAL_L04_00453500, the PAL copy of func_L04_0044DB18: the same C, with the turn and speed
+/* tribesman_l04_update_pal, the PAL copy of tribesman_l04_update: the same C, with the turn and speed
  * constants, animation blends and timers rescaled for 50 Hz.
  */
 #include "common.h"
@@ -7,6 +7,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/collision.h"
 
 typedef struct {
     u8 reserved00[0x18]; u8 enabled, count, kind; u8 reserved1B[0x65]; u8 payload[1];
@@ -17,31 +21,14 @@ extern u16 *g_moby_l04_group_lists[];
 extern u8 *g_moby_l04_pool __attribute__((sda));
 extern int g_tribesman_group_limit __attribute__((sda));
 extern int tribesman_update_common_pal(u8 *);
-extern int flag_set_second_pending(u8 *);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern void anim_start_blended_pal(u8 *, int, int, int);
-extern int math_random_int_range(int, int), math_random_int_below(int);
-extern void moby_set_state(u8 *, u8, int);
-extern float vec_distance_xy(void *, void *), fast_arc_tan(float, float);
-extern int path_set_follower_nodes(void *, void *, int, int);
 extern int moby_step_controller_pal(void *, void *, float);
-extern u32 moby_dispatch_action_by_kind(void *, DispatchContext *);
-extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
-extern void DeleteMoby(void *);
 extern int linked_part_consume_timer(char *);
-extern void func_002A0F48(void *), euler_rotation_basis(void *, void *);
-extern float moby_get_anim_value(char *), coll_probe_ground_height_below(void *, int, float);
-extern float FastCos(float), FastSin(float);
 extern void SetDeathBits_pal(void *, int, int);
-extern void part_queue_moby_for_glow(void *, unsigned int, void (*)(void *));
-extern int moby_move_over_ground(void *, void *, void *, float, float, float, float, int);
 extern void enemy_update_wander_heading_pal(void *, void *, void *);
-extern float fast_subtract_rotations(float, float), FastDiffRots(float, float);
-extern int flag_is_third_pending_set(u8 *), path_follow_nodes_pal(char *, char *), moby_count_group_not_in_state(int, int);
-extern u8 *moby_find_linked_object(u8 *);
+extern int path_follow_nodes_pal(char *, char *);
 struct family_27f9_object;
-extern float moby_turn_toward_position(struct family_27f9_object *, float *, float *, float, float, float);
 extern int moby_l01_turn_toward_target_pal(char *, char *);
 extern int enemy_walk_toward_target_pal(u8 *, void *, float, float, float, float);
 extern int moby_turn_toward_target_and_step_pal(char *, float *, float);
@@ -236,7 +223,7 @@ void tribesman_l04_update_pal(Moby *object)
             if (!(void *)state->child_2AC) { DeleteMoby(object); return; }
             (((u8 *)(void *)state->child_2AC))[0x30] = object->update_dist; state->child_2AC->draw_dist = (u16)object->draw_dist;
             (((u8 *)(void *)state->child_2AC))[0x31] = 1; *(unsigned long *)(((u8 *)(void *)state->child_2AC) + 0x38) = object->light;
-            func_002A0F48((void *)state->child_2AC); state->child_2AC->collision = 0;
+            refresh_moby_spatial_bounds((void *)state->child_2AC); state->child_2AC->collision = 0;
             moby_copy_joint_transform_to_object(object, (void *)state->child_2AC, 3, 0);
             state->damage_taken = 1; object->rot[0] = 0; object->rot[1] = 0;
             euler_rotation_basis(object->rot_rows, object->rot);

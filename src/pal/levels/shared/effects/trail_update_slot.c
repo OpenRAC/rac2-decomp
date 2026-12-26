@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 
+
 #include "structs/vector.h"
 typedef struct {
     VecQuad pos;

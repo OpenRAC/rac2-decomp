@@ -1,7 +1,7 @@
-/* func_PAL_L02_003C6394, the PAL copy of func_L02_003C26F0: the same C with PAL's values and
+/* challenge_controller_update_pal, the PAL copy of challenge_controller_update: the same C with PAL's values and
  * callees, plus one addition: just before the move to state 9, _01's float at 0xB0 is saved in _00
- * and replaced by sin(a) / cos(a) with a = 0.56217057f, then func_0027AB40 runs. Only the
- * buttons.word.high & 0x10 path back to state 1 restores it and runs func_0027AB40 again; the
+ * and replaced by sin(a) / cos(a) with a = 0.56217057f, then UpdateViewContext runs. Only the
+ * buttons.word.high & 0x10 path back to state 1 restores it and runs UpdateViewContext again; the
  * other paths that restore savedBrightness leave it alone. */
 #include "common.h"
 #include "structs/music.h"
@@ -18,6 +18,10 @@
 #include "game/save.h"
 #include "game/hero.h"
 #include "game/animation.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "game/particles.h"
 typedef struct { Vec4 row[4]; } Matrix;
 typedef void (*DrawCallback)(void *);
 
@@ -59,7 +63,6 @@ extern PlayerView g_hero;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index;
 extern u8 g_challenge_nearby_flag;
-typedef struct { u8 unknown00[0x14]; int sound; u8 unknown18[0xE0 - 0x18]; } SlotInfo;
 extern WeaponRow g_weapon_l02_table[];
 typedef struct { u8 unknown[0x464]; u8 completed[0]; } ChallengeProgress;
 extern ChallengeProgress g_cell_flags;
@@ -84,29 +87,14 @@ extern char g_str_l02_challenge_debug_a_2[], g_str_l02_challenge_debug_b_2[], g_
 extern char g_str_l02_challenge_debug_a[], g_str_l02_challenge_debug_b[], g_str_l02_challenge_debug_c[], g_str_challenge_debug_d[];
 
 extern void STUB_printf(const char *, ...);
-extern int CollLine(void *, void *, int, void *, int);
-extern float FastCos(float), FastSin(float);
-extern float FastAddRotations(float, float), FastDiffRots(float, float);
-extern void DeleteMoby(void *);
-extern void moby_transform_joint_point(char *, int, char *);
-extern void moby_mark_table_entry_flagged(unsigned int);
-extern void moby_set_state(u8 *, int, int);
-extern int moby_count_group_not_in_state(int, int);
-extern void StepAngleTowardTarget(float *, int, float, float);
-extern int request_begin_slot(int, int, int, int, u8 *);
-extern char *part_spawn_ripple(void *, int, u32, float, float);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
                          float, float, int, int, int, void *);
-extern void cam_set_mode_state(int);
-extern void moby_set_flag_bit(u8 *, int);
-extern void cam_reset_entry(int);
 extern void hero_set_move_state_by_speed_pal(void);
 extern int moby_is_hero_inside_trigger_boxes(char *);
 extern int gate_move_along_path_pal(char *);
 extern void moby_show_angles_debug(char *);
 extern void moby_flip_element_turn_directions(void *);
 
-extern void object_copy_vector_to_selected(const void *), cam_set_state_rotation(const void *);
 extern int hero_l00_set_move_state_pal(int, int);
 extern void set_hero_animation_pal(int, int, float);
 extern void advance_path_follower_pal(char *, int);
@@ -218,16 +206,16 @@ void challenge_controller_update_pal(Moby *object)
     }
     case 1: {
         u8 *ids;
-        SlotInfo *slots;
+        WeaponRow *slots;
         int nearby = moby_is_hero_inside_trigger_boxes(object);
         int mode = g_arena_state_words;
 
         if (nearby && g_challenge_nearby_flag) {
             ForceClaimNotice(12, 0x130F, 1);
             ids = g_item_slot_to_record;
-            slots = (SlotInfo *)&g_weapon_l02_table[0].is_weapon;
-            if (load_is_class_cached(slots[ids[0x26]].sound) == 0) {
-                LoadClassIntoFreeCacheSlot(slots[ids[0x26]].sound);
+            slots = (WeaponRow *)&g_weapon_l02_table[0].is_weapon;
+            if (load_is_class_cached(slots[ids[0x26]].moby_class[0]) == 0) {
+                LoadClassIntoFreeCacheSlot(slots[ids[0x26]].moby_class[0]);
             } else if (g_pad_state.pressed & PAD_TRIANGLE) {
                 state->savedCamera = g_hero.camera;
                 g_hero.cameraRequest = 0x26;
@@ -391,7 +379,7 @@ void challenge_controller_update_pal(Moby *object)
 
     }
     case 6: {
-        char *other;
+        Moby *other;
         char *data;
         char *actor;
         char *vars;
@@ -448,7 +436,7 @@ void challenge_controller_update_pal(Moby *object)
                     data = *(char **)(state->gates[i3] + 0x68);
                     other = g_moby_l02_pool + *(int *)data * 0x100;
                     state->completed++;
-                    qcopy(&position, other + 0x10);
+                    qcopy(&position, other->position);
                     part_l02_spawn_spinning_pairs_pal(&position, 50);
                     part_l02_spawn_spinning_pairs_pal(&position, 50);
                     position.f[2] += 1.0f;

@@ -8,7 +8,7 @@
 #include "game/hero.h"
 #include "game/audio.h"
 
-extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern int projectile_compute_flight_time(float, float, float, float);
 extern float g_leader_vertical_speed_max __attribute__((sda));
 extern float g_debris_angle_x_max_deg __attribute__((sda));
@@ -104,8 +104,7 @@ void UpdateGroupLauncher(Moby *moby)
                 }
             }
             if (i) {
-                SpawnExplosion(moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1,
-                              1.0f, 20.0f, 1, 1, 0, 0);
+                SpawnExplosion(moby->position, 1.0f, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
                 PlayMobySound(0, 0, moby);
                 vars->verticalSpeed += math_random_float_range(g_debris_vertical_speed_min, g_debris_vertical_speed_max) * 0.0166666675f;
                 duration = (float)projectile_compute_flight_time(object->position[2], vars->restHeight,

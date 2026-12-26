@@ -6,12 +6,12 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "game/save.h"
 
 extern int g_prompt_angle_a __attribute__((sda));
 extern int g_prompt_angle_b __attribute__((sda));
 extern int g_prompt_hidden_flag;
 extern unsigned int g_pad_held_flags __attribute__((nosda));
-extern int request_begin_slot(int, int, int, int, unsigned char *);
 
 /* Interaction prompt moby: when the player stands close and faces it, a button press starts the action. */
 void interact_prompt_update_us2(Moby *object)

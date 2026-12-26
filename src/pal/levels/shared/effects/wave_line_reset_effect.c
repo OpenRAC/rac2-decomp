@@ -23,10 +23,9 @@ void wave_line_reset_effect_pal(Moby *object)
         *(float *)(((char *)state->state_buffer) + i * 16 + 12) = 1.0f;
     }
 
-    state->unk_0C = 0;
+    state->phase2 = 0;
     state->unk_1C = 5;
-    state->unk_10 = 0;
+    state->phase3 = 0;
     state->unk_14 = 0;
-    state->unk_08 = 0;
+    state->phase1 = 0;
 }
-

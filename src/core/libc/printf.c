@@ -4,7 +4,7 @@
    -mastra-quad-saves profile. Variadic: one named argument, so the register
    save area starts at the $a1 slot, 0x38 below the stack arguments. The
    object is stamped into the context it points at, and both the context and
-   the va_list go to func_00118CC8. */
+   the va_list go to vfprintf_dispatch. */
 extern void *g_libc_state_record;
 
 extern int vfprintf_dispatch(void *arg0, int arg1, void *arg2);

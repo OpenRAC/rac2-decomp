@@ -3,6 +3,8 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/animation.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 #include "pvars/portal.h"
 #include "structs/moby.h"
@@ -16,9 +18,7 @@ extern unsigned char g_game_flag_table[];
 extern unsigned char g_map_visited_flags[] __attribute__((sda));
 extern unsigned int g_pad_held_flags __attribute__((nosda));
 extern unsigned char g_message_queue[];
-extern void part_start_record_effect_by_index(int, int);
 extern void snd_play_indexed_us2(int);
-extern void vec_transform_by_object_or_given(void *, void *, void *, int);
 extern void moby_call_helper_two_one(void);
 extern void game_set_stored_value_pair(void (*)(void), void *);
 

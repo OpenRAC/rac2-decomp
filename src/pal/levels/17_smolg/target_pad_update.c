@@ -35,10 +35,10 @@ extern s32 g_hit_burst_piece_table_a __attribute__((sda));
 extern char *g_moby_l17_pool __attribute__((sda));
 
 
-/* The 0x30-byte record func_L04_0033CB88 fills with its defaults. */
+/* The 0x30-byte record MoveCtl_Init fills with its defaults. */
 
-/* The object's state record, as far as func_L17_003E41A8 uses it. Its stores are struct
-   members, so the sda float D_L17_001B0CA8 (a fixed scalar) is read ahead of them. */
+/* The object's state record, as far as grulch_init_state_check_hits uses it. Its stores are struct
+   members, so the sda float g_grulch_frame_scalar (a fixed scalar) is read ahead of them. */
 
 extern float g_grulch_frame_scalar __attribute__((sda));
 extern u8 g_grulch_init_bytes[4] __attribute__((sda));
@@ -67,20 +67,20 @@ extern u8 *g_path_l17_table[];
 
 extern s32 hero_l13_set_move_state_pal(s32, s32);
 
-/* func_PAL_L17_00424368's state record. */
+/* target_pad_update_pal's state record. */
 typedef struct {
-    s32 group;                  /* 0x0: handed to func_L00_00429020 once, then -1 */
+    s32 group;                  /* 0x0: handed to cam_lock_entry once, then -1 */
     f32 phase;                  /* 0x4: colour pulse angle */
     s32 cuboid;                 /* 0x8: IsPointInCuboid index, negative for none */
-    s32 linked;                 /* 0xC: 0x100-byte record at D_L17_001B2C1C, -1 for none */
+    s32 linked;                 /* 0xC: 0x100-byte record at g_moby_l17_pool, -1 for none */
     f32 speed;                  /* 0x10: given to the player block when nonzero */
 } L17PadVars;
 
 /* Pulses the object's colour. While the player block's target is this object it shows
    the lit colour and sets the player's status and speed; the first time (group set, id
-   not collected, save nibble still zero) it also hands its group to func_L00_00429020,
-   counts the id in its save nibble and passes the linked record to func_L00_003294F0.
-   With the player inside its cuboid in mode 0x82 it calls func_PAL_L13_002CF0A0(6, 1). */
+   not collected, save nibble still zero) it also hands its group to cam_lock_entry,
+   counts the id in its save nibble and passes the linked record to moby_set_flag_bit.
+   With the player inside its cuboid in mode 0x82 it calls hero_l13_set_move_state_pal(6, 1). */
 void target_pad_update_pal(Moby *obj)
 {
     L17PadVars *vars = obj->pvars;
@@ -142,5 +142,4 @@ void target_pad_update_pal(Moby *obj)
         hero_l13_set_move_state_pal(HERO_STATE_FALL, 1);
 }
 
-/* func_L17_00420E08's state record. */
-
+/* switch_l17_update's state record. */

@@ -3,12 +3,11 @@
 #include "game/text.h"
 #include "game/render.h"
 
-/* func_PAL_L02_003C80F8 (PAL, levels 2, 3, 4, 9, 12, 17, 20 and 30): the PAL copy of
-   func_L02_003C43F0, from v2.00's func_US2_L02_003C58E0 (L02_003C58E0-menu-g8.c). It uses PAL's
-   text ids. Both header labels are drawn at x 254 with func_0027FAA8 and move up one pixel when
+/* menu_draw_challenge_pal (PAL, levels 2, 3, 4, 9, 12, 17, 20 and 30): the PAL copy of
+   menu_draw_challenge, from v2.00's menu_draw_challenge_us2 (menu_draw_challenge.c). It uses PAL's
+   text ids. Both header labels are drawn at x 254 with text_draw_centered_small and move up one pixel when
    the display mode is 1; in that mode the bottom label moves down two pixels. */
 
-extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern char *g_arena_menu_base;
 extern float g_hud_label_scale;
 extern int g_hud_l02_mode;

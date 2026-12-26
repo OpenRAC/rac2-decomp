@@ -1,13 +1,11 @@
 #include "common.h"
+#include "game/gameplay.h"
 
-extern void req_reset_queue(unsigned char *);
 
 void req_reset_owner_queue(void*);
 
 
-
-
-/* The queue the caller passes to func_00288BB8: five slots of eight bytes from offset 8,
+/* The queue the caller passes to req_flush_queue: five slots of eight bytes from offset 8,
    the index the ring ends at at 0x30 and the index it is walked from at 0x34. */
 typedef struct {
     u8 pad08[8];
@@ -28,7 +26,7 @@ void req_reset_owner_queue(void *owner)
 }
 
 /* Walks the ring from its current index to its end index and marks every request below
-   0xB1 in the shared table of flags: bit (value & 0x1F) of the word at D_00139768[value >> 2]. */
+   0xB1 in the shared table of flags: bit (value & 0x1F) of the word at g_request_flag_table[value >> 2]. */
 void req_mark_queued_in_flag_table(BarlowUtilityQueueRing *ring)
 {
     s32 i = ring->field34;

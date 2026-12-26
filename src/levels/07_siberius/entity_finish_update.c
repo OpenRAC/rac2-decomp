@@ -5,22 +5,21 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/animation.h"
 
-/* func_L07_003E6E00 copies a 16-byte vector, which needs the grouped quadword
+/* entity_finish_update copies a 16-byte vector, which needs the grouped quadword
    copy: it is in this sibling file, and config/cflags.txt gives it the
    -frac2-qcopy flag. */
 
 /* The 16-byte vector the object and the entity keep. */
 
 
-extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
-
 extern int g_cutscene_l07_active_flag;
 
 extern void RideMobyBelow(char *);
 
 
-extern void enemy_attach_turn_child_parts(char *, char *, int, void *, float);
+extern void enemy_attach_turn_child_parts(float, char *, char *, int, void *);
 
 /* Clear the two resource slots, step the state counter, refresh the object's
    transform and hand the entity to the shared launcher. */
@@ -51,11 +50,11 @@ void entity_finish_update(Moby *moby)
     if (moby->behavior == 2) {
         smoothedAngle = FastAddRotations(vars->smoothed_angle, 0.20943954586982727f);
         vars->smoothed_angle = smoothedAngle;
-        enemy_attach_turn_child_parts(moby, &vars->first_blade, 1, &oldPos, smoothedAngle);
+        enemy_attach_turn_child_parts(smoothedAngle, moby, &vars->first_blade, 1, &oldPos);
     } else {
         smoothedAngle = FastAddRotations(vars->smoothed_angle, 0.011635531f);
         vars->smoothed_angle = smoothedAngle;
-        enemy_attach_turn_child_parts(moby, &vars->first_blade, 0, &oldPos, smoothedAngle);
+        enemy_attach_turn_child_parts(smoothedAngle, moby, &vars->first_blade, 0, &oldPos);
     }
     joint_turn_set_cheat_scale(moby, &vars->joint7_turn, 7, 1, 2.5f);
 }

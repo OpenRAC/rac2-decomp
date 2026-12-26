@@ -5,7 +5,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
-extern void pushable_moby_update(void *, void *, int, float, float, float);
+
+extern void pushable_moby_update(void *, void *, float, float, float, int);
 extern int PulseColor(int, int, float);
 extern int g_current_map_index;
 extern unsigned short g_path_platform_id NOT_SDA;
@@ -27,7 +28,7 @@ void path_platform_update(Moby *moby) {
     break;
     case 1: {
     float scale = moby->scale/ moby->pclass->scale;
-    pushable_moby_update(moby, &vars->push, vars->path, vars->offset_x*scale, vars->offset_y*scale, vars->offset_z*scale);
+    pushable_moby_update(moby, &vars->push, vars->offset_x*scale, vars->offset_y*scale, vars->offset_z*scale, vars->path);
     if (g_hero.lock_moby == moby && g_current_map_index == 2) g_path_platform_id = 0xFFFF;
     break;
     }

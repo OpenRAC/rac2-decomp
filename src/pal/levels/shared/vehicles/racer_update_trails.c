@@ -3,8 +3,9 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/render.h"
 
-/* func_PAL_L04_0041A790, the PAL copy of func_L04_00416018: the same C. */
+/* racer_update_trails_pal, the PAL copy of racer_update_trails: the same C. */
 
 
 /* Collects the racers, sorts their recorded times, and records each rank and
@@ -28,7 +29,6 @@ extern Trail g_racer_trail_pool[] __attribute__((sda));
 extern int g_race_bike_mode __attribute__((sda));
 extern void *g_race_controller __attribute__((sda));
 extern void trail_update_active_entries(void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 /* Moves the trails left behind by the racers: drops them to the ground, ages them, adds new points and fades finished ones away (PAL). */
 void racer_update_trails_pal(void)
 {

@@ -1,19 +1,18 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/moby.h"
-/* func_US2_L18_00441160, the USA v2.00 copy of func_L18_0043FC70: the same C, where rename func_002B0A18 becomes func_US2_002B1880; rename func_00288E18 becomes func_US2_00289840. */
+/* ship_part_pickup_update_us2, the USA v2.00 copy of ship_part_pickup_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2; rename subtitle_request_voice_line becomes subtitle_request_voice_line_us2. */
 #include "pvars/ship_part_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
 
 extern u8 g_game_flag_table[];
-/* Read as D_001A7AF8[0x37] (0x001A7B2F): an sda incomplete array with a nonzero
+/* Read as g_item_owned_flags[0x37] (0x001A7B2F): an sda incomplete array with a nonzero
  * index gives retail's unsplit `lui; lbu` pair, kept out of the delay slot. */
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 *g_moby_l18_table;
-extern float FastAddRotations(float, float), math_random_float_range(float, float), math_random_angle(void), math_random_signed_float_range(float, float), vec_distance_xy(void *, void *);
-extern void vec_build_spherical_offset(void *, float, float, float), DeleteMoby(void *), value_set_entry_by_index_us2(int, int);
+extern void value_set_entry_by_index_us2(int, int);
 extern int subtitle_request_voice_line_us2(int, int);
 extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
 

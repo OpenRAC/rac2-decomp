@@ -46,4 +46,3 @@ void save_load_game_data_reset_menu_pal(void)
     g_hero_moby_default[12] = -1;
     g_hero_moby_default[6] = -1;
 }
-

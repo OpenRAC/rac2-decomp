@@ -12,4 +12,3 @@ void module_l00_call_handler_13_pal(void)
     if (value != 0)
         tab_screen_draw(value + 0x3C210);
 }
-

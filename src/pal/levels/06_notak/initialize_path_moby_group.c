@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L06_00401AA0, the PAL copy of func_L06_003FDEB8: the same C, where expr 0.016666668f becomes 0.020000001f; wrap state (((int)({e}) * 5 + 2) / 6); rewrap func_002A7820(D_L06_001AFC58, D_L06_001AFC5C). */
+/* initialize_path_moby_group_pal, the PAL copy of InitializePathMobyGroup: the same C, where expr 0.016666668f becomes 0.020000001f; wrap state (((int)({e}) * 5 + 2) / 6); rewrap math_random_int_range(g_spawn_timer_min, g_spawn_timer_max). */
 /* Path group setup, motion and spacing update. This unit needs -g for division padding. */
 #include "structs/moby.h"
 extern unsigned short *g_group_l06_id_lists[];

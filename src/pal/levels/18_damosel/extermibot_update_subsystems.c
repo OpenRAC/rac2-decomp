@@ -26,8 +26,3 @@ void extermibot_update_subsystems_pal(Moby *moby) {
     extermibot_aim_torso(moby);
     extermibot_update_parts(moby);
 }
-
-
-
-
-

@@ -1,9 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-#include "game/render.h"
-#include "game/particles.h"
+#include "game/collision.h"
 #include "game/math.h"
+#include "game/particles.h"
+#include "game/render.h"
+
+extern void moby_transform_joint_point(struct Moby *moby, int joint_index, void *out);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LaserBeamVars {
@@ -42,15 +45,8 @@ extern float D_L16_001B1848_GP SDATA(D_L16_001B1848);
 extern float g_camera_l16_position[4], g_aim_target_position[4];
 extern BeamDamageData g_particle_template MACRO_ADDR;
 extern int g_frame_l16_counter;
-extern void moby_transform_joint_point(void *, int, void *), transform_vector(void *, void *, void *);
 extern float turret_get_horizontal_speed(char *);
-extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern void vec_set_length_xy(void *, void *, float), vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *), FastVecScale(void *, void *, float);
-extern void make_hit_descriptor(char *, int, int, float, BeamDamageData *);
-extern int CollLine(void *, void *, int, void *, void *);
-extern int math_random_int_range(int, int), FloatToInt(float);
-extern float math_random_signed_float_range(float, float), math_random_float_range(float, float);
+extern void make_hit_descriptor(char *, int, int, BeamDamageData *, float);
 /* Particle calls consume six/three GPR inputs and five/one FP inputs.
  * Both return their allocated pointer or null; this caller ignores those results. */
 
@@ -107,7 +103,7 @@ void snivelak_draw_laser_beam(Moby *moby)
     vec_set_length_xy(end, end, length);
     FastVecAdd(end, end, target);
     damage = &g_particle_template;
-    make_hit_descriptor(effect, (int)moby, layers, (float)((u8 *)state)[0x36], damage);
+    make_hit_descriptor(effect, (int)moby, layers, damage, (float)((u8 *)state)[0x36]);
     if (CollLine(start, end, ignore, moby, effect))
         qcopy_nc(end, g_aim_target_position);
     eye = g_camera_l16_position;

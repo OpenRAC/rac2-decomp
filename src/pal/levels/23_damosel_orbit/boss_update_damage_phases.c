@@ -3,7 +3,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
-/* func_PAL_L23_004225D0, the PAL copy of func_L23_0041D398: the same C, where
+/* boss_update_damage_phases_pal, the PAL copy of boss_update_damage_phases: the same C, where
  * the timer limits take the 50 Hz scale and the release's own callees their names.
  * Level 23 encounter damage phases. The function reads $gp data (hence -G8)
  * and lives in a unit of its own, like its neighbours.

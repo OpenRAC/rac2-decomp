@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 
-/* func_PAL_L00_002D6E48, PAL's own: whether the global state is 98, 99 or 100. */
+/* level_is_mode_98_to_100_pal, PAL's own: whether the global state is 98, 99 or 100. */
 
 int level_is_mode_98_to_100_pal(void) {
     int state = g_hero.state.current;

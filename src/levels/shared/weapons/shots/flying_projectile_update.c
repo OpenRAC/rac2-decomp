@@ -6,12 +6,11 @@
 #include "structs/hit_info.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "game/collision.h"
 
-extern int coll_sweep_from_object(char *, float, char *, int, float, float, int, int, int);
-extern void make_hit_descriptor(void *, char *, int, void *, float);
-extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_process_hit(void *, int, void *, void *, float);
-extern char *part_l13_spawn_flash(float, char *, int, int, int, int, int, int, int, int, int);
+extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
+extern int coll_process_hit(void *, float, int, void *, void *);
+extern char *part_l13_spawn_flash(char *, int, int, int, int, int, int, int, float, int, int);
 extern void ref_L13_0040D930_01(void *, char *);
 extern void ref_L13_0040D930_00(void);
 extern float g_projectile_spin_speed __attribute__((sda));
@@ -23,7 +22,7 @@ void flying_projectile_update(Moby *obj)
     FlyingProjectileVars *s = obj->pvars;
     (s->frames)++;
     if (s->frames > 240) {
-        coll_sweep_from_object(obj, 0.6f, obj->position, 0x10001, s->damage, 0.0f, 0, 1, 0);
+        coll_sweep_from_object(obj, obj->position, 0.6f, 0x10001, s->damage, 0.0f, 0, 1, 0);
         moby_set_state(obj, 1, -1);
     }
     switch ((unsigned char)(s8)obj->state) {
@@ -41,7 +40,7 @@ void flying_projectile_update(Moby *obj)
                     v.damage[0x19] = 1;
                     *(unsigned short *)(v.damage + 0x1A) = (u16)obj->oclass;
                     v.damage[0x18] = 0;
-                    coll_process_hit(&g_collision_l13_result.point.q, 0, obj, v.damage, 0.3f);
+                    coll_process_hit(&g_collision_l13_result.point.q, 0.3f, 0, obj, v.damage);
                     moby_set_state(obj, 1, -1);
                     return;
                 }
@@ -53,7 +52,7 @@ void flying_projectile_update(Moby *obj)
                 v.damage[0x19] = 1;
                 *(unsigned short *)(v.damage + 0x1A) = (u16)obj->oclass;
                 v.damage[0x18] = 0;
-                coll_process_hit(&g_collision_l13_result.point.q, 0, obj, v.damage, 0.6f);
+                coll_process_hit(&g_collision_l13_result.point.q, 0.6f, 0, obj, v.damage);
                 moby_set_state(obj, 1, -1);
                 return;
             }
@@ -63,7 +62,7 @@ void flying_projectile_update(Moby *obj)
         vec_clear_128(v.damage);
         break;
     case 1:
-        part_l13_spawn_flash(0.25f, obj->position, 0, 25, 20, 20, 20, 0, 1, 1, 0);
+        part_l13_spawn_flash(obj->position, 0, 25, 20, 20, 20, 0, 1, 0.25f, 1, 0);
         DeleteMoby(obj);
         return;
     }

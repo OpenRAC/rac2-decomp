@@ -4,8 +4,6 @@
 #include "structs/hero.h"
 #include "game/math.h"
 
-/* func_PAL_L00_003A3FC8 is defined in L00_003A3FC8-tile.c. */
-
 extern char *g_moby_l00_list_head[] __attribute__((sda));
 extern char *g_object_pointer_table[];
 extern int g_visibomb_watcher_flag __attribute__((sda));
@@ -66,4 +64,3 @@ reset:
             tether_release(target, target->pvars);
     }
 }
-

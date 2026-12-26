@@ -6,6 +6,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/math.h"
+#include "game/animation.h"
 
 /* Small-data controls: the four measured globals the level's script hooks share. */
 extern s32 g_arena_intro_script_handle_a __attribute__((sda));
@@ -16,15 +17,9 @@ extern s32 g_arena_intro_script_handle_c __attribute__((sda));
 
 extern s32 g_arena_intro_script_handle_d __attribute__((sda));
 
-extern void func_3004A8(void *);
 
-extern void func_4882F0(void *, void *, s32, s32, s32);
+extern void SetCamera5Mode(s32, s32);
 
-extern void func_488268(s32, s32);
-
-extern void func_4881A8(void *);
-
-extern void func_488200(void *);
 
 extern u32 g_arena_script_flags[1];
 
@@ -34,9 +29,6 @@ extern u8 *g_moby_l11_table[3] __attribute__((sda));
 
 extern u8 *g_group_id_lists[];
 
-extern float func_282E48(void *, void *);
-
-extern void func_32C9E0();
 
 extern void func_440C90(u8 *);
 
@@ -101,11 +93,11 @@ extern s32 arena_is_entity_far_in_direction(u8 *);
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 
 /* Claims the slot at the state's count (+0x18C) in its 0x120 table: an empty slot is taken as it
-   is, a filled one only when func_L02_003D77B8 refuses its entity and the count is still below
+   is, a filled one only when moby_has_free_child_slot_state2 refuses its entity and the count is still below
    the class record's limit (byte 0x16), which then advances. The slot gets the first entity of the
-   group's id list (state word 0xC4) that func_L11_00442B60 and func_L02_003D77B8 both accept;
-   when the slot is still empty after that walk, the first entity that func_L02_003D77B8 accepts
-   and that lies more than 30.0 from D_00189EA0 takes it. The table address is formed at each use
+   group's id list (state word 0xC4) that arena_is_entity_far_in_direction and moby_has_free_child_slot_state2 both accept;
+   when the slot is still empty after that walk, the first entity that moby_has_free_child_slot_state2 accepts
+   and that lies more than 30.0 from g_hero_position takes it. The table address is formed at each use
    (retail does), which lets GCSE hoist it ahead of the first walk. */
 /* Picks the next fighter that will lead the current squad. */
 void arena_choose_next_squad_member(Moby *obj) {
@@ -194,11 +186,11 @@ extern void drone_init_state(char *, int, int);
 /* Starts the short intro script that moves the camera. */
 void arena_start_intro_script(void) {
     s32 buffer[4];
-    func_3004A8(buffer);
-    func_4882F0(&g_arena_intro_script_handle_c, &g_arena_intro_script_handle_d, 1, 0, 0);
-    func_488268(2, 0x168);
-    func_4881A8(&g_arena_intro_script_handle_a);
-    func_488200(&g_arena_intro_script_handle_b);
+    vec_clear_128(buffer);
+    SetCamera5Pose(&g_arena_intro_script_handle_c, &g_arena_intro_script_handle_d, 1, 0, 0);
+    SetCamera5Mode(2, 0x168);
+    object_copy_vector_to_selected(&g_arena_intro_script_handle_a);
+    cam_set_state_rotation(&g_arena_intro_script_handle_b);
 }
 
 /* Turns the script's angle around the actor and hands the result to the level's
@@ -208,16 +200,16 @@ void arena_update_intro_script(Moby *obj) {
     s32 objState;
 
     g_arena_script_flags[0] = 1;
-    if (func_282E48(g_camera_l11_position, &g_arena_intro_script_handle_a) < 0.01f) {
+    if (fast_vec_dist(g_camera_l11_position, &g_arena_intro_script_handle_a) < 0.01f) {
         objState = obj->state;
         if (objState == 4) {
-            func_32C9E0(obj, 7, -1);
+            moby_set_state(obj, 7, -1);
         } else if (objState == 5) {
-            func_32C9E0(obj, 6, -1);
+            moby_set_state(obj, 6, -1);
         }
-        func_488268(1, 0);
-        func_4881A8(&g_arena_intro_script_handle_a);
-        func_488200(&g_arena_intro_script_handle_b);
+        SetCamera5Mode(1, 0);
+        object_copy_vector_to_selected(&g_arena_intro_script_handle_a);
+        cam_set_state_rotation(&g_arena_intro_script_handle_b);
     }
 }
 
@@ -278,16 +270,16 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
 #define FOR_EACH_ID(p, off) \
     if (GROUP(off) == 0xFF) \
         return; \
-    { u16 *q = (u16 *)D_L11_001FC420[GROUP(off)]; \
+    { u16 *q = (u16 *)g_group_id_lists[GROUP(off)]; \
     if (q == 0) \
         return; \
     for (p = q; (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8_1[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_group_id_lists[GROUP(off)]); \
          p++)
 #define END_IDS }
-/* One half: collect the entities of group OFF for which func_00312B58 holds (counting the
+/* One half: collect the entities of group OFF for which moby_is_state_six holds (counting the
    others in m), then, up to 1000 passes over the group at state word 0x17C while m is below
-   the record's limit, hand one collected entity at a time to func_L02_00416720 with an entity
+   the record's limit, hand one collected entity at a time to teleporter_bind_captured_object with an entity
    of that group. */
 #define HALF(limit, off) \
     { \
@@ -298,10 +290,10 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
             for (k = 15; k >= 0; k--) \
                 buf[k] = 0; \
             FOR_EACH_ID(p, off) { \
-                e = D_L11_001B359C[0] + ((*p & 0x7FFF) << 8); \
+                e = g_moby_l11_table[0] + ((*p & 0x7FFF) << 8); \
                 if (e == 0) \
                     break; \
-                if (func_00312B58(e) == 0) { \
+                if (moby_is_state_six(e) == 0) { \
                     m++; \
                 } else { \
                     buf[n] = e; \
@@ -311,15 +303,15 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
             if (n != 0) { \
                 for (i = 0; i < 1000 && m < *(s16 *)(rec + (limit)); i++) { \
                     FOR_EACH_ID(p, 0x17C) { \
-                        e = D_L11_001B359C[0] + ((*p & 0x7FFF) << 8); \
+                        e = g_moby_l11_table[0] + ((*p & 0x7FFF) << 8); \
                         if (e == 0) \
                             break; \
                         if (n <= 0) \
                             break; \
-                        if (func_L02_00416800(e) != 0 && func_002A77E0(6) == 0) { \
+                        if (moby_is_state_one_cleared_vars(e) != 0 && math_random_int_below(6) == 0) { \
                             n--; \
-                            func_L02_00416720(e, buf[n], D_L11_001B1614 * 0.016666668f, \
-                                              D_L11_001B1618 * 2.908882452175021e-4f); \
+                            teleporter_bind_captured_object(e, buf[n], g_arena_spawn_time_scale * 0.016666668f, \
+                                              g_arena_spawn_angle_scale * 2.908882452175021e-4f); \
                             m++; \
                             break; \
                         } \
@@ -330,9 +322,9 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
     }
 
 /* For each of the object's two groups (state words 0x178 and 0x174), gathers the entities
-   func_00312B58 accepts and counts the ones it refuses; then, while that count is below the
+   moby_is_state_six accepts and counts the ones it refuses; then, while that count is below the
    limit of the class record the state names (the halfword at 0x10, at 0x12 for the second
-   group), hands the gathered entities, last first, to func_L02_00416720 together with entities
+   group), hands the gathered entities, last first, to teleporter_bind_captured_object together with entities
    of the group at state word 0x17C. */
 /* Hands waiting fighters to their spawn points until enough of each group are in the arena. */
 void arena_assign_fighters_to_spawns(Moby *object) {
@@ -363,7 +355,6 @@ extern const f32 g_arena_camera_guide_d_z __attribute__((sda));
 extern const f32 g_arena_camera_guide_e_x __attribute__((sda));
 extern const f32 g_arena_camera_guide_e_y __attribute__((sda));
 extern const f32 g_arena_camera_guide_e_z __attribute__((sda));
-extern void follow_camera_turn_to_point_at(void *, f32, f32);
 
 /* The object state's guide vector (state +0x170), allocated while the mode byte is 8 or 9:
    it is set from one of five read-only small-data vectors chosen by the target's class. */
@@ -403,4 +394,3 @@ void arena_update_camera_guide(Moby *obj) {
         ((f32 *)s->camera_guide) = 0;
     }
 }
-

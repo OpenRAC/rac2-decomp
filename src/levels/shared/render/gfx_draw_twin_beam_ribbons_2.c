@@ -10,12 +10,8 @@
    follows retail; the record is a struct view. */
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern char *part_spawn_ground_effect(void *,int,unsigned int,int,int,void *,int,float,float,float);
-extern int part_alloc_effect_slot(void *,void *,float,float,float);
-extern void func_002A0F48(void *);
-extern void gfx_l00_init_default_block_2(char *);
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 extern void part_l00_draw_camera_facing_flash_2(void *,Vec4 *);
-extern int func_001163B0(void);
 extern Vec4 g_camera_position_vec;
 typedef struct {
     Vec4 point[4];
@@ -54,7 +50,7 @@ void gfx_l00_draw_twin_beam_ribbons_2(Moby *object)
     second.alpha=0xFF9000000260UL;
     width=math_random_float_range(0.1f,0.3f);nearSize.f[2]=width;farSize.f[2]=width+width;
     gfx_l00_init_default_block_2((char *)&first);gfx_l00_init_default_block_2((char *)&second);
-    if(!(func_001163B0()&1)) {
+    if(!(rand()&1)) {
         first.uv[0]=0;first.uv[1]=0;first.uv[2]=0;first.uv[3]=1;
         first.uv[4]=1;first.uv[5]=0;first.uv[6]=1;first.uv[7]=1;
         second.uv[0]=0;second.uv[1]=0;second.uv[2]=0;second.uv[3]=1;

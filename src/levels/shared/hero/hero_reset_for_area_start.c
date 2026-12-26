@@ -1,13 +1,12 @@
-/* func_L01_002B35E8 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections). */
+/* hero_reset_for_area_start in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections). */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
-
-
-extern void menu_init_panel_layout(char *);
+#include "game/ui.h"
+#include "game/animation.h"
 
 
 extern char g_hero_buffer_a[];
@@ -15,12 +14,6 @@ extern char g_hero_buffer_a[];
 extern char g_hero_buffer_b[];
 
 extern int g_area_start_mode;
-
-
-extern int hud_set_slot_contents(int, int, void (*)(char *), void (*)(char *), int (*)(char *), int, int);
-
-
-extern int anim_copy_entry_data(char *a0, int a1, int a2, char *a3);
 
 
 /* Resets the hero when a new area starts: clears the old target, copies the spawn position from the spawn object and sets up the two attached objects. */

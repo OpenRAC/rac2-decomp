@@ -1,10 +1,12 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "game/moby.h"
 #include "game/render.h"
-/* func_US2_002D5540 (1,228 bytes): the USA v2.00 copy of func_002D4948
+#include "game/ui.h"
+/* model_preview_menu_init_us2 (1,228 bytes): the USA v2.00 copy of ship_page_enter
  * (src/game/system/init_model_preview_menu.c), which builds the options menu from the settings word
- * D_001A7AF0 and finds the matching preset; v2.00 first resets the view with its own
- * func_US2_002CAFD8. Built with the v1.01 unit's flags except
+ * g_equipment_bits and finds the matching preset; v2.00 first resets the view with its own
+ * view_reset_fov_and_fog. Built with the v1.01 unit's flags except
  * -frac2-sched-defer-const-after-death, which v2.00's schedule does not follow (config/cflags.txt).
  */
 typedef struct {
@@ -21,28 +23,6 @@ typedef struct {
 
 extern CallbackState g_menu_system;
 
-/* A 256-byte menu line. */
-typedef struct {
-    char pad00[0x20];
-    unsigned char b20;
-    char pad21[2];
-    unsigned char b23;
-    char pad24[8];
-    float alpha;
-    unsigned char b30;
-    unsigned char b31;
-    short width;
-    unsigned short style;
-    char pad36[0x62];
-    int w98;
-    char pad9C[0xE];
-    short text;
-    char padAC[0x10];
-    unsigned char kind;
-    char padBD[0x33];
-    float colour[3];
-    char padFC[4];
-} MenuLine;
 
 typedef struct {
     int a;
@@ -70,10 +50,8 @@ extern short g_robot_part_ids_h[4];
 extern const OptionPreset g_preview_choices[21];
 extern Layout g_preview_display;
 extern int g_preview_selection __attribute__((sda));
-extern char *menu_stream_chunk_claim_free(int);
-extern void func_002A0F48(MenuLine *);
 
-/* Builds the options menu from the settings word D_001A7AF0, then finds the preset
+/* Builds the options menu from the settings word g_equipment_bits, then finds the preset
    matching the settings. */
 extern void view_reset_fov_and_fog(void);
 
@@ -84,7 +62,7 @@ int model_preview_menu_init_us2(void)
     int kind_4 = 4;
     unsigned int settings;
     int setting_a, setting_b, setting_c, setting_d, setting_e, setting_f, setting_g;
-    MenuLine *line;
+    Moby *line;
     int n;
     int i;
 
@@ -98,79 +76,79 @@ int model_preview_menu_init_us2(void)
     setting_f = (settings >> 10) & 3;
     setting_g = (settings >> 14) & 3;
     g_menu_system.items = menu_stream_chunk_claim_free(1);
-    line = (MenuLine *)g_menu_system.items;
+    line = (Moby *)g_menu_system.items;
     moby_init_instance(line, 0xD54);
-    line->kind = 9;
-    line = (MenuLine *)(g_menu_system.items + 0x100);
+    line->command = 9;
+    line = (Moby *)(g_menu_system.items + 0x100);
     moby_init_instance(line, g_robot_part_ids_b[setting_a]);
-    line->kind = 8;
-    line = (MenuLine *)(g_menu_system.items + 0x200);
+    line->command = 8;
+    line = (Moby *)(g_menu_system.items + 0x200);
     moby_init_instance(line, g_robot_part_ids_b[setting_a]);
-    line->kind = 8;
-    line->style |= 0x8000;
-    line = (MenuLine *)(g_menu_system.items + 0x300);
+    line->command = 8;
+    line->flags |= 0x8000;
+    line = (Moby *)(g_menu_system.items + 0x300);
     moby_init_instance(line, g_robot_part_ids_c[setting_b]);
-    line->kind = 0;
-    line = (MenuLine *)(g_menu_system.items + 0x400);
+    line->command = 0;
+    line = (Moby *)(g_menu_system.items + 0x400);
     moby_init_instance(line, g_robot_part_ids_d[setting_c]);
-    line->kind = 1;
-    line = (MenuLine *)(g_menu_system.items + 0x500);
+    line->command = 1;
+    line = (Moby *)(g_menu_system.items + 0x500);
     moby_init_instance(line, g_robot_part_ids_d[setting_c]);
-    line->kind = 1;
-    line->style |= 0x8000;
+    line->command = 1;
+    line->flags |= 0x8000;
     n = 6;
     if (g_robot_part_ids_e[setting_d] != 0) {
-        line = (MenuLine *)(g_menu_system.items + 0x600);
+        line = (Moby *)(g_menu_system.items + 0x600);
         n = 7;
         moby_init_instance(line, g_robot_part_ids_e[setting_d]);
-        line->kind = 2;
+        line->command = 2;
     }
-    line = (MenuLine *)(g_menu_system.items + n++ * 0x100);
+    line = (Moby *)(g_menu_system.items + n++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_f[setting_e]);
-    line->kind = kind_3;
-    line = (MenuLine *)(g_menu_system.items + n++ * 0x100);
+    line->command = kind_3;
+    line = (Moby *)(g_menu_system.items + n++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_f[setting_e]);
-    line->kind = kind_3;
-    line->style |= 0x8000;
-    line = (MenuLine *)(g_menu_system.items + n++ * 0x100);
+    line->command = kind_3;
+    line->flags |= 0x8000;
+    line = (Moby *)(g_menu_system.items + n++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_g[setting_f]);
-    line->kind = kind_4;
-    line = (MenuLine *)(g_menu_system.items + n++ * 0x100);
+    line->command = kind_4;
+    line = (Moby *)(g_menu_system.items + n++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_g[setting_f]);
-    line->kind = kind_4;
-    line->style |= 0x8000;
+    line->command = kind_4;
+    line->flags |= 0x8000;
     if ((g_equipment_bits >> 12) & 1) {
-        line = (MenuLine *)(g_menu_system.items + n++ * 0x100);
+        line = (Moby *)(g_menu_system.items + n++ * 0x100);
         moby_init_instance(line, 0x10E2);
-        line->kind = 5;
+        line->command = 5;
     }
     if ((g_equipment_bits >> 13) & 1) {
-        line = (MenuLine *)(g_menu_system.items + n++ * 0x100);
+        line = (Moby *)(g_menu_system.items + n++ * 0x100);
         moby_init_instance(line, 0x10E4);
-        line->kind = 6;
+        line->command = 6;
     }
     if (setting_g != 0) {
-        line = (MenuLine *)(g_menu_system.items + n++ * 0x100);
+        line = (Moby *)(g_menu_system.items + n++ * 0x100);
         moby_init_instance(line, g_robot_part_ids_h[setting_g]);
-        line->kind = 7;
+        line->command = 7;
     }
     for (i = 0; i < n; i++) {
-        line = (MenuLine *)(g_menu_system.items + i * 0x100);
-        line->width = 0x1FF;
+        line = (Moby *)(g_menu_system.items + i * 0x100);
+        line->draw_dist = 0x1FF;
         gfx_pack_render_command_fields(line, 0x202020, 14, 14, 0);
-        line->width = 0xFF;
-        line->b31 = 1;
-        line->b30 = 0xFF;
-        if (line->text == 0x10E3) {
-            line->b23 = 0xFF;
+        line->draw_dist = 0xFF;
+        line->in_view = 1;
+        line->update_dist = 0xFF;
+        if (line->oclass == 0x10E3) {
+            line->alpha = 0xFF;
         }
-        line->b20 = 0;
-        line->w98 = 0;
-        line->alpha = 1.0f;
-        line->colour[0] = 0.211843f;
-        line->colour[1] = 0.33421f;
-        line->colour[2] = -2.782353f;
-        func_002A0F48(line);
+        line->state = 0;
+        line->collision = 0;
+        line->scale = 1.0f;
+        line->rot[0] = 0.211843f;
+        line->rot[1] = 0.33421f;
+        line->rot[2] = -2.782353f;
+        refresh_moby_spatial_bounds(line);
     }
     g_menu_system.count = n;
     g_menu_system.timer = 300;

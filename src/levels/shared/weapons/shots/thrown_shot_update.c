@@ -13,6 +13,7 @@
 #include "game/render.h"
 #include "game/collision.h"
 #include "game/save.h"
+#include "game/gameplay.h"
 
 typedef struct __attribute__((packed, aligned(4))) { long long a; int b; } QueryParams;
 typedef struct { char *target; int zero; } QueryExclude;
@@ -23,16 +24,13 @@ extern const QueryParams g_thrown_shot_query_params;
 extern char g_hero_l00_position[];
 extern int g_thrown_shot_initialized SDATA(D_L00_001B0134);
 
-extern int StartAttachedEffect(void *, int, int);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void spark_spawn_targeted(void *, void *, int);
 extern void part_spawn_spark_burst(void *);
 extern void spark_destroy_moby_free_slot(void *);
 extern void spark_update_targeted(void *);
 extern void glow_ring_update_entries(void *);
 extern void ref_L00_003CA730_00(void *, void *);
-extern int coll_process_hit(void *, int, void *, int, float);
-extern int CollLine(void *, void *, int, void *, int);
+extern int coll_process_hit(void *, float, int, void *, int);
 extern char *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, void *,
                            float, float, float, int, void *);
 
@@ -61,7 +59,7 @@ void thrown_shot_update(Moby *self)
         part_steer_effect_direction(vars->effect_slot, vars, 0);
         FastVecAdd(self->position, self->position, vars);
         snd_set_voice_pitch_bend(vars->sound, vars->start_pitch + math_random_int_range(-200, 200));
-        hit_count = coll_process_hit(self->position, 0, self, 0, 0.45f);
+        hit_count = coll_process_hit(self->position, 0.45f, 0, self, 0);
         for (i = 0; i < hit_count; i++) {
             hit_object = ((Candidate *)g_area_hit_targets)[i].item;
             hit_info = moby_get_target_info(hit_object);

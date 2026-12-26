@@ -1,6 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_L16_004114A0, the PAL copy of func_L16_0040C5F0: the same C, where rename func_002C6DD8 becomes func_PAL_002C7B18; wrap func_002A7820(D_L16_001B15E8,D_L16_001B15EC[0]) (((int). */
+/* part_spawn_sparkle_in_triangle_pal, the PAL copy of part_spawn_sparkle_in_triangle: the same C, where rename part_spawn_trail_2 becomes part_spawn_trail_2_pal; wrap math_random_int_range(g_sparkle_lifetime_min,g_sparkle_lifetime_max[0]) (((int). */
 #include "structs/vector.h"
 typedef struct { VecQuad rows[3]; } Triangle;
 extern char *part_spawn_trail_2_pal(void *,void *,int,float);

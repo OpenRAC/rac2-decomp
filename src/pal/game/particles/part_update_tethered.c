@@ -1,10 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_PAL_002C0078, the PAL copy of func_002BF390: the same C, where each D_001AA36x - 1.0f is scaled by 1.2f. */
+#include "game/math.h"
+#include "game/particles.h"
+/* part_update_tethered_pal, the PAL copy of part_update_tethered: the same C, where each D_001AA36x - 1.0f is scaled by 1.2f. */
 #include "structs/vector.h"
 
-extern s32 FastDecTimer();
-extern void part_kill();
 extern f32 g_tether_scale_a __attribute__((sda));
 extern f32 g_tether_scale_b __attribute__((sda));
 

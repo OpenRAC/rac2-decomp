@@ -9,10 +9,10 @@ extern char *g_group_l20_member_table;
 extern unsigned short *g_group_l20_id_lists[];
 extern int g_group_count __attribute__((sda));
 
-/* Returns the object at state+0x238 unless func_L03_003CA138 or func_L20_00449AD8 rejects
+/* Returns the object at state+0x238 unless moby_is_first_state or moby_get_targeted_flag rejects
    it; then the member of the group at state+0x218 nearest to this object (within 200,
-   skipping those func_00312B58 accepts), or 0.  The loop is the group-iteration form used
-   by func_00325DA0. */
+   skipping those moby_is_state_six accepts), or 0.  The loop is the group-iteration form used
+   by group_sync_counter. */
 /* Chooses a target for the enemy. It keeps its current one if that is still good, otherwise the nearest valid object of its group within 200 units. */
 char *yeedil_boss_find_group_target(Moby *object)
 {

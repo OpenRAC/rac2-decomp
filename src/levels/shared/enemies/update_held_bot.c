@@ -16,6 +16,7 @@
 #include "game/audio.h"
 #include "game/animation.h"
 #include "game/render.h"
+#include "structs/impact.h"
 
 
 /* One frame at 60 Hz, and degrees to radians, as the retail constants fold. */
@@ -103,9 +104,9 @@ typedef struct {
     char unknown1C[0x54];
 } SlotAE900 __attribute__((aligned(16)));
 typedef struct { char header[0x70]; SlotAE900 slots[52]; } SoundVoiceTable;
-#define SLOT_AE900(i) (D_00188660.slots[(i)])
+#define SLOT_AE900(i) (g_sound_state.slots[(i)])
 
-/* 0x50-byte effect template copied to the stack for func_00312B70. */
+/* 0x50-byte effect template copied to the stack for moby_spawn_template_effect. */
 typedef struct { Vec4 v; char rest[0x40]; } EffectTemplate;
 
 /* Four per-kind rates, 4-byte aligned: copied with unaligned doubleword moves. */
@@ -137,14 +138,9 @@ extern void UpdateMobyLinks(void);
 extern int PredictMineImpact(VarsAE900 *, MobyAE900 *, int);
 extern float math_clamp_angle_step(float, float, float);
 extern void *SpawnDistanceFadedParticle(void *, void *, unsigned int, float, float, int, float, int, int);
-extern int CollLine(void *, void *, int, void *, void *);
-extern void RippleDisturb(int, int, int, float, float, float, float);
-extern int FastDecTimer(void *);
-extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern int coll_process_hit(void *, int, void *, void *, float);
+extern int coll_process_hit(void *, float, int, void *, void *);
 extern char *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 extern char *part_spawn_falling_drop(void *, void *, int, int, float, int, int);
-extern void * moby_spawn_template_effect(void *, void *, int, int);
 
 /* Leaves the current state: stops the owned sound and resets the fall. */
 #define DETACH_AE900() \
@@ -154,7 +150,7 @@ extern void * moby_spawn_template_effect(void *, void *, int, int);
         sound = vars->sound; \
         if (sound != -1) { \
             if (SLOT_AE900(sound).owner == moby && SLOT_AE900(sound).active) \
-                func_002E59F8(sound); \
+                snd_stop_voice(sound); \
         } \
         vars->sound = -1; \
         vars->timer34 = 0x78; \
@@ -497,7 +493,7 @@ void UpdateHeldBot(MobyAE900 *moby)
                 make_hit_descriptor(&t140, moby, 0x10000, &t120, (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->damage);
                 qcopy(&probe_position, &moby->pos);
                 probe_position.f[2] += 0.35f;
-                if (coll_process_hit(&probe_position, 0x10, moby, &t140, 0.35f)) {
+                if (coll_process_hit(&probe_position, 0.35f, 0x10, moby, &t140)) {
                     MobyAE900 *blocker = g_collision_result.hit;
 
                     if (blocker && blocker->oClass != 0x363 && blocker->oClass != 0x81F && blocker->oClass != 0x458
@@ -528,9 +524,9 @@ void UpdateHeldBot(MobyAE900 *moby)
             }
         }
         {
-            char *link = moby_get_hit(moby, 0x830000, 0);
+            Impact *link = moby_get_hit(moby, 0x830000, 0);
 
-            if (link && *(MobyAE900 **)(link + 0x20) && (*(MobyAE900 **)(link + 0x20))->oClass != moby->oClass)
+            if (link && *(MobyAE900 **)(&link->source) && (*(MobyAE900 **)(&link->source))->oClass != moby->oClass)
                 moby->bBC = 1;
         }
         moby->bA8 = 0xFF;
@@ -588,7 +584,7 @@ void UpdateHeldBot(MobyAE900 *moby)
 
                 if ((&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level)
                     radius = 3.0f;
-                count = coll_process_hit(&moby->pos, 0x10, moby, 0, radius);
+                count = coll_process_hit(&moby->pos, radius, 0x10, moby, 0);
                 t120.q = (VecQuad)moby->pos.q;
                 moby_queue_knockback_for_nodes(moby, &t120, g_area_hit_targets, count, 0, 0x810000, 4, 1, (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->damage, 0.25f, 1.5f);
             }

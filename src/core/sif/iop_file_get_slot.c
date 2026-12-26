@@ -1,25 +1,17 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 #include <stdarg.h>
 
      /* DeleteSema */
-extern int r1_func_00118CB0(int);
 
 typedef signed int s32_1B4C8;
 
-extern s32_1B4C8 r1_func_00118CB0();
 
 extern int r1_D_0012FDA0;
 
 extern char r1_D_00157E80[];
 
-extern s32 r1_func_00118C90(s32);
-
-extern s32 r1_func_00118CB0(s32);
-
-extern int r1_func_00118C70(void *);
-
-extern s32_1B4C8 r1_func_00118C70();
 
 extern int r1_D_0012FD9C;
 
@@ -46,7 +38,6 @@ void *iop_file_get_slot(unsigned int index) {
     return slot;
 }
 
-extern int r1_func_00118CA0(int);
 typedef struct {
     s32 v;
 } __attribute__((packed)) Word;

@@ -629,7 +629,6 @@
 #define g_str_water_raft_debug                      D_L01_002A4E20
 #define g_burst_particle_config                     D_L01_002A4E78
 #define g_str_l01_message_trigger_debug_2           D_L01_002A50F0
-#define HeroUpdate                                  func_L01_00228E08
 #define hero_get_weapon_anim_id                     func_L01_002A7248
 #define hero_update_subsystems                      func_L01_002A84D8
 #define game_update_frame                           func_L01_002A8C48

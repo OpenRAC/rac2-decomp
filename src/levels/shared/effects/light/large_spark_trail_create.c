@@ -18,7 +18,7 @@ extern void ref_L00_003FCA40_02(void);
 
 /* The allocator hands out a 0xD9C-byte object; the object is set up (flag halfword, three
    header bytes), the second argument's vector is copied into it, the object is normalised
-   twice and added to the first argument, and the level's own copy of func_L00_003FD178 runs
+   twice and added to the first argument, and the level's own copy of SpawnParticleTrailBurst runs
    on it. */
 /* Creates a short-lived trail object from a start point, direction and position, and returns it. */
 char *large_spark_trail_create(char *origin, char *direction, VecQuad *position, int owner)

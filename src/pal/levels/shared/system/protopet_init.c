@@ -8,7 +8,6 @@
 #include "structs/hero.h"
 #include "pvars/protopet.h"
 extern void protopet_reset_to_idle(u8 *);
-extern s32 moby_set_table_entry_byte(u8 *, s32, s32);
 extern u8 *g_moby_l18_table MACRO_ADDR;
 typedef struct {
     u8 reserved00[0x20];
@@ -129,5 +128,3 @@ stop:
     if (state->linked_pet) protopet_set_ready_flag(state->linked_pet);
     if (g_hero.state.current == HERO_STATE_STAND_STILL && (u32)(object->state - 9) < 4) moby_set_state(object, 6, -1);
 }
-
-

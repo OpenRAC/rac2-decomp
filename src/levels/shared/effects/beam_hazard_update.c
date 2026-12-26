@@ -5,14 +5,16 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/collision.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/math.h"
 
 extern int g_beam_hazard_initial_timer __attribute__((sda)), g_beam_hazard_timer_base __attribute__((sda)), g_beam_hazard_timer_extra __attribute__((sda)), g_beam_hazard_second_timer __attribute__((sda)), g_beam_hazard_reset_timer __attribute__((sda));
 extern float g_beam_hazard_height_offset __attribute__((sda)), g_beam_hazard_sweep_radius_start __attribute__((sda)), g_beam_hazard_sweep_radius_end __attribute__((sda));
-extern void euler_rotation_basis(void *,void *), moby_set_state(void *,int,int), gfx_add_draw_callback_third(void *,void *), moby_place_by_state(void *), part_spawn_twin_puffs(void *), FastVecSub(void *,void *,void *), snd_stop_voice(int);
-extern int FastDecTimer(void *);
-extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
-extern int fast_bsphere_check(void *,float),snd_is_voice_playing_for_owner(void *,int),snd_start_in_slot(int,int,void *);
-extern float vec_distance_squared_xy(void *,void *),FastVecLength(void *);
+extern void moby_place_by_state(void *), part_spawn_twin_puffs(void *);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 /* Runs a timed hazard that waits, warns, then fires a harmful beam at the player when close, with sound and sparks. */
 void beam_hazard_update(Moby *moby) {
     BeamHazardVars *vars; Vec4 center,beam_start,beam_end,closest_point,from_closest,beam_vector; float fraction; unsigned short initial_timer;
@@ -55,8 +57,8 @@ void beam_hazard_update(Moby *moby) {
                     FastVecSub(&from_closest,&beam_start,&closest_point); FastVecSub(&beam_vector,&beam_start,&beam_end);
                     fraction=FastVecLength(&from_closest); fraction/=FastVecLength(&beam_vector);
                     if(fraction<0)fraction=0; if(fraction>1)fraction=1;
-                    coll_sweep_from_object(moby,&closest_point,0x10001,0,1,0,g_beam_hazard_sweep_radius_start+(g_beam_hazard_sweep_radius_end-g_beam_hazard_sweep_radius_start)*fraction,(unsigned char)vars->unk_14,1);
-                } else coll_sweep_from_object(moby,moby->position,0x10001,0,1,0,g_beam_hazard_sweep_radius_start,(unsigned char)vars->unk_14,1);
+                    coll_sweep_from_object(moby, &closest_point, g_beam_hazard_sweep_radius_start+(g_beam_hazard_sweep_radius_end-g_beam_hazard_sweep_radius_start)*fraction, 0x10001, (unsigned char)vars->unk_14, 1, 0, 1, 0);
+                } else coll_sweep_from_object(moby, moby->position, g_beam_hazard_sweep_radius_start, 0x10001, (unsigned char)vars->unk_14, 1, 0, 1, 0);
                 part_spawn_twin_puffs(moby); gfx_add_draw_callback_third(moby_place_by_state,moby);
             }
             FastDecTimer(&vars->timer_32);

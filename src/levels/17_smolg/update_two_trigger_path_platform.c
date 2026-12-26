@@ -6,6 +6,8 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "pvars/two_trigger_platform.h"
+#include "game/collision.h"
 
 
 /* The platform's per-object variables (object + 0x68). */
@@ -39,14 +41,13 @@ extern float g_platform_wait_seconds __attribute__((sda));
 extern float g_platform_speed_step __attribute__((sda));
 extern float g_platform_height NOT_SDA;
 extern void platform_move_along_path_by_timer(void *, void *, void *, float);
-extern int CollLine(void *, void *, int, void *, void *);
 
 /* Pulses the colour, then runs the two controllers: timed travel along each path, and for the
  * second one a hold, a fall and a landing. */
 void UpdateTwoTriggerPathPlatform(Moby *object)
 {
     Vec4 old, delta, lower, upper;
-    PlatformVars *state = (PlatformVars *)object->pvars;
+    TwoTriggerPlatformVars *state = object->pvars;
     float angle = (float)(g_flash_frame_counter % 150) * 0.006666667f * 2.0f * 3.1415927f;
 
     if (angle > 3.1415927f)
@@ -61,90 +62,90 @@ void UpdateTwoTriggerPathPlatform(Moby *object)
             *(VecQuad *)object->position = *(VecQuad *)(g_path_l17_table[state->path2] + 16);
     }
     if (state->trigger1 != -1 && state->path1 != -1) {
-        char *trigger = g_moby_l17_pool + state->trigger1 * 256;
+        Moby *trigger = g_moby_l17_pool + state->trigger1 * 256;
         char *path = g_path_l17_table[state->path1];
 
-        switch (state->state1) {
+        switch (state->needs_hero) {
         case 0:
-            if (!trigger || *(u8 *)((u8 *)trigger + 0x20) == 254 || *(u8 *)((u8 *)trigger + 0x20) == 253 ||
-                *(u8 *)((u8 *)trigger + 0x20) == state->target) {
-                state->timer = 0;
-                state->state1 = 1;
+            if (!trigger || trigger->state == 254 || trigger->state == 253 ||
+                trigger->state == state->target) {
+                state->phase = 0;
+                state->needs_hero = 1;
             }
             break;
         case 1:
-            state->timer += 1.0f;
-            if (state->timer >= g_platform_move_seconds_a * 60.0f)
-                state->timer = g_platform_move_seconds_a * 60.0f;
+            state->phase += 1.0f;
+            if (state->phase >= g_platform_move_seconds_a * 60.0f)
+                state->phase = g_platform_move_seconds_a * 60.0f;
             platform_move_along_path_by_timer(object, path, &old, g_platform_move_seconds_a);
-            if (state->timer >= g_platform_move_seconds_a * 60.0f) {
+            if (state->phase >= g_platform_move_seconds_a * 60.0f) {
                 state->wait = 0;
-                state->state1 = 2;
+                state->needs_hero = 2;
             }
             break;
         case 2:
-            if (state->state2)
+            if (state->unk_BC)
                 break;
             state->wait += 1.0f;
             if (state->wait >= g_platform_wait_seconds * 60.0f) {
-                state->state1 = 3;
-                *(u8 *)((u8 *)trigger + 0xbc) = 0;
-                state->timer = g_platform_move_seconds_a * 60.0f;
+                state->needs_hero = 3;
+                trigger->command = 0;
+                state->phase = g_platform_move_seconds_a * 60.0f;
             }
             break;
         case 3:
-            state->timer -= 1.0f;
-            if (state->timer <= 0.0f)
-                state->timer = 0;
+            state->phase -= 1.0f;
+            if (state->phase <= 0.0f)
+                state->phase = 0;
             platform_move_along_path_by_timer(object, path, &old, g_platform_move_seconds_a);
-            if (state->timer <= 0.0f)
-                state->state1 = 0;
+            if (state->phase <= 0.0f)
+                state->needs_hero = 0;
             break;
         }
     }
     if (state->trigger2 != -1 && state->path2 != -1) {
         char *path = g_path_l17_table[state->path2];
-        char *trigger = g_moby_l17_pool + state->trigger2 * 256;
+        Moby *trigger = g_moby_l17_pool + state->trigger2 * 256;
         int allow;
         float height;
 
-        switch (state->state2) {
+        switch (state->unk_BC) {
         case 0:
             allow = 0;
-            if (state->trigger1 == -1 || state->state1 == 2)
+            if (state->trigger1 == -1 || state->needs_hero == 2)
                 allow = 1;
             if (allow) {
                 int index = state->gate;
 
                 if (index != -1 && *(u8 *)((u8 *)(g_moby_l17_pool + index * 256) + 0x20) != 3)
                     allow = 0;
-                if (allow && (!trigger || *(u8 *)((u8 *)trigger + 0x20) == 254 || *(u8 *)((u8 *)trigger + 0x20) == 253 ||
-                              *(u8 *)((u8 *)trigger + 0x20) == state->target)) {
-                    state->timer = 0;
-                    state->state2 = 1;
+                if (allow && (!trigger || trigger->state == 254 || trigger->state == 253 ||
+                              trigger->state == state->target)) {
+                    state->phase = 0;
+                    state->unk_BC = 1;
                 }
             }
             break;
         case 1:
-            state->timer += 1.0f;
-            if (state->timer >= g_platform_move_seconds_b * 60.0f)
-                state->timer = g_platform_move_seconds_b * 60.0f;
+            state->phase += 1.0f;
+            if (state->phase >= g_platform_move_seconds_b * 60.0f)
+                state->phase = g_platform_move_seconds_b * 60.0f;
             platform_move_along_path_by_timer(object, path, &old, g_platform_move_seconds_b);
-            if (state->timer >= g_platform_move_seconds_b * 60.0f) {
+            if (state->phase >= g_platform_move_seconds_b * 60.0f) {
                 state->wait = 0;
-                state->state2 = 2;
+                state->unk_BC = 2;
             }
             break;
         case 2:
             state->wait += 1.0f;
             if (state->wait >= g_platform_wait_seconds * 60.0f) {
-                if (!IsPointInCuboid(g_hero.motion.pos, state->player)) {
-                    state->state2 = 3;
+                if (!IsPointInCuboid(g_hero.motion.pos, state->cuboid)) {
+                    state->unk_BC = 3;
                     snd_play_from_class_bank(1, 0, object, 0x93b);
-                    *(u8 *)((u8 *)trigger + 0xbc) = 0;
-                    state->speed = 0;
+                    trigger->command = 0;
+                    state->unk_C4 = 0;
                 } else {
-                    state->speed -= 1.0f;
+                    state->unk_C4 -= 1.0f;
                 }
             }
             break;
@@ -158,17 +159,17 @@ void UpdateTwoTriggerPathPlatform(Moby *object)
             else
                 height = 0.0f;
             if (height < object->position[2]) {
-                state->speed += g_platform_speed_step * 0.0002777777845f;
-                object->position[2] -= state->speed;
+                state->unk_C4 += g_platform_speed_step * 0.0002777777845f;
+                object->position[2] -= state->unk_C4;
             } else {
-                state->speed = 0;
+                state->unk_C4 = 0;
                 object->position[2] = height;
-                state->state2 = 0;
+                state->unk_BC = 0;
                 PlayMobySound(0, 0, object);
             }
             break;
         }
     }
     FastVecSub(&delta, object->position, &old);
-    moby_ride_from_poses(&state->bounds, &delta, object->rot, object->rot);
+    moby_ride_from_poses(&state->pad_050, &delta, object->rot, object->rot);
 }

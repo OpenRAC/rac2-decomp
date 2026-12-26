@@ -8,8 +8,8 @@ extern void *moby_spawn_bolt_pickup_pal(char *, float *, float *, int, int, int)
 extern int g_slot_machine_debris_budget __attribute__((sda));
 
 /* Spawns five particles at the actor (the ids 0xCA5 to 0xCA9, each with a random velocity in a
-   0.0167-scaled box rotated by the matrix at +0xC0), then, while D_L02_001B096C stays above 0, up
-   to five more (-5 each) through func_PAL_00303578 around a point near the actor. */
+   0.0167-scaled box rotated by the matrix at +0xC0), then, while g_slot_machine_debris_budget stays above 0, up
+   to five more (-5 each) through moby_spawn_bolt_pickup_pal around a point near the actor. */
 void part_spawn_slot_machine_debris_pal(Moby *moby) {
     float velocity[4] __attribute__((aligned(16)));
     float point[4] __attribute__((aligned(16)));

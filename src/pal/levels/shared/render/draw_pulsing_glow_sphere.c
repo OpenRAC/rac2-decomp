@@ -1,4 +1,4 @@
-/* func_PAL_L04_00411778, the PAL copy of func_L04_0040D148: the same C. */
+/* draw_pulsing_glow_sphere_pal, the PAL copy of DrawPulsingGlowSphere: the same C. */
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"

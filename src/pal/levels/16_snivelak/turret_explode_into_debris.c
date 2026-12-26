@@ -35,4 +35,3 @@ void turret_explode_into_debris_pal(Moby *moby) {
         cam_moby_create_pal(moby, 2, class_id, i, moby->position, moby->rot, velocity, 0xFF, speed, life);
     }
 }
-

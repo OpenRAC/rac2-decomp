@@ -21,4 +21,3 @@ int level_l00_call_module_handler_with_arg_9_us2(int a0, int a1)
     if (v == 0) return a0;
     return func_003387A0_1(v + 0x36F28, a0, a1);
 }
-

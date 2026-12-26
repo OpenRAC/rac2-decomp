@@ -9,7 +9,7 @@
 #include "game/ui.h"
 #include "game/save.h"
 #include "game/animation.h"
-/* func_PAL_L11_004676D0, the PAL copy of func_L11_004618C0: the same C with 50 Hz timers, sound ids and
+/* joba_purchase_controller_update_pal, the PAL copy of UpdateJobaPurchaseController: the same C with 50 Hz timers, sound ids and
    both look rates scaled by 1.44 (1.2 squared), which the two calls at the end share. */
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -32,9 +32,7 @@ extern int g_level_state_flags[] __attribute__((sda));
 extern int g_arena_state[] MACRO_ADDR;
 extern void moby_reset_matching_effects_alt(u8 *);
 extern void hero_reset_position_and_direction_pal(float *, float *, int, int);
-extern void level_apply_index_for_key(int);
 extern void value_set_entry_by_index_pal(int, int);
-extern int FastDecTimer(void *);
 extern void anim_start_blended_pal(u8 *, int, int, int);
 
 /* Per-frame update of the Joba vendor: it waits for the player, runs the purchase flow (price check, prompts, bolts and unlock) and keeps its head turned toward the player (PAL: 50 Hz timings). */

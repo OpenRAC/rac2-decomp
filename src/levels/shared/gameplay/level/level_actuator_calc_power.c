@@ -1,10 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
 
-/* Level counterpart of func_0026F810. Scratch-array layout and pointer updates
+/* Level counterpart of ActuatorCalcPower. Scratch-array layout and pointer updates
  * follow RAC1 actuator_CalcPower, src/game/actuator.c
  * (OpenRAC/Lombyte, GPL-3.0). */
-extern float IntToFloat(int), FastCos(float);
 typedef struct {
     unsigned char kind, permanent, output, multiply;
     short delay, duration, frame, rise, fall;

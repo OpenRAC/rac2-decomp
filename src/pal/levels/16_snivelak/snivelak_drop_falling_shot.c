@@ -19,4 +19,3 @@ void snivelak_drop_falling_shot_pal(Moby *owner)
     part_spawn_spinning_fragment(owner, point, acceleration, 1,
                       0.008f, (float)state->info.attack_damage[1]);
 }
-

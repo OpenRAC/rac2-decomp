@@ -32,9 +32,7 @@ extern int g_pickup_color_b SDATA(D_L02_001B0788);
 extern int D_L02_001B0788_abs[] __asm__("D_L02_001B0788") __attribute__((sda));
 extern int g_frame_l02_counter[] __attribute__((sda));
 extern void DrawPulsingRingEffect(void *);
-extern float FastCos(float),FastSin(float);
 extern void *part_spawn_hero_relative(void *,void *,int,float,int,int,int);
-extern float vec_distance_xy(void *,void *),math_fabs(float);
 typedef struct {
     int other, first, second; char pad0[8]; int auxiliary;
     float angle, angle2, fade; char pad1[4]; int color0, color1, alpha;

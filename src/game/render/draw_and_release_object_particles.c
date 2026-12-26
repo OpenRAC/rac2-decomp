@@ -1,8 +1,10 @@
-/* func_00329488: draw every particle in the pool that belongs to an object, then release them.
+/* DrawAndReleaseObjectParticles: draw every particle in the pool that belongs to an object, then release them.
    Its own unit for -fno-gcse: each loop loads the pool's address in its own preheader. The pool
    address is an int in the first loop so that the counter survives and the loop test stays on i. */
 #include "common.h"
+#include "structs/effect_record.h"
 #include "vector_math.h"
+
 
 typedef struct {
     float v[4];
@@ -20,15 +22,11 @@ typedef struct {
     int pad3C;
 } F328Tail;
 
-typedef struct {
-    float m[4];
-    F328Tail t;
-} F328Particle;
 
-extern F328Particle g_object_particles[300];
+extern EffectRecord g_object_particles[300];
 extern void gfx_set_gs_register_constant(void);
 extern void stub_no_op(void);
-extern void gfx_draw_billboard_quad_with_uv(float, float, float, void *, int, float **);
+extern void gfx_draw_billboard_quad_with_uv(void *, int, float **, float, float, float);
 extern void part_draw_object_particle(char *);
 
 /* Draws every particle that belongs to an object, first as soft glows and then as flat quads. */
@@ -41,27 +39,27 @@ void DrawAndReleaseObjectParticles(void *owner) {
     max_alpha = 128.0f;
     for (i = 0; i < 300; i++) {
         int base = (int)g_object_particles;
-        F328Particle *particle = (F328Particle *)(base + i * 80);
-        float *pos = particle->m;
-        if (particle->t.owner != owner)
+        EffectRecord *particle = (EffectRecord *)(base + i * 80);
+        float *pos = particle->position;
+        if (particle->owner != owner)
             continue;
-        if (particle->t.f30 < (particle->t.f34 >> 1))
-            fade = IntToFloat(particle->t.f30) / IntToFloat((particle->t.f34 >> 1));
+        if (particle->timer < (particle->life >> 1))
+            fade = IntToFloat(particle->timer) / IntToFloat((particle->life >> 1));
         else
             fade = 1.0f;
         alpha = FloatToInt(fade * max_alpha);
-        wave = FastCos(particle->t.phase);
+        wave = FastCos(particle->angle);
         pulse = (wave + 1.0f) * 0.5f;
         b = pulse * (fade * -0.025f);
         glow_position[2] = glow_position[1] = glow_position[0] = wave * 0.05f;
         FastVecAdd(glow_position, glow_position, pos);
-        gfx_draw_billboard_quad_with_uv((particle->t.half_size + particle->t.half_size) * pulse, b, 0.08f, glow_position, alpha, 0);
+        gfx_draw_billboard_quad_with_uv(glow_position, alpha, 0, (particle->size + particle->size) * pulse, b, 0.08f);
     }
     stub_no_op();
     for (i = 0; i < 300; i++) {
-        F328Particle *base = g_object_particles;
-        F328Particle *particle = &base[i];
-        if (particle->t.owner == owner)
+        EffectRecord *base = g_object_particles;
+        EffectRecord *particle = &base[i];
+        if (particle->owner == owner)
             part_draw_object_particle((char *)particle);
     }
 }

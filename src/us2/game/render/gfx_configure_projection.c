@@ -3,7 +3,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 
-/* func_US2_0027B858, the v2.00 copy of func_0027B2F8: the same C without the unk_A0 and unk_A4 stores. */
+/* gfx_configure_projection_us2, the v2.00 copy of gfx_configure_projection: the same C without the unk_A0 and unk_A4 stores. */
 
 /* Partial view of the shared screen/render state. */
 typedef struct {
@@ -56,7 +56,7 @@ void gfx_configure_projection_us2(int width, int height, float scale, float limi
     UpdateViewContext();
 }
 
-/* func_US2_0027B988, the v2.00 copy of func_0027A9F0: the unk_A0 and unk_A4 stores go, and a call replaces the last four. */
+/* gfx_init_view_context_us2, the v2.00 copy of gfx_init_view_context: the unk_A0 and unk_A4 stores go, and a call replaces the last four. */
 /* Sets the default screen size and view limits from the display adjust offsets, then applies the display config. */
 void gfx_init_view_context_us2(void)
 {

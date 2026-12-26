@@ -5,6 +5,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "game/hero.h"
+#include "game/particles.h"
 
 #include "structs/vector.h"
 typedef union {
@@ -52,17 +54,10 @@ extern char *g_moby_base_table[] __attribute__((sda));
 extern char g_view_origin_vec[];
 extern int g_current_map_index;
 extern unsigned char g_level_progress_flags[];
-extern void music_Unpause(void), cloud_destroy_leftover_objects(void), entry_init_all_registered(void);
-extern void hero_set_state_value_b(int), hero_set_state_value_a(int);
-extern int level_get_saved_value_b(void *);
+extern void cloud_destroy_leftover_objects(void);
 extern void entry_spawn_list_objects_with_flag_pal(void *, int);
-extern GateObject *CreateMoby(int);
-extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *), fast_vec_dist(void *, void *);
 extern void hrugis_finish_mission_reward_pal(void *, int), hrugis_reset_mission_state(void *);
 extern int level_l00_call_module_handler_with_arg_9_pal(void *, int);
-extern void hero_add_clamped_stat(float);
-extern void effect_set_enabled(void *, int), effect_set_color(void *, int);
 extern char *pickup_spawn_if_not_taken_pal(void *, int, int, int);
 
 /* Updates the gate course mission (PAL): on the first call it resets the state and spawns the first

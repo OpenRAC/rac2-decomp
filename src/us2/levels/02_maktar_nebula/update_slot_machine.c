@@ -1,9 +1,13 @@
 #include "common.h"
+#include "structs/hit_info.h"
 #include "structs/impact.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 #include "pvars/slot.h"
 #include "structs/voice.h"
@@ -17,21 +21,14 @@ extern int g_slot_machine_prize_weights[] __attribute__((sda));
 extern char g_str_slot_debug_a[], g_str_slot_debug_b[];
 extern char g_zero_l02_vector[] __attribute__((sda));
 extern int g_hovering_object_count, g_player_bolts;
-extern void gfx_add_draw_callback_first(void (*)(char *), void *);
 extern void DrawScrollingTileBands(char *);
-extern int math_random_int_below(int), flag_set_first_pending(void *);
-extern void module_call_table_handler(int);
 extern void STUB_printf(char *, ...);
 extern int math_is_value_within_step_us2(char *, float);
-extern void slot_machine_update_reels(void *), slot_machine_award_prize_us2(void *), snd_stop_voice(int);
+extern void slot_machine_update_reels(void *), slot_machine_award_prize_us2(void *);
 extern void part_spawn_slot_machine_debris(void *);
-extern void part_init_effect_record(void *, void *, int, float);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern char *moby_find_group_in_state_13(int);
-extern void moby_teleport_to_new_pose(void *, void *, void *);
 extern void slot_machine_roll_result(void *);
-typedef struct { char pad[0x18]; u8 kind; u8 flags; short source_class; char tail[0x14]; } Hit;
 typedef struct { char pad[0xAA]; short class_id; } SlotActor;
 typedef struct {
     char pad0[0x20]; float health; short count; char pad26[10];
@@ -47,7 +44,7 @@ typedef struct {
 void UpdateSlotMachine_us2(Moby *actor) {
     SlotVars *state = actor->pvars;
     float point[4];
-    Hit hit;
+    HitInfo hit;
     float prize_point[4];
     Impact *contact;
     Moby *other;
@@ -131,7 +128,7 @@ void UpdateSlotMachine_us2(Moby *actor) {
         moby_compute_local_point(actor, point, 0.0f, 0.0f, 1.5f);
         part_init_effect_record(&hit, actor, 0x810001, 2.0f);
         hit.kind = 2;
-        hit.flags = 1;
+        hit.strength = 1;
         hit.source_class = ((SlotActor *)actor)->class_id;
         coll_process_hit(point, 16, actor, &hit, 4.0f);
         SpawnExplosion(actor->position, 1, 25, 20, 20, 20, 45, 0, 1, 1, 0, 0, 1.5f, 20.0f);

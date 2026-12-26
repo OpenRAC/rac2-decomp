@@ -9,16 +9,11 @@
  */
 typedef struct NanotechUpgradeVars {
     /* 0x00 */ s32 flag_index;
-    /* 0x04 */ u8 pad_04[0x1C];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x10];
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
+    /* 0x04 */ u8 pad_04[0xC];
+    /* 0x10 */ f32 phase[4];
+    /* 0x20 */ f32 rate[4];
+    /* 0x30 */ s32 alpha[4];
+    /* 0x40 */ f32 size[4];
     /* 0x50 */ f32 spin[4];
 } NanotechUpgradeVars;
 

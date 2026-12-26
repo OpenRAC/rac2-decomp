@@ -25,7 +25,7 @@ extern void object_run_effect_if_active_pal(char *arg);
 /* per-frame update of a four-state object: probes the ground below it (ctx+44 set means
    "not usable now": global flags, a blocking surface, some player states or attached/hit
    object types, or a ground normal too steep), then 0/1 wait for the player's input to
-   start (player+0x1E0 = 120 and a sound), 2 spawns a func_L00_004005B0 object after the
+   start (player+0x1E0 = 120 and a sound), 2 spawns a spider_bot_create object after the
    ctx+32 timer, 3 returns to 1 after the timer; g_hero is the player block */
 void placement_object_update_pal(Moby *obj)
 {

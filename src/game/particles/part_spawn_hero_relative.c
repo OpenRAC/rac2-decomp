@@ -7,7 +7,6 @@
 #include "vector_math.h"
 
 
-
 extern u8 *g_part_tex_ground_effect;
 
 /* Creates a light that flies and fades out. With follows_hero 1 it keeps its place next to the hero. */

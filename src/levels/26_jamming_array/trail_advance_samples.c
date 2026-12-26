@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "game/render.h"
 
-/* func_L26_003D4930 is a unit of its own: it needs the opt-in quadword-copy profile and its
+/* trail_advance_samples is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
@@ -21,11 +21,11 @@ extern int g_frame_l26_counter;
 
 extern void part_submit_group_trail_effects(u8 *a0);
 
-/* Every 8th tick of the frame word D_L26_001B1748 the object's ring of eight samples advances; the
+/* Every 8th tick of the frame word g_frame_l26_counter the object's ring of eight samples advances; the
    object's rotation angles are refreshed from its matrix, the matrix of the current slot is
    rebuilt from them and the object's position vector is copied into the slot's 16-byte record.
    When the state's stamp (+0x19C) differs from the frame word, every entity of the object's group
-   is stamped and the object is registered with func_L26_003D4AE8 first. */
+   is stamped and the object is registered with part_submit_group_trail_effects first. */
 void trail_advance_samples(Moby *moby) {
     OrbitingMobyVars *trail = moby->pvars;
     u16 *member_id;

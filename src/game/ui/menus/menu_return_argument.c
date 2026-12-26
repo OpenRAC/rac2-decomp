@@ -1,14 +1,15 @@
 #include "common.h"
 #include "structs/ui.h"
-#include "game/hero.h"
+#include "game/gameplay.h"
 #include "game/text.h"
 #include "game/ui.h"
-#include "game/gameplay.h"
+
+extern int item_list_get_selected(struct UiItemList *list);
 
 
 extern void item_list_reset(unsigned char *owner);
 
-/* Target: func_003427B0 — identity function returning its first argument */
+/* Target: item_list_construct — identity function returning its first argument */
 /* Disassembly: jr ra; move v0,a0 (MIPS delay slot) */
 /* Compiled with: -O2 -G0 -ffunction-sections */
 

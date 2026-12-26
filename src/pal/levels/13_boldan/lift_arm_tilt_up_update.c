@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* func_PAL_L13_00403080, the PAL copy of func_L13_003FE970: the same C, where template sibling func_PAL_L13_00402E14. */
+/* lift_arm_tilt_up_update_pal, the PAL copy of lift_arm_tilt_up_update: the same C, where template sibling lift_arm_tilt_down_update_pal. */
 
 extern s32 func_2AF870(u8 *);
 extern u8 g_str_rising_platform_sound[];
@@ -73,4 +73,3 @@ void lift_arm_tilt_up_update_pal(Moby *moby) {
         }
     }
 }
-

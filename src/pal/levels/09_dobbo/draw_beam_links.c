@@ -29,7 +29,7 @@ typedef struct {
 } DobboLinkScreen;
 
 /* Draws every active beam link whose bounding sphere is visible: a large and a small textured
-   quad per link, with a per-link scroll offset that advances while func_L02_002F1658() is true. */
+   quad per link, with a per-link scroll offset that advances while level_is_resident_flag_clear() is true. */
 void DrawBeamLinks_pal(Moby *moby)
 {
     Vec4 sphere, midpoint;
@@ -66,5 +66,3 @@ void DrawBeamLinks_pal(Moby *moby)
     }
     gfx_append_vectors_to_packet(2, 0x47, 0x5340BUL, 0x42, 0x8000000044UL);
 }
-
-

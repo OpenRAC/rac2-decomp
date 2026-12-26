@@ -22,7 +22,7 @@ typedef struct {
     s32 s20;
 } FlightHitRecord;
 
-extern int coll_process_hit(char *a, s32 b, s32 c, FlightHitRecord *d, f32 e);
+extern int coll_process_hit(char *a, f32 e, s32 b, s32 c, FlightHitRecord *d);
 
 /* Build and submit the projectile hit record from its owner and flight state. */
 void SubmitFlightStateHitRecord(Moby *owner, HomingProjectile4467Vars *state, char *position)
@@ -44,6 +44,5 @@ void SubmitFlightStateHitRecord(Moby *owner, HomingProjectile4467Vars *state, ch
     t.b18 = 3;
     t.b19 = 2;
     t.h1A = id;
-    coll_process_hit(position, 1, (s32)state->owner, &t,
-                  state->is_fast ? g_homing_speed_alt : g_homing_speed_normal);
+    coll_process_hit(position, state->is_fast ? g_homing_speed_alt : g_homing_speed_normal, 1, (s32)state->owner, &t);
 }

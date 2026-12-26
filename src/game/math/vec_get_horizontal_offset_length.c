@@ -1,5 +1,6 @@
 #include "common.h"
 
+
 /* Qwen draft (branch qwen/autonomy, 9650d156), checked by tools/check.py */
 // Helper function declarations, using exact symbol names from externals
 void vec_transform_by_object_or_given(char *, char *, char *, char *);
@@ -23,7 +24,7 @@ float vec_get_vertical_offset(char *object, char *vector, char *matrix) {
     return offset[2];
 }
 
-/* D_001A8CB0 is `sda`: cc1 emits its address as one `la` insn, which changes the schedule so
+/* g_origin_vector is `sda`: cc1 emits its address as one `la` insn, which changes the schedule so
    that parameter a is copied to $v0 on entry and moved to $a2 in the call's delay slot, as in
    retail. Without `sda` the copy is coalesced and the function is 116 bytes. */
 extern void FastVecSub(void *, void *, void *);

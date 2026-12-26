@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/point_light.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/camera.h"
@@ -8,12 +9,14 @@
 #include "game/render.h"
 #include "game/animation.h"
 #include "game/hero.h"
+#include "game/collision.h"
 
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "pvars/pulse_rifle.h"
 typedef union { u8 b[0x200]; s32 i[0x80]; } GameState;
 typedef union { u8 b[0x70]; s32 i[0x1C]; char *p[0x1C]; } SoundSlot;
 typedef struct {
@@ -33,8 +36,6 @@ typedef struct {
     s16 blink;
     char *target;
 } ScopeState;
-typedef struct { f32 radius, spread, power, reserved; f32 position[4]; } MuzzleLight;
-typedef struct { u8 pad[0x54]; f32 rate; u8 tail[0x88]; } WeaponEntry;
 typedef struct { u8 b[0x10]; } TargetRecord;
 extern u16 g_trigger_id_word[];
 extern u8 g_beam_weapon_index[];
@@ -51,11 +52,9 @@ extern f32 g_zoom_fov_value_d;
 extern f32 g_fast_math_ratio[];
 extern char g_camera_l00_position[];
 extern char *g_hit_l00_result[];
-extern MuzzleLight g_light_table[];
+extern PointLight g_light_table[];
 extern TargetRecord g_scoped_weapon_rumble_waves[];
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
-extern int CollLine(void *, void *, int, int, void *);
-extern int FastDecTimer(void *);
 extern int subtitle_request_voice_line_pal(int, int);
 extern int gfx_add_point_light(float, void *, u32, float);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -64,12 +63,12 @@ extern s32 hero_l00_set_move_state_pal(int, int);
 extern void gfx_update_frame_time_scales(int);
 extern void beam_fire_with_muzzle_flash_pal(void *);
 extern void beam_clear_particle_pool(int);
-#define GAME ((GameState *)D_00138180)
+#define GAME ((GameState *)g_pad_state)
 
 /* Scoped weapon update: handles the zoom camera, lock-on target marker, firing, reload and muzzle light. (PAL: this release's version) */
 void UpdateScopedWeapon_pal(Moby *moby)
 {
-    ScopeState *scope = moby->pvars;
+    PulseRifleVars *scope = moby->pvars;
     float saved[4];
     float vec_a[4];
     float vec_b[4];
@@ -84,9 +83,9 @@ void UpdateScopedWeapon_pal(Moby *moby)
         g_zoom_fov_value_d = g_zoom_saved_param_c;
         g_zoom_fov_value_a = g_zoom_saved_param_d;
         cam_set_value_target(0, 3, 1.1243411f, 0.005f, 0.2f, 0.0f);
-        if (scope->light >= 0)
-            gfx_free_point_light(scope->light);
-        scope->light = -1;
+        if (scope->muzzle_light >= 0)
+            gfx_free_point_light(scope->muzzle_light);
+        scope->muzzle_light = -1;
         g_render_state_word = 0xE0;
         gfx_update_frame_time_scales(1);
         return;
@@ -95,9 +94,9 @@ void UpdateScopedWeapon_pal(Moby *moby)
         if (moby->state == 4)
             return;
         moby->state = 4;
-        if (scope->light >= 0)
-            gfx_free_point_light(scope->light);
-        scope->light = -1;
+        if (scope->muzzle_light >= 0)
+            gfx_free_point_light(scope->muzzle_light);
+        scope->muzzle_light = -1;
         g_zoom_fov_value_b = g_zoom_saved_param_a;
         g_zoom_fov_value_c = g_zoom_saved_param_b;
         g_zoom_fov_value_d = g_zoom_saved_param_c;
@@ -159,18 +158,18 @@ void UpdateScopedWeapon_pal(Moby *moby)
         scope->locked = 0;
         scope->blink = 0;
         scope->target = 0;
-        scope->light = -1;
+        scope->muzzle_light = -1;
         scope->sound = -1;
-        scope->hud = -1;
-        scope->model = AcquireEntitySlot(moby, 0, &found);
+        scope->unk_24 = -1;
+        scope->handle = AcquireEntitySlot(moby, 0, &found);
         if (found == 0) {
-            char *record = level_get_slot_body(moby->oclass, scope->model);
-            int *size = level_get_slot_header(moby->oclass, scope->model);
+            char *record = level_get_slot_body(moby->oclass, scope->handle);
+            int *size = level_get_slot_header(moby->oclass, scope->handle);
             scope->record = record;
             *size = mem_round_up_to_16(record + 0x2300) - (int)record;
         }
-        if (scope->model >= 0)
-            beam_clear_particle_pool(scope->model);
+        if (scope->handle >= 0)
+            beam_clear_particle_pool(scope->handle);
         break;
     }
     case 1: {
@@ -242,7 +241,7 @@ void UpdateScopedWeapon_pal(Moby *moby)
         if (g_hero.item_use_locked == 0 && (g_pad_state.pressed & g_hero.items[0].button_mask) && fire) {
             if (weapon_spend_ammo(-1, 1) != 0) {
                 start_equipped_item_animation_pal();
-                scope->hud = actuator_play_waves(g_scoped_weapon_rumble_waves);
+                scope->unk_24 = actuator_play_waves(g_scoped_weapon_rumble_waves);
                 scope->fire_timer = 2;
                 moby->state = 2;
                 anim_start_blended_pal(moby, 2, 0, 0);
@@ -251,9 +250,9 @@ void UpdateScopedWeapon_pal(Moby *moby)
             }
         }
         if (!(g_pad_state.held & g_hero.items[0].button_mask) || get_ammo(-1) == 0 || g_hero.item_anim_active == 0) {
-            if (scope->hud >= 0) {
-                actuator_end_looping_waves(scope->hud);
-                scope->hud = -1;
+            if (scope->unk_24 >= 0) {
+                actuator_end_looping_waves(scope->unk_24);
+                scope->unk_24 = -1;
             }
         }
         break;
@@ -272,8 +271,8 @@ void UpdateScopedWeapon_pal(Moby *moby)
             PlayMobySound(0, 0, moby);
             beam_fire_with_muzzle_flash_pal(moby);
             {
-                WeaponEntry *weapon = (WeaponEntry *)&g_weapon_l00_table[g_beam_weapon_index[0]].is_weapon;
-                scope->reload = 1.0f / weapon->rate;
+                WeaponRow *weapon = (WeaponRow *)&g_weapon_l00_table[g_beam_weapon_index[0]].is_weapon;
+                scope->reload = 1.0f / weapon->shots_per_second;
             }
             moby->state = 3;
             if (++scope->shots == 5)
@@ -287,13 +286,13 @@ void UpdateScopedWeapon_pal(Moby *moby)
     }
     if (scope->flash != 0) {
         if (fast_dec_word_timer(&scope->flash) != 0) {
-            if (scope->light >= 0)
-                gfx_free_point_light(scope->light);
-            scope->light = -1;
+            if (scope->muzzle_light >= 0)
+                gfx_free_point_light(scope->muzzle_light);
+            scope->muzzle_light = -1;
         } else {
-            if (scope->light == -1)
-                scope->light = gfx_add_point_light(15.0f, moby->position, 0x7F608060, 0.0f);
-            if (scope->light >= 0) {
+            if (scope->muzzle_light == -1)
+                scope->muzzle_light = gfx_add_point_light(15.0f, moby->position, 0x7F608060, 0.0f);
+            if (scope->muzzle_light >= 0) {
                 float f;
                 if (g_hero.item_near_wall == 1) {
                     moby_transform_joint_to_world(moby, 0, vec_a);
@@ -304,14 +303,14 @@ void UpdateScopedWeapon_pal(Moby *moby)
                 }
                 {
                     float (*positions)[8] = (float (*)[8])g_light_table[0].position;
-                    MuzzleLight *lights;
-                    FastVecAdd(positions[scope->light], vec_a, vec_b);
-                    lights = (MuzzleLight *)((char *)positions - 0x10);
-                    lights[scope->light].position[3] = 15.0f;
+                    PointLight *lights;
+                    FastVecAdd(positions[scope->muzzle_light], vec_a, vec_b);
+                    lights = (PointLight *)((char *)positions - 0x10);
+                    lights[scope->muzzle_light].position[3] = 15.0f;
                     f = IntToFloat(scope->flash) / IntToFloat(25);
-                    lights[scope->light].spread = f;
-                    lights[scope->light].radius = f * 0.75f;
-                    lights[scope->light].power = lights[scope->light].radius;
+                    lights[scope->muzzle_light].green = f;
+                    lights[scope->muzzle_light].red = f * 0.75f;
+                    lights[scope->muzzle_light].blue = lights[scope->muzzle_light].red;
                 }
             }
         }

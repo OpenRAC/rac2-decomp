@@ -3,12 +3,10 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "vector_math.h"
-/* func_PAL_L22_002B7B08, the PAL copy of func_L22_002B7C70: the same C, where lit 0.024f becomes 0.0288f. */
+/* hero_l22_update_speed_targets_pal, the PAL copy of hero_l22_update_speed_targets: the same C, where lit 0.024f becomes 0.0288f. */
 
 
 /* Loads the level's tuning constants and starts the two subsystems. */
-/* func_L22_002A8B98 is defined in L22_002A8B98-init.c. */
-
 extern int g_pad_pressed_flags;
 
 
@@ -34,7 +32,6 @@ extern void hero_l22_update_speed_targets_pal(void);
    so each frame of the body re-materialises the base instead of keeping it
    live across the calls; the three table entries are the routines the tuning
    table points at, whose places differ from level to level. */
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 void hero_l22_update_speed_targets_pal(void) {
     Hero *hero = &g_hero;

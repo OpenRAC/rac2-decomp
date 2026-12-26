@@ -1,15 +1,16 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "game/gameplay.h"
-#include "game/collision.h"
 #include "game/animation.h"
-/* func_PAL_L04_00405268, the PAL copy of func_L04_00400EE0: the same C, where the rates become
+#include "game/collision.h"
+#include "game/gameplay.h"
+
+/* hoverbike_update_racing_movement_pal, the PAL copy of hoverbike_update_racing_movement: the same C, where the rates become
    per-50 Hz-frame values, frame counts are rescaled, the idle speed step scales by 1.44f (0.72f when
    boosted) instead of halving, and *(s32 *)(bike + 0x148) takes the 50 Hz scale ((x * 5 + 2) / 6).
-   func_L04_0040C0C0 becomes func_PAL_L04_00410678; func_L04_00413A38 becomes func_PAL_L04_00418180;
-   func_002A7470 becomes func_PAL_002A7E68; func_L04_00407078 becomes func_PAL_L04_0040B520;
-   func_0032C700 becomes func_PAL_L00_003FB330. */
+   part_l04_spawn_burst becomes part_l04_spawn_burst_pal; ResolveVehicleMovementCollisions becomes resolve_vehicle_movement_collisions_pal;
+   anim_start_blended becomes anim_start_blended_pal; debris_spawn becomes debris_spawn_pal;
+   SpawnExplosion becomes SpawnExplosion_pal. */
 #include "enums/cheat.h"
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
@@ -20,12 +21,8 @@ extern int g_race_time_ticks __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
 extern float g_scratch_direction_quad[];
 extern char g_effect_default_params[] __attribute__((sda));
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
-extern float math_approach_with_velocity(float *position, float target, float *velocity,
-                           float acceleration, float damping, float limit, int direction);
 extern void hoverbike_select_route_point(u8 *, u8 *, int);
 extern void part_spawn_impact_smoke_and_sparks(Vec4 *, int, int, float, float);
-extern int vec_apply_scaled_value(u8 *, float);
 extern void part_l04_spawn_burst_pal(Vec4 *, void *, int, int);
 extern void mat_aim_with_spring(void *a0, void *a1, void *a2, void *a3, float f1, float f2, float f3);
 extern int resolve_vehicle_movement_collisions_pal(u8 *, u8 *, u8 *, u8 *, Vec4 *, Vec4 *, Vec4 *, u8 *, int, int *,

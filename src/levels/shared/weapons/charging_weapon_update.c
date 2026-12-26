@@ -7,7 +7,7 @@
 #include "game/animation.h"
 #include "game/camera.h"
 #include "game/audio.h"
-/* func_L00_00408E58 has a unit of its own for -g: the entry pointer and the
+/* charging_weapon_update has a unit of its own for -g: the entry pointer and the
  * division are two statements, so the second one's line label sits before the
  * lwc1 and the assembler pads one nop in front of div.s (the division floor,
  * docs/build/compiler-notes.md).
@@ -16,26 +16,21 @@
  * then equal to i's at the loop guard and it outlives i, so cse keeps it as the
  * canonical register there: the guard tests done, and i is cleared separately.
  * count and timer share a stack record, which keeps the timer's address out of a
- * register that would be issued ahead of the list's address. D_L00_001A8F00 is
+ * register that would be issued ahead of the list's address. g_game_l00_mode is
  * declared plain: its macro load uses one register for the lui and the lw. */
 #include "pvars/charging_weapon.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/moby_blocks.h"
 
 extern void moby_init_first_frame(char *);
 extern void ref_L00_00408E58_00(int, int);
 extern char *spark_effect_spawn(void *, int, char *);
 extern void func_002E6EF8(void (*)(char *), char *);
 extern void gfx_draw_screen_flash_fade(char *);
-extern char *SelectBestTargetInCone(void *, void *, int *, void *, int, int, float, float, float, float, float, int, int);
-extern void func_00310440(char *);
+extern char *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, int, float, float, float, int, int);
 
-typedef struct {
-    char pad[0x54];
-    float rate;
-    char pad58[0xe0 - 0x58];
-} RateEntry;
 
 extern int g_game_l00_mode;
 extern int g_pad_held_flags __attribute__((nosda));
@@ -84,8 +79,8 @@ void charging_weapon_update(Moby *object)
             PlayMobySound(4, 0, object);
         }
         {
-            RateEntry *entry = (RateEntry *)&g_weapon_l00_table[g_charging_weapon_index].is_weapon;
-            *(f32 *)&vars->cooldown = 1.0f / entry->rate;
+            WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_charging_weapon_index].is_weapon;
+            *(f32 *)&vars->cooldown = 1.0f / entry->shots_per_second;
         }
     } else if (object->state == 2) {
         if (fast_dec_word_timer(&vars->timer_10)) {
@@ -125,18 +120,17 @@ void charging_weapon_update(Moby *object)
         hits.timer = (int *)&vars->charging_weapon_initial;
         FastMemZero16(list, 128);
         ReleaseDeadOrExpiredSlots(object);
-        SelectBestTargetInCone(object->position, v, &hits.count, list, 32, 0, 3.1415929794311523f, 1.047197699546814f, 40.0f, 0.0f,
-                      0.0f, 0, 0);
+        SelectBestTargetInCone(object->position, v, 3.1415929794311523f, 1.047197699546814f, &hits.count, list, 32, 0, 40.0f, 0.0f, 0.0f, 0, 0);
         for (i = 0; i < hits.count; i++) {
-            char *p;
+            TargetInfo *p;
             int active;
 
             qcopy_nc(out, list[i] + 16);
             p = moby_get_target_info(list[i]);
             active = 1;
             if (p) {
-                *(float *)((u8 *)out + 8) += *(float *)((u8 *)p + 0x10) * 1.5f;
-                if (*(float *)((u8 *)p + 0) > 100.0f) {
+                *(float *)((u8 *)out + 8) += p->aim_height * 1.5f;
+                if (p->health > 100.0f) {
                     active = 0;
                 }
             }
@@ -152,21 +146,21 @@ void charging_weapon_update(Moby *object)
                 }
             }
             if (active) {
-                if ((p && *(unsigned char *)((u8 *)p + 0xE) == 1) || *(unsigned char *)((u8 *)p + 0xE) == 2) {
+                if ((p && p->morph == 1) || p->morph == 2) {
                     spark_effect_spawn(out, 0, 0);
                     vars->charge_frames++;
                     SetDeathBits(list[i], 0, 3);
-                    *(unsigned char *)((u8 *)p + 0xE) = 2;
-                } else if (p && *(unsigned char *)((u8 *)p + 0xE) != 3) {
+                    p->morph = 2;
+                } else if (p && p->morph != 3) {
                     spark_effect_spawn(out, 0, 0);
                     vars->charge_frames++;
                     SetDeathBits(list[i], 0, 3);
-                    func_00310440(list[i]);
+                    DeleteMoby(list[i]);
                 }
             } else {
-                *(float *)((u8 *)p + 0) -= 20.0f;
-                if (*(float *)((u8 *)p + 0) < 0.0f) {
-                    *(float *)((u8 *)p + 0) = 0.0f;
+                p->health -= 20.0f;
+                if (p->health < 0.0f) {
+                    p->health = 0.0f;
                 }
             }
         }

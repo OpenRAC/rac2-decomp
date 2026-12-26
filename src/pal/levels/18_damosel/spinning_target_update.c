@@ -1,21 +1,17 @@
 #include "common.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "game/audio.h"
 
 #include "pvars/spinning_target.h"
 #include "structs/moby.h"
 
 extern int g_color_effect_freed_flag;
-extern s32 snd_is_voice_playing_for_owner(void *, s32);
-extern s32 PlayMobySound(s32, s32, void *);
 extern float moby_update_aim_target_strength_pal(void *, void *);
 extern void gfx_start_color_fade_pal(void *, void *);
 extern void gfx_update_color_fade_pal(void *, void *);
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-extern int snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
 extern int g_color_effect_freed_flag;
-extern s32 snd_is_voice_playing_for_owner(void *, s32);
-extern s32 PlayMobySound(s32, s32, void *);
 extern float moby_update_aim_target_strength_pal(void *, void *);
 extern void gfx_start_color_fade_pal(void *, void *);
 extern void gfx_update_color_fade_pal(void *, void *);
@@ -54,4 +50,3 @@ void spinning_target_update_pal(Moby *obj) {
         return;
     }
 }
-

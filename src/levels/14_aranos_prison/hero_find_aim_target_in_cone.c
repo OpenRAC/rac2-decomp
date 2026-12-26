@@ -1,9 +1,13 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "structs/moby_blocks.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosHeroFindVars {
@@ -16,12 +20,7 @@ extern int g_aim_extra_blocked_flag __attribute__((sda));
 extern float g_aim_l14_cone_angle __attribute__((sda)),g_aim_l14_max_distance __attribute__((sda));
 extern char *g_target_l14_list[];
 extern Vec4 g_aim_ray_start;
-typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; } Collision;
-extern Collision g_projectile_l14_collision;
-extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
-extern int CollLine(void *,void *,int,void *,void *);
-extern float fast_arc_tan(float,float),FastDiffRots(float,float),math_fabs(float),FastArcSin(float),IntToFloat(int);
-extern float vec_distance_xy(void *,void *),fast_vec_dist(void *,void *),FastVecDot(void *,void *),FastVecLength(void *);
+extern CollisionHit g_projectile_l14_collision;
 
 /* Target selection: the nearest visible candidate in front of the player within the aim cone. */
 char *hero_l14_find_aim_target_in_cone(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
@@ -30,7 +29,7 @@ char *hero_l14_find_aim_target_in_cone(Moby *obj,Vec4 *origin,float *yaw,float *
     AranosHeroFindVars *vars=obj->pvars;
     char *selected;
     Moby *candidate;
-    char *class_def;
+    TargetInfo *class_def;
     Moby *hit;
     Vec4 *pos; int disabled_count,index,accepted,visible,tries,i;
     float best=g_aim_l14_max_distance,heading,elevation,yaw_delta,distance,dot,length,angle,radius;
@@ -48,8 +47,8 @@ char *hero_l14_find_aim_target_in_cone(Moby *obj,Vec4 *origin,float *yaw,float *
         if (candidate->state==MOBY_DELETED || candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) continue;
         { Vec4 *t=&frame.target; qcopy(t,candidate->position); }
         class_def=moby_get_target_info(candidate);
-        if(!class_def || *(unsigned char *)(class_def+0xE)==3) continue;
-        FastVecScale(&frame.aim,candidate->rot_rows[2],*(float *)(class_def+0x10));
+        if(!class_def || class_def->morph==3) continue;
+        FastVecScale(&frame.aim,candidate->rot_rows[2],class_def->aim_height);
         FastVecAdd(&frame.target,&frame.target,&frame.aim);
         if(!candidate || !candidate->pclass || candidate->pclass->type!=MOBY_TYPE_CREATURE) continue;
         accepted=0;
@@ -83,7 +82,7 @@ char *hero_l14_find_aim_target_in_cone(Moby *obj,Vec4 *origin,float *yaw,float *
         angle=fast_vec_dist(&frame.aim,&frame.target);
         angle=FastArcSin(angle/(distance+distance)); angle+=angle;
         if(g_aim_l14_cone_angle*0.017453294f<angle && (class_def=moby_get_target_info(candidate))!=0) {
-            radius=IntToFloat((unsigned char)class_def[10])*0.125f;
+            radius=IntToFloat((unsigned char)class_def->radius)*0.125f;
             length=FastArcSin(radius/distance);
             if(radius<distance) { angle-=length; if(angle<0.0f) angle=0.0f; }
         }
@@ -91,10 +90,10 @@ char *hero_l14_find_aim_target_in_cone(Moby *obj,Vec4 *origin,float *yaw,float *
             visible=1;
             qcopy(&frame.ray,ray_start); tries=0;
             while(CollLine(&frame.ray,&frame.target,6,obj,0)) {
-                Collision *col;
+                CollisionHit *col;
                 if(++tries>6) break;
                 col=&g_projectile_l14_collision;
-                hit=col->hit;
+                hit=col->moby;
                 if(hit) {
                     if(hit->oclass==MOBY_CLASS_SHEEP || hit->oclass==MOBY_CLASS_DARK_SHEEP) {
                         frame.disabled[disabled_count++]=hit; hit->collision=0;

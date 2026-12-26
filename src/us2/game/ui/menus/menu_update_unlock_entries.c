@@ -27,4 +27,3 @@ void menu_update_unlock_entries_us2(void)
     g_unlock_text_ids[3] = c ? 0x2CBA : 0x2CBD;
     if (g_menu_object_flag) g_unlock_entry_slots[8].f0 = 0;
 }
-

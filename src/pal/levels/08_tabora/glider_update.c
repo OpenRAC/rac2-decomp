@@ -5,6 +5,7 @@
 #include "game/ui.h"
 #include "game/save.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 #include "pvars/glider.h"
 #include "structs/moby.h"
@@ -25,7 +26,6 @@ extern f32 func_3278F0(f32, f32);
 extern f32 func_2FA3C8(f32);
 extern f32 func_2FA3E0(f32);
 extern f32 g_ground_height_result;
-extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_request_l08_queue[];
 extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
@@ -82,4 +82,3 @@ void glider_update_pal(Moby *self) {
         break;
     }
 }
-

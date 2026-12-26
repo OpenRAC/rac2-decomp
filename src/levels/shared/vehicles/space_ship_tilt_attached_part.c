@@ -2,8 +2,8 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
-/* func_L22_003A4CA8 (576 bytes, levels 22 and 23): the dobbo-orbit twin of
- * func_L23_003C16D8, without the leading child-transform call and keyed on the
+/* space_ship_tilt_attached_part (576 bytes, levels 22 and 23): the dobbo-orbit twin of
+ * child_update_orientation, without the leading child-transform call and keyed on the
  * controller's mode byte (1..3). Same unit flags and the same qzero_nc spelling as
  * the twin: retail rebuilds the stack addresses after each quadword clear.
  */
@@ -14,10 +14,7 @@
 
 extern int g_space_ship_tilt_value __attribute__((sda));
 
-extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
-extern void func_002A05A8(void *);
-extern void func_002A0F48(void *);
-extern int FastDecTimer(short *);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
 /* Tilts and turns the ship's attached part to follow the ship, easing its roll toward the wanted angle. */
 void space_ship_tilt_attached_part(Moby *moby) {
@@ -39,14 +36,14 @@ void space_ship_tilt_attached_part(Moby *moby) {
         max_speed = pvars->move.max_turn_speed;
         angle = 0;
         /* The turn speed kept at pvars+0x458 is what gets applied as the rotation about z. */
-        math_approach_target_with_direction_mode(&angle, target_angle, accel, brake, max_speed, &pvars->brake, 0);
+        math_approach_target_with_direction_mode(&angle, target_angle, &pvars->brake, accel, brake, max_speed, 0);
         qzero_nc(angles);
         ((float *)angles)[2] = *(float *)&pvars->brake;
         euler_rotation_basis(matrix, angles);
         multiply_matrix3x3(((char *)(void *)pvars->child) + 0xC0, ((char *)(void *)pvars->child) + 0xC0, matrix);
-        func_002A05A8((void *)pvars->child);
+        MobyAnimAdvance((void *)pvars->child);
         *(unsigned short *)(((char *)(void *)pvars->child) + 0x34) |= 0x106;
-        func_002A0F48((void *)pvars->child);
+        refresh_moby_spatial_bounds((void *)pvars->child);
         FastVecScale(scratch, pvars->ship_up, -1.0f);
         mat_align_to_dir(((char *)(void *)pvars->child) + 0xC0, scratch, 0);
         pvars->space_ship_tilt = g_space_ship_tilt_value;
@@ -69,14 +66,14 @@ void space_ship_tilt_attached_part(Moby *moby) {
             max_speed = pvars->move.max_turn_speed;
             brake = pvars->move.turn_braking * 4.0f;
             return_angle = 0;
-            math_approach_target_with_direction_mode(&return_angle, target_angle, accel, brake, max_speed, &pvars->brake, 0);
+            math_approach_target_with_direction_mode(&return_angle, target_angle, &pvars->brake, accel, brake, max_speed, 0);
             qzero_nc(scratch);
             ((float *)scratch)[2] = *(float *)&pvars->brake;
             euler_rotation_basis(rotation, scratch);
             multiply_matrix3x3(((char *)(void *)pvars->child) + 0xC0, ((char *)(void *)pvars->child) + 0xC0, rotation);
-            func_002A05A8((void *)pvars->child);
+            MobyAnimAdvance((void *)pvars->child);
             *(unsigned short *)(((char *)(void *)pvars->child) + 0x34) |= 0x106;
-            func_002A0F48((void *)pvars->child);
+            refresh_moby_spatial_bounds((void *)pvars->child);
             FastVecScale(align_dir, pvars->ship_up, -1.0f);
             mat_align_to_dir(((char *)(void *)pvars->child) + 0xC0, align_dir, 0);
             FastDecTimer((short *)&pvars->space_ship_tilt);

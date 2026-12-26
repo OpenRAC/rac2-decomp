@@ -10,6 +10,7 @@
 #include "game/ui.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "game/render.h"
 
 typedef struct { char prefix[0x3C]; int abort; } SequencePlayback;
 extern SequencePlayback g_request_l00_queue;
@@ -19,19 +20,11 @@ extern int g_loader_state_word __attribute__((sda)), g_current_map_index __attri
 extern short g_sequence_active_flag;
 extern void req_flush_queue(void *);
 extern void tutorial_probe_points_update(void);
-extern void moby_update_visible_objects(void);
-extern void snd_run_callbacks(void);
 
-extern void load_relocate_world_object_parts(void);
 extern int cutscene_apply_camera_key(void);
-extern void func_002A0F48(unsigned char *);
-extern void gfx_register_overlay_draw_callback(void (*)(void *), void *);
-extern void render_environment_mapped_object(void *);
 extern void level_setup_glow_effects(void *, int);
 extern void update_moby_pulsing_glow_effects(void *);
 extern void tutorial_scene_objects_update(void);
-extern void UpdateLightingEnvironment(void);
-extern void shadow_update_direction(void);
 
 extern int g_tutorial_probe_context[];
 extern int load_queue_level_data_chunk(int);
@@ -114,7 +107,7 @@ void cutscene_update_frame(void) {
                 FastVecScale(second, path + object->next_frame * 16, object->anim_time);
                 FastVecAdd(object->position, first, second);
                 object->bounds_frame = 0xFF;
-                func_002A0F48(object);
+                refresh_moby_spatial_bounds(object);
                 if (object->oclass == 0xD54 /* moby class 3412 */) gfx_register_overlay_draw_callback(render_environment_mapped_object, object);
                 if (object->shadow_range) moby_update_ground_check(object);
                 id = object->oclass;

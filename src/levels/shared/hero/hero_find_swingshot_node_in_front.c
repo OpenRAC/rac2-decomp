@@ -4,11 +4,11 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "game/collision.h"
 
 
 extern unsigned char *g_moby_l00_list_head __attribute__((sda));
 extern float hero_score_target_by_heading(void *, int *, float, float, float, float);
-extern int CollLine(void *, void *, int, void *, int);
 
 /* Finds the nearest Swingshot Node in front of the hero and notes whether the hero can grab it. */
 void hero_find_swingshot_node_in_front(void)

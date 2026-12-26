@@ -40,13 +40,13 @@ extern void moby_hide_all(int, int);
 extern void BeginPreviewTransition(void);
 extern void gfx_lighting_init_wrapper(void);
 
-/* Applies a requested change of mode: D_001A8BB8 holds the requested mode (-2 when none) and
-   D_001A8BB0 the current one. The first dispatch runs the handler of the mode being left and the
+/* Applies a requested change of mode: g_requested_game_mode holds the requested mode (-2 when none) and
+   g_current_game_mode the current one. The first dispatch runs the handler of the mode being left and the
    second the handler of the mode being entered; unless that one holds the change (hold), the
    request becomes the current mode and is cleared. Both dispatches read the tables retail has in
-   its data (ten code addresses each, one per mode, D_0026CBB0 and D_0026CBE0); `leaving` and
+   its data (ten code addresses each, one per mode, g_mode_leave_jump_table and g_mode_enter_jump_table); `leaving` and
    `entering` only keep the labels alive. A handler reached through a table starts with no known
-   values, so D_001A8BB8 is read again where retail reads it (the compare in the first handler of
+   values, so g_requested_game_mode is read again where retail reads it (the compare in the first handler of
    mode 3) without any qualifier on the global. */
 void mode_apply_pending_change_us2(void)
 {

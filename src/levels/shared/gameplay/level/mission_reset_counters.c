@@ -1,4 +1,9 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/text.h"
 typedef struct GornConfig { int words[10]; } GornConfig;
 extern char g_mission_state[];
 extern GornConfig g_reward_slot_table[];
@@ -9,15 +14,6 @@ extern void *g_gate_first __attribute__((sda));
 extern void *g_gate_second __attribute__((sda));
 extern int g_kind_choosing_flag __attribute__((sda));
 extern int g_reward_active_flag __attribute__((sda));
-extern void entry_init_all_registered(void);
-extern void hero_set_state_value_a(int);
-extern int table_find_last_used_entry(int);
-extern void hero_set_state_value_b(int);
-extern int cam_is_mode_active(void);
-extern void table_reset_working_values(void);
-extern void level_clear_object_records(void);
-extern void ship_save_transform_state(void);
-extern void DeleteMoby(void *);
 
 /* Resets the mission's shared counters and removes its two temporary objects. */
 void mission_reset_counters(void) {

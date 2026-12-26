@@ -4,12 +4,13 @@
 #include "structs/memcard.h"
 #include "game/ui.h"
 #include "game/audio.h"
+#include "game/save.h"
 
-/* func_PAL_002DD850, the PAL copy of func_002DCB58 (src/game/save/save_slot_menu_update.c): the same C, where the
-   flag D_001B1A3C goes through func_PAL_00299518 and func_PAL_00299520, the field at D_001A8CFC
+/* save_slot_menu_update_pal, the PAL copy of save_slot_menu_update (src/game/save/save_slot_menu_update.c): the same C, where the
+   flag g_map_state_flag goes through menu_get_pending_value_pal and menu_take_pending_value_pal, the field at g_ui
    moves to 0x3CF50, the delay is 0xC0D and the menu's mode and stage values change. Compiled at -G32
-   like v1.01's unit (config/cflags.txt). The word at D_0025E9E0 gets its own %hi, not one derived
-   from D_0025E870's, so it is its own global. */
+   like v1.01's unit (config/cflags.txt). The word at g_save_menu_cursor gets its own %hi, not one derived
+   from g_page_save_question's, so it is its own global. */
 typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } PadState;
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; int f48; int stage; } SaveMenu;
 typedef struct { char p00[0x12C]; int f12c; char p130[0x40]; int f170; } SaveScreen;
@@ -34,7 +35,6 @@ extern void popup_set_row_pal(char *, int);
 extern void save_start_to_slot(int, int);
 extern void menu_set_confirm_pending(void);
 extern int menu_send_request_pal(int, char *);
-extern int request_begin_slot(int, int, int, int, int);
 extern int menu_get_pending_value_pal(void);
 extern int menu_take_pending_value_pal(void);
 

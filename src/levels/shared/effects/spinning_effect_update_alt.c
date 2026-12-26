@@ -18,7 +18,6 @@ extern float g_spin_effect_offset_a __attribute__((sda));
 extern float g_spin_effect_offset_b __attribute__((sda));
 extern int g_spin_effect_spark_count __attribute__((sda));
 extern char *g_spin_effect_target_moby __attribute__((sda));
-extern int CollLine(void *, void *, int, int, int);
 extern void part_emit_spark_burst_alt(void *, void *, int, int);
 
 /* Per-frame update for moby class 3645: spins and shrinks the effect, keeps it near the player or its owner, sprays particles, and removes it when its timer runs out. */

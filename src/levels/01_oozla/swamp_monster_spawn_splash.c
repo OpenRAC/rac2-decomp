@@ -11,9 +11,8 @@
 
 extern int g_oozla_intro_stage __attribute__((sda));
 extern char g_str_swamp_splash[];
-extern void func_002A6CF0(char *, int, int);
+extern void STUB_printf(char *, int, int);
 extern float level_get_water_height(void);
-extern void *part_spawn_ripple(void *, void *, int, float, float);
 extern float g_water_l01_height[] __attribute__((sda));
 
 
@@ -33,7 +32,7 @@ void swamp_monster_spawn_splash(Moby *object, int bubbles, int drops, int splash
         timer = (int *)(object->pvars + 0xC8);
     }
     if (timer == 0)
-        func_002A6CF0(g_str_swamp_splash, object->oclass, object->uid);
+        STUB_printf(g_str_swamp_splash, object->oclass, object->uid);
     currentFrame = g_oozla_intro_stage;
     if (currentFrame - *timer < 11)
         return;

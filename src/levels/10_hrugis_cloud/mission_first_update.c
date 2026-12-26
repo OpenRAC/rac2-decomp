@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hrugis_finish_mission_reward.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/gameplay.h"
@@ -10,27 +11,18 @@
 #include "game/math.h"
 #include "game/save.h"
 #include "game/render.h"
+#include "game/particles.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct MissionFirstVars {
-    /* 0x00 */ u8 pad_00[0x2C];
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x28];
-    /* 0x58 */ s32 timer;
-} MissionFirstVars;
 
 extern int g_cloud_puff_index __attribute__((sda));
 
 extern u8 g_cloud_puff_data[];
 
-extern int func_003179F0(void *a0, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16);
-extern f32 func_00309B38(f32 f12, f32 f13);
-extern void func_00301B98(void *a0, void *a1);
 
 extern void func_00307C68(char *a0, int a1, int a2, int a3, f32 f12, f32 f13, f32 f14);
 
 /* Three func_00307C68(p + 0x10, 11, colour, 1, ...) calls, each colour with a random
-   alpha byte; the first alpha also sets +0x1C of this level's D_L10_001C7800 record. */
+   alpha byte; the first alpha also sets +0x1C of this level's g_cloud_puff_table record. */
 extern int g_mission_progress_flag __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
 extern void cloud_destroy_leftover_objects(void);
@@ -41,7 +33,7 @@ extern int g_no_first_completion_flag __attribute__((sda));
 extern int g_mission_completion_counts __attribute__((sda));
 extern int g_state_frame_count __attribute__((sda));
 extern char *g_moby_base_table;
-extern void *CreateEnergyStrip(void *, void *, int, int, int, int, int, int, float, float, float, float);
+extern void *CreateEnergyStrip(void *, void *, int, int, int, int, float, int, int, float, float, float);
 extern void mission_store_completion_counts(void);
 
 typedef struct { int idx; u8 pad[0x28]; int f2C; } MissionState;
@@ -53,15 +45,15 @@ extern void hrugis_reset_mission_state(void *);
 
 extern u8 g_cloud_puff_table[];
 
-/* First call: resets the D_L10_001B13A4 block, marks every class-0xF85 moby, spawns 75
+/* First call: resets the g_mission_initialized block, marks every class-0xF85 moby, spawns 75
    objects and the effect box. Then, until the 0xF85 moby reports done, each timer expiry
-   either closes the D_L10_001B1444 sequence (with D_L10_001B1390 raised around the
-   func_0029B3E0 call, which returns an int) or restarts state 0 through func_L10_00423DC8. */
+   either closes the g_no_first_completion_flag sequence (with g_mission_completion_counts raised around the
+   MemcardSave call, which returns an int) or restarts state 0 through hrugis_finish_mission_reward. */
 void mission_first_update(Moby *object)
 {
     char **moby_list;
     int result;
-    MissionFirstVars *vars = object->pvars;
+    HrugisFinishMissionRewardVars *vars = object->pvars;
     char *target_moby;
     int i;
     if (!g_mission_initialized) {
@@ -83,14 +75,14 @@ void mission_first_update(Moby *object)
         av.q = 0; bv.q = 0;
         av.f[0] = 469.63f; av.f[1] = 407.93f; av.f[2] = 502.79f;
         bv.f[0] = 476.13f; bv.f[1] = 415.41f; bv.f[2] = 502.79f;
-        CreateEnergyStrip(&av,&bv,1,2000000,0x7F7F7F,0xFF1010,70,70,0.5f,0.2f,0.402f,1.12225f);
+        CreateEnergyStrip(&av, &bv, 1, 2000000, 0x7F7F7F, 0xFF1010, 0.5f, 70, 70, 0.2f, 0.402f, 1.12225f);
     }
     target_moby = level_find_object_by_class_id(0xF85 /* moby class 3973 */);
     result = target_moby ? group_count_alive(target_moby) : 0;
     if (!result) {
         entry_init_all_registered();
         if (g_no_first_completion_flag) {
-            if (fast_dec_word_timer(&vars->timer)) {
+            if (fast_dec_word_timer(&vars->timer_58)) {
                 *(int *)((char *)vars + 0x58) = 10;
                 g_mission_completion_counts++;
                 mission_store_completion_counts();
@@ -102,7 +94,7 @@ void mission_first_update(Moby *object)
                 hero_set_state_value_c(1);
                 moby_mark_flag_and_append_to_list(12);
             }
-        } else if (fast_dec_word_timer(&vars->timer)) {
+        } else if (fast_dec_word_timer(&vars->timer_58)) {
             hrugis_finish_mission_reward(object,0);
             g_hud_blink_timer_first = 0;
             g_hud_blink_timer_second = 0;
@@ -175,20 +167,20 @@ void cloud_puff_startup_update(u8 *moby) {
         puff->position[0] = 512.0f;
         puff->position[1] = 512.0f;
         puff->position[2] = 512.0f;
-        g_cloud_puff_index = func_003179F0(puff->position, 40.0f, zero, zero, zero, 1.0f);
+        g_cloud_puff_index = part_l00_alloc_effect_slot_2(puff->position, 40.0f, zero, zero, zero, 1.0f);
     case 1:
         puff->rot[2] =
-            func_00309B38(puff->rot[2], 0.00981747824699f);
+            FastAddRotations(puff->rot[2], 0.00981747824699f);
         break;
     default:
         break;
     }
-    func_00301B98(g_cloud_puff_data, puff);
+    gfx_add_draw_callback_third(g_cloud_puff_data, puff);
 }
 
 /* The cloud puff's burst: three layers of particles at the object's position, coloured
-   0x800000, 0x808080 and 0x804040 under random alphas, then the entry of D_L10_001C7800
-   named by D_L10_001B1648 takes half of a value for the first alpha at +0x1C. */
+   0x800000, 0x808080 and 0x804040 under random alphas, then the entry of g_cloud_puff_table
+   named by g_cloud_puff_index takes half of a value for the first alpha at +0x1C. */
 void part_spawn_cloud_puff_burst(u8 *object)
 {
     int alpha;

@@ -6,12 +6,10 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 
-/* func_00313678 - 84 bytes, 28 places.  qcopy needs the copy source kept in a
+/* is_nanotech_ball_target_line_clear - 84 bytes, 28 places.  qcopy needs the copy source kept in a
  * char * local while the call passes the same pointer; folding the load made
  * the source address a constant offset.  Matches in all three releases. */
 
-
-extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 
 /* Checks that nothing blocks the line from a nanotech ball to its target. Returns 1 when the way is clear. */
 int is_nanotech_ball_target_line_clear(Moby *ball)
@@ -24,7 +22,7 @@ int is_nanotech_ball_target_line_clear(Moby *ball)
     return CollLine(start_point, g_hero.motion.body_center, 0x12, 0, 0) == 0;
 }
 
-/* func_00314E28: the distance test passes target and origin straight through from $a0/$a1. */
+/* moby_compute_throw_velocity: the distance test passes target and origin straight through from $a0/$a1. */
 
 /* Writes the velocity that throws an item from start to destination, never aiming farther than
    limit. gravity is per frame squared, and throws shorter than min_range are treated as that

@@ -10,6 +10,7 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "pvars/camera_trigger_area.h"
 extern f32  g_fan_rotation_rate __attribute__((sda));
 extern s32  func_31BA30(s32 a0, s32 a1);
 extern s32  func_31B9F0(s32 a0);
@@ -41,7 +42,7 @@ extern f32 math_approach_target_with_direction_mode(char *a0, f32 *a1, f32 a3, f
 
 void camera_trigger_area_update_pal(Moby *moby)
 {
-    L03_22C8State *vars = moby->pvars;
+    CameraTriggerAreaVars *vars = moby->pvars;
     f32 aim_pos[4] __attribute__((aligned(16)));
     f32 aim_angles[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
@@ -73,12 +74,12 @@ void camera_trigger_area_update_pal(Moby *moby)
         FastVecSub(delta, aim_pos, g_camera_pose_buffer);
         angle_speed = 0.0012566373f;
         distance = FastVecLength(delta);
-        math_approach_target_with_braking(&vars->f18, distance, speed, speed, blend);
-        vec_scale_to_length(delta, delta, vars->f18);
+        math_approach_target_with_braking(&vars->unk_18, distance, speed, speed, blend);
+        vec_scale_to_length(delta, delta, vars->unk_18);
         FastVecAdd(g_camera_pose_buffer, delta, g_camera_pose_buffer);
         object_copy_vector_to_selected(g_camera_pose_buffer);
-        math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x14, &vars->f1C, aim_angles[1], angle_speed, angle_speed, blend, 0);
-        math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x18, &vars->f20, aim_angles[2], angle_speed, angle_speed, blend, 0);
+        math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x14, &vars->unk_1C, aim_angles[1], angle_speed, angle_speed, blend, 0);
+        math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x18, &vars->unk_20, aim_angles[2], angle_speed, angle_speed, blend, 0);
         cam_set_state_rotation(g_camera_pose_buffer + 0x10);
         if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->field00) == 0) {
             cam_set_mode_state(1);

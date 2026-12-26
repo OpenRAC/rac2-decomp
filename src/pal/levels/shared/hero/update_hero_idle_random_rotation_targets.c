@@ -55,5 +55,3 @@ void UpdateHeroIdleRandomRotationTargets_pal(void) {
         }
     }
 }
-
-

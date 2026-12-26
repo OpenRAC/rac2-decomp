@@ -17,8 +17,8 @@ extern char *g_collision_result[];
 extern int gfx_add_point_light(void *, float, float, unsigned int);
 extern char *vaporizer_bolt_spawn(void *, void *, int, int);
 extern void ApplyAreaHitOrEmitParticles(char *, void *);
-extern int coll_process_hit(void *, int, void *, void *, float);
-extern char *part_spawn_ground_effect(void *, int, unsigned int, int, int, float, float, void *, float, int);
+extern int coll_process_hit(void *, float, int, void *, void *);
+extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Aim and spawn a beam, then flash four layers around its muzzle. */
 void AimAndSpawnBeamWithMuzzleFlashes(Moby *moby)
@@ -39,7 +39,7 @@ void AimAndSpawnBeamWithMuzzleFlashes(Moby *moby)
         vec_scale_to_length(velocity, (g_hero.facing), speed);
     }
     state->muzzle_light = gfx_add_point_light(origin, 10.0f, 0.0f, 0xFF0000FF);
-    state->unk_14 = 30;
+    state->flash_timer = 30;
     mode = 0;
     if (g_hero.item_mode) {
         mode = 1;
@@ -65,7 +65,7 @@ void AimAndSpawnBeamWithMuzzleFlashes(Moby *moby)
     FastVecAdd(targetPosition, targetPosition, moby->position);
     FastVecScale(delta, moby->rot_rows, 0.275f);
     FastVecAdd(targetPosition, targetPosition, delta);
-    if (coll_process_hit(targetPosition, 1, g_hero.moby, 0, 1.0f) &&
+    if (coll_process_hit(targetPosition, 1.0f, 1, g_hero.moby, 0) &&
         (((collision = g_collision_result[6]) && (model = *(char **)(collision + 0x24)) && *(short *)(model + 0x46) == 5) ||
          moby_is_in_special_class_range(g_collision_result[6]))) {
         ApplyAreaHitOrEmitParticles(moby, targetPosition);
@@ -75,8 +75,8 @@ void AimAndSpawnBeamWithMuzzleFlashes(Moby *moby)
             *(char **)(beam + 0xB8) = moby;
     }
     *(VecQuad *)unit = 0;
-    part_spawn_ground_effect(origin, 8, 0x401050FF, 2, 1, 7.0f, 0.1f, unit, 0.0f, 1);
-    part_spawn_ground_effect(origin, 8, 0x401050FF, 2, -1, 5.0f, 0.1f, unit, 0.0f, 1);
-    part_spawn_ground_effect(origin, 8, 0xC0FFFFFF, 2, 1, 3.5f, 0.1f, unit, 0.0f, 1);
-    part_spawn_ground_effect(origin, 8, 0xB0FFFFFF, 2, -1, 2.5f, 0.1f, unit, 0.0f, 1);
+    part_spawn_ground_effect(origin, 8, 7.0f, 0.1f, 0x401050FF, 2, 1, unit, 0.0f, 1);
+    part_spawn_ground_effect(origin, 8, 5.0f, 0.1f, 0x401050FF, 2, -1, unit, 0.0f, 1);
+    part_spawn_ground_effect(origin, 8, 3.5f, 0.1f, 0xC0FFFFFF, 2, 1, unit, 0.0f, 1);
+    part_spawn_ground_effect(origin, 8, 2.5f, 0.1f, 0xB0FFFFFF, 2, -1, unit, 0.0f, 1);
 }

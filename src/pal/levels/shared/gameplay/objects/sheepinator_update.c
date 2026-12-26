@@ -1,7 +1,9 @@
-/* func_PAL_L00_003CA0B4, the PAL copy of func_L00_003C6298: the same C, with the 50 Hz values and the
+/* sheepinator_update_pal, the PAL copy of sheepinator_update: the same C, with the 50 Hz values and the
  * PAL names of the release's own callees. The peak-level store repeats the 50 Hz scale: the second
  * division is CSEd into the first and only its divide-by-zero trap stays. */
 #include "common.h"
+#include "structs/point_light.h"
+#include "structs/usage_stat.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -16,6 +18,7 @@
 #include "game/ui.h"
 #include "game/render.h"
 #include "game/animation.h"
+#include "structs/moby_blocks.h"
 
 typedef struct {
     Vec4 position;
@@ -27,9 +30,7 @@ typedef struct {
     float yaw, pitch;
     char beam[0x10];
 } BeamContext;
-typedef struct { unsigned short count, pad; unsigned int maximum, levels; } Statistics;
-typedef struct { char pad[0x10]; Vec4 position; } Light;
-extern Statistics g_statistics_table[];
+extern UsageStat g_statistics_table[];
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned int g_pad_pressed_flags NOT_SDA;
@@ -49,9 +50,8 @@ extern int D_L00_001AFFB0_sda __attribute__((sda));
 extern int g_sheepinator_shot_counter[] __attribute__((sda));
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
 extern int g_collection_progress_flag[] MACRO_ADDR;
-extern Light g_light_table[];
+extern PointLight g_light_table[];
 extern Vec4 g_camera_l00_state[];
-extern int FastDecTimer(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void start_equipped_item_animation_pal(void);
 extern void cancel_hero_item_animation_pal(void);
@@ -72,7 +72,8 @@ void sheepinator_update_pal(Moby *owner)
     BeamContext *context = (owner->pvars);
     int special;
     int allowed;
-    char *target, *definition;
+    char *target;
+    TargetInfo *definition;
     char *weapon;
     int upgraded;
     float rate, scale;
@@ -99,8 +100,8 @@ void sheepinator_update_pal(Moby *owner)
         if (!context->active) {
             context->active = 1;
             if (g_statistics_table[16].count < 65535) g_statistics_table[16].count++;
-            if (((s32)g_frame_counter * 5 + 2) / 6 > g_statistics_table[16].maximum) g_statistics_table[16].maximum = ((s32)g_frame_counter * 5 + 2) / 6;
-            g_statistics_table[16].levels = (g_statistics_table[16].levels | (1u << g_current_map_index)) | 0x80000000u;
+            if (((s32)g_frame_counter * 5 + 2) / 6 > g_statistics_table[16].last_time) g_statistics_table[16].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+            g_statistics_table[16].level_mask = (g_statistics_table[16].level_mask | (1u << g_current_map_index)) | 0x80000000u;
         }
         if (!context->timer) context->timer = 12;
         moby_transform_joint_to_world(owner, 0, context);
@@ -138,8 +139,8 @@ clear_target:
             definition = moby_get_target_info(target);
             if (target != context->target && !context->cooldown) {
                 context->target = target;
-                context->health = IntToFloat((*(short *)((char *)(definition) + 4)));
-                context->remaining = (*(float *)((char *)(definition) + 0));
+                context->health = IntToFloat((definition->max_health));
+                context->remaining = (definition->health);
                 context->cooldown = 25;
                 if (context->health <= 1.0f) context->remaining = 0.0f;
             }
@@ -183,7 +184,7 @@ have_target:
             g_sheepinator_l00_light = gfx_add_point_light(7.5f, owner->position, 0x207F7F, 0.0f);
         if (g_sheepinator_l00_light >= 0) {
             float light_x, light_y, light_z;
-            Light *light;
+            PointLight *light;
             g_sheepinator_l00_light_timer = 17;
             vec_scale_to_length(&work.light.offset, owner->rot_rows[1], -0.5f);
             FastVecAdd(&work.light.point, context, &work.light.offset);
@@ -191,10 +192,10 @@ have_target:
             light_y = work.light.point.f[1];
             light_z = work.light.point.f[2];
             light = &g_light_table[g_sheepinator_l00_light];
-            light->position.f[3] = 7.5f;
-            light->position.f[1] = light_y;
-            light->position.f[2] = light_z;
-            light->position.f[0] = light_x;
+            light->radius = 7.5f;
+            light->position[1] = light_y;
+            light->position[2] = light_z;
+            light->position[0] = light_x;
         }
         if (!snd_is_voice_playing_for_owner(owner, g_sheepinator_l00_sound))
             D_L00_001B2A0C_sda = PlayMobySound(1, 4, owner);
@@ -205,20 +206,20 @@ have_target:
         g_sheepinator_l00_beam_reset = 1;
         if (g_sheepinator_l00_light >= 0) {
             float light_x2, light_y2, light_z2;
-            Light *light;
+            PointLight *light;
             vec_scale_to_length(&direction, owner->rot_rows[1], -0.5f);
             FastVecAdd(&work.light.offset, context, &direction);
             light_x2 = work.light.offset.f[0];
             light_y2 = work.light.offset.f[1];
             light_z2 = work.light.offset.f[2];
             light = &g_light_table[g_sheepinator_l00_light];
-            light->position.f[2] = light_z2;
-            light->position.f[3] = 7.5f;
-            light->position.f[0] = light_x2;
-            light->position.f[1] = light_y2;
+            light->position[2] = light_z2;
+            light->radius = 7.5f;
+            light->position[0] = light_x2;
+            light->position[1] = light_y2;
             rate = IntToFloat(g_sheepinator_l00_light_timer) * 0.05f;
             {
-                Light *color = &g_light_table[g_sheepinator_l00_light];
+                PointLight *color = &g_light_table[g_sheepinator_l00_light];
                 (*(float *)((char *)(color) + 0)) = rate;
                 (*(float *)((char *)(color) + 4)) = rate;
                 (*(float *)((char *)(color) + 8)) = rate * 0.25f;

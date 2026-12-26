@@ -5,11 +5,12 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "game/audio.h"
-/* func_L08_0041D808 (DrawLevelStatusHud): draws the status bar and its two texture labels, the
-   warning and counter texts, the pickup icon and its labels. The same C as func_PAL_L19_00417318
+#include "game/hero.h"
+/* DrawLevelStatusHud (DrawLevelStatusHud): draws the status bar and its two texture labels, the
+   warning and counter texts, the pickup icon and its labels. The same C as grelbin_status_hud_draw_pal
    (src/pal/levels/19_grelbin/grelbin_status_hud_draw.c), with this level's data and string ids.
 
-   Built with -fno-gcse (as the HUD units func_0032F3D0 and func_L02_003C43F0: `half`, `one`,
+   Built with -fno-gcse (as the HUD units hud_draw_timer_b and menu_draw_challenge: `half`, `one`,
    `entry` and the label floats stay in registers) and -g (the nop pair before div.s).
 
    `hero` is one int local that holds the hero's address and later the counter colour. With two
@@ -60,13 +61,7 @@ extern unsigned int g_hud_bar_color_a __attribute__((sda));
 extern unsigned int g_hud_bar_color_b __attribute__((sda));
 extern float g_hud_bar_label_y __attribute__((sda));
 extern float g_hud_l08_bar_threshold __attribute__((sda));
-extern int hero_begin_saved_float_hold(void);
-extern void hero_set_saved_float_and_update(void);
-extern int hero_end_saved_float_hold(void);
-extern void gfx_draw_scaled_object_two_axes(char *,int,float,float,float,float,float);
-extern void DrawCenteredScaledText(int,int,u64,void *,int,float);
 extern void thread_call_var_args_worker(s32,s32,...);
-extern int func_001157AC(void *);
 extern void radar_draw(void *);
 typedef struct { unsigned char pad[0xA4]; float level; } HudState;
 /* Returns flags with value ORed in at bit position shift; used to assemble the GS register words
@@ -259,7 +254,7 @@ int DrawLevelStatusHud(void)
                 y = g_screen_height-hud_coord(g_hud_l08_layout_mode, (float)g_hud_bar_label_y_offset, 0.5f, 1, -6.0f);
                 hero = 0x80FFDE8D; /* From here on `hero` is the counter'vars colour. */
                 hero = mask & hero;
-                text_draw_medium(x,y,(unsigned int)hero,line,func_001157AC(line));
+                text_draw_medium(x,y,(unsigned int)hero,line,strlen(line));
             } else if (g_pad_pressed_flags & 0x80) {
                 str = GetLocalizedString(0x2F57);
                 DrawCenteredScaledText(g_screen_width-g_hud_bar_label_x_margin,g_screen_height-hud_coord(g_hud_l08_layout_mode, (float)g_hud_bar_label_y_offset, 0.5f, 1, -6.0f),

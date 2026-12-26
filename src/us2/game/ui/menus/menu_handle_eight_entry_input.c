@@ -4,9 +4,8 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
-/* func_US2_002D1F28, the v2.00 copy of func_002D0FA0: the same C, where entry 7 also sets D_001A7904 and
- * saves D_001A79F0 in a word v2.00 added, unless it is already 21. */
-
+/* short_cuts_page_update_us2, the v2.00 copy of short_cuts_page_update: the same C, where entry 7 also sets g_arena_state_flag and
+ * saves g_current_map_index in a word v2.00 added, unless it is already 21. */
 
 
 extern int g_eight_entry_cursor __attribute__((sda));
@@ -17,9 +16,8 @@ extern int g_current_map_index;
 extern short g_sequence_active_flag[];
 
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
-typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 extern FlagTarget *g_eight_entry_flag_targets[];
-extern MenuFields g_eight_entry_menu_fields;
+extern MenuGrid g_eight_entry_menu_fields;
 extern int g_eight_entry_jump_table[];
 
 int short_cuts_page_update_us2(void)
@@ -66,14 +64,14 @@ c7:            g_arena_state_flag = 1; if (g_current_map_index != 21) g_saved_ma
         }
 cont:
         {
-            MenuFields *menu = &g_eight_entry_menu_fields;
-            menu->f58 = g_eight_entry_cursor;
+            MenuGrid *menu = &g_eight_entry_menu_fields;
+            menu->right = g_eight_entry_cursor;
             if (g_special_item_collected_flags[g_eight_entry_cursor] != 0) {
                 if (old == g_eight_entry_cursor) {
                     if (g_sequence_active_flag[0] == 0) {
-                        if (menu->f50 == old && menu->f44 == 2) {
+                        if (menu->down == old && menu->cols == 2) {
                             g_eight_entry_flag_targets[0]->flags &= -5;
-                        } else if (menu->f54 == old && menu->f44 == 4) {
+                        } else if (menu->left == old && menu->cols == 4) {
                             g_eight_entry_flag_targets[0]->flags &= -5;
                         }
                     }

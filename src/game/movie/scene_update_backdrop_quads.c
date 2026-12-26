@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_002ED0A0: the state block is one struct global (retail bases every field on
-   &D_001B8840 and re-derives it from the kept %hi after the calls). The colour loop counts
+/* scene_update_backdrop_quads: the state block is one struct global (retail bases every field on
+   &g_scene_playback_state and re-derives it from the kept %hi after the calls). The colour loop counts
    j up with the source table indexed by it: loop.c reverses the counter and emits the
    reduced table pointer and count after the hoisted invariants, retail's preheader order. */
 typedef struct { char pad0[0x30]; int a30; int count34; char pad38[0xC]; short n44; char pad46[0xA]; char *obj50; char pad54[0x138]; char *list[1]; } State;

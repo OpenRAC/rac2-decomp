@@ -6,7 +6,7 @@
 #include "game/render.h"
 #include "game/animation.h"
 
-/* Aim-helper step: the shared func_002AB8C0 tail takes self + 0x50 on both paths. */
+/* Aim-helper step: the shared gfx_update_color_fade tail takes self + 0x50 on both paths. */
 
 extern void vec_resolve_direction(char *, char *, char *, char *);
 extern void moby_init_launched_object(char *, char *, int, int, int, float);
@@ -61,4 +61,3 @@ void destructible_update(Moby *self, char *state)
     self->hit_slot = MOBY_NO_HIT;
     gfx_update_color_fade(self, vars + 0x50);
 }
-

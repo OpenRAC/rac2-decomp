@@ -2,6 +2,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/hoverbike_racer.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/save.h"
 #define F(p,T,o) (((struct { char pad[o]; T v; } *)(p))->v)
 /* Only the first pointer slot at each absolute symbol is described here. */
 extern char *g_linked_record_table[] __attribute__((sda)) NOT_SDA, *g_racer_moby_list[] __attribute__((sda)) NOT_SDA, *g_moby_l04_pool[] __attribute__((sda)) NOT_SDA;
@@ -9,14 +14,14 @@ extern char g_camera_l04_state[] NOT_SDA;
 extern int g_current_lap, g_race_time_ticks;
 extern int g_race_progress_counter __attribute__((sda));
 extern char *g_race_bike_child_moby __attribute__((sda));
-extern void racer_release_sound_handles(char *,char *),racer_reset_state(char *,int),hoverbike_init_race_course(char *);
-extern void hero_reset_position_and_direction(void *,void *,int,int),DeleteMoby(char *);
-extern void part_refresh_active_records(char *),racer_activate_linked(char *),level_store_value_pair(int,int);
+extern void hoverbike_init_race_course(char *);
+extern void part_refresh_active_records(char *),racer_activate_linked(char *);
 /* Puts the race back at the start: moves the controller to its start spot, clears the race counters and hides or shows the racers. */
 void race_reset_controller(Moby *controller,int hidden)
 {
     float point[4] __attribute__((aligned(16))), rotation[4] __attribute__((aligned(16)));
-    char *vars=controller->pvars, *obj;
+    HoverbikeRacerVars *vars=controller->pvars;
+    char *obj;
     *(VecQuad *)point=F((F(vars,volatile int,0x198)<<7)+(unsigned int)g_linked_record_table[0],VecQuad,0x30);
     *(VecQuad *)rotation=F((F(vars,volatile int,0x198)<<7)+(unsigned int)g_linked_record_table[0],VecQuad,0x70);
     F(g_camera_l04_state,int,0x16c)=F(g_camera_l04_state,int,0x188)=F(g_camera_l04_state,int,0x180)=F(g_camera_l04_state,int,0x168)=F(g_camera_l04_state,int,0x160)=0;
@@ -59,7 +64,7 @@ void race_reset_controller(Moby *controller,int hidden)
         { char *base=g_moby_l04_pool[0];
         int noChild=-1;
         int i, *slot;
-        for(slot=(int *)(vars+0x1e4),i=20;i>=0;i--,slot++) {
+        for(slot=(int *)(vars->slots_1E4),i=20;i>=0;i--,slot++) {
             if(*slot!=noChild) {
                 char *child;
                 hiddenObj=base+(*slot<<8);

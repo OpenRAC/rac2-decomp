@@ -3,6 +3,7 @@
 #include "game/audio.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 #include "pvars/ring_of.h"
 #include "structs/voice.h"
@@ -12,7 +13,6 @@
 
 extern Vec4 g_hero_l00_position;
 extern void gfx_draw_scrolling_rings(void *);
-extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
 
 /* Moves a ring of light along its heading and resets it after a while, and sprays sparks when the player is close (PAL). */

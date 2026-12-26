@@ -16,7 +16,6 @@ typedef struct DrawAnimatedRingsVars {
 
 typedef struct { Vec4 vertex[4]; unsigned int color[4]; float uv[4][2]; u64 tag[4]; } RingPacket;
 typedef struct { Vec4 column[4]; } RingMatrix;
-extern float FastAddRotations(float, float), FastCos(float), FastSin(float);
 extern float g_ring_blast_max_radius __attribute__((sda));
 extern unsigned int g_ring_blast_color_a __attribute__((sda)), g_ring_blast_color_b __attribute__((sda));
 extern int g_ring_l12_texture_id __attribute__((sda));

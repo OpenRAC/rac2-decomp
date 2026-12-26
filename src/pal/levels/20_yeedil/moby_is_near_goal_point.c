@@ -1,9 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 #include "structs/moby.h"
 extern f32 func_00303270(f32, f32);
-extern s32 path_check_entry_for_moby(char *, s32);
 extern char *g_path_point_tables[];
 
 /* Tells whether this object is done or close enough to its goal point. */
@@ -28,5 +28,3 @@ s32 moby_is_near_goal_point_pal(char *moby_arg, s32 path_arg) {
     }
     return result;
 }
-
-

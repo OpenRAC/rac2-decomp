@@ -90,7 +90,6 @@ extern void synthenoid_l00_update_movement_pal_2(void *, void *);
 extern void synthenoid_fire_homing_shot_pal(void *, void *);
 extern void synthenoid_emit_exhaust_pal(void *, void *);
 extern void math_blend_vector_sine_ease(void *, void *,void *, float);
-extern int func_001163B0(void);
 extern void *part_spawn_ground_effect(void *, int, int,int, int, void *, int,float, float,float);
 
 /* Update the three object states, emit fading particles, and orient the object
@@ -248,9 +247,9 @@ void synthenoid_update_pal(Object *object)
         qcopy(&vector, &object->position);
         vec_add_random_offset(&vector, g_synthenoid_random_offset);
         {
-            int red = (func_001163B0() + 0x30) & 0x3F;
-            int green = (func_001163B0() + 0x20) & 0x3F;
-            int blue = func_001163B0() & 0x2F;
+            int red = (rand() + 0x30) & 0x3F;
+            int green = (rand() + 0x20) & 0x3F;
+            int blue = rand() & 0x2F;
             int color;
             int direction;
             int id;
@@ -259,7 +258,7 @@ void synthenoid_update_pal(Object *object)
             red |= green << 8;
             red |= blue << 16;
             color = red | (g_synthenoid_color_alpha << 24);
-            direction = func_001163B0() % 2;
+            direction = rand() % 2;
             if (state->timer & 1)
                 direction = -direction;
             id = math_random_int_range(g_synthenoid_id_min, g_synthenoid_id_max);

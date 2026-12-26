@@ -10,9 +10,16 @@
 typedef struct BurstingPodVars {
     /* 0x00 */ MobyBlocks blocks;
     /* 0x20 */ TargetInfo info;
-    /* 0x50 */ u8 pad_50[0x1C];
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ s32 parent_index;
+    /* 0x58 */ s32 hit_index;
+    /* 0x5C */ s32 child_index;
+    /* 0x60 */ s32 persistent;
+    /* 0x64 */ s32 link_index;
+    /* 0x68 */ s32 link_count;
     /* 0x6C */ s32 last_stage;
-    /* 0x70 */ u8 pad_70[0x10];
+    /* 0x70 */ s32 sound_index;
+    /* 0x74 */ u8 pad_74[0xC];
 } BurstingPodVars;
 
 typedef char BurstingPodVarsSizeCheck[(sizeof(BurstingPodVars) == 0x80) ? 1 : -1];

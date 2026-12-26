@@ -37,12 +37,45 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | [camera.md](game/camera.md) | The cameras: who takes over, the one behind the hero, requests, blends |
 | [ui.md](game/ui.md) | The HUD and the menus: widgets, movement, screens, and how a level adds its own |
 | [original_bugs.md](game/original_bugs.md) | Mistakes in the original code that a port has to keep |
+| [levels/](game/levels/README.md) | One page for each level: missions, enemies, every object and file |
 | [shared-enemies.md](game/shared-enemies.md) | The enemies that levels share, and how they behave |
 | [engine-symbol-names.md](game/engine-symbol-names.md) | Engine symbol names from the August 8 prototype |
 | [assert-message-names.md](game/assert-message-names.md) | Names from assert messages ([table](game/assert-message-names.tsv)) |
 | [moby-dispatch-tables.md](game/moby-dispatch-tables.md) | Moby dispatch tables ([table](game/moby-dispatch.tsv)) |
 | [vu-microprograms.md](game/vu-microprograms.md) | VU microprograms |
 | [community-engine-reference.md](game/community-engine-reference.md) | Community research on the engine |
+
+### game/levels/: one page for each level
+
+| Doc | Level |
+|---|---|
+| [aranos_tutorial.md](game/levels/aranos_tutorial.md) | 0: Aranos, Flying Lab |
+| [oozla.md](game/levels/oozla.md) | 1: Oozla, Megacorp Outlet |
+| [maktar_nebula.md](game/levels/maktar_nebula.md) | 2: Maktar Nebula, Maktar Resort |
+| [endako.md](game/levels/endako.md) | 3: Endako, Megapolis |
+| [barlow.md](game/levels/barlow.md) | 4: Barlow, Vukovar Canyon |
+| [feltzin_system.md](game/levels/feltzin_system.md) | 5: Feltzin System, Thug Rendezvous |
+| [notak.md](game/levels/notak.md) | 6: Notak, Canal City |
+| [siberius.md](game/levels/siberius.md) | 7: Siberius, Frozen Base |
+| [tabora.md](game/levels/tabora.md) | 8: Tabora, Mining Area |
+| [dobbo.md](game/levels/dobbo.md) | 9: Dobbo, Testing Facility |
+| [hrugis_cloud.md](game/levels/hrugis_cloud.md) | 10: Hrugis Cloud, Deep Space Disposal |
+| [joba.md](game/levels/joba.md) | 11: Joba, Megacorp Games |
+| [todano.md](game/levels/todano.md) | 12: Todano, Megacorp Armory |
+| [boldan.md](game/levels/boldan.md) | 13: Boldan, Silver City |
+| [aranos_prison.md](game/levels/aranos_prison.md) | 14: Aranos, Flying Lab |
+| [gorn.md](game/levels/gorn.md) | 15: Gorn, Thugs-4-Less Fleet |
+| [snivelak.md](game/levels/snivelak.md) | 16: Snivelak, Thug HQ |
+| [smolg.md](game/levels/smolg.md) | 17: Smolg, Distribution Facility |
+| [damosel.md](game/levels/damosel.md) | 18: Damosel, Allgon City |
+| [grelbin.md](game/levels/grelbin.md) | 19: Grelbin, Tundor Wastes |
+| [yeedil.md](game/levels/yeedil.md) | 20: Yeedil, Protopet Factory |
+| [dobbo_orbit.md](game/levels/dobbo_orbit.md) | 22: Dobbo Orbit |
+| [damosel_orbit.md](game/levels/damosel_orbit.md) | 23: Damosel Orbit |
+| [ship_shack.md](game/levels/ship_shack.md) | 24: Ship Shack, Slim Cognito's |
+| [wupash_nebula.md](game/levels/wupash_nebula.md) | 25: Wupash Nebula |
+| [jamming_array.md](game/levels/jamming_array.md) | 26: Jamming Array |
+| [insomniac_museum.md](game/levels/insomniac_museum.md) | 30: Insomniac Museum |
 
 ## research/: other builds and games
 

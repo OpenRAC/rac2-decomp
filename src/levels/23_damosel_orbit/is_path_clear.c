@@ -4,13 +4,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
-/* func_L23_003C0A60 is a unit of its own: it reads $gp data. */
+/* IsPathClear is a unit of its own: it reads $gp data. */
 
 extern float g_enemy_probe_max_distance __attribute__((sda));
 extern float g_vec_scale_length_limit __attribute__((sda));
 
-extern int CollLine(void *, void *, int, int, int);
 extern void mothership_project_point_onto_surface(void *, float);
 
 typedef struct { u8 pad[0x18]; char *hit; } VisibilityCollision;

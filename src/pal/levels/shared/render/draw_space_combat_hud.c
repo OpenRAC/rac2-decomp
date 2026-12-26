@@ -4,8 +4,9 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* func_PAL_L22_003A83A8 (3,008 bytes, levels 22 and 23): the PAL copy of the HUD counters panel,
- * func_L22_003A5018 in v1.01 (src/levels/shared/render/draw_space_combat_hud.c), with the same C and flags
+#include "game/save.h"
+/* DrawSpaceCombatHud_pal (3,008 bytes, levels 22 and 23): the PAL copy of the HUD counters panel,
+ * DrawSpaceCombatHud in v1.01 (src/levels/shared/render/draw_space_combat_hud.c), with the same C and flags
  * (-O2 -G8 -ffunction-sections -g -frac2-sched-global-yield, config/cflags.txt). Only the two text
  * ids change: 0x2FA3 and 0x2F2C become 0xEC8 and 0xE51.
  */
@@ -76,11 +77,7 @@ extern u8 g_hud_sprite_gradient[] SDATA(ref_L22_003A5018_42);
 extern int g_space_hud_draw_counter __attribute__((sda));
 extern int g_space_hud_pickup_icon_spacing __attribute__((sda));
 
-extern void gfx_draw_scaled_object_two_axes(void *, unsigned int, float, float, float, float, float);
 extern int sprintf(char *, char *, ...);
-extern int func_001157AC(char *);
-extern int level_l00_call_module_handler_with_arg_9(int, int);
-extern void level_forward_draw_args(void *, unsigned int, char *, int, int, int, int, char *, int, int);
 
 extern int g_hud_label_mode;
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
@@ -197,13 +194,13 @@ int DrawSpaceCombatHud_pal(void) {
     {
     int value = label_y(obj, (float)g_space_hud_left_count_y, g_hud_l22_scale, 0.5f, 1);
     colour = g_space_hud_count_color;
-    text_draw_centered_medium(g_space_hud_left_count_x, value, colour, text, func_001157AC(text));
+    text_draw_centered_medium(g_space_hud_left_count_x, value, colour, text, strlen(text));
     }
     sprintf(text, g_str_hud_count_format, g_ship_pickup_table.rightCount);
     {
     int value = label_y((void *)colour, (float)g_space_hud_right_count_y, g_hud_l22_scale, 0.5f, 1);
     colour = g_space_hud_count_color;
-    text_draw_centered_medium(g_space_hud_right_count_x, value, colour, text, func_001157AC(text));
+    text_draw_centered_medium(g_space_hud_right_count_x, value, colour, text, strlen(text));
     }
     if (g_ship_pickup_table.leftIcons) {
         void *sprite = (void *)(u32)GetIconFrame(0xEAA5, one2);

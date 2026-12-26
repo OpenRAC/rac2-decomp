@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 extern float g_camera_eye_z;
 extern int g_particle_spin_counter[] __attribute__((sda));
@@ -7,8 +9,6 @@ extern int D_001B1DD4_sda __attribute__((sda));
 extern int g_game_time[] __attribute__((sda));
 extern char g_particle_spin_vector[] __attribute__((sda));
 extern char g_sway_vector[];
-extern int FastDecTimer(void *);
-extern void part_kill(void *);
 
 /* Spinning particle that fades out below the water level and otherwise fades in, then drifts
    and sways. */
@@ -49,4 +49,3 @@ void part_update_fading_spin_pal(char *obj)
         FastVecAdd(q, v, q);
     }
 }
-

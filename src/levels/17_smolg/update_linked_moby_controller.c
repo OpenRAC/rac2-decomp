@@ -2,8 +2,11 @@
 #include "pvars/linked.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
-/* func_L17_0041F478 has a unit of its own: retail's max.s needs -ffast-math, and its jump table
+/* UpdateLinkedMobyController has a unit of its own: retail's max.s needs -ffast-math, and its jump table
    is this unit's only .rodata. */
 
 /* A linked-entity row: entity index, the UID it had when linked, and an optional state that
@@ -14,8 +17,8 @@ extern int g_current_map_index SDATA(D_001A79F0);
 extern char *entity_base_gp SDATA(D_L17_001B2C1C);
 extern unsigned char g_moby_group_flags[],g_moby_nibble_table[];
 extern char g_str_l17_link_debug_a[],g_str_l17_link_debug_b[],g_str_l17_link_debug_c[];
-extern int flag_is_third_pending_set(void *),fast_dec_word_timer(void *),FloatToInt(float);
-extern void moby_set_flag_bit(void *,int),DeleteMoby(void *),coll_hit_mobys_inside_box(void *,void *);
+extern int fast_dec_word_timer(void *);
+extern void coll_hit_mobys_inside_box(void *,void *);
 extern void STUB_printf(char *,...);
 /* Tracks up to five linked entities, syncs the target's position/rotation, and steps the
    target's timed state. */

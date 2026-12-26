@@ -1,4 +1,4 @@
-/* func_PAL_L00_00418250, the PAL copy of func_L00_00413358: the same C. */
+/* wave_line_update_effect_pal, the PAL copy of UpdateWaveLineEffect: the same C. */
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -8,13 +8,13 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-/* func_PAL_L00_00418250 and func_L00_00413918 read their tuning values through $gp, hence -G8; they
+/* wave_line_update_effect_pal and wave_line_draw_ribbon read their tuning values through $gp, hence -G8; they
  * are built with -g like the original, whose line notes give the two nops before a division. */
 
 
-/* A textured quad as func_00280B90 draws it. */
+/* A textured quad as draw_world_quad draws it. */
 
-/* What func_002A8E20 takes: a direction with a range in its last word, then the hit itself. */
+/* What QueueMobyImpact takes: a direction with a range in its last word, then the hit itself. */
 typedef union {
     Vec4 vector;
     HitInfo packet;
@@ -48,7 +48,6 @@ extern float g_wave_ribbon_phase3_spread __attribute__((sda));
 extern float g_wave_ribbon_wave_amplitude __attribute__((sda));
 extern float g_wave_ribbon_wave_gain __attribute__((sda));
 
-extern int FastDecTimer(void *timer);
 extern void ref_L00_00413358_01(void *callback, void *object);
 /* The float arguments sit among the others so that the bank order stays that of the callee. */
 extern char *part_spawn_ground_effect(void *position, int size, int color, int mode, float life, float secondLife,

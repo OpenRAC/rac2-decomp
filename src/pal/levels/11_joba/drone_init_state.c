@@ -9,7 +9,6 @@
 #include "structs/moby.h"
 #include "pvars/joba_drone.h"
 
-extern int moby_spawn_linked(char *, int, float, float);
 
 /* Aims the object's stage, re-arms its effect and stores the new heading. */
 void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
@@ -53,7 +52,6 @@ void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
     }
 }
 
-extern void func_002A05A8(void *a0);
 extern void arena_add_waiting_fighter(char *p, int id);
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int,
                          int, int, int);
@@ -80,7 +78,7 @@ void drone_reset_to_idle_pal(Moby *moby)
         snd_play_from_class_bank(0, 0, moby, 0xDF7);
     }
     anim_start_blended(moby, 0, 0, 3);
-    func_002A05A8(moby);
+    MobyAnimAdvance(moby);
     moby_set_state(moby, 1, 0);
     moby->flags = (moby->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
     moby->collision = 0;
@@ -139,8 +137,6 @@ extern char g_camera_l11_position[];
 extern void fighter_reset_to_idle(char *);
 extern void fighter_update_lock_on(char *);
 
-/* func_L11_00454F18 lives in L11_00454F18-g8.c. */
-
 /* Sets up the actor's tuning on its first stage, handles contacts while active, and runs the
    attack-state update. */
 void fighter_update_contacts_pal(Moby *obj)
@@ -194,4 +190,3 @@ void fighter_update_contacts_pal(Moby *obj)
         fighter_reset_to_idle((char *)obj);
     fighter_update_lock_on((char *)obj);
 }
-

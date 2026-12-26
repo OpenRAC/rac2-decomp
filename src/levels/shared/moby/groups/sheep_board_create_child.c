@@ -4,7 +4,7 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 
-/* func_L00_00384CA8 is a unit of its own: the two sixteen-byte blocks the level
+/* sheep_board_create_child is a unit of its own: the two sixteen-byte blocks the level
    copies need the opt-in grouped quadword-copy profile (-frac2-qcopy
    -frac2-qcopy-barrier, config/cflags.txt), which gives retail's grouped
    `lq $v0,0($s3) ; sq $v0,0($a0)` and `lq $v0,0($s4) ; sq $v0,0($v1)` with both

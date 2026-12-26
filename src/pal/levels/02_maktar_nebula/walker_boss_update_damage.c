@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-/* func_PAL_L02_003DD308, the PAL copy of func_L02_003D91A0: the same C, where rename func_002A96A0 becomes func_PAL_002AA108; rename func_002AB800 becomes func_PAL_002AC290; rename func_L02_003D9728 becomes func_PAL_L02_003DD890; rename func_L02_003D9E68 becomes func_PAL_L02_003DDFD0. */
+/* walker_boss_update_damage_pal, the PAL copy of walker_boss_update_damage: the same C, where rename moby_update_aim_target_strength becomes moby_update_aim_target_strength_pal; rename gfx_start_color_fade becomes gfx_start_color_fade_pal; rename walker_boss_update_movement_shake becomes walker_boss_update_movement_shake_pal; rename twin_muzzle_turret_update becomes twin_muzzle_turret_update_pal. */
 #include "structs/moby.h"
 #include "pvars/brawler_legs.h"
 
@@ -33,10 +33,10 @@ typedef struct InitPrefix {
 /* Sets up a Maktar walker boss on its first frame, then handles damage taken, its health, and hit reactions every frame. */
 void walker_boss_update_damage_pal(Moby *self) {
     BrawlerLegsVars *state = self->pvars;
-    char *entry;
+    BrawlerLegsVars *entry;
     char *part;
     char *owner;
-    char *attacker;
+    BrawlerLegsVars *attacker;
     Impact *damage;
     Moby *source;
     float amount;
@@ -59,7 +59,7 @@ void walker_boss_update_damage_pal(Moby *self) {
         initial->ready = 0;
         initial->enabled = 0;
         entry = (char *)((((BrawlerLegsVars *)self->pvars)->body << 8) + D_L02_001B359C_1[0]);
-        *(unsigned short *)(entry + 0x34) |= 6;
+        *(unsigned short *)(&entry->info.damage) |= 6;
         state->delay = 50;
         get_moby_color(self, &state->color, &state->color_2, &state->color_3);
         FastMemSet(&state->part_170, 0, 0x40);
@@ -91,9 +91,9 @@ void walker_boss_update_damage_pal(Moby *self) {
             if (amount > 3.0f && self->state == 6 && self->seq == 7) {
                 state->previous_state = self->state;
                 attacker = (char *)((((BrawlerLegsVars *)self->pvars)->body << 8) + D_L02_001B359C_1[0]);
-                state->unk_28C =
-                    *(unsigned char *)(attacker + 0x43) != 255 ? *(unsigned char *)(attacker + 0x43)
-                                                               : *(unsigned char *)(attacker + 0x42);
+                state->saved_anim =
+                    attacker->info.unk_20[3] != 255 ? attacker->info.unk_20[3]
+                                                               : attacker->info.unk_20[2];
                 state->previous_behavior = self->command;
                 moby_set_state(self, 9, -1);
                 state->turn_limit = 0.27925274f;

@@ -13,7 +13,8 @@ typedef struct LeviathanVars {
     /* 0x050 */ MoveController move;
     /* 0x140 */ HitReaction reaction;
     /* 0x1F0 */ AimTarget aim;
-    /* 0x210 */ u8 pad_210[0x8];
+    /* 0x210 */ s32 unk_210;
+    /* 0x214 */ f32 unk_214;
     /* 0x218 */ s32 idle_delay;
     /* 0x21C */ u8 pad_21C[0x2];
     /* 0x21E */ s16 hit_timer;
@@ -29,10 +30,10 @@ typedef struct LeviathanVars {
     /* 0x2D0 */ f32 target_z;
     /* 0x2D4 */ f32 rise_velocity;
     /* 0x2D8 */ f32 surface_z;
-    /* 0x2DC */ u8 pad_2DC[0x4];
+    /* 0x2DC */ s32 source_index;
     /* 0x2E0 */ f32 aim_point[4];
     /* 0x2F0 */ Moby *child;
-    /* 0x2F4 */ u8 pad_2F4[0x4];
+    /* 0x2F4 */ s32 unk_2F4;
     /* 0x2F8 */ s32 sees_near;
     /* 0x2FC */ s32 sees_far;
     /* 0x300 */ u8 pad_300[0x4];

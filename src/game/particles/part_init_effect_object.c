@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "game/animation.h"
+#include "game/moby.h"
 
 extern Moby *g_effect_object __attribute__((sda));
 extern void moby_init_with_pvars(Moby *moby, int oclass);
-extern void func_002A0F48(Moby *moby);
 
 /* Makes the one shared preview moby anew as a class, far above the level, and starts an animation: the given one, or
    for a negative seq the class's second one if it has that. */
@@ -33,7 +33,7 @@ Moby *part_init_shared_effect_object(int oclass, int seq)
         }
     }
     if ((moby->flags & MOBY_NO_BOUNDS) == 0) {
-        func_002A0F48(moby);
+        refresh_moby_spatial_bounds(moby);
     }
     return moby;
 }

@@ -15,7 +15,6 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 extern float g_camera_l00_position[4];
-typedef struct TuningA4A8 { char pad[0x70]; float damage; char tail[0x6c]; } TuningA4A8;
 extern char g_shot_history_points[];
 extern unsigned short g_homing_moby_index_list[] MACRO_ADDR;
 extern CollisionHit g_collision_result;
@@ -24,10 +23,8 @@ extern void moby_get_offset_point(void *, void *);
 extern void moby_draw_glow_beam(void *);
 extern void ref_L00_0040A4A8_00(void (*)(void *), void *);
 extern void line_particles_spawn_pal(void *, void *);
-extern int CollLine(void *, void *, int, void *, void *);
 extern void *parented_explosion_spawn_pal(void *, float, int, int, int, int, int, int, int, int, int, int, void *);
 extern void shot_draw_impact_beam(void *, void *, void *);
-extern int FastDecTimer(void *);
 typedef struct ProjectileStateA4A8 {
     float last_target[3];
     void *owner;
@@ -172,7 +169,7 @@ void homing_l00_shot_update_3_pal(Moby *object)
             }
             {
                 int settings_index = g_item_slot_to_record[ITEM_RYNO_II];
-                TuningA4A8 *settings = (TuningA4A8 *)&g_weapon_l00_table[settings_index].is_weapon;
+                WeaponRow *settings = (WeaponRow *)&g_weapon_l00_table[settings_index].is_weapon;
                 scratch.record.damage = settings->damage;
             }
             scratch.record.flags = 0x830000;

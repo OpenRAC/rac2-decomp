@@ -27,8 +27,8 @@ void module_l00_call_handler_9_pal(void)
 
 extern int map_screen_update_layout_pal(int, int);
 
-/* func_PAL_L00_0030F2C8, the PAL copy of func_L00_0030D478: the same C, where the offset 0x3B490
- * becomes 0x3B7A8 and the callee func_0033B540 becomes func_PAL_0033D468. */
+/* module_l00_call_handler_with_arg_9_pal, the PAL copy of module_l00_call_handler_with_arg_9: the same C, where the offset 0x3B490
+ * becomes 0x3B7A8 and the callee map_screen_update_layout becomes map_screen_update_layout_pal. */
 int module_l00_call_handler_with_arg_9_pal(int argument)
 {
     int value = D_L00_001A904C_2;

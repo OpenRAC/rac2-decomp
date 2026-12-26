@@ -1,7 +1,7 @@
-/* func_PAL_L12_003E6730, the PAL copy of func_L12_003E2460 (levels 12 and 17): the same C at 50 Hz.
+/* robot_guard_update_pal, the PAL copy of robot_guard_update (levels 12 and 17): the same C at 50 Hz.
  * Timers scale by ((x) * 5 + 2) / 6, per-frame rates by 6/5, and the speed values read from data go through
  * the float form of the same scale, written out where it happens.
- * The kill counter is read through two views of D_L12_001A79F0, as in the template.
+ * The kill counter is read through two views of g_robot_kill_counter, as in the template.
  */
 #include "common.h"
 #include "structs/moby.h"
@@ -55,9 +55,6 @@ extern void SetDeathBits_pal(void *, int, int);
    have the same EE interface. */
 extern void changeModeL12Patrol(void *, int, int) __asm__("func_002A7750");
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int FastDecTimer(void *);
-extern int CollLine(void *, void *, int, void *, int);
-extern void StepAngleTowardTarget(void *, int, float, float);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
 extern int math_is_value_within_step_pal(void *, float);
 extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, int, float);

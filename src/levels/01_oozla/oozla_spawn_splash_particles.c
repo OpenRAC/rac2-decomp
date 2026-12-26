@@ -5,7 +5,6 @@
 #include "game/moby.h"
 #include "game/particles.h"
 extern float g_ground_probe_height __attribute__((sda));
-extern void *part_spawn_ripple(void *, void *, int, float, float);
 /* Makes a water splash at the object: a few big ripples and many small droplets that fly up. */
 void OozlaSpawnSplashParticles(Moby *object)
 {

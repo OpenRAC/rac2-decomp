@@ -62,7 +62,7 @@ char *gadget_screen_construct_us2(UiGadgetScreen *menu)
 }
 
 
-/* func_US2_003463F8, the USA v2.00 copy of func_00345490: the same C with the text elements 0x10 larger,
+/* gadget_screen_init_us2, the USA v2.00 copy of gadget_screen_init: the same C with the text elements 0x10 larger,
    new string ids, and two text flags set. */
 extern int *ui_use_cell(int, int);
 extern void label_init_us2(void *, void *, void *);

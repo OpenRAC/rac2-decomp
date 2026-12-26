@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/camera.h"
 
 typedef struct {
     char pad00[0x20];
@@ -45,11 +47,9 @@ extern int g_camera_slot_flags[];
 extern float g_menu_scale_value __attribute__((sda));
 extern int g_camera_def_cursor MACRO_ADDR, g_camera_def_count MACRO_ADDR;
 extern CameraDef *g_camera_def_table MACRO_ADDR;
-extern void cam_l00_init_blend_values(void), cam_reset_default(void);
+extern void cam_l00_init_blend_values(void);
 extern int cam_clear_override_slots(void);
 extern int cam_find_entry_index(int);
-extern void func_L00_002EE3D0(void *,void *,float);
-extern void func_L00_002EE0D0(void *);
 
 /* SetupLevelCameras: the layout and initialization sequence correspond to RAC1's
    setup_level_cameras (rac1-decomp src/overlays/shared/level_camera_setup.c, GPL-3.0),
@@ -81,10 +81,10 @@ void SetupLevelCameras(void) {
     follow=&g_camera_l00_state.follow;
     hero=&g_hero;
     up=&follow->up;
-    func_L00_002EE3D0(up,hero->moby->rot_rows[2],1.0f);
+    vec_scale_to_length(up,hero->moby->rot_rows[2],1.0f);
     qcopy(&follow->target,up);
     qcopy(&follow->previous,up);
-    func_L00_002EE0D0(&follow->velocity);
+    vec_clear_128(&follow->velocity);
     qcopy(&follow->hero,(Vec4f *)hero->motion.pos);
     {
         float yaw=hero->motion.rot[2];

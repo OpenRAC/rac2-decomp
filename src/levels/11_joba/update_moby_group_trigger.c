@@ -1,9 +1,11 @@
 #include "common.h"
 #include "structs/voice.h"
-#include "game/audio.h"
-#include "game/hero.h"
-#include "game/gameplay.h"
 #include "vector_math.h"
+#include "structs/impact.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+
 
 /* -G8 unit: the moby table's base is read through $gp in the first two group walks. */
 typedef struct JobaGroupMoby {
@@ -36,11 +38,11 @@ extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
 extern float *moby_get_target_info(void *moby);
 extern char *moby_get_hit(void *moby, int mask, int arg);
-extern void part_spawn_masked_debris(void *moby, int a1, float f12, float f13, float f14, float f15, void *vec, int a3);
-extern void part_spawn_explosion_with_sparks(void *moby, float f12, float f13, void *position, int a2);
+extern void part_spawn_masked_debris(void *moby, int a1, void *vec, float f12, float f13, float f14, float f15, int a3);
+extern void part_spawn_explosion_with_sparks(void *moby, void *position, int a2, float f12, float f13);
 extern void DeleteMoby(void *moby);
 
-#define GROUP_MEMBER(entry) ((JobaGroupMoby *)(D_L11_001B359C + (((entry) & 0x7FFF) << 8)))
+#define GROUP_MEMBER(entry) ((JobaGroupMoby *)(g_moby_l11_table + (((entry) & 0x7FFF) << 8)))
 
 #define HIDE_MEMBER(m) { (m)->flags = ((m)->flags & 0xEFFF) | 0x43; (m)->update = 0; }
 
@@ -56,7 +58,7 @@ extern void DeleteMoby(void *moby);
 #define HIDE_GROUP(n, type1, type2, type3)                                        \
     {                                                                             \
         short *entries, *list;                                                    \
-        if (data[n] == 255 || (entries = D_L11_001FC420[data[n]]) == 0) goto done; \
+        if (data[n] == 255 || (entries = g_group_id_lists[data[n]]) == 0) goto done; \
         list = entries;                                                           \
         do {                                                                      \
             JobaGroupMoby *m = GROUP_MEMBER(*list);                               \
@@ -74,8 +76,8 @@ extern void DeleteMoby(void *moby);
 /* Plays the group controller's destruction: throws debris along the given vector, spawns an
    explosion with sparks at its position and marks the moby as spawned. */
 static __inline__ void FinishGroupMoby(float *debris_velocity, JobaGroupMoby *self) {
-    part_spawn_masked_debris(self, 255, 3.0f, 6.0f, 3.0f, 6.0f, debris_velocity, 255);
-    part_spawn_explosion_with_sparks(self, 1.0f, 13.0f, self->position, -1);
+    part_spawn_masked_debris(self, 255, debris_velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+    part_spawn_explosion_with_sparks(self, self->position, -1, 1.0f, 13.0f);
     DeleteMoby(self);
 }
 
@@ -86,7 +88,7 @@ void UpdateMobyGroupTrigger(JobaGroupMoby *self) {
     int *data = self->vars;
     JobaGroupMoby *parent = (JobaGroupMoby *)(g_moby_l11_table + (data[0] << 8));
     short *list;
-    char *event;
+    Impact *event;
     float health;
 
     if (self->state == 0) {
@@ -137,7 +139,7 @@ void UpdateMobyGroupTrigger(JobaGroupMoby *self) {
         event = moby_get_hit(self, 0x10000, 0);
         if (event) {
             vec_scale_to_length(vec, self->target, 0.4166666865f);
-            if ((*(JobaGroupMoby **)(event + 0x20))->type == 0xDD9 /* moby class 3545 */) {
+            if ((*(JobaGroupMoby **)(&event->source))->type == 0xDD9 /* moby class 3545 */) {
                 short *entries, *list;
                 PlayMobySound(0, 0, self);
                 self->timer = 0;
@@ -167,8 +169,8 @@ void UpdateMobyGroupTrigger(JobaGroupMoby *self) {
                         else if (m->type == MOBY_CLASS_JOBA_TRIBESMAN) { ACTIVATE_MEMBER(m); m->active = 1; }
                     }
                 } while (*list++ >= 0);
-                part_spawn_explosion_with_sparks(self, 1.0f, 13.0f, self->position, -1);
-                part_spawn_masked_debris(self, 255, 3.0f, 6.0f, 3.0f, 6.0f, vec, 255);
+                part_spawn_explosion_with_sparks(self, self->position, -1, 1.0f, 13.0f);
+                part_spawn_masked_debris(self, 255, vec, 3.0f, 6.0f, 3.0f, 6.0f, 255);
                 DeleteMoby(self);
                 return;
             }

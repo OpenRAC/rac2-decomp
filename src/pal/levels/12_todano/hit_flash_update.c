@@ -10,7 +10,7 @@ extern double ref_L12_00420838_02 __attribute__((sda));
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, int);
 extern int ref_L12_00420838_03 __attribute__((sda));
 
-/* Hand-adapted from func_L12_00388090. */
+/* Hand-adapted from hit_trigger_update. */
 /* Waits until the hero hits it, then plays a flash, a sound and an effect (PAL: 50 Hz timings). */
 void hit_l12_flash_update_pal(Moby *moby) {
     Flash4364Vars *vars = moby->pvars;

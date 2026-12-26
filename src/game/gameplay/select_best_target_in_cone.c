@@ -8,7 +8,6 @@
 #include "game/collision.h"
 
 
-extern int CollLine(void *, void *, int, void *, int);
 extern int game_is_id_in_list(int);
 
 typedef struct SelectionState {

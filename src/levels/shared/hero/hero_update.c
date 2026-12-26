@@ -11,17 +11,9 @@
 #include "game/collision.h"
 extern void companion_update_carry_anim(void);
 extern void hero_update_effect_slot(void);
-extern void moby_transform_joint_to_world(void *, int, void *);
 
-extern void UpdateHeroInputAndHistory(void);
-extern void hero_process_action_command(void);
-extern int hero_find_ledge_grab(void *, void *, void *);
-extern int coll_sweep_from_object(void *, void *, float, float, int, int, float, int, int);
+extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void hero_update_actions(void);
-extern void UpdateHeroJointEffect(void);
-extern void hero_update_held_object(void);
-extern void hero_queue_glow_draw_routine(void);
-extern void func_002A677C(void *);
 typedef struct {
     char pad0[0x11DC]; float rate;
     char pad11e0[0x12F8 - 0x11E0]; float negative_angle;
@@ -70,7 +62,7 @@ void hero_update(void) {
                 if ((int)hero->ground_moby) {
                     vec_add_transformed_point((void *)hero->moby, vec, 0, 0, 2.5f);
                     FastVecAdd(vec, vec, hero->motion.pos);
-                    coll_sweep_from_object((void *)hero->moby, vec, 4, 100, 0x80000, 0, 1, 1, 0);
+                    coll_sweep_from_object((void *)hero->moby, vec, 4, 0x80000, 100, 1, 0, 1, 0);
                 }
                 if (hero->locked_on && hero->stick_magnitude > 0.15f && !hero->lock_no_strafe) {
                     float angle;
@@ -134,5 +126,5 @@ void hero_update(void) {
         }
         UpdateHeroMobyProbedHeightBounds();
     }
-    func_002A677C(g_hero.moby);
+    light_moby_from_zones(g_hero.moby);
 }

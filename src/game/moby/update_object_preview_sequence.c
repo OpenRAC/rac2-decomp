@@ -8,13 +8,15 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "game/save.h"
+#include "game/ui.h"
 
-/* The object preview's sequencer (func_002FF450), in a unit of its own: it is
+/* The object preview's sequencer (UpdateObjectPreviewSequence), in a unit of its own: it is
    built with -g, whose line label before each division keeps the two padding
    nops retail has in front of div.s, and its jump table is the unit's only
    .rodata. */
 
-/* State of the object preview (PreviewState in 002FC8D0.c), seen whole. It is
+/* State of the object preview (PreviewState in gfx_copy_image_to_gs_blocks.c), seen whole. It is
    a small-data object: fields past the first halfword are offsets from it
    (two-word macros that never fill a delay slot), while the state halfword is
    a one-word access that the assembler turns into a $gp store in a delay
@@ -34,7 +36,7 @@ typedef struct {
     short alpha;              /* 0x36 */
 } PreviewState;
 
-/* The camera (PreviewCameraPrefix in 002FC8D0.c). */
+/* The camera (PreviewCameraPrefix in gfx_copy_image_to_gs_blocks.c). */
 
 
 extern PreviewState g_object_preview_state __attribute__((sda));
@@ -56,8 +58,6 @@ extern void PlaceObjectBeforeCamera(char *);
 extern void EmitParticlesBeforeCamera(char *);
 extern char *part_spawn_mode_effect_object(char *);
 extern void menu_advance_chain_entry(int);
-extern void help_show_message_for_id(int);
-extern int request_begin_slot(int, int, int, int, int);
 
 /* Steps the object preview through its eight states: wait for the subtitle
    owner (at most 181 frames), set up the camera and the object, show it,

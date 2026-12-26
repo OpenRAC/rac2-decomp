@@ -2,6 +2,9 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "game/ui.h"
+#include "game/animation.h"
+#include "game/render.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,13 +15,10 @@ typedef struct SmallSlotReset128Owner {
 extern void cancel_hero_item_animation_pal(void);
 extern void UpdateHeroSlotCallbacks_pal(void);
 extern void hero_l18_update_speed_targets_pal(void);
-extern void func_002A677C(void *);
 extern s32 hero_l18_set_move_state_pal(s32, s32);
 extern void set_hero_animation_pal(s32, s32, float);
 extern u8 g_anim_entry_table_a[], g_anim_entry_table_b[];
 extern s32 g_game_l18_mode_state[] __attribute__((sda));
-extern s32 hud_set_slot_contents(s32, s32, void (*)(u8 *), void (*)(u8 *), void (*)(u8 *), s32, s32);
-extern s32 anim_copy_entry_data(char *, s32, s32, s32);
 
 /* Puts the hero under control of another object (for example a vehicle) and saves the hero position. */
 void hero_attach_to_object_pal(s32 mode, s32 index, Moby *object)
@@ -46,7 +46,7 @@ void hero_attach_to_object_pal(s32 mode, s32 index, Moby *object)
     g_hero.anim_speed = 1.0f;
     g_hero.anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
-    func_002A677C(g_hero.moby);
+    light_moby_from_zones(g_hero.moby);
     g_hero.condition_anim = index;
     if (mode == 4) {
         *(VecQuad *)&g_hero.motion = *(VecQuad *)object->position;

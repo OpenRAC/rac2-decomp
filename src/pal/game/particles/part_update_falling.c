@@ -58,7 +58,7 @@ extern unsigned char *g_part_tex_glow;
  * first 16 bytes into the record and fills the record's header. */
 void part_spawn_glow_pal(void *source, int alpha)
 {
-    Particle *part = (char *)part_alloc(1);
+    Particle *part = part_alloc(1);
     unsigned char texture;
     int jitter;
 
@@ -72,7 +72,7 @@ void part_spawn_glow_pal(void *source, int alpha)
     part->blend = 0x44;
     part->shape = 0;
     texture = *g_part_tex_glow;
-    *(int *)((char *)part + 0x20) = alpha;
+    *(int *)(part->data) = alpha;
     part->size = 63000.00390625f;
     part->spin = 0xA0;
     part->timer = 0x16;
@@ -82,7 +82,7 @@ void part_spawn_glow_pal(void *source, int alpha)
 
 extern unsigned char *g_fading_texture_indices;
 
-/* func_PAL_002BB530, the PAL copy of func_002BA978: the same C, with a lifetime of 22 frames for
+/* part_update_fading_texture_pal, the PAL copy of part_update_fading_texture: the same C, with a lifetime of 22 frames for
  * 27, and the table index scaled to span the same ten entries: (22 - t) * 9 / 22 for (27 - t) / 3. */
 void part_update_fading_texture_pal(char *self)
 {

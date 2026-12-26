@@ -14,7 +14,7 @@ extern L02Pair2 g_glow_turn_pair;
 extern L02Pair g_glow_low_pair;
 extern L02Pair g_glow_high_pair;
 
-/* Turns the two angles at state +0x128 towards the pair at D_L02_001AFE20, then tints the
+/* Turns the two angles at state +0x128 towards the pair at g_glow_turn_pair, then tints the
    owner: kind 5 blends from the mean of both angles' sines, any other kind from the larger of
    the two, to the fourth power. */
 void part_update_pulsing_glow_tint_pal(Moby *self)

@@ -8,8 +8,8 @@ extern int g_snd_quiet_flag __attribute__((sda));
 extern int g_snd_cd_read_callback __attribute__((sda));
 extern int g_bank_rpc_arg_bank MACRO_ADDR;
 extern unsigned int g_bank_rpc_result MACRO_ADDR;
-/* The CD read callback (D_001A74D0) and its argument (D_001A74D8) form one SndCommand
-   record (00132028-g8.c): a word callback, 4 bytes of padding and a doubleword
+/* The CD read callback (g_snd_cd_read_callback) and its argument (g_snd_cd_read_callback_arg) form one SndCommand
+   record (snd_pump.c): a word callback, 4 bytes of padding and a doubleword
    argument, as the return callback and its argument at 0x001A74E0/E8 do. This
    doubleword view of the record stores the argument as its second element, an sda
    symbol+offset access, which docs/build/compiler-notes.md ("reorg: which global loads may

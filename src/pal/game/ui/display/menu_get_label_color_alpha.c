@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 #include "game/ui.h"
+#include "game/particles.h"
 
 
 /* Returns the alpha byte (top 8 bits) of a menu label's color. (PAL) */
@@ -125,9 +126,7 @@ void hud_show_bolts_pal(UiHud *self, int value)
 }
 
 
-extern void *bar_construct(void *p);
 extern s32 hud_construct_pal(void *p);
-extern void *icon_construct(void *p);
 extern void *text_panel_shutdown(void *p);
 
 /* walks 26 consecutive 72-byte records calling one leaf per record, then calls four more leaves on fixed offsets of the same object and returns the object pointer */
@@ -147,4 +146,3 @@ unsigned char *hud_parts_construct_pal(UiHudParts *menu)
     text_panel_shutdown(&menu->message_box);
     return menu;
 }
-

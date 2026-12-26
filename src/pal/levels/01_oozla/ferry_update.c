@@ -1,10 +1,13 @@
 #include "common.h"
 #include "structs/impact.h"
-#include "game/moby.h"
-#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
 #include "game/animation.h"
-#include "game/particles.h"
 #include "game/camera.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
+extern void path_sample_position(void *path, int loop, void *out, void *angles, int flags, float t);
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -77,27 +80,8 @@ extern struct RumbleWave g_ferry_rumble_waves_a;
 extern struct RumbleWave g_ferry_rumble_waves_b;
 extern struct RumbleWave g_ferry_rumble_waves_c;
 extern float level_get_water_height_pal(void);
-extern int func_001163B0(void);
 extern void anim_start_blended_pal(unsigned char *, int, int, int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern float vec_length_xy(void *);
-extern float FastVecLength(void *);
-extern float fast_arc_tan(float, float);
-extern float FastCos(float), FastSin(float);
-extern float fast_subtract_rotations(float, float), FastDiffRots(float, float);
-extern int FloatToInt(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float math_move_angle_toward_target(float, float, float);
-extern float ApproachValue(float *, float, float);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern float math_approach_target_with_direction_mode(float *, float, float *, int, float, float, float);
-extern void math_approach_target_with_braking(void *, float, float, float, float);
-extern void vec_clamp_length(float *, float), vec_add_random_offset(float *, float);
 extern void value_set_and_smooth_pal(void *, float *, float, int, int);
 extern char *part_spawn_ripple(void *, float, float, void *, int);
 extern PoolRecord64 *cam_alloc_override_slot_pal(int);
@@ -109,7 +93,8 @@ void ferry_update_pal(Moby *moby)
     FerryUpdateVars *context = moby->pvars;
     char *outbound = g_path_l01_table[context->unk_290];
     char *inbound = g_path_l01_table[context->unk_294];
-    char *child, *other;
+    char *child;
+    Moby *other;
     Impact *hit;
     float surface;
     int i, index;
@@ -129,8 +114,8 @@ void ferry_update_pal(Moby *moby)
             context->unk_2D4 = moby->position[2];
             *(int *)&context->child = 0;
             animation = moby->next_seq;
-            if (animation != (func_001163B0() & 1)) {
-                index = func_001163B0() & 1;
+            if (animation != (rand() & 1)) {
+                index = rand() & 1;
                 anim_start_blended_pal(moby, index, 0, math_random_int_range(10, 20));
             }
             context->unk_8C |= 0x10;
@@ -277,8 +262,8 @@ void ferry_update_pal(Moby *moby)
         index = context->unk_298;
         if (index != -1) {
             other = g_moby_l01_table + index*0x100;
-            if (vec_distance_xy(moby->position, other+0x10) < context->unk_29C) {
-                qcopy(&target, other+0x10);
+            if (vec_distance_xy(moby->position, other->position) < context->unk_29C) {
+                qcopy(&target, other->position);
                 target.f[3] = 12345.0f;
             }
         }

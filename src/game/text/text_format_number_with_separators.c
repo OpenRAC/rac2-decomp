@@ -2,7 +2,7 @@
 #include "enums/item_id.h"
 #include "game/gameplay.h"
 
-extern int func_00115DA8_1(char *, char *, ...);
+extern int sprintf(char *, char *, ...);
 
 extern char g_str_number_millions_format[];
 
@@ -31,18 +31,12 @@ extern int g_packet_buffer_limit __attribute__((sda));
 void text_format_number_with_separators(char *dst, int value)
 {
     if (value > 999999)
-        func_00115DA8_1(dst, g_str_number_millions_format, value / 1000000, (value / 1000) % 1000, value % 1000);
+        sprintf(dst, g_str_number_millions_format, value / 1000000, (value / 1000) % 1000, value % 1000);
     else if (value >= 1000)
-        func_00115DA8_1(dst, g_str_number_thousands_format, value / 1000, value % 1000);
+        sprintf(dst, g_str_number_thousands_format, value / 1000, value % 1000);
     else
-        func_00115DA8_1(dst, g_str_number_plain_format, value);
+        sprintf(dst, g_str_number_plain_format, value);
 }
-
-/* func_002F9C80 is in 002F9C80.c. */
-
-/* func_002FA270 is defined in 002FA270-ammo-g8.c. */
-
-/* func_002FA880 is matched in 002F9BC0-vendor-g8.c. */
 
 
 extern volatile int g_special_items_bought_flags[] __attribute__((sda));
@@ -112,12 +106,6 @@ void gfx_start_dma_channel0_and_wait(int listAddress)
         Fbbb7bee1_FUN_00282A38(16);
 }
 
-/* func_002FC138 is matched in 002F9BC0-g8.c (-G8 small data). */
-
-/* func_002FC190 is matched in 002F9BC0-g8.c (-G8 small data). */
-
-/* func_002FC1D8 is matched in 002F9BC0-g8.c (-G8 small data). */
-
 /* shared native body of family 74e6a904f3b4f71c (default profile) */
 /* Switches to the other of the two packet buffers and works out where drawing into it starts. */
 void gfx_swap_packet_buffer(void)
@@ -138,5 +126,3 @@ void gfx_swap_packet_buffer(void)
     g_packet_buffer_cursor = target;
     g_packet_buffer_limit = target - 8192;
 }
-
-/* func_002FC280 is matched in 002F9BC0-packet-g8.c. */

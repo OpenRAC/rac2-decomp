@@ -2,8 +2,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
-/* func_L00_0037FA90 is a unit of its own: the 16-byte constant the level copies into
+/* math_compute_aim_direction is a unit of its own: the 16-byte constant the level copies into
    the local vector needs the opt-in grouped quadword-copy profile (-frac2-qcopy,
    config/cflags.txt), which gives retail's `lui $v1 ; addiu $v1 ; lq $v0,0($v1) ;
    sq $v0,0($sp)`. The default profile keeps the address in $v0 and the quadword in
@@ -12,8 +13,6 @@
    The block is built from the level's stored vectors, placed, and the reach against
    the level's limit decides the near or the far branch. */
 
-
-extern int CollLine(void *, void *, int, void *, int);
 
 extern VecQuad g_hero_l00_position;
 /* The input at +0x230 and the lower vector share this measured data block. */

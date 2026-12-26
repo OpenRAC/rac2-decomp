@@ -5,6 +5,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "pvars/triggered_anchor_mover.h"
 
 /* Built with -G8 and -frac2-gcse-unsplit-edges: gcse inserts the zero vector's shared %hi at
    the end of the speed test's block, as GCC 2.95 does, instead of splitting the edge to
@@ -36,19 +37,19 @@ extern int platform_is_point_below(void *, void *);
 void UpdateTriggeredAnchorMover(Moby *obj)
 {
     struct { Vec4 old, delta, probe1, probe2; } frame;
-    MotionState *vars = obj->pvars;
-    char *target;
+    TriggeredAnchorMoverVars *vars = obj->pvars;
+    Moby *target;
     MotionAnchor *anchor;
 
     frame.old.q = *(VecQuad *)obj->position;
     fast_dec_word_timer(&vars->cooldown);
     switch (obj->state) {
     case 0:
-        vars->speed = 0;
+        vars->height_offset = 0;
         vars->blocked = 0;
         vars->cooldown = 0;
         obj->state = 1;
-        vars->flags |= 9;
+        vars->info.unk_1E |= 9;
         if (vars->destination0 != -1)
             *(VecQuad *)obj->position = g_path_l17_table[vars->destination0]->position.q;
         else if (vars->destination1 != -1)
@@ -57,9 +58,9 @@ void UpdateTriggeredAnchorMover(Moby *obj)
     case 1:
         if (vars->source0 != -1 && vars->destination0 != -1) {
             target = g_moby_l17_pool + (vars->source0 << 8);
-            if (!target || (unsigned char)target[0x20] == 254 || (unsigned char)target[0x20] == 253
-                || (unsigned char)target[0x20] == vars->activeState) {
-                vars->timer = 0;
+            if (!target || (unsigned char)target->state == 254 || (unsigned char)target->state == 253
+                || (unsigned char)target->state == vars->active_state) {
+                vars->angle = 0;
                 vars->direction = 0;
                 obj->state = 2;
                 break;
@@ -67,9 +68,9 @@ void UpdateTriggeredAnchorMover(Moby *obj)
         }
         if (vars->destination0 == -1 && vars->source1 != -1 && vars->destination1 != -1) {
             target = g_moby_l17_pool + (vars->source1 << 8);
-            if (!target || (unsigned char)target[0x20] == 254 || (unsigned char)target[0x20] == 253
-                || (unsigned char)target[0x20] == vars->activeState) {
-                vars->timer = 0;
+            if (!target || (unsigned char)target->state == 254 || (unsigned char)target->state == 253
+                || (unsigned char)target->state == vars->active_state) {
+                vars->angle = 0;
                 vars->direction = 1;
                 obj->state = 2;
             }
@@ -77,19 +78,19 @@ void UpdateTriggeredAnchorMover(Moby *obj)
         break;
     case 2:
         if (!vars->blocked)
-            vars->timer += 1.0f;
-        if (vars->timer >= g_anchor_move_seconds * 60.0f)
-            vars->timer = g_anchor_move_seconds * 60.0f;
+            vars->angle += 1.0f;
+        if (vars->angle >= g_anchor_move_seconds * 60.0f)
+            vars->angle = g_anchor_move_seconds * 60.0f;
         if (vars->direction == 0)
             anchor = g_path_l17_table[vars->destination0];
         else
             anchor = g_path_l17_table[vars->destination1];
         platform_place_on_path_by_timer(obj, anchor, &frame.old);
-        if (vars->timer >= g_anchor_move_seconds * 60.0f) {
-            if (vars->once0 && !vars->direction) {
+        if (vars->angle >= g_anchor_move_seconds * 60.0f) {
+            if (vars->unk_B0 && !vars->direction) {
                 vars->destination0 = -1;
                 obj->state = 1;
-            } else if (vars->once1 && vars->direction == 1) {
+            } else if (vars->unk_B4 && vars->direction == 1) {
                 vars->destination1 = -1;
                 obj->state = 1;
             } else {
@@ -100,15 +101,15 @@ void UpdateTriggeredAnchorMover(Moby *obj)
         break;
     case 3:
         if (!vars->blocked)
-            vars->timer -= 1.0f;
-        if (vars->timer <= 0.0f)
-            vars->timer = 0.0f;
+            vars->angle -= 1.0f;
+        if (vars->angle <= 0.0f)
+            vars->angle = 0.0f;
         if (vars->direction == 0)
             anchor = g_path_l17_table[vars->destination0];
         else
             anchor = g_path_l17_table[vars->destination1];
         platform_place_on_path_by_timer(obj, anchor, &frame.old);
-        if (vars->timer <= 0.0f)
+        if (vars->angle <= 0.0f)
             obj->state = 1;
         break;
     case 4:
@@ -128,7 +129,7 @@ void UpdateTriggeredAnchorMover(Moby *obj)
     }
     if (vars->cooldown) {
         vars->blocked = 1;
-    } else if (vars->speed < 0.0f) {
+    } else if (vars->height_offset < 0.0f) {
         frame.probe1.q = *(VecQuad *)&g_hero.motion;
         if (platform_is_point_below(obj, &frame.probe1)) {
             if (!vars->cooldown)
@@ -143,5 +144,5 @@ check_clear:
             vars->blocked = 0;
     }
     FastVecSub(&frame.delta, obj->position, &frame.old);
-    moby_ride_from_poses((char *)vars + 0x50, &frame.delta, obj->rot, obj->rot);
+    moby_ride_from_poses(vars->pad_050, &frame.delta, obj->rot, obj->rot);
 }

@@ -3,21 +3,22 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "game/render.h"
+
+extern void DeleteMoby(void *object);
+extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 typedef struct CollisionFilter { Quad16 direction; int owner, mode; u16 unknown18, objectType; float radius; int active; } CollisionFilter;
 extern char *g_hit_l11_result NOT_SDA;
 extern int g_glow_flare_disabled __attribute__((sda));
 extern u32 g_shot_light_sprite __attribute__((sda));
-extern int coll_sweep_from_object(void *, float, float *, int, float, float, int, int, int);
-extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
-extern int CollLine(void *, void *, int, void *, CollisionFilter *);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, void *, float, float);
+extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
+extern void make_hit_descriptor(char *, int, int, Quad16 *, float);
+extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern void part_draw_shot_glow_sprites(u8 *);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 
 /* Per-frame update of a moving shot (moby class 3545): flies it forward, explodes it on a hit or after
    240 frames, adds glow effects, and draws it. */
@@ -29,17 +30,17 @@ void shot_l11_update(Moby *object) {
     float size, growth, size2, growth2;
     vars->frames += 1;
     if (vars->frames > 240) {
-        coll_sweep_from_object(object, 0.6f, object->position, 0x10001, vars->life_scale, 0.0f, 0, 1, 0);
+        coll_sweep_from_object(object, object->position, 0.6f, 0x10001, vars->life_scale, 0.0f, 0, 1, 0);
         moby_set_state(object, 1, -1);
     }
     switch (object->state) {
     case 0:
         FastVecAdd(&destination, object->position, vars);
-        make_hit_descriptor((char *)&filter, (int)object, 1, vars->life_scale, (Quad16 *)vars);
+        make_hit_descriptor((char *)&filter, (int)object, 1, (Quad16 *)vars, vars->life_scale);
         filter.objectType = (u16)object->oclass;
         if (CollLine(object->position, &destination, 0, object, &filter) || coll_test_point(object->position, 0, object, 0.3f)) {
             if (!g_hit_l11_result || g_hit_l11_result != (void *)vars->owner) {
-                coll_sweep_from_object(object, 0.6f, object->position, 0x10001, vars->life_scale, 0.0f, 0, 1, 0);
+                coll_sweep_from_object(object, object->position, 0.6f, 0x10001, vars->life_scale, 0.0f, 0, 1, 0);
                 moby_set_state(object, 1, -1);
                 return;
             }
@@ -60,7 +61,7 @@ void shot_l11_update(Moby *object) {
         }
         break;
     case 1:
-        SpawnExplosion(object->position, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0.25f, 20.0f);
+        SpawnExplosion(object->position, 0.25f, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 20.0f);
         DeleteMoby(object);
         return;
     }

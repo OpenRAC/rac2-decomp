@@ -4,11 +4,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-/* func_PAL_L00_002A4EA8, the PAL copy of func_L00_002A5048 in its own unit (flags in config/cflags.txt): the same C, where the speed and acceleration arguments of func_002AA898 are scaled by 1.44f (1.2f squared, 60/50 Hz). */
+/* attachment_update_record_pal, the PAL copy of hero_ease_update in its own unit (flags in config/cflags.txt): the same C, where the speed and acceleration arguments of math_approach_with_velocity are scaled by 1.44f (1.2f squared, 60/50 Hz). */
 
-extern void *attachment_get_owner_by_kind(int);
-extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
-extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Update an active attachment's orientation/position and link or retire its record. */
 void attachment_update_record_pal(u8 *node)

@@ -1,10 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
-/* func_L23_0041B188 is a unit of its own: it reads $gp data (-G8).  Each branch keeps its own
+/* boss_drift_along_path is a unit of its own: it reads $gp data (-G8).  Each branch keeps its own
    block-local pointer to the slot ids, which lets gcse's copy at the join stay out of the call in
    the step < 0 branch.  The kind-2 mask is read through `second`, a pointer to the table's second
    mask: `masks + 8` stays a sum of its own until combine moves the +8 into the ld displacement,
-   which leaves the table base as the first operand of the addu, as in func_L23_00418FD0. */
+   which leaves the table base as the first operand of the addu, as in mothership_test_path_end_mask. */
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/vector.h"

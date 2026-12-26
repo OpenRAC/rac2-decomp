@@ -1,6 +1,9 @@
 #include "common.h"
-#include "game/math.h"
 #include "vector_math.h"
+
+extern f32 ApproachValue(void *value, float target, float step);
+extern float FastDiffRots(float, float);
+extern float fast_subtract_rotations(float, float);
 
 typedef union { int quad __attribute__((mode(TI))); struct { float x, y, z, w; } f; } HopVector;
 typedef struct {
@@ -75,7 +78,7 @@ typedef struct {
     unsigned char pad_22C4[0x1f4];
     float field_24B8;
 } HopPlayer;
-#define HOP_PLAYER (*(HopPlayer *)D_L03_00189E20)
+#define HOP_PLAYER (*(HopPlayer *)g_hero_l03_state_block)
 extern int g_hero_l03_block_flag[] __attribute__((sda));
 extern float g_hero_camera_speed_params[] __attribute__((sda));
 typedef struct {
@@ -85,7 +88,7 @@ typedef struct {
     HopVector basis;
 } HopSavedState;
 extern unsigned char g_hero_l03_state_alias[];
-#define HOP_SAVED (*(HopSavedState *)D_L03_001B9840)
+#define HOP_SAVED (*(HopSavedState *)g_hero_l03_state_alias)
 extern void hero_build_move_impulse(float, float);
 extern void hero_approach_speed(float, float);
 extern void cam_set_view_space_vector_length(float, void *, void *);
@@ -267,4 +270,3 @@ void hero_update_hop_velocity_pal(void) {
 
     hero_approach_velocity_pal(step);
 }
-

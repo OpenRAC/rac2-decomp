@@ -23,14 +23,14 @@ typedef struct {
 extern Global g_player_stats __attribute__((sda));
 extern u8 g_actor_match_key;
 
-/* Re-arms the actor (func_002A7750 with 1), builds a random point near it (a, from
-   func_L01_0031A278, plus the offset b from func_L02_0031E9E8) and acts on the mode at +0x5C of
-   its state (the one func_L02_003E79F8 rolls), through the level's own jump table. Mode 1 starts
-   an effect (func_L00_00321878). Mode 2 sets the word at +0xA4, decrements D_L02_001AEC78 and
-   changes the actor's state to 5. Mode 3 scales by 0.35 the state of the object func_003202E8
-   makes at the point. Mode 4 calls func_L02_003A8770 and prints D_L02_001B09C8. Mode 5 runs a
-   one-shot (the flag at D_001A7A00 + 0x79, func_002E5E58, func_002B0A18 and D_L02_001A903C) and
-   adds 300 to D_001A79F8. Modes 1, 3, 4 and 5 call func_002E5CF8 with 2 first, any other mode
+/* Re-arms the actor (moby_set_state with 1), builds a random point near it (a, from
+   moby_compute_local_point, plus the offset b from math_random_planar_offset) and acts on the mode at +0x5C of
+   its state (the one slot_machine_roll_result rolls), through the level's own jump table. Mode 1 starts
+   an effect (part_spawn_bolt_pickups). Mode 2 sets the word at +0xA4, decrements g_hovering_object_count and
+   changes the actor's state to 5. Mode 3 scales by 0.35 the state of the object SpawnWeaponAmmoPickup
+   makes at the point. Mode 4 calls moby_create_effect_at_position and prints g_str_slot_award. Mode 5 runs a
+   one-shot (the flag at g_player_stats + 0x79, snd_play_from_global_bank, msg_box_show_short_text_id and g_one_shot_flag) and
+   adds 300 to g_player_bolts. Modes 1, 3, 4 and 5 call PlayMobySound with 2 first, any other mode
    with 3. */
 void slot_machine_award_prize_us2(Moby *moby) {
     static void *tab[] = { &&c1, &&c2, &&c3, &&c4, &&c5 };
@@ -84,4 +84,3 @@ other:
 done:
     return;
 }
-

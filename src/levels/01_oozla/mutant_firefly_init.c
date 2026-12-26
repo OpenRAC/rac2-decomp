@@ -5,9 +5,9 @@
 #include "game/animation.h"
 #include "game/hero.h"
 #include "game/moby.h"
+#include "game/math.h"
 
 extern char *g_path_l01_table[];
-extern int func_001163B0(void);
 extern int g_oozla_intro_stage;
 typedef struct {
     char pad[0x2C];
@@ -74,7 +74,7 @@ void mutant_firefly_init(Moby *moby)
     vars->glow_slot = -1;
     vars->glow_level = 0.0f;
     *(s32 *)&vars->spark_effect = 0;
-    moby->flags = moby->flags | (func_001163B0() & -0x8000);
+    moby->flags = moby->flags | (rand() & -0x8000);
     vars->range = 0.0f;
     vars->reaction.area_path = vars->chase_path;
     vars->aim_target = vars->near_record;

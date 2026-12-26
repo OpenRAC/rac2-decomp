@@ -4,6 +4,3 @@
 void l00_empty_stub_pal(void)
 {
 }
-
-
-

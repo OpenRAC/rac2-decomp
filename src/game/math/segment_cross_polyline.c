@@ -1,8 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
-#include "game/math.h"
 
-/* func_002C94C8: whether segment a-b crosses polyline D_001F1700[idx]; the
+extern void lerp_vector(void *, void *, void *, float);
+
+/* SegmentCrossPolyline: whether segment a-b crosses polyline g_path_table[idx]; the
  * nearest crossing is interpolated into c. RAC1's SegmentCrossPolyline
  * (moby_path_and_manipulators.c) is the same body. -g gives the line labels
  * after which the assembler pads both divisions; the quotient's own statement

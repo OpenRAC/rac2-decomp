@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/math.h"
+
 
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
@@ -23,7 +25,6 @@ extern float FastVecLength(void *, void *), math_random_float_range(float, float
 extern int math_random_int_below(int);
 extern void vec_scale_to_length(void *, void *, float), vec_add_random_offset(void *, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *), transform_vector(void *, void *, void *);
-extern void * enemy_spawn_record(void *, void *, void *, void *, int);
 
 /* Sprays thruster particles (PAL copy of part_spray_thruster). Emit sprays from two transformed offsets, optionally mirrored about Y. */
 void part_spray_thruster_pal(Moby *obj, int index, int flip) {

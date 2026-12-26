@@ -4,6 +4,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 extern int g_current_map_index;
 extern int g_lightning_point_count __attribute__((sda));
@@ -12,8 +13,7 @@ extern char g_ribbon_row_table[];
 extern void ResetBoltPointsToLine(void *);
 extern void lightning_rebuild_bolt_points(char *);
 extern void DrawObjectRibbonPair(char *);
-extern void gfx_add_draw_callback_third(void (*)(char *), void *);
-extern int gfx_add_point_light(void *, int, float, float);
+extern int gfx_add_point_light(void *, float, float, int);
 
 /* Advances the object's state and refreshes the last four points of its row in the level's
  * table of 640-byte entries, then registers the callback that draws them. */
@@ -49,7 +49,7 @@ void UpdateRibbonTrailPoints(Moby *object)
         }
         gfx_add_draw_callback_third(DrawObjectRibbonPair, object);
         if (!object->state) {
-            state->light = gfx_add_point_light(state, 0, 0.0f, 0.0f);
+            state->light = gfx_add_point_light(state, 0.0f, 0.0f, 0);
             object->state = 1;
             state->unk_2C = g_lightning_point_count;
             state->unk_30 = -1;

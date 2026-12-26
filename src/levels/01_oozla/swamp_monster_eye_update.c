@@ -12,7 +12,7 @@ extern u8 *D_L01_001B255C_base[] __asm__("D_L01_001B255C") __attribute__((sda));
 extern void swamp_monster_init_linked_body_part(u8 *);
 extern void swamp_monster_spawn_splash(u8 *, int, int, int);
 extern u8 *g_path_l01_table[];
-extern float MobySpringTurn(void *,void *,float,float,float,float);
+extern float MobySpringTurn(void *, float, void *, float, float, float);
 
 /* Steps the owner state, moving along its path and releasing expired objects.
  * Separate unit for the jump table and small-data entity-base access. */
@@ -76,7 +76,7 @@ void swamp_monster_eye_update(Moby *moby)
             clamp_vector_length(offset,offset,0.050000004f);
             FastVecAdd(moby->position,moby->position,offset);
             value=fast_arc_tan(state->target_position[0]-moby->position[0],state->target_position[1]-moby->position[1]);
-            MobySpringTurn(moby,&state->turn_velocity,value,0.001163553f,0.1f,0.10471977f);
+            MobySpringTurn(moby, value, &state->turn_velocity, 0.001163553f, 0.1f, 0.10471977f);
             if (!state->has_goal) {
                 script_queue_keyed_request(state->request_key_D4,state->request_DC);
                 moby->flags &= ~MOBY_IS_TARGET;

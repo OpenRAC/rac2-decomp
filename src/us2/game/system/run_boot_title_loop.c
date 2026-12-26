@@ -1,4 +1,4 @@
-/* func_US2_0026EDE8: v2.00's copy of func_0026EDE8 (src/game/system/run_boot_title_loop.c), the boot
+/* RunBootTitleLoop_us2: v2.00's copy of RunBootTitleLoop (src/game/system/run_boot_title_loop.c), the boot
  * title loop, with the same flags and source (see that file for what it takes). v2.00 skips
  * table 1 when it unpacks the archive's six resource tables, and sixteen of its callees are
  * v2.00's own functions. As elsewhere in v2.00, the pad's pressed word is at 0x1A4, not 0x1A0. */
@@ -57,20 +57,18 @@ extern void menu_fill_shuffled_tile_table(unsigned short *);
 extern void ResetGsRegistersPr(void), gfx_render_frame_extra_layers_us2(void), gfx_call_frame_helper_zero_us2(void);
 extern void gfx_process_screen_copy_regions(void);
 extern void gfx_query_display_buffer(void);
-extern void gfx_append_draw_list_header(void), PutDrawBufferSmall(void), gfx_queue_second_strip_packet(void), UpdateModalState_us2(void);
+extern void UpdateModalState_us2(void);
 extern void InitializeHudSlotsAndBuffers(void);
 extern void level_init_systems(void), InitOnce(void);
 extern void gfx_load_texture_upload_params_us2(int *, int);
-extern void tex_load_pack_to_vram_us2(int), LoadPackSingleTexture(int), load_disc_table_entry_for_draw(int), LoadDiscTableTexture(int);
+extern void tex_load_pack_to_vram_us2(int);
 extern void hud_load_banks_us2(void);
 extern void map_setup_screen_us2(void);
-extern void map_update_state_machine(void), mc_update_state_us2(void);
+extern void mc_update_state_us2(void);
 extern void level_init_callbacks_us2(void);
 extern int fast_decompress_us2(int, int);
-extern int request_begin_slot(int, int, int, int, unsigned char *);
 extern void mode_apply_pending_change_us2(void);
 extern void snd_start_bank_load(int, int);
-extern void pad_poll_ports(void);
 extern void menu_reset_slots(void);
 extern void menu_update_pause_us2(void);
 extern int UpdatePlaybackScene_us2(void);
@@ -78,8 +76,6 @@ extern void transition_draw_background_us2(void);
 extern void RunLevelTransition_us2(void);
 extern void gfx_reset_buffer_slot_table(void);
 extern void mpeg_play_movie_us2(void);
-extern void gfx_swap_packet_buffer(void), SubmitBufferedDmaChain(void);
-extern long long tex_upload_blocks_return_setup(int, int, int, int);
 
 static inline MemoryCardState *Memcard(void) { MemoryCardState *mc = &g_memcard_state; return mc; }
 static inline int CardType(MemoryCardState *mc) { return mc->card[0].type; }

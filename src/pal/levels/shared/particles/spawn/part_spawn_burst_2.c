@@ -1,10 +1,10 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #include "structs/vector.h"
 extern unsigned char *g_burst_particle_color_table;
 typedef struct { unsigned char b0, b1, b2, b3; int color; unsigned char seed, alpha; unsigned short size; float life; union { VecQuad q; float f[4]; } position; float payload[8]; } Particle;
-extern Particle *part_alloc(int kind);
 extern unsigned char *g_burst_particle_color_table;
 
 /* Spawns the burst particle of the given kind at position, carrying the velocity and the size scale in its payload. */
@@ -43,5 +43,3 @@ void part_l01_spawn_burst_2_pal(VecQuad *position, int kind, VecQuad *velocity, 
         particle->payload[3] = scale;
     }
 }
-
-

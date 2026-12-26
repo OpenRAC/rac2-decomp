@@ -41,7 +41,6 @@ extern const f32 g_arena_camera_guide_e_x __attribute__((sda));
 extern const f32 g_arena_camera_guide_e_y __attribute__((sda));
 extern const f32 g_arena_camera_guide_e_z __attribute__((sda));
 extern void *cam_alloc_override_slot_pal(s32);
-extern void follow_camera_turn_to_point_at(void *, f32, f32);
 
 /* Keeps the arena camera guide point: allocated while the object is in state 8 or 9 and moved to a
    point that depends on the fighter being shown, released otherwise. */

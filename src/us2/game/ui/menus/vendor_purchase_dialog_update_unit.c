@@ -4,6 +4,7 @@
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
@@ -23,12 +24,9 @@ extern int g_shop_right_hold_timer __attribute__((sda));
 extern int g_shop_prev_buttons __attribute__((sda));
 extern volatile PadState g_pad_state;
 extern void shop_build_vendor_weapon_list(int);
-extern int stub_empty_7(int, int);
 extern int help_start_entry(int);
 extern void script_queue_hint_for_event(int);
 extern void level_forward_pair(int, int);
 extern void PrepareVendorSelectionPreview_us2(void);
-#define ROW (D_0021F240.rows[D_0021F240.index])
-#define BUTTONS (D_00138180.buttons)
-
-
+#define ROW (g_vendor_menu_state.rows[g_vendor_menu_state.index])
+#define BUTTONS (g_pad_state.buttons)

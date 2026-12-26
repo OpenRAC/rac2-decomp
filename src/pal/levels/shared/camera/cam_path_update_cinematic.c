@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "game/camera.h"
 #include "vector_math.h"
-/* func_PAL_L00_0042EA98, the PAL copy of func_L00_00429568: the same C, where rename func_L00_002C42E0 becomes func_PAL_L00_002C4480; scale func_00283CF0(20.0f); rename func_L00_002D99A0 becomes func_00272198. */
+/* cam_path_update_cinematic_pal, the PAL copy of cam_path_update_cinematic: the same C, where rename hero_l00_set_move_state becomes hero_l00_set_move_state_pal; scale FloatToInt(20.0f); rename func_L00_002D99A0 becomes cam_set_transition_frames. */
 #include "structs/hero.h"
 
-typedef struct CamK_72D8 { int unused[4]; float vals[9]; } CamK_72D8;
 typedef struct CamKeys { char pad[0x60]; float vals[8]; int ids[8]; } CamKeys;
 extern char *g_camera_def_table MACRO_ADDR;
 extern float g_hero_scalar_transition_value MACRO_ADDR;
@@ -41,7 +41,7 @@ void cam_path_update_cinematic_pal(char *moby) {
     float ib;
     char *vars;
     char *motion;
-    CamK_72D8 *k;
+    PathCameraZoom *k;
     char *cam_def;
     char *path;
     short phase;
@@ -49,7 +49,7 @@ void cam_path_update_cinematic_pal(char *moby) {
 
     vars = *(char **)(moby + 0x70);
     motion = vars + 0x40;
-    k = (CamK_72D8 *)(vars + 0x58);
+    k = (PathCameraZoom *)(vars + 0x58);
     cam_def = *(char **)(g_camera_def_table + *(short *)(moby + 0x84) * 0x20 + 0x1C);
     g_cinematic_phase_flag = 1;
     phase = *(short *)(motion + 0x14);
@@ -99,7 +99,7 @@ void cam_path_update_cinematic_pal(char *moby) {
         if (1.0f <= g_hero_scalar_transition_value) {
             *(short *)(motion + 0x14) = 3;
             g_hero_scalar_transition_value = 1.0f;
-            x = k->vals[8] * 0.5f;
+            x = k->fov[8] * 0.5f;
             aa = FastSin(x);
             bb = FastCos(x); g_fast_math_ratio = aa / bb;
             UpdateViewContext();

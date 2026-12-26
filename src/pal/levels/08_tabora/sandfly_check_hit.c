@@ -2,6 +2,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "game/collision.h"
 
 #include "structs/hero.h"
 extern u8 g_hero_position_vec[];
@@ -88,7 +89,6 @@ extern f32 func_3278F0(f32, f32);
 extern f32 func_2FA3C8(f32);
 extern f32 func_2FA3E0(f32);
 extern f32 g_ground_height_result;
-extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
 extern void vehicle_compute_height_limits(Ent *);
 extern void sandfly_release_sounds(Ent *);
 extern u8 g_inventory_have_flags[] __attribute__((sda));
@@ -96,12 +96,6 @@ extern u8 g_request_l08_queue[];
 extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
 extern u8 *g_collision_box_table[] __attribute__((sda));
-
-/* func_L08_00423010 is in its own unit. */
-
-/* func_L08_004233E0 is defined in L08_004233E0-init.c. */
-
-/* func_L08_004237F0 is matched in its own unit, src/levels/08_tabora/sandfly_tick_timers.c (default flags). */
 
 /* the driver is primed, the entry follows its mount and then its own update runs */
 /* Checks the sandfly for hits: when it is hurt a timer starts or it begins to die, and its sounds are stopped (PAL version). */
@@ -129,5 +123,3 @@ void sandfly_check_hit_pal(Ent *moby)
         sandfly_release_sounds(moby);
     }
 }
-
-

@@ -24,4 +24,3 @@ void moby_spin_yaw_us2(Moby *moby) {
 void moby_spin_yaw_alt_us2(Moby *moby) {
     moby->rot[1] = FastAddRotations(moby->rot[1], 0.017453296f);
 }
-

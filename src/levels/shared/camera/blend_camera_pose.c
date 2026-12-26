@@ -3,8 +3,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/moby.h"
 #include "game/camera.h"
+#include "game/moby.h"
+
 
 typedef struct { VecQuad rotation[3], source[3], quaternion, angles; float position[4] __attribute__((aligned(16))); } BlendWorkspace;
 /* Integer and FP arguments retain their order within the EE ABI register banks. */

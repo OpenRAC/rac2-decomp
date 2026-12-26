@@ -8,13 +8,16 @@
 #include "structs/pad.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
-#include "game/audio.h"
 #include "game/gameplay.h"
-#include "game/animation.h"
 #include "game/math.h"
-#include "game/hero.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/audio.h"
 #include "game/camera.h"
-#include "game/moby.h"
+#include "game/hero.h"
+#include "game/render.h"
+
+extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 
 extern u8 g_sound_state[], g_item_slot_to_record[];
 extern WeaponRow g_weapon_l18_table[];
@@ -32,17 +35,8 @@ extern u8 *g_lava_gun_slot_body __attribute__((sda));
 extern u8 *g_lava_gun_buffer_b __attribute__((sda));
 extern u8 *g_nearby_hit_targets[];
 extern int g_hero_l18_busy_flag, g_game_l18_mode_state;
-extern void effect_slot_free(int);
-extern unsigned char *mem_align_up_sixteen_alt(void *);
-extern float math_spring_float_to_goal(void *, void *, float, float, float, float);
-extern int coll_process_hit(float, void *, int, void *, int);
-extern void make_hit_descriptor(void *, void *, int, float, void *);
-extern int StartAttachedEffect(void *, int, void *);
-extern void AppendVectorRingEntry(void *, void *, void *, int);
-extern void lava_gun_update_blobs(void *);
-extern void lava_gun_update_ring_entries(void *);
-extern void part_l00_update_effect_slots_2(void *);
-extern void gfx_add_draw_callback_third(void (*)(char *), void *);
+extern int coll_process_hit(void *, float, int, void *, int);
+extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void lava_gun_draw_shot(char *);
 
 /* Updates the Lava Gun (moby class 1481): while the fire button is held it sprays lava, hurting targets in front and playing a sound, and updates the stream effects. */
@@ -109,7 +103,7 @@ void lava_l18_gun_update(Moby *obj)
         ++state->fire_frames;
         if (!snd_is_voice_playing_for_owner(obj, state->handle)) state->handle = PlayMobySound(0, 4, obj);
         if (obj->next_seq != 2) anim_start_blended(obj, 2, 0, 0);
-        count = coll_process_hit(0.5f, state, 16, obj, 0);
+        count = coll_process_hit(state, 0.5f, 16, obj, 0);
         if (count > 0) {
             targets = g_nearby_hit_targets;
             {
@@ -119,9 +113,7 @@ void lava_l18_gun_update(Moby *obj)
                         FastVecSub(direction, *targets + 0x10, obj->position);
                         vec_scale_to_length(direction, direction, 1.0f);
                         vec_scale_to_length(&hit, &hit, 1.0f);
-                        make_hit_descriptor(&hit, obj, 0x910000,
-                            (&g_weapon_l18_table[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage,
-                            direction);
+                        make_hit_descriptor(&hit, obj, 0x910000, direction, (&g_weapon_l18_table[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage);
                         hit.flag = 1;
                         *(VecQuad *)&hit = *(VecQuad *)direction;
                         hit.direction[3] = HIT_PUSH_MARK;

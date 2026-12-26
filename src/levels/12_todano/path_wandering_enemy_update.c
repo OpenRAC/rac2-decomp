@@ -3,11 +3,14 @@
 #include "pvars/todano_path_wandering.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "game/hero.h"
 #include "vector_math.h"
-#include "game/animation.h"
-#include "game/math.h"
 #include "game/collision.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+
+extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
 
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags, g_wanderer_flag_table;
 extern u8 g_moby_nibble_table[], g_moby_group_flags[], g_hero_prev_position[], g_wanderer_ground_hit[];
@@ -22,21 +25,11 @@ extern s32 D_L12_001B29C8_gp SDATA(D_L12_001B29C8);
 extern f32 g_wanderer_speed_scale __attribute__((sda)), g_wanderer_timer_rate __attribute__((sda)), g_wanderer_slow_move_rate __attribute__((sda)), g_wanderer_fast_move_rate __attribute__((sda));
 extern f32 g_wanderer_spin_rate __attribute__((sda)), g_wanderer_smooth_target __attribute__((sda));
 extern s32 g_wanderer_pulse_colors[] __attribute__((sda));
-extern void DeleteMoby(void *), helper_clear_states(void *), beam_restore_child_collision(void *);
+extern void helper_clear_states(void *), beam_restore_child_collision(void *);
 extern s32 helper_has_live_object(void *);
-extern f32 fast_vec_dist(void *, void *), vec_distance_xy(void *, void *);
-extern void moby_update_ground_check(void *), moby_set_state(void *,s32,s32);
-extern s32 math_random_int_below(s32), flag_set_first_pending(void *), flag_is_third_pending_set(void *);
-extern void moby_set_controller_speed_limits(void *,f32,f32,f32,f32);
-extern s32 moby_l01_turn_toward_target(void *,void *), path_pick_random_visible_point(void *,s32), path_find_visible_point(void *);
+extern s32 path_pick_random_visible_point(void *,s32), path_find_visible_point(void *);
 extern void spark_timer_restart_sound(void *), path_find_nearby_point_at_hero_height(void *);
-extern s32 CollLine(void *,void *,s32,void *,s32);
-extern f32 FastVecDot(void *,void *), fast_arc_tan(f32,f32);
-extern s32 moby_start_effect_from_entry(void *,f32);
-extern s32 moby_pack_handle(void *), IsPointInCuboid(void *,s32);
-extern void FastVecAdd(void *,void *,void *), vec_set_length_xy(void *,void *,f32);
-extern void vec_scale_to_length(void *,void *,f32), reflect_vector(void *,void *,void *), FastVecScale(void *,void *,f32), vec_clear_128(void *);
-extern void joint_turn_set_cheat_scale(void *,f32 *,f32,s32,s32);
+extern void joint_turn_set_cheat_scale(void *, f32 *, s32, s32, f32);
 
 /* Updates an enemy that wanders between path points, walks or runs to a new point, and turns to face the hero when it is targeted. */
 void path_wandering_enemy_update(Moby *self)
@@ -205,5 +198,5 @@ void path_wandering_enemy_update(Moby *self)
     }
     (self->state_time)++;
     qcopy(st->last_position,self->position);
-    joint_turn_set_cheat_scale(self,(f32 *)(&st->joint2_turn),g_wanderer_smooth_target,2,1);
+    joint_turn_set_cheat_scale(self, (f32 *)(&st->joint2_turn), 2, 1, g_wanderer_smooth_target);
 }

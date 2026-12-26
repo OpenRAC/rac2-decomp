@@ -3,6 +3,10 @@
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "game/hero.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 typedef struct { u8 bytes[16]; } InitBytes;
 typedef struct { float data[12]; } InitBlock;
@@ -11,11 +15,9 @@ extern u8 g_zero_l12_vec[] MACRO_ADDR;
 extern void *g_path_zone_table[];
 extern float g_guard_child_scale __attribute__((sda));
 extern float g_guard_anim_rate_a __attribute__((sda)),g_guard_anim_rate_b __attribute__((sda)),g_guard_anim_rate_c __attribute__((sda)),g_guard_anim_rate_d __attribute__((sda)),g_guard_acceleration __attribute__((sda));
-extern int FloatToInt(float),func_001163B0(void),math_random_int_range(int,int);
-extern u8 *part_spawn_flying_fragment(void *,int,void *,void *,int,int,void *,void *,void *,float);
-extern void moby_set_controller_speed_limits(u8 *,float,float,float,float);
-extern int part_spawn_damage_debris(void *,void *,void *),enemy_select_path(void *,int,int);
-extern void FastVecSub(void *,void *,void *), shared_counter_release(void *), moby_set_state(void *,int,int), guard_switch_animation(void *,int,int,int);
+extern int func_001163B0(void);
+
+extern void guard_switch_animation(void *,int,int,int);
 /* Sets up a creature moby on creation: its stats and animations, then it spawns a helper moby
    (moby class 4427) with two small child mobies attached to it. */
 void InitStateDataWithPartner(Moby *creature) {
@@ -88,7 +90,7 @@ void InitStateDataWithPartner(Moby *creature) {
         }
         parameters=((u8 *)spawned_vars->parts.thresholds);
         for(byte_index=0;byte_index<10;byte_index++)parameters[byte_index]=init_bytes.bytes[byte_index];
-        switch(func_001163B0()%3) {
+        switch(rand()%3) {
         case 0:parameters[4]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters[8]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
         case 1:parameters[5]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters[9]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
         case 2:parameters[7]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);break;
@@ -102,7 +104,7 @@ void InitStateDataWithPartner(Moby *creature) {
         guard_switch_animation(creature,13,0,math_random_int_range(10,20));
         vars->charges=vars->starts_absent;
     } else {
-        int state;moby_set_state(creature,5,1);state=func_001163B0()&1;
+        int state;moby_set_state(creature,5,1);state=rand()&1;
         guard_switch_animation(creature,state,0,math_random_int_range(10,20));
         vars->charges=vars->starts_absent;
     }

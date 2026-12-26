@@ -7,6 +7,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "game/render.h"
 
 extern char *g_moby_instance_table;
 
@@ -15,10 +16,8 @@ extern int g_beam_done_flag __attribute__((sda));
 extern int g_beam_age_limit __attribute__((sda));
 extern int g_beam_blocked_flag __attribute__((sda));
 extern void start_vendor_beam_pulse(void *);
-extern int FastDecTimer(void *);
 extern void streak_effect_update(void *);
 extern void gfx_draw_electric_beam(void *);
-extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 
 /* Stops the beam's sound if its voice slot still belongs to the recorded owner and is in use,
    then marks the slot index empty. Does nothing when there is no owner. */

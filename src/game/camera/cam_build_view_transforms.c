@@ -3,7 +3,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-/* func_002E35E0 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections
+/* cam_build_view_transforms in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections
  * -fmove-all-movables). The loop's first pass needs the constant 3 and the copy addresses hoisted
  * together: with the default heuristic the 56-insn loop leaves 3 for the second pass, which gives
  * it the shortest life and $s1 instead of the copy source.

@@ -2,6 +2,7 @@
 #include "pvars/fuse.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+
 typedef float Vector[4];
 extern void fuse_tick_explode(u8 *);
 extern void moby_set_state(u8 *, u8, s32);
